@@ -36,7 +36,7 @@ import { cn } from "@/lib/cn";
 import { SourceProvenance } from "@/components/curriculum-truth/SourceProvenance";
 import { degradationReasonKey, freshnessBucket } from "@/components/curriculum-truth/states";
 import { FOCUS_RING } from "./identity";
-import { WhyLessonChip } from "./WhyLessonChip";
+import { WhyLessonChip, type ObjectiveRole } from "./WhyLessonChip";
 
 const ADAPTATION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   language: MessageCircle,
@@ -248,10 +248,12 @@ export function WhyLessonPanel({
   sessionId,
   learnerId,
   enabled,
+  objectiveRole,
 }: {
   sessionId: string;
   learnerId?: string;
   enabled: boolean;
+  objectiveRole?: ObjectiveRole;
 }) {
   const t = useTranslations("learner.whyLesson");
   const [open, setOpen] = React.useState(false);
@@ -313,7 +315,7 @@ export function WhyLessonPanel({
 
   // Flag off or no server descriptor → the legacy chip, verbatim.
   if (!enabled || (loaded && !descriptor)) {
-    return <WhyLessonChip sessionId={sessionId} learnerId={learnerId} />;
+    return <WhyLessonChip sessionId={sessionId} learnerId={learnerId} objectiveRole={objectiveRole} />;
   }
   if (!loaded) return null;
   // Pre-Symbolic learners never see the panel (or the chip).

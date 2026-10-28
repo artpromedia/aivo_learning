@@ -8,9 +8,9 @@
 # because the transcript store's S3 + KMS configuration never reaches the pod).
 #
 # Prerequisite: the operator must create ai-common-secrets in aivo-prod
-# (ANTHROPIC_API_KEY, OPENAI_API_KEY, SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY,
+# (SPEECH_BUDDY_TRANSCRIPT_MASTER_KEY,
 # SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID) before this Helm release can reach
-# Ready. See:
+# Ready. Vendor inference keys are not required by the owned runtime. See:
 #   docs/devops/kubernetes-secrets-template.yaml (ai-common-secrets section)
 #   docs/devops/kubernetes-secrets-provisioning.md
 # =============================================================================
@@ -62,32 +62,28 @@ env:
   # The ONE self-hosted inference boundary (charter invariant 13): the
   # model-serving-svc gateway in this namespace. With this set, self-hosted
   # routing is attempted for the models listed below; an unavailable plane
-  # falls back to the hosted cascade (logged, breaker-bounded) — never an
-  # outage. Serving actually starts only when a traffic-stage binding exists
+  # returns typed unavailability or a reviewed deterministic response. No
+  # hosted fallback is permitted. Serving starts only when a traffic-stage binding exists
   # in the gateway's registry (the governed ladder, ADR 0018/0023).
   AIVO_MODEL_GATEWAY_URL: "http://model-serving-svc.aivo-prod.svc.cluster.local:3000"
-  # Models AIVO serves itself (explicit operator allowlist; never guessed).
-  # aivo-educore = Qwen2.5-7B-Instruct on the RunPod pair behind the
-  # aivo-runtime-balancer. The ADR 0024 pool ids (aivo-tutor, aivo-reasoner)
-  # join this list when their pools are provisioned and bound.
-  AIVO_SELF_HOSTED_MODELS: "aivo-educore"
+  # ADR 0024: select the newer pools, never the legacy EduCore path.
+  # Reachability is not serving permission: the gateway's durable model
+  # kill switches and signed ceilings remain in force.
+  AIVO_SELF_HOSTED_MODELS: "aivo-tutor,aivo-reasoner"
+  AIVO_SELF_HOSTED_DEFAULT_MODEL: "aivo-tutor"
+  AIVO_FEATURE_DUAL_MODEL_ROUTING: "true"
+  AIVO_DUAL_MODEL_ROLLOUT_STAGE: "internal_eval"
+  AIVO_DUAL_MODEL_ROLLOUT_PERCENT: "0"
   # BX03 — the lesson/practice CONTENT-GENERATION ladder. Self-hosted only by
   # contract: a hosted id in this list refuses to boot
   # (main.assert_lesson_generation_chain_self_hosted), and /api/ai/generate
   # fails closed with the typed self_hosted_unavailable envelope rather than
-  # ever cascading to a hosted vendor. aivo-educore develops lessons; the
-  # ADR 0024 pools (aivo-tutor escalation, aivo-reasoner advanced reasoning)
-  # take over per routing policy once bound — until then the plane answers
-  # honestly unavailable for them and only aivo-educore (allowlisted above)
-  # serves.
-  AIVO_LESSON_GENERATION_MODEL_CHAIN: "aivo-educore,aivo-tutor,aivo-reasoner"
-  # AGENT MODEL TIERS: none pinned here on purpose. Every agent and planning
-  # tier follows ai-svc's own default chain (agent/tiering.py MODEL_TIERS),
-  # which is AIVO's own Qwen models served through model-serving-svc only
-  # (BX08 item 7):
-  #     decision → aivo-educore
-  #     teach    → aivo-tutor → aivo-educore
-  #     plan     → aivo-reasoner
+  # ever cascading to a hosted vendor. Unavailable pools remain unavailable;
+  # neither lesson generation nor agent tiers fall back to EduCore.
+  AIVO_LESSON_GENERATION_MODEL_CHAIN: "aivo-tutor,aivo-reasoner"
+  AIVO_AGENT_MODELS_DECISION: "aivo-tutor"
+  AIVO_AGENT_MODELS_TEACH: "aivo-tutor"
+  AIVO_AGENT_MODELS_PLAN: "aivo-reasoner"
   # No tier can name a hosted vendor. A hosted id in AIVO_AGENT_MODELS_
   # {DECISION,TEACH,PLAN} refuses to boot in production (NODE_ENV=production)
   # (agent/tiering.py assert_agent_tiers_self_hosted, called from main.py);

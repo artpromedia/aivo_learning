@@ -219,11 +219,11 @@ export function requireStepUp(scope: StepUpScope) {
  * Flag-gated exactly like requireStepUp: while `ADMIN_ENTERPRISE.STEP_UP_AUTH` is off it preserves
  * the prior header-presence behaviour so enforcement can roll out behind the flag.
  */
-export function impersonationStepUpVerifier(scope: StepUpScope = "user:impersonate") {
+export function impersonationStepUpVerifier(scope: StepUpScope = "user:impersonate", requireEnforced = false) {
   return async function verifyImpersonationStepUp(req: {
     headers?: Record<string, unknown>;
   }): Promise<string | null> {
-    if (!loadAdminEnterpriseFlags().STEP_UP_AUTH) {
+    if (!requireEnforced && !loadAdminEnterpriseFlags().STEP_UP_AUTH) {
       const t = req.headers?.["x-step-up-token"];
       return typeof t === "string" && t.length > 0 ? null : "STEP_UP_REQUIRED";
     }

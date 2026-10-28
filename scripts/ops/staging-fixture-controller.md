@@ -226,7 +226,10 @@ the namespace, never counted against the exact roster, reaped by the
 (`roster.transient-bounded`). `canonical.legacyDebris` separately declares
 pre-namespace per-run names and retired marker-first canon names such as
 `E2E Alpha`; only those explicitly declared legacy names are reaped by the
-roster holder, while every other non-E2E learner remains preserved.
+roster holder, while every other non-E2E learner remains preserved. If the
+server refuses removal of an in-namespace transient and the remaining count
+stays within the bound, the postcondition is reported as a non-blocking
+warning until an authorized cleanup can remove it.
 
 **Bounded therapist caseload** (P06 review). `canonical.therapistCaseload`
 bounds the E2E therapist's client list (nightly 35815707186: 14 "E2E Alpha"

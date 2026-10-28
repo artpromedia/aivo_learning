@@ -312,7 +312,8 @@ export interface PromptCardProps {
   largeText?: boolean;
   /** readAloudAuto render flag → "Auto read-aloud on" badge (web parity). */
   autoRead?: boolean;
-  onReadAloud: () => void;
+  /** Absent when the task forbids read-aloud: no control is shown. */
+  onReadAloud?: () => void;
 }
 
 /**
@@ -333,6 +334,7 @@ export function PromptCard({ tutor, stageKey, text, largeText, autoRead, onReadA
           </Text>
           <Text style={[w.promptHeading, largeText && w.promptHeadingLarge]}>{text}</Text>
         </View>
+        {onReadAloud ? (
         <ScanTarget onActivate={onReadAloud} label={t("a11y.readQuestionAloud")} radius={22}>
           <Pressable
             onPress={onReadAloud}
@@ -344,6 +346,7 @@ export function PromptCard({ tutor, stageKey, text, largeText, autoRead, onReadA
             <Text style={{ fontSize: 16 }} accessibilityElementsHidden>🔊</Text>
           </Pressable>
         </ScanTarget>
+        ) : null}
       </View>
       {autoRead ? (
         <View style={[w.autoReadBadge, { backgroundColor: tutor.tint }]}>
@@ -393,7 +396,8 @@ export interface SupportSheetProps {
   supportPending: LessonSessionView["supportPending"];
   supportNotice: LessonSessionView["supportNotice"];
   onClose: () => void;
-  onReadAloud: () => void;
+  /** Absent when the task forbids read-aloud: the sheet offers no read-aloud. */
+  onReadAloud?: () => void;
   onAnotherWay: () => void;
   /** The REAL server hint ladder (the shared hook's stuck()). */
   onHint: () => void;
@@ -403,7 +407,8 @@ export interface SupportSheetProps {
   onAskTutor: () => void;
   onBreak: () => void;
   /** Replays THIS step's prompt (and read-aloud script) via the speak seam. */
-  onRepeat: () => void;
+  /** Absent when the task forbids read-aloud: "say it again" replays the prompt aloud. */
+  onRepeat?: () => void;
   /** Opens the in-lesson response-method sheet (board 2c). Never leaves the lesson. */
   onAacInput: () => void;
   onSaveExit: () => void;
@@ -468,13 +473,13 @@ export function SupportSheet({
   }, [presentation.mode]);
 
   const items: SupportItem[] = [
-    { id: "read_aloud", emoji: "🔊", label: t("readAloud"), sub: t("readAloudSub"), onPress: onReadAloud },
+    ...(onReadAloud ? [{ id: "read_aloud" as const, emoji: "🔊", label: t("readAloud"), sub: t("readAloudSub"), onPress: onReadAloud }] : []),
     { id: "show_differently", emoji: "🔁", label: t("showDifferently"), sub: t("showDifferentlySub"), onPress: onAnotherWay },
     { id: "hint", emoji: "💡", label: t("hint"), sub: t("hintSub"), onPress: onHint },
     { id: "scratchpad", emoji: "✏️", label: t("scratchpad"), sub: t("scratchpadSub"), onPress: onScratchpad },
     { id: "ask_tutor", emoji: "💬", label: t("askTutor", { tutor: tutor.name }), sub: t("askTutorSub"), onPress: onAskTutor },
     { id: "break", emoji: "🫧", label: t("takeBreak"), sub: t("takeBreakSub"), onPress: onBreak },
-    { id: "repeat", emoji: "🔂", label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat },
+    ...(onRepeat ? [{ id: "repeat" as const, emoji: "🔂", label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat }] : []),
     { id: "aac_input", emoji: "🅰️", label: t("aacInput"), sub: t("aacInputSub"), onPress: onAacInput },
     { id: "save_exit", emoji: "💾", label: t("saveExit"), sub: t("saveExitSub"), onPress: onSaveExit },
   ];

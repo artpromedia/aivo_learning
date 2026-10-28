@@ -26,6 +26,7 @@ import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { getAdaptiveOnboardingProjection } from "@/lib/api/onboarding-projection";
 import type { OnboardingStage } from "@/lib/api/onboarding-projection";
 import { useTranslations } from "@mobile/i18n";
+import { districtChoiceOf, normalizeCountry, normalizeUsZip, type DistrictChoice } from "@/lib/onboarding/zip";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { api, useResult } from "@mobile/shared";
 import type { BrainProfile } from "@mobile/shared";
@@ -61,6 +62,17 @@ type Phase = "addLearner" | "plan" | "assessment" | "contributors" | "officialRe
  */
 export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: { onDone: () => void; onCancel: () => void; initialLearnerId?: string; initialName?: string }) {
   const t = useTranslations("mobile.pages.onboarding");
+  // FX10 (web parity): the ZIP sets the curriculum; outside the US, the country.
+  const tz = useTranslations("onboarding.addLearner");
+  const [zip, setZip] = React.useState("");
+  const [outsideUs, setOutsideUs] = React.useState(false);
+  const [country, setCountry] = React.useState("");
+  const [choice, setChoice] = React.useState<DistrictChoice>({ kind: "none" });
+  const [picked, setPicked] = React.useState<string | null>(null);
+  const [districtErr, setDistrictErr] = React.useState(false);
+  const zip5 = normalizeUsZip(zip);
+  const countryCode = normalizeCountry(country);
+  const placeOk = outsideUs ? countryCode !== null : zip5 !== null;
   // The signed-in guardian is the respondent — their session role is what the
   // assessment submission's `relationship` is attributed to.
   const { role } = useApp();
@@ -173,10 +185,25 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   );
 
   const createLearner = async () => {
-    if (!name.trim() || busy) return;
+    if (!name.trim() || !placeOk || busy) return;
     setBusy(true);
     setErr(false);
-    const res = await api.createLearner({ firstName: name.trim(), grade: grade ?? undefined, iep: iep ?? undefined });
+    const res = await api.createLearner({
+      firstName: name.trim(),
+      grade: grade ?? undefined,
+      iep: iep ?? undefined,
+      ...(outsideUs && countryCode ? { country: countryCode } : zip5 ? { zipCode: zip5, country: "US" } : {}),
+    });
+    if (res.status === "success" && res.data && !outsideUs && zip5) {
+      const next = districtChoiceOf((await api.resolveAffiliation({ country: "US", postalCode: zip5, ...(grade ? { gradeLevel: grade } : {}) })).data);
+      if (next.kind !== "none") {
+        setBusy(false);
+        setLearnerId(res.data.id);
+        setChoice(next);
+        setPicked(next.kind === "confirm" ? next.candidate.districtId : null);
+        return;
+      }
+    }
     setBusy(false);
     // Next: Choose-plan. School & curriculum is NOT asked here anymore — the
     // assessment's education-context step is the single initial capture
@@ -300,6 +327,43 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Pressable onPress={onCancel} testID="onboarding-maybe-later"><Text style={s.later}>{t("maybeLater")}</Text></Pressable>
       </View>
       <StationBar phase={phase} stages={stationStages} />
+      {choice.kind !== "none" ? (
+        <View style={s.card} testID="onboarding-district">
+          <Text style={s.title}>{choice.kind === "pick" ? tz("districtTitle", { name: name.trim() }) : tz("confirmTitle", { name: name.trim() })}</Text>
+          <Text style={s.sub}>{choice.kind === "pick" ? tz("districtBody", { name: name.trim() }) : tz("confirmBody")}</Text>
+          <View accessibilityRole="radiogroup">
+            {(choice.kind === "pick" ? choice.candidates : [choice.candidate]).map((c) => (
+              <Chip key={c.districtId} label={c.region ? `${c.districtName} · ${c.region}` : c.districtName} active={picked === c.districtId} onPress={() => setPicked(c.districtId)} />
+            ))}
+          </View>
+          {districtErr ? <Text style={s.error}>{tz("districtError")}</Text> : null}
+          <Cta
+            label={busy ? tz("districtSaving") : choice.kind === "pick" ? tz("districtSave") : tz("confirmYes")}
+            disabled={!picked || busy || !learnerId}
+            onPress={async () => {
+              const chosen = (choice.kind === "pick" ? choice.candidates : [choice.candidate]).find((c) => c.districtId === picked);
+              if (!chosen || !learnerId) return;
+              setBusy(true);
+              setDistrictErr(false);
+              const current = await api.getAffiliation(learnerId);
+              const saved = await api.confirmAffiliation(learnerId, {
+                schoolingMode: current.data?.affiliation.schoolingMode ?? "in_school",
+                districtId: chosen.districtId,
+                districtName: chosen.districtName,
+                ...(grade ? { gradeLevel: grade } : {}),
+                confirmed: true,
+                evidence: { source: "onboarding_zip", postalCode: zip5, candidates: choice.kind === "pick" ? choice.candidates.length : 1 },
+              });
+              setBusy(false);
+              if (saved.status === "success" && saved.data) advance("plan", learnerId);
+              else setDistrictErr(true);
+            }}
+          />
+          <Pressable testID="district-not-sure" accessibilityRole="button" onPress={() => learnerId && advance("plan", learnerId)} style={{ minHeight: 44, justifyContent: "center" }}>
+            <Text style={s.later}>{tz("districtNotSure")}</Text>
+          </Pressable>
+        </View>
+      ) : (
       <View style={s.card}>
         <View style={s.iconChip}><Icon name="learners" size={18} color={C.primary} /></View>
         <Text style={s.eyebrow}>{t("addLearnerEyebrow")}</Text>
@@ -315,13 +379,26 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Text style={s.label}>{t("iepLabel")}</Text>
         <View style={s.wrap}>{IEPS.map((o) => <Chip key={o.key} label={t(o.key)} active={iep === o.key} onPress={() => setIep(o.key)} />)}</View>
 
+        <Text style={s.label}>{outsideUs ? tz("countryLabel") : tz("zipLabel")}</Text>
+        {outsideUs ? (
+          <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+        ) : (
+          <TextInput testID="onboarding-zip-input" defaultValue="" onChangeText={setZip} maxLength={10} keyboardType="number-pad" autoComplete="postal-code" placeholder={tz("zipPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+        )}
+        {(outsideUs ? country : zip).trim() && !placeOk ? <Text style={s.error}>{outsideUs ? tz("countryInvalid") : tz("zipInvalid")}</Text> : null}
+        <Text style={s.sub}>{tz("zipWhy")}</Text>
+        <Pressable testID="onboarding-outside-us" accessibilityRole="button" onPress={() => { setOutsideUs((v) => !v); setZip(""); setCountry(""); }} style={{ minHeight: 44, justifyContent: "center" }}>
+          <Text style={s.later}>{outsideUs ? tz("useUsZip") : tz("outsideUs")}</Text>
+        </Pressable>
+
         <View style={s.privacy}>
           <Icon name="lock" size={14} color={C.teal} />
           <Text style={s.privacyText}>{t("privacy")}</Text>
         </View>
         {err ? <Text style={s.error}>{t("addError")}</Text> : null}
-        <Cta label={busy ? t("adding") : `${t("continueToPlan")}  →`} disabled={!name.trim() || busy} onPress={createLearner} />
+        <Cta label={busy ? t("adding") : `${t("continueToPlan")}  →`} disabled={!name.trim() || !placeOk || busy} onPress={createLearner} />
       </View>
+      )}
     </KeyboardAwareScrollView>
   );
 }

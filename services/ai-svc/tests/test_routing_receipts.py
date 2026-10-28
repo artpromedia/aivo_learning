@@ -11,7 +11,6 @@ import json
 import logging
 import os
 import uuid
-from types import SimpleNamespace
 
 import pytest
 
@@ -203,23 +202,23 @@ def test_receipt_row_binds_output_to_routing_decision():
 
 
 def test_gateway_emits_receipt_with_full_route(monkeypatch, caplog):
+    # The owned plane's ladder (there is no hosted cascade behind it): the
+    # breaker-skipped head and the deployment that could not serve both stay
+    # on the served receipt's route.
     monkeypatch.delenv("DATABASE_URL", raising=False)
 
-    from ai_svc.services import moderation_client
+    from ai_svc.services import moderation_client, self_hosted_route
 
-    calls = {"n": 0}
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://model-serving.svc")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_MODELS", "aivo-educore,aivo-tutor,aivo-reasoner")
+    first, second, third = self_hosted_route.lesson_generation_model_chain()[:3]
 
-    async def fake_acompletion(**kwargs):
-        calls["n"] += 1
-        if calls["n"] == 1:
-            raise TimeoutError("provider hung")
-        return SimpleNamespace(
-            choices=[SimpleNamespace(message=SimpleNamespace(content="chat reply"))],
-            usage=SimpleNamespace(prompt_tokens=5, completion_tokens=7),
-        )
+    async def fake_plane(model_id, payload, tenant_id=None):
+        if model_id == second:
+            return None  # this deployment could not serve
+        return {"output": {"text": "chat reply"}, "deploymentId": "dep", "stage": "production"}
 
-    first, second, third = llm_gateway.MODEL_PRIORITY[0], llm_gateway.MODEL_PRIORITY[1], llm_gateway.MODEL_PRIORITY[2]
-    monkeypatch.setattr(llm_gateway.litellm, "acompletion", fake_acompletion)
+    monkeypatch.setattr(llm_gateway, "try_self_hosted", fake_plane)
     monkeypatch.setattr(moderation_client, "is_model_disabled", lambda m: m == first)
 
     with caplog.at_level(logging.INFO, logger="ai-svc.routing_receipts"):
@@ -241,8 +240,8 @@ def test_gateway_emits_receipt_with_full_route(monkeypatch, caplog):
     assert line["receipt_id"] == result["receipt_id"]
     assert line["route"] == [
         {"model": first, "outcome": "skipped_breaker"},
-        {"model": second, "outcome": "error", "error": "TimeoutError"},
-        {"model": third, "outcome": "served"},
+        {"model": second, "outcome": "self_hosted_fell_back"},
+        {"model": third, "outcome": "served_self_hosted"},
     ]
     assert line["prompt_version"] == "content-generation/2026-07-04.1"
     assert line["response_sha256"] == sha256_hex("chat reply")

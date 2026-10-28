@@ -18,8 +18,8 @@ describe("pickWhyLessonSentence", () => {
         pickWhyLessonSentence({
           curriculumSource: source,
           curriculumProvenance: { unit: "Fractions on a number line" },
-        }),
-      ).toEqual({ kind: "classPlan", unit: "Fractions on a number line" });
+        }, "target"),
+      ).toEqual({ kind: "classTarget", unit: "Fractions on a number line" });
     }
   });
 

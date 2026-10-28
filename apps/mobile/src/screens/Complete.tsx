@@ -3,20 +3,14 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle } from "react-native-svg";
 import { C, FONT, RADIUS } from "@mobile/theme";
-import { api } from "@mobile/shared";
-import type { XpAwardResult } from "@mobile/shared";
-import { useApp, useSessionUserId } from "@mobile/AppContext";
+import { lastLessonRewards } from "@mobile/lib/lastLessonRewards";
+import { useApp } from "@mobile/AppContext";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useTranslations } from "@mobile/i18n";
 import { Bob } from "@mobile/components/Bob";
 import { Card, GradientButton, HeadingText } from "@mobile/components/ui";
 
 const CLOUD = require("@assets/cloud-coach.png");
-
-// Idempotency guard: award a lesson's XP at most once per learner+tutor within an app session
-// (a per-lessonRun key on the backend is the robust fix).
-const awardedThisSession = new Set<string>();
-const awardedResults = new Map<string, XpAwardResult>();
 
 /** Growth ring (the tablet panel), drawn with an SVG stroke arc. */
 function GrowthRing({ pct }: { pct: number }) {
@@ -42,29 +36,21 @@ function GrowthRing({ pct }: { pct: number }) {
  * totals — a per-lessonRun idempotency key is a follow-up.)
  */
 export function Complete({ tablet }: { tablet?: boolean }) {
-  const { setScreen, stageTutor } = useApp();
+  const { setScreen } = useApp();
   const { theme } = useLearnerProfile();
   const t = useTranslations("mobile.learner.complete");
+  const tp = useTranslations("learner.progress");
   const recap = t.raw<string[]>("recap") || [];
-  const learnerId = useSessionUserId();
-  // Award XP once per lesson completion; guarded so returning to this screen doesn't re-award.
-  const [xp, setXp] = React.useState<XpAwardResult | null>(() => awardedResults.get(`${learnerId}:${stageTutor}`) ?? null);
-  React.useEffect(() => {
-    const key = `${learnerId}:${stageTutor}`;
-    if (awardedThisSession.has(key)) { setXp(awardedResults.get(key) ?? null); return; }
-    awardedThisSession.add(key);
-    api.awardXp(learnerId, "lesson_completed", 12).then((r) => {
-      if (r.status === "success" && r.data) { setXp(r.data); awardedResults.set(key, r.data); }
-    });
-  }, [learnerId, stageTutor]);
-  const stars = xp?.xpAwarded ?? 12;
+  // FX02: rewards are the server's (BX04 echo on the complete response),
+  // never a client award and never a hard-coded number.
+  const [xp] = React.useState(() => lastLessonRewards());
   const level = xp?.level;
   const newBadges = xp?.newBadges ?? [];
-  const ringPct = xp ? Math.min(100, Math.max(8, xp.totalXp % 100)) : 80;
+  const ringPct = xp && xp.xpForNext ? Math.min(100, Math.max(8, Math.round((100 * (xp.totalXp ?? 0)) / Math.max(1, (xp.totalXp ?? 0) + xp.xpForNext)))) : null;
 
   const rewardLine = (
     <Text style={{ fontWeight: "700", fontSize: 15, color: theme.text, marginTop: 8, textAlign: "center" }}>
-      {t("starsEarned", { stars })}{level ? t("levelSuffix", { level }) : ""}
+      {xp ? t("starsEarned", { stars: xp.xpAwarded }) : null}{level ? ` · ${tp("levelNow", { level })}` : ""}
     </Text>
   );
   const badgesLine = newBadges.length ? (
@@ -95,7 +81,7 @@ export function Complete({ tablet }: { tablet?: boolean }) {
         <View style={s.row}>
           <View style={{ flex: 1 }}>{recapCard}</View>
           <LinearGradient colors={[C.primaryWash6, C.primaryWash7]} style={s.ringPanel}>
-            <GrowthRing pct={ringPct} />
+            {ringPct !== null ? <GrowthRing pct={ringPct} /> : null}
             {rewardLine}
             {badgesLine}
             <GradientButton label={`🎁 ${t("seeRewards")}`} onPress={() => setScreen("rewards")} style={{ marginTop: 14, width: "100%" }} />

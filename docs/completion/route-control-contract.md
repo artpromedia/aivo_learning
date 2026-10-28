@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 363 | 276 | 714 |
-| apps/platform-admin | 77 | 14 | 549 |
+| apps/web | 364 | 276 | 719 |
+| apps/platform-admin | 77 | 15 | 549 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 105 (105 registered) | — | 320 |
-| **Repo** | **455 + 105 screens** | **300** | **1653** |
+| apps/mobile | 106 (106 registered) | — | 321 |
+| **Repo** | **456 + 106 screens** | **301** | **1659** |
 
 ## apps/web
 
@@ -172,6 +172,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/exit` | learner | — |
 | `/learner/homework` | learner | getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc)<br>uploadHomework (service → services/tutor-svc) |
 | `/learner/homework/[assignmentId]` | learner | completeHomeworkSession (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomeworkItemProgress (next-local → web-bff)<br>sendHomeworkItemEvent (next-local → web-bff)<br>sendHomeworkMessage (service → services/tutor-svc)<br>startHomeworkSession (service → services/tutor-svc) |
+| `/learner/path/[tutorId]` | learner | getLearnerLevels (service → services/engagement-svc) |
 | `/learner/pin` | learner | — |
 | `/learner/portfolio` | learner | — |
 | `/learner/projects` | learner | — |
@@ -183,7 +184,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/setup` | learner | getLearner (service → services/family-svc) |
 | `/learner/special-needs` | learner | getSlpDetail (next-local → web-bff)<br>getSpecialNeeds (next-local → web-bff)<br>recordSpecialNeeds (next-local → web-bff) |
 | `/learner/stage/[tutorId]` | learner | autosaveScratchPad (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearner (service → services/family-svc)<br>getLearnerActiveFocusSession (next-local → web-bff)<br>getLessonStageSession (service → services/learning-svc)<br>reconcileBrowserFocusSession (next-local → web-bff)<br>requestBrowserFocusRelease (next-local → web-bff)<br>settleBrowserFocusSession (next-local → web-bff)<br>startBrowserFocusSession (next-local → web-bff)<br>submitScratchPad (service → services/learning-svc)<br>tutorTurn (next-local → web-bff) |
-| `/learner/stages` | learner | getLearner (service → services/family-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
+| `/learner/stages` | learner | getLearner (service → services/family-svc)<br>getLearnerLevels (service → services/engagement-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
 | `/learner/stages/[tutorId]` | learner | getLearner (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc) |
 | `/learner/surfaces` | learner | autosaveScratchPad (service → services/learning-svc)<br>captureSurface (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearnerSurfaces (service → services/learning-svc)<br>submitScratchPad (service → services/learning-svc) |
 | `/learner/voice` | learner | — |
@@ -212,7 +213,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/onboarding/brain-review` | parent | approveBrainClone (next-local → web-bff)<br>getBrainProfile (service → services/family-svc)<br>getConsentStatus (next-local → web-bff)<br>grantConsent (next-local → web-bff)<br>sendContextToAivo (service → services/family-svc)<br>submitChangeRequest (service → services/family-svc) |
 | `/onboarding/contributors` | parent | inviteBaselineContributor (next-local → web-bff)<br>listTeamMembers (service → services/family-svc) |
 | `/onboarding/create-pin` | parent | addDeviceLearnerProfile (next-local → web-bff)<br>setLearnerPin (next-local → web-bff) |
-| `/onboarding/learner/new` | parent | createLearner (next-local → web-bff) |
+| `/onboarding/learner/new` | parent | createLearner (next-local → web-bff)<br>resolveAffiliation (service → services/identity-svc) |
 | `/onboarding/learner/school` | parent | confirmAffiliation (service → services/identity-svc)<br>resolveAffiliation (service → services/identity-svc) |
 | `/onboarding/official-record` | parent | createIepIngestion (next-local → web-bff)<br>decideIngestionItem (next-local → web-bff)<br>finalizeIepIngestion (next-local → web-bff)<br>finalizeIepIngestionOfficialRecord (next-local → web-bff) |
 | `/onboarding/pin-gate` | parent | listLearnersForParent (service → services/family-svc)<br>requestPinHelp (service → services/family-svc) |
@@ -250,7 +251,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/learners/[learnerId]/learning-profile` | parent | getLearner (service → services/family-svc) |
 | `/parent/learners/[learnerId]/memories` | parent | — |
 | `/parent/learners/[learnerId]/plan-changes` | parent | — |
-| `/parent/learners/[learnerId]/progress` | parent | getMasteryMap (service → services/family-svc) |
+| `/parent/learners/[learnerId]/progress` | parent | getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc) |
 | `/parent/learners/[learnerId]/readiness` | parent | getBaselineReadiness (service → services/assessment-svc)<br>getBaselineReadinessHistory (next-local → web-bff)<br>getLearner (service → services/family-svc)<br>reinstateBaselineRequirement (service → services/assessment-svc)<br>remindBaselineContributor (next-local → web-bff)<br>replaceBaselineContributor (next-local → web-bff)<br>waiveBaselineRequirement (service → services/assessment-svc) |
 | `/parent/learners/[learnerId]/sessions/[sessionId]` | parent | — |
 | `/parent/learners/[learnerId]/team` | parent | getBaselineReadiness (service → services/assessment-svc)<br>getLearner (service → services/family-svc)<br>getTeamEntitlements (service → services/family-svc)<br>listContributions (service → services/family-svc)<br>listTeamMembers (service → services/family-svc)<br>remindTeamMember (service → services/family-svc)<br>revokeTeamMember (service → services/family-svc)<br>sendInvite (service → services/family-svc)<br>updateBaselineContributorRequirement (next-local → web-bff) |
@@ -263,7 +264,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/privacy/consent` | parent | getConsentStatus (next-local → web-bff)<br>grantConsent (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc)<br>revokeConsent (next-local → web-bff)<br>setAiProcessingConsent (next-local → web-bff) |
 | `/parent/privacy/delete` | parent | cancelAccountDeletionRequest (next-local → web-bff)<br>getAccountDeletionRequest (next-local → web-bff)<br>requestAccountDeletion (next-local → web-bff) |
 | `/parent/privacy/export` | parent | exportLearnerData (next-local → web-bff)<br>listLearnersForParent (service → services/family-svc) |
-| `/parent/progress` | parent | getMasteryMap (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc) |
+| `/parent/progress` | parent | getLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc) |
 | `/parent/reports` | parent | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listLearnersForParent (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listReports (service → services/family-svc)<br>requestReport (next-local → web-bff) |
 | `/parent/resources` | parent | getBrainCloneReadiness (next-local → web-bff)<br>getIEPForLearner (service → services/family-svc)<br>getIepTeam (next-local → web-bff)<br>getLearnerDashboard (service → services/family-svc)<br>getLearnerEntitlements (service → services/billing-svc)<br>getLearnerUsage (service → services/billing-svc)<br>getResourceLibrary (next-local → web-bff)<br>listBrainTasks (service → services/comms-svc)<br>listConversations (service → services/comms-svc)<br>listFindings (service → services/recommendations-svc)<br>listHomework (service → services/tutor-svc)<br>listLearnersForParent (service → services/family-svc)<br>listRecommendations (service → services/family-svc)<br>listSessions (service → services/family-svc)<br>setResourceSaved (next-local → web-bff) |
 | `/parent/resources/[slug]` | parent | — |
@@ -480,6 +481,7 @@ this contract — drift means an unreviewed surface shipped.
 - `/api/health` (GET)
 - `/api/platform/learners/[id]/profile` (GET)
 - `/api/ready` (GET)
+- `/api/support-view/[svc]/[...path]` (GET)
 - `/health` (GET)
 
 ## apps/help-center
@@ -539,7 +541,7 @@ this contract — drift means an unreviewed surface shipped.
 | Classwork | yes | — |
 | ClassworkItem | yes | — |
 | ClerkAuth | yes | — |
-| Complete | yes | awardXp (service → services/engagement-svc) |
+| Complete | yes | — |
 | CorrectionNotice | yes | — |
 | EditLearner | yes | getLearner (service → services/family-svc)<br>updateLearner (service → services/identity-svc) |
 | EntryCheck | yes | — |
@@ -587,6 +589,7 @@ this contract — drift means an unreviewed surface shipped.
 | ParentReports | yes | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listReports (service → services/family-svc)<br>requestReport (next-local → web-bff) |
 | ParentSessions | yes | getIEPForLearner (service → services/family-svc)<br>getMasteryMap (service → services/family-svc)<br>getNotificationPreferences (service → services/comms-svc)<br>listHomework (service → services/tutor-svc)<br>listLessonRuns (service → services/family-svc)<br>listReports (service → services/family-svc)<br>listSessions (service → services/family-svc) |
 | ParentSupportRequests | yes | — |
+| Path | yes | getLearnerLevels (service → services/engagement-svc) |
 | PinGate | yes | — |
 | Play | yes | getEngagementState (service → services/engagement-svc)<br>getLeaderboard (service → services/engagement-svc)<br>listChallenges (service → services/engagement-svc)<br>listQuestProgress (service → services/engagement-svc)<br>listQuestWorlds (service → services/engagement-svc)<br>listShopItems (service → services/engagement-svc)<br>purchaseShopItem (service → services/engagement-svc) |
 | Privacy | yes | exportLearnerData (next-local → web-bff)<br>grantConsent (next-local → web-bff)<br>listAccountSessions (service → services/identity-svc)<br>listLearnersForParent (service → services/family-svc)<br>revokeConsent (next-local → web-bff)<br>setAiProcessingConsent (next-local → web-bff) |
@@ -621,6 +624,6 @@ this contract — drift means an unreviewed surface shipped.
 | TherapistSessions | yes | listSessionNotes (service → services/family-svc)<br>listTherapySessions (service → services/family-svc)<br>saveSessionNote (service → services/family-svc) |
 | TutorPreview | yes | getLearner (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc) |
 | TutorStage | yes | getLearner (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
-| Tutors | yes | getLearner (service → services/family-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
+| Tutors | yes | getLearner (service → services/family-svc)<br>getLearnerLevels (service → services/engagement-svc)<br>getLearnerUsage (service → services/billing-svc)<br>listLessonRuns (service → services/family-svc)<br>listTutorsForLearner (service → services/tutor-svc) |
 | WebHandoff | yes | — |
 | WelcomeAccept | yes | — |

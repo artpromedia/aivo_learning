@@ -1,9 +1,10 @@
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 
 const SKIP = !process.env.DATABASE_URL;
 
 let cached: Awaited<ReturnType<typeof buildSetup>> | null = null;
+after(async () => { if (cached) { await cached.app.close(); await (cached.db as any).$client?.end?.(); } });
 
 async function buildSetup() {
   const Fastify = (await import("fastify")).default;
@@ -64,7 +65,7 @@ async function createLearner(app: any, parentToken: string) {
   const res = await app.inject({
     method: "POST",
     url: "/api/users/learners",
-    headers: { authorization: `Bearer ${parentToken}` },
+    headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${parentToken}` },
     payload: { name: "Curriculum Learner", pin: "1234" },
   });
   assert.equal(res.statusCode, 200, res.body);
@@ -222,7 +223,7 @@ test("unresolvable jurisdiction: learner created but flagged for manual review",
   const res = await app.inject({
     method: "POST",
     url: "/api/users/learners",
-    headers: { authorization: `Bearer ${parentToken}` },
+    headers: { "idempotency-key": globalThis.crypto.randomUUID(), authorization: `Bearer ${parentToken}` },
     payload: { name: "Pending Learner", pin: "1234", country: "ZZ" },
   });
   assert.equal(res.statusCode, 200, res.body);

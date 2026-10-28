@@ -88,7 +88,8 @@ export interface SupportTrayProps {
   hintsTotal: number;
   supportPending: LessonSessionView["supportPending"];
   supportNotice: LessonSessionView["supportNotice"];
-  onReadAloud: () => void;
+  /** Absent when the task forbids read-aloud: the tray offers no read-aloud. */
+  onReadAloud?: () => void;
   onAnotherWay: () => void;
   onHint: () => void;
   /**
@@ -99,7 +100,8 @@ export interface SupportTrayProps {
   onAskTutor: () => void;
   onBreak: () => void;
   /** Replays the current step prompt and its read-aloud script. */
-  onRepeat: () => void;
+  /** Absent when the task forbids read-aloud: "say it again" replays the prompt aloud. */
+  onRepeat?: () => void;
   /** Opens the in-lesson response-method sheet. Never leaves the lesson. */
   onAacInput: () => void;
   onSaveExit: () => void;
@@ -188,13 +190,13 @@ export function SupportTray({
   }, [open, presentation.mode]);
 
   const items: TrayItem[] = [
-    { id: "read_aloud", emoji: "🔊", label: t("readAloud"), sub: t("readAloudSub"), onPress: onReadAloud },
+    ...(onReadAloud ? [{ id: "read_aloud" as const, emoji: "🔊", label: t("readAloud"), sub: t("readAloudSub"), onPress: onReadAloud }] : []),
     { id: "show_differently", emoji: "🔁", label: t("showDifferently"), sub: t("showDifferentlySub"), onPress: onAnotherWay },
     { id: "hint", emoji: "💡", label: t("hint"), sub: t("hintSub"), onPress: onHint },
     { id: "scratchpad", emoji: "✏️", label: t("scratchpad"), sub: t("scratchpadSub"), onPress: onScratchpad },
     { id: "ask_tutor", emoji: "💬", label: t("askTutor", { tutor: tutor.name }), sub: t("askTutorSub"), onPress: onAskTutor },
     { id: "break", emoji: "🫧", label: t("takeBreak"), sub: t("takeBreakSub"), onPress: onBreak },
-    { id: "repeat", emoji: "🔂", label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat },
+    ...(onRepeat ? [{ id: "repeat" as const, emoji: "🔂", label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat }] : []),
     { id: "aac_input", emoji: "🅰️", label: t("aacInput"), sub: t("aacInputSub"), onPress: onAacInput },
     { id: "save_exit", emoji: "💾", label: t("saveExit"), sub: t("saveExitSub"), onPress: onSaveExit },
   ];

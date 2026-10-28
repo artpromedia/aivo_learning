@@ -50,7 +50,7 @@ export function LearnerBaseline({ tablet }: { tablet?: boolean }) {
     <View style={tablet ? s.padWrap : undefined} testID="learner-baseline-root">
       <BackToHome />
       {/* Finishing lands on the tutor shelf, matching web's /learner/stages. */}
-      <Baseline learnerId={learnerId} name={who} onComplete={() => setScreen("tutors")} />
+      <Baseline learnerId={learnerId} name={who} audience="learner" onComplete={() => setScreen("tutors")} />
     </View>
   );
 }

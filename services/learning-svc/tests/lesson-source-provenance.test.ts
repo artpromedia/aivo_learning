@@ -731,33 +731,67 @@ test("retired scripts never serve again (status flip or retired_at stamp)", { sk
   assert.equal(await store.loadActive(cell), null, "status=retired row must not serve");
 });
 
-test("outbox drain routes jetstream: audiences to the realtime bus", { skip: SKIP }, async () => {
+test("outbox drain requires a persisted JetStream ack for jetstream: audiences", { skip: SKIP }, async () => {
   const { deliverLearningOutboxRow } = await import("../src/services/mastery-signal-emitter.js");
-  const { getRealtimeBus } = await import("../src/realtime/bus.js");
-  const bus = await getRealtimeBus();
-  const received: unknown[] = [];
-  const off = await bus.subscribe("lesson.source_served", (p) => received.push(p));
+  const row = {
+    id: "row-1",
+    tenantId: "00000000-0000-0000-0000-000000000001",
+    learnerId: "00000000-0000-0000-0000-000000000002",
+    eventType: "lesson.source_served",
+    payload: { sourceMode: "generated", sessionId: "s-1" },
+    audience: "jetstream:lesson.source_served",
+    targetPath: null,
+    correlationId: null,
+    causationId: null,
+    idempotencyKey: "lesson-source-served:s-1",
+    attempts: 0,
+  };
+  // Without a configured durable broker the row is NOT silently fanned out to
+  // the realtime bus: the delivery fails honestly and stays retryable in the
+  // outbox (ADR 0014 Decision 6 — a realtime fan-out is not durable delivery).
+  const prev = process.env.NATS_URL;
+  delete process.env.NATS_URL;
   try {
-    const result = await deliverLearningOutboxRow({
-      id: "row-1",
-      tenantId: "00000000-0000-0000-0000-000000000001",
-      learnerId: "00000000-0000-0000-0000-000000000002",
-      eventType: "lesson.source_served",
-      payload: { sourceMode: "generated", sessionId: "s-1" },
-      audience: "jetstream:lesson.source_served",
-      targetPath: null,
-      correlationId: null,
-      causationId: null,
-      idempotencyKey: "lesson-source-served:s-1",
-      attempts: 0,
-    });
-    assert.deepEqual(result, { ok: true });
-    assert.equal(received.length, 1);
-    const msg = received[0] as any;
-    assert.equal(msg.type, "lesson.source_served");
-    assert.equal(msg.payload.sourceMode, "generated");
-    assert.equal(msg.idempotencyKey, "lesson-source-served:s-1");
+    const result = await deliverLearningOutboxRow(row);
+    assert.deepEqual(result, { ok: false, error: "durable_event_broker_unconfigured", retryable: true });
   } finally {
-    off();
+    if (prev !== undefined) process.env.NATS_URL = prev;
+  }
+});
+
+test("publishDurableEvent demands a JetStream PubAck bound to the row's idempotency key", { skip: SKIP }, async () => {
+  const { publishDurableEvent } = await import("../src/services/durable-events.js");
+  const prev = process.env.NATS_URL;
+  process.env.NATS_URL = "nats://broker.test:4222";
+  const published: Array<{ subject: string; msgID?: string; body: unknown }> = [];
+  const fakeConnect = (ack: { stream?: string; seq?: number }) =>
+    (async () => ({
+      jetstream: () => ({
+        publish: async (subject: string, data: Uint8Array, opts?: { msgID?: string }) => {
+          published.push({ subject, msgID: opts?.msgID, body: JSON.parse(new TextDecoder().decode(data)) });
+          return ack;
+        },
+      }),
+      close: async () => {},
+    })) as unknown as typeof import("nats").connect;
+  try {
+    await publishDurableEvent(
+      "lesson.source_served",
+      { type: "lesson.source_served", payload: { sourceMode: "generated" } },
+      "lesson-source-served:s-1",
+      fakeConnect({ stream: "LEARNING", seq: 7 }),
+    );
+    assert.equal(published.length, 1);
+    assert.equal(published[0]!.subject, "lesson.source_served");
+    assert.equal(published[0]!.msgID, "lesson-source-served:s-1");
+    assert.equal((published[0]!.body as { type?: string }).type, "lesson.source_served");
+    // A publish the broker did not durably acknowledge is a FAILED delivery.
+    await assert.rejects(
+      publishDurableEvent("lesson.source_served", {}, "k-2", fakeConnect({})),
+      /durable_event_ack_invalid/,
+    );
+  } finally {
+    if (prev === undefined) delete process.env.NATS_URL;
+    else process.env.NATS_URL = prev;
   }
 });

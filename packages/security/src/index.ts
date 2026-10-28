@@ -1,3 +1,4 @@
+import { verifySupportRead, type SupportReadRequest } from "./support-read.js";
 import * as jose from "jose";
 import * as fs from "fs";
 import * as path from "path";
@@ -402,6 +403,7 @@ export interface VerifyJWTOpts {
    *   policy is skipped (signature/issuer checks still apply).
    */
   tokenUse?: "access" | "exchange";
+  impersonationRequest?: SupportReadRequest;
 }
 
 export async function verifyJWT<T = JWTPayload>(
@@ -414,6 +416,14 @@ export async function verifyJWT<T = JWTPayload>(
   });
   if ((opts.tokenUse ?? "access") === "access") {
     const p = payload as Record<string, unknown>;
+    // Production support reads require explicit request context and a live,
+    // durable identity decision. Unintegrated callers remain denied.
+    if (p.imp === true && [process.env.NODE_ENV, process.env.ENV].some(v => v === "production" || v === "staging")) {
+      await verifySupportRead(token, opts.impersonationRequest);
+    }
+    if (p.imp === true && (typeof p.imp_exp !== "number" || p.imp_exp <= Date.now() / 1000 || typeof p.act !== "string" || typeof p.imp_sid !== "string")) {
+      throw new Error("Impersonation session expired or incomplete");
+    }
     if (p.purpose !== undefined) {
       throw new Error(
         `verifyJWT: token with purpose "${String(p.purpose)}" is not an access token`,
@@ -511,3 +521,6 @@ export {
   type BootEnvKind,
   type AssertBootEnvOptions,
 } from "./boot-env.js";
+
+export { supportReadRequestAllowed, SupportReadUnavailable } from "./support-read.js";
+export type { SupportReadRequest } from "./support-read.js";

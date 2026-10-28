@@ -128,3 +128,23 @@ export * from "./presentation/safeUnknown.js";
 // ChoiceGrid already carries switch-scan support wired to the real AAC
 // provider; a package-level duplicate would either re-implement lesson-phase
 // semantics or pretend a thin button grid is that component.
+
+// Shared level vocabulary (FX03): one mapping from level facts to copy keys.
+export { LevelLabel } from "./LevelLabel.js";
+export type { LevelLabelProps } from "./LevelLabel.js";
+export {
+  describeLevel,
+  levelBandIndex,
+  normalizeLevelBand,
+  normalizePlacementStatus,
+  MASTERY_LEVELS,
+} from "./levelVocabulary.js";
+export type {
+  LevelAudience,
+  LevelConfidence,
+  LevelCopy,
+  LevelDescription,
+  LevelFacts,
+  LevelPlacementStatus,
+  MasteryLevel,
+} from "./levelVocabulary.js";

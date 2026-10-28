@@ -12,6 +12,7 @@ export interface Actor {
   /** Stable login-session id (ninth red-team round) — forwarded to
    *  identity-svc step-up verify-internal as callerSid. */
   authSessionId: string | null;
+  authRole?: string | null;
 }
 
 export function actorOf(request: FastifyRequest): Actor {
@@ -21,6 +22,7 @@ export function actorOf(request: FastifyRequest): Actor {
     actorRole: ctx?.actorRole ?? null,
     tenantId: ctx?.tenant?.tenantId ?? null,
     authSessionId: ctx?.authSessionId ?? null,
+    authRole: ctx?.authRole ?? null,
   };
 }
 
@@ -38,7 +40,10 @@ export const isSchoolAdmin = (a: Actor) => a.actorRole === "school_admin";
  * policy rewrites are wildcard-scope by nature; DSAR erasure separately
  * verifies a fresh `data:erase` step-up grant per operator regardless.
  */
-export function requirePlatformAdmin(request: FastifyRequest, reply: FastifyReply): Actor | null {
+export function requirePlatformAdmin(
+  request: FastifyRequest,
+  reply: FastifyReply,
+): Actor | null {
   const a = actorOf(request);
   if (!isPlatformAdmin(a)) {
     reply.code(403).send({ error: "platform_admin required" });
@@ -48,7 +53,10 @@ export function requirePlatformAdmin(request: FastifyRequest, reply: FastifyRepl
 }
 
 /** Process DSARs: platform (any) or district_admin (own district). */
-export function requireDsarProcessor(request: FastifyRequest, reply: FastifyReply): Actor | null {
+export function requireDsarProcessor(
+  request: FastifyRequest,
+  reply: FastifyReply,
+): Actor | null {
   const a = actorOf(request);
   if (isPlatformAdmin(a) || isDistrictAdmin(a)) return a;
   reply.code(403).send({ error: "platform_admin or district_admin required" });

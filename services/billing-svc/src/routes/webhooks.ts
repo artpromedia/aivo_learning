@@ -1,3 +1,4 @@
+import { reconcileBillingAdjustment } from "../lib/adjustment-policy.js";
 import { FastifyInstance } from "fastify";
 import Stripe from "stripe";
 import { eq, and } from "drizzle-orm";
@@ -279,7 +280,7 @@ function eventCreatedDate(event: Stripe.Event): Date {
   return new Date(event.created * 1000);
 }
 
-export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any) {
+export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any, reconcileAdjustment = reconcileBillingAdjustment) {
   const eventCreated = eventCreatedDate(event);
   switch (event.type) {
     case "checkout.session.completed":
@@ -360,6 +361,14 @@ export async function dispatchStripeEvent(db: any, event: Stripe.Event, log: any
       // the add-on entitlement. Plan charges are unaffected (plan refunds
       // remain an operator workflow via admin-subscriptions).
       await handleChargeRefunded(db, event.data.object as Stripe.Charge, log, eventCreated);
+      await reconcileAdjustment(db, event);
+      return;
+    case "charge.dispute.created":
+    case "charge.dispute.updated":
+    case "charge.dispute.closed":
+    case "charge.dispute.funds_withdrawn":
+    case "charge.dispute.funds_reinstated":
+      await reconcileAdjustment(db, event);
       return;
     case "payment_method.attached":
       await handlePaymentMethodAttached(db, event.data.object as Stripe.PaymentMethod, log);
@@ -1433,6 +1442,7 @@ async function handleChargeRefunded(
   log: any,
   eventCreated: Date,
 ) {
+  if (!Number.isSafeInteger(charge.amount) || charge.amount <= 0 || charge.amount_refunded !== charge.amount) return;
   const invoiceId =
     typeof charge.invoice === "string" ? charge.invoice : (charge.invoice?.id ?? null);
   if (!invoiceId) return;

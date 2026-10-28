@@ -88,6 +88,7 @@ module.exports = function babelConfig(api) {
             "@aivo/learner-ui/presentation/safeUnknown":
               "../../packages/learner-ui/src/presentation/safeUnknown",
             "@aivo/learner-ui/presentation": "../../packages/learner-ui/src/presentation/safeUnknown",
+            "@aivo/learner-ui/level-vocabulary": "../../packages/learner-ui/src/levelVocabulary",
           },
           extensions: [".ts", ".tsx", ".js", ".jsx", ".json", ".png", ".jpg"],
         },

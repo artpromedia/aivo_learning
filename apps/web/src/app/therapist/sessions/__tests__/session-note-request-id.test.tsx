@@ -64,9 +64,18 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/components/primitives/Toast", () => ({ useToast: () => ({ toast: h.toast }) }));
 vi.mock("@/components/therapist/TherapistScope", () => {
-  const scope = { activeLearnerId: null, nameFor: () => null };
+  const scope = {
+    status: "ready",
+    learners: [{ id: "l-1", name: "Ari" }],
+    contexts: [],
+    activeContextIdx: 0,
+    setActiveContextIdx: () => {},
+    activeLearnerId: null,
+    nameFor: () => null,
+  };
   return {
     useTherapistScope: () => scope,
+    useTherapistExactRouteOverride: () => ({ unpinned: false, clearExactRoute: () => {} }),
     useRequestedTherapistLearner: () => ({
       scope,
       selectionLoading: false,

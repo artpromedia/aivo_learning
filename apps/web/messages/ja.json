@@ -18,39 +18,39 @@
     ]
   },
   "d1Routes": {
-      "caregiverScope": {
-        "activeLearner": "アクティブな学習者",
-        "allLearners": "すべての学習者"
-      },
-      "submission": {
-        "alreadyGraded": "この提出物は採点済みです。",
-        "editToRetry": "新しいレビュー要求を開始するには、いずれかの点数を変更してください。",
-        "gradedElsewhere": "別のレビュアーがこの提出物を完了しました。現在の記録を再読み込みしました。",
-        "idempotencyConflict": "この要求キーは別のレビューに使用済みです。点数を変更して新しい要求を開始してください。",
-        "pointsForResponse": "回答 {number} の点数",
-        "questionSetChanged": "クイズの問題が変更されました。この提出物には人による確認が必要です。点数は保存されていません。",
-        "questionSource": "以下の問題は、この提出物に保存された問題です。",
-        "savedRefreshFailed": "保存されましたが、更新に失敗しました。再試行して、保存された採点の現在の状態を確認してください。",
-        "refreshRequired": "記録のバージョンが変更されました。更新された記録を確認してから、明示的に再試行してください。",
-        "response": "学習者の回答",
-        "accessDenied": "この提出物にアクセスする権限がありません",
-        "backToQueue": "レビューキューに戻る"
-      },
-      "iepInput": {
-        "expired": "このリクエストは期限切れです。",
-        "learner": "学習者：{learner}",
-        "prompt": "この学習者のIEPについてご意見をお寄せください。",
-        "savedNotComplete": "入力は保存されましたが、このリクエストをまだ完了できませんでした。タスクに残っています。",
-        "title": "IEPへの意見を入力" ,
-        "checkStatus": "ステータスを確認",
-        "withdrawn": "このリクエストは取り下げられました。",
-        "accessDenied": "このリクエストにアクセスする権限がありません",
-        "backToTherapist": "セラピストのホームに戻る"
-      },
-      "teacherAccess": {
-        "body": "学習者 {learner}、権限 {grant} の教師アクセスを利用できません。",
-        "recovery": "生徒一覧に戻る"
-      }
+    "caregiverScope": {
+      "activeLearner": "アクティブな学習者",
+      "allLearners": "すべての学習者"
+    },
+    "submission": {
+      "alreadyGraded": "この提出物は採点済みです。",
+      "editToRetry": "新しいレビュー要求を開始するには、いずれかの点数を変更してください。",
+      "gradedElsewhere": "別のレビュアーがこの提出物を完了しました。現在の記録を再読み込みしました。",
+      "idempotencyConflict": "この要求キーは別のレビューに使用済みです。点数を変更して新しい要求を開始してください。",
+      "pointsForResponse": "回答 {number} の点数",
+      "questionSetChanged": "クイズの問題が変更されました。この提出物には人による確認が必要です。点数は保存されていません。",
+      "questionSource": "以下の問題は、この提出物に保存された問題です。",
+      "savedRefreshFailed": "保存されましたが、更新に失敗しました。再試行して、保存された採点の現在の状態を確認してください。",
+      "refreshRequired": "記録のバージョンが変更されました。更新された記録を確認してから、明示的に再試行してください。",
+      "response": "学習者の回答",
+      "accessDenied": "この提出物にアクセスする権限がありません",
+      "backToQueue": "レビューキューに戻る"
+    },
+    "iepInput": {
+      "expired": "このリクエストは期限切れです。",
+      "learner": "学習者：{learner}",
+      "prompt": "この学習者のIEPについてご意見をお寄せください。",
+      "savedNotComplete": "入力は保存されましたが、このリクエストをまだ完了できませんでした。タスクに残っています。",
+      "title": "IEPへの意見を入力",
+      "checkStatus": "ステータスを確認",
+      "withdrawn": "このリクエストは取り下げられました。",
+      "accessDenied": "このリクエストにアクセスする権限がありません",
+      "backToTherapist": "セラピストのホームに戻る"
+    },
+    "teacherAccess": {
+      "body": "学習者 {learner}、権限 {grant} の教師アクセスを利用できません。",
+      "recovery": "生徒一覧に戻る"
+    }
   },
   "common": {
     "appName": "AIVO Learning",
@@ -73,13 +73,13 @@
       "view": "表示",
       "manage": "管理",
       "tryAgain": "もう一度試す",
-      "retrying": "再試行中…",
       "getHelp": "ヘルプを見る",
       "signOut": "サインアウト",
       "saveAndExit": "保存して終了",
       "backToDashboard": "ダッシュボードに戻る",
       "prev": "前へ",
-      "close": "閉じる"
+      "close": "閉じる",
+      "retrying": "再試行中…"
     },
     "states": {
       "loading": "読み込み中…",
@@ -132,10 +132,10 @@
       "rights": "© {year} AIVO Learning. すべての子どもにパーソナライズされた冒険を。"
     },
     "mastery": {
-      "advanced": "上級",
-      "building": "育成中",
+      "advanced": "習得、さらに先へ",
+      "building": "練習中",
       "new": "始めたばかり",
-      "on_grade": "学年相当"
+      "on_grade": "習得"
     },
     "validation": {
       "email": "有効なメールアドレスを入力してください",
@@ -949,6 +949,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "ここからスタート",
+      "parentTitle": "{name}さんのスタート地点",
+      "learnerBody": "どのチューターもきみのレベルから始めるよ。ここに成績はなかったよ。",
+      "parentBody": "ディスカバリーでわかった各チューターのスタートレベルです。レッスンは引き続き{name}さんの学年をめざします。",
+      "placed": "{tutor}は{level}からスタートするよ",
+      "finding": "{tutor}が最初のレッスンできみのレベルを見つけるよ",
+      "observation": "{tutor}は教えてくれたことからスタートするよ",
+      "parentPlaced": "{tutor}は{level}からスタート",
+      "parentFinding": "{tutor}が最初のレッスンでスタートレベルを見つけます",
+      "parentObservation": "{tutor}は共有された内容からスタートします",
+      "workingToward": "{target}年生をめざして",
+      "cta": "つづける",
+      "loading": "スタートレベルを読み込み中…",
+      "unavailable": "いまはスタートレベルを読み込めません。保存されているので、あとで学習プロフィールで確認できます。",
+      "sectionTitle": "スタートレベル"
+    },
     "steps": {
       "aboutYou": "あなたについて",
       "addLearner": "学習者を追加",
@@ -977,6 +994,24 @@
       },
       "iepQuestion": "お子さまには IEP または 504 プランがありますか？",
       "iepHelp": "任意です——あとでアップロードできます。適切なサポートを適用するためにのみ使用します。",
+      "zipLabel": "郵便番号（ZIP）",
+      "zipPlaceholder": "例：94110",
+      "zipWhy": "近くの学校で教えている内容にレッスンを合わせるためです",
+      "zipInvalid": "5桁の米国郵便番号を入力してください",
+      "outsideUs": "米国外に住んでいます",
+      "useUsZip": "米国の郵便番号を使う",
+      "countryLabel": "国",
+      "countryPlaceholder": "2文字のコード（例：JP）",
+      "countryInvalid": "国の2文字コードを入力してください",
+      "districtTitle": "{name}さんはどの学区ですか？",
+      "districtBody": "この郵便番号には複数の学区があります。{name}さんの学校がある学区を選んでください。",
+      "confirmTitle": "これは{name}さんの学区ですか？",
+      "confirmBody": "郵便番号からこの学区を見つけました。",
+      "confirmYes": "はい、合っています",
+      "districtSave": "この学区にする",
+      "districtSaving": "保存中…",
+      "districtNotSure": "わからないので後で決める",
+      "districtError": "学区を保存できませんでした。あとでカリキュラムハブで設定できます。",
       "iep": {
         "yes": "はい",
         "no": "いいえ",
@@ -992,7 +1027,19 @@
       "creating": "追加中…",
       "choosePlan": "プランを選ぶ",
       "limitReached": "このアカウントの契約シート数が上限に達したため、{name}さんを追加できませんでした。シートは学校・学区の契約によるものです — 学習者1人につき1シートです。",
-      "limitUpgradeCta": "シートを追加するには、学校・学区の管理者にお問い合わせください"
+      "limitUpgradeCta": "シートを追加するには、学校・学区の管理者にお問い合わせください",
+      "exactGrade": "学年",
+      "exactGradeHelp": "お子さまの現在の学年を選んでください。レッスンはお子さま自身のレベルから始まります。",
+      "gradePreK": "年少・年中",
+      "gradeK": "年長",
+      "gradeNumber": "{grade}年生",
+      "notSureToggle": "学年がわからない場合は年齢で絞り込む",
+      "showAllGrades": "学年の全リストを表示",
+      "notSureHelp": "年齢の範囲を選び、その中から正確な学年を選んでください。",
+      "gradeRequired": "続けるにはお子さまの学年を選んでください。",
+      "iepUnsureTitle": "IEPや504プランとは？",
+      "iepUnsureBody": "お子さまの学校が作成する書面の計画で、時間延長、静かな場所、読み上げなどの支援が記載されています。わからなくても大丈夫です。後から追加でき、ご確認いただくまで何も使われません。",
+      "iepYesNext": "ありがとうございます。IEPまたは504プランは公式記録のステップでアップロードでき、使用前にすべての内容をご確認いただけます。"
     },
     "assessment": {
       "sections": {
@@ -1603,6 +1650,44 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "今日の練習",
+      "preparing": "あなたのレベルに合ったレッスンを準備中です",
+      "none": "ここにはまだレッスンがありません",
+      "nextLesson": "次：{title}"
+    },
+    "topicIntake": {
+      "title": "何を学びたい？",
+      "placeholder": "分数や火山など、トピックを入力してね",
+      "submit": "レッスンをさがす",
+      "working": "さがしています…",
+      "unresolvedTitle": "別の方法でためしてみよう",
+      "unresolvedSub": "始めるチューターを選ぶか、別の言葉でためしてね。",
+      "error": "今は調べられませんでした。少ししてからもう一度ためしてね。"
+    },
+    "progress": {
+      "caughtUp": "追いついたね！",
+      "yourPath": "きみの道",
+      "pathMeterAria": "道のりの{pct}%",
+      "xpEarned": "+{xp} 経験値",
+      "xpOnItsWay": "経験値はまもなく反映されます",
+      "levelNow": "レベル{level}",
+      "newBadges": "{count, plural, other {新しいバッジ#個}}",
+      "levelUpTitle": "レベル{level}になったよ！",
+      "levelUpBody": "レベル{from} → レベル{to}。その調子！",
+      "pathTitle": "{tutor}：きみの道",
+      "pathUnavailable": "いまは道のりを読み込めません。少ししてからもう一度試してね。",
+      "pathEmpty": "最初のレッスンのあと、{tutor}が道のりを見せてくれるよ。",
+      "pathNode": "レベル{band}",
+      "pathBack": "チューターに戻る",
+      "viewPath": "道のりを見る",
+      "levelUpNext": "道のりの次を見てみよう",
+      "pathState": {
+        "mastered": "クリア",
+        "current": "いまここ",
+        "next": "このあと"
+      }
+    },
     "safeSpace": "安心スペース",
     "home": {
       "greeting": "こんにちは、{name}！☁️",
@@ -2253,6 +2338,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "これはいっしょにといたね",
       "requiredSupports": {
         "label": "このレッスンのおてつだい",
         "title": "おてつだい",
@@ -2501,6 +2587,10 @@
         "noLessonForGradeTitle": "{tutor}には、きみの学年のレッスンがまだないよ",
         "noLessonForGradeSub": "あたらしいレッスンをじゅんびちゅう。きょうはべつのチューターをためしてみてね。",
         "noLessonForGradeCta": "チューターにもどる",
+        "preparingTitle": "{tutor}があなたのレベルに合ったレッスンを準備しています",
+        "preparingSub": "もうすぐ準備できます。お知らせできます。",
+        "notifyToggle": "準備できたら知らせて",
+        "notifyOn": "準備できたらお知らせします",
         "serviceUnavailableTitle": "{tutor}は今レッスンにつながりません",
         "serviceUnavailableSub": "何も変わっていないし、何も失われていません — ヘルプと進み具合は保存されています。少ししてからもう一度試してね。"
       },
@@ -3033,6 +3123,11 @@
         }
       },
       "goal": {
+        "probe": "{tutor}といっしょにきみのレベルを見つけよう",
+        "probeNote": "ここに成績はないよ。何回か試すと、{tutor}がちょうどいいスタートを選べるよ。",
+        "fromClass": "今週のクラスから",
+        "towardClass": "クラスのテーマへの準備",
+        "probeDone": "{tutor}は{level}からスタートするよ",
         "label": "きょうの目標",
         "warmUp": "まずはちょっとウォームアップ：{skill}",
         "practice": "れんしゅう：{title}",
@@ -3148,7 +3243,8 @@
     },
     "whyLesson": {
       "chip": "なんでこのレッスン？",
-      "classPlan": "きみのクラスは今{unit}に取り組んでいるよ——このレッスンがその力になるよ！🎯",
+      "classTarget": "今週のクラスから：{unit}。このレッスンで学べるよ！🎯",
+      "classBridge": "クラスのテーマへの準備：{unit}。このレッスンで少しずつ近づこう。🧱",
       "standards": "これは{grade}年生が学ぶ内容にぴったり——きみならできる！🌟",
       "fallback": "今のきみにちょうどいい内容だよ——その調子！🚀",
       "close": "閉じる",
@@ -3207,7 +3303,8 @@
         "hybrid_school_subject": "学校のプログラムから",
         "hybrid_home_subject": "おうちの学習プランから",
         "independent": "きみの学習ゴールから選ばれました"
-      }
+      },
+      "classPlan": "きみのクラスは今{unit}に取り組んでいるよ——このレッスンがその力になるよ！🎯"
     },
     "waiting": {
       "title": "おとなの人が、きみの学びのぼうけんを準備しているよ！",
@@ -7600,9 +7697,9 @@
         },
         "snapshot": {
           "title": "クラスの概況を確認する",
-          "incompleteTitle": "一部の項目を読み込めませんでした",
           "why": "急ぎの用件はありません — クラスの様子と、次にサポートが必要な児童生徒を見てみましょう。",
-          "cta": "児童生徒を見る"
+          "cta": "児童生徒を見る",
+          "incompleteTitle": "一部の項目を読み込めませんでした"
         }
       },
       "inbox": {
@@ -19591,7 +19688,10 @@
         "watchlistTitle": "様子を確認する",
         "watchlistClear": "今のところ担当ケースに確認が必要な方はいません。",
         "caseloadUnavailable": "担当ケースは今は表示できません。",
-        "caseloadCaption": "担当ケース全体は「クライアント」で見られます"
+        "caseloadCaption": "担当ケース全体は「クライアント」で見られます",
+        "thisLearner": "この学習者",
+        "openTask": "タスクを開く",
+        "tasksUnavailable": "タスクは今は表示できません。"
       },
       "baseline": {
         "eyebrow": "保護者パート完了",
@@ -19983,7 +20083,8 @@
         "inboxReply": "返信する",
         "snapshotStudents": "{count, plural, other {#人}}の児童生徒",
         "snapshotIeps": "運用中のIEP {count, plural, other {#件}}",
-        "iepLink": "IEPワークスペース"
+        "iepLink": "IEPワークスペース",
+        "nameUnavailable": "名前は表示できません"
       },
       "settings": {
         "title": "{role}の設定",
@@ -20828,7 +20929,11 @@
         "restrictedDetail": "サポーターが見られる範囲はご家族が管理しています。",
         "primaryObservationTitle": "ケアチームから観察の依頼があります",
         "primaryObservationWhy": "家庭で気づいたことは、あなたの記録として学習者のエビデンスに加わります。",
-        "primaryObservationCta": "回答する"
+        "primaryObservationCta": "回答する",
+        "primarySessionTitle": "{name}さんのセッションが近づいています",
+        "activeLearner": "アクティブな学習者",
+        "allLearners": "すべての学習者",
+        "tasksUnavailable": "タスクは今は表示できません。"
       },
       "careTeam": {
         "pickLearnerTitle": "先に学習者を選んでください",
@@ -21111,7 +21216,17 @@
         "attributionNote": "ケアチームに送信され、あなたの貢献として記録されます。",
         "retryCompletion": "完了を再試行",
         "requestNotAvailableTitle": "その依頼は利用できません",
-        "requestNotAvailableBody": "取り下げられたか、別の場所で完了したか、アクセスが終了した可能性があります。下にあるものは引き続きあなたのタスクです。"
+        "requestNotAvailableBody": "取り下げられたか、別の場所で完了したか、アクセスが終了した可能性があります。下にあるものは引き続きあなたのタスクです。",
+        "activeLearner": "アクティブな学習者",
+        "allLearners": "すべての学習者"
+      },
+      "webHandoff": {
+        "title": "ウェブで続ける",
+        "body": "ブラウザで開きます。終わったらアプリに戻ってください。",
+        "learner": "学習者: {learner}",
+        "unavailable": "このページはアプリからは開けません。",
+        "open": "ブラウザで開く",
+        "cancel": "キャンセル"
       }
     },
     "roleName": {
@@ -21160,7 +21275,11 @@
       "takeNewest": "最新を採用",
       "inviteExpiredTitle": "この招待は期限切れです",
       "inviteExpiredBody": "招待した人に新しい招待を送ってもらってください。",
-      "requestNewInvite": "新しい招待をリクエスト"
+      "requestNewInvite": "新しい招待をリクエスト",
+      "accessRevoked": {
+        "title": "アクセスは終了しました",
+        "body": "この学習者へのアクセスは終了しました。必要に応じてご家族が再び有効にできます。"
+      }
     },
     "tagline": "1つのスーパーアプリ · 全機能対応 · スマホ＆タブレット · 神経多様性ファースト",
     "caregiverExtras": {
@@ -21583,6 +21702,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "もう一度読もう",
+        "prompt": "考えるためのヒント",
+        "scaffold": "にている問題",
+        "review_chat": "いっしょに考え方をたしかめよう"
+      },
+      "parallelLead": "にている問題だよ。べつの問題だから、きみの問題はきみがとこう：",
       "region": "お助けのはしご",
       "header": "お助けステップ {n} / {total}",
       "next": "次のお助けステップ",
@@ -21620,6 +21746,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "いっしょに考えよう",
+      "withheldBody": "答えは言わないけど、ためせるステップがあるよ。",
       "region": "{name}とのチャット",
       "regionGeneric": "チューターとのチャット",
       "about": "問題{n}について",
@@ -22020,14 +22148,11 @@
       "accept": "承認",
       "decline": "辞退",
       "acceptError": "この招待を承認できませんでした。招待されたメールアドレスでサインインしており、そのアドレスが確認済みであることをご確認ください。",
-      "recordEnded": "このアクセス許可は終了しました。",
-      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
-      "reviewAccess": "アクセスを確認",
-      "recordEnded": "このアクセス許可は終了しました。",
-      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
-      "reviewAccess": "アクセスを確認",
       "invitationsLoadError": "招待を読み込めませんでした。ページを更新してもう一度お試しください。",
-      "invitedOn": "{date} に招待"
+      "invitedOn": "{date} に招待",
+      "recordEnded": "このアクセス許可は終了しました。",
+      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
+      "reviewAccess": "アクセスを確認"
     },
     "accessBody": "{inviter}があなたと{learner}の進捗とメッセージを共有しています。アカウントと請求は保護者が管理します。",
     "accessRevokedBody": "{inviter}があなたの養育者アクセスを終了しました。再招待が必要な場合は、本人に連絡してください。",
@@ -22106,8 +22231,8 @@
         "cta": "課題を見る"
       },
       "primarySession": {
-        "title": "{name}さんとの次のセッション",
-        "cta": "セッションを見る"
+        "cta": "セッションを見る",
+        "title": "{name}さんとの次のセッション"
       },
       "primaryUpdate": {
         "title": "今日、{name}さんに新しい動きがあります",
@@ -22162,7 +22287,8 @@
         "why": "セラピストや先生が、家庭からの観察をお願いしています。具体的なひとつの場面で十分です。",
         "cta": "気づいたことを共有する",
         "aLearner": "お子さん"
-      }
+      },
+      "tasksAcrossAllLearners": "支援しているすべての学習者のタスク"
     },
     "learnersPicker": {
       "subtitle": "サポートを依頼された学習者を切り替えます。",
@@ -22253,8 +22379,8 @@
     "sessions": {
       "empty": "予定されているセッションはありません",
       "subtitle": "{learner}さんの今後および最近の学習セッションです。",
-      "errorTitle": "セッションを読み込めませんでした",
-      "title": "セッション"
+      "title": "セッション",
+      "errorTitle": "セッションを読み込めませんでした"
     },
     "settings": {
       "accessHeading": "表示できる内容",
@@ -25673,7 +25799,9 @@
       "taskCannotOpenYet": "このタスクはまだここでは開けません",
       "openTask": "タスクを開く",
       "tasksAcrossAllLearners": "支援しているすべての学習者のタスク",
-      "forLearner": "{name}さんのタスク"
+      "forLearner": "{name}さんのタスク",
+      "totalTasksCount": "{count, plural, other {#件のタスク}}",
+      "shownCountMoreMayExist": "{count}件表示 · ほかにもある可能性があります"
     },
     "freshness": {
       "live": "リアルタイム",
@@ -28700,100 +28828,276 @@
       "continue_to_next_objective": "次の目標に進む"
     },
     "shared": {
-      "actions": { "tryAgain": "もう一度試す", "goBack": "戻る" },
+      "actions": {
+        "tryAgain": "もう一度試す",
+        "goBack": "戻る"
+      },
       "offline": "オフラインです。接続を確認して、もう一度お試しください。",
-      "unavailable": { "title": "現在、開くことができません", "body": "作品はそのまま残っています。しばらくしてからもう一度お試しください。" }
+      "unavailable": {
+        "title": "現在、開くことができません",
+        "body": "作品はそのまま残っています。しばらくしてからもう一度お試しください。"
+      }
     },
-    "saveStatus": { "saving": "保存中", "saved": "保存しました", "retry": "まだ保存されていません — 再試行します", "device": "このデバイスに保存しました" },
-    "links": { "learnerNavLabel": "学習スペース", "parentNavLabel": "共有された学習", "projects": "プロジェクト", "myGoals": "自分の目標", "sharedWork": "共有された作品", "supportRequests": "サポートの依頼" },
+    "saveStatus": {
+      "saving": "保存中",
+      "saved": "保存しました",
+      "retry": "まだ保存されていません — 再試行します",
+      "device": "このデバイスに保存しました"
+    },
+    "links": {
+      "learnerNavLabel": "学習スペース",
+      "parentNavLabel": "共有された学習",
+      "projects": "プロジェクト",
+      "myGoals": "自分の目標",
+      "sharedWork": "共有された作品",
+      "supportRequests": "サポートの依頼"
+    },
     "reflection": {
-      "title": "作品を振り返る", "instructions": "答えたい質問に答えるか、スキップできます。",
-      "tried": "何を試しましたか？", "helped": "何が役に立ちましたか？", "nextTry": "次は何を試してみますか？",
-      "helpWanted": "どんな助けがあるとよいですか？", "assistedByAdult": "大人に手伝ってもらって書きました",
-      "save": "振り返りを保存", "skip": "スキップ", "skipped": "振り返りをスキップしました。", "saved": "振り返りを保存しました。",
+      "title": "作品を振り返る",
+      "instructions": "答えたい質問に答えるか、スキップできます。",
+      "tried": "何を試しましたか？",
+      "helped": "何が役に立ちましたか？",
+      "nextTry": "次は何を試してみますか？",
+      "helpWanted": "どんな助けがあるとよいですか？",
+      "assistedByAdult": "大人に手伝ってもらって書きました",
+      "save": "振り返りを保存",
+      "skip": "スキップ",
+      "skipped": "振り返りをスキップしました。",
+      "saved": "振り返りを保存しました。",
       "failed": "まだ保存できませんでした。もう一度お試しください。"
     },
     "portfolio": {
-      "addToPortfolio": "ポートフォリオに追加", "anAudience": "共有相手", "chooseSomeone": "相手を選ぶ",
-      "chooseWhoCanSee": "閲覧できる人を選ぶ", "downloadedCopies": "ダウンロード済みのコピー：{count}",
+      "addToPortfolio": "ポートフォリオに追加",
+      "anAudience": "共有相手",
+      "chooseSomeone": "相手を選ぶ",
+      "chooseWhoCanSee": "閲覧できる人を選ぶ",
+      "downloadedCopies": "ダウンロード済みのコピー：{count}",
       "downloadedCopiesNotice": "すでにダウンロードされたコピーは取り消せません。",
       "empty": "まだ何もありません。準備ができたら、プロジェクトのバージョンをポートフォリオに追加できます。",
-      "entryPrivate": "この項目は非公開です。", "loadingRevision": "共有されたバージョンを読み込み中…",
-      "noSharedWork": "まだ共有された作品はありません。", "opening": "ポートフォリオを開いています…",
-      "otherContent": "この種類の作品はまだプレビューできません。", "photoAltText": "写真の説明：{altText}",
-      "pinnedVersion": "共有されたバージョンに固定されています。", "preview": "{audience}に表示される内容：{title}（選択したバージョン）",
-      "previewAs": "{audience}としてプレビュー", "previewAsAudience": "共有相手としてプレビュー", "private": "非公開",
+      "entryPrivate": "この項目は非公開です。",
+      "loadingRevision": "共有されたバージョンを読み込み中…",
+      "noSharedWork": "まだ共有された作品はありません。",
+      "opening": "ポートフォリオを開いています…",
+      "otherContent": "この種類の作品はまだプレビューできません。",
+      "photoAltText": "写真の説明：{altText}",
+      "pinnedVersion": "共有されたバージョンに固定されています。",
+      "preview": "{audience}に表示される内容：{title}（選択したバージョン）",
+      "previewAs": "{audience}としてプレビュー",
+      "previewAsAudience": "共有相手としてプレビュー",
+      "private": "非公開",
       "privateByDefault": "共有を選ぶまでは、項目は非公開です。",
-      "revoke": "共有を取り消す", "revoked": "取り消しました", "revisionUnavailable": "現在、このバージョンを開けません。", "previewUnavailable": "まだこのプレビューを表示できませんでした。しばらくしてからもう一度お試しください。",
-      "shareFailed": "まだこのバージョンを共有できませんでした。", "shareSuccess": "このポートフォリオのバージョンを共有しました。",
-      "shareThisVersion": "このバージョンを共有", "shared": "共有済み", "sharedWork": "共有された作品",
+      "revoke": "共有を取り消す",
+      "revoked": "取り消しました",
+      "revisionUnavailable": "現在、このバージョンを開けません。",
+      "previewUnavailable": "まだこのプレビューを表示できませんでした。しばらくしてからもう一度お試しください。",
+      "shareFailed": "まだこのバージョンを共有できませんでした。",
+      "shareSuccess": "このポートフォリオのバージョンを共有しました。",
+      "shareThisVersion": "このバージョンを共有",
+      "shared": "共有済み",
+      "sharedWork": "共有された作品",
       "sharedWorkDescription": "各項目は、共有された時点のバージョンに固定されています。",
-      "thisWasUnshared": "共有が解除されました。", "title": "自分のポートフォリオ"
+      "thisWasUnshared": "共有が解除されました。",
+      "title": "自分のポートフォリオ"
     },
     "supportRequests": {
-      "title": "サポートの依頼", "description": "確認した内容を確認してください。メモは任意です。",
-      "empty": "現在、確認するサポートの依頼はありません。", "shared": "サポートカードが共有されました",
-      "sharedBy": "{learner}がサポートカードを共有しました", "status": "状態：{state}", "note": "メモ（任意）", "acknowledge": "確認",
-      "writtenWithHelp": "{helper}の協力で記入", "attributionAdult": "大人", "attributionLearner": "学習者",
-      "audiences": { "guardians": "保護者", "teachers": "教師", "care_team": "ケアチーム", "specific_adult": "特定の大人" },
-      "states": { "sent": "新規", "acknowledged": "確認済み", "routed_for_review": "確認待ち", "revoked": "共有解除済み" }
+      "title": "サポートの依頼",
+      "description": "確認した内容を確認してください。メモは任意です。",
+      "empty": "現在、確認するサポートの依頼はありません。",
+      "shared": "サポートカードが共有されました",
+      "sharedBy": "{learner}がサポートカードを共有しました",
+      "status": "状態：{state}",
+      "note": "メモ（任意）",
+      "acknowledge": "確認",
+      "writtenWithHelp": "{helper}の協力で記入",
+      "attributionAdult": "大人",
+      "attributionLearner": "学習者",
+      "audiences": {
+        "guardians": "保護者",
+        "teachers": "教師",
+        "care_team": "ケアチーム",
+        "specific_adult": "特定の大人"
+      },
+      "states": {
+        "sent": "新規",
+        "acknowledged": "確認済み",
+        "routed_for_review": "確認待ち",
+        "revoked": "共有解除済み"
+      }
     },
     "projects": {
-      "opening": "プロジェクトを開いています…", "openingProject": "プロジェクトを開いています…", "title": "自分のプロジェクト",
-      "subtitle": "確認済みのテンプレートを選んで、自分らしく作りましょう。", "openProject": "プロジェクトを開く",
-      "spaceReady": "プロジェクトのスペースを使えます", "spaceReadyHint": "準備ができたら、確認済みのテンプレートから始めましょう。",
-      "startTitle": "プロジェクトを始める", "noTemplates": "現在、確認済みのプロジェクトテンプレートはありません。後でもう一度ご確認ください。",
-      "chooseStartingPoint": "出発点を選ぶ", "chooseTemplate": "テンプレートを選ぶ", "questionPrompt": "どんな疑問を探ってみたいですか？",
-      "createProject": "プロジェクトを作成", "startFailed": "まだプロジェクトを開始できませんでした。", "goToPortfolio": "ポートフォリオへ", "myProjects": "自分のプロジェクト",
-      "evidence": { "pendingReview": "先生の確認待ち", "linked": "目標に関連付け済み", "notChecked": "証拠はまだ確認されていません" },
-      "unsupportedMode": "{mode}：このプロジェクトではまだ利用できません", "responseModes": { "drawing": "絵", "audio": "音声", "text": "テキスト", "photo": "写真" },
-      "milestones": "マイルストーン", "done": "完了", "milestoneFailed": "この手順を完了にできませんでした。", "markDone": "完了にする",
-      "finishReflection": "振り返りを仕上げる", "finishReflectionHint": "作品ができたら振り返りをして、バージョンを非公開のポートフォリオに追加できます。",
-      "finishProject": "プロジェクトを完了", "finishSucceeded": "プロジェクトが完了しました。", "finishConflict": "プロジェクトが変更されました。更新したので、作品を確認してもう一度お試しください。",
-      "finishFailed": "まだプロジェクトを完了できませんでした。", "feedback": "フィードバック", "noFeedback": "フィードバックが届くとここに表示されます。",
-      "earlierVersion": "以前のバージョンについて", "tutorIdeas": "チューターのアイデア", "tutorSuggestion": "チューターのアイデア", "adultSuggestion": "大人からの提案", "suggestionStale": "この提案は以前の作品に関するもので、現在は受け入れられません。", "acceptIdeaFailed": "このアイデアをまだ受け入れられませんでした。",
-      "accept": "受け入れる", "notNow": "今はしない", "askTutorFeedback": "チューターにフィードバックを依頼",
-      "feedbackRequestHint": "プロジェクトの作品は変更されません。", "feedbackRequestSent": "チューターへの依頼を送信しました。",
-      "feedbackRequestFailed": "依頼を送信できませんでした。作品は変更されていません。", "askAbout": "{title}について質問",
-      "resolveFailed": "これらのバージョンをまだ解決できませんでした。", "yourWork": "自分の作品", "artifactTextLabel": "{title}のテキスト",
-      "saveVersion": "新しいバージョンを保存", "revisionSaved": "新しいバージョンを保存しました。", "revisionSaveFailed": "まだこのバージョンを保存できませんでした。書いた内容はそのまま残っています。", "versionConflict": "バージョンの競合", "workChangedElsewhere": "別の場所で作品が変更されました",
-      "yourVersion": "自分のバージョン", "otherVersion": "もう一方のバージョン", "differentWorkKind": "このバージョンには別の種類の作品が含まれています。",
-      "keepMine": "自分のものを残す", "keepOther": "もう一方を残す", "putBothTogether": "両方をまとめる", "versionHistory": "バージョン履歴",
-      "contributions": { "me": "自分", "adultHelped": "大人が手伝いました", "acceptedTutorIdea": "受け入れたチューターのアイデア" },
-      "addToPortfolio": "このバージョンをポートフォリオに追加", "addToPortfolioFailed": "このバージョンをポートフォリオに追加できませんでした。",
-      "addPhoto": "写真を追加", "photoDescriptionRequired": "写真の説明（必須）", "choosePhoto": "プロジェクトの写真を選ぶ",
-      "photoDescriptionFirst": "写真を選ぶ前に説明を入力してください。", "photoUploadUnavailable": "現在、写真をアップロードできません。",
-      "photoStates": { "pending_upload": "アップロード待ち", "pending_validation": "写真を確認中", "processing": "写真を確認中", "ready": "準備完了", "rejected": "この写真はまだ使用できません" }
+      "opening": "プロジェクトを開いています…",
+      "openingProject": "プロジェクトを開いています…",
+      "title": "自分のプロジェクト",
+      "subtitle": "確認済みのテンプレートを選んで、自分らしく作りましょう。",
+      "openProject": "プロジェクトを開く",
+      "spaceReady": "プロジェクトのスペースを使えます",
+      "spaceReadyHint": "準備ができたら、確認済みのテンプレートから始めましょう。",
+      "startTitle": "プロジェクトを始める",
+      "noTemplates": "現在、確認済みのプロジェクトテンプレートはありません。後でもう一度ご確認ください。",
+      "chooseStartingPoint": "出発点を選ぶ",
+      "chooseTemplate": "テンプレートを選ぶ",
+      "questionPrompt": "どんな疑問を探ってみたいですか？",
+      "createProject": "プロジェクトを作成",
+      "startFailed": "まだプロジェクトを開始できませんでした。",
+      "goToPortfolio": "ポートフォリオへ",
+      "myProjects": "自分のプロジェクト",
+      "evidence": {
+        "pendingReview": "先生の確認待ち",
+        "linked": "目標に関連付け済み",
+        "notChecked": "証拠はまだ確認されていません"
+      },
+      "unsupportedMode": "{mode}：このプロジェクトではまだ利用できません",
+      "responseModes": {
+        "drawing": "絵",
+        "audio": "音声",
+        "text": "テキスト",
+        "photo": "写真"
+      },
+      "milestones": "マイルストーン",
+      "done": "完了",
+      "milestoneFailed": "この手順を完了にできませんでした。",
+      "markDone": "完了にする",
+      "finishReflection": "振り返りを仕上げる",
+      "finishReflectionHint": "作品ができたら振り返りをして、バージョンを非公開のポートフォリオに追加できます。",
+      "finishProject": "プロジェクトを完了",
+      "finishSucceeded": "プロジェクトが完了しました。",
+      "finishConflict": "プロジェクトが変更されました。更新したので、作品を確認してもう一度お試しください。",
+      "finishFailed": "まだプロジェクトを完了できませんでした。",
+      "feedback": "フィードバック",
+      "noFeedback": "フィードバックが届くとここに表示されます。",
+      "earlierVersion": "以前のバージョンについて",
+      "tutorIdeas": "チューターのアイデア",
+      "tutorSuggestion": "チューターのアイデア",
+      "adultSuggestion": "大人からの提案",
+      "suggestionStale": "この提案は以前の作品に関するもので、現在は受け入れられません。",
+      "acceptIdeaFailed": "このアイデアをまだ受け入れられませんでした。",
+      "accept": "受け入れる",
+      "notNow": "今はしない",
+      "askTutorFeedback": "チューターにフィードバックを依頼",
+      "feedbackRequestHint": "プロジェクトの作品は変更されません。",
+      "feedbackRequestSent": "チューターへの依頼を送信しました。",
+      "feedbackRequestFailed": "依頼を送信できませんでした。作品は変更されていません。",
+      "askAbout": "{title}について質問",
+      "resolveFailed": "これらのバージョンをまだ解決できませんでした。",
+      "yourWork": "自分の作品",
+      "artifactTextLabel": "{title}のテキスト",
+      "saveVersion": "新しいバージョンを保存",
+      "revisionSaved": "新しいバージョンを保存しました。",
+      "revisionSaveFailed": "まだこのバージョンを保存できませんでした。書いた内容はそのまま残っています。",
+      "versionConflict": "バージョンの競合",
+      "workChangedElsewhere": "別の場所で作品が変更されました",
+      "yourVersion": "自分のバージョン",
+      "otherVersion": "もう一方のバージョン",
+      "differentWorkKind": "このバージョンには別の種類の作品が含まれています。",
+      "keepMine": "自分のものを残す",
+      "keepOther": "もう一方を残す",
+      "putBothTogether": "両方をまとめる",
+      "versionHistory": "バージョン履歴",
+      "contributions": {
+        "me": "自分",
+        "adultHelped": "大人が手伝いました",
+        "acceptedTutorIdea": "受け入れたチューターのアイデア"
+      },
+      "addToPortfolio": "このバージョンをポートフォリオに追加",
+      "addToPortfolioFailed": "このバージョンをポートフォリオに追加できませんでした。",
+      "addPhoto": "写真を追加",
+      "photoDescriptionRequired": "写真の説明（必須）",
+      "choosePhoto": "プロジェクトの写真を選ぶ",
+      "photoDescriptionFirst": "写真を選ぶ前に説明を入力してください。",
+      "photoUploadUnavailable": "現在、写真をアップロードできません。",
+      "photoStates": {
+        "pending_upload": "アップロード待ち",
+        "pending_validation": "写真を確認中",
+        "processing": "写真を確認中",
+        "ready": "準備完了",
+        "rejected": "この写真はまだ使用できません"
+      }
     },
     "voice": {
-      "goalSaveFailed": "目標をまだ保存できませんでした。", "goalConflict": "目標が変更されました。入力した言葉は残っているので、もう一度お試しください。",
-      "goalUpdateFailed": "目標をまだ更新できませんでした。", "cardSaved": "サポートカードを保存しました。いつでも変更できます。",
-      "cardSaveFailed": "サポートカードをまだ保存できませんでした。", "cardShared": "サポートカードを共有しました。",
-      "policyConflictFallback": "大人が一緒に確認します", "cardShareFailed": "カードをまだ共有できませんでした。",
+      "goalSaveFailed": "目標をまだ保存できませんでした。",
+      "goalConflict": "目標が変更されました。入力した言葉は残っているので、もう一度お試しください。",
+      "goalUpdateFailed": "目標をまだ更新できませんでした。",
+      "cardSaved": "サポートカードを保存しました。いつでも変更できます。",
+      "cardSaveFailed": "サポートカードをまだ保存できませんでした。",
+      "cardShared": "サポートカードを共有しました。",
+      "policyConflictFallback": "大人が一緒に確認します",
+      "cardShareFailed": "カードをまだ共有できませんでした。",
       "staleShareVersion": "カードが変更されました。最新バージョンを確認し、共有前にもう一度プレビューしてください。",
       "shareAudienceUnavailable": "現在、このグループの人はカードを見られません。別のグループを選んでください。",
       "goalStateUnavailable": "この目標は変更できなくなりました。",
-      "opening": "学習スペースを開いています…", "title": "自分の目標と気持ち", "subtitle": "選択はいつでも変更できます。",
-      "goalFor": "目標：{objective}", "goalsTitle": "自分の目標", "noGoals": "目標を追加するとここに表示されます。",
-      "saveChanges": "変更を保存", "cancel": "キャンセル", "nextStep": "次のステップ：{step}", "overBudget": "今週は少し多いかも。どれか一つ選びますか？",
-      "minutesPerWeek": "週あたりの時間（分）", "goalStates": { "active": "進行中", "paused": "一時停止", "done": "完了", "withdrawn": "取り下げ" },
-      "workloadChoices": { "reduce_minutes": "時間を減らす", "save_without_time": "時間を指定せず保存", "ask_adult": "大人に相談する" },
-      "changeWords": "言葉を変更", "pause": "一時停止", "startAgain": "もう一度始める", "done": "完了", "goalPrompt": "したいこと…",
-      "goalChoices": { "practice": "何かを練習する", "project": "プロジェクトを完成させる", "independent": "自分でやってみる", "help": "何かについて助けてもらう" },
-      "optionalGoalWords": "自分の言葉を追加（任意）", "goalConnectObjective": "この目標は{objective}に関連付けられます。",
-      "selectedObjective": "選択した学習目標", "goalConnectProject": "この目標はプロジェクトに関連付けられます。",
-      "addGoal": "目標を追加", "cardTitle": "自分のサポートカード",
+      "opening": "学習スペースを開いています…",
+      "title": "自分の目標と気持ち",
+      "subtitle": "選択はいつでも変更できます。",
+      "goalFor": "目標：{objective}",
+      "goalsTitle": "自分の目標",
+      "noGoals": "目標を追加するとここに表示されます。",
+      "saveChanges": "変更を保存",
+      "cancel": "キャンセル",
+      "nextStep": "次のステップ：{step}",
+      "overBudget": "今週は少し多いかも。どれか一つ選びますか？",
+      "minutesPerWeek": "週あたりの時間（分）",
+      "goalStates": {
+        "active": "進行中",
+        "paused": "一時停止",
+        "done": "完了",
+        "withdrawn": "取り下げ"
+      },
+      "workloadChoices": {
+        "reduce_minutes": "時間を減らす",
+        "save_without_time": "時間を指定せず保存",
+        "ask_adult": "大人に相談する"
+      },
+      "changeWords": "言葉を変更",
+      "pause": "一時停止",
+      "startAgain": "もう一度始める",
+      "done": "完了",
+      "goalPrompt": "したいこと…",
+      "goalChoices": {
+        "practice": "何かを練習する",
+        "project": "プロジェクトを完成させる",
+        "independent": "自分でやってみる",
+        "help": "何かについて助けてもらう"
+      },
+      "optionalGoalWords": "自分の言葉を追加（任意）",
+      "goalConnectObjective": "この目標は{objective}に関連付けられます。",
+      "selectedObjective": "選択した学習目標",
+      "goalConnectProject": "この目標はプロジェクトに関連付けられます。",
+      "addGoal": "目標を追加",
+      "cardTitle": "自分のサポートカード",
       "cardDescription": "周りの人に知ってほしいことです。希望はいつでも変更できます。",
-      "cardFields": { "strengths": "得意なこと", "preferences": "好きなこと", "helpfulSupport": "役に立つサポート", "requests": "助けてほしいこと" },
-      "removeChip": "{chip}を削除", "addToField": "{field}に追加", "add": "追加", "saveCard": "カードを保存",
-      "previewBeforeSharing": "共有前のプレビュー", "cardPreview": "サポートカードのプレビュー", "previewAudience": "{audience}に表示される内容",
-      "chosenPerson": "選んだ相手", "chooseAudience": "閲覧できる人を選ぶ", "chooseSomeone": "相手を選ぶ",
-      "shareCard": "カードを共有", "peopleSharedWith": "共有した相手",
-      "shareStates": { "sent": "共有済み", "acknowledged": "確認済み", "routed_for_review": "大人が確認します", "revoked": "共有解除済み" },
-      "revoke": "共有を取り消す", "backToWork": "自分の作業に戻る"
+      "cardFields": {
+        "strengths": "得意なこと",
+        "preferences": "好きなこと",
+        "helpfulSupport": "役に立つサポート",
+        "requests": "助けてほしいこと"
+      },
+      "removeChip": "{chip}を削除",
+      "addToField": "{field}に追加",
+      "add": "追加",
+      "saveCard": "カードを保存",
+      "previewBeforeSharing": "共有前のプレビュー",
+      "cardPreview": "サポートカードのプレビュー",
+      "previewAudience": "{audience}に表示される内容",
+      "chosenPerson": "選んだ相手",
+      "chooseAudience": "閲覧できる人を選ぶ",
+      "chooseSomeone": "相手を選ぶ",
+      "shareCard": "カードを共有",
+      "peopleSharedWith": "共有した相手",
+      "shareStates": {
+        "sent": "共有済み",
+        "acknowledged": "確認済み",
+        "routed_for_review": "大人が確認します",
+        "revoked": "共有解除済み"
+      },
+      "revoke": "共有を取り消す",
+      "backToWork": "自分の作業に戻る"
     },
-    "entryPoints": { "helpChildLearn": "子どもの学習を手伝う",
-        "joinLesson": "レッスンに参加", "downloads": "ダウンロード", "teachClass": "クラスを教える" },
+    "entryPoints": {
+      "helpChildLearn": "子どもの学習を手伝う",
+      "joinLesson": "レッスンに参加",
+      "downloads": "ダウンロード",
+      "teachClass": "クラスを教える"
+    },
     "coLearning": {
       "answersWithheld": "お子さまが自分で取り組んでいる間、答えは表示されません。",
       "observationNotValidated": "メモは大人の観察として保存され、検証済みの学習証拠にはなりません。",
@@ -28808,35 +29112,233 @@
       "learnerShowAgain": "新しいコードを表示",
       "learnerWaiting": "大人の参加を待っています。",
       "learnerCodeLabel": "あなたの{codeLength}文字コード",
-      "learner": { "title": "大人と一緒に学ぶ", "adultHelping": "大人が手伝っています。", "ask": "大人に手伝ってもらう", "createInvitation": "参加コードを見せる", "codeLabel": "あなたの{codeLength}文字コード", "expiresIn": "このコードはあと{seconds}秒で期限切れです。", "handoff": "端末を大人に渡す", "keepGoing": "近くに大人がいない？先生と続けよう", "supportedRoute": "先生が引き続き手伝います。サポートを依頼しました。" },
-      "joinTitle": "学習を手伝う", "codeLabel": "{codeLength}文字のコード", "join": "参加する",
-      "errors": { "invitationExpired": "コードの期限が切れました。学習者に新しいコードを頼んでください。", "notLinked": "この学習者は現在の保護者アカウントに紐づいていません。", "wrongLearner": "この招待は別の学習者向けです。", "wrongTenant": "この招待は別の学校または家族向けです。", "alreadyJoined": "この招待にはすでに参加者がいます。", "joinFailed": "参加できませんでした。コードを確認してもう一度お試しください。" },
-      "sessionUnavailable": "このサポートセッションは現在利用できません。", "observationFailed": "観察内容を保存できませんでした。", "finishFailed": "セッションを終了できませんでした。", "loading": "サポートセッションを読み込んでいます…",
-      "states": { "adult_disconnected": "大人との接続が切れました", "expired": "招待の期限が切れました", "revoked": "この招待は利用できません", "ended": "サポートセッションは終了しました" },
-      "recovery": { "adult_disconnected": "学習者のレッスンに戻るか、最初からやり直してください。", "expired": "学習者に新しい招待を作ってもらってください。", "revoked": "引き続きサポートが必要な場合は新しい招待を頼んでください。", "ended": "以下でセッションの概要を確認できます。" },
-      "backToJoin": "共同学習に戻る", "confirmTitle": "{name}の「{objective}」を手伝います", "confirm": "はい、手伝います", "notMyChild": "自分の子どもではありません",
-      "goal": "学習目標", "currentStep": "現在のステップ", "independentCheck": "今は一人で試してもらいましょう。", "trySaying": "こんな声かけを試す", "answerBearing": "大人だけの情報です。確認中に読み上げないでください。", "listenFor": "聞いてみること", "options": "サポート方法",
-      "option": { "wait": "待つ", "ask_question": "質問する", "demonstrate_example": "例を見せる", "offer_hint": "ヒントを出す", "take_break": "休憩する", "hand_back": "端末を返す", "request_support": "サポートを依頼" },
-      "observationTitle": "簡単な記録", "observation": { "tried_independently": "一人で試した", "needed_prompt": "声かけが必要だった", "needed_demo": "実演が必要だった", "did_not_try": "試さなかった", "other": "その他" },
-      "didTheySeeAnswer": "答えを見ましたか？", "exposure": { "true": "はい", "false": "いいえ", "unsure": "わからない" }, "saveObservation": "記録を保存", "finish": "終了",
-      "debrief": { "title": "セッションのまとめ", "demonstrated": "できたこと", "neededSupport": "必要だったサポート", "followUp": "おすすめのフォローアップ：{text}", "nextCheck": "次の確認：{label}", "freshQuestion": "一人でできるか、新しい問題で確認します。" }
+      "learner": {
+        "title": "大人と一緒に学ぶ",
+        "adultHelping": "大人が手伝っています。",
+        "ask": "大人に手伝ってもらう",
+        "createInvitation": "参加コードを見せる",
+        "codeLabel": "あなたの{codeLength}文字コード",
+        "expiresIn": "このコードはあと{seconds}秒で期限切れです。",
+        "handoff": "端末を大人に渡す",
+        "keepGoing": "近くに大人がいない？先生と続けよう",
+        "supportedRoute": "先生が引き続き手伝います。サポートを依頼しました。"
+      },
+      "joinTitle": "学習を手伝う",
+      "codeLabel": "{codeLength}文字のコード",
+      "join": "参加する",
+      "errors": {
+        "invitationExpired": "コードの期限が切れました。学習者に新しいコードを頼んでください。",
+        "notLinked": "この学習者は現在の保護者アカウントに紐づいていません。",
+        "wrongLearner": "この招待は別の学習者向けです。",
+        "wrongTenant": "この招待は別の学校または家族向けです。",
+        "alreadyJoined": "この招待にはすでに参加者がいます。",
+        "joinFailed": "参加できませんでした。コードを確認してもう一度お試しください。"
+      },
+      "sessionUnavailable": "このサポートセッションは現在利用できません。",
+      "observationFailed": "観察内容を保存できませんでした。",
+      "finishFailed": "セッションを終了できませんでした。",
+      "loading": "サポートセッションを読み込んでいます…",
+      "states": {
+        "adult_disconnected": "大人との接続が切れました",
+        "expired": "招待の期限が切れました",
+        "revoked": "この招待は利用できません",
+        "ended": "サポートセッションは終了しました"
+      },
+      "recovery": {
+        "adult_disconnected": "学習者のレッスンに戻るか、最初からやり直してください。",
+        "expired": "学習者に新しい招待を作ってもらってください。",
+        "revoked": "引き続きサポートが必要な場合は新しい招待を頼んでください。",
+        "ended": "以下でセッションの概要を確認できます。"
+      },
+      "backToJoin": "共同学習に戻る",
+      "confirmTitle": "{name}の「{objective}」を手伝います",
+      "confirm": "はい、手伝います",
+      "notMyChild": "自分の子どもではありません",
+      "goal": "学習目標",
+      "currentStep": "現在のステップ",
+      "independentCheck": "今は一人で試してもらいましょう。",
+      "trySaying": "こんな声かけを試す",
+      "answerBearing": "大人だけの情報です。確認中に読み上げないでください。",
+      "listenFor": "聞いてみること",
+      "options": "サポート方法",
+      "option": {
+        "wait": "待つ",
+        "ask_question": "質問する",
+        "demonstrate_example": "例を見せる",
+        "offer_hint": "ヒントを出す",
+        "take_break": "休憩する",
+        "hand_back": "端末を返す",
+        "request_support": "サポートを依頼"
+      },
+      "observationTitle": "簡単な記録",
+      "observation": {
+        "tried_independently": "一人で試した",
+        "needed_prompt": "声かけが必要だった",
+        "needed_demo": "実演が必要だった",
+        "did_not_try": "試さなかった",
+        "other": "その他"
+      },
+      "didTheySeeAnswer": "答えを見ましたか？",
+      "exposure": {
+        "true": "はい",
+        "false": "いいえ",
+        "unsure": "わからない"
+      },
+      "saveObservation": "記録を保存",
+      "finish": "終了",
+      "debrief": {
+        "title": "セッションのまとめ",
+        "demonstrated": "できたこと",
+        "neededSupport": "必要だったサポート",
+        "followUp": "おすすめのフォローアップ：{text}",
+        "nextCheck": "次の確認：{label}",
+        "freshQuestion": "一人でできるか、新しい問題で確認します。"
+      }
     },
     "classroom": {
-      "unavailable": "クラス情報を現在利用できません。", "prepareTitle": "授業の準備", "chooseClass": "クラスを選択", "chooseObjective": "学習目標を選択", "chooseAssignment": "課題を選択", "groupFailed": "グループを保存できませんでした。", "startFailed": "クラスセッションを開始できませんでした。",
-      "learners": "学習者", "evidence": "学習の記録", "prerequisiteGap": "前提となる学習の確認が必要かもしれません", "noPrerequisiteGap": "前提学習の不足は記録されていません", "accessNeeds": "利用上の配慮", "assignmentState": "課題の状態", "none": "なし",
-      "groups": "一時グループ", "groupNameWarning": "グループ名は学習者にも見えます。支援内容のラベルは使わないでください。", "groupName": "グループ名", "renameGroup": "名前を変更", "createGroup": "グループを作成", "deleteGroup": "グループを削除", "previews": "レッスンのプレビュー", "startSession": "授業を開始", "joinClass": "レッスンに参加", "loading": "クラス情報を読み込んでいます…",
-      "newHelpRequests": "新しいヘルプリクエスト：{count}件", "applied": "{count}人に適用", "skipped": "{count}人をスキップ", "skippedBreak": "{count}人は個別の休憩を続けます", "staleCommand": "クラスの状態が変わりました。確認してもう一度お試しください。", "commandFailed": "変更を適用できませんでした。", "commandDisposition": { "applied": "クラスへの変更を適用しました。", "refused": "このクラスへの変更は適用されませんでした。" }, "liveTitle": "授業中",
-      "attendance": "出席", "connection": "接続", "personalBreak": "個別に休憩中", "accessIssue": "アクセスの問題が報告されました", "helpAsked": "{minutes}分前にヘルプを依頼", "evidenceFreshness": "学習状況", "evidenceStale": "古い情報の可能性があります", "evidenceUnknown": "判断するには情報が不足しています",
-      "pauseAll": "全員を一時停止", "resumeAll": "全員を再開", "review": "授業を振り返る", "pauseLearner": "学習者を一時停止", "resumeLearner": "学習者を再開", "startGroup": "グループを開始", "endGroup": "グループを終了", "endSession": "授業を終了",
-      "attendanceValues": { "joined": "参加中", "not_joined": "未参加", "expected": "参加予定", "removed": "対象外", "absent": "欠席", "left": "退出" }, "connectionValues": { "online": "オンライン", "stale": "接続が遅い可能性", "offline": "オフライン" },
-      "reviewTitle": "授業の振り返り", "nextTeaching": "次の指導", "approveAssignment": "課題を作成: {title}", "approveRecommendation": "提案を承認", "approved": "提案を承認しました。", "misconceptions": "もう一度扱う内容", "checkIns": "確認が必要な学習者", "workToReview": "確認する課題", "projectWork": "プロジェクト作品", "assignmentWork": "課題の確認を開く", "workItem": "課題", "learnerPaused": "先生が授業を一時停止しました。今は手を止めてください。", "learnerGroup": "先生のグループと一緒に学習しています。",
-      "evidenceValues": { "none": "学習の記録はまだありません", "emerging": "学習中", "secure": "身についています" },
-      "signalValues": { "progressing": "進んでいます", "insufficient_evidence": "判断するには記録が不足しています", "help_requested": "助けを求めました", "access_issue": "利用上の問題が報告されました", "needs_check_in_evidence": "声をかけると役立つかもしれません", "connection_stale": "接続が遅い可能性", "not_joined": "未参加", "on_personal_break": "個人休憩中" },
-      "classMode": "授業モード", "classModeValues": { "individual": "自立課題", "class_paused": "授業を一時停止中", "group_instruction": "先生のグループ" },
-      "effectiveStateValues": { "working": "レッスンに取り組んでいます", "class_paused": "先生が授業を一時停止しました。今は手を止めてください。", "group_instruction": "先生のグループと一緒に学習しています。", "personal_break": "個人休憩中", "stopped": "先生が作業を一時停止しました。", "access_hold": "利用上の問題が報告されました", "not_joined": "未参加", "ended": "授業が終了しました" },
-      "freshnessValues": { "fresh": "新しい情報", "aging": "古くなっている可能性があります", "stale": "古い情報の可能性があります", "unavailable": "判断するには情報が不足しています" }, "classLiveTitle": "クラスの授業中です"
+      "unavailable": "クラス情報を現在利用できません。",
+      "prepareTitle": "授業の準備",
+      "chooseClass": "クラスを選択",
+      "chooseObjective": "学習目標を選択",
+      "chooseAssignment": "課題を選択",
+      "groupFailed": "グループを保存できませんでした。",
+      "startFailed": "クラスセッションを開始できませんでした。",
+      "learners": "学習者",
+      "evidence": "学習の記録",
+      "prerequisiteGap": "前提となる学習の確認が必要かもしれません",
+      "noPrerequisiteGap": "前提学習の不足は記録されていません",
+      "accessNeeds": "利用上の配慮",
+      "assignmentState": "課題の状態",
+      "none": "なし",
+      "groups": "一時グループ",
+      "groupNameWarning": "グループ名は学習者にも見えます。支援内容のラベルは使わないでください。",
+      "groupName": "グループ名",
+      "renameGroup": "名前を変更",
+      "createGroup": "グループを作成",
+      "deleteGroup": "グループを削除",
+      "previews": "レッスンのプレビュー",
+      "startSession": "授業を開始",
+      "joinClass": "レッスンに参加",
+      "loading": "クラス情報を読み込んでいます…",
+      "newHelpRequests": "新しいヘルプリクエスト：{count}件",
+      "applied": "{count}人に適用",
+      "skipped": "{count}人をスキップ",
+      "skippedBreak": "{count}人は個別の休憩を続けます",
+      "staleCommand": "クラスの状態が変わりました。確認してもう一度お試しください。",
+      "commandFailed": "変更を適用できませんでした。",
+      "commandDisposition": {
+        "applied": "クラスへの変更を適用しました。",
+        "refused": "このクラスへの変更は適用されませんでした。"
+      },
+      "liveTitle": "授業中",
+      "attendance": "出席",
+      "connection": "接続",
+      "personalBreak": "個別に休憩中",
+      "accessIssue": "アクセスの問題が報告されました",
+      "helpAsked": "{minutes}分前にヘルプを依頼",
+      "evidenceFreshness": "学習状況",
+      "evidenceStale": "古い情報の可能性があります",
+      "evidenceUnknown": "判断するには情報が不足しています",
+      "pauseAll": "全員を一時停止",
+      "resumeAll": "全員を再開",
+      "review": "授業を振り返る",
+      "pauseLearner": "学習者を一時停止",
+      "resumeLearner": "学習者を再開",
+      "startGroup": "グループを開始",
+      "endGroup": "グループを終了",
+      "endSession": "授業を終了",
+      "attendanceValues": {
+        "joined": "参加中",
+        "not_joined": "未参加",
+        "expected": "参加予定",
+        "removed": "対象外",
+        "absent": "欠席",
+        "left": "退出"
+      },
+      "connectionValues": {
+        "online": "オンライン",
+        "stale": "接続が遅い可能性",
+        "offline": "オフライン"
+      },
+      "reviewTitle": "授業の振り返り",
+      "nextTeaching": "次の指導",
+      "approveAssignment": "課題を作成: {title}",
+      "approveRecommendation": "提案を承認",
+      "approved": "提案を承認しました。",
+      "misconceptions": "もう一度扱う内容",
+      "checkIns": "確認が必要な学習者",
+      "workToReview": "確認する課題",
+      "projectWork": "プロジェクト作品",
+      "assignmentWork": "課題の確認を開く",
+      "workItem": "課題",
+      "learnerPaused": "先生が授業を一時停止しました。今は手を止めてください。",
+      "learnerGroup": "先生のグループと一緒に学習しています。",
+      "evidenceValues": {
+        "none": "学習の記録はまだありません",
+        "emerging": "学習中",
+        "secure": "身についています"
+      },
+      "signalValues": {
+        "progressing": "進んでいます",
+        "insufficient_evidence": "判断するには記録が不足しています",
+        "help_requested": "助けを求めました",
+        "access_issue": "利用上の問題が報告されました",
+        "needs_check_in_evidence": "声をかけると役立つかもしれません",
+        "connection_stale": "接続が遅い可能性",
+        "not_joined": "未参加",
+        "on_personal_break": "個人休憩中"
+      },
+      "classMode": "授業モード",
+      "classModeValues": {
+        "individual": "自立課題",
+        "class_paused": "授業を一時停止中",
+        "group_instruction": "先生のグループ"
+      },
+      "effectiveStateValues": {
+        "working": "レッスンに取り組んでいます",
+        "class_paused": "先生が授業を一時停止しました。今は手を止めてください。",
+        "group_instruction": "先生のグループと一緒に学習しています。",
+        "personal_break": "個人休憩中",
+        "stopped": "先生が作業を一時停止しました。",
+        "access_hold": "利用上の問題が報告されました",
+        "not_joined": "未参加",
+        "ended": "授業が終了しました"
+      },
+      "freshnessValues": {
+        "fresh": "新しい情報",
+        "aging": "古くなっている可能性があります",
+        "stale": "古い情報の可能性があります",
+        "unavailable": "判断するには情報が不足しています"
+      },
+      "classLiveTitle": "クラスの授業中です"
     },
-    "offline": { "title": "ダウンロードできるレッスン", "loading": "利用状況を確認しています…", "appOnly": "ダウンロードできるレッスンは、スマートフォンやタブレットのAIVOアプリで利用できます。", "nativeUnavailable": "このバージョンのアプリではダウンロードを利用できません。", "waitingToCheck": "確認待ち", "needsConnection": "この作品を確認するには再接続してください。作品はここに残っています。", "size": "サイズ", "bytes": "バイト", "languages": "言語", "accessModes": "利用方法", "supports": "対応機能", "localPractice": "オフライン練習", "artifactEditing": "作品の編集", "yes": "はい", "no": "いいえ", "availableInApp": "AIVOアプリで利用できます", "speech": "音声", "generation": "生成", "onDeviceSpeech": "端末内の音声", "unsupported": "非対応", "webLimited": "ウェブでのダウンロードには制限があります。", "reasonStorageEvicted": "ブラウザーのストレージは削除される場合があります。", "reasonNoBackgroundDownload": "バックグラウンドでダウンロードを続けることはできません。", "reasonRestartNotGuaranteed": "オフラインで再起動できるとは限りません。", "reasonStorageQuotaVaries": "ストレージ容量はブラウザーによって異なります。" }
+    "offline": {
+      "title": "ダウンロードできるレッスン",
+      "loading": "利用状況を確認しています…",
+      "appOnly": "ダウンロードできるレッスンは、スマートフォンやタブレットのAIVOアプリで利用できます。",
+      "nativeUnavailable": "このバージョンのアプリではダウンロードを利用できません。",
+      "waitingToCheck": "確認待ち",
+      "needsConnection": "この作品を確認するには再接続してください。作品はここに残っています。",
+      "size": "サイズ",
+      "bytes": "バイト",
+      "languages": "言語",
+      "accessModes": "利用方法",
+      "supports": "対応機能",
+      "localPractice": "オフライン練習",
+      "artifactEditing": "作品の編集",
+      "yes": "はい",
+      "no": "いいえ",
+      "availableInApp": "AIVOアプリで利用できます",
+      "speech": "音声",
+      "generation": "生成",
+      "onDeviceSpeech": "端末内の音声",
+      "unsupported": "非対応",
+      "webLimited": "ウェブでのダウンロードには制限があります。",
+      "reasonStorageEvicted": "ブラウザーのストレージは削除される場合があります。",
+      "reasonNoBackgroundDownload": "バックグラウンドでダウンロードを続けることはできません。",
+      "reasonRestartNotGuaranteed": "オフラインで再起動できるとは限りません。",
+      "reasonStorageQuotaVaries": "ストレージ容量はブラウザーによって異なります。"
+    }
   },
   "oversight": {
     "title": "学習の見守り",
@@ -28991,6 +29493,48 @@
       "none": "現在、要対応事項はありません。",
       "unavailable": "{count, plural, other {#人の記録を読み込めませんでした}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "レベル{level}",
+      "finding": "あなたのレベルをさがしています"
+    },
+    "parent": {
+      "workingToward": "{level}年生レベルで学習中、目標は{grade}年生",
+      "atGrade": "{grade}年生レベルで学習中",
+      "levelOnly": "{level}年生レベルで学習中",
+      "gradeOnly": "{grade}年生を目指して学習中",
+      "notMeasured": "レベルはまだ測定されていません"
+    },
+    "status": {
+      "learner": {
+        "placed": "スタートのレベル",
+        "placedEarly": "今のところのスタートレベル",
+        "finding": "まだレベルをさがしています",
+        "observation": "教えてくれた内容から"
+      },
+      "parent": {
+        "placed": "初回診断で決定",
+        "placedEarly": "暫定の見立て",
+        "finding": "レベルを確認中",
+        "observation": "観察にもとづく"
+      }
+    },
+    "strip": {
+      "title": "レベルと学年",
+      "sub": "各チューターで{name}さんが今どのレベルで学び、どの学年を目指しているか。",
+      "tutor": "チューター",
+      "enrolled": "在籍学年",
+      "current": "現在のレベル",
+      "skillsToGrade": "{count, plural, other {学年まであと#スキル}}",
+      "caughtUp": "学年レベルに到達",
+      "lastMovement": "最近の変化",
+      "never": "まだ変化はありません",
+      "raiseCta": "確認: 提示レベルを上げる",
+      "empty": "{name}さんはまだチューターを開いていません。",
+      "unavailable": "現在{name}さんのレベルを読み取れないため、推測ではなく何も表示しません。"
+    },
+    "skillMastery": "スキル習得度"
   },
   "supportReason": {
     "title": "この児童・生徒のデータにアクセスする理由",
@@ -29273,6 +29817,39 @@
           "household_pending_verification": "世帯の確認がまだ完了していないため、この見積もりにはまだ割引が適用されません。"
         }
       }
+    }
+  },
+  "provision": {
+    "supportNeeds": {
+      "stepLabel": "支援ニーズ",
+      "title": "支援ニーズ（任意）",
+      "sub": "すでにわかっていることを共有してください。すべて任意で、保護者のアセスメントで後から更新できます。",
+      "iepLabel": "IEPまたは504プランはありますか？",
+      "iepShort": "IEP・504プラン",
+      "iep": {
+        "yes": "はい",
+        "no": "いいえ",
+        "unsure": "わからない"
+      },
+      "functioningLabel": "ふだんのコミュニケーションや学習の様子は？",
+      "functioningUnknown": "わからない／スキップ",
+      "functioning": {
+        "STANDARD": "通常の授業での支援で学習できる",
+        "SUPPORTED": "少し追加の支援が必要",
+        "LOW_VERBAL": "少ない言葉でコミュニケーションする",
+        "NON_VERBAL": "話し言葉以外でコミュニケーションする（AAC、サイン、身ぶり）",
+        "PRE_SYMBOLIC": "初期段階のコミュニケーション（声、表情、触れること）"
+      },
+      "sensoryLabel": "感覚の過敏さ",
+      "sensory": {
+        "auditory": "音",
+        "visual": "強い光や情報の多い画面",
+        "tactile": "触覚",
+        "vestibular": "動き"
+      },
+      "assessmentWins": "これらは初期の手がかりにすぎません。保護者のアセスメントが正式な情報で、上書きできます。",
+      "reviewLabel": "支援ニーズ",
+      "reviewNone": "共有なし"
     }
   }
 }

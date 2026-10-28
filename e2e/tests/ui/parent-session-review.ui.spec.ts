@@ -19,6 +19,7 @@ let appUp = false;
 let sessionId = "";
 
 test.beforeAll(async ({ baseURL }) => {
+  test.setTimeout(900_000); // lesson completion + warm-up pay every cold compile serially
   const request = await apiRequest.newContext({ baseURL });
   try {
     appUp = await request
@@ -44,6 +45,21 @@ test.beforeAll(async ({ baseURL }) => {
     }
     await expectOk(await request.post(`/api/lesson-shell/${prep.sessionId}/complete`, { headers: learner, data: {} }));
     sessionId = prep.sessionId;
+    // Warm the dev-server compiles outside the assertion budget (run #3470's
+    // shard 7: /parent/sessions + the summaries/lesson-runs routes + the
+    // review page stacked past COLD_COMPILE_MS on the loaded runner, and the
+    // mid-test recompiles pushed next dev over its memory-restart threshold).
+    // Unauthenticated status codes are fine — the compile is the point.
+    for (const path of [
+      "/parent/sessions",
+      `/parent/learners/${LEARNER_ID}/sessions/${encodeURIComponent(sessionId)}`,
+      `/api/lesson-shell/summaries/${LEARNER_ID}`,
+      `/api/lesson-shell/${encodeURIComponent(sessionId)}/summary`,
+      `/api/learner/lesson-runs/${LEARNER_ID}`,
+      "/api/parent/learners",
+    ]) {
+      await request.get(path, { timeout: 120_000 }).catch(() => undefined);
+    }
   } finally {
     await request.dispose();
   }

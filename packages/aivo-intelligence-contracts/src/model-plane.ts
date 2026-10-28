@@ -25,6 +25,7 @@ export const AIVO_MODEL_FAMILY = [
   "aivo-vision",
   "aivo-asr",
   "aivo-tts",
+  "aivo-image",
   // Subject specialists (ADR 0023): served from scale-to-zero GPU endpoints,
   // same binding/receipt discipline as every other id.
   "aivo-math",

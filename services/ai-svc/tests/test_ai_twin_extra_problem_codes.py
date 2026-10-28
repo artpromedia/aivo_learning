@@ -407,7 +407,10 @@ def _client(monkeypatch, replies: list[str]):
         )
 
     async def fake_rai(**_kwargs):
-        return None
+        # Allowed verdict: safety is reachable, so the withholding pipeline's
+        # own outcome is what this suite observes (an unavailable safety
+        # service now fail-closes to the ladder, tested in the gate suite).
+        return {"allowed": True}
 
     monkeypatch.setattr(generate_mod, "generate_chat_completion", fake_chat)
     monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", fake_rai)

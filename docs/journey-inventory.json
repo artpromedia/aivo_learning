@@ -2,13 +2,13 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 363,
+    "routes": 364,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
       "district_admin": 40,
       "internal": 1,
-      "learner": 28,
+      "learner": 29,
       "org_admin": 9,
       "parent": 80,
       "public": 92,
@@ -17,20 +17,20 @@
       "teacher": 30,
       "therapist": 13
     },
-    "controls": 714,
-    "serviceWired": 508,
+    "controls": 719,
+    "serviceWired": 513,
     "nextLocal": 206,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 363,
+        "routes": 364,
         "apis": 276,
-        "controls": 714
+        "controls": 719
       },
       "platform-admin": {
         "routes": 77,
-        "apis": 14,
+        "apis": 15,
         "controls": 549
       },
       "help-center": {
@@ -39,16 +39,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 105,
-        "registered": 105,
-        "controls": 320
+        "screens": 106,
+        "registered": 106,
+        "controls": 321
       }
     },
     "repo": {
-      "routes": 455,
-      "apis": 300,
-      "screens": 105,
-      "controls": 1653
+      "routes": 456,
+      "apis": 301,
+      "screens": 106,
+      "controls": 1659
     }
   },
   "routes": [
@@ -2715,6 +2715,20 @@
       ]
     },
     {
+      "route": "/learner/path/[tutorId]",
+      "file": "apps/web/src/app/learner/(app)/path/[tutorId]/page.tsx",
+      "persona": "learner",
+      "controls": [
+        {
+          "name": "getLearnerLevels",
+          "wire": "service",
+          "store": "services/engagement-svc",
+          "path": "/api/engagement/learners/${encodeURIComponent(learnerId)}/levels",
+          "auditWired": null
+        }
+      ]
+    },
+    {
       "route": "/learner/pin",
       "file": "apps/web/src/app/learner/pin/page.tsx",
       "persona": "learner",
@@ -2914,6 +2928,13 @@
           "wire": "service",
           "store": "services/family-svc",
           "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
+          "name": "getLearnerLevels",
+          "wire": "service",
+          "store": "services/engagement-svc",
+          "path": "/api/engagement/learners/${encodeURIComponent(learnerId)}/levels",
           "auditWired": null
         },
         {
@@ -3678,6 +3699,13 @@
           "store": "web-bff",
           "path": "/api/parent/learners",
           "auditWired": true
+        },
+        {
+          "name": "resolveAffiliation",
+          "wire": "service",
+          "store": "services/identity-svc",
+          "path": "/api/curriculum/affiliations/resolve",
+          "auditWired": null
         }
       ]
     },
@@ -4985,6 +5013,13 @@
       "persona": "parent",
       "controls": [
         {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
+        {
           "name": "getMasteryMap",
           "wire": "service",
           "store": "services/family-svc",
@@ -5352,6 +5387,13 @@
       "file": "apps/web/src/app/parent/progress/page.tsx",
       "persona": "parent",
       "controls": [
+        {
+          "name": "getLearner",
+          "wire": "service",
+          "store": "services/family-svc",
+          "path": "/api/family/learners/${encodeURIComponent(id)}/detail",
+          "auditWired": null
+        },
         {
           "name": "getMasteryMap",
           "wire": "service",
@@ -12396,6 +12438,13 @@
         ]
       },
       {
+        "route": "/api/support-view/[svc]/[...path]",
+        "file": "apps/platform-admin/src/app/api/support-view/[svc]/[...path]/route.ts",
+        "methods": [
+          "GET"
+        ]
+      },
+      {
         "route": "/health",
         "file": "apps/platform-admin/src/app/health/route.ts",
         "methods": [
@@ -13587,14 +13636,7 @@
         "screen": "Complete",
         "file": "apps/mobile/src/screens/Complete.tsx",
         "registered": true,
-        "controls": [
-          {
-            "name": "awardXp",
-            "wire": "service",
-            "store": "services/engagement-svc",
-            "path": "/api/engagement/xp/award"
-          }
-        ]
+        "controls": []
       },
       {
         "screen": "CorrectionNotice",
@@ -14755,6 +14797,19 @@
         "controls": []
       },
       {
+        "screen": "Path",
+        "file": "apps/mobile/src/screens/Path.tsx",
+        "registered": true,
+        "controls": [
+          {
+            "name": "getLearnerLevels",
+            "wire": "service",
+            "store": "services/engagement-svc",
+            "path": "/api/engagement/learners/${encodeURIComponent(learnerId)}/levels"
+          }
+        ]
+      },
+      {
         "screen": "PinGate",
         "file": "apps/mobile/src/screens/PinGate.tsx",
         "registered": true,
@@ -15657,6 +15712,12 @@
             "wire": "service",
             "store": "services/family-svc",
             "path": "/api/family/learners/${encodeURIComponent(id)}/detail"
+          },
+          {
+            "name": "getLearnerLevels",
+            "wire": "service",
+            "store": "services/engagement-svc",
+            "path": "/api/engagement/learners/${encodeURIComponent(learnerId)}/levels"
           },
           {
             "name": "getLearnerUsage",

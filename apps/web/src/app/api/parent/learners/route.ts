@@ -9,18 +9,13 @@ import { getServiceSession, mintServiceToken } from "@/lib/services/auth";
 import { serviceBaseUrl, buildUpstreamUrl } from "@/lib/services/registry";
 import { toLearnerDto, gradeAge, gradeBand } from "@/server/services/family/learner-dto";
 import { resolveSetupState, setupComplete } from "@/server/services/family/setup-state";
+import { normalizeIepAnswer, resolveEnrolledGrade, type IepAnswer } from "@/lib/onboarding/exact-grade";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-/** AddLearner grade-band choice → a representative `grade` string the readers understand. */
-const GRADE_FROM_BAND: Record<string, string> = {
-  preK: "PreK",
-  k2: "Grade 1",
-  g35: "Grade 4",
-  g68: "Grade 7",
-  g912: "Grade 10",
-};
+/** Legacy default for older clients that send no grade at all (the web picker requires one). */
+const LEGACY_DEFAULT_GRADE = "Grade 3";
 
 /**
  * Canonical learner roster lives in family-svc (`aivo.learners`). The web BFF has its own
@@ -92,19 +87,24 @@ async function fetchLearnersFromFamilySvc(actor: {
  * BFF's local `aivo_web.learners` is dev/seed only; in production a learner created there is
  * invisible to the services (baseline and family reads → 403, as for any unauthorized id). When
  * IDENTITY_SVC_URL is configured we create it canonically and use the returned id everywhere.
- * Returns null (→ caller falls back to the local insert) when identity-svc is unset/unreachable.
+ * Returns a typed outcome; only an unconfigured development topology may use the local store.
  */
 async function provisionLearnerInIdentitySvc(
   actor: { id: string; tenantId: string; role: string },
   input: {
     firstName: string;
     grade: string;
+    operationKey: string;
+    reportedIepStatus?: string;
+    dateOfBirth?: string;
+    supportPreferences?: Record<string, unknown>;
+    hasIep?: IepAnswer;
     zipCode?: string;
     country?: string;
     region?: string;
     schoolingMode?: string;
   },
-): Promise<Learner | "limit" | "unconfigured" | "failed"> {
+): Promise<Learner | "limit" | "unconfigured" | "failed" | "conflict"> {
   const base = serviceBaseUrl("identity");
   if (!base) return "unconfigured";
   const session = await getServiceSession();
@@ -120,6 +120,7 @@ async function provisionLearnerInIdentitySvc(
         authorization: `Bearer ${token}`,
         accept: "application/json",
         "content-type": "application/json",
+        "idempotency-key": input.operationKey,
         "x-aivo-user": actor.id,
         "x-aivo-active-role": actor.role,
       },
@@ -128,7 +129,14 @@ async function provisionLearnerInIdentitySvc(
       // (region included) — never a second, divergent contract.
       body: JSON.stringify({
         name: input.firstName,
+        reportedIepStatus: input.reportedIepStatus,
+        dateOfBirth: input.dateOfBirth,
+        supportPreferences: input.supportPreferences,
         gradeLevel: input.grade,
+        // FX05: the guardian's IEP/504 answer, forwarded verbatim. Identity-svc
+        // persists it once its create schema accepts `hasIep`
+        // (docs/launch-redteam-2026-10-27/changes/FX05-contract-request.md).
+        hasIep: input.hasIep,
         zipCode: input.zipCode || undefined,
         country: input.country || undefined,
         region: input.region || undefined,
@@ -138,7 +146,12 @@ async function provisionLearnerInIdentitySvc(
     return "failed";
   }
   // Seat/plan limit reached — surface it, don't silently create an orphan local record.
-  if (res.status === 409) return "limit";
+  if (res.status === 409) {
+    const error = await res.json().catch(() => ({}));
+    if (error.error === "idempotency_conflict") return "conflict";
+    if (error.error !== "Learner limit reached" && !String(error.error ?? "").toLowerCase().includes("seat")) return "failed";
+    return "limit";
+  }
   if (!res.ok) return "failed";
   let wire: { learner?: { id: string; name?: string; gradeLevel?: string } };
   try {
@@ -158,7 +171,7 @@ async function provisionLearnerInIdentitySvc(
     functioningLevel: 1,
     status: "setup_needed",
     streakDays: 0,
-    hasIep: false,
+    hasIep: false, // a reported need is not a verified IEP
     guardianIds: [actor.id],
   };
 }
@@ -246,6 +259,9 @@ export async function POST(req: Request) {
           lastName?: string;
           grade?: string;
           iep?: string;
+          reportedIepStatus?: string;
+          dateOfBirth?: string;
+          supportPreferences?: Record<string, unknown>;
           zipCode?: string;
           country?: string;
           region?: string;
@@ -255,28 +271,15 @@ export async function POST(req: Request) {
     const firstName = String(body?.firstName ?? "").trim();
     if (!firstName) return fail("INVALID_NAME", "A first name is required", 400);
 
-    const grade = GRADE_FROM_BAND[String(body?.grade ?? "")] ?? "Grade 3";
+    // FX05: the exact enrolled grade travels unchanged — never rounded to a band.
+    const resolvedGrade = resolveEnrolledGrade(body?.grade);
+    if (resolvedGrade.kind === "invalid") return fail("INVALID_GRADE", "Choose a grade from PreK, K or 1–12", 400);
+    const grade = resolvedGrade.kind === "missing" ? LEGACY_DEFAULT_GRADE : resolvedGrade.gradeLevel;
+    const hasIep = normalizeIepAnswer(body?.iep);
     const db = await getDb();
 
-    // Idempotency: a client retry (or double-submit) must not mint a second
-    // child. The Idempotency-Key header (fallback: the natural key of
-    // guardian+name+grade within 24h) dedupes against the local mirror.
-    const idemKey = (req.headers.get("idempotency-key") || "").slice(0, 128);
-    const recent = await db
-      .select()
-      .from(learners)
-      .where(and(
-        eq(learners.tenantId, auth.actor.tenantId),
-        arrayContains(learners.guardianIds, [auth.actor.id]),
-      ));
-    const dupe = recent.find((r) => {
-      const created = r.createdAt ? new Date(r.createdAt as unknown as string).getTime() : 0;
-      const fresh = Date.now() - created < 24 * 3600 * 1000;
-      return fresh && r.firstName === firstName && r.grade === grade;
-    });
-    if (dupe && idemKey) {
-      return ok(toLearnerDto(dupe, { hasIep: false, setupComplete: false }));
-    }
+    const idemKey = req.headers.get("idempotency-key") || "";
+    if (!/^[A-Za-z0-9][A-Za-z0-9_.:-]{15,127}$/.test(idemKey)) return fail("IDEMPOTENCY_KEY_REQUIRED", "Please retry this save with the same operation reference.", 428);
 
     // Full provisioning: when identity-svc is configured, the canonical learner lives in
     // `aivo.learners` (what assessment-svc + family-svc read). Create it there so the baseline,
@@ -286,6 +289,11 @@ export async function POST(req: Request) {
     const provisioned = await provisionLearnerInIdentitySvc(auth.actor, {
       firstName,
       grade,
+      operationKey: idemKey,
+      reportedIepStatus: body?.reportedIepStatus ?? (body?.iep === "yes" || body?.iep === "no" ? body.iep : "unknown"),
+      dateOfBirth: body?.dateOfBirth,
+      supportPreferences: body?.supportPreferences,
+      hasIep,
       zipCode: body?.zipCode,
       country: body?.country,
       region: body?.region,
@@ -295,6 +303,7 @@ export async function POST(req: Request) {
     // enforces the contract's seat limit. Family accounts are never capped —
     // subscriptions are per learner, so parents add as many learners as they
     // like and buy a plan per learner.
+    if (provisioned === "conflict") return fail("IDEMPOTENCY_CONFLICT", "This operation reference belongs to a different save. Reconcile that save before starting another.", 409);
     if (provisioned === "limit") return fail("LEARNER_LIMIT", "This account’s contract seat limit has been reached. Contact your school or district administrator to add seats.", 409);
 
     // CM-15 fix: a canonical-create FAILURE is a visible, retryable error —
@@ -307,7 +316,7 @@ export async function POST(req: Request) {
     ) {
       return fail(
         "IDENTITY_UNAVAILABLE",
-        "We couldn't save your learner just now. Nothing was created — please try again.",
+        "We could not confirm this save yet. Retry with the same operation reference.",
         503,
       );
     }
@@ -331,7 +340,7 @@ export async function POST(req: Request) {
         action: "learner_created",
         resource: `learner/${provisioned.id}`,
         subjectId: provisioned.id,
-        details: { gradeBand: String(body?.grade ?? ""), store: "identity" },
+        details: { gradeLevel: grade, gradeSource: resolvedGrade.kind, hasIep: hasIep ?? null, store: "identity" },
       });
       return ok(provisioned);
     }
@@ -359,7 +368,7 @@ export async function POST(req: Request) {
       action: "learner_created",
       resource: `learner/${row.id}`,
       subjectId: row.id,
-      details: { gradeBand: String(body?.grade ?? ""), store: "local" },
+      details: { gradeLevel: grade, gradeSource: resolvedGrade.kind, hasIep: hasIep ?? null, store: "local" },
     });
 
     // A just-created learner has no assessment or baseline yet: setup pending.

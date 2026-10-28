@@ -33,6 +33,8 @@ import {
   parentNotifications,
   publishCurriculumVersion,
   endCurriculumAssignments,
+  classroomTimezone,
+  todayInTimezone,
 } from "@aivo/db";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { authenticateRequest, isUuid } from "../auth.js";
@@ -1055,7 +1057,9 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       mapping = { kind: "error", state: "error", message: "objective_mapping_failed" };
     }
 
-    const today = new Date().toISOString().slice(0, 10);
+    const today = classroomId
+      ? todayInTimezone(await classroomTimezone(db, version.tenantId ?? claims.tenantId, classroomId))
+      : new Date().toISOString().slice(0, 10);
     const effectiveFrom =
       typeof body.effectiveFrom === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.effectiveFrom)
         ? body.effectiveFrom
@@ -1086,6 +1090,7 @@ export async function registerCurriculumWorkspaceRoutes(app: FastifyInstance) {
       tenantId: version.tenantId ?? claims.tenantId ?? null,
       scopes,
       effectiveFrom,
+      calendarToday: today,
       effectiveTo,
       gradeLevel: version.gradeLevel,
       changeSummary: body.changeSummary ?? null,

@@ -102,6 +102,7 @@
             "aivo-vision",
             "aivo-asr",
             "aivo-tts",
+            "aivo-image",
             "aivo-math",
             "aivo-code",
             "aivo-tutor",

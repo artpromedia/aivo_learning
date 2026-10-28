@@ -617,7 +617,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
         </ol>
       </nav>
       <div className={card}>
-        <h3 ref={headingRef} tabIndex={-1} className="text-[15px] font-extrabold text-slate-900 focus:outline-none">
+        <h3 ref={headingRef} tabIndex={-1} className="rounded text-[15px] font-extrabold text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
           {tt(`wp.stage.${current}`)}
         </h3>
         {body}

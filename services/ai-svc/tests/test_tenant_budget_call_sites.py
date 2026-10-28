@@ -245,6 +245,17 @@ async def test_strict_mode_refuses_an_empty_tenant_before_any_provider_call(
         return _Resp("answer")
 
     monkeypatch.setattr(llm_gateway.litellm, "acompletion", fake_acompletion)
+    # The owned serving plane stands in for model-serving-svc; the vendor
+    # SDK stub above exists only to prove it is never consulted.
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://model-serving.svc")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_DEFAULT_MODEL", "aivo-educore")
+    plane_calls: list[str] = []
+
+    async def fake_plane(model_id, payload, tenant_id=None):
+        plane_calls.append(model_id)
+        return {"output": {"text": "answer"}, "deploymentId": "dep", "stage": "production"}
+
+    monkeypatch.setattr(llm_gateway, "try_self_hosted", fake_plane)
 
     with pytest.raises(TenantBudgetRequired):
         await llm_gateway.generate_completion(system_prompt="s", user_prompt="u", tenant_id=None)
@@ -253,23 +264,26 @@ async def test_strict_mode_refuses_an_empty_tenant_before_any_provider_call(
             messages=[{"role": "user", "content": "u"}], tenant_id=""
         )
     assert calls == []
+    assert plane_calls == []
 
     result = await llm_gateway.generate_completion(
         system_prompt="s", user_prompt="u", tenant_id=TENANT
     )
     assert result["content"] == "answer"
-    assert len(calls) == 1
+    assert calls == []
+    assert len(plane_calls) == 1
 
 
 @pytest.mark.asyncio
 async def test_default_mode_keeps_the_historical_no_tenant_pass_through(monkeypatch, _fresh_ledger):
     monkeypatch.delenv("AIVO_LLM_REQUIRE_TENANT_BUDGET", raising=False)
-    monkeypatch.delenv("AIVO_SELF_HOSTED_DEFAULT_MODEL", raising=False)
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://model-serving.svc")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_DEFAULT_MODEL", "aivo-educore")
 
-    async def fake_acompletion(**_kwargs):
-        return _Resp("answer")
+    async def fake_plane(model_id, payload, tenant_id=None):
+        return {"output": {"text": "answer"}, "deploymentId": "dep", "stage": "production"}
 
-    monkeypatch.setattr(llm_gateway.litellm, "acompletion", fake_acompletion)
+    monkeypatch.setattr(llm_gateway, "try_self_hosted", fake_plane)
     result = await llm_gateway.generate_completion(
         system_prompt="s", user_prompt="u", tenant_id=None
     )

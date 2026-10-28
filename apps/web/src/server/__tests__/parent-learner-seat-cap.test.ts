@@ -40,6 +40,9 @@ async function post(body: unknown) {
   return POST(
     new Request("http://x/api/parent/learners", {
       method: "POST",
+      // The canonical create requires an operation reference (428 without
+      // one); each test call is its own operation.
+      headers: { "idempotency-key": `seat-cap-test-${crypto.randomUUID()}` },
       body: JSON.stringify(body),
     }),
   );

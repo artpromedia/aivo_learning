@@ -62,6 +62,11 @@ for (const platform of ["android", "ios"]) {
       .replaceAll("${{ github.run_attempt }}", "2");
     const fakeController = `
 node() {
+  # The shard-fixture derivation is REAL (pure YAML read, no network); only
+  # the controller renew is faked.
+  case "$1" in
+    apps/mobile/scripts/e2e-shard-fixtures.mjs) command node "$@"; return $? ;;
+  esac
   printf '%s\\n' "$@" > "$RUNNER_TEMP/controller-args"
   printf '%s\\n' "$FAKE_SECRETS" > "$RUNNER_TEMP/invite-lease-secrets.env"
   return "$FAKE_EXIT"
@@ -79,6 +84,7 @@ node() {
           FIXTURE_BASE: "https://staging.example.test",
           SHARD_ID: "2",
           SHARD_FLOWS: "collaboration-invitation-acceptance.yaml",
+          E2E_STAGING_COLLAB_EMAIL: "collab@example.test",
           FAKE_SECRETS: "MAESTRO_COLLAB_INVITE_TOKEN=test-collaboration",
           FAKE_EXIT: "0",
           ...overrides,

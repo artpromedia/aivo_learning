@@ -1342,7 +1342,13 @@ export interface HomeworkChatMessage {
   policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable";
   /** 1-based question position this assistant reply answers in the workspace. */
   problemNumber?: number;
+  /** BX07: the server's answer-withholding check rewrote or blocked an answer request. */
+  answerWithheld?: true;
+  /** BX07: the help-ladder rung the server wrote this reply for. */
+  rung?: HomeworkRung;
 }
+/** BX07 help-ladder rungs, the same closed set as `HomeworkHintStepSpec["kind"]`. */
+export type HomeworkRung = "reread" | "prompt" | "scaffold" | "review_chat";
 /**
  * The item number tutor-svc matches against the stored assignment
  * (`problem_number`, or `number` on raw-OCR rows); the 1-based position only

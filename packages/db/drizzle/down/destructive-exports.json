@@ -694,5 +694,64 @@
     {
       "table": "care_support_evidence"
     }
+  ],
+  "0352_launch_identity_operations": [
+    {
+      "table": "learner_provision_operations"
+    },
+    {
+      "table": "auth_request_buckets"
+    },
+    {
+      "table": "learners",
+      "columns": [
+        "id",
+        "tenant_id",
+        "reported_iep_status",
+        "support_preferences"
+      ],
+      "where": "reported_iep_status IS NOT NULL OR support_preferences <> '{}'::jsonb"
+    },
+    {
+      "table": "consent_records",
+      "columns": [
+        "id",
+        "expires_at"
+      ],
+      "where": "expires_at IS NOT NULL"
+    }
+  ],
+  "0353_launch_completion_operations": [
+    {
+      "table": "privacy_erasure_fences"
+    },
+    {
+      "table": "privacy_execution_jobs"
+    },
+    {
+      "table": "privacy_execution_policies"
+    },
+    {
+      "table": "billing_adjustment_cases"
+    },
+    {
+      "table": "billing_adjustment_policies"
+    },
+    {
+      "table": "impersonation_sessions",
+      "columns": [
+        "id",
+        "consent_id",
+        "actor_auth_session_id",
+        "operation_hash",
+        "request_hash"
+      ],
+      "where": "consent_id IS NOT NULL"
+    }
+  ],
+  "0330_learning_content_reviews": [
+    {
+      "table": "learning_content_reviews"
+    }
   ]
 }

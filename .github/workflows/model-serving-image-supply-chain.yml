@@ -5,7 +5,7 @@
 # imageRepository, infra/k8s/model-serving/*.yaml, supply-chain-record.json
 # `image`) on a REVIEWED vllm/vllm-openai base digest, pushes it, resolves the
 # immutable registry digest, verifies the runtime floor INSIDE the built image
-# (vLLM >= 0.17.0 and both Qwen3_5 architectures registered — the reason the
+# (vLLM >= 0.31.0 for GHSA-gx7p-2j49-hfq4, and both Qwen3_5 architectures — why the
 # pin moved off v0.8.5; ml/runtime/vllm_config.py), SBOM (syft), vulnerability
 # scan (grype, fail on critical), keyless cosign signature + SLSA provenance
 # attestation, and a linkage record binding every digest together.
@@ -36,14 +36,14 @@ on:
       base_digest:
         description: >-
           Reviewed digest of vllm/vllm-openai (sha256:<64 hex>; e.g. `crane digest
-          vllm/vllm-openai:v0.29.0`). Falls back to repo variable
+          vllm/vllm-openai:v0.31.0`). Falls back to repo variable
           AIVO_SERVING_BASE_IMAGE_DIGEST when empty.
         required: false
         default: ""
       base_tag:
         description: Human-readable tag the digest was resolved from (recorded, never used to pull).
         required: false
-        default: "v0.29.0"
+        default: "v0.31.0"
 
 permissions:
   contents: read
@@ -57,8 +57,8 @@ env:
   GRYPE_DB_MAX_ALLOWED_BUILT_AGE: "120h"
   INFERENCE_IMAGE: ghcr.io/artpromedia/aivo-ali-inference
   BASE_REPOSITORY: vllm/vllm-openai
-  # Floor below which the ADR 0024 pool models cannot load (ml/runtime/vllm_config.py).
-  MIN_VLLM_VERSION: "0.17.0"
+  # Security floor for the ADR 0024 serving image (ml/runtime/vllm_config.py).
+  MIN_VLLM_VERSION: "0.31.0"
 
 jobs:
   supply-chain-preflight:
@@ -102,7 +102,7 @@ jobs:
               echo "infra/k8s/model-serving/supply-chain-record.json image.* stays null."
               echo '```'
               echo "gh secret set AIVO_REGISTRY_TOKEN        # ghcr.io token with packages:write"
-              echo "crane digest vllm/vllm-openai:v0.29.0    # review the base, then dispatch with base_digest=sha256:<64 hex>"
+              echo "crane digest vllm/vllm-openai:v0.31.0    # review the base, then dispatch with base_digest=sha256:<64 hex>"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
             echo "BLOCKED_REAL_ENV: registry credential / reviewed base digest absent — failing honestly."

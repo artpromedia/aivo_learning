@@ -5,6 +5,7 @@ only the final user message through the single-turn gateway — the tutor
 "forgot" the entire conversation on every turn. These tests pin that the
 whole history (system prompt first) reaches the chat gateway.
 """
+
 from __future__ import annotations
 
 import pytest
@@ -32,7 +33,7 @@ def client(monkeypatch):
         )
 
     async def fake_rai(**kwargs):
-        return None
+        return {"allowed": True}
 
     monkeypatch.setattr(generate_mod, "generate_chat_completion", fake_chat)
     monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", fake_rai)

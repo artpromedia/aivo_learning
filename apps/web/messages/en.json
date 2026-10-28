@@ -16,39 +16,39 @@
     "interpolation": "Use {name}, {count}, {date} ICU placeholders. Pluralize with ICU select/plural."
   },
   "d1Routes": {
-      "caregiverScope": {
-        "activeLearner": "Active learner",
-        "allLearners": "All learners"
-      },
-      "submission": {
-        "alreadyGraded": "This submission is already graded.",
-        "editToRetry": "Edit a point value before retrying with a new review request.",
-        "gradedElsewhere": "Another reviewer completed this submission. The current record was reloaded.",
-        "idempotencyConflict": "This request key was already used for a different review. Edit a point value to start a new request.",
-        "pointsForResponse": "Points for response {number}",
-        "questionSetChanged": "The quiz questions changed. This submission needs human review; no scores were saved.",
-        "questionSource": "Questions shown below are the persisted questions for this submission.",
-        "savedRefreshFailed": "Saved, but the refresh failed. Retry to check the saved review's current state.",
-        "refreshRequired": "The record version changed. Review the refreshed record, then retry explicitly.",
-        "response": "Learner response",
-        "accessDenied": "You don't have access to this submission",
-        "backToQueue": "Back to review queue"
-      },
-      "iepInput": {
-        "expired": "This request expired.",
-        "learner": "Learner: {learner}",
-        "prompt": "Share your input for this learner’s IEP.",
-        "savedNotComplete": "Your input was saved, but we couldn’t mark this request complete yet. It stays in your tasks.",
-        "title": "Provide IEP input" ,
-        "checkStatus": "Check status",
-        "withdrawn": "This request was withdrawn.",
-        "accessDenied": "You don't have access to this request",
-        "backToTherapist": "Back to therapist home"
-      },
-      "teacherAccess": {
-        "body": "Teacher access is unavailable for learner {learner}, grant {grant}.",
-        "recovery": "Return to students"
-      }
+    "caregiverScope": {
+      "activeLearner": "Active learner",
+      "allLearners": "All learners"
+    },
+    "submission": {
+      "alreadyGraded": "This submission is already graded.",
+      "editToRetry": "Edit a point value before retrying with a new review request.",
+      "gradedElsewhere": "Another reviewer completed this submission. The current record was reloaded.",
+      "idempotencyConflict": "This request key was already used for a different review. Edit a point value to start a new request.",
+      "pointsForResponse": "Points for response {number}",
+      "questionSetChanged": "The quiz questions changed. This submission needs human review; no scores were saved.",
+      "questionSource": "Questions shown below are the persisted questions for this submission.",
+      "savedRefreshFailed": "Saved, but the refresh failed. Retry to check the saved review's current state.",
+      "refreshRequired": "The record version changed. Review the refreshed record, then retry explicitly.",
+      "response": "Learner response",
+      "accessDenied": "You don't have access to this submission",
+      "backToQueue": "Back to review queue"
+    },
+    "iepInput": {
+      "expired": "This request expired.",
+      "learner": "Learner: {learner}",
+      "prompt": "Share your input for this learner’s IEP.",
+      "savedNotComplete": "Your input was saved, but we couldn’t mark this request complete yet. It stays in your tasks.",
+      "title": "Provide IEP input",
+      "checkStatus": "Check status",
+      "withdrawn": "This request was withdrawn.",
+      "accessDenied": "You don't have access to this request",
+      "backToTherapist": "Back to therapist home"
+    },
+    "teacherAccess": {
+      "body": "Teacher access is unavailable for learner {learner}, grant {grant}.",
+      "recovery": "Return to students"
+    }
   },
   "common": {
     "appName": "AIVO Learning",
@@ -71,13 +71,13 @@
       "view": "View",
       "manage": "Manage",
       "tryAgain": "Try again",
-      "retrying": "Retrying…",
       "getHelp": "Get help",
       "signOut": "Sign out",
       "saveAndExit": "Save & exit",
       "backToDashboard": "Back to dashboard",
       "prev": "Previous",
-      "close": "Close"
+      "close": "Close",
+      "retrying": "Retrying…"
     },
     "states": {
       "loading": "Loading…",
@@ -137,9 +137,9 @@
     },
     "mastery": {
       "new": "Just starting",
-      "building": "Building",
-      "on_grade": "On grade",
-      "advanced": "Advanced"
+      "building": "Practicing",
+      "on_grade": "Mastered",
+      "advanced": "Mastered, stretching further"
     },
     "nameUnavailable": "Name unavailable",
     "unsaved": {
@@ -983,6 +983,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "Here is where you start",
+      "parentTitle": "Where {name} starts",
+      "learnerBody": "Every tutor starts at your level. Nothing here was a grade.",
+      "parentBody": "Each tutor's starting level from the discovery. Lessons keep working toward {name}'s grade.",
+      "placed": "{tutor} starts you at {level}",
+      "finding": "{tutor} will find your level in your first lesson",
+      "observation": "{tutor} starts from what you told us",
+      "parentPlaced": "{tutor} starts at {level}",
+      "parentFinding": "{tutor} will find the starting level in the first lesson",
+      "parentObservation": "{tutor} starts from what you shared",
+      "workingToward": "Working toward grade {target}",
+      "cta": "Continue",
+      "loading": "Loading starting levels…",
+      "unavailable": "Starting levels can't load right now. They are saved, and you can see them on the learning profile later.",
+      "sectionTitle": "Starting levels"
+    },
     "steps": {
       "aboutYou": "About you",
       "addLearner": "Add learner",
@@ -1011,6 +1028,24 @@
       },
       "iepQuestion": "Does your learner have an IEP or 504 plan?",
       "iepHelp": "Optional — you can upload it later. We only use it to apply the right supports.",
+      "zipLabel": "ZIP code",
+      "zipPlaceholder": "e.g. 94110",
+      "zipWhy": "So lessons follow what schools near you teach",
+      "zipInvalid": "Enter a 5-digit US ZIP code",
+      "outsideUs": "We live outside the US",
+      "useUsZip": "Use a US ZIP code instead",
+      "countryLabel": "Country",
+      "countryPlaceholder": "Two-letter code, e.g. CA",
+      "countryInvalid": "Enter your country's two-letter code",
+      "districtTitle": "Which school district is {name} in?",
+      "districtBody": "Your ZIP code covers more than one school district. Pick the one {name}'s school is in.",
+      "confirmTitle": "Is this {name}'s school district?",
+      "confirmBody": "We matched your ZIP code to this district.",
+      "confirmYes": "Yes, that's right",
+      "districtSave": "Use this district",
+      "districtSaving": "Saving…",
+      "districtNotSure": "Not sure, decide later",
+      "districtError": "We couldn't save the district. You can set it later in the curriculum hub.",
       "iep": {
         "yes": "Yes",
         "no": "No",
@@ -1026,7 +1061,19 @@
       "later": "I’ll do this later",
       "choosePlan": "Choose your plan",
       "limitReached": "This account's contract seat limit has been reached, so we couldn’t add {name}. Seats come from your school or district’s contract — one seat per learner.",
-      "limitUpgradeCta": "Contact your school or district administrator to add seats"
+      "limitUpgradeCta": "Contact your school or district administrator to add seats",
+      "exactGrade": "Grade",
+      "exactGradeHelp": "Pick the grade your learner is in right now. Lessons still start at their own level.",
+      "gradePreK": "Pre-K",
+      "gradeK": "Kindergarten",
+      "gradeNumber": "Grade {grade}",
+      "notSureToggle": "Not sure of the grade? Narrow it down by age",
+      "showAllGrades": "Show the full grade list",
+      "notSureHelp": "Pick an age range, then choose the exact grade inside it.",
+      "gradeRequired": "Choose your learner's grade to continue.",
+      "iepUnsureTitle": "What's an IEP or 504 plan?",
+      "iepUnsureBody": "It's a written plan from your learner's school that lists supports such as extra time, a quiet space or read-aloud. If you're not sure, that's okay. You can add one later, and nothing is used until you review it.",
+      "iepYesNext": "Thanks. You can upload the IEP or 504 plan in the official record step, and you review every detail before it's used."
     },
     "assessment": {
       "stepLabel": "Step {current} of {total}",
@@ -5024,6 +5071,44 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "Practice today",
+      "preparing": "A lesson for your level is being prepared",
+      "none": "No lesson here yet",
+      "nextLesson": "Next: {title}"
+    },
+    "topicIntake": {
+      "title": "What do you want to learn?",
+      "placeholder": "Type a topic, like fractions or volcanoes",
+      "submit": "Find a lesson",
+      "working": "Looking…",
+      "unresolvedTitle": "Let's try that another way",
+      "unresolvedSub": "Pick a tutor to start with, or try different words.",
+      "error": "We couldn't look that up right now. Try again in a moment."
+    },
+    "progress": {
+      "caughtUp": "Caught up!",
+      "yourPath": "your path",
+      "pathMeterAria": "{pct}% of the way along your path",
+      "xpEarned": "+{xp} XP",
+      "xpOnItsWay": "Your XP is on its way",
+      "levelNow": "Level {level}",
+      "newBadges": "{count, plural, one {# new badge} other {# new badges}}",
+      "levelUpTitle": "You reached level {level}!",
+      "levelUpBody": "Level {from} → level {to}. Keep going!",
+      "pathTitle": "{tutor}: your path",
+      "pathUnavailable": "Your path can't load right now. Try again soon.",
+      "pathEmpty": "{tutor} will show your path after your first lesson.",
+      "pathNode": "Level {band}",
+      "pathBack": "Back to tutors",
+      "viewPath": "See your path",
+      "levelUpNext": "See what's next on your path",
+      "pathState": {
+        "mastered": "Done",
+        "current": "You are here",
+        "next": "Coming up"
+      }
+    },
     "safeSpace": "Safe Space",
     "settings": {
       "title": "Settings",
@@ -5674,6 +5759,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "We worked this one together",
       "requiredSupports": {
         "label": "Your helpers for this lesson",
         "title": "Your helpers",
@@ -5922,6 +6008,10 @@
         "noLessonForGradeTitle": "{tutor} doesn't have a lesson for your grade yet",
         "noLessonForGradeSub": "New lessons are on the way. Try another tutor today.",
         "noLessonForGradeCta": "Back to my tutors",
+        "preparingTitle": "{tutor} is preparing a lesson for your level",
+        "preparingSub": "It will be ready soon. We can let you know.",
+        "notifyToggle": "Tell me when it's ready",
+        "notifyOn": "We'll let you know when it's ready",
         "serviceUnavailableTitle": "{tutor} can't reach your lesson right now",
         "serviceUnavailableSub": "Nothing has changed and nothing is lost. your supports and your progress are saved. Try again in a little while."
       },
@@ -6454,6 +6544,11 @@
         }
       },
       "goal": {
+        "probe": "Let's find your level in {tutor}",
+        "probeNote": "No grades here. A few tries help {tutor} pick the right place to start.",
+        "fromClass": "From your class this week",
+        "towardClass": "Getting ready for your class topic",
+        "probeDone": "{tutor} starts you at {level}",
         "label": "Today's goal",
         "warmUp": "Quick warm-up first: {skill}",
         "practice": "Practice: {title}",
@@ -6575,7 +6670,8 @@
     },
     "whyLesson": {
       "chip": "Why this lesson?",
-      "classPlan": "Your class is working on {unit}, this lesson helps you with it! 🎯",
+      "classTarget": "From your class this week: {unit}. This lesson teaches it! 🎯",
+      "classBridge": "Getting ready for your class topic: {unit}. This lesson builds up to it. 🧱",
       "standards": "This matches what {grade} graders learn, you've got this! 🌟",
       "fallback": "This is just right for where you are, keep going! 🚀",
       "close": "Close",
@@ -6634,7 +6730,8 @@
         "hybrid_school_subject": "From your school program",
         "hybrid_home_subject": "From your home learning plan",
         "independent": "Chosen from your learning goals"
-      }
+      },
+      "classPlan": "Your class is working on {unit}, this lesson helps you with it! 🎯"
     },
     "focus": {
       "chip": {
@@ -7545,6 +7642,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "Read it again",
+        "prompt": "A hint to think with",
+        "scaffold": "One like it",
+        "review_chat": "Check your thinking together"
+      },
+      "parallelLead": "Here's one like it. It's a different problem, so yours is still yours to solve:",
       "region": "Help ladder",
       "header": "HELP STEP {n} OF {total}",
       "next": "Next help step",
@@ -7582,6 +7686,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "Let's work it out together",
+      "withheldBody": "I won't give the answer, but here's a step to try.",
       "region": "{name} chat",
       "regionGeneric": "Tutor chat",
       "about": "about Question {n}",
@@ -7905,9 +8011,9 @@
         },
         "snapshot": {
           "title": "Review your class snapshot",
-          "incompleteTitle": "Some items couldn't load",
           "why": "No urgent items right now — see how your class is doing and who might need you next.",
-          "cta": "See students"
+          "cta": "See students",
+          "incompleteTitle": "Some items couldn't load"
         }
       },
       "inbox": {
@@ -8994,10 +9100,10 @@
       "empty": "No goals to show"
     },
     "sessions": {
-      "errorTitle": "Couldn't load sessions",
       "title": "Sessions",
       "subtitle": "Upcoming and recent learning sessions for {learner}.",
-      "empty": "No sessions scheduled"
+      "empty": "No sessions scheduled",
+      "errorTitle": "Couldn't load sessions"
     },
     "reports": {
       "title": "Reports",
@@ -9085,8 +9191,8 @@
         "cta": "See assignments"
       },
       "primarySession": {
-        "title": "Upcoming session with {name}",
-        "cta": "See sessions"
+        "cta": "See sessions",
+        "title": "Upcoming session with {name}"
       },
       "primaryUpdate": {
         "title": "Something new from {name} today",
@@ -9141,7 +9247,8 @@
         "why": "A therapist or teacher asked for an observation from home. A concrete moment is enough.",
         "cta": "Share what you noticed",
         "aLearner": "Your learner"
-      }
+      },
+      "tasksAcrossAllLearners": "Tasks across all your learners"
     },
     "progress": {
       "title": "Progress",
@@ -19021,7 +19128,11 @@
       "takeNewest": "Take newest",
       "inviteExpiredTitle": "This invitation has expired",
       "inviteExpiredBody": "Ask whoever invited you to send a new one.",
-      "requestNewInvite": "Request a new invitation"
+      "requestNewInvite": "Request a new invitation",
+      "accessRevoked": {
+        "title": "Access has ended",
+        "body": "Your access to this learner has ended. The family can restore it if needed."
+      }
     },
     "learner": {
       "home": {
@@ -20524,7 +20635,10 @@
         "watchlistTitle": "Check in on",
         "watchlistClear": "No one on your caseload is flagged right now.",
         "caseloadUnavailable": "Your caseload isn't available right now.",
-        "caseloadCaption": "See your full caseload in Clients"
+        "caseloadCaption": "See your full caseload in Clients",
+        "thisLearner": "This learner",
+        "openTask": "Open task",
+        "tasksUnavailable": "Your tasks aren't available right now."
       },
       "baseline": {
         "eyebrow": "PARENT PART COMPLETE",
@@ -20957,7 +21071,8 @@
         "inboxReply": "Reply",
         "snapshotStudents": "{count, plural, one {# student} other {# students}}",
         "snapshotIeps": "{count, plural, one {# active IEP} other {# active IEPs}}",
-        "iepLink": "IEP workspace"
+        "iepLink": "IEP workspace",
+        "nameUnavailable": "Name unavailable"
       },
       "settings": {
         "title": "{role} settings",
@@ -21761,7 +21876,11 @@
         "restrictedDetail": "The family manages what caregivers can see.",
         "primaryObservationTitle": "The care team asked for your observation",
         "primaryObservationWhy": "What you notice at home joins the learner's evidence, attributed to you.",
-        "primaryObservationCta": "Respond"
+        "primaryObservationCta": "Respond",
+        "primarySessionTitle": "{name} has a session coming up",
+        "activeLearner": "Active learner",
+        "allLearners": "All learners",
+        "tasksUnavailable": "Your tasks aren't available right now."
       },
       "careTeam": {
         "pickLearnerTitle": "Pick a learner first",
@@ -22044,7 +22163,17 @@
         "attributionNote": "Sent to the care team and recorded as your contribution.",
         "retryCompletion": "Retry completion",
         "requestNotAvailableTitle": "That request isn't available",
-        "requestNotAvailableBody": "It may have been withdrawn, completed elsewhere, or your access may have ended. Anything below is still yours to do."
+        "requestNotAvailableBody": "It may have been withdrawn, completed elsewhere, or your access may have ended. Anything below is still yours to do.",
+        "activeLearner": "Active learner",
+        "allLearners": "All learners"
+      },
+      "webHandoff": {
+        "title": "Continue on the web",
+        "body": "This opens in your browser. Come back to the app when you're done.",
+        "learner": "Learner: {learner}",
+        "unavailable": "This page can't be opened from the app.",
+        "open": "Open in browser",
+        "cancel": "Cancel"
       }
     },
     "caregiverExtras": {
@@ -25687,7 +25816,9 @@
       "taskCannotOpenYet": "This task can't be opened here yet",
       "openTask": "Open task",
       "tasksAcrossAllLearners": "Tasks across all your learners",
-      "forLearner": "For {name}"
+      "forLearner": "For {name}",
+      "totalTasksCount": "{count, plural, one {# task} other {# tasks}}",
+      "shownCountMoreMayExist": "{count} shown · more may exist"
     },
     "freshness": {
       "live": "Live",
@@ -28691,477 +28822,518 @@
       "address_misconception": "Address a misconception",
       "continue_to_next_objective": "Continue to the next objective"
     },
-      "shared": {
-        "actions": {
-          "tryAgain": "Try again",
-          "goBack": "Go back"
-        },
-        "offline": "You’re offline. Check your connection, then try again.",
-        "unavailable": {
-          "title": "We can’t open this right now",
-          "body": "Your work is still yours. Try again in a little while."
-        }
+    "shared": {
+      "actions": {
+        "tryAgain": "Try again",
+        "goBack": "Go back"
       },
-      "saveStatus": {
-        "saving": "Saving",
-        "saved": "Saved",
-        "retry": "Not saved yet — will retry",
-        "device": "Saved on this device"
-      },
-      "links": {
-        "learnerNavLabel": "Your learning spaces",
-        "parentNavLabel": "Shared learning",
-        "projects": "Projects",
-        "myGoals": "My goals",
-        "sharedWork": "Shared work",
-        "supportRequests": "Support requests"
-      },
-      "reflection": {
-        "title": "Think about your work",
-        "instructions": "You can answer any of these, or skip.",
-        "tried": "What did you try?",
-        "helped": "What helped?",
-        "nextTry": "What might you try next?",
-        "helpWanted": "What help would you like?",
-        "assistedByAdult": "A grown-up helped me write this",
-        "save": "Save reflection",
-        "skip": "Skip",
-        "skipped": "You skipped this reflection.",
-        "saved": "Reflection saved.",
-        "failed": "We couldn’t save that yet. Please try again."
-      },
-      "portfolio": {
-        "addToPortfolio": "Add to portfolio",
-        "anAudience": "an audience",
-        "chooseSomeone": "Choose someone",
-        "chooseWhoCanSee": "Choose who may see this",
-        "downloadedCopies": "Downloaded copies: {count}",
-        "downloadedCopiesNotice": "Copies already downloaded can’t be pulled back.",
-        "empty": "Nothing here yet. You can add a project version to your portfolio when you’re ready.",
-        "entryPrivate": "This entry is private.",
-        "loadingRevision": "Loading the shared version…",
-        "noSharedWork": "There’s no work shared with you yet.",
-        "opening": "Opening your portfolio…",
-        "otherContent": "This work type isn’t available to preview yet.",
-        "photoAltText": "Photo description: {altText}",
-        "pinnedVersion": "Pinned to the version that was shared.",
-        "preview": "This is what {audience} will see: {title}, the version you chose.",
-        "previewAs": "Preview as {audience}",
-        "previewAsAudience": "Preview as an audience",
-        "private": "Private",
-        "privateByDefault": "Your entries are private unless you choose to share them.",
-        "revoke": "Revoke",
-        "revoked": "Revoked",
-        "revisionUnavailable": "This version can’t be opened right now.",
-        "previewUnavailable": "We couldn’t show this preview yet. Try again in a little while.",
-        "shareFailed": "We couldn’t share this version yet.",
-        "shareSuccess": "This portfolio version was shared.",
-        "shareThisVersion": "Share this version",
-        "shared": "Shared",
-        "sharedWork": "Shared work",
-        "sharedWorkDescription": "Each entry stays pinned to the version that was shared with you.",
-        "thisWasUnshared": "This was unshared.",
-        "title": "My portfolio"
-      },
-      "supportRequests": {
-        "title": "Support requests",
-        "description": "Acknowledge what you’ve seen. Your note is optional.",
-        "empty": "No support requests to review right now.",
-        "shared": "A support card was shared",
-        "sharedBy": "{learner} shared a support card",
-        "status": "Status: {state}",
-        "note": "Note (optional)",
-        "acknowledge": "Acknowledge",
-        "writtenWithHelp": "Written with help from {helper}",
-        "attributionAdult": "a grown-up",
-        "attributionLearner": "the learner",
-        "audiences": {
-          "guardians": "Guardians",
-          "teachers": "Teachers",
-          "care_team": "Care team",
-          "specific_adult": "A specific adult"
-        },
-        "states": {
-          "sent": "New",
-          "acknowledged": "Acknowledged",
-          "routed_for_review": "Waiting for review",
-          "revoked": "No longer shared"
-        }
-      },
-      "projects": {
-        "opening": "Opening your projects…",
-        "openingProject": "Opening your project…",
-        "title": "My projects",
-        "subtitle": "Choose a reviewed starting point and make it your own.",
-        "openProject": "Open project",
-        "spaceReady": "Your project space is ready",
-        "spaceReadyHint": "Start with a reviewed template when you’re ready.",
-        "startTitle": "Start a project",
-        "noTemplates": "There aren’t any reviewed project starters available yet. You can come back later.",
-        "chooseStartingPoint": "Choose a starting point",
-        "chooseTemplate": "Choose a template",
-        "questionPrompt": "What question do you want to explore?",
-        "createProject": "Create project",
-        "startFailed": "We couldn’t start your project yet.",
-        "goToPortfolio": "Go to my portfolio",
-        "myProjects": "My projects",
-        "evidence": {
-          "pendingReview": "Waiting for teacher review",
-          "linked": "Linked to your goals",
-          "notChecked": "Evidence not checked yet"
-        },
-        "unsupportedMode": "{mode}: not available for this project yet",
-        "responseModes": {
-          "drawing": "Drawing",
-          "audio": "Audio",
-          "text": "Text",
-          "photo": "Photo"
-        },
-        "milestones": "Milestones",
-        "done": "Done",
-        "milestoneFailed": "We couldn’t mark that step done yet.",
-        "markDone": "Mark done",
-        "finishReflection": "Finish your reflection",
-        "finishReflectionHint": "When your work is ready, you can reflect and add a version to your private portfolio.",
-        "finishProject": "Finish project",
-        "finishSucceeded": "Your project is finished.",
-        "finishConflict": "Your project changed. We’ve refreshed it—check your work and try again.",
-        "finishFailed": "We couldn’t finish your project yet.",
-        "feedback": "Feedback",
-        "noFeedback": "Feedback will show here when it arrives.",
-        "earlierVersion": "About an earlier version",
-        "tutorIdeas": "Tutor ideas",
-        "tutorSuggestion": "Tutor idea",
-        "adultSuggestion": "Grown-up suggestion",
-        "suggestionStale": "This suggestion is about older work and can’t be accepted now.",
-        "tutorSuggestion": "Tutor idea",
-        "adultSuggestion": "Grown-up suggestion",
-        "suggestionStale": "This suggestion is about older work and can’t be accepted now.",
-        "acceptIdeaFailed": "We couldn’t accept that idea yet.",
-        "accept": "Accept",
-        "notNow": "Not now",
-        "askTutorFeedback": "Ask my tutor for feedback",
-        "feedbackRequestHint": "This won’t change your project work.",
-        "feedbackRequestSent": "Your tutor feedback request was sent.",
-        "feedbackRequestFailed": "We couldn’t send that request yet. Your work is unchanged.",
-        "askAbout": "Ask about {title}",
-        "resolveFailed": "We couldn’t resolve those versions yet.",
-        "yourWork": "Your work",
-        "artifactTextLabel": "{title} text",
-        "saveVersion": "Save a new version",
-        "revisionSaved": "Your new version is saved.",
-        "revisionSaveFailed": "We couldn’t save this version yet. Your words are still here.",
-        "versionConflict": "Version conflict",
-        "workChangedElsewhere": "Your work changed somewhere else",
-        "yourVersion": "Your version",
-        "otherVersion": "The other version",
-        "differentWorkKind": "This version has a different kind of work.",
-        "keepMine": "Keep mine",
-        "keepOther": "Keep the other one",
-        "putBothTogether": "Put both together",
-        "versionHistory": "Version history",
-        "contributions": {
-          "me": "Me",
-          "adultHelped": "Grown-up helped",
-          "acceptedTutorIdea": "Tutor idea I accepted"
-        },
-        "addToPortfolio": "Add this version to my portfolio",
-        "addToPortfolioFailed": "We couldn’t add this version to your portfolio yet.",
-        "addPhoto": "Add a photo",
-        "photoDescriptionRequired": "Photo description (required)",
-        "choosePhoto": "Choose a project photo",
-        "photoDescriptionFirst": "Add a description before choosing a photo.",
-        "photoUploadUnavailable": "Photo upload is not available right now.",
-        "photoStates": {
-          "pending_upload": "Waiting to upload",
-          "pending_validation": "Checking the photo",
-          "pending_validation": "Checking the photo",
-          "processing": "Checking the photo",
-          "ready": "Ready",
-          "rejected": "This photo can’t be used yet"
-        }
-      },
-      "voice": {
-        "goalSaveFailed": "We couldn’t save your goal yet.",
-        "goalConflict": "This goal changed. Your words are still here so you can try again.",
-        "goalUpdateFailed": "We couldn’t update your goal yet.",
-        "cardSaved": "Your support card is saved. You can change it any time.",
-        "cardSaveFailed": "We couldn’t save your support card yet.",
-        "cardShared": "Your support card was shared.",
-        "policyConflictFallback": "A grown-up will look at this with you",
-        "cardShareFailed": "We couldn’t share your card yet.",
-        "staleShareVersion": "Your card changed. Review the latest version and preview it again before sharing.",
-        "shareAudienceUnavailable": "No one in this group can see the card right now. Choose another group.",
-        "goalStateUnavailable": "This goal can’t be changed anymore.",
-        "opening": "Opening your learning space…",
-        "title": "My goals & voice",
-        "subtitle": "You can change your choices any time.",
-        "goalFor": "Goal for: {objective}",
-        "goalsTitle": "My goals",
-        "noGoals": "Your goals will show up here when you add one.",
-        "saveChanges": "Save changes",
-        "cancel": "Cancel",
-        "nextStep": "Next step: {step}",
-        "overBudget": "That’s a lot for this week — want to pick one?",
-        "minutesPerWeek": "Minutes per week",
-        "goalStates": {
-          "active": "Active",
-          "paused": "Paused",
-          "done": "Done",
-          "withdrawn": "Withdrawn"
-        },
-        "workloadChoices": {
-          "reduce_minutes": "Reduce the time",
-          "save_without_time": "Save without time",
-          "ask_adult": "Ask a grown-up"
-        },
-        "changeWords": "Change my words",
-        "pause": "Pause",
-        "startAgain": "Start again",
-        "done": "I’m done",
-        "goalPrompt": "I want to…",
-        "goalChoices": {
-          "practice": "Practice something",
-          "project": "Finish my project",
-          "independent": "Try on my own",
-          "help": "Get help with something"
-        },
-        "optionalGoalWords": "Add your own words (optional)",
-        "goalConnectObjective": "This goal can connect to {objective}.",
-        "selectedObjective": "the selected learning goal",
-        "goalConnectProject": "This goal can connect to your project.",
-        "addGoal": "Add my goal",
-        "cardTitle": "My support card",
-        "cardDescription": "These are things you want others to know. Your preferences can change any time.",
-        "cardFields": {
-          "strengths": "Things I’m good at",
-          "preferences": "Things I like",
-          "helpfulSupport": "What helps me",
-          "requests": "What I’d like help with"
-        },
-        "removeChip": "Remove {chip}",
-        "addToField": "Add to {field}",
-        "add": "Add",
-        "saveCard": "Save my card",
-        "previewBeforeSharing": "Preview before sharing",
-        "cardPreview": "Support card preview",
-        "previewAudience": "This is what {audience} will see",
-        "chosenPerson": "your chosen person",
-        "chooseAudience": "Choose who can see this",
-        "chooseSomeone": "Choose someone",
-        "shareCard": "Share my card",
-        "peopleSharedWith": "People I shared with",
-        "shareStates": {
-          "sent": "Shared",
-          "acknowledged": "Seen",
-          "routed_for_review": "A grown-up will look at this",
-          "revoked": "No longer shared"
-        },
-        "revoke": "Revoke",
-        "backToWork": "Go back to My work"
-      },
-      "entryPoints": {
-        "helpChildLearn": "Help my child learn",
-        "joinLesson": "Join lesson",
-        "downloads": "Downloads",
-        "teachClass": "Teach a class"
-      },
-      "coLearning": {
-        "answersWithheld": "Answers are hidden while your child works on their own.",
-        "observationNotValidated": "Your notes are saved as adult observations, not verified learning evidence.",
-        "confirmDescription": "Confirm you’re here to help {learnerName} before you see the coaching guidance.",
-        "lessonTitleLabel": "Lesson",
-        "lessonSubjectLabel": "Subject",
-        "lessonObjectiveLabel": "Goal",
-        "lessonWhyItMattersLabel": "Why it matters",
-        "learnerOffer": "A grown-up has offered to help with this lesson.",
-        "learnerAccept": "Accept",
-        "learnerDecline": "Not now",
-        "learnerShowAgain": "Show a new code",
-        "learnerWaiting": "Waiting for the grown-up to join.",
-        "learnerCodeLabel": "Your {codeLength}-character code",
-        "learner": {
-          "title": "Learning with a grown-up",
-          "adultHelping": "A grown-up is helping you.",
-          "ask": "Ask a grown-up to help",
-          "createInvitation": "Show a grown-up a joining code",
-          "codeLabel": "Your {codeLength}-character code",
-          "expiresIn": "This code expires in {seconds} seconds.",
-          "handoff": "Hand this device to your grown-up",
-          "keepGoing": "No grown-up around? Keep going with your tutor",
-          "supportedRoute": "Your tutor can keep helping. A support request was sent."
-        },
-        "joinTitle": "Help a learner",
-        "codeLabel": "{codeLength}-character code",
-        "join": "Join",
-        "errors": {
-          "invitationExpired": "This code has expired. Ask the learner for a new one.",
-          "notLinked": "This learner is not linked to the current parent account.",
-          "wrongLearner": "This invitation is for a different learner.",
-          "wrongTenant": "This invitation belongs to a different school or family.",
-          "alreadyJoined": "Someone has already joined this invitation.",
-          "joinFailed": "We couldn’t join right now. Check the code and try again."
-        },
-        "sessionUnavailable": "This helping session is not available right now.",
-        "observationFailed": "We couldn’t save that observation yet.",
-        "finishFailed": "We couldn’t finish this helping session yet.",
-        "loading": "Loading the helping session…",
-        "states": {
-          "adult_disconnected": "The grown-up disconnected",
-          "expired": "This invitation expired",
-          "revoked": "This invitation is no longer available",
-          "ended": "This helping session has ended"
-        },
-        "recovery": {
-          "adult_disconnected": "You can return to the learner’s lesson or start again.",
-          "expired": "Ask the learner to create a new invitation.",
-          "revoked": "Ask the learner for a new invitation if help is still needed.",
-          "ended": "You can review the session summary below."
-        },
-        "backToJoin": "Back to co-learning",
-        "confirmTitle": "You’re helping {name} with {objective}",
-        "confirm": "Yes, help this learner",
-        "notMyChild": "That’s not my child",
-        "goal": "Learning goal",
-        "currentStep": "Current step",
-        "independentCheck": "Let them try on their own now.",
-        "trySaying": "Try saying",
-        "answerBearing": "Just for you — don’t read this out during a check.",
-        "listenFor": "Listen for",
-        "options": "Ways to help",
-        "option": {
-          "wait": "Wait",
-          "ask_question": "Ask a question",
-          "demonstrate_example": "Show an example",
-          "offer_hint": "Offer a hint",
-          "take_break": "Take a break",
-          "hand_back": "Hand the device back",
-          "request_support": "Ask for support"
-        },
-        "observationTitle": "Quick observation",
-        "observation": {
-          "tried_independently": "Tried independently",
-          "needed_prompt": "Needed a prompt",
-          "needed_demo": "Needed a demonstration",
-          "did_not_try": "Did not try",
-          "other": "Something else"
-        },
-        "didTheySeeAnswer": "Did they see the answer?",
-        "exposure": { "true": "Yes", "false": "No", "unsure": "Not sure" },
-        "saveObservation": "Save observation",
-        "finish": "Finish",
-        "debrief": {
-          "title": "Session summary",
-          "demonstrated": "What they showed",
-          "neededSupport": "Support that helped",
-          "followUp": "Suggested follow-up: {text}",
-          "nextCheck": "Next check: {label}",
-          "freshQuestion": "We’ll use a fresh question to check this on their own."
-        }
-      },
-      "classroom": {
-        "unavailable": "Class information isn’t available right now.",
-        "prepareTitle": "Prepare to teach",
-        "chooseClass": "Choose a class",
-        "chooseObjective": "Choose a learning goal",
-        "chooseAssignment": "Choose an assignment",
-        "groupFailed": "We couldn’t save this group yet.",
-        "startFailed": "We couldn’t start the class session yet.",
-        "learners": "Learners",
-        "evidence": "Evidence",
-        "prerequisiteGap": "A prerequisite may need attention",
-        "noPrerequisiteGap": "No prerequisite gap noted",
-        "accessNeeds": "Access needs",
-        "assignmentState": "Assignment state",
-        "none": "None",
-        "groups": "Temporary groups",
-        "groupNameWarning": "Students can see group names — don’t use support labels.",
-        "groupName": "Group name",
-        "renameGroup": "Rename group",
-        "createGroup": "Create group",
-        "deleteGroup": "Delete group",
-        "previews": "Lesson previews",
-        "startSession": "Start class session",
-        "joinClass": "Join lesson",
-        "loading": "Loading class information…",
-        "newHelpRequests": "{count} new help requests",
-        "applied": "Applied to {count}",
-        "skipped": "{count} skipped",
-        "skippedBreak": "{count} learners stay on their own break",
-        "staleCommand": "The class changed — check and try again.",
-        "commandFailed": "We couldn’t apply that class change.",
-        "commandDisposition": {
-          "applied": "Class change applied.",
-          "refused": "That class change wasn’t applied."
-        },
-        "liveTitle": "Live class",
-        "attendance": "Attendance",
-        "connection": "Connection",
-        "personalBreak": "On a personal break",
-        "accessIssue": "Access issue reported",
-        "helpAsked": "Asked for help {minutes} min ago",
-        "evidenceFreshness": "Learning signal",
-        "evidenceStale": "May be out of date",
-        "evidenceUnknown": "Not enough to tell yet",
-        "pauseAll": "Pause all",
-        "resumeAll": "Resume all",
-        "review": "Review class",
-        "pauseLearner": "Pause learner",
-        "resumeLearner": "Resume learner",
-        "startGroup": "Start group",
-        "endGroup": "End group",
-        "endSession": "End class session",
-        "attendanceValues": { "joined": "Present", "not_joined": "Not joined", "expected": "Expected", "removed": "Removed", "absent": "Absent", "left": "Left" },
-        "connectionValues": { "online": "Online", "stale": "Connection may be slow", "offline": "Offline" },
-        "reviewTitle": "Class review",
-        "nextTeaching": "Next teaching", "approveAssignment": "Create assignment: {title}",
-        "approveRecommendation": "Approve recommendation",
-        "approved": "Recommendation approved.",
-        "misconceptions": "Misconceptions to revisit",
-        "checkIns": "Learners to check in with",
-        "workToReview": "Work to review",
-        "projectWork": "Project work",
-        "assignmentWork": "Open assignment review",
-        "workItem": "Work item",
-        "learnerPaused": "Your teacher paused the class — hands off for now.",
-        "learnerGroup": "You’re working with your teacher’s group.",
-        "evidenceValues": { "none": "No evidence yet", "emerging": "Emerging", "secure": "Secure" },
-        "signalValues": {
-          "progressing": "Progressing", "insufficient_evidence": "Not enough evidence yet", "help_requested": "Asked for help",
-          "access_issue": "Access issue reported", "needs_check_in_evidence": "A check-in may help", "connection_stale": "Connection may be slow",
-          "not_joined": "Not joined", "on_personal_break": "On a personal break"
-        },
-        "classMode": "Class mode",
-        "classModeValues": { "individual": "Independent work", "class_paused": "Class paused", "group_instruction": "Teacher group" },
-        "effectiveStateValues": {
-          "working": "Working on the lesson", "class_paused": "Your teacher paused the class — hands off for now.",
-          "group_instruction": "You’re working with your teacher’s group.", "personal_break": "On a personal break",
-          "stopped": "Your teacher paused your work.", "access_hold": "Access issue reported",
-          "not_joined": "Not joined", "ended": "Class session ended"
-        },
-        "freshnessValues": { "fresh": "Fresh", "aging": "May be getting out of date", "stale": "May be out of date", "unavailable": "Not enough to tell yet" },
-        "classLiveTitle": "Your class is live"
-      },
-      "offline": {
-        "title": "Downloadable lessons",
-        "loading": "Checking lesson availability…",
-        "appOnly": "Downloadable lessons work in the AIVO app on phones and tablets.", "nativeUnavailable": "Downloads aren't available on this version of the app.",
-        "waitingToCheck": "Waiting to check", "needsConnection": "Reconnect to review this work. Your work is still here.",
-        "size": "Size",
-        "bytes": "bytes",
-        "languages": "Languages",
-        "accessModes": "Access modes",
-        "supports": "Supports",
-        "localPractice": "Local practice",
-        "artifactEditing": "Work editing",
-        "yes": "Yes",
-        "no": "No",
-        "availableInApp": "Available in the AIVO app",
-        "speech": "Speech",
-        "generation": "Generation",
-        "onDeviceSpeech": "On-device speech",
-        "unsupported": "Not supported", "webLimited": "Web downloads are limited.", "reasonStorageEvicted": "Browser storage may be evicted.", "reasonNoBackgroundDownload": "Downloads cannot continue in the background.", "reasonRestartNotGuaranteed": "Offline restart is not guaranteed.", "reasonStorageQuotaVaries": "Storage quota varies by browser."
+      "offline": "You’re offline. Check your connection, then try again.",
+      "unavailable": {
+        "title": "We can’t open this right now",
+        "body": "Your work is still yours. Try again in a little while."
       }
+    },
+    "saveStatus": {
+      "saving": "Saving",
+      "saved": "Saved",
+      "retry": "Not saved yet — will retry",
+      "device": "Saved on this device"
+    },
+    "links": {
+      "learnerNavLabel": "Your learning spaces",
+      "parentNavLabel": "Shared learning",
+      "projects": "Projects",
+      "myGoals": "My goals",
+      "sharedWork": "Shared work",
+      "supportRequests": "Support requests"
+    },
+    "reflection": {
+      "title": "Think about your work",
+      "instructions": "You can answer any of these, or skip.",
+      "tried": "What did you try?",
+      "helped": "What helped?",
+      "nextTry": "What might you try next?",
+      "helpWanted": "What help would you like?",
+      "assistedByAdult": "A grown-up helped me write this",
+      "save": "Save reflection",
+      "skip": "Skip",
+      "skipped": "You skipped this reflection.",
+      "saved": "Reflection saved.",
+      "failed": "We couldn’t save that yet. Please try again."
+    },
+    "portfolio": {
+      "addToPortfolio": "Add to portfolio",
+      "anAudience": "an audience",
+      "chooseSomeone": "Choose someone",
+      "chooseWhoCanSee": "Choose who may see this",
+      "downloadedCopies": "Downloaded copies: {count}",
+      "downloadedCopiesNotice": "Copies already downloaded can’t be pulled back.",
+      "empty": "Nothing here yet. You can add a project version to your portfolio when you’re ready.",
+      "entryPrivate": "This entry is private.",
+      "loadingRevision": "Loading the shared version…",
+      "noSharedWork": "There’s no work shared with you yet.",
+      "opening": "Opening your portfolio…",
+      "otherContent": "This work type isn’t available to preview yet.",
+      "photoAltText": "Photo description: {altText}",
+      "pinnedVersion": "Pinned to the version that was shared.",
+      "preview": "This is what {audience} will see: {title}, the version you chose.",
+      "previewAs": "Preview as {audience}",
+      "previewAsAudience": "Preview as an audience",
+      "private": "Private",
+      "privateByDefault": "Your entries are private unless you choose to share them.",
+      "revoke": "Revoke",
+      "revoked": "Revoked",
+      "revisionUnavailable": "This version can’t be opened right now.",
+      "previewUnavailable": "We couldn’t show this preview yet. Try again in a little while.",
+      "shareFailed": "We couldn’t share this version yet.",
+      "shareSuccess": "This portfolio version was shared.",
+      "shareThisVersion": "Share this version",
+      "shared": "Shared",
+      "sharedWork": "Shared work",
+      "sharedWorkDescription": "Each entry stays pinned to the version that was shared with you.",
+      "thisWasUnshared": "This was unshared.",
+      "title": "My portfolio"
+    },
+    "supportRequests": {
+      "title": "Support requests",
+      "description": "Acknowledge what you’ve seen. Your note is optional.",
+      "empty": "No support requests to review right now.",
+      "shared": "A support card was shared",
+      "sharedBy": "{learner} shared a support card",
+      "status": "Status: {state}",
+      "note": "Note (optional)",
+      "acknowledge": "Acknowledge",
+      "writtenWithHelp": "Written with help from {helper}",
+      "attributionAdult": "a grown-up",
+      "attributionLearner": "the learner",
+      "audiences": {
+        "guardians": "Guardians",
+        "teachers": "Teachers",
+        "care_team": "Care team",
+        "specific_adult": "A specific adult"
+      },
+      "states": {
+        "sent": "New",
+        "acknowledged": "Acknowledged",
+        "routed_for_review": "Waiting for review",
+        "revoked": "No longer shared"
+      }
+    },
+    "projects": {
+      "opening": "Opening your projects…",
+      "openingProject": "Opening your project…",
+      "title": "My projects",
+      "subtitle": "Choose a reviewed starting point and make it your own.",
+      "openProject": "Open project",
+      "spaceReady": "Your project space is ready",
+      "spaceReadyHint": "Start with a reviewed template when you’re ready.",
+      "startTitle": "Start a project",
+      "noTemplates": "There aren’t any reviewed project starters available yet. You can come back later.",
+      "chooseStartingPoint": "Choose a starting point",
+      "chooseTemplate": "Choose a template",
+      "questionPrompt": "What question do you want to explore?",
+      "createProject": "Create project",
+      "startFailed": "We couldn’t start your project yet.",
+      "goToPortfolio": "Go to my portfolio",
+      "myProjects": "My projects",
+      "evidence": {
+        "pendingReview": "Waiting for teacher review",
+        "linked": "Linked to your goals",
+        "notChecked": "Evidence not checked yet"
+      },
+      "unsupportedMode": "{mode}: not available for this project yet",
+      "responseModes": {
+        "drawing": "Drawing",
+        "audio": "Audio",
+        "text": "Text",
+        "photo": "Photo"
+      },
+      "milestones": "Milestones",
+      "done": "Done",
+      "milestoneFailed": "We couldn’t mark that step done yet.",
+      "markDone": "Mark done",
+      "finishReflection": "Finish your reflection",
+      "finishReflectionHint": "When your work is ready, you can reflect and add a version to your private portfolio.",
+      "finishProject": "Finish project",
+      "finishSucceeded": "Your project is finished.",
+      "finishConflict": "Your project changed. We’ve refreshed it—check your work and try again.",
+      "finishFailed": "We couldn’t finish your project yet.",
+      "feedback": "Feedback",
+      "noFeedback": "Feedback will show here when it arrives.",
+      "earlierVersion": "About an earlier version",
+      "tutorIdeas": "Tutor ideas",
+      "tutorSuggestion": "Tutor idea",
+      "adultSuggestion": "Grown-up suggestion",
+      "suggestionStale": "This suggestion is about older work and can’t be accepted now.",
+      "acceptIdeaFailed": "We couldn’t accept that idea yet.",
+      "accept": "Accept",
+      "notNow": "Not now",
+      "askTutorFeedback": "Ask my tutor for feedback",
+      "feedbackRequestHint": "This won’t change your project work.",
+      "feedbackRequestSent": "Your tutor feedback request was sent.",
+      "feedbackRequestFailed": "We couldn’t send that request yet. Your work is unchanged.",
+      "askAbout": "Ask about {title}",
+      "resolveFailed": "We couldn’t resolve those versions yet.",
+      "yourWork": "Your work",
+      "artifactTextLabel": "{title} text",
+      "saveVersion": "Save a new version",
+      "revisionSaved": "Your new version is saved.",
+      "revisionSaveFailed": "We couldn’t save this version yet. Your words are still here.",
+      "versionConflict": "Version conflict",
+      "workChangedElsewhere": "Your work changed somewhere else",
+      "yourVersion": "Your version",
+      "otherVersion": "The other version",
+      "differentWorkKind": "This version has a different kind of work.",
+      "keepMine": "Keep mine",
+      "keepOther": "Keep the other one",
+      "putBothTogether": "Put both together",
+      "versionHistory": "Version history",
+      "contributions": {
+        "me": "Me",
+        "adultHelped": "Grown-up helped",
+        "acceptedTutorIdea": "Tutor idea I accepted"
+      },
+      "addToPortfolio": "Add this version to my portfolio",
+      "addToPortfolioFailed": "We couldn’t add this version to your portfolio yet.",
+      "addPhoto": "Add a photo",
+      "photoDescriptionRequired": "Photo description (required)",
+      "choosePhoto": "Choose a project photo",
+      "photoDescriptionFirst": "Add a description before choosing a photo.",
+      "photoUploadUnavailable": "Photo upload is not available right now.",
+      "photoStates": {
+        "pending_upload": "Waiting to upload",
+        "pending_validation": "Checking the photo",
+        "processing": "Checking the photo",
+        "ready": "Ready",
+        "rejected": "This photo can’t be used yet"
+      }
+    },
+    "voice": {
+      "goalSaveFailed": "We couldn’t save your goal yet.",
+      "goalConflict": "This goal changed. Your words are still here so you can try again.",
+      "goalUpdateFailed": "We couldn’t update your goal yet.",
+      "cardSaved": "Your support card is saved. You can change it any time.",
+      "cardSaveFailed": "We couldn’t save your support card yet.",
+      "cardShared": "Your support card was shared.",
+      "policyConflictFallback": "A grown-up will look at this with you",
+      "cardShareFailed": "We couldn’t share your card yet.",
+      "staleShareVersion": "Your card changed. Review the latest version and preview it again before sharing.",
+      "shareAudienceUnavailable": "No one in this group can see the card right now. Choose another group.",
+      "goalStateUnavailable": "This goal can’t be changed anymore.",
+      "opening": "Opening your learning space…",
+      "title": "My goals & voice",
+      "subtitle": "You can change your choices any time.",
+      "goalFor": "Goal for: {objective}",
+      "goalsTitle": "My goals",
+      "noGoals": "Your goals will show up here when you add one.",
+      "saveChanges": "Save changes",
+      "cancel": "Cancel",
+      "nextStep": "Next step: {step}",
+      "overBudget": "That’s a lot for this week — want to pick one?",
+      "minutesPerWeek": "Minutes per week",
+      "goalStates": {
+        "active": "Active",
+        "paused": "Paused",
+        "done": "Done",
+        "withdrawn": "Withdrawn"
+      },
+      "workloadChoices": {
+        "reduce_minutes": "Reduce the time",
+        "save_without_time": "Save without time",
+        "ask_adult": "Ask a grown-up"
+      },
+      "changeWords": "Change my words",
+      "pause": "Pause",
+      "startAgain": "Start again",
+      "done": "I’m done",
+      "goalPrompt": "I want to…",
+      "goalChoices": {
+        "practice": "Practice something",
+        "project": "Finish my project",
+        "independent": "Try on my own",
+        "help": "Get help with something"
+      },
+      "optionalGoalWords": "Add your own words (optional)",
+      "goalConnectObjective": "This goal can connect to {objective}.",
+      "selectedObjective": "the selected learning goal",
+      "goalConnectProject": "This goal can connect to your project.",
+      "addGoal": "Add my goal",
+      "cardTitle": "My support card",
+      "cardDescription": "These are things you want others to know. Your preferences can change any time.",
+      "cardFields": {
+        "strengths": "Things I’m good at",
+        "preferences": "Things I like",
+        "helpfulSupport": "What helps me",
+        "requests": "What I’d like help with"
+      },
+      "removeChip": "Remove {chip}",
+      "addToField": "Add to {field}",
+      "add": "Add",
+      "saveCard": "Save my card",
+      "previewBeforeSharing": "Preview before sharing",
+      "cardPreview": "Support card preview",
+      "previewAudience": "This is what {audience} will see",
+      "chosenPerson": "your chosen person",
+      "chooseAudience": "Choose who can see this",
+      "chooseSomeone": "Choose someone",
+      "shareCard": "Share my card",
+      "peopleSharedWith": "People I shared with",
+      "shareStates": {
+        "sent": "Shared",
+        "acknowledged": "Seen",
+        "routed_for_review": "A grown-up will look at this",
+        "revoked": "No longer shared"
+      },
+      "revoke": "Revoke",
+      "backToWork": "Go back to My work"
+    },
+    "entryPoints": {
+      "helpChildLearn": "Help my child learn",
+      "joinLesson": "Join lesson",
+      "downloads": "Downloads",
+      "teachClass": "Teach a class"
+    },
+    "coLearning": {
+      "answersWithheld": "Answers are hidden while your child works on their own.",
+      "observationNotValidated": "Your notes are saved as adult observations, not verified learning evidence.",
+      "confirmDescription": "Confirm you’re here to help {learnerName} before you see the coaching guidance.",
+      "lessonTitleLabel": "Lesson",
+      "lessonSubjectLabel": "Subject",
+      "lessonObjectiveLabel": "Goal",
+      "lessonWhyItMattersLabel": "Why it matters",
+      "learnerOffer": "A grown-up has offered to help with this lesson.",
+      "learnerAccept": "Accept",
+      "learnerDecline": "Not now",
+      "learnerShowAgain": "Show a new code",
+      "learnerWaiting": "Waiting for the grown-up to join.",
+      "learnerCodeLabel": "Your {codeLength}-character code",
+      "learner": {
+        "title": "Learning with a grown-up",
+        "adultHelping": "A grown-up is helping you.",
+        "ask": "Ask a grown-up to help",
+        "createInvitation": "Show a grown-up a joining code",
+        "codeLabel": "Your {codeLength}-character code",
+        "expiresIn": "This code expires in {seconds} seconds.",
+        "handoff": "Hand this device to your grown-up",
+        "keepGoing": "No grown-up around? Keep going with your tutor",
+        "supportedRoute": "Your tutor can keep helping. A support request was sent."
+      },
+      "joinTitle": "Help a learner",
+      "codeLabel": "{codeLength}-character code",
+      "join": "Join",
+      "errors": {
+        "invitationExpired": "This code has expired. Ask the learner for a new one.",
+        "notLinked": "This learner is not linked to the current parent account.",
+        "wrongLearner": "This invitation is for a different learner.",
+        "wrongTenant": "This invitation belongs to a different school or family.",
+        "alreadyJoined": "Someone has already joined this invitation.",
+        "joinFailed": "We couldn’t join right now. Check the code and try again."
+      },
+      "sessionUnavailable": "This helping session is not available right now.",
+      "observationFailed": "We couldn’t save that observation yet.",
+      "finishFailed": "We couldn’t finish this helping session yet.",
+      "loading": "Loading the helping session…",
+      "states": {
+        "adult_disconnected": "The grown-up disconnected",
+        "expired": "This invitation expired",
+        "revoked": "This invitation is no longer available",
+        "ended": "This helping session has ended"
+      },
+      "recovery": {
+        "adult_disconnected": "You can return to the learner’s lesson or start again.",
+        "expired": "Ask the learner to create a new invitation.",
+        "revoked": "Ask the learner for a new invitation if help is still needed.",
+        "ended": "You can review the session summary below."
+      },
+      "backToJoin": "Back to co-learning",
+      "confirmTitle": "You’re helping {name} with {objective}",
+      "confirm": "Yes, help this learner",
+      "notMyChild": "That’s not my child",
+      "goal": "Learning goal",
+      "currentStep": "Current step",
+      "independentCheck": "Let them try on their own now.",
+      "trySaying": "Try saying",
+      "answerBearing": "Just for you — don’t read this out during a check.",
+      "listenFor": "Listen for",
+      "options": "Ways to help",
+      "option": {
+        "wait": "Wait",
+        "ask_question": "Ask a question",
+        "demonstrate_example": "Show an example",
+        "offer_hint": "Offer a hint",
+        "take_break": "Take a break",
+        "hand_back": "Hand the device back",
+        "request_support": "Ask for support"
+      },
+      "observationTitle": "Quick observation",
+      "observation": {
+        "tried_independently": "Tried independently",
+        "needed_prompt": "Needed a prompt",
+        "needed_demo": "Needed a demonstration",
+        "did_not_try": "Did not try",
+        "other": "Something else"
+      },
+      "didTheySeeAnswer": "Did they see the answer?",
+      "exposure": {
+        "true": "Yes",
+        "false": "No",
+        "unsure": "Not sure"
+      },
+      "saveObservation": "Save observation",
+      "finish": "Finish",
+      "debrief": {
+        "title": "Session summary",
+        "demonstrated": "What they showed",
+        "neededSupport": "Support that helped",
+        "followUp": "Suggested follow-up: {text}",
+        "nextCheck": "Next check: {label}",
+        "freshQuestion": "We’ll use a fresh question to check this on their own."
+      }
+    },
+    "classroom": {
+      "unavailable": "Class information isn’t available right now.",
+      "prepareTitle": "Prepare to teach",
+      "chooseClass": "Choose a class",
+      "chooseObjective": "Choose a learning goal",
+      "chooseAssignment": "Choose an assignment",
+      "groupFailed": "We couldn’t save this group yet.",
+      "startFailed": "We couldn’t start the class session yet.",
+      "learners": "Learners",
+      "evidence": "Evidence",
+      "prerequisiteGap": "A prerequisite may need attention",
+      "noPrerequisiteGap": "No prerequisite gap noted",
+      "accessNeeds": "Access needs",
+      "assignmentState": "Assignment state",
+      "none": "None",
+      "groups": "Temporary groups",
+      "groupNameWarning": "Students can see group names — don’t use support labels.",
+      "groupName": "Group name",
+      "renameGroup": "Rename group",
+      "createGroup": "Create group",
+      "deleteGroup": "Delete group",
+      "previews": "Lesson previews",
+      "startSession": "Start class session",
+      "joinClass": "Join lesson",
+      "loading": "Loading class information…",
+      "newHelpRequests": "{count} new help requests",
+      "applied": "Applied to {count}",
+      "skipped": "{count} skipped",
+      "skippedBreak": "{count} learners stay on their own break",
+      "staleCommand": "The class changed — check and try again.",
+      "commandFailed": "We couldn’t apply that class change.",
+      "commandDisposition": {
+        "applied": "Class change applied.",
+        "refused": "That class change wasn’t applied."
+      },
+      "liveTitle": "Live class",
+      "attendance": "Attendance",
+      "connection": "Connection",
+      "personalBreak": "On a personal break",
+      "accessIssue": "Access issue reported",
+      "helpAsked": "Asked for help {minutes} min ago",
+      "evidenceFreshness": "Learning signal",
+      "evidenceStale": "May be out of date",
+      "evidenceUnknown": "Not enough to tell yet",
+      "pauseAll": "Pause all",
+      "resumeAll": "Resume all",
+      "review": "Review class",
+      "pauseLearner": "Pause learner",
+      "resumeLearner": "Resume learner",
+      "startGroup": "Start group",
+      "endGroup": "End group",
+      "endSession": "End class session",
+      "attendanceValues": {
+        "joined": "Present",
+        "not_joined": "Not joined",
+        "expected": "Expected",
+        "removed": "Removed",
+        "absent": "Absent",
+        "left": "Left"
+      },
+      "connectionValues": {
+        "online": "Online",
+        "stale": "Connection may be slow",
+        "offline": "Offline"
+      },
+      "reviewTitle": "Class review",
+      "nextTeaching": "Next teaching",
+      "approveAssignment": "Create assignment: {title}",
+      "approveRecommendation": "Approve recommendation",
+      "approved": "Recommendation approved.",
+      "misconceptions": "Misconceptions to revisit",
+      "checkIns": "Learners to check in with",
+      "workToReview": "Work to review",
+      "projectWork": "Project work",
+      "assignmentWork": "Open assignment review",
+      "workItem": "Work item",
+      "learnerPaused": "Your teacher paused the class — hands off for now.",
+      "learnerGroup": "You’re working with your teacher’s group.",
+      "evidenceValues": {
+        "none": "No evidence yet",
+        "emerging": "Emerging",
+        "secure": "Secure"
+      },
+      "signalValues": {
+        "progressing": "Progressing",
+        "insufficient_evidence": "Not enough evidence yet",
+        "help_requested": "Asked for help",
+        "access_issue": "Access issue reported",
+        "needs_check_in_evidence": "A check-in may help",
+        "connection_stale": "Connection may be slow",
+        "not_joined": "Not joined",
+        "on_personal_break": "On a personal break"
+      },
+      "classMode": "Class mode",
+      "classModeValues": {
+        "individual": "Independent work",
+        "class_paused": "Class paused",
+        "group_instruction": "Teacher group"
+      },
+      "effectiveStateValues": {
+        "working": "Working on the lesson",
+        "class_paused": "Your teacher paused the class — hands off for now.",
+        "group_instruction": "You’re working with your teacher’s group.",
+        "personal_break": "On a personal break",
+        "stopped": "Your teacher paused your work.",
+        "access_hold": "Access issue reported",
+        "not_joined": "Not joined",
+        "ended": "Class session ended"
+      },
+      "freshnessValues": {
+        "fresh": "Fresh",
+        "aging": "May be getting out of date",
+        "stale": "May be out of date",
+        "unavailable": "Not enough to tell yet"
+      },
+      "classLiveTitle": "Your class is live"
+    },
+    "offline": {
+      "title": "Downloadable lessons",
+      "loading": "Checking lesson availability…",
+      "appOnly": "Downloadable lessons work in the AIVO app on phones and tablets.",
+      "nativeUnavailable": "Downloads aren't available on this version of the app.",
+      "waitingToCheck": "Waiting to check",
+      "needsConnection": "Reconnect to review this work. Your work is still here.",
+      "size": "Size",
+      "bytes": "bytes",
+      "languages": "Languages",
+      "accessModes": "Access modes",
+      "supports": "Supports",
+      "localPractice": "Local practice",
+      "artifactEditing": "Work editing",
+      "yes": "Yes",
+      "no": "No",
+      "availableInApp": "Available in the AIVO app",
+      "speech": "Speech",
+      "generation": "Generation",
+      "onDeviceSpeech": "On-device speech",
+      "unsupported": "Not supported",
+      "webLimited": "Web downloads are limited.",
+      "reasonStorageEvicted": "Browser storage may be evicted.",
+      "reasonNoBackgroundDownload": "Downloads cannot continue in the background.",
+      "reasonRestartNotGuaranteed": "Offline restart is not guaranteed.",
+      "reasonStorageQuotaVaries": "Storage quota varies by browser."
+    }
   },
   "oversight": {
     "title": "Learning oversight",
@@ -29316,6 +29488,48 @@
       "none": "No exceptions right now.",
       "unavailable": "{count, plural, one {# learner's record couldn't be read} other {# learners' records couldn't be read}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "Level {level}",
+      "finding": "Finding your level"
+    },
+    "parent": {
+      "workingToward": "Working at a grade-{level} level, toward grade {grade}",
+      "atGrade": "Working at grade {grade}",
+      "levelOnly": "Working at a grade-{level} level",
+      "gradeOnly": "Working toward grade {grade}",
+      "notMeasured": "Level not measured yet"
+    },
+    "status": {
+      "learner": {
+        "placed": "Your starting level",
+        "placedEarly": "Your starting level for now",
+        "finding": "Still finding your level",
+        "observation": "From what you told us"
+      },
+      "parent": {
+        "placed": "placed by the baseline",
+        "placedEarly": "early estimate",
+        "finding": "still finding the level",
+        "observation": "from observations"
+      }
+    },
+    "strip": {
+      "title": "Level vs grade",
+      "sub": "Where each tutor has {name} working now, and the grade it climbs toward.",
+      "tutor": "Tutor",
+      "enrolled": "Enrolled grade",
+      "current": "Current level",
+      "skillsToGrade": "{count, plural, one {# skill to grade} other {# skills to grade}}",
+      "caughtUp": "Caught up to grade",
+      "lastMovement": "Last movement",
+      "never": "No movement yet",
+      "raiseCta": "Review: raise delivery level",
+      "empty": "{name} hasn't opened a tutor yet.",
+      "unavailable": "We can't read {name}'s levels right now, so we show nothing rather than a guess."
+    },
+    "skillMastery": "Skill mastery"
   },
   "supportReason": {
     "title": "Reason for accessing this student's data",
@@ -29598,6 +29812,39 @@
           "household_pending_verification": "your household is still being verified, so no discount applies to this quote yet."
         }
       }
+    }
+  },
+  "provision": {
+    "supportNeeds": {
+      "stepLabel": "Support needs",
+      "title": "Support needs (optional)",
+      "sub": "Share what you already know. Every field is optional, and the guardian's assessment can update these later.",
+      "iepLabel": "IEP or 504 plan on file?",
+      "iepShort": "IEP or 504 plan",
+      "iep": {
+        "yes": "Yes",
+        "no": "No",
+        "unsure": "Not sure"
+      },
+      "functioningLabel": "How does the learner usually communicate and work?",
+      "functioningUnknown": "Not sure / skip",
+      "functioning": {
+        "STANDARD": "Works with typical classroom supports",
+        "SUPPORTED": "Needs some extra support",
+        "LOW_VERBAL": "Uses a few words to communicate",
+        "NON_VERBAL": "Communicates without speech (AAC, signs, gestures)",
+        "PRE_SYMBOLIC": "Early communicator (sounds, expressions, touch)"
+      },
+      "sensoryLabel": "Sensory sensitivities",
+      "sensory": {
+        "auditory": "Sound",
+        "visual": "Bright light or busy screens",
+        "tactile": "Touch",
+        "vestibular": "Movement"
+      },
+      "assessmentWins": "These are starting hints only. The guardian's parent assessment is the source of truth and can overwrite them.",
+      "reviewLabel": "Support needs",
+      "reviewNone": "None shared"
     }
   }
 }

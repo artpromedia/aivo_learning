@@ -1,19 +1,18 @@
-"""AIVO-engine-first routing with an Anthropic-first hosted fallback.
+"""AIVO-engine-only routing: the owned plane serves, or the request refuses.
 
-The interim posture until an AIVO model is trained (GL-A8-7 remainder):
-with AIVO_SELF_HOSTED_DEFAULT_MODEL set, EVERY completion tries the AIVO
-Adaptive Intelligence Engine's serving plane first, and any problem there
-falls back to the hosted cascade — whose first entries are the Anthropic
-models, so "fall back to Anthropic" is the cascade's own ordering, not a
-special case.
+The launch posture (owned inference, fail-closed): every completion runs on
+the AIVO Adaptive Intelligence Engine's serving plane. There is no hosted
+cascade behind it any more — when the plane cannot serve, the gateway raises
+the typed ``SelfHostedUnavailable`` (routes answer a retryable 503) instead
+of handing learner traffic to a vendor SDK.
 
 What these tests pin:
-  * the default AIVO model heads the chain without being allowlisted;
-  * an unavailable plane (today's reality — nothing is trained) falls back
-    to the FIRST hosted model, and the learner request still succeeds;
-  * an AIVO id is NEVER handed to the vendor SDK;
-  * a live deployment is served the moment it exists, same config;
-  * unset (the default) is byte-identical prior behavior.
+  * an unavailable plane refuses — the vendor SDK is never called;
+  * a live deployment is served with the same configuration;
+  * unset default / kill switch halt the plane WITHOUT restoring vendor
+    egress — refusal, not fallback;
+  * a hosted id anywhere in an explicit chain is refused outright;
+  * streaming is a TypeError, never an unreceipted provider stream.
 """
 
 import sys
@@ -31,6 +30,7 @@ except BaseException:
     stub.set_verbose = False
     sys.modules.setdefault("litellm", stub)
 
+from ai_svc.routing.errors import SelfHostedUnavailable
 from ai_svc.services import llm_gateway, self_hosted_route
 
 # The claim under test is "the hosted cascade's own head serves the
@@ -102,23 +102,19 @@ def _stub_plane(monkeypatch, result):
 
 
 @pytest.mark.asyncio
-async def test_unavailable_plane_falls_back_to_the_first_anthropic_model(monkeypatch):
-    # Today's reality: no AIVO model is trained, so the plane cannot serve.
+async def test_unavailable_plane_refuses_instead_of_vendor_egress(monkeypatch):
+    # No deployment can serve: the request refuses with the typed error and
+    # the vendor SDK is never called — fail-closed, not fall-back.
     _enable_default(monkeypatch)
     hosted_calls: list[str] = []
     _stub_hosted(monkeypatch, hosted_calls)
     _stub_plane(monkeypatch, None)
 
-    result = await llm_gateway.generate_completion(
-        system_prompt="s", user_prompt="u", tenant_id=None
-    )
+    with pytest.raises(SelfHostedUnavailable):
+        await llm_gateway.generate_completion(system_prompt="s", user_prompt="u", tenant_id=None)
 
-    # The learner request succeeded, served by the hosted cascade — whose
-    # head is Anthropic. The AIVO id never reached the vendor SDK.
-    assert result["content"] == "hosted answer"
-    assert result["model"] == CASCADE_HEAD
-    assert hosted_calls == [CASCADE_HEAD]
-    assert self_hosted_route.routing_counters()["fell_back"] == 1
+    assert hosted_calls == []
+    assert self_hosted_route.routing_counters()["fell_back"] >= 1
 
 
 @pytest.mark.asyncio
@@ -145,16 +141,17 @@ async def test_a_live_deployment_is_served_first_with_the_same_config(monkeypatc
 
 
 @pytest.mark.asyncio
-async def test_unset_default_is_byte_identical_prior_behavior(monkeypatch):
+async def test_unset_default_refuses_without_touching_a_vendor(monkeypatch):
+    # With the plane entirely unconfigured there is nothing that may serve:
+    # the request refuses, the vendor SDK is never consulted, and the AIVO
+    # tally stays untouched.
     hosted_calls: list[str] = []
     _stub_hosted(monkeypatch, hosted_calls)
 
-    result = await llm_gateway.generate_completion(
-        system_prompt="s", user_prompt="u", tenant_id=None
-    )
+    with pytest.raises(SelfHostedUnavailable):
+        await llm_gateway.generate_completion(system_prompt="s", user_prompt="u", tenant_id=None)
 
-    assert result["model"] == CASCADE_HEAD
-    # No AIVO attempt was ever made — the tally is untouched.
+    assert hosted_calls == []
     assert self_hosted_route.routing_counters() == {
         "attempted": 0,
         "served": 0,
@@ -166,33 +163,38 @@ async def test_unset_default_is_byte_identical_prior_behavior(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_the_kill_switch_restores_hosted_only_routing(monkeypatch):
+async def test_the_kill_switch_halts_the_plane_without_authorizing_vendor_egress(monkeypatch):
+    # The kill switch stops plane attempts; it does NOT reopen the hosted
+    # cascade — there is no vendor path left to restore.
     _enable_default(monkeypatch)
     monkeypatch.setenv("AIVO_SELF_HOSTED_FIRST", "off")
     hosted_calls: list[str] = []
     _stub_hosted(monkeypatch, hosted_calls)
 
-    result = await llm_gateway.generate_completion(
-        system_prompt="s", user_prompt="u", tenant_id=None
-    )
-    assert result["model"] == CASCADE_HEAD
+    with pytest.raises(SelfHostedUnavailable):
+        await llm_gateway.generate_completion(system_prompt="s", user_prompt="u", tenant_id=None)
+
+    assert hosted_calls == []
     assert self_hosted_route.routing_counters()["attempted"] == 0
 
 
 @pytest.mark.asyncio
-async def test_chat_path_gets_the_same_default_first_fallback(monkeypatch):
+async def test_chat_path_is_served_by_the_same_owned_plane(monkeypatch):
     _enable_default(monkeypatch)
     hosted_calls: list[str] = []
     _stub_hosted(monkeypatch, hosted_calls)
-    _stub_plane(monkeypatch, None)
+    _stub_plane(
+        monkeypatch,
+        {"output": "aivo answer", "deploymentId": "dep_1", "stage": "production"},
+    )
 
     result, served_model = await llm_gateway.generate_chat_completion(
         messages=[{"role": "system", "content": "s"}, {"role": "user", "content": "u"}],
         tenant_id=None,
     )
-    assert result["content"] == "hosted answer"
-    assert served_model == CASCADE_HEAD
-    assert hosted_calls == [CASCADE_HEAD]
+    assert result["self_hosted"] is True
+    assert served_model == "aivo-educore"
+    assert hosted_calls == []
 
 
 @pytest.mark.asyncio
@@ -215,17 +217,18 @@ async def test_streaming_requests_are_refused_not_shimmed(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_an_aivo_id_in_an_explicit_chain_never_reaches_the_vendor_sdk(monkeypatch):
-    # Even with self-hosted routing entirely unconfigured, an AIVO family id
-    # in a caller's chain is skipped, not sent to LiteLLM.
+async def test_a_hosted_id_in_an_explicit_chain_is_refused_outright(monkeypatch):
+    # A hosted id anywhere in a caller's chain is a refusal before any model
+    # is tried — never a routing instruction, never a LiteLLM call.
     hosted_calls: list[str] = []
     _stub_hosted(monkeypatch, hosted_calls)
 
-    result = await llm_gateway.generate_completion(
-        system_prompt="s",
-        user_prompt="u",
-        model_chain=["aivo-educore", "anthropic/claude-haiku-4-5"],
-        tenant_id=None,
-    )
-    assert result["model"] == "anthropic/claude-haiku-4-5"
-    assert hosted_calls == ["anthropic/claude-haiku-4-5"]
+    with pytest.raises(SelfHostedUnavailable) as err:
+        await llm_gateway.generate_completion(
+            system_prompt="s",
+            user_prompt="u",
+            model_chain=["aivo-educore", "anthropic/claude-haiku-4-5"],
+            tenant_id=None,
+        )
+    assert {"model": "anthropic/claude-haiku-4-5", "outcome": "refused_hosted_entry"} in err.value.attempted
+    assert hosted_calls == []

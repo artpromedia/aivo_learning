@@ -25,6 +25,22 @@ Consumed by: `planAdaptiveLesson` (`services/learning-svc/src/services/adaptive-
    `services/brain-svc/.../curriculum_resolver.py` is consumed as provenance
    only — see gap matrix R04.)
 
+## Classroom publication dates
+
+Teacher publication to a classroom defaults to the governing calendar's local
+date, using the shared term-calendar precedence and `America/Chicago` fallback.
+A term-less classroom calendar does not replace a school's or district's term
+timezone. The publisher passes this same server-resolved date to the atomic
+publication operation when deciding whether an assignment is active or scheduled.
+
+Explicit `effectiveFrom` dates remain unchanged. For example, after UTC midnight
+but before midnight in Chicago, publishing without a date is effective today in
+Chicago; explicitly choosing the next school day remains scheduled. This keeps
+publication and the brain's school-local curriculum resolver consistent without
+backdating fixtures or changing objective-binding assertions. Non-classroom
+publication and legacy atomic-publication callers retain their existing UTC
+defaults.
+
 ## Target vs bridge: the second guarantee (R02, Oct 2026)
 
 A never-lowered grade LABEL is not proof the carried objective teaches that

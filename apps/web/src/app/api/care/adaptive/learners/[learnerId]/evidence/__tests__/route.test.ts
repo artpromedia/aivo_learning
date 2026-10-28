@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 const mocks = vi.hoisted(() => ({
   authorize: vi.fn(), serviceSession: vi.fn(), mint: vi.fn(), base: vi.fn(),
+  canReadLearner: vi.fn(), appendAudit: vi.fn(),
 }));
 vi.mock("@/server/core/http", () => ({
   authorize: mocks.authorize,
@@ -17,6 +18,9 @@ vi.mock("@/lib/services/registry", () => ({
   serviceBaseUrl: mocks.base,
   buildUpstreamUrl: (base: string, parts: string[]) => base + "/" + parts.map(encodeURIComponent).join("/"),
 }));
+vi.mock("@/server/db/client", () => ({ getDb: async () => ({ db: "db-fixture" }) }));
+vi.mock("@/server/core/scope", () => ({ assertCanReadLearner: mocks.canReadLearner }));
+vi.mock("@/server/core/audit", () => ({ appendAudit: mocks.appendAudit }));
 import { POST } from "../route";
 
 const id = "00000000-0000-4000-8000-000000000002";
@@ -37,6 +41,8 @@ beforeEach(() => {
   mocks.serviceSession.mockResolvedValue({ userId: "caregiver-fixture", role: "caregiver", tenantId: "tenant-fixture", accessToken: "native-token-fixture" });
   mocks.mint.mockResolvedValue(null);
   mocks.base.mockReturnValue("https://family.example.test");
+  mocks.canReadLearner.mockResolvedValue(true);
+  mocks.appendAudit.mockResolvedValue(undefined);
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -57,6 +63,26 @@ describe("care support evidence forwarding route", () => {
       body: JSON.stringify(body),
     }));
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(mocks.canReadLearner).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id: "caregiver-fixture" }), id);
+    expect(mocks.appendAudit).toHaveBeenCalledTimes(1);
+    expect(mocks.appendAudit).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      tenantId: "tenant-fixture",
+      actorId: "caregiver-fixture",
+      action: "record_care_support_evidence",
+      subjectId: id,
+      details: { receiptId: receipt.id, deduped: false },
+    }));
+  });
+
+  it("refuses an off-relationship learner before anything is forwarded, with no existence clue", async () => {
+    mocks.canReadLearner.mockResolvedValue(false);
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const result = await invoke();
+    expect(result.status).toBe(403);
+    expect((await result.json()).error.code).toBe("FORBIDDEN");
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mocks.appendAudit).not.toHaveBeenCalled();
   });
 
   it("passes canonical forbidden and conflict outcomes without converting them into success", async () => {
@@ -69,6 +95,7 @@ describe("care support evidence forwarding route", () => {
       expect((await result.json()).status).toBe("error");
       expect(result.headers.get("cache-control")).toBe("private, no-store");
     }
+    expect(mocks.appendAudit).not.toHaveBeenCalled();
   });
 
   it("does not call upstream for a role mismatch or a different resolved session actor", async () => {

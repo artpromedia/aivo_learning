@@ -149,13 +149,22 @@ test("certification: both images run by EXACT digest in an isolated network", ()
   // tutor-svc boot minimum: postgres + nats service containers.
   assert.match(step, /postgres:16-alpine/);
   assert.match(step, /nats:2\.10-alpine/);
-  // pinned model reaches the container (no silent fallback chain).
-  assert.match(step, /AIVO_AGENT_MODELS_DECISION="\$\{MODEL\}"/);
+  // The owned inference plane reaches the container — the production image
+  // refuses vendor model pins, so certification provides the gateway, the
+  // aivo-* allowlist and the workload identity token, and fails closed with
+  // an actionable error when the gateway secrets are not provisioned.
+  assert.match(step, /AIVO_MODEL_GATEWAY_URL="\$\{AGENT_CERT_MODEL_GATEWAY_URL\}"/);
+  assert.match(step, /AIVO_SELF_HOSTED_MODELS=aivo-tutor,aivo-reasoner/);
+  assert.match(step, /AIVO_WORKLOAD_TOKEN_FILE=\/var\/run\/aivo\/workload-token/);
+  assert.match(step, /Owned inference not provisioned/);
+  assert.match(step, /AIVO_AGENT_MODELS_DECISION=aivo-tutor/);
+  assert.match(step, /AIVO_AGENT_MODELS_TEACH=aivo-tutor/);
+  assert.match(step, /AIVO_AGENT_MODELS_PLAN=aivo-reasoner/);
   // ai-svc stays in production mode, so unrelated speech modules must receive
   // their complete import-time contract. The fake S3 endpoint is never dialed
   // by the tutor-agent eval; credentials and the encryption key are ephemeral.
-  assert.match(step, /SPEECH_BUDDY_STT_PROVIDER=whisper/);
-  assert.match(step, /SPEECH_BUDDY_TTS_PROVIDER=openai/);
+  assert.match(step, /SPEECH_BUDDY_STT_PROVIDER=owned/);
+  assert.match(step, /SPEECH_BUDDY_TTS_PROVIDER=owned/);
   assert.match(step, /SPEECH_BUDDY_JUDGE_PROVIDER=llm/);
   assert.match(step, /SPEECH_BUDDY_TRANSCRIPT_BUCKET=certification-unused/);
   assert.match(step, /SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID=certification-unused/);

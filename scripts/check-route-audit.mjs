@@ -117,9 +117,11 @@ const NEXT_APPS = [
     name: "web",
     srcDir: "apps/web/src",
     appDir: "apps/web/src/app",
-    // Role navigation is registry-driven from the shared package (web +
-    // mobile parity source of truth) — its routes are real entry points.
-    extraRefDirs: ["packages/nav-registry/src"],
+    // Role navigation is registry-driven from the shared packages (web +
+    // mobile parity source of truth) — their routes are real entry points.
+    // role-tasks carries the canonical task CTA destinations the home
+    // surfaces (PriorityInbox, CaregiverHomeV2, presenters) render from.
+    extraRefDirs: ["packages/nav-registry/src", "packages/role-tasks/src"],
   },
   { name: "platform-admin", srcDir: "apps/platform-admin/src", appDir: "apps/platform-admin/src/app", extraRefDirs: [] },
   { name: "help-center", srcDir: "apps/help-center/src", appDir: "apps/help-center/src/app", extraRefDirs: [] },

@@ -82,6 +82,8 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // by consuming intent.params.id.
     quizzes: { mobileScreen: "quizzes", component: "Quizzes" },
     rewards: { mobileScreen: "rewards", component: "Rewards" },
+    // FX02 path map (web /learner/path/[tutorId]): consumes the tutorId.
+    "path/[tutorId]": { mobileScreen: "path", component: "Path" },
     // My Learning Setup (design handoff D4, board 3a): the learner's own
     // preference surface. Web /learner/settings now redirects to
     // /learner/setup, so BOTH rows resolve to the dedicated native screen and

@@ -10,6 +10,7 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { LatestSessionEvidence } from "@/components/adaptive/LatestSessionEvidence";
+import { LevelVsGradeStrip } from "@/components/parent/LevelVsGradeStrip";
 
 const SUBJECT_COLOR: Record<string, string> = {
   ela: "#0EA5E9", math: "#10B981", science: "#10B981", creative: "#D97706",
@@ -28,6 +29,8 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
   const tm = useTranslations("common.mastery");
   const tc = useTranslations("common");
   const mastery = useResult(() => api.getMasteryMap(learnerId), [learnerId]);
+  const tl = useTranslations("levels");
+  const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
 
   if (mastery.status === "loading") return <Loading label={tc("states.loading")} />;
   if (mastery.status === "error" || !mastery.data) {
@@ -45,12 +48,17 @@ export function ParentProgressPanel({ learnerId }: { learnerId: string }) {
 
   return (
     <div className="space-y-4">
+    <LevelVsGradeStrip
+      learnerId={learnerId}
+      name={learner.data?.firstName ?? tc("aLearner")}
+      recommendationsHref={`/parent/learners/${encodeURIComponent(learnerId)}#recommendations`}
+    />
     {/* WS8 F — independent / supported / uncertain, what changes next, lasting
         vs done, three permission lanes: read from the latest completed session. */}
     <LatestSessionEvidence learnerId={learnerId} />
     <div className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
       <Card padding="lg">
-        <div className="mb-4 font-heading text-base font-bold text-ink">{t("masteryBySubject")}</div>
+        <div className="mb-4 font-heading text-base font-bold text-ink">{tl("skillMastery")}</div>
         <div className="flex flex-col gap-4">
           {m.bySubject.map((x) => {
             const color = SUBJECT_COLOR[x.subject] ?? "#7C3AED";

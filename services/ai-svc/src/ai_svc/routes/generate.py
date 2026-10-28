@@ -351,12 +351,24 @@ async def generate_content(req: ContentRequest):
             "functioningLevel": req.functioning_level,
             "accommodations": req.brain_context.get("active_accommodations") or [],
         },
-        policy_mode="warn",
+        policy_mode="block",
     )
-    if rai_result and not rai_result.get("allowed", True):
-        logger.warning(
-            "responsible-AI flagged generated content: %s",
-            {"severity": rai_result.get("severity"), "subject": req.subject},
+    if (rai_result is None and responsible_ai_enabled()) or (
+        rai_result is not None and rai_result.get("allowed") is not True
+    ):
+        # Enabled guardrails fail CLOSED: an unreachable evaluator can never
+        # return unchecked model output. With the flag off (a deployment that
+        # carries no responsible-ai-svc), the deterministic validators remain
+        # the enforcement and no evaluation was mandated.
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": {
+                    "code": "safety_unavailable" if rai_result is None else "safety_denied",
+                    "retryable": rai_result is None,
+                    "message": "This lesson could not be checked. Please try again later.",
+                }
+            },
         )
 
     await emit_ai_audit(
@@ -967,9 +979,17 @@ async def tutor_chat(req: TutorChatRequest):
     }
     rai_kwargs["integrity"] = wh.integrity_payload()
     rai_result = await evaluate_responsible_ai(**rai_kwargs)
-    if rai_result is None:
-        policy_outcome = "unavailable" if responsible_ai_enabled() else "not_applicable"
-    elif not rai_result.get("allowed", True):
+    if rai_result is None and not responsible_ai_enabled():
+        # Guardrails are not part of this deployment; the deterministic
+        # answer-withholding validator already enforced this reply.
+        policy_outcome = "not_applicable"
+    elif rai_result is None:
+        # Enabled but unreachable: never serve unchecked model output.
+        policy_outcome = "unavailable"
+        result["content"] = wh.ladder(ladder_locale)
+        gated = True
+        answer_withholding = {**answer_withholding, "outcome": WITHHOLDING_BLOCK}
+    elif rai_result.get("allowed") is not True:
         policy_outcome = "deny"
         logger.warning(
             "responsible-AI denied tutor chat reply (enforced): severity=%s",
@@ -2161,7 +2181,7 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
             "functioningLevel": (req.parent_assessment or {}).get("functioningLevel"),
             "accommodations": [],
         },
-        policy_mode="warn",
+        policy_mode="block",
     )
 
     draft_dict = payload.model_dump(exclude_none=True)

@@ -22,7 +22,7 @@
  *
  * DB-gated: skipped without DATABASE_URL (identity-svc's standard harness).
  */
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -34,6 +34,7 @@ const HOUSTON_ISD = "4823640";
 const ALIEF_ISD = "4807830";
 
 let cached: Awaited<ReturnType<typeof buildSetup>> | null = null;
+after(async () => { if (cached) { await cached.app.close(); await (cached.db as any).$client?.end?.(); } });
 
 async function buildSetup() {
   const Fastify = (await import("fastify")).default;

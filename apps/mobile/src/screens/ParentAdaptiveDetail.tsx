@@ -176,10 +176,12 @@ export function ParentAdaptiveDetail() {
           );
         })()}
         {sections.map(([key, section]) => {
-          const label = key === "activity" ? "activity.eyebrow" : key === "skills" ? "skills.eyebrow" : `${key}.eyebrow`;
+          // Address the section's `eyebrow` leaf directly: every child of
+          // `overview` is an object whose heading lives at `<key>.eyebrow`,
+          // so t() must never receive the object path itself.
           return (
             <View key={key} style={styles.card}>
-              <Text style={styles.cardTitle}>{t(`overview.${label}`)}</Text>
+              <Text style={styles.cardTitle}>{t(`overview.${key}.eyebrow`)}</Text>
               {section?.state === "unavailable" || !section?.state ? (
                 <Text style={styles.body}>{t("overview.activity.unavailable")}</Text>
               ) : section.state === "not-enough-evidence" ? (

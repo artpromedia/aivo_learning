@@ -1,0 +1,18 @@
+{
+  "kind": "aivo.serverless-qualification-profile/1",
+  "modelId": "aivo-tutor",
+  "pool": "default-tutoring",
+  "stage": "shadow",
+  "trafficDataClass": "synthetic",
+  "endpointType": "load-balancing",
+  "workersMin": 0,
+  "workersMax": 1,
+  "gpuCount": 1,
+  "idleTimeout": 5,
+  "flashboot": true,
+  "port": 9090,
+  "healthPort": 9091,
+  "coldStartTimeoutSeconds": 120,
+  "requestTimeoutSeconds": 150,
+  "applyEnabled": false
+}

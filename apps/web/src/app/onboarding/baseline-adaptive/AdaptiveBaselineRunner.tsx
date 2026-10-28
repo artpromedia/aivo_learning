@@ -18,6 +18,7 @@
  */
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { BaselineResultCards } from "@/components/onboarding/BaselineResultCards";
 import { useTranslations } from "next-intl";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -138,7 +139,7 @@ export default function AdaptiveBaselineRunner({
   const [answered, setAnswered] = React.useState(0);
   const [phase, setPhase] = React.useState<
     | "intro" | "guardianConsent" | "assent" | "access" | "loading" | "item" | "exitTicket"
-    | "finalizing" | "finalizeError" | "done" | "declined" | "error" | "waiting"
+    | "finalizing" | "finalizeError" | "result" | "done" | "declined" | "error" | "waiting"
     // ADR 0014 Decision 5, llm_required: the question maker could not produce
     // a presentation. A TYPED, RESUMABLE pause — never a silent reviewed-bank
     // substitution, and never the generic error card, because nothing failed
@@ -350,7 +351,7 @@ export default function AdaptiveBaselineRunner({
       setPhase("finalizeError");
       return;
     }
-    setPhase("done");
+    setPhase("result");
   }
 
   function submitExitTicket() {
@@ -894,6 +895,21 @@ export default function AdaptiveBaselineRunner({
             </button>
           </div>
         </div>
+      </div>
+    );
+  }
+
+  // FX01: "Here is where you start" sits between finalize and done.
+  if (phase === "result") {
+    return (
+      <div className={cn(SHELL, "place-items-center grid px-6")}>
+        <BaselineResultCards
+          learnerId={learnerId}
+          audience={isLearner ? "learner" : "parent"}
+          name={name}
+          earlyDone={earlyDone}
+          onContinue={() => setPhase("done")}
+        />
       </div>
     );
   }

@@ -49,9 +49,9 @@ export async function authenticateRequest(
   }
   let payload: JWTPayload;
   try {
-    payload = await verifyJWT(token);
-  } catch (_err) {
-    reply.code(401).send({ error: "Invalid token" });
+    payload = await verifyJWT(token, { impersonationRequest: { method: request.method, path: request.url.split("?")[0], service: "family-svc" } });
+  } catch (_err: any) {
+    reply.code(_err?.statusCode === 503 ? 503 : 401).send({ error: "Invalid token" });
     return null;
   }
 

@@ -29,6 +29,8 @@ export interface RequestContext {
    * callers.
    */
   authSessionId?: string;
+  /** Exact verified JWT role, preserved for bound step-up comparisons. */
+  authRole?: string;
 }
 
 export interface CreateRequestContextInput {
@@ -39,6 +41,8 @@ export interface CreateRequestContextInput {
   sourceService?: string;
   correlationId?: string;
   authSessionId?: string;
+  /** Exact verified JWT role, preserved for bound step-up comparisons. */
+  authRole?: string;
 }
 
 function generateRequestId(): string {
@@ -49,7 +53,9 @@ function generateRequestId(): string {
   return `req_${Date.now().toString(36)}_${random}`;
 }
 
-export function createRequestContext(input: CreateRequestContextInput = {}): RequestContext {
+export function createRequestContext(
+  input: CreateRequestContextInput = {},
+): RequestContext {
   const requestId = input.requestId ?? generateRequestId();
   return {
     requestId,
@@ -59,5 +65,6 @@ export function createRequestContext(input: CreateRequestContextInput = {}): Req
     sourceService: input.sourceService,
     correlationId: input.correlationId ?? requestId,
     authSessionId: input.authSessionId,
+    authRole: input.authRole,
   };
 }

@@ -13,12 +13,24 @@ import {
   Check,
   Copy,
   UserPlus,
+  HeartHandshake,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 
 const GRADES = ["PreK", "K", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"];
 const STEPS = ["Learner", "Guardian", "Teacher", "School & location", "Review"] as const;
+/** The support-needs step sits at index 1, so Guardian is 2 and Review is last. */
+const GUARDIAN_STEP = 2;
+const REVIEW_STEP = STEPS.length;
+/** FX05: optional support-needs hints. Never required; the parent assessment overrides them. */
+const IEP_ON_FILE = ["yes", "no", "unsure"] as const;
+type IepOnFile = (typeof IEP_ON_FILE)[number];
+const FUNCTIONING_HINTS = ["STANDARD", "SUPPORTED", "LOW_VERBAL", "NON_VERBAL", "PRE_SYMBOLIC"] as const;
+type FunctioningHint = (typeof FUNCTIONING_HINTS)[number];
+const SENSORY_FLAGS = ["auditory", "visual", "tactile", "vestibular"] as const;
+type SensoryFlag = (typeof SENSORY_FLAGS)[number];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,6 +44,9 @@ type Form = {
   zipCode: string;
   country: string;
   region: string;
+  hasIep: IepOnFile | "";
+  functioningLevelHint: FunctioningHint | "";
+  sensoryFlags: SensoryFlag[];
 };
 
 const EMPTY: Form = {
@@ -44,6 +59,9 @@ const EMPTY: Form = {
   zipCode: "",
   country: "US",
   region: "",
+  hasIep: "",
+  functioningLevelHint: "",
+  sensoryFlags: [],
 };
 
 /**
@@ -65,6 +83,8 @@ export function ProvisionLearnerWizard({
   backHref?: string;
 }) {
   const showSchoolPicker = audience === "district";
+  const ts = useTranslations("provision.supportNeeds");
+  const stepLabels = [STEPS[0], ts("stepLabel"), ...STEPS.slice(1)];
   const [step, setStep] = React.useState(0);
   const [form, setForm] = React.useState<Form>(EMPTY);
   const [busy, setBusy] = React.useState(false);
@@ -103,8 +123,8 @@ export function ProvisionLearnerWizard({
 
   const stepValid = (i: number): boolean => {
     if (i === 0) return form.name.trim().length > 0;
-    if (i === 1) return EMAIL_RE.test(form.guardianEmail.trim());
-    if (i === 2) return form.teacherEmail.trim() === "" || EMAIL_RE.test(form.teacherEmail.trim());
+    if (i === GUARDIAN_STEP) return EMAIL_RE.test(form.guardianEmail.trim());
+    if (i === GUARDIAN_STEP + 1) return form.teacherEmail.trim() === "" || EMAIL_RE.test(form.teacherEmail.trim());
     return true;
   };
 
@@ -122,6 +142,9 @@ export function ProvisionLearnerWizard({
       zipCode: form.zipCode.trim() || undefined,
       country: form.country.trim() || undefined,
       region: form.region.trim() || undefined,
+      hasIep: form.hasIep || undefined,
+      functioningLevelHint: form.functioningLevelHint || undefined,
+      sensoryFlags: form.sensoryFlags.length ? form.sensoryFlags : undefined,
     });
     setBusy(false);
     if (res.status === "success" && res.data) {
@@ -142,7 +165,7 @@ export function ProvisionLearnerWizard({
   return (
     <div className="mx-auto max-w-[680px]">
       <div className="mb-6 flex items-center gap-2">
-        {STEPS.map((label, i) => (
+        {stepLabels.map((label, i) => (
           <React.Fragment key={label}>
             <div className="flex items-center gap-2">
               <span
@@ -156,7 +179,7 @@ export function ProvisionLearnerWizard({
                 {label}
               </span>
             </div>
-            {i < STEPS.length - 1 && <span className="h-px flex-1 bg-default" />}
+            {i < stepLabels.length - 1 && <span className="h-px flex-1 bg-default" />}
           </React.Fragment>
         ))}
       </div>
@@ -179,6 +202,66 @@ export function ProvisionLearnerWizard({
         )}
 
         {step === 1 && (
+          <Section icon={<HeartHandshake className="size-5 text-primary" />} title={ts("title")} sub={ts("sub")}>
+            <fieldset>
+              <legend className="mb-1.5 block text-[13px] font-extrabold text-ink">{ts("iepLabel")}</legend>
+              <div className="flex gap-2">
+                {IEP_ON_FILE.map((o) => (
+                  <button
+                    key={o}
+                    type="button"
+                    aria-pressed={form.hasIep === o}
+                    data-testid={`support-iep-${o}`}
+                    onClick={() => set({ hasIep: form.hasIep === o ? "" : o })}
+                    className={`min-h-11 flex-1 rounded-[11px] border px-3 text-[13.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      form.hasIep === o ? "border-primary bg-primary/5 text-primary" : "border-default bg-card text-muted-strong"
+                    }`}
+                  >
+                    {ts(`iep.${o}`)}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+            <Field label={ts("functioningLabel")} htmlFor="support-functioning">
+              <select
+                id="support-functioning"
+                className={inputCls}
+                value={form.functioningLevelHint}
+                onChange={(e) => set({ functioningLevelHint: e.target.value as FunctioningHint | "" })}
+              >
+                <option value="">{ts("functioningUnknown")}</option>
+                {FUNCTIONING_HINTS.map((f) => (
+                  <option key={f} value={f}>{ts(`functioning.${f}`)}</option>
+                ))}
+              </select>
+            </Field>
+            <fieldset>
+              <legend className="mb-1.5 block text-[13px] font-extrabold text-ink">{ts("sensoryLabel")}</legend>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {SENSORY_FLAGS.map((f) => {
+                  const checked = form.sensoryFlags.includes(f);
+                  return (
+                    <label key={f} className="flex min-h-11 cursor-pointer items-center gap-2.5 rounded-[11px] border border-default bg-card px-3 text-[13.5px] text-ink">
+                      <input
+                        type="checkbox"
+                        className="size-4 accent-[var(--color-primary)]"
+                        checked={checked}
+                        data-testid={`support-sensory-${f}`}
+                        onChange={() =>
+                          set({ sensoryFlags: checked ? form.sensoryFlags.filter((x) => x !== f) : [...form.sensoryFlags, f] })
+                        }
+                      />
+                      {ts(`sensory.${f}`)}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <p className="rounded-[12px] bg-primary/5 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-muted">{ts("assessmentWins")}</p>
+          </Section>
+        )}
+
+        {step === GUARDIAN_STEP && (
           <Section icon={<Mail className="size-5 text-primary" />} title="Guardian" sub="The guardian receives an onboarding invite to complete the parent assessment and help their child through the first activities.">
             <Field label="Guardian email" required>
               <input className={inputCls} type="email" value={form.guardianEmail} onChange={(e) => set({ guardianEmail: e.target.value })} placeholder="Guardian's email address" />
@@ -192,7 +275,7 @@ export function ProvisionLearnerWizard({
           </Section>
         )}
 
-        {step === 2 && (
+        {step === GUARDIAN_STEP + 1 && (
           <Section
             icon={<UserPlus className="size-5 text-primary" />}
             title="Teacher (optional)"
@@ -211,7 +294,7 @@ export function ProvisionLearnerWizard({
           </Section>
         )}
 
-        {step === 3 && (
+        {step === GUARDIAN_STEP + 2 && (
           <Section icon={<School className="size-5 text-primary" />} title="School & location" sub="The location resolves the curriculum framework automatically; you can override it later.">
             {showSchoolPicker ? (
               <Field label="School">
@@ -261,10 +344,11 @@ export function ProvisionLearnerWizard({
           </Section>
         )}
 
-        {step === 4 && (
+        {step === REVIEW_STEP && (
           <Section icon={<ClipboardCheck className="size-5 text-primary" />} title="Review" sub="Confirm the details before provisioning.">
             <dl className="divide-y divide-default rounded-[12px] border border-default">
               <Row k="Learner" v={form.name + (form.gradeLevel ? ` · Grade ${form.gradeLevel}` : "")} />
+              <Row k={ts("reviewLabel")} v={supportSummary(form, ts)} />
               <Row k="Guardian" v={`${form.guardianEmail}${form.guardianName ? ` (${form.guardianName})` : ""}`} />
               <Row k="Teacher" v={form.teacherEmail || "—"} />
               <Row k="School" v={showSchoolPicker ? schoolNameFor(schools.data, form.schoolId) || "—" : "Your school"} />
@@ -284,7 +368,7 @@ export function ProvisionLearnerWizard({
             <Link href={backHref} className="text-[14px] font-extrabold text-muted hover:text-ink">Cancel</Link>
           )}
 
-          {step < STEPS.length - 1 ? (
+          {step < REVIEW_STEP ? (
             <button
               type="button"
               disabled={!stepValid(step)}
@@ -296,7 +380,7 @@ export function ProvisionLearnerWizard({
           ) : (
             <button
               type="button"
-              disabled={busy || !stepValid(1)}
+              disabled={busy || !stepValid(GUARDIAN_STEP)}
               onClick={submit}
               className="inline-flex items-center gap-2 rounded-[12px] bg-gradient-primary px-5 py-2.5 font-heading text-[15px] font-semibold text-white shadow-purple disabled:opacity-50"
             >
@@ -307,6 +391,15 @@ export function ProvisionLearnerWizard({
       </div>
     </div>
   );
+}
+
+function supportSummary(form: Form, ts: (key: string) => string): string {
+  const parts = [
+    form.hasIep ? `${ts("iepShort")}: ${ts(`iep.${form.hasIep}`)}` : null,
+    form.functioningLevelHint ? ts(`functioning.${form.functioningLevelHint}`) : null,
+    ...form.sensoryFlags.map((f) => ts(`sensory.${f}`)),
+  ].filter(Boolean);
+  return parts.length ? parts.join(" · ") : ts("reviewNone");
 }
 
 function schoolNameFor(rows: api.DistrictSchoolRow[] | undefined, id: string): string {
@@ -407,10 +500,20 @@ function Section({ icon, title, sub, children }: { icon: React.ReactNode; title:
   );
 }
 
-function Field({ label, required, children }: { label: string; required?: boolean; children: React.ReactNode }) {
+function Field({
+  label,
+  required,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  required?: boolean;
+  htmlFor?: string;
+  children: React.ReactNode;
+}) {
   return (
     <div>
-      <label className="mb-1.5 block text-[13px] font-extrabold text-ink">
+      <label htmlFor={htmlFor} className="mb-1.5 block text-[13px] font-extrabold text-ink">
         {label}
         {required && <span className="text-error"> *</span>}
       </label>

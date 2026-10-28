@@ -136,6 +136,8 @@ export function evaluateRbac(actor: Actor, subject: Subject): RbacResult {
 // ── Consent rules ───────────────────────────────────────────────────────────
 
 export interface ConsentContext {
+  consentRecordId?: string;
+  consentExpiresAt?: string;
   /** Subject (or guardian) has consent recorded in consent_ledger. */
   hasSubjectConsent?: boolean;
   hasGuardianConsent?: boolean;
@@ -195,7 +197,7 @@ export function evaluateConsent(
   // Minor subjects: guardian consent on file OR an open compliance/safety
   // incident. (Justification tickets and platform overrides do NOT bypass
   // guardian consent for minors.)
-  const isMinor = subject.ageYears !== undefined && subject.ageYears < ADULT_AGE;
+  const isMinor = subject.role === "learner" && (subject.ageYears === undefined || subject.ageYears < ADULT_AGE);
   if (isMinor) {
     if (consent.hasGuardianConsent) {
       return { allowed: true, basis: "GUARDIAN_CONSENT", reason: null };

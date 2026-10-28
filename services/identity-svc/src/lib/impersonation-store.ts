@@ -22,15 +22,20 @@ export interface ImpersonationSession {
   ip: string | null;
   ua: string | null;
   justificationTicketId: string | null;
+  consentId?: string;
+  actorAuthSessionId?: string;
+  operationKey?: string;
+  ttlSeconds?: number;
 }
 
 export interface ImpersonationStore {
-  create(session: Omit<ImpersonationSession, "id">): ImpersonationSession;
-  get(id: string): ImpersonationSession | undefined;
-  end(id: string, endedAt: string): ImpersonationSession | undefined;
-  activeForActor(actorId: string, now?: number): ImpersonationSession | undefined;
-  historyForActor(actorId: string): ImpersonationSession[];
-  all(): ImpersonationSession[];
+  durable?: boolean;
+  create(session: Omit<ImpersonationSession, "id">): Promise<ImpersonationSession> | ImpersonationSession;
+  get(id: string): Promise<ImpersonationSession | undefined> | ImpersonationSession | undefined;
+  end(id: string, endedAt: string): Promise<ImpersonationSession | undefined> | ImpersonationSession | undefined;
+  activeForActor(actorId: string, now?: number): Promise<ImpersonationSession | undefined> | ImpersonationSession | undefined;
+  historyForActor(actorId: string): Promise<ImpersonationSession[]> | ImpersonationSession[];
+  all(): Promise<ImpersonationSession[]> | ImpersonationSession[];
 }
 
 export function createInMemoryImpersonationStore(): ImpersonationStore {

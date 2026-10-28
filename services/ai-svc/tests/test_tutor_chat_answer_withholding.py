@@ -38,7 +38,10 @@ def _flag_off(monkeypatch):
     monkeypatch.delenv("AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS", raising=False)
 
 
-def _client(monkeypatch, replies: list[str], *, rai=None, stub_rai: bool = True):
+_DEFAULT_RAI = object()
+
+
+def _client(monkeypatch, replies: list[str], *, rai=_DEFAULT_RAI, stub_rai: bool = True):
     calls: dict = {"n": 0, "messages": [], "kwargs": [], "rai": []}
 
     async def fake_chat(messages, max_tokens=1500, tenant_id=None, **kwargs):
@@ -58,7 +61,7 @@ def _client(monkeypatch, replies: list[str], *, rai=None, stub_rai: bool = True)
 
     async def fake_rai(**kwargs):
         calls["rai"].append(kwargs)
-        return rai
+        return {"allowed": True} if rai is _DEFAULT_RAI else rai
 
     monkeypatch.setattr(generate_mod, "generate_chat_completion", fake_chat)
     if stub_rai:
@@ -216,7 +219,10 @@ def test_confirming_the_learners_own_answer_is_not_a_leak(monkeypatch):
 
 def test_flag_off_still_runs_the_validator(monkeypatch):
     # The REAL responsible-AI client: flag off → it answers None without a
-    # network call. Withholding still runs and still rewrites.
+    # network call. Guardrails are not part of this deployment (production
+    # refuses to boot without the flag), so the deterministic withholding
+    # validator is the enforcement: the leak is rewritten and the clean
+    # regeneration is served.
     tc, calls = _client(monkeypatch, [LEAK, CLEAN], stub_rai=False)
     res = _post(tc, "what is 6 times 7")
     body = res.json()
@@ -271,7 +277,7 @@ def test_rai_is_called_enforced_with_integrity_context(monkeypatch):
 
 
 def test_rai_integrity_carries_rung_and_choices(monkeypatch):
-    tc, calls = _client(monkeypatch, [CLEAN], rai={"allowed": True})
+    tc, calls = _client(monkeypatch, [CLEAN], rai=_DEFAULT_RAI)
     _post(
         tc,
         "which one?",
@@ -357,7 +363,7 @@ def test_hint_count_does_not_feed_routing_repeated_failure(monkeypatch):
 
 
 def test_rai_without_a_problem_uses_chat_context(monkeypatch):
-    tc, calls = _client(monkeypatch, [CLEAN], rai={"allowed": True})
+    tc, calls = _client(monkeypatch, [CLEAN], rai=_DEFAULT_RAI)
     _post(tc, "what is 6 times 7")
     (call,) = calls["rai"]
     assert call["context_type"] == "chat"
@@ -381,7 +387,8 @@ def test_rai_unavailable_with_flag_on_is_reported(monkeypatch):
     tc, _calls = _client(monkeypatch, [CLEAN], rai=None)
     body = _post(tc, "what is 6 times 7").json()
     assert body["policy_outcome"] == "unavailable"
-    assert body["response"] == CLEAN
+    assert body["response"] != CLEAN
+    assert body["gated"] is True
 
 
 def _gate_result(passed: bool, failed: tuple[str, ...] = ()) -> dict:
@@ -490,7 +497,7 @@ def test_unserved_pools_fall_to_the_aivo_only_plane_ladder(monkeypatch):
         }
 
     async def fake_rai(**kwargs):
-        return None
+        return {"allowed": True}
 
     monkeypatch.setattr(generate_mod, "generate_chat_completion", refused_chat)
     monkeypatch.setattr(generate_mod, "generate_completion_self_hosted", plane)
@@ -636,7 +643,7 @@ def test_after_a_parallel_ladder_reply_the_key_is_still_the_childs_problem():
 
 @pytest.mark.parametrize(("problem", "turns"), SERVER_PROBLEM_CASES, ids=SERVER_PROBLEM_IDS)
 def test_server_held_problem_leak_is_rewritten_by_the_one_regeneration(monkeypatch, problem, turns):
-    tc, calls = _client(monkeypatch, [LEAK, CLEAN], rai={"allowed": True})
+    tc, calls = _client(monkeypatch, [LEAK, CLEAN], rai=_DEFAULT_RAI)
     res = tc.post(
         "/api/ai/tutor/chat",
         json={
@@ -775,7 +782,7 @@ def _post_turns(tc, turns: list[dict], brain_context: dict, **extra):
 
 def test_a_leak_of_the_childs_newer_ask_is_rewritten_by_the_one_regeneration(monkeypatch):
     child, reply = NEWER_ASKS[0]
-    tc, calls = _client(monkeypatch, [reply, CLEAN], rai={"allowed": True})
+    tc, calls = _client(monkeypatch, [reply, CLEAN], rai=_DEFAULT_RAI)
     before = _counter("rewrite")
     res = _post_turns(tc, _posed_then(child), {"learner_id": "L1", **_server_problem(POSED)})
     assert res.status_code == 200, res.text

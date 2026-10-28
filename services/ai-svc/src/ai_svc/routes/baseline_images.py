@@ -93,7 +93,9 @@ KEYWORD_TO_EMOJI: dict[str, str] = {
 }  # fmt: skip
 
 #: The model names this route may pass to the generator (closed).
-ALLOWED_MODELS: frozenset[str] = frozenset({"dall-e-3", "dall-e-3-hd", "dall-e-2", "gpt-image-1"})
+ALLOWED_MODELS: frozenset[str] = frozenset(
+    {"aivo-image", "dall-e-3", "dall-e-3-hd", "dall-e-2", "gpt-image-1"}
+)
 _STYLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,39}$")
 
 

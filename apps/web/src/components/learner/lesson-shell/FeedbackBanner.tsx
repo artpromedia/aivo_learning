@@ -22,9 +22,12 @@ export function FeedbackBanner({
   supportNotice,
   tutorName,
   responseInterpretation,
+  workedTogether = false,
 }: {
   phase: StepPhase;
   text: string | null;
+  /** FX09: server credited this pass as guided practice (show-me / worked together). */
+  workedTogether?: boolean;
   /** Retry card action — opens the real hint ladder (view.stuck). */
   onTryHint?: () => void;
   supportNotice?: LessonSessionView["supportNotice"];
@@ -77,8 +80,12 @@ export function FeedbackBanner({
         >
           <span className="text-[22px] leading-none" aria-hidden>🌟</span>
           <div className="min-w-0 flex-1">
-            <div className="text-[14.5px] font-extrabold" style={{ color: "#065F46" }}>
-              {t("feedbackOkTitle")}
+            <div
+              className="text-[14.5px] font-extrabold"
+              style={{ color: "#065F46" }}
+              data-testid={workedTogether ? "feedback-worked-together" : undefined}
+            >
+              {workedTogether ? t("workedTogether") : t("feedbackOkTitle")}
             </div>
             <p className="text-[13px] font-semibold leading-relaxed" style={{ color: "#065F46" }}>
               {text}

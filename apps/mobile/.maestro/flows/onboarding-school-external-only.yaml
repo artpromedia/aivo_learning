@@ -99,6 +99,34 @@ tags:
 # the flake the sign-in helper documents. Then bring the CTA into view.
 - pressKey: Enter
 - tapOn: "3–5 .8–10."
+# FX10: the ZIP is required at add-learner. MAESTRO_SCHOOL_ZIP spans several
+# districts, so the split-ZIP picker follows; the school step below still owns
+# the district binding in this flow, so it is answered "Not sure".
+- scrollUntilVisible:
+    element:
+      id: "onboarding-zip-input"
+    direction: DOWN
+    timeout: 10000
+    centerElement: true
+- tapOn:
+    id: "onboarding-zip-input"
+- runFlow:
+    file: ../helpers/type-verified.yaml
+    env:
+      TEXT: ${MAESTRO_SCHOOL_ZIP}
+      FIELD_ID: "onboarding-zip-input"
+# Number-pad, no return key: Android hideKeyboard is the back key; on iOS tap
+# the field's own label (above the field, never under the keyboard).
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "ZIP code"
 - scrollUntilVisible:
     element:
       text: "Continue to choose a plan.*"
@@ -107,6 +135,12 @@ tags:
 # Server-confirmed learner creation: Onboarding.createLearner advances to the
 # Plan station only on api.createLearner's success.
 - tapOn: "Continue to choose a plan.*"
+- extendedWaitUntil:
+    visible:
+      id: "onboarding-district"
+    timeout: 30000
+- tapOn:
+    id: "district-not-sure"
 # ---- plan station (Add learner → Plan since 0c439fce) -----------------------
 # Free is an explicit, server-confirmed choice: PlanStep renders the "all set"
 # panel only after api.activateFreePlan returned its success envelope.

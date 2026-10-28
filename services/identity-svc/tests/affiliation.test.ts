@@ -10,12 +10,13 @@
  *
  * DB-gated: skipped without DATABASE_URL (identity-svc's standard harness).
  */
-import { test } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 
 const SKIP = !process.env.DATABASE_URL;
 
 let cached: Awaited<ReturnType<typeof buildSetup>> | null = null;
+after(async () => { if (cached) { await cached.app.close(); await (cached.db as any).$client?.end?.(); } });
 
 async function buildSetup() {
   const Fastify = (await import("fastify")).default;

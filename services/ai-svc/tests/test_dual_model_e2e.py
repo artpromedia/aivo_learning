@@ -44,6 +44,18 @@ HINT_OK = json.dumps(
 
 
 @pytest.fixture(autouse=True)
+def _rai_allowed(monkeypatch):
+    # Mandatory safety now fail-closes to the withholding ladder when the
+    # responsible-AI service is unreachable; these suites assert the plane
+    # routing, so safety answers "allowed".
+    async def _allowed(**_kwargs):
+        return {"allowed": True}
+
+    monkeypatch.setattr(generate_mod, "evaluate_responsible_ai", _allowed)
+    monkeypatch.setattr(homework_mod, "evaluate_responsible_ai", _allowed)
+
+
+@pytest.fixture(autouse=True)
 def _env(monkeypatch):
     for var in (
         "AIVO_SELF_HOSTED_FIRST",

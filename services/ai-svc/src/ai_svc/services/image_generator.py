@@ -34,7 +34,6 @@ Three risks this module deliberately defends against
 from __future__ import annotations
 
 import asyncio
-import base64
 import hashlib
 import logging
 import os
@@ -42,8 +41,6 @@ import re
 import unicodedata
 from collections import defaultdict
 from pathlib import Path
-
-import httpx
 
 from ..log_redaction import content_digest, hash_stable_id
 from .budget_caps import BudgetExceeded, get_ledger
@@ -97,7 +94,7 @@ def media_scope(tenant_id: str | None, purpose: str = DEFAULT_MEDIA_PURPOSE) -> 
     return "tenant:" + hashlib.sha256(_SCOPE_DOMAIN + tenant.encode("utf-8")).hexdigest()[:32]
 
 
-DEFAULT_MODEL = os.environ.get("BASELINE_IMAGE_MODEL", "dall-e-3")
+DEFAULT_MODEL = os.environ.get("BASELINE_IMAGE_MODEL", "aivo-image")
 DEFAULT_SIZE = os.environ.get("BASELINE_IMAGE_SIZE", "1024x1024")
 DEFAULT_QUALITY = os.environ.get("BASELINE_IMAGE_QUALITY", "standard")
 DEFAULT_STYLE = "playful-calm-cartoon"
@@ -340,12 +337,9 @@ def _warn_if_misconfigured() -> None:
     """Emit one-time warnings when the flag is on but ops boxes are unchecked."""
     if not is_enabled():
         return
-    if not os.environ.get("OPENAI_API_KEY"):
-        logger.warning(
-            "baseline_image.misconfigured: BASELINE_IMAGE_GEN_ENABLED=on but "
-            "OPENAI_API_KEY is not set. Generation calls will fail and "
-            "callers will fall back to the Twemoji CDN."
-        )
+    logger.warning(
+        "baseline_image.owned_generator_required: fresh images require approved owned generator and child-safety bindings"
+    )
     # ``is_mount`` is best-effort; on platforms where the cache dir
     # doesn't yet exist it returns False, which is the safe direction
     # (warn rather than miss the misconfig).
@@ -367,65 +361,19 @@ def _warn_if_misconfigured() -> None:
 _warn_if_misconfigured()
 
 
-async def _call_image_api(prompt: str, *, model: str) -> bytes:
-    """Invoke LiteLLM image generation; return PNG bytes.
-
-    Raises :class:`ImageGenerationFailed` on any provider error so the
-    caller can fall back rather than 500'ing.
-    """
-    # Late import — keeps this module importable in unit tests that
-    # only exercise the cache/safety layers.
-    try:
-        import litellm
-    except Exception as exc:  # pragma: no cover - import-time failure
-        raise ImageGenerationFailed(f"litellm not available: {exc}") from exc
+async def _call_image_api(prompt: str, *, model: str, tenant_id: str | None = None) -> bytes:
+    """Owned generation still requires a qualified binding and image checker."""
+    if model != "aivo-image":
+        raise ImageGenerationFailed("owned_image_model_required")
+    from .owned_media import invoke_owned_media
 
     try:
-        response = await asyncio.wait_for(
-            litellm.aimage_generation(
-                model=model,
-                prompt=prompt,
-                size=DEFAULT_SIZE,
-                quality=DEFAULT_QUALITY,
-                n=1,
-                response_format="b64_json",
-            ),
-            timeout=DEFAULT_TIMEOUT_S,
+        result = await invoke_owned_media(
+            modality="image_generation", tenant_id=tenant_id, purpose="baseline-image", text=prompt
         )
-    except TimeoutError as exc:
-        raise ImageGenerationFailed(
-            f"image generation timed out after {DEFAULT_TIMEOUT_S}s"
-        ) from exc
     except Exception as exc:
-        raise ImageGenerationFailed(f"image provider error: {exc}") from exc
-
-    # LiteLLM's image response mirrors OpenAI's shape:
-    # ``{"data": [{"b64_json": "..."} | {"url": "..."}]}``.
-    data_list = (
-        response.get("data") if isinstance(response, dict) else getattr(response, "data", None)
-    )
-    if not data_list:
-        raise ImageGenerationFailed("image provider returned empty data")
-    item = data_list[0] if isinstance(data_list, list) else data_list
-    item_dict = item if isinstance(item, dict) else getattr(item, "__dict__", {})
-    b64 = item_dict.get("b64_json")
-    if b64:
-        try:
-            return base64.b64decode(b64)
-        except Exception as exc:  # pragma: no cover - corrupt provider reply
-            raise ImageGenerationFailed(f"invalid base64 from provider: {exc}") from exc
-
-    url = item_dict.get("url")
-    if url:
-        try:
-            async with httpx.AsyncClient(timeout=DEFAULT_TIMEOUT_S) as client:
-                resp = await client.get(url)
-                resp.raise_for_status()
-                return resp.content
-        except Exception as exc:
-            raise ImageGenerationFailed(f"failed to download generated image: {exc}") from exc
-
-    raise ImageGenerationFailed("image provider returned no b64_json or url")
+        raise ImageGenerationFailed("owned_image_unavailable") from exc
+    return result.output.image_bytes or b""
 
 
 async def _audit_log(
@@ -573,32 +521,36 @@ async def get_or_generate_image_bytes(
                 "tenant_scope": tenant_scope,
             },
         )
-        data = await _call_image_api(prompt, model=model)
+        data = await _call_image_api(prompt, model=model, tenant_id=tenant_id)
         _write_cached(key, scope, data)
 
-        cost = _cost_cents_for(model)
+        cost = 0 if model == "aivo-image" else _cost_cents_for(model)
         # CC-07 follow-up: every fresh hosted generation gets a routing receipt
         # through the one receipt writer (modality, provider, model, tenant,
         # prompt/PNG byte counts — never the prompt or the picture). Cache
         # hits never egress and therefore carry no receipt. Never raises.
-        receipt_id = emit_media_receipt(
-            modality="image_generation",
-            purpose=purpose,
-            tenant_id=tenant_id or "",
-            requested_model=None,
-            served_model=model,
-            route=[
-                {
-                    "model": model,
-                    "outcome": "served",
-                    "modality": "image_generation",
-                    "provider": provider_for(model),
-                    "input_bytes": 0,
-                    "input_chars": len(prompt),
-                    "output_bytes": len(data),
-                }
-            ],
-            cost_cents=cost,
+        receipt_id = (
+            None
+            if model == "aivo-image"
+            else emit_media_receipt(
+                modality="image_generation",
+                purpose=purpose,
+                tenant_id=tenant_id or "",
+                requested_model=None,
+                served_model=model,
+                route=[
+                    {
+                        "model": model,
+                        "outcome": "served",
+                        "modality": "image_generation",
+                        "provider": provider_for(model),
+                        "input_bytes": 0,
+                        "input_chars": len(prompt),
+                        "output_bytes": len(data),
+                    }
+                ],
+                cost_cents=cost,
+            )
         )
         if tenant_id and cost > 0:
             try:

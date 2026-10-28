@@ -129,6 +129,7 @@ import {
   type RoleTaskFeed as RoleTaskFeedWire,
 } from "@aivo/role-tasks";
 import type { HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell";
+import type { HomeworkRung } from "@/lib/contracts/types";
 import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contracts";
 import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";
 import { adaptLearners, adaptLearnerDetail, buildIep, adaptTeamMembers, adaptContributions, type ParentDashboardWire, type LearnerDetailWire, type IepProgressWire, type IepProfileWire, type MembersWire, type ContributionsWire, type ContributionMemberWire } from "./wire/family";
@@ -481,7 +482,15 @@ export const getLearner = async (id: ID): Promise<Result<Learner | undefined>> =
   return res;
 };
 /** Onboarding "Add learner" → creates a real, guardian-scoped learner record (web BFF/PGlite). */
-export const createLearner = (input: { firstName: string; lastName?: string; grade?: string; iep?: string }) =>
+export const createLearner = (input: {
+  firstName: string;
+  lastName?: string;
+  grade?: string;
+  iep?: string;
+  /** FX10: US five-digit ZIP, or (outside the US) the ISO country instead. */
+  zipCode?: string;
+  country?: string;
+}) =>
   call<Learner>("/api/parent/learners", { method: "POST", body: JSON.stringify(input) });
 /** Edit a learner's profile (name / grade band). Parent-owned; identity-svc enforces ownership. */
 export const updateLearner = (id: ID, input: { name?: string; gradeLevel?: string }) =>
@@ -510,6 +519,10 @@ export interface ProvisionLearnerInput {
   zipCode?: string;
   country?: string;
   region?: string;
+  /** FX05 optional support-needs hints; the parent assessment overrides them. */
+  hasIep?: "yes" | "no" | "unsure";
+  functioningLevelHint?: "STANDARD" | "SUPPORTED" | "LOW_VERBAL" | "NON_VERBAL" | "PRE_SYMBOLIC";
+  sensoryFlags?: Array<"auditory" | "visual" | "tactile" | "vestibular">;
 }
 export interface ProvisionLearnerResult {
   learner: {
@@ -981,6 +994,17 @@ export const startHomeworkSession = (learnerId: ID, assignmentId: ID) =>
  * `policyOutcome` carries only a recognized required-policy outcome;
  * `integrityGated` is true when a policy denial replaced the model reply.
  */
+const HOMEWORK_RUNGS: ReadonlySet<string> = new Set<HomeworkRung>(["reread", "prompt", "scaffold", "review_chat"]);
+type HomeworkPolicyOutcome = "pass" | "deny" | "unavailable" | "not_applicable";
+export interface HomeworkReply {
+  response: string;
+  integrityGated: boolean;
+  policyOutcome?: HomeworkPolicyOutcome;
+  /** BX07 `answerWithholding.outcome` was rewrite | block: the learner asked for the answer. */
+  answerWithheld?: true;
+  /** BX07 server-derived help-ladder rung (unknown values are dropped). */
+  rung?: HomeworkRung;
+}
 export const sendHomeworkMessage = (
   sessionId: ID, message: string, locale?: string, opts: { currentProblemNumber?: number | string } = {},
 ) =>
@@ -990,27 +1014,37 @@ export const sendHomeworkMessage = (
       model?: string;
       messageCount?: number;
       integrityGated?: boolean;
-      policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable";
+      policyOutcome?: HomeworkPolicyOutcome;
+      answerWithholding?: { outcome?: string; version?: string } | null;
+      rung?: string | null;
     },
-    {
-      response: string;
-      integrityGated: boolean;
-      policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable";
-    }
+    HomeworkReply
   >(
     "tutor", `/api/tutors/homework/session/${encodeURIComponent(sessionId)}/message`,
     { method: "POST", body: { message, locale, ...(opts.currentProblemNumber != null ? { currentProblemNumber: opts.currentProblemNumber } : {}) } },
-    (w) => ({
-      response: w.response,
-      integrityGated: w.integrityGated === true,
-      ...(w.policyOutcome === "pass" ||
-      w.policyOutcome === "deny" ||
-      w.policyOutcome === "unavailable" ||
-      w.policyOutcome === "not_applicable"
-        ? { policyOutcome: w.policyOutcome }
-        : {}),
-    }),
-    () => unavailable<{ response: string; integrityGated: boolean; policyOutcome?: "pass" | "deny" | "unavailable" | "not_applicable" }>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
+    (w) => adaptHomeworkReply(w),
+    () => unavailable<HomeworkReply>("TUTOR_SERVICE_UNCONFIGURED", "Homework help is unavailable.", "AIVO-TUTOR-503"));
+export function adaptHomeworkReply(w: {
+  response: string;
+  integrityGated?: boolean;
+  policyOutcome?: string;
+  answerWithholding?: { outcome?: string } | null;
+  rung?: string | null;
+}): HomeworkReply {
+  const outcome = w.answerWithholding?.outcome;
+  return {
+    response: w.response,
+    integrityGated: w.integrityGated === true,
+    ...(w.policyOutcome === "pass" ||
+    w.policyOutcome === "deny" ||
+    w.policyOutcome === "unavailable" ||
+    w.policyOutcome === "not_applicable"
+      ? { policyOutcome: w.policyOutcome }
+      : {}),
+    ...(outcome === "rewrite" || outcome === "block" ? { answerWithheld: true as const } : {}),
+    ...(typeof w.rung === "string" && HOMEWORK_RUNGS.has(w.rung) ? { rung: w.rung as HomeworkRung } : {}),
+  };
+}
 /** Finish a homework session → tutor-svc persists stats and flips the assignment to COMPLETED. */
 export const completeHomeworkSession = (sessionId: ID, stats: { problemsAttempted?: number; problemsCompleted?: number } = {}) =>
   viaServiceWrite<{ status: string; sessionId: string; xpEarned?: number }, { status: string; xpEarned?: number }>(
@@ -1066,12 +1100,22 @@ export const logBreak = (learnerId: ID, activityType: string, durationSeconds?: 
     () => ({ logged: true }),
     () => unavailable<{ logged: true }>("ENGAGEMENT_SERVICE_UNCONFIGURED", "Break logging is unavailable right now.", "AIVO-ENGAGE-503"));
 
-/** Award XP for an event (e.g. "lesson_completed") → totals + any new badges, in one call. */
-export const awardXp = (learnerId: ID, eventType: string, xpAmount: number) =>
-  viaServiceWrite<XpAwardResult, XpAwardResult>(
-    "engagement", "/api/engagement/xp/award", { method: "POST", body: { learnerId, eventType, xpAmount } },
-    (w) => w,
-    () => unavailable<XpAwardResult>("ENGAGEMENT_SERVICE_UNCONFIGURED", "XP awards are unavailable right now.", "AIVO-ENGAGE-503"));
+/** BX04: one learner level per tutor, derived server-side from progress toward grade. */
+export interface TutorLevel {
+  tutorSlug: string;
+  subjectKey: string;
+  deliveryBand: string | null;
+  gradeBand: string | null;
+  skillsMastered: number;
+  skillsToGrade: number | null;
+  caughtUp: boolean;
+}
+export const getLearnerLevels = (learnerId: ID) =>
+  viaService<{ levels?: TutorLevel[] }, TutorLevel[]>(
+    "engagement",
+    `/api/engagement/learners/${encodeURIComponent(learnerId)}/levels`,
+    (w) => (Array.isArray(w?.levels) ? w.levels : []),
+    () => unavailable<TutorLevel[]>("ENGAGEMENT_SERVICE_UNCONFIGURED", "Levels are unavailable right now.", "AIVO-ENGAGE-503"));
 export const listChallenges = (learnerId: ID) =>
   viaService<Challenge[], Challenge[]>("engagement", `/api/engagement/challenges/learner/${encodeURIComponent(learnerId)}`, (w) => (Array.isArray(w) ? w : []), () => ok<Challenge[]>([]));
 /** Family (siblings) leaderboard — XP per sibling, ranked. */

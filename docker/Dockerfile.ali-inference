@@ -33,10 +33,10 @@
 # NOTE: the FROM digest below is a PLACEHOLDER pin. The build fails closed
 # until an operator substitutes the digest they actually reviewed — CI
 # checks that no `latest`/floating tag appears here. The reviewed digest must
-# be a vllm/vllm-openai release >= v0.17.0 (target: v0.29.0, the tag
-# ml/runtime/vllm_config.py pins): older registries lack the
-# Qwen3_5(Moe)ForConditionalGeneration architectures of the ADR 0024 pools,
-# and the hardened argv uses that release's flags (--no-enable-log-requests).
+# be a vllm/vllm-openai release >= v0.31.0 (target: v0.31.0, the tag
+# ml/runtime/vllm_config.py pins) to fix GHSA-gx7p-2j49-hfq4. The runtime
+# checks also require the ADR 0024 Qwen3_5 architectures and the hardened
+# argv flags (--no-enable-log-requests).
 
 # renovate: datasource=docker depName=vllm/vllm-openai
 ARG VLLM_BASE_IMAGE=vllm/vllm-openai@sha256:0000000000000000000000000000000000000000000000000000000000000000
@@ -66,11 +66,42 @@ RUN apt-get update \
     done \
     && rm -rf /var/lib/apt/lists/*
 
-RUN DEBIAN_FRONTEND=noninteractive apt-get purge -y python3-jwt \
-    && python3 -c "from packaging.version import Version; import jwt; assert Version(jwt.__version__) >= Version('2.13.0')"
+# Remove vulnerable distro copies; pip upgrades alone leave them in the SBOM.
+RUN DEBIAN_FRONTEND=noninteractive apt-get purge -y python3-jwt python3-cryptography python3-httplib2 \
+    && python3 -c "import importlib.metadata as md; from pathlib import Path; \
+        root = Path('/usr/lib/python3/dist-packages'); \
+        assert not any((root / name).exists() for name in ('jwt', 'cryptography', 'httplib2')); \
+        assert not any(d.metadata['Name'].lower() in ('pyjwt', 'cryptography', 'httplib2') \
+            for d in md.distributions(path=[str(root)]))"
 
-RUN python3 -m pip uninstall --yes mooncake-transfer-engine mooncake-transfer-engine-cuda13 \
-    && python3 -c "import importlib.util; assert importlib.util.find_spec('mooncake') is None"
+# The canonical runtime does not enable optional remote KV-transfer connectors.
+RUN python3 -m pip uninstall --yes lmcache mooncake-transfer-engine mooncake-transfer-engine-cuda13 \
+    && python3 -c "import importlib.util; assert importlib.util.find_spec('lmcache') is None; assert importlib.util.find_spec('mooncake') is None"
+
+# The base's OTLP 1.40 exporters use proto-common, not the orphan 0.66b0
+# otlp-common helper requiring SDK 1.45. Preserve the SDK and both exporters.
+RUN python3 -m pip uninstall --yes opentelemetry-exporter-otlp-common \
+    && python3 -c "import importlib.util; assert importlib.util.find_spec('opentelemetry.exporter.otlp.common') is None"
+
+COPY ml/runtime/image_dependencies.py /opt/aivo/ml/runtime/image_dependencies.py
+# Fixed versions for Critical/High findings in runs 40530271514/40552865851.
+# Preserve CUDA/kernel versions, including vLLM's documented NCCL override.
+RUN python3 -m pip install --no-cache-dir --only-binary=:all: --no-deps \
+        Pillow==13.0.0 \
+        PyJWT==2.14.0 \
+        certifi==2026.10.18 \
+        uv==0.13.4 \
+        cryptography==50.0.2 \
+        httplib2==0.32.0 \
+        aiohttp==3.14.5 \
+        urllib3==2.8.0 \
+        filelock==4.2.4 \
+    && python3 /opt/aivo/ml/runtime/image_dependencies.py
+
+RUN python3 -c "from importlib import import_module; \
+        [import_module('opentelemetry.exporter.otlp.proto.' + transport + '.' + signal) \
+            for transport in ('grpc', 'http') \
+            for signal in ('trace_exporter', 'metric_exporter', '_log_exporter')]"
 
 # The startup gate and runtime layer (stdlib + safetensors only).
 COPY ml/runtime/ /opt/aivo/ml/runtime/
@@ -114,6 +145,8 @@ VOLUME ["/models"]
 # RunPod HTTP proxy or a TLS-terminated public TCP port). On k8s the ingress
 # binds 127.0.0.1:8080 behind the mTLS runtime-proxy sidecar instead.
 EXPOSE 9090
+# Opt-in serverless provider health; no inference or identity is exposed here.
+EXPOSE 9091
 
 # Readiness is the ingress /healthz (200 only after identity + live probes);
 # liveness is /ping. The kubelet / RunPod probes read those, not a shell.

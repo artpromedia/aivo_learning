@@ -773,43 +773,49 @@ async def homework_chat(body: HomeworkChatRequest):
     # denial is ENFORCED before display. Flag off means the service policy is
     # not mandated in this deployment (not_applicable), never a pass.
     policy_outcome = "not_applicable"
-    if responsible_ai_enabled():
-        rai_result = await evaluate_responsible_ai(
-            learner_id=str(body.brain_context.get("learner_id") or ""),
-            context_type="homework",
-            input_summary=learner_message,
-            output=served_text,
-            learner_profile_summary={
-                "functioningLevel": body.functioning_level,
-                "accommodations": body.brain_context.get("active_accommodations") or [],
-            },
-            policy_mode="enforce",
-            # Same inputs the local validator judged with (IntegrityInput);
-            # the evaluator never echoes the key into a message or audit row.
-            integrity={
-                "expectedAnswer": withholding_inputs["expected_answer"],
-                "problemText": withholding_inputs["problem_text"],
-                "choices": withholding_inputs["choices"],
-                "rung": withholding_inputs["rung"],
-                "learnerText": withholding_inputs["learner_text"],
-            },
+    rai_result = await evaluate_responsible_ai(
+        learner_id=str(body.brain_context.get("learner_id") or ""),
+        context_type="homework",
+        input_summary=learner_message,
+        output=served_text,
+        learner_profile_summary={
+            "functioningLevel": body.functioning_level,
+            "accommodations": body.brain_context.get("active_accommodations") or [],
+        },
+        policy_mode="enforce",
+        # Same inputs the local validator judged with (IntegrityInput);
+        # the evaluator never echoes the key into a message or audit row.
+        integrity={
+            "expectedAnswer": withholding_inputs["expected_answer"],
+            "problemText": withholding_inputs["problem_text"],
+            "choices": withholding_inputs["choices"],
+            "rung": withholding_inputs["rung"],
+            "learnerText": withholding_inputs["learner_text"],
+        },
+    )
+    if rai_result is None and not responsible_ai_enabled():
+        # Guardrails are not part of this deployment; the deterministic
+        # answer-withholding validator has already enforced this reply.
+        policy_outcome = "not_applicable"
+    elif rai_result is None:
+        # Enabled but unreachable is never an implicit pass — and the
+        # deterministic answer-withholding validator has already enforced
+        # this reply.
+        policy_outcome = "unavailable"
+        served_text = safe_chat_fallback(resolved_locale)
+        policy_enforced_by = "responsible-ai-unavailable"
+        gated = True
+    elif rai_result.get("allowed") is not True:
+        policy_outcome = "deny"
+        policy_enforced_by = "responsible-ai-svc"
+        logger.warning(
+            "responsible-AI denied homework response (enforced): severity=%s",
+            rai_result.get("severity"),
         )
-        if rai_result is None:
-            # Unavailable is never an implicit pass — and the deterministic
-            # answer-withholding validator has already enforced this reply.
-            policy_outcome = "unavailable"
-        elif not rai_result.get("allowed", True):
-            policy_outcome = "deny"
-            policy_enforced_by = "responsible-ai-svc"
-            logger.warning(
-                "responsible-AI denied homework response (enforced): severity=%s",
-                rai_result.get("severity"),
-            )
-            served_text = safe_chat_fallback(resolved_locale)
-            gated = True
-        else:
-            policy_outcome = "pass"
-
+        served_text = safe_chat_fallback(resolved_locale)
+        gated = True
+    else:
+        policy_outcome = "pass"
     # Four-area Discovery P04: complete each routing receipt with its gate
     # verdict — plus the answer-withholding verdict (names + verdicts only,
     # never content or the key) — and the instructional-context provenance.

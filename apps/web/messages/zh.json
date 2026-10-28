@@ -18,39 +18,39 @@
     ]
   },
   "d1Routes": {
-      "caregiverScope": {
-        "activeLearner": "当前学习者",
-        "allLearners": "所有学习者"
-      },
-      "submission": {
-        "alreadyGraded": "此提交已评分。",
-        "editToRetry": "修改任意分值以发起新的评阅请求。",
-        "gradedElsewhere": "另一位评阅者已完成此提交。当前记录已重新加载。",
-        "idempotencyConflict": "此请求密钥已用于其他评阅。修改分值以发起新请求。",
-        "pointsForResponse": "第 {number} 个回答的分数",
-        "questionSetChanged": "测验题目已更改。此提交需要人工审核；未保存任何分数。",
-        "questionSource": "下方显示的是此提交中保存的题目。",
-        "savedRefreshFailed": "已保存，但刷新失败。请重试以查看已保存评分的当前状态。",
-        "refreshRequired": "记录版本已更改。请检查更新后的记录，然后明确重试。",
-        "response": "学习者回答",
-        "accessDenied": "您无权访问此提交",
-        "backToQueue": "返回审核队列"
-      },
-      "iepInput": {
-        "expired": "此请求已过期。",
-        "learner": "学习者：{learner}",
-        "prompt": "请分享您对该学习者 IEP 的意见。",
-        "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
-        "title": "提供 IEP 意见" ,
-        "checkStatus": "检查状态",
-        "withdrawn": "此请求已撤回。",
-        "accessDenied": "您无权访问此请求",
-        "backToTherapist": "返回治疗师主页"
-      },
-      "teacherAccess": {
-        "body": "学习者 {learner} 的教师访问权限不可用，授权项 {grant}。",
-        "recovery": "返回学生列表"
-      }
+    "caregiverScope": {
+      "activeLearner": "当前学习者",
+      "allLearners": "所有学习者"
+    },
+    "submission": {
+      "alreadyGraded": "此提交已评分。",
+      "editToRetry": "修改任意分值以发起新的评阅请求。",
+      "gradedElsewhere": "另一位评阅者已完成此提交。当前记录已重新加载。",
+      "idempotencyConflict": "此请求密钥已用于其他评阅。修改分值以发起新请求。",
+      "pointsForResponse": "第 {number} 个回答的分数",
+      "questionSetChanged": "测验题目已更改。此提交需要人工审核；未保存任何分数。",
+      "questionSource": "下方显示的是此提交中保存的题目。",
+      "savedRefreshFailed": "已保存，但刷新失败。请重试以查看已保存评分的当前状态。",
+      "refreshRequired": "记录版本已更改。请检查更新后的记录，然后明确重试。",
+      "response": "学习者回答",
+      "accessDenied": "您无权访问此提交",
+      "backToQueue": "返回审核队列"
+    },
+    "iepInput": {
+      "expired": "此请求已过期。",
+      "learner": "学习者：{learner}",
+      "prompt": "请分享您对该学习者 IEP 的意见。",
+      "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
+      "title": "提供 IEP 意见",
+      "checkStatus": "检查状态",
+      "withdrawn": "此请求已撤回。",
+      "accessDenied": "您无权访问此请求",
+      "backToTherapist": "返回治疗师主页"
+    },
+    "teacherAccess": {
+      "body": "学习者 {learner} 的教师访问权限不可用，授权项 {grant}。",
+      "recovery": "返回学生列表"
+    }
   },
   "common": {
     "appName": "AIVO Learning",
@@ -73,13 +73,13 @@
       "view": "查看",
       "manage": "管理",
       "tryAgain": "重试",
-      "retrying": "正在重试…",
       "getHelp": "获取帮助",
       "signOut": "退出登录",
       "saveAndExit": "保存并退出",
       "backToDashboard": "返回仪表板",
       "prev": "上一页",
-      "close": "关闭"
+      "close": "关闭",
+      "retrying": "正在重试…"
     },
     "states": {
       "loading": "加载中…",
@@ -132,10 +132,10 @@
       "rights": "© {year} AIVO Learning。为每个孩子定制专属冒险之旅。"
     },
     "mastery": {
-      "advanced": "进阶",
-      "building": "巩固中",
-      "new": "刚刚起步",
-      "on_grade": "达到年级水平"
+      "advanced": "已掌握，继续拓展",
+      "building": "练习中",
+      "new": "刚开始",
+      "on_grade": "已掌握"
     },
     "validation": {
       "email": "请输入有效的电子邮箱地址",
@@ -949,6 +949,23 @@
     }
   },
   "onboarding": {
+    "baselineResult": {
+      "title": "你从这里开始",
+      "parentTitle": "{name} 从这里开始",
+      "learnerBody": "每位导师都从你的水平开始。这里没有任何成绩。",
+      "parentBody": "根据探索得出的每位导师的起始级别。课程会继续朝 {name} 的年级目标前进。",
+      "placed": "{tutor} 让你从 {level} 开始",
+      "finding": "{tutor} 会在你的第一节课找到你的级别",
+      "observation": "{tutor} 从你告诉我们的内容开始",
+      "parentPlaced": "{tutor} 从 {level} 开始",
+      "parentFinding": "{tutor} 会在第一节课找到起始级别",
+      "parentObservation": "{tutor} 从你分享的内容开始",
+      "workingToward": "朝 {target} 年级前进",
+      "cta": "继续",
+      "loading": "正在加载起始级别…",
+      "unavailable": "暂时无法加载起始级别。它们已保存，稍后可在学习档案中查看。",
+      "sectionTitle": "起始级别"
+    },
     "steps": {
       "aboutYou": "关于你",
       "addLearner": "添加学习者",
@@ -977,6 +994,24 @@
       },
       "iepQuestion": "您的孩子有 IEP 或 504 计划吗？",
       "iepHelp": "可选——你可以稍后上传。我们仅用它来提供合适的支持。",
+      "zipLabel": "邮政编码（ZIP）",
+      "zipPlaceholder": "例如 94110",
+      "zipWhy": "让课程跟上你附近学校的教学内容",
+      "zipInvalid": "请输入 5 位美国邮政编码",
+      "outsideUs": "我们住在美国以外",
+      "useUsZip": "改用美国邮政编码",
+      "countryLabel": "国家/地区",
+      "countryPlaceholder": "两个字母的代码，例如 CN",
+      "countryInvalid": "请输入你所在国家/地区的两字母代码",
+      "districtTitle": "{name}在哪个学区？",
+      "districtBody": "你的邮政编码跨越多个学区。请选择{name}学校所在的学区。",
+      "confirmTitle": "这是{name}的学区吗？",
+      "confirmBody": "我们根据你的邮政编码匹配到这个学区。",
+      "confirmYes": "是的，没错",
+      "districtSave": "使用这个学区",
+      "districtSaving": "正在保存…",
+      "districtNotSure": "不确定，稍后再定",
+      "districtError": "无法保存学区。你可以稍后在课程中心设置。",
       "iep": {
         "yes": "有",
         "no": "没有",
@@ -992,7 +1027,19 @@
       "creating": "正在添加…",
       "choosePlan": "选择您的方案",
       "limitReached": "此账户的合同席位已满，因此无法添加{name}。席位来自您所在学校或学区的合同——每位学习者一个席位。",
-      "limitUpgradeCta": "请联系您学校或学区的管理员以增加席位"
+      "limitUpgradeCta": "请联系您学校或学区的管理员以增加席位",
+      "exactGrade": "年级",
+      "exactGradeHelp": "请选择学习者目前所在的年级。课程仍会从他们自己的水平开始。",
+      "gradePreK": "学前班",
+      "gradeK": "幼儿园大班",
+      "gradeNumber": "{grade}年级",
+      "notSureToggle": "不确定年级？按年龄缩小范围",
+      "showAllGrades": "显示完整年级列表",
+      "notSureHelp": "先选择年龄段，再选择其中的确切年级。",
+      "gradeRequired": "请选择学习者的年级以继续。",
+      "iepUnsureTitle": "什么是 IEP 或 504 计划？",
+      "iepUnsureBody": "这是学习者学校制定的书面计划，列出额外时间、安静空间或朗读等支持。如果不确定也没关系。你可以稍后添加，在你审核之前不会使用任何内容。",
+      "iepYesNext": "谢谢。你可以在官方记录步骤上传 IEP 或 504 计划，并在使用前审核每一项细节。"
     },
     "assessment": {
       "sections": {
@@ -1603,6 +1650,44 @@
     }
   },
   "learner": {
+    "readiness": {
+      "practiceOnly": "今日练习",
+      "preparing": "正在为你的水平准备课程",
+      "none": "这里还没有课程",
+      "nextLesson": "下一课：{title}"
+    },
+    "topicIntake": {
+      "title": "你想学什么？",
+      "placeholder": "输入一个主题，比如分数或火山",
+      "submit": "查找课程",
+      "working": "正在查找…",
+      "unresolvedTitle": "我们换个方式试试",
+      "unresolvedSub": "选一位导师开始，或换个说法试试。",
+      "error": "现在无法查找。请稍后再试。"
+    },
+    "progress": {
+      "caughtUp": "赶上啦！",
+      "yourPath": "你的路线",
+      "pathMeterAria": "已走完路线的 {pct}%",
+      "xpEarned": "+{xp} 经验值",
+      "xpOnItsWay": "经验值马上到账",
+      "levelNow": "第 {level} 级",
+      "newBadges": "{count, plural, other {# 枚新徽章}}",
+      "levelUpTitle": "你升到第 {level} 级了！",
+      "levelUpBody": "第 {from} 级 → 第 {to} 级，继续加油！",
+      "pathTitle": "{tutor}：你的路线",
+      "pathUnavailable": "暂时无法加载你的路线，请稍后再试。",
+      "pathEmpty": "第一节课后，{tutor} 会给你看你的路线。",
+      "pathNode": "第 {band} 级",
+      "pathBack": "返回导师",
+      "viewPath": "查看你的路线",
+      "levelUpNext": "看看你路线上的下一步",
+      "pathState": {
+        "mastered": "已完成",
+        "current": "你在这里",
+        "next": "即将到来"
+      }
+    },
     "safeSpace": "安全空间",
     "home": {
       "greeting": "你好 {name}！☁️",
@@ -2253,6 +2338,7 @@
       }
     },
     "lesson": {
+      "workedTogether": "这道题是我们一起完成的",
       "requiredSupports": {
         "label": "这节课的小帮手",
         "title": "你的小帮手",
@@ -2501,6 +2587,10 @@
         "noLessonForGradeTitle": "{tutor} 还没有适合你年级的课程",
         "noLessonForGradeSub": "新课程正在路上。今天先试试别的辅导老师吧。",
         "noLessonForGradeCta": "回到我的辅导老师",
+        "preparingTitle": "{tutor}正在为你的水平准备课程",
+        "preparingSub": "很快就会准备好。我们可以通知你。",
+        "notifyToggle": "准备好时通知我",
+        "notifyOn": "准备好时我们会通知你",
         "serviceUnavailableTitle": "{tutor} 现在连不上你的课",
         "serviceUnavailableSub": "什么都没变，也什么都没丢——你的帮助和进度都保存着。过一会儿再试试。"
       },
@@ -3033,6 +3123,11 @@
         }
       },
       "goal": {
+        "probe": "和 {tutor} 一起找到你的级别",
+        "probeNote": "这里没有成绩。试几次就能帮 {tutor} 选好起点。",
+        "fromClass": "本周课堂内容",
+        "towardClass": "为课堂主题做准备",
+        "probeDone": "{tutor} 让你从 {level} 开始",
         "label": "今天的目标",
         "warmUp": "先来个快速热身：{skill}",
         "practice": "练习：{title}",
@@ -3148,7 +3243,8 @@
     },
     "whyLesson": {
       "chip": "为什么学这一课？",
-      "classPlan": "你们班正在学习{unit}——这节课能帮你跟上！🎯",
+      "classTarget": "本周课堂内容：{unit}。这节课就教这个！🎯",
+      "classBridge": "为课堂主题做准备：{unit}。这节课一步步带你走到那里。🧱",
       "standards": "这正是{grade}年级同学学的内容——你可以的！🌟",
       "fallback": "这正适合你现在的水平——继续加油！🚀",
       "close": "关闭",
@@ -3207,7 +3303,8 @@
         "hybrid_school_subject": "来自你的学校课程",
         "hybrid_home_subject": "来自你的家庭学习计划",
         "independent": "根据你的学习目标选择"
-      }
+      },
+      "classPlan": "你们班正在学习{unit}——这节课能帮你跟上！🎯"
     },
     "waiting": {
       "title": "大人们正在为你准备学习探险哦！",
@@ -7600,9 +7697,9 @@
         },
         "snapshot": {
           "title": "查看班级概览",
-          "incompleteTitle": "部分项目无法加载",
           "why": "目前没有紧急事项——看看班级近况，以及接下来谁可能需要您。",
-          "cta": "查看学生"
+          "cta": "查看学生",
+          "incompleteTitle": "部分项目无法加载"
         }
       },
       "inbox": {
@@ -19591,7 +19688,10 @@
         "watchlistTitle": "需要关注",
         "watchlistClear": "您的个案中目前没有人被标记。",
         "caseloadUnavailable": "您的个案暂时无法获取。",
-        "caseloadCaption": "在“客户”中查看完整个案"
+        "caseloadCaption": "在“客户”中查看完整个案",
+        "thisLearner": "该学习者",
+        "openTask": "打开任务",
+        "tasksUnavailable": "你的任务暂时无法获取。"
       },
       "baseline": {
         "eyebrow": "家长部分已完成",
@@ -19983,7 +20083,8 @@
         "inboxReply": "回复",
         "snapshotStudents": "{count, plural, other {# 名学生}}",
         "snapshotIeps": "{count, plural, other {# 份进行中的 IEP}}",
-        "iepLink": "IEP 工作区"
+        "iepLink": "IEP 工作区",
+        "nameUnavailable": "姓名不可用"
       },
       "settings": {
         "title": "{role} 设置",
@@ -20828,7 +20929,11 @@
         "restrictedDetail": "由家庭决定看护人可以查看的内容。",
         "primaryObservationTitle": "照护团队请你提供观察记录",
         "primaryObservationWhy": "你在家中的观察会以你的名义加入学习者的证据。",
-        "primaryObservationCta": "去回应"
+        "primaryObservationCta": "去回应",
+        "primarySessionTitle": "{name} 即将有一节课程",
+        "activeLearner": "当前学习者",
+        "allLearners": "所有学习者",
+        "tasksUnavailable": "你的任务暂时无法获取。"
       },
       "careTeam": {
         "pickLearnerTitle": "请先选择一名学习者",
@@ -21111,7 +21216,17 @@
         "attributionNote": "已发送给照护团队，并记录为你的贡献。",
         "retryCompletion": "重试完成",
         "requestNotAvailableTitle": "那条请求不可用",
-        "requestNotAvailableBody": "它可能已被撤回、在别处完成，或你的访问权限已结束。下面的事项仍然需要你处理。"
+        "requestNotAvailableBody": "它可能已被撤回、在别处完成，或你的访问权限已结束。下面的事项仍然需要你处理。",
+        "activeLearner": "当前学习者",
+        "allLearners": "所有学习者"
+      },
+      "webHandoff": {
+        "title": "在网页上继续",
+        "body": "将在浏览器中打开。完成后请返回应用。",
+        "learner": "学习者：{learner}",
+        "unavailable": "无法从应用打开此页面。",
+        "open": "在浏览器中打开",
+        "cancel": "取消"
       }
     },
     "roleName": {
@@ -21160,7 +21275,11 @@
       "takeNewest": "使用最新的",
       "inviteExpiredTitle": "此邀请已过期",
       "inviteExpiredBody": "请邀请你的人重新发送一份。",
-      "requestNewInvite": "申请新的邀请"
+      "requestNewInvite": "申请新的邀请",
+      "accessRevoked": {
+        "title": "访问权限已结束",
+        "body": "你对该学习者的访问权限已结束。如有需要，家庭可以恢复。"
+      }
     },
     "tagline": "一个超级应用 · 功能全面对等 · 手机与平板 · 神经多样性优先",
     "caregiverExtras": {
@@ -21583,6 +21702,13 @@
       }
     },
     "ladder": {
+      "does": {
+        "reread": "再读一遍",
+        "prompt": "帮你思考的提示",
+        "scaffold": "类似的一题",
+        "review_chat": "一起检查你的思路"
+      },
+      "parallelLead": "这是类似的一题。它是另一道题，所以你的题还是由你来解：",
       "region": "帮助阶梯",
       "header": "帮助第 {n} 步，共 {total} 步",
       "next": "下一个帮助步骤",
@@ -21620,6 +21746,8 @@
       }
     },
     "chatPanel": {
+      "withheldTitle": "我们一起想办法",
+      "withheldBody": "我不会告诉你答案，但这里有一步可以试试。",
       "region": "与{name}的聊天",
       "regionGeneric": "辅导老师聊天",
       "about": "关于第 {n} 题",
@@ -22020,14 +22148,11 @@
       "accept": "接受",
       "decline": "拒绝",
       "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
-      "recordEnded": "此访问授权已结束。",
-      "recordUnavailable": "此访问授权不可用或已不再有效。",
-      "reviewAccess": "查看访问权限",
-      "recordEnded": "此访问授权已结束。",
-      "recordUnavailable": "此访问授权不可用或已不再有效。",
-      "reviewAccess": "查看访问权限",
       "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
-      "invitedOn": "{date} 邀请"
+      "invitedOn": "{date} 邀请",
+      "recordEnded": "此访问授权已结束。",
+      "recordUnavailable": "此访问授权不可用或已不再有效。",
+      "reviewAccess": "查看访问权限"
     },
     "accessBody": "{inviter} 与您分享 {learner} 的进度和消息。账户和账单仍由家长负责。",
     "accessRevokedBody": "{inviter} 已结束您的照护者访问权限。如需重新被邀请，请与对方联系。",
@@ -22106,8 +22231,8 @@
         "cta": "查看作业"
       },
       "primarySession": {
-        "title": "与{name}的下一次会谈",
-        "cta": "查看会谈"
+        "cta": "查看会谈",
+        "title": "与{name}的下一次会谈"
       },
       "primaryUpdate": {
         "title": "{name} 今天有新动态",
@@ -22162,7 +22287,8 @@
         "why": "治疗师或老师请求一次来自家里的观察。一个具体的时刻就足够了。",
         "cta": "分享你注意到的",
         "aLearner": "你的孩子"
-      }
+      },
+      "tasksAcrossAllLearners": "你支持的所有学习者的任务"
     },
     "learnersPicker": {
       "subtitle": "在您受邀支持的学员之间切换。",
@@ -22253,8 +22379,8 @@
     "sessions": {
       "empty": "暂无已安排的课程",
       "subtitle": "{learner} 即将进行和近期的学习课程。",
-      "errorTitle": "无法加载课程",
-      "title": "课程"
+      "title": "课程",
+      "errorTitle": "无法加载课程"
     },
     "settings": {
       "accessHeading": "你可以查看的内容",
@@ -25673,7 +25799,9 @@
       "taskCannotOpenYet": "此任务暂时无法在此处打开",
       "openTask": "打开任务",
       "tasksAcrossAllLearners": "你支持的所有学习者的任务",
-      "forLearner": "适用于 {name}"
+      "forLearner": "适用于 {name}",
+      "totalTasksCount": "{count, plural, other {#个任务}}",
+      "shownCountMoreMayExist": "已显示{count}个 · 可能还有更多"
     },
     "freshness": {
       "live": "实时",
@@ -28700,100 +28828,276 @@
       "continue_to_next_objective": "继续下一个目标"
     },
     "shared": {
-      "actions": { "tryAgain": "重试", "goBack": "返回" },
+      "actions": {
+        "tryAgain": "重试",
+        "goBack": "返回"
+      },
       "offline": "你当前处于离线状态。请检查网络连接后重试。",
-      "unavailable": { "title": "现在无法打开此内容", "body": "你的作品仍属于你。请稍后再试。" }
+      "unavailable": {
+        "title": "现在无法打开此内容",
+        "body": "你的作品仍属于你。请稍后再试。"
+      }
     },
-    "saveStatus": { "saving": "正在保存", "saved": "已保存", "retry": "尚未保存 — 将重试", "device": "已保存在此设备上" },
-    "links": { "learnerNavLabel": "你的学习空间", "parentNavLabel": "共享学习", "projects": "项目", "myGoals": "我的目标", "sharedWork": "共享作品", "supportRequests": "支持请求" },
+    "saveStatus": {
+      "saving": "正在保存",
+      "saved": "已保存",
+      "retry": "尚未保存 — 将重试",
+      "device": "已保存在此设备上"
+    },
+    "links": {
+      "learnerNavLabel": "你的学习空间",
+      "parentNavLabel": "共享学习",
+      "projects": "项目",
+      "myGoals": "我的目标",
+      "sharedWork": "共享作品",
+      "supportRequests": "支持请求"
+    },
     "reflection": {
-      "title": "回顾你的作品", "instructions": "你可以回答以下任意问题，也可以跳过。",
-      "tried": "你尝试了什么？", "helped": "什么帮助了你？", "nextTry": "接下来你想尝试什么？",
-      "helpWanted": "你希望得到什么帮助？", "assistedByAdult": "一位大人帮我写了这些内容",
-      "save": "保存回顾", "skip": "跳过", "skipped": "你已跳过这次回顾。", "saved": "回顾已保存。",
+      "title": "回顾你的作品",
+      "instructions": "你可以回答以下任意问题，也可以跳过。",
+      "tried": "你尝试了什么？",
+      "helped": "什么帮助了你？",
+      "nextTry": "接下来你想尝试什么？",
+      "helpWanted": "你希望得到什么帮助？",
+      "assistedByAdult": "一位大人帮我写了这些内容",
+      "save": "保存回顾",
+      "skip": "跳过",
+      "skipped": "你已跳过这次回顾。",
+      "saved": "回顾已保存。",
       "failed": "暂时无法保存，请重试。"
     },
     "portfolio": {
-      "addToPortfolio": "添加到作品集", "anAudience": "一位查看者", "chooseSomeone": "选择对象",
-      "chooseWhoCanSee": "选择谁可以查看", "downloadedCopies": "已下载副本：{count}",
+      "addToPortfolio": "添加到作品集",
+      "anAudience": "一位查看者",
+      "chooseSomeone": "选择对象",
+      "chooseWhoCanSee": "选择谁可以查看",
+      "downloadedCopies": "已下载副本：{count}",
       "downloadedCopiesNotice": "已经下载的副本无法撤回。",
       "empty": "这里还没有内容。准备好后，你可以将项目版本添加到作品集中。",
-      "entryPrivate": "此条目为私密内容。", "loadingRevision": "正在加载共享版本…",
-      "noSharedWork": "还没有人与你共享作品。", "opening": "正在打开你的作品集…",
-      "otherContent": "暂时无法预览此类作品。", "photoAltText": "照片说明：{altText}",
-      "pinnedVersion": "固定为已共享的版本。", "preview": "{audience}将看到以下内容：{title}，即你选择的版本。",
-      "previewAs": "以{audience}身份预览", "previewAsAudience": "以查看者身份预览", "private": "私密",
+      "entryPrivate": "此条目为私密内容。",
+      "loadingRevision": "正在加载共享版本…",
+      "noSharedWork": "还没有人与你共享作品。",
+      "opening": "正在打开你的作品集…",
+      "otherContent": "暂时无法预览此类作品。",
+      "photoAltText": "照片说明：{altText}",
+      "pinnedVersion": "固定为已共享的版本。",
+      "preview": "{audience}将看到以下内容：{title}，即你选择的版本。",
+      "previewAs": "以{audience}身份预览",
+      "previewAsAudience": "以查看者身份预览",
+      "private": "私密",
       "privateByDefault": "除非你选择共享，否则你的条目都是私密的。",
-      "revoke": "撤销共享", "revoked": "已撤销", "revisionUnavailable": "现在无法打开此版本。", "previewUnavailable": "暂时无法显示此预览。请稍后再试。",
-      "shareFailed": "暂时无法共享此版本。", "shareSuccess": "此作品集版本已共享。",
-      "shareThisVersion": "共享此版本", "shared": "已共享", "sharedWork": "共享作品",
+      "revoke": "撤销共享",
+      "revoked": "已撤销",
+      "revisionUnavailable": "现在无法打开此版本。",
+      "previewUnavailable": "暂时无法显示此预览。请稍后再试。",
+      "shareFailed": "暂时无法共享此版本。",
+      "shareSuccess": "此作品集版本已共享。",
+      "shareThisVersion": "共享此版本",
+      "shared": "已共享",
+      "sharedWork": "共享作品",
       "sharedWorkDescription": "每个条目都固定为与你共享的版本。",
-      "thisWasUnshared": "此内容已取消共享。", "title": "我的作品集"
+      "thisWasUnshared": "此内容已取消共享。",
+      "title": "我的作品集"
     },
     "supportRequests": {
-      "title": "支持请求", "description": "确认你看到的情况。备注为可选。",
-      "empty": "目前没有需要查看的支持请求。", "shared": "有人共享了一张支持卡",
-      "sharedBy": "{learner}共享了一张支持卡", "status": "状态：{state}", "note": "备注（可选）", "acknowledge": "确认",
-      "writtenWithHelp": "由{helper}协助填写", "attributionAdult": "成人", "attributionLearner": "学习者",
-      "audiences": { "guardians": "监护人", "teachers": "教师", "care_team": "支持团队", "specific_adult": "指定成年人" },
-      "states": { "sent": "新请求", "acknowledged": "已确认", "routed_for_review": "等待审核", "revoked": "已取消共享" }
+      "title": "支持请求",
+      "description": "确认你看到的情况。备注为可选。",
+      "empty": "目前没有需要查看的支持请求。",
+      "shared": "有人共享了一张支持卡",
+      "sharedBy": "{learner}共享了一张支持卡",
+      "status": "状态：{state}",
+      "note": "备注（可选）",
+      "acknowledge": "确认",
+      "writtenWithHelp": "由{helper}协助填写",
+      "attributionAdult": "成人",
+      "attributionLearner": "学习者",
+      "audiences": {
+        "guardians": "监护人",
+        "teachers": "教师",
+        "care_team": "支持团队",
+        "specific_adult": "指定成年人"
+      },
+      "states": {
+        "sent": "新请求",
+        "acknowledged": "已确认",
+        "routed_for_review": "等待审核",
+        "revoked": "已取消共享"
+      }
     },
     "projects": {
-      "opening": "正在打开你的项目…", "openingProject": "正在打开你的项目…", "title": "我的项目",
-      "subtitle": "选择一个经过审核的起点，并加入自己的想法。", "openProject": "打开项目",
-      "spaceReady": "你的项目空间已准备就绪", "spaceReadyHint": "准备好后，可以从经过审核的模板开始。",
-      "startTitle": "开始一个项目", "noTemplates": "目前还没有经过审核的项目模板。你可以稍后再来。",
-      "chooseStartingPoint": "选择起点", "chooseTemplate": "选择模板", "questionPrompt": "你想探索什么问题？",
-      "createProject": "创建项目", "startFailed": "暂时无法开始你的项目。", "goToPortfolio": "前往我的作品集", "myProjects": "我的项目",
-      "evidence": { "pendingReview": "等待老师审核", "linked": "已关联到你的目标", "notChecked": "证据尚未检查" },
-      "unsupportedMode": "{mode}：此项目暂不支持", "responseModes": { "drawing": "绘画", "audio": "音频", "text": "文本", "photo": "照片" },
-      "milestones": "阶段", "done": "已完成", "milestoneFailed": "暂时无法将此步骤标记为完成。", "markDone": "标记为完成",
-      "finishReflection": "完成回顾", "finishReflectionHint": "作品准备好后，你可以进行回顾，并将一个版本添加到私密作品集中。",
-      "finishProject": "完成项目", "finishSucceeded": "你的项目已完成。", "finishConflict": "项目已更改。我们已重新加载，请检查作品并重试。",
-      "finishFailed": "暂时无法完成你的项目。", "feedback": "反馈", "noFeedback": "收到反馈后会显示在这里。",
-      "earlierVersion": "关于较早的版本", "tutorIdeas": "辅导建议", "tutorSuggestion": "辅导建议", "adultSuggestion": "成人建议", "suggestionStale": "此建议针对较早的作品，现在无法接受。", "acceptIdeaFailed": "暂时无法接受此建议。",
-      "accept": "接受", "notNow": "暂不", "askTutorFeedback": "请辅导老师提供反馈",
-      "feedbackRequestHint": "这不会更改你的项目作品。", "feedbackRequestSent": "已发送反馈请求。",
-      "feedbackRequestFailed": "暂时无法发送请求。你的作品没有更改。", "askAbout": "询问有关{title}的问题",
-      "resolveFailed": "暂时无法解决这些版本的冲突。", "yourWork": "你的作品", "artifactTextLabel": "{title}文本",
-      "saveVersion": "保存新版本", "revisionSaved": "你的新版本已保存。", "revisionSaveFailed": "暂时无法保存此版本。你写的内容仍在这里。", "versionConflict": "版本冲突", "workChangedElsewhere": "你的作品在其他位置发生了更改",
-      "yourVersion": "你的版本", "otherVersion": "另一个版本", "differentWorkKind": "此版本包含不同类型的作品。",
-      "keepMine": "保留我的版本", "keepOther": "保留另一个版本", "putBothTogether": "合并两个版本", "versionHistory": "版本历史",
-      "contributions": { "me": "我", "adultHelped": "大人提供了帮助", "acceptedTutorIdea": "我接受的辅导建议" },
-      "addToPortfolio": "将此版本添加到我的作品集", "addToPortfolioFailed": "暂时无法将此版本添加到你的作品集。",
-      "addPhoto": "添加照片", "photoDescriptionRequired": "照片说明（必填）", "choosePhoto": "选择项目照片",
-      "photoDescriptionFirst": "请先添加说明，再选择照片。", "photoUploadUnavailable": "目前无法上传照片。",
-      "photoStates": { "pending_upload": "等待上传", "pending_validation": "正在检查照片", "processing": "正在检查照片", "ready": "已就绪", "rejected": "暂时无法使用此照片" }
+      "opening": "正在打开你的项目…",
+      "openingProject": "正在打开你的项目…",
+      "title": "我的项目",
+      "subtitle": "选择一个经过审核的起点，并加入自己的想法。",
+      "openProject": "打开项目",
+      "spaceReady": "你的项目空间已准备就绪",
+      "spaceReadyHint": "准备好后，可以从经过审核的模板开始。",
+      "startTitle": "开始一个项目",
+      "noTemplates": "目前还没有经过审核的项目模板。你可以稍后再来。",
+      "chooseStartingPoint": "选择起点",
+      "chooseTemplate": "选择模板",
+      "questionPrompt": "你想探索什么问题？",
+      "createProject": "创建项目",
+      "startFailed": "暂时无法开始你的项目。",
+      "goToPortfolio": "前往我的作品集",
+      "myProjects": "我的项目",
+      "evidence": {
+        "pendingReview": "等待老师审核",
+        "linked": "已关联到你的目标",
+        "notChecked": "证据尚未检查"
+      },
+      "unsupportedMode": "{mode}：此项目暂不支持",
+      "responseModes": {
+        "drawing": "绘画",
+        "audio": "音频",
+        "text": "文本",
+        "photo": "照片"
+      },
+      "milestones": "阶段",
+      "done": "已完成",
+      "milestoneFailed": "暂时无法将此步骤标记为完成。",
+      "markDone": "标记为完成",
+      "finishReflection": "完成回顾",
+      "finishReflectionHint": "作品准备好后，你可以进行回顾，并将一个版本添加到私密作品集中。",
+      "finishProject": "完成项目",
+      "finishSucceeded": "你的项目已完成。",
+      "finishConflict": "项目已更改。我们已重新加载，请检查作品并重试。",
+      "finishFailed": "暂时无法完成你的项目。",
+      "feedback": "反馈",
+      "noFeedback": "收到反馈后会显示在这里。",
+      "earlierVersion": "关于较早的版本",
+      "tutorIdeas": "辅导建议",
+      "tutorSuggestion": "辅导建议",
+      "adultSuggestion": "成人建议",
+      "suggestionStale": "此建议针对较早的作品，现在无法接受。",
+      "acceptIdeaFailed": "暂时无法接受此建议。",
+      "accept": "接受",
+      "notNow": "暂不",
+      "askTutorFeedback": "请辅导老师提供反馈",
+      "feedbackRequestHint": "这不会更改你的项目作品。",
+      "feedbackRequestSent": "已发送反馈请求。",
+      "feedbackRequestFailed": "暂时无法发送请求。你的作品没有更改。",
+      "askAbout": "询问有关{title}的问题",
+      "resolveFailed": "暂时无法解决这些版本的冲突。",
+      "yourWork": "你的作品",
+      "artifactTextLabel": "{title}文本",
+      "saveVersion": "保存新版本",
+      "revisionSaved": "你的新版本已保存。",
+      "revisionSaveFailed": "暂时无法保存此版本。你写的内容仍在这里。",
+      "versionConflict": "版本冲突",
+      "workChangedElsewhere": "你的作品在其他位置发生了更改",
+      "yourVersion": "你的版本",
+      "otherVersion": "另一个版本",
+      "differentWorkKind": "此版本包含不同类型的作品。",
+      "keepMine": "保留我的版本",
+      "keepOther": "保留另一个版本",
+      "putBothTogether": "合并两个版本",
+      "versionHistory": "版本历史",
+      "contributions": {
+        "me": "我",
+        "adultHelped": "大人提供了帮助",
+        "acceptedTutorIdea": "我接受的辅导建议"
+      },
+      "addToPortfolio": "将此版本添加到我的作品集",
+      "addToPortfolioFailed": "暂时无法将此版本添加到你的作品集。",
+      "addPhoto": "添加照片",
+      "photoDescriptionRequired": "照片说明（必填）",
+      "choosePhoto": "选择项目照片",
+      "photoDescriptionFirst": "请先添加说明，再选择照片。",
+      "photoUploadUnavailable": "目前无法上传照片。",
+      "photoStates": {
+        "pending_upload": "等待上传",
+        "pending_validation": "正在检查照片",
+        "processing": "正在检查照片",
+        "ready": "已就绪",
+        "rejected": "暂时无法使用此照片"
+      }
     },
     "voice": {
-      "goalSaveFailed": "暂时无法保存你的目标。", "goalConflict": "目标已更改。你的文字仍在这里，可以重试。",
-      "goalUpdateFailed": "暂时无法更新你的目标。", "cardSaved": "支持卡已保存。你随时可以更改。",
-      "cardSaveFailed": "暂时无法保存支持卡。", "cardShared": "支持卡已共享。",
-      "policyConflictFallback": "大人会和你一起查看此内容", "cardShareFailed": "暂时无法共享支持卡。",
+      "goalSaveFailed": "暂时无法保存你的目标。",
+      "goalConflict": "目标已更改。你的文字仍在这里，可以重试。",
+      "goalUpdateFailed": "暂时无法更新你的目标。",
+      "cardSaved": "支持卡已保存。你随时可以更改。",
+      "cardSaveFailed": "暂时无法保存支持卡。",
+      "cardShared": "支持卡已共享。",
+      "policyConflictFallback": "大人会和你一起查看此内容",
+      "cardShareFailed": "暂时无法共享支持卡。",
       "staleShareVersion": "支持卡已更改。请查看最新版本，并在共享前重新预览。",
       "shareAudienceUnavailable": "该群组中的人目前无法查看此卡。请选择其他群组。",
       "goalStateUnavailable": "此目标已无法更改。",
-      "opening": "正在打开你的学习空间…", "title": "我的目标和想法", "subtitle": "你随时可以更改自己的选择。",
-      "goalFor": "目标：{objective}", "goalsTitle": "我的目标", "noGoals": "添加目标后会显示在这里。",
-      "saveChanges": "保存更改", "cancel": "取消", "nextStep": "下一步：{step}", "overBudget": "这周的事情有点多——要不要选一项？",
-      "minutesPerWeek": "每周分钟数", "goalStates": { "active": "进行中", "paused": "已暂停", "done": "已完成", "withdrawn": "已撤回" },
-      "workloadChoices": { "reduce_minutes": "减少时间", "save_without_time": "不填写时间并保存", "ask_adult": "询问成人" },
-      "changeWords": "修改我的文字", "pause": "暂停", "startAgain": "重新开始", "done": "我完成了", "goalPrompt": "我想要……",
-      "goalChoices": { "practice": "练习一项内容", "project": "完成我的项目", "independent": "自己尝试", "help": "寻求某方面的帮助" },
-      "optionalGoalWords": "添加你自己的文字（可选）", "goalConnectObjective": "此目标可以关联到{objective}。",
-      "selectedObjective": "所选学习目标", "goalConnectProject": "此目标可以关联到你的项目。",
-      "addGoal": "添加我的目标", "cardTitle": "我的支持卡",
+      "opening": "正在打开你的学习空间…",
+      "title": "我的目标和想法",
+      "subtitle": "你随时可以更改自己的选择。",
+      "goalFor": "目标：{objective}",
+      "goalsTitle": "我的目标",
+      "noGoals": "添加目标后会显示在这里。",
+      "saveChanges": "保存更改",
+      "cancel": "取消",
+      "nextStep": "下一步：{step}",
+      "overBudget": "这周的事情有点多——要不要选一项？",
+      "minutesPerWeek": "每周分钟数",
+      "goalStates": {
+        "active": "进行中",
+        "paused": "已暂停",
+        "done": "已完成",
+        "withdrawn": "已撤回"
+      },
+      "workloadChoices": {
+        "reduce_minutes": "减少时间",
+        "save_without_time": "不填写时间并保存",
+        "ask_adult": "询问成人"
+      },
+      "changeWords": "修改我的文字",
+      "pause": "暂停",
+      "startAgain": "重新开始",
+      "done": "我完成了",
+      "goalPrompt": "我想要……",
+      "goalChoices": {
+        "practice": "练习一项内容",
+        "project": "完成我的项目",
+        "independent": "自己尝试",
+        "help": "寻求某方面的帮助"
+      },
+      "optionalGoalWords": "添加你自己的文字（可选）",
+      "goalConnectObjective": "此目标可以关联到{objective}。",
+      "selectedObjective": "所选学习目标",
+      "goalConnectProject": "此目标可以关联到你的项目。",
+      "addGoal": "添加我的目标",
+      "cardTitle": "我的支持卡",
       "cardDescription": "这些是你希望其他人了解的事情。你的偏好随时可以更改。",
-      "cardFields": { "strengths": "我擅长的事情", "preferences": "我喜欢的事情", "helpfulSupport": "对我有帮助的事情", "requests": "我希望获得帮助的事情" },
-      "removeChip": "移除{chip}", "addToField": "添加到{field}", "add": "添加", "saveCard": "保存我的卡片",
-      "previewBeforeSharing": "共享前预览", "cardPreview": "支持卡预览", "previewAudience": "以下是{audience}会看到的内容",
-      "chosenPerson": "你选择的人", "chooseAudience": "选择谁可以查看", "chooseSomeone": "选择对象",
-      "shareCard": "共享我的卡片", "peopleSharedWith": "我共享给的人",
-      "shareStates": { "sent": "已共享", "acknowledged": "已查看", "routed_for_review": "大人会查看此内容", "revoked": "已取消共享" },
-      "revoke": "撤销共享", "backToWork": "返回我的作品"
+      "cardFields": {
+        "strengths": "我擅长的事情",
+        "preferences": "我喜欢的事情",
+        "helpfulSupport": "对我有帮助的事情",
+        "requests": "我希望获得帮助的事情"
+      },
+      "removeChip": "移除{chip}",
+      "addToField": "添加到{field}",
+      "add": "添加",
+      "saveCard": "保存我的卡片",
+      "previewBeforeSharing": "共享前预览",
+      "cardPreview": "支持卡预览",
+      "previewAudience": "以下是{audience}会看到的内容",
+      "chosenPerson": "你选择的人",
+      "chooseAudience": "选择谁可以查看",
+      "chooseSomeone": "选择对象",
+      "shareCard": "共享我的卡片",
+      "peopleSharedWith": "我共享给的人",
+      "shareStates": {
+        "sent": "已共享",
+        "acknowledged": "已查看",
+        "routed_for_review": "大人会查看此内容",
+        "revoked": "已取消共享"
+      },
+      "revoke": "撤销共享",
+      "backToWork": "返回我的作品"
     },
-    "entryPoints": { "helpChildLearn": "帮助孩子学习",
-        "joinLesson": "加入课程", "downloads": "下载", "teachClass": "开始课堂教学" },
+    "entryPoints": {
+      "helpChildLearn": "帮助孩子学习",
+      "joinLesson": "加入课程",
+      "downloads": "下载",
+      "teachClass": "开始课堂教学"
+    },
     "coLearning": {
       "answersWithheld": "孩子独立完成任务时，答案会保持隐藏。",
       "observationNotValidated": "你的记录会作为成人观察保存，而不会作为已验证的学习证据。",
@@ -28808,35 +29112,233 @@
       "learnerShowAgain": "显示新代码",
       "learnerWaiting": "正在等待成人加入。",
       "learnerCodeLabel": "你的 {codeLength} 位代码",
-      "learner": { "title": "和大人一起学习", "adultHelping": "有大人在帮助你。", "ask": "请大人帮忙", "createInvitation": "显示加入代码", "codeLabel": "你的 {codeLength} 位代码", "expiresIn": "此代码将在 {seconds} 秒后过期。", "handoff": "把设备交给大人", "keepGoing": "附近没有大人？继续和导师学习", "supportedRoute": "导师会继续帮助你。已发送支持请求。" },
-      "joinTitle": "帮助学习者", "codeLabel": "{codeLength} 位代码", "join": "加入",
-      "errors": { "invitationExpired": "代码已过期。请向学习者索取新代码。", "notLinked": "该学习者未关联到当前家长账户。", "wrongLearner": "此邀请是发给另一位学习者的。", "wrongTenant": "此邀请属于其他学校或家庭。", "alreadyJoined": "已有其他人加入此邀请。", "joinFailed": "暂时无法加入。请检查代码后重试。" },
-      "sessionUnavailable": "目前无法使用此帮助会话。", "observationFailed": "暂时无法保存此观察记录。", "finishFailed": "暂时无法结束此会话。", "loading": "正在加载帮助会话…",
-      "states": { "adult_disconnected": "大人已断开连接", "expired": "邀请已过期", "revoked": "此邀请已不可用", "ended": "帮助会话已结束" },
-      "recovery": { "adult_disconnected": "返回学习者的课程或重新开始。", "expired": "请学习者创建新邀请。", "revoked": "如果仍需要帮助，请索取新邀请。", "ended": "你可以在下方查看会话摘要。" },
-      "backToJoin": "返回共同学习", "confirmTitle": "你正在帮助 {name} 学习「{objective}」", "confirm": "是的，开始帮助", "notMyChild": "这不是我的孩子",
-      "goal": "学习目标", "currentStep": "当前步骤", "independentCheck": "现在让孩子自己试一试。", "trySaying": "可以这样说", "answerBearing": "仅供你查看——检查时不要读出来。", "listenFor": "留意这些内容", "options": "帮助方式",
-      "option": { "wait": "等待", "ask_question": "提出问题", "demonstrate_example": "演示一个例子", "offer_hint": "给出提示", "take_break": "休息一下", "hand_back": "归还设备", "request_support": "请求支持" },
-      "observationTitle": "快速记录", "observation": { "tried_independently": "独立尝试", "needed_prompt": "需要提示", "needed_demo": "需要示范", "did_not_try": "没有尝试", "other": "其他" },
-      "didTheySeeAnswer": "孩子看到答案了吗？", "exposure": { "true": "是", "false": "否", "unsure": "不确定" }, "saveObservation": "保存记录", "finish": "结束",
-      "debrief": { "title": "会话摘要", "demonstrated": "孩子展示的内容", "neededSupport": "需要的支持", "followUp": "建议的后续安排：{text}", "nextCheck": "下次检查：{label}", "freshQuestion": "我们会用一个新问题检查孩子能否独立完成。" }
+      "learner": {
+        "title": "和大人一起学习",
+        "adultHelping": "有大人在帮助你。",
+        "ask": "请大人帮忙",
+        "createInvitation": "显示加入代码",
+        "codeLabel": "你的 {codeLength} 位代码",
+        "expiresIn": "此代码将在 {seconds} 秒后过期。",
+        "handoff": "把设备交给大人",
+        "keepGoing": "附近没有大人？继续和导师学习",
+        "supportedRoute": "导师会继续帮助你。已发送支持请求。"
+      },
+      "joinTitle": "帮助学习者",
+      "codeLabel": "{codeLength} 位代码",
+      "join": "加入",
+      "errors": {
+        "invitationExpired": "代码已过期。请向学习者索取新代码。",
+        "notLinked": "该学习者未关联到当前家长账户。",
+        "wrongLearner": "此邀请是发给另一位学习者的。",
+        "wrongTenant": "此邀请属于其他学校或家庭。",
+        "alreadyJoined": "已有其他人加入此邀请。",
+        "joinFailed": "暂时无法加入。请检查代码后重试。"
+      },
+      "sessionUnavailable": "目前无法使用此帮助会话。",
+      "observationFailed": "暂时无法保存此观察记录。",
+      "finishFailed": "暂时无法结束此会话。",
+      "loading": "正在加载帮助会话…",
+      "states": {
+        "adult_disconnected": "大人已断开连接",
+        "expired": "邀请已过期",
+        "revoked": "此邀请已不可用",
+        "ended": "帮助会话已结束"
+      },
+      "recovery": {
+        "adult_disconnected": "返回学习者的课程或重新开始。",
+        "expired": "请学习者创建新邀请。",
+        "revoked": "如果仍需要帮助，请索取新邀请。",
+        "ended": "你可以在下方查看会话摘要。"
+      },
+      "backToJoin": "返回共同学习",
+      "confirmTitle": "你正在帮助 {name} 学习「{objective}」",
+      "confirm": "是的，开始帮助",
+      "notMyChild": "这不是我的孩子",
+      "goal": "学习目标",
+      "currentStep": "当前步骤",
+      "independentCheck": "现在让孩子自己试一试。",
+      "trySaying": "可以这样说",
+      "answerBearing": "仅供你查看——检查时不要读出来。",
+      "listenFor": "留意这些内容",
+      "options": "帮助方式",
+      "option": {
+        "wait": "等待",
+        "ask_question": "提出问题",
+        "demonstrate_example": "演示一个例子",
+        "offer_hint": "给出提示",
+        "take_break": "休息一下",
+        "hand_back": "归还设备",
+        "request_support": "请求支持"
+      },
+      "observationTitle": "快速记录",
+      "observation": {
+        "tried_independently": "独立尝试",
+        "needed_prompt": "需要提示",
+        "needed_demo": "需要示范",
+        "did_not_try": "没有尝试",
+        "other": "其他"
+      },
+      "didTheySeeAnswer": "孩子看到答案了吗？",
+      "exposure": {
+        "true": "是",
+        "false": "否",
+        "unsure": "不确定"
+      },
+      "saveObservation": "保存记录",
+      "finish": "结束",
+      "debrief": {
+        "title": "会话摘要",
+        "demonstrated": "孩子展示的内容",
+        "neededSupport": "需要的支持",
+        "followUp": "建议的后续安排：{text}",
+        "nextCheck": "下次检查：{label}",
+        "freshQuestion": "我们会用一个新问题检查孩子能否独立完成。"
+      }
     },
     "classroom": {
-      "unavailable": "目前无法获取课堂信息。", "prepareTitle": "备课", "chooseClass": "选择班级", "chooseObjective": "选择学习目标", "chooseAssignment": "选择作业", "groupFailed": "暂时无法保存小组。", "startFailed": "无法开始课堂会话。",
-      "learners": "学习者", "evidence": "学习证据", "prerequisiteGap": "可能需要关注先修知识", "noPrerequisiteGap": "未发现先修知识缺口", "accessNeeds": "访问需求", "assignmentState": "作业状态", "none": "无",
-      "groups": "临时小组", "groupNameWarning": "学生可以看到小组名称——请勿使用支持需求标签。", "groupName": "小组名称", "renameGroup": "重命名小组", "createGroup": "创建小组", "deleteGroup": "删除小组", "previews": "课程预览", "startSession": "开始课堂", "joinClass": "加入课程", "loading": "正在加载课堂信息…",
-      "newHelpRequests": "{count} 个新的帮助请求", "applied": "已应用于 {count} 人", "skipped": "已跳过 {count} 人", "skippedBreak": "{count} 名学习者继续个人休息", "staleCommand": "课堂已更改——请检查后重试。", "commandFailed": "无法应用此课堂更改。", "commandDisposition": { "applied": "课堂更改已应用。", "refused": "此课堂更改未被应用。" }, "liveTitle": "课堂进行中",
-      "attendance": "出勤", "connection": "连接", "personalBreak": "正在个人休息", "accessIssue": "已报告访问问题", "helpAsked": "{minutes} 分钟前请求帮助", "evidenceFreshness": "学习信号", "evidenceStale": "信息可能已过期", "evidenceUnknown": "目前信息不足，无法判断",
-      "pauseAll": "暂停全部", "resumeAll": "恢复全部", "review": "课堂回顾", "pauseLearner": "暂停学习者", "resumeLearner": "恢复学习者", "startGroup": "开始小组活动", "endGroup": "结束小组活动", "endSession": "结束课堂",
-      "attendanceValues": { "joined": "已加入", "not_joined": "尚未加入", "expected": "预期加入", "removed": "已移除", "absent": "缺席", "left": "已离开" }, "connectionValues": { "online": "在线", "stale": "连接可能较慢", "offline": "离线" },
-      "reviewTitle": "课堂回顾", "nextTeaching": "后续教学", "approveAssignment": "创建作业：{title}", "approveRecommendation": "批准建议", "approved": "建议已批准。", "misconceptions": "需要再次讲解的误解", "checkIns": "需要跟进的学习者", "workToReview": "待批阅的作品", "projectWork": "项目作品", "assignmentWork": "打开作业批阅", "workItem": "作品", "learnerPaused": "老师暂停了课堂——请先停下。", "learnerGroup": "你正在和老师的小组一起学习。",
-      "evidenceValues": { "none": "暂无学习证据", "emerging": "正在发展", "secure": "已掌握" },
-      "signalValues": { "progressing": "正在进步", "insufficient_evidence": "目前证据不足", "help_requested": "请求了帮助", "access_issue": "报告了访问问题", "needs_check_in_evidence": "沟通一下可能有帮助", "connection_stale": "连接可能较慢", "not_joined": "尚未加入", "on_personal_break": "正在个人休息" },
-      "classMode": "课堂模式", "classModeValues": { "individual": "独立学习", "class_paused": "课堂已暂停", "group_instruction": "与老师的小组学习" },
-      "effectiveStateValues": { "working": "正在学习课程", "class_paused": "老师暂停了课堂——请先停下。", "group_instruction": "你正在和老师的小组一起学习。", "personal_break": "正在个人休息", "stopped": "老师暂停了你的学习。", "access_hold": "报告了访问问题", "not_joined": "尚未加入", "ended": "课堂已结束" },
-      "freshnessValues": { "fresh": "最新", "aging": "可能逐渐过期", "stale": "信息可能已过期", "unavailable": "目前信息不足，无法判断" }, "classLiveTitle": "你的课堂正在进行"
+      "unavailable": "目前无法获取课堂信息。",
+      "prepareTitle": "备课",
+      "chooseClass": "选择班级",
+      "chooseObjective": "选择学习目标",
+      "chooseAssignment": "选择作业",
+      "groupFailed": "暂时无法保存小组。",
+      "startFailed": "无法开始课堂会话。",
+      "learners": "学习者",
+      "evidence": "学习证据",
+      "prerequisiteGap": "可能需要关注先修知识",
+      "noPrerequisiteGap": "未发现先修知识缺口",
+      "accessNeeds": "访问需求",
+      "assignmentState": "作业状态",
+      "none": "无",
+      "groups": "临时小组",
+      "groupNameWarning": "学生可以看到小组名称——请勿使用支持需求标签。",
+      "groupName": "小组名称",
+      "renameGroup": "重命名小组",
+      "createGroup": "创建小组",
+      "deleteGroup": "删除小组",
+      "previews": "课程预览",
+      "startSession": "开始课堂",
+      "joinClass": "加入课程",
+      "loading": "正在加载课堂信息…",
+      "newHelpRequests": "{count} 个新的帮助请求",
+      "applied": "已应用于 {count} 人",
+      "skipped": "已跳过 {count} 人",
+      "skippedBreak": "{count} 名学习者继续个人休息",
+      "staleCommand": "课堂已更改——请检查后重试。",
+      "commandFailed": "无法应用此课堂更改。",
+      "commandDisposition": {
+        "applied": "课堂更改已应用。",
+        "refused": "此课堂更改未被应用。"
+      },
+      "liveTitle": "课堂进行中",
+      "attendance": "出勤",
+      "connection": "连接",
+      "personalBreak": "正在个人休息",
+      "accessIssue": "已报告访问问题",
+      "helpAsked": "{minutes} 分钟前请求帮助",
+      "evidenceFreshness": "学习信号",
+      "evidenceStale": "信息可能已过期",
+      "evidenceUnknown": "目前信息不足，无法判断",
+      "pauseAll": "暂停全部",
+      "resumeAll": "恢复全部",
+      "review": "课堂回顾",
+      "pauseLearner": "暂停学习者",
+      "resumeLearner": "恢复学习者",
+      "startGroup": "开始小组活动",
+      "endGroup": "结束小组活动",
+      "endSession": "结束课堂",
+      "attendanceValues": {
+        "joined": "已加入",
+        "not_joined": "尚未加入",
+        "expected": "预期加入",
+        "removed": "已移除",
+        "absent": "缺席",
+        "left": "已离开"
+      },
+      "connectionValues": {
+        "online": "在线",
+        "stale": "连接可能较慢",
+        "offline": "离线"
+      },
+      "reviewTitle": "课堂回顾",
+      "nextTeaching": "后续教学",
+      "approveAssignment": "创建作业：{title}",
+      "approveRecommendation": "批准建议",
+      "approved": "建议已批准。",
+      "misconceptions": "需要再次讲解的误解",
+      "checkIns": "需要跟进的学习者",
+      "workToReview": "待批阅的作品",
+      "projectWork": "项目作品",
+      "assignmentWork": "打开作业批阅",
+      "workItem": "作品",
+      "learnerPaused": "老师暂停了课堂——请先停下。",
+      "learnerGroup": "你正在和老师的小组一起学习。",
+      "evidenceValues": {
+        "none": "暂无学习证据",
+        "emerging": "正在发展",
+        "secure": "已掌握"
+      },
+      "signalValues": {
+        "progressing": "正在进步",
+        "insufficient_evidence": "目前证据不足",
+        "help_requested": "请求了帮助",
+        "access_issue": "报告了访问问题",
+        "needs_check_in_evidence": "沟通一下可能有帮助",
+        "connection_stale": "连接可能较慢",
+        "not_joined": "尚未加入",
+        "on_personal_break": "正在个人休息"
+      },
+      "classMode": "课堂模式",
+      "classModeValues": {
+        "individual": "独立学习",
+        "class_paused": "课堂已暂停",
+        "group_instruction": "与老师的小组学习"
+      },
+      "effectiveStateValues": {
+        "working": "正在学习课程",
+        "class_paused": "老师暂停了课堂——请先停下。",
+        "group_instruction": "你正在和老师的小组一起学习。",
+        "personal_break": "正在个人休息",
+        "stopped": "老师暂停了你的学习。",
+        "access_hold": "报告了访问问题",
+        "not_joined": "尚未加入",
+        "ended": "课堂已结束"
+      },
+      "freshnessValues": {
+        "fresh": "最新",
+        "aging": "可能逐渐过期",
+        "stale": "信息可能已过期",
+        "unavailable": "目前信息不足，无法判断"
+      },
+      "classLiveTitle": "你的课堂正在进行"
     },
-    "offline": { "title": "可下载课程", "loading": "正在检查课程是否可用…", "appOnly": "可下载课程可在手机和平板上的 AIVO 应用中使用。", "nativeUnavailable": "此版本的应用不支持下载。", "waitingToCheck": "等待检查", "needsConnection": "重新连接以查看这份作品。你的作品仍保存在这里。", "size": "大小", "bytes": "字节", "languages": "语言", "accessModes": "访问方式", "supports": "支持", "localPractice": "离线练习", "artifactEditing": "编辑作品", "yes": "是", "no": "否", "availableInApp": "可在 AIVO 应用中使用", "speech": "语音", "generation": "生成", "onDeviceSpeech": "设备本地语音", "unsupported": "不支持", "webLimited": "网页下载功能有限。", "reasonStorageEvicted": "浏览器可能会清除存储的数据。", "reasonNoBackgroundDownload": "下载无法在后台继续。", "reasonRestartNotGuaranteed": "无法保证离线重启可用。", "reasonStorageQuotaVaries": "存储空间因浏览器而异。" }
+    "offline": {
+      "title": "可下载课程",
+      "loading": "正在检查课程是否可用…",
+      "appOnly": "可下载课程可在手机和平板上的 AIVO 应用中使用。",
+      "nativeUnavailable": "此版本的应用不支持下载。",
+      "waitingToCheck": "等待检查",
+      "needsConnection": "重新连接以查看这份作品。你的作品仍保存在这里。",
+      "size": "大小",
+      "bytes": "字节",
+      "languages": "语言",
+      "accessModes": "访问方式",
+      "supports": "支持",
+      "localPractice": "离线练习",
+      "artifactEditing": "编辑作品",
+      "yes": "是",
+      "no": "否",
+      "availableInApp": "可在 AIVO 应用中使用",
+      "speech": "语音",
+      "generation": "生成",
+      "onDeviceSpeech": "设备本地语音",
+      "unsupported": "不支持",
+      "webLimited": "网页下载功能有限。",
+      "reasonStorageEvicted": "浏览器可能会清除存储的数据。",
+      "reasonNoBackgroundDownload": "下载无法在后台继续。",
+      "reasonRestartNotGuaranteed": "无法保证离线重启可用。",
+      "reasonStorageQuotaVaries": "存储空间因浏览器而异。"
+    }
   },
   "oversight": {
     "title": "学习概览",
@@ -28991,6 +29493,48 @@
       "none": "目前没有例外情况。",
       "unavailable": "{count, plural, other {#名学习者的记录无法读取}}"
     }
+  },
+  "levels": {
+    "learner": {
+      "level": "第{level}级",
+      "finding": "正在寻找你的级别"
+    },
+    "parent": {
+      "workingToward": "按{level}年级水平学习，目标是{grade}年级",
+      "atGrade": "按{grade}年级水平学习",
+      "levelOnly": "按{level}年级水平学习",
+      "gradeOnly": "正朝{grade}年级前进",
+      "notMeasured": "尚未测出水平"
+    },
+    "status": {
+      "learner": {
+        "placed": "你的起始级别",
+        "placedEarly": "你目前的起始级别",
+        "finding": "还在寻找你的级别",
+        "observation": "根据你告诉我们的内容"
+      },
+      "parent": {
+        "placed": "由入门评估确定",
+        "placedEarly": "初步估计",
+        "finding": "仍在确定水平",
+        "observation": "根据观察"
+      }
+    },
+    "strip": {
+      "title": "水平与年级",
+      "sub": "{name}在每位导师处当前的学习水平，以及正在迈向的年级。",
+      "tutor": "导师",
+      "enrolled": "在读年级",
+      "current": "当前水平",
+      "skillsToGrade": "{count, plural, other {距年级还有#项技能}}",
+      "caughtUp": "已达到年级水平",
+      "lastMovement": "最近变化",
+      "never": "暂无变化",
+      "raiseCta": "查看：提高呈现水平",
+      "empty": "{name}还没有打开任何导师。",
+      "unavailable": "目前无法读取{name}的水平，因此不显示任何内容，而不是猜测。"
+    },
+    "skillMastery": "技能掌握"
   },
   "supportReason": {
     "title": "访问该学生数据的原因",
@@ -29273,6 +29817,39 @@
           "household_pending_verification": "您的家庭仍在验证中，因此此报价暂不适用任何折扣。"
         }
       }
+    }
+  },
+  "provision": {
+    "supportNeeds": {
+      "stepLabel": "支持需求",
+      "title": "支持需求（可选）",
+      "sub": "分享你已经了解的情况。所有字段均为可选，监护人的评估之后可以更新这些内容。",
+      "iepLabel": "是否有 IEP 或 504 计划存档？",
+      "iepShort": "IEP 或 504 计划",
+      "iep": {
+        "yes": "是",
+        "no": "否",
+        "unsure": "不确定"
+      },
+      "functioningLabel": "学习者通常如何沟通和学习？",
+      "functioningUnknown": "不确定 / 跳过",
+      "functioning": {
+        "STANDARD": "在常规课堂支持下学习",
+        "SUPPORTED": "需要一些额外支持",
+        "LOW_VERBAL": "用少量词语沟通",
+        "NON_VERBAL": "不用口语沟通（AAC、手语、手势）",
+        "PRE_SYMBOLIC": "早期沟通者（声音、表情、触摸）"
+      },
+      "sensoryLabel": "感官敏感",
+      "sensory": {
+        "auditory": "声音",
+        "visual": "强光或繁杂的屏幕",
+        "tactile": "触觉",
+        "vestibular": "运动"
+      },
+      "assessmentWins": "这些只是初始提示。监护人的家长评估才是权威来源，可以覆盖这些内容。",
+      "reviewLabel": "支持需求",
+      "reviewNone": "未提供"
     }
   }
 }

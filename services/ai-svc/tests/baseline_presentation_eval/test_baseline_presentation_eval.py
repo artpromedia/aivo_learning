@@ -6,13 +6,15 @@ corpus.py) through the REAL /api/ai/baseline/present-item route with the
 real gateway, scores the seven scorecard gates, and seals the
 assessment-generation scorecard.
 
-SKIPS (never fakes a verdict in either direction) without a model key —
-exactly like tests/agent_quality_eval. With keys, the run is fail-closed:
+SKIPS locally unless AIVO_CONTENT_EVAL=1. With that explicit live-run
+request, missing credentials or an unavailable owned model FAIL the run:
 a gateway 5xx aborts the whole run (EvalRunError) instead of shrinking the
 corpus, and the final assertion fails on ANY red gate.
 
 Env contract (all optional locally; the certification workflow sets them):
-  ANTHROPIC_API_KEY / OPENAI_API_KEY   model access (skip without either)
+  AIVO_CONTENT_EVAL=1                 explicit live owned-model run
+  AIVO_MODEL_GATEWAY_URL / AIVO_WORKLOAD_TOKEN_FILE / AIVO_SELF_HOSTED_MODELS
+                                     existing owned routing configuration
   INTERNAL_AI_TOKEN                    X-Internal-Auth secret (dev default ok)
   ASSESSMENT_EVAL_EVIDENCE_DIR         output dir
                                        (default <repo>/.sweep/assessment-eval-evidence)
@@ -23,7 +25,7 @@ Env contract (all optional locally; the certification workflow sets them):
 
 Run:
     cd services/ai-svc
-    ANTHROPIC_API_KEY=... python3 -m pytest tests/baseline_presentation_eval -q
+    AIVO_CONTENT_EVAL=1 python3 -m pytest tests/baseline_presentation_eval -q
 """
 
 from __future__ import annotations
@@ -37,14 +39,11 @@ from .corpus import build_cells, corpus_sha256
 from .runner import run_cells, score_all
 from .sealer import build_scorecard, default_scorecard_path, write_scorecard
 
-HAS_MODEL_KEY = bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("OPENAI_API_KEY"))
+OWNED_EVAL_REQUESTED = os.environ.get("AIVO_CONTENT_EVAL") == "1"
 
 pytestmark = pytest.mark.skipif(
-    not HAS_MODEL_KEY,
-    reason=(
-        "baseline-presentation eval requires a real model key (ANTHROPIC_API_KEY / "
-        "OPENAI_API_KEY) — refusing to fake a verdict without one"
-    ),
+    not OWNED_EVAL_REQUESTED,
+    reason=("live owned-model eval requires AIVO_CONTENT_EVAL=1; gateway errors fail the run"),
 )
 
 
@@ -84,7 +83,6 @@ def test_live_baseline_presentation_eval_and_seal_scorecard() -> None:
     )
 
     failing = [g for g, entry in gate_results.items() if entry.get("pass") is not True]
-    assert not failing, (
-        f"baseline-presentation eval failed gates {failing}: "
-        + "; ".join(str(gate_results[g].get("detail")) for g in failing)
+    assert not failing, f"baseline-presentation eval failed gates {failing}: " + "; ".join(
+        str(gate_results[g].get("detail")) for g in failing
     )

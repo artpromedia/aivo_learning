@@ -28,8 +28,10 @@ export async function ensureTenantBLearner(api: APIRequestContext): Promise<stri
   }
 
   const created = await api.post("/api/parent/learners", {
-    headers,
-    data: { firstName: "Bea", lastName: "Ortiz", grade: "3-5" },
+    // FX05: the create takes the exact enrolled grade (PreK, K or 1-12), and
+    // the canonical path requires an operation reference per submission.
+    headers: { ...headers, "idempotency-key": `e2e-tenant-b-seed-${Date.now()}` },
+    data: { firstName: "Bea", lastName: "Ortiz", grade: "4" },
   });
   const body = (await created.json()) as { status: string; data?: { id?: string } };
   if (created.status() !== 200 || body.status !== "success" || !body.data?.id) {

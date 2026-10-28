@@ -71,51 +71,32 @@ app.add_middleware(
 
 
 def assert_llm_keys_configured(env: dict[str, str] | None = None) -> None:
-    """Fail fast when production boots without any LLM provider key.
-
-    This service exists to call an LLM; a keyless production boot means every
-    generate / tutor-chat / homework call 503s — hours of silent learner-facing
-    failure instead of one loud rollout failure. Mirrors the speech stack's
-    enforce-real-providers-in-production behaviour. Keys arrive via the
-    aivo-common-env secret (see infra/helm/aivo-service/values-*.yaml).
-    AIVO_ALLOW_KEYLESS_AI=1 is the explicit opt-out for keyless demo topologies.
-    """
+    """Require the owned inference boundary in production, not vendor keys."""
     e = env if env is not None else dict(os.environ)
-    is_prod = e.get("NODE_ENV") == "production" or e.get("ENV") == "production"
-    if not is_prod:
+    if not any(
+        e.get(k, "").strip().lower() in {"production", "staging"} for k in ("NODE_ENV", "ENV")
+    ):
         return
-    if any(e.get(k) for k in ("ANTHROPIC_API_KEY", "GEMINI_API_KEY", "OPENAI_API_KEY")):
-        return
-    if e.get("AIVO_ALLOW_KEYLESS_AI", "").strip().lower() in {"1", "true"}:
-        return
-    raise RuntimeError(
-        "ai-svc booted in production with no LLM provider key set "
-        "(ANTHROPIC_API_KEY / GEMINI_API_KEY / OPENAI_API_KEY). Every generation "
-        "route would 503. Add the key(s) to the aivo-common-env secret, or set "
-        "AIVO_ALLOW_KEYLESS_AI=1 to run keyless intentionally."
-    )
+    gateway = e.get("AIVO_MODEL_GATEWAY_URL", "").strip()
+    models = [m.strip() for m in e.get("AIVO_SELF_HOSTED_MODELS", "").split(",") if m.strip()]
+    if not gateway or not models or any(not m.startswith("aivo-") for m in models):
+        raise RuntimeError(
+            "ai-svc requires AIVO_MODEL_GATEWAY_URL and an owned AIVO_SELF_HOSTED_MODELS allowlist"
+        )
+    if not e.get("AIVO_WORKLOAD_TOKEN_FILE", "").strip():
+        raise RuntimeError(
+            "ai-svc requires AIVO_WORKLOAD_TOKEN_FILE for owned inference in production/staging"
+        )
 
 
 def assert_no_mock_provider_in_production(env: dict[str, str] | None = None) -> None:
-    """Fail fast when production boots with AI_MOCK set.
-
-    AI_MOCK short-circuits the IEP-draft route to a canned payload for the
-    offline smoke gate and local compose stacks. Test providers are a dev/test
-    tool only — a production pod silently serving mock drafts would be a
-    correctness incident nobody sees in dashboards. Same explicit opt-out as
-    the keyless guard for intentionally-degraded demo topologies.
-    """
+    """Production and staging may not serve mock drafts through a bypass."""
     e = env if env is not None else dict(os.environ)
-    is_prod = e.get("NODE_ENV") == "production" or e.get("ENV") == "production"
-    if not is_prod or e.get("AI_MOCK") != "1":
-        return
-    if e.get("AIVO_ALLOW_KEYLESS_AI", "").strip().lower() in {"1", "true"}:
-        return
-    raise RuntimeError(
-        "ai-svc booted in production with AI_MOCK=1. Mock providers are "
-        "dev/test-only; unset AI_MOCK, or set AIVO_ALLOW_KEYLESS_AI=1 for an "
-        "intentionally keyless demo topology."
-    )
+    if (
+        any(e.get(k, "").strip().lower() in {"production", "staging"} for k in ("NODE_ENV", "ENV"))
+        and e.get("AI_MOCK") == "1"
+    ):
+        raise RuntimeError("ai-svc: AI_MOCK is development/test only")
 
 
 def assert_lesson_generation_chain_self_hosted(env: dict[str, str] | None = None) -> None:

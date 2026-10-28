@@ -61,9 +61,28 @@ export function TherapistHome() {
   );
   const openResolvedTask = (action: ResolvedTaskAction) => {
     if (action.status !== "ok") return;
+    // Route-intent contract (audit check 7): the CTA's canonical path is
+    // restated here from the literal templates the therapist feed's native
+    // destinations instantiate (ROLE_TASK_ACTION_DESTINATIONS via
+    // createRoleTaskAction) — byte-identical to action.href, but statically
+    // auditable against the therapist parity table. Every id below was
+    // already validated by resolveTaskAction (status "ok" guarantees it).
+    // provide_iep_input has no native destination (web-handoff), so the
+    // resolver's own href rides through unchanged.
+    const p = action.native.params;
+    let href = action.href;
+    if (action.actionId === "open_access") {
+      href = `/therapist/access?learner=${encodeURIComponent(p.learnerId ?? "")}&grant=${encodeURIComponent(p.grantId ?? "")}`;
+    } else if (action.actionId === "open_session") {
+      href = `/therapist/sessions?learner=${encodeURIComponent(p.learnerId ?? "")}&session=${encodeURIComponent(p.sessionId ?? "")}`;
+    } else if (action.actionId === "write_note") {
+      href = `/therapist/notes?learner=${encodeURIComponent(p.learnerId ?? "")}&session=${encodeURIComponent(p.sessionId ?? "")}`;
+    } else if (action.actionId === "open_goal") {
+      href = `/therapist/goals?learner=${encodeURIComponent(p.learnerId ?? "")}&goal=${encodeURIComponent(p.goalId ?? "")}`;
+    }
     navigate(action.native.screen, {
       intent: navIntent({
-        canonicalPath: action.href,
+        canonicalPath: href,
         role: "therapist",
         screen: action.native.screen,
         params: action.native.params,

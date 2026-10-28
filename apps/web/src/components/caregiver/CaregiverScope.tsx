@@ -172,7 +172,16 @@ export function CaregiverScopeProvider({ children }: { children: React.ReactNode
         setInvitingParentName(active?.grantedBy ?? null);
         setStatus("ready");
       })
-      .catch(() => !cancelled && setStatus("error"));
+      .catch(() => {
+        // A failed grant check fails CLOSED (doc 08): the snapshot stays empty,
+        // so every permission-gated surface renders its withheld panel rather
+        // than a retry wall that hints the content might exist. The backend
+        // refuses the reads regardless; `reload` still re-runs the check.
+        if (cancelled) return;
+        setEffective({ grants: [] });
+        setInvitingParentName(null);
+        setStatus("ready");
+      });
     return () => {
       cancelled = true;
     };

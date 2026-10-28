@@ -19,9 +19,74 @@ import {
   breakInEffect,
   firstSchoolDayAfter,
   plusDaysIso,
+  classroomTimezone,
+  todayInTimezone,
   type EffectiveBreak,
   type EffectiveCalendar,
 } from "../effective-calendar.js";
+
+function classroomDb(calendars: Array<Record<string, unknown>>, counts: Array<{ calendarId: string; n: number }>) {
+  const responses = [[{ schoolId: "school" }], [{ districtId: "district" }], calendars, counts];
+  const query = () => {
+    const rows = responses.shift();
+    const chain = {
+      from: () => chain,
+      where: () => chain,
+      innerJoin: () => chain,
+      orderBy: () => chain,
+      groupBy: () => chain,
+      then: (resolve: (value: unknown) => unknown) => Promise.resolve(rows).then(resolve),
+    };
+    return chain;
+  };
+  return { select: query, selectDistinct: query };
+}
+
+describe("classroom publication uses the governing school-local date", () => {
+  const classroom = {
+    id: "class-calendar", scopeType: "CLASSROOM", scopeId: "class",
+    timezone: "America/Chicago", createdAt: "2026-10-01",
+  };
+  const school = {
+    id: "school-calendar", scopeType: "SCHOOL", scopeId: "school",
+    timezone: "Asia/Tokyo", createdAt: "2026-09-01",
+  };
+
+  it("keeps an evening publication on the classroom's day after UTC midnight", async () => {
+    const zone = await classroomTimezone(classroomDb([classroom, school], [
+      { calendarId: classroom.id, n: 1 }, { calendarId: school.id, n: 1 },
+    ]), "tenant", "class");
+    expect(zone).toBe("America/Chicago");
+    expect(todayInTimezone(zone, new Date("2026-10-28T03:23:00Z"))).toBe("2026-10-27");
+  });
+
+  it("inherits the school's terms and timezone when the class has only breaks", async () => {
+    const zone = await classroomTimezone(classroomDb([classroom, school], [
+      { calendarId: school.id, n: 1 },
+    ]), "tenant", "class");
+    expect(zone).toBe("Asia/Tokyo");
+    expect(todayInTimezone(zone, new Date("2026-10-27T18:00:00Z"))).toBe("2026-10-28");
+  });
+
+  it("does not revive an older classroom term calendar after a term-less replacement", async () => {
+    const old = { ...classroom, id: "old-class-calendar", createdAt: "2026-08-01" };
+    const zone = await classroomTimezone(classroomDb([classroom, old, school], [
+      { calendarId: old.id, n: 1 }, { calendarId: school.id, n: 1 },
+    ]), "tenant", "class");
+    expect(zone).toBe("Asia/Tokyo");
+  });
+
+  it("uses the most specific timezone without terms, and Chicago without calendars", async () => {
+    expect(await classroomTimezone(classroomDb([classroom, school], []), "tenant", "class"))
+      .toBe("America/Chicago");
+    expect(await classroomTimezone(classroomDb([], []), "tenant", "class")).toBe("America/Chicago");
+  });
+
+  it("retains the local day through a daylight-saving transition", () => {
+    expect(todayInTimezone("America/Chicago", new Date("2026-11-01T04:30:00Z"))).toBe("2026-10-31");
+    expect(todayInTimezone("America/Chicago", new Date("2026-11-01T07:30:00Z"))).toBe("2026-11-01");
+  });
+});
 
 const DISTRICT_CAL = "cal-district";
 const FAMILY_CAL = "cal-family";

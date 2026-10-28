@@ -541,6 +541,7 @@
           "status": {
             "enum": [
               "pass",
+              "warn",
               "fail"
             ]
           },

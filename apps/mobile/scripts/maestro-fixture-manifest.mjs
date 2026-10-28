@@ -33,7 +33,7 @@
  *   android  → drops nothing today (kept explicit for future ios-only tags)
  */
 import { readdirSync, readFileSync } from "node:fs";
-import { join, dirname, resolve, relative } from "node:path";
+import { join, basename, dirname, resolve, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -105,6 +105,17 @@ function onPlatform(tags, platform) {
   if (tags.some((t) => DEVICE_OWNER_EXCLUDED.has(t))) return false;
   if (platform === "ios") return !tags.some((t) => IOS_EXCLUDED.has(t));
   return true; // android runs everything else today
+}
+
+/**
+ * MAESTRO_* fixtures ONE flow reads (its own YAML plus every helper it
+ * runFlows). The shard-scoped steps derive their fixture requirements from
+ * this — an invite lease or a credential binding keyed on a flow FILENAME
+ * drifts the moment a second flow starts reading the same fixture.
+ * @param {string} flowFile flow file name, e.g. "push-deeplink-open.yaml"
+ */
+export function flowVars(flowFile) {
+  return [...varsOf(join(FLOWS_DIR, basename(flowFile)))].sort();
 }
 
 export function manifest({ suite = "full", platform = "android", flowNames } = {}) {

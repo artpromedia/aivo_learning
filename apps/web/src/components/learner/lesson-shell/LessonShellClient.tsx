@@ -27,6 +27,7 @@ import {
   type LearnerPresentationMode,
 } from "@/components/home/contract";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
+import { getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
@@ -68,6 +69,7 @@ import { ClassroomLearnerBanner } from "@/components/learning-experience/Classro
 import { TalkBar } from "./TalkBar";
 import { TutorPromptBubble } from "./TutorPromptBubble";
 import { WhyLessonPanel } from "./WhyLessonPanel";
+import { goalObjectiveRole } from "./WhyLessonChip";
 import { WhyThisChip } from "./WhyThisChip";
 import { FOCUS_RING, highContrastIdentity, PRIMARY_CTA_STYLE, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorInk, tutorOrFallback } from "./identity";
 import { ExplainerCard } from "./explainer/ExplainerCard";
@@ -159,6 +161,10 @@ export interface LessonShellClientProps {
   entrySource?: "teacher_assigned" | "homework_upload";
   assignmentId?: string;
   assignmentVersion?: number;
+  /** FX04: an open topic from "What do you want to learn?" — practice, never toward grade. */
+  openTopic?: string;
+  /** FX04: the intake's resolved graph skill (server re-validates). */
+  graphSkillId?: string;
   intakeId?: string;
   /**
    * D01 §1: mount the infrastructure diagnostic (session / attempt /
@@ -180,6 +186,8 @@ export function LessonShellClient({
   entrySource,
   assignmentId,
   assignmentVersion,
+  openTopic,
+  graphSkillId,
   intakeId,
   infrastructureDiagnostics = false,
   classroomLiveSessions = false,
@@ -190,7 +198,16 @@ export function LessonShellClient({
   const speech = useSpeech();
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
   // consent), the agent applier refuses capture-type surfaces without it.
-  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId });
+  // FX04: "being prepared" variant of no_lesson_for_grade, from BX03 readiness.
+  const [tutorPreparing, setTutorPreparing] = React.useState(false);
+  React.useEffect(() => {
+    let live = true;
+    void getTutorReadiness(learnerId).then((rows) => {
+      if (live) setTutorPreparing(rows.some((r) => r.tutorSlug === tutorSlug && r.readiness === "preparing"));
+    });
+    return () => { live = false; };
+  }, [tutorSlug, learnerId]);
+  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic });
 
   // AAC input (WS5): the learner's canonical accessibility prefs
   // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
@@ -640,6 +657,7 @@ export function LessonShellClient({
       <ShellStateRoot uiState={uiState}>
         <LessonStateScreen
           state={view.systemState}
+          preparing={tutorPreparing}
           tutor={view.tutor}
           tutorSlug={tutorSlug}
           learnerId={learnerId}
@@ -728,7 +746,13 @@ export function LessonShellClient({
     }
     return (
       <ShellStateRoot uiState={uiState}>
-        <CompleteOverlay summary={view.summary} tutor={tutor} syncState={view.syncState} />
+        <CompleteOverlay
+          summary={view.summary}
+          tutor={tutor}
+          syncState={view.syncState}
+          rewards={view.rewards}
+          probeLearnerId={(view.lessonGoal as { kind?: string } | null)?.kind === "probe" ? learnerId : null}
+        />
       </ShellStateRoot>
     );
   }
@@ -921,7 +945,12 @@ export function LessonShellClient({
             whyLessonPanel on → full descriptor panel; off/no descriptor →
             the legacy chip renders verbatim inside WhyLessonPanel. */}
         {view.sessionId && (
-          <WhyLessonPanel sessionId={view.sessionId} learnerId={learnerId} enabled={whyLessonPanel} />
+          <WhyLessonPanel
+            sessionId={view.sessionId}
+            learnerId={learnerId}
+            enabled={whyLessonPanel}
+            objectiveRole={goalObjectiveRole(view.lessonGoal)}
+          />
         )}
         {step.isCheck && step.noHintPenalty && (
           <span className="rounded-pill border border-amber-200 bg-amber-50 px-3 py-1 text-[10.5px] font-extrabold text-amber-700">
@@ -939,7 +968,12 @@ export function LessonShellClient({
 
       {/* WS8 E — today's goal in learner words; the warm-up chip is the only
           learner-visible trace of a prerequisite bridge. Server-provided. */}
-      <GoalCard goal={view.lessonGoal} tutor={tutor} largeText={largeText} />
+      <GoalCard
+        goal={view.lessonGoal}
+        tutor={tutor}
+        largeText={largeText}
+        curriculumSource={view.curriculumContext?.source ?? null}
+      />
       {view.lessonGoal?.goal && step.objectiveRole === "bridge" ? (
         <div
           data-testid="lesson-bridge-return"
@@ -983,9 +1017,7 @@ export function LessonShellClient({
             stageLabel={t(`stages.${step.stage}`)}
             largeText={largeText}
             autoRead={readAloudPermitted(step) && (!!rp?.readAloudAuto || !!step.presentation?.autoReadAloud)}
-            onReadAloud={() => {
-              if (readAloudPermitted(step)) readAloudWithSweep(readText);
-            }}
+            onReadAloud={readAloudPermitted(step) ? () => readAloudWithSweep(readText) : undefined}
             readingWord={readingWord}
           />
         </div>
@@ -1109,6 +1141,7 @@ export function LessonShellClient({
           <FeedbackBanner
             phase={view.phase}
             text={view.feedback}
+            workedTogether={view.workedTogether}
             responseInterpretation={responseInterpretation}
             onTryHint={() => void view.stuck()}
             supportNotice={supportOpen ? null : view.supportNotice}
@@ -1323,7 +1356,7 @@ export function LessonShellClient({
         hintsTotal={step.hintCount ?? 0}
         supportPending={view.supportPending}
         supportNotice={supportOpen ? view.supportNotice : null}
-        onReadAloud={() => readAloudWithSweep(readText)}
+        onReadAloud={readAloudPermitted(step) ? () => readAloudWithSweep(readText) : undefined}
         onAnotherWay={() => void view.anotherWay()}
         onHint={() => void view.stuck()}
         onAskTutor={() => {
@@ -1338,7 +1371,7 @@ export function LessonShellClient({
           setSupportOpen(false);
           setScratchOpen(true);
         }}
-        onRepeat={() => repeatStep()}
+        onRepeat={readAloudPermitted(step) ? () => repeatStep() : undefined}
         onAacInput={() => {
           // Stays IN the lesson: the sheet opens over the step instead of
           // navigating to settings and abandoning the work in progress. The

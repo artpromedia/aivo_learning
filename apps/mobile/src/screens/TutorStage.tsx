@@ -1,4 +1,5 @@
 import * as React from "react";
+import { getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
@@ -15,6 +16,7 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { rememberLessonRewards } from "@mobile/lib/lastLessonRewards";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { pendingAttemptStore } from "@mobile/lib/pendingAttemptStore";
 import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
@@ -42,6 +44,7 @@ import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSe
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
+import { goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
 import { PhoneLessonFrame } from "@mobile/components/PhoneLessonFrame";
@@ -132,6 +135,15 @@ function newClientEventId(): string {
  */
 export function TutorStage() {
   const { setScreen, currentUser, stageTutor, navigate } = useApp();
+  // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
+  const [tutorPreparing, setTutorPreparing] = React.useState(false);
+  React.useEffect(() => {
+    let live = true;
+    void getTutorReadiness(currentUser?.userId ?? null).then((rows) => {
+      if (live) setTutorPreparing(rows.some((r) => r.tutorSlug === stageTutor && r.readiness === "preparing"));
+    });
+    return () => { live = false; };
+  }, [stageTutor, currentUser?.userId]);
   // /learner/stage/[tutorId]?mode=homework (ADR 0021): the intent's mode is
   // consumed here, the SAME useLessonSession mode switch the web stage page
   // drives from its query string, so a homework-mode link opens homework mode.
@@ -568,7 +580,7 @@ export function TutorStage() {
           recorded. Renders nothing until the read answers, and never for
           Pre-Symbolic functioning, the chip gates itself (web parity). */}
       {session.sessionId && learnerId ? (
-        <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} />
+        <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} objectiveRole={goalObjectiveRole(session.lessonGoal)} />
       ) : null}
       {session.sessionId ? <CoLearningLearnerPanel sessionId={session.sessionId} /> : null}
     </View>
@@ -679,6 +691,7 @@ export function TutorStage() {
     body = (
       <SystemStateCard
         state={session.systemState as Exclude<typeof session.systemState, "ready" | "resume">}
+        preparing={tutorPreparing}
         tutorName={tutorName}
         context={session.stateContext}
         onRetry={() => session.start()}
@@ -801,7 +814,7 @@ export function TutorStage() {
       </View>
     );
   } else if (session.status === "complete" && session.summary) {
-    body = <CompleteCard summary={session.summary} onDone={() => setScreen("complete")} />;
+    body = <CompleteCard summary={session.summary} rewards={session.rewards} onDone={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }} />;
   } else if (session.onBreak) {
     body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} />;
   } else if (session.step && session.lesson && session.tutor) {
@@ -905,7 +918,7 @@ export function TutorStage() {
           text={stepPrompt}
           largeText={Boolean(session.renderProfile?.largeText)}
           autoRead={readAloudPermitted(step) && (Boolean(session.renderProfile?.readAloudAuto) || Boolean(step.presentation?.autoReadAloud))}
-          onReadAloud={readCurrentAloud}
+          onReadAloud={readAloudPermitted(step) ? readCurrentAloud : undefined}
         />
       ) : null;
     // Tutor domain tasks (D02/D03 + comprehension-language): same panel and
@@ -957,6 +970,7 @@ export function TutorStage() {
         onStuck={session.stuck}
         explainerSlot={explainerSlot}
         lessonGoal={session.lessonGoal}
+        curriculumSource={session.curriculumContext?.source ?? null}
         promptInCard={!promptCard}
         online={!offline}
         hostVerdict={session.lastAnswer}
@@ -1000,6 +1014,7 @@ export function TutorStage() {
         <FeedbackBanner
           phase={session.phase}
           feedback={session.feedback}
+          workedTogether={session.workedTogether}
           revealedHints={session.revealedHints}
           anotherWayText={session.anotherWayText}
           encouragement={session.encouragement}
@@ -1168,7 +1183,7 @@ export function TutorStage() {
         supportPending={session.supportPending}
         supportNotice={session.supportNotice}
         onClose={() => setSupportOpen(false)}
-        onReadAloud={readCurrentAloud}
+        onReadAloud={session.step && readAloudPermitted(session.step) ? readCurrentAloud : undefined}
         onAnotherWay={() => void session.anotherWay()}
         onHint={() => void session.stuck()}
         onScratchpad={() => {
@@ -1185,7 +1200,7 @@ export function TutorStage() {
           setSupportOpen(false);
           void session.startBreak();
         }}
-        onRepeat={repeatStep}
+        onRepeat={session.step && readAloudPermitted(session.step) ? repeatStep : undefined}
         onAacInput={() => {
           // D1: stays IN the lesson. The response-method sheet opens over
           // the step instead of deep-linking to the Settings screen and

@@ -187,6 +187,15 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params?.sessionId", "useLearnerApiId("],
   },
   {
+    // FX02 path map: a tutor link opens THAT tutor's band trail (BX04 levels).
+    component: "Path",
+    consumes: ["tutorId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params?.tutorId", "getLearnerLevels("],
+  },
+  {
     // Parent read-only classwork mirror (ADR 0044) — learner-scoped read.
     component: "ParentClasswork",
     consumes: ["learnerId"],

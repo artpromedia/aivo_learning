@@ -15,6 +15,7 @@
  * so the route is testable without a database; the production wiring uses the
  * identity-svc `db` decorator.
  */
+import { SupportAccessError } from "../lib/durable-impersonation.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { signJWT, verifyJWT, type JWTPayload } from "@aivo/security";
 import {
@@ -96,8 +97,6 @@ export interface StartBody {
 }
 
 function clientIp(req: FastifyRequest): string | null {
-  const fwd = req.headers["x-forwarded-for"];
-  if (typeof fwd === "string") return fwd.split(",")[0].trim();
   return req.ip ?? null;
 }
 
@@ -110,7 +109,7 @@ async function readActor(req: FastifyRequest): Promise<JWTPayload | null> {
   const auth = req.headers["authorization"];
   if (typeof auth !== "string" || !auth.startsWith("Bearer ")) return null;
   try {
-    return await verifyJWT<JWTPayload>(auth.slice(7));
+    return await verifyJWT<JWTPayload>(auth.slice(7), { impersonationRequest: { method: req.method, path: req.url.split("?")[0], service: "identity-svc" } });
   } catch {
     return null;
   }
@@ -129,6 +128,10 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
   app.post<{ Body: StartBody }>("/api/impersonation/start", async (req, reply) => {
     const actorClaims = await readActor(req);
     if (!actorClaims) return reply.code(401).send({ error: "Authentication required" });
+
+    if ([process.env.NODE_ENV, process.env.ENV].some(v => v === "production" || v === "staging") && !store.durable) {
+      return reply.code(503).send({ error: "impersonation_unavailable", retryable: false });
+    }
 
     // No transitive impersonation: an impersonation token can never start a
     // new impersonation.
@@ -156,6 +159,12 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
       return reply.code(400).send({ error: "subject_user_id and reason are required" });
     }
 
+    if (store.durable && !platformImpersonator) return reply.code(403).send({error:"platform_support_capability_required"});
+    if (store.durable && body.allow_writes) return reply.code(403).send({error:"support_read_only"});
+    const operationKey = req.headers["idempotency-key"];
+    if (store.durable && (typeof operationKey !== "string" || !/^[A-Za-z0-9_.:-]{16,128}$/.test(operationKey))) return reply.code(428).send({error:"idempotency_key_required"});
+    if (store.durable && (!actorClaims.sid || body.reason.trim().length < 3 || body.reason.length > 1000)) return reply.code(400).send({error:"invalid_support_context"});
+
     // Step-up MFA gate.
     const stepUpError = await verifyStepUp(req);
     if (stepUpError) {
@@ -167,7 +176,7 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
 
     const actor: Actor = {
       userId: actorClaims.sub,
-      role: actorRole as AdminRole,
+      role: (platformImpersonator ? "platform_admin" : actorRole) as AdminRole,
       tenantId: actorClaims.tenantId,
       districtId: (actorClaims as unknown as Record<string, unknown>).districtId as
         | string
@@ -215,7 +224,8 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     const startedAt = new Date(now()).toISOString();
     const endsAt = new Date(now() + ttl * 1000).toISOString();
 
-    const session: ImpersonationSession = store.create({
+    let session: ImpersonationSession;
+    try { session = await store.create({
       actorId: actor.userId,
       subjectId: subject.userId,
       tenantId: subject.tenantId,
@@ -223,28 +233,43 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
       endsAt,
       endedAt: null,
       reason: body.reason,
-      allowWrites: !!body.allow_writes,
+      allowWrites: store.durable ? false : !!body.allow_writes,
       consentBasis: consentResult.basis,
       ip: clientIp(req),
       ua: userAgent(req),
       justificationTicketId: body.justification_ticket_id ?? null,
-    });
+      consentId: consent.consentRecordId,
+      actorAuthSessionId: actorClaims.sid,
+      ttlSeconds: ttl,
+      operationKey: typeof operationKey === "string" ? operationKey : undefined,
+    }); } catch (error) {
+      if (error instanceof SupportAccessError) return reply.code(error.statusCode).send({error:error.code});
+      req.log.error({event:"support_start_unavailable"},"Support start failed");
+      return reply.code(503).send({error:"support_start_unavailable"});
+    }
 
     const claims = buildImpersonationClaims({
       actorId: actor.userId,
       subject,
       reason: body.reason,
       ttlSeconds: ttl,
-      allowWrites: !!body.allow_writes,
+      allowWrites: session.allowWrites,
       sessionId: session.id,
       subjectEmail: (subject as unknown as Record<string, unknown>).email as string | undefined,
       subjectAvailableRoles: subject.role ? [subject.role] : undefined,
       now: now(),
     });
 
-    const token = await signJWT(claims as unknown as JWTPayload, `${ttl}s`);
+    const remaining = Math.floor((new Date(session.endsAt).getTime() - now()) / 1000);
+    if (store.durable) {
+      claims.role = String(claims.role).toUpperCase() as any;
+      (claims as any).availableRoles = [claims.role];
+      (claims as any).sid = session.actorAuthSessionId;
+      claims.imp_exp = Math.floor(new Date(session.endsAt).getTime() / 1000);
+    }
+    const token = await signJWT(claims as unknown as JWTPayload, `${Math.max(1, remaining)}s`);
 
-    await deps.audit({
+    if (!store.durable) await deps.audit({
       action: "auth.impersonation.start",
       actorId: actor.userId,
       subjectId: subject.userId,
@@ -261,8 +286,8 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
       session: {
         id: session.id,
         subjectId: subject.userId,
-        endsAt,
-        allowWrites: !!body.allow_writes,
+        endsAt: session.endsAt,
+        allowWrites: session.allowWrites,
         consentBasis: consentResult.basis,
       },
     });
@@ -280,7 +305,11 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
         : ((req.body as { session_id?: string } | undefined)?.session_id ?? undefined);
     if (!sessionId) return reply.code(400).send({ error: "No active impersonation session" });
 
-    const session = store.end(sessionId, new Date(now()).toISOString());
+    const existing = await store.get(sessionId);
+    if (!existing) return reply.code(404).send({ error: "Session not found" });
+    const actorId = claims.imp === true ? claims.act : claims.sub;
+    if (!actorId || existing.actorId !== actorId) return reply.code(404).send({ error: "Session not found" });
+    const session = await store.end(sessionId, new Date(now()).toISOString());
     if (!session) return reply.code(404).send({ error: "Session not found" });
 
     await deps.audit({
@@ -320,11 +349,11 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
       const reason = String((req.body as { reason?: string } | undefined)?.reason ?? "").trim();
       if (reason.length < 3) return reply.code(400).send({ error: "reason_required" });
 
-      const session = store.get(req.params.id);
+      const session = await store.get(req.params.id);
       if (!session) return reply.code(404).send({ error: "Session not found" });
       if (session.endedAt) return { ended: true, sessionId: session.id, alreadyEnded: true };
 
-      const ended = store.end(session.id, new Date(now()).toISOString());
+      const ended = await store.end(session.id, new Date(now()).toISOString());
       if (!ended) return reply.code(404).send({ error: "Session not found" });
 
       await deps.audit({
@@ -344,7 +373,7 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     const claims = await readActor(req);
     if (!claims) return reply.code(401).send({ error: "Authentication required" });
     const actorId = claims.imp === true ? (claims.act ?? "") : claims.sub;
-    const active = store.activeForActor(actorId, now());
+    const active = await store.activeForActor(actorId, now());
     return { active: active ?? null };
   });
 
@@ -357,12 +386,12 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
       // only their own history.
       const platformReviewer = hasPlatformCapability(claims, "impersonation.start");
       if (platformReviewer && req.query.adminId) {
-        return { sessions: store.historyForActor(req.query.adminId) };
+        return { sessions: await store.historyForActor(req.query.adminId) };
       }
       if (platformReviewer) {
-        return { sessions: store.all() };
+        return { sessions: await store.all() };
       }
-      return { sessions: store.historyForActor(claims.sub) };
+      return { sessions: await store.historyForActor(claims.sub) };
     },
   );
 }

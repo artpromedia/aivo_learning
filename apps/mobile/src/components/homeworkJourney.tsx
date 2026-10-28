@@ -188,6 +188,7 @@ export function HintLadderCardNative({
       <View style={s.ladderHead}>
         <Text style={s.ladderHeader}>{t("header", { n: clamped, total })}</Text>
         <Text style={s.ladderName}>{t(`steps.${spec.key}.name`)}</Text>
+        <Text style={s.ladderName} testID="homework-hint-does">{t(`does.${spec.kind}`)}</Text>
       </View>
 
       {spec.kind === "reread" ? (
@@ -216,7 +217,8 @@ export function HintLadderCardNative({
 
       {spec.kind === "scaffold" ? (
         <View>
-          <Text style={s.ladderLead}>{t(`steps.${spec.key}.lead`)}</Text>
+          {/* A parallel problem, never this one: named as such (FX09). */}
+          <Text style={s.ladderLead} testID="homework-hint-parallel">{t("parallelLead")}</Text>
           {/* The assignment's REAL scaffolding line — never invented here. */}
           <Text style={s.ladderScaffold}>{scaffolding}</Text>
         </View>
@@ -276,6 +278,7 @@ export function HomeworkChatSheet({
   hitTarget,
 }: HomeworkChatSheetProps) {
   const t = useTranslations("homeworkHelper.chatPanel");
+  const tl = useTranslations("homeworkHelper.ladder");
   const ts = useTranslations("homeworkHelper.session");
   const tc = useTranslations("common");
   const scrollRef = React.useRef<ScrollView | null>(null);
@@ -328,6 +331,15 @@ export function HomeworkChatSheet({
                   <Text style={s.messageContext} testID="homework-chat-message-context">
                     {t("about", { n: m.problemNumber })}
                   </Text>
+                ) : null}
+                {m.role === "assistant" && m.answerWithheld ? (
+                  <View style={s.withheldCard} testID="homework-chat-answer-withheld" accessibilityRole="text">
+                    <Text style={s.withheldTitle}>{t("withheldTitle")}</Text>
+                    <Text style={s.withheldBody}>{t("withheldBody")}</Text>
+                  </View>
+                ) : null}
+                {m.role === "assistant" && m.rung ? (
+                  <Text style={s.messageContext} testID="homework-chat-rung">{tl(`does.${m.rung}`)}</Text>
                 ) : null}
                 <Text style={[s.bubbleText, m.role === "user" ? { color: "#FFFFFF" } : { color: C.warmInk }]}>
                   {m.content}
@@ -587,6 +599,9 @@ const s = StyleSheet.create({
   phaseSegment: { height: 7, borderRadius: RADIUS.pill },
   phaseLabel: { fontSize: 11, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
 
+  withheldCard: { marginBottom: 6, borderRadius: 12, borderWidth: 1.5, borderColor: C.warnBorder, backgroundColor: "#FFFFFF", paddingHorizontal: 10, paddingVertical: 8 },
+  withheldTitle: { fontSize: 12, fontWeight: "800", color: C.warnInkDeep, fontFamily: FONT.body },
+  withheldBody: { fontSize: 11.5, fontWeight: "600", color: C.warnInkDeep, fontFamily: FONT.body },
   ladderCard: {
     backgroundColor: C.warnWashCream,
     borderWidth: 1.5,

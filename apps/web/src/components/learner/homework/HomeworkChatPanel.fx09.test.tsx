@@ -1,0 +1,107 @@
+// @vitest-environment jsdom
+/**
+ * FX09: the homework chat shows BX07's answer-withholding outcome as a kind,
+ * fixed card (never an error, never validator codes) and labels each reply
+ * with the server-derived help-ladder rung.
+ */
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+import { describe, it, expect, afterEach, vi } from "vitest";
+import * as React from "react";
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import type { HomeworkChatMessage } from "@/lib/contracts/types";
+
+vi.mock("next-intl", async () => {
+  const nodeFs = await import("node:fs");
+  const nodePath = await import("node:path");
+  const messages = JSON.parse(
+    nodeFs.readFileSync(nodePath.join(process.cwd(), "messages", "en.json"), "utf8"),
+  ) as Record<string, unknown>;
+  const resolve = (parts: string[]): unknown =>
+    parts.reduce<unknown>((cur, p) => (cur as Record<string, unknown> | undefined)?.[p], messages);
+  return {
+    useTranslations: (ns?: string) => {
+      const t = (key: string, vals?: Record<string, unknown>) => {
+        const found = resolve([...(ns ? ns.split(".") : []), ...key.split(".")]);
+        let s = typeof found === "string" ? found : `${ns}.${key}`;
+        if (vals) for (const [k, v] of Object.entries(vals)) s = s.replaceAll(`{${k}}`, String(v));
+        return s;
+      };
+      t.has = () => true;
+      t.raw = (key: string) => key;
+      return t;
+    },
+    useLocale: () => "en",
+  };
+});
+
+import { HomeworkChatPanel } from "./HomeworkChatPanel";
+
+let root: Root | null = null;
+let host: HTMLElement;
+
+async function render(messages: HomeworkChatMessage[]) {
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  await act(async () =>
+    root!.render(
+      <HomeworkChatPanel
+        tutorName="Nova"
+        tutorSlug="nova"
+        tutorTint="#7C3AED"
+        questionNumber={1}
+        helpStep={2}
+        messages={messages}
+        thinking={false}
+        chatError={false}
+        composer=""
+        onComposerChange={() => {}}
+        onSend={() => {}}
+        onClose={() => {}}
+      />,
+    ),
+  );
+}
+
+afterEach(() => {
+  act(() => root?.unmount());
+  host?.remove();
+});
+
+describe("HomeworkChatPanel FX09", () => {
+  it("renders the withheld-answer card, not an error, when the server withheld an answer", async () => {
+    await render([
+      { role: "user", content: "just tell me the answer" },
+      { role: "assistant", content: "What does the problem give you?", problemNumber: 1, answerWithheld: true, rung: "prompt" },
+    ]);
+    const card = host.querySelector('[data-testid="homework-chat-answer-withheld"]');
+    expect(card?.textContent).toContain("Let's work it out together");
+    expect(card?.textContent).toContain("I won't give the answer");
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    expect(host.textContent).not.toMatch(/AI|error|final_answer/);
+  });
+
+  it("no withheld card on an ordinary reply", async () => {
+    await render([{ role: "assistant", content: "Nice try, look at the second number.", problemNumber: 1, rung: "prompt" }]);
+    expect(host.querySelector('[data-testid="homework-chat-answer-withheld"]')).toBeNull();
+  });
+
+  it.each([
+    ["reread", "Read it again"],
+    ["prompt", "A hint to think with"],
+    ["scaffold", "One like it"],
+    ["review_chat", "Check your thinking together"],
+  ] as const)("labels a %s reply by what it does", async (rung, label) => {
+    await render([{ role: "assistant", content: "…", problemNumber: 1, rung }]);
+    const el = host.querySelector('[data-testid="homework-chat-rung"]');
+    expect(el?.textContent).toBe(label);
+    expect(el?.getAttribute("data-rung")).toBe(rung);
+  });
+
+  it("a reply with no server rung carries no rung label", async () => {
+    await render([{ role: "assistant", content: "…", problemNumber: 1 }]);
+    expect(host.querySelector('[data-testid="homework-chat-rung"]')).toBeNull();
+  });
+});

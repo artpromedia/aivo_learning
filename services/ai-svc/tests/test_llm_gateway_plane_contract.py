@@ -26,6 +26,7 @@ except BaseException:
     stub.set_verbose = False
     sys.modules.setdefault("litellm", stub)
 
+from ai_svc.routing.errors import SelfHostedUnavailable
 from ai_svc.services import llm_gateway, self_hosted_route
 
 CASCADE_HEAD = llm_gateway.MODEL_PRIORITY[0]
@@ -217,7 +218,10 @@ async def test_chat_plane_payload_renders_system_first_with_bounds(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_list_shaped_user_prompt_skips_the_plane_and_serves_hosted(monkeypatch):
+async def test_list_shaped_user_prompt_is_refused_not_served_by_a_vendor(monkeypatch):
+    # The plane has no media contract, and there is no hosted vision cascade
+    # behind it any more (vendor media is unavailable by launch decision):
+    # a content-parts request refuses instead of leaving the platform.
     _enable_default(monkeypatch)
     hosted_calls: list[dict] = []
     _stub_hosted(monkeypatch, hosted_calls)
@@ -227,32 +231,31 @@ async def test_list_shaped_user_prompt_skips_the_plane_and_serves_hosted(monkeyp
         {"type": "text", "text": "what is in this picture?"},
         {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}},
     ]
-    result = await llm_gateway.generate_completion(
-        system_prompt="s", user_prompt=parts, tenant_id=None
-    )
+    with pytest.raises(SelfHostedUnavailable) as err:
+        await llm_gateway.generate_completion(system_prompt="s", user_prompt=parts, tenant_id=None)
 
     assert captured == []  # the plane never saw a media request it cannot carry
-    assert result["content"] == "hosted answer"
-    # The images reached the hosted call INTACT — skipped, not dropped.
-    assert hosted_calls[0]["messages"][1]["content"] == parts
+    assert hosted_calls == []  # and neither did a vendor
+    assert all(e["outcome"] in {"self_hosted_skipped_media", "skipped_self_hosted_unconfigured", "skipped_breaker"} for e in err.value.attempted)
 
 
 @pytest.mark.asyncio
-async def test_chat_with_content_parts_skips_the_plane(monkeypatch):
+async def test_chat_with_content_parts_is_refused_not_served_by_a_vendor(monkeypatch):
     _enable_default(monkeypatch)
     hosted_calls: list[dict] = []
     _stub_hosted(monkeypatch, hosted_calls)
     captured = _stub_plane(monkeypatch, PLANE_RESULT)
 
-    result, served = await llm_gateway.generate_chat_completion(
-        messages=[
-            {"role": "system", "content": "s"},
-            {"role": "user", "content": [{"type": "text", "text": "see image"}]},
-        ],
-        tenant_id=None,
-    )
+    with pytest.raises(SelfHostedUnavailable):
+        await llm_gateway.generate_chat_completion(
+            messages=[
+                {"role": "system", "content": "s"},
+                {"role": "user", "content": [{"type": "text", "text": "see image"}]},
+            ],
+            tenant_id=None,
+        )
     assert captured == []
-    assert served == CASCADE_HEAD and result["content"] == "hosted answer"
+    assert hosted_calls == []
 
 
 # ── F01: trafficDataClass declaration ─────────────────────────────────────
