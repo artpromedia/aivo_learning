@@ -27,6 +27,26 @@ E2E fixtures** workflow (`workflow_dispatch` inputs `verb` + `platform`); the
 manifest uploads as artifact `journey-fixture-manifest-<run id>` and a
 no-secrets table lands in the step summary.
 
+### Preparing fixtures after staging migrations
+
+Successful migrations establish the schema, not the fixture data. Run the
+dispatch workflow with `verb=converge`, `import_bank=false` (when the approved
+bank is already installed), and `legacy_provision=false` to create the missing
+canonical learners, restore subject selection, and prepare content and fresh
+invitation leases. This mutates shared test fixtures; coordinate with active
+E2E runs and retain the workflow concurrency and fixture-lease guards.
+
+`MAESTRO_CARE_TEAM_INVITE_EMAIL` must reach the controller from the repository
+secret: it identifies the specific Beta fixture invitation, never arbitrary
+care-team members. The manual workflow forwards it just like the mobile lane.
+
+Do not use a full-contract `verify` as a substitute for convergence: write-only
+content fixtures, fresh notification rows, and per-suite invite tokens cannot
+be established by that verb. Those aliases fail explicitly rather than being
+created or counted as ready. Entry-check verification does read the ordinary
+adaptive-domains endpoint without resetting any existing session; a consumed
+check is reported as drift. Use `--only` for a read-only diagnostic subset.
+
 ### `--only <alias1,alias2,...>`
 
 Restricts the verb to a subset of aliases. Unselected aliases are **not

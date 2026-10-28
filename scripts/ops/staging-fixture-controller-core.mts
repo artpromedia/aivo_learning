@@ -3351,6 +3351,10 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     put("notification.destination_rows", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
   } else if (entries.get("session.completed_alpha")?.verification.status !== "verified") {
     put("notification.destination_rows", "reused", failedV("blocked: session.completed_alpha must verify before notification destinations"));
+  } else if (!mutating) {
+    put("notification.destination_rows", "reused", failedV(`fresh notification rows require a converge WRITE — verb=${verb} does not create them (run provision or converge)`));
+  } else if (!holdsResource("parent.notifications.read-state")) {
+    put("notification.destination_rows", "reused", failedV("blocked: parent.notifications.read-state exclusive lease is required to create notification rows"));
   } else if (!api.fixtures) {
     fixturesDark("notification.destination_rows");
   } else {
@@ -3994,11 +3998,13 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   // ── learner.alpha.entry_check — NO music entry-check session at lane start ──
   // A completed check hides the cadence offer forever and an abandoned open
   // session resumes instead of offering (run 39122462025), so the contract is
-  // "no session at all". Only the lane holding the entry-check lease may
-  // evaluate or re-arm it — every other lane leaves the state untouched.
+  // "no session at all". Verify observes without re-arming; a mutating lane
+  // must hold the entry-check lease before evaluating or repairing it.
   diagAlias("learner.alpha.entry_check");
-  if (!sel("learner.alpha.entry_check") || !holdsResource("learner.alpha.entry_check")) {
-    /* gated like billing.pro_upgrade_subject: lanes evaluate only what they select AND lease */
+  if (!sel("learner.alpha.entry_check")) {
+    /* excluded by --only */
+  } else if (verb !== "verify" && !holdsResource("learner.alpha.entry_check")) {
+    put("learner.alpha.entry_check", "reused", failedV("blocked: learner.alpha.entry_check exclusive lease is required to evaluate or re-arm this lane"));
   } else if (!session || !alphaId) {
     put("learner.alpha.entry_check", "reused", failedV("blocked: parent.primary session or learner.alpha unresolved"));
   } else if (!api.learning?.adaptiveDomains) {

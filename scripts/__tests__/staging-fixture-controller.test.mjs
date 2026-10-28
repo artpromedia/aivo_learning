@@ -2704,6 +2704,13 @@ test("the staging web workflow restores subjects left selected by a mobile lane"
   assert.deepEqual((await api.billing.subjects(session, alphaId)).selected, canonical);
 });
 
+test("the manual fixture workflow forwards the care-team invite secret to the controller", () => {
+  const workflow = readFileSync(path.resolve(HERE, "../../.github/workflows/provision-staging-e2e-fixtures.yml"), "utf8");
+  const controller = workflow.split("- name: Run the controller with the repo's own secrets")[1]?.split("\n        run:")[0];
+  assert.ok(controller, "the controller step has an explicit environment");
+  assert.match(controller, /MAESTRO_CARE_TEAM_INVITE_EMAIL: \$\{\{ secrets\.MAESTRO_CARE_TEAM_INVITE_EMAIL \}\}/);
+});
+
 test("the target-unselected postcondition is FALSIFIABLE: a selected configured subject fails the lane", async () => {
   // Regression: `target` was drawn from the unselected candidates, so
   // "target is unselected" was true by construction and could never catch the
@@ -3869,6 +3876,38 @@ async function entryCheckFixture({ entryCheck } = {}) {
   return { api, calls, state, env, alphaId };
 }
 
+test("verify observes entry-check readiness without acquiring a mutation lease or resetting sessions", async () => {
+  for (const status of [undefined, "completed", "offered"]) {
+    const { api, calls, state, env, alphaId } = await entryCheckFixture({ entryCheck: status });
+    const before = state.entryChecks.get(alphaId);
+    const result = await runController(...opts("verify", api, { env, only: ENTRY_CHECK_ONLY }));
+    const entry = entryOf(result.manifest, "learner.alpha.entry_check");
+    assert.equal(entry.verification.status, status ? "failed" : "verified");
+    assert.equal(pcOf(result, "entry-check.offerable").status, status ? "fail" : "pass");
+    assert.doesNotMatch(entry.verification.detail, /internal gap/);
+    assert.deepEqual(calls.entryCheckReset, []);
+    assert.deepEqual(state.entryChecks.get(alphaId), before);
+  }
+});
+
+test("a selected entry-check lane without its lease fails explicitly without reading or resetting", async () => {
+  const { api, calls, env } = await entryCheckFixture({ entryCheck: "completed" });
+  let reads = 0;
+  api.learning.adaptiveDomains = async () => {
+    reads += 1;
+    throw new Error("a non-holder must not evaluate a mutating lane");
+  };
+  const result = await runController(...opts("preflight", api, {
+    env, leaseStore: new InMemoryLeaseStore(), lane: "unleased-entry-check",
+    only: ENTRY_CHECK_ONLY, leaseResources: ["subjects:learner.alpha", "parent.billing"],
+  }));
+  const entry = entryOf(result.manifest, "learner.alpha.entry_check");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /exclusive lease is required/);
+  assert.equal(reads, 0);
+  assert.deepEqual(calls.entryCheckReset, []);
+});
+
 test("the entry-check holder resets a COMPLETED music session and re-verifies the offer is fresh", async () => {
   const { api, calls, state, env, alphaId } = await entryCheckFixture({ entryCheck: "completed" });
   const result = await runController(
@@ -4892,7 +4931,7 @@ test("caregiver.primary holder binding falls back to the ACCEPTED invitation, an
   assert.ok(unresolved.blockingFailures.length > 0, "an unresolvable holder blocks the run instead of passing on another holder's grant");
 });
 
-test("notification.destination_rows: the depth top-up runs only on mutating verbs", async () => {
+test("verify never calls fixture writes, including notification creation and depth top-up", async () => {
   const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
   await runController(...opts("provision", api, { env }));
@@ -4900,12 +4939,38 @@ test("notification.destination_rows: the depth top-up runs only on mutating verb
   // Shrink the inbox below the minimum so a regressed guard WOULD emit fillers.
   state.notifications.length = 3;
   calls.notification.length = 0;
+  const writes = [];
+  for (const name of Object.keys(api.fixtures)) {
+    if (name === "previewInvite") continue;
+    api.fixtures[name] = async () => {
+      writes.push(name);
+      throw new Error(`verify must not call ${name}`);
+    };
+  }
   const result = await runController(...opts("verify", api, { env }));
-  assert.equal(calls.notification.filter((n) => / filler \d+$/.test(n.title)).length, 0, "verify adds no filler rows even when the inbox is short");
-  assert.match(
-    entryOf(result.manifest, "notification.destination_rows").verification.detail,
-    /inbox depth not converged \(verb=verify is not a mutating verb\)/,
-  );
+  assert.deepEqual(writes, [], "verify attempts no fixture writes, even if errors would be caught");
+  assert.equal(calls.notification.length, 0);
+  assert.equal(state.notifications.length, 3, "the existing inbox is unchanged");
+  const entry = entryOf(result.manifest, "notification.destination_rows");
+  assert.equal(entry.verification.status, "failed", "verify cannot claim newly minted notification evidence");
+  assert.deepEqual(entry.resolvedIds, {});
+  assert.match(entry.verification.detail, /verb=verify does not create them \(run provision or converge\)/);
+});
+
+test("notification creation requires ownership of the notification mutation resource", async () => {
+  const { api, calls, state, env } = await convergedFixture();
+  calls.notification.length = 0;
+  const before = state.notifications.length;
+  const result = await runController(...opts("converge", api, {
+    env, leaseStore: new InMemoryLeaseStore(),
+    only: ["parent.primary", "learner.alpha", "session.completed_alpha", "notification.destination_rows"],
+    leaseResources: ["parent.roster"],
+  }));
+  const entry = entryOf(result.manifest, "notification.destination_rows");
+  assert.equal(entry.verification.status, "failed");
+  assert.match(entry.verification.detail, /parent\.notifications\.read-state exclusive lease is required/);
+  assert.equal(calls.notification.length, 0);
+  assert.equal(state.notifications.length, before);
 });
 
 test("notification.destination_rows: an unmeasurable inbox is reported and the two fresh rows are kept", async () => {
