@@ -80,5 +80,41 @@
       "radius": { "sm": 8, "md": 10, "lg": 16, "pill": 999 },
       "paceMultiplier": 0.8
     }
+  },
+  "tierThemesWarm": {
+    "EARLY": {
+      "colors": {
+        "bg": "#FFFEFA",
+        "surface": "#FAFBF7",
+        "surfaceAlt": "#F1F4EC",
+        "primary": "#7949C4",
+        "primarySoft": "#F0EAF8"
+      },
+      "mobile": {
+        "tabBar": "#FAFBF7",
+        "tabBarActive": "#7949C4",
+        "border": "#DEE3D9"
+      }
+    },
+    "MIDDLE": {
+      "colors": {
+        "primary": "#7949C4",
+        "primarySoft": "#F0EAF8"
+      }
+    },
+    "HIGH": {
+      "colors": {
+        "bg": "#FFFEFA",
+        "surface": "#FAFBF7",
+        "surfaceAlt": "#F1F4EC",
+        "primary": "#7949C4",
+        "primarySoft": "#F0EAF8"
+      },
+      "mobile": {
+        "tabBar": "#FAFBF7",
+        "tabBarActive": "#7949C4",
+        "border": "#DEE3D9"
+      }
+    }
   }
 }

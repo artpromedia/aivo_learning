@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { TIER_THEME_DATA } from "./generated/tier-themes.js";
+import { TIER_THEME_DATA, TIER_THEME_DATA_WARM } from "./generated/tier-themes.js";
 
 /**
  * Sprint B7 equivalence proof: the generated tier data must equal the
@@ -79,6 +79,58 @@ describe("tier-theme token consolidation equivalence", () => {
       expect(data.paceMultiplier).toBe(LEGACY_WEB[tier].paceMultiplier);
       expect(data.name).toBe(LEGACY_WEB[tier].name);
       expect(data.mobile).toEqual(LEGACY_MOBILE_EXTRAS[tier]);
+    });
+  }
+});
+
+describe("warm tier-theme variants", () => {
+  const warmColorOverrides = {
+    EARLY: {
+      bg: "#FFFEFA",
+      surface: "#FAFBF7",
+      surfaceAlt: "#F1F4EC",
+      primary: "#7949C4",
+      primarySoft: "#F0EAF8",
+    },
+    MIDDLE: {
+      primary: "#7949C4",
+      primarySoft: "#F0EAF8",
+    },
+    HIGH: {
+      bg: "#FFFEFA",
+      surface: "#FAFBF7",
+      surfaceAlt: "#F1F4EC",
+      primary: "#7949C4",
+      primarySoft: "#F0EAF8",
+    },
+  } as const;
+
+  const warmMobileOverrides = {
+    EARLY: { tabBar: "#FAFBF7", tabBarActive: "#7949C4", border: "#DEE3D9" },
+    MIDDLE: {},
+    HIGH: { tabBar: "#FAFBF7", tabBarActive: "#7949C4", border: "#DEE3D9" },
+  } as const;
+
+  for (const tier of ["EARLY", "MIDDLE", "HIGH"] as const) {
+    it(`${tier} warm data changes only approved color families`, () => {
+      const classic = TIER_THEME_DATA[tier];
+      const warm = TIER_THEME_DATA_WARM[tier];
+      expect(warm.id).toBe(classic.id);
+      expect(warm.name).toBe(classic.name);
+      expect(warm.tagline).toBe(classic.tagline);
+      expect(warm.nameKey).toBe(classic.nameKey);
+      expect(warm.taglineKey).toBe(classic.taglineKey);
+      expect(warm.radius).toEqual(classic.radius);
+      expect(warm.paceMultiplier).toBe(classic.paceMultiplier);
+      expect(Object.keys(warm.colors)).toEqual(Object.keys(classic.colors));
+      expect(Object.keys(warm.mobile)).toEqual(Object.keys(classic.mobile));
+      expect(warm.colors).toMatchObject(warmColorOverrides[tier]);
+      expect(warm.mobile).toEqual({ ...classic.mobile, ...warmMobileOverrides[tier] });
+      expect(warm.colors.accent).toBe(classic.colors.accent);
+      expect(warm.colors.text).toBe(classic.colors.text);
+      expect(warm.colors.textSoft).toBe(classic.colors.textSoft);
+      expect(warm.colors.sky).toBe(classic.colors.sky);
+      expect(warm.colors.warm).toBe(classic.colors.warm);
     });
   }
 });

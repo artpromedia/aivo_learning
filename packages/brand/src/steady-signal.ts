@@ -14,6 +14,8 @@ export interface SteadySignalSelection {
   role?: SteadySignalRole;
 }
 
+export type SteadySignalWarmSelection = SteadySignalSelection;
+
 const defaults = {
   appearance: "light",
   sensory: "standard",
@@ -21,6 +23,33 @@ const defaults = {
   communication: "supported-text",
   role: "learner",
 } as const satisfies Required<SteadySignalSelection>;
+
+export function resolveSteadySignalWarm(selection: SteadySignalWarmSelection = {}) {
+  const resolved = { ...defaults, ...selection };
+  const warmColors =
+    resolved.appearance === "light" ? STEADY_SIGNAL_DATA.workspaceThemes.warm.colors : {};
+  const foundation = {
+    ...STEADY_SIGNAL_DATA.foundation,
+    color: {
+      ...STEADY_SIGNAL_DATA.foundation.color,
+      ...warmColors,
+    },
+  };
+  return {
+    selection: resolved,
+    foundation,
+    colors: {
+      ...STEADY_SIGNAL_DATA.foundation.color,
+      ...STEADY_SIGNAL_DATA.modes.appearance[resolved.appearance],
+      ...STEADY_SIGNAL_DATA.modes.role[resolved.role],
+      ...warmColors,
+    },
+    sensory: STEADY_SIGNAL_DATA.modes.sensory[resolved.sensory],
+    age: STEADY_SIGNAL_DATA.modes.age[resolved.age],
+    communication: STEADY_SIGNAL_DATA.modes.communication[resolved.communication],
+    role: STEADY_SIGNAL_DATA.modes.role[resolved.role],
+  };
+}
 
 export function resolveSteadySignal(selection: SteadySignalSelection = {}) {
   const resolved = { ...defaults, ...selection };
@@ -51,6 +80,13 @@ export function getSteadySignalDataset(selection: SteadySignalSelection = {}) {
   } as const;
 }
 
+export function getSteadySignalWarmDataset(selection: SteadySignalWarmSelection = {}) {
+  return {
+    ...getSteadySignalDataset(selection),
+    "data-workspace-theme": "warm",
+  } as const;
+}
+
 export const STEADY_SIGNAL = {
   brandKey: "steady-signal",
   data: STEADY_SIGNAL_DATA,
@@ -59,4 +95,13 @@ export const STEADY_SIGNAL = {
   getDataset: getSteadySignalDataset,
 } as const;
 
+export const STEADY_SIGNAL_WARM = {
+  brandKey: "steady-signal",
+  data: STEADY_SIGNAL_DATA,
+  defaults,
+  resolve: resolveSteadySignalWarm,
+  getDataset: getSteadySignalWarmDataset,
+} as const;
+
 export const STEADY_SIGNAL_DEFAULT = resolveSteadySignal();
+export const STEADY_SIGNAL_WARM_DEFAULT = resolveSteadySignalWarm();
