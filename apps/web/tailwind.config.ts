@@ -6,7 +6,10 @@ const webVars = WEB_VARS as Record<string, string>;
 function withAlphaColors<T>(colors: T): T {
   if (typeof colors === "string") {
     const variable = /^var\((--[\w-]+)\)$/.exec(colors)?.[1];
-    if (!variable || !webVars[`${variable}-rgb`]) return colors as T;
+    if (!variable) return colors as T;
+    if (!webVars[`${variable}-rgb`]) {
+      throw new Error(`Missing generated RGB channel for runtime color ${variable}`);
+    }
     const alpha = webVars[`${variable}-alpha`];
     const expression =
       alpha && alpha !== "1"
@@ -254,7 +257,7 @@ const config: Config = {
           scrim: "var(--glass-scrim)",
         },
       }),
-      borderColor: {
+      borderColor: withAlphaColors({
         DEFAULT: "var(--border-default)",
         subtle: "var(--border-subtle)",
         default: "var(--border-default)",
@@ -262,7 +265,7 @@ const config: Config = {
         "glass-weak": "var(--glass-border-weak)",
         "glass-faint": "var(--glass-border-faint)",
         "glass-cta": "var(--glass-border-cta)",
-      },
+      }),
       fontFamily: {
         // Semantic names from the type decision record (03). `heading`/`body`/
         // `rounded` are the historical aliases and stay wired to the same vars.
