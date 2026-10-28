@@ -56,6 +56,8 @@ export interface PublishCurriculumVersionInput {
   tenantId: string | null;
   scopes: PublicationScope[];
   effectiveFrom: string;
+  /** Server-resolved school-local date for scheduling; omitted legacy callers retain UTC. */
+  calendarToday?: string;
   effectiveTo?: string | null;
   gradeLevel?: string | null;
   changeSummary?: string | null;
@@ -166,6 +168,9 @@ export async function publishCurriculumVersion(
   }
   if (!ISO_DATE.test(input.effectiveFrom)) {
     return fail("invalid_effective_window", "effectiveFrom must be YYYY-MM-DD");
+  }
+  if (input.calendarToday !== undefined && !ISO_DATE.test(input.calendarToday)) {
+    return fail("invalid_effective_window", "calendarToday must be YYYY-MM-DD");
   }
   const effectiveTo =
     typeof input.effectiveTo === "string" && ISO_DATE.test(input.effectiveTo)
@@ -282,7 +287,7 @@ export async function publishCurriculumVersion(
     }
 
     const now = new Date();
-    const today = todayIsoUtc();
+    const today = input.calendarToday ?? todayIsoUtc();
     const scheduled = input.effectiveFrom > today;
 
     // ---- Supersede prior same-authority live assignments ------------------
