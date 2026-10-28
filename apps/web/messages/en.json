@@ -30,7 +30,9 @@
       "questionSource": "Questions shown below are the persisted questions for this submission.",
       "savedRefreshFailed": "Saved, but the refresh failed. Retry to check the saved review's current state.",
       "refreshRequired": "The record version changed. Review the refreshed record, then retry explicitly.",
-      "response": "Learner response"
+      "response": "Learner response",
+      "accessDenied": "You don't have access to this submission",
+      "backToQueue": "Back to review queue"
     },
     "iepInput": {
       "expired": "This request expired.",
@@ -39,7 +41,9 @@
       "savedNotComplete": "Your input was saved, but we couldn’t mark this request complete yet. It stays in your tasks.",
       "title": "Provide IEP input",
       "checkStatus": "Check status",
-      "withdrawn": "This request was withdrawn."
+      "withdrawn": "This request was withdrawn.",
+      "accessDenied": "You don't have access to this request",
+      "backToTherapist": "Back to therapist home"
     },
     "teacherAccess": {
       "body": "Teacher access is unavailable for learner {learner}, grant {grant}.",
@@ -72,7 +76,8 @@
       "saveAndExit": "Save & exit",
       "backToDashboard": "Back to dashboard",
       "prev": "Previous",
-      "close": "Close"
+      "close": "Close",
+      "retrying": "Retrying…"
     },
     "states": {
       "loading": "Loading…",
@@ -6725,7 +6730,8 @@
         "hybrid_school_subject": "From your school program",
         "hybrid_home_subject": "From your home learning plan",
         "independent": "Chosen from your learning goals"
-      }
+      },
+      "classPlan": "Your class is working on {unit}, this lesson helps you with it! 🎯"
     },
     "focus": {
       "chip": {
@@ -8006,7 +8012,8 @@
         "snapshot": {
           "title": "Review your class snapshot",
           "why": "No urgent items right now — see how your class is doing and who might need you next.",
-          "cta": "See students"
+          "cta": "See students",
+          "incompleteTitle": "Some items couldn't load"
         }
       },
       "inbox": {
@@ -9096,7 +9103,7 @@
       "title": "Sessions",
       "subtitle": "Upcoming and recent learning sessions for {learner}.",
       "empty": "No sessions scheduled",
-      "errorTitle": "We couldn’t load sessions"
+      "errorTitle": "Couldn't load sessions"
     },
     "reports": {
       "title": "Reports",
@@ -9185,7 +9192,7 @@
       },
       "primarySession": {
         "cta": "See sessions",
-        "title": "{name} has a session coming up"
+        "title": "Upcoming session with {name}"
       },
       "primaryUpdate": {
         "title": "Something new from {name} today",

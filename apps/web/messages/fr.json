@@ -32,7 +32,9 @@
       "questionSource": "Les questions affichées sont celles enregistrées pour cette remise.",
       "savedRefreshFailed": "Enregistré, mais l’actualisation a échoué. Réessayez pour vérifier l’état actuel de la correction enregistrée.",
       "refreshRequired": "La version de l’enregistrement a changé. Vérifiez la version actualisée, puis réessayez explicitement.",
-      "response": "Réponse de l’élève"
+      "response": "Réponse de l’élève",
+      "accessDenied": "Vous n’avez pas accès à cette soumission",
+      "backToQueue": "Retour à la file de révision"
     },
     "iepInput": {
       "expired": "Cette demande a expiré.",
@@ -41,7 +43,9 @@
       "savedNotComplete": "Votre contribution a été enregistrée, mais nous n’avons pas encore pu terminer cette demande. Elle reste dans vos tâches.",
       "title": "Contribuer au PEI",
       "checkStatus": "Vérifier l’état",
-      "withdrawn": "Cette demande a été retirée."
+      "withdrawn": "Cette demande a été retirée.",
+      "accessDenied": "Vous n’avez pas accès à cette demande",
+      "backToTherapist": "Retour à la page du thérapeute"
     },
     "teacherAccess": {
       "body": "L’accès enseignant est indisponible pour l’élève {learner}, autorisation {grant}.",
@@ -74,7 +78,8 @@
       "saveAndExit": "Enregistrer et quitter",
       "backToDashboard": "Retour au tableau de bord",
       "prev": "Précédent",
-      "close": "Fermer"
+      "close": "Fermer",
+      "retrying": "Nouvelle tentative…"
     },
     "states": {
       "loading": "Chargement…",
@@ -3298,7 +3303,8 @@
         "hybrid_school_subject": "De ton programme scolaire",
         "hybrid_home_subject": "De ton plan d'apprentissage à la maison",
         "independent": "Choisi parmi tes objectifs d'apprentissage"
-      }
+      },
+      "classPlan": "Ta classe travaille sur {unit} — cette leçon t’y aide ! 🎯"
     },
     "waiting": {
       "title": "Un adulte prépare ton aventure d'apprentissage !",
@@ -7692,7 +7698,8 @@
         "snapshot": {
           "title": "Consulter l’aperçu de votre classe",
           "why": "Rien d’urgent pour le moment — voyez comment va votre classe et qui pourrait avoir besoin de vous.",
-          "cta": "Voir les élèves"
+          "cta": "Voir les élèves",
+          "incompleteTitle": "Certains éléments n’ont pas pu être chargés"
         }
       },
       "inbox": {
@@ -22151,7 +22158,10 @@
       "decline": "Refuser",
       "acceptError": "Impossible d’accepter cette invitation. Vérifiez que vous êtes connecté avec l’adresse e-mail invitée et qu’elle est vérifiée.",
       "invitationsLoadError": "Impossible de charger vos invitations — actualisez la page pour réessayer.",
-      "invitedOn": "Invité le {date}"
+      "invitedOn": "Invité le {date}",
+      "recordEnded": "Cette autorisation d’accès a pris fin.",
+      "recordUnavailable": "Cette autorisation d’accès est indisponible ou n’est plus active.",
+      "reviewAccess": "Vérifier l’accès"
     },
     "accessBody": "{inviter} partage la progression et les messages de {learner} avec vous. Le compte et la facturation restent gérés par le parent.",
     "accessRevokedBody": "{inviter} a mis fin à votre accès aidant. Contactez-le si vous avez besoin d’être réinvité.",
@@ -22231,7 +22241,7 @@
       },
       "primarySession": {
         "cta": "Voir les séances",
-        "title": "{name} a une séance à venir"
+        "title": "Prochaine séance avec {name}"
       },
       "primaryUpdate": {
         "title": "Du nouveau du côté de {name} aujourd’hui",

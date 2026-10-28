@@ -32,7 +32,9 @@
       "questionSource": "以下の問題は、この提出物に保存された問題です。",
       "savedRefreshFailed": "保存されましたが、更新に失敗しました。再試行して、保存された採点の現在の状態を確認してください。",
       "refreshRequired": "記録のバージョンが変更されました。更新された記録を確認してから、明示的に再試行してください。",
-      "response": "学習者の回答"
+      "response": "学習者の回答",
+      "accessDenied": "この提出物にアクセスする権限がありません",
+      "backToQueue": "レビューキューに戻る"
     },
     "iepInput": {
       "expired": "このリクエストは期限切れです。",
@@ -41,7 +43,9 @@
       "savedNotComplete": "入力は保存されましたが、このリクエストをまだ完了できませんでした。タスクに残っています。",
       "title": "IEPへの意見を入力",
       "checkStatus": "ステータスを確認",
-      "withdrawn": "このリクエストは取り下げられました。"
+      "withdrawn": "このリクエストは取り下げられました。",
+      "accessDenied": "このリクエストにアクセスする権限がありません",
+      "backToTherapist": "セラピストのホームに戻る"
     },
     "teacherAccess": {
       "body": "学習者 {learner}、権限 {grant} の教師アクセスを利用できません。",
@@ -74,7 +78,8 @@
       "saveAndExit": "保存して終了",
       "backToDashboard": "ダッシュボードに戻る",
       "prev": "前へ",
-      "close": "閉じる"
+      "close": "閉じる",
+      "retrying": "再試行中…"
     },
     "states": {
       "loading": "読み込み中…",
@@ -3298,7 +3303,8 @@
         "hybrid_school_subject": "学校のプログラムから",
         "hybrid_home_subject": "おうちの学習プランから",
         "independent": "きみの学習ゴールから選ばれました"
-      }
+      },
+      "classPlan": "きみのクラスは今{unit}に取り組んでいるよ——このレッスンがその力になるよ！🎯"
     },
     "waiting": {
       "title": "おとなの人が、きみの学びのぼうけんを準備しているよ！",
@@ -7692,7 +7698,8 @@
         "snapshot": {
           "title": "クラスの概況を確認する",
           "why": "急ぎの用件はありません — クラスの様子と、次にサポートが必要な児童生徒を見てみましょう。",
-          "cta": "児童生徒を見る"
+          "cta": "児童生徒を見る",
+          "incompleteTitle": "一部の項目を読み込めませんでした"
         }
       },
       "inbox": {
@@ -22151,7 +22158,10 @@
       "decline": "辞退",
       "acceptError": "この招待を承認できませんでした。招待されたメールアドレスでサインインしており、そのアドレスが確認済みであることをご確認ください。",
       "invitationsLoadError": "招待を読み込めませんでした。ページを更新してもう一度お試しください。",
-      "invitedOn": "{date} に招待"
+      "invitedOn": "{date} に招待",
+      "recordEnded": "このアクセス許可は終了しました。",
+      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
+      "reviewAccess": "アクセスを確認"
     },
     "accessBody": "{inviter}があなたと{learner}の進捗とメッセージを共有しています。アカウントと請求は保護者が管理します。",
     "accessRevokedBody": "{inviter}があなたの養育者アクセスを終了しました。再招待が必要な場合は、本人に連絡してください。",
@@ -22231,7 +22241,7 @@
       },
       "primarySession": {
         "cta": "セッションを見る",
-        "title": "{name}さんのセッションが近づいています"
+        "title": "{name}さんとの次のセッション"
       },
       "primaryUpdate": {
         "title": "今日、{name}さんに新しい動きがあります",

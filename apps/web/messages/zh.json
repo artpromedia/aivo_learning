@@ -32,7 +32,9 @@
       "questionSource": "下方显示的是此提交中保存的题目。",
       "savedRefreshFailed": "已保存，但刷新失败。请重试以查看已保存评分的当前状态。",
       "refreshRequired": "记录版本已更改。请检查更新后的记录，然后明确重试。",
-      "response": "学习者回答"
+      "response": "学习者回答",
+      "accessDenied": "您无权访问此提交",
+      "backToQueue": "返回审核队列"
     },
     "iepInput": {
       "expired": "此请求已过期。",
@@ -41,7 +43,9 @@
       "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
       "title": "提供 IEP 意见",
       "checkStatus": "检查状态",
-      "withdrawn": "此请求已撤回。"
+      "withdrawn": "此请求已撤回。",
+      "accessDenied": "您无权访问此请求",
+      "backToTherapist": "返回治疗师主页"
     },
     "teacherAccess": {
       "body": "学习者 {learner} 的教师访问权限不可用，授权项 {grant}。",
@@ -74,7 +78,8 @@
       "saveAndExit": "保存并退出",
       "backToDashboard": "返回仪表板",
       "prev": "上一页",
-      "close": "关闭"
+      "close": "关闭",
+      "retrying": "正在重试…"
     },
     "states": {
       "loading": "加载中…",
@@ -3298,7 +3303,8 @@
         "hybrid_school_subject": "来自你的学校课程",
         "hybrid_home_subject": "来自你的家庭学习计划",
         "independent": "根据你的学习目标选择"
-      }
+      },
+      "classPlan": "你们班正在学习{unit}——这节课能帮你跟上！🎯"
     },
     "waiting": {
       "title": "大人们正在为你准备学习探险哦！",
@@ -7692,7 +7698,8 @@
         "snapshot": {
           "title": "查看班级概览",
           "why": "目前没有紧急事项——看看班级近况，以及接下来谁可能需要您。",
-          "cta": "查看学生"
+          "cta": "查看学生",
+          "incompleteTitle": "部分项目无法加载"
         }
       },
       "inbox": {
@@ -22151,7 +22158,10 @@
       "decline": "拒绝",
       "acceptError": "无法接受此邀请。请确认您使用受邀邮箱登录，且该邮箱已通过验证。",
       "invitationsLoadError": "无法加载您的邀请——请刷新页面重试。",
-      "invitedOn": "{date} 邀请"
+      "invitedOn": "{date} 邀请",
+      "recordEnded": "此访问授权已结束。",
+      "recordUnavailable": "此访问授权不可用或已不再有效。",
+      "reviewAccess": "查看访问权限"
     },
     "accessBody": "{inviter} 与您分享 {learner} 的进度和消息。账户和账单仍由家长负责。",
     "accessRevokedBody": "{inviter} 已结束您的照护者访问权限。如需重新被邀请，请与对方联系。",
@@ -22231,7 +22241,7 @@
       },
       "primarySession": {
         "cta": "查看会谈",
-        "title": "{name} 即将有一节课程"
+        "title": "与{name}的下一次会谈"
       },
       "primaryUpdate": {
         "title": "{name} 今天有新动态",
