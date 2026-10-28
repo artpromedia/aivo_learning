@@ -19,7 +19,10 @@ const webVars = WEB_VARS as Record<string, string>;
 function withAlphaColors<T>(colors: T): T {
   if (typeof colors === "string") {
     const variable = /^var\((--[\w-]+)\)$/.exec(colors)?.[1];
-    if (!variable || !webVars[`${variable}-rgb`]) return colors as T;
+    if (!variable) return colors as T;
+    if (!webVars[`${variable}-rgb`]) {
+      throw new Error(`Missing generated RGB channel for runtime color ${variable}`);
+    }
     const alpha = webVars[`${variable}-alpha`];
     const expression =
       alpha && alpha !== "1"
