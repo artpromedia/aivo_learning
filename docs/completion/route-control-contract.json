@@ -5,7 +5,7 @@
     "perApp": {
       "web": {
         "routes": 364,
-        "apis": 276,
+        "apis": 277,
         "controls": 719
       },
       "platform-admin": {
@@ -26,7 +26,7 @@
     },
     "repo": {
       "routes": 456,
-      "apis": 301,
+      "apis": 302,
       "screens": 106,
       "controls": 1659
     }
@@ -8884,6 +8884,12 @@
         },
         {
           "route": "/api/public/locale-options",
+          "methods": [
+            "GET"
+          ]
+        },
+        {
+          "route": "/api/public/workspace-theme",
           "methods": [
             "GET"
           ]
