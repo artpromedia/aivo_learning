@@ -160,6 +160,73 @@ describe("web ↔ native parity", () => {
     expect(NATIVE_TOKENS.roleBadge.caregiver.color).toBe(WEB_VARS["--role-caregiver"]);
   });
 
+  it("keeps protected semantic web variables identical in warm and classic", () => {
+    const protectedVariable = (name: string) =>
+      /^--(?:role|journey|status|session|tutor|dataviz|data-viz|danger|env|perm|permission|audit)-/.test(name) ||
+      /^--aivo-(?:success|danger|warning|info)-/.test(name) ||
+      /^--admin-(?:env|perm|permission|audit|danger|freshness|status|role|chart)-/.test(name) ||
+      /^--(?:workspace|admin-workspace)-series-/.test(name);
+    const variables = Array.from(rootBody.matchAll(/^\s*(--[a-z0-9-]+):/gim), (match) => match[1])
+      .filter(protectedVariable);
+
+    expect(variables.length).toBeGreaterThan(0);
+    for (const name of variables) {
+      expect(warmVariable(name), name).toBe(WEB_VARS[name]);
+    }
+  });
+
+  it("keeps protected native role, tutor, journey, status, and data-series colors aligned", () => {
+    const toKebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+    for (const [id, value] of Object.entries(NATIVE_TOKENS.tutorColor)) {
+      expect(warmVariable(`--tutor-${id}`), `tutor ${id}`).toBe(value);
+    }
+    for (const [key, value] of Object.entries(NATIVE_TOKENS.journey)) {
+      expect(warmVariable(`--journey-${toKebab(key)}`), `journey ${key}`).toBe(value);
+    }
+
+    const rolePairs: Array<[keyof typeof NATIVE_TOKENS.roleBadge, string]> = [
+      ["learner", "learner"],
+      ["parent", "parent"],
+      ["teacher", "teacher"],
+      ["therapist", "therapist"],
+      ["caregiver", "caregiver"],
+      ["platform_admin", "parent"],
+      ["district_admin", "parent"],
+      ["school_admin", "parent"],
+      ["sped_lead", "parent"],
+    ];
+    for (const [nativeRole, webRole] of rolePairs) {
+      const badge = NATIVE_TOKENS.roleBadge[nativeRole];
+      expect(warmVariable(`--role-${webRole}`), `${nativeRole} role color`).toBe(badge.color);
+      expect(warmVariable(`--role-${webRole}-wash`), `${nativeRole} role wash`).toBe(badge.bg);
+    }
+
+    const avatarVars: Record<string, string> = {
+      learner: "--role-learner-avatar-bg",
+      parent: "--aivo-success",
+      teacher: "--role-teacher",
+      caregiver: "--role-caregiver-accent",
+      therapist: "--role-therapist",
+    };
+    for (const [role, variable] of Object.entries(avatarVars)) {
+      expect(warmVariable(variable), `${role} avatar`).toBe(NATIVE_TOKENS.roleAvatarBg[role]);
+    }
+
+    expect(NATIVE_TOKENS.workspaceWarm.seriesPrimary).toBe(NATIVE_TOKENS.workspace.seriesPrimary);
+    expect(NATIVE_TOKENS.workspaceWarm.seriesSecondary).toBe(NATIVE_TOKENS.workspace.seriesSecondary);
+    const classicColors = NATIVE_TOKENS.color as Record<string, string>;
+    const warmColors = NATIVE_TOKENS.colorWarm as Record<string, string>;
+    const protectedNativeColorKeys = Object.keys(classicColors).filter((key) =>
+      /^(?:teal|tealDot|tealWash|amber|blue|blueWash|pink|green|success|danger|warn|info|session|state|calm|focusScope)/.test(
+        key,
+      ),
+    );
+    expect(protectedNativeColorKeys.length).toBeGreaterThan(0);
+    for (const key of protectedNativeColorKeys) {
+      expect(warmColors[key] ?? classicColors[key], `native semantic color ${key}`).toBe(classicColors[key]);
+    }
+  });
+
   it("mirrors warm workspace tokens across web and native", () => {
     const warm = NATIVE_TOKENS.workspaceWarm;
     expect(warm.canvas).toBe("#FFFEFA");
@@ -169,8 +236,8 @@ describe("web ↔ native parity", () => {
     expect(warm.pillActive).toBe("#E7EDDF");
     expect(warm.pillActiveFg).toBe("#203E36");
     expect(warm.pillHover).toBe("#F1F4EC");
-    expect(warm.seriesPrimary).toBe("#7949C4");
-    expect(warm.seriesSecondary).toBe("#5E7857");
+    expect(warm.seriesPrimary).toBe("#7C3AED");
+    expect(warm.seriesSecondary).toBe("#DB2777");
     expect(warm.radiusPanel).toBe(22);
     expect(warm.radiusCard).toBe(16);
     expect(warm.radiusRow).toBe(12);
@@ -207,9 +274,7 @@ describe("web ↔ native parity", () => {
     expect(warmVariable("--brand-400")).toBe(NATIVE_TOKENS.colorWarm.primaryLight);
     expect(warmVariable("--brand-600")).toBe(NATIVE_TOKENS.colorWarm.primary);
     expect(warmVariable("--brand-wash")).toBe(NATIVE_TOKENS.colorWarm.primaryWash);
-    expect(warmVariable("--journey-ink")).toBe(warmVariable("--fg-1"));
-    expect(css).toContain("--journey-ink: var(--workspace-warm-fg-1);");
-    expect(css).toContain("--journey-ink-rgb: var(--workspace-warm-fg-1-rgb);");
+    expect(warmVariable("--journey-ink")).toBe(WEB_VARS["--journey-ink"]);
     expect(warmVariable("--slate-500")).toBe(NATIVE_TOKENS.colorWarm.muted);
     expect(warmVariable("--slate-500")).toBe(NATIVE_TOKENS.colorWarm.muted2);
     expect(warmVariable("--marketing-footer-surface")).toBe("#FAFBF7");
