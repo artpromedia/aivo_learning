@@ -22,7 +22,7 @@ import { tokenCache as clerkTokenCache } from "@clerk/expo/token-cache";
 import { clerkEnabled, clerkPublishableKey, pushSignInLinkHint } from "@mobile/authProvider";
 import { ClerkSessionBridge } from "@mobile/components/ClerkBridge";
 import { ACTIVE_WORKSPACE_THEME, C } from "@mobile/theme";
-import { planThemeSync } from "@mobile/workspaceTheme";
+import { syncWorkspaceTheme } from "@mobile/workspaceThemeSync";
 import { AppProvider, useApp } from "@mobile/AppContext";
 import { takePendingLink, takePendingInviteToken } from "@mobile/pendingLink";
 import { emitNavEvent } from "@mobile/navTelemetry";
@@ -954,27 +954,13 @@ function MaybeClerkProvider({ children }: { children: React.ReactNode }) {
 export default function App() {
   React.useEffect(() => {
     let mounted = true;
-    const syncWorkspaceTheme = async () => {
-      try {
-        const response = await fetch(apiUrl("/api/public/workspace-theme"));
-        if (!response.ok) return;
-        const payload: unknown = await response.json();
-        if (
-          !payload ||
-          typeof payload !== "object" ||
-          !("version" in payload) ||
-          payload.version !== 1 ||
-          !("theme" in payload)
-        ) {
-          return;
-        }
-        const { store } = planThemeSync(ACTIVE_WORKSPACE_THEME, payload.theme);
-        if (mounted && store) await SecureStore.setItemAsync("aivo.workspaceTheme", store);
-      } catch {
-        return;
-      }
-    };
-    void syncWorkspaceTheme();
+    void syncWorkspaceTheme({
+      activeTheme: ACTIVE_WORKSPACE_THEME,
+      apiUrl,
+      fetcher: (url) => fetch(url),
+      storeTheme: (theme) => SecureStore.setItemAsync("aivo.workspaceTheme", theme),
+      isMounted: () => mounted,
+    });
     return () => {
       mounted = false;
     };
