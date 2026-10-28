@@ -67,6 +67,22 @@ Its scratch evidence directory is temporary, not a durable operator workspace.
 Missing credentials or runtime inputs still fail explicitly; HOLD is not GPU,
 provider-access, or model-qualification evidence.
 
+To verify the configured RunPod key against the provider, separately opt into
+the read-only API check:
+
+```bash
+gh workflow run model-runtime-qualification.yml --ref <reviewed-ref> \
+  -f runpod_access_preflight=true
+```
+
+This step uses the existing REST v2 client to list Pods and read the existing
+snapshot volume `zwm555gmyp`. It never creates, starts, stops, or deletes a
+resource and never invokes a model. The `runpod-access-preflight` artifact
+contains only allowlisted statuses, a Pod count, and the expected volume ID;
+raw provider records and error bodies are not published. `READ_ACCESS_VERIFIED`
+proves only these two read permissions, not resource-creation authority, volume
+contents, available GPUs, signed release approval, or GPU qualification.
+
 An existing key must be imported from its custodian, never regenerated under the
 same version. Verify the historical V2 key against signed records before copying
 it from another store. `AIVO_MODEL_PROGRAM_URL` and `AIVO_EVAL_GATEWAY_URL` are

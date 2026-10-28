@@ -83,6 +83,11 @@ on:
         type: boolean
         required: false
         default: false
+      runpod_access_preflight:
+        description: "Verify RunPod Pod-list and existing snapshot-volume read access only. No resource mutations, inference or paid activation."
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -448,6 +453,35 @@ jobs:
             ${{ runner.temp }}/credential-signing-identity.json
             ${{ runner.temp }}/authenticated-qualification-run-package.json
             ${{ runner.temp }}/authenticated-qualification-run-package.md
+
+  runpod-access-preflight:
+    name: RunPod read-only API access preflight
+    if: github.event_name == 'workflow_dispatch' && inputs.runpod_access_preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11"
+      - name: Verify provider read access without resource mutations
+        env:
+          AIVO_RUNPOD_API_KEY: ${{ secrets.AIVO_RUNPOD_API_KEY }}
+        run: |
+          python infra/runpod/scripts/access_preflight.py \
+            --volume-id zwm555gmyp \
+            --out "$RUNNER_TEMP/runpod-access-preflight.json"
+      - name: Preserve allowlisted access report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runpod-access-preflight
+          path: ${{ runner.temp }}/runpod-access-preflight.json
+          if-no-files-found: error
 
   runpod-gpu-qualification-preflight:
     name: RunPod/GPU preflight (BLOCKED_REAL_ENV when unavailable)
