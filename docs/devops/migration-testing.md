@@ -11,6 +11,42 @@ missing, failing, or *unexercised* down migration is a red PR.
 
 ## The migration systems under test
 
+### Legacy staging district-column compatibility
+
+The staging database can retain `learners.district_id uuid` with a foreign
+key to `school_districts(id)`, despite the already-recorded `0001` contract
+being `varchar(100)`. The journal classifier does not detect this type drift.
+Migration `0349` then fails with `uuid = character varying`; retrying the
+unchanged migration or marking it applied does not repair the database.
+
+The explicitly authorized, one-time
+[`repair-staging-learner-district.sql`](../../packages/db/scripts/repair-staging-learner-district.sql)
+restores that existing contract, not a new migration. It refuses every database
+except `aivo_staging`, acquires the normal migration advisory lock and an
+exclusive learner-table lock, and requires all district IDs to be NULL and the
+exact known legacy foreign key. It removes only that FK and changes the column
+to `varchar(100)` in one transaction. Other learner data, foreign keys and
+migration journal entries are untouched. Unexpected types, populated district
+associations or different constraints require separate investigation, not a
+force option. An already-compatible column is a no-op.
+
+Use only with verified staging connection credentials, PostgreSQL error-stop
+enabled, and an operator audit recording the SQL hash, before/after catalog
+state, learner counts and journal head. Never print connection credentials.
+After the repair, dispatch `migrations.yml` with `environment=staging` and
+`action=migrate`; require its post-migration verification to pass before
+claiming schema readiness. Production is not supported by this repair.
+
+Its real-PostgreSQL regression tests cover data/journal preservation,
+idempotency, refusal of populated associations or unexpected schema, advisory
+lock contention, wrong-database refusal, and transactional rollback:
+
+```sh
+node --test packages/db/scripts/__tests__/repair-staging-learner-district.test.mjs
+```
+
+### Versioned migration chains
+
 | System | Forward | Down | Runner |
 | --- | --- | --- | --- |
 | packages/db drizzle journal | `packages/db/drizzle/<tag>.sql` (+ `meta/_journal.json`) | `packages/db/drizzle/down/<tag>.down.sql` | forward: drizzle migrator (`db:migrate`); rollback: `packages/db/src/migrate-down.ts` (the production runner) |
