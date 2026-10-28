@@ -190,7 +190,7 @@ jobs:
   # android-e2e, ios-e2e and the verdict all consume THESE outputs.
   plan:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: read
     outputs:
