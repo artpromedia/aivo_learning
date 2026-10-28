@@ -278,12 +278,16 @@ export function catalogerExclusionsFromSelection(selection) {
     .map((s) => s.slice(1));
 }
 
-/** grype JSON → {tool, version, dbBuilt, at, counts, ignored}; refuses to invent. */
+/** grype JSON → scanner configuration and observations; refuses to invent. */
 export function summarizeGrype(scanJson) {
   const d = scanJson?.descriptor ?? {};
   const dbBuilt = d.db?.built ?? d.db?.status?.built ?? null;
   if (typeof dbBuilt !== "string" || Number.isNaN(parseInstant(dbBuilt))) {
     throw new Error("scan-db-built-unknown: grype output carries no descriptor.db.built — refusing to invent scan freshness");
+  }
+  const failOn = d.configuration?.["fail-on-severity"];
+  if (!SEVERITIES.includes(failOn)) {
+    throw new Error("scan-fail-on-unknown: grype output carries no recognized descriptor.configuration.fail-on-severity");
   }
   const counts = Object.fromEntries(SEVERITIES.map((s) => [s, 0]));
   let unknown = 0;
@@ -296,6 +300,7 @@ export function summarizeGrype(scanJson) {
     tool: typeof d.name === "string" ? d.name : "grype",
     version: typeof d.version === "string" ? d.version : null,
     dbBuilt,
+    failOn,
     at: typeof d.timestamp === "string" ? d.timestamp : null,
     counts,
     unknownSeverity: unknown,
@@ -340,7 +345,7 @@ export function emitEvidence(opts) {
       digest: sha256File(opts.scan),
       dbBuilt: scan.dbBuilt,
       at: scan.at,
-      failOn: "critical",
+      failOn: scan.failOn,
       counts: scan.counts,
       unknownSeverity: scan.unknownSeverity,
       ignored: scan.ignored,
@@ -627,11 +632,11 @@ export function runSelfTest({ now = "2026-09-22T00:00:00Z" } = {}) {
         lane: "inference", image: "ghcr.io/example/inference", imageDigest: H("a"), sourceCommit: "a".repeat(40),
         baseImage: "vllm/vllm-openai", baseTag: "v0.29.0", baseDigest: H("c"), platform: "linux/amd64", dockerfile: "docker/Dockerfile.x",
         sbom: w("sbom.json", { bomFormat: "CycloneDX", components: [{}, {}] }), syftVersion: "1.51.1", catalogerSelection: "-binary,-model",
-        scan: w("scan.json", { descriptor: { name: "grype", version: "0.118.0", timestamp: "2026-09-20T06:30:00Z", db: { built: "2026-09-20T06:00:00Z" } }, matches: [{ vulnerability: { severity: "High" } }, { vulnerability: { severity: "Low" } }], ignoredMatches: [{}] }),
+        scan: w("scan.json", { descriptor: { name: "grype", version: "0.118.0", configuration: { "fail-on-severity": "high" }, timestamp: "2026-09-20T06:30:00Z", db: { built: "2026-09-20T06:00:00Z" } }, matches: [{ vulnerability: { severity: "High" } }, { vulnerability: { severity: "Low" } }], ignoredMatches: [{}] }),
         provenance: w("prov.json", { buildType: "x" }), floor: w("floor.json", { status: "PASS", vllm: "0.29.0", torch: "2.13.0+cu130", installed: { peft: "0.20.0" } }),
         signatureIdentity: "https://github.com/example/repo/", oidcIssuer: "https://token.actions.githubusercontent.com", builtAt: "2026-09-20T07:00:00Z",
       });
-      const okDoc = validateEvidence(doc).length === 0 && doc.scan.counts.high === 1 && doc.scan.counts.low === 1 && doc.scan.ignored === 1 && doc.runtimeVersions.peft === "0.20.0" && doc.sbom.catalogerExclusions.join() === "binary,model" && doc.sbom.digest === sha256File(path.join(dir, "sbom.json"));
+      const okDoc = validateEvidence(doc).length === 0 && doc.scan.failOn === "high" && doc.scan.counts.high === 1 && doc.scan.counts.low === 1 && doc.scan.ignored === 1 && doc.runtimeVersions.peft === "0.20.0" && doc.sbom.catalogerExclusions.join() === "binary,model" && doc.sbom.digest === sha256File(path.join(dir, "sbom.json"));
       detail.push(`${okDoc ? "ok  " : "MISS"} emit → validate round trip`);
       if (!okDoc) problems.push("emit round trip produced an unexpected document");
       let refused = false;
