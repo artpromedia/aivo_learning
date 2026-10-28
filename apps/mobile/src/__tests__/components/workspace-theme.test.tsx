@@ -32,4 +32,13 @@ describe("mobile workspace theme module-load selection", () => {
     expect(theme.WORKSPACE).toEqual(NATIVE_TOKENS.workspace);
     expect(theme.GRADIENT).toEqual(NATIVE_TOKENS.gradient.brand);
   });
+
+  it("creates opacity colors from the active palette", () => {
+    const warm = loadTheme(null);
+    expect(warm.colorWithAlpha(warm.C.primary, 0.75)).toBe("rgba(121, 73, 196, 0.75)");
+    expect(warm.colorWithAlpha(warm.C.primaryTint, 0.18)).toBe("rgba(155, 120, 214, 0.18)");
+
+    const classic = loadTheme("classic");
+    expect(classic.colorWithAlpha(classic.C.primary, 0.75)).toBe("rgba(124, 58, 237, 0.75)");
+  });
 });

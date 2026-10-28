@@ -61,7 +61,7 @@ import { nearestZone } from "@aivo/stage-engine/geometry";
 import { STAGE_THEME_KEYS, getThemePack } from "@aivo/stage-engine/theme-packs";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { useTranslations } from "@mobile/i18n";
-import { C } from "@mobile/theme";
+import { C, colorWithAlpha } from "@mobile/theme";
 
 export interface StageSceneNativeProps {
   step: ClientStep;
@@ -807,7 +807,7 @@ const n = StyleSheet.create({
   tenCell: { width: 24, height: 24, borderRadius: 5, borderWidth: 2, borderColor: C.slateBorder, backgroundColor: C.card },
   celebrate: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(11,16,38,.45)" },
   celebrateParts: { fontSize: 28, marginBottom: 6 },
-  celebrateBig: { color: C.white, fontSize: 64, fontWeight: "800", textShadowColor: "rgba(124,58,237,.75)", textShadowRadius: 24 },
+  celebrateBig: { color: C.white, fontSize: 64, fontWeight: "800", textShadowColor: colorWithAlpha(C.primary, 0.75), textShadowRadius: 24 },
   celebrateLine: { color: "rgba(255,255,255,.95)", fontSize: 17, fontWeight: "700", textAlign: "center", paddingHorizontal: 20, marginTop: 4 },
   instructionWrap: { alignItems: "center", justifyContent: "center", backgroundColor: "rgba(15,23,42,.5)", padding: 14 },
   instructionCard: { backgroundColor: "rgba(255,255,255,.97)", borderRadius: 20, padding: 18, maxWidth: 460, width: "94%" },

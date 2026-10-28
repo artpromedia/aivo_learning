@@ -31,6 +31,15 @@ export const ACTIVE_WORKSPACE_THEME = activeTheme;
 export const C = ACTIVE_WORKSPACE_THEME === "classic" ? T.color : T.colorWarm;
 export const WORKSPACE = ACTIVE_WORKSPACE_THEME === "classic" ? T.workspace : T.workspaceWarm;
 
+export function colorWithAlpha(color: string, alpha: number): string {
+  const match = /^#([\da-f]{6})$/i.exec(color);
+  if (!match) return color;
+  const value = match[1];
+  const channels = [0, 2, 4].map((offset) => Number.parseInt(value.slice(offset, offset + 2), 16));
+  const opacity = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1;
+  return `rgba(${channels[0]}, ${channels[1]}, ${channels[2]}, ${opacity})`;
+}
+
 /**
  * Artwork palette.
  *

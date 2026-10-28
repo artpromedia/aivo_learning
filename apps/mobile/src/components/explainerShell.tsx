@@ -25,7 +25,7 @@ import {
   type ExplainerScene,
   type ExplainerScript,
 } from "@aivo/lesson-media";
-import { C, EXPLAINER, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, colorWithAlpha, EXPLAINER, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { ScanTarget } from "@mobile/components/SwitchScan";
@@ -770,7 +770,7 @@ const s = StyleSheet.create({
   chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" },
   sceneChip: { borderWidth: 1, borderColor: EXPLAINER.controlOutline, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(255,255,255,0.05)" },
   sceneChipText: { color: EXPLAINER.accentText, fontSize: 13.5, fontWeight: "800" },
-  keywordChip: { backgroundColor: "rgba(167,139,250,0.18)", borderWidth: 1, borderColor: "rgba(167,139,250,0.45)", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
+  keywordChip: { backgroundColor: colorWithAlpha(C.primaryTint, 0.18), borderWidth: 1, borderColor: colorWithAlpha(C.primaryTint, 0.45), borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
   keywordChipText: { color: EXPLAINER.accentText, fontSize: 12.5, fontWeight: "800" },
   barsWrap: { width: "100%", maxWidth: 420, gap: 10 },
   barRow: { gap: 4 },
