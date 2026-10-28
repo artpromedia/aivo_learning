@@ -120,7 +120,7 @@ describe("warm tier-theme variants", () => {
       expect(warm.tagline).toBe(classic.tagline);
       expect(warm.nameKey).toBe(classic.nameKey);
       expect(warm.taglineKey).toBe(classic.taglineKey);
-      expect(warm.radius).toEqual(classic.radius);
+      expect(warm.radius).toMatchObject({ sm: 8, md: 10, lg: 12, pill: 999 });
       expect(warm.paceMultiplier).toBe(classic.paceMultiplier);
       expect(Object.keys(warm.colors)).toEqual(Object.keys(classic.colors));
       expect(Object.keys(warm.mobile)).toEqual(Object.keys(classic.mobile));

@@ -94,13 +94,15 @@
         "tabBar": "#FAFBF7",
         "tabBarActive": "#7949C4",
         "border": "#DEE3D9"
-      }
+      },
+      "radius": { "sm": 8, "md": 10, "lg": 12, "pill": 999 }
     },
     "MIDDLE": {
       "colors": {
         "primary": "#7949C4",
         "primarySoft": "#F0EAF8"
-      }
+      },
+      "radius": { "sm": 8, "md": 10, "lg": 12, "pill": 999 }
     },
     "HIGH": {
       "colors": {
@@ -114,7 +116,8 @@
         "tabBar": "#FAFBF7",
         "tabBarActive": "#7949C4",
         "border": "#DEE3D9"
-      }
+      },
+      "radius": { "sm": 8, "md": 10, "lg": 12, "pill": 999 }
     }
   }
 }

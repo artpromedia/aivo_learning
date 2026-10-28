@@ -488,7 +488,7 @@ const buildTierData = (overridesByTier = {}) =>
           taglineKey: def.taglineKey,
           colors: stripMeta({ ...def.colors, ...overrides.colors }),
           mobile: stripMeta({ ...def.mobile, ...overrides.mobile }),
-          radius: def.radius,
+          radius: { ...def.radius, ...overrides.radius },
           paceMultiplier: def.paceMultiplier,
         },
       ];
