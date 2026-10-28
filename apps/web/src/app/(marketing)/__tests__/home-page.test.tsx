@@ -6,7 +6,7 @@
  * whole async server-component tree to static HTML and asserts the composition
  * contract on the DOM:
  *   • exactly one h1, carrying the positioning line;
- *   • the seven content bands, in D01 order, each a <section data-testid>,
+ *   • the eight content bands, in D01 order, each a <section data-testid>,
  *     with the audience router directly after band 2;
  *   • no retired copy anywhere in the rendered text (first week / by Friday /
  *     wedge / one sitting);
@@ -178,6 +178,7 @@ const BANDS = [
   "home-band-example",
   "home-band-ongoing",
   "home-band-continuity",
+  "home-band-shop",
   "home-band-plans",
   "home-band-faq-trust",
 ] as const;
@@ -205,7 +206,7 @@ describe("homepage composition (rendered tree)", () => {
     expect(h1s[0].closest('[data-testid="home-band-hero"]')).not.toBeNull();
   });
 
-  it("renders the seven content bands as sections, in D01 order, with the audience router right after band 2", async () => {
+  it("renders the eight content bands as sections, in D01 order, with the audience router right after band 2", async () => {
     const doc = dom(await html(<HomePage />));
     const bands = [...doc.querySelectorAll('[data-testid^="home-band-"]')];
     expect(bands.map((el) => el.getAttribute("data-testid"))).toEqual([...BANDS]);
@@ -333,13 +334,13 @@ describe("homepage composition (rendered tree)", () => {
     expect(t).not.toContain("AIVO Pro");
     expect(degradedCol.querySelector('a[href="/families/pricing"]')).not.toBeNull();
     // The rest of the page is unaffected by a degraded catalog.
-    expect([...without.querySelectorAll('[data-testid^="home-band-"]')].length).toBe(7);
+    expect([...without.querySelectorAll('[data-testid^="home-band-"]')].length).toBe(8);
   });
 });
 
 describe("homepage renders in every shipped locale with a strict translator", () => {
   for (const loc of locales) {
-    it(`${loc}: every key the tree renders resolves, and the seven bands are present`, async () => {
+    it(`${loc}: every key the tree renders resolves, and the eight bands are present`, async () => {
       currentLocale = loc;
       const doc = dom(await html(<HomePage />));
       expect([...doc.querySelectorAll('[data-testid^="home-band-"]')].map((el) => el.getAttribute("data-testid"))).toEqual([...BANDS]);

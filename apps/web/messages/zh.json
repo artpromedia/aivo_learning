@@ -12517,6 +12517,14 @@
         },
         "implementationCta": "学校部署包含哪些工作",
         "homeschoolCta": "面向在家教育家庭的 Aivo"
+      },
+      "shop": {
+        "eyebrow": "AIVO 商店",
+        "title": "认识 AIVO Pad",
+        "body": "了解为 AIVO 引导式自适应学习设计的学习平板和配件。商店正在准备上线，目前尚未开放下单。",
+        "visitShop": "访问 AIVO 商店",
+        "learnPad": "了解 AIVO Pad",
+        "imageAlt": "三种配色的 AIVO Pad"
       }
     },
     "gtm": {

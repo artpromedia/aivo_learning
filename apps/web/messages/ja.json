@@ -12517,6 +12517,14 @@
         },
         "implementationCta": "学校での導入に伴うこと",
         "homeschoolCta": "ホームスクールのご家庭向けのAivo"
+      },
+      "shop": {
+        "eyebrow": "AIVO ショップ",
+        "title": "AIVO Padをご紹介",
+        "body": "AIVOのガイド付き・適応型学習のために設計された学習用タブレットとアクセサリーをご覧ください。ストアは公開準備中で、注文受付はまだ始まっていません。",
+        "visitShop": "AIVOショップを見る",
+        "learnPad": "AIVO Padについて知る",
+        "imageAlt": "3色のAIVO Pad"
       }
     },
     "gtm": {

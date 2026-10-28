@@ -7,7 +7,7 @@ import { flag } from "@/lib/marketing/flags";
 import { Eyebrow } from "../primitives/Editorial";
 
 /**
- * Band 6 of 7 — plans (D01 §1 "Homepage").
+ * Band 7 of 8 — plans (D01 §1 "Homepage").
  *
  * Three columns, one per commercial motion. The Families column leads: it is
  * the shared FamilyCommercialSummary bound to the ONE public family-pricing

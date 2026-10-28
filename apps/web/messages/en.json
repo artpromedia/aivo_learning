@@ -16821,6 +16821,14 @@
         },
         "implementationCta": "What a school rollout involves",
         "homeschoolCta": "Aivo for homeschool families"
+      },
+      "shop": {
+        "eyebrow": "AIVO Shop",
+        "title": "Meet AIVO Pad",
+        "body": "Meet a learning tablet and accessories designed for AIVO’s guided, adaptive learning. The shop is preparing for launch; orders are not open yet.",
+        "visitShop": "Visit the AIVO Shop",
+        "learnPad": "Learn about AIVO Pad",
+        "imageAlt": "AIVO Pad in three colorways"
       }
     },
     "gtm": {

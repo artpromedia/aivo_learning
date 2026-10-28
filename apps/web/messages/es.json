@@ -12517,6 +12517,14 @@
         },
         "implementationCta": "Qué implica una implementación escolar",
         "homeschoolCta": "Aivo para familias que educan en casa"
+      },
+      "shop": {
+        "eyebrow": "Tienda AIVO",
+        "title": "Conoce AIVO Pad",
+        "body": "Descubre una tablet educativa y accesorios diseñados para el aprendizaje guiado y adaptativo de AIVO. La tienda se prepara para su lanzamiento; todavía no se pueden hacer pedidos.",
+        "visitShop": "Visita la tienda AIVO",
+        "learnPad": "Más información sobre AIVO Pad",
+        "imageAlt": "AIVO Pad en tres colores"
       }
     },
     "gtm": {

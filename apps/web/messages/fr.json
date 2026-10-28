@@ -12517,6 +12517,14 @@
         },
         "implementationCta": "Ce qu'implique un déploiement scolaire",
         "homeschoolCta": "Aivo pour les familles en école à la maison"
+      },
+      "shop": {
+        "eyebrow": "Boutique AIVO",
+        "title": "Découvrez AIVO Pad",
+        "body": "Découvrez une tablette éducative et des accessoires conçus pour l’apprentissage guidé et adaptatif d’AIVO. La boutique prépare son lancement ; les commandes ne sont pas encore ouvertes.",
+        "visitShop": "Visiter la boutique AIVO",
+        "learnPad": "En savoir plus sur AIVO Pad",
+        "imageAlt": "AIVO Pad en trois coloris"
       }
     },
     "gtm": {

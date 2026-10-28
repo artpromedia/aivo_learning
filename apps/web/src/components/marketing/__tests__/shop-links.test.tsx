@@ -3,7 +3,11 @@ import * as React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 
 vi.mock("next-intl/server", () => ({
-  getTranslations: async () => (key: string) => (key === "items.shop" ? "Shop" : key),
+  getTranslations: async (namespace: string) => (key: string) => {
+    if (key === "items.shop") return "Shop";
+    if (namespace === "marketing.home.shop" && key === "imageAlt") return "AIVO Pad in three colorways";
+    return key;
+  },
 }));
 vi.mock("next/link", () => ({
   default: ({ href, children, ...props }: { href: string; children: React.ReactNode }) => <a href={href} {...props}>{children}</a>,
@@ -28,6 +32,8 @@ vi.mock("../app-download/labels", () => ({ appDownloadLabels: () => ({}) }));
 
 import { SiteFooter } from "../SiteFooter";
 import { SiteHeader } from "../nav/SiteHeader";
+import { ShopBandSection } from "../home/ShopBandSection";
+import { SHOP_URL } from "../nav/nav-model";
 
 describe("marketing shop links", () => {
   it("renders a regular Shop link in the server-rendered header", async () => {
@@ -40,5 +46,12 @@ describe("marketing shop links", () => {
     const html = renderToStaticMarkup(await SiteFooter());
     expect(html).toContain('<a href="https://shop.aivolearning.com/"');
     expect(html).toContain(">Shop</a>");
+  });
+
+  it("renders the homepage Shop link, AIVO Pad link, and localized product image", async () => {
+    const html = renderToStaticMarkup(await ShopBandSection());
+    expect(html).toContain(`<a href="${SHOP_URL}"`);
+    expect(html).toContain('href="/aivo-pad"');
+    expect(html).toContain('alt="AIVO Pad in three colorways"');
   });
 });
