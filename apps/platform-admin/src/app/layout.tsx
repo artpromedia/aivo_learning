@@ -35,6 +35,20 @@ const nunito = localFont({
   display: "swap",
 });
 
+const manrope = localFont({
+  src: "./fonts/manrope.woff2",
+  weight: "200 800",
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const dmSans = localFont({
+  src: "./fonts/dm-sans.woff2",
+  weight: "100 1000",
+  variable: "--font-dm-sans",
+  display: "swap",
+});
+
 /**
  * Metadata pins noindex at the document level too (defense-in-depth with
  * middleware X-Robots-Tag, next.config headers, and robots.ts). The
@@ -66,7 +80,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang={lang}
       dir={dir}
       data-workspace-theme={resolveWorkspaceTheme()}
-      className={`${fredoka.variable} ${nunito.variable}`}
+      className={`${fredoka.variable} ${nunito.variable} ${manrope.variable} ${dmSans.variable}`}
     >
       <body className="font-sans antialiased">
         <NextIntlClientProvider locale={locale} messages={clientMessages(messages as Messages) as AbstractIntlMessages}>

@@ -70,6 +70,11 @@ const config: Config = {
           surface: "var(--admin-workspace-surface)",
           "surface-hover": "var(--admin-workspace-surface-strong)",
         },
+        action: {
+          DEFAULT: "var(--action-bg)",
+          hover: "var(--action-hover)",
+          fg: "var(--action-fg)",
+        },
 
         // Runtime workspace neutrals and primary ramp.
         plane: {
@@ -209,22 +214,8 @@ const config: Config = {
         // `--font-nunito` / `--font-fredoka` CSS vars are exposed by next/font
         // in `app/layout.tsx`; the explicit family list is the runtime fallback
         // for any environment that fails to load the self-hosted woff2 files.
-        sans: [
-          "var(--font-nunito)",
-          "ui-sans-serif",
-          "system-ui",
-          "-apple-system",
-          "Segoe UI",
-          "Roboto",
-          "sans-serif",
-        ],
-        heading: [
-          "var(--font-fredoka)",
-          "ui-rounded",
-          "system-ui",
-          "-apple-system",
-          "sans-serif",
-        ],
+        sans: ["var(--font-body)", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
+        heading: ["var(--font-heading)", "ui-rounded", "system-ui", "-apple-system", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       borderRadius: {
@@ -233,6 +224,8 @@ const config: Config = {
         "3xl": "1.5rem",
         card: t.workspace["radius-card"],
         panel: t.workspace["radius-panel"],
+        action: "var(--radius-action)",
+        chip: "var(--radius-chip)",
       },
       boxShadow: {
         sm: "0 1px 2px rgba(15, 23, 42, 0.05)",

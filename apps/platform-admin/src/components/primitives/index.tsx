@@ -71,7 +71,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize",
+        "inline-flex items-center rounded-chip px-2.5 py-0.5 text-xs font-semibold capitalize",
         tones[tone],
       )}
     >
@@ -86,7 +86,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   // AIVO purple primary, with the violet-tinted shadow on hover that mirrors
   // the customer-facing CTAs in design_handoff_aivo_lms/colors_and_type.css.
   primary:
-    "bg-aivo-primary text-white shadow-sm hover:bg-aivo-primary-dark hover:shadow-purple focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
+    "bg-action text-action-fg shadow-sm hover:bg-action-hover hover:shadow-purple focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
   secondary:
     "bg-white text-aivo-primary ring-1 ring-inset ring-aivo-primary/30 hover:bg-aivo-primary/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary",
   ghost: "bg-transparent text-plane-700 hover:bg-ws-pill-hover",
@@ -95,7 +95,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 };
 
 const BUTTON_BASE =
-  "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full px-5 py-2 text-sm font-bold transition motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-action px-5 py-2 text-sm font-bold transition motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-50";
 
 interface ButtonCommonProps {
   children: ReactNode;
