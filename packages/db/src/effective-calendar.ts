@@ -409,26 +409,17 @@ export interface WiderClassroomCalendar {
   breaks: Array<{ kind: string; name: string | null; startDate: string; endDate: string }>;
 }
 
-/**
- * IX03 — the SCHOOL/DISTRICT calendar whose terms govern a classroom, the
- * rule an LMS classroom calendar yields by (brain-svc
- * `services/wider_calendar.py`: `select_wider_calendar` over
- * `wider_calendar_rows` / `classroom_wider_calendar`): the classroom's school and its live learners'
- * districts; newest row per scope, SCHOOL before DISTRICT (newest district
- * first), and a scope governs only when that row has terms. Tenant-guarded
- * (district ids are not unique across tenants). Null when the classroom is
- * not the tenant's or nothing wider has terms.
- */
-export async function widerCalendarForClassroom(
+/** Tenant-guarded classroom, school, and live learners' district calendars. */
+async function governingClassroomCalendars(
   db: any,
   tenantId: string,
   classroomId: string,
-): Promise<WiderClassroomCalendar | null> {
+): Promise<(typeof schoolCalendars.$inferSelect)[]> {
   const [classroom] = await db
     .select({ schoolId: classrooms.schoolId })
     .from(classrooms)
     .where(and(eq(classrooms.id, classroomId), eq(classrooms.tenantId, tenantId)));
-  if (!classroom) return null;
+  if (!classroom) return [];
   const districts = await db
     .selectDistinct({ districtId: learners.districtId })
     .from(classroomEnrollments)
@@ -444,16 +435,41 @@ export async function widerCalendarForClassroom(
     .map((d: { districtId: string | null }) => d.districtId)
     .filter((d: string | null): d is string => Boolean(d));
   const scopeConds = [
+    and(eq(schoolCalendars.scopeType, "CLASSROOM"), eq(schoolCalendars.scopeId, classroomId)),
     and(eq(schoolCalendars.scopeType, "SCHOOL"), eq(schoolCalendars.scopeId, String(classroom.schoolId))),
   ];
   if (districtIds.length > 0) {
     scopeConds.push(and(eq(schoolCalendars.scopeType, "DISTRICT"), inArray(schoolCalendars.scopeId, districtIds)));
   }
-  const rows = await db
+  return await db
     .select()
     .from(schoolCalendars)
     .where(and(eq(schoolCalendars.tenantId, tenantId), or(...scopeConds)))
     .orderBy(desc(schoolCalendars.createdAt));
+}
+
+/** The classroom's governing term-calendar timezone, with the learner resolver's fallback. */
+export async function classroomTimezone(db: any, tenantId: string, classroomId: string): Promise<string> {
+  const rows = await governingClassroomCalendars(db, tenantId, classroomId);
+  const counts = await termCounts(db, rows.map((row) => row.id));
+  return selectTermCalendar(rows.map((row) => ({
+    ...row,
+    termCount: counts.get(row.id) ?? 0,
+  })))?.timezone || DEFAULT_CALENDAR_TZ;
+}
+
+/**
+ * SCHOOL/DISTRICT term calendar that a classroom calendar yields to:
+ * newest per scope, SCHOOL before DISTRICT, and only rows with terms.
+ * Mirrors brain-svc services/wider_calendar.py; classroom rows never win.
+ */
+export async function widerCalendarForClassroom(
+  db: any,
+  tenantId: string,
+  classroomId: string,
+): Promise<WiderClassroomCalendar | null> {
+  const rows = (await governingClassroomCalendars(db, tenantId, classroomId))
+    .filter((row) => row.scopeType !== "CLASSROOM");
   if (rows.length === 0) return null;
   const counts = await termCounts(
     db,
@@ -471,6 +487,7 @@ export async function widerCalendarForClassroom(
   ).find((c) => Number(c.termCount ?? 0) > 0);
   if (!governing) return null;
   const calendar = rows.find((c: { id: string }) => String(c.id) === governing.id);
+  if (!calendar) throw new Error("Selected governing calendar is absent from the classroom's calendars");
   const termRows = await db
     .select()
     .from(schoolCalendarTerms)

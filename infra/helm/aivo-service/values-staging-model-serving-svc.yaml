@@ -82,6 +82,8 @@ envFrom:
       name: aivo-svc-urls
 
 env:
+  # Route preparation must not activate existing registry bindings.
+  AIVO_MODEL_KILL_SWITCH: "aivo-educore,aivo-tutor,aivo-reasoner"
   # Code-half mirror of the NetworkPolicy: only the in-plane replicas' proxy
   # hosts are reachable runtime targets. The hosted-provider denylist in
   # egress.py still wins over this list.

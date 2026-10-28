@@ -152,6 +152,38 @@ class Config:
                 self.issues.append(f"client-tls-file-missing:{name}")
         self.expected = self._expected_identity(env)
         self.upstreams = self._upstreams(env)
+        mode = env.get("AIVO_BALANCER_UPSTREAM_MODE", "pods")
+        self.serverless = mode == "runpod-serverless"
+        if mode not in ("pods", "runpod-serverless"):
+            self.issues.append("upstream-mode-invalid")
+        self.serverless_api_key = env.get("AIVO_BALANCER_RUNPOD_API_KEY", "").strip()
+        self.cold_start_timeout = self._float(
+            env, "AIVO_BALANCER_COLD_START_TIMEOUT_SECONDS", 120.0
+        )
+        if self.serverless:
+            if not self.serverless_api_key:
+                self.issues.append("missing:AIVO_BALANCER_RUNPOD_API_KEY")
+            if not self.inbound_tokens:
+                self.issues.append("serverless-inbound-token-required")
+            if len(self.upstreams) != 1:
+                self.issues.append("serverless-qualification-one-endpoint-required")
+            if (
+                self.expected.get("modelId") != "aivo-tutor"
+                or self.expected.get("pool") != "default-tutoring"
+                or self.expected.get("stage") != "shadow"
+            ):
+                self.issues.append("serverless-qualification-tutor-shadow-only")
+            if not 0 < self.cold_start_timeout <= 120:
+                self.issues.append("serverless-cold-start-bound:must-be-at-most-120")
+            self.max_body_bytes = min(self.max_body_bytes, 30_000_000)
+            for upstream in self.upstreams.values():
+                parts = urlsplit(upstream.base_url)
+                if (
+                    parts.scheme != "https"
+                    or not re.fullmatch(r"[a-z0-9-]+\.api\.runpod\.ai", parts.hostname or "")
+                    or parts.port not in (None, 443)
+                ):
+                    self.issues.append(f"serverless-endpoint-origin-invalid:{upstream.name}")
 
     def _int(self, env: dict[str, str], name: str, default: int) -> int:
         raw = env.get(name, "").strip()
@@ -332,6 +364,8 @@ class Balancer:
         if upstream.token:
             request_headers[TOKEN_HEADER] = upstream.token
         request_headers.update(headers or {})
+        if self.config.serverless:
+            request_headers["Authorization"] = f"Bearer {self.config.serverless_api_key}"
         outcome: dict[str, Any] = {}
 
         def call() -> None:
@@ -395,16 +429,27 @@ class Balancer:
         for field in ("modelId", "modelVersion", "stage", "bundleDigest"):
             expected = self.expected.get(field)
             claimed = payload.get(field)
-            if expected is not None and claimed not in (None, "") and claimed != expected:
+            if (
+                expected is not None
+                and claimed != expected
+                and (self.config.serverless or claimed not in (None, ""))
+            ):
                 issues.append(f"{field}-mismatch")
         return issues
 
     # ── probes ────────────────────────────────────────────────────────
 
-    def probe(self, upstream: Upstream) -> dict[str, Any]:
+    def probe(
+        self, upstream: Upstream, *, timeout: float | None = None, client_sock: Any = None
+    ) -> dict[str, Any]:
         try:
             status, payload = self.request(
-                upstream, "GET", "/healthz", None, self.config.probe_timeout
+                upstream,
+                "GET",
+                "/healthz",
+                None,
+                timeout if timeout is not None else self.config.probe_timeout,
+                client_sock=client_sock,
             )
         except (UpstreamTimeout, ClientGone):
             result: dict[str, Any] = {"status": "unhealthy", "reason": "probe-timeout"}
@@ -429,6 +474,10 @@ class Balancer:
                 result = {"status": "unhealthy", "reason": "not-ready", "identity": identity}
             elif status != 200:
                 result = {"status": "unhealthy", "reason": f"http-{status}", "identity": identity}
+            elif self.config.serverless and (
+                not isinstance(readiness, dict) or readiness.get("ready") is not True
+            ):
+                result = {"status": "unhealthy", "reason": "not-ready", "identity": identity}
             elif dto is None:
                 result = {"status": "unhealthy", "reason": "bad-healthz-payload"}
             else:
@@ -462,7 +511,42 @@ class Balancer:
             self._stop.wait(self.config.probe_interval)
 
     def start_prober(self) -> None:
+        if self.config.serverless:
+            return
         threading.Thread(target=self._probe_loop, daemon=True).start()
+
+    def warm_for_request(self, deadline_at: float, client_sock: Any) -> None:
+        """Only authenticated synthetic invokes may wake a qualification worker."""
+        upstream = next(iter(self.upstreams.values()))
+        with self.lock:
+            if upstream.admission != "open" or upstream.quarantine:
+                return
+            upstream.probe = {"status": "unprobed"}
+        cold_deadline = min(deadline_at, time.monotonic() + self.config.cold_start_timeout)
+        started = time.monotonic()
+        for attempt in range(3):
+            remaining = cold_deadline - time.monotonic()
+            if remaining <= 0 or _client_disconnected(client_sock):
+                break
+            result = self.probe(upstream, timeout=remaining, client_sock=client_sock)
+            if result["status"] in ("ok", "quarantined"):
+                break
+            if result.get("reason") not in ("probe-timeout", "http-502", "http-503", "not-ready"):
+                break
+            if attempt < 2:
+                delay_end = min(cold_deadline, time.monotonic() + 2.0)
+                while time.monotonic() < delay_end and not _client_disconnected(client_sock):
+                    self._stop.wait(min(0.1, max(0.0, delay_end - time.monotonic())))
+        logger.info(
+            json.dumps(
+                {
+                    "event": "serverless-on-demand-probe",
+                    "upstream": upstream.name,
+                    "status": upstream.probe["status"],
+                    "latencySeconds": round(time.monotonic() - started, 4),
+                }
+            )
+        )
 
     # ── selection ─────────────────────────────────────────────────────
 
@@ -499,7 +583,7 @@ class Balancer:
     # ── aggregate health ──────────────────────────────────────────────
 
     def healthz(self, *, refresh: bool = True) -> tuple[int, dict[str, Any]]:
-        if refresh:
+        if refresh and not self.config.serverless:
             self.probe_all()
         now = time.monotonic()
         report: dict[str, dict[str, Any]] = {}
@@ -508,6 +592,11 @@ class Balancer:
         with self.lock:
             for name, upstream in sorted(self.upstreams.items()):
                 eligibility = upstream.eligibility(now)
+                if (
+                    self.config.serverless
+                    and now - upstream.probed_at >= self.config.probe_interval
+                ):
+                    eligibility = "unverified-idle"
                 identity = upstream.probe.get("identity") or {}
                 if upstream.probe.get("status") in ("ok", "quarantined") and identity.get(
                     "artifactDigest"
@@ -520,6 +609,11 @@ class Balancer:
                     "inflight": upstream.inflight,
                     "reason": upstream.probe.get("reason"),
                     "identity": identity,
+                    **(
+                        {"observationAgeSeconds": max(0.0, now - upstream.probed_at)}
+                        if self.config.serverless and upstream.probed_at
+                        else {}
+                    ),
                 }
                 if eligibility in ("eligible", "cooldown"):
                     eligible.append(upstream)
@@ -622,6 +716,8 @@ class Handler(BaseHTTPRequestHandler):
         return self.path.split("?", 1)[0]
 
     def _replica_route(self) -> tuple[Upstream, str] | None:
+        if self.balancer.config.serverless:
+            return None
         parts = self._path().split("/")
         if len(parts) >= 4 and parts[1] == "replica" and parts[2] in self.balancer.upstreams:
             return self.balancer.upstreams[parts[2]], "/" + "/".join(parts[3:])
@@ -701,25 +797,92 @@ class Handler(BaseHTTPRequestHandler):
             self.close_connection = True
             self._reply(401, {"error": "unauthorized"})
             return
-        length = int(self.headers.get("content-length") or 0)
+        try:
+            length = int(self.headers.get("content-length") or 0)
+        except ValueError:
+            self.close_connection = True
+            self._reply(400, {"error": "invalid-content-length"})
+            return
         if length <= 0 or length > self.balancer.config.max_body_bytes:
             self.close_connection = True
             self._reply(413, {"error": "body-size"})
             return
-        body = self.rfile.read(length)
-        self._bounded(body, replica)
+        deadline_at = None
+        if self.balancer.config.serverless:
+            started, caller_deadline = self._deadline()
+            deadline_at = min(
+                caller_deadline or float("inf"), started + self.balancer.config.forward_timeout
+            )
+        if deadline_at is None:
+            body = self.rfile.read(length)
+        else:
+            chunks: list[bytes] = []
+            received = 0
+            previous_timeout = self.connection.gettimeout()
+            try:
+                while received < length:
+                    remaining = deadline_at - time.monotonic()
+                    if remaining <= 0:
+                        raise TimeoutError
+                    self.connection.settimeout(remaining)
+                    chunk = self.rfile.read1(min(65536, length - received))
+                    if not chunk:
+                        self.close_connection = True
+                        self._reply(400, {"error": "incomplete-body"})
+                        return
+                    chunks.append(chunk)
+                    received += len(chunk)
+            except TimeoutError:
+                self.close_connection = True
+                self.balancer.count("deadline")
+                self._reply(504, {"error": "deadline-exceeded"})
+                return
+            except OSError:
+                self.close_connection = True
+                self.balancer.count("cancelled")
+                return
+            finally:
+                self.connection.settimeout(previous_timeout)
+            body = b"".join(chunks)
+        if self.balancer.config.serverless:
+            try:
+                payload = json.loads(body)
+            except ValueError:
+                self._reply(422, {"error": "invalid-json"})
+                return
+            if (
+                path != "/invoke"
+                or not isinstance(payload, dict)
+                or payload.get("trafficDataClass") != "synthetic"
+            ):
+                self._reply(403, {"error": "serverless-qualification-synthetic-only"})
+                return
+        self._bounded(body, replica, deadline_at=deadline_at)
 
-    def _bounded(self, body: bytes, replica: tuple[Upstream, str] | None) -> None:
+    def _bounded(
+        self,
+        body: bytes,
+        replica: tuple[Upstream, str] | None,
+        *,
+        deadline_at: float | None = None,
+    ) -> None:
         balancer = self.balancer
         if not balancer._queue_slots.acquire(blocking=False):
             balancer.count("refused_queue_full")
             self._reply(503, {"error": "queue-full"}, retry_after=2)
             return
         try:
-            admitted = balancer._concurrency.acquire(timeout=balancer.config.max_queue_wait)
+            wait = balancer.config.max_queue_wait
+            if deadline_at is not None:
+                wait = max(0.0, min(wait, deadline_at - time.monotonic()))
+            admitted = balancer._concurrency.acquire(timeout=wait)
         finally:
             balancer._queue_slots.release()
         if not admitted:
+            if deadline_at is not None and time.monotonic() >= deadline_at:
+                balancer.count("deadline")
+                self._reply(504, {"error": "deadline-exceeded"})
+                return
             balancer.count("refused_queue_wait")
             self._reply(503, {"error": "queue-wait"}, retry_after=5)
             return
@@ -728,15 +891,30 @@ class Handler(BaseHTTPRequestHandler):
                 upstream, path = replica
                 self._proxy_one(upstream, path, body, direct=True)
                 return
-            self._route(body)
+            self._route(body, deadline_at=deadline_at)
         finally:
             balancer._concurrency.release()
 
-    def _route(self, body: bytes) -> None:
+    def _route(self, body: bytes, *, deadline_at: float | None = None) -> None:
         balancer = self.balancer
-        _started, deadline_at = self._deadline()
+        _started, caller_deadline = self._deadline()
+        if deadline_at is None:
+            deadline_at = caller_deadline
+        if balancer.config.serverless:
+            deadline_at = min(
+                deadline_at or float("inf"), _started + balancer.config.forward_timeout
+            )
+            balancer.warm_for_request(deadline_at, self.connection)
+            if _client_disconnected(self.connection):
+                balancer.count("cancelled")
+                self.close_connection = True
+                return
+            if time.monotonic() >= deadline_at:
+                balancer.count("deadline")
+                self._reply(504, {"error": "deadline-exceeded"})
+                return
         candidates = balancer.candidates()
-        if not candidates:
+        if not candidates and not balancer.config.serverless:
             # Nothing verified yet (cold start) or everything quarantined /
             # withdrawn: one synchronous probe pass, then decide honestly.
             balancer.probe_all()

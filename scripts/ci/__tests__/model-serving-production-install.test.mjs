@@ -117,6 +117,34 @@ test("the lever this hold relies on is the gateway's durable, non-releasable one
   assert.match(read("services/model-serving-svc/src/model_serving_svc/routes/deployments.py"), /env lever \(`AIVO_MODEL_KILL_SWITCH`\) is not releasable here/);
 });
 
+test("dual-model preparation selects only the newer pools across deployment and certification, with traffic held", () => {
+  const expected = {
+    AIVO_SELF_HOSTED_MODELS: "aivo-tutor,aivo-reasoner",
+    AIVO_SELF_HOSTED_DEFAULT_MODEL: "aivo-tutor",
+    AIVO_FEATURE_DUAL_MODEL_ROUTING: "true",
+    AIVO_DUAL_MODEL_ROLLOUT_STAGE: "internal_eval",
+    AIVO_DUAL_MODEL_ROLLOUT_PERCENT: "0",
+    AIVO_LESSON_GENERATION_MODEL_CHAIN: "aivo-tutor,aivo-reasoner",
+    AIVO_AGENT_MODELS_DECISION: "aivo-tutor",
+    AIVO_AGENT_MODELS_TEACH: "aivo-tutor",
+    AIVO_AGENT_MODELS_PLAN: "aivo-reasoner",
+  };
+  for (const environment of ["production", "staging"]) {
+    const ai = envBlock(read(`infra/helm/aivo-service/values-${environment}-ai-svc.yaml`));
+    const gateway = envBlock(read(`infra/helm/aivo-service/values-${environment}-model-serving-svc.yaml`));
+    for (const [key, value] of Object.entries(expected)) {
+      assert.equal(ai[key], value, `${environment}:${key}`);
+    }
+    for (const model of ["aivo-educore", "aivo-tutor", "aivo-reasoner"]) {
+      assert.ok(heldModels(gateway).has(model), `${environment} must hold ${model}`);
+    }
+  }
+  const certification = read(".github/workflows/agent-certification.yml");
+  for (const [key, value] of Object.entries(expected)) {
+    assert.ok(certification.includes(`-e ${key}=${value} \\\n`), `certification:${key}`);
+  }
+});
+
 // ── traffic activation: lifting the lever needs committed, valid evidence ──────
 
 describe("traffic activation: a model leaves AIVO_MODEL_KILL_SWITCH only with a committed serving-gate GO + signed stage decision for its digest", () => {

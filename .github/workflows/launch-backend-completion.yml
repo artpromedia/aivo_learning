@@ -84,7 +84,7 @@ jobs:
       - name: Refuse an unreviewed cascade added after planning
         run: pnpm --filter @aivo/db exec tsx --test ../../services/data-governance-svc/test/privacy-cascade.test.ts
       - name: Migration down and up on disposable database
-        run: pnpm --filter @aivo/db exec tsx --test src/__tests__/launch-completion-migration.test.ts
+        run: pnpm --filter @aivo/db test src/__tests__/launch-completion-migration.test.ts
   media:
     runs-on: ubuntu-latest
     timeout-minutes: 20

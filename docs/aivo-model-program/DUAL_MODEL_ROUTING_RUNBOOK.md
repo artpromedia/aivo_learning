@@ -6,6 +6,51 @@ Owner: model program / ai-svc platform. Dashboard:
 
 ## 1. What is deployed today (honest state)
 
+### Connection preparation (2026-10-27)
+
+The current qualification direction is **tutor-first serverless**, not
+restarting the legacy 7B fleet. The opt-in
+[serverless qualification path](../../infra/runpod/README.md#tutor-serverless-qualification-opt-in-no-automatic-provisioning)
+uses zero minimum / one maximum worker and preserves the gateway,
+authenticated ingress and signed release checks. The dedicated dual-pool
+instructions below remain the alternative topology, not an instruction to
+provision four pods for this qualification.
+
+Staging and production ai-svc values now select only `aivo-tutor` and
+`aivo-reasoner`: the tutor is the default, decision and teaching model, and
+the reasoner handles planning. Lesson generation uses tutor then reasoner.
+The image-certification environment pins the same selection. Neither path
+selects the legacy `aivo-educore` model.
+
+Routing is configured for `internal_eval` with rollout percent `0`.
+Both gateway values retain a durable hold on all three model IDs; this is
+configuration preparation, **not authorization to serve even synthetic
+requests through a held gateway**. Removing a hold requires the applicable
+signed release decision. The reasoner remains subject to its own ceiling.
+
+Read-only cluster observation on 2026-10-27 found the staging gateway
+running, but no production gateway or tutor/reasoner balancer Deployments.
+The production workload-trust ConfigMap exists. Do not infer a live
+RunPod endpoint or a valid binding from these objects.
+
+Before applying the prepared values:
+
+1. Obtain fresh RunPod inventory, registry bindings and volume observations.
+   Do not create paid resources without an approved aggregate cap and deadline.
+2. Build and verify the balancer image through its supply-chain workflow;
+   compile the pool identities from registry readbacks, never placeholders.
+3. Verify each authenticated runtime bridge and deploy through the canonical
+   release path with traffic held.
+4. Reconcile GitHub variables `AIVO_SELF_HOSTED_MODELS` and
+   `AIVO_SELF_HOSTED_DEFAULT_MODEL` to the same pool selection when promoting
+   this change, and align `AGENT_EVAL_MODEL_ID` with the tutor identity.
+   Certification must fail, not use EduCore, if the newer plane is unavailable.
+5. Complete the required evaluation and signed decisions before lifting a
+   gateway hold or advancing the rollout stage.
+
+The original implementation snapshot below is historical; its unsigned and
+unpinned descriptions are not a substitute for fresh release-target checks.
+
 | Piece | State |
 | --- | --- |
 | Registry records `ml/model-registry/aivo-tutor.json`, `aivo-reasoner.json` | committed; readiness DERIVED = `metadata_unverified` for both |

@@ -338,6 +338,126 @@ nothing here changes them.
 
 ## Specialists and overflow
 
+### Tutor serverless qualification (opt-in, no automatic provisioning)
+
+The newer tutor can be qualified on a RunPod **load-balancing** endpoint
+with custom HTTP routes, not a queue-based `/run` or `/runsync` worker.
+The checked-in [qualification profile](serverless/tutor-qualification.json)
+fixes `aivo-tutor`, `shadow`, synthetic requests, zero minimum workers,
+one maximum worker and one A100 80GB GPU. The reasoner is not enabled.
+No endpoint, paid worker or release authorization is created by this code.
+
+The existing gateway still calls the in-cluster tutor balancer. With
+`AIVO_BALANCER_UPSTREAM_MODE=runpod-serverless`, that balancer:
+
+- admits exactly one `https://<endpoint-id>.api.runpod.ai` origin;
+- requires an inbound token and a separate endpoint-scoped RunPod inference
+  key, `AIVO_BALANCER_RUNPOD_API_KEY`; the latter is sent as `Authorization:
+  Bearer ...` only to RunPod, never to the worker environment;
+- preserves `x-aivo-runtime-token` authentication and the expected signed
+  identity at the AIVO ingress;
+- refuses non-synthetic requests and disables `/replica/*`;
+- does not run periodic upstream probes. `/ping` is local liveness;
+  `/healthz` reports only cached observations and becomes unverified when
+  they expire. These reads never wake a worker;
+- probes identity on an authenticated synthetic invoke, with at most three
+  bounded GET attempts during cold start. It sends the generation POST
+  **once**, never retries it after an ambiguous failure, and charges queue
+  wait and cold start against the caller's remaining deadline.
+
+**The balancer's Kubernetes readiness probe must use `/ping` in this mode.**
+Using upstream `/healthz` as Service readiness would remove the balancer at
+scale-to-zero, preventing the first request from ever reaching it.
+The gateway's model-readiness surface remains honest: idle is not a
+verified, running model.
+
+The canonical supervisor gains an opt-in `--serverless-health-port 9091`.
+Set worker `PORT=9090`, `PORT_HEALTH=9091`, `HEALTH_CHECK_PATH=/ping`.
+Port 9091 exposes only status: 204 during initialization, 200 after the
+existing static/cache/live checks and authenticated ingress health pass,
+and 503 on draining or failed child health. The inference port retains its
+token gate; the raw vLLM port stays on loopback. No existing pod startup
+behavior changes without the flag.
+
+Render the operator configuration from a supervisor-format release target:
+
+Use the runtime document from the approved deployment artifacts, validated
+by `ml/runtime/ingress.py::load_release_target`. The infra compiler's nested
+inventory target uses the same `kind` but a different shape; it is **not**
+accepted as this runtime document. Missing runtime artifacts are a release
+blocker, not permission to fabricate identities or reuse test fixtures.
+
+```bash
+python3 infra/runpod/scripts/serverless_qualification.py \
+  --release-target /secure/evidence/tutor-runtime-release-target.json \
+  --endpoint-id <observed-endpoint-id>
+```
+
+Omit `--endpoint-id` until the endpoint exists. Exit **3 / HOLD** is
+intentional even with valid input; exit 2 refuses invalid input. This is a
+non-mutating configuration plan, **not a provider create request or signed
+release evidence**. The endpoint must be explicitly created as
+load-balancing, with the settings read back afterward. Do not use the old
+signed image digest for code it does not contain: build/sign both the
+updated inference image and balancer before compiling the release.
+
+The inference image removes the unused LMCache/Mooncake KV-transfer add-ons
+instead of downgrading gRPC to satisfy LMCache's optional integration. Its
+dependency check reports the one exact, version-bound NCCL override documented
+in [vLLM v0.31.0's Dockerfile](https://github.com/vllm-project/vllm/blob/v0.31.0/docker/Dockerfile#L913).
+It refuses every other dependency conflict. This is not a vulnerability
+exception: the unchanged critical scan and High-disposition release gates
+still apply to the complete image.
+
+The v0.31.0 base also carries an orphan
+`opentelemetry-exporter-otlp-common==0.66b0` requiring SDK 1.45 beside its
+SDK/exporters 1.40. The image removes only this unused helper, retaining
+`opentelemetry-exporter-otlp-proto-common`, the SDK, and the gRPC/HTTP
+exporters. The build imports both transports' trace, metric, and log
+exporters and runs the same strict dependency check; telemetry conflicts
+are not added to its exceptions.
+
+The current inference security floor is vLLM 0.31.0. The candidate base
+`vllm/vllm-openai:v0.31.0` was resolved and content-hash verified on 2026-10-27
+as `sha256:c1c9f6fd5c109ba7f0546a59f5b2f15fb87f64c77782e90a27b648b42a8e67c3`.
+Pass that digest explicitly to the signing workflow; it is not a model
+approval or a deployable image digest. The image also removes vulnerable
+Ubuntu Python copies before installing fixed pip packages, so the scanner
+does not continue finding shadowed distro installations. A fresh scan of
+the resulting image, not these pins alone, proves remediation.
+
+Mount the existing approved volume at `/runpod-volume`; stage the validated
+release target and approval under `aivo-serverless/tutor/` and preserve a
+sealed read-only snapshot directory. Runtime verification must still pass
+on the actual mounted bytes. The plan requires one matching read-only
+volume binding and emits secret **names** only; provision the serving
+verification keyring through the existing secret-reference path.
+
+Apply the plan's local-probe configuration, identity and secret references
+to the tutor balancer through the canonical release path, not to the
+reasoner balancer. The gateway URL and network-policy boundary do not
+change. Use `qualificationGatewayEnv` only in the controlled evaluation
+environment; the 160-second total budget accommodates a 120-second cold
+start within a 150-second runtime budget. Do not silently extend learner
+request deadlines.
+
+Before any paid activation, an operator must approve an aggregate spend
+cap and deadline and enforce endpoint shutdown. `workersMax=1` limits
+concurrency, **not cumulative spend**. Existing funded-pod supervision does
+not manage serverless endpoints; this planner deliberately has no `apply`.
+Keep production model kill switches and signed serving ceilings unchanged.
+Use the existing `qualify_serving_candidate.py` with synthetic data, a
+signed current suite, permitted bindings and `--request-timeout 160`.
+Measure cold and warm requests separately, failure/overload behavior,
+provider billed worker time and storage costs before considering a warm
+worker or a larger worker cap. A local FakeEngine test is not GPU
+qualification.
+
+Provider references:
+[load-balancing contract](https://docs.runpod.io/serverless/load-balancing/overview),
+[endpoint settings](https://docs.runpod.io/serverless/endpoints/endpoint-configurations),
+[billing](https://docs.runpod.io/serverless/pricing).
+
 `aivo-math` and `aivo-code` are **in the frozen model family** (coordinated
 contracts change under ADR 0023: `packages/aivo-intelligence-contracts`
 + the Python twin, parity-tested). Their endpoints stay **scale-to-zero**

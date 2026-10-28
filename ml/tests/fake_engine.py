@@ -109,7 +109,7 @@ def build_server(host: str, port: int, options: argparse.Namespace) -> Threading
                     {"status": "ok" if self._healthy() else "loading"},
                 )
             elif self.path == "/version":
-                self._reply(200, {"version": "0.29.0+fake"})
+                self._reply(200, {"version": "0.31.0+fake"})
             elif self.path == "/v1/models":
                 if not self._healthy():
                     self._reply(503, {"error": "loading"})

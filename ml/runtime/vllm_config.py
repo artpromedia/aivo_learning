@@ -40,15 +40,14 @@ from typing import Any
 #: and tests can assert it is combined with proxy auth + NetworkPolicy.
 API_KEY_IS_SOLE_CONTROL = False
 
-#: The vLLM release the serving images pin (infra/runpod/serving/Dockerfile,
-#: docker/Dockerfile.ali-inference) and the floor below which the ADR 0024
-#: pools cannot load at all: v0.17.0 is the first release whose model
+#: The vLLM release the canonical serving image pins and its security floor.
+#: v0.31.0 fixes GHSA-gx7p-2j49-hfq4. v0.17.0 was the first release whose model
 #: registry carries Qwen3_5ForConditionalGeneration and
 #: Qwen3_5MoeForConditionalGeneration (verified against the upstream tags
 #: 2026-09-11; v0.8.5 .. v0.16.0 have neither). The argv below is written in
 #: the flag vocabulary of PINNED_VLLM_TAG — an older image rejects it.
-PINNED_VLLM_TAG = "v0.29.0"
-MIN_VLLM_VERSION_FOR_POOLS = "0.17.0"
+PINNED_VLLM_TAG = "v0.31.0"
+MIN_VLLM_VERSION_FOR_POOLS = "0.31.0"
 
 #: Request logging OFF. vLLM removed `--disable-log-requests`; the option is
 #: now a BooleanOptionalAction whose explicit negative this is, so the posture

@@ -176,6 +176,130 @@ function baseInput(over: Record<string, unknown>) {
   };
 }
 
+for (const scenario of [
+  { timezone: "America/Chicago", now: "2026-10-28T03:23:00Z", effectiveFrom: undefined, expected: "2026-10-27", scheduled: false },
+  { timezone: "Asia/Tokyo", now: "2026-10-27T18:00:00Z", effectiveFrom: undefined, expected: "2026-10-28", scheduled: false },
+  { timezone: "America/Chicago", now: "2026-10-28T03:23:00Z", effectiveFrom: "2026-10-28", expected: "2026-10-28", scheduled: true },
+] as const) {
+  test(`classroom route: ${scenario.timezone}, ${scenario.effectiveFrom ?? "publish now"}`, { skip: SKIP }, async (t) => {
+    const { db } = await bootstrap();
+    const {
+      schools, classrooms, schoolCalendars, schoolCalendarTerms, curriculumAssignments,
+      classroomTimezone, tenants,
+    } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const { initKeys, signJWT } = await import("@aivo/security");
+    const { registerCurriculumWorkspaceRoutes } = await import("../src/routes/curriculum-workspace.js");
+    const Fastify = (await import("fastify")).default;
+    const world = await setupWorld(db);
+    const { version } = await mkVersion(db, { tenantId: world.tenant.id, createdBy: world.teacher.id });
+    const [school] = await db.insert(schools).values({ tenantId: world.tenant.id, name: uniq("school") }).returning();
+    const [room] = await db.insert(classrooms).values({
+      tenantId: world.tenant.id, schoolId: school.id, teacherId: world.teacher.id,
+      name: uniq("class"), gradeLevel: "6",
+    }).returning();
+    const [calendar] = await db.insert(schoolCalendars).values({
+      tenantId: world.tenant.id, scopeType: "CLASSROOM", scopeId: room.id,
+      timezone: scenario.timezone,
+    }).returning();
+    await db.insert(schoolCalendarTerms).values({
+      calendarId: calendar.id, termNumber: 1, startDate: "2026-09-01", endDate: "2026-12-31",
+    });
+    const [otherTenant] = await db.insert(tenants).values({ name: uniq("other-school"), type: "B2B_SCHOOL" }).returning();
+    const [foreignCalendar] = await db.insert(schoolCalendars).values({
+      tenantId: otherTenant.id, scopeType: "CLASSROOM", scopeId: room.id,
+      timezone: "Pacific/Honolulu", createdAt: new Date("2030-01-01T00:00:00Z"),
+    }).returning();
+    await db.insert(schoolCalendarTerms).values({
+      calendarId: foreignCalendar.id, termNumber: 1, startDate: "2026-09-01", endDate: "2026-12-31",
+    });
+    assert.equal(await classroomTimezone(db, world.tenant.id, room.id), scenario.timezone);
+    assert.equal(await classroomTimezone(db, otherTenant.id, room.id), "America/Chicago");
+
+    await initKeys();
+    const app = Fastify({ logger: false });
+    app.decorate("db", db);
+    t.after(() => app.close());
+    await registerCurriculumWorkspaceRoutes(app);
+    await app.ready();
+    t.mock.timers.enable({ apis: ["Date"], now: new Date(scenario.now) });
+    t.mock.method(globalThis, "fetch", async () => new Response(
+      JSON.stringify({ error: "external mapper unavailable in publication regression" }),
+      { status: 503, headers: { "content-type": "application/json" } },
+    ));
+    const token = await signJWT({
+      sub: world.teacher.id, tenantId: world.tenant.id, role: "TEACHER", email: world.teacher.email,
+    }, "10m");
+    const response = await app.inject({
+      method: "POST", url: `/api/teacher/curriculum/versions/${version.id}/publish`,
+      headers: { authorization: `Bearer ${token}` },
+      payload: { classroomId: room.id, effectiveFrom: scenario.effectiveFrom },
+    });
+    assert.equal(response.statusCode, 200, response.body);
+    assert.equal(response.json().assignmentIds.length, 1);
+    const [assignment] = await db.select().from(curriculumAssignments)
+      .where(eq(curriculumAssignments.id, response.json().assignmentIds[0]));
+    assert.equal(assignment.effectiveFrom, scenario.expected);
+    assert.equal(assignment.status, scenario.scheduled ? "scheduled" : "active");
+  });
+}
+
+for (const scenario of [
+  {
+    name: "Chicago's tomorrow remains scheduled after UTC midnight",
+    now: "2026-10-28T03:23:00Z",
+    calendarToday: "2026-10-27",
+    effectiveFrom: "2026-10-28",
+    scheduled: true,
+  },
+  {
+    name: "Tokyo's today is active before the UTC date catches up",
+    now: "2026-10-27T18:00:00Z",
+    calendarToday: "2026-10-28",
+    effectiveFrom: "2026-10-28",
+    scheduled: false,
+  },
+  {
+    name: "legacy callers without a school-local date retain UTC scheduling",
+    now: "2026-10-28T03:23:00Z",
+    calendarToday: undefined,
+    effectiveFrom: "2026-10-28",
+    scheduled: false,
+  },
+] as const) {
+  test(scenario.name, { skip: SKIP }, async (t) => {
+    const { db } = await bootstrap();
+    const { publishCurriculumVersion, curriculumAssignments } = await import("@aivo/db");
+    const { eq } = await import("drizzle-orm");
+    const world = await setupWorld(db);
+    const learner = await world.mkLearner("Calendar Kid");
+    const { version } = await mkVersion(db, { tenantId: world.tenant.id, createdBy: world.teacher.id });
+    t.mock.timers.enable({ apis: ["Date"], now: new Date(scenario.now) });
+    const result = await publishCurriculumVersion(db, {
+      versionId: version.id,
+      actorId: world.teacher.id,
+      actorRole: "TEACHER",
+      tenantId: world.tenant.id,
+      scopes: [{ scopeType: "LEARNER", scopeId: learner.id }],
+      effectiveFrom: scenario.effectiveFrom,
+      calendarToday: scenario.calendarToday,
+      authorityLevel: "teacher",
+      reason: "teacher_publish",
+      publishableStatuses: ["NEEDS_REVIEW", "APPROVED"],
+      sourceService: "family-svc-test",
+      idempotencyKey: uniq("calendar-date"),
+    });
+    assert.equal(result.ok, true);
+    if (!result.ok) throw new Error(result.message);
+    assert.equal(result.scheduled, scenario.scheduled);
+    assert.equal(result.effectiveFrom, scenario.effectiveFrom);
+    const [assignment] = await db.select().from(curriculumAssignments)
+      .where(eq(curriculumAssignments.id, result.assignmentIds[0]));
+    assert.equal(assignment.status, scenario.scheduled ? "scheduled" : "active");
+    assert.equal(assignment.effectiveFrom, scenario.effectiveFrom);
+  });
+}
+
 test("idempotency-key replay returns the same assignments, never duplicates", { skip: SKIP }, async () => {
   const { db } = await bootstrap();
   const { publishCurriculumVersion, curriculumAssignments } = await import("@aivo/db");
