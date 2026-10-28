@@ -28,7 +28,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { IepCreateWizard } from "@/components/iep/IepCreateWizard";
 
 const cardCls =
-  "flex min-h-[120px] flex-col items-start gap-1.5 rounded-[16px] border-[1.5px] border-default bg-card p-4 text-left transition-shadow hover:border-[#C4B5FD] hover:shadow-[0_6px_18px_rgba(124,58,237,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
+  "flex min-h-[120px] flex-col items-start gap-1.5 rounded-[16px] border-[1.5px] border-default bg-card p-4 text-left transition-shadow hover:border-violet-300 hover:shadow-[0_6px_18px_rgba(124,58,237,0.10)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 
 export function StaffIepChooser() {
   const t = useTranslations("staffIep.author.chooser");

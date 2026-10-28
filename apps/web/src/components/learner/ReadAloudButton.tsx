@@ -30,7 +30,7 @@ export function ReadAloudButton({
       style={{
         width: size,
         height: size,
-        border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
+        border: "1.5px solid var(--learner-warm-control-border)",
         fontSize: size >= 64 ? 26 : 19,
       }}
     >

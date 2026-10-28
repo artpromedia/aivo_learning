@@ -813,7 +813,7 @@ const s = StyleSheet.create({
   assistBtnText: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 16, color: C.stateRecoveryFg },
   assistHint: { fontFamily: FONT.body, fontSize: 12.5, fontWeight: "600", textAlign: "center", color: C.stateRecoveryFg },
   assistStatus: { fontFamily: FONT.body, fontSize: 12.5, fontWeight: "800", textAlign: "center", color: C.stateRecoveryFg, marginTop: 2 },
-  cardBox: { backgroundColor: "#fff", borderRadius: RADIUS.card, padding: 20, gap: 10, width: "100%", maxWidth: 380, ...shadow(4) },
+  cardBox: { backgroundColor: C.card, borderRadius: RADIUS.card, padding: 20, gap: 10, width: "100%", maxWidth: 380, ...shadow(4) },
   blockedTitle: { fontFamily: FONT.heading, fontSize: 18, color: C.ink, textAlign: "center" },
   blockedBody: { fontFamily: FONT.adult, fontSize: 15, color: C.ink2, textAlign: "center", lineHeight: 21 },
   blockedHint: { fontFamily: FONT.adult, fontSize: 13, color: C.muted, textAlign: "center", lineHeight: 18 },
@@ -824,7 +824,7 @@ const s = StyleSheet.create({
   primaryBtnText: { fontFamily: FONT.adult, fontWeight: "800", fontSize: 15, color: "#fff" },
   secondaryBtn: {
     borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, minHeight: 48,
-    alignItems: "center", justifyContent: "center", paddingHorizontal: 16, backgroundColor: "#fff",
+    alignItems: "center", justifyContent: "center", paddingHorizontal: 16, backgroundColor: C.card,
   },
   secondaryBtnText: { fontFamily: FONT.adult, fontWeight: "700", fontSize: 15, color: C.ink },
 });

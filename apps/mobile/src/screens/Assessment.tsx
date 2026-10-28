@@ -42,7 +42,7 @@ export function Assessment() {
   }
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#fff" }} testID="assessment-root">
+    <View style={{ flex: 1, backgroundColor: C.card }} testID="assessment-root">
       <View style={s.top}>
         <Text style={s.brand}>{t("assessing", { name })}</Text>
         <Pressable onPress={() => setScreen("home")}><Text style={s.later}>{t("saveExit")}</Text></Pressable>
@@ -59,7 +59,7 @@ export function Assessment() {
 }
 
 const s = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 28, gap: 12, backgroundColor: "#fff" },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 28, gap: 12, backgroundColor: C.card },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk, textAlign: "center" },
   sub: { fontSize: 14.5, color: C.slateMuted, textAlign: "center", lineHeight: 21, fontFamily: FONT.adultRegular, maxWidth: 360 },
   linkBtn: { marginTop: 8, paddingHorizontal: 18, paddingVertical: 10, borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.primary },

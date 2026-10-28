@@ -73,7 +73,7 @@ export function PrefToggleRow({
   return (
     <div
       data-testid={testId}
-      className="flex items-center gap-3 rounded-[14px] border border-[#F1F5F9] px-3.5 py-1.5"
+      className="flex items-center gap-3 rounded-[14px] border border-slate-100 px-3.5 py-1.5"
       style={{ minHeight: Math.max(52, hitTarget) }}
     >
       <span aria-hidden className="text-[18px]">

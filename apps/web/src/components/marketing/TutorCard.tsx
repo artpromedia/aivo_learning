@@ -18,11 +18,11 @@ export async function TutorCard({ tutor }: { tutor: Tutor }) {
           {tutor.emoji}
         </span>
         <div className="min-w-0">
-          <div className="font-heading text-lg font-bold text-[#1C1733]">{tutor.name}</div>
+          <div className="font-heading text-lg font-bold text-ink">{tutor.name}</div>
           <div className="text-[12.5px] font-extrabold" style={{ color: tutor.color }}>{tutor.subject}</div>
         </div>
       </div>
-      <p className="mt-3 flex-1 text-sm leading-relaxed text-[#5B5470]">{tutor.tagline}</p>
+      <p className="mt-3 flex-1 text-sm leading-relaxed text-muted">{tutor.tagline}</p>
       <span className="mt-4 inline-flex items-center gap-1.5 text-[13.5px] font-extrabold transition group-hover:gap-2.5" style={{ color: tutor.color }}>
         {tc("meet", { name: tutor.name })} <ArrowRight className="size-4" aria-hidden />
       </span>

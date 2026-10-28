@@ -257,17 +257,17 @@ export function InkCanvasNative({
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 16, marginBottom: 14 },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 16, marginBottom: 14 },
   prompt: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, lineHeight: 24, marginBottom: 6 },
   largeText: { fontSize: 22, lineHeight: 30 },
   greet: { fontSize: 13, fontWeight: "700", color: C.muted, marginBottom: 10 },
   toolRow: { flexDirection: "row", alignItems: "center", gap: 9, marginBottom: 10 },
   swatch: { width: 38, height: 38, borderRadius: 19, borderWidth: 2 },
   swatchOn: { borderWidth: 3 },
-  startOver: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, paddingHorizontal: 15, minHeight: 42, alignItems: "center", justifyContent: "center" },
+  startOver: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 15, minHeight: 42, alignItems: "center", justifyContent: "center" },
   startOverText: { fontSize: 12.5, fontWeight: "800", color: C.ink2 },
   canvas: { height: CANVAS_HEIGHT, backgroundColor: C.primaryWash9, borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.banner, overflow: "hidden" },
   doneBtn: { marginTop: 12, borderRadius: RADIUS.pill, minHeight: 48, alignItems: "center", justifyContent: "center" },
-  doneBtnText: { color: "#fff", fontWeight: "800", fontSize: 14.5 },
+  doneBtnText: { color: C.white, fontWeight: "800", fontSize: 14.5 },
   disabled: { opacity: 0.5 },
 });

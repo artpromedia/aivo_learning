@@ -70,15 +70,15 @@ export default async function TutorsPage() {
           <nav aria-label="Breadcrumb" className="mb-7 text-[12.5px] font-bold text-[#8A82A0]">
             <Link href="/" className="hover:text-primary">{tc("home")}</Link>
             <span className="px-1.5">/</span>
-            <span className="text-[#5B5470]">{t("breadcrumb")}</span>
+            <span className="text-muted">{t("breadcrumb")}</span>
           </nav>
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <span className="inline-flex items-center gap-2 rounded-pill bg-primary/10 px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary-dark">
                 <Sparkles className="size-3.5" aria-hidden /> {hero.eyebrow}
               </span>
-              <h1 className="mt-4 font-heading text-[38px] font-bold leading-[1.08] tracking-[-0.5px] text-[#1C1733] sm:text-[50px]">{hero.title}</h1>
-              <p className="mt-5 max-w-xl text-[17.5px] leading-relaxed text-[#5B5470]">{hero.sub}</p>
+              <h1 className="mt-4 font-heading text-[38px] font-bold leading-[1.08] tracking-[-0.5px] text-ink sm:text-[50px]">{hero.title}</h1>
+              <p className="mt-5 max-w-xl text-[17.5px] leading-relaxed text-muted">{hero.sub}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href={hero.ctaPrimaryHref} className="inline-flex items-center gap-2 rounded-pill bg-gradient-primary px-6 py-3.5 font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{hero.ctaPrimary} <ArrowRight className="size-[18px]" aria-hidden /></Link>
                 <Link href={hero.ctaSecondaryHref} className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-[#E3D9F7] bg-white px-6 py-3.5 font-heading text-base font-semibold text-primary hover:bg-primary/5">{hero.ctaSecondary}</Link>
@@ -88,8 +88,8 @@ export default async function TutorsPage() {
 
             {/* Hero visual: the tutor team */}
             <div className="relative">
-              <img src="/assets/cloud-coach.png" alt="" aria-hidden className="absolute -right-3 -top-12 z-10 size-[84px] drop-shadow-[0_14px_22px_rgba(124,58,237,0.28)] sm:-right-6" />
-              <div className="rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.34)] backdrop-blur">
+              <img src="/assets/cloud-coach.png" alt="" aria-hidden className="absolute -right-3 -top-12 z-10 size-[84px] drop-shadow-[0_14px_22px_rgb(var(--brand-600-rgb)/0.28)] sm:-right-6" />
+              <div className="rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.34)] backdrop-blur">
                 <p className="mb-4 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">{tc("tutorTeamPanel")}</p>
                 <div className="grid grid-cols-5 gap-2.5 sm:grid-cols-7">
                   {tutors.map((tu) => (
@@ -98,7 +98,7 @@ export default async function TutorsPage() {
                     </span>
                   ))}
                 </div>
-                <p className="mt-4 text-[12.5px] leading-snug text-[#5B5470]">{TUTOR_COUNT} subject tutors and a Cloud Coach, all teaching to one private Virtual Brain.</p>
+                <p className="mt-4 text-[12.5px] leading-snug text-muted">{TUTOR_COUNT} subject tutors and a Cloud Coach, all teaching to one private Virtual Brain.</p>
               </div>
             </div>
           </div>
@@ -110,7 +110,7 @@ export default async function TutorsPage() {
         <div className="mx-auto max-w-[1000px] px-6 py-14">
           <div className="rounded-[24px] border border-[#EAE4F7] bg-gradient-to-br from-[#FBFAFE] to-[#F4F1FB] p-7 sm:p-9">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-primary">{answer.eyebrow}</p>
-            <h2 id="answer-h" className="mt-2 font-heading text-[24px] font-bold text-[#1C1733] sm:text-[27px]">{answer.q}</h2>
+            <h2 id="answer-h" className="mt-2 font-heading text-[24px] font-bold text-ink sm:text-[27px]">{answer.q}</h2>
             <p className="mt-3 text-[16.5px] leading-[1.75] text-[#3A3553]">{answer.a}</p>
             <ul className="mt-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
               {answer.facts.map((f) => (
@@ -132,7 +132,7 @@ export default async function TutorsPage() {
               const Icon = HOW_ICONS[i] ?? HOW_ICONS[0];
               return (
                 <div key={it.title} className="rounded-[20px] border border-default bg-white p-6 shadow-card">
-                  <span className="grid size-11 place-items-center rounded-2xl bg-[#F3EEFE] text-primary"><Icon className="size-[22px]" aria-hidden /></span>
+                  <span className="grid size-11 place-items-center rounded-2xl bg-brand-wash text-primary"><Icon className="size-[22px]" aria-hidden /></span>
                   <h3 className="mt-4 font-heading text-[16.5px] font-bold text-ink">{it.title}</h3>
                   <p className="mt-2 text-[14px] leading-relaxed text-muted">{it.body}</p>
                 </div>
@@ -159,7 +159,7 @@ export default async function TutorsPage() {
           <div className="mt-9 flex flex-col gap-3">
             {faq.items.map((item) => (
               <details key={item.q} className="group rounded-[16px] border border-[#EAE4F7] bg-white px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-[16.5px] font-bold text-[#1C1733]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-[16.5px] font-bold text-ink">
                   {item.q}
                   <ChevronDown className="size-5 shrink-0 text-primary transition group-open:rotate-180" aria-hidden />
                 </summary>

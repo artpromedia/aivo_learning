@@ -172,7 +172,7 @@ export function CareTeam({ tablet, sizeClass }: { tablet?: boolean; sizeClass?: 
         <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>{t("pickLearnerTitle")}</Text>
         <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.adultRegular }}>{t("pickLearnerBody")}</Text>
         <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 }}>
-          <Text style={{ color: "#fff", fontWeight: "800" }}>{t("backHome")}</Text>
+          <Text style={{ color: C.white, fontWeight: "800" }}>{t("backHome")}</Text>
         </Pressable>
       </View>
     );
@@ -514,11 +514,11 @@ const p = StyleSheet.create({
   desc: { fontSize: 11.5, color: C.muted, marginTop: 1 },
   track: { width: 44, height: 24, borderRadius: 12, backgroundColor: C.slateBorder, padding: 2, justifyContent: "center" },
   trackOn: { backgroundColor: C.primary },
-  thumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff", alignSelf: "flex-start" },
+  thumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: C.card, alignSelf: "flex-start" },
   thumbOn: { alignSelf: "flex-end" },
   preview: { marginTop: 8, fontSize: 12, fontWeight: "700", color: C.muted },
   saveBtn: { borderRadius: 10, backgroundColor: C.primary, paddingHorizontal: 13, paddingVertical: 8 },
-  saveText: { color: "#fff", fontWeight: "800", fontSize: 12.5 },
+  saveText: { color: C.white, fontWeight: "800", fontSize: 12.5 },
   notice: { fontSize: 12, fontWeight: "700", flexShrink: 1 },
 });
 
@@ -548,13 +548,13 @@ const s = StyleSheet.create({
   roleIcon: { width: 34, height: 34, borderRadius: 9, backgroundColor: C.slateBorderSoft, alignItems: "center", justifyContent: "center" },
   roleLabel: { fontWeight: "800", fontSize: 14.5, color: C.ink },
   roleSub: { fontSize: 12, color: C.muted },
-  input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 14.5, color: C.ink, fontWeight: "600" },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 14.5, color: C.ink, fontWeight: "600" },
   requiredRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 15, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12 },
   requiredLabel: { fontWeight: "800", fontSize: 13.5, color: C.ink },
   requiredNote: { fontSize: 11.5, color: C.muted, marginTop: 2, lineHeight: 16 },
   switchTrack: { width: 44, height: 24, borderRadius: 12, backgroundColor: C.slateBorder, padding: 2, justifyContent: "center" },
   switchTrackOn: { backgroundColor: C.primary },
-  switchThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: "#fff", alignSelf: "flex-start" },
+  switchThumb: { width: 20, height: 20, borderRadius: 10, backgroundColor: C.card, alignSelf: "flex-start" },
   switchThumbOn: { alignSelf: "flex-end" },
   fieldError: { marginTop: 6, fontSize: 12, fontWeight: "700", color: C.dangerInk },
   onTeamHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 20, marginBottom: 12 },

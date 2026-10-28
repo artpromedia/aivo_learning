@@ -113,14 +113,14 @@ export function AlsoTodayList({ rows, presentation: p, hitTarget }: AlsoTodayLis
       className="bg-white"
       style={{
         borderRadius: p.vars.radius,
-        border: "1px solid var(--learner-warm-card-border, #EFE8DF)",
+        border: "1px solid var(--learner-warm-card-border)",
         padding: 16,
       }}
     >
       <h3
         id={headingId}
         className="mb-2.5 font-heading font-semibold"
-        style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}
+        style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}
       >
         {t("alsoToday.title")}
       </h3>
@@ -137,19 +137,19 @@ export function AlsoTodayList({ rows, presentation: p, hitTarget }: AlsoTodayLis
             <li
               key={`${row.source}-${row.id}`}
               className="flex flex-wrap items-center gap-3 rounded-[14px] px-3 py-2.5"
-              style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+              style={{ border: "1px solid var(--learner-warm-card-border)" }}
             >
               <span className="min-w-0 flex-1">
                 <span
                   className="block text-[14.5px] font-extrabold"
-                  style={{ color: "var(--learner-warm-ink, #1F1B16)" }}
+                  style={{ color: "var(--learner-warm-ink)" }}
                 >
                   {label}
                 </span>
                 {row.context && (
                   <span
                     className="block text-[12.5px] font-semibold"
-                    style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+                    style={{ color: "var(--learner-warm-ink-soft)" }}
                   >
                     {row.context}
                   </span>
@@ -176,7 +176,7 @@ export function AlsoTodayList({ rows, presentation: p, hitTarget }: AlsoTodayLis
                 className="inline-flex items-center rounded-pill px-5 text-[13.5px] font-extrabold"
                 style={{
                   minHeight: Math.max(44, hitTarget),
-                  border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
+                  border: "1.5px solid var(--learner-warm-control-border)",
                   color: "#5B4B8A",
                 }}
               >

@@ -239,6 +239,24 @@
           "registerDensity": 0.9
         }
       }
+    },
+    "workspaceThemes": {
+      "warm": {
+        "colors": {
+          "canvas": "#FFFEFA",
+          "surface": "#FAFBF7",
+          "surfaceRaised": "#F1F4EC",
+          "ink": "#203E36",
+          "inkMuted": "#56645C",
+          "line": "#DEE3D9",
+          "lineStrong": "#C5CDC0",
+          "signal": "#7949C4",
+          "signalHover": "#6336AA",
+          "signalSoft": "#F0EAF8",
+          "signalOn": "#FFFFFF",
+          "focus": "#7949C4"
+        }
+      }
     }
   }
 }

@@ -1274,9 +1274,9 @@ function FirstRunChecklist({
             <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary text-[13px] font-extrabold text-white">
               3
             </span>
-            <div className="min-w-[12rem] flex-1">
-              <div className="text-[13.5px] font-extrabold text-ink">{stepThree.label}</div>
-              <div className="text-[12.5px] text-muted">{stepThree.why}</div>
+            <div className="min-w-0 flex-1">
+              <div className="break-words text-[13.5px] font-extrabold text-ink">{stepThree.label}</div>
+              <div className="break-words text-[12.5px] text-muted">{stepThree.why}</div>
             </div>
             <Button shape="rounded" size="sm" href={stepThree.href}>
               {stepThree.cta}

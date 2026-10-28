@@ -241,7 +241,7 @@ const s = StyleSheet.create({
   takeaway: { marginTop: 18, borderWidth: 2, borderColor: C.primaryWash3, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 14 },
   takeawayLabel: { fontSize: 11.5, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.5, color: C.primary },
   takeawayText: { marginTop: 4, fontSize: 14, fontWeight: "700", lineHeight: 21, color: C.ink },
-  shareBtn: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 16, minHeight: TARGET.min, justifyContent: "center", marginTop: 14, ...shadow(2) },
+  shareBtn: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 16, minHeight: TARGET.min, justifyContent: "center", marginTop: 14, ...shadow(2) },
   shareText: { fontWeight: "800", fontSize: 13.5, color: C.primary },
   relatedHead: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink, marginTop: 20, marginBottom: 10 },
   relatedRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14 },

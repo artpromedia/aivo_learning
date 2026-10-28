@@ -93,7 +93,7 @@ export default function OverviewTab() {
       <OversightPanel learnerId={learnerId} />
       <AdaptationExplainabilityCard learnerId={learnerId} />
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        <div className="rounded-[18px] border border-[var(--parent-hero-border)] bg-gradient-to-br from-[#F3EEFE] to-[#FBF4EA] p-[22px]">
+        <div className="rounded-[18px] border border-[var(--parent-hero-border)] bg-gradient-to-br from-brand-wash to-[#FBF4EA] p-[22px]">
           {brainProfile ? (
             <>
               <div className="mb-1.5 flex items-center gap-2.5 font-heading text-base font-bold text-ink">

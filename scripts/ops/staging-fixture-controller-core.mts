@@ -1803,16 +1803,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     isRouteDark(err) ? err.message : `${fallback}: ${err instanceof Error ? err.message : String(err)}`;
 
   // ── Credentials (env only — never argv, never printed) ─────────────────────
-  const parentEmail = env.E2E_STAGING_PARENT_EMAIL ?? env.MAESTRO_PARENT_EMAIL ?? "";
-  const parentPassword = env.E2E_STAGING_PARENT_PASSWORD ?? env.MAESTRO_PARENT_PASSWORD ?? "";
-  const foreignEmail = env.E2E_STAGING_FOREIGN_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-foreign") : "");
-  const foreignPassword = env.E2E_STAGING_FOREIGN_PASSWORD ?? (parentPassword ? `${parentPassword}Fx9!` : "");
+  const nonBlank = (value: string | undefined): string | undefined => (value?.trim() ? value : undefined);
+  const parentEmail = nonBlank(env.E2E_STAGING_PARENT_EMAIL) ?? nonBlank(env.MAESTRO_PARENT_EMAIL) ?? "";
+  const parentPassword = nonBlank(env.E2E_STAGING_PARENT_PASSWORD) ?? nonBlank(env.MAESTRO_PARENT_PASSWORD) ?? "";
+  const foreignEmail = nonBlank(env.E2E_STAGING_FOREIGN_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-foreign") : "");
+  const foreignPassword = nonBlank(env.E2E_STAGING_FOREIGN_PASSWORD) ?? (parentPassword ? `${parentPassword}Fx9!` : "");
   // Canonical form (trimmed, lowercased) — family-svc stores recipientEmail
   // that way, and the lease selection + grant hygiene compare against it.
-  const collabEmail = (env.E2E_STAGING_COLLAB_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
-  const collabPassword = env.E2E_STAGING_COLLAB_PASSWORD ?? (parentPassword ? `${parentPassword}Cb7!` : "");
-  const teacherEmail = env.MAESTRO_TEACHER_EMAIL ?? (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
-  const teacherPassword = env.MAESTRO_TEACHER_PASSWORD ?? (parentPassword ? `${parentPassword}Tc3!` : "");
+  const collabEmail = (nonBlank(env.E2E_STAGING_COLLAB_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-collab") : "")).trim().toLowerCase();
+  const collabPassword = nonBlank(env.E2E_STAGING_COLLAB_PASSWORD) ?? (parentPassword ? `${parentPassword}Cb7!` : "");
+  const teacherEmail = nonBlank(env.MAESTRO_TEACHER_EMAIL) ?? (parentEmail ? deriveEmail(parentEmail, "e2e-teacher") : "");
+  const teacherPassword = nonBlank(env.MAESTRO_TEACHER_PASSWORD) ?? (parentPassword ? `${parentPassword}Tc3!` : "");
   const pinDigits = [1, 2, 3, 4].map((d) => env[`MAESTRO_LEARNER_PIN_D${d}`] ?? "").join("");
   const pin = /^\d{4}$/.test(pinDigits) ? pinDigits : (env.MAESTRO_LEARNER_PIN && /^\d{4}$/.test(env.MAESTRO_LEARNER_PIN) ? env.MAESTRO_LEARNER_PIN : "");
 

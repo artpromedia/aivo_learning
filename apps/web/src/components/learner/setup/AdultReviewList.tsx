@@ -88,7 +88,7 @@ export function AdultReviewList({
     <section
       aria-labelledby={headingId}
       data-testid="setup-adult"
-      className="rounded-[20px] border border-[#F1F5F9] bg-white p-5 sm:p-[22px]"
+      className="rounded-[20px] border border-slate-100 bg-white p-5 sm:p-[22px]"
     >
       <h2 id={headingId} className="font-heading text-[16px] font-bold text-ink">
         {t("title")}
@@ -145,7 +145,7 @@ export function AdultReviewList({
             <li
               key={row.field}
               data-testid={`adult-managed-${row.field}`}
-              className="flex flex-wrap items-center gap-3 rounded-[14px] border border-[#F1F5F9] px-3.5 py-3"
+              className="flex flex-wrap items-center gap-3 rounded-[14px] border border-slate-100 px-3.5 py-3"
             >
               <span aria-hidden className="text-[18px]">
                 🛡️

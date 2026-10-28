@@ -397,7 +397,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
               <input type="checkbox" checked={participantForm.required} onChange={(e) => setParticipantForm((f) => ({ ...f, required: e.target.checked }))} />
               Required role
             </label>
-            <button type="submit" className="min-h-[44px] rounded-input px-3.5 text-[12.5px] font-extrabold text-white disabled:opacity-60" style={{ backgroundColor: "#7C3AED" }} disabled={busy === "add-participant"}>
+            <button type="submit" className="min-h-[44px] rounded-input px-3.5 text-[12.5px] font-extrabold text-white disabled:opacity-60" style={{ backgroundColor: "var(--brand-600)" }} disabled={busy === "add-participant"}>
               Add
             </button>
           </form>
@@ -566,7 +566,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
           <button
             type="button"
             className="min-h-[44px] shrink-0 rounded-input px-3.5 text-[12.5px] font-extrabold text-white disabled:opacity-60"
-            style={{ backgroundColor: "#7C3AED" }}
+            style={{ backgroundColor: "var(--brand-600)" }}
             disabled={!decisionSubject.trim() || !decisionText.trim() || busy === "decision"}
             onClick={() => void onRecordDecision()}
           >

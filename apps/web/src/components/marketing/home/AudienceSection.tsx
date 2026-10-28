@@ -12,7 +12,7 @@ import { Eyebrow } from "../primitives/Editorial";
  * The audience router — the ONE "who is this for" band (D01 §1 "Homepage").
  *
  * It sits directly after band 2 (the free assessment, explained) and links
- * out; D01 does not count it among the seven content bands because it routes
+ * out; D01 does not count it among the eight content bands because it routes
  * rather than explains, which is why its test id is `home-audience-router`
  * and not `home-band-*`. The former FamilyContextCards duplicate is retired.
  *

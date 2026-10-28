@@ -16,7 +16,7 @@ export default async function EntryCheckPage({
   if (!user) redirect("/signin");
   const { sessionId } = await params;
   return (
-    <main id="main" className="min-h-[60vh] px-4 py-6 sm:px-6" style={{ background: "var(--learner-warm-page, #FAF7F4)" }}>
+    <main id="main" className="min-h-[60vh] px-4 py-6 sm:px-6" style={{ background: "var(--learner-warm-page, var(--canvas))" }}>
       <EntryCheckClient learnerId={user.id} sessionId={sessionId} />
     </main>
   );

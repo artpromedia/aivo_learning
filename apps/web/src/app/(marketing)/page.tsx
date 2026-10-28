@@ -12,6 +12,7 @@ import { AudienceSection } from "@/components/marketing/home/AudienceSection";
 import { ProfileToLessonExample } from "@/components/marketing/home/ProfileToLessonExample";
 import { OngoingValueSection } from "@/components/marketing/home/OngoingValueSection";
 import { ContinuitySection } from "@/components/marketing/home/ContinuitySection";
+import { ShopBandSection } from "@/components/marketing/home/ShopBandSection";
 import { ChoosePathSection } from "@/components/marketing/home/ChoosePathSection";
 import { FaqTrustSection } from "@/components/marketing/home/FaqTrustSection";
 import { FinalCtaSection } from "@/components/marketing/home/FinalCtaSection";
@@ -19,12 +20,12 @@ import { HomepageAppDownload } from "@/components/marketing/app-download/Homepag
 import { MarketingPageView } from "@/components/marketing/MarketingPageView";
 
 /**
- * Marketing homepage — the seven-band composition of D01 §1 "Homepage".
+ * Marketing homepage — the eight-band composition of D01 §1 "Homepage".
  *
  * Every band answers one of a new parent's questions, in order (what do I get
  * free · what will my child do · what will the result tell me · how does
- * tomorrow's learning change), with schools and partners routed out rather
- * than competing in the hero:
+ * tomorrow's learning change · what is the learning device), with schools and
+ * partners routed out rather than competing in the hero:
  *
  *   1. hero                 `home-band-hero`             HeroSection
  *   2. free assessment      `home-band-free-assessment`  FreeAssessmentExplained
@@ -33,14 +34,15 @@ import { MarketingPageView } from "@/components/marketing/MarketingPageView";
  *   3. one labeled example  `home-band-example`          ProfileToLessonExample
  *   4. ongoing value        `home-band-ongoing`          OngoingValueSection
  *   5. school/home continuity `home-band-continuity`     ContinuitySection
- *   6. plans                `home-band-plans`            ChoosePathSection
- *   7. FAQ / trust          `home-band-faq-trust`        FaqTrustSection
+ *   6. AIVO Shop            `home-band-shop`             ShopBandSection
+ *   7. plans                `home-band-plans`            ChoosePathSection
+ *   8. FAQ / trust          `home-band-faq-trust`        FaqTrustSection
  *   close                                                FinalCtaSection
  *
  * Retired, not moved: FirstOutcomeSection ("visible progress in the first
  * week" / "by Friday"), WedgeSection (the "wedge" story lives on /platform),
- * FamilyContextCards (folded into band 2 as one sentence). Do NOT append bands;
- * new content belongs inside one of the seven.
+ * FamilyContextCards (folded into band 2 as one sentence). The AIVO Shop band
+ * introduces the device without moving it into the hero.
  *
  * Server component. Only three islands ship JS (audience selection, the header
  * CTAs, and the final CTA band), so the page is fast and the hero is static.
@@ -98,6 +100,7 @@ export default async function HomePage() {
       <ProfileToLessonExample />
       <OngoingValueSection />
       <ContinuitySection />
+      <ShopBandSection />
       <ChoosePathSection />
       <FaqTrustSection />
       <FinalCtaSection appDownload={<HomepageAppDownload />} />

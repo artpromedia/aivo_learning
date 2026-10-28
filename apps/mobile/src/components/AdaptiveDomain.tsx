@@ -468,5 +468,5 @@ const s = StyleSheet.create({
   skillMeta: { fontSize: 12, color: C.muted },
   skillWarn: { fontSize: 12, color: C.warnInk },
   entryCta: { marginTop: 6, alignSelf: "flex-start", backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 8 },
-  entryCtaText: { fontFamily: FONT.bodyBold, fontSize: 13, color: "#fff" },
+  entryCtaText: { fontFamily: FONT.bodyBold, fontSize: 13, color: C.white },
 });

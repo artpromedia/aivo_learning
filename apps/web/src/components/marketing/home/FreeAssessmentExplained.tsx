@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { Eyebrow } from "../primitives/Editorial";
 
 /**
- * Band 2 of 7 — the free assessment, explained (D01 §1 "Homepage").
+ * Band 2 of 8 — the free assessment, explained (D01 §1 "Homepage").
  *
  * ONE band, near the hero, answering the parent's first questions in order:
  * what do I get free · what will my child do · what will the result tell me.

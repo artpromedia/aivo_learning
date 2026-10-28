@@ -229,7 +229,7 @@ function AuthoringBody({
         </div>
         <div role="status" aria-live="polite">
           {readOnly ? (
-            <span className="rounded-pill border border-[#CBD5E1] bg-[#F1F5F9] px-3 py-1 text-[11px] font-extrabold text-[#334155]">{t("chip.readOnly")}</span>
+            <span className="rounded-pill border border-slate-300 bg-slate-100 px-3 py-1 text-[11px] font-extrabold text-slate-700">{t("chip.readOnly")}</span>
           ) : chip.state === "saving" ? (
             <span className="rounded-pill border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1 text-[11px] font-extrabold text-[#92400E]">{t("chip.saving")}</span>
           ) : chip.state === "saved" ? (
@@ -358,7 +358,7 @@ function LearnerTeamSection({ learnerId, lifecycleState }: { learnerId: string; 
         </Link>
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep/agent`}
-          className="inline-flex min-h-[38px] items-center rounded-pill border border-[#DDD6FE] bg-card px-4 text-[12px] font-extrabold text-primary-dark hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[38px] items-center rounded-pill border border-violet-200 bg-card px-4 text-[12px] font-extrabold text-primary-dark hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {t("openAgent")}
         </Link>

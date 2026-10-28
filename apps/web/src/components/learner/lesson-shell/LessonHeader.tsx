@@ -67,7 +67,7 @@ export function LessonHeader({
   return (
     <header
       className="sticky top-0 z-30 bg-white/95 backdrop-blur"
-      style={{ borderBottom: "1px solid var(--learner-warm-divider, #EDE7DF)" }}
+      style={{ borderBottom: "1px solid var(--learner-warm-divider)" }}
     >
       <div className="mx-auto flex max-w-[1280px] items-center gap-3 px-4 py-2.5 lg:px-6">
         <TutorAvatar name={tutor.name} src={avatarSrc} tintColor={tutor.tint} size={46} />
@@ -133,8 +133,8 @@ export function LessonHeader({
               FOCUS_RING,
             )}
             style={{
-              border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
-              color: "var(--learner-warm-ink-soft, #6B6459)",
+              border: "1.5px solid var(--learner-warm-control-border)",
+              color: "var(--learner-warm-ink-soft)",
             }}
           >
             <span className="sm:hidden">{t("exitShort")}</span>

@@ -166,7 +166,7 @@ export default function AssessmentPage() {
   if (gate.phase !== "idle") {
     return (
       <div className="theme-cool font-rounded grid min-h-screen place-items-center bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#ECE7FB_0%,transparent_60%)] px-6 text-ink">
-        <div className="w-full max-w-[520px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+        <div className="w-full max-w-[520px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
           {gate.phase === "submitted" && (
             <>
               <h1 className="font-heading text-[26px] font-bold text-ink">{t("submittedGateTitle")}</h1>

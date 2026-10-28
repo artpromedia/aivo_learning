@@ -158,7 +158,7 @@ export function FamilyConsentDecline({
               onClick={() => setSelectedId(c.id)}
               className={`min-h-[48px] rounded-[14px] border-2 p-3 text-left ${
                 selectedId === c.id ? "border-[#5E5750] bg-surface" : "border-default bg-card"
-              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2`}
+              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2`}
             >
               <span className="block text-[13px] font-extrabold text-ink">{CONSENT_KIND_LABEL[c.kind] ?? c.kind}</span>
               {fmtDateTime(c.requestedAt) && (
@@ -223,7 +223,7 @@ export function FamilyConsentDecline({
                   });
                 })();
               }}
-              className="inline-flex min-h-[48px] items-center rounded-pill bg-[#5E5750] px-6 text-[13.5px] font-extrabold text-white hover:bg-[#4c463f] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
+              className="inline-flex min-h-[48px] items-center rounded-pill bg-[#5E5750] px-6 text-[13.5px] font-extrabold text-white hover:bg-[#4c463f] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
             >
               {busy ? t("declining") : t("declineCta")}
             </button>
@@ -239,7 +239,7 @@ function BackToConsentLink({ learnerId, label }: { learnerId: string; label: str
   return (
     <Link
       href={`/family/${encodeURIComponent(learnerId)}/consent`}
-      className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
+      className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
     >
       {label}
     </Link>

@@ -104,7 +104,7 @@ export function PlanScreen(p: PlanScreenProps) {
             (pressed || freeBusy) && { opacity: 0.85 },
           ]}
         >
-          <Text style={{ color: "#fff", fontWeight: "800", fontSize: 14.5 }}>{freeBusy ? t("freeWorking") : t("freeCta")}</Text>
+          <Text style={{ color: C.white, fontWeight: "800", fontSize: 14.5 }}>{freeBusy ? t("freeWorking") : t("freeCta")}</Text>
         </Pressable>
         {freeError ? (
           <Text accessibilityLiveRegion="polite" style={{ marginTop: 8, fontSize: 12, fontWeight: "700", color: C.dangerInk }}>

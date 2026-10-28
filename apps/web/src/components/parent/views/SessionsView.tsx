@@ -63,7 +63,7 @@ export function SessionsView() {
       {/* ready-now hero — wired to a "ready" lesson run */}
       {ready && (
         <div className="parent-hero mt-5 flex flex-wrap items-center gap-[18px] rounded-[18px] border border-[var(--parent-hero-border)] p-5">
-          <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_4px_12px_rgba(124,58,237,0.12)]">
+          <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_4px_12px_rgb(var(--brand-600-rgb)/0.12)]">
             <PlayCircle className="size-[26px] text-primary" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">

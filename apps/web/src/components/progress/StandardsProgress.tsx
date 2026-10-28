@@ -43,19 +43,19 @@ export function StandardsProgress({ learnerId, readOnly = false }: { learnerId: 
     <div className="-mx-5 -my-7 min-h-screen bg-[#F7F8FB] sm:-mx-6 sm:-my-8">
       <header className="border-b border-[#ECECF3] bg-white">
         <div className="mx-auto max-w-[1280px] px-7 py-4">
-          <Link href={`/learners/${learnerId}/iep`} className="mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#94A3B8] hover:text-[#475569]">
+          <Link href={`/learners/${learnerId}/iep`} className="mb-2.5 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-slate-400 hover:text-slate-600">
             <ChevronLeft className="size-4" aria-hidden /> {t("back")}
           </Link>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="font-heading text-2xl font-bold text-[#0F172A]">{t("title")}</h1>
-              <p className="mt-0.5 text-[13.5px] text-[#94A3B8]">{t("subtitle", { name: p.learnerName })}</p>
+              <h1 className="font-heading text-2xl font-bold text-slate-900">{t("title")}</h1>
+              <p className="mt-0.5 text-[13.5px] text-slate-400">{t("subtitle", { name: p.learnerName })}</p>
             </div>
             <div role="tablist" className="flex gap-1 overflow-x-auto">
               {TABS.map((id) => (
                 <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
                   className={cn("shrink-0 whitespace-nowrap rounded-[10px] px-[15px] py-2.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    tab === id ? "bg-primary text-white" : "text-[#64748B] hover:bg-[#F1F5F9]")}>
+                    tab === id ? "bg-primary text-white" : "text-slate-500 hover:bg-slate-100")}>
                   {t(`tabs.${id}`)}
                 </button>
               ))}
@@ -80,15 +80,15 @@ function BktCard({ learnerId }: { learnerId: string }) {
   if (r.status !== "success" || !r.data || r.data.length === 0) return null;
   return (
     <Card className="mb-4">
-      <div className="mb-1 flex items-center gap-2 font-heading text-base font-bold text-[#0F172A]"><Brain className="size-[18px] text-primary" aria-hidden /> {t("bktTitle")}</div>
-      <p className="mb-3 text-[12.5px] text-[#94A3B8]">{t("bktSub")}</p>
+      <div className="mb-1 flex items-center gap-2 font-heading text-base font-bold text-slate-900"><Brain className="size-[18px] text-primary" aria-hidden /> {t("bktTitle")}</div>
+      <p className="mb-3 text-[12.5px] text-slate-400">{t("bktSub")}</p>
       <div className="flex flex-col gap-2.5">
         {r.data.map((b) => (
           <div key={b.seriesId} className="flex items-center gap-3">
-            <span className="w-24 shrink-0 text-[13px] font-bold text-[#1E293B]">{b.subject}</span>
-            <div className="h-2 flex-1 overflow-hidden rounded-pill bg-[#F1F5F9]"><div className="h-full rounded-pill bg-primary" style={{ width: `${b.pKnown}%` }} /></div>
+            <span className="w-24 shrink-0 text-[13px] font-bold text-slate-800">{b.subject}</span>
+            <div className="h-2 flex-1 overflow-hidden rounded-pill bg-slate-100"><div className="h-full rounded-pill bg-primary" style={{ width: `${b.pKnown}%` }} /></div>
             <span className="w-10 shrink-0 text-right font-mono text-[12px] font-extrabold text-primary-dark">{b.pKnown}%</span>
-            <span className="w-20 shrink-0 text-right text-[11px] text-[#94A3B8]">{t("bktObs", { count: b.observations })}</span>
+            <span className="w-20 shrink-0 text-right text-[11px] text-slate-400">{t("bktObs", { count: b.observations })}</span>
           </div>
         ))}
       </div>
@@ -112,16 +112,16 @@ function ProgressTab({ m, learnerId }: { m: ProgressMonitoring; learnerId: strin
 
       <Card className="mb-4">
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-          <div className="font-heading text-base font-bold text-[#0F172A]">{m.chartTitle}</div>
-          <div className="flex gap-3.5 text-xs font-bold text-[#64748B]">
+          <div className="font-heading text-base font-bold text-slate-900">{m.chartTitle}</div>
+          <div className="flex gap-3.5 text-xs font-bold text-slate-500">
             <span className="flex items-center gap-1.5"><span className="h-2 w-3.5 rounded-[2px] bg-primary" />{t("legendScore")}</span>
-            <span className="flex items-center gap-1.5"><span className="w-3.5 border-t-2 border-dashed border-[#94A3B8]" />{t("legendAim")}</span>
+            <span className="flex items-center gap-1.5"><span className="w-3.5 border-t-2 border-dashed border-slate-400" />{t("legendAim")}</span>
             <span className="flex items-center gap-1.5"><span className="h-[3px] w-3.5 rounded-[2px] bg-emerald-500" />{t("legendTrend")}</span>
           </div>
         </div>
-        <p className="mb-3 text-[12.5px] text-[#94A3B8]">{t("chartSub")}</p>
+        <p className="mb-3 text-[12.5px] text-slate-400">{t("chartSub")}</p>
         <CbmChart scores={m.scores} baseline={m.baseline} goal={m.goal} />
-        <div className="flex justify-between pl-1 font-mono text-[10.5px] text-[#94A3B8]">
+        <div className="flex justify-between pl-1 font-mono text-[10.5px] text-slate-400">
           {m.weeks.map((w) => <span key={w}>{w}</span>)}
         </div>
       </Card>
@@ -131,8 +131,8 @@ function ProgressTab({ m, learnerId }: { m: ProgressMonitoring; learnerId: strin
           <CardTitle>{t("recentProbes")}</CardTitle>
           {m.probes.map((pr) => (
             <div key={pr.id} className="flex items-center gap-3 border-b border-[#F4F5F8] py-2.5 last:border-0">
-              <div className="w-[54px] shrink-0 font-mono text-xs text-[#94A3B8]">{pr.date}</div>
-              <div className="flex-1 text-[13px] font-semibold text-[#1E293B]">{pr.task}</div>
+              <div className="w-[54px] shrink-0 font-mono text-xs text-slate-400">{pr.date}</div>
+              <div className="flex-1 text-[13px] font-semibold text-slate-800">{pr.task}</div>
               <div className="font-heading text-[15px] font-bold" style={{ color: pr.score >= 75 ? "#10B981" : "#0EA5E9" }}>{pr.score}</div>
             </div>
           ))}
@@ -166,7 +166,7 @@ function CbmChart({ scores, baseline, goal }: { scores: number[]; baseline: numb
   const slope = xs.reduce((a, x, i) => a + (x - mx) * (scores[i] - my), 0) / xs.reduce((a, x) => a + (x - mx) ** 2, 0);
   const b0 = my - slope * mx;
   return (
-    <div className="relative my-2.5 h-60 border-b-2 border-l-2 border-[#E2E8F0]">
+    <div className="relative my-2.5 h-60 border-b-2 border-l-2 border-slate-200">
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
         {[40, 55, 70, 85, 100].map((v) => <line key={v} x1={0} x2={W} y1={yAt(v)} y2={yAt(v)} stroke="#F1F5F9" strokeWidth={1} />)}
         <line x1={0} y1={yAt(baseline)} x2={W} y2={yAt(goal)} stroke="#94A3B8" strokeWidth={2} strokeDasharray="7 6" />
@@ -187,14 +187,14 @@ function AlignTab({ p }: { p: LearnerProgress }) {
         <FilterChip label={t("chipFramework", { f: p.framework })} />
         <FilterChip label={t("chipGrade", { grade: p.grade })} />
         <FilterChip label={t("chipSubject", { subject: p.subject })} />
-        <span className="ml-auto rounded-pill bg-[#F1F5F9] px-3 py-1.5 text-xs font-extrabold text-[#475569]">{p.frameworks}</span>
+        <span className="ml-auto rounded-pill bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-slate-600">{p.frameworks}</span>
       </div>
       <div className="mb-4 flex gap-3 rounded-[14px] border border-[#DBEAFE] bg-[#EFF6FF] px-[18px] py-[15px]">
         <Info className="mt-0.5 size-5 shrink-0 text-[#2563EB]" aria-hidden />
         <div className="text-[13px] leading-relaxed text-[#1E40AF]">{t("banner")}</div>
       </div>
       <Card>
-        <div className="grid grid-cols-[1.2fr_2fr_0.9fr_1fr_0.7fr] gap-2.5 border-b border-[#EEF0F4] py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-[#94A3B8]">
+        <div className="grid grid-cols-[1.2fr_2fr_0.9fr_1fr_0.7fr] gap-2.5 border-b border-[#EEF0F4] py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-400">
           <span>{t("colStandard")}</span><span>{t("colDescription")}</span><span>{t("colLessons")}</span><span>{t("colMastery")}</span><span>{t("colIep")}</span>
         </div>
         {p.standards.map((x) => <StandardRow key={x.id} x={x} goalTag={t("goalTag")} />)}
@@ -207,20 +207,20 @@ function StandardRow({ x, goalTag }: { x: StandardAlignmentRow; goalTag: string 
   return (
     <div className="grid grid-cols-[1.2fr_2fr_0.9fr_1fr_0.7fr] items-center gap-2.5 border-b border-[#F4F5F8] py-3 text-[13px] last:border-0">
       <span className="font-mono text-xs font-semibold text-primary">{x.code}</span>
-      <span className="text-[#475569]">{x.desc}</span>
-      <span className="text-[#64748B]">{x.lessons}</span>
+      <span className="text-slate-600">{x.desc}</span>
+      <span className="text-slate-500">{x.lessons}</span>
       <div className="flex items-center gap-2">
-        <div className="h-1.5 flex-1 overflow-hidden rounded-pill bg-[#F1F5F9]"><div className="h-full rounded-pill" style={{ width: `${x.pct}%`, background: c }} /></div>
+        <div className="h-1.5 flex-1 overflow-hidden rounded-pill bg-slate-100"><div className="h-full rounded-pill" style={{ width: `${x.pct}%`, background: c }} /></div>
         <span className="text-xs font-extrabold" style={{ color: c }}>{x.pct}%</span>
       </div>
-      <span>{x.iep && <span className="rounded-[6px] bg-[#F3EEFE] px-1.5 py-0.5 text-[10px] font-extrabold text-[#6D28D9]">{goalTag}</span>}</span>
+      <span>{x.iep && <span className="rounded-[6px] bg-brand-wash px-1.5 py-0.5 text-[10px] font-extrabold text-violet-700">{goalTag}</span>}</span>
     </div>
   );
 }
 function FilterChip({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-2 rounded-[11px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[13px] font-bold text-[#475569]">
-      {label}<ChevronDown className="size-3.5 text-[#94A3B8]" aria-hidden />
+    <span className="inline-flex items-center gap-2 rounded-[11px] border border-slate-200 bg-white px-3.5 py-2.5 text-[13px] font-bold text-slate-600">
+      {label}<ChevronDown className="size-3.5 text-slate-400" aria-hidden />
     </span>
   );
 }
@@ -228,7 +228,7 @@ function FilterChip({ label }: { label: string }) {
 /* ============================ tab: DECISION TRACE ============================ */
 const TRACE_STYLE: Record<TraceStageKind, { Icon: React.ComponentType<{ className?: string }>; color: string; bg: string }> = {
   signal: { Icon: Activity, color: "#2563EB", bg: "#EFF6FF" },
-  profile: { Icon: Brain, color: "#7C3AED", bg: "#F3EEFE" },
+  profile: { Icon: Brain, color: "var(--brand-600)", bg: "#F3EEFE" },
   rule: { Icon: ClipboardCheck, color: "#B45309", bg: "#FEF7E6" },
   action: { Icon: Check, color: "#10B981", bg: "#ECFDF5" },
 };
@@ -238,17 +238,17 @@ function TraceTab({ learnerId, trace, readOnly }: { learnerId: string; trace: De
   return (
     <>
       <div className="mb-[18px] flex flex-wrap items-start gap-4 rounded-[18px] border border-[#EFE7DB] bg-[linear-gradient(120deg,#F3EEFE,#FBF4EA)] p-[22px]">
-        <span className="grid size-[50px] shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_4px_12px_rgba(124,58,237,0.12)]"><Brain className="size-[26px] text-primary" aria-hidden /></span>
+        <span className="grid size-[50px] shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_4px_12px_rgb(var(--brand-600-rgb)/0.12)]"><Brain className="size-[26px] text-primary" aria-hidden /></span>
         <div className="min-w-[240px] flex-1">
-          <div className="font-heading text-lg font-bold text-[#1F1B16]">{t("heroTitle")}</div>
+          <div className="font-heading text-lg font-bold text-[var(--learner-warm-ink)]">{t("heroTitle")}</div>
           <p className="mt-1 text-[13.5px] leading-relaxed text-[#6B6256]">{t("heroBody")}</p>
         </div>
-        <span className="self-center rounded-pill bg-[#EDE4FB] px-3 py-1.5 text-[11px] font-extrabold text-[#6D28D9]">{t("humanReviewable")}</span>
+        <span className="self-center rounded-pill bg-[#EDE4FB] px-3 py-1.5 text-[11px] font-extrabold text-violet-700">{t("humanReviewable")}</span>
       </div>
 
       <Card className="mb-4">
-        <div className="font-heading text-[15px] font-bold text-[#0F172A]">{t("decisionAt", { time: trace.time })}</div>
-        <div className="mb-[18px] mt-1 text-sm font-bold text-[#1E293B]">{trace.decision}</div>
+        <div className="font-heading text-[15px] font-bold text-slate-900">{t("decisionAt", { time: trace.time })}</div>
+        <div className="mb-[18px] mt-1 text-sm font-bold text-slate-800">{trace.decision}</div>
         {trace.steps.map((step, i) => <TraceStep key={step.id} step={step} last={i === trace.steps.length - 1} />)}
       </Card>
 
@@ -277,19 +277,19 @@ function TraceStep({ step, last }: { step: DecisionTraceStep; last: boolean }) {
     <div className="flex gap-3.5">
       <div className="flex flex-none flex-col items-center">
         <span className="z-[2] grid size-[34px] place-items-center rounded-full" style={{ background: s.bg }}><s.Icon className="size-4" /></span>
-        {!last && <span className="min-h-[14px] w-0.5 flex-1 bg-[#E2E8F0]" />}
+        {!last && <span className="min-h-[14px] w-0.5 flex-1 bg-slate-200" />}
       </div>
       <div className="flex-1 pb-5">
-        <div className="text-[11px] font-extrabold uppercase tracking-wide text-[#94A3B8]">{step.stage}</div>
-        <div className="my-0.5 text-[13.5px] font-extrabold text-[#1E293B]">{step.title}</div>
-        <div className="text-[12.5px] leading-relaxed text-[#64748B]">{step.detail}</div>
+        <div className="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">{step.stage}</div>
+        <div className="my-0.5 text-[13.5px] font-extrabold text-slate-800">{step.title}</div>
+        <div className="text-[12.5px] leading-relaxed text-slate-500">{step.detail}</div>
       </div>
     </div>
   );
 }
 function TraceBtn({ icon, label, onClick }: { icon: React.ReactNode; label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+    <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 rounded-[11px] border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-extrabold text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
       {icon}{label}
     </button>
   );
@@ -300,12 +300,12 @@ function Card({ children, className }: { children: React.ReactNode; className?: 
   return <div className={cn("rounded-[16px] border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]", className)}>{children}</div>;
 }
 function CardTitle({ children }: { children: React.ReactNode }) {
-  return <div className="mb-3 font-heading text-[15px] font-bold text-[#0F172A]">{children}</div>;
+  return <div className="mb-3 font-heading text-[15px] font-bold text-slate-900">{children}</div>;
 }
-function Kpi({ label, value, note, color, noteColor = "text-[#94A3B8]" }: { label: string; value: string; note: string; color: string; noteColor?: string }) {
+function Kpi({ label, value, note, color, noteColor = "text-slate-400" }: { label: string; value: string; note: string; color: string; noteColor?: string }) {
   return (
     <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-4">
-      <div className="text-xs font-extrabold text-[#94A3B8]">{label}</div>
+      <div className="text-xs font-extrabold text-slate-400">{label}</div>
       <div className={cn("mt-0.5 font-heading text-2xl font-bold", color)}>{value}</div>
       <div className={cn("text-[11px] font-bold", noteColor)}>{note}</div>
     </div>

@@ -565,7 +565,7 @@ export function LearnerSetup({ tablet }: { tablet?: boolean }) {
                           active && { backgroundColor: C.primary, borderColor: C.primary },
                         ]}
                       >
-                        <Text style={[s.methodPillText, active && { color: "#FFFFFF" }]}>
+                        <Text style={[s.methodPillText, active && { color: C.white }]}>
                           {t(`prefs.aacMethod.options.${method}`)}
                         </Text>
                       </Pressable>
@@ -650,10 +650,10 @@ export function LearnerSetup({ tablet }: { tablet?: boolean }) {
                     on && { backgroundColor: C.primary, borderColor: C.primary },
                   ]}
                 >
-                  <Text style={[s.sessionChipText, on && { color: "#FFFFFF" }]}>
+                  <Text style={[s.sessionChipText, on && { color: C.white }]}>
                     {t(`session.items.${field}`)}
                   </Text>
-                  <Text style={[s.sessionChipState, on && { color: "#FFFFFF" }]}>
+                  <Text style={[s.sessionChipState, on && { color: C.white }]}>
                     {on ? t("session.onState") : t("session.offState")}
                   </Text>
                 </Pressable>
@@ -741,7 +741,7 @@ export function LearnerSetup({ tablet }: { tablet?: boolean }) {
                       testID={`adult-ask-${field}`}
                       style={[s.smallBtn, s.smallBtnPrimary, { minHeight: hit }]}
                     >
-                      <Text style={[s.smallBtnText, { color: "#FFFFFF" }]}>{t("adult.ask")}</Text>
+                      <Text style={[s.smallBtnText, { color: C.white }]}>{t("adult.ask")}</Text>
                     </Pressable>
                   </ScanTarget>
                 </View>

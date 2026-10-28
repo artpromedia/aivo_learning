@@ -104,7 +104,7 @@ export function InviteUnavailable({
         data-testid={`invite-unavailable-${reason}`}
         role="alert"
         aria-live="polite"
-        className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]"
+        className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]"
       >
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-amber-50">
           <AlertTriangle className="size-7 text-amber-600" aria-hidden />

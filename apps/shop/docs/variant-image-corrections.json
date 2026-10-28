@@ -1,0 +1,14 @@
+[
+  {
+    "id": "crayons",
+    "prompt": "Use case: precise-object-edit. Edit this Aivo stationery colour comparison catalogue sheet. Remove ONLY the three large hard carrying toolboxes with top handles behind the open cartons, one from each column. Replace their pixels with the same warm-white studio background. The final image must contain ONLY three existing open crayon cartons with their existing colourful contents, nothing else. Keep every carton, product, exact text, shape, scale, and position intact. Keep the same three equal vertical columns. For the MIDDLE carton ONLY, change its dark navy corner/sleeve accent to ocean blue #397eaa, keeping its teal accent. The LEFT carton stays navy/sage; the RIGHT carton stays lilac/rose. No handles or hardcases anywhere. Aivo icon + Aivo wordmark only."
+  },
+  {
+    "id": "coloured-pencils",
+    "prompt": "Use case: precise-object-edit. Edit this Aivo stationery colour comparison catalogue sheet. Remove ONLY the three large hard carrying toolboxes with top handles behind the open cartons, one from each column. Replace their pixels with the same warm-white studio background. The final image must contain ONLY three existing open coloured-pencil cartons with their existing colourful contents, nothing else. Keep every carton, product, exact text, shape, scale, and position intact. Keep the same three equal vertical columns. For the MIDDLE carton ONLY, change its dark navy corner/sleeve accent to ocean blue #397eaa, keeping its teal accent. The LEFT carton stays navy/sage; the RIGHT carton stays lilac/rose. No handles or hardcases anywhere. Aivo icon + Aivo wordmark only."
+  },
+  {
+    "id": "paint",
+    "prompt": "Use case: precise-object-edit. Edit this Aivo Paint & Create colour comparison catalogue sheet. Remove ONLY the three large hard carrying toolboxes with top handles that stand behind the paint palettes, one from each column. Replace their pixels with the same clean warm white studio background. Keep all three open watercolour palettes, the small rinse cups, and both brushes in every column completely intact, with identical shapes, colours, logos and positions. Do not add any objects. Keep the three equal columns, original dimensions, lighting, and the complete remaining products. Aivo icon + Aivo wordmark only."
+  }
+]

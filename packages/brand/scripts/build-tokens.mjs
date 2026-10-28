@@ -465,29 +465,37 @@ console.log("Brand tokens built.");
 // tokens/modes/tier-themes.json is the ONLY place a designer edits the
 // age-tier palettes; this emits the typed module both learner-ui (web)
 // and mobile-ui (React Native) import, so the palettes cannot drift.
-const tierThemes = JSON.parse(
+const tierThemeSource = JSON.parse(
   fs.readFileSync(path.join(root, "tokens/modes/tier-themes.json"), "utf8"),
-).tierThemes;
+);
+const tierThemes = tierThemeSource.tierThemes;
+const tierThemesWarm = tierThemeSource.tierThemesWarm;
 
 const stripMeta = (obj) =>
   Object.fromEntries(Object.entries(obj).filter(([key]) => !key.startsWith("$")));
 
-const tierData = Object.fromEntries(
-  Object.entries(tierThemes).map(([tier, def]) => [
-    tier,
-    {
-      id: tier,
-      name: def.name,
-      tagline: def.tagline,
-      nameKey: def.nameKey,
-      taglineKey: def.taglineKey,
-      colors: stripMeta(def.colors),
-      mobile: stripMeta(def.mobile),
-      radius: def.radius,
-      paceMultiplier: def.paceMultiplier,
-    },
-  ]),
-);
+const buildTierData = (overridesByTier = {}) =>
+  Object.fromEntries(
+    Object.entries(tierThemes).map(([tier, def]) => {
+      const overrides = overridesByTier[tier] ?? {};
+      return [
+        tier,
+        {
+          id: tier,
+          name: def.name,
+          tagline: def.tagline,
+          nameKey: def.nameKey,
+          taglineKey: def.taglineKey,
+          colors: stripMeta({ ...def.colors, ...overrides.colors }),
+          mobile: stripMeta({ ...def.mobile, ...overrides.mobile }),
+          radius: { ...def.radius, ...overrides.radius },
+          paceMultiplier: def.paceMultiplier,
+        },
+      ];
+    }),
+  );
+const tierData = buildTierData();
+const tierDataWarm = buildTierData(tierThemesWarm);
 
 const generatedDir = path.join(root, "src", "generated");
 fs.mkdirSync(generatedDir, { recursive: true });
@@ -531,6 +539,7 @@ export interface TierThemeData {
 }
 
 export const TIER_THEME_DATA: Record<AgeTierId, TierThemeData> = ${JSON.stringify(tierData, null, 2)} as const;
+export const TIER_THEME_DATA_WARM: Record<AgeTierId, TierThemeData> = ${JSON.stringify(tierDataWarm, null, 2)} as const;
 `,
 );
 console.log("Tier-theme TypeScript generated from tokens/modes/tier-themes.json.");

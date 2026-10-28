@@ -24,7 +24,7 @@ export function WarmCard({
       className={["rounded-[22px] bg-white p-5", className].filter(Boolean).join(" ")}
       style={{
         border: highlighted ? `1.5px solid ${WARM.purpleBorder}` : `1px solid ${WARM.cardBorder}`,
-        boxShadow: highlighted ? "0 10px 28px rgba(124,58,237,0.10)" : undefined,
+        boxShadow: highlighted ? "0 10px 28px rgb(var(--brand-600-rgb)/0.10)" : undefined,
       }}
       {...rest}
     >

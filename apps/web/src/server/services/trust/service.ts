@@ -79,7 +79,7 @@ export async function getTrustSafety(db: Db, actor: Actor): Promise<TrustSafetyD
   const blockRate = screened > 0 ? (blocked / screened) * 100 : 0;
   const groundedness = screened > 0 ? (1 - ungrounded / screened) * 100 : 100;
   const kpis: EnterpriseKpi[] = [
-    { label: "Messages screened", value: compact(screened), note: "all-time", color: "#7C3AED" },
+    { label: "Messages screened", value: compact(screened), note: "all-time", color: "var(--brand-600)" },
     { label: "Blocked / redirected", value: blocked.toLocaleString("en-US"), note: `${blockRate.toFixed(3)}% rate`, color: "#D97706" },
     { label: "Human review queue", value: String(openReviews.length), note: "awaiting", color: "#EF4444" },
     { label: "Groundedness", value: `${groundedness.toFixed(1)}%`, note: "cited to curriculum", color: "#10B981", noteUp: true },

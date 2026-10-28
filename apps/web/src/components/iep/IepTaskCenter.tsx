@@ -61,10 +61,10 @@ export function IepTaskCenter({ staffRoster }: { staffRoster: boolean }) {
       <header className="border-b border-[#ECECF3] bg-white">
         <div className="mx-auto max-w-[880px] px-7 py-4">
           <div className="flex items-center gap-2.5">
-            <span className="grid size-10 place-items-center rounded-[12px] bg-[#F3EEFE]"><ClipboardList className="size-5 text-primary" aria-hidden /></span>
+            <span className="grid size-10 place-items-center rounded-[12px] bg-brand-wash"><ClipboardList className="size-5 text-primary" aria-hidden /></span>
             <div>
-              <h1 className="font-heading text-2xl font-bold text-[#0F172A]">IEP tasks</h1>
-              <p className="text-[13px] text-[#94A3B8]">Your open work across every learner&apos;s IEP lifecycle — each task deep-links to the exact spot.</p>
+              <h1 className="font-heading text-2xl font-bold text-slate-900">IEP tasks</h1>
+              <p className="text-[13px] text-slate-400">Your open work across every learner&apos;s IEP lifecycle — each task deep-links to the exact spot.</p>
             </div>
           </div>
         </div>
@@ -72,7 +72,7 @@ export function IepTaskCenter({ staffRoster }: { staffRoster: boolean }) {
 
       <main className="mx-auto max-w-[880px] px-7 pb-16 pt-6" aria-live="polite">
         {tasks.length === 0 && (
-          <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-6 text-center text-[13px] text-[#64748B] shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
+          <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-6 text-center text-[13px] text-slate-500 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
             You&apos;re all caught up — no open IEP tasks.
           </div>
         )}
@@ -80,18 +80,18 @@ export function IepTaskCenter({ staffRoster }: { staffRoster: boolean }) {
           {tasks.map((task) => (
             <div key={task.id} className="rounded-[16px] border border-[#EEF0F4] bg-white p-4 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
               <div className="mb-1 flex flex-wrap items-center gap-1.5">
-                <span className={cn("rounded-pill px-2 py-[2px] text-[10.5px] font-extrabold", KIND_CHIP[task.kind] ?? "bg-[#F1F5F9] text-[#64748B]")}>
+                <span className={cn("rounded-pill px-2 py-[2px] text-[10.5px] font-extrabold", KIND_CHIP[task.kind] ?? "bg-slate-100 text-slate-500")}>
                   {task.kind.replace(/_/g, " ")}
                 </span>
-                <span className="text-[11.5px] text-[#94A3B8]">{learnerName(task.learnerId)}</span>
+                <span className="text-[11.5px] text-slate-400">{learnerName(task.learnerId)}</span>
                 {task.dueAt && (
-                  <span className={cn("text-[11.5px] font-extrabold", new Date(task.dueAt).getTime() < Date.now() ? "text-[#B91C1C]" : "text-[#94A3B8]")}>
+                  <span className={cn("text-[11.5px] font-extrabold", new Date(task.dueAt).getTime() < Date.now() ? "text-[#B91C1C]" : "text-slate-400")}>
                     due {new Date(task.dueAt).toLocaleDateString()}
                   </span>
                 )}
               </div>
-              <div className="text-[13.5px] font-bold text-[#1E293B]">{task.title}</div>
-              {task.body && <div className="mt-0.5 text-[12.5px] leading-relaxed text-[#64748B]">{task.body}</div>}
+              <div className="text-[13.5px] font-bold text-slate-800">{task.title}</div>
+              {task.body && <div className="mt-0.5 text-[12.5px] leading-relaxed text-slate-500">{task.body}</div>}
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {task.deepLink && (
                   <Link href={task.deepLink}
@@ -100,11 +100,11 @@ export function IepTaskCenter({ staffRoster }: { staffRoster: boolean }) {
                   </Link>
                 )}
                 <button type="button" disabled={busyId === task.id} onClick={() => void act(task, "complete")}
-                  className="rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  className="rounded-[10px] border border-slate-200 bg-white px-3.5 py-2.5 text-[12.5px] font-extrabold text-slate-600 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                   Complete
                 </button>
                 <button type="button" disabled={busyId === task.id} onClick={() => void act(task, "dismiss")}
-                  className="rounded-[10px] border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-[12.5px] font-extrabold text-[#94A3B8] hover:bg-[#F8FAFC] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                  className="rounded-[10px] border border-slate-200 bg-white px-3.5 py-2.5 text-[12.5px] font-extrabold text-slate-400 hover:bg-slate-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                   Dismiss
                 </button>
               </div>

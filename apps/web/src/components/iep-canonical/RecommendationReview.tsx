@@ -241,7 +241,7 @@ function ChainStrip({ chain }: { chain: RequiredChainEntryWire[] }) {
             ? { glyph: "✓", color: "#047857", bg: "#ECFDF5" }
             : state === "current"
               ? { glyph: "◑", color: "#B45309", bg: "#FEF7E6" }
-              : { glyph: "◌", color: "#64748B", bg: "#F1F5F9" };
+              : { glyph: "◌", color: "var(--slate-500)", bg: "#F1F5F9" };
         return (
           <li
             key={step.step}
@@ -378,7 +378,7 @@ function TrendSection({
             })}
           </div>
           <p className="mt-2 text-[12px] text-muted">
-            <span aria-hidden className="mr-1 inline-block size-2.5 rounded-[3px]" style={{ background: "#7C3AED" }} />
+            <span aria-hidden className="mr-1 inline-block size-2.5 rounded-[3px]" style={{ background: "var(--brand-600)" }} />
             Independent&nbsp;&nbsp;
             <span aria-hidden className="mr-1 inline-block size-2.5 rounded-[3px]" style={{ background: ASSISTED_STRIPE }} />
             * Partner-assisted (shown separately, never mixed into the trend)
@@ -718,8 +718,8 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
 
       {/* Mandatory split banners — always rendered TOGETHER (fidelity check 5). */}
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-3.5">
-        <div className="rounded-[16px] border border-[#DDD1F5] bg-[#F3EEFE] px-5 py-4">
-          <p className="text-[13px] leading-relaxed text-[#4C1D95]">
+        <div className="rounded-[16px] border border-[#DDD1F5] bg-brand-wash px-5 py-4">
+          <p className="text-[13px] leading-relaxed text-violet-900">
             <strong>Formal IEP change.</strong> This follows your team&apos;s amendment process and takes
             effect only after the steps above complete — never automatically.
           </p>
@@ -812,7 +812,7 @@ export function RecommendationReview({ learnerId, recommendationId }: { learnerI
                 <button
                   type="button"
                   className="min-h-[44px] rounded-input px-4 text-[13px] font-extrabold text-white disabled:opacity-60"
-                  style={{ backgroundColor: "#7C3AED" }}
+                  style={{ backgroundColor: "var(--brand-600)" }}
                   disabled={
                     !reason.trim() ||
                     busy ||

@@ -326,17 +326,17 @@ function RailButton({
 const s = StyleSheet.create({
   tabbar: {
     position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row",
-    backgroundColor: "#fff", borderTopWidth: 1, borderTopColor: C.border, paddingTop: 6, paddingHorizontal: 4,
+    backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 6, paddingHorizontal: 4,
   },
   tabBtn: { flex: 1, minHeight: TARGET.tab, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 2 },
   tabLabel: { fontSize: TYPE_MIN.navLabelMin, textAlign: "center" },
   scrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.4)" },
-  sheet: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%", backgroundColor: "#fff", borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 30 },
+  sheet: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%", backgroundColor: C.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 30 },
   grabber: { width: 42, height: 5, borderRadius: 9999, backgroundColor: C.primaryBorderSoft, alignSelf: "center", marginBottom: 16 },
   sheetHead: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16, paddingHorizontal: 6 },
   groupHeading: { marginTop: 14, marginBottom: 6, paddingHorizontal: 6, fontSize: 11.5, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  gridBtn: { width: "48%", flexGrow: 1, minHeight: TARGET.min, flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 12, backgroundColor: "#fff" },
+  gridBtn: { width: "48%", flexGrow: 1, minHeight: TARGET.min, flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 12, backgroundColor: C.card },
   icoWrap: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   closeBtn: { marginTop: 14, backgroundColor: C.primaryWash2, borderRadius: 14, padding: 14, alignItems: "center" },
   scenarioLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.4 },
@@ -348,7 +348,7 @@ const s = StyleSheet.create({
   badge: {
     position: "absolute", top: -7, left: 12, minWidth: 19, height: 19, borderRadius: 10,
     paddingHorizontal: 4.5, backgroundColor: C.badge, alignItems: "center", justifyContent: "center",
-    borderWidth: 1.5, borderColor: "#fff",
+    borderWidth: 1.5, borderColor: C.white,
   },
   // In a list row the pip sits in the flow at the trailing edge rather than
   // clipped over the icon.
@@ -361,6 +361,6 @@ const s = StyleSheet.create({
     borderWidth: 1.5, borderColor: C.calmBorder, backgroundColor: C.calmBg,
     alignItems: "center", justifyContent: "center",
   },
-  rail: { width: 88, backgroundColor: "#fff", borderRightWidth: 1, borderRightColor: C.border },
+  rail: { width: 88, backgroundColor: C.card, borderRightWidth: 1, borderRightColor: C.border },
   railBtn: { width: 76, minHeight: TARGET.min, paddingVertical: 8, paddingHorizontal: 4, borderRadius: 14, alignItems: "center", justifyContent: "center", gap: 4 },
 });

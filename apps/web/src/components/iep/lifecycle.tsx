@@ -19,11 +19,11 @@ export const LIFECYCLE_META: Record<string, { glyph: string; label: string; cls:
   approval_pending: { glyph: "◕", label: "Approvals", cls: "bg-[#E0E7FF] text-[#3730A3]" },
   signature_pending: { glyph: "✍", label: "Signatures", cls: "bg-[#E0F2FE] text-[#075985]" },
   approved: { glyph: "✓✓", label: "Approved", cls: "bg-[#ECFDF5] text-emerald-700" },
-  active: { glyph: "●", label: "Active", cls: "bg-[#F3EEFE] text-primary" },
+  active: { glyph: "●", label: "Active", cls: "bg-brand-wash text-primary" },
   amendment_proposed: { glyph: "✎", label: "Amendment proposed", cls: "bg-[#E0F2FE] text-[#075985]" },
   amendment_review: { glyph: "◕", label: "Amendment review", cls: "bg-[#E0E7FF] text-[#3730A3]" },
-  superseded: { glyph: "▣", label: "Superseded", cls: "bg-[#F1F5F9] text-[#64748B]" },
-  archived: { glyph: "▣", label: "Archived", cls: "bg-[#F1F5F9] text-[#64748B]" },
+  superseded: { glyph: "▣", label: "Superseded", cls: "bg-slate-100 text-slate-500" },
+  archived: { glyph: "▣", label: "Archived", cls: "bg-slate-100 text-slate-500" },
 };
 
 /** States before a draft exists — the workspace links to readiness/generation instead. */
@@ -34,7 +34,7 @@ export const PRE_DRAFT_STATES = new Set([
 export function LifecyclePill({ state, className }: { state: string; className?: string }) {
   const meta = LIFECYCLE_META[state];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-[11px] font-extrabold", meta?.cls ?? "bg-[#F1F5F9] text-[#64748B]", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-[11px] font-extrabold", meta?.cls ?? "bg-slate-100 text-slate-500", className)}>
       <span aria-hidden>{meta?.glyph ?? "○"}</span> {meta?.label ?? state}
     </span>
   );
@@ -42,19 +42,19 @@ export function LifecyclePill({ state, className }: { state: string; className?:
 
 /** Member review-status vocabulary (server-computed reviewStatus values). */
 export const REVIEW_STATUS_META: Record<string, { glyph: string; label: string; cls: string }> = {
-  not_started: { glyph: "○", label: "Not started", cls: "bg-[#F1F5F9] text-[#64748B]" },
+  not_started: { glyph: "○", label: "Not started", cls: "bg-slate-100 text-slate-500" },
   reviewing: { glyph: "◐", label: "Reviewing", cls: "bg-[#E0F2FE] text-[#075985]" },
   changes_requested: { glyph: "✎", label: "Changes requested", cls: "bg-[#FEF7E6] text-[#B45309]" },
   reviewed: { glyph: "✓", label: "Reviewed", cls: "bg-[#ECFDF5] text-emerald-700" },
   approved: { glyph: "✓✓", label: "Approved", cls: "bg-[#ECFDF5] text-emerald-700" },
   declined: { glyph: "✕", label: "Declined", cls: "bg-[#FEECEB] text-[#B91C1C]" },
-  abstained: { glyph: "–", label: "Abstained", cls: "bg-[#F1F5F9] text-[#64748B]" },
+  abstained: { glyph: "–", label: "Abstained", cls: "bg-slate-100 text-slate-500" },
 };
 
 export function ReviewStatusPill({ status }: { status: string }) {
   const meta = REVIEW_STATUS_META[status];
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-[11px] font-extrabold", meta?.cls ?? "bg-[#F1F5F9] text-[#64748B]")}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-pill px-2.5 py-[3px] text-[11px] font-extrabold", meta?.cls ?? "bg-slate-100 text-slate-500")}>
       <span aria-hidden>{meta?.glyph ?? "○"}</span> {meta?.label ?? status}
     </span>
   );
@@ -68,11 +68,11 @@ export function CheckRow({ passed, label, detail }: { passed: boolean; label: st
         {passed ? "✓" : "!"}
       </span>
       <div className="min-w-0">
-        <div className="text-[12.5px] font-bold text-[#475569]">
+        <div className="text-[12.5px] font-bold text-slate-600">
           {label}
           <span className="sr-only">{passed ? " — passed" : " — not yet"}</span>
         </div>
-        {detail && <div className="text-[11.5px] text-[#94A3B8]">{detail}</div>}
+        {detail && <div className="text-[11.5px] text-slate-400">{detail}</div>}
       </div>
     </div>
   );

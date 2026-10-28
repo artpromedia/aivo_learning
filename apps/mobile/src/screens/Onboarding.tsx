@@ -223,7 +223,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
 
   if (phase === "plan") {
     return (
-      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+      <View style={{ flex: 1, backgroundColor: C.card }}>
         <Header onCancel={onCancel} />
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <StationBar phase={phase} stages={stationStages} />
@@ -239,7 +239,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   }
   if (phase === "contributors") {
     return (
-      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+      <View style={{ flex: 1, backgroundColor: C.card }}>
         <Header onCancel={onCancel} />
         <KeyboardAwareScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={24}>
           <StationBar phase={phase} stages={stationStages} />
@@ -252,7 +252,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   }
   if (phase === "officialRecord") {
     return (
-      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+      <View style={{ flex: 1, backgroundColor: C.card }}>
         <Header onCancel={onCancel} />
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
           <StationBar phase={phase} stages={stationStages} />
@@ -270,7 +270,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
     // honest retry/queued state instead). A section save alone can never
     // advance the flow to "baseline".
     return (
-      <View testID="onboarding-root" style={{ flex: 1, backgroundColor: "#fff" }}>
+      <View testID="onboarding-root" style={{ flex: 1, backgroundColor: C.card }}>
         <Header onCancel={onCancel} />
         <StationBar phase={phase} stages={stationStages} pad />
         <AssessmentForm
@@ -285,7 +285,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
   }
   if (phase === "baseline") {
     return (
-      <View style={{ flex: 1, backgroundColor: "#fff" }}>
+      <View style={{ flex: 1, backgroundColor: C.card }}>
         <Header onCancel={onCancel} />
         <StationBar phase={phase} stages={stationStages} pad />
         <Baseline learnerId={learnerId} name={who} onComplete={() => advance("review", learnerId)} />
@@ -599,22 +599,22 @@ const s = StyleSheet.create({
   scroll: { flexGrow: 1, padding: 18, paddingBottom: 36 },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
   later: { fontWeight: "800", fontSize: 13.5, color: C.slateMuted },
-  card: { backgroundColor: "#fff", borderRadius: RADIUS.card, padding: 20, ...shadow(10) },
+  card: { backgroundColor: C.card, borderRadius: RADIUS.card, padding: 20, ...shadow(10) },
   iconChip: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center", marginBottom: 12 },
   eyebrow: { fontWeight: "800", fontSize: 11, color: C.slateMutedLight, letterSpacing: 1, marginBottom: 5 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
   sub: { fontSize: 14, color: C.slateMuted, marginTop: 4, marginBottom: 8, lineHeight: 20, fontFamily: FONT.adultRegular },
   label: { fontWeight: "800", fontSize: 13.5, color: C.slateInk2, marginTop: 16, marginBottom: 9 },
-  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontWeight: "600" },
+  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontWeight: "600" },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
-  chip: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11 },
+  chip: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11 },
   chipText: { fontWeight: "800", fontSize: 13.5, color: C.slateInk2 },
   privacy: { flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: C.tealWash, borderRadius: RADIUS.md, padding: 12, marginTop: 18 },
   privacyText: { flex: 1, fontSize: 12.5, color: C.teal, fontWeight: "600" },
   error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 52, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
-  ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
   backWrap: { alignItems: "center", padding: 14 },
   backText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
   brain: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 6 },
@@ -626,7 +626,7 @@ const s = StyleSheet.create({
   check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center" },
   consentText: { flex: 1, fontSize: 13, color: C.slateInk2, fontWeight: "600" },
   // resume gate + 8-station progress bar
-  restoreWrap: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, backgroundColor: "#fff", padding: 24 },
+  restoreWrap: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, backgroundColor: C.card, padding: 24 },
   restoreText: { fontSize: 13.5, color: C.slateMuted, fontWeight: "700" },
   stations: { marginBottom: 14 },
   stationDots: { flexDirection: "row", alignItems: "center", gap: 6 },

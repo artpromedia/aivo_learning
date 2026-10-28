@@ -7,7 +7,11 @@ export async function StartBand() {
   const t = await getTranslations("marketing.start.band");
 
   return (
-    <section className="@container bg-[linear-gradient(90deg,#4F46E5,#7C3AED,#9333EA)] text-ink-inverse" data-testid="start-band">
+    <section
+      className="@container text-ink-inverse"
+      style={{ background: "linear-gradient(90deg, var(--brand-600), var(--brand-700), var(--brand-800))" }}
+      data-testid="start-band"
+    >
       <div className="mx-auto flex max-w-marketing-page flex-wrap items-center justify-between gap-5 px-6 py-[30px] sm:px-10">
         <div className="max-w-[560px]">
           <h2 className="font-heading text-xl font-bold">{t("title")}</h2>

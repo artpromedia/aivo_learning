@@ -289,5 +289,5 @@ const styles = StyleSheet.create({
   cardTitle: { color: C.ink, fontFamily: FONT.heading, fontSize: 16, fontWeight: "700" },
   meta: { color: C.muted, fontSize: 12 },
   button: { minHeight: TARGET.min, borderRadius: RADIUS.md, paddingHorizontal: 16, justifyContent: "center", alignSelf: "flex-start", backgroundColor: C.primary },
-  buttonText: { color: "#fff", fontFamily: FONT.body, fontWeight: "700" },
+  buttonText: { color: C.white, fontFamily: FONT.body, fontWeight: "700" },
 });

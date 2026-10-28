@@ -101,9 +101,9 @@ export function OfficialRecordStep({
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
   sub: { fontSize: 14, color: C.slateMuted, marginTop: 4, marginBottom: 8, lineHeight: 20, fontFamily: FONT.adultRegular },
-  infoCard: { flexDirection: "row", alignItems: "flex-start", gap: 10, borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: RADIUS.md, padding: 13, marginTop: 10 },
+  infoCard: { flexDirection: "row", alignItems: "flex-start", gap: 10, borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, padding: 13, marginTop: 10 },
   infoText: { flex: 1, fontSize: 12.5, color: C.slateInk2, fontWeight: "600", lineHeight: 18 },
-  statusRow: { flexDirection: "row", alignItems: "center", gap: 9, borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 12, marginTop: 14 },
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 9, borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 12, marginTop: 14 },
   statusText: { flex: 1, fontWeight: "800", fontSize: 12.5, lineHeight: 18 },
   statusMuted: { flex: 1, fontWeight: "700", fontSize: 12.5, color: C.slateMuted, lineHeight: 18 },
   webHint: { marginTop: 12, fontSize: 12.5, color: C.slateMuted, fontWeight: "600", lineHeight: 18 },

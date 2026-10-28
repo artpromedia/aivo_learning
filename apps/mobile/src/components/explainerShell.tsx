@@ -25,7 +25,7 @@ import {
   type ExplainerScene,
   type ExplainerScript,
 } from "@aivo/lesson-media";
-import { C, EXPLAINER, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, colorWithAlpha, EXPLAINER, FONT, RADIUS, shadow } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { ScanTarget } from "@mobile/components/SwitchScan";
@@ -734,7 +734,7 @@ const s = StyleSheet.create({
   offerTitleLarge: { fontSize: 20 },
   offerMeta: { fontFamily: FONT.body, fontSize: 12.5, color: C.muted, fontWeight: "700", marginTop: 3 },
   watchBtn: { minHeight: 52, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", marginTop: 12 },
-  watchBtnText: { color: "#fff", fontWeight: "800", fontSize: 16, fontFamily: FONT.headingMd },
+  watchBtnText: { color: C.white, fontWeight: "800", fontSize: 16, fontFamily: FONT.headingMd },
   offerRow: { flexDirection: "row", gap: 10, marginTop: 8, alignItems: "center" },
   skipBtn: { minHeight: 48, justifyContent: "center", paddingHorizontal: 10 },
   skipBtnText: { fontWeight: "800", fontSize: 13, color: C.muted },
@@ -770,7 +770,7 @@ const s = StyleSheet.create({
   chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, justifyContent: "center" },
   sceneChip: { borderWidth: 1, borderColor: EXPLAINER.controlOutline, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6, backgroundColor: "rgba(255,255,255,0.05)" },
   sceneChipText: { color: EXPLAINER.accentText, fontSize: 13.5, fontWeight: "800" },
-  keywordChip: { backgroundColor: "rgba(167,139,250,0.18)", borderWidth: 1, borderColor: "rgba(167,139,250,0.45)", borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
+  keywordChip: { backgroundColor: colorWithAlpha(C.primaryTint, 0.18), borderWidth: 1, borderColor: colorWithAlpha(C.primaryTint, 0.45), borderRadius: 999, paddingHorizontal: 12, paddingVertical: 4 },
   keywordChipText: { color: EXPLAINER.accentText, fontSize: 12.5, fontWeight: "800" },
   barsWrap: { width: "100%", maxWidth: 420, gap: 10 },
   barRow: { gap: 4 },
@@ -798,16 +798,16 @@ const s = StyleSheet.create({
   plainNarrationLarge: { fontSize: 21 },
 
   pausedOverlay: { position: "absolute", left: 0, right: 0, top: 0, bottom: 0, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.25)" },
-  pausedText: { color: "#fff", fontWeight: "800", fontSize: 14, backgroundColor: "rgba(10,8,20,0.75)", borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8, overflow: "hidden" },
+  pausedText: { color: C.white, fontWeight: "800", fontSize: 14, backgroundColor: "rgba(10,8,20,0.75)", borderRadius: 999, paddingHorizontal: 16, paddingVertical: 8, overflow: "hidden" },
   captionWrap: { position: "absolute", left: 0, right: 0, bottom: "6%", alignItems: "center", paddingHorizontal: 12 },
   captionScrim: { borderRadius: 6, paddingHorizontal: 10, paddingVertical: 5, maxWidth: "92%" },
   // Captions never render below the 15px floor (board 2g); large text steps up.
-  captionText: { color: "#fff", fontSize: 16, fontWeight: "700", textAlign: "center", lineHeight: 21 },
+  captionText: { color: C.white, fontSize: 16, fontWeight: "700", textAlign: "center", lineHeight: 21 },
   captionTextLarge: { fontSize: 19, lineHeight: 25 },
 
   controlsRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 },
   playBtn: { width: 48, height: 48, borderRadius: 999, alignItems: "center", justifyContent: "center" },
-  playBtnText: { color: "#fff", fontWeight: "800", fontSize: 16 },
+  playBtnText: { color: C.white, fontWeight: "800", fontSize: 16 },
   roundBtn: { width: 44, height: 44, borderRadius: 999, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
   roundBtnText: { fontWeight: "800", fontSize: 12 },
   seekTrackWrap: { flex: 1, minWidth: 70, height: 44, justifyContent: "center" },

@@ -192,7 +192,7 @@ const s = StyleSheet.create({
   sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
   section: { fontWeight: "800", fontSize: 13, color: C.ink2, marginTop: 16, marginBottom: 8 },
   label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontWeight: "600" },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontWeight: "600" },
   fieldErr: { color: C.dangerInkRose, fontWeight: "700", fontSize: 12.5, marginTop: -6, marginBottom: 8 },
   hint: { fontSize: 12.5, color: C.muted, marginTop: 2 },
   preview: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 8 },

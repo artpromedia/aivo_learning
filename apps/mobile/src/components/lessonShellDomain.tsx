@@ -160,7 +160,7 @@ const s = StyleSheet.create({
   genericTxt: { fontSize: 13, fontWeight: "700", color: C.slate },
   prompt: { fontSize: 14, fontWeight: "800", color: C.ink },
   note: { fontSize: 12, fontWeight: "700", color: C.soft, marginTop: 4 },
-  input: { marginTop: 8, borderWidth: 1, borderColor: TC.successAccentMint, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, backgroundColor: "#fff" },
+  input: { marginTop: 8, borderWidth: 1, borderColor: TC.successAccentMint, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, fontSize: 14, backgroundColor: TC.card },
   btn: { marginTop: 10, alignSelf: "flex-start", borderRadius: 999, backgroundColor: C.slate, paddingHorizontal: 16, paddingVertical: 9 },
-  btnTxt: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  btnTxt: { color: TC.white, fontWeight: "800", fontSize: 13 },
 });

@@ -54,10 +54,10 @@ const INITIAL_FORM: FormState = {
 };
 
 const inputCls =
-  "h-12 w-full rounded-[14px] border-[1.5px] border-[#E4DDF4] bg-white px-3.5 text-[15px] text-[#1C1733] outline-none transition focus:border-primary focus:shadow-[0_0_0_3px_#EDE4FC]";
+  "h-12 w-full rounded-[14px] border-[1.5px] border-[#E4DDF4] bg-white px-3.5 text-[15px] text-ink outline-none transition focus:border-primary focus:shadow-[0_0_0_3px_#EDE4FC]";
 const smallInputCls =
-  "h-11 w-full rounded-xl border-[1.5px] border-[#E4DDF4] bg-white px-3 text-[14.5px] text-[#1C1733] outline-none transition focus:border-primary focus:shadow-[0_0_0_3px_#EDE4FC]";
-const labelCls = "mb-[7px] block text-sm font-extrabold text-[#1C1733]";
+  "h-11 w-full rounded-xl border-[1.5px] border-[#E4DDF4] bg-white px-3 text-[14.5px] text-ink outline-none transition focus:border-primary focus:shadow-[0_0_0_3px_#EDE4FC]";
+const labelCls = "mb-[7px] block text-sm font-extrabold text-ink";
 const smallLabelCls = "mb-1.5 block text-[13.5px] font-bold text-[#4B4663]";
 const errCls = "min-h-1 pt-1 text-[13px] font-bold text-[#DC2626]";
 
@@ -250,10 +250,10 @@ export function PadReserveFlow() {
           ← {t("back")}
         </a>
         <div className="mb-2.5 text-[12.5px] font-extrabold uppercase tracking-[2.2px] text-primary">{t("eyebrow")}</div>
-        <h1 className="mb-2.5 font-heading text-[38px] font-bold leading-[1.06] text-[#1C1733]">
+        <h1 className="mb-2.5 font-heading text-[38px] font-bold leading-[1.06] text-ink">
           {isPayment ? t("heading.payment") : plan === "deposit" ? t("heading.deposit") : t("heading.waitlist")}
         </h1>
-        <p className="mb-[26px] max-w-[540px] text-base leading-relaxed text-[#5B5470]">
+        <p className="mb-[26px] max-w-[540px] text-base leading-relaxed text-muted">
           {isPayment ? t("sub.payment") : t("sub.form")}
         </p>
 
@@ -300,10 +300,10 @@ export function PadReserveFlow() {
                 className={`block w-full rounded-[18px] border-2 px-[18px] py-4 text-left ${plan === "free" ? "border-primary bg-[#F8F5FE]" : "border-[#E4DDF4] bg-white"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
               >
                 <span className="flex items-center justify-between gap-2.5">
-                  <span className="font-heading text-[16.5px] font-semibold text-[#1C1733]">{t("plans.free.title")}</span>
+                  <span className="font-heading text-[16.5px] font-semibold text-ink">{t("plans.free.title")}</span>
                   <span className="font-heading text-base font-bold text-[#059669]">$0</span>
                 </span>
-                <span className="mt-[5px] block text-[13.5px] leading-normal text-[#5B5470]">{t("plans.free.body")}</span>
+                <span className="mt-[5px] block text-[13.5px] leading-normal text-muted">{t("plans.free.body")}</span>
               </button>
               {cfg.depositEnabled && (
                 <button
@@ -317,22 +317,22 @@ export function PadReserveFlow() {
                   className={`block w-full rounded-[18px] border-2 px-[18px] py-4 text-left ${plan === "deposit" ? "border-primary bg-[#F8F5FE]" : "border-[#E4DDF4] bg-white"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
                 >
                   <span className="flex items-center justify-between gap-2.5">
-                    <span className="font-heading text-[16.5px] font-semibold text-[#1C1733]">{t("plans.deposit.title")}</span>
+                    <span className="font-heading text-[16.5px] font-semibold text-ink">{t("plans.deposit.title")}</span>
                     <span className="font-heading text-base font-bold text-primary">{t("plans.deposit.fromPrice", { amount: `$${cfg.minDeposit}` })}</span>
                   </span>
-                  <span className="mt-[5px] block text-[13.5px] leading-normal text-[#5B5470]">{t("plans.deposit.body")}</span>
+                  <span className="mt-[5px] block text-[13.5px] leading-normal text-muted">{t("plans.deposit.body")}</span>
                 </button>
               )}
             </div>
 
             {/* Deposit amount */}
             {plan === "deposit" && cfg.depositEnabled && (
-              <div className="mb-5 rounded-[18px] border-[1.5px] border-[#E0D6F7] bg-[#F3EEFE] px-5 py-[18px]">
+              <div className="mb-5 rounded-[18px] border-[1.5px] border-[#E0D6F7] bg-brand-wash px-5 py-[18px]">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-                  <label htmlFor="wl-amount" className="text-[14.5px] font-extrabold text-[#1C1733]">
+                  <label htmlFor="wl-amount" className="text-[14.5px] font-extrabold text-ink">
                     {t("amount.label")} <span className="font-bold text-primary">{t("amount.min", { amount: `$${cfg.minDeposit}` })}</span>
                   </label>
-                  <span className="text-[12.5px] font-bold text-[#5B21B6]">{t("amount.refundNote")}</span>
+                  <span className="text-[12.5px] font-bold text-violet-800">{t("amount.refundNote")}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2.5">
                   {presets.map((v) => {
@@ -347,7 +347,7 @@ export function PadReserveFlow() {
                           setErrors((e) => ({ ...e, amount: undefined }));
                           trackPadEvent({ event: "deposit_option_selected", amount: v });
                         }}
-                        className={`h-11 rounded-pill border-[1.5px] px-5 font-heading text-[15px] font-semibold ${on ? "border-primary bg-primary text-white" : "border-[#E4DDF4] bg-white text-[#1C1733]"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
+                        className={`h-11 rounded-pill border-[1.5px] px-5 font-heading text-[15px] font-semibold ${on ? "border-primary bg-primary text-white" : "border-[#E4DDF4] bg-white text-ink"} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2`}
                       >
                         ${v}
                       </button>
@@ -367,7 +367,7 @@ export function PadReserveFlow() {
                       }}
                       aria-label={t("amount.customAria")}
                       aria-invalid={!!errors.amount}
-                      className="w-[74px] border-none bg-transparent text-[15px] font-extrabold text-[#1C1733] outline-none"
+                      className="w-[74px] border-none bg-transparent text-[15px] font-extrabold text-ink outline-none"
                     />
                   </span>
                 </div>
@@ -444,7 +444,7 @@ export function PadReserveFlow() {
 
               {orgVisible && (
                 <div className="mt-[18px] rounded-2xl border border-[#EFEAF8] bg-[#FBFAFE] px-5 py-[18px]">
-                  <div className="mb-3 text-[14.5px] font-extrabold text-[#1C1733]">
+                  <div className="mb-3 text-[14.5px] font-extrabold text-ink">
                     {t("fields.orgTitle")} <span className="font-semibold text-[#A8A2BC]">{t("fields.optional")}</span>
                   </div>
                   <div className="grid gap-3.5 sm:grid-cols-2">
@@ -493,7 +493,7 @@ export function PadReserveFlow() {
                   onChange={(e) => set("comments")(e.target.value)}
                   rows={3}
                   placeholder={t("fields.commentsPlaceholder")}
-                  className="min-h-[84px] w-full resize-y rounded-[14px] border-[1.5px] border-[#E4DDF4] bg-white px-3.5 py-3 text-[14.5px] text-[#1C1733] outline-none transition focus:border-primary focus:shadow-[0_0_0_3px_#EDE4FC]"
+                  className="min-h-[84px] w-full resize-y rounded-[14px] border-[1.5px] border-[#E4DDF4] bg-white px-3.5 py-3 text-[14.5px] text-ink outline-none transition focus:border-primary focus:shadow-[0_0_0_3px_#EDE4FC]"
                 />
               </div>
 
@@ -510,7 +510,7 @@ export function PadReserveFlow() {
                     checked={form.consent}
                     onChange={(e) => set("consent", "consent")(e.target.checked)}
                     aria-invalid={!!errors.consent}
-                    className="mt-0.5 size-5 flex-none accent-[#7C3AED]"
+                    className="mt-0.5 size-5 flex-none accent-brand-600"
                   />
                   <span className="text-sm leading-relaxed text-[#4B4663]">{t("fields.consent")}<Req /></span>
                 </label>
@@ -555,11 +555,11 @@ export function PadReserveFlow() {
             >
               ← {t("payment.edit")}
             </button>
-            <div className="mb-4 font-heading text-[22px] font-bold text-[#1C1733]">{t("payment.orderSummary")}</div>
+            <div className="mb-4 font-heading text-[22px] font-bold text-ink">{t("payment.orderSummary")}</div>
             <div className="mb-4 flex flex-col gap-[11px] border-b border-[#F0EEF6] pb-4 text-[14.5px]">
-              <div className="flex justify-between gap-3.5"><span className="font-bold text-[#8A82A0]">{t("payment.item")}</span><span className="text-right font-extrabold text-[#1C1733]">{t("payment.itemName")}</span></div>
-              <div className="flex justify-between gap-3.5"><span className="font-bold text-[#8A82A0]">{t("payment.color")}</span><span className="font-extrabold text-[#1C1733]">{selected.name}</span></div>
-              <div className="flex justify-between gap-3.5"><span className="font-bold text-[#8A82A0]">{t("payment.email")}</span><span className="font-extrabold text-[#1C1733]">{form.email.trim()}</span></div>
+              <div className="flex justify-between gap-3.5"><span className="font-bold text-[#8A82A0]">{t("payment.item")}</span><span className="text-right font-extrabold text-ink">{t("payment.itemName")}</span></div>
+              <div className="flex justify-between gap-3.5"><span className="font-bold text-[#8A82A0]">{t("payment.color")}</span><span className="font-extrabold text-ink">{selected.name}</span></div>
+              <div className="flex justify-between gap-3.5"><span className="font-bold text-[#8A82A0]">{t("payment.email")}</span><span className="font-extrabold text-ink">{form.email.trim()}</span></div>
               <div className="flex items-baseline justify-between gap-3.5"><span className="font-bold text-[#8A82A0]">{t("payment.total")}</span><span className="font-heading text-[26px] font-bold text-primary">${amt()}</span></div>
             </div>
             <div className="mb-[9px] text-[11.5px] font-extrabold uppercase tracking-[0.06em] text-[#8A82A0]">{t("payment.method")}</div>
@@ -568,7 +568,7 @@ export function PadReserveFlow() {
                 {gateway.mark}
               </span>
               <div className="min-w-0 flex-1">
-                <div className="text-sm font-extrabold text-[#1C1733]">{gateway.name}</div>
+                <div className="text-sm font-extrabold text-ink">{gateway.name}</div>
                 <div className="text-[12.5px] text-[#8A82A0]">{gateway.detail}</div>
               </div>
               <span className="rounded-pill bg-[#ECFDF5] px-2.5 py-[3px] text-[10.5px] font-extrabold text-[#047857]">{t("payment.secure")}</span>
@@ -604,18 +604,18 @@ export function PadReserveFlow() {
           />
           <div className="mt-1.5 flex items-center justify-center gap-2.5">
             <span aria-hidden className="inline-block size-[18px] rounded-full border-2 border-white" style={{ background: selected.swatch, boxShadow: "0 0 0 1.5px #E4DDF4" }} />
-            <span className="text-[15px] font-extrabold text-[#1C1733]">AIVO Pad · {selected.name}</span>
+            <span className="text-[15px] font-extrabold text-ink">AIVO Pad · {selected.name}</span>
           </div>
-          <div className="mt-2.5 inline-flex items-center gap-[7px] rounded-pill bg-[#F3EEFE] px-3.5 py-1.5 text-[13px] font-extrabold text-[#5B21B6]">
+          <div className="mt-2.5 inline-flex items-center gap-[7px] rounded-pill bg-brand-wash px-3.5 py-1.5 text-[13px] font-extrabold text-violet-800">
             {plan === "deposit" ? t("summary.planDeposit", { amount: `$${effAmount}` }) : t("summary.planFree")}
           </div>
         </div>
         <div className="rounded-3xl border border-[#EFEAF8] bg-white px-[26px] py-6">
-          <div className="mb-3.5 font-heading text-[17px] font-semibold text-[#1C1733]">{t("summary.nextTitle")}</div>
+          <div className="mb-3.5 font-heading text-[17px] font-semibold text-ink">{t("summary.nextTitle")}</div>
           <div className="flex flex-col gap-3.5">
             {[1, 2, 3].map((n) => (
               <div key={n} className="flex gap-[13px]">
-                <span aria-hidden className="flex size-[26px] flex-none items-center justify-center rounded-full bg-[#F3EEFE] text-[13px] font-extrabold text-primary">{n}</span>
+                <span aria-hidden className="flex size-[26px] flex-none items-center justify-center rounded-full bg-brand-wash text-[13px] font-extrabold text-primary">{n}</span>
                 <div className="text-sm leading-normal text-[#4B4663]">
                   {n === 3 ? (
                     <>
@@ -632,8 +632,8 @@ export function PadReserveFlow() {
             ))}
           </div>
         </div>
-        <div className="rounded-3xl border border-[#E4DDF4] bg-[#F3EEFE] px-6 py-5 text-sm leading-relaxed text-[#4B4663]">
-          <b className="text-[#5B21B6]">{plan === "deposit" ? t("summary.trustDeposit") : t("summary.trustFree")}</b>{" "}
+        <div className="rounded-3xl border border-[#E4DDF4] bg-brand-wash px-6 py-5 text-sm leading-relaxed text-[#4B4663]">
+          <b className="text-violet-800">{plan === "deposit" ? t("summary.trustDeposit") : t("summary.trustFree")}</b>{" "}
           {t("summary.notBinding")}
         </div>
       </div>

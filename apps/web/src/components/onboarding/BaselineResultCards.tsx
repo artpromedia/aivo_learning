@@ -63,7 +63,7 @@ export function BaselineResultView({ status, rows, gradeBand, audience, name, em
         {embedded ? t("sectionTitle") : parent ? t("parentTitle", { name }) : t("title")}
       </h2>
       {!embedded && (
-        <p className="mx-auto mb-5 mt-2 max-w-md text-center text-base leading-relaxed text-[#5B5470]">
+        <p className="mx-auto mb-5 mt-2 max-w-md text-center text-base leading-relaxed text-muted">
           {parent ? t("parentBody", { name }) : t("learnerBody")}
         </p>
       )}

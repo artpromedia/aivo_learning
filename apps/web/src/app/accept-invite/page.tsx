@@ -67,7 +67,7 @@ export default async function AcceptInvitePage({
       if (user && user.email.toLowerCase() !== preview.invite.email.toLowerCase()) {
         return (
           <InviteGate>
-            <div data-testid="invite-wrong-account" className="mx-auto mt-12 w-full max-w-md rounded-[24px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+            <div data-testid="invite-wrong-account" className="mx-auto mt-12 w-full max-w-md rounded-[24px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
               <h1 className="font-heading text-[24px] font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
               <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
                 {teamAccept("wrongAccountBody", {

@@ -5,7 +5,7 @@ import { Cta } from "../primitives/Cta";
 import { Eyebrow } from "../primitives/Editorial";
 
 /**
- * Band 5 of 7 — school / home continuity (D01 §1 "Homepage").
+ * Band 5 of 8 — school / home continuity (D01 §1 "Homepage").
  *
  * States actual availability in the register the institutional discovery and
  * implementation copy already uses: connect a supported LMS where available,

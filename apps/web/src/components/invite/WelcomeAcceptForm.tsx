@@ -54,7 +54,7 @@ export function WelcomeAcceptForm({
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-2">
-        <div data-testid="invite-preview" className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+        <div data-testid="invite-preview" className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
           <h1 className="text-center font-heading text-[25px] font-bold text-ink">
             {isGuardian ? "Welcome to AIVO Learning" : "Set up your account"}
           </h1>

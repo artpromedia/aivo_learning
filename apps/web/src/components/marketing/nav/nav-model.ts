@@ -30,6 +30,8 @@ export interface NavGroup {
   items: NavItem[];
 }
 
+export const SHOP_URL = "https://shop.aivolearning.com/";
+
 export const NAV: readonly NavGroup[] = [
   {
     id: "platform",

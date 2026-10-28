@@ -87,6 +87,6 @@ const s = StyleSheet.create({
   errorBanner: { backgroundColor: C.dangerWash, borderColor: C.dangerBorder },
   errorText: { color: C.dangerInk },
   label: { fontWeight: "800", fontSize: 13, color: C.slateInk2, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontWeight: "600" },
+  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontWeight: "600" },
   hint: { fontSize: 12, fontWeight: "700", marginTop: 7 },
 });

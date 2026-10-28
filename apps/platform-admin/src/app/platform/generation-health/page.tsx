@@ -238,7 +238,7 @@ function FamilyCard({ service, family }: { service: string; family: MetricFamily
             <li key={d.label} className="flex items-center gap-2.5">
               <span className="w-40 truncate font-mono text-[11.5px] text-muted">{d.label}</span>
               <span
-                className="h-2 rounded-full bg-[#7C3AED]"
+                className="h-2 rounded-full bg-violet-600"
                 style={{ width: `${max > 0 ? Math.max(4, Math.round((d.value / max) * 100)) : 4}%` }}
                 aria-hidden
               />

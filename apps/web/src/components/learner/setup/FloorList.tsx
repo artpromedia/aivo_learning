@@ -35,7 +35,7 @@ export function FloorList({ hitTarget = 44, headingId }: FloorListProps) {
     <section
       aria-labelledby={headingId}
       data-testid="setup-floor"
-      className="rounded-[20px] border border-[#F1F5F9] bg-white p-5 sm:p-[22px]"
+      className="rounded-[20px] border border-slate-100 bg-white p-5 sm:p-[22px]"
     >
       <div className="flex flex-wrap items-center gap-2">
         <h2 id={headingId} className="font-heading text-[16px] font-bold text-ink">

@@ -139,8 +139,8 @@ export function OverviewTab({
               status === "done"
                 ? { color: "#047857", backgroundColor: "#ECFDF5", borderColor: "#A7F3D0" }
                 : status === "current"
-                  ? { color: "#5B21B6", backgroundColor: "#EDE9FE", borderColor: "#C4B5FD" }
-                  : { color: "#64748B", backgroundColor: "#F8FAFC", borderColor: "#E2E8F0" };
+                  ? { color: "var(--brand-800)", backgroundColor: "var(--brand-100)", borderColor: "var(--brand-300)" }
+                  : { color: "var(--slate-500)", backgroundColor: "var(--slate-50)", borderColor: "var(--slate-200)" };
             return (
               <span
                 key={phase.key}
@@ -244,7 +244,7 @@ export function OverviewTab({
             <Link
               href={`/learners/${encodeURIComponent(record.learnerId)}/iep/meetings/${encodeURIComponent(upcoming.id)}`}
               className="rounded-pill border px-3 py-1.5 text-[12px] font-extrabold"
-              style={{ backgroundColor: "#F5F3FF", borderColor: "#DDD6FE", color: "#5B21B6" }}
+              style={{ backgroundColor: "var(--brand-50)", borderColor: "var(--brand-200)", color: "var(--brand-800)" }}
             >
               {t("openMeeting")}
             </Link>

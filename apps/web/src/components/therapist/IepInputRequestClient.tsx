@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
+import { EmptyState } from "@/components/states/EmptyState";
+import { ErrorState } from "@/components/states/ErrorState";
 
 export default function IepInputRequestClient({ requestId }: { requestId: string }) {
   const search = useSearchParams();
@@ -15,13 +18,24 @@ export default function IepInputRequestClient({ requestId }: { requestId: string
   const [busy, setBusy] = React.useState(false);
   const submitted = React.useRef(false);
   const [contributionPending, setContributionPending] = React.useState(false);
+  const [readStatus, setReadStatus] = React.useState<"loading" | "ready" | "error" | "denied" | "not_found">("loading");
+  const [readErrorCode, setReadErrorCode] = React.useState<string | null>(null);
   const markerKey = `iep-input:${requestId}`;
 
   const load = React.useCallback(async () => {
-    const result = await api.listTaskRequests("received");
-    setRequests(result.status === "success" ? (result.data ?? []) : []);
-    if (result.status !== "success") setMessage(c("states.errorBody"));
-    const found = result.status === "success" ? (result.data ?? []).find((item) => String(item.id) === requestId) : null;
+    setReadStatus("loading");
+    const result = await api.listTaskRequests("received").catch(() => null);
+    if (!result || result.status !== "success") {
+      const code = result?.error?.code ?? "SERVICE_UNREACHABLE";
+      setRequests(null);
+      setReadErrorCode(code);
+      setReadStatus(code === "SVC_403" ? "denied" : code === "SVC_404" ? "not_found" : "error");
+      return;
+    }
+    setReadErrorCode(null);
+    setReadStatus("ready");
+    setRequests(result.data ?? []);
+    const found = (result.data ?? []).find((item) => String(item.id) === requestId);
     if (found && ["COMPLETED", "WITHDRAWN", "EXPIRED"].includes(found.status)) {
       window.localStorage.removeItem(markerKey);
       setContributionPending(false);
@@ -31,12 +45,30 @@ export default function IepInputRequestClient({ requestId }: { requestId: string
       setContributionPending(Boolean(pendingMarker));
       if (pendingMarker) setMessage(t("savedNotComplete"));
     }
-  }, [c, markerKey, requestId, t]);
+  }, [markerKey, requestId, t]);
   React.useEffect(() => { void load(); }, [load]);
 
   const request = requests?.find((item) => String(item.id) === requestId && (!learnerId || item.learnerId === learnerId));
-  if (requests === null) return <p>{c("states.loading")}</p>;
-  if (!request) return <p role="alert">{c("states.notFoundBody")}</p>;
+  if (readStatus === "loading") return <p>{c("states.loading")}</p>;
+  if (readStatus === "error") {
+    return (
+      <ErrorState
+        code={readErrorCode ?? undefined}
+        onRetry={() => void load()}
+      />
+    );
+  }
+  if (readStatus === "denied") {
+    return (
+      <section role="alert" className="space-y-3">
+        <h1 className="font-heading text-xl font-bold text-ink">{t("accessDenied")}</h1>
+        <Link href="/therapist" className="font-bold text-primary">{t("backToTherapist")}</Link>
+      </section>
+    );
+  }
+  if (readStatus === "not_found" || !request) {
+    return <EmptyState title={c("states.notFoundTitle")} body={c("states.notFoundBody")} />;
+  }
   if (request.status === "WITHDRAWN") return <p>{t("withdrawn")}</p>;
   if (request.status === "EXPIRED") return <p>{t("expired")}</p>;
   if (request.status === "COMPLETED") return <p role="status">{c("actions.done")}</p>;

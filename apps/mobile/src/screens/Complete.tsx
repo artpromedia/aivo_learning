@@ -66,7 +66,7 @@ export function Complete({ tablet }: { tablet?: boolean }) {
       <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 15, color: C.primary, marginBottom: 12 }}>{t("recapTitle")}</Text>
       {recap.map((line, i) => (
         <View key={i} style={[s.recapRow, i < recap.length - 1 && s.divider]}>
-          <View style={s.checkCircle}><Text style={{ color: "#fff", fontSize: 12 }}>✓</Text></View>
+          <View style={s.checkCircle}><Text style={{ color: C.white, fontSize: 12 }}>✓</Text></View>
           <Text style={{ fontSize: 14, fontWeight: "600", color: C.ink2, flex: 1 }}>{line}</Text>
         </View>
       ))}
@@ -111,7 +111,7 @@ export function Complete({ tablet }: { tablet?: boolean }) {
 const s = StyleSheet.create({
   row: { flexDirection: "row", gap: 26, alignItems: "flex-start" },
   ringPanel: { flex: 1, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.xxl, padding: 30, alignItems: "center" },
-  ringInner: { width: 112, height: 112, borderRadius: 56, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  ringInner: { width: 112, height: 112, borderRadius: 56, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
   recapRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 9 },
   divider: { borderBottomWidth: 1, borderBottomColor: C.divider },
   checkCircle: { width: 24, height: 24, borderRadius: 12, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },

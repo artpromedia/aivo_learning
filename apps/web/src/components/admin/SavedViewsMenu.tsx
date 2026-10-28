@@ -211,7 +211,7 @@ export function SavedViewsMenu({
               type="checkbox"
               checked={shared}
               onChange={(event) => setShared(event.target.checked)}
-              className="size-4 rounded border-default accent-[var(--color-primary,#7c3aed)]"
+              className="size-4 rounded border-default accent-[var(--color-primary,var(--brand-600))]"
             />
             {t("shareLabel")}
           </label>

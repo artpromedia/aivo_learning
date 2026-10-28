@@ -136,7 +136,7 @@ export function UnavailableCard({
   };
 
   const hitTarget = "var(--learner-hit-target, 48px)";
-  const accent = accentColor ?? "var(--aivo-primary, #7C3AED)";
+  const accent = accentColor ?? "var(--brand-600)";
 
   const cardStyle: React.CSSProperties = {
     background: "var(--aivo-bg, #FFFFFF)",

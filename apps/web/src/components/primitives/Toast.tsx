@@ -25,7 +25,7 @@ export function useToast(): ToastContextValue {
 }
 
 const toneStyles: Record<ToastTone, string> = {
-  default: "bg-[#1C1733] text-white",
+  default: "bg-ink text-white",
   success: "bg-emerald-600 text-white",
   error: "bg-red-600 text-white",
 };

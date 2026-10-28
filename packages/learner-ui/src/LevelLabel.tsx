@@ -30,10 +30,10 @@ export function LevelLabel({
 }: LevelLabelProps) {
   const fg = caughtUp
     ? "var(--aivo-success-dark, #047857)"
-    : "var(--aivo-primary-dark, #5B21B6)";
+    : "var(--brand-800)";
   const bg = caughtUp
     ? "var(--aivo-success-soft, #ECFDF5)"
-    : "var(--aivo-primary-soft, #F5F3FF)";
+    : "var(--brand-wash)";
   return (
     <span
       className={className}

@@ -91,7 +91,7 @@ export function BindingPills({
     return (
       <>
         {view.baseVersionNumber !== null && (
-          <span className={`${pill} bg-[#EDE9FE] text-[#5B21B6]`} data-binding-pill="base">
+          <span className={`${pill} bg-violet-100 text-violet-800`} data-binding-pill="base">
             {t("binding.basePill", { version: view.baseVersionNumber })}
           </span>
         )}
@@ -108,7 +108,7 @@ export function BindingPills({
     return (
       <>
         {view.baseVersionNumber !== null && (
-          <span className={`${pill} bg-[#F1F5F9] text-[#64748B]`} data-binding-pill="base-superseded">
+          <span className={`${pill} bg-slate-100 text-slate-500`} data-binding-pill="base-superseded">
             <s>{t("binding.basePill", { version: view.baseVersionNumber })}</s>
           </span>
         )}
@@ -124,7 +124,7 @@ export function BindingPills({
   // `unreadable`: no number is shown for a reference the server did not
   // resolve. `none`: the number the page can honestly read, if any.
   if (view.kind === "none" && fallbackVersion !== null) {
-    return <span className={`${pill} bg-[#EDE9FE] text-[#5B21B6]`}>{t("versionPill", { version: fallbackVersion })}</span>;
+    return <span className={`${pill} bg-violet-100 text-violet-800`}>{t("versionPill", { version: fallbackVersion })}</span>;
   }
   return null;
 }

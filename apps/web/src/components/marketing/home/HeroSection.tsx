@@ -9,7 +9,7 @@ import { CloudCoach, CoachBubble, Eyebrow, LilacWash, ProductFrame } from "../pr
 import { appHostUrl } from "@/lib/marketing-links";
 
 /**
- * Band 1 of 7 — hero (D01 §1 "Homepage").
+ * Band 1 of 8 — hero (D01 §1 "Homepage").
  *
  * Fixed by the GTM plan, not by taste:
  *  - the eyebrow states the CATEGORY (neurodiverse-first adaptive learning and
@@ -40,7 +40,7 @@ export async function HeroSection() {
   const tc = await getTranslations("marketing.cta");
 
   return (
-    <section data-testid="home-band-hero" className="@container relative overflow-hidden bg-card">
+    <section data-testid="home-band-hero" className="@container marketing-home-hero relative overflow-hidden bg-card">
       <LilacWash />
 
       {/* min(300px,100%): a fixed 300px floor overflows the 272px content box at 320px (WCAG 1.4.10). */}

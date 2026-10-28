@@ -6,6 +6,7 @@ import type { SupportedLocale } from "@aivo/i18n-contract";
 import { LanguageLiveRegion } from "@aivo/language-picker";
 import { htmlAttrsFor } from "@/i18n/config";
 import { clientMessages, type Messages } from "@/i18n/messages";
+import { resolveWorkspaceTheme } from "@/lib/theme/workspace-theme";
 import "./globals.css";
 
 /**
@@ -31,6 +32,20 @@ const nunito = localFont({
   src: "./fonts/nunito.woff2",
   weight: "200 1000",
   variable: "--font-nunito",
+  display: "swap",
+});
+
+const manrope = localFont({
+  src: "./fonts/manrope.woff2",
+  weight: "200 800",
+  variable: "--font-manrope",
+  display: "swap",
+});
+
+const dmSans = localFont({
+  src: "./fonts/dm-sans.woff2",
+  weight: "100 1000",
+  variable: "--font-dm-sans",
   display: "swap",
 });
 
@@ -61,7 +76,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { lang, dir } = htmlAttrsFor(locale);
 
   return (
-    <html lang={lang} dir={dir} className={`${fredoka.variable} ${nunito.variable}`}>
+    <html
+      lang={lang}
+      dir={dir}
+      data-workspace-theme={resolveWorkspaceTheme()}
+      className={`${fredoka.variable} ${nunito.variable} ${manrope.variable} ${dmSans.variable}`}
+    >
       <body className="font-sans antialiased">
         <NextIntlClientProvider locale={locale} messages={clientMessages(messages as Messages) as AbstractIntlMessages}>
           <LanguageLiveRegion>{children}</LanguageLiveRegion>

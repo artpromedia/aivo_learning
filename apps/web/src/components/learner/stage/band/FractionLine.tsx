@@ -311,7 +311,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
               className={cn("h-12 rounded-pill px-6 font-heading font-semibold text-white", quiet ? "text-[15px]" : "text-[17px]", FOCUS_RING)}
               style={{
                 ...ringStyle(tutor.color),
-                background: "linear-gradient(135deg,#7C3AED,#9333EA)",
+                background: "linear-gradient(135deg,var(--brand-600),#9333EA)",
                 opacity: selected < 0 || locked ? 0.55 : 1,
               }}
             >

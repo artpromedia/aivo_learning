@@ -322,7 +322,7 @@ const r = StyleSheet.create({
   padLabel: { color: "rgba(255,255,255,.85)", fontWeight: "800", fontSize: 11 },
   actionsRow: { flexDirection: "row", justifyContent: "center", gap: 8 },
   hearBtn: { height: 46, paddingHorizontal: 20, borderRadius: 999, alignItems: "center", justifyContent: "center" },
-  hearBtnText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  hearBtnText: { color: C.white, fontWeight: "800", fontSize: 15 },
   hintBtn: { height: 46, paddingHorizontal: 16, borderRadius: 999, backgroundColor: "rgba(255,255,255,.9)", alignItems: "center", justifyContent: "center" },
   hintBtnText: { fontWeight: "800", fontSize: 13 },
 });

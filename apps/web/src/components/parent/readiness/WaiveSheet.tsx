@@ -109,7 +109,7 @@ export function WaiveSheet({
                   name="waive-reason"
                   checked={reason === r}
                   onChange={() => setReason(r)}
-                  className="size-4 accent-[var(--color-primary,#7C3AED)]"
+                  className="size-4 accent-[var(--color-primary,var(--brand-600))]"
                 />
                 {t(r)}
               </label>

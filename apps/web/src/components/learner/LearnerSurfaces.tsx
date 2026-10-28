@@ -79,7 +79,7 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
   const [tool, setTool] = React.useState<string>("pen");
   const [strokes, setStrokes] = React.useState<{ d: string; tool: string }[]>([]);
   const drawing = React.useRef<string | null>(null);
-  const style = (tk: string) => (tk === "hi" ? { stroke: "#FCD34D", width: 14, opacity: 0.5 } : tk === "erase" ? { stroke: "#F7F8FB", width: 18, opacity: 1 } : { stroke: "#7C3AED", width: 5, opacity: 1 });
+  const style = (tk: string) => (tk === "hi" ? { stroke: "#FCD34D", width: 14, opacity: 0.5 } : tk === "erase" ? { stroke: "#F7F8FB", width: 18, opacity: 1 } : { stroke: "var(--brand-600)", width: 5, opacity: 1 });
 
   function pt(e: React.PointerEvent<SVGSVGElement>) {
     const r = e.currentTarget.getBoundingClientRect();

@@ -1,5 +1,5 @@
 /**
- * Homepage band slices — fidelity + i18n guards (D01 §1 seven-band composition).
+ * Homepage band slices — fidelity + i18n guards (D01 §1 eight-band composition).
  *
  * These assert the hard-fail items from the handoffs without a full DOM render
  * (the rendered page tree is asserted in app/(marketing)/__tests__/home-page.test.tsx):

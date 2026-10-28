@@ -31,7 +31,7 @@ export function PadAnnouncementBar() {
         <span className="text-sm font-bold text-[#EADCFB]">{t("announcement.text")}</span>
         <PadReserveLink
           placement="announcement"
-          className="whitespace-nowrap rounded-pill border border-white/25 bg-white/15 px-4 py-1.5 text-[13px] font-extrabold text-white transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+          className="whitespace-nowrap rounded-pill border border-white/25 bg-white/15 px-4 py-1.5 text-[13px] font-extrabold text-white transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
         >
           {t("common.cta")}
         </PadReserveLink>
@@ -46,7 +46,7 @@ export function PadAnnouncementBar() {
             }
           }}
           aria-label={t("announcement.dismiss")}
-          className="p-1.5 text-lg leading-none text-[#B9A8E8] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+          className="p-1.5 text-lg leading-none text-[#B9A8E8] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
         >
           ✕
         </button>

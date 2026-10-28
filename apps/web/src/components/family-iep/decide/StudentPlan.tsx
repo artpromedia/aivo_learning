@@ -157,7 +157,7 @@ export function StudentPlan({ learnerId }: { learnerId: string }) {
         <h1 className="font-heading text-xl font-extrabold text-ink">
           {overview.learnerName ? t("titleNamed", { name: overview.learnerName }) : t("title")}
         </h1>
-        <p className="mt-1 text-[13.5px] leading-relaxed" style={{ color: "#0E7490" }}>
+        <p className="mt-1 text-[13.5px] leading-relaxed" style={{ color: "var(--learner-warm-calm-fg)" }}>
           {t("subtitle")}
         </p>
       </header>
@@ -266,13 +266,13 @@ function MyVoice({ t, deep }: { t: T; deep: DeepFetch }) {
       className="rounded-[16px] p-4"
       style={{ backgroundColor: "#ECFEFF", border: "1.5px solid #A5F3FC" }}
     >
-      <h2 id="student-voice-heading" className="text-[12px] font-extrabold uppercase tracking-wide" style={{ color: "#0E7490" }}>
+      <h2 id="student-voice-heading" className="text-[12px] font-extrabold uppercase tracking-wide" style={{ color: "var(--learner-warm-calm-fg)" }}>
         {t("voiceHeading")}
       </h2>
       {deep.kind === "loading" && <p className="mt-1.5 text-[12.5px] text-muted">{t("deepLoading")}</p>}
       <DeepUnavailable t={t} deep={deep} />
       {deep.kind === "ready" && deep.content.voiceText && (
-        <blockquote className="mt-2 border-l-4 pl-3 text-[14px] italic leading-relaxed text-ink" style={{ borderColor: "#0E7490" }}>
+        <blockquote className="mt-2 border-l-4 pl-3 text-[14px] italic leading-relaxed text-ink" style={{ borderColor: "var(--learner-warm-calm-fg)" }}>
           &ldquo;{deep.content.voiceText}&rdquo;
         </blockquote>
       )}
@@ -281,7 +281,7 @@ function MyVoice({ t, deep }: { t: T; deep: DeepFetch }) {
       )}
       {/* No send/record controls: no server route lets a student write or edit
           this from here. Saying so is the honest affordance. */}
-      <p className="mt-2 text-[11.5px] font-bold leading-relaxed" style={{ color: "#0E7490" }}>
+      <p className="mt-2 text-[11.5px] font-bold leading-relaxed" style={{ color: "var(--learner-warm-calm-fg)" }}>
         {t("voiceVerbatimNote")}
       </p>
     </section>
@@ -298,7 +298,7 @@ function TransitionLink({ t, learnerId }: { t: T; learnerId: string }) {
       <Link
         href={`/family/${encodeURIComponent(learnerId)}/transition`}
         className="mt-2 inline-flex min-h-[44px] items-center rounded-pill border px-4 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5F3FC] focus-visible:ring-offset-2"
-        style={{ borderColor: "#A5F3FC", backgroundColor: "#ECFEFF", color: "#0E7490" }}
+        style={{ borderColor: "#A5F3FC", backgroundColor: "#ECFEFF", color: "var(--learner-warm-calm-fg)" }}
       >
         {t("transitionLink")}
       </Link>

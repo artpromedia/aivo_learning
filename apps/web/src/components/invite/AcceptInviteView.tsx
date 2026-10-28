@@ -30,9 +30,9 @@ type Screen = "landing" | "decline" | "accepted" | "declined";
 
 const ROLE_META: Record<string, { icon: LucideIcon; color: string; bg: string }> = {
   teacher: { icon: GraduationCap, color: "#0D7E72", bg: "#E6F7F4" },
-  therapist: { icon: Brain, color: "#6D28D9", bg: "#F3EEFE" },
+  therapist: { icon: Brain, color: "var(--brand-700)", bg: "#F3EEFE" },
   caregiver: { icon: HeartHandshake, color: "#B45309", bg: "#FBEFD9" },
-  parent: { icon: Users, color: "#7C3AED", bg: "#EFEAFB" },
+  parent: { icon: Users, color: "var(--brand-600)", bg: "#EFEAFB" },
 };
 const SCENARIOS = ["teacher", "therapist", "caregiver", "parent"] as const;
 
@@ -189,7 +189,7 @@ function InviteBody({
 
   if (screen === "decline") {
     return (
-      <div data-testid="invite-decline" className="w-full max-w-[460px] animate-pop-in rounded-[24px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+      <div data-testid="invite-decline" className="w-full max-w-[460px] animate-pop-in rounded-[24px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
           <X className="size-[30px] text-error" aria-hidden />
         </div>
@@ -210,7 +210,7 @@ function InviteBody({
 
   if (screen === "declined") {
     return (
-      <div className="w-full max-w-[460px] animate-pop-in rounded-[24px] bg-white p-9 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+      <div className="w-full max-w-[460px] animate-pop-in rounded-[24px] bg-white p-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
           <X className="size-[30px] text-muted-strong" aria-hidden />
         </div>
@@ -233,7 +233,7 @@ function InviteBody({
         : roleHome(shownRole);
     const primaryLabel = canAssess ? t("provideAssessmentCta") : needsAccount ? t("setupCta") : t("dashboardCta");
     return (
-      <div data-testid="invite-accepted" className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+      <div data-testid="invite-accepted" className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
         <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
           <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
         </div>
@@ -262,7 +262,7 @@ function InviteBody({
 
   // landing
   return (
-    <div data-testid="invite-preview" className="w-full max-w-[540px] animate-pop-in rounded-[26px] bg-white p-8 shadow-[0_30px_70px_-28px_rgba(124,58,237,0.34)] sm:p-9">
+    <div data-testid="invite-preview" className="w-full max-w-[540px] animate-pop-in rounded-[26px] bg-white p-8 shadow-[0_30px_70px_-28px_rgb(var(--brand-600-rgb)/0.34)] sm:p-9">
       <div className="mb-2 flex justify-center">
         <img src="/assets/cloud-coach.png" alt="" className="h-[120px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
       </div>

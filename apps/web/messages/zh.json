@@ -32,7 +32,9 @@
       "questionSource": "下方显示的是此提交中保存的题目。",
       "savedRefreshFailed": "已保存，但刷新失败。请重试以查看已保存评分的当前状态。",
       "refreshRequired": "记录版本已更改。请检查更新后的记录，然后明确重试。",
-      "response": "学习者回答"
+      "response": "学习者回答",
+      "accessDenied": "您无权访问此提交",
+      "backToQueue": "返回审核队列"
     },
     "iepInput": {
       "expired": "此请求已过期。",
@@ -41,7 +43,9 @@
       "savedNotComplete": "您的意见已保存，但暂时无法完成此请求。它仍会保留在您的任务中。",
       "title": "提供 IEP 意见",
       "checkStatus": "检查状态",
-      "withdrawn": "此请求已撤回。"
+      "withdrawn": "此请求已撤回。",
+      "accessDenied": "您无权访问此请求",
+      "backToTherapist": "返回治疗师主页"
     },
     "teacherAccess": {
       "body": "学习者 {learner} 的教师访问权限不可用，授权项 {grant}。",
@@ -74,7 +78,8 @@
       "saveAndExit": "保存并退出",
       "backToDashboard": "返回仪表板",
       "prev": "上一页",
-      "close": "关闭"
+      "close": "关闭",
+      "retrying": "正在重试…"
     },
     "states": {
       "loading": "加载中…",
@@ -3298,7 +3303,8 @@
         "hybrid_school_subject": "来自你的学校课程",
         "hybrid_home_subject": "来自你的家庭学习计划",
         "independent": "根据你的学习目标选择"
-      }
+      },
+      "classPlan": "你们班正在学习{unit}——这节课能帮你跟上！🎯"
     },
     "waiting": {
       "title": "大人们正在为你准备学习探险哦！",
@@ -7692,7 +7698,8 @@
         "snapshot": {
           "title": "查看班级概览",
           "why": "目前没有紧急事项——看看班级近况，以及接下来谁可能需要您。",
-          "cta": "查看学生"
+          "cta": "查看学生",
+          "incompleteTitle": "部分项目无法加载"
         }
       },
       "inbox": {
@@ -8490,6 +8497,7 @@
         "contact": "联系我们",
         "logIn": "登录",
         "helpCenter": "帮助中心",
+        "shop": "商店",
         "privacy": "隐私",
         "terms": "条款",
         "coppa": "COPPA 声明",
@@ -12516,6 +12524,14 @@
         },
         "implementationCta": "学校部署包含哪些工作",
         "homeschoolCta": "面向在家教育家庭的 Aivo"
+      },
+      "shop": {
+        "eyebrow": "AIVO 商店",
+        "title": "认识 AIVO Pad",
+        "body": "了解为 AIVO 引导式自适应学习设计的学习平板和配件。商店正在准备上线，目前尚未开放下单。",
+        "visitShop": "访问 AIVO 商店",
+        "learnPad": "了解 AIVO Pad",
+        "imageAlt": "三种配色的 AIVO Pad"
       }
     },
     "gtm": {
@@ -22222,7 +22238,7 @@
       },
       "primarySession": {
         "cta": "查看会谈",
-        "title": "{name} 即将有一节课程"
+        "title": "与{name}的下一次会谈"
       },
       "primaryUpdate": {
         "title": "{name} 今天有新动态",

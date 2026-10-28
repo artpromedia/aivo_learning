@@ -314,7 +314,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 18,
   },
-  primaryButtonText: { color: "#fff", fontWeight: "800", fontSize: 14.5 },
+  primaryButtonText: { color: C.white, fontWeight: "800", fontSize: 14.5 },
   restartBox: {
     marginTop: 16,
     borderWidth: 1,

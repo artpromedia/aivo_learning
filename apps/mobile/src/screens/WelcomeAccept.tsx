@@ -98,7 +98,7 @@ export function WelcomeAccept({ token, invite, onBack }: { token: string; invite
 
 const s = StyleSheet.create({
   wrap: { flex: 1, justifyContent: "center", padding: 18 },
-  card: { backgroundColor: "#fff", borderRadius: RADIUS.card, padding: 22, ...shadow(10) },
+  card: { backgroundColor: C.card, borderRadius: RADIUS.card, padding: 22, ...shadow(10) },
   secure: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12 },
   secureText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
@@ -106,12 +106,12 @@ const s = StyleSheet.create({
   emailBox: { backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10, marginTop: 14 },
   emailText: { fontSize: 13, color: C.slateMuted },
   label: { fontWeight: "800", fontSize: 13, color: C.slateInk2, marginTop: 16, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 15, color: C.slateInk },
+  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 15, color: C.slateInk },
   errBox: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorderSoft, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
   errText: { color: C.dangerInkBrick, fontWeight: "800", fontSize: 13.5 },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 20 },
   ctaGrad: { height: 54, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16.5 },
+  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16.5 },
   back: { alignItems: "center", padding: 14 },
   backText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
 });

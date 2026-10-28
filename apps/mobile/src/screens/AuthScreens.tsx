@@ -371,16 +371,16 @@ export function ResetPassword({ token, onDone, onBack }: { token: string; onDone
 
 const s = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: "center", padding: 18 },
-  card: { backgroundColor: "#fff", borderRadius: RADIUS.card, padding: 24, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(12) },
+  card: { backgroundColor: C.card, borderRadius: RADIUS.card, padding: 24, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(12) },
   logo: { width: 116, height: 34, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk, textAlign: "center" },
   sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, marginBottom: 20, lineHeight: 20, fontFamily: FONT.adultRegular },
   label: { fontWeight: "800", fontSize: 13, color: C.slateInk2, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontWeight: "600" },
+  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontWeight: "600" },
   hint: { fontSize: 12, fontWeight: "700", marginTop: 7, marginBottom: 4 },
   codeRow: { flexDirection: "row", gap: 9, justifyContent: "center", marginBottom: 6 },
   codeCell: { width: 46, height: 56, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: C.slateBorder, backgroundColor: C.slateSurface, alignItems: "center", justifyContent: "center" },
-  codeCellActive: { borderColor: C.primary, backgroundColor: "#fff" },
+  codeCellActive: { borderColor: C.primary, backgroundColor: C.card },
   codeText: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
   hiddenInput: { position: "absolute", width: 1, height: 1, opacity: 0 },
   // Recovery-code entry: one visible field styled like the code cells (same
@@ -392,7 +392,7 @@ const s = StyleSheet.create({
   },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 52, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
   mfaError: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   mfaNotice: { color: C.teal, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   linkRow: { alignItems: "center", paddingVertical: 14 },

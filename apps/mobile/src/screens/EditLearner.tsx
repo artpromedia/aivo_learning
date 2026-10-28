@@ -195,9 +195,9 @@ const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 20, color: C.ink },
   sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.adultRegular },
   label: { fontWeight: "800", fontSize: 13, color: C.ink, marginBottom: 8 },
-  input: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.ink, fontFamily: FONT.adultRegular },
+  input: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.ink, fontFamily: FONT.adultRegular },
   gradeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  gradeBtn: { flexGrow: 1, flexBasis: "45%", borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", paddingVertical: 12, backgroundColor: "#fff" },
+  gradeBtn: { flexGrow: 1, flexBasis: "45%", borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", paddingVertical: 12, backgroundColor: C.card },
   gradeBtnOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
   gradeText: { fontWeight: "700", fontSize: 13.5, color: C.ink2 },
   gradeTextOn: { color: C.primary, fontWeight: "800" },
@@ -207,5 +207,5 @@ const s = StyleSheet.create({
   errorRetry: { marginTop: 10, minHeight: TARGET.min, justifyContent: "center" },
   errorRetryText: { color: C.dangerInkDeep, fontWeight: "800", fontSize: 13, textDecorationLine: "underline" },
   saveBtn: { flexDirection: "row", gap: 8, backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: 50, alignItems: "center", justifyContent: "center", marginTop: 18, ...shadow(4) },
-  saveText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  saveText: { color: C.white, fontWeight: "800", fontSize: 15 },
 });

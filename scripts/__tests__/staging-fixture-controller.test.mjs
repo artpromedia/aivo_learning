@@ -4710,6 +4710,20 @@ test("lease hygiene: a collaboration address that aliases another fixture identi
   assert.equal(calls.createCollab.length, 0);
 });
 
+test("lease hygiene: blank collaboration credentials fall back to parent-derived values", async () => {
+  const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({
+    E2E_STAGING_COLLAB_EMAIL: "",
+    E2E_STAGING_COLLAB_PASSWORD: " \t ",
+  });
+
+  await runController(...opts("provision", api, { env }));
+
+  assert.equal(calls.createCollab[0]?.email, COLLAB_EMAIL);
+  assert.notEqual(calls.createCollab[0]?.email, "");
+  assert.equal(state.accounts.get(COLLAB_EMAIL)?.password, `${PARENT_PW}Cb7!`);
+});
+
 test("lease hygiene: a mixed-case configured address still matches family-svc's lowercased recipientEmail", async () => {
   const { api, calls, state } = makeFakeApi({ capabilities: { fixtures: true } });
   await runController(...opts("provision", api));

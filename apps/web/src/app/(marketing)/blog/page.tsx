@@ -15,7 +15,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const PATH = "/blog";
-const POST_BG = ["#F3EEFE", "#E6F7F4", "#EAF1FE", "#FCE7F3", "#FEF7E6", "#F5ECFE"];
+const POST_BG = ["var(--brand-wash)", "#E6F7F4", "#EAF1FE", "#FCE7F3", "#FEF7E6", "#F5ECFE"];
 const fmtDate = (d: Date | string | null) =>
   d ? new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "";
 
@@ -71,11 +71,11 @@ export default async function BlogPage() {
         <div className="mx-auto max-w-[1080px] px-6 pb-10 pt-10">
           <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#8A82A0]">
             <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
-            <span className="text-[#5B5470]">{t("breadcrumb")}</span>
+            <span className="text-muted">{t("breadcrumb")}</span>
           </nav>
           <span className="inline-flex items-center gap-2 rounded-pill bg-primary/10 px-3.5 py-1.5 text-[12.5px] font-extrabold uppercase tracking-wide text-primary-dark">{hero.eyebrow}</span>
-          <h1 className="mt-4 max-w-[680px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-[#1C1733] sm:text-[50px]">{hero.title}</h1>
-          <p className="mt-4 max-w-[620px] text-[17.5px] leading-relaxed text-[#5B5470]">{hero.sub}</p>
+          <h1 className="mt-4 max-w-[680px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-ink sm:text-[50px]">{hero.title}</h1>
+          <p className="mt-4 max-w-[620px] text-[17.5px] leading-relaxed text-muted">{hero.sub}</p>
         </div>
       </section>
 

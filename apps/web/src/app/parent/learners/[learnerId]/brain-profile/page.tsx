@@ -309,7 +309,7 @@ export default function BrainProfileTab() {
       <ProfileVersionTimeline learnerId={learnerId} />
 
       {/* persona */}
-      <div className="flex flex-wrap items-start gap-4 rounded-[18px] border border-[var(--parent-hero-border)] bg-gradient-to-br from-[#F3EEFE] to-[#FBF4EA] p-[22px]">
+      <div className="flex flex-wrap items-start gap-4 rounded-[18px] border border-[var(--parent-hero-border)] bg-gradient-to-br from-brand-wash to-[#FBF4EA] p-[22px]">
         <span className="grid size-[50px] shrink-0 place-items-center rounded-[14px] bg-white shadow-card">
           <BrainCircuit className="size-[26px] text-primary" aria-hidden />
         </span>

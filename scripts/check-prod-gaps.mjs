@@ -232,13 +232,15 @@ for (const { href, line, file } of navEntries) {
 
 // Walk every source file once to extract URL strings that look like persona
 // pages: href="/parent/x", router.push("/admin/y"), redirect("/teacher/z"),
-// notFound() catches, etc. Anything mentioned counts as "referenced".
+// notFound() catches, etc. The shared role-task destination manifest is also
+// a canonical referrer. Anything mentioned counts as "referenced".
 const webSrc = rel("apps/web/src");
 const mobileSrc = rel("apps/mobile/src");
+const roleTasksSrc = rel("packages/role-tasks/src");
 const servicesGlob = rel("services");
 
 const allSources = [];
-for (const base of [webSrc, mobileSrc]) {
+for (const base of [webSrc, mobileSrc, roleTasksSrc]) {
   if (fs.existsSync(base)) {
     allSources.push(...walk(base).filter((f) => /\.(ts|tsx|js|jsx)$/.test(f)));
   }
@@ -246,7 +248,7 @@ for (const base of [webSrc, mobileSrc]) {
 
 // Build the referenced-route haystack ONCE so per-page checks are O(1).
 const refSet = new Set(navRouteSet);
-const stringLitRoute = /["'`](\/(?:admin|parent|teacher|therapist|caregiver|learner)(?:\/[A-Za-z0-9_\-[\]:.]+)*)["'`]/g;
+const stringLitRoute = /["'`](\/(?:admin|parent|teacher|therapist|caregiver|learner)(?:\/[A-Za-z0-9_\-[\]:.]+)*)(?=["'`?#])/g;
 for (const f of allSources) {
   if (f === navFile || f === navRegistryFile) continue; // nav itself doesn't count as a referrer of its own routes
   const text = readText(f);
@@ -267,7 +269,7 @@ for (const persona of PERSONA_DIRS) {
     if (ORPHAN_PAGE_ALLOWLIST.has(route)) continue;
     if (refSet.has(route)) continue;
     add("P2", childPage, 1, `persona page ${route} is not referenced by any nav, link, push, or redirect`,
-      `no NAV[].href, no "${route}" string literal across apps/web/src or apps/mobile/src`);
+      `no NAV[].href, no "${route}" string literal across apps/web/src, apps/mobile/src, or packages/role-tasks/src`);
   }
 }
 

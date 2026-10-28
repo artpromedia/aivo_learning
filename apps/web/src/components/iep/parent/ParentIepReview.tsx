@@ -154,14 +154,14 @@ export function ParentIepReview({ learnerId, userId }: { learnerId: string; user
       <span aria-live="polite" role="status" className="sr-only">{announce}</span>
 
       {/* ── hero: where we are ── */}
-      <div className="rounded-[22px] bg-gradient-to-r from-[#4C1D95] to-[#312E81] p-6 text-white">
+      <div className="rounded-[22px] bg-gradient-to-r from-violet-900 to-[#312E81] p-6 text-white">
         <div className="flex flex-wrap items-start gap-4">
           <div className="min-w-[240px] flex-1">
             {/* globals.css base h1–h5 rule sets color: var(--fg-1) — on this dark
                 gradient the heading must opt into white explicitly, inheritance
                 from the panel's text-white is not enough */}
             <h2 className="font-heading text-[1.55em] font-semibold text-white">{firstName}&rsquo;s IEP — explained simply</h2>
-            <p className="mt-1 max-w-[520px] text-[0.93em] leading-relaxed text-[#C4B5FD]">
+            <p className="mt-1 max-w-[520px] text-[0.93em] leading-relaxed text-violet-300">
               Everything here comes from evidence about {firstName}. AIVO drafts — the team and you decide. Nothing is final without you.
             </p>
           </div>
@@ -175,7 +175,7 @@ export function ParentIepReview({ learnerId, userId }: { learnerId: string; user
           </button>
         </div>
         <div className="mt-4 rounded-[16px] border-[1.5px] border-white/20 bg-white/10 p-4">
-          <div className="text-[11px] font-extrabold uppercase tracking-[0.05em] text-[#C4B5FD]">Where we are</div>
+          <div className="text-[11px] font-extrabold uppercase tracking-[0.05em] text-violet-300">Where we are</div>
           <ol className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2">
             {STEPS.map((label, i) => (
               <li key={label} className="flex items-center gap-2">
@@ -183,14 +183,14 @@ export function ParentIepReview({ learnerId, userId }: { learnerId: string; user
                   className={cn(
                     "grid size-[28px] shrink-0 place-items-center rounded-full text-[12px] font-extrabold",
                     i < step && "bg-emerald-500 text-white",
-                    i === step && "bg-white text-[#5B21B6]",
-                    i > step && "border-[1.5px] border-white/30 bg-white/10 text-[#C4B5FD]",
+                    i === step && "bg-white text-violet-800",
+                    i > step && "border-[1.5px] border-white/30 bg-white/10 text-violet-300",
                   )}
                   aria-hidden
                 >
                   {i < step ? "✓" : i + 1}
                 </span>
-                <span className={cn("text-[0.85em] font-bold", i === step ? "text-white" : "text-[#C4B5FD]")}>
+                <span className={cn("text-[0.85em] font-bold", i === step ? "text-white" : "text-violet-300")}>
                   {label}
                   {i === step && <span className="sr-only"> (current step)</span>}
                 </span>

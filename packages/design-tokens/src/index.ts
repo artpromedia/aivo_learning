@@ -11,5 +11,11 @@
  */
 export { NATIVE_TOKENS, WEB_VARS, ADMIN_TOKENS, BREAKPOINTS } from "./generated/tokens";
 export type { AdminTokens } from "./types";
-export type { NativeTokens, ThemeFamily, DensityLevel } from "./types";
+export type {
+  NativeColorTokens,
+  NativeTokens,
+  NativeWorkspaceWarmTokens,
+  ThemeFamily,
+  DensityLevel,
+} from "./types";
 export { DENSITY, THEME_FAMILY_BY_ROLE } from "./types";

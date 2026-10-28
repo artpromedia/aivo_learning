@@ -45,7 +45,7 @@ export default function SchoolStepPage() {
       className="theme-warm flex min-h-screen flex-col items-center px-5 text-ink"
       style={{
         background:
-          "radial-gradient(ellipse 100% 60% at 50% 0%, #F3EEFE 0%, transparent 55%), #FBF8F2",
+          "radial-gradient(ellipse 100% 60% at 50% 0%, var(--brand-wash) 0%, transparent 55%), var(--canvas)",
       }}
     >
       <header className="flex w-full max-w-[640px] items-center justify-between py-5">

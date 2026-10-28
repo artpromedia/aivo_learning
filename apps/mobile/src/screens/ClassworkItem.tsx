@@ -202,7 +202,7 @@ const s = StyleSheet.create({
     marginTop: 16, backgroundColor: C.primary, borderRadius: RADIUS.lg,
     alignItems: "center", justifyContent: "center", paddingVertical: 13,
   },
-  ctaText: { fontFamily: FONT.bodyBold, fontSize: 15, color: "#FFFFFF" },
+  ctaText: { fontFamily: FONT.bodyBold, fontSize: 15, color: C.white },
   error: { fontFamily: FONT.bodyBold, fontSize: 12.5, marginTop: 8, textAlign: "center" },
   sourceBtn: {
     marginTop: 10, borderWidth: 1.5, borderRadius: RADIUS.lg,

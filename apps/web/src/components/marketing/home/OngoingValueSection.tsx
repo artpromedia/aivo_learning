@@ -5,7 +5,7 @@ import { CategoryComparison } from "./CategoryComparison";
 import { Eyebrow } from "../primitives/Editorial";
 
 /**
- * Band 4 of 7 — ongoing value (D01 §1 "Homepage").
+ * Band 4 of 8 — ongoing value (D01 §1 "Homepage").
  *
  * Answers the parent's fourth question — how does tomorrow's learning change —
  * with two cards ported from the family-landing handoff: adaptation after every
