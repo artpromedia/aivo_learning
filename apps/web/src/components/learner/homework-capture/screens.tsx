@@ -254,7 +254,7 @@ export function RecognitionErrorCard({
         <button
           type="button"
           onClick={onRetake}
-          className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+          className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
           style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
         >
           {msg("ocrErrRetake", "Retake the photo")}
@@ -336,7 +336,7 @@ export function SubLockCard({
                 onClick={() => void askGrownup()}
                 disabled={askState === "sending"}
                 aria-busy={askState === "sending"}
-                className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+                className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
                 style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
               >
                 {askState === "sending" ? msg("lockSending", "Sending your note…") : msg("lockAsk", "Ask my grown-up")}
@@ -363,7 +363,7 @@ export function SubLockCard({
           <button
             type="button"
             onClick={onPickAnother}
-            className={`mt-1 inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+            className={`mt-1 inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
             style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
           >
             {msg("lockOther", "Try another subject")}
@@ -451,7 +451,7 @@ export function ReviewCheck({
         <button
           type="button"
           onClick={onConfirm}
-          className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+          className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
           style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
         >
           {msg("reviewStart", "Looks right — let's start")}
@@ -468,7 +468,7 @@ export function ReviewCheck({
           type="button"
           aria-expanded={wrongSubjectOpen}
           onClick={() => setWrongSubjectOpen((open) => !open)}
-          className={`inline-flex min-h-11 items-center px-2 text-[12.5px] font-extrabold underline ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+          className={`inline-flex min-h-11 items-center px-2 text-[12.5px] font-extrabold underline ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
           style={{ color: "var(--brand-700)" }}
         >
           {msg("reviewWrongSubject", "This isn't the right subject")}
