@@ -13,7 +13,7 @@
 import * as React from "react";
 
 export const HIT_TARGET = "var(--learner-hit-target, 48px)";
-export const ACCENT = "var(--aivo-primary, #7C3AED)";
+export const ACCENT = "var(--brand-600)";
 export const BG = "var(--aivo-bg, #FFFFFF)";
 export const BG_SOFT = "var(--aivo-bg-soft, #F8FAFC)";
 export const BORDER = "var(--border-default, #E2E8F0)";
