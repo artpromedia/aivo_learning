@@ -22158,10 +22158,7 @@
       "decline": "Recusar",
       "acceptError": "Não foi possível aceitar este convite. Verifique se você está conectado com o e-mail convidado e se ele está verificado.",
       "invitationsLoadError": "Não foi possível carregar seus convites — atualize a página para tentar novamente.",
-      "invitedOn": "Convidado em {date}",
-      "recordEnded": "Esta permissão de acesso terminou.",
-      "recordUnavailable": "Esta permissão de acesso está indisponível ou não está mais ativa.",
-      "reviewAccess": "Revisar acesso"
+      "invitedOn": "Convidado em {date}"
     },
     "accessBody": "{inviter} compartilha o progresso e as mensagens de {learner} com você. A conta e o faturamento permanecem com o responsável.",
     "accessRevokedBody": "{inviter} encerrou seu acesso de cuidador. Entre em contato com essa pessoa se precisar ser convidado novamente.",

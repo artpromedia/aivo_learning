@@ -22158,10 +22158,7 @@
       "decline": "Rechazar",
       "acceptError": "No pudimos aceptar esta invitación. Asegúrate de haber iniciado sesión con el correo invitado y de que esté verificado.",
       "invitationsLoadError": "No pudimos cargar tus invitaciones; actualiza la página para intentarlo de nuevo.",
-      "invitedOn": "Invitado el {date}",
-      "recordEnded": "Este permiso de acceso ha finalizado.",
-      "recordUnavailable": "Este permiso de acceso no está disponible o ya no está activo.",
-      "reviewAccess": "Revisar acceso"
+      "invitedOn": "Invitado el {date}"
     },
     "accessBody": "{inviter} comparte contigo el progreso y los mensajes de {learner}. La cuenta y la facturación quedan a cargo del padre/madre.",
     "accessRevokedBody": "{inviter} ha finalizado tu acceso como cuidador. Ponte en contacto si necesitas que te vuelva a invitar.",

@@ -22158,10 +22158,7 @@
       "decline": "Ablehnen",
       "acceptError": "Diese Einladung konnte nicht angenommen werden. Stellen Sie sicher, dass Sie mit der eingeladenen E-Mail-Adresse angemeldet sind und diese verifiziert ist.",
       "invitationsLoadError": "Ihre Einladungen konnten nicht geladen werden – bitte aktualisieren Sie die Seite.",
-      "invitedOn": "Eingeladen am {date}",
-      "recordEnded": "Diese Zugriffsfreigabe ist beendet.",
-      "recordUnavailable": "Diese Zugriffsfreigabe ist nicht verfügbar oder nicht mehr aktiv.",
-      "reviewAccess": "Zugriff überprüfen"
+      "invitedOn": "Eingeladen am {date}"
     },
     "accessBody": "{inviter} teilt den Fortschritt und die Nachrichten von {learner} mit Ihnen. Konto und Abrechnung bleiben beim Elternteil.",
     "accessRevokedBody": "{inviter} hat Ihren Betreuungszugang beendet. Wenden Sie sich an die Person, wenn Sie erneut eingeladen werden möchten.",

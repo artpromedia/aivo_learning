@@ -22158,10 +22158,7 @@
       "decline": "Refuser",
       "acceptError": "Impossible d’accepter cette invitation. Vérifiez que vous êtes connecté avec l’adresse e-mail invitée et qu’elle est vérifiée.",
       "invitationsLoadError": "Impossible de charger vos invitations — actualisez la page pour réessayer.",
-      "invitedOn": "Invité le {date}",
-      "recordEnded": "Cette autorisation d’accès a pris fin.",
-      "recordUnavailable": "Cette autorisation d’accès est indisponible ou n’est plus active.",
-      "reviewAccess": "Vérifier l’accès"
+      "invitedOn": "Invité le {date}"
     },
     "accessBody": "{inviter} partage la progression et les messages de {learner} avec vous. Le compte et la facturation restent gérés par le parent.",
     "accessRevokedBody": "{inviter} a mis fin à votre accès aidant. Contactez-le si vous avez besoin d’être réinvité.",

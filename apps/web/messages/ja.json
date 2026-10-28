@@ -22158,10 +22158,7 @@
       "decline": "辞退",
       "acceptError": "この招待を承認できませんでした。招待されたメールアドレスでサインインしており、そのアドレスが確認済みであることをご確認ください。",
       "invitationsLoadError": "招待を読み込めませんでした。ページを更新してもう一度お試しください。",
-      "invitedOn": "{date} に招待",
-      "recordEnded": "このアクセス許可は終了しました。",
-      "recordUnavailable": "このアクセス許可は利用できないか、すでに無効です。",
-      "reviewAccess": "アクセスを確認"
+      "invitedOn": "{date} に招待"
     },
     "accessBody": "{inviter}があなたと{learner}の進捗とメッセージを共有しています。アカウントと請求は保護者が管理します。",
     "accessRevokedBody": "{inviter}があなたの養育者アクセスを終了しました。再招待が必要な場合は、本人に連絡してください。",
