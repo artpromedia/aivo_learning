@@ -4,11 +4,13 @@ rollout ladder, the closed vocabularies' twins and the client-safety contract.""
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
 import pytest
 
+from ai_svc.agent.tiering import tier_chain
 from ai_svc.routing import flags, policy
 from ai_svc.routing.router import route
 from ai_svc.routing.taxonomy import (
@@ -25,6 +27,7 @@ from ai_svc.routing.taxonomy import (
     normalize_grade_band,
     tutor_key_from_sku,
 )
+from ai_svc.services import self_hosted_route
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 REGISTRY = REPO_ROOT / "ml" / "model-registry"
@@ -42,6 +45,35 @@ DEFAULTS = {
 
 def decide(**signals):
     return policy.decide(RoutingSignals(**signals), **DEFAULTS)
+
+
+@pytest.mark.parametrize("environment", ["production", "staging"])
+def test_deployed_pool_selection_uses_new_models_without_activating_learners(
+    monkeypatch, environment
+):
+    for key in list(os.environ):
+        if key.startswith("AIVO_"):
+            monkeypatch.delenv(key)
+    values = (
+        REPO_ROOT / "infra" / "helm" / "aivo-service" / f"values-{environment}-ai-svc.yaml"
+    ).read_text()
+    env = dict(re.findall(r'^  (AIVO_\w+): "([^"]*)"$', values, re.MULTILINE))
+    for key, value in env.items():
+        monkeypatch.setenv(key, value)
+
+    assert self_hosted_route.self_hosted_models() == {"aivo-tutor", "aivo-reasoner"}
+    assert self_hosted_route.default_self_hosted_model() == "aivo-tutor"
+    assert self_hosted_route.lesson_generation_model_chain() == ("aivo-tutor", "aivo-reasoner")
+    assert tier_chain("decision") == ["aivo-tutor"]
+    assert tier_chain("teach") == ["aivo-tutor"]
+    assert tier_chain("plan") == ["aivo-reasoner"]
+    assert not self_hosted_route.should_try_self_hosted("aivo-educore")
+    assert flags.resolve_mode("learner-tenant", is_synthetic=False) == ("shadow", "rollout_shadow")
+    assert flags.resolve_mode("evaluation-tenant", is_synthetic=True) == (
+        "active",
+        "rollout_active",
+    )
+    assert flags.rollout_percent() == 0
 
 
 # ── one test per routing rule ───────────────────────────────────────────

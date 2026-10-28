@@ -54,18 +54,20 @@ env:
   # needs (model-serving:invoke). The volume is declared below.
   AIVO_WORKLOAD_TOKEN_FILE: /var/run/secrets/aivo/workload-identity/model-serving-invoke
   # The ONE self-hosted inference boundary: the staging gateway (already
-  # deployed here). Unavailable plane = hosted-cascade fallback, never an
-  # outage; serving starts only once a traffic-stage binding exists. This
+  # deployed here). An unavailable plane returns typed unavailability, never
+  # a hosted fallback; serving needs a permitted binding. This
   # exercises the CC-05 auth path (auth_decision soak) ahead of production.
   AIVO_MODEL_GATEWAY_URL: "http://model-serving-svc.aivo-staging.svc.cluster.local:3000"
-  AIVO_SELF_HOSTED_MODELS: "aivo-educore"
-  # AGENT MODEL TIERS: none pinned here on purpose. Every agent and planning
-  # tier follows ai-svc's own default chain (agent/tiering.py MODEL_TIERS),
-  # which is AIVO's own Qwen models served through model-serving-svc only
-  # (BX08 item 7):
-  #     decision → aivo-educore
-  #     teach    → aivo-tutor → aivo-educore
-  #     plan     → aivo-reasoner
+  # Mirror production's dual-model selection without opening learner traffic.
+  AIVO_SELF_HOSTED_MODELS: "aivo-tutor,aivo-reasoner"
+  AIVO_SELF_HOSTED_DEFAULT_MODEL: "aivo-tutor"
+  AIVO_FEATURE_DUAL_MODEL_ROUTING: "true"
+  AIVO_DUAL_MODEL_ROLLOUT_STAGE: "internal_eval"
+  AIVO_DUAL_MODEL_ROLLOUT_PERCENT: "0"
+  AIVO_LESSON_GENERATION_MODEL_CHAIN: "aivo-tutor,aivo-reasoner"
+  AIVO_AGENT_MODELS_DECISION: "aivo-tutor"
+  AIVO_AGENT_MODELS_TEACH: "aivo-tutor"
+  AIVO_AGENT_MODELS_PLAN: "aivo-reasoner"
   # No tier can name a hosted vendor. A hosted id in AIVO_AGENT_MODELS_
   # {DECISION,TEACH,PLAN} refuses to boot in staging (NODE_ENV=staging)
   # (agent/tiering.py assert_agent_tiers_self_hosted, called from main.py);

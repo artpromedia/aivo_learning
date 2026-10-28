@@ -18,6 +18,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+import yaml
 
 from aivo_ml import qualification_run_package as qrp
 from aivo_ml.acquisition.receipts import payload_digest
@@ -27,6 +28,55 @@ REPO = Path(__file__).resolve().parents[2]
 AS_OF = date(2026, 9, 23)
 #: A syntactically strong (policy-acceptable) synthetic verification key.
 STRONG_KEY = hashlib.sha256(b"p10-synthetic-verify-only-key").hexdigest()
+
+
+def test_authenticated_credential_preflight_is_manual_scoped_and_distinct_from_pr_tests():
+    workflow = yaml.load(
+        (REPO / ".github/workflows/model-runtime-qualification.yml").read_text(),
+        Loader=yaml.BaseLoader,
+    )
+    option = workflow["on"]["workflow_dispatch"]["inputs"]["credential_preflight"]
+    assert option["type"] == "boolean"
+    assert option["default"] == "false"
+    job = workflow["jobs"]["operator-credential-preflight"]
+    assert job["if"] == "github.event_name == 'workflow_dispatch' && inputs.credential_preflight"
+    assert job["permissions"] == {"contents": "read"}
+    step = next(s for s in job["steps"] if "env" in s)
+    expected_secrets = {
+        "AIVO_TRAINING_RECEIPT_KEY_V4",
+        "AIVO_TRAINING_RECEIPT_KEY_V2",
+        "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
+        "AIVO_RUNPOD_API_KEY",
+        "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+    }
+    assert {
+        name for name, value in step["env"].items() if value.startswith("${{ secrets.")
+    } == expected_secrets
+    for name in expected_secrets:
+        assert step["env"][name] == "${{ secrets." + name + " }}"
+    assert "--track derivative-training" in step["run"]
+    assert "--context ci --keyring training-receipt" in step["run"]
+    assert 'exit "$signing_rc"' in step["run"]
+    assert "exit 2" in step["run"]
+    assert "continue-on-error" not in step
+    upload = job["steps"][-1]
+    assert upload["if"] == "always()"
+    assert upload["with"]["path"].splitlines() == [
+        "${{ runner.temp }}/credential-signing-identity.json",
+        "${{ runner.temp }}/authenticated-qualification-run-package.json",
+        "${{ runner.temp }}/authenticated-qualification-run-package.md",
+    ]
+    offline = next(
+        s
+        for other in workflow["jobs"].values()
+        for s in other.get("steps", [])
+        if s.get("name", "").startswith("Qualification run package (credential-free CI")
+    )
+    assert "env" not in offline
+    assert "secrets." not in offline["run"]
+    assert 'test "$rc" -eq 2' in offline["run"]
+
 
 COPIED = (
     qrp.RELEASE_DIR,

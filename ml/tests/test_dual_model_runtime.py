@@ -15,6 +15,7 @@ from __future__ import annotations
 import base64
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -649,6 +650,127 @@ def test_pod_serving_lane_is_retired_and_points_at_the_canonical_image(monkeypat
         in canonical
     )
     assert "EXPOSE 9090" in canonical and "EXPOSE 8000" not in canonical
+
+
+def test_inference_image_patches_high_and_critical_packages_without_resolving_kernel_dependencies():
+    canonical = (REPO_ROOT / "docker" / "Dockerfile.ali-inference").read_text()
+    patch_layer = next(
+        layer for layer in canonical.split("\nRUN ") if layer.startswith("python3 -m pip install ")
+    ).split("\n\n", 1)[0]
+    for pin in (
+        "Pillow==13.0.0",
+        "PyJWT==2.14.0",
+        "certifi==2026.10.18",
+        "uv==0.13.4",
+        "cryptography==50.0.2",
+        "httplib2==0.32.0",
+        "aiohttp==3.14.5",
+        "urllib3==2.8.0",
+        "filelock==4.2.4",
+    ):
+        assert pin in patch_layer
+    assert "--no-deps" in patch_layer
+    assert "--only-binary=:all:" in patch_layer
+    assert "&& python3 /opt/aivo/ml/runtime/image_dependencies.py" in patch_layer
+    assert "pip uninstall --yes lmcache mooncake-transfer-engine" in canonical
+    assert "find_spec('lmcache') is None" in canonical
+    assert "apt-get purge -y python3-jwt python3-cryptography python3-httplib2" in canonical
+    assert "md.distributions(path=[str(root)])" in canonical
+
+
+def test_inference_security_floor_matches_workflow_and_dependency_override():
+    import image_dependencies
+
+    workflow = yaml.safe_load(
+        (REPO_ROOT / ".github/workflows/model-serving-image-supply-chain.yml").read_text()
+    )
+    assert vllm_config.PINNED_VLLM_TAG == "v0.31.0"
+    assert vllm_config.MIN_VLLM_VERSION_FOR_POOLS == "0.31.0"
+    assert workflow["env"]["MIN_VLLM_VERSION"] == vllm_config.MIN_VLLM_VERSION_FOR_POOLS
+    assert image_dependencies.UPSTREAM_VERSIONS["vllm"] == "0.31.0"
+
+
+def test_inference_removes_orphan_telemetry_helper_and_checks_both_exporters():
+    canonical = (REPO_ROOT / "docker" / "Dockerfile.ali-inference").read_text()
+    uninstall = next(
+        layer
+        for layer in canonical.split("\nRUN ")
+        if layer.startswith("python3 -m pip uninstall --yes opentelemetry")
+    ).split("\n\n", 1)[0]
+    assert "uninstall --yes opentelemetry-exporter-otlp-common \\\n" in uninstall
+    assert "find_spec('opentelemetry.exporter.otlp.common') is None" in uninstall
+    assert (
+        "import_module('opentelemetry.exporter.otlp.proto.' + transport + '.' + signal)"
+        in canonical
+    )
+    assert "for transport in ('grpc', 'http')" in canonical
+    assert "for signal in ('trace_exporter', 'metric_exporter', '_log_exporter')" in canonical
+
+
+@pytest.mark.parametrize(
+    ("code", "output", "error", "versions", "override", "expected"),
+    [
+        (0, "No broken requirements found.", "", None, None, "pass"),
+        (1, None, "", None, None, "pass"),
+        (1, None, "", {"vllm": "0.30.0"}, None, "fail"),
+        (1, None, "", None, "", "fail"),
+        (1, None, "", None, "nvidia-nccl-cu13==2.29.7", "fail"),
+        (
+            1,
+            "lmcache requires grpcio-observability, which is not installed.",
+            "",
+            None,
+            None,
+            "fail",
+        ),
+        (1, "extra-conflict", "", None, None, "fail"),
+        (1, None, "unexpected pip error", None, None, "fail"),
+        (2, None, "", None, None, "fail"),
+        (0, "", "", None, None, "fail"),
+    ],
+)
+def test_image_dependency_check_only_accepts_verified_upstream_nccl_override(
+    code, output, error, versions, override, expected
+):
+    import image_dependencies
+
+    report = image_dependencies.dependency_report(
+        subprocess.CompletedProcess(
+            ["pip", "check"],
+            code,
+            image_dependencies.UPSTREAM_CONFLICT if output is None else output,
+            error,
+        ),
+        image_dependencies.UPSTREAM_VERSIONS if versions is None else versions,
+        "nvidia-nccl-cu13==2.30.7" if override is None else override,
+    )
+    assert report["status"] == expected
+    if expected == "pass" and code == 1:
+        assert report["upstreamOverrides"] == [image_dependencies.UPSTREAM_CONFLICT]
+
+
+@pytest.mark.parametrize(
+    "conflict",
+    [
+        "lmcache requires grpcio-observability",
+        "opentelemetry-exporter-otlp-common 0.66b0 has requirement "
+        "opentelemetry-sdk~=1.45.0, but you have opentelemetry-sdk 1.40.0.",
+    ],
+)
+def test_image_dependency_check_rejects_new_conflicts_beside_upstream_override(conflict):
+    import image_dependencies
+
+    report = image_dependencies.dependency_report(
+        subprocess.CompletedProcess(
+            ["pip", "check"],
+            1,
+            image_dependencies.UPSTREAM_CONFLICT + "\n" + conflict,
+            "",
+        ),
+        image_dependencies.UPSTREAM_VERSIONS,
+        "nvidia-nccl-cu13==2.30.7",
+    )
+    assert report["status"] == "fail"
 
 
 # ── Load-test matrix: the pool axis ─────────────────────────────────────

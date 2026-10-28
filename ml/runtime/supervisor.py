@@ -66,11 +66,13 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from runtime import ingress, smoke, startup_validation as sv, vllm_config
+    from runtime.serverless_health import WorkerHealth
 else:
     import ingress
     import smoke
     import startup_validation as sv
     import vllm_config
+    from serverless_health import WorkerHealth
 
 logger = logging.getLogger("aivo-runtime-supervisor")
 
@@ -269,6 +271,26 @@ class Supervisor:
         self.children: list[Child] = []
         self._stop = ingress.SignalSafeStop()
         self._signal: int | None = None
+        self.worker_health: WorkerHealth | None = None
+
+    def worker_health_status(self) -> int:
+        if self._stop.is_set() or self._path(ingress.DRAINING_FILE).exists():
+            return 503
+        if any(not child.alive() for child in self.children):
+            return 503
+        if len(self.children) != 2 or not self._path(ingress.READY_FILE).exists():
+            return 204
+        status, dto, _detail = self.ingress_client().request("GET", "/healthz")
+        readiness = dto.get("readiness") if isinstance(dto, dict) else None
+        return (
+            200
+            if status == 200
+            and isinstance(dto, dict)
+            and isinstance(readiness, dict)
+            and readiness.get("ready") is True
+            and dto.get("artifactDigest") == self.target.weights_digest
+            else 503
+        )
 
     # ── files ─────────────────────────────────────────────────────────
 
@@ -589,6 +611,19 @@ class Supervisor:
             logger.error(json.dumps({"event": "refusing-to-start", "reason": exc.reason}))
             return exc.code
         try:
+            if self.args.serverless_health_port is not None:
+                # A persisted ready marker cannot attest a new worker.
+                for name in (ingress.READY_FILE, ingress.DRAINING_FILE):
+                    self._path(name).unlink(missing_ok=True)
+                try:
+                    self.worker_health = WorkerHealth(
+                        self.args.serverless_health_port, self.worker_health_status
+                    )
+                except OSError as exc:
+                    raise SupervisorRefused(
+                        EXIT_USAGE, f"serverless-health-bind:{type(exc).__name__}"
+                    ) from exc
+                self.worker_health.start()
             static_report = self.preflight()
             self.seal(static_report)
             config = self.engine_config()
@@ -603,6 +638,9 @@ class Supervisor:
             )
             self.shutdown(drain=False)
             return exc.code
+        finally:
+            if self.worker_health is not None:
+                self.worker_health.close()
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -616,6 +654,12 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"engine launcher (default: {DEFAULT_ENGINE_COMMAND!r}); the hardened argv is appended",
     )
     parser.add_argument("--vllm-port", type=int, default=8000, help="loopback engine port")
+    parser.add_argument(
+        "--serverless-health-port",
+        type=int,
+        default=None,
+        help="opt-in tutor qualification: separate RunPod /ping (204 initializing, 200 verified)",
+    )
     parser.add_argument("--dtype", default="", help="override the engine dtype (default bfloat16)")
     parser.add_argument(
         "--ingress-bind",
@@ -666,6 +710,20 @@ def main(argv: list[str] | None = None) -> int:
         tokens = ingress.resolve_tokens(env, args.auth_env or target.auth_ref)
         bind = args.ingress_bind or f"0.0.0.0:{target.ingress_port}"
         host = bind.rpartition(":")[0] or "0.0.0.0"
+        if args.serverless_health_port is not None:
+            port = args.serverless_health_port
+            if not 1024 <= port <= 65535 or port in (int(bind.rpartition(":")[2]), args.vllm_port):
+                raise ingress.ReleaseTargetError(["serverless-health-port:invalid-or-conflicting"])
+            if target.model_id != "aivo-tutor" or target.stage != "shadow":
+                raise ingress.ReleaseTargetError(["serverless-qualification:tutor-shadow-only"])
+            if env.get("PORT", str(target.ingress_port)) != str(target.ingress_port):
+                raise ingress.ReleaseTargetError(["serverless-PORT:release-target-mismatch"])
+            if env.get("PORT_HEALTH", str(port)) != str(port):
+                raise ingress.ReleaseTargetError(["serverless-PORT_HEALTH:listener-mismatch"])
+            if env.get("HEALTH_CHECK_PATH", "/ping") != "/ping":
+                raise ingress.ReleaseTargetError(["serverless-health-path:must-be-ping"])
+            if args.allow_unauthenticated_loopback or not tokens:
+                raise ingress.ReleaseTargetError(["serverless-ingress-token:required"])
         if (
             not tokens
             and not args.tls_client_ca_file
