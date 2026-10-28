@@ -40,7 +40,7 @@ export async function HeroSection() {
   const tc = await getTranslations("marketing.cta");
 
   return (
-    <section data-testid="home-band-hero" className="@container relative overflow-hidden bg-card">
+    <section data-testid="home-band-hero" className="@container marketing-home-hero relative overflow-hidden bg-card">
       <LilacWash />
 
       {/* min(300px,100%): a fixed 300px floor overflows the 272px content box at 320px (WCAG 1.4.10). */}

@@ -47,9 +47,50 @@
   }
 }
 
-:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) .theme-workspace :is(h1, h2, h3, h4, h5) {
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1, h2, h3, h4, h5) {
   font-weight: 600;
   letter-spacing: -0.04em;
+}
+
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1, .font-display) {
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+
+:root[data-workspace-theme="warm"] .action-primary {
+  background-color: var(--action-bg);
+  background-image: none;
+  border-radius: var(--radius-action);
+  box-shadow: none;
+}
+
+:root[data-workspace-theme="warm"] .action-primary:hover:not(:disabled) {
+  background-color: var(--action-hover);
+  box-shadow: none;
+}
+
+:root[data-workspace-theme="warm"] :is(.shadow-xl, .shadow-2xl, .shadow-purple, .shadow-purple-lg, .shadow-purple-xl) {
+  box-shadow: none;
+}
+
+:root[data-workspace-theme="warm"] .editorial-eyebrow {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--fg-2);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:root[data-workspace-theme="warm"] .marketing-home-hero {
+  background: var(--marketing-home-hero-surface-warm);
+}
+
+:root[data-workspace-theme="warm"] .marketing-home-hero > [aria-hidden="true"] {
+  display: none;
 }
 
 /* =========================================================================

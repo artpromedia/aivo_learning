@@ -383,12 +383,9 @@ export function MissionCard({
                 minHeight: ctaMinHeight,
                 minWidth: safeUnknown ? 280 : undefined,
                 fontSize: p.vars.ctaFont,
-                background:
-                  "linear-gradient(135deg, var(--brand-600), var(--brand-700))",
-                boxShadow: "0 8px 20px rgba(91,33,182,0.35)",
               }}
               className={cn(
-                "inline-flex items-center justify-center gap-2.5 rounded-pill px-[26px] font-heading font-semibold text-white",
+                "inline-flex items-center justify-center gap-2.5 rounded-action bg-gradient-primary-br action-primary px-[26px] font-heading font-semibold text-white shadow-purple",
                 !still && "transition-transform active:scale-[0.98] motion-reduce:transition-none",
               )}
             >
