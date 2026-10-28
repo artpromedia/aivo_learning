@@ -75,7 +75,7 @@ async function UnavailableDocument({ pageKey, reason }: { pageKey: LegalKey; rea
             </a>
             <a
               href="mailto:compliance@aivolearning.com"
-              className="rounded-pill border-[1.5px] border-[#E2D9CC] px-5 py-2.5 text-[13.5px] font-extrabold text-[#6B6459] hover:border-primary/40 hover:text-primary"
+              className="rounded-pill border-[1.5px] border-[#E2D9CC] px-5 py-2.5 text-[13.5px] font-extrabold text-[var(--learner-warm-ink-soft)] hover:border-primary/40 hover:text-primary"
             >
               {t("emailUs")}
             </a>
@@ -156,7 +156,7 @@ async function PrivacyLead() {
       <div className="relative overflow-hidden bg-slate-900">
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-36 end-[-60px] size-[420px] rounded-full bg-[rgba(124,58,237,0.35)] blur-[70px]"
+          className="pointer-events-none absolute -top-36 end-[-60px] size-[420px] rounded-full bg-[rgb(var(--brand-600-rgb)/0.35)] blur-[70px]"
         />
         <div className="relative mx-auto max-w-[1080px] px-6 pb-12 pt-14">
           <p className="text-[12.5px] font-extrabold uppercase tracking-[0.12em] text-violet-400">{t("eyebrow")}</p>

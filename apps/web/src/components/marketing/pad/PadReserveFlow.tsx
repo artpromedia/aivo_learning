@@ -510,7 +510,7 @@ export function PadReserveFlow() {
                     checked={form.consent}
                     onChange={(e) => set("consent", "consent")(e.target.checked)}
                     aria-invalid={!!errors.consent}
-                    className="mt-0.5 size-5 flex-none accent-[#7C3AED]"
+                    className="mt-0.5 size-5 flex-none accent-brand-600"
                   />
                   <span className="text-sm leading-relaxed text-[#4B4663]">{t("fields.consent")}<Req /></span>
                 </label>

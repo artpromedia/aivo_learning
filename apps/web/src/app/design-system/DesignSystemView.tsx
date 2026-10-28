@@ -221,7 +221,7 @@ export default function DesignSystemView() {
             <PanelLabel>{t("card.avatars")}</PanelLabel>
             <div className="mb-4 flex items-center gap-3">
               <Avatar src="/assets/avatar-maya.png" alt="Maya" size="lg" />
-              <Avatar initials="AT" background="linear-gradient(135deg,#A78BFA,#7C3AED)" />
+              <Avatar initials="AT" background="linear-gradient(135deg,var(--brand-400),var(--brand-600))" />
               <Avatar initials="MJ" background="linear-gradient(135deg,#5EEAD4,#0D9488)" />
               <Avatar initials="DR" background="linear-gradient(135deg,#F0ABFC,#C026D3)" size="sm" />
             </div>

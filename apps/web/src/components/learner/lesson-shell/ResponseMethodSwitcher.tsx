@@ -119,7 +119,7 @@ export function ResponseMethodSwitcher({
             <h2 id={headingId} className="font-heading text-[19px] font-bold text-ink">
               {t("title")}
             </h2>
-            <p className="mt-1 text-[13px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+            <p className="mt-1 text-[13px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
               {t("intro")}
             </p>
           </div>
@@ -151,7 +151,7 @@ export function ResponseMethodSwitcher({
                     minHeight: 64,
                     border: selected
                       ? "2px solid var(--learner-floor-fg)"
-                      : "1.5px solid var(--learner-warm-card-border, #EFE8DF)",
+                      : "1.5px solid var(--learner-warm-card-border)",
                     background: selected ? "var(--learner-floor-bg)" : undefined,
                   }}
                 >
@@ -160,7 +160,7 @@ export function ResponseMethodSwitcher({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] font-extrabold text-ink">{t(`methods.${method}.label`)}</span>
-                    <span className="block text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+                    <span className="block text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
                       {t(`methods.${method}.sub`)}
                     </span>
                     {selected && (

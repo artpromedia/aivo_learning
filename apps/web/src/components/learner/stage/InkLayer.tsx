@@ -132,7 +132,7 @@ export function InkLayer({ inkOn, colors, onToggle, onStrokes, answerBoxLabel, d
           aria-pressed={inkOn}
           onClick={() => onToggle(!inkOn)}
           className={cn("grid size-11 place-items-center rounded-full text-white", FOCUS_RING)}
-          style={{ background: inkOn ? "#7C3AED" : "rgba(255,255,255,.15)" }}
+          style={{ background: inkOn ? "var(--brand-600)" : "rgba(255,255,255,.15)" }}
         >
           <Pencil className="size-5" aria-hidden />
         </button>

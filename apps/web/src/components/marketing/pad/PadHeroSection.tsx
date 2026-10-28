@@ -226,7 +226,7 @@ export function PadHeroSection() {
                     <span
                       aria-hidden
                       className="relative block size-11 rounded-full border-[3px] border-white"
-                      style={{ background: v.swatch, boxShadow: `0 0 0 2px ${on ? "#7C3AED" : "#E4DDF4"}, 0 4px 10px rgba(30,20,60,0.14)` }}
+                      style={{ background: v.swatch, boxShadow: `0 0 0 2px ${on ? "var(--brand-600)" : "#E4DDF4"}, 0 4px 10px rgba(30,20,60,0.14)` }}
                     >
                       {v.accentSwatch && (
                         <span

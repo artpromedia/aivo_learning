@@ -406,7 +406,7 @@ export function AcceptInviteClient({
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-2">
-        <div data-testid="invite-preview" className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+        <div data-testid="invite-preview" className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
           {phase === "confirm" && (
             <>
               <h1 className="font-heading text-[25px] font-bold text-ink">Accept your invitation</h1>

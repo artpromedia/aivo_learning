@@ -123,7 +123,7 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
 
             {/* Example session card */}
             <div>
-              <div className="rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgba(124,58,237,0.34)] backdrop-blur sm:p-7">
+              <div className="rounded-[26px] border border-[#EFE7DB] bg-white/95 p-6 shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.34)] backdrop-blur sm:p-7">
                 <p className="mb-4 text-[11px] font-extrabold uppercase tracking-[0.1em] text-[#A8A2BC]">{t("exampleTitle")}</p>
                 <div className="flex flex-col gap-3">
                   {/* learner */}

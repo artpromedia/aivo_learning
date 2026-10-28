@@ -263,7 +263,7 @@ function RecommendationDetailPanel({
         </div>
       )}
 
-      <div className="mb-3.5 rounded-[14px] border border-[#E4DDF4] bg-[linear-gradient(120deg,#F3EEFE,#EAF7F4)] px-4 py-3.5">
+      <div className="mb-3.5 rounded-[14px] border border-[#E4DDF4] bg-[linear-gradient(120deg,var(--brand-wash),#EAF7F4)] px-4 py-3.5">
         <div className="mb-1 text-[11px] font-extrabold uppercase tracking-wide text-primary">Why AIVO generated this</div>
         <p className="text-[13px] leading-relaxed text-[#241E38]">{rec.rationale}</p>
         {rec.sufficiencyText && <p className="mt-1.5 text-[12px] leading-relaxed text-[#6B6256]">{rec.sufficiencyText}</p>}

@@ -30,10 +30,10 @@ export function AdultEntryCheckSummary({ learnerId, sessionId }: { learnerId: st
   const resolved = data.resolvedOpportunities ?? 0;
   const retries = Math.max(0, (data.attemptCount ?? 0) - resolved);
   return (
-    <section data-testid="adult-entry-check" aria-label={t("title", { domain: session.domain })} className="rounded-card border p-4" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)" }}>
+    <section data-testid="adult-entry-check" aria-label={t("title", { domain: session.domain })} className="rounded-card border p-4" style={{ borderColor: "var(--learner-warm-divider)" }}>
       <h3 className="font-heading text-base font-semibold">{t("title", { domain: session.domain })}</h3>
       <p className="mt-1 text-sm">{t("what", { version: session.policyVersion })}</p>
-      <p className="text-xs" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+      <p className="text-xs" style={{ color: "var(--learner-warm-ink-soft)" }}>
         {t(`status.${session.status}`)} · {t("progress", { n: resolved, bound: session.bound })}
         {retries > 0 ? ` · ${t("retries", { n: retries })}` : ""}
       </p>
@@ -49,9 +49,9 @@ export function AdultEntryCheckSummary({ learnerId, sessionId }: { learnerId: st
         </ul>
       ) : null}
       {evidence.some((e) => e.evidenceClass === "not_assessed") ? (
-        <p className="mt-2 text-xs" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>{t("notAssessedWhy")}</p>
+        <p className="mt-2 text-xs" style={{ color: "var(--learner-warm-ink-soft)" }}>{t("notAssessedWhy")}</p>
       ) : null}
-      <p className="mt-2 text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>{t("whatChanged")}</p>
+      <p className="mt-2 text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>{t("whatChanged")}</p>
     </section>
   );
 }

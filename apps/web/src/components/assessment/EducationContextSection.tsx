@@ -398,7 +398,7 @@ export function EducationContextSection({
               onChange={() =>
                 setCell(S, "EDU-CONFIRM", confirmed ? { v: null, k: null } : { v: "confirm_accurate", k: null })
               }
-              className="mt-0.5 size-[22px] accent-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="mt-0.5 size-[22px] accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
             <span className="text-[15px] font-bold leading-relaxed text-ink">
               {te("confirmLabel")}

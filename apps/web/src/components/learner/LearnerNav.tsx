@@ -60,7 +60,7 @@ export function LearnerNav({
       <nav
         aria-label={t("learner.nav.ariaLabel")}
         className="sticky top-0 flex h-screen w-[88px] flex-none flex-col items-center gap-1.5 self-start bg-white px-2 py-3"
-        style={{ borderRight: "1px solid var(--learner-warm-divider, #EDE7DF)" }}
+        style={{ borderRight: "1px solid var(--learner-warm-divider)" }}
       >
         {showMascot && (
           <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mb-1 h-[42px] w-auto" />
@@ -75,8 +75,8 @@ export function LearnerNav({
               className="flex w-16 flex-col items-center justify-center gap-1 rounded-2xl text-[10.5px] font-bold"
               style={
                 active
-                  ? { minHeight: sideCell, background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
-                  : { minHeight: sideCell, color: "var(--learner-warm-ink-soft, #6B6459)" }
+                  ? { minHeight: sideCell, background: "var(--brand-wash)", color: "var(--brand-800)" }
+                  : { minHeight: sideCell, color: "var(--learner-warm-ink-soft)" }
               }
             >
               <span aria-hidden className="text-[19px]">{EMOJI_BY_ID[d.id] ?? "•"}</span>
@@ -93,9 +93,9 @@ export function LearnerNav({
             className="mb-1 flex w-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-bold"
             style={{
               minHeight: Math.max(56, hitTarget),
-              border: "1.5px solid var(--learner-warm-calm-border, #BFE3E8)",
-              background: "var(--learner-warm-calm-bg, #EBF7F8)",
-              color: "var(--learner-warm-calm-fg, #0E7490)",
+              border: "1.5px solid var(--learner-warm-calm-border)",
+              background: "var(--learner-warm-calm-bg)",
+              color: "var(--learner-warm-calm-fg)",
             }}
           >
             <span aria-hidden className="text-[17px]">🫧</span>
@@ -114,7 +114,7 @@ export function LearnerNav({
       aria-label={t("learner.nav.ariaLabel")}
       className="sticky bottom-0 z-20 flex flex-none items-center gap-1 bg-white px-2 pt-1.5"
       style={{
-        borderTop: "1px solid var(--learner-warm-divider, #EDE7DF)",
+        borderTop: "1px solid var(--learner-warm-divider)",
         paddingBottom: "calc(6px + env(safe-area-inset-bottom))",
       }}
     >
@@ -128,8 +128,8 @@ export function LearnerNav({
             className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[10.5px] font-extrabold"
             style={
               active
-                ? { minHeight: bottomCell, background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
-                : { minHeight: bottomCell, color: "var(--learner-warm-ink-soft, #6B6459)" }
+                ? { minHeight: bottomCell, background: "var(--brand-wash)", color: "var(--brand-800)" }
+                : { minHeight: bottomCell, color: "var(--learner-warm-ink-soft)" }
             }
           >
             <span aria-hidden className="text-xl">{EMOJI_BY_ID[d.id] ?? "•"}</span>
@@ -145,8 +145,8 @@ export function LearnerNav({
           className="grid w-[52px] flex-none place-items-center rounded-2xl text-[20px]"
           style={{
             minHeight: bottomCell,
-            border: "1.5px solid var(--learner-warm-calm-border, #BFE3E8)",
-            background: "var(--learner-warm-calm-bg, #EBF7F8)",
+            border: "1.5px solid var(--learner-warm-calm-border)",
+            background: "var(--learner-warm-calm-bg)",
           }}
         >
           <span aria-hidden>🫧</span>

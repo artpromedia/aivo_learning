@@ -30,7 +30,7 @@ import {
 
 const WHY_TINTS = [
   { bg: "#FCE7F3", fg: "#EC4899" },
-  { bg: "#F3EEFE", fg: "#7C3AED" },
+  { bg: "var(--brand-wash)", fg: "var(--brand-600)" },
   { bg: "#E6F7F4", fg: "#0D9488" },
   { bg: "#FEF7E6", fg: "#D97706" },
 ];
@@ -317,7 +317,7 @@ export default async function AivoPadPage() {
                 {schoolItems.map((item) => (
                   <span key={item} className="flex items-center gap-[11px] text-[15px] font-semibold text-[#2A2540]">
                     <span aria-hidden className="flex size-6 flex-none items-center justify-center rounded-full bg-brand-wash">
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--brand-600)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
                     </span>
                     {item}
                   </span>
@@ -388,7 +388,7 @@ export default async function AivoPadPage() {
       {/* FINAL CTA */}
       <section aria-labelledby="pad-final" className="pb-[76px]">
         <div className="mx-auto max-w-[1200px] px-6">
-          <div className="relative overflow-hidden rounded-[30px] bg-[linear-gradient(120deg,#7C3AED,#6D28D9)] px-12 py-14 text-center shadow-[0_24px_60px_rgba(124,58,237,0.3)]">
+          <div className="relative overflow-hidden rounded-[30px] bg-[linear-gradient(120deg,var(--brand-600),var(--brand-700))] px-12 py-14 text-center shadow-[0_24px_60px_rgb(var(--brand-600-rgb)/0.3)]">
             <h2 id="pad-final" className="mb-3.5 font-heading text-[42px] font-bold text-white">{t("finalCta.title")}</h2>
             <p className="mx-auto mb-[30px] max-w-[520px] text-lg leading-relaxed text-[#EADCFB]">{t("finalCta.sub")}</p>
             <PadFinalCtaButtons />

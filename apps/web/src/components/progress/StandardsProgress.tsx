@@ -238,9 +238,9 @@ function TraceTab({ learnerId, trace, readOnly }: { learnerId: string; trace: De
   return (
     <>
       <div className="mb-[18px] flex flex-wrap items-start gap-4 rounded-[18px] border border-[#EFE7DB] bg-[linear-gradient(120deg,#F3EEFE,#FBF4EA)] p-[22px]">
-        <span className="grid size-[50px] shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_4px_12px_rgba(124,58,237,0.12)]"><Brain className="size-[26px] text-primary" aria-hidden /></span>
+        <span className="grid size-[50px] shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_4px_12px_rgb(var(--brand-600-rgb)/0.12)]"><Brain className="size-[26px] text-primary" aria-hidden /></span>
         <div className="min-w-[240px] flex-1">
-          <div className="font-heading text-lg font-bold text-[#1F1B16]">{t("heroTitle")}</div>
+          <div className="font-heading text-lg font-bold text-[var(--learner-warm-ink)]">{t("heroTitle")}</div>
           <p className="mt-1 text-[13.5px] leading-relaxed text-[#6B6256]">{t("heroBody")}</p>
         </div>
         <span className="self-center rounded-pill bg-[#EDE4FB] px-3 py-1.5 text-[11px] font-extrabold text-violet-700">{t("humanReviewable")}</span>

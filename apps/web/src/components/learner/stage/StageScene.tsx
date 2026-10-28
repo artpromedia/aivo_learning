@@ -860,7 +860,7 @@ export function StageScene({
                       type="button"
                       onClick={retryUnverified}
                       className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
-                      style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
+                      style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)" }}
                     >
                       {t("retrySend")}
                     </button>
@@ -914,7 +914,7 @@ export function StageScene({
               </div>
               <div className="grid grid-cols-5 gap-1.5" role="img" aria-label={t("a11yTenFrame", { filled: placedCount(state) })}>
                 {Array.from({ length: 10 }, (_, i) => (
-                  <span key={i} className="size-[34px] rounded-[8px] border-2 border-slate-200" style={{ background: i < placedCount(state) ? "#7C3AED" : "#fff", transition: "background .3s" }} />
+                  <span key={i} className="size-[34px] rounded-[8px] border-2 border-slate-200" style={{ background: i < placedCount(state) ? "var(--brand-600)" : "#fff", transition: "background .3s" }} />
                 ))}
               </div>
             </div>
@@ -976,7 +976,7 @@ export function StageScene({
                 disabled={checkDisabled || awaitingNext}
                 onClick={runCheck}
                 className={cn("h-12 rounded-pill font-heading text-[18px] font-semibold text-white", FOCUS_RING)}
-                style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)", opacity: checkDisabled ? 0.55 : 1 }}
+                style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)", opacity: checkDisabled ? 0.55 : 1 }}
               >
                 {t("check")}
               </button>
@@ -991,7 +991,7 @@ export function StageScene({
                 disabled={awaitingNext}
                 onClick={runCheck}
                 className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
-                style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
+                style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)" }}
               >
                 {t("check")}
               </button>
@@ -1091,7 +1091,7 @@ export function StageScene({
                       sound.cue("tap");
                     }}
                     className={cn("h-14 rounded-pill px-8 font-heading text-[20px] font-semibold text-white", FOCUS_RING)}
-                    style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
+                    style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)" }}
                   >
                     {t("letsGo")}
                   </button>
@@ -1139,7 +1139,7 @@ export function StageScene({
               <style>{`@keyframes stageBurst{0%{transform:translate(0,0) scale(.4) rotate(0)}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot));opacity:0}}`}</style>
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center motion-safe:animate-pop-in">
                 {scene.answer.kind !== "placement" && (
-                  <div className="font-heading text-[110px] font-bold leading-none text-white" style={{ textShadow: "0 8px 40px rgba(124,58,237,.75)" }}>
+                  <div className="font-heading text-[110px] font-bold leading-none text-white" style={{ textShadow: "0 8px 40px rgb(var(--brand-600-rgb)/.75)" }}>
                     {/* Solve-together: the SERVER's revealed answer, never a local one. */}
                     {revealedValue ?? state.entry}
                   </div>

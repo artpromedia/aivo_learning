@@ -13,7 +13,7 @@ import { trackPadEvent } from "@/lib/pad-analytics";
 
 const CHIP_TINTS = [
   { bg: "#FCE7F3", fg: "#EC4899" },
-  { bg: "#F3EEFE", fg: "#7C3AED" },
+  { bg: "var(--brand-wash)", fg: "var(--brand-600)" },
   { bg: "#E6F7F4", fg: "#0D9488" },
   { bg: "#FEF7E6", fg: "#D97706" },
   { bg: "#EAF1FE", fg: "#2563EB" },

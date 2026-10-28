@@ -86,11 +86,11 @@ export function PreSymbolicLesson({
     <main
       id="main"
       className="flex min-h-[85vh] flex-col gap-[18px] p-6"
-      style={{ background: "var(--learner-warm-page, #FAF7F4)" }}
+      style={{ background: "var(--learner-warm-page)" }}
     >
       <div className="flex items-center gap-4">
         <TutorAvatar name={tutor.name} src={`/images/tutors/${tutor.slug}.png`} tintColor={tutor.tint} size={72} />
-        <h1 className="flex-1 font-heading text-[26px] font-semibold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+        <h1 className="flex-1 font-heading text-[26px] font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
           {tutor.name}
         </h1>
       </div>
@@ -105,7 +105,7 @@ export function PreSymbolicLesson({
         )}
         style={{
           border: `4px solid ${tutor.color}`,
-          background: "linear-gradient(150deg, var(--aivo-primary, #7C3AED), var(--brand-700, #6D28D9))",
+          background: "linear-gradient(150deg, var(--brand-600), var(--brand-700))",
           boxShadow: "0 14px 34px rgba(91,33,182,0.35)",
         }}
       >
@@ -142,9 +142,9 @@ export function PreSymbolicLesson({
           onClick={onBreak}
           className={cn(FLOOR_CELL, FOCUS_RING)}
           style={{
-            border: "2.5px solid var(--learner-warm-calm-border, #BFE3E8)",
-            background: "var(--learner-warm-calm-bg, #EBF7F8)",
-            color: "var(--learner-warm-calm-fg, #0E7490)",
+            border: "2.5px solid var(--learner-warm-calm-border)",
+            background: "var(--learner-warm-calm-bg)",
+            color: "var(--learner-warm-calm-fg)",
           }}
         >
           <span aria-hidden className="text-[30px]">🫧</span> {t("break")}
@@ -155,9 +155,9 @@ export function PreSymbolicLesson({
             onClick={onSaveExit}
             className={cn(FLOOR_CELL, FOCUS_RING)}
             style={{
-              border: "2.5px solid var(--learner-warm-control-border, #E4DCD2)",
+              border: "2.5px solid var(--learner-warm-control-border)",
               background: "var(--card)",
-              color: "var(--learner-warm-ink, #1F1B16)",
+              color: "var(--learner-warm-ink)",
             }}
           >
             <span aria-hidden className="text-[30px]">💾</span> {tSupport("saveExit")}

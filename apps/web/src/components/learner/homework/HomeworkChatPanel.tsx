@@ -113,7 +113,7 @@ export function HomeworkChatPanel({
                   ? "rounded-[16px_16px_16px_4px] text-ink"
                   : "max-w-[85%] rounded-[16px_16px_4px_16px] text-white",
               )}
-              style={m.role === "assistant" ? { background: "#F5F2EE" } : { background: "#7C3AED" }}
+              style={m.role === "assistant" ? { background: "#F5F2EE" } : { background: "var(--brand-600)" }}
             >
               {m.role === "assistant" && m.problemNumber != null && m.problemNumber !== questionNumber && (
                 <p data-testid="homework-chat-message-context" className="mb-1 text-[10.5px] font-bold text-muted">

@@ -10,7 +10,7 @@ import {
 } from "@/lib/seo";
 
 const PATH = "/contact";
-const ICON_BG = ["#F3EEFE", "#E6F7F4", "#FEF7E6", "#FCE7F3"];
+const ICON_BG = ["var(--brand-wash)", "#E6F7F4", "#FEF7E6", "#FCE7F3"];
 const CONTACT_TYPE = ["customer support", "privacy", "technical support", "press"];
 
 export async function generateMetadata(): Promise<Metadata> {

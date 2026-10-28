@@ -239,7 +239,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
           {resumed && !result && (
             <p
               className="mt-3 rounded-[14px] px-3.5 py-2.5 text-[13px] font-bold"
-              style={{ background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }}
+              style={{ background: "var(--brand-wash)", color: "var(--brand-800)" }}
               data-testid="quiz-resumed"
             >
               {tr("resumed")}
@@ -278,7 +278,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
           {view === "break" && !result && (
             <section
               className="mt-5 rounded-[20px] bg-white px-6 py-8 text-center"
-              style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+              style={{ border: "1px solid var(--learner-warm-card-border)" }}
               data-testid="quiz-break"
             >
               <h2 className="font-heading text-[20px] font-semibold text-ink">{tr("breakTitle")}</h2>
@@ -297,7 +297,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
           {view === "later" && !result && (
             <section
               className="mt-5 rounded-[20px] bg-white px-6 py-8 text-center"
-              style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+              style={{ border: "1px solid var(--learner-warm-card-border)" }}
               data-testid="quiz-finish-later"
             >
               <h2 className="font-heading text-[20px] font-semibold text-ink">
@@ -320,7 +320,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                     type="button"
                     onClick={() => void save({ answers, flaggedQuestionIds: flagged })}
                     className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-[13.5px] font-extrabold", FOCUS_RING)}
-                    style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "#5B4B8A" }}
+                    style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                   >
                     {tr("saveRetry")}
                   </button>
@@ -329,7 +329,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                   type="button"
                   onClick={() => setView("question")}
                   className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-[13.5px] font-extrabold", FOCUS_RING)}
-                  style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "#5B4B8A" }}
+                  style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                 >
                   {tr("reviewGoBack")}
                 </button>
@@ -367,7 +367,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                         }}
                         aria-label={tr("goToQuestion", { n: i + 1 })}
                         className={cn("flex w-full min-h-[56px] items-center gap-3 rounded-[14px] bg-white px-4 text-left", FOCUS_RING)}
-                        style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)" }}
+                        style={{ border: "1.5px solid var(--learner-warm-control-border)" }}
                         data-testid={`quiz-review-row-${i}`}
                       >
                         <span className="grid size-7 shrink-0 place-items-center rounded-full bg-primary/10 text-[12px] font-extrabold text-primary">
@@ -407,7 +407,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                   type="button"
                   onClick={() => setView("question")}
                   className={cn("inline-flex min-h-[52px] items-center rounded-[14px] bg-white px-5 text-[13.5px] font-extrabold", FOCUS_RING)}
-                  style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "#5B4B8A" }}
+                  style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                 >
                   {tr("reviewGoBack")}
                 </button>
@@ -441,7 +441,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                       type="button"
                       onClick={() => setView("break")}
                       className={cn("ml-auto inline-flex min-h-11 items-center rounded-pill px-4 text-[12.5px] font-extrabold", FOCUS_RING)}
-                      style={{ background: "var(--learner-warm-calm-bg, #EBF7F8)", border: "1.5px solid var(--learner-warm-calm-border, #BFE3E8)", color: "var(--learner-warm-calm-fg, #0E7490)" }}
+                      style={{ background: "var(--learner-warm-calm-bg)", border: "1.5px solid var(--learner-warm-calm-border)", color: "var(--learner-warm-calm-fg)" }}
                       data-testid="quiz-break-btn"
                     >
                       {tr("breakCta")}
@@ -453,7 +453,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                         setView("later");
                       }}
                       className={cn("inline-flex min-h-11 items-center rounded-pill bg-white px-4 text-[12.5px] font-extrabold", FOCUS_RING)}
-                      style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "#5B4B8A" }}
+                      style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                       data-testid="quiz-finish-later-btn"
                     >
                       {tr("finishLater")}
@@ -480,7 +480,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                     type="button"
                     onClick={readAloud}
                     className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}
-                    style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "#5B4B8A" }}
+                    style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                     data-testid="quiz-read-aloud"
                   >
                     <Volume2 className="size-4" aria-hidden /> {tr("readAloud")}
@@ -495,7 +495,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                     style={
                       flaggedSet.has(question.id)
                         ? { background: "var(--state-degraded-bg, #FFFBEB)", border: "1.5px solid var(--state-degraded-fg, #92400E)", color: "var(--state-degraded-fg, #92400E)" }
-                        : { background: "var(--card)", border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "#5B4B8A" }
+                        : { background: "var(--card)", border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }
                     }
                     data-testid="quiz-flag-btn"
                   >
@@ -509,7 +509,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                     onClick={() => setIndex((i) => Math.max(0, i - 1))}
                     disabled={index === 0}
                     className={cn("inline-flex min-h-12 items-center gap-1 rounded-pill bg-white px-4 text-[13px] font-extrabold disabled:opacity-40", FOCUS_RING)}
-                    style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "#5B4B8A" }}
+                    style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                   >
                     <ChevronLeft className="size-4" aria-hidden /> {tr("prev")}
                   </button>
@@ -620,8 +620,8 @@ function QuestionCard({
                 className={cn("flex min-h-[64px] items-center rounded-[14px] px-4 text-left font-heading text-[17px] font-semibold", FOCUS_RING)}
                 style={
                   selected
-                    ? { border: "2px solid var(--brand-600, #7C3AED)", background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
-                    : { border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", background: "var(--card)", color: "var(--learner-warm-ink, #1F1B16)" }
+                    ? { border: "2px solid var(--brand-600)", background: "var(--brand-wash)", color: "var(--brand-800)" }
+                    : { border: "1.5px solid var(--learner-warm-control-border)", background: "var(--card)", color: "var(--learner-warm-ink)" }
                 }
               >
                 {opt.label}
@@ -641,7 +641,7 @@ function QuestionCard({
             onChange={(e) => onAnswer(e.target.value)}
             placeholder={placeholder}
             className="mt-1 min-h-[64px] w-full rounded-[14px] border bg-white px-4 py-3 text-[15px] font-semibold text-ink outline-none placeholder:text-muted-faint focus-visible:border-primary"
-            style={{ borderColor: "var(--learner-warm-control-border, #E4DCD2)" }}
+            style={{ borderColor: "var(--learner-warm-control-border)" }}
           />
         </div>
       )}

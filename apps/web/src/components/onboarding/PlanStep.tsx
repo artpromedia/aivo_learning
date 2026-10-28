@@ -217,7 +217,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
       className="theme-warm flex min-h-screen flex-col items-center px-5 text-ink"
       style={{
         background:
-          "radial-gradient(ellipse 100% 60% at 50% 0%, #F3EEFE 0%, transparent 55%), #FBF8F2",
+          "radial-gradient(ellipse 100% 60% at 50% 0%, var(--brand-wash) 0%, transparent 55%), #FBF8F2",
       }}
     >
       <header className="flex w-full max-w-[720px] items-center justify-between py-5">
@@ -427,7 +427,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                         type="checkbox"
                         checked={consented}
                         onChange={(e) => setConsented(e.target.checked)}
-                        className="mt-0.5 size-4 shrink-0 accent-[#7C3AED]"
+                        className="mt-0.5 size-4 shrink-0 accent-brand-600"
                       />
                       <span className="text-[13px] leading-relaxed text-muted-strong">
                         {billingStartLabel

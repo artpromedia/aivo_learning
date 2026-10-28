@@ -590,12 +590,12 @@ export function HomeworkIntakeClient({
                 className="mt-5 border bg-white p-5"
                 style={{ borderRadius: pres.vars.radius, borderColor: "#99F6E4" }}
               >
-                <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "#6B6459" }}>
+                <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
                   {msg("detectedEyebrow", "Sounds like")}
                 </p>
                 {/* D05 ObjectiveConfirmCard: the objective guess + confidence
                     render on EVERY intake path before binding (typed + upload). */}
-                <p className="mt-1 text-[13px] font-bold" style={{ color: "#6B6459" }}>
+                <p className="mt-1 text-[13px] font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
                   {t("objective", { subject: String((detected.objectiveGuess as { subject?: unknown } | null)?.subject ?? detected.detectedSubject) })}
                   {" · "}
                   {t("confidence", { level: t(`confLabel.${detected.confidence}`) })}
@@ -607,7 +607,7 @@ export function HomeworkIntakeClient({
                     data-testid="homework-intake-task-text"
                     className="mt-2 border-l-4 border-teal-300 pl-3"
                   >
-                    <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "#6B6459" }}>
+                    <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
                       {t("taskEyebrow")}
                     </p>
                     <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] font-bold text-ink">{detected.taskText}</p>

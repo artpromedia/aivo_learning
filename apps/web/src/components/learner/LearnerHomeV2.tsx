@@ -70,7 +70,7 @@ import type { LearnerHomePresentation } from "@/components/home/contract";
 /** Canonical tutor display name from the registry (never a hand-written map). */
 const tutorName = (tutorId: string) => getTutorShell(tutorId)?.name ?? tutorId;
 const tutorAvatarSrc = (tutorId: string) => `/images/tutors/${tutorId}.png`;
-const tutorTint = (tutorId: string) => getTutorShell(tutorId)?.tint ?? "var(--brand-wash, #F3EEFE)";
+const tutorTint = (tutorId: string) => getTutorShell(tutorId)?.tint ?? "var(--brand-wash)";
 /**
  * Tutor-accented SMALL TEXT ink: most raw tutor hues fail WCAG AA on light
  * surfaces (Sage's #10B981 on white is 2.5:1), so text keeps the raw hue only
@@ -79,7 +79,7 @@ const tutorTint = (tutorId: string) => getTutorShell(tutorId)?.tint ?? "var(--br
  */
 const tutorTextInk = (tutorId: string): string => {
   const shell = getTutorShell(tutorId);
-  if (!shell) return "var(--aivo-primary, #7C3AED)";
+  if (!shell) return "var(--brand-600)";
   const ratio = contrastRatio(shell.color, "#FFFFFF");
   if (ratio !== null && ratio >= CONTRAST_AA_NORMAL) return shell.color;
   return (TUTOR_THEMES as Record<string, { accentInk: string } | undefined>)[shell.slug]?.accentInk ?? "#1F1B16";
@@ -248,7 +248,7 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
     <main
       id="main"
       className="min-h-[60vh]"
-      style={{ background: "var(--learner-warm-page, #FAF7F4)" }}
+      style={{ background: "var(--learner-warm-page)" }}
     >
       {!online && (
         <div className="mx-auto max-w-[920px]" style={{ padding: `14px ${narrow ? 16 : 26}px 0` }}>
@@ -271,8 +271,8 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
             data-testid="safe-unknown-banner"
             className="rounded-[16px] px-4 py-3 text-[15px] font-bold"
             style={{
-              background: "var(--brand-wash, #F3EEFE)",
-              border: "1px solid var(--brand-400, #A78BFA)",
+              background: "var(--brand-wash)",
+              border: "1px solid var(--brand-400)",
               color: "var(--brand-900, #4C1D95)",
             }}
           >
@@ -291,20 +291,20 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
               border: "2.5px solid #FFFFFF",
               boxShadow: "0 2px 8px rgba(31,27,22,0.12)",
               background: avatarUrl
-                ? `var(--brand-wash, #F3EEFE) url(${avatarUrl}) center/cover`
-                : "var(--brand-wash, #F3EEFE)",
+                ? `var(--brand-wash) url(${avatarUrl}) center/cover`
+                : "var(--brand-wash)",
             }}
           />
           <div className="min-w-0 flex-1">
             <h1
               className="font-heading font-semibold"
-              style={{ fontSize: p.vars.h1, color: "var(--learner-warm-ink, #1F1B16)" }}
+              style={{ fontSize: p.vars.h1, color: "var(--learner-warm-ink)" }}
             >
               {greeting}
             </h1>
             <p
               className="mt-0.5 font-semibold"
-              style={{ fontSize: p.vars.sub, color: "var(--learner-warm-ink-soft, #6B6459)" }}
+              style={{ fontSize: p.vars.sub, color: "var(--learner-warm-ink-soft)" }}
             >
               {sub}
             </p>
@@ -374,7 +374,7 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
                 <section aria-label={t(p.profile === "low_verbal" ? "forYou" : "madeForYou")}>
                   <h3
                     className="mb-2.5 font-heading font-semibold"
-                    style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}
+                    style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}
                   >
                     {t(p.profile === "low_verbal" ? "forYou" : "madeForYou")}
                   </h3>
@@ -395,7 +395,7 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
                         )}
                         style={{
                           borderRadius: p.vars.radius,
-                          border: "1px solid var(--learner-warm-card-border, #EFE8DF)",
+                          border: "1px solid var(--learner-warm-card-border)",
                           minHeight: density.hitTarget,
                         }}
                       >
@@ -406,10 +406,10 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
                           size={52}
                         />
                         <span className="min-w-0">
-                          <span className="block text-[14.5px] font-extrabold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+                          <span className="block text-[14.5px] font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
                             {run.title}
                           </span>
-                          <span className="block text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+                          <span className="block text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
                             {getTutorShell(run.tutorId)?.promise ?? tt(`subjects.${run.subject}` as never)}
                           </span>
                           <span className="mt-0.5 block text-[12.5px] font-extrabold" style={{ color: tutorTextInk(run.tutorId) }}>
@@ -537,14 +537,14 @@ function JourneyStrip({
     <section
       aria-label={t("journeyAria")}
       style={{
-        background: "var(--learner-warm-journey-bg, #F6F1EA)",
-        border: "1px solid var(--learner-warm-journey-border, #EDE4D8)",
+        background: "var(--learner-warm-journey-bg)",
+        border: "1px solid var(--learner-warm-journey-border)",
         borderRadius: p.vars.radius,
         padding: "16px 18px",
       }}
     >
       <div className="mb-3 flex items-center justify-between gap-3">
-        <h3 className="font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink, #1F1B16)" }}>
+        <h3 className="font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
           {t(hs ? "journeyTitleHs" : "journeyTitle")}
         </h3>
         {stars !== null && (
@@ -564,16 +564,16 @@ function JourneyStrip({
               className="w-[132px] flex-none rounded-[14px] px-3 py-2.5"
               style={
                 marker === "current"
-                  ? { background: "var(--card)", border: "2px solid var(--aivo-primary, #7C3AED)" }
+                  ? { background: "var(--card)", border: "2px solid var(--brand-600)" }
                   : marker === "done"
-                    ? { background: "var(--card)", border: "1px solid var(--learner-warm-stage-idle, #E7DFD4)" }
-                    : { border: "1.5px dashed var(--learner-warm-dashed-idle, #DDD2C4)", color: "var(--learner-warm-ink-soft, #6B6459)" }
+                    ? { background: "var(--card)", border: "1px solid var(--learner-warm-stage-idle)" }
+                    : { border: "1.5px dashed var(--learner-warm-dashed-idle)", color: "var(--learner-warm-ink-soft)" }
               }
             >
               <span aria-hidden className="text-[15px]">
                 {marker === "done" ? "✅" : marker === "current" ? "🔵" : "⚪"}
               </span>
-              <span className="block truncate text-[11.5px] font-bold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+              <span className="block truncate text-[11.5px] font-bold" style={{ color: "var(--learner-warm-ink)" }}>
                 {run.title}
               </span>
               <span className="block text-[10.5px] font-bold opacity-75">
@@ -647,7 +647,7 @@ function PreSymbolicHome({
     <main
       id="main"
       className="flex min-h-[85vh] flex-col gap-5 p-[26px]"
-      style={{ background: "var(--learner-warm-page, #FAF7F4)" }}
+      style={{ background: "var(--learner-warm-page)" }}
     >
       <div className="flex items-center gap-4">
         <span
@@ -657,11 +657,11 @@ function PreSymbolicHome({
             border: "3px solid #FFFFFF",
             boxShadow: "0 2px 10px rgba(31,27,22,0.14)",
             background: avatarUrl
-              ? `var(--brand-wash, #F3EEFE) url(${avatarUrl}) center/cover`
-              : "var(--brand-wash, #F3EEFE)",
+              ? `var(--brand-wash) url(${avatarUrl}) center/cover`
+              : "var(--brand-wash)",
           }}
         />
-        <h1 className="flex-1 font-heading text-[30px] font-semibold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+        <h1 className="flex-1 font-heading text-[30px] font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
           {greeting}
         </h1>
         <ReadAloudButton label={t("presymHear")} text={greeting} size={64} />
@@ -671,7 +671,7 @@ function PreSymbolicHome({
         <div
           aria-label={t("presymToday")}
           className="flex items-center gap-3 rounded-[24px] bg-white px-4 py-3.5"
-          style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+          style={{ border: "1px solid var(--learner-warm-card-border)" }}
         >
           {tiles.map((tile, i) => (
             <React.Fragment key={i}>
@@ -686,7 +686,7 @@ function PreSymbolicHome({
                   className="grid aspect-[1.5] w-full place-items-center rounded-2xl text-[38px]"
                   style={{
                     background:
-                      tile.style === "now" ? "#D1FAE5" : tile.style === "done" ? "var(--brand-wash, #F3EEFE)" : "#FEF3C7",
+                      tile.style === "now" ? "#D1FAE5" : tile.style === "done" ? "var(--brand-wash)" : "#FEF3C7",
                     border: tile.style === "now" ? "3px solid var(--aivo-success, #10B981)" : undefined,
                   }}
                 >
@@ -699,8 +699,8 @@ function PreSymbolicHome({
                       tile.style === "done"
                         ? "var(--session-saved-fg, #047857)"
                         : tile.style === "now"
-                          ? "var(--learner-warm-ink, #1F1B16)"
-                          : "var(--learner-warm-ink-soft, #6B6459)",
+                          ? "var(--learner-warm-ink)"
+                          : "var(--learner-warm-ink-soft)",
                   }}
                 >
                   {tile.tag}
@@ -716,7 +716,7 @@ function PreSymbolicHome({
         href={href}
         className="flex min-h-[180px] flex-1 flex-col items-center justify-center gap-3 rounded-[28px] text-white"
         style={{
-          background: "linear-gradient(150deg, var(--aivo-primary, #7C3AED), var(--brand-700, #6D28D9))",
+          background: "linear-gradient(150deg, var(--brand-600), var(--brand-700))",
           boxShadow: "0 14px 34px rgba(91,33,182,0.35)",
         }}
       >
@@ -747,9 +747,9 @@ function PreSymbolicHome({
           onClick={onBreak}
           className="flex min-h-24 flex-1 flex-col items-center justify-center gap-1 rounded-[24px] text-[19px] font-extrabold"
           style={{
-            border: "2.5px solid var(--learner-warm-calm-border, #BFE3E8)",
-            background: "var(--learner-warm-calm-bg, #EBF7F8)",
-            color: "var(--learner-warm-calm-fg, #0E7490)",
+            border: "2.5px solid var(--learner-warm-calm-border)",
+            background: "var(--learner-warm-calm-bg)",
+            color: "var(--learner-warm-calm-fg)",
           }}
         >
           <span aria-hidden className="text-[32px]">🫧</span> {t("presymBreak")}

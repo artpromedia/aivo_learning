@@ -173,7 +173,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
             className="h-[7px] rounded-full"
             style={{
               flex: i === step ? 2 : 1,
-              backgroundColor: i < step ? "#10B981" : i === step ? "#7C3AED" : "#E7DFD4",
+              backgroundColor: i < step ? "#10B981" : i === step ? "var(--brand-600)" : "var(--learner-warm-stage-idle)",
             }}
           />
         ))}
@@ -200,7 +200,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
                   }}
                   className="flex min-h-[56px] items-center gap-2.5 rounded-input border-2 px-3.5 py-2 text-left text-[13.5px] font-extrabold text-ink"
                   style={{
-                    borderColor: selected ? "#7C3AED" : "var(--border-default)",
+                    borderColor: selected ? "var(--brand-600)" : "var(--border-default)",
                     backgroundColor: selected ? "#EDE9FE" : "var(--card)",
                   }}
                 >

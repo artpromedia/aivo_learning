@@ -51,8 +51,8 @@ export function ActivityRail({ position, bound }: { position: number; bound: num
           key={i}
           className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-extrabold"
           style={{
-            background: i < position ? "var(--aivo-primary, #7C3AED)" : "var(--learner-warm-chip, #F3EEE8)",
-            color: i < position ? "#fff" : "var(--learner-warm-ink-faint, #9B8F7E)",
+            background: i < position ? "var(--brand-600)" : "var(--learner-warm-chip, #F3EEE8)",
+            color: i < position ? "#fff" : "var(--learner-warm-ink-faint)",
           }}
         >
           {i < position ? "✓" : "–"}
@@ -161,9 +161,9 @@ export function EntryCheckClient({ learnerId, sessionId }: { learnerId: string; 
 
   if (st.error && !st.session) {
     return (
-      <div role="alert" className="mx-auto max-w-md rounded-card border p-5 text-center" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)" }}>
+      <div role="alert" className="mx-auto max-w-md rounded-card border p-5 text-center" style={{ borderColor: "var(--learner-warm-divider)" }}>
         <p className="font-heading text-lg font-semibold">{t("unavailable")}</p>
-        <button type="button" className="mt-3 inline-flex min-h-11 items-center rounded-pill px-5 text-sm font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }} onClick={() => { merge({ error: null }); void load(); }}>
+        <button type="button" className="mt-3 inline-flex min-h-11 items-center rounded-pill px-5 text-sm font-extrabold text-white" style={{ background: "var(--brand-600)" }} onClick={() => { merge({ error: null }); void load(); }}>
           {t("retry")}
         </button>
       </div>
@@ -178,11 +178,11 @@ export function EntryCheckClient({ learnerId, sessionId }: { learnerId: string; 
   return (
     <section data-testid="entry-check" className="mx-auto max-w-md">
       <header className="mb-4">
-        <span data-testid="entry-check-pill" className="inline-flex items-center rounded-pill px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide" style={{ background: "var(--learner-warm-chip, #F3EEE8)", color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+        <span data-testid="entry-check-pill" className="inline-flex items-center rounded-pill px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide" style={{ background: "var(--learner-warm-chip, #F3EEE8)", color: "var(--learner-warm-ink-soft)" }}>
           {t("headerPill")}
         </span>
         <h1 className="mt-2 font-heading text-2xl font-semibold">{t("title", { domain: session.domain })}</h1>
-        <p aria-live="polite" className="mt-1 text-sm" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+        <p aria-live="polite" className="mt-1 text-sm" style={{ color: "var(--learner-warm-ink-soft)" }}>
           {t("progressText", { n: progress?.position ?? 0, bound: session.bound })}
         </p>
         <ActivityRail position={progress?.position ?? 0} bound={session.bound} />
@@ -199,17 +199,17 @@ export function EntryCheckClient({ learnerId, sessionId }: { learnerId: string; 
       ) : null}
 
       {session.status === "active" && current ? (
-        <div className="rounded-card border p-5" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)", background: "var(--learner-warm-card, #FFF)" }}>
+        <div className="rounded-card border p-5" style={{ borderColor: "var(--learner-warm-divider)", background: "var(--learner-warm-card, #FFF)" }}>
           {current.kind === "timing" ? (
             <RhythmTapTask task={current} busy={busy} onSubmit={(offsets, failed) => void submit(current, failed ? { playbackFailed: true } : { tapOffsetsMs: offsets })} />
           ) : (
             <NotationChoiceTask task={current} busy={busy} onSubmit={(choiceId, failed) => void submit(current, failed ? { playbackFailed: true } : { choiceId })} />
           )}
           <div className="mt-4 flex items-center justify-between text-sm">
-            <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => merge({ breakOffer: true })}>
+            <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft)" }} onClick={() => merge({ breakOffer: true })}>
               {t("pause")}
             </button>
-            <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => void act(skipEntryCheck(learnerId, sessionId))}>
+            <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft)" }} onClick={() => void act(skipEntryCheck(learnerId, sessionId))}>
               {t("skip")}
             </button>
           </div>
@@ -225,25 +225,25 @@ export function EntryCheckClient({ learnerId, sessionId }: { learnerId: string; 
       ) : null}
 
       {session.status === "active" && !current ? (
-        <button type="button" disabled={busy} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }} onClick={() => void act(completeEntryCheck(learnerId, sessionId))}>
+        <button type="button" disabled={busy} className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--brand-600)" }} onClick={() => void act(completeEntryCheck(learnerId, sessionId))}>
           {t("finish")}
         </button>
       ) : null}
 
       {session.status === "paused" ? (
-        <div className="rounded-card border p-5" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)" }}>
+        <div className="rounded-card border p-5" style={{ borderColor: "var(--learner-warm-divider)" }}>
           <p className="font-heading font-semibold">{t("pausedTitle")}</p>
-          <button type="button" className="mt-3 inline-flex min-h-11 items-center rounded-pill px-5 text-sm font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }} onClick={() => void act(resumeEntryCheck(learnerId, sessionId))}>
+          <button type="button" className="mt-3 inline-flex min-h-11 items-center rounded-pill px-5 text-sm font-extrabold text-white" style={{ background: "var(--brand-600)" }} onClick={() => void act(resumeEntryCheck(learnerId, sessionId))}>
             {t("resume")}
           </button>
         </div>
       ) : null}
 
       {done ? (
-        <div data-testid="entry-check-done" className="rounded-card border p-5 text-center" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)" }}>
+        <div data-testid="entry-check-done" className="rounded-card border p-5 text-center" style={{ borderColor: "var(--learner-warm-divider)" }}>
           <p className="font-heading text-lg font-semibold">{t(session.status === "skipped" ? "skipped.title" : "complete.title")}</p>
           <p className="mt-1 text-sm">{t(session.status === "skipped" ? "skipped.body" : "complete.body", { n: progress?.position ?? 0 })}</p>
-          {session.status === "completed" ? <p className="mt-1 text-xs" style={{ color: "var(--learner-warm-ink-faint, #9B8F7E)" }}>{t("complete.notAssessed")}</p> : null}
+          {session.status === "completed" ? <p className="mt-1 text-xs" style={{ color: "var(--learner-warm-ink-faint)" }}>{t("complete.notAssessed")}</p> : null}
         </div>
       ) : null}
 
@@ -261,11 +261,11 @@ function AccessSetupCard({ busy, onDone }: { busy: boolean; onDone: (audio: "ok"
   const taps = useRef<number[]>([]);
   const [beat, setBeat] = useState(-1);
   return (
-    <div data-testid="access-setup" className="rounded-card border p-5" style={{ borderColor: "var(--learner-warm-divider, #EDE7DF)", background: "var(--learner-warm-card, #FFF)" }}>
+    <div data-testid="access-setup" className="rounded-card border p-5" style={{ borderColor: "var(--learner-warm-divider)", background: "var(--learner-warm-card, #FFF)" }}>
       <p className="font-heading font-semibold">{t("title")}</p>
       <p className="mt-1 text-sm">{t("body")}</p>
       {phase === "idle" ? (
-        <button type="button" disabled={busy} data-testid="sound-check-play" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }}
+        <button type="button" disabled={busy} data-testid="sound-check-play" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--brand-600)" }}
           onClick={async () => {
             setPhase("playing");
             taps.current = [];
@@ -279,17 +279,17 @@ function AccessSetupCard({ busy, onDone }: { busy: boolean; onDone: (audio: "ok"
       ) : (
         <div className="mt-4">
           <p aria-live="polite" className="text-sm">{t("tapAlong", { beat: Math.max(0, beat + 1) })}</p>
-          <button type="button" data-testid="sound-check-tap" className="mt-2 flex min-h-20 w-full items-center justify-center rounded-card text-lg font-extrabold text-white" style={{ background: beat >= 0 ? "var(--aivo-primary, #7C3AED)" : "var(--learner-warm-ink-soft, #6B6459)" }}
+          <button type="button" data-testid="sound-check-tap" className="mt-2 flex min-h-20 w-full items-center justify-center rounded-card text-lg font-extrabold text-white" style={{ background: beat >= 0 ? "var(--brand-600)" : "var(--learner-warm-ink-soft)" }}
             onClick={() => taps.current.push(performance.now())}>
             {t("tap")}
           </button>
         </div>
       )}
       <div className="mt-3 flex gap-3 text-sm">
-        <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => void onDone("failed")}>{t("noSound")}</button>
-        <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => void onDone("declined")}>{t("skipSound")}</button>
+        <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft)" }} onClick={() => void onDone("failed")}>{t("noSound")}</button>
+        <button type="button" className="underline" style={{ color: "var(--learner-warm-ink-soft)" }} onClick={() => void onDone("declined")}>{t("skipSound")}</button>
       </div>
-      <p className="mt-2 text-xs" style={{ color: "var(--learner-warm-ink-faint, #9B8F7E)" }}>{t("visualNote")}</p>
+      <p className="mt-2 text-xs" style={{ color: "var(--learner-warm-ink-faint)" }}>{t("visualNote")}</p>
     </div>
   );
 }
@@ -324,30 +324,30 @@ function RhythmTapTask({ task, busy, onSubmit }: { task: TimingTask; busy: boole
       <p className="font-heading font-semibold">{t("timing.title")}</p>
       <p className="mt-1 text-sm">{task.modality === "visual_pulse" ? t("timing.visualBody") : t("timing.body")}</p>
       {!running ? (
-        <button type="button" disabled={busy} data-testid="timing-start" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }} onClick={start}>
+        <button type="button" disabled={busy} data-testid="timing-start" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--brand-600)" }} onClick={start}>
           {t("timing.start")}
         </button>
       ) : (
         <div className="mt-4">
           <div data-testid="pulse-ring" aria-hidden="true" className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-full text-lg font-extrabold"
             style={{
-              background: beat >= task.leadInBeats ? "var(--aivo-primary, #7C3AED)" : "var(--learner-warm-chip, #F3EEE8)",
-              color: beat >= task.leadInBeats ? "#fff" : "var(--learner-warm-ink-soft, #6B6459)",
+              background: beat >= task.leadInBeats ? "var(--brand-600)" : "var(--learner-warm-chip, #F3EEE8)",
+              color: beat >= task.leadInBeats ? "#fff" : "var(--learner-warm-ink-soft)",
               transform: !reduceMotion && beat >= 0 ? "scale(1.05)" : "scale(1)",
               transition: reduceMotion ? "none" : "transform 120ms",
             }}>
             {beat >= 0 ? beat + 1 : ""}
           </div>
           <p aria-live="polite" className="text-center text-sm">{beat < task.leadInBeats ? t("timing.leadIn") : t("timing.tapNow")}</p>
-          <button type="button" data-testid="timing-tap" aria-keyshortcuts="Space Enter" className="mt-2 flex min-h-24 w-full items-center justify-center rounded-card text-xl font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)" }} onClick={tap}>
+          <button type="button" data-testid="timing-tap" aria-keyshortcuts="Space Enter" className="mt-2 flex min-h-24 w-full items-center justify-center rounded-card text-xl font-extrabold text-white" style={{ background: "var(--brand-600)" }} onClick={tap}>
             {t("timing.tap", { count: taps.current.length })}
           </button>
-          <button type="button" disabled={busy || taps.current.length === 0} data-testid="timing-submit" className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-pill text-sm font-extrabold" style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)" }} onClick={finish}>
+          <button type="button" disabled={busy || taps.current.length === 0} data-testid="timing-submit" className="mt-2 inline-flex min-h-11 w-full items-center justify-center rounded-pill text-sm font-extrabold" style={{ border: "1.5px solid var(--learner-warm-control-border)" }} onClick={finish}>
             {t("timing.submit")}
           </button>
         </div>
       )}
-      <button type="button" className="mt-3 text-sm underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => onSubmit([], true)}>
+      <button type="button" className="mt-3 text-sm underline" style={{ color: "var(--learner-warm-ink-soft)" }} onClick={() => onSubmit([], true)}>
         {t("cantPlay")}
       </button>
     </div>
@@ -363,7 +363,7 @@ function NotationChoiceTask({ task, busy, onSubmit }: { task: ChoiceTask; busy: 
       <p className="mt-1 text-sm">{t("choice.body")}</p>
       <div aria-label={t("choice.pulse")} className="mt-3 flex gap-1">
         {task.pulse.map((p, i) => (
-          <span key={i} aria-hidden="true" className="inline-block rounded-sm" style={{ width: p >= 2 ? 36 : 18, height: 10, background: "var(--aivo-primary, #7C3AED)" }} />
+          <span key={i} aria-hidden="true" className="inline-block rounded-sm" style={{ width: p >= 2 ? 36 : 18, height: 10, background: "var(--brand-600)" }} />
         ))}
         <span className="sr-only">{task.pulse.join(", ")}</span>
       </div>
@@ -378,7 +378,7 @@ function NotationChoiceTask({ task, busy, onSubmit }: { task: ChoiceTask; busy: 
             data-testid={`choice-${o.id}`}
             className="flex min-h-14 items-center justify-center rounded-card text-2xl tracking-widest"
             style={{
-              border: choice === o.id ? "2.5px solid var(--aivo-primary, #7C3AED)" : "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
+              border: choice === o.id ? "2.5px solid var(--brand-600)" : "1.5px solid var(--learner-warm-control-border)",
               background: "var(--learner-warm-card, #FFF)",
             }}
             onClick={() => setChoice(o.id)}
@@ -387,10 +387,10 @@ function NotationChoiceTask({ task, busy, onSubmit }: { task: ChoiceTask; busy: 
           </button>
         ))}
       </div>
-      <button type="button" disabled={busy || !choice} data-testid="choice-submit" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--aivo-primary, #7C3AED)", opacity: choice ? 1 : 0.5 }} onClick={() => choice && onSubmit(choice, false)}>
+      <button type="button" disabled={busy || !choice} data-testid="choice-submit" className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-pill text-[15px] font-extrabold text-white" style={{ background: "var(--brand-600)", opacity: choice ? 1 : 0.5 }} onClick={() => choice && onSubmit(choice, false)}>
         {t("choice.submit")}
       </button>
-      <button type="button" className="mt-3 text-sm underline" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} onClick={() => onSubmit("", true)}>
+      <button type="button" className="mt-3 text-sm underline" style={{ color: "var(--learner-warm-ink-soft)" }} onClick={() => onSubmit("", true)}>
         {t("cantPlay")}
       </button>
     </div>

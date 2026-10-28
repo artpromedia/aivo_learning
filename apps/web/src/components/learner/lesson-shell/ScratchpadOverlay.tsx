@@ -59,7 +59,7 @@ export function ScratchpadOverlay({
       >
         <div className="mb-2 flex items-center gap-3">
           <span className="font-heading text-[17px] font-semibold text-ink">{t("scratchpadTitle")}</span>
-          <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+          <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
             {t("scratchpadHint")}
           </span>
           <button
@@ -73,7 +73,7 @@ export function ScratchpadOverlay({
         </div>
         <CanvasInk value={value} onChange={handleChange} saved reducedMotion={reducedMotion} height={420} />
         <div className="mt-2 flex items-center justify-between gap-3">
-          <span className="text-[11.5px] font-bold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+          <span className="text-[11.5px] font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
             {t("scratchpadNote")}
           </span>
           <button
@@ -83,7 +83,7 @@ export function ScratchpadOverlay({
               "inline-flex min-h-11 items-center rounded-pill px-5 text-[14px] font-extrabold text-white",
               FOCUS_RING,
             )}
-            style={{ background: "var(--aivo-primary, #7C3AED)" }}
+            style={{ background: "var(--brand-600)" }}
           >
             {t("scratchpadDone")}
           </button>

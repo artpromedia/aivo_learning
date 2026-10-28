@@ -68,7 +68,7 @@ export function PlanCard({
       onClick={onSelect}
       className={cn(
         "relative flex w-full flex-col rounded-2xl border-[1.5px] bg-white p-5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-        selected ? "border-primary bg-primary/5 shadow-[0_10px_30px_-12px_rgba(124,58,237,0.35)]" : "border-default hover:border-primary-light",
+        selected ? "border-primary bg-primary/5 shadow-[0_10px_30px_-12px_rgb(var(--brand-600-rgb)/0.35)]" : "border-default hover:border-primary-light",
         disabled && "cursor-not-allowed opacity-60 hover:border-default",
       )}
     >

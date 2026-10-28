@@ -105,7 +105,7 @@ export default async function CareersPage() {
                           <span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" aria-hidden /> {role.location}</span>
                         </div>
                       </div>
-                      <a href={`mailto:careers@aivolearning.com?subject=Application: ${encodeURIComponent(role.title)}`} className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-[#F3EEFE] px-5 py-2.5 font-heading text-sm font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{applyLabel} <ArrowRight className="size-4" aria-hidden /></a>
+                      <a href={`mailto:careers@aivolearning.com?subject=Application: ${encodeURIComponent(role.title)}`} className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-brand-wash px-5 py-2.5 font-heading text-sm font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{applyLabel} <ArrowRight className="size-4" aria-hidden /></a>
                     </div>
                   ))}
                 </div>

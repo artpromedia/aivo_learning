@@ -52,7 +52,7 @@ export function PadThankYou() {
       <div className="mx-auto max-w-[680px] px-6 pb-[90px] pt-14">
         <div className="rounded-[30px] border border-[#EFEAF8] bg-white px-[46px] py-11 text-center shadow-[0_18px_48px_rgba(60,40,110,0.08)]">
           <span aria-hidden className="mb-5 inline-flex size-[74px] items-center justify-center rounded-full bg-brand-wash">
-            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--brand-600)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M22 6 12 13 2 6" />
               <rect x="2" y="4" width="20" height="16" rx="2" />
             </svg>

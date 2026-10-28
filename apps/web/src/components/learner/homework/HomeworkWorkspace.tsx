@@ -341,7 +341,7 @@ export function HomeworkWorkspace({
               <li
                 key={i}
                 className="flex items-center gap-3 rounded-[14px] bg-white px-3.5 py-2.5"
-                style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+                style={{ border: "1px solid var(--learner-warm-card-border)" }}
               >
                 <span className="grid size-7 shrink-0 place-items-center rounded-[8px] text-[12.5px] font-extrabold text-ink" style={{ background: "#F1EBE2" }}>
                   {i + 1}
@@ -409,7 +409,7 @@ export function HomeworkWorkspace({
     const summary = store.summary();
     const saved = store.persisted !== false;
     return (
-      <div className="mx-auto max-w-[430px] rounded-[20px] bg-white px-6 py-7 text-center shadow-card" style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }} data-testid="homework-exit">
+      <div className="mx-auto max-w-[430px] rounded-[20px] bg-white px-6 py-7 text-center shadow-card" style={{ border: "1px solid var(--learner-warm-card-border)" }} data-testid="homework-exit">
         <div aria-hidden className="text-[40px]">💾</div>
         <h2 className="mt-1 font-heading text-[22px] font-semibold" style={{ color: saved ? "#047857" : "#8A5A00" }}>
           {saved ? tx("savedTitle") : tx("unsavedTitle")}
@@ -519,7 +519,7 @@ export function HomeworkWorkspace({
           )}
 
           {/* Question card */}
-          <div className="relative overflow-hidden rounded-[20px] bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]" style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}>
+          <div className="relative overflow-hidden rounded-[20px] bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]" style={{ border: "1px solid var(--learner-warm-card-border)" }}>
             <span aria-hidden className="absolute inset-x-0 top-0 h-[5px] opacity-85" style={{ background: "var(--brand-600)" }} />
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
@@ -886,8 +886,8 @@ export function HomeworkWorkspace({
           <p
             className="mt-4 rounded-[14px] px-4 py-3 text-center text-[12.5px] font-bold"
             style={{
-              background: "var(--learner-warm-journey-bg, #F6F1EA)",
-              border: "1px solid var(--learner-warm-journey-border, #EDE4D8)",
+              background: "var(--learner-warm-journey-bg)",
+              border: "1px solid var(--learner-warm-journey-border)",
               color: "#6B6459",
             }}
             data-testid="homework-trust-note"

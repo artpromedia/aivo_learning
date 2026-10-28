@@ -248,16 +248,16 @@ function LivingBanner({ iep, onDiscuss }: { iep: LivingIEPData; onDiscuss: () =>
   };
 
   return (
-    <div className="mb-5 rounded-[18px] border border-[#E4DDF4] bg-[linear-gradient(120deg,#F3EEFE,#EAF7F4)] px-[22px] py-5">
+    <div className="mb-5 rounded-[18px] border border-[#E4DDF4] bg-[linear-gradient(120deg,var(--brand-wash),#EAF7F4)] px-[22px] py-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3.5">
-          <span className="relative grid size-11 shrink-0 place-items-center rounded-[13px] bg-white shadow-[0_4px_12px_rgba(124,58,237,0.12)]">
+          <span className="relative grid size-11 shrink-0 place-items-center rounded-[13px] bg-white shadow-[0_4px_12px_rgb(var(--brand-600-rgb)/0.12)]">
             <Brain className="size-[22px] text-primary" aria-hidden />
             <span className="absolute -right-1 -top-1 size-[13px] rounded-full border-2 border-white bg-emerald-500" />
           </span>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="font-heading text-[17px] font-bold text-[#1F1B16]">{t("banner.title")}</div>
+              <div className="font-heading text-[17px] font-bold text-[var(--learner-warm-ink)]">{t("banner.title")}</div>
               <span className="inline-flex items-center gap-1.5 rounded-pill bg-[#ECFDF5] px-2.5 py-[3px] text-[11px] font-extrabold text-emerald-600">
                 <span className="size-[7px] rounded-full bg-emerald-500" /> {t("banner.live")}
               </span>

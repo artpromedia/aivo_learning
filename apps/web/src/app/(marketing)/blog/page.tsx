@@ -15,7 +15,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const PATH = "/blog";
-const POST_BG = ["#F3EEFE", "#E6F7F4", "#EAF1FE", "#FCE7F3", "#FEF7E6", "#F5ECFE"];
+const POST_BG = ["var(--brand-wash)", "#E6F7F4", "#EAF1FE", "#FCE7F3", "#FEF7E6", "#F5ECFE"];
 const fmtDate = (d: Date | string | null) =>
   d ? new Date(d).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : "";
 
