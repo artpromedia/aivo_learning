@@ -184,7 +184,7 @@ function OperatorMenu({
         aria-haspopup="menu"
         aria-label={t("operator.menuLabel", { name: operator.name })}
         className="flex h-10 w-10 items-center justify-center rounded-full text-[12px] font-extrabold text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
-        style={{ background: `linear-gradient(150deg, ${meta.color}cc, ${meta.color})` }}
+        style={{ background: "linear-gradient(150deg, rgb(var(--brand-600-rgb) / 0.8), var(--brand-600))" }}
       >
         {operator.initials}
       </button>

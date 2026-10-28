@@ -166,7 +166,7 @@ export function PlatformSidebar({
         <div className="flex items-center gap-[11px] rounded-card bg-ws-surface px-2.5 py-[9px]">
           <span
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold text-white"
-            style={{ background: `linear-gradient(150deg, ${meta.color}cc, ${meta.color})` }}
+            style={{ background: "linear-gradient(150deg, rgb(var(--brand-600-rgb) / 0.8), var(--brand-600))" }}
           >
             {operator.initials}
           </span>

@@ -238,7 +238,7 @@ const config: Config = {
         sm: "0 1px 2px rgba(15, 23, 42, 0.05)",
         md: "0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.05)",
         lg: "0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.05)",
-        purple: "0 12px 24px -10px rgba(124, 58, 237, 0.45)",
+        purple: "0 12px 24px -10px rgb(var(--brand-600-rgb) / 0.45)",
       },
       screens: {
         // Named for what they mean in the responsive nav spec (doc 11): the
