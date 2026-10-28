@@ -64,6 +64,9 @@
       "@aivo/design-tokens": [
         "../../packages/design-tokens/src/index"
       ],
+      "@aivo/brand/tier-themes": [
+        "../../packages/brand/src/generated/tier-themes"
+      ],
       "@aivo/nav-registry": [
         "../../packages/nav-registry/src/index"
       ],

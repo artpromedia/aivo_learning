@@ -5,11 +5,13 @@ describe("mobile workspace theme module-load selection", () => {
     jest.resetModules();
     jest.doMock("expo-secure-store", () => ({ getItem: () => cached }));
     let theme: typeof import("@mobile/theme") | undefined;
+    let tierTheme: typeof import("@mobile/tierTheme") | undefined;
     jest.isolateModules(() => {
       theme = require("@mobile/theme") as typeof import("@mobile/theme");
+      tierTheme = require("@mobile/tierTheme") as typeof import("@mobile/tierTheme");
     });
-    if (!theme) throw new Error("theme module did not load");
-    return theme;
+    if (!theme || !tierTheme) throw new Error("theme modules did not load");
+    return { theme, tierTheme };
   }
 
   afterEach(() => {
@@ -18,27 +20,33 @@ describe("mobile workspace theme module-load selection", () => {
   });
 
   it("uses warm colors and gradients by default", () => {
-    const theme = loadTheme(null);
+    const { theme, tierTheme } = loadTheme(null);
     expect(theme.ACTIVE_WORKSPACE_THEME).toBe("warm");
     expect(theme.C).toEqual(NATIVE_TOKENS.colorWarm);
     expect(theme.WORKSPACE).toEqual(NATIVE_TOKENS.workspaceWarm);
     expect(theme.GRADIENT).toEqual(NATIVE_TOKENS.gradientWarm.brand);
+    expect(tierTheme.TIERS.early.bg).toBe("#FFFEFA");
+    expect(tierTheme.TIERS.high.accent).toBe("#7949C4");
+    expect(tierTheme.TIERS.middle.bg).toBe("#1F1535");
+    expect(tierTheme.TIERS.middle.accent).toBe("#FFB700");
   });
 
   it("uses classic colors when SecureStore cached classic", () => {
-    const theme = loadTheme("classic");
+    const { theme, tierTheme } = loadTheme("classic");
     expect(theme.ACTIVE_WORKSPACE_THEME).toBe("classic");
     expect(theme.C).toEqual(NATIVE_TOKENS.color);
     expect(theme.WORKSPACE).toEqual(NATIVE_TOKENS.workspace);
     expect(theme.GRADIENT).toEqual(NATIVE_TOKENS.gradient.brand);
+    expect(tierTheme.TIERS.early.bg).toBe("#FFFAEF");
+    expect(tierTheme.TIERS.high.accent).toBe("#7C3AED");
   });
 
   it("creates opacity colors from the active palette", () => {
-    const warm = loadTheme(null);
+    const { theme: warm } = loadTheme(null);
     expect(warm.colorWithAlpha(warm.C.primary, 0.75)).toBe("rgba(121, 73, 196, 0.75)");
     expect(warm.colorWithAlpha(warm.C.primaryTint, 0.18)).toBe("rgba(155, 120, 214, 0.18)");
 
-    const classic = loadTheme("classic");
+    const { theme: classic } = loadTheme("classic");
     expect(classic.colorWithAlpha(classic.C.primary, 0.75)).toBe("rgba(124, 58, 237, 0.75)");
   });
 });

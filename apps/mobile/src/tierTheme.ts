@@ -8,6 +8,8 @@
  * with useTranslations at the render site, never as an English string here.
  * The keys live under mobile.components.learnerHeader.* in the shared catalog.
  */
+import { TIER_THEME_DATA_WARM } from "@aivo/brand/tier-themes";
+import { ACTIVE_WORKSPACE_THEME } from "@mobile/theme";
 
 export type TierId = "early" | "middle" | "high";
 
@@ -31,7 +33,7 @@ export interface TierTheme {
 
 const TIER_KEY = "mobile.components.learnerHeader";
 
-export const TIERS: Record<TierId, TierTheme> = {
+const CLASSIC_TIERS: Record<TierId, TierTheme> = {
   early: {
     id: "early", nameKey: `${TIER_KEY}.tierName.early`, bandKey: `${TIER_KEY}.tierBand.early`, dark: false,
     bg: "#FFFAEF", surface: "#FBF1D9", card: "#FFFCF4", cardBorder: "#F0E7D0",
@@ -48,6 +50,34 @@ export const TIERS: Record<TierId, TierTheme> = {
     text: "#2A2433", textMuted: "#7A7290", accent: "#7C3AED", radius: 16, pace: 0.8,
   },
 };
+
+const TIER_SOURCE_ID: Record<TierId, "EARLY" | "MIDDLE" | "HIGH"> = {
+  early: "EARLY",
+  middle: "MIDDLE",
+  high: "HIGH",
+};
+
+const WARM_TIERS: Record<TierId, TierTheme> = Object.fromEntries(
+  Object.entries(CLASSIC_TIERS).map(([tierId, classic]) => {
+    const source = TIER_THEME_DATA_WARM[TIER_SOURCE_ID[tierId as TierId]];
+    return [
+      tierId,
+      {
+        ...classic,
+        bg: source.colors.bg,
+        surface: source.colors.surfaceAlt,
+        card: source.colors.surface,
+        cardBorder: source.mobile.border,
+        textMuted: source.colors.textSoft,
+        accent: classic.accent === "#7C3AED" ? source.colors.primary : classic.accent,
+      },
+    ];
+  }),
+) as Record<TierId, TierTheme>;
+
+export const TIERS: Record<TierId, TierTheme> =
+  ACTIVE_WORKSPACE_THEME === "warm" ? WARM_TIERS : CLASSIC_TIERS;
+
 export const TIER_ORDER: TierId[] = ["early", "middle", "high"];
 
 export type SupportLevel = 1 | 2 | 3 | 4 | 5;
