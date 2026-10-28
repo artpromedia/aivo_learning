@@ -1,6 +1,7 @@
 import { NATIVE_TOKENS, ADMIN_TOKENS } from "./generated/tokens";
 
 export type NativeTokens = typeof NATIVE_TOKENS;
+export type NativeColorTokens = NativeTokens["color"];
 export type NativeWorkspaceWarmTokens = NativeTokens["workspaceWarm"];
 
 /**

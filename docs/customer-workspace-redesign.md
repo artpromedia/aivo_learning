@@ -42,6 +42,12 @@ native. This holds 5.21:1 on its `panel #E7EDDF` and 4.68:1 on
 Token tests require all four warm foregrounds to meet 4.5:1 on every text
 surface. The classic workspace palette and semantic status colours are unchanged.
 
+The runtime warm selection applies to all web surfaces, including marketing,
+onboarding, settings, learner screens, and the internal platform-admin portal.
+Set `AIVO_WORKSPACE_THEME=classic` on web or platform-admin to roll back to the
+classic palette. Mobile uses the public workspace-theme endpoint and persists
+the selected palette; a server-side change takes effect on the next app launch.
+
 Tailwind (`apps/web/tailwind.config.ts`): `ws-canvas`, `ws-panel`,
 `ws-panel-strong`, `ws-border`, `ws-pill`, `ws-pill-fg`, `ws-pill-hover`,
 `series-primary`, `series-secondary`; radii `rounded-panel`, `rounded-ws-card`,

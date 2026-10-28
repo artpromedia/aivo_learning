@@ -8,6 +8,44 @@ import { NATIVE_TOKENS, WEB_VARS, BREAKPOINTS } from "./generated/tokens";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const css = fs.readFileSync(path.join(root, "src/generated/tokens.css"), "utf8");
 
+const selectorBody = (selector: string) => {
+  const start = css.indexOf(`${selector} {`);
+  if (start < 0) return "";
+  const open = css.indexOf("{", start);
+  const close = css.indexOf("\n}", open);
+  return css.slice(open + 1, close);
+};
+
+const variableFrom = (body: string, name: string) =>
+  body.match(new RegExp(`${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:\\s*([^;]+);`))?.[1];
+
+const rootBody = selectorBody(":root");
+const warmRootBody = selectorBody(':root[data-workspace-theme="warm"]');
+const warmVariable = (name: string, seen = new Set<string>()): string | undefined => {
+  if (seen.has(name)) return undefined;
+  seen.add(name);
+  const value = variableFrom(warmRootBody, name) ?? variableFrom(rootBody, name);
+  const referenced = value?.match(/^var\((--[^)]+)\)$/)?.[1];
+  return referenced ? warmVariable(referenced, seen) : value;
+};
+
+const luminance = (hex: string) => {
+  const channels = hex.slice(1).match(/.{2}/g)!.map((channel) => parseInt(channel, 16) / 255);
+  const linear = channels.map((channel) =>
+    channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
+  );
+  return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+};
+
+const contrastRatio = (foreground: string, background: string) => {
+  const foregroundLuminance = luminance(foreground);
+  const backgroundLuminance = luminance(background);
+  return (
+    (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
+    (Math.min(foregroundLuminance, backgroundLuminance) + 0.05)
+  );
+};
+
 describe("token build", () => {
   it("committed output matches tokens.json", () => {
     // Fails loudly rather than letting a stale generated file ship.
@@ -153,25 +191,90 @@ describe("web ↔ native parity", () => {
     expect(css).toContain("--aivo-primary: var(--workspace-warm-primary);");
   });
 
+  it("deep-merges native warm colors without changing their public key set", () => {
+    expect(Object.keys(NATIVE_TOKENS.colorWarm).sort()).toEqual(Object.keys(NATIVE_TOKENS.color).sort());
+    expect(NATIVE_TOKENS.colorWarm.teal).toBe(NATIVE_TOKENS.color.teal);
+    expect(NATIVE_TOKENS.colorWarm.pink).toBe(NATIVE_TOKENS.color.pink);
+    expect(NATIVE_TOKENS.gradientWarm.journey).toEqual(NATIVE_TOKENS.gradient.journey);
+    expect(NATIVE_TOKENS.gradientWarm.homework).toEqual(NATIVE_TOKENS.gradient.homework);
+    expect(NATIVE_TOKENS.illustrationWarm.purple500).toBe("#8A5FCF");
+    expect(NATIVE_TOKENS.illustrationWarm.fuchsia500).toBe(NATIVE_TOKENS.illustration.fuchsia500);
+  });
+
+  it("keeps warm web and native neutral/brand values in parity", () => {
+    expect(warmVariable("--canvas")).toBe(NATIVE_TOKENS.colorWarm.bg);
+    expect(warmVariable("--fg-1")).toBe(NATIVE_TOKENS.colorWarm.ink);
+    expect(warmVariable("--brand-400")).toBe(NATIVE_TOKENS.colorWarm.primaryLight);
+    expect(warmVariable("--brand-600")).toBe(NATIVE_TOKENS.colorWarm.primary);
+    expect(warmVariable("--brand-wash")).toBe(NATIVE_TOKENS.colorWarm.primaryWash);
+    expect(warmVariable("--journey-ink")).toBe(warmVariable("--fg-1"));
+    expect(css).toContain("--journey-ink: var(--workspace-warm-fg-1);");
+    expect(css).toContain("--journey-ink-rgb: var(--workspace-warm-fg-1-rgb);");
+    expect(warmVariable("--slate-500")).toBe(NATIVE_TOKENS.colorWarm.muted);
+    expect(warmVariable("--slate-500")).toBe(NATIVE_TOKENS.colorWarm.muted2);
+    expect(warmVariable("--marketing-footer-surface")).toBe("#FAFBF7");
+    expect(warmVariable("--admin-plane-50")).toBe("#FAFBF7");
+  });
+
   it.each(["fg-1", "fg-2", "fg-3", "fg-4"])("keeps warm workspace %s at 4.5:1 on every text surface", (foreground) => {
-    const luminance = (hex: string) => {
-      const channels = hex.slice(1).match(/.{2}/g)!.map((channel) => parseInt(channel, 16) / 255);
-      const linear = channels.map((channel) =>
-        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4,
-      );
-      return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
-    };
+    const foregroundValue = warmVariable(`--${foreground}`);
+    expect(foregroundValue).toBeDefined();
     for (const surface of [
       "canvas", "card", "panel", "panel-strong", "pill-active", "pill-hover",
       "parent-hero-from", "parent-hero-to",
     ]) {
-      const foregroundLuminance = luminance(WEB_VARS[`--workspace-warm-${foreground}`]);
-      const backgroundLuminance = luminance(WEB_VARS[`--workspace-warm-${surface}`]);
-      const ratio =
-        (Math.max(foregroundLuminance, backgroundLuminance) + 0.05) /
-        (Math.min(foregroundLuminance, backgroundLuminance) + 0.05);
+      const ratio = contrastRatio(foregroundValue!, WEB_VARS[`--workspace-warm-${surface}`]);
+      expect(ratio, `${foreground} on workspace-warm ${surface}`).toBeGreaterThanOrEqual(4.5);
+    }
+    for (const surface of [
+      "--canvas",
+      "--aivo-surface",
+      "--aivo-surface-hover",
+      "--learner-warm-page",
+      "--marketing-footer-surface",
+      "--admin-plane-50",
+    ]) {
+      const background = warmVariable(surface);
+      expect(background).toBeDefined();
+      const ratio = contrastRatio(foregroundValue!, background!);
       expect(ratio, `${foreground} on ${surface}`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it.each([
+    ["fg-3", "--fg-3"],
+    ["fg-4", "--fg-4"],
+    ["slate-500", "--slate-500"],
+    ["slate-600", "--slate-600"],
+  ])("keeps warm %s at AA on the sage panel and panel-strong", (_label, variable) => {
+    const foreground = warmVariable(variable);
+    expect(foreground).toBeDefined();
+    for (const background of ["#E7EDDF", "#D8E3CB"]) {
+      expect(contrastRatio(foreground!, background), `${variable} on ${background}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("keeps every native muted equivalent at AA on both sage panels", () => {
+    for (const key of ["muted", "muted2", "slateMuted", "slateMutedLight"] as const) {
+      for (const background of ["#E7EDDF", "#D8E3CB"]) {
+        expect(
+          contrastRatio(NATIVE_TOKENS.colorWarm[key], background),
+          `native colorWarm.${key} on ${background}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+    expect(luminance(NATIVE_TOKENS.colorWarm.slateMutedLight)).toBeLessThan(
+      luminance(NATIVE_TOKENS.colorWarm.slateMuted),
+    );
+  });
+
+  it("keeps learner, marketing-footer, and admin muted text at AA on warm surfaces", () => {
+    const warmMuted = warmVariable("--fg-3")!;
+    expect(contrastRatio(warmVariable("--learner-warm-ink-faint")!, "#FFFEFA")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(warmVariable("--marketing-footer-fg")!, "#FAFBF7")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(warmVariable("--admin-muted")!, "#FAFBF7")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(warmVariable("--admin-faint")!, "#FAFBF7")).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(warmMuted, "#E7EDDF")).toBeGreaterThanOrEqual(4.5);
   });
 
   it("orders warm contrast and focus overrides after the warm workspace selector", () => {
@@ -192,6 +295,19 @@ describe("web ↔ native parity", () => {
     expect(css).toContain("--canvas: #F6F6F1;");
     expect(css).toContain("--aivo-surface: #EEF0E8;");
     expect(css).toContain("--aivo-surface-hover: #E6E9DF;");
+  });
+
+  it("emits global warm and shell selectors before accessibility overrides", () => {
+    const warmRoot = css.indexOf(':root[data-workspace-theme="warm"] {');
+    const warmShell = css.indexOf(':root[data-workspace-theme="warm"] .theme-warm {');
+    const lowStim = css.indexOf('[data-lowstim="on"] {');
+    const focus = css.indexOf(':root[data-sensory="focus"] {');
+    const contrast = css.indexOf(':root[data-contrast="high"] {');
+    expect(warmRoot).toBeGreaterThan(-1);
+    expect(warmShell).toBeGreaterThan(warmRoot);
+    expect(lowStim).toBeGreaterThan(warmShell);
+    expect(focus).toBeGreaterThan(lowStim);
+    expect(contrast).toBeGreaterThan(focus);
   });
 });
 
