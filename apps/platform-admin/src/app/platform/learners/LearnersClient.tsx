@@ -26,7 +26,7 @@ const adaptLearner = (wire: unknown): LearnerRow => {
     id: String(r?.id ?? r?.learnerId ?? ""),
     name,
     initials: name.split(/\s+/).map((w) => w[0]).filter(Boolean).join("").slice(0, 2).toUpperCase() || "··",
-    color: typeof r?.color === "string" ? r.color : "#7C3AED",
+    color: typeof r?.color === "string" ? r.color: "var(--brand-600)",
     tenant: String(r?.tenantName ?? r?.tenant ?? "—"),
     grade: String(r?.grade ?? "Ungraded"),
     level: (lvl >= 1 && lvl <= 5 ? lvl : 1) as LearnerRow["level"],

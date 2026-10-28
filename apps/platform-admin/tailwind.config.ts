@@ -6,19 +6,34 @@ import { ADMIN_TOKENS, WEB_VARS } from "@aivo/design-tokens";
  * apps/web and apps/mobile build from. Nothing here is hand-written: every
  * value below reads out of the generated `admin` namespace
  * (packages/design-tokens/tokens.json → src/generated/tokens.ts), so a colour
- * can only change in one place.
- *
- * Why literals rather than `var(--admin-…)`: this app leans on opacity
- * modifiers (`bg-aivo-primary/[0.03]` row hover, `border-aivo-primary/30`
- * chips). Tailwind cannot compute an alpha from a `var()` string, so a config
- * built from CSS variables would silently render those at full opacity. The
- * generated ADMIN_TOKENS map carries resolved literals for exactly this.
+ * can only change in one place. Neutral and brand colors use runtime CSS vars
+ * so the platform shell follows the workspace theme; semantic families remain
+ * on their resolved token values.
  *
  * The historical `plane-*` alias is preserved (decision record 04.1) — the name
  * already encodes "control plane" and it is deployed across every console.
  */
 const t = ADMIN_TOKENS;
-const slate = (step: string) => WEB_VARS[`--slate-${step}`];
+const webVars = WEB_VARS as Record<string, string>;
+
+function withAlphaColors<T>(colors: T): T {
+  if (typeof colors === "string") {
+    const variable = /^var\((--[\w-]+)\)$/.exec(colors)?.[1];
+    if (!variable || !webVars[`${variable}-rgb`]) return colors as T;
+    const alpha = webVars[`${variable}-alpha`];
+    const expression =
+      alpha && alpha !== "1"
+        ? `rgb(var(${variable}-rgb) / calc(var(${variable}-alpha) * <alpha-value>))`
+        : `rgb(var(${variable}-rgb) / <alpha-value>)`;
+    return expression as T;
+  }
+  if (colors && typeof colors === "object") {
+    return Object.fromEntries(
+      Object.entries(colors).map(([key, value]) => [key, withAlphaColors(value)]),
+    ) as T;
+  }
+  return colors;
+}
 
 const config: Config = {
   content: [
@@ -29,39 +44,107 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      colors: {
+      colors: withAlphaColors({
         // Strongest text on light surfaces.
-        ink: t.ink,
+        ink: {
+          DEFAULT: "var(--admin-ink)",
+          inverse: "var(--fg-inverse)",
+        },
 
         // Canonical AIVO tokens. Use these in new code.
         aivo: {
-          primary: t.chart["1"],
-          "primary-light": WEB_VARS["--brand-400"],
-          "primary-dark": WEB_VARS["--brand-800"],
+          primary: "var(--brand-600)",
+          "primary-light": "var(--brand-400)",
+          "primary-dark": "var(--brand-800)",
+          ink: "var(--ink)",
+          "ink-inverse": "var(--fg-inverse)",
           secondary: t.role.devops,
           accent: t.status.warning,
           success: t.status.success,
           warning: t.status.warning,
           error: t.status.danger,
           info: t.status.info,
-          surface: t.plane["50"],
-          "surface-hover": t.plane["100"],
+          surface: "var(--admin-workspace-surface)",
+          "surface-hover": "var(--admin-workspace-surface-strong)",
         },
 
-        // Control-plane neutrals. 50–400 are the token scale; 500/600 stay
-        // mapped to the primary and 700–900 to the dark neutrals so the
-        // deployed class names keep their meaning.
+        // Runtime workspace neutrals and primary ramp.
         plane: {
-          50: t.plane["50"],
-          100: t.plane["100"],
-          200: t.plane["200"],
-          300: t.plane["300"],
-          400: t.plane["400"],
-          500: t.chart["1"],
-          600: t.chart["1"],
-          700: t.body,
-          800: slate("800"),
-          900: t.ink,
+          50: "var(--admin-plane-50)",
+          100: "var(--admin-plane-100)",
+          200: "var(--admin-plane-200)",
+          300: "var(--admin-plane-300)",
+          400: "var(--admin-plane-400)",
+          500: "var(--brand-600)",
+          600: "var(--brand-600)",
+          700: "var(--admin-body)",
+          800: "var(--slate-800)",
+          900: "var(--admin-ink)",
+        },
+        slate: {
+          50: "var(--slate-50)",
+          100: "var(--slate-100)",
+          200: "var(--slate-200)",
+          300: "var(--slate-300)",
+          400: "var(--slate-400)",
+          500: "var(--slate-500)",
+          600: "var(--slate-600)",
+          700: "var(--slate-700)",
+          800: "var(--slate-800)",
+          900: "var(--slate-900)",
+          950: "var(--slate-900)",
+        },
+        gray: {
+          50: "var(--slate-50)",
+          100: "var(--slate-100)",
+          200: "var(--slate-200)",
+          300: "var(--slate-300)",
+          400: "var(--slate-400)",
+          500: "var(--slate-500)",
+          600: "var(--slate-600)",
+          700: "var(--slate-700)",
+          800: "var(--slate-800)",
+          900: "var(--slate-900)",
+          950: "var(--slate-900)",
+        },
+        violet: {
+          50: "var(--brand-50)",
+          100: "var(--brand-100)",
+          200: "var(--brand-200)",
+          300: "var(--brand-300)",
+          400: "var(--brand-400)",
+          500: "var(--brand-500)",
+          600: "var(--brand-600)",
+          700: "var(--brand-700)",
+          800: "var(--brand-800)",
+          900: "var(--brand-900)",
+          950: "var(--brand-900)",
+        },
+        purple: {
+          50: "var(--brand-50)",
+          100: "var(--brand-100)",
+          200: "var(--brand-200)",
+          300: "var(--brand-300)",
+          400: "var(--brand-400)",
+          500: "var(--brand-500)",
+          600: "var(--brand-600)",
+          700: "var(--brand-700)",
+          800: "var(--brand-800)",
+          900: "var(--brand-900)",
+          950: "var(--brand-900)",
+        },
+        indigo: {
+          50: "var(--brand-50)",
+          100: "var(--brand-100)",
+          200: "var(--brand-200)",
+          300: "var(--brand-300)",
+          400: "var(--brand-400)",
+          500: "var(--brand-500)",
+          600: "var(--brand-600)",
+          700: "var(--brand-700)",
+          800: "var(--brand-800)",
+          900: "var(--brand-900)",
+          950: "var(--brand-900)",
         },
 
         // The internal-use band. Red on purpose and never rendered by the
@@ -88,21 +171,25 @@ const config: Config = {
         // Chart series + chrome.
         chart: t.chart,
 
-        // Workspace surfaces (admin.workspace): white canvas, lilac-gray
-        // panels, charcoal active pills, purple/magenta data series.
+        // Workspace surfaces (admin.workspace): warm neutrals, active pills,
+        // and unchanged semantic data series.
+        card: "var(--card)",
+        brand: {
+          wash: "var(--brand-wash)",
+        },
         ws: {
-          canvas: t.workspace.canvas,
-          surface: t.workspace.surface,
-          "surface-strong": t.workspace["surface-strong"],
-          border: t.workspace["surface-border"],
-          pill: t.workspace["pill-active"],
-          "pill-hover": t.workspace["pill-hover"],
+          canvas: "var(--admin-workspace-canvas)",
+          surface: "var(--admin-workspace-surface)",
+          "surface-strong": "var(--admin-workspace-surface-strong)",
+          border: "var(--admin-workspace-surface-border)",
+          pill: "var(--admin-workspace-pill-active)",
+          "pill-hover": "var(--admin-workspace-pill-hover)",
         },
         series: {
           1: t.workspace["series-primary"],
           2: t.workspace["series-secondary"],
         },
-      },
+      }),
       spacing: {
         "row-dense": t.row.dense,
         "row-comfortable": t.row.comfortable,
