@@ -40,3 +40,21 @@ test("keeps the cached theme when the response is invalid or the app unmounts", 
 
   assert.deepEqual(stored, []);
 });
+
+test("ignores null and unknown themes without replacing a cached classic theme", async () => {
+  const stored: string[] = [];
+
+  for (const theme of [null, "neon"] as const) {
+    await syncWorkspaceTheme({
+      activeTheme: "classic",
+      apiUrl: (path) => path,
+      fetcher: async () => ({ ok: true, json: async () => ({ version: 1, theme }) }),
+      storeTheme: async (value) => {
+        stored.push(value);
+      },
+      isMounted: () => true,
+    });
+  }
+
+  assert.deepEqual(stored, []);
+});

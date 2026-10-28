@@ -23,7 +23,8 @@ export async function syncWorkspaceTheme(options: WorkspaceThemeSyncOptions): Pr
       typeof payload !== "object" ||
       !("version" in payload) ||
       payload.version !== 1 ||
-      !("theme" in payload)
+      !("theme" in payload) ||
+      (payload.theme !== "warm" && payload.theme !== "classic")
     ) {
       return;
     }
