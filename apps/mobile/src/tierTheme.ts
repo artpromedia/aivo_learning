@@ -68,6 +68,7 @@ const WARM_TIERS: Record<TierId, TierTheme> = Object.fromEntries(
         surface: source.colors.surfaceAlt,
         card: source.colors.surface,
         cardBorder: source.mobile.border,
+        radius: source.radius.md,
         textMuted: source.colors.textSoft,
         accent: classic.accent === "#7C3AED" ? source.colors.primary : classic.accent,
       },

@@ -6,6 +6,8 @@ import { StatusBar } from "expo-status-bar";
 import { useFonts } from "expo-font";
 import { Fredoka_600SemiBold, Fredoka_700Bold } from "@expo-google-fonts/fredoka";
 import { Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold } from "@expo-google-fonts/quicksand";
+import { Manrope_500Medium, Manrope_600SemiBold } from "@expo-google-fonts/manrope";
+import { DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold } from "@expo-google-fonts/dm-sans";
 // Nunito is the ADULT body face (parent/teacher/therapist/caregiver interface
 // copy, tables, forms) per the type decision record; the learner keeps
 // Quicksand and both share Fredoka display.
@@ -969,6 +971,8 @@ export default function App() {
   const [loaded] = useFonts({
     Fredoka_600SemiBold, Fredoka_700Bold,
     Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold,
+    Manrope_500Medium, Manrope_600SemiBold,
+    DMSans_400Regular, DMSans_500Medium, DMSans_600SemiBold, DMSans_700Bold,
     Nunito_400Regular, Nunito_500Medium, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold,
   });
   if (!loaded) return null;

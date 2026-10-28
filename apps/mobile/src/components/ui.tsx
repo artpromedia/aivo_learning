@@ -1,12 +1,12 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet, type ViewStyle } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT, RADIUS, shadow, shadowPurple, avatarBg, tagStyle, isCountTag, ART } from "@mobile/theme";
+import { ACTIVE_WORKSPACE_THEME, C, FONT, GRADIENT, RADIUS, radiusAction, radiusCard, shadow, shadowPurple, avatarBg, tagStyle, isCountTag, ART } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 
 /** White rounded card with the soft purple-tinted shadow + hairline border. */
 export function Card({ children, style, testID }: { children: React.ReactNode; style?: ViewStyle | ViewStyle[]; testID?: string }) {
-  return <View style={[s.card, style as ViewStyle]} testID={testID}>{children}</View>;
+  return <View style={[s.card, { borderRadius: radiusCard }, style as ViewStyle]} testID={testID}>{children}</View>;
 }
 
 /** Initials avatar chip. */
@@ -37,14 +37,14 @@ const TONE: Record<string, { bg: string; color: string }> = {
 export function Tag({ label, tone }: { label: string; tone?: "ok" | "warn" | "info" | "neutral" }) {
   if (isCountTag(label)) {
     return (
-      <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: C.pink, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" }}>
+      <View style={{ minWidth: 20, height: 20, borderRadius: ACTIVE_WORKSPACE_THEME === "warm" ? RADIUS.chip : 10, backgroundColor: C.pink, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" }}>
         <Text style={{ color: C.white, fontWeight: "800", fontSize: 11 }}>{label}</Text>
       </View>
     );
   }
   const t = tone ? TONE[tone] : tagStyle(label);
   return (
-    <View style={{ backgroundColor: t.bg, borderRadius: RADIUS.pill, paddingHorizontal: 9, paddingVertical: 3 }}>
+    <View style={{ backgroundColor: t.bg, borderRadius: ACTIVE_WORKSPACE_THEME === "warm" ? RADIUS.chip : RADIUS.pill, paddingHorizontal: 9, paddingVertical: 3 }}>
       <Text style={{ color: t.color, fontWeight: "800", fontSize: 10.5 }} numberOfLines={1}>{label}</Text>
     </View>
   );
@@ -53,11 +53,18 @@ export function Tag({ label, tone }: { label: string; tone?: "ok" | "warn" | "in
 /** Primary gradient CTA. `large` matches the learner-home "Start my next thing" button. */
 export function GradientButton({ label, onPress, icon, large, style, testID }: { label: string; onPress?: () => void; icon?: string; large?: boolean; style?: ViewStyle; testID?: string }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" testID={testID} style={({ pressed }) => [{ borderRadius: large ? RADIUS.xl : RADIUS.lg, overflow: "hidden" }, shadowPurple(large ? 14 : 11), pressed && { opacity: 0.92 }, style]}>
-      <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.grad, large && { padding: 18 }]}>
-        {icon ? <Icon name={icon} size={large ? 20 : 18} color="#fff" /> : null}
-        <Text style={[s.gradText, large && { fontSize: 19 }]}>{label}</Text>
-      </LinearGradient>
+    <Pressable onPress={onPress} accessibilityRole="button" testID={testID} style={({ pressed }) => [{ borderRadius: radiusAction, overflow: "hidden" }, ACTIVE_WORKSPACE_THEME === "classic" && shadowPurple(large ? 14 : 11), pressed && { opacity: 0.92 }, style]}>
+      {ACTIVE_WORKSPACE_THEME === "warm" ? (
+        <View style={[s.grad, { backgroundColor: C.actionBg }, large && { padding: 18 }]}>
+          {icon ? <Icon name={icon} size={large ? 20 : 18} color={C.actionFg} /> : null}
+          <Text style={[s.gradText, { color: C.actionFg }, large && { fontSize: 19 }]}>{label}</Text>
+        </View>
+      ) : (
+        <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.grad, large && { padding: 18 }]}>
+          {icon ? <Icon name={icon} size={large ? 20 : 18} color={C.actionFg} /> : null}
+          <Text style={[s.gradText, large && { fontSize: 19 }]}>{label}</Text>
+        </LinearGradient>
+      )}
     </Pressable>
   );
 }
@@ -86,7 +93,7 @@ export function ProgressDots({ filled, total = 4 }: { filled: number; total?: nu
 /** Small soft pill (read-aloud / hear-again chips). */
 export function Pill({ label, color = C.primary, bg = C.primaryWash2 }: { label: string; color?: string; bg?: string }) {
   return (
-    <View style={{ backgroundColor: bg, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 6 }}>
+    <View style={{ backgroundColor: bg, borderRadius: ACTIVE_WORKSPACE_THEME === "warm" ? RADIUS.chip : RADIUS.pill, paddingHorizontal: 11, paddingVertical: 6 }}>
       <Text style={{ fontSize: 12, fontWeight: "700", color }}>{label}</Text>
     </View>
   );
@@ -99,6 +106,6 @@ export const HeadingText = ({ children, style }: { children: React.ReactNode; st
 const s = StyleSheet.create({
   card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.xl, padding: 18, ...shadow(4) },
   grad: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, padding: 16 },
-  gradText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+  gradText: { color: C.actionFg, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
   outline: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.md, padding: 14 },
 });

@@ -81,7 +81,7 @@ export const JOURNEY = T.journey;
  * `adult*` is the Nunito set adult roles (parent/teacher/therapist/caregiver)
  * use for interface copy, tables and forms — the learner keeps Quicksand.
  */
-export const FONT = T.font;
+export const FONT = ACTIVE_WORKSPACE_THEME === "warm" ? T.fontWarm : T.font;
 
 /** Body/nav type minimums — nav labels are never rendered below 11sp. */
 export const TYPE_MIN = T.type;
@@ -89,7 +89,9 @@ export const TYPE_MIN = T.type;
 /** Minimum touch targets (48dp native; learner tabs get 56dp). */
 export const TARGET = T.target;
 
-export const RADIUS = T.radius;
+export const RADIUS = ACTIVE_WORKSPACE_THEME === "warm" ? T.radiusWarm : T.radius;
+export const radiusAction = RADIUS.action;
+export const radiusCard = ACTIVE_WORKSPACE_THEME === "warm" ? RADIUS.card : RADIUS.xl;
 export const SPACE = T.space;
 
 export const shadow = (elev = 6) => ({

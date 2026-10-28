@@ -25,7 +25,12 @@ describe("mobile workspace theme module-load selection", () => {
     expect(theme.C).toEqual(NATIVE_TOKENS.colorWarm);
     expect(theme.WORKSPACE).toEqual(NATIVE_TOKENS.workspaceWarm);
     expect(theme.GRADIENT).toEqual(NATIVE_TOKENS.gradientWarm.brand);
+    expect(theme.FONT).toEqual(NATIVE_TOKENS.fontWarm);
+    expect(theme.RADIUS).toEqual(NATIVE_TOKENS.radiusWarm);
+    expect(theme.radiusAction).toBe(6);
+    expect(theme.radiusCard).toBe(8);
     expect(tierTheme.TIERS.early.bg).toBe("#FFFEFA");
+    expect(tierTheme.TIERS.early.radius).toBe(10);
     expect(tierTheme.TIERS.high.accent).toBe("#7949C4");
     expect(tierTheme.TIERS.middle.bg).toBe("#1F1535");
     expect(tierTheme.TIERS.middle.accent).toBe("#FFB700");
@@ -37,6 +42,10 @@ describe("mobile workspace theme module-load selection", () => {
     expect(theme.C).toEqual(NATIVE_TOKENS.color);
     expect(theme.WORKSPACE).toEqual(NATIVE_TOKENS.workspace);
     expect(theme.GRADIENT).toEqual(NATIVE_TOKENS.gradient.brand);
+    expect(theme.FONT).toEqual(NATIVE_TOKENS.font);
+    expect(theme.RADIUS).toEqual(NATIVE_TOKENS.radius);
+    expect(theme.radiusAction).toBe(9999);
+    expect(theme.radiusCard).toBe(18);
     expect(tierTheme.TIERS.early.bg).toBe("#FFFAEF");
     expect(tierTheme.TIERS.high.accent).toBe("#7C3AED");
   });
