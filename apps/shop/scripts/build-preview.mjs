@@ -1,0 +1,12 @@
+import {cpSync,mkdirSync,rmSync,symlinkSync,existsSync} from 'node:fs';
+import path from 'node:path';
+import {spawnSync} from 'node:child_process';
+const root=process.cwd(),stage=path.join(root,'.preview-source');
+rmSync(stage,{recursive:true,force:true});mkdirSync(stage,{recursive:true});
+for(const name of ['src','public','package.json','next.config.mjs','tsconfig.json','next-env.d.ts'])cpSync(path.join(root,name),path.join(stage,name),{recursive:true});
+rmSync(path.join(stage,'src/app/api'),{recursive:true,force:true});
+symlinkSync(path.join(root,'node_modules'),path.join(stage,'node_modules'),'dir');
+const result=spawnSync(process.execPath,[path.join(root,'node_modules/next/dist/bin/next'),'build'],{cwd:stage,env:{...process.env,AIVO_STATIC_PREVIEW:'1',NEXT_TELEMETRY_DISABLED:'1'},stdio:'inherit'});
+if(result.status!==0)process.exit(result.status||1);
+rmSync(path.join(root,'out'),{recursive:true,force:true});cpSync(path.join(stage,'out'),path.join(root,'out'),{recursive:true});
+console.log('Static review build created in out/. Server checkout routes remain in the production source.');

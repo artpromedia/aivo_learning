@@ -2,7 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { NAV, FOOTER_EXTRA, FOOTER_LEGAL } from "./nav/nav-model";
+import { NAV, FOOTER_EXTRA, FOOTER_LEGAL, SHOP_URL } from "./nav/nav-model";
 import { ReopenConsentButton } from "./ConsentBanner";
 import { appHostUrl } from "@/lib/marketing-links";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
@@ -87,6 +87,14 @@ export async function SiteFooter() {
                 className="inline-flex min-h-11 min-w-11 items-center font-body text-[13px] text-muted transition hover:text-primary"
               >
                 {t("items.helpCenter")}
+              </a>
+            </li>
+            <li>
+              <a
+                href={SHOP_URL}
+                className="inline-flex min-h-11 min-w-11 items-center font-body text-[13px] text-muted transition hover:text-primary"
+              >
+                {t("items.shop")}
               </a>
             </li>
           </ul>

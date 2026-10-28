@@ -6,7 +6,7 @@ import { NotYetMeasured, SyntheticBadge } from "../primitives/StatusChip";
 import { CloudCoach, CoachBubble, Eyebrow, JourneyRail, ProductFrame } from "../primitives/Editorial";
 
 /**
- * Band 3 of 7 — ONE labeled example (D01 §1 "Homepage").
+ * Band 3 of 8 — ONE labeled example (D01 §1 "Homepage").
  *
  * A labeled synthetic walkthrough told as one journey: assessment question →
  * learner-profile insight → why the lesson adapts → a help moment in the

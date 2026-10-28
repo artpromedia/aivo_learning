@@ -8490,6 +8490,7 @@
         "contact": "Contato",
         "logIn": "Entrar",
         "helpCenter": "Central de Ajuda",
+        "shop": "Loja",
         "privacy": "Privacidade",
         "terms": "Termos",
         "coppa": "Aviso COPPA",
@@ -12516,6 +12517,14 @@
         },
         "implementationCta": "O que envolve uma implementação escolar",
         "homeschoolCta": "Aivo para famílias de ensino doméstico"
+      },
+      "shop": {
+        "eyebrow": "Loja AIVO",
+        "title": "Conheça o AIVO Pad",
+        "body": "Conheça um tablet educativo e acessórios pensados para a aprendizagem guiada e adaptativa da AIVO. A loja está se preparando para o lançamento; os pedidos ainda não estão abertos.",
+        "visitShop": "Visite a Loja AIVO",
+        "learnPad": "Saiba mais sobre o AIVO Pad",
+        "imageAlt": "AIVO Pad em três cores"
       }
     },
     "gtm": {

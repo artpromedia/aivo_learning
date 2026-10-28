@@ -9,7 +9,7 @@ import { CloudCoach, CoachBubble, Eyebrow, LilacWash, ProductFrame } from "../pr
 import { appHostUrl } from "@/lib/marketing-links";
 
 /**
- * Band 1 of 7 — hero (D01 §1 "Homepage").
+ * Band 1 of 8 — hero (D01 §1 "Homepage").
  *
  * Fixed by the GTM plan, not by taste:
  *  - the eyebrow states the CATEGORY (neurodiverse-first adaptive learning and

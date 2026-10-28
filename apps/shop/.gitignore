@@ -1,0 +1,9 @@
+node_modules/
+.next/
+out/
+.preview-source/
+.env*
+!.env.example
+*.tsbuildinfo
+.sites-runtime/
+.next-dev/

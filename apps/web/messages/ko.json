@@ -8490,6 +8490,7 @@
         "contact": "문의하기",
         "logIn": "로그인",
         "helpCenter": "고객 지원 센터",
+        "shop": "쇼핑몰",
         "privacy": "개인정보처리방침",
         "terms": "이용약관",
         "coppa": "COPPA 고지",
@@ -12516,6 +12517,14 @@
         },
         "implementationCta": "학교 도입에는 무엇이 필요한가",
         "homeschoolCta": "홈스쿨 가정을 위한 Aivo"
+      },
+      "shop": {
+        "eyebrow": "AIVO 스토어",
+        "title": "AIVO Pad를 만나보세요",
+        "body": "AIVO의 안내형 맞춤 학습을 위해 설계된 학습용 태블릿과 액세서리를 만나보세요. 스토어는 출시를 준비 중이며 아직 주문할 수 없습니다.",
+        "visitShop": "AIVO 스토어 방문하기",
+        "learnPad": "AIVO Pad 알아보기",
+        "imageAlt": "세 가지 색상의 AIVO Pad"
       }
     },
     "gtm": {

@@ -8490,6 +8490,7 @@
         "contact": "Kontakt",
         "logIn": "Anmelden",
         "helpCenter": "Hilfezentrum",
+        "shop": "Laden",
         "privacy": "Datenschutz",
         "terms": "Nutzungsbedingungen",
         "coppa": "COPPA-Hinweis",
@@ -12516,6 +12517,14 @@
         },
         "implementationCta": "Was eine Einführung an Schulen umfasst",
         "homeschoolCta": "Aivo für Homeschool-Familien"
+      },
+      "shop": {
+        "eyebrow": "AIVO-Shop",
+        "title": "Lerne das AIVO Pad kennen",
+        "body": "Entdecke ein Lerntablet und Zubehör für das angeleitete, adaptive Lernen mit AIVO. Der Shop bereitet den Start vor; Bestellungen sind noch nicht möglich.",
+        "visitShop": "Zum AIVO-Shop",
+        "learnPad": "Mehr über das AIVO Pad erfahren",
+        "imageAlt": "AIVO Pad in drei Farbvarianten"
       }
     },
     "gtm": {
