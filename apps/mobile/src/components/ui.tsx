@@ -13,7 +13,7 @@ export function Card({ children, style, testID }: { children: React.ReactNode; s
 export function Avatar({ text, bg, size = 36, radius }: { text: string; bg?: string; size?: number; radius?: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: radius ?? size * 0.28, backgroundColor: bg || avatarBg(text), alignItems: "center", justifyContent: "center" }}>
-      <Text style={{ color: "#fff", fontWeight: "800", fontSize: Math.round(size * 0.34) }}>{text}</Text>
+      <Text style={{ color: C.white, fontWeight: "800", fontSize: Math.round(size * 0.34) }}>{text}</Text>
     </View>
   );
 }
@@ -38,7 +38,7 @@ export function Tag({ label, tone }: { label: string; tone?: "ok" | "warn" | "in
   if (isCountTag(label)) {
     return (
       <View style={{ minWidth: 20, height: 20, borderRadius: 10, backgroundColor: C.pink, paddingHorizontal: 6, alignItems: "center", justifyContent: "center" }}>
-        <Text style={{ color: "#fff", fontWeight: "800", fontSize: 11 }}>{label}</Text>
+        <Text style={{ color: C.white, fontWeight: "800", fontSize: 11 }}>{label}</Text>
       </View>
     );
   }
@@ -63,9 +63,9 @@ export function GradientButton({ label, onPress, icon, large, style, testID }: {
 }
 
 /** Soft secondary button (outline or tinted fill). */
-export function OutlineButton({ label, onPress, icon, tint = C.primary, bg = "#fff", style, testID }: { label: string; onPress?: () => void; icon?: string; tint?: string; bg?: string; style?: ViewStyle; testID?: string }) {
+export function OutlineButton({ label, onPress, icon, tint = C.primary, bg = C.card, style, testID }: { label: string; onPress?: () => void; icon?: string; tint?: string; bg?: string; style?: ViewStyle; testID?: string }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" testID={testID} style={({ pressed }) => [s.outline, { backgroundColor: bg, borderColor: bg === "#fff" ? C.borderSoft : bg }, pressed && { opacity: 0.9 }, style]}>
+    <Pressable onPress={onPress} accessibilityRole="button" testID={testID} style={({ pressed }) => [s.outline, { backgroundColor: bg, borderColor: bg === C.card ? C.borderSoft : bg }, pressed && { opacity: 0.9 }, style]}>
       {icon ? <Text style={{ fontSize: 15 }}>{icon}</Text> : null}
       <Text style={{ color: tint, fontWeight: "700", fontSize: 14 }}>{label}</Text>
     </Pressable>
@@ -99,6 +99,6 @@ export const HeadingText = ({ children, style }: { children: React.ReactNode; st
 const s = StyleSheet.create({
   card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.xl, padding: 18, ...shadow(4) },
   grad: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, padding: 16 },
-  gradText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+  gradText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
   outline: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.md, padding: 14 },
 });

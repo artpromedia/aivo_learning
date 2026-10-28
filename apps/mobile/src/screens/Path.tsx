@@ -56,7 +56,7 @@ const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink },
   muted: { fontSize: 13, fontWeight: "600", color: C.muted },
   node: { minHeight: 44, borderRadius: 16, borderWidth: 1, borderColor: C.borderSoft, paddingHorizontal: 16, paddingVertical: 10, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  current: { borderWidth: 2, borderColor: C.primary, backgroundColor: "#fff" },
+  current: { borderWidth: 2, borderColor: C.primary, backgroundColor: C.card },
   nodeLabel: { fontSize: 14.5, fontWeight: "800", color: C.ink },
   back: { minHeight: 44, justifyContent: "center" },
 });

@@ -103,7 +103,7 @@ export function PlanStoreCard({
 }
 
 const s = StyleSheet.create({
-  plan: { backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, ...shadow(2) },
+  plan: { backgroundColor: C.card, borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, ...shadow(2) },
   planActive: { borderColor: C.primary, backgroundColor: C.primaryWash },
   planHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   planName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 17, color: C.ink },

@@ -485,7 +485,7 @@ const s = StyleSheet.create({
     alignItems: "center", justifyContent: "center", paddingHorizontal: 14, flexShrink: 1,
   },
   primaryBtnDisabled: { opacity: 0.5 },
-  primaryBtnText: { color: "#fff", fontFamily: FONT.adultBold, fontSize: 13.5 },
+  primaryBtnText: { color: C.white, fontFamily: FONT.adultBold, fontSize: 13.5 },
   ghostBtn: {
     borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, minHeight: TARGET.min,
     alignItems: "center", justifyContent: "center", paddingHorizontal: 14, flexShrink: 1,

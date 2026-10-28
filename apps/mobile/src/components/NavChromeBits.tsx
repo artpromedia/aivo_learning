@@ -104,7 +104,7 @@ const s = StyleSheet.create({
     alignItems: "center", justifyContent: "center", marginLeft: -10,
   },
   scrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.45)", alignItems: "center", justifyContent: "center", padding: 24 },
-  dialog: { width: "100%", maxWidth: 380, backgroundColor: "#fff", borderRadius: RADIUS.card, padding: 20 },
+  dialog: { width: "100%", maxWidth: 380, backgroundColor: C.card, borderRadius: RADIUS.card, padding: 20 },
   title: { fontFamily: FONT.adultBold, fontWeight: "800", fontSize: 17, color: C.ink, marginBottom: 6 },
   body: { fontFamily: FONT.adultRegular, fontSize: 14, lineHeight: 20, color: C.muted2, marginBottom: 18 },
   row: { flexDirection: "row", gap: 10, justifyContent: "flex-end" },

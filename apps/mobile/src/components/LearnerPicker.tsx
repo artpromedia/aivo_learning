@@ -268,7 +268,7 @@ function Notice({ title, body }: { title: string; body: string }) {
 
 const s = StyleSheet.create({
   row: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
-  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   chipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   chipText: { fontWeight: "800", fontSize: 12.5, color: C.muted },
   chipTextActive: { color: C.primary },

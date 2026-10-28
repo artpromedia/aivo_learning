@@ -402,7 +402,7 @@ export function Login() {
               {learners.map((l) => (
                 <Pressable key={l.id} onPress={() => { setSelectedLearner(l); setPinError(null); setView("pin"); }} testID={`auth-learner-profile-${l.id}`} accessibilityRole="button" accessibilityLabel={t("signInAs", { role: l.firstName })} style={s.profile}>
                   <View style={[s.profileAvatar, { backgroundColor: kidColor(l.firstName), alignItems: "center", justifyContent: "center" }]}>
-                    <Text style={{ color: "#fff", fontWeight: "800", fontSize: 26 }}>{initialsFor(l.firstName)}</Text>
+                    <Text style={{ color: C.white, fontWeight: "800", fontSize: 26 }}>{initialsFor(l.firstName)}</Text>
                   </View>
                   <Text style={s.profileName}>{l.firstName}</Text>
                 </Pressable>
@@ -447,13 +447,13 @@ const s = StyleSheet.create({
   persistenceNote: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
   persistenceNoteText: { fontSize: 12.5, color: C.warnInk, fontWeight: "700", lineHeight: 18 },
   scroll: { flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 32 },
-  card: { backgroundColor: "#fff", borderRadius: 30, padding: 22, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(14) },
+  card: { backgroundColor: C.card, borderRadius: 30, padding: 22, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(14) },
   logo: { height: 30, width: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },
   toggle: { flexDirection: "row", gap: 0, backgroundColor: C.slateBorderSoft, borderRadius: 15, padding: 6, marginBottom: 18 },
   seg: { height: 44, alignItems: "center", justifyContent: "center", borderRadius: 11 },
   segActive: { height: 44, alignItems: "center", justifyContent: "center", borderRadius: 11 },
   segText: { fontWeight: "800", fontSize: 15, color: C.slateMuted },
-  segActiveText: { fontWeight: "800", fontSize: 15, color: "#fff" },
+  segActiveText: { fontWeight: "800", fontSize: 15, color: C.white },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, color: C.slateInk, textAlign: "center" },
   subtitle: { fontSize: 14.5, color: C.slateMuted, textAlign: "center", marginTop: 4, marginBottom: 18 },
   fieldLabel: { fontWeight: "700", fontSize: 14, color: C.slateInk2, marginBottom: 8 },
@@ -463,14 +463,14 @@ const s = StyleSheet.create({
   roleChip: { width: 30, height: 30, borderRadius: 9, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
   roleChipActive: { width: 30, height: 30, borderRadius: 9, backgroundColor: "rgba(255,255,255,0.22)", alignItems: "center", justifyContent: "center" },
   roleLabel: { fontWeight: "800", fontSize: 14, color: C.slateInk2 },
-  roleLabelActive: { fontWeight: "800", fontSize: 14, color: "#fff" },
+  roleLabelActive: { fontWeight: "800", fontSize: 14, color: C.white },
   input: { borderWidth: 1, borderColor: C.slateBorderSoft, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 15, color: C.slateInk, fontWeight: "600" },
   helper: { fontSize: 12, color: C.slateMutedLight, marginTop: 6 },
   forgot: { color: C.primary, fontWeight: "800", fontSize: 14, marginTop: 10 },
   error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 54, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18 },
+  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18 },
   divider: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 16 },
   line: { flex: 1, height: 1, backgroundColor: C.slateBorder },
   or: { color: C.slateMutedLight, fontWeight: "700", fontSize: 13 },

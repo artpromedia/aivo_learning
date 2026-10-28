@@ -198,6 +198,6 @@ const s = StyleSheet.create({
     paddingVertical: 8,
     backgroundColor: C.warnInkBrown,
   },
-  retryGlyph: { color: "#fff", fontSize: 14, fontWeight: "800" },
-  retryText: { color: "#fff", fontSize: 13.5, fontWeight: "800", flexShrink: 1 },
+  retryGlyph: { color: C.white, fontSize: 14, fontWeight: "800" },
+  retryText: { color: C.white, fontSize: 13.5, fontWeight: "800", flexShrink: 1 },
 });

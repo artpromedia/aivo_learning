@@ -119,7 +119,7 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  cellActive: { borderColor: C.primary, backgroundColor: "#fff" },
+  cellActive: { borderColor: C.primary, backgroundColor: C.card },
   cellError: { borderColor: C.dangerInk },
   cellText: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
   hidden: { position: "absolute", width: 1, height: 1, opacity: 0 },

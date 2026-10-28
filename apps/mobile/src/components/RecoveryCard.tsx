@@ -163,7 +163,7 @@ const s = StyleSheet.create({
   detail: { fontSize: 12, color: C.muted, marginTop: 8, maxWidth: 300 },
   actions: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 10, marginTop: 16 },
   primaryBtn: { backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 18, minHeight: TARGET.min, alignItems: "center", justifyContent: "center" },
-  primaryText: { color: "#fff", fontWeight: "800", fontSize: 13.5 },
+  primaryText: { color: C.white, fontWeight: "800", fontSize: 13.5 },
   ghostBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 18, minHeight: TARGET.min, alignItems: "center", justifyContent: "center" },
   ghostText: { color: C.ink, fontWeight: "800", fontSize: 13.5 },
 });

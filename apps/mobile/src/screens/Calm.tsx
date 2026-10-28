@@ -959,14 +959,14 @@ const s = StyleSheet.create({
   footer: { marginTop: 22, borderWidth: 1, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 18, alignItems: "center", gap: 10 },
   footerLine: { fontSize: 15.5, fontWeight: "600", fontFamily: FONT.body, textAlign: "center" },
   returnBtn: { minHeight: 52, borderRadius: RADIUS.lg, paddingHorizontal: 30, alignItems: "center", justifyContent: "center" },
-  returnBtnText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5 },
+  returnBtnText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5 },
 });
 
 const p = StyleSheet.create({
   panel: { marginTop: 16, borderWidth: 1, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 18, alignItems: "center", ...shadow(2) },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, textAlign: "center" },
   body: { marginTop: 10, alignSelf: "stretch", alignItems: "center", gap: 8 },
-  doneBtn: { marginTop: 14, minHeight: 52, borderWidth: 2, borderRadius: RADIUS.lg, paddingHorizontal: 26, alignItems: "center", justifyContent: "center", backgroundColor: "#fff" },
+  doneBtn: { marginTop: 14, minHeight: 52, borderWidth: 2, borderRadius: RADIUS.lg, paddingHorizontal: 26, alignItems: "center", justifyContent: "center", backgroundColor: C.card },
   doneBtnText: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16 },
 });
 
@@ -977,7 +977,7 @@ const b = StyleSheet.create({
   glow: { width: 150, height: 150, borderRadius: 75 },
   line: { fontSize: 16, fontWeight: "600", fontFamily: FONT.body, textAlign: "center" },
   note: { fontSize: 13, fontWeight: "700", fontFamily: FONT.body, textAlign: "center" },
-  voiceBtn: { marginTop: 6, minHeight: 52, flexDirection: "row", gap: 8, borderWidth: 2, borderRadius: RADIUS.md, paddingHorizontal: 20, alignItems: "center", justifyContent: "center", backgroundColor: "#fff" },
+  voiceBtn: { marginTop: 6, minHeight: 52, flexDirection: "row", gap: 8, borderWidth: 2, borderRadius: RADIUS.md, paddingHorizontal: 20, alignItems: "center", justifyContent: "center", backgroundColor: C.card },
   voiceText: { fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
 });
 
@@ -988,7 +988,7 @@ const g = StyleSheet.create({
   stepTextActive: { fontWeight: "800", fontSize: 16 },
   srOnly: { position: "absolute", width: 1, height: 1, opacity: 0 },
   navRow: { flexDirection: "row", gap: 10, marginTop: 8 },
-  navBtn: { minHeight: 52, minWidth: 120, borderWidth: 2, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", paddingHorizontal: 18, backgroundColor: "#fff" },
+  navBtn: { minHeight: 52, minWidth: 120, borderWidth: 2, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", paddingHorizontal: 18, backgroundColor: C.card },
   navBtnDim: { opacity: 0.45 },
   navBtnText: { fontWeight: "800", fontSize: 15, fontFamily: FONT.body },
   soundRow: { flexDirection: "row", gap: 8, flexWrap: "wrap", justifyContent: "center" },

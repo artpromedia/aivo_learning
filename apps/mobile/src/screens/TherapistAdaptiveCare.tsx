@@ -187,6 +187,6 @@ const styles = StyleSheet.create({
   text: { color: C.ink, fontFamily: FONT.body },
   button: { minHeight: TARGET.min, borderRadius: RADIUS.md, paddingHorizontal: 16, justifyContent: "center", alignSelf: "flex-start", backgroundColor: C.primary },
   disabled: { opacity: 0.5 },
-  buttonText: { color: "#fff", fontFamily: FONT.body, fontWeight: "700" },
+  buttonText: { color: C.white, fontFamily: FONT.body, fontWeight: "700" },
   alert: { color: C.dangerInk, fontFamily: FONT.body, fontSize: 14 },
 });

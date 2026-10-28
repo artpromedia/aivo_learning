@@ -58,7 +58,7 @@ export function LearnerBaseline({ tablet }: { tablet?: boolean }) {
 const s = StyleSheet.create({
   padWrap: { maxWidth: 820, width: "100%", alignSelf: "center" },
   gate: {
-    backgroundColor: "#fff",
+    backgroundColor: C.card,
     borderWidth: 1,
     borderColor: C.border,
     borderRadius: RADIUS.lg,
@@ -77,5 +77,5 @@ const s = StyleSheet.create({
     minHeight: 48,
     justifyContent: "center",
   },
-  gateBtnText: { color: "#fff", fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
+  gateBtnText: { color: C.white, fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
 });

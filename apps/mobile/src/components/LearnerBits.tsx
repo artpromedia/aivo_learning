@@ -24,6 +24,6 @@ export function BackToHome({ label }: { label?: string }) {
 }
 
 const s = StyleSheet.create({
-  back: { alignSelf: "flex-start", backgroundColor: "#fff", borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 14 },
+  back: { alignSelf: "flex-start", backgroundColor: C.card, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 14 },
   text: { color: C.primary, fontWeight: "800", fontSize: 13.5 },
 });

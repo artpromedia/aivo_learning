@@ -187,7 +187,7 @@ const s = StyleSheet.create({
   actions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 },
   btn: { borderRadius: RADIUS.pill, paddingHorizontal: 16, paddingVertical: 8, minHeight: TARGET.min, justifyContent: "center" },
   btnPrimary: { backgroundColor: C.primary },
-  btnPrimaryText: { color: "#fff", fontFamily: FONT.adultBold, fontSize: 12 },
+  btnPrimaryText: { color: C.white, fontFamily: FONT.adultBold, fontSize: 12 },
   btnGhost: { borderWidth: 1, borderColor: C.border },
   btnGhostText: { color: C.ink, fontFamily: FONT.adultBold, fontSize: 12 },
   btnDanger: { borderWidth: 1, borderColor: C.dangerAccent },

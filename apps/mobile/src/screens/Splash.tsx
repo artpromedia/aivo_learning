@@ -55,7 +55,7 @@ const s = StyleSheet.create({
   center: { alignItems: "center" },
   logo: { width: 150, height: 44, resizeMode: "contain", marginBottom: 28 },
   cloud: { width: 150, height: 150, resizeMode: "contain", marginBottom: 22 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 19, color: "#fff", marginBottom: 20 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 19, color: C.white, marginBottom: 20 },
   dots: { flexDirection: "row", gap: 9 },
   dot: { width: 9, height: 9, borderRadius: 5, backgroundColor: C.primaryTintSoft },
 });

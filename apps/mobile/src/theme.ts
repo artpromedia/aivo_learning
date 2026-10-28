@@ -12,14 +12,24 @@
  * and it lands on both platforms at once.
  */
 import { useWindowDimensions } from "react-native";
+import * as SecureStore from "expo-secure-store";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import type { Role } from "@mobile/shared";
+import { parseWorkspaceTheme } from "./workspaceTheme";
 
 const T = NATIVE_TOKENS;
 
 /** Palette — learner (playful) surfaces first, then the adult slate set. */
-export const C = T.color;
-export const WORKSPACE = T.workspaceWarm;
+let activeTheme: "warm" | "classic" = "warm";
+try {
+  activeTheme = parseWorkspaceTheme(SecureStore.getItem("aivo.workspaceTheme"));
+} catch {
+  activeTheme = "warm";
+}
+
+export const ACTIVE_WORKSPACE_THEME = activeTheme;
+export const C = ACTIVE_WORKSPACE_THEME === "classic" ? T.color : T.colorWarm;
+export const WORKSPACE = ACTIVE_WORKSPACE_THEME === "classic" ? T.workspace : T.workspaceWarm;
 
 /**
  * Artwork palette.
@@ -30,7 +40,7 @@ export const WORKSPACE = T.workspaceWarm;
  * "successWash" would be a lie, and putting it next to the semantic roles
  * would invite someone to reach for it as one.
  */
-export const ART = T.illustration;
+export const ART = ACTIVE_WORKSPACE_THEME === "classic" ? T.illustration : T.illustrationWarm;
 
 /**
  * Personalized Lesson Explainer stage palette (ADR 0017, design §30):
@@ -40,9 +50,10 @@ export const ART = T.illustration;
 export const EXPLAINER = T.explainer;
 
 /** Brand gradients. */
-export const GRADIENT = T.gradient.brand;
-export const GRADIENT_CTA = T.gradient.cta;
-export const HERO_WASH = T.gradient.hero;
+const BRAND_GRADIENTS = ACTIVE_WORKSPACE_THEME === "classic" ? T.gradient : T.gradientWarm;
+export const GRADIENT = BRAND_GRADIENTS.brand;
+export const GRADIENT_CTA = BRAND_GRADIENTS.cta;
+export const HERO_WASH = BRAND_GRADIENTS.hero;
 export const HOMEWORK_WASH = T.gradient.homework;
 export const JOURNEY_WASH = T.gradient.journey;
 

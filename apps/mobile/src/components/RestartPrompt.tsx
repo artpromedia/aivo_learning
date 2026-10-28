@@ -215,7 +215,7 @@ const s = StyleSheet.create({
     padding: 24,
   },
   card: {
-    backgroundColor: "#fff",
+    backgroundColor: C.card,
     borderRadius: RADIUS.lg,
     padding: 20,
     width: "100%",
@@ -244,7 +244,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 18,
   },
   busy: { opacity: 0.7 },
-  primaryText: { color: "#fff", fontWeight: "800", fontSize: 14.5 },
+  primaryText: { color: C.white, fontWeight: "800", fontSize: 14.5 },
   secondary: {
     minHeight: TAP,
     borderRadius: RADIUS.pill,

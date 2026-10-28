@@ -127,7 +127,7 @@ const s = StyleSheet.create({
   rejectedTitle: { fontFamily: FONT.bodyBold, fontSize: 13, color: C.ink },
   rejectedBody: { fontFamily: FONT.body, fontSize: 12, color: C.ink, marginTop: 2 },
   keepBtn: { backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 8 },
-  keepText: { fontFamily: FONT.bodyBold, fontSize: 12, color: "#fff" },
+  keepText: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.white },
   discardBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 8 },
   discardText: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.ink },
   gate: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24 },

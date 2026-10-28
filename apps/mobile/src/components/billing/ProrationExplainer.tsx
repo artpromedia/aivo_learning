@@ -69,7 +69,7 @@ export function ProrationExplainer({
 }
 
 const s = StyleSheet.create({
-  card: { backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, marginTop: 14, ...shadow(2) },
+  card: { backgroundColor: C.card, borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, marginTop: 14, ...shadow(2) },
   title: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, color: C.ink },
   line: { fontSize: 13, color: C.ink2, fontWeight: "600", marginTop: 6, lineHeight: 19 },
 });

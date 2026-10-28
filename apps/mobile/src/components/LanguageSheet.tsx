@@ -389,7 +389,7 @@ const s = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(20,16,40,0.45)", justifyContent: "flex-end" },
   backdropTouch: { flex: 1 },
   sheet: {
-    backgroundColor: "#fff",
+    backgroundColor: C.card,
     borderTopStartRadius: 22,
     borderTopEndRadius: 22,
     paddingHorizontal: 18,
@@ -443,7 +443,7 @@ const s = StyleSheet.create({
     gap: 6,
     borderWidth: 1,
     borderColor: C.border,
-    backgroundColor: "#fff",
+    backgroundColor: C.card,
     borderRadius: 999,
     paddingStart: 12,
     paddingEnd: 12,

@@ -98,7 +98,7 @@ export function PreviewScreen(p: {
                     justifyContent: "center",
                   }}
                 >
-                  {done ? <Text style={{ color: "#fff", fontSize: 12, fontWeight: "800" }}>✓</Text> : null}
+                  {done ? <Text style={{ color: C.white, fontSize: 12, fontWeight: "800" }}>✓</Text> : null}
                 </View>
                 <Text style={{ fontSize: 13, fontWeight: "700", color: done ? C.ink : active ? C.ink2 : C.slateMutedLight }}>
                   {label}
@@ -142,7 +142,7 @@ export function PreviewScreen(p: {
           <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: C.infoAccent }} />
           <Text style={{ fontSize: 10.5, fontWeight: "800", color: C.onDarkText, letterSpacing: 0.5 }}>{t("chip", { name: p.learnerName }).toUpperCase()}</Text>
         </View>
-        <Text accessibilityRole="header" style={{ fontFamily: FONT.heading, fontWeight: "600", fontSize: 24, color: "#fff", marginTop: 10 }}>
+        <Text accessibilityRole="header" style={{ fontFamily: FONT.heading, fontWeight: "600", fontSize: 24, color: C.white, marginTop: 10 }}>
           {t("title", { name: p.learnerName })}
         </Text>
         <Text style={{ fontSize: 12.5, color: C.onDarkTextSoft, fontWeight: "600", lineHeight: 19, marginTop: 6 }}>

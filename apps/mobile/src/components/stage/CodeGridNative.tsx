@@ -366,7 +366,7 @@ const c = StyleSheet.create({
   controlsRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 7 },
   dirBtn: { width: 46, height: 46, borderRadius: 11, borderWidth: 2, borderColor: "rgba(255,255,255,.3)", backgroundColor: "rgba(255,255,255,.12)", alignItems: "center", justifyContent: "center" },
   goBtn: { height: 46, paddingHorizontal: 22, borderRadius: 999, alignItems: "center", justifyContent: "center" },
-  goBtnText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  goBtnText: { color: C.white, fontWeight: "800", fontSize: 15 },
   hintBtn: { height: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: "rgba(255,255,255,.9)", alignItems: "center", justifyContent: "center" },
   hintBtnText: { fontWeight: "800", fontSize: 12.5 },
 });

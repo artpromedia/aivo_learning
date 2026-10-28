@@ -103,7 +103,7 @@ export function LearnerIntroScreen(p: {
               pressed && { transform: [{ scale: 0.98 }] }, // learner press feedback per DS
             ]}
           >
-            <Text style={{ color: "#fff", fontFamily: FONT.heading, fontWeight: "600", fontSize: 21 }}>{t("introGo")}</Text>
+            <Text style={{ color: C.white, fontFamily: FONT.heading, fontWeight: "600", fontSize: 21 }}>{t("introGo")}</Text>
           </Pressable>
           <Pressable
             onPress={p.onNotNow}
@@ -146,7 +146,7 @@ export function AdultGateScreen(p: {
   React.useEffect(() => () => cancel(), []);
   return (
     <View style={{ flex: 1, backgroundColor: C.slateInkDeep, alignItems: "center", justifyContent: "center", padding: 32 }} testID="act-gate-screen">
-      <Text accessibilityRole="header" style={{ fontFamily: FONT.heading, fontWeight: "600", fontSize: 20, color: "#fff" }}>
+      <Text accessibilityRole="header" style={{ fontFamily: FONT.heading, fontWeight: "600", fontSize: 20, color: C.white }}>
         {t("gateTitle")}
       </Text>
       <Text style={{ fontSize: 12.5, color: C.onDarkTextSoft, fontWeight: "600", marginTop: 5 }}>{t("gateSub")}</Text>
@@ -168,7 +168,7 @@ export function AdultGateScreen(p: {
           marginTop: 20,
         }}
       >
-        <Text style={{ color: "#fff", fontSize: 26 }}>🔒</Text>
+        <Text style={{ color: C.white, fontSize: 26 }}>🔒</Text>
       </Pressable>
       <Pressable
         onPress={() => {

@@ -76,7 +76,7 @@ function Rail({ position, bound }: { position: number; bound: number }) {
     <View style={s.rail} accessibilityElementsHidden>
       {Array.from({ length: bound }, (_, i) => (
         <View key={i} style={[s.railDot, i < position ? s.railOn : null]}>
-          <Text style={[s.railMark, i < position && { color: "#fff" }]}>{i < position ? "✓" : "–"}</Text>
+          <Text style={[s.railMark, i < position && { color: C.white }]}>{i < position ? "✓" : "–"}</Text>
         </View>
       ))}
     </View>
@@ -262,7 +262,7 @@ export function EntryCheck() {
             ) : (
               <>
                 <View testID="pulse-ring" style={[s.ring, beat >= current.leadInBeats && s.ringOn, reduceMotion && { transform: [] }]}>
-                  <Text style={[s.ringText, beat >= current.leadInBeats && { color: "#fff" }]}>{beat >= 0 ? beat + 1 : ""}</Text>
+                  <Text style={[s.ringText, beat >= current.leadInBeats && { color: C.white }]}>{beat >= 0 ? beat + 1 : ""}</Text>
                 </View>
                 <Text style={s.body}>{beat < current.leadInBeats ? t("entryCheck.task.timing.leadIn") : t("entryCheck.task.timing.tapNow")}</Text>
                 <Pressable testID="timing-tap" accessibilityRole="button" onPressIn={tap} style={s.bigTap}>
@@ -355,7 +355,7 @@ const s = StyleSheet.create({
   ringOn: { backgroundColor: C.primary },
   ringText: { fontFamily: FONT.bodyBold, fontSize: 20, color: C.muted },
   bigTap: { backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: 96, alignItems: "center", justifyContent: "center" },
-  bigTapText: { fontFamily: FONT.bodyBold, fontSize: 20, color: "#fff" },
+  bigTapText: { fontFamily: FONT.bodyBold, fontSize: 20, color: C.white },
   pulseRow: { flexDirection: "row", gap: 6 },
   pulseBar: { height: 10, borderRadius: 4, backgroundColor: C.primary },
   option: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, padding: 12, alignItems: "center", gap: 4 },
@@ -367,7 +367,7 @@ const s = StyleSheet.create({
   row: { flexDirection: "row", gap: 10 },
   btn: { backgroundColor: C.primary, borderRadius: RADIUS.md, paddingVertical: 12, paddingHorizontal: 18, alignItems: "center" },
   btnGhost: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: C.border },
-  btnText: { fontFamily: FONT.bodyBold, fontSize: 15, color: "#fff" },
+  btnText: { fontFamily: FONT.bodyBold, fontSize: 15, color: C.white },
   link: { fontFamily: FONT.body, fontSize: 13, color: C.primary, textDecorationLine: "underline" },
   note: { fontFamily: FONT.body, fontSize: 12, color: C.muted },
 });

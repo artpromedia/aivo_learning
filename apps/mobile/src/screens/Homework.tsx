@@ -844,10 +844,10 @@ const s = StyleSheet.create({
   headRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.warmInk },
   promise: { fontSize: 13, fontWeight: "700", color: C.teal, marginTop: 2, fontFamily: FONT.body },
-  starPill: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: "#FFFFFF", borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 5 },
+  starPill: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 5 },
   starPillText: { fontWeight: "800", fontSize: 14, color: C.warmInk, fontFamily: FONT.body },
 
-  card: { backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: C.warmCardBorder },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.warmCardBorder },
   cardTitle: { fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk },
   cardBody: { fontSize: 13.5, fontWeight: "600", lineHeight: 20, color: C.warmInkSoft, marginTop: 4, fontFamily: FONT.body },
   centerCard: { alignItems: "center", gap: 10, padding: 22, marginTop: 16, ...shadow(3) },
@@ -856,24 +856,24 @@ const s = StyleSheet.create({
 
   captureTitle: { fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk, marginTop: 18 },
   optionsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 10 },
-  optionCard: { flexGrow: 1, flexBasis: "45%", minHeight: 104, borderWidth: 1.5, borderColor: C.warmCardBorder, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", gap: 4, padding: 12 },
+  optionCard: { flexGrow: 1, flexBasis: "45%", minHeight: 104, borderWidth: 1.5, borderColor: C.warmCardBorder, backgroundColor: C.card, alignItems: "center", justifyContent: "center", gap: 4, padding: 12 },
   optionLabel: { fontSize: 14, fontWeight: "800", color: C.warmInk, textAlign: "center", fontFamily: FONT.body },
   optionSub: { fontSize: 11.5, fontWeight: "600", color: C.warmInkSoft, textAlign: "center", fontFamily: FONT.body },
 
   orPick: { fontSize: 13.5, fontWeight: "600", color: C.warmInkSoft, marginTop: 16, fontFamily: FONT.body },
   chipsGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-  subjectChip: { flexGrow: 1, flexBasis: "45%", minHeight: 64, borderWidth: 1.5, borderColor: C.warmCardBorder, backgroundColor: "#FFFFFF", alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 10, paddingVertical: 8 },
+  subjectChip: { flexGrow: 1, flexBasis: "45%", minHeight: 64, borderWidth: 1.5, borderColor: C.warmCardBorder, backgroundColor: C.card, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 10, paddingVertical: 8 },
   subjectChipText: { fontSize: 14, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
 
   typedRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 12 },
-  typedInput: { flex: 1, borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: RADIUS.pill, backgroundColor: "#FFFFFF", paddingHorizontal: 16, minHeight: 48, fontSize: 15, color: C.warmInk, fontFamily: FONT.body },
+  typedInput: { flex: 1, borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: RADIUS.pill, backgroundColor: C.card, paddingHorizontal: 16, minHeight: 48, fontSize: 15, color: C.warmInk, fontFamily: FONT.body },
   typedSend: { width: 48, height: 48, borderRadius: RADIUS.pill, backgroundColor: C.teal, alignItems: "center", justifyContent: "center" },
-  typedSendText: { color: "#FFFFFF", fontSize: 18, fontWeight: "800" },
+  typedSendText: { color: C.white, fontSize: 18, fontWeight: "800" },
 
   detecting: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 14 },
   inlineError: { backgroundColor: C.warnWash, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 10, marginTop: 12, gap: 8 },
   inlineErrorText: { fontSize: 13, fontWeight: "700", color: C.warnInkDeep, fontFamily: FONT.body },
-  retryBtn: { alignSelf: "flex-start", borderWidth: 2, borderColor: C.sessionOfflineBorder, backgroundColor: "#FFFFFF", borderRadius: RADIUS.pill, paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },
+  retryBtn: { alignSelf: "flex-start", borderWidth: 2, borderColor: C.sessionOfflineBorder, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },
   retryBtnText: { fontSize: 13, fontWeight: "800", color: C.warnInkDeep, fontFamily: FONT.body },
 
   detectedCard: { padding: 16, marginTop: 16, gap: 10 },
@@ -896,21 +896,21 @@ const s = StyleSheet.create({
 
   continueSection: { marginTop: 16, backgroundColor: C.tealWash, borderWidth: 2, borderColor: C.successBorderTint, borderRadius: 18, padding: 13 },
   continueHead: { fontSize: 12.5, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", color: C.successInkDeep, fontFamily: FONT.body },
-  continueRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#FFFFFF", borderWidth: 1, borderColor: C.successBorderTint, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 9 },
+  continueRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.card, borderWidth: 1, borderColor: C.successBorderTint, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 9 },
   continueTitle: { fontSize: 14, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
   continueSub: { fontSize: 12, fontWeight: "700", color: C.successInkDeep, marginTop: 1, fontFamily: FONT.body },
   continueArrow: { fontSize: 17, color: C.successInkDeep, fontWeight: "800" },
 
   recentHead: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, marginBottom: 10, color: C.warmInk },
-  recentRow: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: "#FFFFFF", borderRadius: RADIUS.lg, padding: 12, ...shadow(2) },
+  recentRow: { flexDirection: "row", alignItems: "center", gap: 11, borderWidth: 1, borderColor: C.warmCardBorder, backgroundColor: C.card, borderRadius: RADIUS.lg, padding: 12, ...shadow(2) },
   recentTitle: { fontWeight: "800", fontSize: 14, color: C.warmInk, fontFamily: FONT.body },
   recentMeta: { fontSize: 12, marginTop: 1, color: C.warmInkSoft, fontFamily: FONT.body },
   recentStatus: { fontWeight: "800", fontSize: 11.5, fontFamily: FONT.body },
 
-  softBtn: { borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#FFFFFF", borderRadius: RADIUS.pill, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
+  softBtn: { borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 15, alignItems: "center", justifyContent: "center" },
   softBtnText: { fontSize: 13, fontWeight: "800", color: C.warmInkSoft, fontFamily: FONT.body },
   dim: { opacity: 0.55 },
   primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden" },
   primaryGrad: { flexDirection: "row", gap: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
-  primaryText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+  primaryText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
 });

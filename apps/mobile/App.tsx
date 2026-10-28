@@ -21,7 +21,8 @@ import { ClerkProvider } from "@clerk/expo";
 import { tokenCache as clerkTokenCache } from "@clerk/expo/token-cache";
 import { clerkEnabled, clerkPublishableKey, pushSignInLinkHint } from "@mobile/authProvider";
 import { ClerkSessionBridge } from "@mobile/components/ClerkBridge";
-import { C } from "@mobile/theme";
+import { ACTIVE_WORKSPACE_THEME, C } from "@mobile/theme";
+import { planThemeSync } from "@mobile/workspaceTheme";
 import { AppProvider, useApp } from "@mobile/AppContext";
 import { takePendingLink, takePendingInviteToken } from "@mobile/pendingLink";
 import { emitNavEvent } from "@mobile/navTelemetry";
@@ -863,7 +864,7 @@ function Shell() {
             accessibilityLiveRegion="polite"
             style={{ position: "absolute", inset: 0, backgroundColor: "rgba(15,23,42,0.45)", alignItems: "center", justifyContent: "center" }}
           >
-            <View style={{ backgroundColor: "#fff", borderRadius: 16, paddingHorizontal: 22, paddingVertical: 16 }}>
+            <View style={{ backgroundColor: C.card, borderRadius: 16, paddingHorizontal: 22, paddingVertical: 16 }}>
               <Text style={{ fontWeight: "800", fontSize: 14.5, color: C.slateInk }}>{tLogin("signingOut")}</Text>
             </View>
           </View>
@@ -951,6 +952,34 @@ function MaybeClerkProvider({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  React.useEffect(() => {
+    let mounted = true;
+    const syncWorkspaceTheme = async () => {
+      try {
+        const response = await fetch(apiUrl("/api/public/workspace-theme"));
+        if (!response.ok) return;
+        const payload: unknown = await response.json();
+        if (
+          !payload ||
+          typeof payload !== "object" ||
+          !("version" in payload) ||
+          payload.version !== 1 ||
+          !("theme" in payload)
+        ) {
+          return;
+        }
+        const { store } = planThemeSync(ACTIVE_WORKSPACE_THEME, payload.theme);
+        if (mounted && store) await SecureStore.setItemAsync("aivo.workspaceTheme", store);
+      } catch {
+        return;
+      }
+    };
+    void syncWorkspaceTheme();
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const [loaded] = useFonts({
     Fredoka_600SemiBold, Fredoka_700Bold,
     Quicksand_500Medium, Quicksand_600SemiBold, Quicksand_700Bold,
@@ -988,7 +1017,7 @@ export default function App() {
 }
 
 const s = StyleSheet.create({
-  adultBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingVertical: 12, backgroundColor: "#fff", borderBottomWidth: 1, borderBottomColor: C.slateBorder },
+  adultBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 18, paddingVertical: 12, backgroundColor: C.card, borderBottomWidth: 1, borderBottomColor: C.slateBorder },
   signout: { borderWidth: 1, borderColor: C.slateBorder, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 7 },
   signoutText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
   roleChip: { flexDirection: "row", alignItems: "center", gap: 5, borderWidth: 1, borderColor: C.primary, backgroundColor: C.primaryWash2, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },

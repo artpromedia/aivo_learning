@@ -534,7 +534,7 @@ function Thread({
                 session, not a held transcript (verifier round-8 F1). */}
             {withheld ? null : [...msgs, ...sent.filter((m) => !msgs.some((h) => h.id === m.id))].map((m) => (
               <View key={m.id} style={[s.bubble, m.mine ? s.mine : s.theirs]}>
-                <Text style={[s.bubbleText, m.mine && { color: "#fff" }]}>{m.body}</Text>
+                <Text style={[s.bubbleText, m.mine && { color: C.white }]}>{m.body}</Text>
               </View>
             ))}
             {cutoff && !withheld ? (
@@ -645,7 +645,7 @@ const s = StyleSheet.create({
   threadName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
   preview: { fontSize: 12.5, color: C.muted, marginTop: 2 },
   badge: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: C.primary, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
-  badgeText: { color: "#fff", fontWeight: "800", fontSize: 12 },
+  badgeText: { color: C.white, fontWeight: "800", fontSize: 12 },
   back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 10 },
   backText: { fontWeight: "800", fontSize: 14, color: C.muted },
   bubble: { maxWidth: "84%", borderRadius: RADIUS.lg, paddingHorizontal: 13, paddingVertical: 9 },
@@ -676,7 +676,7 @@ const s = StyleSheet.create({
   // minHeight 44: the composer is a ≥44 pt hit target (D01 a11y principles).
   input: { flex: 1, minHeight: 44, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.lg, paddingHorizontal: 14, paddingTop: 11, paddingBottom: 11, fontSize: 14.5, color: C.ink, maxHeight: 120 },
   sendBtn: { backgroundColor: C.primary, borderRadius: RADIUS.lg, paddingHorizontal: 18, height: 44, alignItems: "center", justifyContent: "center" },
-  sendText: { color: "#fff", fontWeight: "800", fontSize: 14.5 },
+  sendText: { color: C.white, fontWeight: "800", fontSize: 14.5 },
   highlights: { borderWidth: 1, borderColor: C.successBorderStrong, backgroundColor: C.tealWash, borderRadius: RADIUS.lg, padding: 13, marginBottom: 12 },
   highlightsTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 13, color: C.teal, marginBottom: 8 },
   highlightsRow: { flexDirection: "row", alignItems: "center", gap: 8 },
