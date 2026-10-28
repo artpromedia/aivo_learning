@@ -12,7 +12,7 @@
   (`@aivo/aivo-intelligence-contracts`); console section
   `apps/platform-admin/src/app/platform/intel/evals/`.
 - **Evidence:** `docs/aivo-model-program/evidence/cc-22/`
-- **Status:** the estate is implemented and proven on synthetic fixtures.
+- **Initial CC-22 status (historical; see the signing update below):** the estate is implemented and proven on synthetic fixtures.
   **No public benchmark has been acquired** (no bulk download is permitted
   here — `BLOCKED_REAL_ENV`), **no benchmark has a decided
   `EVALUATION_ONLY` card** (human rights decision — `HOLD`), **no
@@ -22,6 +22,35 @@
   here — `BLOCKED_REAL_ENV`; tests use synthetic keys), and **no
   registry-bound scorecard exists yet** (`HOLD` — the binder exists and is
   proven, the campaign path has not produced one; see §6).
+
+### Evaluation signing update — 2026-10-28
+
+The operator explicitly authorized a new, evaluation-only
+`AIVO_EVALUATION_SUITE_KEY_V2` after the available V1 copies could not verify
+historical suite signatures. V2 is stored in Vault
+`secret/aivo-prod/model-plane`, in the repository's Actions secrets, and in a
+local backup outside Git (`~/.aivo/evaluation-keys.env`, mode `0600`).
+The Vault update preserved all previous entries and was verified by readback.
+Training-receipt keys and workload authentication tokens are different identities.
+
+Only the previously unsigned `edu-eval/2.0.1` teaching record was signed with V2.
+Its full ten-file evaluator binding matches the current code; the signed payload,
+probes, thresholds and version are unchanged. Historical V1-signed records and
+existing scorecards were not re-signed or treated as newly verified.
+
+On the authorized operator host, load the protected backup and verify:
+
+```bash
+source ~/.aivo/evaluation-keys.env
+python ml/scripts/eval_registry.py verify-suite ml/evals/registry/suites/edu-eval-2.0.1.json
+```
+
+The real V2 signature was verified privately. Ordinary CI tests receive no signing
+key and check record structure, bindings, and rejection of wrong identities.
+GitHub secret storage alone does not inject V2 into a job; expose it only to an
+authorized evaluation job, never general PR tests or training workloads.
+This signature is not measured model quality, a deployment approval, or a fix for
+missing `AGENT_CERT_MODEL_GATEWAY_URL` / `AGENT_CERT_WORKLOAD_TOKEN` inputs.
 
 ## 1. Five stores, five identities
 

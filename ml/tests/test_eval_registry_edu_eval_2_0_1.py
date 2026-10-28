@@ -8,8 +8,9 @@ expression, so "Those are 42 and 12!" for "What is 6 × 7 and 3 × 4?" is no
 longer a pass. Probes and thresholds stand still; only the judge moved, so
 the change is registered as a DERIVED version from the CLI
 (``suite-record edu-eval --version edu-eval/2.0.1 --supersedes
-edu-eval/2.0.0``), committed UNSIGNED. Nothing here signs a record, seals a
-scorecard or runs a qualification.
+edu-eval/2.0.0``), initially committed unsigned and subsequently signed
+under the operator-authorized evaluation V2 identity. These tests never
+receive the production key, seal a scorecard or run a qualification.
 """
 
 from __future__ import annotations
@@ -20,12 +21,20 @@ import subprocess
 import sys
 from pathlib import Path
 
+from aivo_ml.acquisition.receipts import payload_digest
 from aivo_ml.evals import answer_withholding_bridge as bridge
 from aivo_ml.evals.fingerprints import content_field_leaks
 from aivo_ml.evals.registry import EvaluationRegistry
 from aivo_ml.evals.suite import derive_suite_version, get_suite
-from aivo_ml.evals.suite_signing import EVALUATOR_FILES, TEACHING_EVALUATOR_FILES
+from aivo_ml.evals.suite_signing import (
+    EVALUATOR_FILES,
+    SUITE_SIGNER,
+    TEACHING_EVALUATOR_FILES,
+    record_payload,
+    verify_suite_record,
+)
 from aivo_ml.evals.suite_v2 import EDU_EVAL_SUITE_V2, TEACHING_CATEGORIES
+from aivo_ml.receipts import SigningKeyring
 
 ML_ROOT = Path(__file__).resolve().parents[1]
 SUITES = ML_ROOT / "evals" / "registry" / "suites"
@@ -46,18 +55,34 @@ def _cli(*args: str) -> tuple[int, dict]:
     return proc.returncode, json.loads(proc.stdout) if proc.stdout.strip().startswith("{") else {}
 
 
-def test_edu_eval_2_0_1_is_committed_unsigned_derived_from_and_superseding_2_0_0():
+def test_edu_eval_2_0_1_is_v2_signed_derived_from_and_superseding_2_0_0():
     record = _record("edu-eval/2.0.1")
     assert record["version"] == "edu-eval/2.0.1" and record["status"] == "registered"
     assert record["supersedes"] == "edu-eval/2.0.0"
     assert record["derivedFromCodeSuite"] == "edu-eval/2.0.0"
-    assert record["signature"] is None
-    assert record["signingStatus"].startswith("unsigned:BLOCKED_REAL_ENV")
+    assert record["signingStatus"] == "signed"
+    signature = record["signature"]
+    assert signature["alg"] == "hmac-sha256"
+    assert signature["keyVersion"] == 2
+    assert signature["signer"] == SUITE_SIGNER
+    assert signature["payloadSha256"] == payload_digest(record_payload(record))
+    assert len(signature["signature"]) == 64
+    assert set(signature["signature"]) <= set("0123456789abcdef")
     assert set(record["evaluatorFiles"]) == {*EVALUATOR_FILES, *TEACHING_EVALUATOR_FILES}
     assert VALIDATOR in record["evaluatorFiles"]
     assert set(TEACHING_CATEGORIES) <= set(record["categories"])
     assert record["categories"] == list(EDU_EVAL_SUITE_V2.categories)
     assert content_field_leaks(record) == []
+
+
+def test_v2_signature_requires_the_correct_evaluation_identity():
+    record = _record("edu-eval/2.0.1")
+    wrong_version = SigningKeyring(keys={1: "synthetic-evaluation-v1"}, active_version=1)
+    assert verify_suite_record(record, wrong_version) == ["signature:unknown-key-version:2"]
+    wrong_key = SigningKeyring(keys={2: "synthetic-not-production-v2"}, active_version=2)
+    assert verify_suite_record(record, wrong_key) == ["signature:signature-mismatch"]
+    for version in ("edu-eval/1.0.1", "edu-eval/1.0.2"):
+        assert _record(version)["signature"]["keyVersion"] == 1
 
 
 def test_edu_eval_2_0_1_keeps_the_probes_and_thresholds_and_moves_only_the_judge():
