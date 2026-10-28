@@ -753,6 +753,8 @@ jobs:
         env:
           RUN_ANDROID: ${{ needs.plan.outputs.run_android }}
           SUITE: ${{ needs.plan.outputs.suite }}
+          ANDROID_SELECTED_FLOWS: ${{ needs.plan.outputs.android_selected_flows }}
+          IOS_SELECTED_FLOWS: ${{ needs.plan.outputs.ios_selected_flows }}
           MAESTRO_ANDROID_COLLAB_EMAIL: ${{ secrets.MAESTRO_ANDROID_COLLAB_EMAIL }}
           MAESTRO_ANDROID_COLLAB_PASSWORD: ${{ secrets.MAESTRO_ANDROID_COLLAB_PASSWORD }}
           MAESTRO_IOS_COLLAB_EMAIL: ${{ secrets.MAESTRO_IOS_COLLAB_EMAIL }}
@@ -778,7 +780,9 @@ jobs:
           # A suite/platform whose selected flows never read the collaboration
           # credentials needs no recipient — resolving one would impose an
           # Android-only requirement on an iOS-only run.
-          if ! node apps/mobile/scripts/maestro-fixture-manifest.mjs --suite "$SUITE" --platform "$PLATFORM" --json \
+          selected_flows="$ANDROID_SELECTED_FLOWS"
+          [ "$PLATFORM" = "ios" ] && selected_flows="$IOS_SELECTED_FLOWS"
+          if ! node apps/mobile/scripts/maestro-fixture-manifest.mjs --suite "$SUITE" --platform "$PLATFORM" --flows "$selected_flows" --json \
             | node -e "let d='';process.stdin.on('data',c=>d+=c).on('end',()=>{process.exit(JSON.parse(d).required.includes('MAESTRO_COLLAB_EMAIL')?0:1)})"; then
             echo "suite=$SUITE platform=$PLATFORM reads no collaboration credential — nothing to resolve."
             exit 0
