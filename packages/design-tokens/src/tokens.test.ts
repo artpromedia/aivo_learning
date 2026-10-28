@@ -201,14 +201,15 @@ describe("web ↔ native parity", () => {
       expect(warmVariable(`--role-${webRole}-wash`), `${nativeRole} role wash`).toBe(badge.bg);
     }
 
-    const avatarVars: Record<string, string> = {
+    const avatarVars = {
       learner: "--role-learner-avatar-bg",
       parent: "--aivo-success",
       teacher: "--role-teacher",
       caregiver: "--role-caregiver-accent",
       therapist: "--role-therapist",
-    };
-    for (const [role, variable] of Object.entries(avatarVars)) {
+    } as const satisfies Record<keyof typeof NATIVE_TOKENS.roleAvatarBg, string>;
+    for (const role of Object.keys(avatarVars) as (keyof typeof avatarVars)[]) {
+      const variable = avatarVars[role];
       expect(warmVariable(variable), `${role} avatar`).toBe(NATIVE_TOKENS.roleAvatarBg[role]);
     }
 
