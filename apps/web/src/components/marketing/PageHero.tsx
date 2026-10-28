@@ -20,11 +20,11 @@ export function PageHero({
   return (
     <section className="bg-[radial-gradient(ellipse_70%_60%_at_65%_0%,#F1ECFD_0%,transparent_60%)]">
       <div className={`mx-auto max-w-[1200px] px-6 pb-7 pt-14 ${centered ? "text-center" : ""}`}>
-        <span className="inline-block rounded-pill bg-[#F3EEFE] px-4 py-2 text-[13.5px] font-extrabold text-primary">
+        <span className="inline-block rounded-pill bg-brand-wash px-4 py-2 text-[13.5px] font-extrabold text-primary">
           {eyebrow}
         </span>
         <h1
-          className={`mt-4 max-w-[760px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-[#1C1733] sm:text-[50px] ${
+          className={`mt-4 max-w-[760px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-ink sm:text-[50px] ${
             centered ? "mx-auto" : ""
           }`}
         >
@@ -32,7 +32,7 @@ export function PageHero({
         </h1>
         {sub && (
           <p
-            className={`mt-4 text-[18px] leading-relaxed text-[#5B5470] ${
+            className={`mt-4 text-[18px] leading-relaxed text-muted ${
               centered ? "mx-auto max-w-[600px]" : "max-w-[620px]"
             }`}
           >

@@ -562,8 +562,8 @@ export function ProfileReviewClient({
             </div>
 
             {(sp.missingEvidence ?? []).length > 0 && (
-              <div className="rounded-[20px] border-[1.5px] border-dashed border-[#CBD5E1] bg-white p-5">
-                <h4 className="mb-2 font-heading text-[16px] font-semibold text-[#94A3B8]">{t("needsMore")}</h4>
+              <div className="rounded-[20px] border-[1.5px] border-dashed border-slate-300 bg-white p-5">
+                <h4 className="mb-2 font-heading text-[16px] font-semibold text-slate-400">{t("needsMore")}</h4>
                 {(sp.missingEvidence ?? []).slice(0, 8).map((m, i) => (
                   <p key={i} className="py-1 text-[13.5px] font-semibold text-muted">
                     <span className="font-mono text-[12px] text-muted-faint">{m.constructId}</span>{" "}
@@ -600,7 +600,7 @@ export function ProfileReviewClient({
                     {b.label}
                   </span>
                 ))}
-                <span className="rounded-full border-[1.5px] border-dashed border-[#CBD5E1] bg-white px-2.5 py-1 text-[12px] font-bold text-[#94A3B8]">
+                <span className="rounded-full border-[1.5px] border-dashed border-slate-300 bg-white px-2.5 py-1 text-[12px] font-bold text-slate-400">
                   {t("needsMore")}
                 </span>
               </div>

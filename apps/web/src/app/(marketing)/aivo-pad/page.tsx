@@ -149,8 +149,8 @@ export default async function AivoPadPage() {
       <section aria-labelledby="pad-why" className="pb-16 pt-[72px]">
         <div className="mx-auto max-w-[1200px] px-6 text-center">
           <div className="mb-3 text-[12.5px] font-extrabold uppercase tracking-[2.2px] text-primary">{t("why.eyebrow")}</div>
-          <h2 id="pad-why" className="mb-3 font-heading text-[40px] font-bold text-[#1C1733]">{t("why.title")}</h2>
-          <p className="mx-auto mb-[46px] max-w-[600px] text-lg leading-relaxed text-[#5B5470]">{t("why.sub")}</p>
+          <h2 id="pad-why" className="mb-3 font-heading text-[40px] font-bold text-ink">{t("why.title")}</h2>
+          <p className="mx-auto mb-[46px] max-w-[600px] text-lg leading-relaxed text-muted">{t("why.sub")}</p>
           <div className="grid gap-[22px] text-left sm:grid-cols-2 lg:grid-cols-4">
             {why.map((item, i) => (
               <div key={item.title} className="rounded-[22px] border border-[#EFEAF8] bg-white p-[26px] shadow-[0_8px_24px_rgba(60,40,110,0.04)]">
@@ -159,8 +159,8 @@ export default async function AivoPadPage() {
                     {WHY_ICONS[i % WHY_ICONS.length]}
                   </svg>
                 </span>
-                <h3 className="mb-2 font-heading text-[19px] font-bold text-[#1C1733]">{item.title}</h3>
-                <p className="text-[14.5px] leading-relaxed text-[#5B5470]">{item.body}</p>
+                <h3 className="mb-2 font-heading text-[19px] font-bold text-ink">{item.title}</h3>
+                <p className="text-[14.5px] leading-relaxed text-muted">{item.body}</p>
               </div>
             ))}
           </div>
@@ -176,20 +176,20 @@ export default async function AivoPadPage() {
           </div>
           <div className="min-w-0">
             <div className="mb-3 text-[12.5px] font-extrabold uppercase tracking-[2.2px] text-primary">{t("suite.eyebrow")}</div>
-            <h2 id="pad-suite" className="mb-3.5 font-heading text-[40px] font-bold leading-[1.08] text-[#1C1733]">{t("suite.title")}</h2>
-            <p className="mb-[26px] text-[17px] leading-relaxed text-[#5B5470]">{t("suite.sub")}</p>
+            <h2 id="pad-suite" className="mb-3.5 font-heading text-[40px] font-bold leading-[1.08] text-ink">{t("suite.title")}</h2>
+            <p className="mb-[26px] text-[17px] leading-relaxed text-muted">{t("suite.sub")}</p>
             <div className="mb-[26px] flex flex-col gap-4">
               {suiteApps.map((app) => (
                 <div key={app.id} className="flex items-center gap-4 rounded-[18px] border border-[#EFEAF8] bg-white px-[18px] py-3.5">
                   <img src={SUITE_ICONS[app.id]} alt="" aria-hidden className="size-[52px] flex-none rounded-[13px] object-cover" loading="lazy" />
                   <div>
-                    <div className="font-heading text-[17px] font-semibold text-[#1C1733]">{app.name}</div>
-                    <div className="text-[14.5px] text-[#5B5470]">{app.body}</div>
+                    <div className="font-heading text-[17px] font-semibold text-ink">{app.name}</div>
+                    <div className="text-[14.5px] text-muted">{app.body}</div>
                   </div>
                 </div>
               ))}
             </div>
-            <Link href="/features" className="inline-flex items-center gap-[9px] rounded-pill border-[1.5px] border-[#E0D6F7] bg-white px-6 py-[13px] font-heading text-base font-semibold text-primary transition hover:border-[#C4B5FD]">
+            <Link href="/features" className="inline-flex items-center gap-[9px] rounded-pill border-[1.5px] border-[#E0D6F7] bg-white px-6 py-[13px] font-heading text-base font-semibold text-primary transition hover:border-violet-300">
               {t("suite.cta")} →
             </Link>
           </div>
@@ -210,8 +210,8 @@ export default async function AivoPadPage() {
             const textEl = (
               <div className="min-w-0">
                 <div className="mb-2.5 text-[12.5px] font-extrabold uppercase tracking-[2.2px] text-primary">{story.kicker}</div>
-                <h3 className="mb-3 font-heading text-[30px] font-bold text-[#1C1733]">{story.title}</h3>
-                <p className="mb-4 text-base leading-[1.65] text-[#5B5470]">{story.body}</p>
+                <h3 className="mb-3 font-heading text-[30px] font-bold text-ink">{story.title}</h3>
+                <p className="mb-4 text-base leading-[1.65] text-muted">{story.body}</p>
                 {story.points && (
                   <div className="flex flex-col gap-2.5 text-[15px] font-semibold text-[#2A2540]">
                     {story.points.map((p) => (
@@ -251,7 +251,7 @@ export default async function AivoPadPage() {
       {/* DETAILS GRID */}
       <section aria-labelledby="pad-details" className="pb-[76px] pt-16">
         <div className="mx-auto max-w-[1200px] px-6">
-          <h3 id="pad-details" className="mb-[22px] font-heading text-[28px] font-bold text-[#1C1733]">{t("details.title")}</h3>
+          <h3 id="pad-details" className="mb-[22px] font-heading text-[28px] font-bold text-ink">{t("details.title")}</h3>
           <div className="grid grid-cols-2 gap-[18px] lg:grid-cols-4">
             {DETAIL_TILES.map((tile) => (
               <div key={tile} className="min-w-0 overflow-hidden rounded-[20px] border border-[#EFEAF8]">
@@ -270,30 +270,30 @@ export default async function AivoPadPage() {
           <PadPricingViewTracker />
           <div className="mb-10 text-center">
             <div className="mb-3 text-[12.5px] font-extrabold uppercase tracking-[2.2px] text-primary">{t("pricingSection.eyebrow")}</div>
-            <h2 id="pad-pricing" className="mb-2.5 font-heading text-[40px] font-bold text-[#1C1733]">{t("pricingSection.title")}</h2>
-            <p className="mx-auto max-w-[560px] text-[17px] leading-relaxed text-[#5B5470]">{t("pricingSection.sub")}</p>
+            <h2 id="pad-pricing" className="mb-2.5 font-heading text-[40px] font-bold text-ink">{t("pricingSection.title")}</h2>
+            <p className="mx-auto max-w-[560px] text-[17px] leading-relaxed text-muted">{t("pricingSection.sub")}</p>
           </div>
           <div className="grid items-stretch gap-[22px] lg:grid-cols-2">
             <div className="min-w-0 rounded-[26px] border-[1.5px] border-[#E0D6F7] bg-white px-9 py-[34px] shadow-[0_18px_44px_rgba(96,60,180,0.08)]">
               <div className="mb-1.5 flex flex-wrap items-center justify-between gap-3.5">
-                <div className="font-heading text-2xl font-bold text-[#1C1733]">{cfg.name}</div>
+                <div className="font-heading text-2xl font-bold text-ink">{cfg.name}</div>
                 <span className="inline-flex items-center gap-[7px] rounded-pill bg-[#ECFDF5] px-3 py-[5px] text-[12.5px] font-extrabold text-[#059669]">
                   <span aria-hidden className="size-[7px] rounded-full bg-emerald-500" />
                   {t("hero.availability")}
                 </span>
               </div>
-              <div className="mb-1 font-heading text-[34px] font-bold text-[#1C1733]">
+              <div className="mb-1 font-heading text-[34px] font-bold text-ink">
                 {price.status === "unannounced"
                   ? t("price.unannounced.line")
                   : t(`price.${price.status}.line`, { price: `$${(cfg.basePrice ?? 0).toLocaleString("en-US")}` })}
               </div>
               <div className="mb-[18px] text-sm font-semibold text-[#8A82A0]">{t(`price.${price.status}.sub`)}</div>
               {cfg.depositEnabled && (
-                <div className="mb-[18px] rounded-[14px] border border-[#EFEAF8] bg-[#FBF9FE] px-4 py-3 text-sm font-semibold text-[#5B5470]">
+                <div className="mb-[18px] rounded-[14px] border border-[#EFEAF8] bg-[#FBF9FE] px-4 py-3 text-sm font-semibold text-muted">
                   {t("hero.depositLine", { amount: minDeposit })}
                 </div>
               )}
-              <div className="mb-3 text-[14.5px] font-extrabold text-[#1C1733]">{t("pricingSection.box.title")}</div>
+              <div className="mb-3 text-[14.5px] font-extrabold text-ink">{t("pricingSection.box.title")}</div>
               <div className="mb-3.5 flex flex-col gap-2.5">
                 {boxItems.map((item) => (
                   <span key={item} className="flex items-center gap-[11px] text-[15px] font-semibold text-[#2A2540]">
@@ -311,12 +311,12 @@ export default async function AivoPadPage() {
               )}
             </div>
             <div className="flex min-w-0 flex-col rounded-[26px] border border-[#EFEAF8] bg-[#FBFAFE] px-9 py-[34px]">
-              <div className="mb-1.5 font-heading text-2xl font-bold text-[#1C1733]">{t("pricingSection.schools.title")}</div>
-              <p className="mb-[18px] text-[15.5px] leading-[1.65] text-[#5B5470]">{t("pricingSection.schools.body")}</p>
+              <div className="mb-1.5 font-heading text-2xl font-bold text-ink">{t("pricingSection.schools.title")}</div>
+              <p className="mb-[18px] text-[15.5px] leading-[1.65] text-muted">{t("pricingSection.schools.body")}</p>
               <div className="mb-6 flex flex-col gap-2.5">
                 {schoolItems.map((item) => (
                   <span key={item} className="flex items-center gap-[11px] text-[15px] font-semibold text-[#2A2540]">
-                    <span aria-hidden className="flex size-6 flex-none items-center justify-center rounded-full bg-[#F3EEFE]">
+                    <span aria-hidden className="flex size-6 flex-none items-center justify-center rounded-full bg-brand-wash">
                       <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
                     </span>
                     {item}
@@ -324,7 +324,7 @@ export default async function AivoPadPage() {
                 ))}
               </div>
               <div className="mt-auto">
-                <PadSchoolInquiryLink className="inline-flex items-center gap-[9px] rounded-pill border-[1.5px] border-[#E0D6F7] bg-white px-[26px] py-3.5 font-heading text-base font-semibold text-primary transition hover:border-[#C4B5FD]">
+                <PadSchoolInquiryLink className="inline-flex items-center gap-[9px] rounded-pill border-[1.5px] border-[#E0D6F7] bg-white px-[26px] py-3.5 font-heading text-base font-semibold text-primary transition hover:border-violet-300">
                   {t("pricingSection.schools.cta")} →
                 </PadSchoolInquiryLink>
               </div>
@@ -336,7 +336,7 @@ export default async function AivoPadPage() {
       {/* PATHWAYS */}
       <section aria-labelledby="pad-pathways" className="bg-[#F4F1FB] py-[70px]">
         <div className="mx-auto max-w-[1200px] px-6">
-          <h2 id="pad-pathways" className="mb-[30px] text-center font-heading text-4xl font-bold text-[#1C1733]">{t("pathways.title")}</h2>
+          <h2 id="pad-pathways" className="mb-[30px] text-center font-heading text-4xl font-bold text-ink">{t("pathways.title")}</h2>
           <div className="grid gap-[22px] lg:grid-cols-3">
             {[
               { img: "/assets/pad/lifestyle-sofa.png", href: "/aivo-pad/reserve", color: "text-primary", external: false },
@@ -346,8 +346,8 @@ export default async function AivoPadPage() {
               <div key={pathways[i].title} className="flex min-w-0 flex-col overflow-hidden rounded-[22px] border border-[#EFEAF8] bg-white shadow-[0_8px_24px_rgba(60,40,110,0.05)]">
                 <img src={card.img} alt={t(`pathways.alts.${i}`)} loading="lazy" className="block h-[170px] w-full object-cover" />
                 <div className="flex flex-1 flex-col px-[26px] py-6">
-                  <h3 className="mb-2 font-heading text-[21px] font-bold text-[#1C1733]">{pathways[i].title}</h3>
-                  <p className="mb-4 text-[14.5px] leading-relaxed text-[#5B5470]">{pathways[i].body}</p>
+                  <h3 className="mb-2 font-heading text-[21px] font-bold text-ink">{pathways[i].title}</h3>
+                  <p className="mb-4 text-[14.5px] leading-relaxed text-muted">{pathways[i].body}</p>
                   {i === 2 ? (
                     <PadSchoolInquiryLink className={`mt-auto text-[15px] font-extrabold ${card.color} hover:underline`}>
                       {pathways[i].cta} →
@@ -369,16 +369,16 @@ export default async function AivoPadPage() {
       {/* FAQ */}
       <section aria-labelledby="pad-faq" className="pb-[76px] pt-2">
         <div className="mx-auto max-w-[820px] px-6">
-          <h2 id="pad-faq" className="mb-2 text-center font-heading text-[34px] font-bold text-[#1C1733]">{t("faq.title")}</h2>
-          <p className="mb-[30px] text-center text-base text-[#5B5470]">{t("faq.sub")}</p>
+          <h2 id="pad-faq" className="mb-2 text-center font-heading text-[34px] font-bold text-ink">{t("faq.title")}</h2>
+          <p className="mb-[30px] text-center text-base text-muted">{t("faq.sub")}</p>
           <div className="border-t border-[#EFEAF8]">
             {faq.map((item) => (
               <details key={item.q} className="group border-b border-[#EFEAF8]">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-1 py-[19px] text-left text-[16.5px] font-extrabold text-[#1C1733] transition hover:text-primary marker:content-none [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-1 py-[19px] text-left text-[16.5px] font-extrabold text-ink transition hover:text-primary marker:content-none [&::-webkit-details-marker]:hidden">
                   <span>{item.q}</span>
                   <ChevronDown aria-hidden className="size-5 flex-none text-primary transition-transform duration-200 group-open:rotate-180" strokeWidth={2.4} />
                 </summary>
-                <p className="px-1 pb-5 pr-[34px] text-[15px] leading-[1.65] text-[#5B5470]">{item.a}</p>
+                <p className="px-1 pb-5 pr-[34px] text-[15px] leading-[1.65] text-muted">{item.a}</p>
               </details>
             ))}
           </div>

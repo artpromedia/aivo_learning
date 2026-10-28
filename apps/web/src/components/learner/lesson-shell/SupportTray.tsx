@@ -283,7 +283,7 @@ export function SupportTray({
         aria-busy={isSupportPending}
         onClick={() => press(item)}
         className={cn(
-          "rounded-[14px] bg-white px-3 py-2 text-left hover:border-[#C4B5FD] hover:bg-[#FBFAFF]",
+          "rounded-[14px] bg-white px-3 py-2 text-left hover:border-violet-300 hover:bg-[#FBFAFF]",
           wide ? "flex items-center gap-2.5" : "flex flex-col items-center justify-center gap-1 text-center",
           FOCUS_RING,
         )}
@@ -329,7 +329,7 @@ export function SupportTray({
       role="status"
       aria-live="polite"
       data-testid="lesson-support-notice"
-      className="rounded-[12px] bg-[#F5F3FF] px-3 py-2 text-[13px] font-semibold leading-relaxed text-[#4338CA]"
+      className="rounded-[12px] bg-violet-50 px-3 py-2 text-[13px] font-semibold leading-relaxed text-[#4338CA]"
     >
       {supportNotice.kind === "none_available"
         ? supportNotice.control === "hint"

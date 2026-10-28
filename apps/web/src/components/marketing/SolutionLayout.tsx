@@ -16,7 +16,7 @@ export interface SolutionContent {
 }
 
 const TINTS = [
-  "bg-[#F3EEFE] text-primary", "bg-[#E6F7F4] text-teal-600", "bg-[#FEF7E6] text-amber-600",
+  "bg-brand-wash text-primary", "bg-[#E6F7F4] text-teal-600", "bg-[#FEF7E6] text-amber-600",
   "bg-[#FCE7F3] text-pink-600", "bg-[#E8F0FE] text-sky-600", "bg-[#EAF6EC] text-emerald-600",
 ];
 
@@ -38,13 +38,13 @@ export async function SolutionLayout({
         <div className="mx-auto max-w-[1200px] px-6 pb-16 pt-10 lg:pb-20">
           <nav aria-label="Breadcrumb" className="mb-7 text-[12.5px] font-bold text-[#8A82A0]">
             <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
-            <span className="text-[#5B5470]">{breadcrumb}</span>
+            <span className="text-muted">{breadcrumb}</span>
           </nav>
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
             <div>
               <span className="inline-flex items-center gap-2 rounded-pill bg-primary/10 px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary-dark"><Sparkles className="size-3.5" aria-hidden /> {hero.eyebrow}</span>
-              <h1 className="mt-4 font-heading text-[38px] font-bold leading-[1.08] tracking-[-0.5px] text-[#1C1733] sm:text-[50px]">{hero.title}</h1>
-              <p className="mt-5 max-w-xl text-[17.5px] leading-relaxed text-[#5B5470]">{hero.sub}</p>
+              <h1 className="mt-4 font-heading text-[38px] font-bold leading-[1.08] tracking-[-0.5px] text-ink sm:text-[50px]">{hero.title}</h1>
+              <p className="mt-5 max-w-xl text-[17.5px] leading-relaxed text-muted">{hero.sub}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href={hero.ctaPrimaryHref} className="inline-flex items-center gap-2 rounded-pill bg-gradient-primary px-6 py-3.5 font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{hero.ctaPrimary} <ArrowRight className="size-[18px]" aria-hidden /></Link>
                 <Link href={hero.ctaSecondaryHref} className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-[#E3D9F7] bg-white px-6 py-3.5 font-heading text-base font-semibold text-primary hover:bg-primary/5">{hero.ctaSecondary}</Link>
@@ -60,7 +60,7 @@ export async function SolutionLayout({
                   {hero.highlights.map((h, i) => (
                     <div key={h.label} className="flex items-center gap-4 rounded-2xl border border-subtle bg-white px-4 py-3">
                       <span className="font-heading text-[26px] font-bold leading-none text-primary">{h.value}</span>
-                      <span className="text-[13.5px] font-semibold text-[#5B5470]">{h.label}</span>
+                      <span className="text-[13.5px] font-semibold text-muted">{h.label}</span>
                       <span className={`ml-auto size-2.5 rounded-full ${["bg-primary", "bg-teal-500", "bg-pink-500"][i % 3]}`} aria-hidden />
                     </div>
                   ))}
@@ -76,7 +76,7 @@ export async function SolutionLayout({
         <div className="mx-auto max-w-[1000px] px-6 py-14">
           <div className="rounded-[24px] border border-[#EAE4F7] bg-gradient-to-br from-[#FBFAFE] to-[#F4F1FB] p-7 sm:p-9">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-primary">{answer.eyebrow}</p>
-            <h2 id="answer-h" className="mt-2 font-heading text-[24px] font-bold text-[#1C1733] sm:text-[27px]">{answer.q}</h2>
+            <h2 id="answer-h" className="mt-2 font-heading text-[24px] font-bold text-ink sm:text-[27px]">{answer.q}</h2>
             <p className="mt-3 text-[16.5px] leading-[1.75] text-[#3A3553]">{answer.a}</p>
             <ul className="mt-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
               {answer.facts.map((f) => (
@@ -109,10 +109,10 @@ export async function SolutionLayout({
       </section>
 
       {/* BAND */}
-      <section aria-labelledby="band-h" className={band.dark ? "bg-[#1C1733] text-white" : "bg-white"}>
+      <section aria-labelledby="band-h" className={band.dark ? "bg-ink text-white" : "bg-white"}>
         <div className="mx-auto max-w-[1100px] px-6 py-16">
           <div className="mx-auto max-w-2xl text-center">
-            <p className={`text-[11px] font-extrabold uppercase tracking-[0.1em] ${band.dark ? "text-[#C4B5FD]" : "text-primary"}`}>{band.eyebrow}</p>
+            <p className={`text-[11px] font-extrabold uppercase tracking-[0.1em] ${band.dark ? "text-violet-300" : "text-primary"}`}>{band.eyebrow}</p>
             <h2 id="band-h" className={`mt-2 font-heading text-[30px] font-bold sm:text-[34px] ${band.dark ? "text-white" : "text-ink"}`}>{band.title}</h2>
             <p className={`mx-auto mt-3 max-w-xl text-[16px] leading-relaxed ${band.dark ? "text-white/65" : "text-muted"}`}>{band.sub}</p>
           </div>
@@ -147,7 +147,7 @@ export async function SolutionLayout({
           <div className="mt-9 flex flex-col gap-3">
             {faq.items.map((item) => (
               <details key={item.q} className="group rounded-[16px] border border-[#EAE4F7] bg-white px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-[16.5px] font-bold text-[#1C1733]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-[16.5px] font-bold text-ink">
                   {item.q}<ChevronDown className="size-5 shrink-0 text-primary transition group-open:rotate-180" aria-hidden />
                 </summary>
                 <p className="mt-3 text-[15px] leading-[1.72] text-[#3A3553]">{item.a}</p>

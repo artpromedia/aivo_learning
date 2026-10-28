@@ -618,14 +618,14 @@ export function HomeworkIntakeClient({
                   {getTutorShell(detected.tutorSlug) && (
                     <span
                       className="inline-flex items-center gap-1.5 rounded-pill py-1 pl-1.5 pr-3 text-[13px] font-extrabold"
-                      style={{ background: "#EDE9FE", color: "#5B21B6" }}
+                      style={{ background: "var(--brand-100)", color: "var(--brand-800)" }}
                     >
                       <img
                         src={`/images/tutors/${detected.tutorSlug}.png`}
                         alt=""
                         aria-hidden
                         className="size-[26px] rounded-[24%] object-cover"
-                        style={{ background: "#EDE9FE" }}
+                        style={{ background: "var(--brand-100)" }}
                       />
                       {getTutorShell(detected.tutorSlug)?.name}
                     </span>
@@ -635,7 +635,7 @@ export function HomeworkIntakeClient({
                   <button
                     type="button"
                     onClick={startShell}
-                    className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+                    className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-violet-600`}
                     style={{ ...PRIMARY_CTA_STYLE, minHeight: pres.vars.ctaHeight, fontSize: pres.vars.ctaFont }}
                   >
                     {t("looksRight")}

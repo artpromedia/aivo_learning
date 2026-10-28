@@ -469,7 +469,7 @@ export function ReviewCheck({
           aria-expanded={wrongSubjectOpen}
           onClick={() => setWrongSubjectOpen((open) => !open)}
           className={`inline-flex min-h-11 items-center px-2 text-[12.5px] font-extrabold underline ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
-          style={{ color: "#6D28D9" }}
+          style={{ color: "var(--brand-700)" }}
         >
           {msg("reviewWrongSubject", "This isn't the right subject")}
         </button>

@@ -287,7 +287,7 @@ export function RequestChangeWizard({ learnerId }: { learnerId: string }) {
               type="button"
               onClick={() => window.print()}
               className="min-h-[48px] rounded-pill px-4 text-[13px] font-extrabold text-white"
-              style={{ backgroundColor: "#7C3AED" }}
+              style={{ backgroundColor: "var(--brand-600)" }}
             >
               {t("printAction")}
             </button>

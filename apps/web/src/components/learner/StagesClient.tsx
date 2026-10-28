@@ -468,7 +468,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                 </h3>
                 <Link
                   href={`/learner/stage/${inProgress.tutorId}`}
-                  className="flex w-full items-center gap-4 bg-white p-4 shadow-[0_6px_18px_rgba(124,58,237,0.10)] hover:border-[#C4B5FD]"
+                  className="flex w-full items-center gap-4 bg-white p-4 shadow-[0_6px_18px_rgba(124,58,237,0.10)] hover:border-violet-300"
                   style={{ borderRadius: p.vars.radius, border: "1.5px solid #DDD1FB" }}
                 >
                   <TutorTileBox tutorKey={inProgress.tutorId} size={60} />

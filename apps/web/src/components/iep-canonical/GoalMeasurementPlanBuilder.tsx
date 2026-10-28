@@ -409,9 +409,9 @@ export function GoalMeasurementPlanBuilder({
       )}
 
       {aiSuggested && (
-        <div className="flex items-center gap-2 rounded-input border border-[#DDD6FE] bg-[#F3EEFE] px-3.5 py-2.5">
+        <div className="flex items-center gap-2 rounded-input border border-violet-200 bg-brand-wash px-3.5 py-2.5">
           <ProvenancePill label="ai_proposal" citeCount={1} material={false} />
-          <p className="text-[12.5px] font-semibold text-[#5b21b6]">
+          <p className="text-[12.5px] font-semibold text-violet-800">
             Pre-filled from recommendation &ldquo;{aiSuggested.title}&rdquo;. Review every field — saving records this
             plan as team-entered, not AI-authored.
           </p>
@@ -637,7 +637,7 @@ export function GoalMeasurementPlanBuilder({
         <button
           type="submit"
           className="mt-1 min-h-[44px] self-start rounded-input px-4 py-2.5 text-[13px] font-extrabold text-white disabled:opacity-60"
-          style={{ backgroundColor: "#7C3AED" }}
+          style={{ backgroundColor: "var(--brand-600)" }}
           disabled={saving}
         >
           {saving ? "Saving…" : aiSuggested ? "Accept & record as team-entered" : "Save measurement plan"}

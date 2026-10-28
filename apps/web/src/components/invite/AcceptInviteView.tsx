@@ -30,9 +30,9 @@ type Screen = "landing" | "decline" | "accepted" | "declined";
 
 const ROLE_META: Record<string, { icon: LucideIcon; color: string; bg: string }> = {
   teacher: { icon: GraduationCap, color: "#0D7E72", bg: "#E6F7F4" },
-  therapist: { icon: Brain, color: "#6D28D9", bg: "#F3EEFE" },
+  therapist: { icon: Brain, color: "var(--brand-700)", bg: "#F3EEFE" },
   caregiver: { icon: HeartHandshake, color: "#B45309", bg: "#FBEFD9" },
-  parent: { icon: Users, color: "#7C3AED", bg: "#EFEAFB" },
+  parent: { icon: Users, color: "var(--brand-600)", bg: "#EFEAFB" },
 };
 const SCENARIOS = ["teacher", "therapist", "caregiver", "parent"] as const;
 

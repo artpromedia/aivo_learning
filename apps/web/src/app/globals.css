@@ -37,7 +37,7 @@
   }
   h1, h2, h3, h4, h5 {
     font-family: var(--font-heading);
-    color: var(--fg-1);
+    color: var(--ink);
   }
   /* WCAG 2.2 — visible focus on keyboard nav across all interactive elements */
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {

@@ -189,12 +189,12 @@ export function AgentResponseCard({
 function ToolReceiptChecklist({ response }: { response: AgentTurnResponse }) {
   if (response.toolReceipts.length === 0) return null;
   return (
-    <div className="rounded-input border border-default bg-[#0F172A] p-3.5">
+    <div className="rounded-input border border-default bg-slate-900 p-3.5">
       <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-white/70">Evidence retrieval</h3>
       <ul className="mt-1.5 space-y-1">
         {response.toolReceipts.map((r, i) => (
           <li key={`${r.tool}-${i}`} className="flex items-center justify-between gap-3 text-[12.5px] font-semibold" style={{ color: "rgba(255,255,255,.82)" }}>
-            <span className="font-mono text-[#C4B5FD]">{r.tool}</span>
+            <span className="font-mono text-violet-300">{r.tool}</span>
             <span>
               {r.status === "ok" ? "✓ ok" : r.status === "empty" ? "◌ empty" : `⚠ ${r.status}${r.statusCode ? ` (${r.statusCode})` : ""}`}
             </span>
@@ -221,9 +221,9 @@ function RefusalPanel({ refusal }: { refusal: NonNullable<AgentTurnResponse["ref
 
 function ProposalPanel({ proposal }: { proposal: NonNullable<AgentTurnResponse["proposal"]> }) {
   return (
-    <div className="rounded-input border border-[#DDD6FE] bg-[#F3EEFE] p-3.5">
+    <div className="rounded-input border border-violet-200 bg-brand-wash p-3.5">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[13.5px] font-extrabold text-[#7C3AED]">{proposal.title}</h3>
+        <h3 className="text-[13.5px] font-extrabold text-violet-600">{proposal.title}</h3>
         <Pill visual={{ glyph: "✦", label: proposal.materiality === "material" ? "Material" : "Minor", text: "#7C3AED", bg: "#FFFFFF" }} />
       </div>
       <dl className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -240,7 +240,7 @@ function ProposalPanel({ proposal }: { proposal: NonNullable<AgentTurnResponse["
       {proposal.reasonCodes.length > 0 && (
         <p className="mt-1.5 text-[11.5px] font-mono text-muted">{proposal.reasonCodes.join(" · ")}</p>
       )}
-      <p className="mt-1.5 text-[11.5px] font-bold text-[#7C3AED]">Nothing is applied — this is a proposal for the team to decide.</p>
+      <p className="mt-1.5 text-[11.5px] font-bold text-violet-600">Nothing is applied — this is a proposal for the team to decide.</p>
     </div>
   );
 }
@@ -299,7 +299,7 @@ function SaveResultPanel({
         {onRefreshConflict && (
           <button
             type="button"
-            className="mt-2 min-h-[44px] rounded-input px-4 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
+            className="mt-2 min-h-[44px] rounded-input px-4 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
             style={{ backgroundColor: "#B45309" }}
             onClick={onRefreshConflict}
           >
@@ -374,7 +374,7 @@ function ResolvedResponse({
                     <button
                       key={ci}
                       type="button"
-                      className="min-h-[32px] rounded-pill border border-default px-2.5 py-0.5 text-[11px] font-extrabold text-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
+                      className="min-h-[32px] rounded-pill border border-default px-2.5 py-0.5 text-[11px] font-extrabold text-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
                       aria-label={`Open citation ${c.evidenceId}: ${c.kind}`}
                       onClick={() => onOpenCitation?.(c, seg.label)}
                     >
@@ -441,7 +441,7 @@ function ResolvedResponse({
           {showSaveDraft && (
             <button
               type="button"
-              className="min-h-[44px] rounded-input border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
+              className="min-h-[44px] rounded-input border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
               disabled={actionsDisabled || busyAction === "save_draft"}
               onClick={onSaveDraft}
             >
@@ -451,7 +451,7 @@ function ResolvedResponse({
           {showCreateTask && (
             <button
               type="button"
-              className="min-h-[44px] rounded-input border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
+              className="min-h-[44px] rounded-input border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
               disabled={actionsDisabled || busyAction === "create_task"}
               onClick={onCreateTask}
             >
@@ -465,8 +465,8 @@ function ResolvedResponse({
           {showSubmitRecommendation && (
             <button
               type="button"
-              className="min-h-[44px] rounded-input px-3.5 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
-              style={{ backgroundColor: "#7C3AED" }}
+              className="min-h-[44px] rounded-input px-3.5 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+              style={{ backgroundColor: "var(--brand-600)" }}
               disabled={actionsDisabled || busyAction === "submit_recommendation"}
               onClick={onSubmitRecommendation}
             >

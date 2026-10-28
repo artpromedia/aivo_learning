@@ -51,7 +51,7 @@ export function ActivationPanel({
   return (
     <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
       <div className="mb-1.5 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 font-heading text-[15px] font-bold text-[#0F172A]">
+        <div className="flex items-center gap-2 font-heading text-[15px] font-bold text-slate-900">
           <ShieldCheck className="size-[18px] text-primary" aria-hidden /> Activation
         </div>
         {report?.canActivate && (
@@ -61,12 +61,12 @@ export function ActivationPanel({
           </button>
         )}
       </div>
-      <p className="mb-2.5 text-[12.5px] leading-relaxed text-[#94A3B8]">
+      <p className="mb-2.5 text-[12.5px] leading-relaxed text-slate-400">
         The only path from approved to active. Every condition below must hold — there is no bypass.
       </p>
       <div aria-live="polite">
-        {loading && !report && <div className="text-[12.5px] text-[#94A3B8]">Checking the activation gate…</div>}
-        {!loading && !report && <div className="text-[12.5px] text-[#94A3B8]">The activation gate could not be evaluated right now.</div>}
+        {loading && !report && <div className="text-[12.5px] text-slate-400">Checking the activation gate…</div>}
+        {!loading && !report && <div className="text-[12.5px] text-slate-400">The activation gate could not be evaluated right now.</div>}
         {report && (
           <div className="flex flex-col">
             {report.checks.map((c) => <CheckRow key={c.key} passed={c.passed} label={c.label} detail={c.detail} />)}

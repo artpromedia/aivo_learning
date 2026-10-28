@@ -314,7 +314,7 @@ function CompareBody({
                               ? { color: "#047857", background: "#ECFDF5" }
                               : row.kind === "removed"
                                 ? { color: "#B91C1C", background: "#FEF2F2" }
-                                : { color: "#5B21B6", background: "#EDE9FE" }
+                                : { color: "var(--brand-800)", background: "var(--brand-100)" }
                           }
                         >
                           {t(`rowKind.${row.kind}`)}

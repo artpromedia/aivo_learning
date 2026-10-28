@@ -242,8 +242,8 @@ export function LanguageSwitcher({
     variant === "glass"
       ? "border-white/20 bg-white/10 text-white backdrop-blur-sm hover:bg-white/20"
       : variant === "ghost"
-        ? "border-transparent text-[#5B5470] hover:text-primary"
-        : "border-[#ECE7F6] bg-white text-[#5B5470] hover:border-[#CBD5E1]";
+        ? "border-transparent text-muted hover:text-primary"
+        : "border-[#ECE7F6] bg-white text-muted hover:border-slate-300";
 
   return (
     <>

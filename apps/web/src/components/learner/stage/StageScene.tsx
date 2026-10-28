@@ -815,7 +815,7 @@ export function StageScene({
                 {item.badge > 0 && (
                   <span
                     className="absolute -right-1.5 -top-1.5 z-[2] grid size-[30px] place-items-center rounded-full border-[2.5px] border-white font-heading text-[17px] font-bold text-white motion-safe:animate-pop-in"
-                    style={{ background: "#7C3AED" }}
+                    style={{ background: "var(--brand-600)" }}
                     aria-hidden
                   >
                     {item.badge}
@@ -885,7 +885,7 @@ export function StageScene({
                 aria-label={t("a11yReadAloud")}
                 onClick={readAloudSweep}
                 className={cn("grid size-11 shrink-0 place-items-center rounded-full", FOCUS_RING)}
-                style={{ background: "#EDE9FE", color: "#7C3AED" }}
+                style={{ background: "var(--brand-100)", color: "var(--brand-600)" }}
               >
                 <Volume2 className="size-5" aria-hidden />
               </button>
@@ -894,7 +894,7 @@ export function StageScene({
                   <span className="sr-only">{prompt}</span>
                   <span aria-hidden>
                     {words.map((word, i) => (
-                      <span key={`${i}-${word}`} className="rounded-[6px] px-[3px]" style={reading === i ? { background: "#DDD6FE" } : undefined}>
+                      <span key={`${i}-${word}`} className="rounded-[6px] px-[3px]" style={reading === i ? { background: "var(--brand-200)" } : undefined}>
                         {word}{" "}
                       </span>
                     ))}
@@ -1025,7 +1025,7 @@ export function StageScene({
                         style={
                           locked && rung !== 0
                             ? { background: "rgba(255,255,255,.15)", color: "rgba(255,255,255,.7)", opacity: 0.45 }
-                            : { background: "#fff", color: "#5B21B6" }
+                            : { background: "var(--card)", color: "var(--brand-800)" }
                         }
                       >
                         {label}
@@ -1078,7 +1078,7 @@ export function StageScene({
               <div className="mx-6 max-w-[620px] rounded-[28px] p-8 motion-safe:animate-pop-in" style={{ background: "rgba(255,255,255,.97)" }}>
                 <div className="mb-3 text-[13px] font-extrabold uppercase tracking-[.12em] text-primary">{pack.name} · {scene.skill}</div>
                 <div className="flex items-start gap-3.5">
-                  <button type="button" aria-label={t("a11yReadAloud")} onClick={readAloudSweep} className={cn("grid size-[52px] shrink-0 place-items-center rounded-full", FOCUS_RING)} style={{ background: "#EDE9FE", color: "#7C3AED" }}>
+                  <button type="button" aria-label={t("a11yReadAloud")} onClick={readAloudSweep} className={cn("grid size-[52px] shrink-0 place-items-center rounded-full", FOCUS_RING)} style={{ background: "var(--brand-100)", color: "var(--brand-600)" }}>
                     <Volume2 className="size-6" aria-hidden />
                   </button>
                   <p className="font-heading text-[24px] font-semibold leading-snug text-slate-900">{prompt}</p>

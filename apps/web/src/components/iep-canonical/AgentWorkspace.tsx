@@ -429,7 +429,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
         </p>
         <Link
           href={backHref}
-          className="inline-flex min-h-[44px] items-center rounded-input border-[1.5px] border-[#DDD1F5] px-5 text-[14px] font-extrabold text-[#5B21B6] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
+          className="inline-flex min-h-[44px] items-center rounded-input border-[1.5px] border-[#DDD1F5] px-5 text-[14px] font-extrabold text-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
         >
           Back to caseload
         </Link>
@@ -446,7 +446,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
   return (
     <div className="flex h-[calc(100vh-64px)] min-h-[560px] flex-col">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-default px-4 py-2.5">
-        <Link href={backHref} className="inline-flex min-h-[44px] items-center gap-1 text-[12.5px] font-extrabold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2">
+        <Link href={backHref} className="inline-flex min-h-[44px] items-center gap-1 text-[12.5px] font-extrabold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2">
           <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
         </Link>
         <div className="ml-2 min-w-0">
@@ -482,7 +482,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
                     type="button"
                     role="radio"
                     aria-checked={mode === m}
-                    className={`min-h-[44px] w-full rounded-input px-2.5 py-1.5 text-left text-[12.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] ${mode === m ? "bg-primary/10 text-primary" : "text-ink-2 hover:bg-surface"}`}
+                    className={`min-h-[44px] w-full rounded-input px-2.5 py-1.5 text-left text-[12.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ${mode === m ? "bg-primary/10 text-primary" : "text-ink-2 hover:bg-surface"}`}
                     onClick={() => setMode(m)}
                   >
                     {AGENT_MODE_LABELS[m]}
@@ -499,7 +499,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
                     <li key={t.id}>
                       <button
                         type="button"
-                        className={`min-h-[44px] w-full truncate rounded-input px-2.5 py-1.5 text-left text-[12px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] ${selected === i ? "bg-surface text-ink" : "text-muted hover:bg-surface"}`}
+                        className={`min-h-[44px] w-full truncate rounded-input px-2.5 py-1.5 text-left text-[12px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ${selected === i ? "bg-surface text-ink" : "text-muted hover:bg-surface"}`}
                         onClick={() => setSelected(i)}
                       >
                         {t.inputText}
@@ -531,8 +531,8 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
             )}
             <button
               type="button"
-              className="mt-1.5 min-h-[44px] w-full rounded-input px-3 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
-              style={{ backgroundColor: "#7C3AED" }}
+              className="mt-1.5 min-h-[44px] w-full rounded-input px-3 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+              style={{ backgroundColor: "var(--brand-600)" }}
               onClick={() => void send()}
               disabled={!composerText.trim() || !!pendingPhase}
             >

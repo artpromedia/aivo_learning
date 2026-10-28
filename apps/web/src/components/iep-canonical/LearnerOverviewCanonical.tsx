@@ -75,7 +75,7 @@ export function LearnerOverviewCanonical({ learnerId }: { learnerId: string }) {
           <Link
             href={`/learners/${encodeURIComponent(learnerId)}/iep/agent`}
             className="inline-flex items-center gap-1.5 rounded-input px-3.5 py-2 text-[12.5px] font-extrabold text-white"
-            style={{ backgroundColor: "#7C3AED" }}
+            style={{ backgroundColor: "var(--brand-600)" }}
           >
             <Sparkles className="size-4" aria-hidden /> Open IEP Agent workspace
           </Link>

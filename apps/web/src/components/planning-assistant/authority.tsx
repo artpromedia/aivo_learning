@@ -24,7 +24,7 @@ const AUTHORITY_STYLES: Record<
   AssistantAuthority,
   { bg: string; border: string; fg: string; dot: string; symbol: string }
 > = {
-  ai: { bg: "#F5F3FF", border: "#DDD6FE", fg: "#6D28D9", dot: "#7C3AED", symbol: "✦" },
+  ai: { bg: "#F5F3FF", border: "var(--brand-200)", fg: "#6D28D9", dot: "#7C3AED", symbol: "✦" },
   verified: { bg: "#ECFEFF", border: "#A5F3FC", fg: "#0E7490", dot: "#06B6D4", symbol: "●" },
   human: { bg: "#ECFDF5", border: "#A7F3D0", fg: "#047857", dot: "#10B981", symbol: "✓" },
   inferred: { bg: "#FFFBEB", border: "#FDE68A", fg: "#92400E", dot: "#F59E0B", symbol: "◐" },

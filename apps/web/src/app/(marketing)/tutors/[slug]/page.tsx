@@ -96,7 +96,7 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
             <span className="px-1.5">/</span>
             <Link href="/tutors" className="hover:text-primary">{t("breadcrumbRoot")}</Link>
             <span className="px-1.5">/</span>
-            <span className="text-[#5B5470]">{tutor.name}</span>
+            <span className="text-muted">{tutor.name}</span>
           </nav>
 
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
@@ -107,9 +107,9 @@ export default async function TutorDetailPage({ params }: { params: Promise<{ sl
                   <Sparkles className="size-3.5" aria-hidden /> {t("subjectTutor", { subject: tutor.subject })}
                 </span>
               </div>
-              <h1 className="mt-5 font-heading text-[42px] font-bold leading-[1.05] tracking-[-0.5px] text-[#1C1733] sm:text-[56px]">{tutor.name}</h1>
+              <h1 className="mt-5 font-heading text-[42px] font-bold leading-[1.05] tracking-[-0.5px] text-ink sm:text-[56px]">{tutor.name}</h1>
               <p className="mt-3 font-heading text-[19px] font-bold" style={{ color: tutor.color }}>{tutor.tagline}</p>
-              <p className="mt-4 max-w-xl text-[16.5px] leading-[1.75] text-[#5B5470]">{tutor.summary}</p>
+              <p className="mt-4 max-w-xl text-[16.5px] leading-[1.75] text-muted">{tutor.summary}</p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {tutor.focus.map((f) => (
                   <span key={f} className="rounded-pill border px-3 py-1.5 text-[12.5px] font-bold" style={{ borderColor: `${tutor.color}33`, color: tutor.color, background: tutor.bg }}>{f}</span>

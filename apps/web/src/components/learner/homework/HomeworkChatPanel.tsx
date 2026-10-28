@@ -79,7 +79,7 @@ export function HomeworkChatPanel({
           </span>
         )}
         <span className="text-[13.5px] font-extrabold text-ink">{tutorName ?? t("regionGeneric")}</span>
-        <span className="rounded-pill px-2 py-0.5 text-[11px] font-bold" style={{ background: "#EDE9FE", color: "#5B21B6" }}>
+        <span className="rounded-pill px-2 py-0.5 text-[11px] font-bold" style={{ background: "var(--brand-100)", color: "var(--brand-800)" }}>
           {t("about", { n: questionNumber })}
         </span>
         <button
@@ -198,7 +198,7 @@ export function HomeworkChatPanel({
             disabled={thinking || !composer.trim()}
             aria-label={tc("actions.send")}
             className={cn("grid size-11 shrink-0 place-items-center rounded-full disabled:opacity-60", FOCUS_RING)}
-            style={{ background: "#7C3AED" }}
+            style={{ background: "var(--brand-600)" }}
           >
             <Send className="size-4 text-white" aria-hidden />
           </button>

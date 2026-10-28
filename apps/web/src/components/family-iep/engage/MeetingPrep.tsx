@@ -224,7 +224,7 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
               type="button"
               onClick={addQuestion}
               className="min-h-[44px] rounded-pill px-4 text-[12.5px] font-extrabold text-white"
-              style={{ backgroundColor: "#7C3AED" }}
+              style={{ backgroundColor: "var(--brand-600)" }}
             >
               {t("addQuestionAction")}
             </button>

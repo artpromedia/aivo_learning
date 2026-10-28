@@ -564,9 +564,9 @@ function JourneyStrip({
               className="w-[132px] flex-none rounded-[14px] px-3 py-2.5"
               style={
                 marker === "current"
-                  ? { background: "#FFFFFF", border: "2px solid var(--aivo-primary, #7C3AED)" }
+                  ? { background: "var(--card)", border: "2px solid var(--aivo-primary, #7C3AED)" }
                   : marker === "done"
-                    ? { background: "#FFFFFF", border: "1px solid var(--learner-warm-stage-idle, #E7DFD4)" }
+                    ? { background: "var(--card)", border: "1px solid var(--learner-warm-stage-idle, #E7DFD4)" }
                     : { border: "1.5px dashed var(--learner-warm-dashed-idle, #DDD2C4)", color: "var(--learner-warm-ink-soft, #6B6459)" }
               }
             >

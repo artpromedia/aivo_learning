@@ -156,7 +156,7 @@ export function PreSymbolicLesson({
             className={cn(FLOOR_CELL, FOCUS_RING)}
             style={{
               border: "2.5px solid var(--learner-warm-control-border, #E4DCD2)",
-              background: "#FFFFFF",
+              background: "var(--card)",
               color: "var(--learner-warm-ink, #1F1B16)",
             }}
           >

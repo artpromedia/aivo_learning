@@ -491,8 +491,8 @@ export function HomeworkWorkspace({
                     )}
                     style={
                       current
-                        ? { border: "1.5px solid #7C3AED", background: "#EDE9FE", color: "#5B21B6" }
-                        : { border: "1px solid #EFE8DF", background: "#FFFFFF", color: "#1F1B16" }
+                        ? { border: "1.5px solid #7C3AED", background: "var(--brand-100)", color: "var(--brand-800)" }
+                        : { border: "1px solid #EFE8DF", background: "var(--card)", color: "#1F1B16" }
                     }
                   >
                     <span>{t("itemLabel", { n: i + 1 })}</span>
@@ -512,7 +512,7 @@ export function HomeworkWorkspace({
             <p
               role="note"
               className="mb-3 rounded-[16px] px-4 py-3 text-[12.5px] font-bold leading-relaxed"
-              style={{ background: "#F5F3FF", border: "1.5px solid #DDD6FE", color: "#5B21B6" }}
+              style={{ background: "var(--brand-50)", border: "1.5px solid #DDD6FE", color: "var(--brand-800)" }}
             >
               {presymPictureMode ? tp("caregiverNote") : tp("caregiverNoteOpen")}
             </p>
@@ -520,11 +520,11 @@ export function HomeworkWorkspace({
 
           {/* Question card */}
           <div className="relative overflow-hidden rounded-[20px] bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]" style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}>
-            <span aria-hidden className="absolute inset-x-0 top-0 h-[5px] opacity-85" style={{ background: "#7C3AED" }} />
+            <span aria-hidden className="absolute inset-x-0 top-0 h-[5px] opacity-85" style={{ background: "var(--brand-600)" }} />
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "#6D28D9" }}>
+                  <span className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--brand-700)" }}>
                     {t("questionCount", { n: questionNumber, m: total })}
                   </span>
                   <span className="rounded-pill px-2 py-0.5 text-[11px] font-extrabold" style={{ background: "#FFF7E6", color: "#8A5A00" }}>
@@ -613,8 +613,8 @@ export function HomeworkWorkspace({
                       className={cn("min-h-[54px] rounded-[16px] px-4 py-3 text-left text-[14.5px] font-extrabold", FOCUS_RING)}
                       style={
                         selected
-                          ? { border: "2px solid #7C3AED", background: "#EDE9FE", color: "#5B21B6" }
-                          : { border: "1.5px solid #E4DCD2", background: "#FFFFFF", color: "#1F1B16" }
+                          ? { border: "2px solid #7C3AED", background: "var(--brand-100)", color: "var(--brand-800)" }
+                          : { border: "1.5px solid #E4DCD2", background: "var(--card)", color: "#1F1B16" }
                       }
                     >
                       {choice}

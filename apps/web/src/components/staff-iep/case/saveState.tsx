@@ -40,7 +40,7 @@ const CHIP_STYLE: Record<CaseSaveState, { text: string; bg: string; border: stri
   saved: { text: "#047857", bg: "#ECFDF5", border: "#A7F3D0" },
   saving: { text: "#92400E", bg: "#FFFBEB", border: "#FDE68A" },
   offline: { text: "#8A5A00", bg: "#FFF7E6", border: "#F4D9A6" },
-  readonly: { text: "#334155", bg: "#F1F5F9", border: "#CBD5E1" },
+  readonly: { text: "#334155", bg: "#F1F5F9", border: "var(--slate-300)" },
   error: { text: "#B91C1C", bg: "#FEF2F2", border: "#FECACA" },
 };
 

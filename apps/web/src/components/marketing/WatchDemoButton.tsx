@@ -53,7 +53,7 @@ export function WatchDemoButton() {
             type="button"
             aria-label={t("watchDemo.close")}
             onClick={close}
-            className="absolute inset-0 cursor-default bg-[#1C1733]/80 backdrop-blur-sm"
+            className="absolute inset-0 cursor-default bg-ink/80 backdrop-blur-sm"
           />
           <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[22px] border border-[#EFEAF8] bg-white shadow-[0_28px_70px_-30px_rgba(28,23,51,0.8)]">
             <div className="flex items-center justify-between gap-3 border-b border-subtle px-5 py-3.5">

@@ -150,29 +150,29 @@ export function LivingIEP({
       {/* ===== header ===== */}
       <header className="border-b border-[#ECECF3] bg-white">
         <div className="mx-auto max-w-[1280px] px-7 py-3.5">
-          <Link href={backHref} className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-[#94A3B8] hover:text-[#475569]">
+          <Link href={backHref} className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-slate-400 hover:text-slate-600">
             <ChevronLeft className="size-4" aria-hidden /> {t("back")}
           </Link>
           <div className="flex flex-wrap items-center gap-4">
             <span className="grid size-[54px] shrink-0 place-items-center rounded-full font-heading text-lg font-bold text-white" style={{ background: iep.avatarColor }}>{iep.initials}</span>
             <div className="min-w-[200px] flex-1">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-heading text-2xl font-bold text-[#0F172A]">{iep.learnerName} · {t("iepSuffix")}</h1>
+                <h1 className="font-heading text-2xl font-bold text-slate-900">{iep.learnerName} · {t("iepSuffix")}</h1>
                 <LifecyclePill state={lifecycleState} />
                 <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-[3px] text-[11px] font-extrabold text-[#B45309]">{t("reviewBadge", { n: iep.reviewInDays })}</span>
-                {readOnly && <span className="inline-flex items-center gap-1 rounded-pill bg-[#F1F5F9] px-2.5 py-[3px] text-[11px] font-extrabold text-[#64748B]"><Lock className="size-3" aria-hidden /> {t("readOnly")}</span>}
+                {readOnly && <span className="inline-flex items-center gap-1 rounded-pill bg-slate-100 px-2.5 py-[3px] text-[11px] font-extrabold text-slate-500"><Lock className="size-3" aria-hidden /> {t("readOnly")}</span>}
               </div>
-              <p className="mt-0.5 text-[13px] text-[#94A3B8]">{t("subtitle", { grade: iep.grade, cm: iep.caseManager, date: iep.nextReview })}</p>
+              <p className="mt-0.5 text-[13px] text-slate-400">{t("subtitle", { grade: iep.grade, cm: iep.caseManager, date: iep.nextReview })}</p>
             </div>
             <div className="flex flex-wrap gap-2.5">
-              <Link href={`/learners/${iep.learnerId}/progress`} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <Link href={`/learners/${iep.learnerId}/progress`} className="inline-flex items-center gap-1.5 rounded-[11px] border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-extrabold text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <TrendingUp className="size-[15px]" aria-hidden /> {t("progressLink")}
               </Link>
-              <button type="button" onClick={() => void onExport()} className="inline-flex items-center gap-1.5 rounded-[11px] border border-[#E2E8F0] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#475569] hover:bg-[#F8FAFC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+              <button type="button" onClick={() => void onExport()} className="inline-flex items-center gap-1.5 rounded-[11px] border border-slate-200 bg-white px-4 py-2.5 text-[13px] font-extrabold text-slate-600 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <Download className="size-[15px]" aria-hidden /> {t("exportPdf")}
               </button>
               {PRE_DRAFT_STATES.has(lifecycleState) && (
-                <Link href={`/learners/${iep.learnerId}/iep/readiness`} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#DDD6FE] bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                <Link href={`/learners/${iep.learnerId}/iep/readiness`} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-violet-200 bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                   <ClipboardCheck className="size-[15px]" aria-hidden /> Readiness &amp; generation
                 </Link>
               )}
@@ -188,7 +188,7 @@ export function LivingIEP({
             {TABS.map((id) => (
               <button key={id} role="tab" aria-selected={tab === id} onClick={() => setTab(id)}
                 className={cn("shrink-0 whitespace-nowrap rounded-[10px] px-4 py-2.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  tab === id ? "bg-primary text-white" : "text-[#64748B] hover:bg-[#F1F5F9]")}>
+                  tab === id ? "bg-primary text-white" : "text-slate-500 hover:bg-slate-100")}>
                 {NEW_TAB_LABELS[id] ?? t(`tabs.${id}`)}
               </button>
             ))}
@@ -266,29 +266,29 @@ function LivingBanner({ iep, onDiscuss }: { iep: LivingIEPData; onDiscuss: () =>
           </div>
         </div>
         <div className="shrink-0 text-right">
-          <div className="text-[11px] font-extrabold uppercase tracking-wide text-[#94A3B8]">{t("banner.lastUpdate")}</div>
-          <div className="text-[13px] font-extrabold text-[#0F172A]">{iep.lastAutoUpdate.at}</div>
-          <div className="text-[11.5px] text-[#94A3B8]">{t("banner.from", { source: iep.lastAutoUpdate.source })}</div>
+          <div className="text-[11px] font-extrabold uppercase tracking-wide text-slate-400">{t("banner.lastUpdate")}</div>
+          <div className="text-[13px] font-extrabold text-slate-900">{iep.lastAutoUpdate.at}</div>
+          <div className="text-[11.5px] text-slate-400">{t("banner.from", { source: iep.lastAutoUpdate.source })}</div>
         </div>
       </div>
 
       {proposal && !done && (
         <div className="mt-4 flex flex-wrap items-center gap-3.5 rounded-[14px] border border-[#E4DDF4] bg-white px-[17px] py-[15px]">
-          <span className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-[#F3EEFE]"><TrendingUp className="size-[17px] text-primary" aria-hidden /></span>
+          <span className="grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-brand-wash"><TrendingUp className="size-[17px] text-primary" aria-hidden /></span>
           <div className="min-w-[240px] flex-1">
             <div className="text-[11px] font-extrabold uppercase tracking-wide text-primary">{t("proposal.eyebrow")}</div>
-            <div className="mt-0.5 text-[13.5px] font-bold text-[#1E293B]">{proposal.title}</div>
-            <div className="mt-0.5 text-[12px] text-[#94A3B8]">{proposal.rationale}</div>
+            <div className="mt-0.5 text-[13.5px] font-bold text-slate-800">{proposal.title}</div>
+            <div className="mt-0.5 text-[12px] text-slate-400">{proposal.rationale}</div>
           </div>
           {readOnly ? (
-            <span className="text-[11.5px] font-bold text-[#64748B]">{t("proposal.agreeCount", { n: agreed, m: proposal.needed })}</span>
+            <span className="text-[11.5px] font-bold text-slate-500">{t("proposal.agreeCount", { n: agreed, m: proposal.needed })}</span>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="text-[11.5px] font-bold text-[#64748B]">{t("proposal.agreeCount", { n: agreed, m: proposal.needed })}</span>
+              <span className="text-[11.5px] font-bold text-slate-500">{t("proposal.agreeCount", { n: agreed, m: proposal.needed })}</span>
               <button type="button" onClick={() => void onAgree()} className="inline-flex items-center gap-1.5 rounded-[10px] bg-gradient-primary px-4 py-2.5 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                 <Check className="size-3.5" strokeWidth={2.6} aria-hidden /> {t("proposal.agree")}
               </button>
-              <button type="button" onClick={() => { onDiscuss(); toast(t("tabs.meetings")); }} className="rounded-[10px] border border-[#E2E8F0] bg-white px-[15px] py-2.5 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F8FAFC]">{t("proposal.discuss")}</button>
+              <button type="button" onClick={() => { onDiscuss(); toast(t("tabs.meetings")); }} className="rounded-[10px] border border-slate-200 bg-white px-[15px] py-2.5 text-[12.5px] font-extrabold text-slate-600 hover:bg-slate-50">{t("proposal.discuss")}</button>
             </div>
           )}
         </div>
@@ -339,7 +339,7 @@ function PlaafpTab({ iep, versionId }: { iep: LivingIEPData; versionId: string |
           <CardTitle>{t("plaafp.completeness")}</CardTitle>
           <div className="flex items-center gap-3">
             <Ring pct={iep.completeness.pct} />
-            <div className="text-[12.5px] leading-relaxed text-[#64748B]">{t("plaafp.completenessNote", { complete: iep.completeness.complete, total: iep.completeness.total })}</div>
+            <div className="text-[12.5px] leading-relaxed text-slate-500">{t("plaafp.completenessNote", { complete: iep.completeness.complete, total: iep.completeness.total })}</div>
           </div>
         </Card>
         <Card>
@@ -371,15 +371,15 @@ function PlaafpCard({ p, onEdit }: { p: IEPPlaafpArea; onEdit: () => void }) {
   return (
     <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
       <div className="mb-2.5 flex items-center justify-between">
-        <div className="flex items-center gap-2.5 font-heading text-[15px] font-bold text-[#0F172A]">
-          <span className="grid size-[30px] place-items-center rounded-[9px] bg-[#F3EEFE]"><Icon className="size-4 text-primary" /></span>{p.area}
+        <div className="flex items-center gap-2.5 font-heading text-[15px] font-bold text-slate-900">
+          <span className="grid size-[30px] place-items-center rounded-[9px] bg-brand-wash"><Icon className="size-4 text-primary" /></span>{p.area}
         </div>
         {!readOnly && <button type="button" onClick={onEdit} className="text-xs font-extrabold text-primary hover:underline">{t("plaafp.edit")}</button>}
       </div>
-      <p className="mb-3 text-[13.5px] leading-relaxed text-[#475569]">{p.text}</p>
+      <p className="mb-3 text-[13.5px] leading-relaxed text-slate-600">{p.text}</p>
       <div className="flex flex-wrap gap-1.5">
         {p.evidence.map((e) => (
-          <span key={e} className="inline-flex items-center gap-1.5 rounded-[7px] bg-[#F1F5F9] px-2.5 py-1 text-[11px] font-extrabold text-[#475569]">
+          <span key={e} className="inline-flex items-center gap-1.5 rounded-[7px] bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-slate-600">
             <Check className="size-[11px] text-primary" strokeWidth={2.5} aria-hidden />{e}
           </span>
         ))}
@@ -415,13 +415,13 @@ function GoalsTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
-        <div className="font-heading text-lg font-bold text-[#0F172A]">{t("goals.title")}</div>
+        <div className="font-heading text-lg font-bold text-slate-900">{t("goals.title")}</div>
         {!readOnly && (
           <div className="flex flex-wrap gap-2.5">
             <button type="button" disabled={busy} onClick={() => void addFromTemplate()} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <Plus className="size-[15px]" aria-hidden /> Add goal from template
             </button>
-            <button type="button" onClick={() => setBankOpen(true)} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#DDD6FE] bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <button type="button" onClick={() => setBankOpen(true)} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-violet-200 bg-white px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <Plus className="size-[15px]" aria-hidden /> {t("goals.addFromBank")}
             </button>
           </div>
@@ -464,25 +464,25 @@ function GoalCard({ g, learnerId, versionId }: { g: IEPGoalDetail; learnerId: st
       <div className="mb-3 flex items-start justify-between gap-3">
         <div className="flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-2">
-            <span className="rounded-[7px] bg-[#F3EEFE] px-2.5 py-[3px] text-[11px] font-extrabold text-[#6D28D9]">{g.domain}</span>
+            <span className="rounded-[7px] bg-brand-wash px-2.5 py-[3px] text-[11px] font-extrabold text-violet-700">{g.domain}</span>
             <span className="rounded-[7px] bg-[#E6F7F4] px-2.5 py-[3px] text-[11px] font-extrabold text-[#0D7E72]">{g.standard}</span>
             <span className={cn("rounded-[7px] px-2.5 py-[3px] text-[11px] font-extrabold", STATUS_BADGE[g.statusKind])}>{g.status}</span>
           </div>
-          <div className="text-[14.5px] font-bold leading-relaxed text-[#1E293B]">{g.text}</div>
+          <div className="text-[14.5px] font-bold leading-relaxed text-slate-800">{g.text}</div>
         </div>
         <div className="shrink-0 text-right">
           <div className="font-heading text-2xl font-bold" style={{ color: tint }}>{g.pct}%</div>
-          <div className="text-[11px] text-[#94A3B8]">{t("goals.toMastery")}</div>
+          <div className="text-[11px] text-slate-400">{t("goals.toMastery")}</div>
         </div>
       </div>
-      <div className="mb-3 h-2 overflow-hidden rounded-pill bg-[#F1F5F9]">
+      <div className="mb-3 h-2 overflow-hidden rounded-pill bg-slate-100">
         <div className="h-full rounded-pill" style={{ width: `${g.pct}%`, background: tint }} />
       </div>
-      <div className="flex flex-wrap items-center gap-4 text-xs text-[#64748B]">
-        <span><b className="text-[#1E293B]">{t("goals.baseline")}:</b> {g.baseline}</span>
-        <span><b className="text-[#1E293B]">{t("goals.target")}:</b> {g.target}</span>
-        <span><b className="text-[#1E293B]">{t("goals.measure")}:</b> {g.measure}</span>
-        <span><b className="text-[#1E293B]">{t("goals.probes")}:</b> {g.probes}</span>
+      <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500">
+        <span><b className="text-slate-800">{t("goals.baseline")}:</b> {g.baseline}</span>
+        <span><b className="text-slate-800">{t("goals.target")}:</b> {g.target}</span>
+        <span><b className="text-slate-800">{t("goals.measure")}:</b> {g.measure}</span>
+        <span><b className="text-slate-800">{t("goals.probes")}:</b> {g.probes}</span>
       </div>
       {!readOnly && (
         <div className="mt-3.5 flex flex-wrap gap-2">
@@ -575,8 +575,8 @@ function SuggestGoalEditModal({ g, learnerId, versionId, onClose }: { g: IEPGoal
           </select>
         </label>
         {current !== undefined && (
-          <div className="rounded-[10px] bg-[#F8FAFC] px-3 py-2 text-[12.5px] text-[#64748B]">
-            <b className="text-[#1E293B]">Current:</b> {current || "—"}
+          <div className="rounded-[10px] bg-slate-50 px-3 py-2 text-[12.5px] text-slate-500">
+            <b className="text-slate-800">Current:</b> {current || "—"}
           </div>
         )}
         <label className="block">
@@ -625,18 +625,18 @@ function GoalBankDrawer({ learnerId, onClose, onAdded }: { learnerId: string; on
   const drawerRef = useFocusTrap<HTMLDivElement>({ active: true, onClose });
   return (
     <>
-      <button type="button" aria-label={t("goals.close")} onClick={onClose} className="fixed inset-0 z-50 bg-[#0F172A]/40" />
+      <button type="button" aria-label={t("goals.close")} onClick={onClose} className="fixed inset-0 z-50 bg-slate-900/40" />
       <div ref={drawerRef} {...focusTrapDialogProps(t("goals.bankTitle"))} className="fixed inset-y-0 right-0 z-[51] flex w-[480px] max-w-full flex-col bg-white shadow-[-20px_0_50px_rgba(15,23,42,0.18)]">
         <div className="border-b border-[#EEF0F4] px-6 py-[22px]">
           <div className="flex items-center justify-between">
-            <div className="font-heading text-lg font-bold text-[#0F172A]">{t("goals.bankTitle")}</div>
-            <button type="button" onClick={onClose} className="grid size-8 place-items-center rounded-[9px] bg-[#F1F5F9] text-[#64748B] hover:bg-[#E2E8F0]"><X className="size-4" aria-hidden /></button>
+            <div className="font-heading text-lg font-bold text-slate-900">{t("goals.bankTitle")}</div>
+            <button type="button" onClick={onClose} className="grid size-8 place-items-center rounded-[9px] bg-slate-100 text-slate-500 hover:bg-slate-200"><X className="size-4" aria-hidden /></button>
           </div>
-          <label className="mt-3 flex items-center gap-2 rounded-[11px] border border-[#EEF0F4] bg-[#F8FAFC] px-3 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
-            <Search className="size-[15px] shrink-0 text-[#94A3B8]" aria-hidden />
+          <label className="mt-3 flex items-center gap-2 rounded-[11px] border border-[#EEF0F4] bg-slate-50 px-3 py-2.5 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+            <Search className="size-[15px] shrink-0 text-slate-400" aria-hidden />
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)}
               placeholder={t("goals.bankSearch")} aria-label={t("goals.bankSearch")}
-              className="w-full bg-transparent text-[13px] text-[#1E293B] outline-none placeholder:text-[#94A3B8]" />
+              className="w-full bg-transparent text-[13px] text-slate-800 outline-none placeholder:text-slate-400" />
           </label>
         </div>
         <div className="flex-1 overflow-y-auto px-6 py-4">
@@ -647,10 +647,10 @@ function GoalBankDrawer({ learnerId, onClose, onAdded }: { learnerId: string; on
               {bank.data!.map((b) => (
                 <div key={b.id} className="rounded-[13px] border border-[#EEF0F4] p-3.5">
                   <div className="mb-1.5 flex gap-1.5">
-                    <span className="rounded-[6px] bg-[#F3EEFE] px-2 py-0.5 text-[10.5px] font-extrabold text-[#6D28D9]">{b.domain}</span>
+                    <span className="rounded-[6px] bg-brand-wash px-2 py-0.5 text-[10.5px] font-extrabold text-violet-700">{b.domain}</span>
                     <span className="rounded-[6px] bg-[#E6F7F4] px-2 py-0.5 text-[10.5px] font-extrabold text-[#0D7E72]">{b.standard}</span>
                   </div>
-                  <div className="mb-2.5 text-[13px] leading-relaxed text-[#1E293B]">{b.text}</div>
+                  <div className="mb-2.5 text-[13px] leading-relaxed text-slate-800">{b.text}</div>
                   <button type="button" disabled={added.has(b.id) || busyId === b.id} onClick={() => void add(b)} className={cn("rounded-[9px] px-3.5 py-1.5 text-xs font-extrabold text-white disabled:opacity-70", added.has(b.id) ? "bg-emerald-500" : "bg-primary hover:bg-primary-dark")}>
                     {added.has(b.id) ? t("goals.added") : t("goals.addToIep")}
                   </button>
@@ -687,7 +687,7 @@ function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
         <CardTitle>{t("accom.title")}</CardTitle>
-        <p className="-mt-2 mb-3.5 text-[12.5px] text-[#94A3B8]">{t("accom.subtitle", { name: iep.learnerName.split(" ")[0] })}</p>
+        <p className="-mt-2 mb-3.5 text-[12.5px] text-slate-400">{t("accom.subtitle", { name: iep.learnerName.split(" ")[0] })}</p>
         <div>{iep.accommodations.map((a) => <AccomRow key={a.id} a={a} learnerId={iep.learnerId} />)}</div>
         {!readOnly && (
           <div className="mt-3.5 flex gap-2">
@@ -698,7 +698,7 @@ function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
               onKeyDown={(e) => { if (e.key === "Enter") void add(); }}
               placeholder={t("accom.placeholder")}
               aria-label={t("accom.add")}
-              className="h-[42px] flex-1 rounded-[11px] border-[1.5px] border-[#E2E8F0] bg-white px-3.5 text-[13.5px] text-[#1E293B] outline-none placeholder:text-[#94A3B8] focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className="h-[42px] flex-1 rounded-[11px] border-[1.5px] border-slate-200 bg-white px-3.5 text-[13.5px] text-slate-800 outline-none placeholder:text-slate-400 focus:border-primary focus:ring-4 focus:ring-primary/15"
             />
             <button type="button" onClick={() => void add()} disabled={!name.trim() || busy} className="inline-flex shrink-0 items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               <Plus className="size-[15px]" aria-hidden /> {t("accom.add")}
@@ -709,10 +709,10 @@ function AccomTab({ iep, versionId }: { iep: LivingIEPData; versionId: string | 
       <div className="flex flex-col gap-4">
         <Card>
           <CardTitle>{t("accom.modifications")}</CardTitle>
-          <p className="-mt-2 mb-3.5 text-[12.5px] text-[#94A3B8]">{t("accom.modSubtitle")}</p>
+          <p className="-mt-2 mb-3.5 text-[12.5px] text-slate-400">{t("accom.modSubtitle")}</p>
           <div className="flex flex-col gap-2.5">
             {iep.modifications.map((m) => (
-              <div key={m} className="flex items-center gap-2.5 text-[13.5px] font-semibold text-[#1E293B]">
+              <div key={m} className="flex items-center gap-2.5 text-[13.5px] font-semibold text-slate-800">
                 <span className="size-[7px] shrink-0 rounded-full bg-primary" /> {m}
               </div>
             ))}
@@ -752,16 +752,16 @@ function AccomRow({ a, learnerId }: { a: IEPAccommodation; learnerId: string }) 
 
   return (
     <div className="flex items-center gap-3 border-b border-[#F4F5F8] py-2.5 last:border-0">
-      <span className="grid size-[34px] shrink-0 place-items-center rounded-[9px] bg-[#F3EEFE] text-primary"><Check className="size-4" strokeWidth={2.4} aria-hidden /></span>
+      <span className="grid size-[34px] shrink-0 place-items-center rounded-[9px] bg-brand-wash text-primary"><Check className="size-4" strokeWidth={2.4} aria-hidden /></span>
       <div className="flex-1">
-        <div className="text-[13.5px] font-extrabold text-[#1E293B]">{a.name}</div>
-        <div className="text-xs text-[#94A3B8]">{a.detail}</div>
+        <div className="text-[13.5px] font-extrabold text-slate-800">{a.name}</div>
+        <div className="text-xs text-slate-400">{a.detail}</div>
       </div>
       {readOnly ? (
-        <span className={cn("rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold", on ? "bg-[#ECFDF5] text-emerald-700" : "bg-[#F1F5F9] text-[#64748B]")}>{on ? t("on") : t("off")}</span>
+        <span className={cn("rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold", on ? "bg-[#ECFDF5] text-emerald-700" : "bg-slate-100 text-slate-500")}>{on ? t("on") : t("off")}</span>
       ) : (
         <button type="button" role="switch" aria-checked={on} aria-label={a.name} disabled={busy} onClick={() => void toggle()}
-          className={cn("relative h-6 w-[42px] shrink-0 rounded-pill transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60", on ? "bg-primary" : "bg-[#CBD5E1]")}>
+          className={cn("relative h-6 w-[42px] shrink-0 rounded-pill transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60", on ? "bg-primary" : "bg-slate-300")}>
           <span className={cn("absolute top-0.5 size-5 rounded-full bg-white transition-all", on ? "right-0.5" : "left-0.5")} />
         </button>
       )}
@@ -785,15 +785,15 @@ function ServicesTab({ iep, versionId }: { iep: LivingIEPData; versionId: string
       </div>
       <Card>
         <CardTitle>{t("services.tableTitle")}</CardTitle>
-        <div className="grid grid-cols-[1.4fr_1fr_1fr_1fr_0.8fr] gap-2.5 border-b border-[#EEF0F4] py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-[#94A3B8]">
+        <div className="grid grid-cols-[1.4fr_1fr_1fr_1fr_0.8fr] gap-2.5 border-b border-[#EEF0F4] py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-400">
           <span>{t("services.colService")}</span><span>{t("services.colFreq")}</span><span>{t("services.colSetting")}</span><span>{t("services.colProvider")}</span><span>{t("services.colDelivered")}</span>
         </div>
         {iep.services.map((x) => (
           <div key={x.id} className="grid grid-cols-[1.4fr_1fr_1fr_1fr_0.8fr] items-center gap-2.5 border-b border-[#F4F5F8] py-3 text-[13px] last:border-0">
-            <span className="font-bold text-[#1E293B]">{x.name}</span>
-            <span className="text-[#64748B]">{x.freq}</span>
-            <span className="text-[#64748B]">{x.setting}</span>
-            <span className="text-[#64748B]">{x.provider}</span>
+            <span className="font-bold text-slate-800">{x.name}</span>
+            <span className="text-slate-500">{x.freq}</span>
+            <span className="text-slate-500">{x.setting}</span>
+            <span className="text-slate-500">{x.provider}</span>
             <span><span className={cn("rounded-pill px-2.5 py-[3px] text-[11px] font-extrabold", x.deliveredPct >= 90 ? "bg-[#ECFDF5] text-emerald-600" : "bg-[#FEF7E6] text-[#B45309]")}>{x.deliveredPct}%</span></span>
           </div>
         ))}
@@ -805,7 +805,7 @@ function ServicesTab({ iep, versionId }: { iep: LivingIEPData; versionId: string
 
 /* ============================ tab: MEETINGS + PWN ============================ */
 const MTAG: Record<string, string> = {
-  upcoming: "text-[#6D28D9] bg-[#F3EEFE]", complete: "text-emerald-700 bg-[#ECFDF5]", archived: "text-[#64748B] bg-[#F1F5F9]",
+  upcoming: "text-violet-700 bg-brand-wash", complete: "text-emerald-700 bg-[#ECFDF5]", archived: "text-slate-500 bg-slate-100",
 };
 function MeetingsTab({ iep, gateChecks }: { iep: LivingIEPData; gateChecks: IepGateCheck[] | undefined }) {
   const t = useTranslations("iep");
@@ -839,18 +839,18 @@ function MeetingsTab({ iep, gateChecks }: { iep: LivingIEPData; gateChecks: IepG
     <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_320px]">
       <Card>
         <div className="mb-3.5 flex items-center justify-between">
-          <div className="font-heading text-base font-bold text-[#0F172A]">{t("meetings.title")}</div>
+          <div className="font-heading text-base font-bold text-slate-900">{t("meetings.title")}</div>
           {!readOnly && <button type="button" onClick={() => setScheduling(true)} className="rounded-[10px] bg-gradient-primary px-[15px] py-2.5 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("meetings.schedule")}</button>}
         </div>
         {iep.meetings.map((m) => (
           <div key={m.id} className="flex gap-3.5 border-b border-[#F4F5F8] py-3.5 last:border-0">
             <div className="w-[46px] shrink-0 text-center">
-              <div className="text-[10px] font-extrabold text-[#94A3B8]">{m.mon}</div>
-              <div className="font-heading text-[19px] font-bold text-[#1E293B]">{m.day}</div>
+              <div className="text-[10px] font-extrabold text-slate-400">{m.mon}</div>
+              <div className="font-heading text-[19px] font-bold text-slate-800">{m.day}</div>
             </div>
             <div className="flex-1">
-              <div className="text-[13.5px] font-extrabold text-[#1E293B]">{m.title}</div>
-              <div className="text-[12.5px] text-[#94A3B8]">{m.detail}</div>
+              <div className="text-[13.5px] font-extrabold text-slate-800">{m.title}</div>
+              <div className="text-[12.5px] text-slate-400">{m.detail}</div>
             </div>
             <span className={cn("self-center whitespace-nowrap rounded-pill px-2.5 py-1 text-[11px] font-extrabold", MTAG[m.tagKind])}>{m.tag}</span>
           </div>
@@ -860,8 +860,8 @@ function MeetingsTab({ iep, gateChecks }: { iep: LivingIEPData; gateChecks: IepG
         {!readOnly && (
           <Card>
             <CardTitle>{t("meetings.pwnTitle")}</CardTitle>
-            <p className="-mt-1.5 mb-3 text-[12.5px] leading-relaxed text-[#64748B]">{t("meetings.pwnBody")}</p>
-            <button type="button" onClick={() => void onPwn()} className="w-full rounded-[10px] border border-[#DDD6FE] bg-white py-2.5 text-[12.5px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("meetings.pwnCta")}</button>
+            <p className="-mt-1.5 mb-3 text-[12.5px] leading-relaxed text-slate-500">{t("meetings.pwnBody")}</p>
+            <button type="button" onClick={() => void onPwn()} className="w-full rounded-[10px] border border-violet-200 bg-white py-2.5 text-[12.5px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("meetings.pwnCta")}</button>
           </Card>
         )}
         {compliance.length > 0 && (
@@ -890,9 +890,9 @@ function Compliance({ ok, label, detail }: { ok?: boolean; label: string; detail
       <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full text-[10px] font-extrabold", ok ? "bg-[#ECFDF5] text-emerald-600" : "bg-[#FEF7E6] text-[#B45309]")}>
         {ok ? <Check className="size-3" strokeWidth={3} aria-hidden /> : "!"}
       </span>
-      <span className="text-[#475569]">
+      <span className="text-slate-600">
         {label}
-        {detail && <span className="block text-[11.5px] text-[#94A3B8]">{detail}</span>}
+        {detail && <span className="block text-[11.5px] text-slate-400">{detail}</span>}
       </span>
     </div>
   );
@@ -916,10 +916,10 @@ function SignTab({ iep, currentUserId, teamMembers, activation }: {
     <div className="max-w-[760px]">
       <Card className="mb-4">
         <div className="mb-1.5 flex items-center justify-between">
-          <div className="font-heading text-[17px] font-bold text-[#0F172A]">{t("sign.title")}</div>
+          <div className="font-heading text-[17px] font-bold text-slate-900">{t("sign.title")}</div>
           <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-1 text-[11px] font-extrabold text-[#B45309]">{t("sign.count", { signed: signedCount, total: iep.signers.length })}</span>
         </div>
-        <p className="mb-4 text-[13px] text-[#94A3B8]">{t("sign.body")}</p>
+        <p className="mb-4 text-[13px] text-slate-400">{t("sign.body")}</p>
         {iep.signers.map((s) => <SignerRow key={s.id} s={s} learnerId={iep.learnerId} mine={myName !== undefined && s.name === myName} />)}
       </Card>
       <div className="mb-4 flex items-center gap-3 rounded-[14px] border border-[#DBEAFE] bg-[#EFF6FF] px-[18px] py-[15px]">
@@ -958,16 +958,16 @@ function SignerRow({ s, learnerId, mine }: { s: IEPSigner; learnerId: string; mi
   };
 
   return (
-    <div className="mb-2.5 flex items-center gap-3.5 rounded-[13px] border border-[#F1F5F9] px-4 py-3.5">
+    <div className="mb-2.5 flex items-center gap-3.5 rounded-[13px] border border-slate-100 px-4 py-3.5">
       <span className="grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white" style={{ background: s.avatarColor }}>{s.initials}</span>
       <div className="flex-1">
-        <div className="text-[13.5px] font-extrabold text-[#1E293B]">{s.name}</div>
+        <div className="text-[13.5px] font-extrabold text-slate-800">{s.name}</div>
         <div className="text-xs text-[#94A3B8]">{s.role}</div>
       </div>
       {s.signed ? (
         <div className="text-right">
           <div className="flex items-center gap-1.5 text-xs font-extrabold text-emerald-600"><Check className="size-3.5" strokeWidth={2.4} aria-hidden /> {t("sign.signed")}</div>
-          <div className="text-[11px] text-[#94A3B8]">{s.date}</div>
+          <div className="text-[11px] text-slate-400">{s.date}</div>
         </div>
       ) : mine ? (
         // Only the caller's OWN row gets a sign affordance — the server rejects
@@ -980,7 +980,7 @@ function SignerRow({ s, learnerId, mine }: { s: IEPSigner; learnerId: string; mi
         <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#B45309]">{t("sign.pending")}</span>
       ) : (
         <button type="button" disabled={busy} onClick={() => void onRequest()}
-          className="rounded-[9px] border border-[#DDD6FE] bg-white px-4 py-2 text-[12.5px] font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          className="rounded-[9px] border border-violet-200 bg-white px-4 py-2 text-[12.5px] font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
           {t("sign.request")}
         </button>
       )}
@@ -1001,18 +1001,18 @@ function Card({ children, className }: { children: React.ReactNode; className?: 
   return <div className={cn("rounded-[16px] border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]", className)}>{children}</div>;
 }
 function CardTitle({ children }: { children: React.ReactNode }) {
-  return <div className="mb-3 font-heading text-[15px] font-bold text-[#0F172A]">{children}</div>;
+  return <div className="mb-3 font-heading text-[15px] font-bold text-slate-900">{children}</div>;
 }
 function Row({ k, v }: { k: string; v: string }) {
-  return <div className="flex justify-between"><span className="text-[#64748B]">{k}</span><span className="font-bold text-[#1E293B]">{v}</span></div>;
+  return <div className="flex justify-between"><span className="text-slate-500">{k}</span><span className="font-bold text-slate-800">{v}</span></div>;
 }
 function MiniBtn({ label, onClick }: { label: string; onClick: () => void }) {
-  return <button type="button" onClick={onClick} className="rounded-[9px] border border-[#EEF0F4] bg-[#F8FAFC] px-3.5 py-2 text-[12.5px] font-extrabold text-[#475569] hover:bg-[#F1F5F9]">{label}</button>;
+  return <button type="button" onClick={onClick} className="rounded-[9px] border border-[#EEF0F4] bg-slate-50 px-3.5 py-2 text-[12.5px] font-extrabold text-slate-600 hover:bg-slate-100">{label}</button>;
 }
 function Kpi({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-4">
-      <div className="text-xs font-extrabold text-[#94A3B8]">{label}</div>
+      <div className="text-xs font-extrabold text-slate-400">{label}</div>
       <div className={cn("mt-0.5 font-heading text-2xl font-bold", color)}>{value}</div>
     </div>
   );
@@ -1026,7 +1026,7 @@ function Ring({ pct }: { pct: number }) {
         <circle cx="28" cy="28" r="24" fill="none" stroke="#10B981" strokeWidth="7" strokeLinecap="round"
           strokeDasharray={C} strokeDashoffset={C * (1 - pct / 100)} transform="rotate(-90 28 28)" />
       </svg>
-      <div className="absolute inset-0 grid place-items-center font-heading text-[15px] font-bold text-[#0F172A]">{pct}%</div>
+      <div className="absolute inset-0 grid place-items-center font-heading text-[15px] font-bold text-slate-900">{pct}%</div>
     </div>
   );
 }

@@ -546,7 +546,7 @@ function CancellationImpactModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-[#0F172A]/55 p-4"
+      className="fixed inset-0 z-50 grid place-items-center bg-slate-900/55 p-4"
       role="presentation"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -671,7 +671,7 @@ function CancellationImpactModal({
                 type="button"
                 onClick={confirm}
                 disabled={busy}
-                className="flex-1 rounded-pill bg-[#0F172A] py-3 font-heading text-[14px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+                className="flex-1 rounded-pill bg-slate-900 py-3 font-heading text-[14px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
               >
                 {busy ? t("cancelModal.scheduling") : t("cancelModal.confirm")}
               </button>

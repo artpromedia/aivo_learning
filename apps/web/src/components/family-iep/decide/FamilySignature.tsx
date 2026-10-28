@@ -318,10 +318,10 @@ function SignatureLine({
       )}
 
       {myLine && !myLine.signed && !recorded && (
-        <div className="rounded-[16px] border border-[#C4B5FD] bg-card p-4">
+        <div className="rounded-[16px] border border-violet-300 bg-card p-4">
           <div className="text-[13.5px] font-extrabold text-ink">
             {t("yourLine")}
-            <span className="ml-2 rounded-pill bg-[#EDE9FE] px-2 py-0.5 text-[10.5px] font-extrabold text-[#5B21B6]">
+            <span className="ml-2 rounded-pill bg-violet-100 px-2 py-0.5 text-[10.5px] font-extrabold text-violet-800">
               {viewer.name}
             </span>
           </div>
@@ -333,12 +333,12 @@ function SignatureLine({
                 type="button"
                 aria-pressed={!!aff[i]}
                 onClick={() => setAff((prev) => ({ ...prev, [i]: !prev[i] }))}
-                className="flex min-h-[48px] items-center gap-2.5 rounded-[10px] px-1 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+                className="flex min-h-[48px] items-center gap-2.5 rounded-[10px] px-1 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
               >
                 <span
                   aria-hidden
                   className={`grid size-7 flex-none place-items-center rounded-[9px] border-2 text-[14px] font-extrabold ${
-                    aff[i] ? "border-[#7C3AED] bg-[#7C3AED] text-white" : "border-[#D6CCBE] bg-card text-transparent"
+                    aff[i] ? "border-violet-600 bg-violet-600 text-white" : "border-[#D6CCBE] bg-card text-transparent"
                   }`}
                 >
                   ✓
@@ -363,7 +363,7 @@ function SignatureLine({
               type="button"
               disabled={busy || !affAll}
               onClick={() => void sign()}
-              className="mt-2.5 inline-flex min-h-[52px] items-center rounded-pill bg-primary px-6 text-[14px] font-extrabold text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-[#CBD5E1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="mt-2.5 inline-flex min-h-[52px] items-center rounded-pill bg-primary px-6 text-[14px] font-extrabold text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-slate-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {busy ? t("signing") : t("signCta")}
             </button>
@@ -406,7 +406,7 @@ function BackToPlanLink({ learnerId }: { learnerId: string }) {
   return (
     <Link
       href={`/family/${encodeURIComponent(learnerId)}/iep`}
-      className="inline-flex min-h-[44px] items-center self-start rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
+      className="inline-flex min-h-[44px] items-center self-start rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
     >
       {t("backToPlan")}
     </Link>

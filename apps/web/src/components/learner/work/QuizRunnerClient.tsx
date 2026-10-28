@@ -495,7 +495,7 @@ export function QuizRunnerClient({ quizId, learnerId }: QuizRunnerClientProps) {
                     style={
                       flaggedSet.has(question.id)
                         ? { background: "var(--state-degraded-bg, #FFFBEB)", border: "1.5px solid var(--state-degraded-fg, #92400E)", color: "var(--state-degraded-fg, #92400E)" }
-                        : { background: "#FFFFFF", border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "#5B4B8A" }
+                        : { background: "var(--card)", border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "#5B4B8A" }
                     }
                     data-testid="quiz-flag-btn"
                   >
@@ -621,7 +621,7 @@ function QuestionCard({
                 style={
                   selected
                     ? { border: "2px solid var(--brand-600, #7C3AED)", background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
-                    : { border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", background: "#FFFFFF", color: "var(--learner-warm-ink, #1F1B16)" }
+                    : { border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", background: "var(--card)", color: "var(--learner-warm-ink, #1F1B16)" }
                 }
               >
                 {opt.label}

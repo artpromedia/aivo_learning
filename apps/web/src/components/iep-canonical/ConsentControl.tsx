@@ -47,7 +47,7 @@ export function consentStateVisual(state: string, t: (key: string) => string) {
 // action, never to bias it toward one outcome.
 const decisionButtonBase =
   "inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-input border-2 px-4 text-[13.5px] font-extrabold " +
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2 disabled:opacity-60";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 disabled:opacity-60";
 
 export interface ConsentControlProps {
   consent: ConsentWire;
@@ -82,7 +82,7 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
           is bound to THAT change and the plan version it was drafted
           against — it never doubles as approval for anything else. */}
       {consent.linkedRecommendationId && (
-        <p className="mt-1.5 rounded-md bg-[#FAF8FE] px-2.5 py-1.5 text-[12px] font-bold text-[#5B21B6]" data-consent-binding={consent.linkedRecommendationId}>
+        <p className="mt-1.5 rounded-md bg-[#FAF8FE] px-2.5 py-1.5 text-[12px] font-bold text-violet-800" data-consent-binding={consent.linkedRecommendationId}>
           {consent.versionId ? t("bindingNoteVersioned") : t("bindingNote")}
         </p>
       )}
@@ -101,7 +101,7 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
           <button
             type="button"
             className={cn(decisionButtonBase, "border-slate-500 text-slate-700 hover:bg-slate-50")}
-            style={{ borderColor: "#475569", color: "#334155" }}
+            style={{ borderColor: "var(--slate-600)", color: "var(--slate-700)" }}
             onClick={() => void onDecline()}
             disabled={busy}
           >

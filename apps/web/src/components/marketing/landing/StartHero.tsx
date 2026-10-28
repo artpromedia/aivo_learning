@@ -18,7 +18,8 @@ export async function StartHero({ vm }: { vm: FamilyPricingViewModel }) {
 
   return (
     <section
-      className="@container relative overflow-hidden bg-[linear-gradient(135deg,#1E1B4B,#0F172A_60%,#134E4A)] text-ink-inverse"
+      className="@container relative overflow-hidden text-ink-inverse"
+      style={{ background: "linear-gradient(135deg, var(--brand-900), var(--slate-900) 60%, var(--slate-800))" }}
       data-testid="start-hero"
     >
       {/* Glow blob, top-end so it mirrors under RTL. */}

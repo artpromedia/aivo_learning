@@ -38,7 +38,7 @@ const FLOW_ICONS = [ClipboardCheck, Sparkles, Lock, ShieldCheck];
 const ENTERPRISE_ICONS = [ShieldCheck, Lock, KeyRound, Accessibility, Users, Database];
 const AUDIENCE_ICONS = [Users, GraduationCap, Building2];
 const TINTS = [
-  "bg-[#F3EEFE] text-primary",
+  "bg-brand-wash text-primary",
   "bg-[#E6F7F4] text-teal-600",
   "bg-[#FEF7E6] text-amber-600",
   "bg-[#FCE7F3] text-pink-600",
@@ -97,7 +97,7 @@ export default async function HowItWorksPage() {
           <nav aria-label="Breadcrumb" className="mb-7 text-[12.5px] font-bold text-[#8A82A0]">
             <Link href="/" className="hover:text-primary">{tc("home")}</Link>
             <span className="px-1.5">/</span>
-            <span className="text-[#5B5470]">{t("breadcrumb")}</span>
+            <span className="text-muted">{t("breadcrumb")}</span>
           </nav>
 
           <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
@@ -105,10 +105,10 @@ export default async function HowItWorksPage() {
               <span className="inline-flex items-center gap-2 rounded-pill bg-primary/10 px-3.5 py-1.5 text-[12.5px] font-extrabold text-primary-dark">
                 <Sparkles className="size-3.5" aria-hidden /> {hero.eyebrow}
               </span>
-              <h1 className="mt-4 font-heading text-[38px] font-bold leading-[1.08] tracking-[-0.5px] text-[#1C1733] sm:text-[50px]">
+              <h1 className="mt-4 font-heading text-[38px] font-bold leading-[1.08] tracking-[-0.5px] text-ink sm:text-[50px]">
                 {hero.title}
               </h1>
-              <p className="mt-5 max-w-xl text-[17.5px] leading-relaxed text-[#5B5470]">{hero.sub}</p>
+              <p className="mt-5 max-w-xl text-[17.5px] leading-relaxed text-muted">{hero.sub}</p>
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link href={hero.ctaPrimaryHref} className="inline-flex items-center gap-2 rounded-pill bg-gradient-primary px-6 py-3.5 font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{hero.ctaPrimary} <ArrowRight className="size-[18px]" aria-hidden /></Link>
                 <Link href={hero.ctaSecondaryHref} className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-[#E3D9F7] bg-white px-6 py-3.5 font-heading text-base font-semibold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{hero.ctaSecondary}</Link>
@@ -150,7 +150,7 @@ export default async function HowItWorksPage() {
         <div className="mx-auto max-w-[1000px] px-6 py-14">
           <div className="rounded-[24px] border border-[#EAE4F7] bg-gradient-to-br from-[#FBFAFE] to-[#F4F1FB] p-7 sm:p-9">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-primary">{answer.eyebrow}</p>
-            <h2 id="answer-h" className="mt-2 font-heading text-[24px] font-bold text-[#1C1733] sm:text-[27px]">{answer.q}</h2>
+            <h2 id="answer-h" className="mt-2 font-heading text-[24px] font-bold text-ink sm:text-[27px]">{answer.q}</h2>
             <p className="mt-3 text-[16.5px] leading-[1.75] text-[#3A3553]">{answer.a}</p>
             <ul className="mt-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
               {answer.facts.map((f) => (
@@ -168,7 +168,7 @@ export default async function HowItWorksPage() {
                 <dt className="sr-only">{s.label}</dt>
                 <dd>
                   <div className="font-heading text-[28px] font-bold leading-none text-primary">{s.value}</div>
-                  <div className="mt-2 text-[12.5px] leading-snug text-[#5B5470]">{s.label}</div>
+                  <div className="mt-2 text-[12.5px] leading-snug text-muted">{s.label}</div>
                 </dd>
               </div>
             ))}
@@ -192,7 +192,7 @@ export default async function HowItWorksPage() {
                   <div className="flex-1 rounded-[22px] border border-[#EFEAF8] bg-white p-6 shadow-card sm:p-7">
                     <div className="flex items-start gap-3">
                       <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${TINTS[i % TINTS.length]}`}><Icon className="size-5" aria-hidden /></span>
-                      <h3 className="mt-0.5 font-heading text-[21px] font-bold text-[#1C1733]">{s.title}</h3>
+                      <h3 className="mt-0.5 font-heading text-[21px] font-bold text-ink">{s.title}</h3>
                     </div>
                     <p className="mt-3 text-[15.5px] leading-[1.7] text-[#3A3553]">{s.body}</p>
                     <p className="mt-2 text-[14px] leading-[1.7] text-[#6B6383]">{s.detail}</p>
@@ -225,7 +225,7 @@ export default async function HowItWorksPage() {
       </section>
 
       {/* DATA FLOW */}
-      <section aria-labelledby="flow-h" className="bg-[#1C1733] text-white">
+      <section aria-labelledby="flow-h" className="bg-ink text-white">
         <div className="mx-auto max-w-[1100px] px-6 py-16">
           <div className="text-center">
             <h2 id="flow-h" className="font-heading text-[30px] font-bold text-white sm:text-[34px]">{flow.title}</h2>
@@ -314,7 +314,7 @@ export default async function HowItWorksPage() {
           <div className="mt-9 flex flex-col gap-3">
             {faq.items.map((item) => (
               <details key={item.q} className="group rounded-[16px] border border-[#EAE4F7] bg-[#FBFAFE] px-5 py-4 [&_summary::-webkit-details-marker]:hidden">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-[16.5px] font-bold text-[#1C1733]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-heading text-[16.5px] font-bold text-ink">
                   {item.q}
                   <ChevronDown className="size-5 shrink-0 text-primary transition group-open:rotate-180" aria-hidden />
                 </summary>
