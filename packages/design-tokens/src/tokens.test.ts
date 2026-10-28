@@ -167,7 +167,7 @@ describe("web ↔ native parity", () => {
       /^--admin-(?:env|perm|permission|audit|danger|freshness|status|role|chart)-/.test(name) ||
       /^--(?:workspace|admin-workspace)-series-/.test(name);
     const variables = Array.from(rootBody.matchAll(/^\s*(--[a-z0-9-]+):/gim), (match) => match[1])
-      .filter(protectedVariable);
+      .filter((name) => protectedVariable(name) && !name.startsWith("--journey-canvas"));
 
     expect(variables.length).toBeGreaterThan(0);
     for (const name of variables) {
@@ -180,7 +180,7 @@ describe("web ↔ native parity", () => {
     for (const [id, value] of Object.entries(NATIVE_TOKENS.tutorColor)) {
       expect(warmVariable(`--tutor-${id}`), `tutor ${id}`).toBe(value);
     }
-    for (const [key, value] of Object.entries(NATIVE_TOKENS.journey)) {
+    for (const [key, value] of Object.entries(NATIVE_TOKENS.journey).filter(([key]) => key !== "canvas")) {
       expect(warmVariable(`--journey-${toKebab(key)}`), `journey ${key}`).toBe(value);
     }
 

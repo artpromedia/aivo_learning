@@ -143,7 +143,7 @@
   --journey-status-expired-fg: #C2410C;
   --journey-status-expired-bg: #FFF7ED;
   --journey-status-expired-border: #FCD9A8;
-  --journey-canvas: #FBFAFE;
+  --journey-canvas: var(--marketing-footer-surface);
   --journey-ink: #1A1A2E;
   --journey-coach-bg: #F6F4FD;
   --journey-halo: #EDE9FE;
@@ -740,8 +740,8 @@
   --journey-status-expired-bg-alpha: 1;
   --journey-status-expired-border-rgb: 252 217 168;
   --journey-status-expired-border-alpha: 1;
-  --journey-canvas-rgb: 251 250 254;
-  --journey-canvas-alpha: 1;
+  --journey-canvas-rgb: var(--marketing-footer-surface-rgb);
+  --journey-canvas-alpha: var(--marketing-footer-surface-alpha);
   --journey-ink-rgb: 26 26 46;
   --journey-ink-alpha: 1;
   --journey-coach-bg-rgb: 246 244 253;
