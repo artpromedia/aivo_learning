@@ -1,8 +1,10 @@
-"""Check image dependencies, retaining vLLM 0.31.0's explicit NCCL override.
+"""Check image dependencies, retaining vLLM's explicit NCCL override.
 
-Upstream docker/Dockerfile at tag v0.31.0, lines 913-920, requires NCCL
->=2.30.4 for DeepEPv2 and writes the 2.30.7 pin to /etc/uv-overrides.txt.
-Downgrading to torch's metadata pin would violate that runtime requirement.
+Upstream docker/Dockerfile requires NCCL >=2.30.4 for DeepEPv2 (GIN backend)
+and writes the 2.30.7 pin to /etc/uv-overrides.txt — at tag v0.31.0 (lines
+913-920) and unchanged at v0.32.0 (ARG NCCL_VERSION=2.30.7, lines 31-34 /
+852-856). Downgrading to torch's metadata pin would violate that runtime
+requirement. Only the vLLM releases listed below are accepted with it.
 """
 
 from __future__ import annotations
@@ -14,8 +16,10 @@ import sys
 from collections.abc import Mapping
 from pathlib import Path
 
+#: vLLM releases whose upstream Dockerfile documents the NCCL 2.30.7 override.
+ACCEPTED_VLLM_VERSIONS = ("0.31.0", "0.32.0")
 UPSTREAM_VERSIONS = {
-    "vllm": "0.31.0",
+    "vllm": ACCEPTED_VLLM_VERSIONS[-1],
     "torch": "2.13.0+cu130",
     "nvidia-nccl-cu13": "2.30.7",
 }
@@ -34,7 +38,9 @@ def dependency_report(
         result.returncode == 1
         and result.stdout.strip() == UPSTREAM_CONFLICT
         and not result.stderr.strip()
-        and dict(versions) == UPSTREAM_VERSIONS
+        and versions.get("vllm") in ACCEPTED_VLLM_VERSIONS
+        and {k: v for k, v in versions.items() if k != "vllm"}
+        == {k: v for k, v in UPSTREAM_VERSIONS.items() if k != "vllm"}
         and overrides.strip() == "nvidia-nccl-cu13==2.30.7"
     )
     clean = (

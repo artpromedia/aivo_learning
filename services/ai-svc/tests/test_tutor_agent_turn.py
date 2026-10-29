@@ -204,6 +204,25 @@ def test_tier_routing_passes_the_right_model_chain(monkeypatch):
     assert tier_chain("decision") == ["aivo-tutor", "aivo-educore"]
 
 
+@pytest.mark.parametrize(
+    "declared,expected",
+    [(None, False), ("real_learner", False), ("SYNTHETIC", True), ("synthetic", True)],
+)
+def test_turn_declares_synthetic_traffic_only_when_asked(monkeypatch, declared, expected):
+    """F01: the certification runner's program-authored turns declare
+    `synthetic` so the serving plane's internal_eval ceiling admits them; an
+    undeclared or learner turn stays real_learner (the restrictive class)."""
+    seen: dict[str, object] = {}
+
+    async def fake_generate(**kwargs):
+        seen["routing"] = kwargs["routing"]
+        return {"content": '{"action": {"kind": "advance"}}', "model": "fake"}
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    _run(run_turn(_req(traffic_data_class=declared)))
+    assert seen["routing"].is_synthetic is expected
+
+
 def test_unsafe_say_text_is_gated_then_falls_back(monkeypatch):
     async def fake_generate(**kwargs):
         # "knife" trips the real safety gate's violence/weapons pattern.

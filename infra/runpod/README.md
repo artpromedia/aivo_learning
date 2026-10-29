@@ -85,6 +85,22 @@ A deployment id comes ONLY from the registry readback
 template, a flag or SQL. Generated targets are never committed; the source
 examples in `deployments/` are never edited by the compiler.
 
+## Read-only snapshot inventory
+
+The `model-snapshot-inventory` dispatch workflow compares the tutor and
+reasoner objects with their committed snapshot manifests using the inference
+read-only principal. Snapshot and approval signatures must verify against the
+configured receipt keyring before an inventory can report `VERIFIED`.
+
+Run with `hash_all=true` to download and hash every shard, and
+`release_inputs=true` to collect release-target readbacks and unresolved
+requirements. Exit 3 (`PRESENT_NOT_FULLY_VERIFIED`) means hashes or signature
+verification remain incomplete; the workflow records a notice and preserves
+that report, not deployment approval. Invalid signatures, missing objects,
+size/hash mismatches and provider failures exit 2. Neither a successful
+inventory nor its reported approval state authorizes serving or starts a
+worker; activation still requires the separate release approvals.
+
 ## Topology (what `fleet.json` declares)
 
 ```

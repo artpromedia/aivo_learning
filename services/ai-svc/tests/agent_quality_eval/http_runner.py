@@ -177,6 +177,9 @@ class HttpTurnRunner:
             "persona_context": persona_context,
             "observation": scenario.observation,
             "functioning_level": scenario.functioning_level,
+            # Program-authored evaluation prompts, never learner text: the
+            # serving plane's internal_eval ceiling admits only this class.
+            "traffic_data_class": "synthetic",
         }
         payload = json.dumps(body, ensure_ascii=False).encode("utf-8")
         request = urllib.request.Request(
