@@ -14,10 +14,10 @@ spec:
   ingressClassName: nginx
   tls:
     - hosts:
-        - shop.staging.aivolearning.com
+        - shop-staging.aivolearning.com
       secretName: cloudflare-origin-tls
   rules:
-    - host: shop.staging.aivolearning.com
+    - host: shop-staging.aivolearning.com
       http:
         paths:
           - path: /
