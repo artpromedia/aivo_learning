@@ -262,8 +262,14 @@ def test_pinned_thresholds_scope_and_standing_failures() -> None:
         and "curriculum_grounding=failed" in standing["detail"]
     )
     image = _check(doc, "stock-serving", "image.inference-security")
-    assert image["status"] == "HOLD" and "NOT a fresh scan" in image["detail"]
-    assert "9 High undispositioned" in image["detail"]
+    # the pinned image (vLLM 0.31.0 rebuild, scan DB 2026-10-27) is HOLD/stale
+    # from this suite's 2026-09-23 vantage only because that date predates the
+    # scan; judged inside the policy window it is PASS with nothing to disposition
+    assert "NOT a fresh scan" in image["detail"]
+    within = qrp.build_run_package(REPO, {}, as_of=date(2026, 10, 28), tracks=["stock-serving"])
+    image = _check(within, "stock-serving", "image.inference-security")
+    assert image["status"] == "PASS" and "0 High undispositioned" in image["detail"]
+    assert "within the 14-day policy" in image["detail"]
 
 
 def test_evidence_age_goes_stale_on_the_policy_window() -> None:
@@ -271,9 +277,10 @@ def test_evidence_age_goes_stale_on_the_policy_window() -> None:
     training = _check(doc, "derivative-training", "training-image.evidence")
     assert training["status"] == "HOLD"
     assert "scan-evidence-stale" in training["issues"]
-    assert (
-        "scan-evidence-stale" in _check(doc, "stock-serving", "image.inference-security")["issues"]
-    )
+    # the inference scan DB is dated 2026-10-27: stale once the 14-day window passes
+    late = qrp.build_run_package(REPO, {}, as_of=date(2026, 11, 15), tracks=["stock-serving"])
+    image = _check(late, "stock-serving", "image.inference-security")
+    assert image["status"] == "HOLD" and "scan-evidence-stale" in image["issues"]
     fresh = qrp.build_run_package(REPO, {}, as_of=AS_OF, tracks=["derivative-training"])
     assert _check(fresh, "derivative-training", "training-image.evidence")["status"] == "PASS"
 

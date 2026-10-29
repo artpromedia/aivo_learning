@@ -191,7 +191,9 @@ test("startup supplies the actual production boot contract and cleans up the ass
   assert.equal(aiEnv.AIVO_AGENT_MODELS_TEACH, "aivo-tutor");
   assert.equal(aiEnv.AIVO_AGENT_MODELS_PLAN, "aivo-reasoner");
   assert.equal(aiEnv.AIVO_FEATURE_DUAL_MODEL_ROUTING, "true");
+  assert.equal(aiEnv.AIVO_DUAL_MODEL_ROLLOUT_STAGE, "internal_eval");
   assert.equal(aiEnv.AIVO_DUAL_MODEL_ROLLOUT_PERCENT, "0");
+  assert.equal(aiEnv.AIVO_LESSON_GENERATION_MODEL_CHAIN, "aivo-tutor,aivo-reasoner");
   assert.equal(aiEnv.SPEECH_BUDDY_STT_PROVIDER, "owned");
   assert.equal(aiEnv.SPEECH_BUDDY_TTS_PROVIDER, "owned");
   assert.ok(ai.includes(`type=bind,source=${tokenPath},target=${aiEnv.AIVO_WORKLOAD_TOKEN_FILE},readonly`));

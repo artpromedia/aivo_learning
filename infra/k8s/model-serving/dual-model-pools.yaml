@@ -140,7 +140,7 @@ spec:
             seccompProfile: { type: RuntimeDefault }
           containers:
             - name: sync
-              image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+              image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
               command: [python3, /opt/aivo/infra/runpod/scripts/sync_model_cache.py, sync]
               args:
                 - --snapshot=$(AIVO_SNAPSHOT_PATH)
@@ -197,7 +197,7 @@ metadata:
     aivo.dev/pool: default-tutoring
 data:
   deploymentId: "dep-aivo-tutor-PLACEHOLDER-shadow"
-  imageDigest: "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+  imageDigest: "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445"
   modelSnapshotDigest: "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08"
   manifestDigest: "sha256:4a6a94f6ab7fba438296f119ba97acf07d18efa898606bedf1aad8cc6b0e170d"
   snapshotPath: "snapshots/qwen3.5-35b-a3b-fp8/9d1823d2dee688a6b25e77009dc727688c44936e"
@@ -212,7 +212,7 @@ metadata:
     aivo.dev/pool: default-tutoring
 data:
   deploymentId: "dep-aivo-tutor-PLACEHOLDER-shadow"
-  imageDigest: "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+  imageDigest: "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445"
   modelSnapshotDigest: "sha256:ee5ed13eb0290d52f14e8d288e2b5771b0b3f97e44ae2961a5b59d0d44b4bc08"
   manifestDigest: "sha256:4a6a94f6ab7fba438296f119ba97acf07d18efa898606bedf1aad8cc6b0e170d"
   snapshotPath: "snapshots/qwen3.5-35b-a3b-fp8/9d1823d2dee688a6b25e77009dc727688c44936e"
@@ -264,7 +264,7 @@ spec:
             seccompProfile: { type: RuntimeDefault }
           containers:
             - name: sync
-              image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+              image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
               command: [python3, /opt/aivo/infra/runpod/scripts/sync_model_cache.py, sync]
               args:
                 - --snapshot=$(AIVO_SNAPSHOT_PATH)
@@ -321,7 +321,7 @@ metadata:
     aivo.dev/pool: advanced-reasoning
 data:
   deploymentId: "dep-aivo-reasoner-PLACEHOLDER-shadow"
-  imageDigest: "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+  imageDigest: "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445"
   modelSnapshotDigest: "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
   manifestDigest: "sha256:09665fbff35b25779373b20fff5261871b7f6b19ce98a81a57b0c5196f88b547"
   snapshotPath: "snapshots/qwen3.8-27b/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
@@ -336,7 +336,7 @@ metadata:
     aivo.dev/pool: advanced-reasoning
 data:
   deploymentId: "dep-aivo-reasoner-PLACEHOLDER-shadow"
-  imageDigest: "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+  imageDigest: "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445"
   modelSnapshotDigest: "sha256:d79679ff3a6691e34c4a9b8dd9ac7d095b5d8e2a92c75270b8ec4ebb409e42b1"
   manifestDigest: "sha256:09665fbff35b25779373b20fff5261871b7f6b19ce98a81a57b0c5196f88b547"
   snapshotPath: "snapshots/qwen3.8-27b/1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0"
@@ -410,7 +410,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       initContainers:
         - name: startup-validation
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: [python3, -m, startup_validation]
           args:
             - --deployment-id=$(AIVO_DEPLOYMENT_ID)
@@ -458,7 +458,7 @@ spec:
             - { name: run, mountPath: /var/run/aivo }
       containers:
         - name: vllm
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: ["vllm", "serve"]
           args:
             - /models/current
@@ -512,7 +512,7 @@ spec:
           # runs the LIVE startup phase (real smoke / egress / public-access
           # probes) through its own listener, and answers /healthz 200 only
           # when identity + every check pass; /invoke is the gateway contract.
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: [python3, -m, ingress]
           args:
             - --release-target=/etc/aivo/release-target.json
@@ -653,7 +653,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       initContainers:
         - name: startup-validation
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: [python3, -m, startup_validation]
           args:
             - --deployment-id=$(AIVO_DEPLOYMENT_ID)
@@ -701,7 +701,7 @@ spec:
             - { name: run, mountPath: /var/run/aivo }
       containers:
         - name: vllm
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: ["vllm", "serve"]
           args:
             - /models/current
@@ -755,7 +755,7 @@ spec:
           # runs the LIVE startup phase (real smoke / egress / public-access
           # probes) through its own listener, and answers /healthz 200 only
           # when identity + every check pass; /invoke is the gateway contract.
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: [python3, -m, ingress]
           args:
             - --release-target=/etc/aivo/release-target.json
@@ -896,7 +896,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       initContainers:
         - name: startup-validation
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: [python3, -m, startup_validation]
           args:
             - --deployment-id=$(AIVO_DEPLOYMENT_ID)
@@ -944,7 +944,7 @@ spec:
             - { name: run, mountPath: /var/run/aivo }
       containers:
         - name: vllm
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: ["vllm", "serve"]
           args:
             - /models/current
@@ -997,7 +997,7 @@ spec:
           # runs the LIVE startup phase (real smoke / egress / public-access
           # probes) through its own listener, and answers /healthz 200 only
           # when identity + every check pass; /invoke is the gateway contract.
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: [python3, -m, ingress]
           args:
             - --release-target=/etc/aivo/release-target.json
@@ -1138,7 +1138,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       initContainers:
         - name: startup-validation
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: [python3, -m, startup_validation]
           args:
             - --deployment-id=$(AIVO_DEPLOYMENT_ID)
@@ -1186,7 +1186,7 @@ spec:
             - { name: run, mountPath: /var/run/aivo }
       containers:
         - name: vllm
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: ["vllm", "serve"]
           args:
             - /models/current
@@ -1239,7 +1239,7 @@ spec:
           # runs the LIVE startup phase (real smoke / egress / public-access
           # probes) through its own listener, and answers /healthz 200 only
           # when identity + every check pass; /invoke is the gateway contract.
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: [python3, -m, ingress]
           args:
             - --release-target=/etc/aivo/release-target.json
@@ -1416,7 +1416,7 @@ data:
       "kind": "aivo.release-target/1",
       "image": {
         "repository": "ghcr.io/artpromedia/aivo-ali-inference",
-        "digest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+        "digest": "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445"
       },
       "modelId": "aivo-tutor",
       "modelVersion": "<set-me:modelVersion \u2014 the registered binding's version (C01 compiler)>",
@@ -1491,7 +1491,7 @@ data:
       "kind": "aivo.release-target/1",
       "image": {
         "repository": "ghcr.io/artpromedia/aivo-ali-inference",
-        "digest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+        "digest": "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445"
       },
       "modelId": "aivo-tutor",
       "modelVersion": "<set-me:modelVersion \u2014 the registered binding's version (C01 compiler)>",
@@ -1566,7 +1566,7 @@ data:
       "kind": "aivo.release-target/1",
       "image": {
         "repository": "ghcr.io/artpromedia/aivo-ali-inference",
-        "digest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+        "digest": "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445"
       },
       "modelId": "aivo-reasoner",
       "modelVersion": "<set-me:modelVersion \u2014 the registered binding's version (C01 compiler)>",
@@ -1641,7 +1641,7 @@ data:
       "kind": "aivo.release-target/1",
       "image": {
         "repository": "ghcr.io/artpromedia/aivo-ali-inference",
-        "digest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10"
+        "digest": "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445"
       },
       "modelId": "aivo-reasoner",
       "modelVersion": "<set-me:modelVersion \u2014 the registered binding's version (C01 compiler)>",
