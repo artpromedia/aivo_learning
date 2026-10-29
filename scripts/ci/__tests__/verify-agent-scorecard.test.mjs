@@ -189,6 +189,27 @@ test("manifest-only mode: evidence absent but hash chain intact verifies", () =>
   assert.match(res.stdout, /verified the manifest hash chain only/);
 });
 
+test("owned serving identity verifies only with matching owned model evidence", () => {
+  const model = "aivo-educore";
+  const res = runVerifier(writeFixture({
+    mutateCard: (card) => { card.provider = { name: "aivo", model }; },
+    mutateEvidence: (lines) => lines.map((line) => ({
+      ...line,
+      request: { ...line.request, modelChain: [model] },
+      response: { ...line.response, model },
+    })),
+  }), ["--expect-provider", "aivo", "--expect-model", model]);
+  assert.equal(res.status, 0, res.stderr);
+});
+
+test("owned scorecard cannot certify responses served by the vendor input", () => {
+  const res = runVerifier(writeFixture({
+    mutateCard: (card) => { card.provider = { name: "aivo", model: "aivo-educore" }; },
+  }), ["--expect-provider", "aivo", "--expect-model", "aivo-educore"]);
+  assert.equal(res.status, 1);
+  assert.match(res.stderr, /model drift\/fallback poisoned the run/);
+});
+
 // ── schema rejection ─────────────────────────────────────────────────────────
 
 test("schema: missing required field is fatal", () => {
