@@ -6,9 +6,15 @@ committed, signed ``00-snapshot.json`` file manifest: presence, byte size and
 (for files up to ``--hash-limit-bytes``, or all files with ``--hash-all``) the
 sha256 of downloaded bytes. Uses the inference read-only principal only.
 
-Exit 0: every listed snapshot VERIFIED (sizes match, hashed files match).
-Exit 3: present but not fully byte-verified (large shards size-matched only).
-Exit 2: refused, missing objects, mismatches, or credentials absent.
+The snapshot document's own signature and its approval ladder are verified
+against the keyring (``AIVO_TRAINING_RECEIPT_KEY_V<N>``) BEFORE its manifest
+is trusted; an unsigned, tampered or unverifiable document never reports
+``VERIFIED`` — without a keyring the strongest outcome is the size/hash
+inventory with ``approvalVerified=false``.
+
+Exit 0: every snapshot VERIFIED (signed ladder verified, sizes and every hash match).
+Exit 3: present but not fully verified (size-only shards, or ladder unverifiable).
+Exit 2: refused, missing objects, mismatches, rejected signatures, or credentials absent.
 
 Never writes to the store, never prints credentials, never starts a Pod.
 """
@@ -24,11 +30,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-from aivo_runpod.storage import PRINCIPAL_CREDENTIAL_ENV
-
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(ROOT / "ml" / "src"))
+
+from aivo_ml.acquisition.approvals import verify_ladder  # noqa: E402
+from aivo_ml.receipts import SigningKeyring, keyring_from_env  # noqa: E402
+from aivo_runpod.storage import PRINCIPAL_CREDENTIAL_ENV  # noqa: E402
+
 PRINCIPAL = "aivo-model-inference-ro"
 DEFAULT_HASH_LIMIT = 8 * 1024 * 1024
 HOST_RE = re.compile(r"s3api-([a-z0-9-]+)\.runpod\.io")
@@ -38,8 +47,13 @@ class InventoryRefused(ValueError):
     pass
 
 
-def load_snapshot(path: Path) -> dict[str, Any]:
+def load_snapshot(path: Path, keyring: SigningKeyring | None = None) -> dict[str, Any]:
     document = json.loads(path.read_text(encoding="utf-8"))
+    ladder = verify_ladder(document, keyring)
+    if ladder.rejected or ladder.structural_issues:
+        raise InventoryRefused(
+            f"snapshot-document-rejected:{path.name}:" + ";".join(ladder.issues[:5])
+        )
     model_ref = document.get("modelRef", "")
     revision = document.get("immutableRevision", "")
     manifest = document.get("fileManifest")
@@ -59,12 +73,16 @@ def load_snapshot(path: Path) -> dict[str, Any]:
             or not re.fullmatch(r"[0-9a-f]{64}", str(entry.get("sha256")))
         ):
             raise InventoryRefused(f"snapshot-manifest-entry-invalid:{path.name}")
+    resolved = path.resolve()
     return {
-        "document": str(path.resolve().relative_to(ROOT)),
+        "document": str(resolved.relative_to(ROOT) if resolved.is_relative_to(ROOT) else resolved),
         "snapshotId": document.get("snapshotId"),
         "modelRef": model_ref,
         "prefix": f"snapshots/{model_ref.removeprefix('hf:')}/{revision}/",
         "weightsDigest": document.get("weightsDigest"),
+        "approvalVerified": ladder.signature_verifiable and not ladder.signature_issues,
+        "approvalState": ladder.verified_state if ladder.signature_verifiable else None,
+        "approvalIssues": ladder.signature_issues[:10],
         "manifest": {e["path"]: e for e in manifest},
     }
 
@@ -151,8 +169,8 @@ def inventory(
         issues.append(f"unexpected-objects:{len(unexpected)}")
     if issues:
         status = "MISMATCH"
-    elif size_only:
-        status = "PRESENT_SIZE_MATCHED_NOT_FULLY_HASHED"
+    elif size_only or not snapshot["approvalVerified"]:
+        status = "PRESENT_NOT_FULLY_VERIFIED"
     else:
         status = "VERIFIED_FROM_DOWNLOADED_BYTES"
     return {
@@ -161,6 +179,9 @@ def inventory(
         "document": snapshot["document"],
         "prefix": snapshot["prefix"],
         "weightsDigest": snapshot["weightsDigest"],
+        "approvalVerified": snapshot["approvalVerified"],
+        "approvalState": snapshot["approvalState"],
+        "approvalIssues": snapshot["approvalIssues"],
         "status": status,
         "manifestFiles": len(manifest),
         "manifestBytes": total,
@@ -194,7 +215,9 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if not re.fullmatch(r"[a-z0-9]{6,32}", args.bucket):
             raise InventoryRefused("bucket-id-invalid")
-        snapshots = [load_snapshot(p) for p in args.snapshot]
+        keyring = keyring_from_env()
+        report["keyringConfigured"] = keyring is not None
+        snapshots = [load_snapshot(p, keyring) for p in args.snapshot]
         s3 = client(args.endpoint_host)
         for snapshot in snapshots:
             report["snapshots"].append(
@@ -203,8 +226,8 @@ def main(argv: list[str] | None = None) -> int:
         statuses = {s["status"] for s in report["snapshots"]}
         if "MISMATCH" in statuses:
             report["status"], code = "MISMATCH", 2
-        elif "PRESENT_SIZE_MATCHED_NOT_FULLY_HASHED" in statuses:
-            report["status"], code = "PRESENT_NOT_FULLY_HASHED", 3
+        elif "PRESENT_NOT_FULLY_VERIFIED" in statuses:
+            report["status"], code = "PRESENT_NOT_FULLY_VERIFIED", 3
         else:
             report["status"], code = "VERIFIED", 0
     except InventoryRefused as exc:

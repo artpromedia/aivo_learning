@@ -4,9 +4,11 @@
 # (presence, byte size, sha256 of downloaded small files; --hash-all for
 # every shard). No Pod, no GPU, no write, no serving authorization.
 #
-# Exit 3 (PRESENT_NOT_FULLY_HASHED) is reported as a NEUTRAL outcome — the
-# large shards matched by size only; a full byte verification is either
-# this workflow with hash_all=true or the on-volume verifier.
+# The signed snapshot document and its approval ladder are verified against
+# the CI keyring before any manifest is trusted. Exit 3
+# (PRESENT_NOT_FULLY_VERIFIED) is reported as a NEUTRAL outcome — size-only
+# shards or an unverifiable ladder; VERIFIED requires hash_all=true AND the
+# keyring. A size-only run is never sufficient evidence for activation.
 name: model-snapshot-inventory
 run-name: "snapshot inventory — hash_all=${{ inputs.hash_all }} release_inputs=${{ inputs.release_inputs }}"
 
@@ -50,6 +52,10 @@ jobs:
         env:
           AIVO_MODEL_OBJECT_STORE_ACCESS_KEY: ${{ secrets.AIVO_MODEL_OBJECT_STORE_ACCESS_KEY }}
           AIVO_MODEL_OBJECT_STORE_SECRET_KEY: ${{ secrets.AIVO_MODEL_OBJECT_STORE_SECRET_KEY }}
+          # Verification-only keyring: the signed snapshot document and its
+          # approval ladder must verify before the manifest is trusted.
+          AIVO_TRAINING_RECEIPT_KEY_V2: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V2 }}
+          AIVO_TRAINING_RECEIPT_KEY_V4: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V4 }}
           HASH_ALL: ${{ inputs.hash_all }}
         run: |
           set -uo pipefail
@@ -66,11 +72,11 @@ jobs:
             echo "## Snapshot inventory (read-only; no Pod, no serving authorization)"
             echo ""
             echo '```json'
-            python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({'status': d['status'], 'issue': d.get('issue'), 'snapshots': [{k: s[k] for k in ('modelRef','status','manifestFiles','manifestBytes','hashVerified','sizeMatchedOnly','sealedManifests','issues')} for s in d['snapshots']]}, indent=2))" "$RUNNER_TEMP/snapshot-inventory.json"
+            python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print(json.dumps({'status': d['status'], 'issue': d.get('issue'), 'keyringConfigured': d.get('keyringConfigured'), 'snapshots': [{k: s[k] for k in ('modelRef','status','approvalVerified','approvalState','approvalIssues','manifestFiles','manifestBytes','hashVerified','sizeMatchedOnly','sealedManifests','issues')} for s in d['snapshots']]}, indent=2))" "$RUNNER_TEMP/snapshot-inventory.json"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$rc" -eq 3 ]; then
-            echo "::notice::snapshots present and size-matched; large shards not byte-hashed (rerun with hash_all=true for full verification)"
+            echo "::notice::snapshots present but not fully verified (size-only shards or unverifiable ladder); rerun with hash_all=true and the keyring for full verification"
             exit 0
           fi
           exit "$rc"
