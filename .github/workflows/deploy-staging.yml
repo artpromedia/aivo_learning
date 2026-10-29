@@ -57,6 +57,7 @@ env:
   REGISTRY: ghcr.io
   WEB_IMAGE: artpromedia/aivo-web-learner
   HELP_IMAGE: artpromedia/aivo-help-center
+  SHOP_IMAGE: artpromedia/aivo-shop
   ADMIN_IMAGE: artpromedia/aivo-web-platform-admin
 
 jobs:
@@ -82,6 +83,7 @@ jobs:
       build_run_id: ${{ steps.deployability.outputs.build_run_id }}
       web: ${{ steps.resolve.outputs.web }}
       help: ${{ steps.resolve.outputs.help }}
+      shop: ${{ steps.resolve.outputs.shop }}
       admin: ${{ steps.resolve.outputs.admin }}
     steps:
       - name: Pick SHA
@@ -191,21 +193,24 @@ jobs:
           }
           web="$(digest_of "${REGISTRY}/${WEB_IMAGE}:sha-${SHA}")"
           help="$(digest_of "${REGISTRY}/${HELP_IMAGE}:sha-${SHA}")"
+          shop="$(digest_of "${REGISTRY}/${SHOP_IMAGE}:sha-${SHA}")"
           admin="$(digest_of "${REGISTRY}/${ADMIN_IMAGE}:sha-${SHA}")"
-          web_ref=""; help_ref=""; admin_ref=""
+          web_ref=""; help_ref=""; shop_ref=""; admin_ref=""
           [ -n "${web}" ]  && web_ref="${REGISTRY}/${WEB_IMAGE}@${web}"
           [ -n "${help}" ] && help_ref="${REGISTRY}/${HELP_IMAGE}@${help}"
+          [ -n "${shop}" ] && shop_ref="${REGISTRY}/${SHOP_IMAGE}@${shop}"
           [ -n "${admin}" ] && admin_ref="${REGISTRY}/${ADMIN_IMAGE}@${admin}"
-          if [ -z "${web_ref}" ] && [ -z "${help_ref}" ] && [ -z "${admin_ref}" ]; then
-            echo "::error title=No images for commit::None of ${WEB_IMAGE}, ${HELP_IMAGE}, ${ADMIN_IMAGE} :sha-${SHA} exist in GHCR."
+          if [ -z "${web_ref}" ] && [ -z "${help_ref}" ] && [ -z "${shop_ref}" ] && [ -z "${admin_ref}" ]; then
+            echo "::error title=No images for commit::None of ${WEB_IMAGE}, ${HELP_IMAGE}, ${SHOP_IMAGE}, ${ADMIN_IMAGE} :sha-${SHA} exist in GHCR."
             exit 1
           fi
           {
             echo "web=${web_ref}"
             echo "help=${help_ref}"
+            echo "shop=${shop_ref}"
             echo "admin=${admin_ref}"
           } >> "$GITHUB_OUTPUT"
-          echo "web=${web_ref:-<none>} help=${help_ref:-<none>} admin=${admin_ref:-<none>}"
+          echo "web=${web_ref:-<none>} help=${help_ref:-<none>} shop=${shop_ref:-<none>} admin=${admin_ref:-<none>}"
 
   # Fail-closed credential gate for secrets consumed directly by this deploy.
   # Runtime credentials remain cluster-side and are validated in cluster.
@@ -470,6 +475,7 @@ jobs:
       overlay_path: infra/k8s/web/overlays/staging
       web_learner_image: ${{ needs.resolve.outputs.web }}
       help_center_image: ${{ needs.resolve.outputs.help }}
+      shop_image: ${{ needs.resolve.outputs.shop }}
       platform_admin_image: ${{ needs.resolve.outputs.admin }}
       platform_admin_overlay_path: infra/k8s/web/platform-admin/overlays/staging
       # Applied + waited on BEFORE any app rollout, so a Deployment can never
@@ -1044,6 +1050,7 @@ jobs:
           CANDIDATE_SHA: ${{ needs.resolve.outputs.sha }}
           RELEASE_IMAGE_WEB: ${{ needs.resolve.outputs.web }}
           RELEASE_IMAGE_HELP: ${{ needs.resolve.outputs.help }}
+          RELEASE_IMAGE_SHOP: ${{ needs.resolve.outputs.shop }}
           RELEASE_IMAGE_ADMIN: ${{ needs.resolve.outputs.admin }}
           CLERK_WAIVED: ${{ steps.clerk_matrix.outputs.clerk_waived }}
           CLERK_WAIVER_REASON: ${{ steps.clerk_matrix.outputs.clerk_waiver_reason }}
@@ -1190,6 +1197,7 @@ jobs:
           SHA: ${{ needs.resolve.outputs.sha }}
           WEB: ${{ needs.resolve.outputs.web }}
           HELP: ${{ needs.resolve.outputs.help }}
+          SHOP: ${{ needs.resolve.outputs.shop }}
           ADMIN: ${{ needs.resolve.outputs.admin }}
           CLERK_WAIVED: ${{ needs.journey-evidence.outputs.clerk_waived }}
         run: |
@@ -1217,6 +1225,9 @@ jobs:
           fi
           if [ -n "${HELP}" ]; then
             docker buildx imagetools create --tag "${REGISTRY}/${HELP_IMAGE}:${MARKER}" "${HELP}"
+          fi
+          if [ -n "${SHOP}" ]; then
+            docker buildx imagetools create --tag "${REGISTRY}/${SHOP_IMAGE}:${MARKER}" "${SHOP}"
           fi
           # platform-admin must be certified too: deploy-production.yml gates it on
           # this marker and refuses to promote a digest staging never proved.

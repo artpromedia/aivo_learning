@@ -123,6 +123,7 @@ env:
   REGISTRY: ghcr.io
   WEB_IMAGE: artpromedia/aivo-web-learner
   HELP_IMAGE: artpromedia/aivo-help-center
+  SHOP_IMAGE: artpromedia/aivo-shop
   ADMIN_IMAGE: artpromedia/aivo-web-platform-admin
 
 jobs:
@@ -203,6 +204,7 @@ jobs:
       sha: ${{ steps.resolve-sha.outputs.sha }}
       web: ${{ steps.gate.outputs.web }}
       help: ${{ steps.gate.outputs.help }}
+      shop: ${{ steps.gate.outputs.shop }}
       admin: ${{ steps.gate.outputs.admin }}
       # true when ANY promoted image carries only the Clerk-waiver marker; the
       # candidate-evidence verifier records it as a waiver (caps at partial).
@@ -305,8 +307,9 @@ jobs:
           }
           web="$(gate_image "${WEB_IMAGE}")"
           help="$(gate_image "${HELP_IMAGE}")"
+          shop="$(gate_image "${SHOP_IMAGE}")"
           admin="$(gate_image "${ADMIN_IMAGE}")"
-          if [ -z "${web}" ] && [ -z "${help}" ] && [ -z "${admin}" ]; then
+          if [ -z "${web}" ] && [ -z "${help}" ] && [ -z "${shop}" ] && [ -z "${admin}" ]; then
             echo "::error title=Nothing certified::No staging-certified image found for ${SHA}." >&2
             exit 1
           fi
@@ -320,7 +323,7 @@ jobs:
               echo "Approval/ticket: ${CLERK_WAIVER_TICKET}"
               echo "Waiver expires: ${CLERK_WAIVER_EXPIRY} (UTC)"
               echo ""
-              for image in "${WEB_IMAGE}" "${HELP_IMAGE}" "${ADMIN_IMAGE}"; do
+              for image in "${WEB_IMAGE}" "${HELP_IMAGE}" "${SHOP_IMAGE}" "${ADMIN_IMAGE}"; do
                 w="$(digest_of "${REGISTRY}/${image}:staging-certified-with-clerk-waiver-${SHA}")"
                 c="$(digest_of "${REGISTRY}/${image}:staging-certified-${SHA}")"
                 if [ -n "${w}" ] && [ -z "${c}" ]; then
@@ -333,6 +336,7 @@ jobs:
           {
             echo "web=${web}"
             echo "help=${help}"
+            echo "shop=${shop}"
             echo "admin=${admin}"
             echo "clerk_waived=${clerk_waived}"
           } >> "$GITHUB_OUTPUT"
@@ -844,6 +848,7 @@ jobs:
           SHA: ${{ needs.verify-promotion.outputs.sha }}
           WEB: ${{ needs.verify-promotion.outputs.web }}
           HELP: ${{ needs.verify-promotion.outputs.help }}
+          SHOP: ${{ needs.verify-promotion.outputs.shop }}
           ADMIN: ${{ needs.verify-promotion.outputs.admin }}
           CLERK_WAIVED: ${{ needs.verify-promotion.outputs.clerk_waived }}
           CLERK_WAIVER_TICKET: ${{ inputs.clerk_waiver_ticket }}
@@ -862,7 +867,7 @@ jobs:
                 --db-cert-manifest candidate/scripts/ci/db-certification-manifest.json
                 --out candidate-evidence/pre-mutation-verdict.json
                 --snapshot-out candidate-evidence/pre-mutation-snapshot.json)
-          for ref in "${WEB}" "${HELP}" "${ADMIN}"; do
+          for ref in "${WEB}" "${HELP}" "${SHOP}" "${ADMIN}"; do
             if [ -n "${ref}" ]; then args+=(--image "${ref}"); fi
           done
           # Existing dispatch waivers become explicit, recorded scope entries
@@ -1014,6 +1019,7 @@ jobs:
       overlay_path: infra/k8s/web/overlays/production
       web_learner_image: ${{ needs.verify-promotion.outputs.web }}
       help_center_image: ${{ needs.verify-promotion.outputs.help }}
+      shop_image: ${{ needs.verify-promotion.outputs.shop }}
       # platform-admin lives in its own overlay (see deploy-staging.yml). Without
       # these two inputs the control-plane app is never deployed to aivo-prod and
       # the production smoke — which marks it required — fails on connection-refused.
@@ -1455,6 +1461,7 @@ jobs:
           SHA: ${{ needs.verify-promotion.outputs.sha }}
           WEB: ${{ needs.verify-promotion.outputs.web }}
           HELP: ${{ needs.verify-promotion.outputs.help }}
+          SHOP: ${{ needs.verify-promotion.outputs.shop }}
           ADMIN: ${{ needs.verify-promotion.outputs.admin }}
           CLERK_WAIVED: ${{ needs.verify-promotion.outputs.clerk_waived }}
           CLERK_WAIVER_TICKET: ${{ inputs.clerk_waiver_ticket }}
@@ -1474,7 +1481,7 @@ jobs:
                 --pre-mutation-verdict pre-mutation/pre-mutation-verdict.json
                 --out candidate-evidence/post-rollout-verdict.json
                 --snapshot-out candidate-evidence/post-rollout-snapshot.json)
-          for ref in "${WEB}" "${HELP}" "${ADMIN}"; do
+          for ref in "${WEB}" "${HELP}" "${SHOP}" "${ADMIN}"; do
             if [ -n "${ref}" ]; then args+=(--image "${ref}"); fi
           done
           # Existing dispatch waivers become explicit, recorded scope entries
@@ -1517,6 +1524,7 @@ jobs:
           SHA: ${{ needs.verify-promotion.outputs.sha }}
           WEB: ${{ needs.verify-promotion.outputs.web }}
           HELP: ${{ needs.verify-promotion.outputs.help }}
+          SHOP: ${{ needs.verify-promotion.outputs.shop }}
           DECISION: ${{ needs.verify-post-rollout-evidence.outputs.decision }}
           VERDICT_SHA256: ${{ needs.verify-post-rollout-evidence.outputs.verdict_sha256 }}
           SCOPE: ${{ needs.verify-post-rollout-evidence.outputs.scope }}
@@ -1565,5 +1573,6 @@ jobs:
                 `production GO decision: NOT issued by this run — the P11 production certificate (${productionGo.workflow}, artifact ${productionGo.artifact}) is the only GO authority`,
                 `web-learner: ${process.env.WEB}`,
                 `help-center: ${process.env.HELP}`,
+                `shop: ${process.env.SHOP}`,
               ])
               .write();
