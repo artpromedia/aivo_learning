@@ -88,8 +88,9 @@ examples in `deployments/` are never edited by the compiler.
 ## Read-only snapshot inventory
 
 The `model-snapshot-inventory` dispatch workflow compares the tutor and
-reasoner objects with their committed snapshot manifests using the inference
-read-only principal. Snapshot and approval signatures must verify against the
+reasoner objects under `snapshots/<candidateId>/<revision>/` (the governed
+prefix every deployment template pins) with their committed snapshot manifests
+using the inference read-only principal. Snapshot and approval signatures must verify against the
 configured receipt keyring before an inventory can report `VERIFIED`.
 
 Run with `hash_all=true` to download and hash every shard, and
@@ -100,6 +101,17 @@ that report, not deployment approval. Invalid signatures, missing objects,
 size/hash mismatches and provider failures exit 2. Neither a successful
 inventory nor its reported approval state authorizes serving or starts a
 worker; activation still requires the separate release approvals.
+
+## Publishing acquired snapshots into the governed layout
+
+Acquisition lands upstream files in the volume's Hugging Face cache
+(`model-cache/models/huggingface/<repo>/<revision>/`), which the weights cache
+refuses. The `model-snapshot-publish` dispatch workflow (main only) copies just
+the signed-manifest files into `snapshots/<candidateId>/<revision>/` with the
+training principal. The signed ladder must verify first, and every file is
+downloaded and sha256-checked against the manifest before upload. `apply=false`
+(default) only reports the plan. A destination object of the wrong size refuses
+unless `replace=true`. Follow it with the inventory (`hash_all=true`).
 
 ## Topology (what `fleet.json` declares)
 

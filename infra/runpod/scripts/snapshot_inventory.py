@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Read-only inventory of signed base snapshots in the authoritative object store.
 
-Compares every object under ``snapshots/<model>/<revision>/`` against the
+Compares every object under ``snapshots/<candidateId>/<revision>/`` (the
+governed base-snapshots layout every deployment template pins) against the
 committed, signed ``00-snapshot.json`` file manifest: presence, byte size and
 (for files up to ``--hash-limit-bytes``, or all files with ``--hash-all``) the
 sha256 of downloaded bytes. Uses the inference read-only principal only.
@@ -41,6 +42,7 @@ from aivo_runpod.storage import PRINCIPAL_CREDENTIAL_ENV  # noqa: E402
 PRINCIPAL = "aivo-model-inference-ro"
 DEFAULT_HASH_LIMIT = 8 * 1024 * 1024
 HOST_RE = re.compile(r"s3api-([a-z0-9-]+)\.runpod\.io")
+CANDIDATE_RE = r"[a-z0-9][a-z0-9._-]*"
 
 
 class InventoryRefused(ValueError):
@@ -56,11 +58,13 @@ def load_snapshot(path: Path, keyring: SigningKeyring | None = None) -> dict[str
         )
     model_ref = document.get("modelRef", "")
     revision = document.get("immutableRevision", "")
+    candidate = document.get("candidateId", "")
     manifest = document.get("fileManifest")
     if (
         not isinstance(model_ref, str)
         or not model_ref.startswith("hf:")
         or not re.fullmatch(r"[0-9a-f]{40}", str(revision))
+        or not re.fullmatch(CANDIDATE_RE, str(candidate))
         or not isinstance(manifest, list)
         or not manifest
     ):
@@ -78,7 +82,8 @@ def load_snapshot(path: Path, keyring: SigningKeyring | None = None) -> dict[str
         "document": str(resolved.relative_to(ROOT) if resolved.is_relative_to(ROOT) else resolved),
         "snapshotId": document.get("snapshotId"),
         "modelRef": model_ref,
-        "prefix": f"snapshots/{model_ref.removeprefix('hf:')}/{revision}/",
+        "candidateId": candidate,
+        "prefix": f"snapshots/{candidate}/{revision}/",
         "weightsDigest": document.get("weightsDigest"),
         "approvalVerified": ladder.signature_verifiable and not ladder.signature_issues,
         "approvalState": ladder.verified_state if ladder.signature_verifiable else None,

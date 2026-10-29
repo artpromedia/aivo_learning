@@ -221,6 +221,7 @@ def signed_snapshot(tmp_path, keyring):
     document = {
         "snapshotId": "synthetic-inventory-test",
         "modelRef": "hf:tests/inventory",
+        "candidateId": "tests-inventory",
         "immutableRevision": "a" * 40,
         "weightsDigest": "sha256:" + hashlib.sha256(bodies["model.safetensors"]).hexdigest(),
         "approvalState": "metadata_unverified",
@@ -244,7 +245,7 @@ def signed_snapshot(tmp_path, keyring):
     document = apply_approval_governed(document, record, keyring)
     path = tmp_path / "snapshot.json"
     path.write_text(json.dumps(document))
-    prefix = f"snapshots/tests/inventory/{'a' * 40}/"
+    prefix = f"snapshots/tests-inventory/{'a' * 40}/"
     return path, FakeS3({prefix + name: body for name, body in bodies.items()})
 
 

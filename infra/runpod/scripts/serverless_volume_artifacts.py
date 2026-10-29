@@ -69,6 +69,8 @@ def build(model_id: str, deployment_id: str, image_digest: str, source_sha: str)
     qualification = json.loads(
         (ROOT / f"infra/runpod/serverless/{short}-qualification.json").read_text(encoding="utf-8")
     )
+    if snapshot.get("candidateId") != candidate:
+        raise ArtifactRefused("snapshot-candidate-mismatch")
     revision = snapshot["immutableRevision"]
     document = {
         "kind": "aivo.release-target/1",
@@ -81,7 +83,7 @@ def build(model_id: str, deployment_id: str, image_digest: str, source_sha: str)
             "manifest": snapshot["fileManifestDigest"],
             "bundle": None,
         },
-        "snapshotPath": f"snapshots/{snapshot['modelRef'].removeprefix('hf:')}/{revision}",
+        "snapshotPath": f"snapshots/{candidate}/{revision}",
         "stage": qualification["stage"],
         "pool": qualification["pool"],
         "gpu": {"profile": GPU_PROFILE, "dataCenterId": DATA_CENTER},
