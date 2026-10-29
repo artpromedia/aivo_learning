@@ -1,4 +1,4 @@
-"""Tutor-only serverless transport and non-mutating qualification plans."""
+"""Dual-model serverless transport and non-mutating qualification plans."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ for directory in (HERE, ROOT / "infra/runpod/balancer", ROOT / "infra/runpod/scr
 import balancer as bridge  # noqa: E402
 import runtime_testkit as tk  # noqa: E402
 import serverless_qualification as planner  # noqa: E402
+from pool_profiles import profile_for_model, runtime_bounds_configmap  # noqa: E402
 from test_balancer_identity import EXPECTED, INBOUND, UPSTREAM_TOKEN  # noqa: E402
 from test_runtime_supervisor import Run  # noqa: E402
 
@@ -48,13 +49,13 @@ def bridge_env(**overrides):
 
 
 class Endpoint:
-    def __init__(self):
+    def __init__(self, identity):
         self.calls = []
         self.health_status = 200
         self.post_status = 200
         self.health_delay = 0
-        self.identity = dict(EXPECTED)
-        self.response = {"text": "ok", **EXPECTED}
+        self.identity = dict(identity)
+        self.response = {"text": "ok", **identity}
         self.forward_url = None
         endpoint = self
 
@@ -123,10 +124,16 @@ class Endpoint:
         self.server.server_close()
 
 
-@pytest.fixture
-def serverless(monkeypatch):
-    endpoint = Endpoint()
-    config = bridge.Config(bridge_env())
+@pytest.fixture(params=["aivo-tutor", "aivo-reasoner"])
+def serverless(monkeypatch, request):
+    profile = profile_for_model(request.param)
+    endpoint = Endpoint({**EXPECTED, "modelId": profile.model_id, "pool": profile.pool})
+    config = bridge.Config(
+        bridge_env(
+            AIVO_BALANCER_EXPECTED_MODEL_ID=profile.model_id,
+            AIVO_BALANCER_EXPECTED_POOL=profile.pool,
+        )
+    )
     assert config.issues == []
     # Replace only the network destination after validating the real origin contract.
     config.upstreams["endpoint"].base_url = endpoint.url
@@ -199,7 +206,18 @@ def test_authenticated_synthetic_invoke_wakes_checks_and_forwards_once(serverles
 
 def test_serverless_bridge_to_real_supervised_ingress_and_fake_engine(serverless, tmp_path):
     endpoint, balancer, url = serverless
-    run = Run(tmp_path, token=UPSTREAM_TOKEN)
+    profile = profile_for_model(endpoint.identity["modelId"])
+    bounds = runtime_bounds_configmap(profile)
+    run = Run(
+        tmp_path,
+        token=UPSTREAM_TOKEN,
+        extra=["--serverless-health-port", str(tk.free_port())],
+        target_overrides={
+            "modelId": profile.model_id,
+            "pool": profile.pool,
+            "bounds": bounds,
+        },
+    )
     try:
         assert tk.wait_until(
             lambda: (
@@ -211,26 +229,43 @@ def test_serverless_bridge_to_real_supervised_ingress_and_fake_engine(serverless
         balancer.config.forward_timeout = 10
         status, dto = invoke(url)
         assert status == 200, dto
-        assert dto["modelId"] == "aivo-tutor"
+        assert dto["modelId"] == profile.model_id
         assert dto["modelVersion"] == run.target["modelVersion"]
         assert dto["artifactDigest"] == tk.WEIGHTS
         assert dto["deploymentId"] == run.target["deploymentId"]
+        target = planner.load_release_target(run.target_path)
+        runtime_config = target.vllm_runtime_config("/models")
+        assert runtime_config.max_model_len == profile.max_model_len
+        assert runtime_config.quantization == profile.quantization
+        assert target.runtime_bounds().max_output_tokens == profile.max_output_tokens
+        assert target.runtime_bounds().default_thinking_mode == profile.default_thinking_mode
     finally:
         run.process.terminate()
         run.wait_exit(40)
         run.close()
 
 
-def test_missing_auth_and_real_traffic_do_not_wake_worker(serverless):
+@pytest.mark.parametrize("traffic", [None, "real", "real_learner", "mirrored_learner"])
+def test_missing_auth_and_real_traffic_do_not_wake_worker(serverless, traffic):
     endpoint, _balancer, url = serverless
     assert invoke(url, headers={tk.TOKEN_HEADER: "wrong"})[0] == 401
-    assert invoke(url, traffic="real")[0] == 403
+    assert invoke(url, traffic=traffic)[0] == 403
     assert endpoint.calls == []
 
 
 def test_bad_health_identity_never_receives_prompt(serverless):
     endpoint, _balancer, url = serverless
     endpoint.identity["modelId"] = "aivo-educore"
+    assert invoke(url)[0] == 503
+    assert endpoint.calls == [("GET", "/healthz")]
+
+
+def test_other_pool_health_never_receives_prompt(serverless):
+    endpoint, _balancer, url = serverless
+    other = profile_for_model(
+        "aivo-reasoner" if endpoint.identity["modelId"] == "aivo-tutor" else "aivo-tutor"
+    )
+    endpoint.identity.update(modelId=other.model_id, pool=other.pool)
     assert invoke(url)[0] == 503
     assert endpoint.calls == [("GET", "/healthz")]
 
@@ -289,11 +324,23 @@ def test_queue_wait_is_part_of_serverless_deadline(serverless):
         ({"AIVO_BALANCER_INBOUND_TOKEN": ""}, "serverless-inbound-token-required"),
         (
             {"AIVO_BALANCER_EXPECTED_MODEL_ID": "aivo-reasoner"},
-            "serverless-qualification-tutor-shadow-only",
+            "serverless-qualification-dual-model-shadow-only",
         ),
         (
             {"AIVO_BALANCER_EXPECTED_STAGE": "production"},
-            "serverless-qualification-tutor-shadow-only",
+            "serverless-qualification-dual-model-shadow-only",
+        ),
+        (
+            {"AIVO_BALANCER_EXPECTED_POOL": "advanced-reasoning"},
+            "serverless-qualification-dual-model-shadow-only",
+        ),
+        (
+            {
+                "AIVO_BALANCER_EXPECTED_MODEL_ID": "aivo-reasoner",
+                "AIVO_BALANCER_EXPECTED_POOL": "advanced-reasoning",
+                "AIVO_BALANCER_EXPECTED_STAGE": "production",
+            },
+            "serverless-qualification-dual-model-shadow-only",
         ),
         ({"AIVO_BALANCER_COLD_START_TIMEOUT_SECONDS": "121"}, "serverless-cold-start-bound"),
         (
@@ -339,8 +386,15 @@ def plan_target(tmp_path, **overrides):
     return path
 
 
-def test_plan_pins_zero_idle_one_worker_and_passive_bridge_readiness(tmp_path):
-    path = plan_target(tmp_path)
+@pytest.mark.parametrize("model_id", ["aivo-tutor", "aivo-reasoner"])
+def test_plan_pins_zero_idle_one_worker_and_passive_bridge_readiness(tmp_path, model_id):
+    runtime_profile = profile_for_model(model_id)
+    path = plan_target(
+        tmp_path,
+        modelId=model_id,
+        pool=runtime_profile.pool,
+        bounds=runtime_bounds_configmap(runtime_profile),
+    )
     plan = planner.render_plan(path, "test-endpoint")
     profile = plan["profile"]
     assert profile["workersMin"] == 0 and profile["workersMax"] == 1
@@ -348,6 +402,10 @@ def test_plan_pins_zero_idle_one_worker_and_passive_bridge_readiness(tmp_path):
     assert profile["endpointType"] == "load-balancing"
     assert profile["stage"] == "shadow" and profile["trafficDataClass"] == "synthetic"
     assert plan["applyEnabled"] is False and plan["status"] == "HOLD"
+    assert profile["modelId"] == model_id and profile["pool"] == runtime_profile.pool
+    artifact_dir = "/runpod-volume/aivo-serverless/" + model_id.removeprefix("aivo-")
+    assert artifact_dir + "/release-target.json" in plan["worker"]["command"]
+    assert artifact_dir + "/snapshot.approved.json" in plan["worker"]["command"]
     assert plan["worker"]["env"] == {
         "PORT": "9090",
         "PORT_HEALTH": "9091",
@@ -386,6 +444,7 @@ def test_plan_pins_zero_idle_one_worker_and_passive_bridge_readiness(tmp_path):
     [
         {"modelId": "aivo-educore"},
         {"modelId": "aivo-reasoner"},
+        {"modelId": "aivo-reasoner", "pool": "advanced-reasoning"},
         {"stage": "canary"},
         {"snapshotPath": "../outside"},
         {"gpu": {"profile": "rtx-6000-ada-48gb"}},

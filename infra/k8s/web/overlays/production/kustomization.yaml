@@ -7,6 +7,7 @@ namespace: aivo-prod
 
 resources:
   - ../../base
+  - shop-ingress.yaml
 
 labels:
   - pairs:

@@ -53,6 +53,7 @@ const digest = (seed) => `sha256:${sha256Hex(seed)}`;
 export const IMAGES = {
   web: `ghcr.io/artpromedia/aivo-web-learner@${digest("web")}`,
   help: `ghcr.io/artpromedia/aivo-help-center@${digest("help")}`,
+  shop: `ghcr.io/artpromedia/aivo-shop@${digest("shop")}`,
   admin: `ghcr.io/artpromedia/aivo-web-platform-admin@${digest("admin")}`,
 };
 export const BUILD_RUN_ID = 700000001;
@@ -69,6 +70,7 @@ export function releaseManifest({ commit = SHA, runId = BUILD_RUN_ID, webDigest 
     images: {
       "web-learner": img("ghcr.io/artpromedia/aivo-web-learner", webDigest, "webapp"),
       "web-help-center": img("ghcr.io/artpromedia/aivo-help-center", digest("help"), "webapp"),
+      "web-shop": img("ghcr.io/artpromedia/aivo-shop", digest("shop"), "webapp"),
       "web-platform-admin": img("ghcr.io/artpromedia/aivo-web-platform-admin", digest("admin"), "webapp"),
       "ai-svc": img("ghcr.io/artpromedia/aivo-ai-svc", digest("ai"), "python-service"),
       "model-serving-svc": img("ghcr.io/artpromedia/aivo-model-serving-svc", digest("model"), "python-service"),
