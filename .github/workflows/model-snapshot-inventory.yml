@@ -141,8 +141,13 @@ jobs:
           done
           cat "$summary" >> "$GITHUB_STEP_SUMMARY"
           # Never ship secret VALUES: the compiler refuses them, and the keyring never enters files.
-          ! grep -rqs "${AIVO_TRAINING_RECEIPT_KEY_V2:-__unset__}" "$RUNNER_TEMP/release-inputs"
-          ! grep -rqs "${AIVO_TRAINING_RECEIPT_KEY_V4:-__unset__}" "$RUNNER_TEMP/release-inputs"
+          for value in "${AIVO_TRAINING_RECEIPT_KEY_V2:-}" "${AIVO_TRAINING_RECEIPT_KEY_V4:-}"; do
+            if [ -n "$value" ] && grep -rqsF -- "$value" "$RUNNER_TEMP/release-inputs"; then
+              echo "::error::keyring material found in release-inputs; refusing to upload"
+              rm -rf "$RUNNER_TEMP/release-inputs"
+              exit 1
+            fi
+          done
       - name: Preserve release inputs (secret-free)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
