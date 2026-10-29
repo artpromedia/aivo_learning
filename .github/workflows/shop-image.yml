@@ -83,7 +83,7 @@ jobs:
           provenance: mode=max
 
       - name: Install Trivy
-        uses: $/.github/actions/setup-trivy@main
+        uses: ./.github/actions/setup-trivy
 
       - name: Scan image for CRITICAL vulnerabilities (blocking)
         env:
