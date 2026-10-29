@@ -25,7 +25,7 @@ class _NoRedirect(HTTPRedirectHandler):
 
 
 def _read(path: str, key: str) -> Any:
-    request = Request(
+    request = Request(  # noqa: S310 - fixed HTTPS origin; redirects are refused
         API_BASE + path,
         headers={"Authorization": f"Bearer {key}", "Accept": "application/json"},
         method="GET",
