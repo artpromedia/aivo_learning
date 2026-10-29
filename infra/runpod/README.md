@@ -347,6 +347,17 @@ fixes `aivo-tutor`, `shadow`, synthetic requests, zero minimum workers,
 one maximum worker and one A100 80GB GPU. The reasoner is not enabled.
 No endpoint, paid worker or release authorization is created by this code.
 
+The manual `model-runtime-qualification` workflow's `runpod_access_preflight`
+also reads Serverless endpoint inventory and the existing snapshot volume's
+identity, size and expected `US-KS-2` data center. The Serverless probe uses
+the documented `https://rest.runpod.io/v1` control plane; it does not change
+the older Pod adapter's API contract. Only GET requests are permitted and
+redirects are refused. Reports contain counts and allowlisted volume metadata,
+never endpoint environments or provider error bodies. Both access reports are
+uploaded even when a read fails. This proves neither endpoint write authority,
+cache bytes, shutdown behavior nor GPU readiness. A rejected key is a blocker,
+not a reason to activate a worker or fall back to legacy inference.
+
 The existing gateway still calls the in-cluster tutor balancer. With
 `AIVO_BALANCER_UPSTREAM_MODE=runpod-serverless`, that balancer:
 
