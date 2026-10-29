@@ -511,6 +511,108 @@ Provider references:
 [endpoint settings](https://docs.runpod.io/serverless/endpoints/endpoint-configurations),
 [billing](https://docs.runpod.io/serverless/pricing).
 
+#### Shutdown-only Serverless controller (prepare and qualify before activation)
+
+[`serverless_control.py`](scripts/serverless_control.py) runs outside the GPU
+workers and CI, on the operator's `aivo-app1`. Its only provider mutation is
+`PATCH /endpoints/{id}` with `workersMin=0, workersMax=0`. It never creates or
+deletes resources, raises worker limits, invokes models, changes credentials,
+or authorizes serving. The existing planner remains HOLD-only.
+
+The private campaign JSON has these exact fields:
+
+- `kind`: `aivo.serverless-control-plan/1`; `campaignId`: a unique bounded run name.
+- `budgetUsd`: at most 100, aggregate across both enrolled endpoints.
+- `maxRunSeconds`: at most 14400; `shutdownGraceSeconds`: at least 300 and less
+  than the duration. The fixed deadline starts at **preparation, before paid
+  activation**, conservatively earlier than four hours after first use.
+- `incrementalStorageReserveUsd`: a reviewed allowance for incremental storage
+  not included in the hourly ceilings. Existing volume capacity is not proof of
+  free space or verified model bytes.
+- `endpoints`: one or two records with `modelId` (`aivo-tutor` or `aivo-reasoner`),
+  `endpointId`, `templateId`, `volumeId`, `dataCenterId` (`US-KS-2`), `gpuTypeId`
+  (one of the two approved A100 80GB types), `image` (the signed immutable
+  `ghcr.io/artpromedia/aivo-ali-inference@sha256:...` reference),
+  `priceObservedAt` (timezone-bearing UTC, no older than five minutes when
+  preparing), and `rateCeilingUsdPerHour` (reviewed compute + worker-storage
+  ceiling, not a quoted Pod rate). Never put credentials or endpoint environments
+  in this document. It does not replace signed model/release evidence.
+
+Preparation requires matching provider metadata, both worker limits zero,
+an explicitly empty worker list, and readable billing. It reserves the whole
+campaign budget in a **dedicated Serverless ledger**, using the existing
+`BudgetLedger` lock/durability implementation. Both models share that reservation.
+Do not use a ledger owned by the Pod supervisor: that supervisor only understands
+Pod operations. Do not initialize a second ledger to evade a held reservation.
+The conservative estimate charges every enrolled slot continuously at its
+ceiling, including cold-start/idle time, until shutdown is verified; reported
+provider billing and higher observed worker prices can only increase accounting.
+Hourly billing is delayed and must never be treated as a real-time hard cap.
+
+On the operator host, install the reviewed source at `/opt/aivo-serverless` and
+the [systemd unit](serverless/aivo-serverless-control.service). Provision a dedicated
+`aivo-serverless` account, its mode-0700 `/var/lib/aivo-serverless` directory, a
+root-owned/readable-by-service campaign file at `/etc/aivo-serverless/campaign.json`,
+and the root-only provider credential at `/etc/aivo-serverless/runpod-api-key`.
+The unit loads that credential with `LoadCredential`, never into a GPU worker.
+Prepare as the service account with the credential securely injected, then start
+the service promptly:
+
+```bash
+python3 infra/runpod/scripts/serverless_control.py prepare \
+  --plan /etc/aivo-serverless/campaign.json \
+  --state-dir /var/lib/aivo-serverless \
+  --budget-ledger /var/lib/aivo-serverless/budget-ledger.json
+# Exit 3 / PREPARED_NOT_SUPERVISED is intentional, not activation permission.
+sudo systemctl start aivo-serverless-control
+python3 infra/runpod/scripts/serverless_control.py status \
+  --plan /etc/aivo-serverless/campaign.json \
+  --state-dir /var/lib/aivo-serverless \
+  --budget-ledger /var/lib/aivo-serverless/budget-ledger.json
+```
+
+`status` requires the resident process lock and a fresh heartbeat; a prepared
+JSON file alone is never a live supervisor. `run` requires explicit
+`--execute-shutdown` authority. SIGTERM requests shutdown and the process keeps
+retrying until it verifies zero workers; the unit deliberately has no stop timeout.
+Do not force-kill or reboot the operator host while any enrolled worker may run.
+
+The controller starts shutdown at least the grace interval before the deadline,
+or sooner for the combined spending threshold, metadata/price drift, billing/read
+failure, heartbeat gap or clock reversal. It sends shutdown even if pre-reads
+fail. Missing/corrupt state or ledger produces an ALERT and shutdown attempts,
+never a reset deadline or a freed budget. Preserve both files for recovery;
+restore verified backups instead of re-preparing a missing record.
+Two matching zero-limit/empty-worker readbacks at least ten seconds apart are
+required for `STOPPED_VERIFIED_BILLING_HELD`. Even then the reservation stays held
+for explicit billing reconciliation; `measuredUsd` is not a final invoice.
+
+**Remaining qualification boundary:** source tests and a systemd unit are not a
+live-provider shutdown drill. Provider outages, operator-host loss, stale prices
+and delayed billing can exceed software estimates; `providerCapGuaranteed=false`
+and `activationAuthorized=false` are unconditional. Monitor the journal and
+nonzero `status` exit codes externally, and verify recovery/shutdown on a
+separately authorized bounded drill before trusting this lane for paid evaluation.
+Keep the signed serving ceilings and production holds unchanged.
+
+For each real mounted cache, use the existing verifier with the signed weight
+and sealed-manifest digest, not a metadata-only volume read:
+
+```bash
+python3 infra/runpod/scripts/sync_model_cache.py verify \
+  --cache-dir /runpod-volume/<verified-cache-entry> \
+  --expected-digest sha256:<signed-weights-digest> \
+  --sealed-manifest-digest sha256:<sealed-manifest-digest>
+```
+
+If no existing read-only mount/authorized object-store path is available, cache
+verification remains blocked. Never start an ungoverned GPU just to inspect it.
+The PATCH, GET (with `includeWorkers=true` and `includeTemplate=true`) and billing
+contracts were checked against the provider reference on 2026-10-29:
+[update](https://docs.runpod.io/api-reference/endpoints/PATCH/endpoints/endpointId),
+[read](https://docs.runpod.io/api-reference/endpoints/GET/endpoints/endpointId),
+[billing](https://docs.runpod.io/api-reference/billing/GET/billing/endpoints).
+
 `aivo-math` and `aivo-code` are **in the frozen model family** (coordinated
 contracts change under ADR 0023: `packages/aivo-intelligence-contracts`
 + the Python twin, parity-tested). Their endpoints stay **scale-to-zero**
