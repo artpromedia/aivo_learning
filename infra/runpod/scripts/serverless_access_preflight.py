@@ -27,7 +27,11 @@ class _NoRedirect(HTTPRedirectHandler):
 def _read(path: str, key: str) -> Any:
     request = Request(  # noqa: S310 - fixed HTTPS origin; redirects are refused
         API_BASE + path,
-        headers={"Authorization": f"Bearer {key}", "Accept": "application/json"},
+        headers={
+            "Authorization": f"Bearer {key}",
+            "Accept": "application/json",
+            "User-Agent": "aivo-runpod-serverless-preflight/1",
+        },
         method="GET",
     )
     with build_opener(_NoRedirect()).open(request, timeout=20) as response:

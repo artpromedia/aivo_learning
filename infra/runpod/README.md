@@ -357,6 +357,10 @@ never endpoint environments or provider error bodies. Both access reports are
 uploaded even when a read fails. This proves neither endpoint write authority,
 cache bytes, shutdown behavior nor GPU readiness. A rejected key is a blocker,
 not a reason to activate a worker or fall back to legacy inference.
+The probe identifies itself with `User-Agent: aivo-runpod-serverless-preflight/1`.
+On 2026-10-29, the default Python urllib user agent received Cloudflare error
+1010 (HTTP 403) before API authentication. Explicit client identification avoids
+that rejection; valid credentials and successful metadata reads are still required.
 
 The existing gateway still calls the in-cluster tutor balancer. With
 `AIVO_BALANCER_UPSTREAM_MODE=runpod-serverless`, that balancer:

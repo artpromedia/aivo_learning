@@ -96,6 +96,9 @@ def test_transport_is_bounded_pinned_and_get_only(monkeypatch, body, status, val
     request = opener.open.call_args.args[0]
     assert request.full_url == "https://rest.runpod.io/v1/endpoints"
     assert request.method == "GET" and request.data is None
+    assert request.get_header("User-agent") == "aivo-runpod-serverless-preflight/1"
+    assert request.get_header("Authorization") == f"Bearer {SECRET}"
+    assert request.get_header("Accept") == "application/json"
     assert opener.open.call_args.kwargs == {"timeout": 20}
     handler = build.call_args.args[0]
     assert handler.redirect_request(None, None, 302, "", {}, "https://untrusted.invalid") is None
