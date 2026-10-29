@@ -385,6 +385,7 @@ def for_agent_turn(
     session_id: str | None,
     roundtrip: int,
     tool_count: int,
+    is_synthetic: bool = False,
 ) -> RoutingContext:
     task = {
         "decision": "tutor_conversation",
@@ -416,6 +417,7 @@ def for_agent_turn(
         ),
         response_schema={"type": "object"},
         use_family_contract=False,
+        is_synthetic=is_synthetic,
     )
 
 

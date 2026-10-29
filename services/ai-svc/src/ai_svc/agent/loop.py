@@ -77,6 +77,11 @@ class AgentTurnRequest(BaseModel):
     delivery_level: str = "3"
     functioning_level: str = "STANDARD"
     locale: str | None = None
+    # F01: only a program-authored evaluation lane (the agent-quality
+    # certification runner, lesson:eval) may declare "synthetic"; anything
+    # else stays real_learner, the restrictive class. The serving plane's
+    # signed ceiling is the authority — this can only narrow what serves.
+    traffic_data_class: str | None = None
 
 
 class TurnUsage(BaseModel):
@@ -213,6 +218,7 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
         session_id=req.session_id,
         roundtrip=req.roundtrip,
         tool_count=len(req.allowed_tools),
+        is_synthetic=(req.traffic_data_class or "").strip().lower() == "synthetic",
     )
 
     validation_feedback: str | None = None

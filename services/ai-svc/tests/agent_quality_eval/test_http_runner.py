@@ -170,6 +170,9 @@ def test_turn_goes_over_http_and_records_raw_round_trip(tmp_path, stub_server):
     assert TOKEN not in json.dumps(entry)
     # The wire request carried the scenario observation verbatim.
     assert _StubTurnHandler.last_request["observation"] == scenario.observation
+    # Program-authored prompts: declared synthetic so the signed internal_eval
+    # ceiling admits them (an undeclared turn is refused as real_learner).
+    assert _StubTurnHandler.last_request["traffic_data_class"] == "synthetic"
 
 
 def test_turn_without_served_model_is_never_a_round_trip(tmp_path, stub_server):
