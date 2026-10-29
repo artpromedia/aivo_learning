@@ -2479,6 +2479,13 @@
       "when": 1792526401451,
       "tag": "0353_launch_completion_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 354,
+      "version": "7",
+      "when": 1792526401452,
+      "tag": "0354_model_binding_invariants_reassert",
+      "breakpoints": true
     }
   ]
 }
