@@ -200,7 +200,7 @@ test("scan threshold comes from Grype configuration, never a hard-coded fallback
   }
 });
 
-test("the real record at HEAD: adopted policy present, default lane green, release lane names exactly the inference HOLD", () => {
+test("the real record at HEAD: adopted policy present, default lane green, release lane names only the runtime proxy", () => {
   const record = JSON.parse(readFileSync(RECORD_FILE, "utf8"));
   const { policy, issues } = readPolicy(record);
   assert.deepEqual(issues, []);
@@ -210,15 +210,25 @@ test("the real record at HEAD: adopted policy present, default lane green, relea
   const def = evaluateAll({ record, templates, now: NOW, release: false });
   assert.deepEqual(failing(def), [], JSON.stringify(def, null, 1));
   const rel = evaluateAll({ record, templates, now: NOW, release: true });
-  const inference = rel.filter((f) => f.image.startsWith("image ("));
-  assert.ok(inference.some((f) => f.code === "VULN-HIGH-UNDISPOSITIONED" && /9 of 9 High/.test(f.message)), codes(inference).join());
-  assert.ok(inference.some((f) => f.code === "SECURITY-REVIEW-HOLD"));
-  // the training image is clean on its own record — it does not inherit the hold
+  // the inference image is the vLLM 0.31.0 rebuild: 0 Critical / 0 High, so the
+  // release lane has nothing to hold on it and every template pins its digest
+  assert.deepEqual(rel.filter((f) => f.image.startsWith("image (")), [], codes(rel).join());
+  assert.equal(record.image.securityReview.status, "PASS");
+  assert.equal(record.image.securityReview.observed.high, 0);
+  assert.deepEqual(record.image.securityReview.dispositions, []);
+  for (const t of templates.filter((t) => t.imageRepository === record.image.name)) assert.equal(t.imageDigest, record.image.imageDigest);
+  // the superseded build's HOLD is history, not erased: its dispositions stay open
+  const [previous] = record.image.securityReviewHistory;
+  assert.equal(previous.status, "HOLD");
+  assert.equal(previous.supersededBy, record.image.imageDigest);
+  for (const d of previous.dispositions) assert.equal(d.status, "open");
+  // the training image is clean on its own record — it does not inherit anything
   assert.deepEqual(rel.filter((f) => f.image.startsWith("trainingImage")), []);
   // the runtime proxy has attestations but no recorded severity counts: honest, not a pass
   assert.deepEqual(codes(rel.filter((f) => f.image.startsWith("runtimeProxyImage"))), ["SCAN-COUNTS-UNKNOWN"]);
-  // no disposition is accepted or fixed today — the HOLD is unresolved, not suppressed
-  for (const d of record.image.securityReview.dispositions) assert.equal(d.status, "open");
+  // judged after the policy window the inference scan goes stale like any other
+  const late = evaluateAll({ record, templates, now: "2026-11-15T00:00:00Z", release: true });
+  assert.deepEqual(codes(late.filter((f) => f.image.startsWith("image ("))), ["SCAN-STALE"]);
 });
 
 test("CLI: --self-test exits 0; default lane exits 0 at HEAD; --release exits 1 at HEAD", () => {
@@ -229,6 +239,7 @@ test("CLI: --self-test exits 0; default lane exits 0 at HEAD; --release exits 1 
   const rel = spawnSync(process.execPath, [SCRIPT, "--release", "--now", NOW, "--json"], { encoding: "utf8" });
   assert.equal(rel.status, 1);
   const doc = JSON.parse(rel.stdout);
-  assert.ok(doc.summary.failing >= 2);
-  assert.ok(doc.findings.some((f) => f.code === "VULN-HIGH-UNDISPOSITIONED"));
+  assert.ok(doc.summary.failing >= 1);
+  assert.ok(doc.findings.some((f) => f.code === "SCAN-COUNTS-UNKNOWN"));
+  assert.ok(!doc.findings.some((f) => f.code === "VULN-HIGH-UNDISPOSITIONED"));
 });

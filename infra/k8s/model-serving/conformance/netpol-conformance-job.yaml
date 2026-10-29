@@ -33,14 +33,14 @@
 # The image is the same digest-pinned inference image the ADR 0024 pool
 # replicas run (python3 available): P10 (2026-09-23) resolved the former
 # all-zero template digest to the SIGNED build recorded in
-# infra/k8s/model-serving/supply-chain-record.json image.imageDigest
-# (sha256:d524b5ed…, run 34728283796, registry-confirmed 2026-09-19, already
-# pinned in dual-model-pools.yaml) so the live gate can actually execute.
+# infra/k8s/model-serving/supply-chain-record.json image.imageDigest; the
+# pin moved with the record on 2026-10-28 to the vLLM 0.31.0 rebuild
+# (sha256:f6034b74…, run 40566735785, 0 Critical / 0 High, already pinned in
+# dual-model-pools.yaml) so the live gate can actually execute.
 # `check-model-serving-manifests.mjs` (IMAGE-PIN-UNRECORDED) refuses any other
 # non-placeholder digest here; a rebuilt image moves the record and this pin
-# together. The image's recorded security HOLD (nine High findings,
-# 2026-09-13) is a RELEASE gate, not a reason to keep this probe job
-# unrunnable: the job serves nothing and carries no model. Pre-apply gate:
+# together. Image clearance is not model qualification: the job serves
+# nothing and carries no model. Pre-apply gate:
 #   node scripts/ci/check-deployable-hold-markers.mjs --deployable netpol-conformance
 # =============================================================================
 ---
@@ -155,7 +155,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: probe
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: [python3, /opt/aivo/conformance/probe.py]
           env:
             - { name: AIVO_NETPOL_IDENTITY, value: aivo-ali-inference }
@@ -200,7 +200,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: probe
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: [python3, /opt/aivo/conformance/probe.py]
           env:
             - { name: AIVO_NETPOL_IDENTITY, value: aivo-model-cache-sync }
@@ -246,7 +246,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: probe
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
           command: [python3, /opt/aivo/conformance/probe.py]
           env:
             - { name: AIVO_NETPOL_IDENTITY, value: unlabelled }
