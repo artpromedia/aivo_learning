@@ -97,7 +97,8 @@ Run with `hash_all=true` to download and hash every shard, and
 requirements. Exit 3 (`PRESENT_NOT_FULLY_VERIFIED`) means hashes or signature
 verification remain incomplete; the workflow records a notice and preserves
 that report, not deployment approval. Invalid signatures, missing objects,
-size/hash mismatches and provider failures exit 2. Neither a successful
+size/hash mismatches and provider failures exit 2. Provider failures report
+the provider error code only, never its response message. Neither a successful
 inventory nor its reported approval state authorizes serving or starts a
 worker; activation still requires the separate release approvals.
 

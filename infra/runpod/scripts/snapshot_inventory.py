@@ -194,6 +194,17 @@ def inventory(
     }
 
 
+def provider_error_label(exc: Exception) -> str:
+    response = getattr(exc, "response", None)
+    if isinstance(response, dict):
+        error = response.get("Error")
+        if isinstance(error, dict):
+            code = error.get("Code")
+            if isinstance(code, str) and re.fullmatch(r"[A-Za-z0-9._-]{1,64}", code):
+                return f"{type(exc).__name__}:{code}"
+    return type(exc).__name__
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--snapshot", action="append", required=True, type=Path)
@@ -233,7 +244,7 @@ def main(argv: list[str] | None = None) -> int:
     except InventoryRefused as exc:
         report["status"], report["issue"], code = "REFUSED", str(exc), 2
     except Exception as exc:  # provider/transport failure is never a pass
-        report["status"], report["issue"], code = "UNAVAILABLE", type(exc).__name__, 2
+        report["status"], report["issue"], code = "UNAVAILABLE", provider_error_label(exc), 2
     text = json.dumps(report, indent=2, sort_keys=True)
     print(text)
     if args.out:
