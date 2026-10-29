@@ -8,7 +8,7 @@
 # large shards matched by size only; a full byte verification is either
 # this workflow with hash_all=true or the on-volume verifier.
 name: model-snapshot-inventory
-run-name: "snapshot inventory — hash_all=${{ inputs.hash_all }}"
+run-name: "snapshot inventory — hash_all=${{ inputs.hash_all }} release_inputs=${{ inputs.release_inputs }}"
 
 on:
   workflow_dispatch:
@@ -18,6 +18,11 @@ on:
         type: boolean
         required: false
         default: false
+      release_inputs:
+        description: "Also take read-only RunPod GPU/volume readbacks and compile both inference release targets with the CI verification keyring, reporting the exact remaining unresolved inputs (names only)."
+        type: boolean
+        required: false
+        default: true
 
 permissions:
   contents: read
@@ -75,4 +80,73 @@ jobs:
         with:
           name: snapshot-inventory
           path: ${{ runner.temp }}/snapshot-inventory.json
+          if-no-files-found: error
+
+  release-inputs:
+    name: Release-target inputs (read-only readbacks + ladder verification)
+    if: inputs.release_inputs
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: Read-only RunPod readbacks (GPU catalog, network volumes)
+        env:
+          AIVO_RUNPOD_API_KEY: ${{ secrets.AIVO_RUNPOD_API_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/release-inputs"
+          python infra/runpod/scripts/release_target.py observe --volumes \
+            --out "$RUNNER_TEMP/release-inputs/volumes.json"
+          for profile in a100-pcie-80gb a100-sxm-80gb; do
+            python infra/runpod/scripts/release_target.py observe \
+              --gpu-profile "$profile" --data-center US-KS-2 \
+              --out "$RUNNER_TEMP/release-inputs/gpu-$profile.json"
+          done
+      - name: Compile both inference release targets (verification keyring present)
+        env:
+          AIVO_TRAINING_RECEIPT_KEY_V2: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V2 }}
+          AIVO_TRAINING_RECEIPT_KEY_V4: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V4 }}
+        run: |
+          set -uo pipefail
+          umask 077
+          summary="$RUNNER_TEMP/release-inputs/summary.md"
+          echo "## Release-target readiness (names only; nothing deployed)" > "$summary"
+          for name in aivo-ali-inference-tutor-a aivo-ali-inference-reasoner-a; do
+            python infra/runpod/scripts/release_target.py compile \
+              --template "infra/runpod/deployments/dual-model/$name.json" \
+              --environment staging \
+              --storage-observations "$RUNNER_TEMP/release-inputs/volumes.json" \
+              --gpu-observation "$RUNNER_TEMP/release-inputs/gpu-a100-pcie-80gb.json" \
+              --secrets-present \
+              --out-dir "$RUNNER_TEMP/release-inputs/$name" --write \
+              > "$RUNNER_TEMP/release-inputs/$name.compile.log" 2>&1 || true
+            target="$(find "$RUNNER_TEMP/release-inputs/$name" -name 'release-target.json' | head -1)"
+            {
+              echo ""
+              echo "### $name"
+              echo '```'
+              if [ -n "$target" ]; then
+                python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('resolved:', d.get('resolved')); print('approval:', json.dumps(d.get('approval'), default=str)[:400]); [print('-', u.get('field'), '|', u.get('producer')) for u in d.get('unresolved', [])]" "$target"
+              else
+                tail -20 "$RUNNER_TEMP/release-inputs/$name.compile.log"
+              fi
+              echo '```'
+            } >> "$summary"
+          done
+          cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+          # Never ship secret VALUES: the compiler refuses them, and the keyring never enters files.
+          ! grep -rqs "${AIVO_TRAINING_RECEIPT_KEY_V2:-__unset__}" "$RUNNER_TEMP/release-inputs"
+          ! grep -rqs "${AIVO_TRAINING_RECEIPT_KEY_V4:-__unset__}" "$RUNNER_TEMP/release-inputs"
+      - name: Preserve release inputs (secret-free)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-inputs
+          path: ${{ runner.temp }}/release-inputs
           if-no-files-found: error
