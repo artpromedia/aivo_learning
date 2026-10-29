@@ -64,6 +64,8 @@ async def test_configured_internal_service_token_is_sent(monkeypatch):
     monkeypatch.setenv("NODE_ENV", "production")
     assert await _evaluate() == {"allowed": True}
     assert sent[0]["headers"]["x-service-token"] == "shared-secret-123"
+    assert sent[0]["headers"]["x-internal-service"] == "ai-svc"
+    assert sent[0]["headers"]["x-aivo-audience"] == "responsible-ai-svc"
     assert sent[0]["url"].endswith("/api/responsible-ai/evaluate")
 
 

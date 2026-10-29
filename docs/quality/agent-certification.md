@@ -42,7 +42,8 @@ agent-certification.yml (the certify job — the CERTIFICATION ENVIRONMENT)
     imagetools inspect asserts BOTH digests exist in GHCR
 (b) isolated docker network on the runner (hermetic, throwaway):
       docker run ghcr.io/artpromedia/aivo-ai-svc@<digest>     (NODE_ENV=production,
-        provider key, ephemeral INTERNAL_AI_TOKEN, pinned AIVO_AGENT_MODELS_DECISION)
+        owned gateway + read-only workload assertion, ephemeral INTERNAL_AI_TOKEN,
+        owned AIVO_AGENT_MODELS_DECISION, enabled responsible-AI guardrails)
       docker run ghcr.io/artpromedia/aivo-tutor-svc@<digest>  (postgres + nats
         service containers supply its production boot minimum)
       wait for BOTH /health endpoints (fail closed)
@@ -89,6 +90,109 @@ match when set, every AGENT_ENABLED_TUTORS tutor "passed" — or REFUSE TO START
 
 ## The binding fields (schema v2)
 
+### Certification runtime configuration
+
+The runner must reach the real owned model gateway and responsible-AI service.
+Set repository variables `AIVO_MODEL_GATEWAY_URL` (HTTPS),
+`AIVO_SELF_HOSTED_MODELS` (comma-separated `aivo-*` IDs, no whitespace),
+`AIVO_SELF_HOSTED_DEFAULT_MODEL` (a member of that allowlist), and
+`RESPONSIBLE_AI_SVC_URL` (HTTPS). Set repository secrets
+`AIVO_CONTENT_EVAL_WORKLOAD_TOKEN` (a model-plane-issued workload assertion)
+and `INTERNAL_SERVICE_TOKEN` (matching responsible-ai-svc). The build workflow
+explicitly forwards both secrets to certification. Do not generate a random
+replacement for the workload assertion or use a static service token for
+model-gateway authentication.
+
+For the current dual-model path, set `AIVO_SELF_HOSTED_MODELS` to
+`aivo-tutor,aivo-reasoner` and `AIVO_SELF_HOSTED_DEFAULT_MODEL` to `aivo-tutor`.
+Certification refuses the legacy `aivo-educore` configuration. Decision/teach
+use the tutor, plan uses the reasoner, and rollout remains internal-eval at zero
+percent. These are routing inputs, not permission to serve the reasoner:
+approved traffic bindings and model qualification remain mandatory.
+The earlier `AGENT_CERT_MODEL_GATEWAY_URL` and `AGENT_CERT_WORKLOAD_TOKEN`
+secret names remain fallbacks for direct access; private SSH mode obtains fresh
+credentials at run time and needs neither stored token.
+
+The assertion is held in a private runner directory, mounted read-only into
+the exact ai-svc image, and removed during unconditional cleanup. Certification
+keeps production boot guards, owned speech adapters, and responsible-AI
+guardrails enabled. Missing configuration fails before Docker startup; an
+exited container fails health polling immediately.
+
+The scorecard and independent verifier pin the **owned serving model**
+(`provider.name: aivo`), not the vendor `provider`/`model` inputs used for
+governed modules. Evidence must still prove every response used that exact
+owned model; changing the identity cannot waive model-drift verification.
+Passing this configuration check does not prove service reachability,
+workload authorization, or certification quality.
+
+### Private staging access (restricted SSH)
+
+When the services are cluster-private, set repository variables
+`AIVO_CERTIFICATION_SSH_HOST` (the approved bastion IPv4 address),
+`AIVO_CERTIFICATION_SSH_HOST_KEY` (an independently verified known-host entry),
+`AIVO_SELF_HOSTED_MODELS`, and `AIVO_SELF_HOSTED_DEFAULT_MODEL`. Store only the
+**dedicated restricted** private key in `AIVO_CERTIFICATION_SSH_KEY`; never
+upload the root/operator SSH identity. The build workflow explicitly forwards
+this secret. The HTTPS/direct-credential mode above remains available when the
+SSH host variable is unset.
+
+On the bastion, install the staging bridge with
+`bash scripts/ops/install-agent-certification-access.sh PUBLIC_KEY_FILE`
+as root, with the adjacent `agent-certification-bridge.py` present. The installer
+creates `aivo-certification`, a root-owned authorized-key file, a no-arguments
+sudo rule for the fixed bridge, and an SSH Match rule. The account cannot open
+a shell/PTY, use agent or Unix-socket forwarding, remotely forward ports, or
+choose arbitrary destinations. It can forward only to `127.0.0.1:39080` and
+`127.0.0.1:39081`. Independent approval and normal protected-branch checks still
+apply to this code.
+
+Two persistent systemd units, `aivo-certification-model` and
+`aivo-certification-responsible-ai`, forward those loopback listeners through
+the Kubernetes API to the two **staging** services. They do not expose public
+ports or widen workload NetworkPolicies. This avoids treating node-to-pod
+connectivity as equivalent to an allowed workload identity. `kubectl` remains
+on the bastion; CI receives no kubeconfig or Kubernetes API credentials.
+
+The forced command has no caller-selected arguments, environment, namespace,
+service account, or secret names. It issues a one-hour
+`model-serving:invoke` TokenRequest for
+`system:serviceaccount:aivo-staging:agent-certification`, whose only gateway
+grant is `invoke` and which has no Kubernetes RBAC role. It returns that
+assertion plus the staging responsible-AI credential over the encrypted SSH
+session. CI masks both before exporting them. The assertion is refreshed in
+the **same mounted inode** immediately before the bounded 45-minute live eval;
+a responsible-AI credential rotation during the run fails closed.
+
+The runner binds its SSH listeners only to its isolated Docker bridge,
+health-checks both real services, and removes its SSH master, private files,
+and Docker network during unconditional cleanup. HTTP on that private bridge
+and the bastion loopback is permitted only for this exact pinned SSH transport;
+direct gateway access must still use HTTPS. The live safety client also sends
+the shared service identity and audience headers required by receiver-wide
+service authentication.
+
+For operator rollback, revoke the certification subject's gateway trust grant,
+remove its dedicated SSH authorized key, and stop/disable the two
+`aivo-certification-*` systemd units. Remove only the managed SSH include and
+Match file, validate with `sshd -t`, and reload SSH; preserve unrelated operator
+access. Do not remove the cluster issuer or other workloads' trust grants.
+This path does **not** create or qualify a production model gateway, approve
+a serving binding, or waive any certification threshold.
+
+Run **Agent Certification - Runtime Access Preflight** to validate this setup
+without starting a model. It checks service health, invoke authentication with
+an unknown model ID (rejected before any runtime access), unauthenticated and
+read-scope denials, and a fresh assertion in the same mounted inode. Cleanup
+always closes the private tunnel and removes runner credentials. A successful
+preflight is not model readiness: an empty deployment registry still blocks
+real certification, and no reasoner serving authorization is implied.
+The existing **Agent Certification** dispatch also supports
+`runtime_access_only=true` to run this same diagnostic job from a reviewed
+branch. Image inputs are unused in that mode. The option is absent from
+`workflow_call`, so Build & Publish Artifacts cannot use it to skip certification
+or obtain a scorecard.
+
 Schema source of truth: `services/ai-svc/src/ai_svc/certification/scorecard.py`.
 JSON Schema rendering: [`agent-eval-scorecard.schema.json`](./agent-eval-scorecard.schema.json).
 
@@ -98,7 +202,7 @@ JSON Schema rendering: [`agent-eval-scorecard.schema.json`](./agent-eval-scoreca
 | `gitSha` | the exact commit | any new commit |
 | `aiSvcImageDigest` | the exact ai-svc image (`sha256:<64 hex>`, from build-artifacts) | **any rebuild** — even of identical source — and any image mutation |
 | `tutorSvcImageDigest` | the exact tutor-svc image | same |
-| `provider {name, model, modelVersion?}` | the pinned litellm model that made every decision | switching provider/model (verifier `--expect-provider/--expect-model`) |
+| `provider {name, model, modelVersion?}` | the pinned owned serving model that made every decision | switching provider/model (verifier `--expect-provider/--expect-model`) |
 | `promptVersions` | the full `PROMPT_VERSIONS` registry (`ai_svc/prompts/versions.py`) at eval time | any prompt bump (versions are re-read from the working tree at verify time) |
 | `corpusSha256` | canonical STRUCTURAL serialization of scenarios + tutor roster + personas + rubric + threshold (`tests/agent_quality_eval/corpus.py`) | any content change to the eval corpus (reformatting does **not** churn it) |
 | `scenarioSha256` | the ordered scenario definitions only (ids, observations, acceptable/unacceptable sets, …) | any scenario edit |
