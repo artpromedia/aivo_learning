@@ -51,11 +51,12 @@ class Run:
         engine_flags: str = "",
         extra: list[str] | None = None,
         token: str | None = tk.TOKEN,
+        target_overrides: dict | None = None,
     ):
         self.run_dir = tmp_path / "run"
         self.run_dir.mkdir(parents=True, exist_ok=True)
         (tmp_path / "snapshot").mkdir(exist_ok=True)
-        self.target = tk.release_target_document()
+        self.target = tk.release_target_document(**(target_overrides or {}))
         self.target_path = tmp_path / "release-target.json"
         self.target_path.write_text(json.dumps(self.target))
         self.engine_port = tk.free_port()
@@ -234,11 +235,17 @@ def test_engine_startup_timeout_exits_5_and_kills_the_engine(runner):
     assert "ingress" not in run.child_pids()  # nothing after the engine ever started
 
 
-def test_serverless_health_waits_for_verified_runtime_and_stops_with_supervisor(runner):
+@pytest.mark.parametrize(
+    "model_id,pool", [("aivo-tutor", "default-tutoring"), ("aivo-reasoner", "advanced-reasoning")]
+)
+def test_serverless_health_waits_for_verified_runtime_and_stops_with_supervisor(
+    runner, model_id, pool
+):
     port = tk.free_port()
     run = runner(
         engine_flags="--health-after 2",
         extra=["--serverless-health-port", str(port)],
+        target_overrides={"modelId": model_id, "pool": pool, "bounds": {"AIVO_POOL": pool}},
     )
     health_url = f"http://127.0.0.1:{port}"
     assert tk.wait_until(lambda: tk.http(health_url + "/ping")[0] == 204, 10), run.events()
@@ -253,6 +260,31 @@ def test_serverless_health_waits_for_verified_runtime_and_stops_with_supervisor(
     assert run.wait_exit(40) == 0
     _no_orphans(run)
     assert tk.http(health_url + "/ping")[0] == 0
+
+
+@pytest.mark.parametrize(
+    "overrides,issue",
+    [
+        ({"modelId": "aivo-reasoner"}, "dual-model-shadow-only"),
+        ({"pool": "advanced-reasoning"}, "dual-model-shadow-only"),
+        ({"modelId": "aivo-educore"}, "dual-model-shadow-only"),
+        ({"stage": "production"}, "dual-model-shadow-only"),
+        (
+            {"modelId": "aivo-reasoner", "pool": "advanced-reasoning"},
+            "runtime-pool-mismatch",
+        ),
+    ],
+)
+def test_serverless_health_refuses_mismatched_binding_before_starting(runner, overrides, issue):
+    run = runner(
+        extra=["--serverless-health-port", str(tk.free_port())],
+        target_overrides=overrides,
+    )
+    assert run.wait_exit(10) == 2
+    assert run.child_pids() == {}
+    assert any(
+        f"serverless-qualification:{issue}" in event.get("issues", []) for event in run.events()
+    )
 
 
 @pytest.mark.parametrize("port", ["8000", "0", "65536"])

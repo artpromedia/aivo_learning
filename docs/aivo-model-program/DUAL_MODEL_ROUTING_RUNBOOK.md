@@ -6,13 +6,16 @@ Owner: model program / ai-svc platform. Dashboard:
 
 ## 1. What is deployed today (honest state)
 
-### Connection preparation (2026-10-27)
+### Connection preparation (2026-10-29)
 
 The current qualification direction is **tutor-first serverless**, not
 restarting the legacy 7B fleet. The opt-in
-[serverless qualification path](../../infra/runpod/README.md#tutor-serverless-qualification-opt-in-no-automatic-provisioning)
+[serverless qualification path](../../infra/runpod/README.md#tutor-and-reasoner-serverless-qualification-opt-in-no-automatic-provisioning)
 uses zero minimum / one maximum worker and preserves the gateway,
-authenticated ingress and signed release checks. The dedicated dual-pool
+authenticated ingress and signed release checks. A separate reasoner
+qualification profile and model-bound planner/transport are now prepared;
+they do not activate workers or authorize evaluation. The reasoner keeps
+its own bf16 runtime bounds and separate endpoint. The dedicated dual-pool
 instructions below remain the alternative topology, not an instruction to
 provision four pods for this qualification.
 

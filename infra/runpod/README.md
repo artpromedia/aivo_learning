@@ -338,16 +338,23 @@ nothing here changes them.
 
 ## Specialists and overflow
 
-### Tutor serverless qualification (opt-in, no automatic provisioning)
+### Tutor and reasoner serverless qualification (opt-in, no automatic provisioning)
 
-The newer tutor can be qualified on a RunPod **load-balancing** endpoint
+Each model can be prepared for qualification on its own RunPod **load-balancing** endpoint
 with custom HTTP routes, not a queue-based `/run` or `/runsync` worker.
-The checked-in [qualification profile](serverless/tutor-qualification.json)
-fixes `aivo-tutor`, `shadow`, synthetic requests, zero minimum workers,
-one maximum worker and one A100 80GB GPU. The reasoner is not enabled.
+The checked-in [tutor profile](serverless/tutor-qualification.json) and
+[reasoner profile](serverless/reasoner-qualification.json) fix each model
+to its own pool, `shadow`, synthetic requests, zero minimum workers,
+one maximum worker and one A100 80GB GPU per endpoint. Model/pool mismatches
+are refused by the planner, balancer and supervisor. Runtime bounds come
+from each model's verified release target, not from the other model's
+profile: reasoner uses bf16 and thinking by default, while tutor uses FP8
+and non-thinking by default. Do not co-locate the models on one worker.
 No endpoint, paid worker or release authorization is created by this code.
+Reasoner's signed approval remains `adaptation_only`; preparation does
+not lift that ceiling or either gateway kill switch.
 
-The existing gateway still calls the in-cluster tutor balancer. With
+The existing gateway still calls the corresponding in-cluster pool balancer. With
 `AIVO_BALANCER_UPSTREAM_MODE=runpod-serverless`, that balancer:
 
 - admits exactly one `https://<endpoint-id>.api.runpod.ai` origin;
@@ -391,7 +398,14 @@ blocker, not permission to fabricate identities or reuse test fixtures.
 python3 infra/runpod/scripts/serverless_qualification.py \
   --release-target /secure/evidence/tutor-runtime-release-target.json \
   --endpoint-id <observed-endpoint-id>
+
+python3 infra/runpod/scripts/serverless_qualification.py \
+  --release-target /secure/evidence/reasoner-runtime-release-target.json \
+  --endpoint-id <observed-reasoner-endpoint-id>
 ```
+
+The verified target's model ID selects the profile; there is no flag that
+relabels a tutor target as a reasoner target.
 
 Omit `--endpoint-id` until the endpoint exists. Exit **3 / HOLD** is
 intentional even with valid input; exit 2 refuses invalid input. This is a
@@ -427,27 +441,51 @@ does not continue finding shadowed distro installations. A fresh scan of
 the resulting image, not these pins alone, proves remediation.
 
 Mount the existing approved volume at `/runpod-volume`; stage the validated
-release target and approval under `aivo-serverless/tutor/` and preserve a
+release target and approval under `aivo-serverless/tutor/` or
+`aivo-serverless/reasoner/`, matching the plan, and preserve a
 sealed read-only snapshot directory. Runtime verification must still pass
 on the actual mounted bytes. The plan requires one matching read-only
 volume binding and emits secret **names** only; provision the serving
 verification keyring through the existing secret-reference path.
 
 Apply the plan's local-probe configuration, identity and secret references
-to the tutor balancer through the canonical release path, not to the
-reasoner balancer. The gateway URL and network-policy boundary do not
+to the matching model's balancer through the canonical release path.
+Never apply the tutor plan to the reasoner balancer or vice versa.
+The gateway URL and network-policy boundary do not
 change. Use `qualificationGatewayEnv` only in the controlled evaluation
 environment; the 160-second total budget accommodates a 120-second cold
 start within a 150-second runtime budget. Do not silently extend learner
 request deadlines.
 
 Before any paid activation, an operator must approve an aggregate spend
-cap and deadline and enforce endpoint shutdown. `workersMax=1` limits
+cap and deadline and enforce endpoint shutdown. If both endpoints are
+used, the cap covers their combined spend. `workersMax=1` limits
 concurrency, **not cumulative spend**. Existing funded-pod supervision does
 not manage serverless endpoints; this planner deliberately has no `apply`.
 Keep production model kill switches and signed serving ceilings unchanged.
 Use the existing `qualify_serving_candidate.py` with synthetic data, a
 signed current suite, permitted bindings and `--request-timeout 160`.
+
+#### Reasoner activation gates (not satisfied by a rendered plan)
+
+1. Obtain a signed decision permitting controlled reasoner evaluation;
+   a code-review approval or image signature is not serving authorization.
+2. Build/sign inference and balancer images containing these exact changes.
+   An earlier signed image, including the image pinned by PR #308, does not
+   contain the newly added reasoner serverless path.
+3. Verify provider access, snapshot/cache bytes and seals, the runtime-format
+   release target, registry binding, verification keyring and endpoint-scoped
+   credentials. Do not substitute test fixtures for missing evidence.
+4. Establish durable external Serverless spend accounting and deadline
+   enforcement before creating or waking a paid worker. The pod supervisor
+   is not an endpoint shutdown controller; this planner still has no `apply`.
+5. In an authorized, synthetic-only evaluation environment, read back the
+   endpoint settings and verify cold-start readiness and inference through
+   the authenticated gateway. Record measured safety, quality, latency,
+   cost and verified shutdown evidence. Offline/FakeEngine tests do not
+   satisfy these gates.
+6. Obtain the required signed serving verdicts before enabling learner
+   traffic. Keep production holds in place throughout qualification.
 Measure cold and warm requests separately, failure/overload behavior,
 provider billed worker time and storage costs before considering a warm
 worker or a larger worker cap. A local FakeEngine test is not GPU
