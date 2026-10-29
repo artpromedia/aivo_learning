@@ -1,0 +1,222 @@
+#!/usr/bin/env python3
+"""Read-only inventory of signed base snapshots in the authoritative object store.
+
+Compares every object under ``snapshots/<model>/<revision>/`` against the
+committed, signed ``00-snapshot.json`` file manifest: presence, byte size and
+(for files up to ``--hash-limit-bytes``, or all files with ``--hash-all``) the
+sha256 of downloaded bytes. Uses the inference read-only principal only.
+
+Exit 0: every listed snapshot VERIFIED (sizes match, hashed files match).
+Exit 3: present but not fully byte-verified (large shards size-matched only).
+Exit 2: refused, missing objects, mismatches, or credentials absent.
+
+Never writes to the store, never prints credentials, never starts a Pod.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from aivo_runpod.storage import PRINCIPAL_CREDENTIAL_ENV
+
+ROOT = Path(__file__).resolve().parents[3]
+PRINCIPAL = "aivo-model-inference-ro"
+DEFAULT_HASH_LIMIT = 8 * 1024 * 1024
+HOST_RE = re.compile(r"s3api-([a-z0-9-]+)\.runpod\.io")
+
+
+class InventoryRefused(ValueError):
+    pass
+
+
+def load_snapshot(path: Path) -> dict[str, Any]:
+    document = json.loads(path.read_text(encoding="utf-8"))
+    model_ref = document.get("modelRef", "")
+    revision = document.get("immutableRevision", "")
+    manifest = document.get("fileManifest")
+    if (
+        not isinstance(model_ref, str)
+        or not model_ref.startswith("hf:")
+        or not re.fullmatch(r"[0-9a-f]{40}", str(revision))
+        or not isinstance(manifest, list)
+        or not manifest
+    ):
+        raise InventoryRefused(f"snapshot-document-invalid:{path.name}")
+    for entry in manifest:
+        if (
+            not isinstance(entry, dict)
+            or not isinstance(entry.get("path"), str)
+            or type(entry.get("byteSize")) is not int
+            or not re.fullmatch(r"[0-9a-f]{64}", str(entry.get("sha256")))
+        ):
+            raise InventoryRefused(f"snapshot-manifest-entry-invalid:{path.name}")
+    return {
+        "document": str(path.resolve().relative_to(ROOT)),
+        "snapshotId": document.get("snapshotId"),
+        "modelRef": model_ref,
+        "prefix": f"snapshots/{model_ref.removeprefix('hf:')}/{revision}/",
+        "weightsDigest": document.get("weightsDigest"),
+        "manifest": {e["path"]: e for e in manifest},
+    }
+
+
+def client(host: str):
+    match = HOST_RE.fullmatch(host)
+    if not match:
+        raise InventoryRefused("object-store-host-must-be-runpod-s3api")
+    names = PRINCIPAL_CREDENTIAL_ENV[PRINCIPAL]
+    credentials = [os.environ.get(name, "").strip() for name in names]
+    if not all(credentials):
+        raise InventoryRefused("inference-object-store-credentials-not-configured")
+    import boto3
+    from botocore.config import Config
+
+    return boto3.client(
+        "s3",
+        endpoint_url="https://" + host,
+        region_name=match.group(1),
+        aws_access_key_id=credentials[0],
+        aws_secret_access_key=credentials[1],
+        config=Config(
+            signature_version="s3v4",
+            s3={"addressing_style": "path"},
+            connect_timeout=15,
+            read_timeout=120,
+            retries={"mode": "standard", "total_max_attempts": 3},
+            user_agent_extra="aivo-snapshot-inventory/1",
+        ),
+    )
+
+
+def list_objects(s3, bucket: str, prefix: str) -> dict[str, int]:
+    found: dict[str, int] = {}
+    token = None
+    while True:
+        kwargs = {"Bucket": bucket, "Prefix": prefix, "MaxKeys": 1000}
+        if token:
+            kwargs["ContinuationToken"] = token
+        page = s3.list_objects_v2(**kwargs)
+        for obj in page.get("Contents", []):
+            found[obj["Key"][len(prefix) :]] = int(obj["Size"])
+        if not page.get("IsTruncated"):
+            return found
+        token = page.get("NextContinuationToken")
+
+
+def sha256_object(s3, bucket: str, key: str) -> str:
+    digest = hashlib.sha256()
+    body = s3.get_object(Bucket=bucket, Key=key)["Body"]
+    for chunk in iter(lambda: body.read(8 * 1024 * 1024), b""):
+        digest.update(chunk)
+    return digest.hexdigest()
+
+
+def inventory(
+    s3, bucket: str, snapshot: dict[str, Any], hash_limit: int, hash_all: bool
+) -> dict[str, Any]:
+    objects = list_objects(s3, bucket, snapshot["prefix"])
+    manifest = snapshot["manifest"]
+    issues: list[str] = []
+    hashed = size_only = 0
+    total = 0
+    for rel, expected in manifest.items():
+        total += expected["byteSize"]
+        if rel not in objects:
+            issues.append(f"missing:{rel}")
+            continue
+        if objects[rel] != expected["byteSize"]:
+            issues.append(f"size-mismatch:{rel}:{objects[rel]}!={expected['byteSize']}")
+            continue
+        if hash_all or expected["byteSize"] <= hash_limit:
+            actual = sha256_object(s3, bucket, snapshot["prefix"] + rel)
+            if actual != expected["sha256"]:
+                issues.append(f"sha256-mismatch:{rel}")
+            else:
+                hashed += 1
+        else:
+            size_only += 1
+    extra = sorted(set(objects) - set(manifest))
+    sealed = [e for e in extra if e.endswith(".sealed.json")]
+    unexpected = [e for e in extra if e not in sealed]
+    if unexpected:
+        issues.append(f"unexpected-objects:{len(unexpected)}")
+    if issues:
+        status = "MISMATCH"
+    elif size_only:
+        status = "PRESENT_SIZE_MATCHED_NOT_FULLY_HASHED"
+    else:
+        status = "VERIFIED_FROM_DOWNLOADED_BYTES"
+    return {
+        "snapshotId": snapshot["snapshotId"],
+        "modelRef": snapshot["modelRef"],
+        "document": snapshot["document"],
+        "prefix": snapshot["prefix"],
+        "weightsDigest": snapshot["weightsDigest"],
+        "status": status,
+        "manifestFiles": len(manifest),
+        "manifestBytes": total,
+        "objectsListed": len(objects),
+        "hashVerified": hashed,
+        "sizeMatchedOnly": size_only,
+        "sealedManifests": sealed,
+        "unexpectedObjects": unexpected[:20],
+        "issues": issues[:50],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--snapshot", action="append", required=True, type=Path)
+    parser.add_argument("--bucket", required=True)
+    parser.add_argument("--endpoint-host", required=True)
+    parser.add_argument("--hash-limit-bytes", type=int, default=DEFAULT_HASH_LIMIT)
+    parser.add_argument("--hash-all", action="store_true")
+    parser.add_argument("--out", type=Path)
+    args = parser.parse_args(argv)
+    report: dict[str, Any] = {
+        "kind": "aivo.snapshot-inventory/1",
+        "principal": PRINCIPAL,
+        "bucket": args.bucket,
+        "readOnly": True,
+        "podStarted": False,
+        "servingAuthorized": False,
+        "snapshots": [],
+    }
+    try:
+        if not re.fullmatch(r"[a-z0-9]{6,32}", args.bucket):
+            raise InventoryRefused("bucket-id-invalid")
+        snapshots = [load_snapshot(p) for p in args.snapshot]
+        s3 = client(args.endpoint_host)
+        for snapshot in snapshots:
+            report["snapshots"].append(
+                inventory(s3, args.bucket, snapshot, args.hash_limit_bytes, args.hash_all)
+            )
+        statuses = {s["status"] for s in report["snapshots"]}
+        if "MISMATCH" in statuses:
+            report["status"], code = "MISMATCH", 2
+        elif "PRESENT_SIZE_MATCHED_NOT_FULLY_HASHED" in statuses:
+            report["status"], code = "PRESENT_NOT_FULLY_HASHED", 3
+        else:
+            report["status"], code = "VERIFIED", 0
+    except InventoryRefused as exc:
+        report["status"], report["issue"], code = "REFUSED", str(exc), 2
+    except Exception as exc:  # provider/transport failure is never a pass
+        report["status"], report["issue"], code = "UNAVAILABLE", type(exc).__name__, 2
+    text = json.dumps(report, indent=2, sort_keys=True)
+    print(text)
+    if args.out:
+        args.out.write_text(text + "\n", encoding="utf-8")
+    return code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
