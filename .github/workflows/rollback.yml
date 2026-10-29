@@ -33,7 +33,7 @@ on:
       target:
         description: "Which web surface(s) to roll back"
         type: choice
-        options: [web-learner, web-help-center, both, none]
+        options: [web-learner, web-help-center, web-shop, both, none]
         required: true
       components:
         description: "Which backend components to roll back"
@@ -266,7 +266,7 @@ jobs:
           set -euo pipefail
           case "${TARGET}" in
             none) echo "No web surface selected for rollback."; exit 0 ;;
-            both) deps="web-learner web-help-center" ;;
+            both) deps="web-learner web-help-center web-shop" ;;
             *)    deps="${TARGET}" ;;
           esac
           for d in ${deps}; do

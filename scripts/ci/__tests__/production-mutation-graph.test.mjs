@@ -432,7 +432,12 @@ export const REUSABLE_POST_APPROVAL_RECHECKS = [
     shaInput: "verdict_sha",
     // Every image the job rolls out must be one the verdict evaluated.
     binds: 'images+=(--expect-image "${ref}")',
-    bindEnv: { WEB: "${{ inputs.web_learner_image }}", HELP: "${{ inputs.help_center_image }}", ADMIN: "${{ inputs.platform_admin_image }}" },
+    bindEnv: {
+      WEB: "${{ inputs.web_learner_image }}",
+      HELP: "${{ inputs.help_center_image }}",
+      SHOP: "${{ inputs.shop_image }}",
+      ADMIN: "${{ inputs.platform_admin_image }}",
+    },
   },
   {
     file: ".github/workflows/reusable-helm-deploy.yml",
