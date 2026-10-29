@@ -182,6 +182,7 @@ jobs:
               tests/test_runpod_budget_watchdog.py \
               tests/test_serverless_control.py \
               tests/test_snapshot_inventory.py \
+              tests/test_serverless_volume_artifacts.py \
               tests/test_runpod_restv2.py \
               tests/test_runpod_training_replacement.py \
               tests/test_runpod_storage_bindings.py )
