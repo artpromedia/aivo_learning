@@ -667,6 +667,7 @@ def test_inference_image_patches_high_and_critical_packages_without_resolving_ke
         "aiohttp==3.14.5",
         "urllib3==2.8.0",
         "filelock==4.2.4",
+        "dnspython==2.9.0",
     ):
         assert pin in patch_layer
     assert "--no-deps" in patch_layer
@@ -684,10 +685,15 @@ def test_inference_security_floor_matches_workflow_and_dependency_override():
     workflow = yaml.safe_load(
         (REPO_ROOT / ".github/workflows/model-serving-image-supply-chain.yml").read_text()
     )
-    assert vllm_config.PINNED_VLLM_TAG == "v0.31.0"
+    assert vllm_config.PINNED_VLLM_TAG == "v0.32.0"
     assert vllm_config.MIN_VLLM_VERSION_FOR_POOLS == "0.31.0"
     assert workflow["env"]["MIN_VLLM_VERSION"] == vllm_config.MIN_VLLM_VERSION_FOR_POOLS
-    assert image_dependencies.UPSTREAM_VERSIONS["vllm"] == "0.31.0"
+    assert (
+        workflow["on"]["workflow_dispatch"]["inputs"]["base_tag"]["default"]
+        == vllm_config.PINNED_VLLM_TAG
+    )
+    assert image_dependencies.ACCEPTED_VLLM_VERSIONS == ("0.31.0", "0.32.0")
+    assert image_dependencies.UPSTREAM_VERSIONS["vllm"] == vllm_config.PINNED_VLLM_TAG.lstrip("v")
 
 
 def test_inference_removes_orphan_telemetry_helper_and_checks_both_exporters():
@@ -713,6 +719,31 @@ def test_inference_removes_orphan_telemetry_helper_and_checks_both_exporters():
         (0, "No broken requirements found.", "", None, None, "pass"),
         (1, None, "", None, None, "pass"),
         (1, None, "", {"vllm": "0.30.0"}, None, "fail"),
+        (
+            1,
+            None,
+            "",
+            {"vllm": "0.31.0", "torch": "2.13.0+cu130", "nvidia-nccl-cu13": "2.30.7"},
+            None,
+            "pass",
+        ),
+        (
+            1,
+            None,
+            "",
+            {"vllm": "0.33.0", "torch": "2.13.0+cu130", "nvidia-nccl-cu13": "2.30.7"},
+            None,
+            "fail",
+        ),
+        (
+            1,
+            None,
+            "",
+            {"vllm": "0.32.0", "torch": "2.13.0+cu130", "nvidia-nccl-cu13": "2.31.0"},
+            None,
+            "fail",
+        ),
+        (1, None, "", {"vllm": "0.32.0", "torch": "2.13.0+cu130"}, None, "fail"),
         (1, None, "", None, "", "fail"),
         (1, None, "", None, "nvidia-nccl-cu13==2.29.7", "fail"),
         (
