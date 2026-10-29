@@ -688,10 +688,9 @@ def test_inference_security_floor_matches_workflow_and_dependency_override():
     assert vllm_config.PINNED_VLLM_TAG == "v0.32.0"
     assert vllm_config.MIN_VLLM_VERSION_FOR_POOLS == "0.31.0"
     assert workflow["env"]["MIN_VLLM_VERSION"] == vllm_config.MIN_VLLM_VERSION_FOR_POOLS
-    assert (
-        workflow["on"]["workflow_dispatch"]["inputs"]["base_tag"]["default"]
-        == vllm_config.PINNED_VLLM_TAG
-    )
+    # PyYAML reads the bare `on:` key as boolean True.
+    dispatch = (workflow.get("on") or workflow[True])["workflow_dispatch"]
+    assert dispatch["inputs"]["base_tag"]["default"] == vllm_config.PINNED_VLLM_TAG
     assert image_dependencies.ACCEPTED_VLLM_VERSIONS == ("0.31.0", "0.32.0")
     assert image_dependencies.UPSTREAM_VERSIONS["vllm"] == vllm_config.PINNED_VLLM_TAG.lstrip("v")
 
