@@ -6,7 +6,7 @@
   "gpuProfile": "l40s-48gb",
   "gpuCount": 1,
   "imageRepository": "ghcr.io/artpromedia/aivo-ali-inference",
-  "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+  "imageDigest": "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
   "modelSnapshotDigest": null,
   "snapshotObjectKey": null,
   "adapterDigests": [],

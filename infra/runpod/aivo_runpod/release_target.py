@@ -280,16 +280,25 @@ def _image_section(
     other_digest: str | None = None
     kind = str(evidence.get("kind") or "")
     if kind == IMAGE_EVIDENCE_KIND:
+        # The lanes emit the digests nested (``sbom.digest``, ``scan.digest``,
+        # ``provenance.digest``, ``baseImage.digest`` — the shape
+        # check-image-evidence-policy.mjs validates); the flat keys are an
+        # older spelling still accepted so neither form reads as unproven.
+        def _nested(section: str, flat_key: str) -> Any:
+            node = evidence.get(section)
+            nested = node.get("digest") if isinstance(node, dict) else None
+            return nested if nested is not None else evidence.get(flat_key)
+
         scan = evidence.get("scan") if isinstance(evidence.get("scan"), dict) else {}
         record = {
             "kind": kind,
             "image": evidence.get("image"),
             "imageDigest": evidence.get("imageDigest"),
             "sourceCommit": evidence.get("sourceCommit"),
-            "baseImageDigest": evidence.get("baseImageDigest"),
-            "sbomDigest": evidence.get("sbomDigest"),
-            "scanDigest": evidence.get("scanDigest"),
-            "provenanceDigest": evidence.get("provenanceDigest"),
+            "baseImageDigest": _nested("baseImage", "baseImageDigest"),
+            "sbomDigest": _nested("sbom", "sbomDigest"),
+            "scanDigest": _nested("scan", "scanDigest"),
+            "provenanceDigest": _nested("provenance", "provenanceDigest"),
             "signature": evidence.get("signature"),
             "scanCounts": scan.get("counts"),
             "scanTool": {k: scan.get(k) for k in ("tool", "version", "dbBuilt")},

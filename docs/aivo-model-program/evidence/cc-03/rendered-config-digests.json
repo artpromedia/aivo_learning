@@ -2,39 +2,39 @@
   "baseSha": "f75e9d46509053759c923844fa263f3199df388c",
   "deployments": {
     "infra/runpod/deployments/aivo-ali-inference-a.json": {
-      "configDigest": "sha256:abb2ec5a3a38852dd9dce7351807c4d3b3a9a00ca1d10e83569f54a9b4bc578f",
+      "configDigest": "sha256:64ccad11175d2dab02431628826df618393462b887e2382c2a0e091f4f78bc18",
       "executeIssues": [
         "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
         "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)",
         "execute-refused:storage-binding-resource-not-pinned:weights-cache: the provider resource id must be resolved from a real volume/bucket before a create"
       ],
-      "fileSha256": "sha256:193a190eecf9952ac5c6bb40887dc9ca5343e0685670fae948942aeeaf4fe138",
-      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "fileSha256": "sha256:e806af60d661754654948d93294171451b67337c3bbff7d964d6e2e1e686aaad",
+      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
       "name": "aivo-ali-inference-a",
       "planIssues": [
         "model-snapshot-digest-not-pinned",
         "storage-binding-resource-not-pinned:weights-cache"
       ],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:c5756518c2f52b0b123de8ff5756fb03e263a2e30a861708ddb1cb28bc841bed",
+      "renderedSpecDigest": "sha256:d3c2ee11de737b794e122cd296f6bb961ec48dfa2302dc33b3df273aa527ef97",
       "workload": "inference"
     },
     "infra/runpod/deployments/aivo-ali-inference-b.json": {
-      "configDigest": "sha256:2051714b4b0503c8c3a73462f076690d3a19b9c492586adec7f219df6b5f213b",
+      "configDigest": "sha256:add9af5adf011088cc43c23633f0568601e35f00c5f70c198f30a316780c83d0",
       "executeIssues": [
         "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
         "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)",
         "execute-refused:storage-binding-resource-not-pinned:weights-cache: the provider resource id must be resolved from a real volume/bucket before a create"
       ],
-      "fileSha256": "sha256:605b2e81992f268495967070a296a34c28772d61d1c90331e80454a325ba987f",
-      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "fileSha256": "sha256:a5abf4f0260c7ed75db3d6961d0f3fa24c61d3f3345a45a553485074d5a2ac19",
+      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
       "name": "aivo-ali-inference-b",
       "planIssues": [
         "model-snapshot-digest-not-pinned",
         "storage-binding-resource-not-pinned:weights-cache"
       ],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:fe871ab3eca40c77af9f1f91adc768979de3b16d3930226b623fc4b8762857a1",
+      "renderedSpecDigest": "sha256:b9b47a83f4b974426b48e4f4de4f0f28785c75cbd582609179efa0e252b26f9d",
       "workload": "inference"
     },
     "infra/runpod/deployments/aivo-ali-training-a100.json": {
@@ -53,117 +53,117 @@
       "workload": "training"
     },
     "infra/runpod/deployments/benchmarks/aivo-ali-bench-a100-80gb.json": {
-      "configDigest": "sha256:bd24f1cb79ec658ec4d87a28909e8c8bf272c9beb4f4f56b816e5f6d2e316368",
+      "configDigest": "sha256:194fb7645160996aea03d0a657a6b03c0c9acf6417d367a701499f331be42359",
       "executeIssues": [
         "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
         "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)",
         "execute-refused:storage-binding-resource-not-pinned:weights-cache: the provider resource id must be resolved from a real volume/bucket before a create"
       ],
-      "fileSha256": "sha256:5562ed140238d92bf11db40aaa8be2b17102f23063f5bc41d78e81b516e3ea46",
-      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "fileSha256": "sha256:c6f7a147bec1ba2e4ac16f6497d89076c6a0dd699e36fc8db7710f962f8c19bd",
+      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
       "name": "aivo-ali-bench-a100-80gb",
       "planIssues": [
         "model-snapshot-digest-not-pinned",
         "storage-binding-resource-not-pinned:weights-cache"
       ],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:310f700f77e5694614be877103bf6fb95654564aa1a945822301729f06d26e76",
+      "renderedSpecDigest": "sha256:b8c987702a5e4802ddc370362469f5b9c5f127130daa854277c4d03acff943f1",
       "workload": "inference"
     },
     "infra/runpod/deployments/benchmarks/aivo-ali-bench-l40s.json": {
-      "configDigest": "sha256:7856d9ab079cdf06638a992236ae72572e8f8835205d7edff817b28e6cf42140",
+      "configDigest": "sha256:ea283f4a0cf40ae39fafce4a45be9099b6e7ad31353ca9afb6214224d1b41a06",
       "executeIssues": [
         "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
         "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)",
         "execute-refused:storage-binding-resource-not-pinned:weights-cache: the provider resource id must be resolved from a real volume/bucket before a create"
       ],
-      "fileSha256": "sha256:771e91dabaf4b70a68d71b7a2a31212c373784fc5b17b7115de0c7dc720b1ab2",
-      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "fileSha256": "sha256:ddce81f730ade43ef0f481567a97d499a15bf5e739c0a553625cbe69236358b9",
+      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
       "name": "aivo-ali-bench-l40s",
       "planIssues": [
         "model-snapshot-digest-not-pinned",
         "storage-binding-resource-not-pinned:weights-cache"
       ],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:d3d2c9d4bf45eeccc533f1b89cdba4615ad982e3cdf195404007f9eb9159057e",
+      "renderedSpecDigest": "sha256:825831ae74b369464044534151422e1d948c09ad48e4aaa00fe9a9debcd9c162",
       "workload": "inference"
     },
     "infra/runpod/deployments/benchmarks/aivo-ali-bench-rtx6000ada.json": {
-      "configDigest": "sha256:c54c0ff5cec3f06d5e55e5130a092b12ce3a289a272b89cd903ad934f621d39f",
+      "configDigest": "sha256:af1fe7b2c0449dbfd59567163694c1f3f8347f909f31faa89dcb8a653f31d335",
       "executeIssues": [
         "execute-refused:model-snapshot-digest-null: a resolved sha256 digest is required",
         "execute-refused:snapshot-object-key-missing: the snapshot must come from the approved object store (base-snapshots layout)",
         "execute-refused:storage-binding-resource-not-pinned:weights-cache: the provider resource id must be resolved from a real volume/bucket before a create"
       ],
-      "fileSha256": "sha256:6607072519f61d2db3b37e04a2f789a9db6e0b53b2b30a093a295832efecff29",
-      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "fileSha256": "sha256:741f6ba1b0b52005015e83fd182ff0ce7609bf44fa43798f77ff89eed57a1f4b",
+      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
       "name": "aivo-ali-bench-rtx6000ada",
       "planIssues": [
         "model-snapshot-digest-not-pinned",
         "storage-binding-resource-not-pinned:weights-cache"
       ],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:bd1ce5b8cefba0d874f02d947d48a447c4dc56ab1fc746e974ab9683dd967798",
+      "renderedSpecDigest": "sha256:6548d4fea1b1750da5154baff4f71e7a5c7829854efde355f0bc666315f5abb0",
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-inference-reasoner-a.json": {
-      "configDigest": "sha256:09769ccdcbc79f08ae5337ac1b806b456c63e3bc151bd5c18c01b9ee207d2936",
+      "configDigest": "sha256:091a7a141e68cf9caf93ed827c23f66749a299a5ddea8fa2f0248a2b8e987aab",
       "executeIssues": [
         "execute-refused:storage-binding-resource-not-pinned:weights-cache: the provider resource id must be resolved from a real volume/bucket before a create"
       ],
-      "fileSha256": "sha256:8c1d4b69fccf0ca341ced7cf354a860360f8afa1f7c6e91b5957f66778f8817d",
-      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "fileSha256": "sha256:aa5eba1a814065145be2d9d64fd469c059d143ea17597e32e4aeae7d7a8fea92",
+      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
       "name": "aivo-ali-inference-reasoner-a",
       "planIssues": [
         "storage-binding-resource-not-pinned:weights-cache"
       ],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:5488d363f75af2785b6e8afc1e3dce09d0af5a50a3e1829113801a474d17cd4e",
+      "renderedSpecDigest": "sha256:0c5838b009f59609b6e354166d5a6b6f08089520608463fd426abbfd6b5ea970",
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-inference-reasoner-b.json": {
-      "configDigest": "sha256:6542eba94e88b4b73a197a8520a3ddb7adc7dbfe8c0d96c0ebef9c4d68e14095",
+      "configDigest": "sha256:91eb12162be0b16cbfdab5c5f1faaf0276c8d81bcfa1de61899ed5d04f585638",
       "executeIssues": [
         "execute-refused:storage-binding-resource-not-pinned:weights-cache: the provider resource id must be resolved from a real volume/bucket before a create"
       ],
-      "fileSha256": "sha256:749de0abf3e9f2d588e0f816bb66e906765fea065b598991c91a821abfd412cc",
-      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "fileSha256": "sha256:dd952a0ba98ace4186fef2cef4bc013bfdac308e2187e4ca0e536ab10001a317",
+      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
       "name": "aivo-ali-inference-reasoner-b",
       "planIssues": [
         "storage-binding-resource-not-pinned:weights-cache"
       ],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:4dc17ac4073db3dd6a903d9d5fc5dc2db5bc06202c10aea8ef73f0dfdedb9019",
+      "renderedSpecDigest": "sha256:edff4f7fd527a72d104988577ca7eddf832752f87cfd6c76b0612346a71db0de",
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-inference-tutor-a.json": {
-      "configDigest": "sha256:1e3e16bc1b9b3a0912854721a8c198cc2ad84dd5c52816634a5d15549daa549a",
+      "configDigest": "sha256:f6a526c25761a7b48a28454900049c52d3ebd0cef04cdb7635bcf869c91bf4f6",
       "executeIssues": [
         "execute-refused:storage-binding-resource-not-pinned:weights-cache: the provider resource id must be resolved from a real volume/bucket before a create"
       ],
-      "fileSha256": "sha256:f5a442b43b4d850b1613ff0b1ba18334bccfff5debe49b9f95f6189c0693acfc",
-      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "fileSha256": "sha256:76680101d243eb7fb96cb30f24b16980b4befb5e550785c04f46f4f49d95ea96",
+      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
       "name": "aivo-ali-inference-tutor-a",
       "planIssues": [
         "storage-binding-resource-not-pinned:weights-cache"
       ],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:6cc190d85d8f034df2fd13ac08addd1bc05b2bdc053436b1273e4a20c9a2a106",
+      "renderedSpecDigest": "sha256:5a2f48a1b299839b9df4e5688e840b57d157fe5384c944553534207dcb277137",
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-inference-tutor-b.json": {
-      "configDigest": "sha256:be48cb7d9b4da37481efd6a1f036d96978ebb47a830db2243e18db9a9b0195bc",
+      "configDigest": "sha256:46342584e28d0aeb9ab75d439e84694e19eaf1623fb61b4be6dc9a04189f130c",
       "executeIssues": [
         "execute-refused:storage-binding-resource-not-pinned:weights-cache: the provider resource id must be resolved from a real volume/bucket before a create"
       ],
-      "fileSha256": "sha256:99a8520e7066584d9d1b6990205e45296c17496a76eef6790335a9586055e5e7",
-      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+      "fileSha256": "sha256:ff3fefc7c78ee2371726a4313b8abb3b34309f736c9821336e2b5714a3e0e302",
+      "imageReference": "ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
       "name": "aivo-ali-inference-tutor-b",
       "planIssues": [
         "storage-binding-resource-not-pinned:weights-cache"
       ],
       "principal": "aivo-model-inference-ro",
-      "renderedSpecDigest": "sha256:a660eae5ac99b8037fa8155fa88fd913b34263f6e5e6c647440bd8523b95aafc",
+      "renderedSpecDigest": "sha256:257dc199d0f4617d4b9706c8f187915888d1d8e79af17914007de75485ab3b88",
       "workload": "inference"
     },
     "infra/runpod/deployments/dual-model/aivo-ali-training-reasoner-a100.json": {
@@ -182,10 +182,10 @@
       "workload": "training"
     }
   },
-  "generatedAtUtc": "2026-09-22T03:56:22Z",
+  "generatedAtUtc": "2026-10-29T03:32:40Z",
   "kind": "runpod-rendered-config-digests",
   "note": "Digests of the TEMPLATES as committed (imageDigest/modelSnapshotDigest null on purpose). planIssues lists exactly why each template is refused until pinned; a template that validates clean here would be plannable, not deployed.",
   "regenerate": "python3 infra/runpod/scripts/deploy.py verify --all --allow-unpinned --base-sha <audited base SHA> --write-digests docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json",
-  "runHeadSha": "3cf5fe5c13f230d0e47e05f709a0c8ba32d15309",
+  "runHeadSha": "121d30d8c0e662d5db5776f7f9e41654bbca0e6b",
   "setIssues": []
 }
