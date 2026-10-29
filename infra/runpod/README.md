@@ -354,6 +354,21 @@ No endpoint, paid worker or release authorization is created by this code.
 Reasoner's signed approval remains `adaptation_only`; preparation does
 not lift that ceiling or either gateway kill switch.
 
+The manual `model-runtime-qualification` workflow's `runpod_access_preflight`
+also reads Serverless endpoint inventory and the existing snapshot volume's
+identity, size and expected `US-KS-2` data center. The Serverless probe uses
+the documented `https://rest.runpod.io/v1` control plane; it does not change
+the older Pod adapter's API contract. Only GET requests are permitted and
+redirects are refused. Reports contain counts and allowlisted volume metadata,
+never endpoint environments or provider error bodies. Both access reports are
+uploaded even when a read fails. This proves neither endpoint write authority,
+cache bytes, shutdown behavior nor GPU readiness. A rejected key is a blocker,
+not a reason to activate a worker or fall back to legacy inference.
+The probe identifies itself with `User-Agent: aivo-runpod-serverless-preflight/1`.
+On 2026-10-29, the default Python urllib user agent received Cloudflare error
+1010 (HTTP 403) before API authentication. Explicit client identification avoids
+that rejection; valid credentials and successful metadata reads are still required.
+
 The existing gateway still calls the corresponding in-cluster pool balancer. With
 `AIVO_BALANCER_UPSTREAM_MODE=runpod-serverless`, that balancer:
 
