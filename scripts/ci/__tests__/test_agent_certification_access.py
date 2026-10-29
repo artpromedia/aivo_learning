@@ -119,7 +119,7 @@ class AccessTests(unittest.TestCase):
         with patch.dict(os.environ, env, clear=True), patch.object(access, "probe_request", side_effect=replies) as request, contextlib.redirect_stdout(output):
             access.probe_access()
         self.assertEqual(request.call_count, 3)
-        self.assertEqual(request.call_args_list[0].args[1], "/v1/credential-probe-not-a-model/invoke")
+        self.assertEqual(request.call_args_list[0].args[1], "/api/model-serving/v1/credential-probe-not-a-model/invoke")
         self.assertEqual(request.call_args_list[2].args[-1], "GET")
         self.assertNotIn("secret", output.getvalue())
         self.assertEqual(json.loads(output.getvalue())["modelInference"], "not-attempted")

@@ -190,10 +190,10 @@ def probe_access() -> None:
         raise AccessError("credential probe requires a workload assertion")
     # Unknown IDs fail after auth and before registry lookup, admission, or runtime access.
     model = "credential-probe-not-a-model"
-    path = f"/v1/{model}/invoke"
+    path = f"/api/model-serving/v1/{model}/invoke"
     status, body = probe_request(gateway, path, token)
     if status != 404 or body.get("detail") != f"unknown model id: {model}":
-        raise AccessError("invoke identity was not verified by the no-inference probe")
+        raise AccessError(f"invoke identity was not verified by the no-inference probe (HTTP {status})")
     status, _ = probe_request(gateway, path)
     if status != 401:
         raise AccessError("gateway did not reject an unauthenticated invoke request")
