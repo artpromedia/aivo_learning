@@ -1,0 +1,26 @@
+[Unit]
+Description=AIVO shutdown-only Serverless qualification supervisor
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=aivo-serverless
+Group=aivo-serverless
+WorkingDirectory=/opt/aivo-serverless
+LoadCredential=runpod-api-key:/etc/aivo-serverless/runpod-api-key
+StateDirectory=aivo-serverless
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/usr/bin/python3 /opt/aivo-serverless/infra/runpod/scripts/serverless_control.py run --plan /etc/aivo-serverless/campaign.json --state-dir /var/lib/aivo-serverless --budget-ledger /var/lib/aivo-serverless/budget-ledger.json --execute-shutdown
+Restart=always
+RestartSec=5
+TimeoutStopSec=infinity
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+
+[Install]
+WantedBy=multi-user.target
