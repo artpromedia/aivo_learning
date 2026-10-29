@@ -86,7 +86,7 @@ jobs:
             echo "## Serverless volume artifacts built (image $digest)"
             echo ""
             find "$out" -type f | sort | while read -r f; do
-              printf -- '- `%s` sha256:%s\n' "${f#"$out"/}" "$(sha256sum "$f" | cut -d' ' -f1)"
+              printf -- '- %s sha256:%s\n' "${f#"$out"/}" "$(sha256sum "$f" | cut -d' ' -f1)"
             done
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Install pinned S3 client
