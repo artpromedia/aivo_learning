@@ -55,6 +55,39 @@ do not build UI that pretends it does.
   deliveries are recorded server-side (`learner_theme_uses`) and repetition
   fatigue rotates themes automatically — the UI needs no "seen recently"
   bookkeeping of its own.
+- **Representation requests (handoff P4 — IMPLEMENTED, `representation.v1`):**
+  the proposed D01 family, as ruled:
+  - `GET /api/learning/lesson-shell/:sessionId/representations?stepId=&planVersion=`
+    → offers with server-issued `stepBinding` (`stepIndex`, canonical
+    `objectiveRole ∈ "target"|"prerequisite_bridge"|null`, opaque
+    `objectiveDigest`), `profile` freshness, per-kind availability
+    (`nature_example`/`plain_example`/`another_example` from the ONE tutor-svc
+    constraint engine; `show_me`/`read_aloud`/`break` ride existing shell
+    affordances), `responseMethods`, `current` (last applied revision) — and
+    `pending` (the newest open request WITH its original body) so a reloaded
+    client resumes the same receipt instead of minting a twin.
+  - `POST …/representations` `{requestId, stepId, planVersion, contentVersion,
+    kind}` → the durable Receipt. Attempt-key rules on `requestId`; exact
+    replay returns the same receipt, body drift is `409 idempotency_conflict`;
+    `409 stale_step` / `plan_version_conflict` on scope drift; the REAL
+    governed-profile 409/503 payloads (`workPreserved: true`); quarantined
+    served content fails `content_unavailable`; a non-generatable kind is a
+    durable `refused` receipt with live `alternatives`.
+  - `GET …/representations/:requestId` → the same durable Receipt.
+  - `POST …/representations/:requestId/apply` `{revisionId, planVersion}` →
+    `{status:"applied", requestId, revisionId, planVersion}`; idempotent;
+    splice ONLY after every ack field matches. `planVersion` is the
+    lesson-shell adaptive ledger's version (bumped by the delivery) —
+    never TutorLearningPlanV2's.
+  - The delivered `replacementStep` is the client projection (no answer keys,
+    no mastery fields); media (visual + narration + responseActivity) is
+    revision-bound. `simplify_words` stays reserved and is NOT offered;
+    response-method changes stay on the existing `/response-method` route.
+  - Adult explanation: the adaptation-explanation read now carries the
+    additive, adult-only `representations` section
+    (`representation-explanation.v1`) — recorded history only; absent means
+    none, never invented.
+  - Add the four BFF allowlist entries from the d01 doc when enabling.
 
 ## D02 — honest tutor discovery, coverage and response states (follows B02/B04/B05)
 
@@ -337,11 +370,25 @@ each with acceptance tests:
 F9 stands: served pins stay OPTIONAL on lesson-shell steps until the P8b
 apply bridge exists — do not require them client-side.
 
+**Second-review findings (on `5b3b667c`), both fixed on this branch:**
+the content publication now re-verifies the head version/digest INSIDE the
+publish transaction (a concurrent import aborts everything with
+`409 stale_version` — no unreviewed snapshot can commit), and every content
+workflow write binds its Idempotency-Key to the URL pack target (the same
+body/key at a different pack is `409 idempotency_conflict`, never another
+target's receipt); unique-key races recover deterministically. Findings 3–4
+(reset-only success handling, string privacy-policy versions) are frontend
+adaptations — on this wire, `POST /api/auth/accept-invite` reset success is
+`{reset: true, next}` with NO session, and privacy-policy `version` is an
+opaque server string, never an integer.
+
 ## Not available yet — do not build against
 
-- B03 explanation-strategy contract (versioned representation/strategy
-  objects, change-example / simplify-words / change-response-method as
-  distinct operations) — backend open.
+- B03 explanation-strategy, the parts beyond representation.v1:
+  change-example now ships as `representation.v1` (above);
+  change-response-method stays on the existing `/response-method` route;
+  `simplify_words` remains reserved pending its linguistic validation path,
+  and the full versioned strategy-object contract stays open.
 - B05 per-attempt support ledger (`supported` / `unverified` states on
   attempts, hint/answer-exposure downgrades) — backend open; today
   `verdict` + `receiptId` are the only trustworthy submit states, and
