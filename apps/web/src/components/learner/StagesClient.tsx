@@ -115,7 +115,7 @@ function relativeDay(iso?: string): string {
   }
 }
 
-export function StagesClient({ learnerId }: { learnerId: string; language?: string }) {
+export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; sessionUserId?: string | null; language?: string }) {
   const ta = useTranslations("tutorAvailability");
   const t = useTranslations("learner.stages");
   const td = useTranslations("learner.discovery");
@@ -132,7 +132,7 @@ export function StagesClient({ learnerId }: { learnerId: string; language?: stri
   const { ageBand, resolution } = presentation;
   const profile = presentation.learner;
   const gradeBand = profile?.status === "success" && profile.data?.id === learnerId ? profile.data.gradeBand || null : null;
-  const availability = useEffectiveAvailability({ sessionUserId: learnerId, learnerId, gradeBand }, profile?.status !== "loading" && !(profile?.status === "success" && profile.data && profile.data.id !== learnerId));
+  const availability = useEffectiveAvailability({ sessionUserId, learnerId, gradeBand }, profile?.status !== "loading" && !(profile?.status === "success" && profile.data && profile.data.id !== learnerId));
 
   const notice = availabilityNotice(availability.result);
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);

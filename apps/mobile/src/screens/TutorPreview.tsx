@@ -39,8 +39,9 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const tt = useTranslations("tutors");
   const tc = useTranslations("common");
   const { locale } = useLocale();
-  const learnerId = useSessionUserId();
+  const sessionUserId = useSessionUserId();
   const learnerApiId = useLearnerApiId();
+  const learnerId = learnerApiId ?? "";
 
   // The tutorId IS the record (destination contract): a deep link's
   // intent.params.tutorId wins; in-app taps travel the same intent shape
@@ -73,12 +74,12 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const gradeBand = learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand || null : null;
   const assignedGoal = !!(intent?.query.objectiveId || intent?.query.objectiveVersion || intent?.query.assignmentId);
   const scope = {
-    sessionUserId: learnerId,
+    sessionUserId,
     learnerId,
     gradeBand,
     tutorKey: tutorId,
   };
-  const availability = useEffectiveAvailability(scope, learner.status !== "loading" && !(learner.status === "success" && learner.data && learner.data.id !== learnerId));
+  const availability = useEffectiveAvailability(scope, !!learnerId && learner.status !== "loading" && !(learner.status === "success" && learner.data && learner.data.id !== learnerId));
   const key = availabilityKey(scope);
   const currentKey = React.useRef(key);
   currentKey.current = key;

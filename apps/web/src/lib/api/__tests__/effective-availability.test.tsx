@@ -4,12 +4,14 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  clearAvailabilityCache,
   readEffectiveAvailability,
   revalidateForStart,
   tutorAvailabilityState,
   validateEffectiveAvailability,
   type AvailabilityScope,
 } from "../effective-availability";
+import { SignOutForm } from "@/components/auth/SignOutForm";
 import { useEffectiveAvailability } from "../useEffectiveAvailability";
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -19,6 +21,7 @@ vi.mock("../wire/timeout", () => ({
   READ_TIMEOUT_MS: 15000,
   fetchWithDeadline: transport,
 }));
+vi.mock("@/lib/auth/actions", () => ({ signOutAction: vi.fn() }));
 const scope: AvailabilityScope = {
   sessionUserId: "u",
   learnerId: "l",
@@ -48,6 +51,7 @@ function response(body: unknown, status = 200) {
   };
 }
 afterEach(() => {
+  clearAvailabilityCache();
   vi.useRealTimers();
   transport.mockReset();
 });
@@ -158,6 +162,84 @@ describe("real wire validation, mapping and start", () => {
   });
 });
 describe("transport isolation and cache", () => {
+  it("isolates the same learner across actors and discards prior actor entries", async () => {
+    transport.mockResolvedValue(response(payload()));
+    await readEffectiveAvailability(scope);
+    await readEffectiveAvailability(scope);
+    expect(transport).toHaveBeenCalledTimes(1);
+    const p = payload();
+    p.session.state = "not_entitled";
+    transport.mockResolvedValue(response(p));
+    const second = await readEffectiveAvailability({
+      ...scope,
+      sessionUserId: "caregiver",
+    });
+    expect(tutorAvailabilityState(second, "nova")).toBe("locked_by_plan");
+    expect(transport).toHaveBeenCalledTimes(2);
+    transport.mockResolvedValue(response(payload()));
+    await readEffectiveAvailability(scope);
+    expect(transport).toHaveBeenCalledTimes(3);
+  });
+  it.each([undefined, null, ""])(
+    "never caches without an actor (%s)",
+    async (sessionUserId) => {
+      transport.mockResolvedValue(response(payload()));
+      await readEffectiveAvailability({ ...scope, sessionUserId });
+      await readEffectiveAvailability({ ...scope, sessionUserId });
+      expect(transport).toHaveBeenCalledTimes(2);
+    },
+  );
+  it("logout clears cached entries and prevents in-flight repopulation", async () => {
+    transport.mockResolvedValue(response(payload()));
+    await readEffectiveAvailability(scope);
+    let finish!: (value: unknown) => void;
+    transport.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const pending = readEffectiveAvailability(scope, true);
+    SignOutForm({ children: null }).props.onSubmit();
+    finish(response(payload()));
+    expect((await pending).status).toBe("unavailable");
+    await readEffectiveAvailability(scope);
+    expect(transport).toHaveBeenCalledTimes(3);
+  });
+  it("ignores late old-actor responses for the same learner", async () => {
+    let finish!: (value: unknown) => void;
+    transport.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const host = document.createElement("div"),
+      root = createRoot(host);
+    function Probe({ actor }: { actor: string }) {
+      const { result } = useEffectiveAvailability({
+        ...scope,
+        sessionUserId: actor,
+      });
+      return <span>{tutorAvailabilityState(result, "nova")}</span>;
+    }
+    await act(async () => root.render(<Probe actor="old-actor" />));
+    transport.mockResolvedValue(response(payload()));
+    await act(async () => root.render(<Probe actor="new-actor" />));
+    const p = payload();
+    p.session.state = "not_entitled";
+    await act(async () => finish(response(p)));
+    expect(host.textContent).toBe("available");
+    expect(transport).toHaveBeenCalledTimes(2);
+    const current = await readEffectiveAvailability({
+      ...scope,
+      sessionUserId: "new-actor",
+    });
+    expect(tutorAvailabilityState(current, "nova")).toBe("available");
+    expect(transport).toHaveBeenCalledTimes(2);
+    await act(async () => root.unmount());
+  });
+
   it("accepts empty sources/tools and object detail without inventing coverage", () => {
     const p = {
       ...payload(),

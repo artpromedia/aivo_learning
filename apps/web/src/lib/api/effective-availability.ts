@@ -19,7 +19,7 @@ export const AVAILABILITY_STATES = [
 ] as const;
 export type AvailabilityState = (typeof AVAILABILITY_STATES)[number];
 export type AvailabilityScope = {
-  sessionUserId: string;
+  sessionUserId?: string | null;
   learnerId: string;
   tutorKey?: string | null;
   gradeBand?: string | null;
@@ -64,13 +64,28 @@ export type AvailabilityResult =
     };
 export const availabilityKey = (s: AvailabilityScope): string =>
   JSON.stringify([
-    s.sessionUserId,
+    s.sessionUserId || null,
     s.learnerId,
     s.tutorKey ?? null,
     s.gradeBand ?? null,
   ]);
 export const AVAILABILITY_TTL_MS = 60000;
 const cache = new Map<string, AvailabilityResult & { status: "ready" }>();
+let activeActor: string | null = null;
+let cacheGeneration = 0;
+
+export function clearAvailabilityCache(): void {
+  cache.clear();
+  activeActor = null;
+  cacheGeneration++;
+}
+
+function observeActor(actor: string | null): void {
+  if (actor === activeActor) return;
+  clearAvailabilityCache();
+  activeActor = actor;
+}
+
 const object = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const str = (v: unknown): v is string => typeof v === "string";
@@ -149,6 +164,9 @@ export async function readEffectiveAvailability(
   scope: AvailabilityScope,
   bypassCache = false,
 ): Promise<AvailabilityResult> {
+  const actor = scope.sessionUserId || null;
+  observeActor(actor);
+  const generation = cacheGeneration;
   if (!scope.tutorKey) {
     const rows = await Promise.all(
       ALL_TUTOR_KEYS.map((tutorKey) =>
@@ -174,7 +192,8 @@ export async function readEffectiveAvailability(
   }
   const key = availabilityKey(scope);
   const cached = cache.get(key);
-  if (!bypassCache && cached && Date.now() < cached.expiresAt) return cached;
+  if (actor && !bypassCache && cached && Date.now() < cached.expiresAt)
+    return cached;
   cache.delete(key);
   const query = new URLSearchParams({ learnerId: scope.learnerId });
   if (scope.gradeBand != null) query.set("gradeBand", scope.gradeBand);
@@ -198,7 +217,8 @@ export async function readEffectiveAvailability(
       await outcome.res.json().catch(() => null),
       scope,
     );
-    if (result.status === "ready") cache.set(key, result);
+    if (generation !== cacheGeneration) return { status: "unavailable" };
+    if (actor && result.status === "ready") cache.set(key, result);
     return result;
   } catch {
     return { status: "unavailable" };

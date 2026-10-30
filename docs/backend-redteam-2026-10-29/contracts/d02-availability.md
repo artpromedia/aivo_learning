@@ -81,6 +81,26 @@ There is no learnerId echo: equal-band cross-learner payloads cannot be detected
 from this schema. Authorization is server-owned; client caches are isolated
 by authenticated session user ID, learner ID, tutor key and band.
 
+## Actor isolation and logout
+
+Web route pages pass `getCurrentUser().id` (the authenticated session's
+`userId`) explicitly as `sessionUserId`, independently of the target learner
+prop. A caller without an actor prop never caches: every read fetches fresh.
+Native uses `useSessionUserId()` (`currentUser.userId`) for the actor and
+`useLearnerApiId()` for the selected learner; neither derives actor from learner.
+
+The shared cache observes actors on reads and clears all entries on identity
+change, including changes to/from a missing actor. There is no shared cross-platform
+identity subscription; new-actor observation is the invalidation boundary.
+A generation guard prevents old in-flight responses from repopulating the cache
+after logout or actor change. Hook/Start scope keys include actor and reject late
+old-scope updates. Start always bypasses cache.
+
+Web `SignOutForm` clears availability before submitting logout;
+Clerk `SignOutScreen` also clears it. Native `auth.signOut()` clears it before
+asynchronous credential teardown, covering logout and terminal refresh failure.
+Full document navigations also discard this memory-only cache.
+
 ## Learner mapping and priority
 
 | Priority | Returned fact / client condition                                   | Learner state / start                                                          |

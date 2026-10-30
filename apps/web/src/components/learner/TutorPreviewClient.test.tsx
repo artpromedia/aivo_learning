@@ -156,12 +156,12 @@ const INTERESTS: LearnerInterestsPayload = {
 let root: Root | null = null;
 let host: HTMLElement;
 
-async function mount(tutorId = "cadence"): Promise<HTMLElement> {
+async function mount(tutorId = "cadence", sessionUserId: string | null = "actor-1"): Promise<HTMLElement> {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => {
-    root!.render(<TutorPreviewClient learnerId="learner-1" tutorId={tutorId} />);
+    root!.render(<TutorPreviewClient learnerId="learner-1" tutorId={tutorId} sessionUserId={sessionUserId} />);
   });
   return host;
 }
@@ -201,6 +201,19 @@ afterEach(() => {
 });
 
 describe("effective availability start gate", () => {
+  it("passes the authenticated actor separately to reads and fresh Start", async () => {
+    availabilityRead.mockReturnValue(ready());
+    revalidate.mockResolvedValue({ allowed: true });
+    const el = await mount("cadence", "caregiver-1");
+    expect(availabilityRead).toHaveBeenLastCalledWith(expect.objectContaining({ sessionUserId: "caregiver-1", learnerId: "learner-1" }));
+    await act(async () => el.querySelector<HTMLButtonElement>('[data-cta-kind]')!.click());
+    expect(revalidate).toHaveBeenCalledWith(expect.objectContaining({ sessionUserId: "caregiver-1", learnerId: "learner-1" }));
+  });
+  it("leaves a missing actor absent instead of substituting the learner", async () => {
+    await mount("cadence", null);
+    expect(availabilityRead).toHaveBeenLastCalledWith(expect.objectContaining({ sessionUserId: null }));
+  });
+
   const ready = (state = "available") => ({ status: "ready", expiresAt: Date.now() + 60000, perTutor: { cadence: { gradeBand: "3", content: { state }, agenticSession: { reason: "private-operator-reason" }, tools: [{ reason: "private-operator-reason" }], session: { state: "allowed" } } } });
   it("keeps an unavailable start focusable but refuses navigation", async () => {
     const el = await mount();

@@ -18,5 +18,5 @@ export default async function TutorPreviewPage({
   if (!user) redirect("/signin");
   const { tutorId } = await params;
   if (tutorId === "homework" || !getTutorShell(tutorId)) notFound();
-  return <TutorPreviewClient learnerId={user.id} tutorId={tutorId} language={await getLocale()} />;
+  return <TutorPreviewClient learnerId={user.id} sessionUserId={user.id} tutorId={tutorId} language={await getLocale()} />;
 }

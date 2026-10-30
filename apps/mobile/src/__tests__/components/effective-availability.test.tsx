@@ -10,6 +10,7 @@ import { ALL_TUTOR_KEYS } from "@aivo/billing-entitlements";
 
 const mockNavigate = jest.fn();
 const mockTransport = jest.fn();
+let mockActorId = "actor-0";
 let mockLearnerId = "availability-0";
 let mockIntent: any = null;
 let counter = 0;
@@ -21,7 +22,7 @@ jest.mock("@mobile/AppContext", () => ({
     stageTutor: "nova",
     scenario: "populated",
   }),
-  useSessionUserId: () => mockLearnerId,
+  useSessionUserId: () => mockActorId,
   useLearnerApiId: () => mockLearnerId,
   useRouteIntent: (name: string) =>
     mockIntent?.screen === name ? mockIntent : null,
@@ -80,6 +81,11 @@ jest.mock("@/lib/api", () => ({
   }),
 }));
 
+import {
+  clearAvailabilityCache,
+  readEffectiveAvailability,
+} from "@/lib/api/effective-availability";
+import { signOut } from "@mobile/auth";
 import { Tutors } from "@mobile/screens/Tutors";
 import { TutorPreview } from "@mobile/screens/TutorPreview";
 
@@ -110,7 +116,9 @@ function response(body: unknown, status = 200) {
   };
 }
 beforeEach(() => {
+  clearAvailabilityCache();
   mockLearnerId = `availability-${++counter}`;
+  mockActorId = `actor-${counter}`;
   mockIntent = { screen: "tutors", query: { all: "1" } };
   mockGradeBand = "3-5";
   mockNavigate.mockReset();
@@ -308,3 +316,76 @@ test.each(["network", "timeout"])(
     ).toBe(true);
   },
 );
+
+test("same learner with a new actor fetches anew and cannot show the cached prior decision", async () => {
+  const view = render(<Tutors />);
+  await waitFor(() =>
+    expect(
+      screen.getByTestId("tutors-card-nova-availability-available"),
+    ).toBeTruthy(),
+  );
+  expect(mockTransport).toHaveBeenCalledTimes(14);
+  mockActorId = "new-caregiver";
+  mockTransport.mockImplementation(async (url: string) =>
+    response(wire(url, "available", "not_entitled")),
+  );
+  view.rerender(<Tutors />);
+  expect(
+    screen.queryByTestId("tutors-card-nova-availability-available"),
+  ).toBeNull();
+  await waitFor(() =>
+    expect(
+      screen.getByTestId("tutors-card-nova-availability-locked_by_plan"),
+    ).toBeTruthy(),
+  );
+  expect(mockTransport).toHaveBeenCalledTimes(28);
+  expect(
+    new URL(
+      mockTransport.mock.calls[14][0],
+      "https://test.invalid",
+    ).searchParams.get("learnerId"),
+  ).toBe(mockLearnerId);
+});
+test("late old-actor entry response is ignored for the same learner", async () => {
+  let finish!: (value: unknown) => void;
+  mockTransport.mockImplementationOnce(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const view = render(<TutorPreview />);
+  await waitFor(() => expect(mockTransport).toHaveBeenCalledTimes(1));
+  const oldUrl = mockTransport.mock.calls[0][0];
+  mockActorId = "next-caregiver";
+  view.rerender(<TutorPreview />);
+  await waitFor(() =>
+    expect(
+      screen.getByTestId("tutors-card-nova-availability-available"),
+    ).toBeTruthy(),
+  );
+  await act(async () => {
+    finish(response(wire(oldUrl, "available", "not_entitled")));
+  });
+  expect(
+    screen.queryByTestId("tutors-card-nova-availability-locked_by_plan"),
+  ).toBeNull();
+  expect(mockTransport).toHaveBeenCalledTimes(2);
+});
+test("native signOut clears the cache and missing actors never cache", async () => {
+  const scope = {
+    sessionUserId: mockActorId,
+    learnerId: mockLearnerId,
+    tutorKey: "nova",
+    gradeBand: "3-5",
+  };
+  await readEffectiveAvailability(scope);
+  await readEffectiveAvailability(scope);
+  expect(mockTransport).toHaveBeenCalledTimes(1);
+  await signOut();
+  await readEffectiveAvailability(scope);
+  expect(mockTransport).toHaveBeenCalledTimes(2);
+  await readEffectiveAvailability({ ...scope, sessionUserId: null });
+  await readEffectiveAvailability({ ...scope, sessionUserId: null });
+  expect(mockTransport).toHaveBeenCalledTimes(4);
+});

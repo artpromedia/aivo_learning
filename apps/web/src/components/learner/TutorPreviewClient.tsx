@@ -97,7 +97,7 @@ const SAMPLE_GLYPHS: Partial<Readonly<Record<ShellArchetype, readonly [string, s
 
 const SAMPLE_SLOTS = ["a", "b", "c"] as const;
 
-export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; tutorId: string; language?: string }) {
+export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { learnerId: string; tutorId: string; sessionUserId?: string | null; language?: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const ta = useTranslations("tutorAvailability");
@@ -111,7 +111,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
   const { resolution } = presentation;
   const profile = presentation.learner;
   const gradeBand = profile?.status === "success" && profile.data?.id === learnerId ? profile.data.gradeBand || null : null;
-  const scope = { sessionUserId: learnerId, learnerId, tutorKey: tutorId, gradeBand };
+  const scope = { sessionUserId, learnerId, tutorKey: tutorId, gradeBand };
   const assignedGoal = !!(params.get("objectiveId") || params.get("objectiveVersion") || params.get("assignmentId"));
   const availability = useEffectiveAvailability(scope, profile?.status !== "loading" && !(profile?.status === "success" && profile.data && profile.data.id !== learnerId));
   const currentKey = React.useRef(availabilityKey(scope));
@@ -119,7 +119,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
   const [starting, setStarting] = React.useState(false);
   const [denial, setDenial] = React.useState<string | null>(null);
   const availabilityState = tutorAvailabilityState(availability.result, tutorId);
-  React.useEffect(() => { setDenial(null); }, [learnerId, tutorId, gradeBand]);
+  React.useEffect(() => { setDenial(null); }, [sessionUserId, learnerId, tutorId, gradeBand]);
   const start = async () => {
     if (starting || denial || !["available", "practice_only"].includes(availabilityState)) return;
     const key = currentKey.current;

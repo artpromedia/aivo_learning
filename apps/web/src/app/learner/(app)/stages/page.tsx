@@ -6,5 +6,5 @@ import { getLocale } from "next-intl/server";
 export default async function StagesPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  return <StagesClient learnerId={user.id} language={await getLocale()} />;
+  return <StagesClient learnerId={user.id} sessionUserId={user.id} language={await getLocale()} />;
 }

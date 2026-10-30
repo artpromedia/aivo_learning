@@ -7,7 +7,7 @@ import type { Learner, LearnerUsageInfo, LessonRun, Tutor, TutorLevel } from "@m
 import { describeLevel } from "@aivo/learner-ui/level-vocabulary";
 import { listLessonShellTutors } from "@/lib/api/lesson-shell";
 import type { TutorShellDefinition } from "@aivo/lesson-shell";
-import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
+import { useApp, useLearnerApiId, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
 import { tutorCardEntitlementTestId } from "@mobile/lib/tutorEntitlement";
@@ -62,7 +62,8 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   // Rec verbs are shared with the home "Made for you" cards (learner.home.*).
   const tHome = useTranslations("learner.home");
   const { locale } = useLocale();
-  const learnerId = useSessionUserId();
+  const sessionUserId = useSessionUserId();
+  const learnerId = useLearnerApiId() ?? "";
   const ta = useTranslations("tutorAvailability");
   const tr = useTranslations();
   const tp = useTranslations("learner.progress");
@@ -74,7 +75,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
 
   const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
   const gradeBand = learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand || null : null;
-  const availability = useEffectiveAvailability({ sessionUserId: learnerId, learnerId, gradeBand }, learner.status !== "loading" && !(learner.status === "success" && learner.data && learner.data.id !== learnerId));
+  const availability = useEffectiveAvailability({ sessionUserId, learnerId, gradeBand }, !!learnerId && learner.status !== "loading" && !(learner.status === "success" && learner.data && learner.data.id !== learnerId));
   const notice = availabilityNotice(availability.result);
   const tutors = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
   const shellRegistry = useData<{ tutors: TutorShellDefinition[]; homework: TutorShellDefinition } | undefined>(
