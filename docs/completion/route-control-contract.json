@@ -9,9 +9,9 @@
         "controls": 719
       },
       "platform-admin": {
-        "routes": 78,
+        "routes": 79,
         "apis": 15,
-        "controls": 599
+        "controls": 609
       },
       "help-center": {
         "routes": 15,
@@ -25,10 +25,10 @@
       }
     },
     "repo": {
-      "routes": 457,
+      "routes": 458,
       "apis": 302,
       "screens": 106,
-      "controls": 1709
+      "controls": 1719
     }
   },
   "apps": {
@@ -10977,6 +10977,93 @@
               "method": "GET",
               "path": "/api/impersonation/history",
               "store": "services/identity-svc"
+            }
+          ]
+        },
+        {
+          "route": "/platform/impersonation/support-view-state",
+          "file": "apps/platform-admin/src/app/platform/impersonation/support-view-state/page.tsx",
+          "persona": "operator",
+          "controls": [
+            {
+              "name": "dismissPlatformNotification",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "DELETE",
+              "path": "admin/api/admin-svc/notifications/*",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getAccessDirectory",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff",
+              "store": "services/identity-svc"
+            },
+            {
+              "name": "getGeneratedLessonsFlag",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/feature-flags",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getIntegrationsFleet",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/integrations",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getNotificationsPage",
+              "kind": "read",
+              "wire": "bff-service",
+              "method": "GET",
+              "path": "admin/api/admin-svc/notifications${qs ? ",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getSupportCase",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/support/tickets/*",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "getUsageTrends",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin-svc/platform/usage-trends?days=*",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "markAllPlatformNotificationsRead",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "POST",
+              "path": "admin/api/admin-svc/notifications/read-all",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "markPlatformNotificationRead",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "POST",
+              "path": "admin/api/admin-svc/notifications/*/read",
+              "store": "services/admin-svc"
+            },
+            {
+              "name": "markPlatformNotificationUnread",
+              "kind": "mutation",
+              "wire": "bff-service",
+              "method": "POST",
+              "path": "admin/api/admin-svc/notifications/*/unread",
+              "store": "services/admin-svc"
             }
           ]
         },
