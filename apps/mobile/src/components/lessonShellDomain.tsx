@@ -20,6 +20,7 @@ import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./
 import { useSurfaceSubmission } from "@/lib/tutor-stage/useSurfaceSubmission";
 import { domainResponseArtifact, scoringTarget, type SurfaceScope } from "@/lib/tutor-stage/surfaceScoring";
 import { SurfaceReceiptReview } from "./SurfaceReceiptReview";
+import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 
 /** task-support@v1 wiring from the session (absent → supports/drafts not offered, answers unbound). */
 export interface TaskSupportCtx {
@@ -170,7 +171,7 @@ export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => strin
 }
 
 function ServedDomainTask({ Renderer, ...props }: DomainTaskCtx & { t: (k: string) => string; Renderer: React.ComponentType<DomainTaskCtx & { t: (k: string) => string }> }) {
-  const review = useSurfaceSubmission(scoringTarget(props.step.servedSurfaceId, props.step.surfaceId), props.surfaceScope);
+  const review = useSurfaceSubmission(scoringTarget(props.step.servedSurfaceId, props.step.surfaceId), props.surfaceScope, undefined, secureKeyValueStore);
   return <View>
     <Renderer {...props} onRespond={async (value) => { await review.submit(domainResponseArtifact(value)); return null; }} />
     <SurfaceReceiptReview review={review} lessonApplyUnavailable />

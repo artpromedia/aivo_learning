@@ -708,6 +708,8 @@ export interface StageBeatUsage {
   exhausted?: boolean;
 }
 export interface LessonStageSession {
+  /** Preserved only if the server forwards the actual tutor surface-beats pin map. */
+  servedSurfaces?: Array<{ surfaceId: string; servedSurfaceId: string }>;
   sessionId: string;
   learnerId: ID;
   tutorSku: string;

@@ -4,7 +4,7 @@ import type {
   TutorStageSurfaceSpec,
   TutorStageSurfaceType,
 } from "@/lib/contracts/types";
-import { parseServedSurfaceId } from "./surfaceScoring";
+import { parseServedSurfaceId, parseServedSurfacePins } from "./surfaceScoring";
 
 export type StageSurfaceRenderMode =
   | "choice_grid"
@@ -256,11 +256,17 @@ function fallbackSurface(beat: TutorStageBeat, source: TutorStageSurfaceSpec, is
   };
 }
 
-export function normalizeStageBeats(beats: TutorStageBeat[]): RenderableStageBeat[] {
+export function normalizeStageBeats(beats: TutorStageBeat[], servedSurfaces?: unknown): RenderableStageBeat[] {
+  const pins = servedSurfaces === undefined ? undefined : parseServedSurfacePins(servedSurfaces);
   return beats.map((beat, index) => {
     const id = str(beat.id) ?? `beat-${index + 1}`;
     const normalizedBeat = { ...beat, id };
     const { surface, issues, sourceSurfaceType } = extractSurface(normalizedBeat);
+    if (pins) {
+      const actualId = str(record(beat.surface).id) ?? str(beat.surfaceId);
+      const pin = actualId ? pins.get(actualId) : undefined;
+      surface.servedSurfaceId = surface.servedSurfaceId && surface.servedSurfaceId !== pin ? undefined : pin;
+    }
     const direct = DIRECT_RENDER_TYPES.has(surface.type);
     const useFallback = issues.length > 0 || !direct;
     const renderMode = useFallback ? "free_text" : (surface.type as StageSurfaceRenderMode);

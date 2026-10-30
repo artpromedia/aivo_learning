@@ -103,9 +103,7 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
   const [withdrawal, setWithdrawal] = React.useState<StageWithdrawal | null>(null);
   const [usage, setUsage] = React.useState<StageQuotaState | null>(null);
   const [reloadKey, setReloadKey] = React.useState(0);
-  // Authoritative local correctness tally — sent with the completion write so
-  // the server can roll real evidence into mastery/engagement even if a
-  // per-beat telemetry write was lost.
+  // Participation tally only; the server re-grades captured observations.
   const statsRef = React.useRef({ attempted: 0, correct: 0 });
   // CC-08: per-beat OBSERVATIONS (item id, response identity, advisory
   // verdict, time-on-beat, capture time). The completion write submits
@@ -184,7 +182,7 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
           resetsAt: su.resetsAt ?? null,
         });
       }
-      const normalized = normalizeStageBeats(result.data.stagePlan.beats);
+      const normalized = normalizeStageBeats(result.data.stagePlan.beats, result.data.servedSurfaces);
       setSession(result.data);
       setBeats(normalized);
       // Resume from the persisted beat cursor: continue at the first not-yet-completed beat.

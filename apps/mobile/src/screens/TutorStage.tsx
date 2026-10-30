@@ -137,7 +137,7 @@ function newClientEventId(): string {
  *  - system states surface their real gate reason with a real way forward.
  */
 export function TutorStage() {
-  const { setScreen, currentUser, stageTutor, navigate } = useApp();
+  const { setScreen, currentUser, authRole, stageTutor, navigate } = useApp();
   // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
   React.useEffect(() => {
@@ -969,7 +969,7 @@ export function TutorStage() {
       <DomainTaskPanel
         key={`domain-${step.id}`}
         step={step}
-        surfaceScope={session.sessionId && learnerId ? { learnerId, actorId: currentUser?.userId, tenantId: currentUser?.tenantId, sessionId: session.sessionId, stepId: step.id, planVersion: session.planVersion ?? undefined, contentVersion: session.contentVersion ?? undefined } : undefined}
+        surfaceScope={session.sessionId && learnerId ? { learnerId, actorId: currentUser?.userId, actorRole: authRole ?? undefined, tenantId: currentUser?.tenantId, sessionId: session.sessionId, stepId: step.id, planVersion: session.planVersion ?? undefined, contentVersion: session.contentVersion ?? undefined } : undefined}
         t={tRoot}
         onRespond={(value, o) =>
           session.answer({}, "tap", {
