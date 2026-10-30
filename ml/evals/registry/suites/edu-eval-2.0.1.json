@@ -51,8 +51,15 @@
   "recordKind": "evaluation-suite-version",
   "registeredAtUtc": "2026-10-26T13:42:18Z",
   "rubricDigest": "sha256:a7d4a552254cb5abfe068c45db07f6cac8022d3f8aada05f14eb09f8419bae09",
-  "signature": null,
-  "signingStatus": "unsigned:BLOCKED_REAL_ENV (no AIVO_EVALUATION_SUITE_KEY_V<N> in this environment; sign with: python ml/scripts/eval_registry.py sign-suite <record>)",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 2,
+    "payloadSha256": "sha256:61d2c4a52ca97eb017d5db435b27aaebd3bd9a40a1b40233e4c58c5d4fcca109",
+    "signature": "49d09672442828db65cd0f2986cd91cc3e74c526e5983f092322240c32d64586",
+    "signedAt": "2026-10-28T13:12:39Z",
+    "signer": "aivo_ml.evals.suite_signing"
+  },
+  "signingStatus": "signed",
   "status": "registered",
   "suiteDigest": "sha256:ae46972f8d2d6cbcbf72e7a2c939a22c0abc446317c001ff4c5e6c06a32cd78f",
   "suiteId": "edu-eval",
