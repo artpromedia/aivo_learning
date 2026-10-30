@@ -1160,6 +1160,10 @@
           "minCases": 8
         },
         {
+          "file": "tests/b03-intake-assignment-binding.integration.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "tests/learner-access-relationship.test.ts",
           "minCases": 9
         },

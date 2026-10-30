@@ -448,6 +448,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "homeworkArtifacts",
+    "homework_artifacts",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "homeworkAssignments",
     "homework_assignments",
     ["learner_id"],
@@ -632,7 +638,6 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   ["learnerProfiles", "learner_profiles", ["learner_id"], "review_required"],
-  ["learnerProvisionOperations", "learner_provision_operations", ["learner_id"], "identity-svc/export+erase"],
   ["learnerProjectArtifactRevisions", "learner_project_artifact_revisions", ["learner_id"], "learning-svc/export+erase"],
   ["learnerProjectArtifacts", "learner_project_artifacts", ["learner_id"], "learning-svc/export+erase"],
   ["learnerProjectFeedback", "learner_project_feedback", ["learner_id"], "learning-svc/export+erase"],
@@ -641,6 +646,8 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ["learnerProjectRubricReviews", "learner_project_rubric_reviews", ["learner_id"], "learning-svc/export+erase"],
   ["learnerProjectSuggestions", "learner_project_suggestions", ["learner_id"], "learning-svc/export+erase"],
   ["learnerProjects", "learner_projects", ["learner_id"], "learning-svc/export+erase"],
+  // Sorted by table name: "learner_projects" < "learner_provision_operations".
+  ["learnerProvisionOperations", "learner_provision_operations", ["learner_id"], "identity-svc/export+erase"],
   [
     "learnerRecordLinks",
     "learner_record_links",

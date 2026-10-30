@@ -753,5 +753,13 @@
     {
       "table": "lesson_preparation_requests"
     }
+  ],
+  "0356_homework_correction_versions": [
+    {
+      "table": "homework_artifacts"
+    },
+    {
+      "table": "homework_assignment_versions"
+    }
   ]
 }

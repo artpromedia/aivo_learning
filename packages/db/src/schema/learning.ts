@@ -757,6 +757,11 @@ export const homeworkIntakes = pgTable("homework_intakes", {
   status: varchar("status", { length: 20 }).notNull().default("pending"), // pending|confirmed|rejected
   confirmedObjective: jsonb("confirmed_objective"),
   confirmedBy: uuid("confirmed_by"),
+  /** B03 (F04, migration 0356): the tutor-svc homework assignment this intake
+   *  is BOUND to, with the exact version. A subject correction rebinds this
+   *  same intake instead of creating a new generic one. */
+  assignmentId: uuid("assignment_id"),
+  assignmentVersion: integer("assignment_version"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   confirmedAt: timestamp("confirmed_at", { withTimezone: true }),
 });

@@ -224,12 +224,80 @@ export const tutorsHomeworkUploadSchema = {
     200: passthroughObject,
     400: errorResponse,
     401: errorResponse,
+    402: errorResponse,
     403: errorResponse,
     409: errorResponse,
     500: errorResponse,
     502: errorResponse,
     503: errorResponse,
   },
+} as const;
+
+export const getTutorsHomeworkCapabilitiesSchema = {
+  tags: ["Tutor"],
+  operationId: "getTutorsHomeworkCapabilities",
+  summary: "GET /api/tutors/homework/capabilities",
+  querystring: {
+    type: "object",
+    required: ["learnerId"],
+    additionalProperties: true,
+    properties: { learnerId: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 400: errorResponse, 401: errorResponse, 403: errorResponse },
+} as const;
+
+export const tutorsHomeworkCorrectionSchema = {
+  tags: ["Tutor"],
+  operationId: "tutorsHomeworkCorrection",
+  summary: "POST /api/tutors/homework/:assignmentId/correction",
+  params: {
+    type: "object",
+    required: ["assignmentId"],
+    additionalProperties: true,
+    properties: { assignmentId: { type: "string" } },
+  },
+  body: passthroughObject,
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    404: errorResponse,
+    409: errorResponse,
+    422: errorResponse,
+    500: errorResponse,
+  },
+} as const;
+
+export const getTutorsHomeworkRecognitionSchema = {
+  tags: ["Tutor"],
+  operationId: "getTutorsHomeworkRecognition",
+  summary: "GET /api/tutors/homework/:assignmentId/recognition",
+  params: {
+    type: "object",
+    required: ["assignmentId"],
+    additionalProperties: true,
+    properties: { assignmentId: { type: "string" } },
+  },
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: { version: { type: "integer", minimum: 1 } },
+  },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const tutorsHomeworkCancelSchema = {
+  tags: ["Tutor"],
+  operationId: "tutorsHomeworkCancel",
+  summary: "POST /api/tutors/homework/:assignmentId/cancel",
+  params: {
+    type: "object",
+    required: ["assignmentId"],
+    additionalProperties: true,
+    properties: { assignmentId: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 404: errorResponse },
 } as const;
 
 export const getTutorsHomeworkLearnerByLearnerIdSchema = {

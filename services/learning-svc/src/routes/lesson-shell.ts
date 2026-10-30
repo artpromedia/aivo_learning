@@ -1177,15 +1177,37 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       operationId: "confirmHomeworkIntake",
       summary: "Confirm the detected homework objective — binds the lesson objective",
       body: LOOSE,
-      response: { 200: LOOSE, 404: LOOSE, 409: LOOSE },
+      response: { 200: LOOSE, 400: LOOSE, 404: LOOSE, 409: LOOSE },
     },
   }, async (request, reply) => {
     const { intakeId } = request.params as { intakeId: string };
-    const body = (request.body ?? {}) as { objective?: unknown };
+    const body = (request.body ?? {}) as { objective?: unknown; assignmentId?: string; version?: number };
     const [intake] = await db.select().from(homeworkIntakes).where(eq(homeworkIntakes.id, intakeId));
     if (!intake) return reply.code(404).send({ error: "not found" });
     const access = await requireLearnerAccess(request, reply, db, intake.learnerId, "write");
     if (!access) return;
+    // B03 (F04): a confirm may BIND the intake to the tutor-svc homework
+    // assignment (same assignment across corrections — never a new generic
+    // intake). The assignment must be this learner's and the version the
+    // client saw must be current, so a confirm never binds a stale copy.
+    let assignmentBinding: { assignmentId: string; assignmentVersion: number } | null = null;
+    if (body.assignmentId !== undefined || body.version !== undefined) {
+      if (typeof body.assignmentId !== "string" || typeof body.version !== "number") {
+        return reply.code(400).send({ error: "assignmentId and version bind together", code: "assignment_binding_invalid" });
+      }
+      const { homeworkAssignments } = await import("@aivo/db");
+      const [assignment] = await db
+        .select({ id: homeworkAssignments.id, learnerId: homeworkAssignments.learnerId, currentVersion: homeworkAssignments.currentVersion })
+        .from(homeworkAssignments)
+        .where(eq(homeworkAssignments.id, body.assignmentId));
+      if (!assignment || assignment.learnerId !== intake.learnerId) {
+        return reply.code(404).send({ error: "assignment not found for this learner", code: "assignment_not_found" });
+      }
+      if ((assignment.currentVersion ?? 1) !== body.version) {
+        return reply.code(409).send({ code: "stale_version", currentVersion: assignment.currentVersion ?? 1 });
+      }
+      assignmentBinding = { assignmentId: assignment.id, assignmentVersion: body.version };
+    }
     // R2: only a PENDING intake can be confirmed (a rejected or already-
     // confirmed intake is not silently re-bound), and the confirming adult
     // may only STATE the goal in words (title, objectiveText) — the server
@@ -1231,13 +1253,21 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         confirmedObjective,
         confirmedBy: (request as any).auth?.sub ?? null,
         confirmedAt: new Date(),
+        ...(assignmentBinding ?? {}),
       })
       .where(and(eq(homeworkIntakes.id, intakeId), eq(homeworkIntakes.status, "pending")))
       .returning();
     if (!confirmed) {
       return reply.code(409).send({ error: "intake is not pending", code: "intake_not_pending" });
     }
-    return { intakeId: confirmed.id, status: confirmed.status, objective: confirmed.confirmedObjective, tutorSlug: confirmed.tutorSlug };
+    return {
+      intakeId: confirmed.id,
+      status: confirmed.status,
+      objective: confirmed.confirmedObjective,
+      tutorSlug: confirmed.tutorSlug,
+      assignmentId: confirmed.assignmentId ?? null,
+      assignmentVersion: confirmed.assignmentVersion ?? null,
+    };
   });
 
   app.post("/api/learning/lesson-shell/homework/intake/:intakeId/reject", {
