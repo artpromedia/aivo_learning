@@ -54,6 +54,7 @@ import {
 } from "@aivo/ui-state-contracts";
 import {
   getTutorReadiness,
+  effectiveReadiness,
   readinessFromTutorsPayload,
   TUTOR_READINESS_STUB,
   TUTOR_READINESS_STUB_MAP,
@@ -100,8 +101,35 @@ describe("tutor readiness contract (FX04 / IX01 item 5)", () => {
       { tutorSlug: "nova", readiness: "ready", nextLessonTitle: "Fractions", deliveryBand: "3" },
       { tutorSlug: "chrono", readiness: "none", nextLessonTitle: null, deliveryBand: null },
     ]);
+    expect(effectiveReadiness(rows[0])).toBe("ready");
+    expect(effectiveReadiness(rows[1])).toBe("unavailable");
     expect(readinessFromTutorsPayload(undefined)).toEqual([]);
     expect(readinessFromTutorsPayload({ tutors: [{ slug: "nova", readiness: "ready" }] })).toEqual([]);
+  });
+
+  it("parses optional V2 readiness and ignores malformed V2 while retaining legacy data", () => {
+    const preparation = { requestId: "job-1", status: "running", updatedAt: "2026-01-02T00:00:00Z" };
+    const rows = readinessFromTutorsPayload({
+      readiness: {
+        nova: {
+          readiness: "preparing",
+          readinessV2: {
+            state: "preparing",
+            reasons: ["curriculum_missing"],
+            nextBasis: "fresh_start",
+            preparation,
+            asOf: "2026-01-02T00:00:00Z",
+            etag: "v2-1",
+            objective: { id: "obj-1", version: null, title: "Fractions" },
+          },
+        },
+        sage: { readiness: "none", readinessV2: { state: "ready" } },
+      },
+    });
+    expect(rows[0].readinessV2?.preparation).toEqual(preparation);
+    expect(effectiveReadiness(rows[0])).toBe("preparing");
+    expect(rows[1].readinessV2).toBeUndefined();
+    expect(effectiveReadiness(rows[1])).toBe("unavailable");
   });
 
   it("the stub map is the frozen IX01 fixture", () => {
@@ -110,9 +138,10 @@ describe("tutor readiness contract (FX04 / IX01 item 5)", () => {
 
   it("asks the tutors route for this learner and adapts the real payload", async () => {
     listTutors.mockResolvedValue({ status: "success", data: FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER });
-    const rows = await getTutorReadiness("l1");
+    const result = await getTutorReadiness("l1");
     expect(listTutors).toHaveBeenCalledWith("l1");
-    expect(rows.map((r) => [r.tutorSlug, r.readiness])).toEqual([
+    expect(result.status).toBe("ok");
+    expect(result.rows.map((r) => [r.tutorSlug, r.readiness])).toEqual([
       ["nova", "ready"],
       ["sage", "practice_only"],
       ["pixel", "preparing"],
@@ -121,12 +150,12 @@ describe("tutor readiness contract (FX04 / IX01 item 5)", () => {
   });
 
   it("no learner or a failed read is no claim (stubs only behind the flag)", async () => {
-    expect(await getTutorReadiness(null)).toEqual([]);
+    expect(await getTutorReadiness(null)).toEqual({ status: "error", rows: [] });
     expect(listTutors).not.toHaveBeenCalled();
     listTutors.mockRejectedValue(new Error("down"));
-    expect(await getTutorReadiness("l1")).toEqual([]);
+    expect(await getTutorReadiness("l1")).toEqual({ status: "error", rows: [] });
     process.env.NEXT_PUBLIC_AIVO_CONTRACT_STUBS = "1";
-    expect(await getTutorReadiness("l1")).toEqual(TUTOR_READINESS_STUB);
+    expect(await getTutorReadiness("l1")).toEqual({ status: "error", rows: TUTOR_READINESS_STUB });
   });
 });
 
@@ -140,12 +169,12 @@ describe("hub TutorCard readiness (FX04)", () => {
       </div>,
     );
     for (const r of TUTOR_READINESS_STUB) expect(q(`tutors-card-${r.tutorSlug}`)).not.toBeNull();
-    expect(q("tutors-card-nova-readiness-ready")?.textContent).toBe("Next: Put fractions on a number line");
+    expect(q("tutors-card-nova-readiness-ready")?.textContent).toBe("Starts with Put fractions on a number line");
     expect(q("tutors-card-sage-readiness-practice_only")?.textContent).toBe("Practice today");
-    expect(q("tutors-card-pixel-readiness-preparing")?.textContent).toBe("A lesson for your level is being prepared");
-    expect(q("tutors-card-muse-readiness-none")?.textContent).toBe("No lesson here yet");
-    expect(q("tutors-card-pixel")?.getAttribute("aria-disabled")).toBe("true");
-    expect(q("tutors-card-pixel")?.getAttribute("href")).toBe("#");
+    expect(q("tutors-card-pixel-readiness-preparing")?.textContent).toBe("Not ready at your level yet");
+    expect(q("tutors-card-muse-readiness-none")?.textContent).toBe("Not ready at your level yet");
+    expect(q("tutors-card-pixel")?.getAttribute("aria-disabled")).toBeNull();
+    expect(q("tutors-card-pixel")?.getAttribute("href")).toBe("/learner/stages/pixel");
     expect(q("tutors-card-muse-unlocked")?.textContent).toContain("See why");
   });
 

@@ -1654,7 +1654,10 @@
       "practiceOnly": "오늘의 연습",
       "preparing": "내 수준에 맞는 수업을 준비하고 있어요",
       "none": "아직 여기에는 수업이 없어요",
-      "nextLesson": "다음: {title}"
+      "nextLesson": "다음: {title}",
+      "notReadyAtLevel": "아직 내 수준에 맞는 수업이 없어요",
+      "startsWith": "{title}부터 시작해요",
+      "preparationStatus": "준비 상태: {status}"
     },
     "topicIntake": {
       "title": "무엇을 배우고 싶나요?",
@@ -3615,6 +3618,10 @@
     "preview": {
       "samplesTitle": "함께 해 볼 수 있는 세 가지",
       "honesty": "미리보기는 자유롭게 둘러봐도 돼요. 이용 한도에 들어가지 않아요.",
+      "readinessUnavailableTitle": "아직 내 수준에 맞는 수업이 없어요",
+      "readinessUnavailableBody": "이 튜터에게는 내 수준에 맞는 수업이 없어요. 다른 튜터를 골라 계속 배워 보세요.",
+      "readinessPreparingTitle": "내 수준에 맞는 수업을 준비하고 있어요",
+      "pickAnotherTutor": "다른 튜터 고르기",
       "samples": {
         "math_workspace": {
           "a": "수직선 뛰기",

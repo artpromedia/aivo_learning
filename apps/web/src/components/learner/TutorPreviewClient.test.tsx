@@ -21,6 +21,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { TUTOR_IDS } from "@aivo/ui-state-contracts";
 import type { Learner, LessonRun, Result, Tutor } from "@/lib/contracts/types";
 import type { LearnerInterestsPayload } from "@/lib/api/learner-interests";
 
@@ -61,10 +62,11 @@ vi.mock("next-intl", async () => {
 });
 
 vi.mock("next/link", () => ({
-  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
-    <a href={href} {...rest}>
-      {children}
-    </a>
+  default: ({ href, children, onClick, ...rest }: { href: string; children: React.ReactNode; onClick?: (event: React.MouseEvent<HTMLAnchorElement>) => void }) => (
+    <a href={href} onClick={(event) => {
+      onClick?.(event);
+      if (!event.defaultPrevented) linkNavigation(href);
+    }} {...rest}>{children}</a>
   ),
 }));
 
@@ -94,6 +96,14 @@ vi.mock("@/lib/api/entry-check", () => ({
   offerEntryCheck: (...args: unknown[]) => offerEntryCheck(...args),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+
+const readinessApi = vi.hoisted(() => ({ get: vi.fn() }));
+const linkNavigation = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api/tutor-readiness", () => ({
+  getTutorReadiness: (id: string) => readinessApi.get(id),
+  effectiveReadiness: (row: { readiness?: string; readinessV2?: { state: string } }) =>
+    row.readinessV2?.state ?? (row.readiness === "ready" || row.readiness === "practice_only" ? row.readiness : "unavailable"),
+}));
 
 vi.mock("@/lib/api/lesson-shell", () => ({
   // Named so an accidental prepare on the preview path is a visible failure.
@@ -155,7 +165,7 @@ async function mount(tutorId = "cadence"): Promise<HTMLElement> {
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => {
-    root!.render(<TutorPreviewClient learnerId="learner-1" tutorId={tutorId} />);
+    root!.render(<React.StrictMode><TutorPreviewClient learnerId="learner-1" tutorId={tutorId} /></React.StrictMode>);
   });
   return host;
 }
@@ -175,6 +185,8 @@ beforeEach(() => {
   offerEntryCheck.mockReset();
   getLearnerInterests.mockReset();
   trackLearnerEvent.mockReset();
+  readinessApi.get.mockReset().mockResolvedValue({ status: "ok", rows: [] });
+  linkNavigation.mockReset();
 
   getLearner.mockResolvedValue({ status: "success", data: learner() });
   listTutorsForLearner.mockResolvedValue({ status: "success", data: [cadence(true)] });
@@ -224,6 +236,55 @@ describe("sample activities (board 4e)", () => {
     expect(trackLearnerEvent.mock.calls.filter((c) => c[0] === "tutor_preview_started")).toHaveLength(
       0,
     );
+  });
+});
+
+describe("readiness controls preview entry honestly", () => {
+  it("shows an unavailable panel and keeps the pick-another-tutor route", async () => {
+    readinessApi.get.mockResolvedValue({
+      status: "ok",
+      rows: [{ tutorSlug: "cadence", readiness: "none" }],
+    });
+    const el = await mount();
+    expect(q("preview-readiness-unavailable")?.textContent).toContain("No lesson for your level yet");
+    expect(q(TUTOR_IDS.startCta)).toBeNull();
+    expect((q("preview-pick-another-tutor") as HTMLAnchorElement).getAttribute("href")).toBe("/learner/stages");
+  });
+
+  it("shows a V2 preparation status without offering start", async () => {
+    readinessApi.get.mockResolvedValue({
+      status: "ok",
+      rows: [{
+        tutorSlug: "cadence",
+        readinessV2: {
+          state: "preparing",
+          preparation: { requestId: "job-1", status: "running", updatedAt: "2026-01-02T00:00:00Z" },
+        },
+      }],
+    });
+    const el = await mount();
+    expect(q("preview-readiness-preparing")?.textContent).toContain("running");
+    expect(q(TUTOR_IDS.startCta)).toBeNull();
+    expect(el.textContent).toContain("A lesson for your level is being prepared");
+  });
+
+  it("keeps start available after a readiness fetch error", async () => {
+    readinessApi.get.mockResolvedValue({ status: "error", rows: [] });
+    await mount();
+    expect(q(TUTOR_IDS.startCta)).not.toBeNull();
+  });
+
+  it("prevents a second start activation before navigation", async () => {
+    readinessApi.get.mockResolvedValue({
+      status: "ok",
+      rows: [{ tutorSlug: "cadence", readiness: "ready" }],
+    });
+    await mount();
+    const start = q(TUTOR_IDS.startCta) as HTMLAnchorElement;
+    await act(async () => start.click());
+    expect((q(TUTOR_IDS.startCta) as HTMLAnchorElement).getAttribute("aria-disabled")).toBe("true");
+    await act(async () => (q(TUTOR_IDS.startCta) as HTMLAnchorElement).click());
+    expect(linkNavigation.mock.calls.filter(([href]) => String(href).includes("/learner/stage/"))).toHaveLength(1);
   });
 });
 

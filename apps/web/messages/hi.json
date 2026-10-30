@@ -1654,7 +1654,10 @@
       "practiceOnly": "आज का अभ्यास",
       "preparing": "आपके स्तर के लिए एक पाठ तैयार हो रहा है",
       "none": "यहाँ अभी कोई पाठ नहीं है",
-      "nextLesson": "आगे: {title}"
+      "nextLesson": "आगे: {title}",
+      "notReadyAtLevel": "अभी तुम्हारे स्तर के लिए उपलब्ध नहीं है",
+      "startsWith": "{title} से शुरू करें",
+      "preparationStatus": "तैयारी की स्थिति: {status}"
     },
     "topicIntake": {
       "title": "आप क्या सीखना चाहते हैं?",
@@ -3615,6 +3618,10 @@
     "preview": {
       "samplesTitle": "तीन चीज़ें जो हम कर सकते हैं",
       "honesty": "झलकें मुफ़्त हैं, इनसे कोई सीमा खर्च नहीं होती।",
+      "readinessUnavailableTitle": "अभी तुम्हारे स्तर के लिए कोई पाठ नहीं है",
+      "readinessUnavailableBody": "इस ट्यूटर के पास तुम्हारे स्तर के लिए पाठ नहीं है। सीखना जारी रखने के लिए कोई दूसरा ट्यूटर चुनो।",
+      "readinessPreparingTitle": "तुम्हारे स्तर के लिए पाठ तैयार किया जा रहा है",
+      "pickAnotherTutor": "कोई दूसरा ट्यूटर चुनें",
       "samples": {
         "math_workspace": {
           "a": "संख्या-रेखा पर छलाँग",

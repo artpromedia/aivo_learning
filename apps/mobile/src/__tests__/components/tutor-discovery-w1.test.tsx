@@ -36,6 +36,7 @@ jest.mock("@mobile/speak", () => ({ speak: jest.fn(), stopSpeaking: jest.fn() })
 let mockLearner: Record<string, unknown> = {};
 let mockTutors: () => Promise<unknown> = async () => ({ status: "success", data: [] });
 let mockRuns: unknown[] = [];
+const mockReadiness = jest.fn();
 
 jest.mock("@/lib/api", () => {
   const ok = <T,>(data: T) => Promise.resolve({ status: "success" as const, data });
@@ -57,6 +58,11 @@ jest.mock("@/lib/api/lesson-shell", () => ({
       data: { tutors: [{ slug: "sage" }, { slug: "nova" }, { slug: "cadence" }], homework: { slug: "homework" } },
     }),
   ),
+}));
+jest.mock("@/lib/api/tutor-readiness", () => ({
+  getTutorReadiness: (id: string) => mockReadiness(id),
+  effectiveReadiness: (row: { readiness?: string; readinessV2?: { state: string } }) =>
+    row.readinessV2?.state ?? (row.readiness === "ready" || row.readiness === "practice_only" ? row.readiness : "unavailable"),
 }));
 
 import { Tutors } from "@mobile/screens/Tutors";
@@ -84,6 +90,7 @@ beforeEach(() => {
   mockLearner = learnerAt(1);
   mockTutors = async () => ({ status: "success", data: ROSTER });
   mockRuns = [];
+  mockReadiness.mockResolvedValue({ status: "ok", rows: [] });
 });
 
 test("Continue with… renders the real in-progress run and deep-links its tutor stage", async () => {
@@ -129,6 +136,21 @@ test("a locked tutor card routes to the preview surface (ask-my-grown-up lives t
       stageTutor: "cadence",
       intent: expect.objectContaining({ canonicalPath: "/learner/stages/cadence", params: { tutorId: "cadence" } }),
     }),
+  );
+});
+
+test("an unavailable tutor card remains pressable and accessible", async () => {
+  mockReadiness.mockResolvedValue({
+    status: "ok",
+    rows: [{ tutorSlug: "nova", readiness: "none" }],
+  });
+  render(<Tutors />);
+  const card = await screen.findByTestId("tutors-card-nova", undefined, WAIT);
+  expect(card.props.accessibilityState?.disabled).not.toBe(true);
+  fireEvent.press(card);
+  expect(mockNavigate).toHaveBeenCalledWith(
+    "tutor-preview",
+    expect.objectContaining({ stageTutor: "nova" }),
   );
 });
 

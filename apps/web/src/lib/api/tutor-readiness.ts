@@ -14,15 +14,71 @@ import { listLessonShellTutors } from "./lesson-shell";
 import { getNotificationPreferences, updateNotificationPreferences } from "./index";
 
 export type TutorReadinessState = "ready" | "practice_only" | "preparing" | "none";
+export type EffectiveTutorReadiness = "ready" | "practice_only" | "preparing" | "unavailable" | "locked";
+export type PreparationStatus = "requested" | "running" | "ready" | "failed" | "outdated";
+
+export interface TutorReadinessV2 {
+  state: EffectiveTutorReadiness;
+  reasons: string[];
+  nextBasis: "learner_evidence" | "fresh_start";
+  preparation: { requestId: string; status: PreparationStatus; updatedAt: string } | null;
+  asOf: string;
+  etag: string;
+  objective: { id: string; version: string | null; title: string } | null;
+}
 
 export interface TutorReadiness {
   tutorSlug: string;
-  readiness: TutorReadinessState;
+  readiness?: TutorReadinessState;
   nextLessonTitle?: string | null;
   deliveryBand?: string | null;
+  nextBasis?: TutorReadinessV2["nextBasis"];
+  readinessV2?: TutorReadinessV2;
 }
 
 const READINESS_STATES: readonly TutorReadinessState[] = ["ready", "practice_only", "preparing", "none"];
+const V2_STATES: readonly EffectiveTutorReadiness[] = ["ready", "practice_only", "preparing", "unavailable", "locked"];
+const PREPARATION_STATUSES: readonly PreparationStatus[] = ["requested", "running", "ready", "failed", "outdated"];
+
+function parseReadinessV2(value: unknown): TutorReadinessV2 | undefined {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const row = value as Record<string, unknown>;
+  const preparation = row.preparation;
+  const objective = row.objective;
+  if (
+    !V2_STATES.includes(row.state as EffectiveTutorReadiness)
+    || !Array.isArray(row.reasons) || !row.reasons.every((reason) => typeof reason === "string")
+    || (row.nextBasis !== "learner_evidence" && row.nextBasis !== "fresh_start")
+    || typeof row.asOf !== "string" || typeof row.etag !== "string"
+  ) return undefined;
+  if (preparation !== null && (
+    !preparation || typeof preparation !== "object" || Array.isArray(preparation)
+    || typeof (preparation as Record<string, unknown>).requestId !== "string"
+    || !PREPARATION_STATUSES.includes((preparation as Record<string, unknown>).status as PreparationStatus)
+    || typeof (preparation as Record<string, unknown>).updatedAt !== "string"
+  )) return undefined;
+  if (objective !== null && (
+    !objective || typeof objective !== "object" || Array.isArray(objective)
+    || typeof (objective as Record<string, unknown>).id !== "string"
+    || typeof (objective as Record<string, unknown>).title !== "string"
+    || !((objective as Record<string, unknown>).version === null || typeof (objective as Record<string, unknown>).version === "string")
+  )) return undefined;
+  return {
+    state: row.state as EffectiveTutorReadiness,
+    reasons: row.reasons as string[],
+    nextBasis: row.nextBasis as TutorReadinessV2["nextBasis"],
+    preparation: preparation as TutorReadinessV2["preparation"],
+    asOf: row.asOf,
+    etag: row.etag,
+    objective: objective as TutorReadinessV2["objective"],
+  };
+}
+
+export function effectiveReadiness(row: TutorReadiness): EffectiveTutorReadiness {
+  if (row.readinessV2) return row.readinessV2.state;
+  if (row.readiness === "ready" || row.readiness === "practice_only") return row.readiness;
+  return "unavailable";
+}
 
 export function contractStubsEnabled(): boolean {
   return process.env.NEXT_PUBLIC_AIVO_CONTRACT_STUBS === "1";
@@ -46,30 +102,38 @@ export function readinessFromTutorsPayload(payload: unknown): TutorReadiness[] {
   for (const [tutorSlug, entry] of Object.entries(map as Record<string, unknown>)) {
     const row = (entry ?? {}) as Record<string, unknown>;
     const readiness = row.readiness as TutorReadinessState | undefined;
-    if (!readiness || !READINESS_STATES.includes(readiness)) continue;
-    out.push({
+    const readinessV2 = parseReadinessV2(row.readinessV2);
+    if ((!readiness || !READINESS_STATES.includes(readiness)) && !readinessV2) continue;
+    const parsed: TutorReadiness = {
       tutorSlug,
-      readiness,
+      readiness: readiness && READINESS_STATES.includes(readiness) ? readiness : undefined,
       nextLessonTitle: typeof row.nextLessonTitle === "string" ? row.nextLessonTitle : null,
       deliveryBand: typeof row.deliveryBand === "string" ? row.deliveryBand : null,
-    });
+    };
+    if (row.nextBasis === "learner_evidence" || row.nextBasis === "fresh_start") parsed.nextBasis = row.nextBasis;
+    if (readinessV2) parsed.readinessV2 = readinessV2;
+    out.push(parsed);
   }
   return out;
 }
 
 export const TUTOR_READINESS_STUB: TutorReadiness[] = readinessFromTutorsPayload({ readiness: TUTOR_READINESS_STUB_MAP });
 
-export async function getTutorReadiness(learnerId: string | null | undefined): Promise<TutorReadiness[]> {
-  if (!learnerId) return [];
+export async function getTutorReadiness(
+  learnerId: string | null | undefined,
+): Promise<{ status: "ok" | "error"; rows: TutorReadiness[] }> {
+  if (!learnerId) return { status: "error", rows: [] };
   let real: TutorReadiness[] = [];
+  let status: "ok" | "error" = "ok";
   try {
     const r = await listLessonShellTutors(learnerId);
-    real = r.status === "success" ? readinessFromTutorsPayload(r.data) : [];
+    if (r.status === "success") real = readinessFromTutorsPayload(r.data);
+    else status = "error";
   } catch {
-    real = [];
+    status = "error";
   }
-  if (real.length > 0) return real;
-  return contractStubsEnabled() ? TUTOR_READINESS_STUB : [];
+  if (real.length > 0 || !contractStubsEnabled()) return { status, rows: real };
+  return { status, rows: TUTOR_READINESS_STUB };
 }
 
 /**

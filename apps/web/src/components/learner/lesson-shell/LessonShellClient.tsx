@@ -27,7 +27,7 @@ import {
   type LearnerPresentationMode,
 } from "@/components/home/contract";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
-import { getTutorReadiness } from "@/lib/api/tutor-readiness";
+import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
@@ -202,8 +202,9 @@ export function LessonShellClient({
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
   React.useEffect(() => {
     let live = true;
-    void getTutorReadiness(learnerId).then((rows) => {
-      if (live) setTutorPreparing(rows.some((r) => r.tutorSlug === tutorSlug && r.readiness === "preparing"));
+    void getTutorReadiness(learnerId).then(({ rows }) => {
+      const row = rows.find((item) => item.tutorSlug === tutorSlug);
+      if (live) setTutorPreparing(!!row?.readinessV2?.preparation && effectiveReadiness(row) === "preparing");
     });
     return () => { live = false; };
   }, [tutorSlug, learnerId]);

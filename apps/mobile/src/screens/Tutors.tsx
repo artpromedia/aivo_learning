@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, Image, ScrollView, StyleSheet } from "react-native";
+import { AppState, View, Text, Pressable, Image, ScrollView, StyleSheet } from "react-native";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { C, FONT, RADIUS, shadow } from "@mobile/theme";
 import { api } from "@mobile/shared";
@@ -16,7 +16,7 @@ import { relativeDay } from "@mobile/presentation";
 import { speak } from "@mobile/speak";
 import { TutorTileBox } from "@mobile/components/TutorTile";
 import { EmptyState } from "@mobile/components/StateKit";
-import { getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
+import { effectiveReadiness, getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
 import { learnerHomePresentation } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 
@@ -82,13 +82,25 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
     () => new Map((levels.status === "success" ? levels.data ?? [] : []).map((l) => [l.tutorSlug, l])),
     [levels.status, levels.data],
   );
-  // FX04 (web parity): BX03 per-tutor readiness; empty = unlabelled cards.
-  const [readinessRows, setReadinessRows] = React.useState<TutorReadiness[]>([]);
+  // Readiness is scoped to this learner and refreshed when the app resumes.
+  const [readinessSnapshot, setReadinessSnapshot] = React.useState<{ learnerId: string; rows: TutorReadiness[] } | null>(null);
   React.useEffect(() => {
     let live = true;
-    void getTutorReadiness(learnerId).then((rows) => live && setReadinessRows(rows));
-    return () => { live = false; };
+    let request = 0;
+    setReadinessSnapshot({ learnerId, rows: [] });
+    const refresh = () => {
+      const current = ++request;
+      void getTutorReadiness(learnerId).then((result) => {
+        if (live && current === request) setReadinessSnapshot({ learnerId, rows: result.status === "ok" ? result.rows : [] });
+      });
+    };
+    refresh();
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") refresh();
+    });
+    return () => { live = false; sub.remove(); };
   }, [learnerId]);
+  const readinessRows = readinessSnapshot?.learnerId === learnerId ? readinessSnapshot.rows : [];
   const readinessByTutor = React.useMemo(() => new Map(readinessRows.map((r) => [r.tutorSlug, r] as const)), [readinessRows]);
   const trd = useTranslations("learner.readiness");
   // Weekly usage limit · real entitlement read, surfaced only when limited.
@@ -389,19 +401,22 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                         ? { text: t("badgeRecent"), fg: C.primaryDeeper, bg: C.primaryWash }
                         : null;
                   const ready = locked ? undefined : readinessByTutor.get(tut.id);
-                  const preparing = ready?.readiness === "preparing";
+                  const readinessState = ready ? effectiveReadiness(ready) : undefined;
+                  const preparation = ready?.readinessV2?.preparation;
                   const readinessLine = !ready
                     ? null
-                    : ready.readiness === "practice_only"
+                    : readinessState === "practice_only"
                       ? trd("practiceOnly")
-                      : ready.readiness === "preparing"
-                        ? trd("preparing")
-                        : ready.readiness === "none"
-                          ? trd("none")
+                      : readinessState === "unavailable" || readinessState === "preparing"
+                        ? preparation
+                          ? trd("preparationStatus", { status: preparation.status })
+                          : trd("notReadyAtLevel")
                           : ready.nextLessonTitle
-                            ? trd("nextLesson", { title: ready.nextLessonTitle })
+                            ? ready.nextBasis === "learner_evidence"
+                              ? trd("nextLesson", { title: ready.nextLessonTitle })
+                              : trd("startsWith", { title: ready.nextLessonTitle })
                             : null;
-                  const verb = locked || ready?.readiness === "none"
+                  const verb = locked || readinessState === "unavailable"
                     ? t("verbSeeWhy")
                     : forYou || recent
                       ? t("verbJumpBack")
@@ -409,8 +424,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                   return (
                     <Pressable
                       key={tut.id}
-                      onPress={preparing ? undefined : () => openPreview(tut.id)}
-                      accessibilityState={preparing ? { disabled: true } : undefined}
+                      onPress={() => openPreview(tut.id)}
                       accessibilityRole="button"
                       accessibilityLabel={
                         locked
@@ -461,7 +475,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                           testID={tutorCardEntitlementTestId(tut)}
                           style={[s.tutorVerb, { color: locked ? C.warmInkSoft : shell?.color ?? C.primary }]}
                         >
-                          {preparing ? "" : <>{verb} <Text accessibilityElementsHidden>→</Text></>}
+                          {verb} <Text accessibilityElementsHidden>→</Text>
                         </Text>
                       </View>
                     </Pressable>

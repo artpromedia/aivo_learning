@@ -66,7 +66,7 @@ import {
 } from "@/components/learner/discovery/InterestControlSheet";
 import { LevelChip } from "@/components/learner/LevelChip";
 import type { TutorLevel } from "@/lib/api";
-import { getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
+import { effectiveReadiness, getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
 import { TopicIntake } from "@/components/learner/TopicIntake";
 
 const tutorAvatarSrc = (id: string) => `/images/tutors/${id}.png`;
@@ -131,13 +131,34 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
   const shellRegistry = useResult(() => listLessonShellTutors(), []);
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
   const levels = useResult(() => api.getLearnerLevels(learnerId), [learnerId]);
-  // FX04: per-tutor readiness (BX03). Empty = unlabelled cards, never "ready" by default.
-  const [readinessRows, setReadinessRows] = React.useState<TutorReadiness[]>([]);
+  // Readiness is learner-scoped and refreshed when the app becomes visible.
+  const [readinessSnapshot, setReadinessSnapshot] = React.useState<{ learnerId: string; rows: TutorReadiness[] } | null>(null);
   React.useEffect(() => {
     let live = true;
-    void getTutorReadiness(learnerId).then((rows) => live && setReadinessRows(rows));
-    return () => { live = false; };
+    let request = 0;
+    setReadinessSnapshot({ learnerId, rows: [] });
+    const refresh = () => {
+      const current = ++request;
+      void getTutorReadiness(learnerId).then(({ rows }) => {
+        if (live && current === request) setReadinessSnapshot({ learnerId, rows });
+      });
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      live = false;
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, [learnerId]);
+  const readinessRows = React.useMemo(
+    () => readinessSnapshot?.learnerId === learnerId ? readinessSnapshot.rows : [],
+    [readinessSnapshot, learnerId],
+  );
   const readinessByTutor = React.useMemo(
     () => new Map(readinessRows.map((r) => [r.tutorSlug, r] as const)),
     [readinessRows],
@@ -825,21 +846,24 @@ export function TutorCard({
   const tr = useTranslations("learner.readiness");
   // FX04: "preparing" never taps through to the no_lesson_for_grade state;
   // "none" stays visible and honest with the existing "See why" verb.
-  const preparing = !locked && readiness?.readiness === "preparing";
-  const none = !locked && readiness?.readiness === "none";
+  const readinessState = readiness ? effectiveReadiness(readiness) : undefined;
+  const preparation = readiness?.readinessV2?.preparation;
+  const notReady = !locked && (readinessState === "unavailable" || readinessState === "preparing");
   const readinessLine = locked || !readiness
     ? null
-    : readiness.readiness === "practice_only"
+    : readinessState === "practice_only"
       ? tr("practiceOnly")
-      : readiness.readiness === "preparing"
-        ? tr("preparing")
-        : readiness.readiness === "none"
-          ? tr("none")
+      : notReady
+        ? preparation
+          ? tr("preparationStatus", { status: preparation.status })
+          : tr("notReadyAtLevel")
           : readiness.nextLessonTitle
-            ? tr("nextLesson", { title: readiness.nextLessonTitle })
+            ? readiness.nextBasis === "learner_evidence"
+              ? tr("nextLesson", { title: readiness.nextLessonTitle })
+              : tr("startsWith", { title: readiness.nextLessonTitle })
             : null;
 
-  const verb = locked || none
+  const verb = locked || readinessState === "unavailable"
     ? t("verbSeeWhy")
     : forYou || recent
       ? t("verbJumpBack")
@@ -847,10 +871,8 @@ export function TutorCard({
 
   return (
     <Link
-      href={preparing ? "#" : `/learner/stages/${tutor.id}`}
-      onClick={preparing ? (e) => e.preventDefault() : undefined}
-      aria-disabled={preparing || undefined}
-      data-readiness={readiness?.readiness}
+      href={`/learner/stages/${tutor.id}`}
+      data-readiness={readinessState}
       data-testid={`tutors-card-${tutor.id}`}
       aria-label={locked ? t("cardLocked", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) }) : t("cardAria", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) })}
       className="flex items-start gap-3 p-3.5 text-left transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)]"
@@ -914,7 +936,7 @@ export function TutorCard({
           className="mt-1 block text-[12.5px] font-extrabold"
           style={{ color: locked ? "var(--learner-warm-ink-soft)" : shell?.color ?? "var(--brand-600)" }}
         >
-          {preparing ? null : <>{verb} <span aria-hidden>→</span></>}
+          <>{verb} <span aria-hidden>→</span></>
         </span>
       </span>
     </Link>

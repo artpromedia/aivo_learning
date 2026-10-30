@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
+import { AppState, View, Text, Pressable, StyleSheet } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadowPurple } from "@mobile/theme";
@@ -9,6 +9,7 @@ import { useApp, useLearnerApiId, useRouteIntent, useSessionUserId } from "@mobi
 import { navIntent } from "@mobile/routeParity";
 import { listAdaptiveDomains } from "@/lib/api/adaptive-learning";
 import { offerEntryCheck } from "@/lib/api/entry-check";
+import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { useData } from "@mobile/useData";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
@@ -33,6 +34,7 @@ import { useLearnerPresentationResolution } from "@mobile/presentationResolution
 export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const { navigate, stageTutor } = useApp();
   const t = useTranslations("learner.stages");
+  const tp = useTranslations("learner.preview");
   const tt = useTranslations("tutors");
   const tc = useTranslations("common");
   const { locale } = useLocale();
@@ -69,6 +71,35 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const tutors = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
+  const [readinessSnapshot, setReadinessSnapshot] = React.useState<{
+    learnerId: string;
+    tutorId: string;
+    status: "ok" | "error";
+    row: Awaited<ReturnType<typeof getTutorReadiness>>["rows"][number] | null;
+  } | null>(null);
+  React.useEffect(() => {
+    let live = true;
+    let request = 0;
+    setReadinessSnapshot({ learnerId, tutorId, status: "error", row: null });
+    const refresh = () => {
+      const current = ++request;
+      void getTutorReadiness(learnerId).then((result) => {
+        if (live && current === request) {
+          setReadinessSnapshot({
+            learnerId,
+            tutorId,
+            status: result.status,
+            row: result.rows.find((item) => item.tutorSlug === tutorId) ?? null,
+          });
+        }
+      });
+    };
+    refresh();
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") refresh();
+    });
+    return () => { live = false; sub.remove(); };
+  }, [learnerId, tutorId]);
 
   // D0: safe profile resolution · a failed or slow read degrades to the
   // cached envelope (cached_safe) and then to safe_unknown, never to the
@@ -84,7 +115,12 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
     navigate("tutors", {
       intent: navIntent({ canonicalPath: "/learner/stages", role: "learner", screen: "tutors", parentDestination: "home" }),
     });
-  const startLesson = () =>
+  const [startPending, setStartPending] = React.useState(false);
+  const startPendingRef = React.useRef(false);
+  const startLesson = () => {
+    if (startPendingRef.current) return;
+    startPendingRef.current = true;
+    setStartPending(true);
     navigate("stage", {
       intent: navIntent({
         canonicalPath: `/learner/stage/${tutorId}`,
@@ -95,6 +131,20 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
       }),
       stageTutor: tutorId,
     });
+  };
+  React.useEffect(() => {
+    startPendingRef.current = false;
+    setStartPending(false);
+  }, [learnerId, tutorId]);
+  const readinessRow = readinessSnapshot?.learnerId === learnerId
+    && readinessSnapshot.tutorId === tutorId && readinessSnapshot.status === "ok"
+    ? readinessSnapshot.row
+    : null;
+  const readinessState = readinessRow ? effectiveReadiness(readinessRow) : undefined;
+  const preparation = readinessRow?.readinessV2?.preparation;
+  const readinessUnavailable = readinessState === "unavailable" || (readinessState === "preparing" && !preparation);
+  const readinessPreparing = readinessState === "preparing" && !!preparation;
+  const startBlocked = readinessUnavailable || readinessPreparing;
 
   // Unknown tutor slug: the web route 404s · the honest native equivalent is
   // the empty recovery with a real way back, never a substituted tutor.
@@ -259,17 +309,42 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
             <EntryCheckOfferCard entryCheck={entryCheck} domain={entryCheckSummary.subjectKey} />
           ) : null}
 
-          <View style={[s.btnRow, { justifyContent: "flex-start" }]}>
-            <Pressable
-              onPress={startLesson}
-              accessibilityRole="button"
-              testID="tutor-preview-start"
-              style={[s.ctaWrap, shadowPurple(8)]}
+          {startBlocked ? (
+            <View
+              testID={readinessUnavailable ? "preview-readiness-unavailable" : "preview-readiness-preparing"}
+              accessibilityRole="summary"
+              style={s.offerCard}
             >
-              <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.ctaGrad, { minHeight: Math.max(56, p.vars.ctaHeight) }]}>
-                <Text style={[s.ctaText, { fontSize: p.vars.ctaFont }]}>{t("startWith", { name: shell.name })}</Text>
-              </LinearGradient>
-            </Pressable>
+              <Text style={s.offerTitle}>
+                {readinessUnavailable ? tp("readinessUnavailableTitle") : tp("readinessPreparingTitle")}
+              </Text>
+              <Text style={s.offerBody}>
+                {readinessUnavailable
+                  ? tp("readinessUnavailableBody")
+                  : tp("preparationStatus", { status: preparation!.status })}
+              </Text>
+              {readinessUnavailable ? (
+                <Pressable onPress={goTutors} accessibilityRole="button" testID="preview-pick-another-tutor" style={s.outlineBtn}>
+                  <Text style={s.outlineBtnText}>{tp("pickAnotherTutor")}</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ) : null}
+
+          <View style={[s.btnRow, { justifyContent: "flex-start" }]}>
+            {!startBlocked ? (
+              <Pressable
+                onPress={startLesson}
+                accessibilityRole="button"
+                disabled={startPending}
+                testID="tutor-preview-start"
+                style={[s.ctaWrap, shadowPurple(8), startPending && { opacity: 0.55 }]}
+              >
+                <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[s.ctaGrad, { minHeight: Math.max(56, p.vars.ctaHeight) }]}>
+                  <Text style={[s.ctaText, { fontSize: p.vars.ctaFont }]}>{t("startWith", { name: shell.name })}</Text>
+                </LinearGradient>
+              </Pressable>
+            ) : null}
             <Pressable
               onPress={() => speak(`${shell.name}. ${shell.promise} ${shell.purpose}`)}
               accessibilityRole="button"

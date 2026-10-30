@@ -139,6 +139,13 @@ vi.mock("@/lib/api/learner-interests", async (importOriginal) => {
   };
 });
 
+const readinessApi = vi.hoisted(() => ({ get: vi.fn() }));
+vi.mock("@/lib/api/tutor-readiness", () => ({
+  getTutorReadiness: (id: string) => readinessApi.get(id),
+  effectiveReadiness: (row: { readiness?: string; readinessV2?: { state: string } }) =>
+    row.readinessV2?.state ?? (row.readiness === "ready" || row.readiness === "practice_only" ? row.readiness : "unavailable"),
+}));
+
 const { StagesClient } = await import("./StagesClient");
 
 /* ------------------------------------------------------------------ */
@@ -212,12 +219,12 @@ const STOPPED: LearnerInterestsPayload = {
 let root: Root | null = null;
 let host: HTMLElement;
 
-async function mount(): Promise<HTMLElement> {
+async function mount(learnerId = "learner-1"): Promise<HTMLElement> {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => {
-    root!.render(<StagesClient learnerId="learner-1" />);
+    root!.render(<React.StrictMode><StagesClient learnerId={learnerId} /></React.StrictMode>);
   });
   return host;
 }
@@ -245,6 +252,7 @@ beforeEach(() => {
   getLearnerInterests.mockReset();
   actOnLearnerInterest.mockReset();
   trackLearnerEvent.mockReset();
+  readinessApi.get.mockReset().mockResolvedValue({ status: "ok", rows: [] });
 
   getLearner.mockResolvedValue({ status: "success", data: learner(1) });
   listTutorsForLearner.mockResolvedValue({
@@ -256,6 +264,53 @@ beforeEach(() => {
     data: [readyRun("r1", "nova", "Equal shares"), readyRun("r2", "sage", "Main idea")],
   });
   getLearnerInterests.mockResolvedValue({ status: "success", data: interests() });
+});
+
+describe("readiness cards stay reachable and learner-scoped", () => {
+  it("keeps an unavailable card linked to its tutor preview with an honest label", async () => {
+    listTutorsForLearner.mockResolvedValue({
+      status: "success",
+      data: [tutor("pixel"), tutor("nova"), tutor("sage")],
+    });
+    readinessApi.get.mockResolvedValue({
+      status: "ok",
+      rows: [{ tutorSlug: "pixel", readiness: "preparing" }],
+    });
+    await mount();
+    const card = q("tutors-card-pixel") as HTMLAnchorElement;
+    expect(card.tagName).toBe("A");
+    expect(card.getAttribute("href")).toBe("/learner/stages/pixel");
+    expect(card.getAttribute("aria-disabled")).toBeNull();
+    expect(card.textContent).toContain("Not ready at your level yet");
+  });
+
+  it("clears the prior learner's rows and ignores an older response", async () => {
+    listTutorsForLearner.mockResolvedValue({
+      status: "success",
+      data: [tutor("pixel"), tutor("nova"), tutor("sage")],
+    });
+    let resolveOld!: (value: { status: "ok"; rows: { tutorSlug: string; readiness: string }[] }) => void;
+    let resolveNew!: (value: { status: "ok"; rows: { tutorSlug: string; readiness: string; nextLessonTitle: string; nextBasis: string }[] }) => void;
+    readinessApi.get.mockImplementation((id: string) => new Promise((resolve) => {
+      if (id === "learner-1") resolveOld = resolve;
+      else resolveNew = resolve;
+    }));
+    await mount("learner-1");
+    await act(async () => {
+      root!.render(<React.StrictMode><StagesClient learnerId="learner-2" /></React.StrictMode>);
+    });
+    expect(q("tutors-card-pixel")?.textContent).not.toContain("Not ready at your level yet");
+    await act(async () => resolveNew({
+      status: "ok",
+      rows: [{ tutorSlug: "nova", readiness: "ready", nextLessonTitle: "Patterns", nextBasis: "fresh_start" }],
+    }));
+    await act(async () => resolveOld({
+      status: "ok",
+      rows: [{ tutorSlug: "pixel", readiness: "none" }],
+    }));
+    expect(q("tutors-card-nova")?.textContent).toContain("Starts with Patterns");
+    expect(q("tutors-card-pixel")?.textContent).not.toContain("Not ready at your level yet");
+  });
 });
 
 afterEach(() => {

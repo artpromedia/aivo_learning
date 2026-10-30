@@ -1654,7 +1654,10 @@
       "practiceOnly": "Heute üben",
       "preparing": "Eine Lektion für dein Niveau wird vorbereitet",
       "none": "Hier gibt es noch keine Lektion",
-      "nextLesson": "Als Nächstes: {title}"
+      "nextLesson": "Als Nächstes: {title}",
+      "notReadyAtLevel": "Für dein Niveau noch nicht verfügbar",
+      "startsWith": "Beginnt mit {title}",
+      "preparationStatus": "Vorbereitungsstatus: {status}"
     },
     "topicIntake": {
       "title": "Was möchtest du lernen?",
@@ -3615,6 +3618,10 @@
     "preview": {
       "samplesTitle": "Drei Dinge, die wir machen könnten",
       "honesty": "Vorschauen sind frei zum Erkunden, nichts zählt auf deine Zeit.",
+      "readinessUnavailableTitle": "Noch keine Lektion für dein Niveau",
+      "readinessUnavailableBody": "Dieser Tutor hat keine Lektion für dein Niveau. Wähle einen anderen Tutor, um weiterzulernen.",
+      "readinessPreparingTitle": "Eine Lektion für dein Niveau wird vorbereitet",
+      "pickAnotherTutor": "Anderen Tutor auswählen",
       "samples": {
         "math_workspace": {
           "a": "Sprünge auf dem Zahlenstrahl",
