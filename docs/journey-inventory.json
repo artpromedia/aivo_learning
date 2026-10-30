@@ -2,13 +2,13 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 364,
+    "routes": 365,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
       "district_admin": 40,
       "internal": 1,
-      "learner": 29,
+      "learner": 30,
       "org_admin": 9,
       "parent": 80,
       "public": 92,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 364,
+        "routes": 365,
         "apis": 278,
         "controls": 719
       },
@@ -39,15 +39,15 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 106,
-        "registered": 106,
+        "screens": 107,
+        "registered": 107,
         "controls": 321
       }
     },
     "repo": {
-      "routes": 459,
+      "routes": 460,
       "apis": 303,
-      "screens": 106,
+      "screens": 107,
       "controls": 1780
     }
   },
@@ -2713,6 +2713,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/learner/lessons/[sessionId]",
+      "file": "apps/web/src/app/learner/(app)/lessons/[sessionId]/page.tsx",
+      "persona": "learner",
+      "controls": []
     },
     {
       "route": "/learner/path/[tutorId]",
@@ -15101,6 +15107,12 @@
       {
         "screen": "LearnerProjects",
         "file": "apps/mobile/src/screens/LearnerProjects.tsx",
+        "registered": true,
+        "controls": []
+      },
+      {
+        "screen": "LearnerSessionReview",
+        "file": "apps/mobile/src/screens/LearnerSessionReview.tsx",
         "registered": true,
         "controls": []
       },

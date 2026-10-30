@@ -2669,6 +2669,7 @@
       "completeHomeworkTie": "숙제와의 연결",
       "completeBack": "내 세계로 돌아가기",
       "completeShow": "어른에게 보여 주기 📋",
+      "completeSeeLesson": "이 수업 보기",
       "completeSaving": "레슨을 저장하고 있어요…",
       "completeChecked": "✓ Aivo가 확인했어요",
       "completeIndependent": "{total}문제 중 {solo}문제를 혼자 힘으로 풀었어요",
@@ -21338,6 +21339,9 @@
         "explainerUnavailable": "미리보기를 이용할 수 없었어요",
         "explainerNote": "미리보기는 선택 사항이며 절대 채점되지 않아요",
         "explainerSkipNote": "건너뛰어도 괜찮아요 — 바로 시작하는 걸 좋아하는 학습자도 있어요",
+        "notYoursTitle": "이 수업은 회원님의 것이 아니에요",
+        "notYoursBody": "회원님의 수업만 확인할 수 있어요.",
+        "notFoundLessonTitle": "이 수업을 찾을 수 없어요",
         "notFoundTitle": "이 세션을 찾을 수 없습니다",
         "notFoundBody": "삭제되었거나 링크가 오래되었을 수 있습니다."
       },

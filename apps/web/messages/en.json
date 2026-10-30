@@ -6090,6 +6090,7 @@
       "completeHomeworkTie": "Homework connection",
       "completeBack": "Back to my world",
       "completeShow": "Show my grown-up 📋",
+      "completeSeeLesson": "See this lesson",
       "completeSaving": "Saving your lesson…",
       "completeChecked": "✓ Checked by Aivo",
       "completeIndependent": "{solo} of {total} answered on your own",
@@ -22285,6 +22286,9 @@
         "explainerUnavailable": "Preview wasn't available",
         "explainerNote": "Previews are optional and never graded",
         "explainerSkipNote": "Skipping is a fine choice — some learners prefer to jump in",
+        "notYoursTitle": "This lesson isn't yours",
+        "notYoursBody": "You can only review your own lessons.",
+        "notFoundLessonTitle": "We couldn't find that lesson",
         "notFoundTitle": "We couldn't find this session",
         "notFoundBody": "It may have been removed, or the link is out of date."
       },

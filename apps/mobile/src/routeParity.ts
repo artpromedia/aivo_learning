@@ -73,6 +73,9 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // web /learner/review/[checkId]). The check-SPECIFIC screen consumes the
     // checkId — a review link never lands on the generic Today plan.
     "review/[checkId]": { mobileScreen: "review", component: "ReviewCheck" },
+    // D05 learner session review: the screen consumes this durable session id
+    // and renders only the learner-safe portion of its summary.
+    "lessons/[sessionId]": { mobileScreen: "learner-session-review", component: "LearnerSessionReview" },
     // D01 bounded entry check (web /learner/entry-check/[sessionId]) — the
     // session-SPECIFIC runner consumes the sessionId; the server owns every
     // status transition, the screen only renders ✓/– progress.

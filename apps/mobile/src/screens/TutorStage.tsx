@@ -859,7 +859,23 @@ export function TutorStage() {
       </View>
     );
   } else if (session.status === "complete" && session.summary) {
-    body = <CompleteCard summary={session.summary} rewards={session.rewards} onDone={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }} />;
+    body = (
+      <CompleteCard
+        summary={session.summary}
+        rewards={session.rewards}
+        sessionId={session.sessionId}
+        onReview={session.sessionId ? () => navigate("learner-session-review", {
+          intent: navIntent({
+            canonicalPath: `/learner/lessons/${encodeURIComponent(session.sessionId!)}`,
+            role: "learner",
+            screen: "learner-session-review",
+            params: { sessionId: session.sessionId! },
+            parentDestination: "tutors",
+          }),
+        }) : undefined}
+        onDone={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }}
+      />
+    );
   } else if (session.onBreak) {
     body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} returnPoint={returnPoint} breakSync={session.breakSync} />;
   } else if (session.step && session.lesson && session.tutor) {

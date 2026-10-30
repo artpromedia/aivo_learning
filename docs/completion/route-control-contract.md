@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 364 | 278 | 719 |
+| apps/web | 365 | 278 | 719 |
 | apps/platform-admin | 80 | 15 | 670 |
 | apps/help-center | 15 | 10 | 70 |
-| apps/mobile | 106 (106 registered) | — | 321 |
-| **Repo** | **459 + 106 screens** | **303** | **1780** |
+| apps/mobile | 107 (107 registered) | — | 321 |
+| **Repo** | **460 + 107 screens** | **303** | **1780** |
 
 ## apps/web
 
@@ -172,6 +172,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/learner/exit` | learner | — |
 | `/learner/homework` | learner | getLearner (service → services/family-svc)<br>listHomework (service → services/tutor-svc)<br>requestParentUpgrade (service → services/billing-svc)<br>uploadHomework (service → services/tutor-svc) |
 | `/learner/homework/[assignmentId]` | learner | completeHomeworkSession (service → services/tutor-svc)<br>getLearner (service → services/family-svc)<br>listHomeworkItemProgress (next-local → web-bff)<br>sendHomeworkItemEvent (next-local → web-bff)<br>sendHomeworkMessage (service → services/tutor-svc)<br>startHomeworkSession (service → services/tutor-svc) |
+| `/learner/lessons/[sessionId]` | learner | — |
 | `/learner/path/[tutorId]` | learner | getLearnerLevels (service → services/engagement-svc) |
 | `/learner/pin` | learner | — |
 | `/learner/portfolio` | learner | — |
@@ -566,6 +567,7 @@ this contract — drift means an unreviewed surface shipped.
 | LearnerPortfolio | yes | — |
 | LearnerProjectWorkspace | yes | — |
 | LearnerProjects | yes | — |
+| LearnerSessionReview | yes | — |
 | LearnerSetup | yes | — |
 | LearnerSurfaces | yes | autosaveScratchPad (service → services/learning-svc)<br>captureSurface (service → services/learning-svc)<br>createScratchPadSession (service → services/learning-svc)<br>getLearnerSurfaces (service → services/learning-svc)<br>submitScratchPad (service → services/learning-svc) |
 | LearnerVoice | yes | — |

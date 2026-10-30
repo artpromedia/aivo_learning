@@ -6,8 +6,9 @@ import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { DataState } from "@mobile/components/StateKit";
+import { DataState, Skeleton } from "@mobile/components/StateKit";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
+import { navIntent } from "@mobile/routeParity";
 
 /**
  * Per-session lesson review for a guardian — web
@@ -28,9 +29,10 @@ import { RecoveryCard } from "@mobile/components/RecoveryCard";
  * and the payload carries no provider/model identity for this screen to leak.
  */
 
-const NOT_FOUND_CODES = new Set(["NOT_FOUND", "SVC_404"]);
+export const NOT_FOUND_CODES = new Set(["NOT_FOUND", "SVC_404"]);
+export const FORBIDDEN_CODES = new Set(["FORBIDDEN", "SVC_403"]);
 
-interface SummaryRow {
+export interface SummaryRow {
   sessionId: string;
   summary: SessionSummary;
   createdAt: string;
@@ -54,6 +56,10 @@ function explainerOutcomeKey(outcome: SessionSummary["explainerOutcome"]): strin
 }
 
 export function SessionReview({ tablet }: { tablet?: boolean }) {
+  return <ParentSessionReview tablet={tablet} />;
+}
+
+function ParentSessionReview({ tablet }: { tablet?: boolean }) {
   const { navigate, goBack, canGoBack } = useApp();
   const intent = useRouteIntent("session-review");
   const t = useTranslations("mobile.pages.sessionReview");
@@ -282,7 +288,7 @@ function isIsoDateTime(value: string): boolean {
     Number.isFinite(Date.parse(value));
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+export function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View style={s.stat}>
       <Text style={s.statValue}>{value}</Text>
@@ -291,7 +297,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-const s = StyleSheet.create({
+export const s = StyleSheet.create({
   backRow: {
     alignSelf: "flex-start",
     justifyContent: "center",

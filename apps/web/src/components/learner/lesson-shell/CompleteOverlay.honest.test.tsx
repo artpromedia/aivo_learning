@@ -91,7 +91,7 @@ function render(ui: React.ReactElement) {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
-  act(() => root!.render(ui));
+  act(() => root!.render(<React.StrictMode>{ui}</React.StrictMode>));
 }
 
 afterEach(() => {
@@ -150,6 +150,18 @@ describe("CompleteOverlay — scored vs unscored honesty", () => {
   it("shows the review-later line only for completed sessions", () => {
     render(<CompleteOverlay summary={{ ...baseSummary, completed: false }} tutor={tutor} quietCelebration />);
     expect(host!.querySelector('[data-testid="complete-review-later"]')).toBeNull();
+  });
+
+  it("links to the named session review when its durable session id is known", () => {
+    render(<CompleteOverlay summary={baseSummary} tutor={tutor} quietCelebration sessionId="session 42" />);
+    expect(host!.querySelector<HTMLAnchorElement>('[data-testid="lesson-complete-next"]')?.getAttribute("href"))
+      .toBe("/learner/lessons/session%2042");
+  });
+
+  it("hides the review action when there is no durable session id", () => {
+    render(<CompleteOverlay summary={baseSummary} tutor={tutor} quietCelebration />);
+    expect(host!.querySelector('[data-testid="lesson-complete-next"]')).toBeNull();
+    expect(host!.querySelector('[data-testid="lesson-complete-done"]')).not.toBeNull();
   });
 
   it("scored === true with the split renders the checked card and no unscored card", () => {

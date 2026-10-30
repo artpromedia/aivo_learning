@@ -2669,6 +2669,7 @@
       "completeHomeworkTie": "الصلة بالواجب",
       "completeBack": "العودة إلى عالمي",
       "completeShow": "أرِ الشخص البالغ 📋",
+      "completeSeeLesson": "عرض هذا الدرس",
       "completeSaving": "نحفظ درسك…",
       "completeChecked": "✓ تحقّقت منه Aivo",
       "completeIndependent": "أجبت عن {solo} من {total} بمفردك",
@@ -21338,6 +21339,9 @@
         "explainerUnavailable": "لم تكن المعاينة متاحة",
         "explainerNote": "المعاينات اختيارية ولا تُقيَّم أبدًا",
         "explainerSkipNote": "التخطي خيار جيد — بعض المتعلمين يفضلون البدء مباشرة",
+        "notYoursTitle": "هذا الدرس ليس لك",
+        "notYoursBody": "يمكنك مراجعة دروسك أنت فقط.",
+        "notFoundLessonTitle": "لم نعثر على هذا الدرس",
         "notFoundTitle": "تعذر العثور على هذه الجلسة",
         "notFoundBody": "ربما أُزيلت، أو أن الرابط قديم."
       },

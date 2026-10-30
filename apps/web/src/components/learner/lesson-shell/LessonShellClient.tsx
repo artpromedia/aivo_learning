@@ -771,6 +771,7 @@ export function LessonShellClient({
           syncState={view.syncState}
           rewards={view.rewards}
           probeLearnerId={(view.lessonGoal as { kind?: string } | null)?.kind === "probe" ? learnerId : null}
+          sessionId={view.sessionId}
         />
       </ShellStateRoot>
     );

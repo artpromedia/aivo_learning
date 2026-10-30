@@ -1637,7 +1637,19 @@ export function BreakOverlayCard({ onResume, onExit, returnPoint, breakSync }: {
 
 /** Completion, rendered ONLY after the server confirmed the completion write
  *  (useLessonSession status "complete" carries the durable SessionSummary). */
-export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSummary; rewards?: LessonRewards | null; onDone: () => void }) {
+export function CompleteCard({
+  summary,
+  rewards,
+  onDone,
+  sessionId,
+  onReview,
+}: {
+  summary: SessionSummary;
+  rewards?: LessonRewards | null;
+  onDone: () => void;
+  sessionId?: string | null;
+  onReview?: () => void;
+}) {
   const t = useTranslations("learner.lesson");
   const tp = useTranslations("learner.progress");
   const td03 = useTranslations("redteamD03");
@@ -1671,6 +1683,12 @@ export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSum
       {supportedOnly ? (
         <Text testID="complete-supported-practice" style={s.completeFootnote}>{td03("complete.supportedPractice")}</Text>
       ) : null}
+      {summary.scored === false ? (
+        <View testID="complete-unscored" style={s.completeEvidence}>
+          <Text style={s.completeChecked}>{t("completeUnscoredChip")}</Text>
+          <Text style={s.completeEvidenceText}>{t("completeUnscoredBody")}</Text>
+        </View>
+       ) : null}
       <Text style={s.completeSectionLabel}>{td03("complete.rewardsHeading")}</Text>
       <Text style={s.completeFootnote}>{td03("complete.rewardsNote")}</Text>
       {rewards ? (
@@ -1710,6 +1728,13 @@ export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSum
           <PrimaryCtaLabel label={t("completeBack")} />
         </Pressable>
       </ScanTarget>
+      {sessionId && onReview ? (
+        <ScanTarget onActivate={onReview} label={t("completeSeeLesson")} radius={RADIUS.md}>
+          <Pressable onPress={onReview} accessibilityRole="button" testID="lesson-complete-next" style={s.ghostBtn}>
+            <Text style={s.ghostBtnText}>{t("completeSeeLesson")}</Text>
+          </Pressable>
+        </ScanTarget>
+      ) : null}
     </View>
   );
 }

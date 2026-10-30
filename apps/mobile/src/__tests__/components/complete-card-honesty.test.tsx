@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import type { SessionSummary } from "@aivo/lesson-shell";
 import { CompleteCard } from "@mobile/components/lessonShell";
 
@@ -39,6 +39,9 @@ describe("CompleteCard progress honesty", () => {
     expect(screen.queryByRole("progressbar")).toBeNull();
     expect(screen.queryByText("✓ Checked by Aivo")).toBeNull();
     expect(screen.queryByTestId("complete-independent")).toBeNull();
+    expect(screen.getByTestId("complete-unscored")).toBeTruthy();
+    expect(screen.getByText("◌ Not scored")).toBeTruthy();
+    expect(screen.getByText("This activity isn't scored, so it doesn't change what you practice next.")).toBeTruthy();
     expect(screen.getByText("We'll check back later to see if it stuck.")).toBeTruthy();
   });
 
@@ -59,5 +62,16 @@ describe("CompleteCard progress honesty", () => {
   it("omits the review-later line for a session not marked completed", () => {
     render(<CompleteCard summary={{ ...summary, completed: false }} onDone={jest.fn()} />);
     expect(screen.queryByText("We'll check back later to see if it stuck.")).toBeNull();
+  });
+
+  it("offers the session review only when a durable session id is available", () => {
+    const onReview = jest.fn();
+    const withoutId = render(<CompleteCard summary={summary} onDone={jest.fn()} />);
+    expect(screen.queryByTestId("lesson-complete-next")).toBeNull();
+    withoutId.unmount();
+
+    render(<CompleteCard summary={summary} sessionId="s-42" onReview={onReview} onDone={jest.fn()} />);
+    fireEvent.press(screen.getByTestId("lesson-complete-next"));
+    expect(onReview).toHaveBeenCalledTimes(1);
   });
 });

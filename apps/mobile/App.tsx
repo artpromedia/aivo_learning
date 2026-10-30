@@ -144,6 +144,7 @@ import { LearnerSurfaces } from "@mobile/screens/LearnerSurfaces";
 import { ParentSessions } from "@mobile/screens/ParentSessions";
 import { CorrectionNotice } from "@mobile/screens/CorrectionNotice";
 import { SessionReview } from "@mobile/screens/SessionReview";
+import { LearnerSessionReview } from "@mobile/screens/LearnerSessionReview";
 import { ParentNotifications } from "@mobile/screens/ParentNotifications";
 import { Resources } from "@mobile/screens/Resources";
 import { ResourceDetail } from "@mobile/screens/ResourceDetail";
@@ -292,6 +293,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     // Keep-It-Fresh delayed retrieval (LEARNER-RETENTION-03) — consumes the
     // checkId from the RouteIntent, same convention as classwork-item.
     case "review": body = <ReviewCheck />; break;
+    case "learner-session-review": body = <LearnerSessionReview tablet={tablet} />; break;
     // D01 bounded entry check (design handoff §15/§16) — consumes the
     // sessionId from the RouteIntent, same convention as review.
     case "entry-check": body = <EntryCheck />; break;

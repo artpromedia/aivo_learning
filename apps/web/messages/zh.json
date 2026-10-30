@@ -2669,6 +2669,7 @@
       "completeHomeworkTie": "和作业的联系",
       "completeBack": "回到我的世界",
       "completeShow": "给我的大人看 📋",
+      "completeSeeLesson": "查看这节课",
       "completeSaving": "正在保存你的课程……",
       "completeChecked": "✓ Aivo 检查过啦",
       "completeIndependent": "{total} 道题里有 {solo} 道是你自己答对的",
@@ -21338,6 +21339,9 @@
         "explainerUnavailable": "预览当时不可用",
         "explainerNote": "预览是可选的，绝不计分",
         "explainerSkipNote": "跳过也很好 — 有些学习者更喜欢直接开始",
+        "notYoursTitle": "这节课不属于你",
+        "notYoursBody": "你只能查看自己的课程。",
+        "notFoundLessonTitle": "找不到这节课",
         "notFoundTitle": "找不到这节课",
         "notFoundBody": "它可能已被移除，或链接已过期。"
       },

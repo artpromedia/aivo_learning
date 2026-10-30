@@ -41,6 +41,7 @@ export function CompleteOverlay({
   syncState,
   rewards,
   probeLearnerId,
+  sessionId,
 }: {
   summary: SessionSummary;
   tutor: TutorShellIdentity;
@@ -71,6 +72,7 @@ export function CompleteOverlay({
    * from BX04 /levels instead of guessing.
    */
   probeLearnerId?: string | null;
+  sessionId?: string | null;
 }) {
   const t = useTranslations("learner.lesson");
   const tr = useTranslations("learner.recognition");
@@ -277,9 +279,16 @@ export function CompleteOverlay({
           <Button variant="primary" href="/learner/stages" fullWidth data-testid="lesson-complete-done">
             {t("completeBack")}
           </Button>
-          <Button variant="secondary" href="/learner/stages?summary=1" fullWidth data-testid="lesson-complete-next">
-            {t("completeShow")}
-          </Button>
+          {sessionId ? (
+            <Button
+              variant="secondary"
+              href={`/learner/lessons/${encodeURIComponent(sessionId)}`}
+              fullWidth
+              data-testid="lesson-complete-next"
+            >
+              {t("completeSeeLesson")}
+            </Button>
+          ) : null}
         </div>
       </div>
     </div>

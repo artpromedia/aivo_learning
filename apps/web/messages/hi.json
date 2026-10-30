@@ -2669,6 +2669,7 @@
       "completeHomeworkTie": "होमवर्क से जुड़ाव",
       "completeBack": "मेरी दुनिया में वापस",
       "completeShow": "अपने बड़े को दिखाओ 📋",
+      "completeSeeLesson": "यह पाठ देखें",
       "completeSaving": "तुम्हारा पाठ सहेजा जा रहा है…",
       "completeChecked": "✓ Aivo ने जाँचा",
       "completeIndependent": "{total} में से {solo} तुमने खुद हल किए",
@@ -21338,6 +21339,9 @@
         "explainerUnavailable": "झलक उपलब्ध नहीं थी",
         "explainerNote": "झलकें वैकल्पिक हैं और इन पर कभी अंक नहीं मिलते",
         "explainerSkipNote": "छोड़ना भी ठीक है — कुछ शिक्षार्थी सीधे शुरू करना पसंद करते हैं",
+        "notYoursTitle": "यह पाठ आपका नहीं है",
+        "notYoursBody": "आप केवल अपने पाठ देख सकते हैं।",
+        "notFoundLessonTitle": "हमें यह पाठ नहीं मिला",
         "notFoundTitle": "हमें यह सत्र नहीं मिला",
         "notFoundBody": "हो सकता है इसे हटा दिया गया हो, या लिंक पुराना हो।"
       },

@@ -455,8 +455,8 @@ const END_OF_CONTENT: Array<{ id: string; why: string; source: [string, RegExp] 
   },
   {
     id: "lesson-complete-done",
-    why: "the completion card's bottom-most control",
-    source: ["src/components/lessonShell.tsx", /testID="lesson-complete-done"[\s\S]{0,200}<\/ScanTarget>\s*<\/View>/],
+    why: "the completion card's bottom controls, including the optional review action",
+    source: ["src/components/lessonShell.tsx", /testID="lesson-complete-done"[\s\S]{0,200}<\/ScanTarget>[\s\S]{0,400}testID="lesson-complete-next"[\s\S]{0,250}<\/ScanTarget>[\s\S]{0,50}<\/View>/],
   },
   ...SUPPORTED_LOCALES.map((tag) => ({
     id: `language-option-${tag}`,

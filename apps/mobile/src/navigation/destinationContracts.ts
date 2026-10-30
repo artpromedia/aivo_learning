@@ -397,6 +397,14 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useApp("],
   },
   {
+    component: "LearnerSessionReview",
+    consumes: ["sessionId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.sessionId", "getLessonShellSummary(sessionId)"],
+  },
+  {
     // Per-session lesson review (Design: AIVO Parent Educator Review spec §1).
     // sessionId IS the read; learnerId is verified against the summary's own
     // learnerId, so a link addressed to one child cannot paint another's.
