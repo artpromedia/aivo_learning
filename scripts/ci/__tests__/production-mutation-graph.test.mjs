@@ -1831,3 +1831,22 @@ describe("candidate-evidence policy names real jobs of the trusted workflows", (
     for (const leg of ["db-certification-family", "db-certification-iep", "db-certification"]) assert.ok(covered(".github/workflows/ci.yml", leg), `P07 ${leg}`);
   });
 });
+
+test("the required unit gate demands all four full-web shards before the remaining workspace suites", () => {
+  const jobs = loadWorkflow(".github/workflows/ci.yml").jobs;
+  const web = jobs["verify-web-test"];
+  const unit = jobs["verify-test"];
+  assert.deepEqual(web.strategy.matrix.shard, [1, 2, 3, 4]);
+  assert.equal(web.strategy["fail-fast"], false);
+  assert.equal(web.if, undefined);
+  assert.equal(web["continue-on-error"], undefined);
+  assert.ok(web.steps.every((step) => !step["continue-on-error"]));
+  assert.ok(runText(web).includes("pnpm turbo test --filter=@aivo/web --log-order=stream -- --shard=${{ matrix.shard }}/4"));
+  assert.equal(unit.needs, "verify-web-test");
+  assert.equal(unit.if, undefined);
+  assert.equal(unit["continue-on-error"], undefined);
+  assert.ok(runText(unit).includes("pnpm turbo test --filter='!@aivo/web'"));
+  assert.ok(runText(unit).includes("pnpm coverage:gate"));
+  assert.ok(runText(unit).includes("pnpm --filter @aivo/web i18n:check"));
+  assert.ok(jobs.verify.needs.includes("verify-test"));
+});
