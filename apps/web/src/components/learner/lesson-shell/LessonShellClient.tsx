@@ -61,9 +61,10 @@ import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
 import { StepActivity } from "./StepActivity";
 import { StepVisualView } from "./StepVisualView";
-import { ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
+import { compatibleRepresentationMethods, ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { SupportTray } from "./SupportTray";
+import { RepresentationControls } from "./RepresentationControls";
 import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";
 import { ClassroomLearnerBanner } from "@/components/learning-experience/ClassroomExperience";
 import { TalkBar } from "./TalkBar";
@@ -898,7 +899,7 @@ export function LessonShellClient({
     ((step.kind === "mcq" || step.kind === "guided" || step.kind === "exit") && !!step.choices?.length) ||
     ((step.kind === "order" || step.kind === "pads") && !!step.items?.length);
 
-  const visualBlock = step.visual ? (
+  const visualBlock = step.visual && (!view.representations?.applied || view.representations.applied.delivery.media.visual.kind === "image") ? (
     <div className="mt-4">
       <StepVisualView
         visual={step.visual}
@@ -958,6 +959,7 @@ export function LessonShellClient({
             learnerId={learnerId}
             enabled={whyLessonPanel}
             objectiveRole={goalObjectiveRole(view.lessonGoal)}
+            representations={view.representations}
           />
         )}
         {step.isCheck && step.noHintPenalty && (
@@ -1031,6 +1033,7 @@ export function LessonShellClient({
         </div>
       )}
       {!visualsLead && visualBlock}
+      <RepresentationControls state={view.representations ?? { status: "idle", offers: null }} onRequest={(kind) => void view.requestRepresentation(kind)} onRetry={() => void view.retryRepresentation()} tutor={tutor} revealClues={revealClues} largeText={largeText} onSpeak={(text) => view.readAloud(text)} dyslexiaDefault={!!a11yProfile?.dyslexiaFriendlyFont} />
 
       <div className="mt-5">
         <RequiredSupportsStrip
@@ -1395,6 +1398,7 @@ export function LessonShellClient({
         open={methodOpen}
         onClose={() => setMethodOpen(false)}
         current={view.responseMethod}
+        compatibleMethods={compatibleRepresentationMethods(view.representations)}
         adultRequired={adultRequiredMethods}
         notSaved={!view.responseMethodSaved}
         onChoose={(method) => void view.setResponseMethod(method)}

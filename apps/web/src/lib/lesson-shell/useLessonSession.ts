@@ -19,6 +19,8 @@ type SupportKey = SupportDeliveryReport["supportKey"];
 type SupportUnavailableCause = NonNullable<SupportDeliveryReport["cause"]>;
 import { reconcileLessonSupports, reportSupportDelivery } from "@/lib/api/profile-visibility";
 import { detectClientCapabilities } from "./clientCapabilities";
+import { replaceCurrentStep, useRepresentations, type RepresentationScope, type RepresentationState } from "./representations";
+import type { RepresentationKind } from "@/lib/api/lesson-representations";
 import {
   type LessonGoal,
   AGENT_ACTION_STATUS_KEYS,
@@ -233,6 +235,7 @@ export function reconcileNotice(res: Result<SupportReconcileResponse>): Supports
 }
 
 export interface LessonSessionView {
+  representations: RepresentationState;
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
   stateContext: Record<string, string | number | null> | null;
@@ -465,6 +468,9 @@ export function clientTimingForStep(
 }
 
 export interface LessonSessionActions {
+  requestRepresentation: (kind: RepresentationKind) => Promise<void>;
+  retryRepresentation: () => Promise<void>;
+  dismissRepresentation: () => void;
   start: (opts?: { resumeSessionId?: string; startFresh?: boolean }) => void;
   answer: (
     response: Record<string, unknown>,
@@ -1690,6 +1696,23 @@ export function useLessonSession(options: {
   );
 
   const step = lesson?.steps[stepIndex] ?? null;
+  const applyRepresentation = React.useCallback((replacement: Step, version: number, scope: RepresentationScope) => {
+    const current = lessonRef.current;
+    const currentStep = current?.steps[scope.stepIndex];
+    if (!current || stepIndexRef.current !== scope.stepIndex || currentStep?.id !== scope.step.id || (currentStep.objectiveRole ?? null) !== (scope.step.objectiveRole ?? null)) return false;
+    const updated = replaceCurrentStep(current, scope.stepIndex, replacement);
+    lessonRef.current = updated;
+    setLesson(updated);
+    setPlanVersion(version);
+    return true;
+  }, []);
+  const representationActions = useRepresentations(
+    sessionId && step && planVersion !== null
+      ? { learnerId, sessionId, step, stepIndex, planVersion, contentVersion }
+      : null,
+    applyRepresentation,
+    eid,
+  );
   const supportStepIdRef = React.useRef<string | null>(step?.id ?? null);
   supportStepIdRef.current = step?.id ?? null;
   React.useEffect(() => {
@@ -3015,6 +3038,7 @@ export function useLessonSession(options: {
   );
 
   return {
+    ...representationActions,
     status,
     systemState,
     stateContext,
