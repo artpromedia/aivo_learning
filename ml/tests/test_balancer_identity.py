@@ -453,7 +453,12 @@ def test_admin_drain_and_resume_contract(pair, balancer_for):
     assert tk.http(bal.url + "/admin/upstreams/zzz/drain", "POST", {}, headers=admin)[0] == 404
     assert tk.http(bal.url + "/admin/upstreams/a/pause", "POST", {}, headers=admin)[0] == 404
     code, out = tk.http(bal.url + "/admin/upstreams/a/drain", "POST", {}, headers=admin)
-    assert code == 200 and out == {"upstream": "a", "admission": "withdrawn", "inflight": 0}
+    assert code == 200 and out == {
+        "upstream": "a",
+        "admission": "withdrawn",
+        "inflight": 0,
+        "phase": "drained",
+    }
     _code, dto = bal.healthz()
     assert (
         dto["upstreams"]["a"]["eligibility"] == "withdrawn"
@@ -464,7 +469,12 @@ def test_admin_drain_and_resume_contract(pair, balancer_for):
         assert bal.invoke()[0] == 200
     assert pair["a"].hits == [] and len(pair["b"].hits) == 4
     code, out = tk.http(bal.url + "/admin/upstreams/a/resume", "POST", {}, headers=admin)
-    assert code == 200 and out == {"upstream": "a", "admission": "open", "inflight": 0}
+    assert code == 200 and out == {
+        "upstream": "a",
+        "admission": "open",
+        "inflight": 0,
+        "phase": "ready",
+    }
     assert bal.healthz()[1]["upstreams"]["a"]["eligibility"] == "eligible"
 
 

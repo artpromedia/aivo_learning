@@ -1,0 +1,43 @@
+{
+  "kind": "aivo.capacity-cost-worksheet-input/1",
+  "note": "EXAMPLE input, every quote marked estimated: no rate here is a current account quote. Replace with verified quotes (observedAtUtc + account read) before any activation decision; capacity_policy.cost_worksheet marks the output an estimate until then.",
+  "billingHours": 730,
+  "quotes": [
+    {
+      "label": "a100-80gb-pod-historical-adr0023",
+      "usdPerHour": 1.39,
+      "verification": "estimated",
+      "source": "ADR 0023 price table, Secure Cloud pod, decision time 2026-08-27 (historical)"
+    },
+    {
+      "label": "a100-pcie-serverless-catalog-2026-10-30",
+      "usdPerHour": 2.72,
+      "verification": "estimated",
+      "source": "RunPod catalog read 2026-10-30 (serverless active rate, US-MO-1 low availability); not an account quote and not re-verified from this repository"
+    }
+  ],
+  "warm": [
+    {
+      "pool": "default-tutoring",
+      "replicas": 2,
+      "quoteLabel": "a100-80gb-pod-historical-adr0023",
+      "dutyCycleFraction": 1.0
+    }
+  ],
+  "overflow": [
+    {
+      "pool": "default-tutoring",
+      "expectedActiveHours": 40,
+      "startupDrainOverheadFraction": 0.15,
+      "quoteLabel": "a100-pcie-serverless-catalog-2026-10-30"
+    }
+  ],
+  "storage": [
+    {
+      "label": "weights-network-volume-300gb",
+      "usdPerMonth": 21.0,
+      "verification": "estimated"
+    }
+  ],
+  "other": []
+}
