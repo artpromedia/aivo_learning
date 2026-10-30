@@ -52,7 +52,7 @@ import { renderPedagogyContext } from "../agent/pedagogy-context.js";
 import { resolveTutorAgentGate } from "../agent/tutor-controls.js";
 import {
   admitByLifecycle,
-  getTutorLifecycle,
+  getTutorLifecycleDetailed,
   toolDisabledError,
 } from "../agent/tutor-lifecycle.js";
 import { agenticGate } from "../agent/eval-gate.js";
@@ -710,6 +710,16 @@ export function registerAgentSessionRoutes(
     // touches the other thirteen.
     const tutorGate = await resolveTutorAgentGate(tutorKey, db);
     if (!tutorGate.available) {
+      // An authority OUTAGE (unreadable switch/lifecycle store) is a typed
+      // 503, distinguishable from a policy refusal: the client may retry; it
+      // must never read it as "disabled by an operator".
+      if (tutorGate.reasonCode === "tutor_authority_unavailable") {
+        return reply.code(503).send({
+          error: `agentic availability for ${tutorKey} cannot be verified right now: ${tutorGate.reason}`,
+          code: "AGENTIC_UNAVAILABLE",
+          reasonCode: tutorGate.reasonCode,
+        });
+      }
       return reply.code(403).send({
         error: `agentic mode is not enabled for ${tutorKey}: ${tutorGate.reason}`,
         code: "AGENTIC_DISABLED_FOR_TUTOR",
@@ -723,8 +733,19 @@ export function registerAgentSessionRoutes(
     // which needs the learnerId: stable learner-hash mod 100 < percent, so
     // the same learner never flaps across turns. Canary cohort exclusions
     // are future policy — nothing enforces them yet and nothing claims to.
-    // Absent row = registry state governs (exactly the pre-store behavior).
-    const lifecycleAdmission = admitByLifecycle(await getTutorLifecycle(db, tutorKey), learnerId);
+    // Absent row = registry state governs (exactly the pre-store behavior);
+    // an UNREADABLE store is a typed outage, never "absent row" — admission
+    // on a failed lifecycle read would let a persisted disable be bypassed
+    // by taking its store down.
+    const lifecycleRead = await getTutorLifecycleDetailed(db, tutorKey);
+    if (lifecycleRead.state === "unavailable") {
+      return reply.code(503).send({
+        error: `agentic availability for ${tutorKey} cannot be verified right now — the lifecycle store is temporarily unreadable`,
+        code: "AGENTIC_UNAVAILABLE",
+        reasonCode: "tutor_authority_unavailable",
+      });
+    }
+    const lifecycleAdmission = admitByLifecycle(lifecycleRead.row, learnerId);
     if (!lifecycleAdmission.admitted) {
       return reply.code(403).send({
         error: `agentic mode is not enabled for ${tutorKey}: ${lifecycleAdmission.reason}`,

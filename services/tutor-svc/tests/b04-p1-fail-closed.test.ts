@@ -97,4 +97,68 @@ run("P1: authority failures fail closed", () => {
       await closeDb(realDb);
     }
   });
+
+  it("ENFORCEMENT fails closed: gate, tool dispatch and the stale-cache bound", async () => {
+    const { createDb, closeDb, tutorAgentLifecycle, tutorAgentToolControls, tutorAgentControls } =
+      await import("@aivo/db");
+    const {
+      _resetTutorLifecycleCacheForTest,
+      _ageTutorLifecycleCachesForTest,
+      toolDisabledError,
+    } = await import("../src/agent/tutor-lifecycle.js");
+    const {
+      resolveTutorAgentGate,
+      _resetTutorControlsCacheForTest,
+      _ageTutorControlsCacheForTest,
+    } = await import("../src/agent/tutor-controls.js");
+
+    const realDb = createDb(process.env.DATABASE_URL!);
+    const failingDb = failingAuthorityDb(
+      realDb,
+      new Set([tutorAgentLifecycle, tutorAgentToolControls, tutorAgentControls]),
+    );
+    try {
+      // COLD outage: the admission gate refuses with the typed OUTAGE
+      // reason, never "no control rows / no lifecycle row".
+      _resetTutorLifecycleCacheForTest();
+      _resetTutorControlsCacheForTest();
+      const coldGate = await resolveTutorAgentGate("nova", failingDb);
+      assert.equal(coldGate.available, false);
+      assert.equal(coldGate.reasonCode, "tutor_authority_unavailable", coldGate.reason);
+
+      // COLD outage on the kill-switch register: tool dispatch withholds the
+      // tool instead of treating the failure as "no control".
+      _resetTutorLifecycleCacheForTest();
+      const withheld = await toolDisabledError(failingDb, "nova", "any_tool");
+      assert.ok(withheld, "a failed register read never publishes a tool as available");
+      assert.match(withheld!.error, /withheld/);
+
+      // BOUNDED staleness: a real snapshot keeps serving through a blip…
+      _resetTutorLifecycleCacheForTest();
+      _resetTutorControlsCacheForTest();
+      const warm = await resolveTutorAgentGate("nova", realDb);
+      assert.equal(typeof warm.available, "boolean");
+      _ageTutorControlsCacheForTest(20_000); // past CACHE_MS, inside the bound
+      _ageTutorLifecycleCachesForTest(20_000);
+      const staleServed = await resolveTutorAgentGate("nova", failingDb);
+      assert.notEqual(
+        staleServed.reasonCode,
+        "tutor_authority_unavailable",
+        "a dated-but-real snapshot inside the bound still answers",
+      );
+      // …but past the bound the authority is UNKNOWN and the gate refuses.
+      _ageTutorControlsCacheForTest(200_000);
+      _ageTutorLifecycleCachesForTest(200_000);
+      const expired = await resolveTutorAgentGate("nova", failingDb);
+      assert.equal(expired.available, false);
+      assert.equal(expired.reasonCode, "tutor_authority_unavailable", expired.reason);
+      _ageTutorLifecycleCachesForTest(0);
+      const expiredTool = await toolDisabledError(failingDb, "nova", "any_tool");
+      assert.ok(expiredTool, "an expired kill-switch snapshot withholds tools too");
+    } finally {
+      _resetTutorLifecycleCacheForTest();
+      _resetTutorControlsCacheForTest();
+      await closeDb(realDb);
+    }
+  });
 });

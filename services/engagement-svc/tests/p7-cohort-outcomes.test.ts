@@ -79,10 +79,16 @@ before(async () => {
       startedAt: new Date(Date.now() - ageDays * DAY),
     } as any);
 
-  // Classifiable shell runs for THIS tenant: one completed, two abandoned.
+  // Classifiable shell runs for THIS tenant: two completed, two abandoned.
   await run(learnerA, tenantId, 10, "COMPLETED", shellData);
   await run(learnerA, tenantId, 12, "IN_PROGRESS", shellData);
   await run(learnerA, tenantId, 14, "ABANDONED", shellData);
+  // PINNED (reconciliation F8): a RESUMED run that reached COMPLETED — even
+  // if the completion landed after the 7-day resumable window — is counted
+  // by its CURRENT status at read time, never re-classified as abandoned.
+  // `started_at` is the one authoritative timestamp: it anchors both the
+  // windowDays cohort and the 7-day classifiability cut.
+  await run(learnerA, tenantId, 20, "COMPLETED", shellData);
   // Too young to classify (resumable window still open).
   await run(learnerA, tenantId, 2, "IN_PROGRESS", shellData);
   // A plain stage session (no lessonShell) is a different lifecycle.
@@ -138,10 +144,10 @@ describe("P7: cohort outcomes", { skip: SKIP }, () => {
     assert.equal(typeof body.cohortSize, "number");
     assert.deepEqual(
       { startedRuns: body.abandonment.startedRuns, abandonedRuns: body.abandonment.abandonedRuns },
-      { startedRuns: 3, abandonedRuns: 2 },
+      { startedRuns: 4, abandonedRuns: 2 },
       JSON.stringify(body.abandonment),
     );
-    assert.equal(body.abandonment.abandonmentPct, 66.7);
+    assert.equal(body.abandonment.abandonmentPct, 50);
     assert.ok(String(body.abandonment.basis).includes("7-day"), "the basis names the server definition");
     assert.deepEqual(body.interventions, { status: "not_measured" });
   });

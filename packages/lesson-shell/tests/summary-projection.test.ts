@@ -110,6 +110,19 @@ describe("buildSessionSummary — Spec 4 extensions", () => {
     expect(summary.independent!.solo).toBe(2);
   });
 
+  it("P9 pins (reconciliation F8): attempted counts settled outcomes once, nextReview stays absent", () => {
+    const { state } = playedState();
+    const summary = builtSummary();
+    // Eight answers were played but step 4's wrong-#1 did not advance:
+    // `attempted` is SETTLED server outcomes — a retried step counts once,
+    // and the plan length is never used as a stand-in.
+    expect(state.outcomes.length).toBe(7);
+    expect(summary.attempted).toBe(7);
+    // No real scheduler exists: a review date is never inferred from elapsed
+    // time or fabricated — the field stays absent until one produces it.
+    expect(summary.nextReview).toBeUndefined();
+  });
+
   it("leaves the new fields absent when nothing real supports them", () => {
     const template = NOVA_TEMPLATES[0];
     const state = initShellState({ now: new Date("2026-08-01T10:00:00Z"), mode: "lesson", masteryStart: 50 });
