@@ -626,6 +626,16 @@ def redact_mapping(payload: Mapping[str, Any]) -> dict[str, Any]:
 # ── record hook ────────────────────────────────────────────────────────────
 
 
+def _is_uvicorn_access(record: logging.LogRecord) -> bool:
+    args = record.args
+    return (
+        record.name == "uvicorn.access"
+        and isinstance(args, tuple)
+        and len(args) == 5
+        and isinstance(args[4], int)
+    )
+
+
 def redact_record(record: logging.LogRecord) -> logging.LogRecord:
     """Redact one LogRecord in place: message, args, extras, exception text.
 
@@ -644,6 +654,13 @@ def redact_record(record: logging.LogRecord) -> logging.LogRecord:
             record.msg = mask_free_text(record.msg)
         else:
             record.msg = mask_free_text(str(record.msg))
+    elif _is_uvicorn_access(record):
+        # uvicorn's AccessFormatter unpacks exactly these five arguments, so
+        # redact them in place instead of collapsing them into the message.
+        record.args = tuple(
+            mask_free_text(a) if isinstance(a, str) else a
+            for a in (_redact_arg(arg) for arg in record.args)  # type: ignore[union-attr]
+        )
     else:
         preformatted = not args
         if args:
