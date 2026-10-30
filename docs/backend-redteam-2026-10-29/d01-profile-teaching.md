@@ -38,11 +38,11 @@ Unknown response methods and stages are dropped. A malformed plan is shown as un
 | # | Requirement | Status | Missing dependency (owner) |
 | --- | --- | --- | --- |
 | 1 | Render server goal, response methods, applied adaptations | **Partial.** Goal, why-this and response methods are rendered from the plan. Adaptations are still only the existing `renderProfile.supports` (MadeForYouCard), `supports` (RequiredSupportsStrip) and `whyLesson.adaptations` | B03: the learner plan view must expose learner-safe `plannedAdaptations[].{kind, reason}` and a typed interest delivery status (requested / selected / delivered / rejected / unavailable). Today `learnerPlanView` drops both |
-| 2 | Offer "nature example / another example / plain examples / show me / read it to me / take a break" only when usable | **Partial.** Existing server-gated controls stay as they are (Another way via `hasAnotherWay`, show-me rung, read-aloud, break). Theme pause/stop is offered only when the engine has a usable theme | B03: no representation-request API ("use a nature example", "use plain examples"). There is no nature theme in `special-interest-engine` seeds, and no per-step availability flags for theme or plain variants |
+| 2 | Offer "nature example / another example / plain examples / show me / read it to me / take a break" only when usable | **Partial.** Existing server-gated controls stay as they are (Another way via `hasAnotherWay`, show-me rung, read-aloud, break). Theme pause/stop is offered only when the engine has a usable theme | B03: no representation-request API ("use a nature example", "use plain examples"). The engine now has nature seed themes (nature, plants, habitats, ecosystems; see Backend status), but there are still no per-step availability flags for theme or plain variants |
 | 3 | Request ≠ applied | **Done** for theme controls (pending → saved only on a confirmed state) and the plan version. The existing Another way flow already shows text only from the server response | — |
 | 4 | Concept visuals, narration, descriptions and response activity delivered together | **Blocked** | B03: a representation payload (visual + narration + alt description + response activity, with revision id) and a delivered/failed receipt. Nothing exists to render |
 | 5 | Keep goal, position and progress when the example changes; apply new versions through the canonical engine | **Partial.** The plan version is read from the server and a newer version is announced. No client mutation of plan or scoring | B03: a mid-session representation swap that the lesson-shell engine applies. Today `replan` is adult/service-driven, and learning-svc prepare has no interest input |
-| 6 | Stop/pause a theme, see a plain explanation, honored across refresh/devices | **Partial.** Stop, pause and undo are persisted by family-svc | B01: plan composition must re-read stored controls on every entry point (BR04). B03: a plain alternative for the current step |
+| 6 | Stop/pause a theme, see a plain explanation, honored across refresh/devices | **Partial.** Stop, pause and undo are persisted by family-svc, on web and native | B01: plan composition must re-read stored controls on every entry point (BR04). B03: a plain alternative for the current step |
 | 7 | Required supports kept during representation changes; compatible response methods | **Unchanged.** RequiredSupportsStrip and ResponseMethodSwitcher already render the server plan. The new chip lists the plan's `responseMethodOptions` | B03: per-representation compatibility from the server |
 | 8 | Stale/withdrawn profile, content unavailable, timeout, failed media, quota | **Partial.** Plan unavailable/offline/updated states added. The existing supports reconcile notices, `ExpandedExplanation` media failure and usage states are unchanged | B01/B03: typed plan refusal codes on the learner read (withdrawn profile, content_unavailable, generation timeout, quota) |
 | 9 | Adult explanation of actual supports, context, objective, freshness, missing evidence | **Blocked** | B03: adult plan read by lesson-run id (the plan GET accepts only the agent session id; the adult review routes `…/sessions/:id/actions` resolve lessonRunId but not `/plan`), with `whyThis.adultExplanation`, `plannedAdaptations` and freshness |
@@ -75,12 +75,33 @@ Unknown response methods and stages are dropped. A malformed plan is shown as un
 - `check-public-claims` PASS.
 - No browser, native-device or real-backend evidence was produced; the parent owns UI testing. The acceptance journeys below remain unverified.
 
-## Native integration (for the integration agent; `TutorStage.tsx` not edited)
+## Native parity (follow-up on the integrated branch)
 
-`TutorStage` already runs `useLessonSession`, so the registry is populated on native too.
-- To surface it, render an RN equivalent next to the native Why-lesson chip: `useTeachingPlanSource(view.sessionId)` → `readAgentLearningPlan(src.sessionRoute, src.agentSessionId)`, with the same state machine as `TeachingPlanChip`.
-- Reuse the `redteamD01.plan.*` keys (mobile `useTranslations` reads the web catalogs) and the `getLearnerInterests` / `actOnLearnerInterest` / `interestEntryFor` helpers.
-- Use `accessibilityState={{ busy }}` and `accessibilityLiveRegion="polite"` for the status lines, and honor reduced motion.
+`apps/mobile/src/components/TeachingPlanChip.tsx` (already mounted by `TutorStage`) now has the same theme controls as web.
+- They read the theme through `apps/mobile/src/lib/teachingPlanTheme.ts`, a thin wrapper over the web `getLearnerInterests` / `actOnLearnerInterest` / `usableInterestTheme` / `interestEntryFor`, with no cache. The actor's token decides whose list is read.
+- `not_today`, `stop` and undo (`use`) show "Saved" only when family-svc's re-ranked list shows `paused`, `stopped` or `active` for that slug.
+- An error, a thrown request or a contradicting 200 says "That didn't save, so nothing changed."
+- Confirmations use the existing `redteamD01.plan.theme.*` keys: new lessons only, today's steps, goal and progress stay. No claim that the current explanation changed. No catalog, hook or `TutorStage` edits.
+- Controls are at least 44 pt, with `accessibilityState={{ busy, disabled }}` while pending and a polite live region for status.
+- Theme state is bound to the lesson run it was read under. A late answer after a run or sibling switch is dropped.
+- Tests: `apps/mobile/src/__tests__/components/teaching-plan-chip.test.tsx` covers no theme on 403, request → confirmed stop → undo, the failure, thrown and contradicted cases, a confirmed pause, and no sibling leak.
+
+## Registry / hook audit
+
+| Finding | Severity | Fix |
+| --- | --- | --- |
+| Web chip: a theme read or action answering after the lesson run changed could write the previous run's theme state into the new run's chip | Low: same device, plan reads stay server-authorized, but it could show a stale "Saved" | Fixed in a separate commit (`TeachingPlanChip.tsx` epoch guard, plus a regression test that fails without it) |
+| Registry entries were cleared only by `closeAgentIfOpen`. A lesson that unmounted without closing its agent session (navigation away, sign-out, app kill) left its handle in memory | Low: keyed by an unguessable lesson-run id; no cross-actor read is possible without that id, and the server authorizes `/plan` | Fixed in the same separate commit: `publishTeachingPlanSource` keeps only the newest lesson run (plus a test) |
+| `useLessonSession` has no unmount cleanup that clears its published handle | Wiring note | Not changed (global hook). Recommended: in the hook's unmount cleanup, call `clearTeachingPlanSourceForAgent(agentRef.current?.agentSessionId)` without closing the agent session |
+| The plan and interests are never persisted (memory only, no localStorage/SecureStore) | — | None needed |
+
+## Backend status (integrated head `10940d9d3`)
+
+- B03 added nature seed themes to `special-interest-engine`: `nature`, `plants` ("Plants & Gardens"), `habitats`, `ecosystems`, with age bands.
+- A nature preference can now surface as the learner's usable top theme, and the controls above pause or stop it.
+- Theme labels come from the engine in English and are rendered verbatim, so localizing theme labels is a backend/catalog dependency.
+- Still absent: a representation-request API and a mid-session swap. The chip keeps the "applies to new lessons" boundary.
+- Still absent: learner-safe `plannedAdaptations`/delivery status in the learner plan view, a representation payload with receipt, an adult plan read by lesson run, and typed plan refusals.
 
 ## Acceptance journeys: not yet evidenced
 

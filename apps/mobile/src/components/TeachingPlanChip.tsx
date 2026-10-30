@@ -4,12 +4,27 @@ import { C, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { useTeachingPlanSource } from "@/lib/lesson-shell/teachingPlan";
 import { planResponseMethods, readAgentLearningPlan, type LearnerTeachingPlan } from "@/lib/api/learner-plan";
+import type { LearnerInterestTheme } from "@/lib/api/learner-interests";
+import { confirmThemeAction, readUsableTheme, type ThemeControlAction, type ThemeSaveResult } from "@mobile/lib/teachingPlanTheme";
 
 type PlanState =
   | { kind: "loading" }
   | { kind: "none" }
   | { kind: "ready"; plan: LearnerTeachingPlan; updated: boolean; problem: "unavailable" | "offline" | null }
   | { kind: "unavailable"; offline: boolean };
+
+/**
+ * Interest-theme control state (D01 native parity with the web chip). A tap
+ * is a request until family-svc's re-ranked list confirms it. "Saved" says the
+ * change applies to NEW lessons: today's pinned steps, goal and progress stay,
+ * and nothing here claims the explanation on screen changed.
+ */
+type ThemeState =
+  | { kind: "hidden" }
+  | { kind: "idle"; theme: LearnerInterestTheme }
+  | { kind: "pending"; theme: LearnerInterestTheme; previous: "idle" | "stopped" }
+  | { kind: "saved"; theme: LearnerInterestTheme; result: ThemeSaveResult }
+  | { kind: "failed"; theme: LearnerInterestTheme; previous: "idle" | "stopped" };
 
 export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
   const t = useTranslations("redteamD01.plan");
@@ -20,6 +35,13 @@ export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
   const [open, setOpen] = React.useState(false);
   const [busy, setBusy] = React.useState(false);
   const readSeq = React.useRef(0);
+  // Theme state is bound to the lesson run it was read under: themeSeq is an
+  // epoch bumped only when the run changes, so a late answer for another run
+  // (sibling, re-entry) is dropped while a same-run re-read never strands a
+  // pending control.
+  const [themeSnap, setThemeSnap] = React.useState<{ key: string | null; theme: ThemeState }>({ key: null, theme: { kind: "hidden" } });
+  const liveKeyRef = React.useRef<string | null>(null);
+  const themeSeq = React.useRef(0);
 
   const readPlan = React.useCallback(async () => {
     if (!source || !sourceKey || hidden) return;
@@ -48,14 +70,48 @@ export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
 
   React.useEffect(() => {
     readSeq.current += 1;
+    themeSeq.current += 1;
+    liveKeyRef.current = sourceKey;
     setOpen(false);
     setBusy(false);
     setSnapshot({ key: sourceKey, plan: { kind: "loading" } });
+    setThemeSnap({ key: sourceKey, theme: { kind: "hidden" } });
     if (sourceKey && !hidden) void readPlan();
-    return () => { readSeq.current += 1; };
+    return () => { readSeq.current += 1; themeSeq.current += 1; liveKeyRef.current = null; };
   }, [sourceKey, hidden, readPlan]);
 
+  const loadTheme = React.useCallback(async () => {
+    const key = sourceKey;
+    if (!key) return;
+    const epoch = themeSeq.current;
+    const usable = await readUsableTheme();
+    if (epoch !== themeSeq.current || liveKeyRef.current !== key) return;
+    setThemeSnap((prev) => {
+      const current = prev.key === key ? prev.theme : { kind: "hidden" as const };
+      // A confirmed or in-flight control is never overwritten by a re-read.
+      if (current.kind === "pending" || current.kind === "saved") return { key, theme: current };
+      return { key, theme: usable ? { kind: "idle", theme: usable } : { kind: "hidden" } };
+    });
+  }, [sourceKey]);
+
+  const actOnTheme = React.useCallback(
+    async (theme: LearnerInterestTheme, action: ThemeControlAction, previous: "idle" | "stopped") => {
+      const key = sourceKey;
+      if (!key) return;
+      const epoch = themeSeq.current;
+      setThemeSnap({ key, theme: { kind: "pending", theme, previous } });
+      const outcome = await confirmThemeAction(theme.slug, action);
+      if (epoch !== themeSeq.current || liveKeyRef.current !== key) return;
+      setThemeSnap({
+        key,
+        theme: outcome.kind === "saved" ? { kind: "saved", theme, result: outcome.result } : { kind: "failed", theme, previous },
+      });
+    },
+    [sourceKey],
+  );
+
   const plan = snapshot.key === sourceKey ? snapshot.plan : { kind: "loading" as const };
+  const themeState: ThemeState = themeSnap.key === sourceKey ? themeSnap.theme : { kind: "hidden" };
   if (!source || hidden || plan.kind === "loading" || plan.kind === "none") return null;
   const ready = plan.kind === "ready" ? plan : null;
   const problem = ready ? ready.problem : plan.kind === "unavailable" ? (plan.offline ? "offline" : "unavailable") : null;
@@ -67,7 +123,10 @@ export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
         accessibilityState={{ expanded: open, busy }}
         onPress={() => {
           setOpen(!open);
-          if (!open) void readPlan();
+          if (!open) {
+            void readPlan();
+            void loadTheme();
+          }
         }}
         style={s.chip}
         testID="teaching-plan-chip"
@@ -99,8 +158,62 @@ export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
               ) : null}
             </>
           ) : null}
+          <ThemeControls state={themeState} onAct={actOnTheme} />
         </View>
       ) : null}
+    </View>
+  );
+}
+
+function ThemeControls({
+  state,
+  onAct,
+}: {
+  state: ThemeState;
+  onAct: (theme: LearnerInterestTheme, action: ThemeControlAction, previous: "idle" | "stopped") => void;
+}) {
+  const t = useTranslations("redteamD01.plan.theme");
+  if (state.kind === "hidden") return null;
+  const label = state.theme.label;
+  const pending = state.kind === "pending";
+  const showChoices = state.kind === "idle" || (pending && state.previous === "idle") || (state.kind === "failed" && state.previous === "idle");
+  const showUndo =
+    (state.kind === "saved" && state.result === "stopped") ||
+    (pending && state.previous === "stopped") ||
+    (state.kind === "failed" && state.previous === "stopped");
+  const control = (testID: string, text: string, onPress: () => void) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ busy: pending, disabled: pending }}
+      disabled={pending}
+      onPress={onPress}
+      style={[s.control, pending ? s.disabled : null]}
+      testID={testID}
+    >
+      <Text style={s.controlText}>{text}</Text>
+    </Pressable>
+  );
+  return (
+    <View style={s.theme} accessibilityState={{ busy: pending }} testID="teaching-plan-theme">
+      <Text accessibilityRole="header" style={s.themeHeading}>{t("heading", { label })}</Text>
+      <Text style={s.body}>{t("body")}</Text>
+      {showChoices ? (
+        <View style={s.row}>
+          {control("teaching-plan-theme-not-today", t("notToday"), () => onAct(state.theme, "not_today", "idle"))}
+          {control("teaching-plan-theme-stop", t("stop"), () => onAct(state.theme, "stop", "idle"))}
+        </View>
+      ) : null}
+      <View accessibilityLiveRegion="polite" testID="teaching-plan-theme-status">
+        {pending ? <Text style={s.body}>{t("pending")}</Text> : null}
+        {state.kind === "saved" ? (
+          <Text style={s.saved} testID="teaching-plan-theme-saved">
+            {t(state.result === "stopped" ? "stoppedSaved" : state.result === "paused" ? "pausedSaved" : "restoredSaved", { label })}
+          </Text>
+        ) : null}
+        {state.kind === "saved" && state.result !== "restored" ? <Text style={s.body}>{t("thisLessonNote")}</Text> : null}
+        {state.kind === "failed" ? <Text style={s.failed} testID="teaching-plan-theme-failed">{t("failed")}</Text> : null}
+      </View>
+      {showUndo ? control("teaching-plan-theme-undo", t("undo"), () => onAct(state.theme, "use", "stopped")) : null}
     </View>
   );
 }
@@ -113,5 +226,13 @@ const s = StyleSheet.create({
   heading: { color: C.ink, fontWeight: "800", fontSize: 16 },
   label: { color: C.muted, fontWeight: "800", marginTop: 8 },
   body: { color: C.ink, lineHeight: 20 },
+  theme: { marginTop: 10, padding: 12, borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, gap: 4 },
+  themeHeading: { color: C.ink, fontWeight: "800" },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 },
+  control: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start", paddingHorizontal: 12, borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border },
+  controlText: { color: C.ink, fontWeight: "800" },
+  disabled: { opacity: 0.6 },
+  saved: { color: C.ink, fontWeight: "700", lineHeight: 20 },
+  failed: { color: C.ink, fontWeight: "700", lineHeight: 20 },
   retry: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start", paddingHorizontal: 8 },
 });
