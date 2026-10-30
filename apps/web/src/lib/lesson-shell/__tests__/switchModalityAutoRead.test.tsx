@@ -166,6 +166,7 @@ describe("useLessonSession — break and return synchronization", () => {
       .mockResolvedValueOnce({ status: "error", error: { code: "NETWORK" } })
       .mockResolvedValueOnce(ok({ queued: true }))
       .mockResolvedValueOnce(ok({ accepted: true, queued: false }));
+    expect(view.breakSync).toBeUndefined();
     await act(async () => { await view.startBreak(); });
     expect(view.breakSync).toBe("failed");
     await act(async () => { await view.startBreak(); });

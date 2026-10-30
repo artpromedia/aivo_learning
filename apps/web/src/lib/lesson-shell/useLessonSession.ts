@@ -293,7 +293,8 @@ export interface LessonSessionView {
   breaks: number;
   hintsUsedTotal: number;
   onBreak: boolean;
-  breakSync: BreakSync;
+  /** Undefined until a break transition settles (legacy saved line). */
+  breakSync: BreakSync | undefined;
   saveForReturn: SaveForReturn | null;
   chatOpen: boolean;
   /** True right after an answer verdict while the Next button waits. */
@@ -1263,7 +1264,7 @@ export function useLessonSession(options: {
   const [breaks, setBreaks] = React.useState(0);
   const [hintsUsedTotal, setHintsUsedTotal] = React.useState(0);
   const [onBreak, setOnBreak] = React.useState(false);
-  const [breakSync, setBreakSync] = React.useState<BreakSync>("failed");
+  const [breakSync, setBreakSync] = React.useState<BreakSync | undefined>(undefined);
   const [saveForReturn, setSaveForReturn] = React.useState<SaveForReturn | null>(null);
   const breakTransitionRef = React.useRef<{ sessionId: string; kind: "break_started" | "break_ended"; clientEventId: string; stepId?: string } | null>(null);
   const breakAttemptRef = React.useRef(0);
@@ -2725,7 +2726,7 @@ export function useLessonSession(options: {
       transition = { sessionId, kind, clientEventId: eid(), stepId: step?.id };
       breakTransitionRef.current = transition;
     }
-    setBreakSync("failed");
+    setBreakSync(undefined);
     const attempt = ++breakAttemptRef.current;
     const result = await sendBreakTransition({ ...transition, accountId: learnerId });
     if (breakTransitionRef.current === transition && breakAttemptRef.current === attempt) setBreakSync(result);
