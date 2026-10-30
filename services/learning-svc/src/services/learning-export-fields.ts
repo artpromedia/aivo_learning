@@ -491,6 +491,18 @@ export const LEARNING_EXPORT_FIELDS: Record<string, readonly string[]> = {
     "startedAt",
     "completedAt",
   ],
+  lesson_preparation_requests: [
+    "id",
+    "tenantId",
+    "learnerId",
+    "tutorSlug",
+    "objectiveId",
+    "objectiveVersion",
+    "status",
+    "requestedBy",
+    "createdAt",
+    "updatedAt",
+  ],
   lesson_shell_events: [
     "id",
     "lessonSessionId",

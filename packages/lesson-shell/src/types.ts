@@ -849,6 +849,12 @@ export interface LessonGoal {
 
 export interface PrepareLessonResponse {
   status: PrepareStatus;
+  /** B01: when this outcome was computed (ISO). Clients drop stale responses. */
+  asOf?: string;
+  /** B01: content tag over the outcome; changes when any readiness input changes. */
+  etag?: string;
+  /** B01: true when an Idempotency-Key replayed an already-prepared session. */
+  replayed?: boolean;
   /**
    * Server-assembled "Same goal, different path" decision payload
    * (syllabus-sync WS3). Clients render it VERBATIM, no client-side

@@ -1156,6 +1156,10 @@
           "minCases": 5
         },
         {
+          "file": "tests/b01-lesson-readiness.integration.test.ts",
+          "minCases": 8
+        },
+        {
           "file": "tests/learner-access-relationship.test.ts",
           "minCases": 9
         },

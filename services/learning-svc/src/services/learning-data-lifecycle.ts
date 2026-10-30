@@ -43,6 +43,7 @@ export const LEARNING_DATA = [
   ["tutor_learning_plans", s.tutorLearningPlans],
   ["tutor_agent_outcomes", s.tutorAgentOutcomes],
   ["lesson_shell_plan_revisions", s.lessonShellPlanRevisions],
+  ["lesson_preparation_requests", s.lessonPreparationRequests],
   // Banked domain responses + task-support@v1 evidence receipts (0319/0331).
   // Their adult-review rows (keyed by response id, no learner column) are
   // exported/erased first as children in learningData below.

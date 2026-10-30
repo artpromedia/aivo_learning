@@ -1,0 +1,444 @@
+/**
+ * B01 (frontend audit F02): the ONE lesson-readiness decision.
+ *
+ * Both the `/api/learning/lesson-shell/tutors` readiness projection and the
+ * `/prepare` empty-authored-cell ordering call `decideLessonReadiness`, so
+ * the hub and the serve can no longer disagree about the same cell:
+ *
+ *   - the projection walks the learner's REAL mastery (the same canonical
+ *     per-skill evidence state `/prepare` plans with), never a fresh
+ *     `new Set()`;
+ *   - "preparing" is only emitted when a durable preparation record exists
+ *     (lesson_preparation_requests) — an env flag alone is not a job;
+ *   - a cell with no in-band authored template but an eligible certified /
+ *     generated path is `generated_eligible` inventory, which is exactly the
+ *     condition under which `/prepare` must resolve certified → generated
+ *     BEFORE returning `empty_curriculum`.
+ *
+ * Pure: every input is resolved by the caller (DB reads, env, entitlement),
+ * so the decision is unit-testable and the two routes share one truth.
+ */
+import { createHash } from "node:crypto";
+import type { TutorKey } from "@aivo/billing-entitlements";
+import {
+  allowedGradeRange,
+  getTemplatesForTutor,
+  stableStringify,
+  templateBindsSkill,
+  type LessonTemplate,
+} from "@aivo/lesson-shell";
+import { resolveGradeTargets } from "./grade-target.js";
+import { decideNextSkill } from "./skill-sequencer.js";
+import type { NextSkillChoice } from "./skill-sequencer.js";
+import { gradeNumberOf } from "./content-variant-gate.js";
+import type { LessonScriptMode } from "./lesson-script-mode.js";
+import { canonicalSubjectKey } from "@aivo/scoring";
+
+export const READINESS_V2_STATES = [
+  "ready",
+  "practice_only",
+  "preparing",
+  "unavailable",
+  "locked",
+] as const;
+export type ReadinessV2State = (typeof READINESS_V2_STATES)[number];
+
+export const READINESS_V2_REASONS = [
+  "not_entitled",
+  "no_inventory",
+  "objective_unaligned",
+  "model_unqualified",
+  "support_not_ready",
+  "baseline_required",
+  "consent_required",
+] as const;
+export type ReadinessV2Reason = (typeof READINESS_V2_REASONS)[number];
+
+export const PREPARATION_STATUSES = [
+  "requested",
+  "running",
+  "ready",
+  "failed",
+  "outdated",
+] as const;
+export type PreparationStatus = (typeof PREPARATION_STATUSES)[number];
+
+export interface PreparationRecord {
+  requestId: string;
+  status: PreparationStatus;
+  updatedAt: string;
+}
+
+export interface ReadinessV2 {
+  state: ReadinessV2State;
+  reasons: ReadinessV2Reason[];
+  entitlement: "entitled" | "not_entitled";
+  inventory: "authored" | "certified" | "generated_eligible" | "none";
+  /** The learner's REAL projected next target (never from an empty walk). */
+  objective: { id: string; version: string | null; title: string } | null;
+  nextBasis: "learner_evidence" | "fresh_start";
+  preparation: PreparationRecord | null;
+  asOf: string;
+  etag: string;
+}
+
+/** Legacy projection states the hub already renders (IX01 frozen set). */
+export type LegacyReadinessState = "ready" | "practice_only" | "preparing" | "none";
+
+export interface LessonReadinessInput {
+  tutorSlug: TutorKey;
+  /** The tutor shell's subject (registry value, e.g. "Math"). */
+  subject: string;
+  learner: {
+    gradeLevel: string | null;
+    curriculumAlignment: Record<string, unknown>;
+  };
+  /** CURRENT durable mastery (masteredSkillIdsFrom the canonical evidence). */
+  masteredSkillIds: ReadonlySet<string>;
+  /** True when the learner has ANY completed-session evidence for this tutor. */
+  hasEvidence: boolean;
+  /** Fingerprint of the evidence read (latest completedAt + count) — folded
+   * into the etag so a lesson completion invalidates cached readiness. */
+  evidenceFingerprint: string | null;
+  scriptMode: LessonScriptMode;
+  /** The serving-coverage verdict for this cell, when the caller resolved it. */
+  servingDecision: { cellState: "supported" | "evaluated-limited" | "unsupported" } | null;
+  entitlement: "entitled" | "not_entitled";
+  baselineCompleted: boolean;
+  /** Brain/consent gate: an approved (or amended) teach gate. */
+  consentReady: boolean;
+  /** Whether a certified script is known to exist for the cell (null = not checked). */
+  certifiedAvailable?: boolean | null;
+  /** The durable preparation record for (learner, tutor, objective), if any. */
+  preparation: PreparationRecord | null;
+  now: Date;
+}
+
+export interface LessonReadinessDecision {
+  /** Legacy fields the current hub clients render (kept verbatim). */
+  readiness: LegacyReadinessState;
+  nextLessonTitle: string | null;
+  deliveryBand: string | null;
+  readinessV2: ReadinessV2;
+  /** Internals shared with /prepare so the two paths cannot diverge. */
+  target: NextSkillChoice | null;
+  boundTemplate: LessonTemplate | null;
+  inBandCount: number;
+  gradeTarget: string | null;
+}
+
+function templatesInBand(
+  tutorSlug: TutorKey,
+  gradeTarget: string | null,
+  deliveryBand: string | null,
+): LessonTemplate[] {
+  const range = allowedGradeRange({ targetGrade: gradeTarget, deliveryLevel: deliveryBand }, "on_grade");
+  return getTemplatesForTutor(tutorSlug).filter((t) => {
+    if (!range) return true;
+    const [loRaw, hiRaw] = String(t.gradeBand).split("-");
+    const lo = gradeNumberOf(loRaw === "K" ? "K" : loRaw);
+    const hi = gradeNumberOf((hiRaw ?? loRaw) === "K" ? "K" : (hiRaw ?? loRaw));
+    if (lo == null || hi == null) return false;
+    return hi >= range.lo && lo <= range.hi;
+  });
+}
+
+export function decideLessonReadiness(input: LessonReadinessInput): LessonReadinessDecision {
+  const alignment = input.learner.curriculumAlignment ?? {};
+  const levels =
+    alignment.delivery_levels && typeof alignment.delivery_levels === "object"
+      ? (alignment.delivery_levels as Record<string, unknown>)
+      : {};
+  const subjectKey = canonicalSubjectKey(input.subject) ?? input.subject;
+  const gradeTarget =
+    (typeof alignment.grade_band === "string" ? (alignment.grade_band as string) : null) ??
+    input.learner.gradeLevel ??
+    null;
+  const resolvedBand = resolveGradeTargets({
+    alignment,
+    learnerGradeLevel: input.learner.gradeLevel ?? null,
+    subject: input.subject,
+  });
+  const deliveryBand = resolvedBand.ok
+    ? resolvedBand.deliveryLevel
+    : (typeof levels[subjectKey] === "string" ? (levels[subjectKey] as string) : null) ??
+      (typeof alignment.delivery_level === "string" ? (alignment.delivery_level as string) : null) ??
+      gradeTarget;
+
+  const inBand = templatesInBand(input.tutorSlug, gradeTarget, deliveryBand);
+
+  // The learner's REAL next target: the same deterministic walk /prepare's
+  // planner runs, fed with the same durable mastery (F02 defect 1).
+  const decision =
+    gradeTarget && deliveryBand
+      ? decideNextSkill({
+          subject: input.subject,
+          deliveryLevel: deliveryBand,
+          gradeTarget,
+          masteredSkillIds: input.masteredSkillIds,
+        })
+      : null;
+  const target = decision?.selected ?? null;
+  const boundTemplate = target
+    ? inBand.find((t) =>
+        templateBindsSkill(t, {
+          id: target.skillId,
+          title: target.title,
+          gradeBand: target.gradeBand,
+          standardCode: target.frameworkRefs?.[0]?.code ?? null,
+        } as never),
+      ) ?? null
+    : null;
+
+  const generationOn = input.scriptMode !== "authored_only";
+  const inventory: ReadinessV2["inventory"] = boundTemplate
+    ? "authored"
+    : input.certifiedAvailable
+      ? "certified"
+      : generationOn
+        ? "generated_eligible"
+        : "none";
+
+  // "preparing" means a REAL durable job, never an env flag (F02 defect 2).
+  const activePreparation =
+    input.preparation &&
+    (input.preparation.status === "requested" || input.preparation.status === "running")
+      ? input.preparation
+      : null;
+
+  const reasons: ReadinessV2Reason[] = [];
+  let state: ReadinessV2State;
+  if (input.entitlement === "not_entitled") {
+    state = "locked";
+    reasons.push("not_entitled");
+  } else if (!input.consentReady) {
+    state = "locked";
+    reasons.push("consent_required");
+  } else if (!input.baselineCompleted) {
+    state = "unavailable";
+    reasons.push("baseline_required");
+  } else if (boundTemplate) {
+    state = "ready";
+  } else if (inventory === "certified") {
+    // A certified script promoted for this exact cell serves without a
+    // preparation job — it is as ready as an authored template.
+    state = "ready";
+  } else if (activePreparation) {
+    state = "preparing";
+  } else if (inBand.length > 0) {
+    state = "practice_only";
+    reasons.push("objective_unaligned");
+  } else {
+    state = "unavailable";
+    reasons.push("no_inventory");
+    if (generationOn && input.servingDecision?.cellState === "unsupported") {
+      reasons.push("model_unqualified");
+    }
+  }
+
+  const preparation = input.preparation ?? null;
+  const objective = target
+    ? { id: target.skillId, version: null, title: target.title }
+    : null;
+
+  const etag = createHash("sha256")
+    .update(
+      stableStringify({
+        tutorSlug: input.tutorSlug,
+        gradeTarget,
+        deliveryBand,
+        mastered: [...input.masteredSkillIds].sort(),
+        evidenceFingerprint: input.evidenceFingerprint,
+        scriptMode: input.scriptMode,
+        entitlement: input.entitlement,
+        baselineCompleted: input.baselineCompleted,
+        consentReady: input.consentReady,
+        certifiedAvailable: input.certifiedAvailable ?? null,
+        servingCellState: input.servingDecision?.cellState ?? null,
+        preparation: preparation
+          ? { id: preparation.requestId, status: preparation.status, updatedAt: preparation.updatedAt }
+          : null,
+        objectiveId: objective?.id ?? null,
+        state,
+        inventory,
+      }),
+    )
+    .digest("hex")
+    .slice(0, 16);
+
+  const readinessV2: ReadinessV2 = {
+    state,
+    reasons,
+    entitlement: input.entitlement,
+    inventory,
+    objective,
+    nextBasis: input.hasEvidence ? "learner_evidence" : "fresh_start",
+    preparation,
+    asOf: input.now.toISOString(),
+    etag,
+  };
+
+  // Legacy projection derives FROM the honest decision, so the old string
+  // can never say "preparing" without a job behind it.
+  const readiness: LegacyReadinessState =
+    state === "ready"
+      ? "ready"
+      : state === "practice_only"
+        ? "practice_only"
+        : state === "preparing"
+          ? "preparing"
+          : "none";
+  const nextLessonTitle =
+    state === "ready"
+      ? boundTemplate?.lesson.title ?? target?.title ?? null
+      : state === "practice_only"
+        ? inBand[0]?.lesson.title ?? null
+        : state === "preparing"
+          ? target?.title ?? null
+          : null;
+
+  return {
+    readiness,
+    nextLessonTitle,
+    deliveryBand: deliveryBand ?? null,
+    readinessV2,
+    target,
+    boundTemplate,
+    inBandCount: inBand.length,
+    gradeTarget,
+  };
+}
+
+/* ------------------------- impure input loaders ------------------------- */
+
+import { and, desc, eq, inArray } from "drizzle-orm";
+import { lessonPreparationRequests, lessonSessions } from "@aivo/db";
+import {
+  deriveSkillEvidenceState,
+  masteredSkillIdsFrom,
+} from "./skill-evidence-state.js";
+
+export interface TutorEvidence {
+  masteredSkillIds: Set<string>;
+  hasEvidence: boolean;
+  fingerprint: string | null;
+}
+
+/**
+ * The SAME durable-evidence read `/prepare` plans with (last 50 completed
+ * sessions per tutor), done once for the whole hub: one query, grouped by
+ * tutorSku in memory.
+ */
+export async function loadEvidenceByTutorSku(
+  db: any,
+  learnerId: string,
+  now: Date,
+): Promise<Map<string, TutorEvidence>> {
+  const rows = await db
+    .select({
+      tutorSku: lessonSessions.tutorSku,
+      masteryAfter: lessonSessions.masteryAfter,
+      completedAt: lessonSessions.completedAt,
+    })
+    .from(lessonSessions)
+    .where(and(eq(lessonSessions.learnerId, learnerId), eq(lessonSessions.status, "COMPLETED")))
+    .orderBy(desc(lessonSessions.completedAt))
+    .limit(800);
+  const bySku = new Map<string, Array<{ masteryAfter: unknown; completedAt: Date | string | null }>>();
+  for (const row of rows as Array<{ tutorSku: string; masteryAfter: unknown; completedAt: Date | string | null }>) {
+    const list = bySku.get(row.tutorSku) ?? [];
+    if (list.length < 50) list.push(row);
+    bySku.set(row.tutorSku, list);
+  }
+  const out = new Map<string, TutorEvidence>();
+  for (const [sku, sessions] of bySku) {
+    const state = deriveSkillEvidenceState(sessions, { now });
+    const latest = sessions[0]?.completedAt ?? null;
+    out.set(sku, {
+      masteredSkillIds: masteredSkillIdsFrom(state),
+      hasEvidence: sessions.length > 0,
+      fingerprint: `${sessions.length}:${latest instanceof Date ? latest.toISOString() : String(latest ?? "")}`,
+    });
+  }
+  return out;
+}
+
+export interface PreparationRow {
+  id: string;
+  tutorSlug: string;
+  objectiveId: string;
+  objectiveVersion: string;
+  status: string;
+  updatedAt: Date;
+}
+
+/** All of a learner's preparation records, newest first. */
+export async function loadPreparationRequests(
+  db: any,
+  learnerId: string,
+): Promise<PreparationRow[]> {
+  const rows = await db
+    .select({
+      id: lessonPreparationRequests.id,
+      tutorSlug: lessonPreparationRequests.tutorSlug,
+      objectiveId: lessonPreparationRequests.objectiveId,
+      objectiveVersion: lessonPreparationRequests.objectiveVersion,
+      status: lessonPreparationRequests.status,
+      updatedAt: lessonPreparationRequests.updatedAt,
+    })
+    .from(lessonPreparationRequests)
+    .where(eq(lessonPreparationRequests.learnerId, learnerId))
+    .orderBy(desc(lessonPreparationRequests.updatedAt));
+  return rows as PreparationRow[];
+}
+
+/** The record for (tutor, objective): exact objective match first, then the
+ * tutor's unbound ('') row. */
+export function preparationFor(
+  rows: readonly PreparationRow[],
+  tutorSlug: string,
+  objectiveId: string | null,
+): PreparationRecord | null {
+  const match =
+    rows.find((r) => r.tutorSlug === tutorSlug && objectiveId !== null && r.objectiveId === objectiveId) ??
+    rows.find((r) => r.tutorSlug === tutorSlug && r.objectiveId === "") ??
+    null;
+  if (!match) return null;
+  return {
+    requestId: match.id,
+    status: (PREPARATION_STATUSES as readonly string[]).includes(match.status)
+      ? (match.status as PreparationStatus)
+      : "outdated",
+    updatedAt: match.updatedAt instanceof Date ? match.updatedAt.toISOString() : String(match.updatedAt),
+  };
+}
+
+/**
+ * B01/B04: a serve for (learner, tutor) fulfils the open preparation
+ * records for that cell. Returns the rows that moved to `ready` (the B04
+ * producer emits one readiness event per fulfilled cell).
+ */
+export async function markPreparationsReady(
+  db: any,
+  args: { learnerId: string; tutorSlug: string },
+): Promise<PreparationRow[]> {
+  const rows = await db
+    .update(lessonPreparationRequests)
+    .set({ status: "ready", updatedAt: new Date() })
+    .where(
+      and(
+        eq(lessonPreparationRequests.learnerId, args.learnerId),
+        eq(lessonPreparationRequests.tutorSlug, args.tutorSlug),
+        inArray(lessonPreparationRequests.status, ["requested", "running"]),
+      ),
+    )
+    .returning({
+      id: lessonPreparationRequests.id,
+      tutorSlug: lessonPreparationRequests.tutorSlug,
+      objectiveId: lessonPreparationRequests.objectiveId,
+      objectiveVersion: lessonPreparationRequests.objectiveVersion,
+      status: lessonPreparationRequests.status,
+      updatedAt: lessonPreparationRequests.updatedAt,
+    });
+  return rows as PreparationRow[];
+}

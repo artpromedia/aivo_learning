@@ -770,6 +770,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learning-svc/export+erase",
   ],
   ["lessonPlans", "lesson_plans", ["learner_id"], "review_required"],
+  [
+    "lessonPreparationRequests",
+    "lesson_preparation_requests",
+    ["learner_id"],
+    "learning-svc/export+erase",
+  ],
   ["lessonRuns", "lesson_runs", ["learner_id"], "learning-svc/export+erase"],
   [
     "lessonSessionExplanationRequests",

@@ -38,7 +38,17 @@ import {
   lessonSessionSummaries,
   lessonShellPlanRevisions,
   lessonSessionExplainers,
+  lessonPreparationRequests,
+  idempotencyKeys,
 } from "@aivo/db";
+import {
+  decideLessonReadiness,
+  loadEvidenceByTutorSku,
+  loadPreparationRequests,
+  markPreparationsReady,
+  preparationFor,
+  type ReadinessV2,
+} from "../services/lesson-readiness.js";
 import { resolveAssignmentEntry } from "../services/assignment-entry.js";
 import { EVENTS, type ContentSourceServedPayload } from "@aivo/events";
 import {
@@ -715,86 +725,266 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       .limit(1);
     if (!learnerRow) return reply.status(404).send({ error: "Unknown learner" });
     const alignment = (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>;
-    const levels =
-      alignment.delivery_levels && typeof alignment.delivery_levels === "object"
-        ? (alignment.delivery_levels as Record<string, unknown>)
-        : {};
-    const gradeTarget =
-      (typeof alignment.grade_band === "string" ? (alignment.grade_band as string) : null) ??
-      learnerRow.gradeLevel ??
-      null;
     const scriptModeNow = lessonScriptMode();
+    const now = new Date();
+
+    // B01 (F02): the projection's inputs are the learner's REAL state — the
+    // same canonical mastery evidence /prepare plans with (never an empty
+    // set), the teach gate, the baseline, per-tutor entitlement and the
+    // durable preparation records. One decision function
+    // (decideLessonReadiness) turns them into the per-tutor verdict for BOTH
+    // this projection and /prepare's empty-cell ordering.
+    const [tutorsBrainRow] = await db
+      .select({ approvalStatus: brainStates.approvalStatus })
+      .from(brainStates)
+      .where(eq(brainStates.learnerId, learnerId))
+      .orderBy(desc(brainStates.version))
+      .limit(1);
+    const consentReady = Boolean(
+      tutorsBrainRow &&
+        (!tutorsBrainRow.approvalStatus ||
+          tutorsBrainRow.approvalStatus === "approved" ||
+          tutorsBrainRow.approvalStatus === "amended"),
+    );
+    const [tutorsProfileRow] = await db
+      .select({ baselineCompletedAt: learnerProfiles.baselineCompletedAt })
+      .from(learnerProfiles)
+      .where(eq(learnerProfiles.learnerId, learnerId));
+    const baselineCompleted = Boolean(tutorsProfileRow?.baselineCompletedAt);
+    const evidenceBySku = await loadEvidenceByTutorSku(db, learnerId, now);
+    const preparationRows = await loadPreparationRequests(db, learnerId);
+    const callerRole = (request as any).auth?.role;
+    const allowUngated = String(process.env.AIVO_ALLOW_UNGATED_TUTORS ?? "").toLowerCase() === "true";
+    const gradeTargetNow =
+      (typeof alignment.grade_band === "string" && alignment.grade_band) ||
+      learnerRow.gradeLevel ||
+      null;
 
     const readinessByTutor: Record<
       string,
-      { readiness: "ready" | "practice_only" | "preparing" | "none"; nextLessonTitle: string | null; deliveryBand: string | null }
+      {
+        readiness: "ready" | "practice_only" | "preparing" | "none";
+        nextLessonTitle: string | null;
+        deliveryBand: string | null;
+        readinessV2: ReadinessV2;
+      }
     > = {};
-    for (const shellDef of listTutorShells()) {
-      const slug = shellDef.slug as TutorKey;
-      const subjectKey = canonicalSubjectKey(shellDef.subject) ?? shellDef.subject;
-      // The SAME band resolver the planner binds with (pedagogy
-      // resolveGradeTargets): the subject's own band first, and an umbrella
-      // subject (Sage's "Reading & Writing") at the LOWER of its measured
-      // constituents (BX02 item 8). Reading `delivery_levels.reading` alone
-      // showed the hub a band the plan then did not serve (IX02 lane:
-      // reading 4 / writing 3 → hub said 4, Sage bound at 3).
-      const resolvedBand = resolveGradeTargets({
-        alignment,
-        learnerGradeLevel: learnerRow.gradeLevel ?? null,
-        subject: shellDef.subject,
-      });
-      const deliveryBand = resolvedBand.ok
-        ? resolvedBand.deliveryLevel
-        : (typeof levels[subjectKey] === "string" ? (levels[subjectKey] as string) : null) ??
-          (typeof alignment.delivery_level === "string" ? (alignment.delivery_level as string) : null) ??
-          gradeTarget;
-      const range = allowedGradeRange({ targetGrade: gradeTarget, deliveryLevel: deliveryBand }, "on_grade");
-      const inBand = getTemplatesForTutor(slug).filter((t) => {
-        if (!range) return true;
-        const [loRaw, hiRaw] = String(t.gradeBand).split("-");
-        const lo = gradeNumberOf(loRaw === "K" ? "K" : loRaw);
-        const hi = gradeNumberOf((hiRaw ?? loRaw) === "K" ? "K" : (hiRaw ?? loRaw));
-        if (lo == null || hi == null) return false;
-        return hi >= range.lo && lo <= range.hi;
-      });
-      // The projected next target for a FRESH walk in this window — the same
-      // first-target projection the coverage matrix measures.
-      const decision =
-        gradeTarget && deliveryBand
-          ? decideNextSkill({
+    await Promise.all(
+      listTutorShells().map(async (shellDef) => {
+        const slug = shellDef.slug as TutorKey;
+        const sku = TUTOR_KEY_TO_SKU[slug];
+        const evidence = evidenceBySku.get(sku) ?? {
+          masteredSkillIds: new Set<string>(),
+          hasEvidence: false,
+          fingerprint: null,
+        };
+        // Entitlement: the same server-side resolution /prepare gates with.
+        // quota_exhausted is still entitled (a usage window, not a lock);
+        // a read failure never hides the tutor.
+        let entitlement: "entitled" | "not_entitled" = "entitled";
+        if (callerRole !== "service" && !allowUngated) {
+          const subjectId = getSubjectsForTutor(slug)[0] ?? null;
+          if (subjectId) {
+            try {
+              const { access: a } = await resolveSessionAccess(db, {
+                learnerId,
+                tenantId: access.tenantId,
+                tutorKey: slug,
+                subjectId,
+                requestedAt: now,
+              });
+              if (!a.allowed && a.denialReason !== "quota_exhausted") entitlement = "not_entitled";
+            } catch (err) {
+              request.log.warn(
+                { event: "lesson_shell.readiness_entitlement_unreadable", tutorSlug: slug, err: String(err) },
+                "entitlement unreadable for readiness projection; reported as entitled",
+              );
+            }
+          }
+        }
+        let servingDecision: { cellState: "supported" | "evaluated-limited" | "unsupported" } | null = null;
+        if (gradeTargetNow) {
+          try {
+            const cell = servingCellFor({
               subject: shellDef.subject,
-              deliveryLevel: deliveryBand,
-              gradeTarget,
-              masteredSkillIds: new Set<string>(),
-            })
-          : null;
-      const target = decision?.selected ?? null;
-      const bound = target
-        ? inBand.find((t) =>
-            templateBindsSkill(t, {
-              id: target.skillId,
-              title: target.title,
-              gradeBand: target.gradeBand,
-              standardCode: target.frameworkRefs?.[0]?.code ?? null,
-            } as never),
-          ) ?? null
-        : null;
-      // IX03: the child's own read carries no band (the frozen field is
-      // nullable); the parent's hub keeps the child's delivery level.
-      const band = self ? null : deliveryBand;
-      readinessByTutor[slug] =
-        bound !== null
-          ? { readiness: "ready", nextLessonTitle: bound.lesson.title, deliveryBand: band }
-          : inBand.length > 0
-            ? { readiness: "practice_only", nextLessonTitle: inBand[0]!.lesson.title, deliveryBand: band }
-            : scriptModeNow !== "authored_only"
-              ? { readiness: "preparing", nextLessonTitle: target?.title ?? null, deliveryBand: band }
-              : { readiness: "none", nextLessonTitle: null, deliveryBand: band };
-    }
+              targetGrade: gradeTargetNow,
+              servedLocale: "en",
+              curriculumFramework: null,
+            });
+            servingDecision = { cellState: cell.cellState };
+          } catch {
+            servingDecision = null;
+          }
+        }
+        const baseInput = {
+          tutorSlug: slug,
+          subject: shellDef.subject,
+          learner: { gradeLevel: learnerRow.gradeLevel ?? null, curriculumAlignment: alignment },
+          masteredSkillIds: evidence.masteredSkillIds,
+          hasEvidence: evidence.hasEvidence,
+          evidenceFingerprint: evidence.fingerprint,
+          scriptMode: scriptModeNow,
+          servingDecision,
+          entitlement,
+          baselineCompleted,
+          consentReady,
+          certifiedAvailable: null,
+          preparation: null,
+          now,
+        } as const;
+        // The preparation record is keyed by the projected objective, which
+        // the decision itself computes — resolve the objective first, then
+        // decide again with the matching durable record.
+        const firstPass = decideLessonReadiness(baseInput);
+        const preparation = preparationFor(
+          preparationRows,
+          slug,
+          firstPass.readinessV2.objective?.id ?? null,
+        );
+        const decision = preparation
+          ? decideLessonReadiness({ ...baseInput, preparation })
+          : firstPass;
+        // IX03: the child's own read carries no band (the frozen field is
+        // nullable); the parent's hub keeps the child's delivery level.
+        readinessByTutor[slug] = {
+          readiness: decision.readiness,
+          nextLessonTitle: decision.nextLessonTitle,
+          deliveryBand: self ? null : decision.deliveryBand,
+          readinessV2: decision.readinessV2,
+        };
+      }),
+    );
     return {
       ...base,
       learnerId,
       readiness: readinessByTutor,
+    };
+  });
+
+  // ---- Preparation request (B01) -------------------------------------------
+  // "Preparing" is only honest when a durable record stands behind it. This
+  // route creates that record, idempotently per (learner, tutor, objective,
+  // version): a repeat request returns the SAME row. When nothing can
+  // fulfil a request (authored_only with no inventory), it refuses with a
+  // typed 409 instead of parking the learner behind a spinner forever.
+  app.post("/api/learning/lesson-shell/prepare-request", {
+    schema: {
+      tags: ["LessonShell"],
+      operationId: "requestLessonShellPreparation",
+      summary: "Create (idempotently) the durable preparation record behind a 'preparing' readiness state",
+      body: {
+        type: "object",
+        required: ["learnerId", "tutorSlug"],
+        additionalProperties: false,
+        properties: {
+          learnerId: { type: "string" },
+          tutorSlug: { type: "string" },
+        },
+      },
+      response: { 200: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE },
+    },
+  }, async (request, reply) => {
+    const { learnerId, tutorSlug } = request.body as { learnerId: string; tutorSlug: string };
+    if (!isTutorKey(tutorSlug)) {
+      return reply.code(404).send({ error: "Unknown tutor", tutorSlug });
+    }
+    const access = await requireLearnerAccess(request, reply, db, learnerId, "write");
+    if (!access) return;
+    const [learnerRow] = await db
+      .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
+      .from(learners)
+      .where(eq(learners.id, learnerId))
+      .limit(1);
+    if (!learnerRow) return reply.status(404).send({ error: "Unknown learner" });
+    const shellDef = getTutorShell(tutorSlug)!;
+    const now = new Date();
+    const evidence = (await loadEvidenceByTutorSku(db, learnerId, now)).get(TUTOR_KEY_TO_SKU[tutorSlug]) ?? {
+      masteredSkillIds: new Set<string>(),
+      hasEvidence: false,
+      fingerprint: null,
+    };
+    const decision = decideLessonReadiness({
+      tutorSlug,
+      subject: shellDef.subject,
+      learner: {
+        gradeLevel: learnerRow.gradeLevel ?? null,
+        curriculumAlignment: (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>,
+      },
+      masteredSkillIds: evidence.masteredSkillIds,
+      hasEvidence: evidence.hasEvidence,
+      evidenceFingerprint: evidence.fingerprint,
+      scriptMode: lessonScriptMode(),
+      servingDecision: null,
+      entitlement: "entitled",
+      baselineCompleted: true,
+      consentReady: true,
+      certifiedAvailable: null,
+      preparation: null,
+      now,
+    });
+    // Nothing will ever fulfil a request this configuration cannot serve:
+    // say so rather than recording a job that cannot finish.
+    if (decision.readinessV2.inventory === "none") {
+      return reply.code(409).send({
+        error: "nothing can prepare this cell in the current configuration",
+        code: "preparation_unavailable",
+        reasons: decision.readinessV2.reasons,
+      });
+    }
+    const objectiveId = decision.readinessV2.objective?.id ?? "";
+    // A cell that is already servable needs no job: the record is created
+    // (so "tell me when it's ready" subscribers have an anchor) but born
+    // fulfilled.
+    const initialStatus = decision.readinessV2.state === "ready" ? "ready" : "requested";
+    const [row] = await db
+      .insert(lessonPreparationRequests)
+      .values({
+        tenantId: access.tenantId,
+        learnerId,
+        tutorSlug,
+        objectiveId,
+        objectiveVersion: "",
+        status: initialStatus,
+        requestedBy: (request as any).auth?.sub ?? null,
+      })
+      .onConflictDoUpdate({
+        target: [
+          lessonPreparationRequests.learnerId,
+          lessonPreparationRequests.tutorSlug,
+          lessonPreparationRequests.objectiveId,
+          lessonPreparationRequests.objectiveVersion,
+        ],
+        set: { updatedAt: now },
+      })
+      .returning();
+    const preparation = {
+      requestId: row.id,
+      status: row.status,
+      updatedAt: row.updatedAt instanceof Date ? row.updatedAt.toISOString() : String(row.updatedAt),
+    };
+    return {
+      preparation,
+      readinessV2: preparation
+        ? decideLessonReadiness({
+            tutorSlug,
+            subject: shellDef.subject,
+            learner: {
+              gradeLevel: learnerRow.gradeLevel ?? null,
+              curriculumAlignment: (learnerRow.curriculumAlignment ?? {}) as Record<string, unknown>,
+            },
+            masteredSkillIds: evidence.masteredSkillIds,
+            hasEvidence: evidence.hasEvidence,
+            evidenceFingerprint: evidence.fingerprint,
+            scriptMode: lessonScriptMode(),
+            servingDecision: null,
+            entitlement: "entitled",
+            baselineCompleted: true,
+            consentReady: true,
+            certifiedAvailable: null,
+            preparation: preparation as never,
+            now,
+          }).readinessV2
+        : null,
     };
   });
 
@@ -1288,8 +1478,26 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         : status === "content_variant_unavailable" ? "content_variant_unavailable"
         : "tutor_prepare_completed";
       request.log.info({ event: canonical, status, learnerId, tutorSlug, mode }, "lesson-shell prepare resolved");
+      // B01: every prepare outcome carries asOf + a content etag so clients
+      // can drop stale responses after a double tap or a slow retry.
+      const asOf = new Date().toISOString();
+      const responseEtag = createHash("sha256")
+        .update(
+          stableStringify({
+            status,
+            learnerId,
+            tutorSlug,
+            sessionId: (extra as { sessionId?: unknown } | undefined)?.sessionId ?? null,
+            stepIndex: (extra as { stepIndex?: unknown } | undefined)?.stepIndex ?? null,
+            stateContext: (extra as { stateContext?: unknown } | undefined)?.stateContext ?? null,
+          }),
+        )
+        .digest("hex")
+        .slice(0, 16);
       return {
         status,
+        asOf,
+        etag: responseEtag,
         // Honest language state on EVERY outcome: what the learner should be
         // taught in, what we could actually serve, and whether those differ.
         languageState,
@@ -1305,6 +1513,45 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         ...extra,
       };
     };
+
+    // ---- B01: duplicate-start protection (Idempotency-Key) -----------------
+    // A client retry or double tap with the same Idempotency-Key returns the
+    // SAME prepared session instead of starting a second one. The mapping is
+    // written in the session-create transaction below, so a key can never
+    // name a session that did not commit.
+    const idempotencyKeyRaw = request.headers["idempotency-key"];
+    const prepareIdempotencyKey =
+      typeof idempotencyKeyRaw === "string" && idempotencyKeyRaw.trim()
+        ? idempotencyKeyRaw.trim().slice(0, 200)
+        : null;
+    const prepareIdemRoute = `lesson-shell-prepare:${learnerId}:${tutorSlug}`;
+    if (prepareIdempotencyKey) {
+      const [saved] = await db
+        .select()
+        .from(idempotencyKeys)
+        .where(and(
+          eq(idempotencyKeys.tenantId, tenantId),
+          eq(idempotencyKeys.route, prepareIdemRoute),
+          eq(idempotencyKeys.idempotencyKey, prepareIdempotencyKey),
+        ))
+        .limit(1);
+      const savedSessionId = (saved?.responseBody as { sessionId?: string } | null)?.sessionId;
+      const stillValid = saved && (!saved.expiresAt || new Date(saved.expiresAt) > new Date());
+      if (savedSessionId && stillValid) {
+        const [existing] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, savedSessionId));
+        const existingShell = existing ? shellOf(existing) : null;
+        if (existing && existingShell) {
+          return state("ready", {
+            sessionId: existing.id,
+            lesson: projectLessonForClient(await hydrate(existingShell.lesson), existingShell.renderProfile),
+            renderProfile: existingShell.renderProfile,
+            shellState: pickShellState(existingShell.state),
+            stepIndex: existingShell.state.stepIndex ?? 0,
+            replayed: true,
+          });
+        }
+      }
+    }
 
     // Learner row (also the learner_inactive / grade source).
     const [learnerRow] = await db
@@ -1916,6 +2163,9 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       groundingReceipt: unknown;
       certified: Record<string, unknown> | null;
     } | null = null;
+    /** B01: the empty-authored-cell path already resolved its certified/
+     * generated serve; the normal generation branch below must not run. */
+    let emptyCellGenerated = false;
     const scriptMode = lessonScriptMode();
     let effectiveSkillCode = "";
     /** BX01: the served template's declared skill-graph ids (evidence keys). */
@@ -2557,6 +2807,137 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             stateContext: { reason: "concept_content_unavailable", subject: identity.subject, conceptId: conceptTarget.conceptId },
           });
         }
+        // B01 (F02 defect 3): an empty authored cell in a qualified
+        // certified/generated configuration goes through the certified →
+        // generated resolution BEFORE any empty_curriculum verdict — the
+        // SAME decideLessonReadiness verdict the /tutors projection
+        // publishes, so the hub's "generated_eligible" and this route can
+        // never disagree about the cell. The resolution keeps every
+        // conformance / scorecard / source-pin / coverage gate inside
+        // resolveCertifiedTemplate/resolveLeveledTemplate, and generates at
+        // the learner's OWN targets — never an off-grade authored template
+        // standing in as a dummy.
+        if (mode === "lesson" && adaptivePlan?.skill && !conceptBundle) {
+          const cellDecision = decideLessonReadiness({
+            tutorSlug,
+            subject: identity.subject,
+            learner: { gradeLevel: learnerRow.gradeLevel ?? null, curriculumAlignment: alignment },
+            masteredSkillIds,
+            hasEvidence: recent.length > 0,
+            evidenceFingerprint: null,
+            scriptMode,
+            servingDecision: null,
+            entitlement: "entitled",
+            baselineCompleted: true,
+            consentReady: true,
+            certifiedAvailable: null,
+            preparation: null,
+            now,
+          });
+          if (
+            cellDecision.readinessV2.inventory === "generated_eligible" ||
+            cellDecision.readinessV2.inventory === "certified"
+          ) {
+            const nextSkill = adaptivePlan.skill;
+            const emptyCell = {
+              tutorSlug,
+              subject: identity.subject,
+              skillCode: nextSkill.skillId,
+              topic: nextSkill.title,
+              gradeTarget: adaptivePlan.targets.gradeTarget,
+              deliveryLevel: adaptivePlan.targets.deliveryLevel,
+              functioningLevel: (brainNorm.functioning_level_profile?.level as string) ?? "STANDARD",
+              difficultyBand: adaptation.difficultyBand,
+              locale: servedLocale,
+              accessPlanClass: classifyAccessPlan(adaptivePlan.accessPlan),
+              curriculumVersionRef: adaptivePlan.curriculumTarget?.standardCode ?? null,
+              curriculumVersionId: curriculumVersionPin?.curriculumVersionId ?? null,
+              instructionContract,
+              pinnedSources: instructionContract?.sources.pinned ?? [],
+              readingDemand: adaptivePlan.accessPlan.readingDemand,
+              brainContext: {
+                learner_id: learnerId,
+                tenant_id: tenantId,
+                access_plan: adaptivePlan.accessPlan,
+              },
+              currentMastery: adaptation.masteryBySkill[nextSkill.skillId] != null
+                ? adaptation.masteryBySkill[nextSkill.skillId]! / 100
+                : undefined,
+            } as const;
+            const certifiedEmpty = await resolveCertifiedTemplate(db, emptyCell, request.log);
+            const generatedEmpty = certifiedEmpty
+              ? null
+              : await resolveLeveledTemplate(dbScriptStore(db), emptyCell, request.log);
+            const resolved =
+              certifiedEmpty ??
+              (generatedEmpty && generatedEmpty.outcome === "generated" ? generatedEmpty : null);
+            if (resolved) {
+              emptyCellGenerated = true;
+              selection = {
+                template: resolved.template,
+                context: {
+                  tutorSlug,
+                  subject: adaptation.subject,
+                  skillCode: resolved.template.skillCode,
+                  templateId: resolved.template.id,
+                  lessonVersion: resolved.template.version,
+                  difficultyBand: adaptation.difficultyBand,
+                  objectiveBinding: "target" as const,
+                  rationale: `empty authored cell resolved through the ${certifiedEmpty ? "certified" : "generated"} path (target ${nextSkill.skillId})`,
+                  learnerRationale: "This is the next step in what your class is learning.",
+                },
+              };
+              provenance = {
+                contentSource: "generated",
+                generationMode: scriptMode,
+                generatedScriptId: resolved.scriptId,
+                contentModel: resolved.model,
+                promptVersion: resolved.promptVersion,
+                modelPolicyVersion: resolved.modelPolicyVersion,
+                qualityGateResult: mergeServeExtras(resolved.qualityGateResult, {
+                  groundingReceipt: resolved.groundingReceipt,
+                  ...(certifiedEmpty ? { certified: certifiedEmpty.certified } : {}),
+                }),
+                safetyGateResult: resolved.safetyGateResult,
+                fallbackReason: null,
+                contentGeneratedAt: resolved.generatedAt,
+                contentHash: resolved.contentHash,
+              };
+              request.log.info(
+                {
+                  event: "lesson_shell.empty_cell_generated_serve",
+                  learnerId,
+                  tutorSlug,
+                  skillCode: nextSkill.skillId,
+                  scriptId: resolved.scriptId,
+                  path: certifiedEmpty ? "certified" : "generated",
+                },
+                "empty authored cell served through the certified/generated path (B01)",
+              );
+            } else {
+              // That path also refused: a DISTINCT typed reason, never
+              // relabelled as no_lesson_for_grade (the cell is not missing
+              // from the curriculum — its generation refused).
+              const reasonCode =
+                generatedEmpty && generatedEmpty.outcome === "failed"
+                  ? generatedEmpty.reason
+                  : "generation_unavailable";
+              request.log.warn(
+                { event: "lesson_shell.empty_cell_generation_refused", learnerId, tutorSlug, skillCode: adaptivePlan.skill.skillId, reasonCode },
+                "empty authored cell: certified/generated resolution refused (typed generation_refused)",
+              );
+              return state("empty_curriculum", {
+                stateContext: {
+                  reason: "generation_refused",
+                  reasonCode,
+                  subject: identity.subject,
+                },
+              });
+            }
+          }
+        }
+      }
+      if (!selection) {
         // B23/C2: templates exist for this tutor but none within the
         // learner's band group — the honest typed refusal, never a grade-3
         // lesson under a grade-12 goal. A tutor with no templates at all
@@ -2611,7 +2992,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       }
       // A concept bundle's reviewed, source-pinned authored lesson is served
       // as authored content: generation never replaces it (B6).
-      if (!openTopicServe && adaptivePlan && mode === "lesson" && scriptMode !== "authored_only" && !conceptBundle) {
+      if (!openTopicServe && !emptyCellGenerated && adaptivePlan && mode === "lesson" && scriptMode !== "authored_only" && !conceptBundle) {
         const targets = adaptivePlan.targets;
         const nextSkill = adaptivePlan.skill;
         const skillCode = nextSkill?.skillId ?? selection.context.skillCode;
@@ -2772,7 +3153,7 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             "AI leveled-script unavailable; serving authored template as authored_fallback",
           );
         }
-      } else if (!openTopicServe && adaptivePlan && mode === "lesson") {
+      } else if (!openTopicServe && !emptyCellGenerated && adaptivePlan && mode === "lesson") {
         // CERTIFIED-VARIANT GATE (authored_only, migration 0232): when the
         // plan's reading demand sits BELOW the enrolled-grade target, the
         // authored path may only serve (1) a certified variant from the
@@ -3355,7 +3736,25 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
         audience: "jetstream:lesson.source_served",
         idempotencyKey: `lesson-source-served:${row.id}`,
       });
-      return row;
+      // B01: the Idempotency-Key names THIS committed session — written in
+      // the same transaction, so a key can never point at an uncommitted row.
+      if (prepareIdempotencyKey) {
+        await tx
+          .insert(idempotencyKeys)
+          .values({
+            tenantId,
+            route: prepareIdemRoute,
+            idempotencyKey: prepareIdempotencyKey,
+            responseBody: { sessionId: row.id },
+            responseStatus: 200,
+            expiresAt: new Date(Date.now() + 24 * 3600 * 1000),
+          })
+          .onConflictDoNothing();
+      }
+      // B01/B04: a committed serve for this (learner, tutor) fulfils the open
+      // preparation records behind any "preparing" readiness state.
+      const fulfilledPreparations = await markPreparationsReady(tx, { learnerId, tutorSlug });
+      return { ...row, fulfilledPreparations };
     });
 
     // Serve committed (session row + mandatory source event): count the mix
