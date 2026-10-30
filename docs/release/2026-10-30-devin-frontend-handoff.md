@@ -121,6 +121,29 @@ do not build UI that pretends it does.
   `sessionId` and the beat id as `segmentId`. A session served before pin
   persistence carries no `servedSurfaces` key; its surfaces stay honestly
   unpinned and unscored by this consumer.
+- **Engagement lifecycle write (handoff P3 — IMPLEMENTED):**
+  `POST /api/learning/lesson-shell/:sessionId/engagement-events`
+  (`lesson-engagement-events.v1`, ≤50 events, `Idempotency-Key: <batchId>`).
+  Events append to the lesson-shell event system (`engagement.<type>` rows,
+  per-event idempotency on run-scoped client ids); an exact batch replay
+  returns the SAME results, a reused key with a different body is 409
+  `idempotency_conflict`. Per-event rejection is in-band
+  (`status:"rejected"`, codes incl. `unknown_field` — durations/affect/
+  answers never land). Typed denials: 422 envelope, 404 session, 409
+  `not_a_lesson_shell_session`/`session_closed`, 403 service principals.
+  Add the BFF allowlist entry
+  (`learning: POST /api/learning/lesson-shell/:param/engagement-events`)
+  when enabling.
+- **Operator cohort outcomes (handoff P7 — IMPLEMENTED):**
+  `GET /api/engagement/operator/cohort-outcomes?windowDays=` →
+  `engagement-cohort-outcomes.v1`. Tenant from the operator token only
+  (district-oversight roles; impersonation is a typed 403). Abandonment is
+  server-defined (lesson-shell runs whose 7-day resumable window elapsed,
+  never completed; basis string names it); zero classifiable runs reads
+  `{status:"not_measured"}`, and `interventions` stays
+  `{status:"not_measured"}` until B10.3–B10.5. Add the BFF allowlist entry
+  (`engagement: GET /api/engagement/operator/cohort-outcomes`) when
+  enabling.
 - **Adult confirmation of uncertain work (D02 decisions, item 3 —
   IMPLEMENTED):** `POST /api/tutor/scoring-receipts/:receiptId/confirmation`
   with `{operationId, interpretation:{text, rubricScores?}}` (operationId
