@@ -293,6 +293,50 @@ on this branch is **blocked** (no real post-image certification run; 138
 open coverage cells) — D06 evidence collection should expect and show that
 honestly until those close.
 
+## Reconciliation of `89f0e33a` — backend corrections landed
+
+The frontend reconciliation report's required corrections are implemented on
+this branch (commits `ab2d733e`, `37ac6cfc` and the P6 commit `c29ac9be`),
+each with acceptance tests:
+
+1. **P5 reset redemption** — an ACTIVE operator redeems the
+   `reset_credential` link at `/api/auth/accept-invite`: old credential and
+   sessions untouched until redemption; redemption atomically consumes the
+   token, enforces policy + history, replaces the credential, revokes every
+   session and audits; single-use; revoked/expired links refuse. The success
+   body is `{ reset: true, next }` (vs `{ activated: true, next }` for a
+   first activation) — route both to the platform door with no customer
+   session.
+2. **P5 atomic CAS + operation identity** — target/invite rows lock before
+   the version compare (one winner, one `VERSION_CONFLICT`); the idempotency
+   digest binds route + URL target + body, including the unique-key-race
+   replay. A key reused at a different target is `409 IDEMPOTENCY_KEY_REUSED`.
+3. **P5 invite claims** re-verify token hash/revocation/expiry/accepted and
+   account eligibility INSIDE the activation transaction; parallel accepts
+   activate exactly once.
+4. **P5 durable revocation** — staff reads/writes consult the current
+   account row and (for sid-bound tokens) the live session row; a captured
+   token after suspend/revoke/role-change gets
+   `401 {"code":"AUTHORITY_REVOKED"}` — treat it as a sign-in-again, never a
+   retry.
+5. **P3 post-close replay** — a batch accepted while open replays its stored
+   results after `session_closed` (only a NEW key is 409); impersonation
+   markers are a typed `403 operator_write_refused`; unknown session is
+   `404 {"code":"session_not_found"}` (distinguishable from
+   route-not-deployed).
+6. **P1 enforcement fail-closed** — an unreadable lifecycle store or
+   kill-switch register refuses agent session open with
+   `503 {"code":"AGENTIC_UNAVAILABLE","reasonCode":"tutor_authority_unavailable"}`
+   (retryable outage, NOT an operator disable) and withholds tools; stale
+   caches are bounded; `AIVO_ALLOW_UNGATED_TUTORS` refuses to boot in
+   production/staging.
+7. **P7/P9 pins** — see
+   `docs/release/2026-10-30-cohort-outcomes-and-summary-pins.md` (abandonment
+   timestamps/resume semantics, `attempted`, `nextReview`).
+
+F9 stands: served pins stay OPTIONAL on lesson-shell steps until the P8b
+apply bridge exists — do not require them client-side.
+
 ## Not available yet — do not build against
 
 - B03 explanation-strategy contract (versioned representation/strategy
