@@ -201,6 +201,39 @@ def test_provider_failure_is_unavailable_not_a_pass(monkeypatch, capsys, failure
     assert out["servingAuthorized"] is False and out["podStarted"] is False
 
 
+def test_provider_client_error_reports_only_safe_error_code(monkeypatch, capsys):
+    class ClientError(Exception):
+        def __init__(self):
+            super().__init__("sensitive provider detail")
+            self.response = {
+                "Error": {"Code": "AccessDenied", "Message": "sensitive provider detail"},
+            }
+
+    class ErrorStore:
+        def list_objects_v2(self, **kwargs):
+            raise ClientError()
+
+    snapshot = inventory.load_snapshot(SNAPSHOT, None)
+    monkeypatch.setattr(inventory, "load_snapshot", lambda path, keyring=None: snapshot)
+    monkeypatch.setattr(inventory, "client", lambda host: ErrorStore())
+    monkeypatch.setenv("AIVO_MODEL_OBJECT_STORE_ACCESS_KEY", "k")
+    monkeypatch.setenv("AIVO_MODEL_OBJECT_STORE_SECRET_KEY", "s")
+    code = inventory.main(
+        [
+            "--snapshot",
+            str(SNAPSHOT),
+            "--bucket",
+            "zwm555gmyp",
+            "--endpoint-host",
+            "s3api-us-ks-2.runpod.io",
+        ]
+    )
+    report = json.loads(capsys.readouterr().out)
+    assert code == 2 and report["status"] == "UNAVAILABLE"
+    assert report["issue"] == "ClientError:AccessDenied"
+    assert "sensitive provider detail" not in json.dumps(report)
+
+
 def test_missing_credentials_refuse_before_any_request(monkeypatch, capsys):
     for name in ("AIVO_MODEL_OBJECT_STORE_ACCESS_KEY", "AIVO_MODEL_OBJECT_STORE_SECRET_KEY"):
         monkeypatch.delenv(name, raising=False)
