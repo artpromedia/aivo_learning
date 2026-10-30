@@ -36,7 +36,7 @@ describe("RepresentationControls", () => {
     expect(screen.getByText(/paused for today/)).toBeTruthy();
     expect(screen.getByText(/using defaults/)).toBeTruthy();
   });
-  it("only offers simplify words when the server makes it available", () => {
+  it("does not offer reserved simplify words in v1 even if advertised", () => {
     const { rerender, onRequest, onRetry } = renderControls(state);
     expect(screen.queryByRole("button", { name: "Simplify the words" })).toBeNull();
     const unavailable = { ...offers, offers: [...offers.offers, { kind: "simplify_words" as const, available: false }] };
@@ -44,8 +44,8 @@ describe("RepresentationControls", () => {
     expect(screen.queryByRole("button", { name: "Simplify the words" })).toBeNull();
     const available = { ...offers, offers: [...offers.offers, { kind: "simplify_words" as const, available: true }] };
     rerender(<RepresentationControls state={{ ...state, offers: available }} onRequest={onRequest} onRetry={onRetry} {...visualProps} />);
-    fireEvent.click(screen.getByRole("button", { name: "Simplify the words" }));
-    expect(onRequest).toHaveBeenCalledWith("simplify_words");
+    expect(screen.queryByRole("button", { name: "Simplify the words" })).toBeNull();
+    expect(onRequest).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Unthemed example" })).toBeTruthy();
   });
   it("shows pending rather than applied and disables offers", () => {

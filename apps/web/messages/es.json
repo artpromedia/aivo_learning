@@ -3221,7 +3221,7 @@
         "intro": "Elige la forma que quieras. Puedes cambiarla cuando quieras.",
         "close": "Cerrar",
         "current": "Usando esta ahora",
-        "notSaved": "Esta lección la está usando ahora. No se guardó para la próxima vez.",
+        "notSaved": "No se confirmó esa opción. Inténtalo de nuevo.",
         "adultSetUp": "Una persona adulta configuró {method} para ti.",
         "adultNote": "Aun así, ahora puedes responder como tú quieras.",
         "adultChange": "Pide a una persona adulta que lo cambie",

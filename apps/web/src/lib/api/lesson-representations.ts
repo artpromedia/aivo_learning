@@ -5,10 +5,11 @@ import { dual } from "./lesson-shell";
 
 export const REPRESENTATION_KINDS = ["nature_example", "plain_example", "another_example", "simplify_words", "show_me", "read_aloud", "break"] as const;
 export type RepresentationKind = (typeof REPRESENTATION_KINDS)[number];
+export function isV1RepresentationKind(value: RepresentationKind): boolean { return value !== "simplify_words" && (REPRESENTATION_KINDS as readonly string[]).includes(value); }
 const nonempty = z.string().trim().min(1);
 const version = z.number().int().nonnegative();
 const kind = z.enum(REPRESENTATION_KINDS);
-const binding = z.object({ stepId: nonempty, stepIndex: version, objectiveRole: z.enum(["target", "bridge"]).nullable(), objectiveDigest: nonempty });
+const binding = z.object({ stepId: nonempty, stepIndex: version, objectiveRole: z.enum(["target", "prerequisite_bridge"]).nullable(), objectiveDigest: nonempty });
 const method = z.enum(RESPONSE_METHODS);
 const offer = z.object({ kind: z.string(), available: z.boolean(), unavailableReason: z.enum(["content_unavailable", "theme_stopped", "theme_paused", "quota_exhausted", "profile_withdrawn", "not_supported_for_step"]).nullable().optional() });
 const offersSchema = z.object({ contractVersion: z.literal("representation.v1"), sessionId: nonempty, stepId: nonempty, planVersion: version, contentVersion: nonempty, stepBinding: binding, profile: z.object({ status: z.enum(["current", "stale", "withdrawn", "missing"]), asOf: z.string().nullable() }), offers: z.array(offer), responseMethods: z.array(z.object({ method: z.string(), compatible: z.boolean() })), current: z.object({ representationId: z.string().nullable(), revisionId: z.string().nullable(), kind: z.string().nullable() }) });

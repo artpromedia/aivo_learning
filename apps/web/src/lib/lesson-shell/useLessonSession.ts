@@ -14,6 +14,7 @@
 import * as React from "react";
 import type { LessonSupportsWire, SupportDeliveryReport, SupportReconcileResponse } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
+import { trackLearnerEvent } from "@/lib/learner-analytics";
 
 type SupportKey = SupportDeliveryReport["supportKey"];
 type SupportUnavailableCause = NonNullable<SupportDeliveryReport["cause"]>;
@@ -409,8 +410,7 @@ export interface LessonSessionView {
    */
   responseMethod: ResponseMethod | null;
   /**
-   * False only when the last method choice is live in this lesson but did NOT
-   * persist for next time. Never a claim that something saved when it did not.
+   * False when the last method choice was not acknowledged by the server.
    */
   responseMethodSaved: boolean;
   /**
@@ -483,11 +483,7 @@ export interface LessonSessionActions {
     opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
-   * Choose how to answer this session. Adding or switching is ALWAYS allowed
-   * and applies immediately; the server write only decides whether the choice
-   * survives a resume, and a failed write flips `responseMethodSaved` instead
-   * of pretending. The SERVER logs response_method_changed, so this never
-   * double-logs the shell event.
+   * Request a response method; it becomes current only after acknowledgement.
    */
   setResponseMethod: (method: ResponseMethod) => Promise<void>;
   next: () => void;
@@ -1357,6 +1353,9 @@ export function useLessonSession(options: {
   const [errorCode, setErrorCode] = React.useState<LessonSessionErrorCode | null>(null);
   const [responseMethod, setResponseMethodState] = React.useState<ResponseMethod | null>(null);
   const [responseMethodSaved, setResponseMethodSaved] = React.useState(true);
+  const responseMethodRequest = React.useRef(0);
+  const responseMethodSession = React.useRef(sessionId);
+  responseMethodSession.current = sessionId;
   const [languageState, setLanguageState] = React.useState<LessonLanguageState | null>(null);
   const [explainer, setExplainer] = React.useState<LessonExplainerDescriptor | null>(null);
   // Prompt 2: the server-decided support plan for THIS session (null = the
@@ -1782,6 +1781,7 @@ export function useLessonSession(options: {
     setAgentSurface(null);
     setResponseMethodState(null);
     setResponseMethodSaved(true);
+    responseMethodRequest.current += 1;
     setLanguageState(null);
     // A re-prepare invalidates the previous open's profile state and the
     // previous serve's curriculum grounding; unknown until the server says.
@@ -1858,6 +1858,12 @@ export function useLessonSession(options: {
       setContentVersion(typeof data.contentVersion === "string" ? data.contentVersion : null);
       setContentStatus(data.contentStatus ?? null);
       setPlanVersion(typeof data.planVersion === "number" ? data.planVersion : null);
+      if (!data.contentVersion && data.sessionId && typeof data.planVersion === "number") {
+        void getLessonShellTaskSupportState(data.sessionId).then((result) => {
+          if (cancelled || result.status !== "success" || !result.data || result.data.planVersion !== data.planVersion) return;
+          if (typeof result.data.contentVersion === "string" && result.data.contentVersion) setContentVersion(result.data.contentVersion);
+        }).catch(() => {});
+      }
       setTaskSupport(data.taskSupport ?? null);
       setLesson(data.lesson ?? null);
       setEntryError(null);
@@ -2660,27 +2666,28 @@ export function useLessonSession(options: {
     }
   }, [online, sessionId, step]);
 
-  /**
-   * D1: pick how to answer. The choice lands in the UI FIRST and always
-   * (adding or switching a way to answer is never refused, never queued
-   * behind a round trip, and never scored differently). The server call is
-   * only about durability: it stores the method on the shell state so a
-   * resume comes back the same way, and it logs response_method_changed
-   * itself, so nothing here logs that shell event a second time.
-   */
+  /** A method becomes current only when the server acknowledges that method. */
   const setResponseMethod = React.useCallback(
     async (method: ResponseMethod) => {
-      setResponseMethodState(method);
+      const request = ++responseMethodRequest.current;
       if (!sessionId) {
-        // No durable session yet (welcome stage before prepare landed): the
-        // method is live for this lesson, and it plainly did not persist.
         setResponseMethodSaved(false);
         return;
       }
-      const result = await setLessonShellResponseMethod(sessionId, method, eid());
-      setResponseMethodSaved(result.status === "success" && result.data?.accepted === true);
+      try {
+        const result = await setLessonShellResponseMethod(sessionId, method, eid());
+        if (responseMethodRequest.current !== request || responseMethodSession.current !== sessionId) return;
+        const accepted = result.status === "success" && result.data?.accepted === true && result.data.method === method;
+        if (accepted) {
+          if (method !== responseMethod) trackLearnerEvent("response_method_changed", { ...(responseMethod ? { from: responseMethod } : {}), to: method });
+          setResponseMethodState(method);
+        }
+        setResponseMethodSaved(accepted);
+      } catch {
+        if (responseMethodRequest.current === request && responseMethodSession.current === sessionId) setResponseMethodSaved(false);
+      }
     },
-    [sessionId],
+    [sessionId, responseMethod],
   );
 
   const anotherWay = React.useCallback(async (): Promise<StuckSupport | null> => {

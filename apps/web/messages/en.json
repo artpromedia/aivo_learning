@@ -6642,7 +6642,7 @@
         "intro": "Pick any way. You can change it whenever you like.",
         "close": "Close",
         "current": "Using this now",
-        "notSaved": "This lesson is using it now. It did not save for next time.",
+        "notSaved": "That choice wasn't confirmed. Please try again.",
         "adultSetUp": "A grown-up set up {method} for you.",
         "adultNote": "You can still answer any way you like right now.",
         "adultChange": "Ask a grown-up to change it",

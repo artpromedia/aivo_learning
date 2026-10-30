@@ -45,7 +45,7 @@ test("only available offers become accessible buttons; reasons stay text", async
   expect(onRequest).toHaveBeenCalledWith("nature_example");
 });
 
-test("only offers simplified words when available from the server", async () => {
+test("does not offer reserved simplified words in v1 even if advertised", () => {
   const view = render(<RepresentationControls state={state({ status: "idle", offers })} onRequest={onRequest} onRetry={onRetry} />);
   expect(screen.queryByRole("button", { name: "simplifyWords" })).toBeNull();
   const unavailable = { ...offers, offers: [...offers.offers, { kind: "simplify_words", available: false }] };
@@ -53,9 +53,15 @@ test("only offers simplified words when available from the server", async () => 
   expect(screen.queryByRole("button", { name: "simplifyWords" })).toBeNull();
   const available = { ...offers, offers: [...offers.offers, { kind: "simplify_words", available: true }] };
   view.rerender(<RepresentationControls state={state({ status: "idle", offers: available })} onRequest={onRequest} onRetry={onRetry} />);
-  await act(async () => { fireEvent.press(screen.getByRole("button", { name: "simplifyWords" })); });
-  expect(onRequest).toHaveBeenCalledWith("simplify_words");
+  expect(screen.queryByRole("button", { name: "simplifyWords" })).toBeNull();
+  expect(onRequest).not.toHaveBeenCalled();
   expect(screen.getByRole("button", { name: "plain" })).toBeTruthy();
+});
+
+test("ignores unknown offer kinds", () => {
+  const future = { ...offers, offers: [...offers.offers, { kind: "future_kind", available: true }] };
+  render(<RepresentationControls state={state({ status: "idle", offers: future })} onRequest={onRequest} onRetry={onRetry} />);
+  expect(screen.getAllByRole("button")).toHaveLength(2);
 });
 
 test("pending is busy, never applied; unavailable and empty states have no offers", () => {

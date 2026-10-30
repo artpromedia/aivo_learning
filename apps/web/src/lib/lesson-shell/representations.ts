@@ -4,11 +4,12 @@ import * as React from "react";
 import { z } from "zod";
 import type { ClientLesson, ClientStep } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
-import { applyRepresentationReceipt, parseRepresentationOffers, parseRepresentationReceipt, readRepresentationOffers, readRepresentationReceipt, requestRepresentationReceipt, type RepresentationDelivery, type RepresentationFailure, type RepresentationKind, type RepresentationOffers, type RepresentationReceipt, type RepresentationRequest } from "@/lib/api/lesson-representations";
+import { applyRepresentationReceipt, isV1RepresentationKind, parseRepresentationOffers, parseRepresentationReceipt, readRepresentationOffers, readRepresentationReceipt, requestRepresentationReceipt, type RepresentationDelivery, type RepresentationFailure, type RepresentationKind, type RepresentationOffers, type RepresentationReceipt, type RepresentationRequest } from "@/lib/api/lesson-representations";
 
 export type RepresentationStatus = "idle" | "requesting" | "pending" | "delivered" | "applying" | "apply_uncertain" | "applied" | "failed" | "refused" | "uncertain" | "stale" | "unavailable" | "unauthorized" | "profile_withdrawn" | "profile_unavailable";
 export interface RepresentationState { status: RepresentationStatus; offers: RepresentationOffers | null; failure?: RepresentationFailure; requested?: boolean; applied?: { kind: RepresentationKind; delivery: RepresentationDelivery }; }
 export interface RepresentationScope { learnerId: string; sessionId: string; step: ClientStep; stepIndex: number; planVersion: number; contentVersion: string | null; }
+const bindingRole = (step: ClientStep) => step.objectiveRole === "bridge" ? "prerequisite_bridge" : step.objectiveRole ?? null;
 export function replaceCurrentStep(lesson: ClientLesson, index: number, step: ClientStep): ClientLesson {
   if (index < 0 || index >= lesson.steps.length) return lesson;
   const steps = lesson.steps.slice(); steps[index] = step;
@@ -31,7 +32,7 @@ export function matchesRepresentation(receipt: RepresentationReceipt, request: R
     offers.contentVersion === scope.contentVersion &&
     offers.stepBinding.stepId === scope.step.id &&
     offers.stepBinding.stepIndex === scope.stepIndex &&
-    offers.stepBinding.objectiveRole === (scope.step.objectiveRole ?? null);
+    offers.stepBinding.objectiveRole === bindingRole(scope.step);
   const deliveryMatches =
     d.stepBinding.stepId === scope.step.id &&
     d.stepBinding.stepIndex === scope.stepIndex &&
@@ -63,10 +64,10 @@ function offersForScope(value: unknown, scope: RepresentationScope): Representat
     offers.sessionId === scope.sessionId &&
     offers.stepId === scope.step.id &&
     offers.planVersion === scope.planVersion &&
-    (scope.contentVersion === null || offers.contentVersion === scope.contentVersion) &&
+    scope.contentVersion !== null && offers.contentVersion === scope.contentVersion &&
     offers.stepBinding.stepId === scope.step.id &&
     offers.stepBinding.stepIndex === scope.stepIndex &&
-    offers.stepBinding.objectiveRole === (scope.step.objectiveRole ?? null);
+    offers.stepBinding.objectiveRole === bindingRole(scope.step);
   return matchesScope ? offers : null;
 }
 async function writeWithDeadline(call: Promise<Result<unknown>>): Promise<Result<unknown>> {
@@ -94,6 +95,7 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
   React.useEffect(() => {
     const token = ++epoch.current; op.current = null; cancelPoll.current?.();
     if (!scope) { update({ status: "idle", offers: null }); return; }
+    if (!scope.contentVersion) { update({ status: "unavailable", offers: null }); return; }
     const wasApplied = appliedScope.current?.key === key;
     if (!wasApplied) appliedScope.current = null;
     update({ status: wasApplied ? "applied" : "requesting", offers: null });
@@ -205,11 +207,11 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
       offers.sessionId === scope.sessionId &&
       offers.stepId === scope.step.id &&
       offers.planVersion === scope.planVersion &&
-      (scope.contentVersion === null || offers.contentVersion === scope.contentVersion) &&
+      scope.contentVersion !== null && offers.contentVersion === scope.contentVersion &&
       offers.stepBinding.stepIndex === scope.stepIndex &&
       offers.stepBinding.stepId === scope.step.id &&
-      offers.stepBinding.objectiveRole === (scope.step.objectiveRole ?? null);
-    const offered = offers.offers.some((o) => o.kind === kind && o.available);
+      offers.stepBinding.objectiveRole === bindingRole(scope.step);
+    const offered = isV1RepresentationKind(kind) && offers.offers.some((o) => o.kind === kind && o.available);
     if (!canRequest || !matchingScope || !offered) return;
     const pending = { scope: { ...scope, contentVersion: offers.contentVersion }, offers, body: { requestId: makeId(), stepId: scope.step.id, planVersion: scope.planVersion, contentVersion: offers.contentVersion, kind } };
     op.current = pending; await run(pending, false);

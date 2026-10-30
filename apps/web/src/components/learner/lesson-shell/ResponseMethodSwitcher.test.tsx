@@ -3,7 +3,7 @@
  * ResponseMethodSwitcher (board 2c). Locks:
  *  1. every step ships ALL eight ways to answer, in the board's order, and
  *     none of them is ever hidden, disabled or gated;
- *  2. choosing one is instant and unconditional: one press, one onChoose, no
+ *  2. choosing one dispatches immediately: one press, one onChoose, no
  *     confirmation step and no waiting on the network;
  *  3. a method an adult set up is never silently removed. The switch still
  *     happens for this session, and making it permanent routes to the adult
@@ -106,7 +106,7 @@ describe("ResponseMethodSwitcher", () => {
     }
   });
 
-  it("choosing a method is one press: instant, unconditional, no confirmation", () => {
+  it("choosing a method dispatches with one press", () => {
     const props = render({ current: "tap" });
     press("switch");
     expect(props.onChoose).toHaveBeenCalledTimes(1);
@@ -148,7 +148,7 @@ describe("ResponseMethodSwitcher", () => {
 
     render({ current: "tap", notSaved: true });
     const status = host.querySelector('[role="status"]')!;
-    expect(status.textContent).toContain("It did not save for next time.");
+    expect(status.textContent).toContain("That choice wasn't confirmed.");
   });
 
   it("is a named modal dialog with focus inside, and Escape closes it", () => {

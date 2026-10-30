@@ -674,12 +674,10 @@ export interface ResponseMethodSheetProps {
    */
   adultRequired?: readonly ResponseMethod[];
   /**
-   * True when the last choice is live in this lesson but did not persist for
-   * next time (offline, or the server refused the write). False = nothing to
-   * say, and the sheet says nothing. Never a claim that something saved.
+   * True when the last choice was not acknowledged by the server.
    */
   notSaved?: boolean;
-  /** Applies an available method to this session immediately. */
+  /** Requests an available method for this session. */
   onChoose: (method: ResponseMethod) => void;
   /** Where a permanent change is requested from an adult. */
   onAdultChange: () => void;
@@ -690,9 +688,7 @@ export interface ResponseMethodSheetProps {
  * The in-lesson response-method sheet (board 2c): the learner picks among the
  * available ways to answer. Opened in place from the tray's
  * "AAC & input" row, so changing how you answer never costs the lesson you
- * are in (the old row deep-linked to the Settings screen). The client logs
- * only the learner-analytics response_method_changed event; the SERVER logs
- * the shell event when the write lands, so nothing double-logs.
+ * are in (the old row deep-linked to the Settings screen).
  */
 export function ResponseMethodSheet({
   current,
@@ -711,14 +707,6 @@ export function ResponseMethodSheet({
   const [movedAwayFrom, setMovedAwayFrom] = React.useState<ResponseMethod | null>(null);
 
   const choose = (method: ResponseMethod) => {
-    if (method !== current) {
-      trackLearnerEvent("response_method_changed", {
-        ...(current ? { from: current } : {}),
-        to: method,
-      });
-    }
-    // An adult-configured method is never removed from here. The switch still
-    // happens; what routes to the adult is making it stick.
     setMovedAwayFrom(current && current !== method && adultRequired.includes(current) ? current : null);
     onChoose(method);
   };
@@ -786,8 +774,7 @@ export function ResponseMethodSheet({
               );
             })}
           </ScrollView>
-          {/* Honest persistence state. Silence means the choice is simply in
-              force; this line appears only when the write really did not land. */}
+          {/* Silence means no failed acknowledgement. */}
           {notSaved ? (
             <Text accessibilityLiveRegion="polite" style={w.methodNotSaved} testID="lesson-method-not-saved">
               {t("notSaved")}

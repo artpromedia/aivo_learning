@@ -405,20 +405,17 @@ export function saveLessonShellTaskDraft(sessionId: string, input: TaskDraftRequ
 /** Re-read the session's plan version + task-support resume state (stale binding recovery). */
 export function getLessonShellTaskSupportState(
   sessionId: string,
-): Promise<Result<{ planVersion?: number; taskSupport?: TaskSupportResumeState | null }>> {
+): Promise<Result<{ planVersion?: number; contentVersion?: string; taskSupport?: TaskSupportResumeState | null }>> {
   const id = encodeURIComponent(sessionId);
   return dual(`/api/learning/lesson-shell/${id}`, `/api/lesson-shell/${id}`);
 }
 
 /**
- * How the learner answers this session (D1). Adding or switching a method is
- * always allowed and changes nothing about the lesson, the objective or the
- * scoring; the server stores it on the shell state so a resumed session comes
- * back the way they left it. Dual transport like every other shell call.
+ * Request how the learner answers this session (D1). The server stores an
+ * accepted method on shell state. Dual transport like every other shell call.
  *
  * `method` is a ResponseMethod from @aivo/lesson-shell, the same closed enum
- * both backends validate against, so the picker cannot offer a value the
- * server will reject.
+ * both backends validate against; acceptance still requires acknowledgement.
  */
 export function setLessonShellResponseMethod(
   sessionId: string,

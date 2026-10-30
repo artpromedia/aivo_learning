@@ -43,6 +43,8 @@ const api = vi.hoisted(() => ({
   sendLessonShellExplainerEvent: vi.fn(),
   queueLessonShellExplainerEvent: vi.fn(),
   setLessonShellResponseMethod: vi.fn(),
+  getLessonShellTaskSupportState: vi.fn(),
+  dual: vi.fn(),
   pendingLessonShellEventCount: vi.fn(),
   subscribeLessonShellOutbox: vi.fn(),
 }));
@@ -80,6 +82,8 @@ beforeEach(() => {
   pendingCount = 0;
   outboxListener = null;
   api.prepareLessonShell.mockResolvedValue(ok(READY));
+  api.getLessonShellTaskSupportState.mockResolvedValue(ok({}));
+  api.dual.mockResolvedValue({ status: "error", error: { code: "unavailable" } });
   api.listLessonShellTutors.mockResolvedValue(ok({ tutors: [], homework: null }));
   api.openAgentSession.mockResolvedValue(ok({ sessionId: "agent-1", tutorKey: "nova" }));
   api.closeAgentSession.mockResolvedValue(ok({ status: "closed", sessionId: "agent-1" }));
@@ -109,6 +113,54 @@ async function mount() {
     await Promise.resolve();
   });
 }
+
+describe("representation version and response-method acknowledgements", () => {
+  it("uses the session reread's quarantine-probed content version when prepare omitted it", async () => {
+    api.prepareLessonShell.mockResolvedValue(ok({ ...READY, planVersion: 3 }));
+    api.getLessonShellTaskSupportState.mockResolvedValue(ok({ planVersion: 3, contentVersion: "served-digest" }));
+    await mount();
+    expect(api.getLessonShellTaskSupportState).toHaveBeenCalledWith("sess-1");
+    expect(view.planVersion).toBe(3);
+    expect(view.contentVersion).toBe("served-digest");
+  });
+  it("does not bind the session reread when plan versions disagree", async () => {
+    api.prepareLessonShell.mockResolvedValue(ok({ ...READY, planVersion: 3 }));
+    api.getLessonShellTaskSupportState.mockResolvedValue(ok({ planVersion: 4, contentVersion: "different" }));
+    await mount();
+    expect(view.contentVersion).toBeNull();
+    expect(view.planVersion).toBe(3);
+  });
+  it("leaves content version unknown if the session reread fails", async () => {
+    api.prepareLessonShell.mockResolvedValue(ok({ ...READY, planVersion: 3 }));
+    api.getLessonShellTaskSupportState.mockRejectedValueOnce(new Error("offline"));
+    await mount();
+    expect(view.contentVersion).toBeNull();
+  });
+  it("does not change response method until a matching acknowledgement", async () => {
+    let resolve!: (value: unknown) => void;
+    api.setLessonShellResponseMethod.mockReturnValueOnce(new Promise((r) => { resolve = r; }));
+    api.prepareLessonShell.mockResolvedValue(ok({ ...READY, responseMethod: "tap" }));
+    await mount();
+    let pending!: Promise<void>;
+    act(() => { pending = view.setResponseMethod("voice"); });
+    expect(view.responseMethod).toBe("tap");
+    await act(async () => { resolve(ok({ accepted: true, method: "voice" })); await pending; });
+    expect(view.responseMethod).toBe("voice");
+    expect(view.responseMethodSaved).toBe(true);
+    api.setLessonShellResponseMethod.mockResolvedValueOnce(ok({ accepted: false, method: "type" }));
+    await act(async () => { await view.setResponseMethod("type"); });
+    expect(view.responseMethod).toBe("voice");
+    expect(view.responseMethodSaved).toBe(false);
+    api.setLessonShellResponseMethod.mockResolvedValueOnce(ok({ accepted: true, method: "tap" }));
+    await act(async () => { await view.setResponseMethod("type"); });
+    expect(view.responseMethod).toBe("voice");
+    expect(view.responseMethodSaved).toBe(false);
+    api.setLessonShellResponseMethod.mockRejectedValueOnce(new Error("offline"));
+    await act(async () => { await view.setResponseMethod("type"); });
+    expect(view.responseMethod).toBe("voice");
+    expect(view.responseMethodSaved).toBe(false);
+  });
+});
 
 describe("F06c item 1 — the open body is only what the client knows", () => {
   it("sends exactly {learnerId, tutorKey, lessonRunId}: no fabricated consents/levels", async () => {

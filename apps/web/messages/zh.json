@@ -3221,7 +3221,7 @@
         "intro": "随便选一种。想换随时都可以。",
         "close": "关闭",
         "current": "正在用这个",
-        "notSaved": "这节课正在用它。下次的设置还没保存上。",
+        "notSaved": "该选择尚未确认。请重试。",
         "adultSetUp": "大人已经为你设置好了{method}。",
         "adultNote": "现在你还是可以用任何方式回答。",
         "adultChange": "请大人帮你改",
