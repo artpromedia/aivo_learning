@@ -112,6 +112,9 @@ training principal. The signed ladder must verify first, and every file is
 downloaded and sha256-checked against the manifest before upload. `apply=false`
 (default) only reports the plan. A destination object of the wrong size refuses
 unless `replace=true`. Follow it with the inventory (`hash_all=true`).
+Publication and inventory use the S3 client's managed downloads, which retry
+interrupted shard reads. Each download is staged in a temporary file before
+hashing; only one shard per snapshot is retained locally at a time.
 
 ## Topology (what `fleet.json` declares)
 

@@ -147,6 +147,24 @@ choose arbitrary destinations. It can forward only to `127.0.0.1:39080` and
 `127.0.0.1:39081`. Independent approval and normal protected-branch checks still
 apply to this code.
 
+The staging trust ConfigMap must grant this exact subject both `invoke` and
+`internal-eval`:
+
+```json
+{
+  "issuer": "<the staging cluster's Kubernetes issuer>",
+  "subject": "system:serviceaccount:aivo-staging:agent-certification",
+  "scopes": ["invoke", "internal-eval"]
+}
+```
+
+The bridge mints a one-hour assertion whose only audiences are
+`model-serving:invoke` and `model-serving:internal-eval`. Do not add this
+grant in production or to `ai-svc`: `internal-eval` is reserved for this
+staging certification subject, and the gateway accepts it only when each
+request declares synthetic traffic. Normal projected `ai-svc` tokens remain
+invoke-only. The runner also denies unauthenticated invocation and read scope.
+
 Two persistent systemd units, `aivo-certification-model` and
 `aivo-certification-responsible-ai`, forward those loopback listeners through
 the Kubernetes API to the two **staging** services. They do not expose public
@@ -192,6 +210,15 @@ The existing **Agent Certification** dispatch also supports
 branch. Image inputs are unused in that mode. The option is absent from
 `workflow_call`, so Build & Publish Artifacts cannot use it to skip certification
 or obtain a scorecard.
+
+Before the full 42-turn behavioural suite, the release workflow runs one
+synthetic tutor turn through the exact image, gateway, workload identity and
+responsible-AI path. It must return a live model round-trip matching
+`AIVO_SELF_HOSTED_DEFAULT_MODEL`; fallback, no deployment, authorization
+failure or model drift stops the release before the longer evaluation. This
+smoke is an availability/configuration gate, not a quality pass or serving
+approval. The full sealed scorecard and its existing threshold remain
+mandatory.
 
 Schema source of truth: `services/ai-svc/src/ai_svc/certification/scorecard.py`.
 JSON Schema rendering: [`agent-eval-scorecard.schema.json`](./agent-eval-scorecard.schema.json).

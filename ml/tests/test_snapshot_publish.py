@@ -44,6 +44,9 @@ class FakeS3:
     def get_object(self, Bucket, Key):
         return {"Body": io.BytesIO(self.objects[Key])}
 
+    def download_file(self, Bucket, Key, Filename):
+        Path(Filename).write_bytes(self.get_object(Bucket, Key)["Body"].read())
+
     def upload_file(self, Filename, Bucket, Key):
         self.uploads.append(Key)
         self.objects[Key] = Path(Filename).read_bytes()
@@ -178,3 +181,61 @@ def test_committed_snapshots_resolve_to_governed_template_keys():
             f"model-cache/models/huggingface/{document['modelRef'].removeprefix('hf:')}/"
             f"{document['immutableRevision']}/"
         )
+
+
+@pytest.mark.parametrize(
+    ("response", "suffix"),
+    [
+        (None, ""),
+        ({}, ""),
+        ({"Error": None}, ""),
+        ({"Error": "not-a-mapping"}, ""),
+        ({"Error": {"Code": "unsafe secret-value"}}, ""),
+        ({"Error": {"Code": "SignatureDoesNotMatch"}}, ":SignatureDoesNotMatch"),
+    ],
+)
+def test_provider_issue_handles_streaming_and_malformed_errors(response, suffix):
+    class ProviderFailure(Exception):
+        pass
+
+    error = ProviderFailure("secret-provider-message")
+    error.response = response
+    assert publisher.provider_issue(error) == "ProviderFailure" + suffix
+
+
+def test_streaming_failure_preserves_report_without_uploading_partial_bytes(
+    snapshot, keyring, monkeypatch, tmp_path, capsys
+):
+    class StreamingFailure(Exception):
+        response = None
+
+    class BrokenStore(FakeS3):
+        def download_file(self, Bucket, Key, Filename):
+            Path(Filename).write_bytes(b"partial")
+            raise StreamingFailure("secret-provider-message")
+
+    store = BrokenStore(_source())
+    monkeypatch.setattr(publisher.inventory, "keyring_from_env", lambda: keyring)
+    monkeypatch.setattr(publisher.inventory, "load_snapshot", lambda *args: snapshot)
+    monkeypatch.setattr(publisher, "client", lambda host: store)
+    out = tmp_path / "report.json"
+    code = publisher.main(
+        [
+            "--snapshot",
+            "synthetic.json",
+            "--bucket",
+            "zwm555gmyp",
+            "--endpoint-host",
+            "s3api-us-ks-2.runpod.io",
+            "--apply",
+            "--out",
+            str(out),
+        ]
+    )
+    report = json.loads(capsys.readouterr().out)
+    assert code == 2
+    assert report["status"] == "UNAVAILABLE"
+    assert report["issue"] == "StreamingFailure"
+    assert json.loads(out.read_text()) == report
+    assert "secret-provider-message" not in out.read_text()
+    assert store.uploads == []
