@@ -30,6 +30,7 @@ import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
 import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
 import { RhythmPadsNative } from "@mobile/components/stage/RhythmPadsNative";
 import { StageSceneNative } from "@mobile/components/stage/StageSceneNative";
+import { BandActivityNative } from "@mobile/components/stage/band/BandActivityNative";
 import { useTranslations } from "@mobile/i18n";
 import { classAlignmentOf, goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 
@@ -203,9 +204,29 @@ export function StepActivity(rawProps: StepActivityProps) {
     case "move":
       return <MoveCard {...props} />;
     case "manipulate":
+      if (
+        step.scene?.bandActivity &&
+        ["fracline", "angle", "balance", "coordplot", "funcgraph"].includes(step.scene.bandActivity.kind)
+      ) {
+        return (
+          <BandActivityNative
+            key={step.id}
+            scene={step.scene}
+            tutor={props.tutor}
+            awaitingNext={props.awaitingNext}
+            onAnswer={props.onAnswer}
+            onLearnerEvent={props.onLearnerEvent}
+            onStuck={props.onStuck}
+            online={props.online}
+            hostVerdict={props.hostVerdict}
+            hostUnavailable={props.hostUnavailable}
+            hostPending={props.hostPending}
+            onDiscardUnverified={props.onDiscardUnverified}
+          />
+        );
+      }
       // The real Expo Stage: same pure scene engine as web. Band-interface
-      // scenes (fracline/angle/balance/…) keep the honest fallback card
-      // (empty submission, server ladder) until their native ports land.
+      // scenes without a native band renderer keep the honest fallback card.
       if (step.scene && !step.scene.bandActivity) {
         return (
           <StageSceneNative
