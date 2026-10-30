@@ -116,6 +116,8 @@
       "deliveredAt": "提供日時"
     },
     "representation": {
+      "authorityWithdrawn": "プロフィールへのアクセスが取り消されました。学習内容は保存されています。",
+      "authorityUnavailable": "プロフィールに一時的にアクセスできません。学習内容は保存されています。",
       "playAudio": "音声を再生",
       "pauseAudio": "音声を一時停止",
       "heading": "別の方法を試す",

@@ -116,6 +116,8 @@
       "deliveredAt": "Remis le"
     },
     "representation": {
+      "authorityWithdrawn": "L’accès au profil a été retiré. Ton travail est enregistré.",
+      "authorityUnavailable": "L’accès au profil est temporairement indisponible. Ton travail est enregistré.",
       "playAudio": "Écouter l’audio",
       "pauseAudio": "Mettre l’audio en pause",
       "heading": "Essayer autrement",

@@ -25,13 +25,15 @@ export function RepresentationControls({ state, onRequest, onRetry }: {
     : state.status === "failed" && state.failure ? failures[state.failure.code]
     : state.status === "stale" ? t("stale")
     : state.status === "refused" ? t("refused")
+    : state.status === "profile_withdrawn" ? t("authorityWithdrawn")
+    : state.status === "profile_unavailable" ? t("authorityUnavailable")
     : state.status === "unavailable" && state.requested ? t("unavailable") : null;
-  const offers = state.status === "unavailable" || state.status === "unauthorized" ? [] : state.offers?.offers ?? [];
+  const offers = ["unavailable", "unauthorized", "profile_withdrawn", "profile_unavailable"].includes(state.status) ? [] : state.offers?.offers ?? [];
   const alternatives = state.status === "failed" || state.status === "refused" ? state.failure?.alternatives : undefined;
   const visible = offers.filter((offer) => offer.available && (!alternatives || alternatives.includes(offer.kind)));
   const reasonOffers = offers.filter((offer) => !offer.available && offer.unavailableReason && offer.unavailableReason in reasons);
-  const defaults = state.offers?.profile.status === "stale" || state.offers?.profile.status === "withdrawn";
-  const retry = state.status === "uncertain" || state.status === "apply_uncertain" || (state.status === "failed" && !!state.failure?.retryable);
+  const defaults = !["profile_withdrawn", "profile_unavailable"].includes(state.status) && (state.offers?.profile.status === "stale" || state.offers?.profile.status === "withdrawn");
+  const retry = state.status === "uncertain" || state.status === "apply_uncertain" || state.status === "profile_unavailable" || (state.status === "failed" && !!state.failure?.retryable);
   if (!visible.length && !reasonOffers.length && !defaults && !state.applied && !status) return null;
   return (
     <View style={s.panel} testID="representation-controls">
@@ -96,7 +98,7 @@ function RepresentationMedia({ state, onRequest, labels }: { state: Representati
       {media.narration.audioUrl ? <View style={s.buttons}><Action label={playing ? t("pauseAudio") : t("playAudio")} onPress={play} /></View> : null}
       {failed ? <View accessibilityLiveRegion="polite"><Text style={s.text}>{t("audioFailed")}</Text><View style={s.buttons}>
         <Action label={t("retryAudio")} onPress={play} />
-        {!["unavailable", "unauthorized"].includes(state.status) ? state.offers?.offers.filter((offer) => offer.available && offer.kind !== state.applied?.kind).map((offer) => <Action key={offer.kind} label={labels[offer.kind]} disabled={!["idle", "applied", "failed", "refused", "stale"].includes(state.status)} onPress={() => onRequest(offer.kind)} />) : null}
+        {!["unavailable", "unauthorized", "profile_withdrawn", "profile_unavailable"].includes(state.status) ? state.offers?.offers.filter((offer) => offer.available && offer.kind !== state.applied?.kind).map((offer) => <Action key={offer.kind} label={labels[offer.kind]} disabled={!["idle", "applied", "failed", "refused", "stale"].includes(state.status)} onPress={() => onRequest(offer.kind)} />) : null}
       </View></View> : null}
     </View>
   );

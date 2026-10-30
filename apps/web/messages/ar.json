@@ -116,6 +116,8 @@
       "deliveredAt": "تاريخ التسليم"
     },
     "representation": {
+      "authorityWithdrawn": "تم سحب الوصول إلى الملف. تم حفظ عملك.",
+      "authorityUnavailable": "الوصول إلى الملف غير متاح مؤقتًا. تم حفظ عملك.",
       "playAudio": "تشغيل الصوت",
       "pauseAudio": "إيقاف الصوت مؤقتًا",
       "heading": "جرّب طريقة أخرى",

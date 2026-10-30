@@ -6,7 +6,7 @@ import type { ClientLesson, ClientStep } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
 import { applyRepresentationReceipt, parseRepresentationOffers, parseRepresentationReceipt, readRepresentationOffers, readRepresentationReceipt, requestRepresentationReceipt, type RepresentationDelivery, type RepresentationFailure, type RepresentationKind, type RepresentationOffers, type RepresentationReceipt, type RepresentationRequest } from "@/lib/api/lesson-representations";
 
-export type RepresentationStatus = "idle" | "requesting" | "pending" | "delivered" | "applying" | "apply_uncertain" | "applied" | "failed" | "refused" | "uncertain" | "stale" | "unavailable" | "unauthorized";
+export type RepresentationStatus = "idle" | "requesting" | "pending" | "delivered" | "applying" | "apply_uncertain" | "applied" | "failed" | "refused" | "uncertain" | "stale" | "unavailable" | "unauthorized" | "profile_withdrawn" | "profile_unavailable";
 export interface RepresentationState { status: RepresentationStatus; offers: RepresentationOffers | null; failure?: RepresentationFailure; requested?: boolean; applied?: { kind: RepresentationKind; delivery: RepresentationDelivery }; }
 export interface RepresentationScope { learnerId: string; sessionId: string; step: ClientStep; stepIndex: number; planVersion: number; contentVersion: string | null; }
 export function replaceCurrentStep(lesson: ClientLesson, index: number, step: ClientStep): ClientLesson {
@@ -16,12 +16,38 @@ export function replaceCurrentStep(lesson: ClientLesson, index: number, step: Cl
 }
 export function matchesRepresentation(receipt: RepresentationReceipt, request: RepresentationRequest, scope: RepresentationScope, offers: RepresentationOffers): boolean {
   const d = receipt.delivery;
-  return !!d && receipt.sessionId === scope.sessionId && receipt.stepId === scope.step.id && receipt.requestId === request.requestId && receipt.kind === request.kind && receipt.basePlanVersion === scope.planVersion && receipt.contentVersion === scope.contentVersion && offers.sessionId === scope.sessionId && offers.stepId === scope.step.id && offers.planVersion === scope.planVersion && offers.contentVersion === scope.contentVersion && offers.stepBinding.stepId === scope.step.id && offers.stepBinding.stepIndex === scope.stepIndex && offers.stepBinding.objectiveRole === (scope.step.objectiveRole ?? null) && d.stepBinding.stepId === scope.step.id && d.stepBinding.stepIndex === scope.stepIndex && d.stepBinding.objectiveRole === offers.stepBinding.objectiveRole && d.stepBinding.objectiveDigest === offers.stepBinding.objectiveDigest && d.stepIndex === scope.stepIndex && d.replacementStep.id === scope.step.id && (d.replacementStep.objectiveRole ?? null) === (scope.step.objectiveRole ?? null);
+  if (!d) return false;
+  const receiptMatches =
+    receipt.sessionId === scope.sessionId &&
+    receipt.stepId === scope.step.id &&
+    receipt.requestId === request.requestId &&
+    receipt.kind === request.kind &&
+    receipt.basePlanVersion === scope.planVersion &&
+    receipt.contentVersion === scope.contentVersion;
+  const offersMatch =
+    offers.sessionId === scope.sessionId &&
+    offers.stepId === scope.step.id &&
+    offers.planVersion === scope.planVersion &&
+    offers.contentVersion === scope.contentVersion &&
+    offers.stepBinding.stepId === scope.step.id &&
+    offers.stepBinding.stepIndex === scope.stepIndex &&
+    offers.stepBinding.objectiveRole === (scope.step.objectiveRole ?? null);
+  const deliveryMatches =
+    d.stepBinding.stepId === scope.step.id &&
+    d.stepBinding.stepIndex === scope.stepIndex &&
+    d.stepBinding.objectiveRole === offers.stepBinding.objectiveRole &&
+    d.stepBinding.objectiveDigest === offers.stepBinding.objectiveDigest &&
+    d.stepIndex === scope.stepIndex &&
+    d.replacementStep.id === scope.step.id &&
+    (d.replacementStep.objectiveRole ?? null) === (scope.step.objectiveRole ?? null);
+  return receiptMatches && offersMatch && deliveryMatches;
 }
 function errorStatus(result: Result<unknown>, write: boolean): RepresentationStatus {
   const code = result.error?.code ?? "";
   const detail = result.error?.details as { code?: string; error?: { code?: string }; httpStatus?: number } | undefined;
   const refusal = detail?.code ?? detail?.error?.code ?? code;
+  if (refusal === "profile_authority_withdrawn") return "profile_withdrawn";
+  if (refusal === "profile_temporarily_unavailable") return "profile_unavailable";
   if (detail?.httpStatus === 401 || detail?.httpStatus === 403 || ["SVC_401", "SVC_403", "UNAUTHORIZED", "FORBIDDEN"].includes(code)) return "unauthorized";
   if (["stale_step", "plan_version_conflict"].includes(refusal)) return "stale";
   if (detail?.httpStatus === 404 || detail?.httpStatus === 501 || ["SVC_404", "NOT_FOUND", "SVC_501", "representation_contract_unavailable", "SERVICE_UNCONFIGURED"].includes(code) || refusal === "representation_contract_unavailable") return "unavailable";
@@ -32,7 +58,16 @@ const ackSchema = z.object({ status: z.literal("applied"), requestId: z.string()
 function scopeKey(scope: RepresentationScope | null): string { return scope ? JSON.stringify([scope.learnerId, scope.sessionId, scope.step.id, scope.stepIndex, scope.step.objectiveRole ?? null, scope.planVersion, scope.contentVersion]) : ""; }
 function offersForScope(value: unknown, scope: RepresentationScope): RepresentationOffers | null {
   const offers = parseRepresentationOffers(value);
-  return offers && offers.sessionId === scope.sessionId && offers.stepId === scope.step.id && offers.planVersion === scope.planVersion && (scope.contentVersion === null || offers.contentVersion === scope.contentVersion) && offers.stepBinding.stepId === scope.step.id && offers.stepBinding.stepIndex === scope.stepIndex && offers.stepBinding.objectiveRole === (scope.step.objectiveRole ?? null) ? offers : null;
+  if (!offers) return null;
+  const matchesScope =
+    offers.sessionId === scope.sessionId &&
+    offers.stepId === scope.step.id &&
+    offers.planVersion === scope.planVersion &&
+    (scope.contentVersion === null || offers.contentVersion === scope.contentVersion) &&
+    offers.stepBinding.stepId === scope.step.id &&
+    offers.stepBinding.stepIndex === scope.stepIndex &&
+    offers.stepBinding.objectiveRole === (scope.step.objectiveRole ?? null);
+  return matchesScope ? offers : null;
 }
 async function writeWithDeadline(call: Promise<Result<unknown>>): Promise<Result<unknown>> {
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -49,6 +84,7 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
   const op = React.useRef<{ body: RepresentationRequest; offers: RepresentationOffers; scope: RepresentationScope; delivery?: RepresentationDelivery } | null>(null);
   const stateRef = React.useRef<RepresentationState>({ status: "idle", offers: null });
   const [state, setState] = React.useState<RepresentationState>(stateRef.current);
+  const [offerRetry, setOfferRetry] = React.useState(0);
   const stateKey = React.useRef(key);
   const update = React.useCallback((next: RepresentationState) => {
     const applied = appliedScope.current?.key === liveKey.current ? appliedScope.current : null;
@@ -66,7 +102,8 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
       if (r.status !== "success") {
         const status = errorStatus(r, false);
         if (status === "stale" && !stale) { update({ status: "stale", offers: null }); load(true); return; }
-        update({ status: stale ? "stale" : wasApplied ? "applied" : status, offers: null }); return;
+        const profileRefusal = status === "profile_withdrawn" || status === "profile_unavailable";
+        update({ status: profileRefusal ? status : stale ? "stale" : wasApplied ? "applied" : status, offers: null }); return;
       }
       const offers = offersForScope(r.data, scope);
       if (!offers) {
@@ -79,16 +116,21 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
     return () => { if (epoch.current === token) epoch.current = token + 1; cancelPoll.current?.(); };
     // Scope is represented by the key, not the identity of its step object.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, update]);
+  }, [key, offerRetry, update]);
 
   const run = React.useCallback(async (pending: NonNullable<typeof op.current>, recover: boolean) => {
     const token = epoch.current; const startKey = liveKey.current;
     const valid = () => epoch.current === token && liveKey.current === startKey && op.current === pending;
     const change = (status: RepresentationStatus, failure?: RepresentationFailure) => {
       if (!valid()) return;
-      update({ status, offers: status === "stale" ? null : pending.offers, ...(failure ? { failure } : {}) });
+      update({ status, offers: ["stale", "profile_withdrawn", "profile_unavailable"].includes(status) ? null : pending.offers, ...(failure ? { failure } : {}) });
       if (status === "stale") void readRepresentationOffers(pending.scope.sessionId, pending.scope.step.id, pending.scope.planVersion).then((result) => {
-        if (!valid() || stateRef.current.status !== "stale" || result.status !== "success") return;
+        if (!valid() || stateRef.current.status !== "stale") return;
+        if (result.status !== "success") {
+          const refusal = errorStatus(result, false);
+          if (refusal === "profile_withdrawn" || refusal === "profile_unavailable") update({ status: refusal, offers: null });
+          return;
+        }
         const offers = offersForScope(result.data, pending.scope);
         if (offers) update({ status: "stale", offers });
       }).catch(() => {});
@@ -101,11 +143,15 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
         const code = ack.error?.code ?? "";
         const classified = errorStatus(ack, true);
         const status = ack.error?.details?.httpStatus;
-        change(classified === "unauthorized" || classified === "stale" || status === 404 || status === 501 || ["SVC_404", "NOT_FOUND", "SVC_501", "representation_contract_unavailable"].includes(code) ? classified : "apply_uncertain");
+        change(classified === "unauthorized" || classified === "stale" || classified === "profile_withdrawn" || classified === "profile_unavailable" || status === 404 || status === 501 || ["SVC_404", "NOT_FOUND", "SVC_501", "representation_contract_unavailable"].includes(code) ? classified : "apply_uncertain");
         return;
       }
       const parsed = ackSchema.safeParse(ack.data);
-      if (!parsed.success || parsed.data.requestId !== pending.body.requestId || parsed.data.revisionId !== delivery.revisionId || parsed.data.planVersion !== delivery.planVersion) { change("apply_uncertain"); return; }
+      const matchingAck = parsed.success &&
+        parsed.data.requestId === pending.body.requestId &&
+        parsed.data.revisionId === delivery.revisionId &&
+        parsed.data.planVersion === delivery.planVersion;
+      if (!matchingAck) { change("apply_uncertain"); return; }
       const nextKey = JSON.parse(startKey) as unknown[];
       nextKey[5] = delivery.planVersion;
       if (!replace(delivery.replacementStep, delivery.planVersion, pending.scope)) { change("stale"); return; }
@@ -121,7 +167,14 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
       if (result.status !== "success") { change(errorStatus(result, true)); return; }
       const receipt = parseRepresentationReceipt(result.data);
       if (!receipt) { change("unavailable"); return; }
-      if (receipt.sessionId !== pending.scope.sessionId || receipt.stepId !== pending.body.stepId || receipt.requestId !== pending.body.requestId || receipt.kind !== pending.body.kind || receipt.basePlanVersion !== pending.body.planVersion || receipt.contentVersion !== pending.body.contentVersion) { change("stale"); return; }
+      const matchingReceipt =
+        receipt.sessionId === pending.scope.sessionId &&
+        receipt.stepId === pending.body.stepId &&
+        receipt.requestId === pending.body.requestId &&
+        receipt.kind === pending.body.kind &&
+        receipt.basePlanVersion === pending.body.planVersion &&
+        receipt.contentVersion === pending.body.contentVersion;
+      if (!matchingReceipt) { change("stale"); return; }
       if (receipt.status === "pending") {
         if (polls >= 20) { change("uncertain"); return; }
         change("pending");
@@ -145,12 +198,29 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
   }, [replace, update]);
   const request = React.useCallback(async (kind: RepresentationKind) => {
     const offers = stateRef.current.offers;
-    if (!scope || !offers || !["idle", "applied", "failed", "refused", "stale"].includes(stateRef.current.status) || scopeKey(scope) !== liveKey.current || offers.sessionId !== scope.sessionId || offers.stepId !== scope.step.id || offers.planVersion !== scope.planVersion || (scope.contentVersion !== null && offers.contentVersion !== scope.contentVersion) || offers.stepBinding.stepIndex !== scope.stepIndex || offers.stepBinding.stepId !== scope.step.id || offers.stepBinding.objectiveRole !== (scope.step.objectiveRole ?? null) || !offers.offers.some((o) => o.kind === kind && o.available)) return;
+    if (!scope || !offers) return;
+    const canRequest = ["idle", "applied", "failed", "refused", "stale"].includes(stateRef.current.status);
+    const matchingScope =
+      scopeKey(scope) === liveKey.current &&
+      offers.sessionId === scope.sessionId &&
+      offers.stepId === scope.step.id &&
+      offers.planVersion === scope.planVersion &&
+      (scope.contentVersion === null || offers.contentVersion === scope.contentVersion) &&
+      offers.stepBinding.stepIndex === scope.stepIndex &&
+      offers.stepBinding.stepId === scope.step.id &&
+      offers.stepBinding.objectiveRole === (scope.step.objectiveRole ?? null);
+    const offered = offers.offers.some((o) => o.kind === kind && o.available);
+    if (!canRequest || !matchingScope || !offered) return;
     const pending = { scope: { ...scope, contentVersion: offers.contentVersion }, offers, body: { requestId: makeId(), stepId: scope.step.id, planVersion: scope.planVersion, contentVersion: offers.contentVersion, kind } };
     op.current = pending; await run(pending, false);
   }, [scope, makeId, run]);
   const retry = React.useCallback(async () => {
     const pending = op.current;
+    if (stateRef.current.status === "profile_unavailable") {
+      if (pending) await run(pending, true);
+      else setOfferRetry((value) => value + 1);
+      return;
+    }
     if (!pending) return;
     if (stateRef.current.status === "failed" && stateRef.current.failure?.retryable) { await request(pending.body.kind); return; }
     if (["uncertain", "apply_uncertain"].includes(stateRef.current.status) || (pending.delivery && ["unauthorized", "unavailable", "stale"].includes(stateRef.current.status))) await run(pending, true);

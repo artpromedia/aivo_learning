@@ -23,6 +23,15 @@ const onRequest = jest.fn();
 const onRetry = jest.fn();
 beforeEach(() => { jest.clearAllMocks(); mockStatus = undefined; });
 
+test.each([["profile_withdrawn", "authorityWithdrawn", false], ["profile_unavailable", "authorityUnavailable", true]])("shows saved-work refusal %s", async (status, copy, retryable) => {
+  render(<RepresentationControls state={state({ status, offers })} onRequest={onRequest} onRetry={onRetry} />);
+  expect(screen.getByText(copy)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "nature" })).toBeNull();
+  const retry = screen.queryByRole("button", { name: "retry" });
+  expect(!!retry).toBe(retryable);
+  if (retry) { await act(async () => { fireEvent.press(retry); }); expect(onRetry).toHaveBeenCalledTimes(1); }
+});
+
 test("only available offers become accessible buttons; reasons stay text", async () => {
   render(<RepresentationControls state={state({ status: "idle", offers })} onRequest={onRequest} onRetry={onRetry} />);
   const button = screen.getByRole("button", { name: "nature" });

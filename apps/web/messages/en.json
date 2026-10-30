@@ -114,6 +114,8 @@
       "deliveredAt": "Delivered at"
     },
     "representation": {
+      "authorityWithdrawn": "Profile access was withdrawn. Your work is saved.",
+      "authorityUnavailable": "Profile access is temporarily unavailable. Your work is saved.",
       "playAudio": "Play audio",
       "pauseAudio": "Pause audio",
       "heading": "Try another way",

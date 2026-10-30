@@ -116,6 +116,8 @@
       "deliveredAt": "Entregue em"
     },
     "representation": {
+      "authorityWithdrawn": "O acesso ao perfil foi retirado. Seu trabalho está salvo.",
+      "authorityUnavailable": "O acesso ao perfil está temporariamente indisponível. Seu trabalho está salvo.",
       "playAudio": "Reproduzir áudio",
       "pauseAudio": "Pausar áudio",
       "heading": "Tente de outro jeito",

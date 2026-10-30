@@ -116,6 +116,8 @@
       "deliveredAt": "提供时间"
     },
     "representation": {
+      "authorityWithdrawn": "档案访问权限已撤销。你的学习内容已保存。",
+      "authorityUnavailable": "暂时无法访问档案。你的学习内容已保存。",
       "playAudio": "播放音频",
       "pauseAudio": "暂停音频",
       "heading": "试试其他方法",

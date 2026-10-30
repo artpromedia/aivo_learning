@@ -116,6 +116,8 @@
       "deliveredAt": "Bereitgestellt am"
     },
     "representation": {
+      "authorityWithdrawn": "Der Profilzugriff wurde entzogen. Deine Arbeit ist gespeichert.",
+      "authorityUnavailable": "Der Profilzugriff ist vorübergehend nicht verfügbar. Deine Arbeit ist gespeichert.",
       "playAudio": "Audio abspielen",
       "pauseAudio": "Audio pausieren",
       "heading": "Anders versuchen",

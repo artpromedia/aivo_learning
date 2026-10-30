@@ -116,6 +116,8 @@
       "deliveredAt": "제공 시각"
     },
     "representation": {
+      "authorityWithdrawn": "프로필 접근 권한이 철회되었어요. 학습 내용은 저장되어 있어요.",
+      "authorityUnavailable": "프로필에 일시적으로 접근할 수 없어요. 학습 내용은 저장되어 있어요.",
       "playAudio": "오디오 재생",
       "pauseAudio": "오디오 일시 정지",
       "heading": "다른 방법 시도하기",

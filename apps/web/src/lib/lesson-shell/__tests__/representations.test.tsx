@@ -62,6 +62,36 @@ describe("representation contract", () => {
 });
 
 describe("representation session state", () => {
+  it.each(["offers", "request", "poll", "ack"] as const)("handles governed-profile refusals on %s", async (phase) => {
+    for (const [code, expected] of [["profile_authority_withdrawn", "profile_withdrawn"], ["profile_temporarily_unavailable", "profile_unavailable"]] as const) {
+      vi.clearAllMocks();
+      api.readRepresentationOffers.mockReset().mockResolvedValue(ok(offers));
+      api.requestRepresentationReceipt.mockReset().mockResolvedValue(ok(receipt));
+      api.readRepresentationReceipt.mockReset().mockResolvedValue(ok(receipt));
+      api.applyRepresentationReceipt.mockReset().mockResolvedValue(ok(ack));
+      const refusal = { status: "error", error: { code: "SVC_ERROR", message: code, details: { code, httpStatus: code === "profile_authority_withdrawn" ? 409 : 503 } } };
+      if (phase === "offers") api.readRepresentationOffers.mockResolvedValueOnce(refusal);
+      if (phase === "request") api.requestRepresentationReceipt.mockResolvedValueOnce(refusal);
+      if (phase === "poll") { api.requestRepresentationReceipt.mockResolvedValueOnce(ok({ ...receipt, status: "pending", delivery: undefined, pollAfterMs: 250 })); api.readRepresentationReceipt.mockResolvedValueOnce(refusal); }
+      if (phase === "ack") api.applyRepresentationReceipt.mockResolvedValueOnce(refusal);
+      const replace = vi.fn(() => true);
+      const { result, unmount } = renderHook(() => useRepresentations(scope, replace, () => "request-1"));
+      if (phase !== "offers") {
+        await waitFor(() => expect(result.current.representations.status).toBe("idle"));
+        await act(async () => { await result.current.requestRepresentation("plain_example"); });
+      }
+      await waitFor(() => expect(result.current.representations.status).toBe(expected));
+      expect(result.current.representations.offers).toBeNull();
+      expect(replace).not.toHaveBeenCalled();
+      if (expected === "profile_unavailable") {
+        await act(async () => { await result.current.retryRepresentation(); });
+        await waitFor(() => expect(result.current.representations.status).toBe(phase === "offers" ? "idle" : "applied"));
+        if (phase === "ack") expect(api.applyRepresentationReceipt.mock.calls[1]).toEqual(api.applyRepresentationReceipt.mock.calls[0]);
+        if (phase === "request" || phase === "poll") expect(api.readRepresentationReceipt).toHaveBeenLastCalledWith("session", "request-1");
+      }
+      unmount();
+    }
+  });
   it("keeps confirmed media across plan refresh, but not a new step", async () => {
     const replace = vi.fn(() => true);
     const { result, rerender } = renderHook(({ current }) => useRepresentations(current, replace, () => "request-1"), { initialProps: { current: scope } });
@@ -116,6 +146,43 @@ describe("representation session state", () => {
     rerender({ current: { ...scope, step: { ...step, id: "other" }, stepIndex: 2 } });
     await act(async () => { resolvePost(ok(receipt)); }); expect(replace).not.toHaveBeenCalled(); expect(api.applyRepresentationReceipt).not.toHaveBeenCalled();
   });
+  const scopeChanges: [string, RepresentationScope][] = [
+    ["learner", { ...scope, learnerId: "sibling" }],
+    ["session", { ...scope, sessionId: "other-session" }],
+    ["step", { ...scope, step: { ...step, id: "other-step" } }],
+    ["planVersion", { ...scope, planVersion: 4 }],
+    ["contentVersion", { ...scope, contentVersion: "other-content" }],
+  ];
+  it.each(scopeChanges.flatMap(([field, current]) => (["request", "poll", "ack"] as const).map((phase) => ({ field, current, phase }))))(
+    "ignores a late $phase response after $field changes",
+    async ({ current, phase }) => {
+      let resolveLate!: (value: unknown) => void;
+      const late = new Promise((resolve) => { resolveLate = resolve; });
+      if (phase === "request") api.requestRepresentationReceipt.mockReturnValueOnce(late);
+      if (phase === "poll") {
+        api.requestRepresentationReceipt.mockResolvedValueOnce(ok({ ...receipt, status: "pending", delivery: undefined, pollAfterMs: 250 }));
+        api.readRepresentationReceipt.mockReturnValueOnce(late);
+      }
+      if (phase === "ack") api.applyRepresentationReceipt.mockReturnValueOnce(late);
+      const nextOffers = { ...offers, sessionId: current.sessionId, stepId: current.step.id, planVersion: current.planVersion, contentVersion: current.contentVersion, stepBinding: { ...binding, stepId: current.step.id } };
+      api.readRepresentationOffers.mockResolvedValueOnce(ok(offers)).mockResolvedValueOnce(ok(nextOffers));
+      const replace = vi.fn(() => true);
+      const { result, rerender } = renderHook(({ current }) => useRepresentations(current, replace, () => "request-1"), { initialProps: { current: scope } });
+      await waitFor(() => expect(result.current.representations.status).toBe("idle"));
+      let operation!: Promise<void>;
+      act(() => { operation = result.current.requestRepresentation("plain_example"); });
+      const target = phase === "request" ? api.requestRepresentationReceipt : phase === "poll" ? api.readRepresentationReceipt : api.applyRepresentationReceipt;
+      await waitFor(() => expect(target).toHaveBeenCalledTimes(1));
+      rerender({ current });
+      await waitFor(() => expect(result.current.representations.offers?.contentVersion).toBe(current.contentVersion));
+      await waitFor(() => expect(result.current.representations.status).toBe("idle"));
+      const before = result.current.representations;
+      await act(async () => { resolveLate(ok(phase === "ack" ? ack : receipt)); await operation; });
+      expect(result.current.representations).toEqual(before);
+      expect(replace).not.toHaveBeenCalled();
+      if (phase !== "ack") expect(api.applyRepresentationReceipt).not.toHaveBeenCalled();
+    },
+  );
   it("ignores sibling receipts and objective mismatch without applying", async () => {
     api.requestRepresentationReceipt.mockResolvedValueOnce(ok({ ...receipt, requestId: "sibling" }));
     const replace = vi.fn(() => true); const { result } = renderHook(() => useRepresentations(scope, replace, () => "request-1"));

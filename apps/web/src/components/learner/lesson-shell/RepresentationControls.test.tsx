@@ -18,6 +18,14 @@ const visualProps = { tutor, revealClues: false, largeText: false };
 const renderControls = (value: RepresentationState) => { const onRequest = vi.fn(); const onRetry = vi.fn(); const view = render(<RepresentationControls state={value} onRequest={onRequest} onRetry={onRetry} {...visualProps} />); return { ...view, onRequest, onRetry }; };
 
 describe("RepresentationControls", () => {
+  it.each([["profile_withdrawn", false], ["profile_unavailable", true]] as const)("shows saved work for %s", (status, retryable) => {
+    const { onRetry } = renderControls({ ...state, status });
+    expect(screen.getByRole("status").textContent).toContain("Your work is saved.");
+    expect(screen.queryByRole("button", { name: "Plain example" })).toBeNull();
+    const retry = screen.queryByRole("button", { name: "Retry" });
+    expect(!!retry).toBe(retryable);
+    if (retry) { fireEvent.click(retry); expect(onRetry).toHaveBeenCalledOnce(); }
+  });
   it("only offers available known kinds, with permitted reason and profile notes", () => {
     const { onRequest } = renderControls(state);
     expect(screen.getByRole("button", { name: "Plain example" })).toBeTruthy();

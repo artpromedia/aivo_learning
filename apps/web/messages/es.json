@@ -116,6 +116,8 @@
       "deliveredAt": "Entregado el"
     },
     "representation": {
+      "authorityWithdrawn": "Se retiró el acceso al perfil. Tu trabajo está guardado.",
+      "authorityUnavailable": "El acceso al perfil no está disponible temporalmente. Tu trabajo está guardado.",
       "playAudio": "Reproducir audio",
       "pauseAudio": "Pausar audio",
       "heading": "Prueba otra manera",
