@@ -118,6 +118,8 @@ test("the installed SSH identity permits only fixed staging loopback forwards", 
   assert.match(install, /ForceCommand \/usr\/bin\/sudo -n \/usr\/local\/sbin\/aivo-certification-bridge/);
   assert.match(install, /--namespace=aivo-staging port-forward --address=127\.0\.0\.1/);
   assert.doesNotMatch(install, /aivo-prod/);
+  assert.match(install, /scopes = \["invoke", "internal-eval"\]/);
+  assert.doesNotMatch(install, /"scopes": \["invoke"\]\}/);
   const evaluate = step("Run the live-model agent quality eval (post-image, HTTP)");
   assert.equal(evaluate["timeout-minutes"], 45);
   assert.match(evaluate.run, /agent-certification-access\.py --refresh/);
