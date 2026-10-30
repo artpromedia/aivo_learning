@@ -114,16 +114,16 @@ match the selected tutor's `objective` before a client permits Start.
 
 ## Authority and decision sources
 
-| State | Meaning and required authority |
-| --- | --- |
-| `available` | All required current checks passed: entitlement/quota, reviewed content qualification, stored-profile response-method support, provider health, and operator controls. Registry `unlocked` is not evidence. |
-| `locked_by_plan` | Session access is denied by the real entitlement/plan decision from `resolveSessionAccess` in `packages/entitlement-runtime/src/session-access.ts`. |
-| `quota_exhausted` | That same resolver's usage/quota decision denies another lesson; do not infer this from a client counter or label it a plan lock. |
-| `content_not_qualified` | The reviewed candidate/CMS qualification path used by planning cannot serve the stored grade/profile and requested objective/version. Use reviewed/published/quarantine gates, not authored counts or the offline matrix as a live answer. |
-| `unsupported_response_method` | Actual lesson/renderer capability checks cannot support the stored profile's response method and required accommodations for this tutor/objective. Do not downgrade the learner's method to obtain availability. |
-| `provider_unavailable` | Current serving provider/model health/capability and routing authority cannot satisfy the request. Agentic rollout enablement alone is not provider health. Include `retryAfter` where known. |
-| `paused_by_operator` | The live tutor controls authority (`services/tutor-svc/src/agent/tutor-controls.ts`, managed through `routes/agentOps.ts`) reports pause/kill/withdrawal. Do not publish a disconnected client flag. |
-| `unavailable` | A required authority cannot establish a safe available decision, or another explicit server refusal applies; `reasonCode` must identify the actual cause, not imply success. |
+| State                         | Meaning and required authority                                                                                                                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `available`                   | All required current checks passed: entitlement/quota, reviewed content qualification, stored-profile response-method support, provider health, and operator controls. Registry `unlocked` is not evidence.                                |
+| `locked_by_plan`              | Session access is denied by the real entitlement/plan decision from `resolveSessionAccess` in `packages/entitlement-runtime/src/session-access.ts`.                                                                                        |
+| `quota_exhausted`             | That same resolver's usage/quota decision denies another lesson; do not infer this from a client counter or label it a plan lock.                                                                                                          |
+| `content_not_qualified`       | The reviewed candidate/CMS qualification path used by planning cannot serve the stored grade/profile and requested objective/version. Use reviewed/published/quarantine gates, not authored counts or the offline matrix as a live answer. |
+| `unsupported_response_method` | Actual lesson/renderer capability checks cannot support the stored profile's response method and required accommodations for this tutor/objective. Do not downgrade the learner's method to obtain availability.                           |
+| `provider_unavailable`        | Current serving provider/model health/capability and routing authority cannot satisfy the request. Agentic rollout enablement alone is not provider health. Include `retryAfter` where known.                                              |
+| `paused_by_operator`          | The live tutor controls authority (`services/tutor-svc/src/agent/tutor-controls.ts`, managed through `routes/agentOps.ts`) reports pause/kill/withdrawal. Do not publish a disconnected client flag.                                       |
+| `unavailable`                 | A required authority cannot establish a safe available decision, or another explicit server refusal applies; `reasonCode` must identify the actual cause, not imply success.                                                               |
 
 The integration must compose these existing authorities into a new learner-scoped
 read. There is no existing composed route or agreed precedence implementation.
