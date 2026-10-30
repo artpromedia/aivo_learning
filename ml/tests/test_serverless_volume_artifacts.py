@@ -69,7 +69,8 @@ def test_build_is_committed_facts_plus_shadow_id_and_planner_holds(tmp_path, cap
     assert target["digests"]["weights"] == approval["weightsDigest"]
     assert target["digests"]["manifest"] == approval["fileManifestDigest"]
     assert (
-        target["snapshotPath"].startswith("snapshots/Qwen/") and ".." not in target["snapshotPath"]
+        target["snapshotPath"]
+        == f"snapshots/{approval['candidateId']}/{approval['immutableRevision']}"
     )
     assert target["image"]["digest"] == RECORD_DIGEST
     [binding] = target["storageBindings"]
