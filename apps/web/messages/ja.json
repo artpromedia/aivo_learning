@@ -2778,10 +2778,9 @@
         "noLessonForGradeTitle": "{tutor}には、きみの学年のレッスンがまだないよ",
         "noLessonForGradeSub": "あたらしいレッスンをじゅんびちゅう。きょうはべつのチューターをためしてみてね。",
         "noLessonForGradeCta": "チューターにもどる",
-        "preparingTitle": "{tutor}があなたのレベルに合ったレッスンを準備しています",
-        "preparingSub": "もうすぐ準備できます。お知らせできます。",
-        "notifyToggle": "準備できたら知らせて",
-        "notifyOn": "準備できたらお知らせします",
+        "pickAnotherTutorCta": "別のチューターを選ぶ",
+        "preparingTitle": "{tutor}には、あなたのレベルに合うレッスンがまだありません",
+        "preparingSub": "このチューターには今のレベルに合うレッスンがありません。別のチューターを選んで学習を続けましょう。",
         "serviceUnavailableTitle": "{tutor}は今レッスンにつながりません",
         "serviceUnavailableSub": "何も変わっていないし、何も失われていません — ヘルプと進み具合は保存されています。少ししてからもう一度試してね。"
       },

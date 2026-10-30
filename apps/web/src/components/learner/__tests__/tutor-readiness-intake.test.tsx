@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/** FX04: per-tutor readiness on the hub, topic intake outcomes, the "being prepared" state. */
+/** FX04: per-tutor readiness on the hub, topic intake outcomes, and readiness-marked lesson gates. */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -39,13 +39,18 @@ vi.mock("next-intl", async () => {
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
-vi.mock("@/lib/api", () => ({ getNotificationPreferences: vi.fn(), updateNotificationPreferences: vi.fn() }));
+const notificationApi = vi.hoisted(() => ({
+  getNotificationPreferences: vi.fn(),
+  updateNotificationPreferences: vi.fn(),
+}));
+vi.mock("@/lib/api", () => notificationApi);
 const listTutors = vi.fn();
 vi.mock("@/lib/api/lesson-shell", () => ({ listLessonShellTutors: (...a: unknown[]) => listTutors(...a) }));
 
 import { TutorCard } from "../StagesClient";
 import { TopicIntake, topicIntakeHref, suggestedTutors } from "../TopicIntake";
 import { LessonStateScreen } from "../lesson-shell/LessonStateScreen";
+import { updateNotificationPreferences } from "@/lib/api";
 import {
   FIXTURE_INTAKE_OPEN_TOPIC,
   FIXTURE_INTAKE_RESOLVED,
@@ -234,11 +239,17 @@ describe("topic intake (FX04 / IX01 item 6)", () => {
   });
 });
 
-describe("no_lesson_for_grade — being prepared (FX04)", () => {
-  it("shows the preparing variant with a notify opt-in", () => {
+describe("no_lesson_for_grade — preparing marker (FX04)", () => {
+  it("shows the honest no-lesson state without promising a readiness notification", () => {
     const props = { state: "empty_curriculum", tutor: null, tutorSlug: "spark", learnerId: "l1", context: { reason: "no_lesson_for_grade" }, onRetry: () => {} } as unknown as Parameters<typeof LessonStateScreen>[0];
+    vi.mocked(updateNotificationPreferences).mockClear();
     render(<LessonStateScreen {...props} preparing />);
-    expect(document.body.textContent).toContain("is preparing a lesson for your level");
-    expect(q("lesson-preparing-notify")?.textContent).toContain("Tell me when it's ready");
+    expect(document.body.textContent).toContain("doesn't have a lesson for your level yet");
+    expect(document.body.textContent).not.toMatch(/being prepared|ready soon|let you know|tell me when/i);
+    expect(q("lesson-preparing-notify")).toBeNull();
+    expect(q("lesson-gate-pick-another-tutor")?.textContent).toBe("Pick another tutor");
+    expect(q("lesson-gate-pick-another-tutor")?.getAttribute("href")).toBe("/learner/stages");
+    expect(q("lesson-gate-back")?.textContent).toBe("Back to my tutors");
+    expect(updateNotificationPreferences).not.toHaveBeenCalled();
   });
 });

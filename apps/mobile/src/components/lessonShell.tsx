@@ -1508,7 +1508,7 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
   onBack: () => void;
   /** baseline_required only: opens the learner-context warm-up (web parity). */
   onStartBaseline?: () => void;
-  /** FX04 (web parity): BX03 readiness said this tutor's lesson is being prepared. */
+  /** FX04 (web parity): a readiness marker indicates no lesson at this level yet. */
   preparing?: boolean;
 }) {
   const t = useTranslations("learner.lesson");
@@ -1542,6 +1542,18 @@ export function SystemStateCard({ state, tutorName, context, onRetry, onBack, on
         <ScanTarget onActivate={onRetry} label={t("states.unavailableCta")} radius={RADIUS.md}>
           <Pressable onPress={onRetry} accessibilityRole="button" style={s.primaryBtn}>
             <PrimaryCtaLabel label={t("states.unavailableCta")} />
+          </Pressable>
+        </ScanTarget>
+      ) : null}
+      {state === "empty_curriculum" && reason === "no_lesson_for_grade" && preparing ? (
+        <ScanTarget onActivate={onBack} label={t("states.pickAnotherTutorCta")} radius={RADIUS.md}>
+          <Pressable
+            onPress={onBack}
+            accessibilityRole="button"
+            testID="lesson-gate-pick-another-tutor"
+            style={s.primaryBtn}
+          >
+            <PrimaryCtaLabel label={t("states.pickAnotherTutorCta")} />
           </Pressable>
         </ScanTarget>
       ) : null}

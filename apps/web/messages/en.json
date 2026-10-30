@@ -6199,10 +6199,9 @@
         "noLessonForGradeTitle": "{tutor} doesn't have a lesson for your grade yet",
         "noLessonForGradeSub": "New lessons are on the way. Try another tutor today.",
         "noLessonForGradeCta": "Back to my tutors",
-        "preparingTitle": "{tutor} is preparing a lesson for your level",
-        "preparingSub": "It will be ready soon. We can let you know.",
-        "notifyToggle": "Tell me when it's ready",
-        "notifyOn": "We'll let you know when it's ready",
+        "pickAnotherTutorCta": "Pick another tutor",
+        "preparingTitle": "{tutor} doesn't have a lesson for your level yet",
+        "preparingSub": "This tutor doesn't have a lesson for your level. Pick another tutor to keep learning.",
         "serviceUnavailableTitle": "{tutor} can't reach your lesson right now",
         "serviceUnavailableSub": "Nothing has changed and nothing is lost. your supports and your progress are saved. Try again in a little while."
       },

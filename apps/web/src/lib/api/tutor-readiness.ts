@@ -11,7 +11,6 @@
  * serves when NEXT_PUBLIC_AIVO_CONTRACT_STUBS=1.
  */
 import { listLessonShellTutors } from "./lesson-shell";
-import { getNotificationPreferences, updateNotificationPreferences } from "./index";
 
 export type TutorReadinessState = "ready" | "practice_only" | "preparing" | "none";
 
@@ -158,19 +157,4 @@ export async function getTutorReadiness(learnerId: string | null | undefined): P
   }
   if (real.length > 0) return real;
   return contractStubsEnabled() ? TUTOR_READINESS_STUB : [];
-}
-
-/**
- * "Tell me when it's ready" — flips the existing comms session-reminder
- * opt-in (push) on, merged over the stored preferences so nothing else moves.
- */
-export async function optInLessonReadyReminder(userId: string): Promise<boolean> {
-  const current = await getNotificationPreferences(userId);
-  if (current.status !== "success" || !current.data) return false;
-  const prefs = current.data;
-  const r = await updateNotificationPreferences(userId, {
-    ...prefs,
-    push: { ...(prefs.push ?? {}), sessionReminders: true },
-  });
-  return r.status === "success";
 }

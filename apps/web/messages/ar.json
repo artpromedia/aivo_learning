@@ -2778,10 +2778,9 @@
         "noLessonForGradeTitle": "ليس لدى {tutor} درس لصفّك بعد",
         "noLessonForGradeSub": "دروس جديدة في الطريق. جرّب معلّمًا آخر اليوم.",
         "noLessonForGradeCta": "العودة إلى معلّميّ",
-        "preparingTitle": "{tutor} يحضّر درسًا يناسب مستواك",
-        "preparingSub": "سيكون جاهزًا قريبًا. يمكننا إخبارك.",
-        "notifyToggle": "أخبرني عندما يصبح جاهزًا",
-        "notifyOn": "سنخبرك عندما يصبح جاهزًا",
+        "pickAnotherTutorCta": "اختر معلّمًا آخر",
+        "preparingTitle": "ليس لدى {tutor} درس يناسب مستواك بعد",
+        "preparingSub": "لا يتوفر لدى هذا المعلّم درس يناسب مستواك. اختر معلّمًا آخر لمواصلة التعلّم.",
         "serviceUnavailableTitle": "{tutor} لا يستطيع الوصول إلى درسك الآن",
         "serviceUnavailableSub": "لم يتغير شيء ولم يُفقد شيء — مساعداتك وتقدمك محفوظة. حاول مرة أخرى بعد قليل."
       },

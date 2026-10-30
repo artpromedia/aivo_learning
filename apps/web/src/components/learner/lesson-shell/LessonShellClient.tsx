@@ -203,7 +203,7 @@ export function LessonShellClient({
   const speech = useSpeech();
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
   // consent), the agent applier refuses capture-type surfaces without it.
-  // FX04: "being prepared" variant of no_lesson_for_grade, from BX03 readiness.
+  // FX04 readiness marker is not a durable preparation-job record; keep the no-lesson gate honest.
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
   React.useEffect(() => {
     let live = true;
