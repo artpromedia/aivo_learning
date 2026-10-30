@@ -144,6 +144,23 @@ do not build UI that pretends it does.
   `{status:"not_measured"}` until B10.3–B10.5. Add the BFF allowlist entry
   (`engagement: GET /api/engagement/operator/cohort-outcomes`) when
   enabling.
+- **Platform staff v1 (handoff P5 — IMPLEMENTED):**
+  `GET /api/admin/staff?contract=v1` (legacy shape untouched without the
+  flag) with per-row opaque `version`, `accountState`, invitation states and
+  bound/expiring `actions[]` grants; `POST /api/admin/staff/:id/lifecycle`
+  (`platform-staff-lifecycle.v1` — expectedVersion, Idempotency-Key,
+  flag-gated `role:change` step-up; suspend/role_change revoke sessions and
+  report the count; hashed-token resets/resends via the outbox);
+  `POST /api/admin/staff/invitations` (account created invited, no usable
+  password, 409 `EMAIL_IN_USE`, 403 `PRIVILEGED_SEAT`);
+  `GET /api/admin/staff/operations/:idempotencyKey` (creating actor only,
+  404 `OPERATION_NOT_FOUND`). Error codes exactly per the d04 contract
+  (`VERSION_CONFLICT{currentVersion}`, `IDEMPOTENCY_KEY_REUSED`,
+  `LAST_ADMIN`, `SELF_ACTION`, `INVALID_TRANSITION`, `VALIDATION`).
+  Invite acceptance activates the pending operator account through the
+  existing `/accept-invite` flow and routes to the platform login. Add the
+  three platform-admin BFF allowlist entries from the d04 doc when
+  enabling.
 - **Adult confirmation of uncertain work (D02 decisions, item 3 —
   IMPLEMENTED):** `POST /api/tutor/scoring-receipts/:receiptId/confirmation`
   with `{operationId, interpretation:{text, rubricScores?}}` (operationId
