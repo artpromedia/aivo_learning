@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
-import type { RepresentationKind } from "@/lib/api/lesson-representations";
+import { isV1RepresentationKind, type RepresentationKind } from "@/lib/api/lesson-representations";
 import type { RepresentationState } from "@/lib/lesson-shell/representations";
 import { FOCUS_RING } from "./identity";
 import { StepVisualView } from "./StepVisualView";
@@ -20,7 +20,7 @@ export function RepresentationControls({ state, onRequest, onRetry, tutor, revea
 }) {
   const t = useTranslations("redteamD01.representation");
   const labels: Record<RepresentationKind, string> = {
-    nature_example: t("nature"), plain_example: t("plain"), another_example: t("another"),
+    nature_example: t("nature"), plain_example: t("plain"), another_example: t("another"), simplify_words: t("simplifyWords"),
     show_me: t("show"), read_aloud: t("read"), break: t("break"),
   };
   const reasons = {
@@ -42,7 +42,7 @@ export function RepresentationControls({ state, onRequest, onRetry, tutor, revea
     : state.status === "profile_withdrawn" ? t("authorityWithdrawn")
     : state.status === "profile_unavailable" ? t("authorityUnavailable")
     : state.status === "unavailable" && state.requested ? t("unavailable") : null;
-  const offers = ["unavailable", "unauthorized", "profile_withdrawn", "profile_unavailable"].includes(state.status) ? [] : state.offers?.offers ?? [];
+  const offers = ["unavailable", "unauthorized", "profile_withdrawn", "profile_unavailable"].includes(state.status) ? [] : (state.offers?.offers ?? []).filter((offer) => isV1RepresentationKind(offer.kind));
   const alternatives = state.status === "failed" || state.status === "refused" ? state.failure?.alternatives : undefined;
   const visible = offers.filter((offer) => offer.available && (!alternatives || alternatives.includes(offer.kind)));
   const reasonsToShow = offers.filter((offer) => !offer.available && offer.unavailableReason && offer.unavailableReason in reasons);
@@ -79,7 +79,7 @@ function RepresentationMedia({ state, onRequest, labels, tutor, revealClues, lar
       {media.narration.audioUrl && <><audio ref={audio} preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} onError={() => { setPlaying(false); setAudioFailed(true); }} src={media.narration.audioUrl} /><button type="button" className={`min-h-11 rounded-xl border border-violet-400 bg-white px-3 py-2 ${FOCUS_RING}`} onClick={() => { if (playing) audio.current?.pause(); else void audio.current?.play().catch(() => setAudioFailed(true)); }}>{playing ? t("pauseAudio") : t("playAudio")}</button></>}
       {audioFailed && <div role="status" aria-live="polite"><p>{t("audioFailed")}</p><div className="mt-2 flex flex-wrap gap-2">
         <button type="button" className={`min-h-11 rounded-xl border border-violet-400 bg-white px-3 py-2 ${FOCUS_RING}`} onClick={() => { setAudioFailed(false); audio.current?.load(); void audio.current?.play().catch(() => setAudioFailed(true)); }}>{t("retryAudio")}</button>
-        {!['unavailable', 'unauthorized', 'profile_withdrawn', 'profile_unavailable'].includes(state.status) && state.offers?.offers.filter((offer) => offer.available && offer.kind !== state.applied?.kind).map((offer) => <button key={offer.kind} type="button" disabled={!['idle', 'applied', 'failed', 'refused', 'stale'].includes(state.status)} onClick={() => onRequest(offer.kind)} className={`min-h-11 max-w-full rounded-xl border border-violet-400 bg-white px-3 py-2 disabled:opacity-50 ${FOCUS_RING}`}>{labels[offer.kind]}</button>)}
+        {!['unavailable', 'unauthorized', 'profile_withdrawn', 'profile_unavailable'].includes(state.status) && state.offers?.offers.filter((offer) => isV1RepresentationKind(offer.kind) && offer.available && offer.kind !== state.applied?.kind).map((offer) => <button key={offer.kind} type="button" disabled={!['idle', 'applied', 'failed', 'refused', 'stale'].includes(state.status)} onClick={() => onRequest(offer.kind)} className={`min-h-11 max-w-full rounded-xl border border-violet-400 bg-white px-3 py-2 disabled:opacity-50 ${FOCUS_RING}`}>{labels[offer.kind]}</button>)}
       </div></div>}
     </div>
   );

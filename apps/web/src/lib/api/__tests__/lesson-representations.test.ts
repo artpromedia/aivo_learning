@@ -4,6 +4,13 @@ import { applyRepresentationReceipt, requestRepresentationReceipt } from "../les
 afterEach(() => vi.unstubAllGlobals());
 
 describe("representation apply transport", () => {
+  it("sends the server-offered simplify-words kind without translating it to an example", async () => {
+    const fetch = vi.fn().mockResolvedValue({ status: 200, ok: true, json: async () => ({ status: "pending" }) });
+    vi.stubGlobal("fetch", fetch);
+    const body = { requestId: "req", stepId: "step", planVersion: 1, contentVersion: "v1", kind: "simplify_words" as const };
+    expect((await requestRepresentationReceipt("session", body)).status).toBe("success");
+    expect(fetch.mock.calls[0][1].body).toBe(JSON.stringify(body));
+  });
   it.each([202, 500])("does not accept an applied body on HTTP %i", async (status) => {
     const fetch = vi.fn().mockResolvedValue({ status, ok: status < 300, json: async () => ({ status: "applied", requestId: "req", revisionId: "rev", planVersion: 2 }) });
     vi.stubGlobal("fetch", fetch);

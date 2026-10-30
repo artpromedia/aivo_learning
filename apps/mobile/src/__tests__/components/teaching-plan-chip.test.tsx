@@ -71,6 +71,8 @@ test("the chip reports only a confirmed current-step representation and availabl
   await act(async () => { fireEvent.press(screen.getByTestId("teaching-plan-chip")); });
   expect(screen.getByText('stepUses{"kind":"nature"}')).toBeTruthy();
   expect(screen.getByText("stepHint")).toBeTruthy();
+  view.rerender(<TeachingPlanChip sessionId="s1" representations={{ status: "applied", offers: null, applied: { kind: "simplify_words" } } as never} />);
+  expect(screen.getByText('stepUses{"kind":"simplifyWords"}')).toBeTruthy();
   view.rerender(<TeachingPlanChip sessionId="s1" representations={{ status: "stale", offers: null }} />);
   expect(screen.queryByTestId("teaching-plan-step-representation")).toBeNull();
   expect(screen.queryByText("stepHint")).toBeNull();

@@ -24,6 +24,12 @@ const sceneReceipt = { ...receipt, delivery: { ...receipt.delivery, replacementS
 beforeEach(() => { vi.clearAllMocks(); api.readRepresentationOffers.mockResolvedValue(ok(offers)); api.requestRepresentationReceipt.mockResolvedValue(ok(receipt)); api.readRepresentationReceipt.mockResolvedValue(ok(receipt)); api.applyRepresentationReceipt.mockResolvedValue(ok(ack)); });
 
 describe("representation contract", () => {
+  it("keeps unthemed examples and simplified words as distinct kinds", () => {
+    const parsed = parseRepresentationOffers({ ...offers, offers: [{ kind: "plain_example", available: true }, { kind: "simplify_words", available: true }] });
+    expect(parsed?.offers.map((item) => item.kind)).toEqual(["plain_example", "simplify_words"]);
+    expect(parseRepresentationReceipt({ ...receipt, kind: "simplify_words" })?.kind).toBe("simplify_words");
+    expect(parseRepresentationReceipt({ ...receipt, status: "failed", delivery: undefined, failure: { code: "media_failed", retryable: true, alternatives: ["plain_example", "simplify_words"] } })?.failure?.alternatives).toEqual(["plain_example", "simplify_words"]);
+  });
   it("drops unknown offers and methods but rejects malformed required data", () => {
     const parsed = parseRepresentationOffers(offers)!;
     expect(parsed.offers.map((o) => o.kind)).toEqual(["plain_example"]);
@@ -44,7 +50,7 @@ describe("representation contract", () => {
     const parsed = parseRepresentationReceipt(receipt)!; const available = parseRepresentationOffers(offers)!;
     expect(matchesRepresentation(parsed, request, scope, available)).toBe(true);
     for (const changed of [{ sessionId: "other" }, { stepId: "other" }, { basePlanVersion: 2 }, { contentVersion: "other" }, { requestId: "other" }, { kind: "break" as const }]) expect(matchesRepresentation({ ...parsed, ...changed }, request, scope, available)).toBe(false);
-    for (const changed of [{ objectiveDigest: "other" }, { stepId: "other" }, { stepIndex: 2 }, { objectiveRole: "bridge" as const }]) expect(matchesRepresentation({ ...parsed, delivery: { ...parsed.delivery!, stepBinding: { ...parsed.delivery!.stepBinding, ...changed } } }, request, scope, available)).toBe(false);
+    for (const changed of [{ objectiveDigest: "other" }, { stepId: "other" }, { stepIndex: 2 }, { objectiveRole: "prerequisite_bridge" as const }]) expect(matchesRepresentation({ ...parsed, delivery: { ...parsed.delivery!, stepBinding: { ...parsed.delivery!.stepBinding, ...changed } } }, request, scope, available)).toBe(false);
     const lesson = { steps: [{ ...step, id: "before" }, step, { ...step, id: "after" }] } as ClientLesson;
     expect(replaceCurrentStep(lesson, 1, parsed.delivery!.replacementStep).steps.map((s) => s.id)).toEqual(["before", "step", "after"]);
     expect(replaceCurrentStep(lesson, 1, parsed.delivery!.replacementStep).steps[1].prompt).toBe("After");
@@ -62,6 +68,33 @@ describe("representation contract", () => {
 });
 
 describe("representation session state", () => {
+  it("never requests a reserved or unoffered kind", async () => {
+    api.readRepresentationOffers.mockResolvedValue(ok({ ...offers, offers: [...offers.offers, { kind: "simplify_words", available: true }] }));
+    const { result } = renderHook(() => useRepresentations(scope, vi.fn(() => true), () => "request-1"));
+    await waitFor(() => expect(result.current.representations.status).toBe("idle"));
+    await act(async () => { await result.current.requestRepresentation("simplify_words"); await result.current.requestRepresentation("break"); });
+    expect(api.requestRepresentationReceipt).not.toHaveBeenCalled();
+  });
+  it("requires the independently served content version", async () => {
+    const { result } = renderHook(() => useRepresentations({ ...scope, contentVersion: null }, vi.fn(() => true), () => "request-1"));
+    await waitFor(() => expect(result.current.representations.status).toBe("unavailable"));
+    expect(api.readRepresentationOffers).not.toHaveBeenCalled();
+  });
+  it("maps engine bridge to prerequisite_bridge only for the binding", async () => {
+    const bridgeStep = { ...step, objectiveRole: "bridge" as const };
+    const bridgeBinding = { ...binding, objectiveRole: "prerequisite_bridge" };
+    const bridgeOffers = { ...offers, stepBinding: bridgeBinding };
+    const bridgeReceipt = { ...receipt, delivery: { ...receipt.delivery, stepBinding: bridgeBinding, replacementStep: { ...bridgeStep, visual } } };
+    expect(parseRepresentationOffers({ ...offers, stepBinding: { ...binding, objectiveRole: "bridge" } })).toBeNull();
+    api.readRepresentationOffers.mockResolvedValue(ok(bridgeOffers));
+    api.requestRepresentationReceipt.mockResolvedValue(ok(bridgeReceipt));
+    const replace = vi.fn(() => true);
+    const { result } = renderHook(() => useRepresentations({ ...scope, step: bridgeStep }, replace, () => "request-1"));
+    await waitFor(() => expect(result.current.representations.status).toBe("idle"));
+    await act(async () => { await result.current.requestRepresentation("plain_example"); });
+    expect(result.current.representations.status).toBe("applied");
+    expect(replace).toHaveBeenCalledOnce();
+  });
   it.each(["offers", "request", "poll", "ack"] as const)("handles governed-profile refusals on %s", async (phase) => {
     for (const [code, expected] of [["profile_authority_withdrawn", "profile_withdrawn"], ["profile_temporarily_unavailable", "profile_unavailable"]] as const) {
       vi.clearAllMocks();

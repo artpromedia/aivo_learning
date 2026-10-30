@@ -4,7 +4,7 @@ import { createAudioPlayer, type AudioPlayer } from "expo-audio";
 import { useTranslations } from "@mobile/i18n";
 import { C, RADIUS } from "@mobile/theme";
 import { StepVisualView } from "@mobile/components/lessonShell";
-import type { RepresentationKind } from "@/lib/api/lesson-representations";
+import { isV1RepresentationKind, type RepresentationKind } from "@/lib/api/lesson-representations";
 import type { RepresentationState } from "@/lib/lesson-shell/representations";
 
 export function RepresentationControls({ state, onRequest, onRetry }: {
@@ -13,7 +13,7 @@ export function RepresentationControls({ state, onRequest, onRetry }: {
   onRetry: () => void;
 }) {
   const t = useTranslations("redteamD01.representation");
-  const labels: Record<RepresentationKind, string> = { nature_example: t("nature"), plain_example: t("plain"), another_example: t("another"), show_me: t("show"), read_aloud: t("read"), break: t("break") };
+  const labels: Record<RepresentationKind, string> = { nature_example: t("nature"), plain_example: t("plain"), another_example: t("another"), simplify_words: t("simplifyWords"), show_me: t("show"), read_aloud: t("read"), break: t("break") };
   const reasons = { theme_paused: t("paused"), theme_stopped: t("stopped"), profile_withdrawn: t("withdrawn"), quota_exhausted: t("quota") };
   const failures = { generation_timeout: t("timeout"), quota_exhausted: t("quota"), media_failed: t("mediaFailed"), content_unavailable: t("contentUnavailable"), profile_withdrawn: t("withdrawn"), profile_stale: t("profileStale"), stale_step: t("stale"), plan_version_conflict: t("stale") };
   const busy = ["requesting", "pending", "delivered", "applying"].includes(state.status);
@@ -28,7 +28,7 @@ export function RepresentationControls({ state, onRequest, onRetry }: {
     : state.status === "profile_withdrawn" ? t("authorityWithdrawn")
     : state.status === "profile_unavailable" ? t("authorityUnavailable")
     : state.status === "unavailable" && state.requested ? t("unavailable") : null;
-  const offers = ["unavailable", "unauthorized", "profile_withdrawn", "profile_unavailable"].includes(state.status) ? [] : state.offers?.offers ?? [];
+  const offers = ["unavailable", "unauthorized", "profile_withdrawn", "profile_unavailable"].includes(state.status) ? [] : (state.offers?.offers ?? []).filter((offer) => isV1RepresentationKind(offer.kind));
   const alternatives = state.status === "failed" || state.status === "refused" ? state.failure?.alternatives : undefined;
   const visible = offers.filter((offer) => offer.available && (!alternatives || alternatives.includes(offer.kind)));
   const reasonOffers = offers.filter((offer) => !offer.available && offer.unavailableReason && offer.unavailableReason in reasons);
@@ -98,7 +98,7 @@ function RepresentationMedia({ state, onRequest, labels }: { state: Representati
       {media.narration.audioUrl ? <View style={s.buttons}><Action label={playing ? t("pauseAudio") : t("playAudio")} onPress={play} /></View> : null}
       {failed ? <View accessibilityLiveRegion="polite"><Text style={s.text}>{t("audioFailed")}</Text><View style={s.buttons}>
         <Action label={t("retryAudio")} onPress={play} />
-        {!["unavailable", "unauthorized", "profile_withdrawn", "profile_unavailable"].includes(state.status) ? state.offers?.offers.filter((offer) => offer.available && offer.kind !== state.applied?.kind).map((offer) => <Action key={offer.kind} label={labels[offer.kind]} disabled={!["idle", "applied", "failed", "refused", "stale"].includes(state.status)} onPress={() => onRequest(offer.kind)} />) : null}
+        {!["unavailable", "unauthorized", "profile_withdrawn", "profile_unavailable"].includes(state.status) ? state.offers?.offers.filter((offer) => isV1RepresentationKind(offer.kind) && offer.available && offer.kind !== state.applied?.kind).map((offer) => <Action key={offer.kind} label={labels[offer.kind]} disabled={!["idle", "applied", "failed", "refused", "stale"].includes(state.status)} onPress={() => onRequest(offer.kind)} />) : null}
       </View></View> : null}
     </View>
   );

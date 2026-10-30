@@ -5,12 +5,8 @@
  * for this step. Opened in place from the tray's "AAC and input" row, so
  * changing how you answer never costs you the lesson you are in.
  *
- * Two rules the sheet exists to keep:
- *  1. ADDING or SWITCHING an available method is instant. The choice
- *     applies to this session the moment it is made; the server write only
- *     makes it survive a resume, and a failed write is reported honestly
- *     instead of being hidden or retried behind the learner's back.
- *  2. A method an adult set up is never removed from their profile here;
+ * A method applies only after server acknowledgement. A method an adult set
+ * up is never removed from their profile here;
  *     making a change permanent
  *     is an adult workflow (the accommodation-change request), and the sheet
  *     says so and links there rather than quietly rewriting the profile.
@@ -21,7 +17,6 @@ import { X } from "lucide-react";
 import { RESPONSE_METHODS, type ResponseMethod } from "@aivo/lesson-shell";
 import { focusTrapDialogProps, useFocusTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
-import { trackLearnerEvent } from "@/lib/learner-analytics";
 import type { RepresentationState } from "@/lib/lesson-shell/representations";
 import { FOCUS_RING } from "./identity";
 
@@ -56,12 +51,10 @@ export interface ResponseMethodSwitcherProps {
    * nothing on this sheet is ever hidden or disabled because of it.
    */
   adultRequired?: readonly ResponseMethod[];
-  /** Applies an available method to this session immediately. */
+  /** Requests an available method for this session. */
   onChoose: (method: ResponseMethod) => void;
   /**
-   * True when the last choice is live in this lesson but did not persist for
-   * next time (offline, or the server refused the write). Absent = nothing to
-   * say, and the sheet says nothing.
+   * True when the last choice was not acknowledged by the server.
    */
   notSaved?: boolean;
   /** Where a permanent change is requested from an adult. */
@@ -98,14 +91,6 @@ export function ResponseMethodSwitcher({
   if (!open) return null;
 
   const choose = (method: ResponseMethod) => {
-    if (method !== current) {
-      trackLearnerEvent("response_method_changed", {
-        ...(current ? { from: current } : {}),
-        to: method,
-      });
-    }
-    // An adult-configured method is never removed from here. The switch still
-    // happens (that is rule 1); what routes to the adult is making it stick.
     setMovedAwayFrom(current && current !== method && adultRequired.includes(current) ? current : null);
     onChoose(method);
   };
@@ -183,8 +168,7 @@ export function ResponseMethodSwitcher({
           })}
         </ul>
 
-        {/* Honest persistence state. Silence means the choice is simply in
-            force; this line appears only when the write really did not land. */}
+        {/* Silence means no failed acknowledgement. */}
         {notSaved && (
           <p role="status" className="mt-3 text-[12.5px] font-bold" style={{ color: "var(--state-degraded-fg)" }}>
             {t("notSaved")}

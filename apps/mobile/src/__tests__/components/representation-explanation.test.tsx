@@ -26,3 +26,7 @@ test("unknown kinds are shown as data", () => {
   render(<RepresentationExplanationPanel value={parseRepresentationExplanation({ ...valid, deliveries: [{ ...valid.deliveries[0], kind: "toString" }] })} />);
   expect(screen.getByText("Fractions — toString")).toBeTruthy();
 });
+test("labels a simplified-words delivery separately", () => {
+  render(<RepresentationExplanationPanel value={parseRepresentationExplanation({ ...valid, deliveries: [{ ...valid.deliveries[0], kind: "simplify_words" }] })} />);
+  expect(screen.getByText("Fractions — simplifyWords")).toBeTruthy();
+});
