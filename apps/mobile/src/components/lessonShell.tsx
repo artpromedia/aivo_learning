@@ -23,6 +23,7 @@ import type {
 import type { LessonSessionView, StepPhase, StuckSupport } from "@/lib/lesson-shell/useLessonSession";
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
+import type { BreakSync } from "@/lib/lesson-shell/redteamD03/engagementRecord";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
 import { speak } from "@mobile/speak";
 import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
@@ -1592,12 +1593,33 @@ export function ResumeCard({ resume, onKeepGoing, onStartFresh }: {
   );
 }
 
-export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; onExit: () => void }) {
+export function BreakOverlayCard({ onResume, onExit, returnPoint, breakSync }: {
+  onResume: () => void;
+  onExit: () => void;
+  returnPoint?: { stepNumber: number; totalSteps: number } | null;
+  breakSync?: BreakSync;
+}) {
   const t = useTranslations("learner.lesson");
+  const td03 = useTranslations("redteamD03");
   return (
     <View style={[s.card, { alignItems: "center" }]}>
       <Text style={s.cardTitle}>{t("breakTitle")}</Text>
       <Text style={[s.bodyLine, { textAlign: "center" }]}>{t("breakBody")}</Text>
+      <Text style={s.completeFootnote}>{td03("break.noProgressLost")}</Text>
+      {returnPoint ? (
+        <Text style={s.completeFootnote}>{td03("break.returnPoint", { step: returnPoint.stepNumber, total: returnPoint.totalSteps })}</Text>
+      ) : null}
+      {breakSync === "queued" ? (
+        <Text accessibilityRole="text" accessibilityLiveRegion="polite" style={s.completeFootnote}>
+          {td03("break.queued")}
+        </Text>
+      ) : breakSync === "failed" ? (
+        <Text accessibilityRole="text" accessibilityLiveRegion="polite" style={s.completeFootnote}>
+          {td03("break.failed")}
+        </Text>
+      ) : (
+        <Text style={s.completeFootnote}>{t("breakSaved")}</Text>
+      )}
       <ScanTarget onActivate={onResume} label={t("breakResume")} radius={RADIUS.md}>
         <Pressable onPress={onResume} accessibilityRole="button" style={s.primaryBtn}>
           <PrimaryCtaLabel label={t("breakResume")} />
@@ -1617,9 +1639,14 @@ export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; o
 export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSummary; rewards?: LessonRewards | null; onDone: () => void }) {
   const t = useTranslations("learner.lesson");
   const tp = useTranslations("learner.progress");
+  const td03 = useTranslations("redteamD03");
   const conf = summary.confidence;
-  const independent = summary.scored === true ? summary.independent : undefined;
-  const gradedTotal = independent ? independent.solo + independent.supported : 0;
+  const evidence = summary.scored === true ? summary.independent : undefined;
+  const gradedTotal = evidence ? evidence.solo + evidence.supported : 0;
+  const independent = evidence && evidence.solo > 0 && gradedTotal > 0
+    ? { solo: evidence.solo, total: gradedTotal }
+    : null;
+  const supportedOnly = evidence && evidence.solo === 0 && evidence.supported > 0;
   return (
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("completeTitle")}</Text>
@@ -1628,20 +1655,29 @@ export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSum
         <Stat label={t("completeMinutes")} value={String(summary.mins)} />
         <Stat label={t("completeHints")} value={String(summary.hintsUsed)} />
       </View>
-      {independent && gradedTotal > 0 ? (
+      <Text testID="complete-active-time-note" style={s.completeFootnote}>{td03("complete.activeTimeNote")}</Text>
+      {summary.breaks > 0 ? (
+        <Text style={s.completeFootnote}>{td03("complete.breaksTaken", { count: summary.breaks })}</Text>
+      ) : null}
+      {independent ? (
         <View style={s.completeEvidence}>
           <Text style={s.completeChecked}>{t("completeChecked")}</Text>
           <Text testID="complete-independent" style={s.completeEvidenceText}>
-            {t("completeIndependent", { solo: independent.solo, total: gradedTotal })}
+            {t("completeIndependent", { solo: independent.solo, total: independent.total })}
           </Text>
         </View>
       ) : null}
+      {supportedOnly ? (
+        <Text testID="complete-supported-practice" style={s.completeFootnote}>{td03("complete.supportedPractice")}</Text>
+      ) : null}
+      <Text style={s.completeSectionLabel}>{td03("complete.rewardsHeading")}</Text>
+      <Text style={s.completeFootnote}>{td03("complete.rewardsNote")}</Text>
       {rewards ? (
         <Text testID="complete-rewards" style={s.completeReviewLater}>
           {`${tp("xpEarned", { xp: rewards.xpAwarded })} · ${tp("levelNow", { level: rewards.level })}`}
         </Text>
       ) : (
-        <Text testID="complete-rewards-pending" style={s.completeReviewLater}>{tp("xpOnItsWay")}</Text>
+        <Text testID="complete-rewards-pending" accessibilityRole="text" style={s.completeReviewLater}>{td03("complete.rewardsNotConfirmed")}</Text>
       )}
       {rewards?.levelUp ? (
         <Text testID="complete-level-up" accessibilityRole="text" style={s.completeChecked}>
@@ -1651,12 +1687,10 @@ export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSum
       {summary.completed ? (
         <Text testID="complete-review-later" style={s.completeReviewLater}>{t("completeReviewLater")}</Text>
       ) : null}
-      {/* Confidence journey (design: "How it felt" on the completion sheet).
-          Rendered only from REAL captured check-in/reflect chips, a missing
-          side shows a dash, never an invented feeling. */}
-      {conf?.start || conf?.end ? (
+      {/* Confidence journey is shown only when both recorded points exist. */}
+      {conf?.start && conf?.end ? (
         <View style={s.confRow}>
-          <Text style={s.confText}>{t("completeConfidence", { start: conf?.start ?? "—", end: conf?.end ?? "—" })}</Text>
+          <Text style={s.confText}>{t("completeConfidence", { start: conf.start, end: conf.end })}</Text>
         </View>
       ) : null}
       {summary.flagsUsed.map((flag) => (
@@ -1778,6 +1812,8 @@ const s = StyleSheet.create({
   completeEvidence: { alignItems: "center", marginTop: 4 },
   completeChecked: { color: C.successInkDeep, fontSize: 11.5, fontWeight: "800" },
   completeEvidenceText: { color: C.ink, fontSize: 13, fontWeight: "800", marginTop: 3 },
+  completeSectionLabel: { color: C.muted, fontSize: 11.5, fontWeight: "800", letterSpacing: 0.4, textTransform: "uppercase", textAlign: "center", marginTop: 12 },
+  completeFootnote: { color: C.muted, fontFamily: FONT.body, fontSize: 12, lineHeight: 18, textAlign: "center", marginTop: 4 },
   completeReviewLater: { color: C.muted, fontFamily: FONT.body, fontSize: 13, lineHeight: 19, marginTop: 12, textAlign: "center" },
 
   // Completion confidence line ("How it felt: … → …").
