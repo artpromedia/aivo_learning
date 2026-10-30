@@ -36,6 +36,12 @@ function notify(): void {
 }
 
 export function publishTeachingPlanSource(source: TeachingPlanSource): void {
+  // One live lesson run per app instance: a new run (another learner after a
+  // sign-out, a sibling, a re-entry) drops every older handle, so a run that
+  // unmounted without closing its agent session never lingers in memory.
+  for (const key of [...sources.keys()]) {
+    if (key !== source.lessonSessionId) sources.delete(key);
+  }
   sources.set(source.lessonSessionId, { ...source });
   notify();
 }

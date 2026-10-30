@@ -201,6 +201,29 @@ describe("TeachingPlanChip", () => {
     expect(q("teaching-plan")).toBeNull();
   });
 
+  it("a late theme answer for a previous run never lands on the next run", async () => {
+    readPlan.mockResolvedValue(plan(1));
+    getInterests.mockResolvedValue(interests("active"));
+    let resolveAct!: (v: unknown) => void;
+    actOn.mockReturnValueOnce(new Promise((r) => (resolveAct = r)));
+    source("run-A", "agent-A");
+    await mount(<TeachingPlanChip sessionId="run-A" />);
+    await flush();
+    await click("teaching-plan-chip");
+    await flush();
+    await click("teaching-plan-theme-stop");
+    expect(q("teaching-plan-theme")!.dataset.themeState).toBe("pending");
+    getInterests.mockResolvedValue({ status: "error", error: { code: "SVC_403", message: "x" } });
+    await act(async () => source("run-B", "agent-B"));
+    await act(async () => root!.render(<React.StrictMode><TeachingPlanChip sessionId="run-B" /></React.StrictMode>));
+    await flush();
+    await click("teaching-plan-chip");
+    await flush();
+    await act(async () => resolveAct(interests("stopped")));
+    expect(q("teaching-plan-theme")).toBeNull();
+    expect(q("teaching-plan-theme-saved")).toBeNull();
+  });
+
   it("Escape closes the dialog and returns focus to the trigger", async () => {
     readPlan.mockResolvedValue(plan(1));
     getInterests.mockResolvedValue({ status: "error", error: { code: "NETWORK", message: "x" } });

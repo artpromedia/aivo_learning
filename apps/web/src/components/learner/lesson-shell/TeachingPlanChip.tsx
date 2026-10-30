@@ -71,6 +71,9 @@ export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
   const readSeq = React.useRef(0);
 
   const sourceKey = source ? `${source.lessonSessionId}|${source.agentSessionId}` : null;
+  // Theme answers are bound to the run they were requested under: a late
+  // read/action for a previous run (sibling, re-entry) must not land here.
+  const themeSeq = React.useRef(0);
 
   const readPlan = React.useCallback(async () => {
     if (!source) return;
@@ -94,6 +97,7 @@ export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
   // A new lesson run (or a sibling's) starts from nothing: no carried plan or theme.
   React.useEffect(() => {
     readSeq.current += 1;
+    themeSeq.current += 1;
     setPlan({ kind: "loading" });
     setTheme({ kind: "hidden" });
     setOpen(false);
@@ -108,7 +112,9 @@ export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
   }, [sourceKey, readPlan]);
 
   const loadTheme = React.useCallback(async () => {
+    const epoch = themeSeq.current;
     const res = await getLearnerInterests();
+    if (epoch !== themeSeq.current) return;
     if (res.status !== "success" || !res.data) {
       // Unreadable (or not a learner token): offer no theme control at all.
       setTheme((prev) => (prev.kind === "pending" || prev.kind === "saved" ? prev : { kind: "hidden" }));
@@ -122,8 +128,10 @@ export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
   }, []);
 
   const act = async (current: LearnerInterestTheme, action: LearnerInterestAction, previous: "idle" | "stopped") => {
+    const epoch = themeSeq.current;
     setTheme({ kind: "pending", theme: current, action });
     const res = await actOnLearnerInterest(current.slug, action);
+    if (epoch !== themeSeq.current) return;
     const entry = res.status === "success" ? interestEntryFor(res.data, current.slug) : null;
     if (!entry || entry.state !== EXPECTED_STATE[action]) {
       setTheme({ kind: "failed", theme: current, previous });
