@@ -788,6 +788,25 @@ def test_uvicorn_access_record_drops_query_string_and_client_ip(redaction, caplo
     assert second == '127.0.0.1:51234 - "GET /health HTTP/1.1" 200'
 
 
+def test_uvicorn_access_formatter_still_formats_a_redacted_access_record(redaction):
+    """uvicorn's AccessFormatter unpacks the five access arguments; redaction
+    must keep that shape or every access line becomes a logging error."""
+    from uvicorn.logging import AccessFormatter
+
+    record = logging.getLogger("uvicorn.access").makeRecord(
+        "uvicorn.access",
+        logging.INFO,
+        __file__,
+        0,
+        '%s - "%s %s HTTP/%s" %d',
+        ("203.0.113.7:51234", "GET", f"/api/ai/x?learner_id={LEARNER}", "1.1", 200),
+        None,
+    )
+    line = AccessFormatter('%(client_addr)s - "%(request_line)s" %(status_code)s').format(record)
+    assert "203.0.113.7" not in line and LEARNER not in line
+    assert '"GET /api/ai/x?redacted:sha256:' in line and line.endswith(" 200 OK")
+
+
 def test_query_strings_and_client_ips_are_masked_in_free_text():
     masked = lr.mask_free_text(
         f"GET https://ai.internal/api/ai/baseline-image?concept=a%20cat&learner_id={LEARNER} "
