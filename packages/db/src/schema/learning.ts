@@ -580,11 +580,51 @@ export const tutorScoringReceipts = pgTable(
     activityId: text("activity_id"),
     contentPackId: text("content_pack_id"),
     contentPackVersion: text("content_pack_version"),
+    /**
+     * Migration 0362 (D02 decisions): the exact serve this verdict ran
+     * against (durable pin for confirmations); and, on a CONFIRMATION
+     * receipt, the original needs_confirmation receipt it amends plus the
+     * attributed human confirmer. The original is never mutated.
+     */
+    servedSurfaceId: uuid("served_surface_id"),
+    confirmsReceiptId: uuid("confirms_receipt_id"),
+    confirmedBy: varchar("confirmed_by", { length: 128 }),
+    confirmedByRole: varchar("confirmed_by_role", { length: 32 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
     index("tutor_scoring_receipts_session_idx").on(t.sessionId),
     index("tutor_scoring_receipts_learner_idx").on(t.learnerId, t.createdAt),
+  ],
+);
+
+/**
+ * Mirrors migration 0361 (D02/B05 contract decisions): idempotent
+ * surface-submit operations. One row per (tenant, learner, operationId)
+ * stores the request's body hash and the exact response served, so a client
+ * retry replays the same receipt instead of minting a second one, and the
+ * same key with a different body is a typed 409 conflict.
+ */
+export const tutorSurfaceOperations = pgTable(
+  "tutor_surface_operations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id, { onDelete: "cascade" })
+      .notNull(),
+    operationId: varchar("operation_id", { length: 128 }).notNull(),
+    /** sha256 hex over the exact request body — replay must match it. */
+    bodyHash: varchar("body_hash", { length: 64 }).notNull(),
+    receiptId: uuid("receipt_id").references(() => tutorScoringReceipts.id),
+    /** The exact response body the first delivery returned. */
+    response: jsonb("response").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("tutor_surface_operations_op_uq").on(t.tenantId, t.learnerId, t.operationId),
   ],
 );
 

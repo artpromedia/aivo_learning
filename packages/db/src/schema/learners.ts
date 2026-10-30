@@ -685,6 +685,32 @@ export const learnerInterestControls = pgTable(
 );
 
 /**
+ * Mirrors migration 0360_learner_theme_uses.sql (B10/BR10).
+ *
+ * One row per theme actually DELIVERED on a served plan/surface — never a
+ * mere selection. The interest engine's repetition-fatigue window
+ * (PickThemeOptions.recentlyUsed) reads these rows back, so a theme the
+ * learner just saw rotates out instead of repeating until they stop it.
+ */
+export const learnerThemeUses = pgTable(
+  "learner_theme_uses",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id, { onDelete: "cascade" })
+      .notNull(),
+    tutorKey: varchar("tutor_key", { length: 32 }),
+    /** Slug from the engine's catalog (e.g. "dinosaurs", "nature"). */
+    slug: varchar("slug", { length: 64 }).notNull(),
+    usedAt: timestamp("used_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("learner_theme_uses_learner_idx").on(t.learnerId, t.usedAt)],
+);
+
+/**
  * Mirrors migration 0246_accommodation_change_requests.sql.
  *
  * A learner asking an adult to change one of the supports the adult set.

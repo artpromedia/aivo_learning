@@ -19,7 +19,12 @@
 import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, desc, eq } from "drizzle-orm";
-import { learners, tutorScoringReceipts, tutorServedSurfaces } from "@aivo/db";
+import {
+  learners,
+  tutorScoringReceipts,
+  tutorServedSurfaces,
+  tutorSurfaceOperations,
+} from "@aivo/db";
 import { scoreSurfaceResponse, type SurfaceScoringSpec } from "@aivo/scoring";
 import {
   isServiceCaller,
@@ -34,6 +39,21 @@ interface SurfaceSubmitBody {
   tutorKey?: string;
   /** Plan segment the surface served, carried onto the receipt when known. */
   segmentId?: string;
+  /**
+   * D02 contract decisions: idempotency key for this submission (1–128
+   * chars, no whitespace/colon; also accepted as the Idempotency-Key
+   * header). A replay with the SAME body returns the SAME receipt; the same
+   * key with a different body is a 409 idempotency_conflict.
+   */
+  operationId?: string;
+  /**
+   * D02 contract decisions: pin to the EXACT serve (tutor_served_surfaces
+   * row id) this response answers. With a pin, "latest serve wins" never
+   * applies; a pin that does not belong to this tenant/learner/surface is a
+   * 409 stale_surface_revision. Omitted = latest-serve resolution (rollout
+   * compatibility).
+   */
+  servedSurfaceId?: string;
   surface: {
     id: string;
     type?: string;
@@ -102,6 +122,13 @@ function isValidScoringSpec(spec: unknown): spec is SurfaceScoringSpec {
   return mode === "exact" || mode === "rubric" || mode === "process" || mode === "hybrid";
 }
 
+/** Attempt-key rules shared with lesson-shell: 1–128 chars, no whitespace/colon. */
+const OPERATION_ID_RE = /^[^\s:]{1,128}$/;
+
+function sha256(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
 export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): void {
   app.post<{ Body: SurfaceSubmitBody }>(
     "/api/tutor/surface-submit",
@@ -147,26 +174,99 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         return reply.code(422).send({ error: "response.surfaceId does not match surface.id" });
       }
 
+      // D02 contract decisions: resolve the idempotency key from the body or
+      // the Idempotency-Key header (both present must agree), then replay a
+      // completed operation verbatim — a retry can never mint a second
+      // receipt, and the same key under a different body is a typed conflict.
+      const headerKeyRaw = req.headers["idempotency-key"];
+      const headerKey = Array.isArray(headerKeyRaw) ? headerKeyRaw[0] : headerKeyRaw;
+      let operationId: string | null = null;
+      if (body.operationId !== undefined || (typeof headerKey === "string" && headerKey)) {
+        const bodyKey = typeof body.operationId === "string" ? body.operationId : null;
+        if (bodyKey && headerKey && bodyKey !== headerKey) {
+          return reply
+            .code(400)
+            .send({ error: "operationId and Idempotency-Key header disagree" });
+        }
+        operationId = bodyKey ?? (typeof headerKey === "string" ? headerKey : null);
+        if (!operationId || !OPERATION_ID_RE.test(operationId)) {
+          return reply.code(400).send({
+            error: "operationId must be 1-128 characters with no whitespace or colon",
+          });
+        }
+      }
+      const bodyHash = sha256(JSON.stringify(body));
+      if (operationId) {
+        const [existing] = await db
+          .select()
+          .from(tutorSurfaceOperations)
+          .where(
+            and(
+              eq(tutorSurfaceOperations.tenantId, tenantId),
+              eq(tutorSurfaceOperations.learnerId, body.learnerId),
+              eq(tutorSurfaceOperations.operationId, operationId),
+            ),
+          )
+          .limit(1);
+        if (existing) {
+          if (existing.bodyHash !== bodyHash) {
+            return reply.code(409).send({
+              error: "this operationId was already used with a different body",
+              code: "idempotency_conflict",
+            });
+          }
+          return reply.send(existing.response);
+        }
+      }
+
       // F13: a receipt-bearing verdict derives ONLY from server-held truth.
       // The scoring spec the verdict runs against is the one tutor-svc
-      // recorded when IT served this surface (tutor_served_surfaces, latest
-      // serve wins) — never the request body, which a learner-authorized
-      // caller controls end to end (client-chosen answer key = mintable
-      // correct=true receipts, the exact fabrication F13 forbids).
-      const [servedRow] = await db
-        .select()
-        .from(tutorServedSurfaces)
-        .where(
-          and(
-            eq(tutorServedSurfaces.surfaceId, body.surface.id),
-            eq(tutorServedSurfaces.learnerId, body.learnerId),
-            eq(tutorServedSurfaces.tenantId, tenantId),
-          ),
-        )
-        .orderBy(desc(tutorServedSurfaces.createdAt))
-        .limit(1);
+      // recorded when IT served this surface (tutor_served_surfaces) — never
+      // the request body, which a learner-authorized caller controls end to
+      // end (client-chosen answer key = mintable correct=true receipts, the
+      // exact fabrication F13 forbids). A servedSurfaceId pin names the
+      // EXACT serve; without one, the latest serve resolves (rollout
+      // compatibility).
+      let servedRow: Record<string, unknown> | undefined;
+      if (body.servedSurfaceId !== undefined) {
+        const pin = String(body.servedSurfaceId);
+        if (!UUID_RE.test(pin)) {
+          return reply.code(422).send({ error: "servedSurfaceId must be a UUID" });
+        }
+        const [pinned] = await db
+          .select()
+          .from(tutorServedSurfaces)
+          .where(eq(tutorServedSurfaces.id, pin))
+          .limit(1);
+        if (
+          !pinned ||
+          pinned.tenantId !== tenantId ||
+          pinned.learnerId !== body.learnerId ||
+          pinned.surfaceId !== body.surface.id
+        ) {
+          return reply.code(409).send({
+            error: "servedSurfaceId does not name a serve of this surface for this learner",
+            code: "stale_surface_revision",
+          });
+        }
+        servedRow = pinned as Record<string, unknown>;
+      } else {
+        const [latest] = await db
+          .select()
+          .from(tutorServedSurfaces)
+          .where(
+            and(
+              eq(tutorServedSurfaces.surfaceId, body.surface.id),
+              eq(tutorServedSurfaces.learnerId, body.learnerId),
+              eq(tutorServedSurfaces.tenantId, tenantId),
+            ),
+          )
+          .orderBy(desc(tutorServedSurfaces.createdAt))
+          .limit(1);
+        servedRow = latest as Record<string, unknown> | undefined;
+      }
       const servedSpec: SurfaceScoringSpec | null =
-        servedRow && isValidScoringSpec(servedRow.scoring) ? servedRow.scoring : null;
+        servedRow && isValidScoringSpec(servedRow.scoring) ? (servedRow.scoring as SurfaceScoringSpec) : null;
 
       // No served spec → the client's spec still scores the response for
       // UX, but the result is UNRECEIPTED: no tutor_scoring_receipts row is
@@ -210,35 +310,103 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
       // verdict ran against the served (server-held) spec above. The insert
       // is load-bearing (a failure is a 500), unlike the best-effort
       // scratch-pad feedback below: a verdict that was never recorded
-      // cannot back evidence.
-      let receiptId: string | null = null;
-      if (servedSpec) {
-        const responseDigest = createHash("sha256")
-          .update(JSON.stringify(body.response))
-          .digest("hex");
-        const [receipt] = await db
-          .insert(tutorScoringReceipts)
-          .values({
+      // cannot back evidence. With an operationId, the receipt and the
+      // operation row commit in ONE transaction: a concurrent duplicate
+      // loses on the unique index, rolls its receipt back, and replays the
+      // winner's stored response — one receipt per operation, always.
+      const persist = async (
+        handle: any,
+      ): Promise<{ receiptId: string | null; payload: Record<string, unknown> }> => {
+        let receiptId: string | null = null;
+        if (servedSpec) {
+          const responseDigest = sha256(JSON.stringify(body.response));
+          const [receipt] = await handle
+            .insert(tutorScoringReceipts)
+            .values({
+              tenantId,
+              learnerId: body.learnerId,
+              sessionId: body.sessionId ?? null,
+              tutorKey: body.tutorKey ?? null,
+              surfaceId: body.surface.id,
+              segmentId:
+                typeof body.segmentId === "string" ? body.segmentId.slice(0, 64) : null,
+              scoringMode: servedSpec.mode,
+              // PF04: copied from the served row — never from the body.
+              activityId: typeof servedRow?.activityId === "string" ? servedRow.activityId : null,
+              contentPackId:
+                typeof servedRow?.contentPackId === "string" ? servedRow.contentPackId : null,
+              contentPackVersion:
+                typeof servedRow?.contentPackVersion === "string"
+                  ? servedRow.contentPackVersion
+                  : null,
+              correct: result.correct,
+              verdict,
+              score: typeof result.score === "number" ? result.score : null,
+              responseDigest,
+              // D02 decisions: the durable pin a confirmation re-scores against.
+              servedSurfaceId: typeof servedRow?.id === "string" ? servedRow.id : null,
+            })
+            .returning();
+          receiptId = receipt?.id ?? null;
+        }
+        const payload: Record<string, unknown> = {
+          surfaceId: body.surface.id,
+          learnerId: body.learnerId,
+          sessionId: body.sessionId ?? null,
+          tutorKey: body.tutorKey ?? null,
+          receiptId,
+          servedSurfaceId: typeof servedRow?.id === "string" ? servedRow.id : null,
+          ...(operationId ? { operationId } : {}),
+          ...result,
+          verdict,
+          // A needs_confirmation response is neither right nor wrong to the
+          // client — the UI must not render a miss for uncertain perception.
+          ...(verdict === "needs_confirmation" ? { correct: null } : {}),
+        };
+        if (operationId) {
+          await handle.insert(tutorSurfaceOperations).values({
             tenantId,
             learnerId: body.learnerId,
-            sessionId: body.sessionId ?? null,
-            tutorKey: body.tutorKey ?? null,
-            surfaceId: body.surface.id,
-            segmentId:
-              typeof body.segmentId === "string" ? body.segmentId.slice(0, 64) : null,
-            scoringMode: servedSpec.mode,
-            // PF04: copied from the served row — never from the body.
-            activityId: typeof servedRow?.activityId === "string" ? servedRow.activityId : null,
-            contentPackId: typeof servedRow?.contentPackId === "string" ? servedRow.contentPackId : null,
-            contentPackVersion:
-              typeof servedRow?.contentPackVersion === "string" ? servedRow.contentPackVersion : null,
-            correct: result.correct,
-            verdict,
-            score: typeof result.score === "number" ? result.score : null,
-            responseDigest,
-          })
-          .returning();
-        receiptId = receipt?.id ?? null;
+            operationId,
+            bodyHash,
+            receiptId,
+            response: payload,
+          });
+        }
+        return { receiptId, payload };
+      };
+
+      let payload: Record<string, unknown>;
+      try {
+        if (operationId && typeof db.transaction === "function") {
+          ({ payload } = await db.transaction(persist));
+        } else {
+          ({ payload } = await persist(db));
+        }
+      } catch (err: any) {
+        // Concurrent duplicate of the same operation: the loser's transaction
+        // rolled back (receipt included); serve the winner's stored response.
+        if (operationId && (err?.code === "23505" || err?.cause?.code === "23505")) {
+          const [winner] = await db
+            .select()
+            .from(tutorSurfaceOperations)
+            .where(
+              and(
+                eq(tutorSurfaceOperations.tenantId, tenantId),
+                eq(tutorSurfaceOperations.learnerId, body.learnerId),
+                eq(tutorSurfaceOperations.operationId, operationId),
+              ),
+            )
+            .limit(1);
+          if (winner && winner.bodyHash === bodyHash) return reply.send(winner.response);
+          if (winner) {
+            return reply.code(409).send({
+              error: "this operationId was already used with a different body",
+              code: "idempotency_conflict",
+            });
+          }
+        }
+        throw err;
       }
 
       if (body.response.scratchPadSessionId && result.feedback) {
@@ -249,17 +417,59 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         });
       }
 
+      return reply.send(payload);
+    },
+  );
+
+  // D02 contract decisions: recover a lost submit response. Scope-gated
+  // exactly like the submit; a found operation is "confirmed" with the exact
+  // payload the first delivery returned, and absence is a typed 404 (with
+  // the idempotent POST above, an exact-body replay after a 404 is safe).
+  app.get<{ Params: { operationId: string }; Querystring: { learnerId?: string } }>(
+    "/api/tutor/surface-submissions/:operationId",
+    async (
+      req: FastifyRequest<{ Params: { operationId: string }; Querystring: { learnerId?: string } }>,
+      reply: FastifyReply,
+    ) => {
+      const operationId = req.params.operationId;
+      const learnerId = req.query.learnerId?.trim() || "";
+      if (!learnerId) return reply.code(400).send({ error: "learnerId is required" });
+      if (!OPERATION_ID_RE.test(operationId)) {
+        return reply.code(400).send({ error: "malformed operationId" });
+      }
+      let tenantId: string;
+      if (isServiceCaller(req)) {
+        if (!requireNamedServiceCaller(req, reply, learnerId)) return;
+        if (!UUID_RE.test(learnerId)) {
+          return reply.code(400).send({ error: "learnerId must be a UUID" });
+        }
+        const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
+        if (!learner) return reply.code(404).send({ error: "Learner not found" });
+        tenantId = learner.tenantId;
+      } else {
+        const authedLearner = await loadAuthorizedLearner(db, req, reply, learnerId);
+        if (!authedLearner) return;
+        tenantId = authedLearner.tenantId;
+      }
+      const [row] = await db
+        .select()
+        .from(tutorSurfaceOperations)
+        .where(
+          and(
+            eq(tutorSurfaceOperations.tenantId, tenantId),
+            eq(tutorSurfaceOperations.learnerId, learnerId),
+            eq(tutorSurfaceOperations.operationId, operationId),
+          ),
+        )
+        .limit(1);
+      if (!row) {
+        return reply.code(404).send({ error: "operation not found", code: "operation_not_found" });
+      }
       return reply.send({
-        surfaceId: body.surface.id,
-        learnerId: body.learnerId,
-        sessionId: body.sessionId ?? null,
-        tutorKey: body.tutorKey ?? null,
-        receiptId,
-        ...result,
-        verdict,
-        // A needs_confirmation response is neither right nor wrong to the
-        // client — the UI must not render a miss for uncertain perception.
-        ...(verdict === "needs_confirmation" ? { correct: null } : {}),
+        contractVersion: "surface-operation.v1",
+        operationId,
+        status: "confirmed",
+        receipt: row.response,
       });
     },
   );

@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import Fastify from "fastify";
-import { xpEvents, lessonRuns } from "@aivo/db";
+import { xpEvents, lessonRuns, learners } from "@aivo/db";
 import { registerInternalReportsRoutes } from "../routes/internal-reports.js";
 
 const TENANT = "11111111-1111-4111-8111-111111111111";
@@ -113,7 +113,7 @@ describe("GET /api/internal/reports/engagement", () => {
     await app.close();
   });
 
-  it("returns real zeros for a tenant with no activity", async () => {
+  it("returns real zeros for a tenant with no activity, and an honest null denominator", async () => {
     const app = await appWith(fakeDb(new Map()));
     const res = await app.inject({ method: "GET", url, headers: authed });
     expect(res.json()).toEqual({
@@ -121,9 +121,71 @@ describe("GET /api/internal/reports/engagement", () => {
       dau: 0,
       wau: 0,
       mau: 0,
+      xpDau: 0,
+      xpWau: 0,
+      xpMau: 0,
+      enrolledLearners: null,
+      cohortReturn30dPct: null,
       learningMinutes: 0,
+      learningMinutesBasis: expect.stringContaining("capped"),
       attendanceProxyPct: 0,
     });
+    await app.close();
+  });
+
+  it("counts unrewarded lesson activity as active (B10/BR10) while xp metrics stay separate", async () => {
+    const app = await appWith(
+      fakeDb(
+        new Map<unknown, unknown[]>([
+          [xpEvents, [{ learnerId: L1, createdAt: hoursAgo(3) }]],
+          [
+            lessonRuns,
+            [
+              // L2 worked today but earned no XP — still active.
+              {
+                learnerId: L2,
+                startedAt: hoursAgo(2).toISOString(),
+                completedAt: null,
+                createdAt: hoursAgo(2).toISOString(),
+              },
+            ],
+          ],
+          [learners, [{ c: 100 }]],
+        ]),
+      ),
+    );
+    const res = await app.inject({ method: "GET", url, headers: authed });
+    const body = res.json();
+    expect(body.dau).toBe(2);
+    expect(body.xpDau).toBe(1);
+    // 98 inactive learners stay in the cohort denominator: 2/100, not 2/2.
+    expect(body.enrolledLearners).toBe(100);
+    expect(body.cohortReturn30dPct).toBe(2);
+    await app.close();
+  });
+
+  it("caps a paused/overnight run's contribution to learning minutes", async () => {
+    const start = hoursAgo(20);
+    const end = hoursAgo(2); // 18 hours elapsed — cannot all be learning
+    const app = await appWith(
+      fakeDb(
+        new Map<unknown, unknown[]>([
+          [
+            lessonRuns,
+            [
+              {
+                learnerId: L1,
+                startedAt: start.toISOString(),
+                completedAt: end.toISOString(),
+                createdAt: start.toISOString(),
+              },
+            ],
+          ],
+        ]),
+      ),
+    );
+    const res = await app.inject({ method: "GET", url, headers: authed });
+    expect(res.json().learningMinutes).toBe(60);
     await app.close();
   });
 });

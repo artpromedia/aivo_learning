@@ -581,6 +581,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "learnerThemeUses",
+    "learner_theme_uses",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "learnerMilestones",
     "learner_milestones",
     ["learner_id"],
@@ -1271,6 +1277,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "tutor_served_surfaces",
     ["learner_id"],
     "learning-svc/export+erase",
+  ],
+  [
+    "tutorSurfaceOperations",
+    "tutor_surface_operations",
+    ["learner_id"],
+    "review_required",
   ],
   [
     "tutorSessionEvidence",

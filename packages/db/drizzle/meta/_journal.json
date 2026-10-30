@@ -2521,6 +2521,27 @@
       "when": 1792526401457,
       "tag": "0359_scoring_receipt_verdict",
       "breakpoints": true
+    },
+    {
+      "idx": 360,
+      "version": "7",
+      "when": 1792526401458,
+      "tag": "0360_learner_theme_uses",
+      "breakpoints": true
+    },
+    {
+      "idx": 361,
+      "version": "7",
+      "when": 1792526401459,
+      "tag": "0361_tutor_surface_operations",
+      "breakpoints": true
+    },
+    {
+      "idx": 362,
+      "version": "7",
+      "when": 1792526401460,
+      "tag": "0362_receipt_confirmation_columns",
+      "breakpoints": true
     }
   ]
 }

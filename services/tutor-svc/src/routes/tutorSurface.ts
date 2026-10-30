@@ -35,7 +35,11 @@ import {
   buildTutorSurfaceBeats,
   deriveServedSurfaceScoring,
 } from "../lib/tutorSurfaceResponseNormalizer.js";
-import { resolveInterestContext } from "../lib/interestLoader.js";
+import {
+  recordThemeDeliveries,
+  resolveInterestContext,
+  themedSlugsOf,
+} from "../lib/interestLoader.js";
 import { isServiceCaller, loadAuthorizedLearner, requireNamedServiceCaller } from "../lib/scope.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -151,6 +155,7 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
       // mandatory on every path, and a failed read means no theming.
       const interest = await resolveInterestContext(db, body.learnerId, body.interestProfile, {
         trustBodyProfile: service,
+        gradeBand,
       });
 
       const baseCtx = buildLearnerContext({
@@ -176,6 +181,13 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
           allowScaffold: isScaffoldAllowedByEnv(),
           themeOptions: interest.themeOptions,
         });
+        // B10 (BR10): record the themes these beats actually DELIVER.
+        await recordThemeDeliveries(db, {
+          tenantId: servedTenantId,
+          learnerId: body.learnerId,
+          tutorKey,
+          slugs: themedSlugsOf(plan.activities),
+        });
         const beats = buildTutorSurfaceBeats(plan);
         const servedDrafts = citedDraftActivityIds(
           plan.activities.map((a) => a.id),
@@ -191,23 +203,38 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
         // its surfaces are never receipt-eligible; likewise a persistence
         // failure only costs receipt eligibility (unreceipted results stay
         // non-evidence), never the lesson itself.
+        let servedSurfaces: Array<{ surfaceId: string; servedSurfaceId: string }> | undefined;
         if (!body.contentPack && servedTenantId) {
           const served = deriveServedSurfaceScoring(plan);
           if (served.length > 0) {
             try {
-              await db.insert(tutorServedSurfaces).values(
-                served.map((s) => ({
-                  tenantId: servedTenantId,
-                  learnerId: body.learnerId,
-                  tutorKey,
-                  surfaceId: s.surfaceId,
-                  scoring: s.scoring,
-                  // PF04: the served activity + exact pack version, so a
-                  // receipt can be verified against a plan segment's content.
-                  activityId: s.activityId,
-                  contentPackId: contentPack.id,
-                  contentPackVersion: contentPack.version,
-                })),
+              const rows = await db
+                .insert(tutorServedSurfaces)
+                .values(
+                  served.map((s) => ({
+                    tenantId: servedTenantId,
+                    learnerId: body.learnerId,
+                    tutorKey,
+                    surfaceId: s.surfaceId,
+                    scoring: s.scoring,
+                    // PF04: the served activity + exact pack version, so a
+                    // receipt can be verified against a plan segment's content.
+                    activityId: s.activityId,
+                    contentPackId: contentPack.id,
+                    contentPackVersion: contentPack.version,
+                  })),
+                )
+                .returning({
+                  id: tutorServedSurfaces.id,
+                  surfaceId: tutorServedSurfaces.surfaceId,
+                });
+              // D02 contract decisions: the serve PIN. Submitting this id
+              // grades against exactly this serve — never "latest wins".
+              servedSurfaces = (rows ?? []).map(
+                (r: { id: string; surfaceId: string }) => ({
+                  surfaceId: r.surfaceId,
+                  servedSurfaceId: r.id,
+                }),
               );
             } catch (err) {
               req.log?.warn?.(
@@ -217,7 +244,7 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
             }
           }
         }
-        return reply.send(response);
+        return reply.send(servedSurfaces ? { ...response, servedSurfaces } : response);
       } catch (err) {
         if (err instanceof TutorPolicyError) {
           if (err.code === "grade_band_not_production" || err.code === "grade_band_not_in_scope") {
