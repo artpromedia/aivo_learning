@@ -472,11 +472,11 @@ def test_greeting_without_messages_passes(monkeypatch):
 # ── model policy: AIVO models only ─────────────────────────────────────────
 
 
-def test_every_chat_call_refuses_the_hosted_cascade(monkeypatch):
+def test_every_chat_call_defers_to_operator_fallback_policy(monkeypatch):
     tc, calls = _client(monkeypatch, [LEAK, CLEAN])
     _post(tc, "what is 6 times 7")
     assert calls["n"] == 2
-    assert all(kw.get("hosted_allowed") is False for kw in calls["kwargs"])
+    assert all(kw.get("hosted_allowed") is None for kw in calls["kwargs"])
 
 
 def test_unserved_pools_fall_to_the_aivo_only_plane_ladder(monkeypatch):
@@ -838,3 +838,4 @@ def test_a_rai_deny_ladder_never_works_a_parallel_the_child_asked(monkeypatch):
     body = _post_turns(tc, _posed_then(TWO_ASKS), _server_problem(POSED), rung="scaffold").json()
     assert body["policy_outcome"] == "deny"
     assert body["response"] == ladder_step("scaffold", locale="en")
+
