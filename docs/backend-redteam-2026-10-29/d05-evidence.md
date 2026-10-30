@@ -659,17 +659,171 @@ server state only. Coverage cells have no pack ID, so navigation falls back to
 `/platform/content#pack-details` and actual linked pack IDs; no invented cell-to-
 pack association or task. Corrections remain linked at `/platform/corrections`.
 
+## 4a. EXISTING tutor deployed-build certification and coverage reads
+
+Published source at **117af98cda0c6a3c7f2ff0fbf624b10092df5443** overrides the
+stale "no certification API" language in
+`docs/release/2026-10-30-devin-frontend-handoff.md`. No merge was performed.
+These routes are real implementations, not proof of live deployment or success.
+
+Both are tutor-svc **GET**, with **no query parameters and no request body**:
+
+- `/api/tutors/certification-state`: `services/tutor-svc/src/routes/tutorOpsStatus.ts:92-120`.
+- `/api/tutors/coverage-matrix`: same file `:83-89`; complete matrix shape and
+  construction: `services/tutor-svc/src/lib/coverageMatrix.ts:23-55,88-126`.
+
+No version discriminator exists on either wire contract. Strict runtime schemas
+reject unknown fields, invalid enum/date/hash types, inconsistent gate states,
+and summary/cell count mismatches. Read-only server consumers use
+`svcJsonMeta("tutor", path)`; `server.ts` already supports tutor and
+`service-registry.ts` maps it to `TUTOR_SVC_URL`. The helper forwards the
+validated operator bearer and authoritative identity headers, with no-store and
+a 15-second timeout. No named-service bypass is introduced. **No new BFF entries.**
+
+Auth is source `tutorOpsStatus.ts:36-70`: named internal service caller, OR
+verified operator bearer with canonical **ai.read** capability. Human permission
+bags and impersonation restrictions are decided server-side. No step-up or
+idempotency applies to these reads.
+
+- 401 `missing_bearer_token` / `invalid_token` → **unauthorized**, no retry.
+  A locally missing session is also unauthorized.
+- 403 `forbidden`, `required_capability:"ai.read"`, reason from capability
+  decision → **permission-limited (ai.read)**, no retry; never an outage.
+  Anonymous service callers receive 403 `"named service caller required"`.
+- 404/501 → endpoint unavailable, not empty; unset service URL → unavailable.
+- 5xx/network/timeout/invalid response → unreadable, with a read-only page reload
+  retry link. `svcJsonMeta` exposes status/reason, not upstream denial bodies.
+
+Representative certification response (shape assembled from source; not a live receipt):
+
+```json
+{
+  "state": "blocked",
+  "rolloutFlagOn": false,
+  "gate": {
+    "enabled": false,
+    "reason": "tutorAgenticMode flag off (set AIVO_FEATURE_TUTOR_AGENTIC_MODE to roll the agentic surface out)",
+    "scorecardSha": null,
+    "generatedAt": null
+  },
+  "lifecycles": [
+    {
+      "tutorKey": "nova",
+      "stage": "shadow",
+      "rolloutPercent": 5,
+      "recertRequired": true,
+      "reason": "b02 ops test",
+      "updatedAt": "2026-10-30T12:00:00Z"
+    }
+  ],
+  "authority": "deployed scorecard evidence gate (agenticGate) + persisted tutor lifecycle rows. Per-candidate CI stage and the evidence-bucket URL live on the agent-certification workflow run for the exact image digests; this endpoint never maps generic CI success to certification.",
+  "asOf": "2026-10-30T12:00:00Z"
+}
+```
+
+State is **blocked | certified_for_agentic**, displayed exactly. The latter
+concerns the **DEPLOYED BUILD evidence gate ONLY**, not tutor lifecycle, rollout,
+coverage, D06 or release qualification. Authority text stays visible verbatim.
+No local state upgrade or override exists; a local manifest saying
+`evidence_complete` cannot change a server `blocked` state.
+
+Gate scorecardSha is nullable SHA256; generatedAt is nullable ISO datetime.
+Lifecycle stage enum comes from
+`packages/aivo-intelligence-contracts/src/tutor-agent.ts:164-178`:
+absent, declared_only, implemented, wired, training_data_insufficient, trained,
+evaluated, shadow, canary, production, degraded, disabled, unsupported.
+Lifecycle rows are distinct from the gate and do not become ready from gate success.
+
+**Claude handoff — fail-open lifecycle lookup:** source
+`tutorOpsStatus.ts:95-97` catches lookup failure and substitutes an empty Map.
+Empty rows therefore render **"Lifecycle evidence unknown (empty may mean lookup
+failure)"**, never ready tutors or all policy checks passed. Backend should fail
+closed or expose lifecycle lookup outcome explicitly. No client workaround is
+attempted beyond honest unknown labelling.
+
+No-scorecard, stale and SHA/image/corpus/orchestrator mismatch are distinct
+**verbatim server reasons**, not invented frontend readiness enums:
+`services/tutor-svc/src/agent/eval-gate.ts:77-89,121-181`.
+The UI does not infer staleness from timestamps or compare this digest to a local
+preview. Independent review status (including not-reviewed), candidate ID,
+candidate SHA/image binding fields and per-candidate workflow/evidence URL are
+**not exposed**. The UI explicitly says so instead of asserting reviewed or
+not-reviewed. A candidate read contract remains a backend gap, not a guessed API.
+
+Representative coverage response (source `coverageMatrix.ts:103-126`):
+
+```json
+{
+  "generatedAt": "2026-10-30T12:00:00Z",
+  "includesCmsCatalog": true,
+  "cells": [
+    {
+      "tutorKey": "nova",
+      "subject": "math",
+      "gradeBand": "K",
+      "declared": "missing",
+      "resolution": "unresolvable",
+      "candidateSources": []
+    }
+  ],
+  "summary": {
+    "covered_exact": 0,
+    "covered_band_group": 0,
+    "starter_only": 0,
+    "unresolvable": 1,
+    "total": 1
+  }
+}
+```
+
+gradeBand is K or 1–12. declared is authored/scaffold/missing/not_declared.
+resolution is covered_exact/covered_band_group/starter_only/unresolvable.
+candidateSources are strings. Server cache is five minutes; generatedAt and
+includesCmsCatalog are visible. Seeds-only matrices are labelled not the
+production answer. Valid zero cells with zero counts is empty, not unavailable.
+The release section and content action loop show server starter_only/unresolvable
+cells as objective-coverage gaps, linking to existing
+`/platform/content/sufficiency`. No pack/task association is invented.
+Ownership check (`git log`): sufficiency has prior D05 and separate completion
+work (including `30d3c1d55`); its implementation is untouched.
+Coverage counts never establish certification or instructional qualification.
+
+Tests: new `tutor-release-evidence.test.tsx` cites
+`services/tutor-svc/tests/b02-ops-status.test.ts:49-54,101-136`: exact asserted
+flag-off, blocked, null scorecard, and nova shadow/recertification values. Backend
+tests do not include a full JSON fixture; full envelopes/cells are constructed
+from the cited route and matrix builder, not claimed copied backend snapshots.
+Tests cover strict shapes, failures, empty lifecycle unknown, denied retry,
+no-scorecard/stale/mismatch reasons, no preview override, and empty vs unavailable.
+No backend tests or database service were run here.
+
+Frontend verification for this published-contract follow-up:
+
+- lint: `✔ No ESLint warnings or errors`.
+- typecheck: `tsc --noEmit && tsc --noEmit -p tsconfig.tests.json`, exit 0.
+- platform-api: `Test Files 30 passed (30)`; `Tests 265 passed (265)`.
+- full suite: `Test Files 1 failed | 103 passed (104)`;
+  `Tests 1 failed | 920 passed (921)`. Only failure is the protected BFF
+  extractor: the same four GET gaps and dynamic-write MANUAL_REVIEW in section 6.
+- route audit: `PASS: total=0 P0=0 P1=0 P2=0 P3=0`.
+- changed-file Prettier check and `git diff --check`: exit 0.
+
+No live-backend or visual/browser testing was performed; user-facing work is
+visually unverified. Historical blocked/138-cell/no-post-image handoff facts
+below are not a fresh live deployment observation.
+
 ## 4. EXISTING CLI release manifest / local untrusted preview
 
 Authoritative source: `8c8cdc6f0:scripts/ci/generate-release-evidence-manifest.mjs`,
 with package script `"release:evidence-manifest": "node scripts/ci/generate-release-evidence-manifest.mjs"`.
-The backend handoff explicitly says a candidate certification API is unavailable.
+The original handoff lacks the later deployed-build certification route; source at
+117af98cd now supplies that route (section 4a). It still supplies no candidate API.
 Searches for the manifest generator and candidate endpoints across `services/**`
 and the handoff found **no approved BFF/service-reachable manifest read route**.
 Unrelated historical artifact/certification records are not a read API for this
 manifest.
 
-**Explicitly not requested — certification API unavailable per handoff:**
+**Explicitly not requested — invented candidate APIs are not the deployed-build API:**
 the previously invented release candidate/blocker endpoints are withdrawn, not
 backend asks. The server reader, candidate ledger, `?candidate=` selection,
 runtime contracts, tests and unused translation keys for those APIs were removed.
@@ -689,7 +843,7 @@ It reads file text in the browser, runtime-validates it, then renders
 `sections`, `blockers` and `verdict` verbatim as values, without summarizing away
 blocker reasons. The visible label is:
 **Local file preview — not trusted or certified deployment evidence; the CLI
-verdict is the only result**. There is a static release-API-unavailable note and
+verdict is the only result**. The preview explicitly defers to server certification and includes
 the full CLI command. No upload, HTTP request, storage, server action, mutation,
 override or readiness assertion is involved. State is in React memory only;
 changing the selection clears the old result, and superseded reads are ignored.
@@ -965,8 +1119,9 @@ in its existing review table (governance POST jobs is already allowlisted):
 ```
 
 Consent evidence reads are server-side `svcJsonMeta` calls, not browser BFF
-calls, and are not extractor gaps. Release has no service read at all: it is a
-local-only manifest preview. No release candidate/blocker entry remains required.
+calls, and are not extractor gaps. Tutor certification/coverage also use server
+reads, with no new BFF entry. The manifest preview is local-only. No release
+candidate/blocker entry remains required.
 Do not widen an allowlist wildcard for these surfaces.
 
 ## 7. Source ↔ test map
@@ -1046,9 +1201,9 @@ explicit read-before-acknowledgement, sensitive-body digesting, no stored grant,
 unavailable storage and known-job recovery. `d05-write-op.test.ts` covers refused
 replacement, preserved edits/unmounts, definitive results and receipt matching.
 
-**Backend status update:** certification-state endpoint in progress backend-side;
-frontend will consume only after its published fields are relayed. No endpoint
-name/fields are guessed, and the local manifest preview remains non-authoritative.
+**Backend status update:** deployed-build certification-state and coverage-matrix
+are published at 117af98cd and consumed as documented in section 4a. The local
+manifest preview remains separate and non-authoritative.
 
 ## 8. Availability and verification
 

@@ -66,7 +66,7 @@
     "manifest": {
       "title": "Vista previa del manifiesto de lanzamiento",
       "localWarning": "Vista previa de archivo local — no es evidencia de despliegue fiable ni certificada; el veredicto de la CLI es el único resultado",
-      "unavailable": "API de lanzamiento no disponible. Genere un manifiesto con la CLI siguiente. El archivo permanece en la memoria del navegador; no se sube ni se guarda de forma persistente.",
+      "unavailable": "Solo archivo local. La certificación del build proviene del servidor; esta vista previa no confiable nunca la modifica. Genere un manifiesto con la CLI indicada. Nada se sube ni se guarda.",
       "file": "Elegir JSON del manifiesto (máximo 1 MiB)",
       "invalid": "Manifiesto no válido o ilegible — no se acepta ningún resultado.",
       "reading": "Leyendo archivo local…",
@@ -104,7 +104,29 @@
     "recoveryUnknown": "Recuperación sin confirmar: no se expone un comprobante de solicitud coincidente.",
     "empty": "No se devolvieron tareas.",
     "next": "Consultar página siguiente",
-    "listUnavailable": "Lista de tareas no disponible: inspeccione una tarea conocida."
+    "listUnavailable": "Lista de tareas no disponible: inspeccione una tarea conocida.",
+    "tutorEvidence": {
+      "title": "Control de evidencias del build agéntico desplegado",
+      "authorityNote": "Solo el servidor tiene autoridad. CI, las vistas previas locales y los recuentos de cobertura nunca modifican este estado.",
+      "scopeLimit": "certified_for_agentic solo se refiere a evidencias del build desplegado — no al ciclo de vida, despliegue, cobertura, D06 ni habilitación para lanzamiento.",
+      "state": "Estado del servidor",
+      "reason": "Motivo del servidor",
+      "lifecycles": "Evidencias persistidas del ciclo de vida — separadas del control",
+      "lifecycleUnknown": "Evidencias del ciclo de vida desconocidas (vacío puede indicar fallo de consulta). La ausencia de filas nunca significa tutores preparados ni controles aprobados.",
+      "reviewNotExposed": "Este endpoint no expone revisión independiente (incluido sin revisar), ID de candidato, vinculación de imagen ni URL de evidencias del flujo.",
+      "coverage": "Cobertura resuelta por el planificador",
+      "coverageNote": "Celdas del servidor, no cualificación pedagógica ni certificación. Starter-only y unresolvable son carencias.",
+      "seedsOnly": "Matriz solo de semillas: no se consultó el catálogo CMS publicado. No representa la cobertura de producción.",
+      "empty": "El servidor devolvió una matriz de cobertura vacía.",
+      "missing": "Celdas sin cobertura objetiva",
+      "noMissing": "No se indican celdas faltantes en esta matriz. Esto no acredita preparación.",
+      "sufficiency": "Consultar la suficiencia de contenido existente",
+      "unauthorized": "No autorizado — autenticación ausente o inválida. No se ofrece reintento.",
+      "permission_limited": "Permisos limitados — requiere ai.read. No se ofrece reintento.",
+      "unavailable": "Endpoint no disponible o servicio sin configurar.",
+      "unreadable": "Evidencias del servidor ilegibles — red, error del servidor o respuesta inválida.",
+      "retry": "Volver a leer las evidencias del servidor"
+    }
   },
   "platformContinuity": {
     "title": "Revisión de continuidad",

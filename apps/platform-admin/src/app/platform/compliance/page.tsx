@@ -11,6 +11,11 @@ import {
 import { ComplianceClient } from "./ComplianceClient";
 import { EvidencePanel } from "./EvidencePanel";
 import { ReleaseEvidence } from "./ReleaseEvidence";
+import { TutorReleaseEvidence } from "./TutorReleaseEvidence";
+import {
+  readTutorCertification,
+  readTutorCoverage,
+} from "@/lib/platform-api/tutor-release-evidence-server";
 import { PolicyDependencies } from "./PolicyDependencies";
 import { readAdjustmentPolicies } from "@/lib/platform-api/d05-dependencies-server";
 import { d05MayView } from "@/lib/platform-api/d05-console-links";
@@ -25,10 +30,12 @@ export default async function CompliancePage() {
   // export-job path still has no platform.compliance generator — that route
   // stays absent.)
   const showEvidence = canManage;
-  const [src, evidence, billing] = await Promise.all([
+  const [src, evidence, billing, certification, coverage] = await Promise.all([
     readComplianceEvidenceSource(),
     showEvidence ? readEvidenceSource() : Promise.resolve(null),
     readAdjustmentPolicies(),
+    readTutorCertification(),
+    readTutorCoverage(),
   ]);
   const rows = src.data ?? [];
   const v = (n: number) => (src.data == null ? null : String(n));
@@ -69,6 +76,7 @@ export default async function CompliancePage() {
         ]}
       />
       <ComplianceClient source={src} />
+      <TutorReleaseEvidence certification={certification} coverage={coverage} />
       <ReleaseEvidence />
       <PolicyDependencies
         billing={billing}

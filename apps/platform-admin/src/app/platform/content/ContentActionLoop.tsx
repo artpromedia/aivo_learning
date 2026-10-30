@@ -1,7 +1,16 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { CoverageEvidence } from "../compliance/TutorReleaseEvidence";
+import type {
+  TutorCoverage,
+  TutorEvidenceRead,
+} from "@/lib/platform-api/tutor-release-evidence";
 
-export function ContentActionLoop() {
+export function ContentActionLoop({
+  coverage,
+}: {
+  coverage?: TutorEvidenceRead<TutorCoverage>;
+}) {
   const t = useTranslations("d05Operations");
   return (
     <section
@@ -38,6 +47,9 @@ export function ContentActionLoop() {
           </Link>
         </li>
       </ol>
+      {coverage ? (
+        <CoverageEvidence source={coverage} retryHref="/platform/content" />
+      ) : null}
     </section>
   );
 }

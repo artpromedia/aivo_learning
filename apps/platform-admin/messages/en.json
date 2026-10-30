@@ -66,7 +66,7 @@
     "manifest": {
       "title": "Release manifest preview",
       "localWarning": "Local file preview — not trusted or certified deployment evidence; the CLI verdict is the only result",
-      "unavailable": "Release API unavailable. Generate a manifest with the CLI below. The file stays in memory in this browser; nothing is uploaded or persisted.",
+      "unavailable": "Local file only. Deployed-build certification above is server-authoritative; this untrusted preview never changes it. Generate a manifest with the CLI below. Nothing is uploaded or persisted.",
       "file": "Choose manifest JSON (maximum 1 MiB)",
       "invalid": "Invalid or unreadable manifest — no result accepted.",
       "reading": "Reading local file…",
@@ -104,7 +104,29 @@
     "recoveryUnknown": "Recovery unconfirmed — no matching request receipt exposed.",
     "empty": "No jobs returned.",
     "next": "Read next page",
-    "listUnavailable": "Job list unavailable — inspect a known job."
+    "listUnavailable": "Job list unavailable — inspect a known job.",
+    "tutorEvidence": {
+      "title": "Deployed-build agentic evidence gate",
+      "authorityNote": "Server authority only. CI, local manifest previews and coverage counts never override this state.",
+      "scopeLimit": "certified_for_agentic concerns deployed-build evidence only — not tutor lifecycle, rollout, coverage, D06 or release qualification.",
+      "state": "Server state",
+      "reason": "Server reason",
+      "lifecycles": "Persisted lifecycle evidence — separate from the gate",
+      "lifecycleUnknown": "Lifecycle evidence unknown (empty may mean lookup failure). Missing rows never mean ready tutors or passed policy checks.",
+      "reviewNotExposed": "Independent review status (including not-reviewed), candidate ID, image binding and workflow evidence URL are not exposed by this endpoint.",
+      "coverage": "Planner-resolved coverage",
+      "coverageNote": "Server resolver cells, not instructional qualification or certification. Starter-only and unresolvable cells are gaps.",
+      "seedsOnly": "Seeds-only matrix: the published CMS catalog was not consulted. This is not the production coverage answer.",
+      "empty": "The server returned an empty coverage matrix.",
+      "missing": "Missing objective coverage cells",
+      "noMissing": "No missing cells reported in this matrix. This does not establish readiness.",
+      "sufficiency": "Inspect existing content sufficiency",
+      "unauthorized": "Unauthorized — missing or invalid authentication. No retry offered.",
+      "permission_limited": "Permission-limited — requires ai.read. No retry offered.",
+      "unavailable": "Endpoint unavailable or service not configured.",
+      "unreadable": "Server evidence unreadable — network, server error or invalid response.",
+      "retry": "Re-read server evidence"
+    }
   },
   "platformContinuity": {
     "title": "Continuity review",

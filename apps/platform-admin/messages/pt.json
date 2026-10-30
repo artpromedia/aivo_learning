@@ -66,7 +66,7 @@
     "manifest": {
       "title": "Prévia do manifesto de lançamento",
       "localWarning": "Prévia de arquivo local — não é evidência de implantação confiável ou certificada; o veredito da CLI é o único resultado",
-      "unavailable": "API de lançamento indisponível. Gere um manifesto com a CLI abaixo. O arquivo fica na memória do navegador; nada é enviado ou armazenado permanentemente.",
+      "unavailable": "Somente arquivo local. A certificação do build acima é autoridade do servidor; esta prévia não confiável nunca a altera. Gere um manifesto com a CLI abaixo. Nada é enviado nem persistido.",
       "file": "Escolher JSON do manifesto (máximo de 1 MiB)",
       "invalid": "Manifesto inválido ou ilegível — nenhum resultado aceito.",
       "reading": "Lendo arquivo local…",
@@ -104,7 +104,29 @@
     "recoveryUnknown": "Recuperação não confirmada — nenhum comprovante de solicitação correspondente é exposto.",
     "empty": "Nenhuma tarefa retornada.",
     "next": "Consultar próxima página",
-    "listUnavailable": "Lista de tarefas indisponível — inspecione uma tarefa conhecida."
+    "listUnavailable": "Lista de tarefas indisponível — inspecione uma tarefa conhecida.",
+    "tutorEvidence": {
+      "title": "Controle de evidências do build agêntico implantado",
+      "authorityNote": "Somente o servidor é autoridade. CI, prévias locais e contagens de cobertura nunca alteram este estado.",
+      "scopeLimit": "certified_for_agentic refere-se apenas às evidências do build implantado — não ao ciclo de vida, implantação, cobertura, D06 ou qualificação de lançamento.",
+      "state": "Estado do servidor",
+      "reason": "Motivo do servidor",
+      "lifecycles": "Evidências persistidas do ciclo de vida — separadas do controle",
+      "lifecycleUnknown": "Evidências do ciclo de vida desconhecidas (vazio pode significar falha de consulta). Linhas ausentes nunca significam tutores prontos ou verificações aprovadas.",
+      "reviewNotExposed": "Este endpoint não expõe revisão independente (inclusive não revisado), ID do candidato, vínculo da imagem ou URL de evidências do fluxo.",
+      "coverage": "Cobertura resolvida pelo planejador",
+      "coverageNote": "Células do resolvedor do servidor, não qualificação pedagógica nem certificação. Starter-only e unresolvable são lacunas.",
+      "seedsOnly": "Matriz só de dados iniciais: o catálogo CMS publicado não foi consultado. Não é a cobertura de produção.",
+      "empty": "O servidor retornou uma matriz de cobertura vazia.",
+      "missing": "Células sem cobertura objetiva",
+      "noMissing": "Nenhuma célula ausente informada nesta matriz. Isso não comprova prontidão.",
+      "sufficiency": "Consultar a suficiência de conteúdo existente",
+      "unauthorized": "Não autorizado — autenticação ausente ou inválida. Nenhuma nova tentativa oferecida.",
+      "permission_limited": "Permissões limitadas — requer ai.read. Nenhuma nova tentativa oferecida.",
+      "unavailable": "Endpoint indisponível ou serviço não configurado.",
+      "unreadable": "Evidências do servidor ilegíveis — rede, erro do servidor ou resposta inválida.",
+      "retry": "Reler evidências do servidor"
+    }
   },
   "platformContinuity": {
     "title": "Revisão de continuidade",

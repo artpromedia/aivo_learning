@@ -302,8 +302,8 @@ describe("local CLI release manifest preview", () => {
       'accept=".json,application/json"',
       "Choose manifest JSON",
       "Local file preview — not trusted or certified deployment evidence; the CLI verdict is the only result",
-      "Release API unavailable.",
-      "nothing is uploaded or persisted",
+      "Deployed-build certification above is server-authoritative",
+      "Nothing is uploaded or persisted",
     ])
       expect(html).toContain(value);
     expect(RELEASE_MANIFEST_COMMAND).toContain(

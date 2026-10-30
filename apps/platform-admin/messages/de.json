@@ -66,7 +66,7 @@
     "manifest": {
       "title": "Vorschau des Release-Manifests",
       "localWarning": "Lokale Dateivorschau — kein vertrauenswürdiger oder zertifizierter Bereitstellungsnachweis; nur das CLI-Urteil zählt",
-      "unavailable": "Release-API nicht verfügbar. Erstellen Sie das Manifest mit dem folgenden CLI-Befehl. Die Datei bleibt im Browserspeicher; nichts wird hochgeladen oder dauerhaft gespeichert.",
+      "unavailable": "Nur lokale Datei. Die Build-Zertifizierung oben stammt verbindlich vom Server; diese nicht vertrauenswürdige Vorschau ändert sie nie. Manifest mit der CLI unten erzeugen. Kein Upload und keine Speicherung.",
       "file": "Manifest-JSON auswählen (maximal 1 MiB)",
       "invalid": "Ungültiges oder unlesbares Manifest — kein Ergebnis akzeptiert.",
       "reading": "Lokale Datei wird gelesen…",
@@ -104,7 +104,29 @@
     "recoveryUnknown": "Wiederherstellung unbestätigt — kein passender Anfragebeleg offengelegt.",
     "empty": "Keine Aufträge zurückgegeben.",
     "next": "Nächste Seite lesen",
-    "listUnavailable": "Auftragsliste nicht verfügbar — bekannten Auftrag prüfen."
+    "listUnavailable": "Auftragsliste nicht verfügbar — bekannten Auftrag prüfen.",
+    "tutorEvidence": {
+      "title": "Evidenz-Gate des bereitgestellten agentischen Builds",
+      "authorityNote": "Nur der Server ist maßgeblich. CI, lokale Manifestvorschauen und Abdeckungszahlen ändern diesen Status nie.",
+      "scopeLimit": "certified_for_agentic betrifft nur Build-Evidenz — nicht Tutor-Lebenszyklus, Rollout, Abdeckung, D06 oder Release-Qualifikation.",
+      "state": "Serverstatus",
+      "reason": "Serverbegründung",
+      "lifecycles": "Gespeicherte Lebenszyklus-Evidenz — getrennt vom Gate",
+      "lifecycleUnknown": "Lebenszyklus-Evidenz unbekannt (leer kann einen Abfragefehler bedeuten). Fehlende Zeilen bedeuten nie einsatzbereite Tutoren oder bestandene Richtlinienprüfungen.",
+      "reviewNotExposed": "Unabhängiger Prüfstatus (einschließlich ungeprüft), Kandidaten-ID, Image-Bindung und Workflow-Evidenz-URL werden nicht bereitgestellt.",
+      "coverage": "Vom Planer aufgelöste Abdeckung",
+      "coverageNote": "Zellen des Server-Resolvers, keine didaktische Qualifikation oder Zertifizierung. Starter-only und unresolvable sind Lücken.",
+      "seedsOnly": "Nur Startdaten: Der veröffentlichte CMS-Katalog wurde nicht berücksichtigt. Dies ist keine Produktionsabdeckung.",
+      "empty": "Der Server lieferte eine leere Abdeckungsmatrix.",
+      "missing": "Zellen ohne objektive Abdeckung",
+      "noMissing": "In dieser Matrix sind keine fehlenden Zellen gemeldet. Dies belegt keine Einsatzbereitschaft.",
+      "sufficiency": "Vorhandene Inhaltsabdeckung prüfen",
+      "unauthorized": "Nicht autorisiert — fehlende oder ungültige Anmeldung. Keine Wiederholung angeboten.",
+      "permission_limited": "Eingeschränkte Berechtigung — ai.read erforderlich. Keine Wiederholung angeboten.",
+      "unavailable": "Endpunkt nicht verfügbar oder Dienst nicht konfiguriert.",
+      "unreadable": "Server-Evidenz nicht lesbar — Netzwerk-, Serverfehler oder ungültige Antwort.",
+      "retry": "Server-Evidenz erneut lesen"
+    }
   },
   "platformContinuity": {
     "title": "Kontinuitaetspruefung",

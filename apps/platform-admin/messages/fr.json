@@ -66,7 +66,7 @@
     "manifest": {
       "title": "Aperçu du manifeste de publication",
       "localWarning": "Aperçu de fichier local — ne constitue pas une preuve de déploiement fiable ou certifiée ; seul le verdict de la CLI fait foi",
-      "unavailable": "API de publication indisponible. Générez un manifeste avec la CLI ci-dessous. Le fichier reste en mémoire dans ce navigateur ; aucun téléversement ni stockage persistant.",
+      "unavailable": "Fichier local uniquement. La certification du build ci-dessus fait autorité côté serveur ; cet aperçu non fiable ne la modifie jamais. Générez un manifeste avec la CLI ci-dessous. Aucun envoi ni stockage.",
       "file": "Choisir le manifeste JSON (1 Mio maximum)",
       "invalid": "Manifeste invalide ou illisible — aucun résultat accepté.",
       "reading": "Lecture du fichier local…",
@@ -104,7 +104,29 @@
     "recoveryUnknown": "Récupération non confirmée — aucun reçu de requête correspondant n’est exposé.",
     "empty": "Aucune tâche renvoyée.",
     "next": "Lire la page suivante",
-    "listUnavailable": "Liste des tâches indisponible — inspectez une tâche connue."
+    "listUnavailable": "Liste des tâches indisponible — inspectez une tâche connue.",
+    "tutorEvidence": {
+      "title": "Contrôle des preuves du build agentique déployé",
+      "authorityNote": "Seul le serveur fait autorité. La CI, les aperçus locaux et les nombres de cellules ne modifient jamais cet état.",
+      "scopeLimit": "certified_for_agentic concerne uniquement les preuves du build déployé — pas le cycle de vie, le déploiement, la couverture, D06 ni la qualification de livraison.",
+      "state": "État du serveur",
+      "reason": "Motif du serveur",
+      "lifecycles": "Preuves de cycle de vie persistées — distinctes du contrôle",
+      "lifecycleUnknown": "Preuves de cycle de vie inconnues (vide peut signifier un échec de lecture). L’absence de lignes ne signifie jamais des tuteurs prêts ni des contrôles validés.",
+      "reviewNotExposed": "Cet endpoint n’expose pas la révision indépendante (dont non révisé), l’ID candidat, la liaison d’image ni l’URL des preuves du workflow.",
+      "coverage": "Couverture résolue par le planificateur",
+      "coverageNote": "Cellules du résolveur serveur, pas une qualification pédagogique ni une certification. Starter-only et unresolvable sont des lacunes.",
+      "seedsOnly": "Matrice limitée aux données initiales : le catalogue CMS publié n’a pas été consulté. Ce n’est pas la couverture de production.",
+      "empty": "Le serveur a renvoyé une matrice de couverture vide.",
+      "missing": "Cellules sans couverture objective",
+      "noMissing": "Aucune cellule manquante signalée dans cette matrice. Cela ne démontre pas une disponibilité.",
+      "sufficiency": "Consulter la suffisance du contenu existant",
+      "unauthorized": "Non autorisé — authentification absente ou invalide. Aucun nouvel essai proposé.",
+      "permission_limited": "Permissions limitées — ai.read requis. Aucun nouvel essai proposé.",
+      "unavailable": "Endpoint indisponible ou service non configuré.",
+      "unreadable": "Preuves serveur illisibles — réseau, erreur serveur ou réponse invalide.",
+      "retry": "Relire les preuves du serveur"
+    }
   },
   "platformContinuity": {
     "title": "Examen de continuité",
