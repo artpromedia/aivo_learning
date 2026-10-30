@@ -2,7 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { appendAudit, auditEvents } from "@aivo/db";
-import { verifyJWT, supportReadRequestAllowed } from "@aivo/security";
+import { hasPlatformCapability, verifyJWT, supportReadRequestAllowed } from "@aivo/security";
 import {
   assertSupportActorSession,
   SupportAccessError,
@@ -130,6 +130,95 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
         reply.code(503).send({ error: "support_consent_unavailable" }),
       );
   });
+  // P6 (D05): reviewer-scoped consent evidence for ONE support session —
+  // support-consent-state/v1. Authority is the impersonation reviewer
+  // capability (the same canonical capability that gates start/remote-end),
+  // never the caller-owned /api/impersonation/consents semantics; an
+  // impersonation token is refused outright. The consent is JOINED on the
+  // session's consent_id and returned only when its subject matches the
+  // session's subject (a mismatched join is withheld, logged, never shown as
+  // valid); revocations come from the authoritative support.consent.revoked
+  // audit events. Nothing here issues or infers a consent.
+  app.get<{ Params: { sessionId: string } }>(
+    "/api/impersonation/sessions/:sessionId/consent",
+    async (request, reply) => {
+      const token = request.headers.authorization?.replace(/^Bearer /, "");
+      if (!token) return reply.code(401).send({ error: "authentication_required" });
+      let claims: any;
+      try {
+        claims = await verifyJWT(token);
+      } catch {
+        return reply.code(401).send({ error: "authentication_required" });
+      }
+      if (claims.imp === true) {
+        return reply.code(403).send({ error: "impersonation tokens cannot review consent evidence", code: "capability_required" });
+      }
+      if (!hasPlatformCapability(claims, "impersonation.start")) {
+        return reply.code(403).send({ error: "impersonation reviewer authority required", code: "capability_required" });
+      }
+      const { sessionId } = request.params;
+      if (typeof sessionId !== "string" || sessionId.length === 0 || sessionId.length > 100) {
+        return reply.code(404).send({ error: "session_not_found" });
+      }
+      try {
+        const session = resultRows(
+          await db.execute(
+            sql`SELECT id,subject_id,tenant_id,consent_id FROM impersonation_sessions WHERE id=${sessionId}`,
+          ),
+        )[0];
+        if (!session) return reply.code(404).send({ error: "session_not_found" });
+
+        let consent: Record<string, unknown> | null = null;
+        let revocations: Array<Record<string, unknown>> = [];
+        if (session.consent_id) {
+          const row = resultRows(
+            await db.execute(
+              sql`SELECT id,parent_id,child_id,version,granted_at,expires_at,revoked_at FROM consent_records WHERE id=${session.consent_id}::uuid AND consent_type='SUPPORT_IMPERSONATION'`,
+            ),
+          )[0];
+          if (row && row.child_id === session.subject_id) {
+            consent = {
+              id: row.id,
+              subjectUserId: row.child_id,
+              tenantId: session.tenant_id,
+              policyVersion: row.version,
+              scope: "read_only",
+              grantedAt: row.granted_at ? new Date(row.granted_at).toISOString() : null,
+              expiresAt: row.expires_at ? new Date(row.expires_at).toISOString() : null,
+              revokedAt: row.revoked_at ? new Date(row.revoked_at).toISOString() : null,
+            };
+          } else if (row) {
+            request.log?.warn?.(
+              { event: "support.consent_subject_mismatch", sessionId, consentId: session.consent_id },
+              "session consent_id names a consent for a DIFFERENT subject — withheld from the evidence read",
+            );
+          }
+          const events = resultRows(
+            await db.execute(
+              sql`SELECT user_id,details,created_at FROM audit_events WHERE event_type='support.consent.revoked' AND resource_id=${String(session.consent_id)} ORDER BY created_at DESC LIMIT 20`,
+            ),
+          );
+          revocations = events.map((e: any) => ({
+            event: "support.consent.revoked",
+            actorId: e.user_id ?? null,
+            actorRole: null,
+            reason: typeof e.details?.reason === "string" ? e.details.reason : null,
+            at: e.created_at ? new Date(e.created_at).toISOString() : null,
+          }));
+        }
+        return {
+          contract: "support-consent-state/v1",
+          sessionId: session.id,
+          consent,
+          revocations,
+          asOf: new Date().toISOString(),
+        };
+      } catch {
+        return reply.code(503).send({ error: "support_consent_unavailable" });
+      }
+    },
+  );
+
   app.get("/api/impersonation/consents", async (request, reply) => {
     const user = await actor(request, reply);
     if (!user) return;

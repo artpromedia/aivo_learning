@@ -244,6 +244,46 @@ do not build UI that pretends it does.
   "evidence_complete" }`. A release/launch console must render `blockers`
   verbatim and treat `verdict` as the only green/red source. There is no
   override input, on purpose.
+- **Operator evidence reads + content workflow (handoff P6 — IMPLEMENTED):**
+  - `GET /api/governance/execution/policies?status=approved` →
+    `privacy-policies/v1` (status derived from the approval record:
+    `draft | approved | revoked`; `approved` requires a dated approver other
+    than the proposer; rows carry `externalOwners` and `classCount`).
+  - `GET /api/governance/execution/jobs?tenantId=&status=&cursor=` →
+    `privacy-jobs/v1`, scoped to the REQUESTED tenant only (missing tenantId
+    is `400 tenant_context_required`; opaque cursor, page 50).
+  - `GET /api/governance/execution/jobs/:id` now carries derived camelCase
+    evidence beside the legacy row: `scopeKind:"scoped"`,
+    `fullDsarConfirmed:false` (a scoped job can never claim a full DSAR),
+    `owners[]` (pending until a receipt exists), `legalHolds[]`,
+    `unclassified[]`, `objectStores[]`, `checkpoints[]`, `blockReason`,
+    `allowedActions[]`. Render owners/holds as blocking facts; never infer
+    completion client-side.
+  - `GET /api/impersonation/sessions/:sessionId/consent` →
+    `support-consent-state/v1` (reviewer capability `impersonation.start`
+    required; an impersonation token is a typed 403). The consent is joined
+    by the session's `consent_id` and withheld on subject mismatch;
+    `revocations[]` comes from the authoritative `support.consent.revoked`
+    audit events.
+  - Content workflow under `/api/admin/content-cms/packs/:id`:
+    `GET …/workflow` → `content-workflow/v1` (head version + recomputed
+    `contentDigest`, tasks/reviews/publication, serving eligibility
+    `servable | not_published | snapshot_missing | digest_mismatch |
+    future_published_at | quarantined | unknown`, caller capabilities,
+    `allowedActions`). `POST …/tasks` (`content.author`), `POST …/reviews`
+    (`content.review`; the import-audited author gets
+    `403 reviewer_is_author`), `POST …/publications` (`content.publish` plus
+    a fresh `content:publish` step-up → `401 step_up_required` without it;
+    the approving reviewer gets `403 publisher_is_reviewer`; review must bind
+    the exact version + digest), `POST …/withdrawals` (`content.withdraw` +
+    step-up; quarantines the digest through the existing serving register and
+    opens a correction incident). All writes take the W profile:
+    `Idempotency-Key` required (`428 idempotency_key_required`), exact replay
+    returns the stored receipt, reuse with a different body is
+    `409 idempotency_conflict`; head drift is `409 stale_version
+    {currentVersion}` / `409 digest_mismatch`. The legacy
+    `POST …/:id/publish` is now guarded identically (capability + step-up) —
+    it is not a weaker path around the workflow.
 
 ## D06 — final-candidate evidence
 

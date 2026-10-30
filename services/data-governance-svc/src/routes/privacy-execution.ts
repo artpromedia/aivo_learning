@@ -51,6 +51,112 @@ export function registerPrivacyExecutionRoutes(app: FastifyInstance, db: any) {
       fullPhysicalCoverageCertified: false,
     };
   });
+  // P6 (D05): approved-policy list — privacy-policies/v1. Eligibility is the
+  // SERVER's: approved means a dated approval by someone other than the
+  // proposer and no revocation; draft/revoked rows stay visible under their
+  // honest status when unfiltered.
+  app.get<{ Querystring: { status?: string } }>(
+    "/api/governance/execution/policies",
+    async (request, reply) => {
+      if (!(await operator(request, reply))) return;
+      const statusFilter = request.query?.status;
+      if (
+        statusFilter !== undefined &&
+        !["approved", "draft", "revoked"].includes(statusFilter)
+      )
+        return reply.code(400).send({ error: "invalid_privacy_request" });
+      try {
+        const policies = rows(
+          await db.execute(
+            sql`SELECT id,version,manifest_hash,manifest_json,proposed_by,approved_by,approved_at,revoked_at FROM privacy_execution_policies ORDER BY version DESC`,
+          ),
+        )
+          .map((p: any) => {
+            const status = p.revoked_at
+              ? "revoked"
+              : p.approved_at && p.approved_by && p.approved_by !== p.proposed_by
+                ? "approved"
+                : "draft";
+            const manifest = p.manifest_json ?? {};
+            return {
+              id: p.id,
+              version: p.version,
+              manifestHash: p.manifest_hash,
+              status,
+              proposedBy: p.proposed_by,
+              approvedBy: p.approved_by ?? null,
+              approvedAt: p.approved_at ? new Date(p.approved_at).toISOString() : null,
+              revokedAt: p.revoked_at ? new Date(p.revoked_at).toISOString() : null,
+              externalOwners: Array.isArray(manifest.externalOwners) ? manifest.externalOwners : [],
+              classCount: Array.isArray(manifest.classes) ? manifest.classes.length : 0,
+            };
+          })
+          .filter((p: any) => (statusFilter ? p.status === statusFilter : true));
+        return {
+          contract: "privacy-policies/v1",
+          policies,
+          asOf: new Date().toISOString(),
+        };
+      } catch (error) {
+        return failure(reply, error);
+      }
+    },
+  );
+  // P6 (D05): tenant-scoped job list — privacy-jobs/v1. Every returned row
+  // belongs to the REQUESTED tenant (RLS set + explicit predicate); empty is
+  // empty, never an outage substitute.
+  app.get<{ Querystring: { tenantId?: string; status?: string; cursor?: string } }>(
+    "/api/governance/execution/jobs",
+    async (request, reply) => {
+      if (!(await operator(request, reply))) return;
+      const { tenantId, status, cursor } = request.query ?? {};
+      if (!uuid(tenantId))
+        return reply.code(400).send({ error: "tenant_context_required" });
+      const STATUSES = ["planned", "running", "partial", "blocked", "complete", "cancelled"];
+      if (status && !STATUSES.includes(status))
+        return reply.code(400).send({ error: "invalid_privacy_request" });
+      let offset = 0;
+      if (cursor) {
+        const decoded = Number.parseInt(
+          Buffer.from(String(cursor), "base64url").toString("utf8").replace(/^o:/, ""),
+          10,
+        );
+        if (!Number.isInteger(decoded) || decoded < 0)
+          return reply.code(400).send({ error: "invalid_privacy_request" });
+        offset = decoded;
+      }
+      const PAGE = 50;
+      try {
+        return await db.transaction(async (tx: any) => {
+          await tx.execute(sql`SELECT set_config('app.tenant_id',${tenantId},true)`);
+          const jobRows = rows(
+            await tx.execute(
+              status
+                ? sql`SELECT id,tenant_id,subject_id,operation,status FROM privacy_execution_jobs WHERE tenant_id=${tenantId}::uuid AND status=${status} ORDER BY created_at DESC,id DESC LIMIT ${PAGE + 1} OFFSET ${offset}`
+                : sql`SELECT id,tenant_id,subject_id,operation,status FROM privacy_execution_jobs WHERE tenant_id=${tenantId}::uuid ORDER BY created_at DESC,id DESC LIMIT ${PAGE + 1} OFFSET ${offset}`,
+            ),
+          );
+          const hasMore = jobRows.length > PAGE;
+          return {
+            contract: "privacy-jobs/v1",
+            jobs: jobRows.slice(0, PAGE).map((j: any) => ({
+              id: j.id,
+              tenantId: j.tenant_id,
+              subjectId: j.subject_id,
+              operation: j.operation,
+              status: j.status,
+            })),
+            nextCursor: hasMore
+              ? Buffer.from(`o:${offset + PAGE}`, "utf8").toString("base64url")
+              : null,
+            asOf: new Date().toISOString(),
+          };
+        });
+      } catch (error) {
+        return failure(reply, error);
+      }
+    },
+  );
   app.post<{ Body: any }>(
     "/api/governance/execution/policies",
     async (request, reply) => {
@@ -184,10 +290,92 @@ export function registerPrivacyExecutionRoutes(app: FastifyInstance, db: any) {
           );
           const job = rows(
             await tx.execute(
-              sql`SELECT id,tenant_id,subject_id,operation,status,checkpoint_json,receipt_json,created_at,updated_at FROM privacy_execution_jobs WHERE id=${request.params.id}::uuid AND tenant_id=${request.query.tenantId}::uuid`,
+              sql`SELECT id,tenant_id,subject_id,operation,status,plan_json,checkpoint_json,receipt_json,created_at,updated_at FROM privacy_execution_jobs WHERE id=${request.params.id}::uuid AND tenant_id=${request.query.tenantId}::uuid`,
             ),
           )[0];
-          return job ?? reply.code(404).send({ error: "job_not_found" });
+          if (!job) return reply.code(404).send({ error: "job_not_found" });
+
+          // P6 (D05): camelCase evidence extensions beside the legacy
+          // snake-case row — all DERIVED from the persisted plan /
+          // checkpoint / receipt, never asserted. Today's execution engine
+          // only runs declared-class ("scoped") plans, so fullDsarConfirmed
+          // is false by the invariant: a scoped job can never fulfill a
+          // full DSAR.
+          const plan = job.plan_json ?? {};
+          const checkpoint = job.checkpoint_json ?? {};
+          const receipt = job.receipt_json ?? null;
+          const ownerReceipts = checkpoint.__owners ?? {};
+          const owners = (Array.isArray(plan.externalOwners) ? plan.externalOwners : []).map(
+            (name: string) => {
+              const r = ownerReceipts[name];
+              return {
+                owner: name,
+                state: r?.ok ? "ok" : "pending",
+                counts: r?.counts ?? {},
+                error: r?.error ?? null,
+                receiptAt: null,
+              };
+            },
+          );
+          const holds = rows(
+            await tx.execute(
+              sql`SELECT id,scope_type,expires_at FROM legal_holds WHERE tenant_id=${request.query.tenantId}::uuid AND released_at IS NULL AND (expires_at IS NULL OR expires_at>now())`,
+            ),
+          ).map((h: any) => ({
+            id: h.id,
+            scopeType: h.scope_type,
+            expiresAt: h.expires_at ? new Date(h.expires_at).toISOString() : null,
+          }));
+          const unclassified = (Array.isArray(plan.unclassified) ? plan.unclassified : []).map(
+            (table: string) => ({ table, column: null, reason: "unclassified" }),
+          );
+          const objectStores =
+            job.operation === "erase"
+              ? [
+                  {
+                    store: "exports",
+                    state: checkpoint.__exportsPurged ? "purged" : "pending",
+                    receiptAt: null,
+                  },
+                ]
+              : [];
+          const classesDoneCount = (Array.isArray(plan.classes) ? plan.classes : []).filter(
+            (c: any) => checkpoint[c.table]?.complete,
+          ).length;
+          const checkpoints = receipt
+            ? [
+                {
+                  at: receipt.asOf ?? null,
+                  digest: receipt.checkpointDigest ?? null,
+                  classesDone: classesDoneCount,
+                },
+              ]
+            : [];
+          const blockReason =
+            job.status === "blocked"
+              ? unclassified.length > 0
+                ? "unclassified"
+                : "legal_hold"
+              : owners.some((o: any) => o.state !== "ok") && job.status === "partial"
+                ? "external_owner"
+                : null;
+          const allowedActions: string[] = [];
+          if (job.status === "planned") allowedActions.push("run");
+          if (job.status === "partial" || job.status === "blocked") allowedActions.push("retry");
+          if (job.status !== "complete" && job.status !== "cancelled") allowedActions.push("cancel");
+
+          return {
+            ...job,
+            scopeKind: "scoped",
+            fullDsarConfirmed: false,
+            owners,
+            legalHolds: holds,
+            unclassified,
+            objectStores,
+            checkpoints,
+            blockReason,
+            allowedActions,
+          };
         });
       } catch (error) {
         return failure(reply, error);

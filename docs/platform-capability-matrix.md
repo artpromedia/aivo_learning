@@ -23,7 +23,11 @@ deny — and every denial of a privileged action emits a structured
 | `billing.read` | ✓ | ✓ | · | · | · | ✓ | · | · | · |
 | `compliance.manage` | ✓ | · | · | · | · | · | · | · | ✓ |
 | `compliance.read` | ✓ | · | · | · | · | ✓ | ✓ | · | ✓ |
+| `content.author` | ✓ | · | ✓ | · | · | · | · | · | · |
 | `content.manage` | ✓ | · | ✓ | · | · | · | · | · | · |
+| `content.publish` | ✓ | · | ✓ | · | · | · | · | · | · |
+| `content.review` | ✓ | · | ✓ | · | · | · | · | · | · |
+| `content.withdraw` | ✓ | · | ✓ | · | · | · | · | · | · |
 | `curriculum.read` | ✓ | · | ✓ | · | · | · | · | ✓ | · |
 | `curriculumSources.manage` | ✓ | · | · | · | · | · | · | · | · |
 | `devices.manage` | ✓ | · | · | · | · | · | · | · | · |
@@ -33,6 +37,12 @@ deny — and every denial of a privileged action emits a structured
 | `jobs.manage` | ✓ | · | · | · | · | · | ✓ | · | · |
 | `jobs.read` | ✓ | · | · | · | · | · | ✓ | ✓ | · |
 | `learners.read` | ✓ | · | · | ✓ | ✓ | · | · | · | ✓ |
+| `model_program.approve` | ✓ | · | · | · | · | · | · | · | · |
+| `model_program.author` | ✓ | · | · | · | · | · | ✓ | · | · |
+| `model_program.operate` | ✓ | · | · | · | · | · | ✓ | · | · |
+| `model_program.qualify` | ✓ | · | · | · | · | · | · | · | · |
+| `model_program.read` | ✓ | · | ✓ | · | · | · | ✓ | ✓ | ✓ |
+| `model_program.revoke` | ✓ | · | · | · | · | · | · | · | ✓ |
 | `platform.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `security.manage` | ✓ | · | · | · | · | · | ✓ | · | ✓ |
 | `security.read` | ✓ | · | · | · | · | · | ✓ | ✓ | ✓ |
@@ -59,7 +69,11 @@ wildcard is role authority no bag can smuggle in.
 | `billing.read` | read | `billing:read` | — | PLATFORM_ADMIN, SALES, FINANCE | Billing, subscription, coupon and seat visibility. |
 | `compliance.manage` | manage | `compliance:manage` | — | PLATFORM_ADMIN, SECURITY | Compliance controls and DSAR fulfilment (erasure is step-up-gated). |
 | `compliance.read` | read | `compliance:read` | — | PLATFORM_ADMIN, FINANCE, DEVOPS, SECURITY | Compliance posture and evidence reads. |
+| `content.author` | manage | `content:manage` | — | PLATFORM_ADMIN, MARKETING | Open/author content workflow tasks on a pack. |
 | `content.manage` | manage | `content:manage` | — | PLATFORM_ADMIN, MARKETING | Content packs, moderation decisions, curriculum mappings, pronunciation. |
+| `content.publish` | manage | `content:manage` | `content:publish` | PLATFORM_ADMIN, MARKETING | Publish a reviewed pack version to serving (step-up-gated; publisher is never the approving reviewer). |
+| `content.review` | manage | `content:manage` | — | PLATFORM_ADMIN, MARKETING | Record independent content reviews (reviewer is never the author). |
+| `content.withdraw` | manage | `content:manage` | `content:publish` | PLATFORM_ADMIN, MARKETING | Withdraw or quarantine a published version from serving (step-up-gated). |
 | `curriculum.read` | read | `curriculum:read` | — | PLATFORM_ADMIN, MARKETING, ENGINEERING | Curriculum registry reads. |
 | `curriculumSources.manage` | manage | `*` (super-admin-only) | — | PLATFORM_ADMIN | Global curriculum authority connectors: register/sync/approve external sources. Super-admin-only until the ingestion review workflow gets its own operator seat. |
 | `devices.manage` | manage | `device:manage` | `focus:release` | PLATFORM_ADMIN | Focus device operations: cross-tenant release, quarantine (step-up-gated). |
@@ -69,6 +83,12 @@ wildcard is role authority no bag can smuggle in.
 | `jobs.manage` | manage | `jobs:manage` | — | PLATFORM_ADMIN, DEVOPS | Run/requeue/clear background jobs (destructive ones step-up-gated). |
 | `jobs.read` | read | `jobs:read` | — | PLATFORM_ADMIN, DEVOPS, ENGINEERING | Background-job registry, run history and health. |
 | `learners.read` | read | `learner:read` | — | PLATFORM_ADMIN, CUSTOMER_CARE, SUPPORT, SECURITY | Learner metadata for support/security context (never gradebook content). |
+| `model_program.approve` | manage | `model_program:approve` | `config:update` | PLATFORM_ADMIN | Dated human approval decisions: manifest decision, base-model decision, campaign draft → approved, source-card classification, dataset-release approvals (step-up-gated; two-person rules apply). |
+| `model_program.author` | manage | `model_program:author` | — | PLATFORM_ADMIN, DEVOPS | Author model-program inputs: register sources and grants, create/build manifests, submit reports, register base models and evaluations, draft campaigns, seed dataset releases. |
+| `model_program.operate` | manage | `model_program:operate` | — | PLATFORM_ADMIN, DEVOPS | Queue operations: queue / cancel / demote campaigns, refresh source-card state, activate or roll back dataset releases. Never a promotion, approval or revocation. |
+| `model_program.qualify` | manage | `model_program:qualify` | `config:update` | PLATFORM_ADMIN | Campaign qualification: evaluating → qualified / rejected over a verified scorecard (step-up-gated; the qualifier must differ from author and approver). |
+| `model_program.read` | read | `ai:read` | — | PLATFORM_ADMIN, MARKETING, DEVOPS, ENGINEERING, SECURITY | Model-program registry reads: sources, manifests, base models, campaigns, deployments, readiness. |
+| `model_program.revoke` | manage | `model_program:revoke` | `config:update` | PLATFORM_ADMIN, SECURITY | Revoke a training source or source card and propagate the tombstone (step-up-gated). |
 | `platform.read` | read | `platform:read` | — | PLATFORM_ADMIN, SALES, MARKETING, CUSTOMER_CARE, SUPPORT, FINANCE, DEVOPS, ENGINEERING, SECURITY | Base control-plane visibility (overview, notifications, exports queue). |
 | `security.manage` | manage | `security:write` | — | PLATFORM_ADMIN, DEVOPS, SECURITY | Security policy writes, API-key create/rotate/revoke, kill switches. |
 | `security.read` | read | `security:read` | — | PLATFORM_ADMIN, DEVOPS, ENGINEERING, SECURITY | Security operations dashboards and API-key inventory. |
