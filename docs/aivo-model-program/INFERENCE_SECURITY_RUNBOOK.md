@@ -173,7 +173,10 @@ proves nothing:
   `scorecard-artifact-digest-drift`, `scorecard-identity-drift`,
   `scorecard-receipt-digest-drift`, `scorecard-not-passed`,
   `binding-receipt-unverified`, `scorecard-origin-not-real|unknown`); an
-  unprovisioned ledger is `scorecard-ledger-unavailable` (fail closed).
+  unprovisioned ledger is `scorecard-ledger-unavailable` (fail closed). The
+  one lane exception: on the C11 internal-eval lane (synthetic only), a
+  `shadow` binding with a verified but failed ledger row is not refused
+  `scorecard-not-passed`, so the ceiling's lift re-measure can run.
 - mastery-svc `services/dkt.py verify_scorecard` (stage-agnostic — the
   traffic CHECK does not cover it, the predicate in the SQL does) and
   recommendation-svc `services/monitor-agent.ts agentScorecardPassed`

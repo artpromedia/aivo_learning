@@ -143,3 +143,9 @@ ladder, bound to every identity digest. Its `aivo.serving-qualification/1` docum
 what the four reviewer roles would sign (`review_serving_scorecards.py`). Nothing in this
 slice edits `serving_ceiling.py`, registers, binds or promotes; `aivo-reasoner` is refused
 on the served path and pointed to its offline assessment.
+
+The re-measure needs an active `shadow` binding registered WITH its measured scorecard
+document, so the ledger row is verified and honestly records `passed = false`. On the
+internal-eval lane only, `traffic_binding_issues` does not refuse that shadow row
+`scorecard-not-passed`; every other ledger check, the signed ceiling (shadow, synthetic)
+and the guardrails still apply, and canary/production still require a passed scorecard.
