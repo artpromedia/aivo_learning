@@ -64,6 +64,12 @@ import {
 } from "../agent/outcome-updater.js";
 import type { AgentSessionState } from "../agent/orchestrator.js";
 import { isScaffoldAllowedByEnv } from "../lib/learnerContext.js";
+import {
+  loadPublishedCmsCandidates,
+  loadPublishedCmsPackById,
+  quarantinedPackDigests,
+  resolvePinnedCmsPack,
+} from "../lib/publishedPackCatalog.js";
 import { loadAuthorizedLearner } from "../lib/scope.js";
 import { emitTutorAudit } from "../lib/audit.js";
 import { parseObservationRefs, resolveReceiptObservation } from "../lib/receipt-observation.js";
@@ -181,13 +187,27 @@ export function resolvePlanContentPacks(
     const pack = getSeededPack(requestedPackId);
     return pack ? [layered(pack, `seeded:${requestedPackId}`)] : [];
   }
-  const out: PlanContentPackCandidate[] = [];
+  const tiers = seededCandidateTiers(tutorKey, gradeBand, layered);
+  return [...tiers.exact, ...tiers.inGroup, ...tiers.starter];
+}
+
+/**
+ * The seed-registry candidate tiers (B23/C4: packs are authored per band
+ * GROUP, not per grade string — a "K" (K-2) pack covers PreK, K, 1 and 2; a
+ * "3" pack covers 3-5. Exact-band packs lead so a grade-1 learner gets
+ * math-1 ahead of the K-2 pack). Split out so the CMS-aware resolver below
+ * can merge published-catalog candidates tier by tier.
+ */
+function seededCandidateTiers(
+  tutorKey: string,
+  gradeBand: string | undefined,
+  layered: (pack: ContentPack, source: string) => PlanContentPackCandidate,
+): {
+  exact: PlanContentPackCandidate[];
+  inGroup: PlanContentPackCandidate[];
+  starter: PlanContentPackCandidate[];
+} {
   const def = getTutorDefinition(tutorKey);
-  // B23/C4: packs are authored per band GROUP, not per grade string — a "K"
-  // (K-2) pack covers PreK, K, 1 and 2; a "3" pack covers 3-5. The old exact
-  // string match made a grade-1 learner matchless beside a floor-valid K-2
-  // pack. Exact-band packs still lead so a grade-1 learner gets math-1 ahead
-  // of the K-2 pack.
   const exact: PlanContentPackCandidate[] = [];
   const inGroup: PlanContentPackCandidate[] = [];
   for (const ref of def?.defaultContentPackRefs ?? []) {
@@ -199,15 +219,80 @@ export function resolvePlanContentPacks(
       inGroup.push(layered(pack, `default:${ref}`));
     }
   }
-  out.push(...exact, ...inGroup);
   // A grade-mismatched starter is acceptable ONLY when no band was pinned or
   // the starter's band group covers the learner's; a pinned band with no
   // group-covering pack is an honest refusal.
-  const starter = getStarterContentPack(tutorKey);
-  if (starter && (!gradeBand || starter.gradeBand === gradeBand || packCoversBand(starter.gradeBand, gradeBand))) {
-    out.push(layered(starter, "starter"));
+  const starter: PlanContentPackCandidate[] = [];
+  const starterPack = getStarterContentPack(tutorKey);
+  if (
+    starterPack &&
+    (!gradeBand || starterPack.gradeBand === gradeBand || packCoversBand(starterPack.gradeBand, gradeBand))
+  ) {
+    starter.push(layered(starterPack, "starter"));
   }
-  return out;
+  return { exact, inGroup, starter };
+}
+
+/**
+ * B02 (BR01): the production candidate resolver. Published CMS packs are a
+ * first-class content source — a reviewed pack published through the CMS is
+ * discovered here, exact version pinned, without a code registry edit —
+ * merged tier by tier with the seed registry (CMS leads inside each tier;
+ * exactness still beats band-group coverage, so a grade-7 objective can
+ * never resolve to a K pack while any grade-7 candidate exists). Every
+ * candidate (CMS and seeded alike) is then checked against the ACTIVE
+ * serving quarantines by content digest: a quarantined, unreviewed or draft
+ * pack never fills a production coverage gap. A failed catalog read
+ * degrades to the seed registry; a failed quarantine read fails closed for
+ * CMS candidates.
+ */
+export async function resolvePlanContentPacksWithCms(
+  db: any,
+  tenantId: string | null,
+  tutorKey: string,
+  requestedPackId: string | undefined,
+  gradeBand: string | undefined,
+  env: EnvSource = process.env,
+): Promise<PlanContentPackCandidate[]> {
+  const decision = draftTutorContentDecision(env);
+  const layered = (pack: ContentPack, source: string): PlanContentPackCandidate => {
+    const { pack: merged, draft } = withDraftSupplements(pack, decision);
+    return { pack: merged, source, draft };
+  };
+
+  let merged: PlanContentPackCandidate[];
+  if (requestedPackId) {
+    const cms = await loadPublishedCmsPackById(db, { tenantId, packId: requestedPackId });
+    merged = cms
+      ? [layered(cms, `cms:${cms.id}@${cms.version}`)]
+      : resolvePlanContentPacks(tutorKey, requestedPackId, gradeBand, env);
+  } else {
+    const def = getTutorDefinition(tutorKey);
+    const cms = await loadPublishedCmsCandidates(db, {
+      tenantId,
+      subjects: def?.subjects ?? [],
+      gradeBand,
+      coversBand: packCoversBand,
+    });
+    const seeds = seededCandidateTiers(tutorKey, gradeBand, layered);
+    merged = [
+      ...cms.exact.map((p) => layered(p, `cms:${p.id}@${p.version}`)),
+      ...seeds.exact,
+      ...cms.inGroup.map((p) => layered(p, `cms:${p.id}@${p.version}`)),
+      ...seeds.inGroup,
+      ...seeds.starter,
+    ];
+  }
+
+  const digests = merged
+    .map((c) => c.pack.review?.contentDigest)
+    .filter((d): d is string => typeof d === "string" && d.length > 0);
+  const quarantined = await quarantinedPackDigests(db, digests);
+  if (quarantined.size === 0) return merged;
+  return merged.filter((c) => {
+    const digest = c.pack.review?.contentDigest;
+    return !digest || !quarantined.has(digest);
+  });
 }
 
 /**
@@ -235,6 +320,26 @@ export function packCoversBand(packBand: string | undefined, learnerBand: string
  * supplement — same digest, every pinned activity present, drafts still
  * allowed by policy — or returns `null` (never a silent drop or swap).
  */
+/**
+ * B02: pinned resolution across BOTH content sources. The seed registry is
+ * tried first (pure, no I/O); a CMS-pinned plan resolves from the immutable
+ * published snapshot of exactly (packId, version) — a later publish can
+ * never silently change an in-flight plan. Draft-supplement pins re-apply
+ * under the same rules as the seed path.
+ */
+export async function resolvePinnedContentPackWithCms(
+  db: any,
+  tutorKey: string,
+  ref: TutorPlanContentPackRef | undefined,
+  env: EnvSource = process.env,
+): Promise<ContentPack | null> {
+  const seeded = resolvePinnedContentPack(tutorKey, ref, env);
+  if (seeded || !ref) return seeded;
+  const cms = await resolvePinnedCmsPack(db, ref);
+  if (!cms) return null;
+  return resolvePinnedDraftSupplement(cms, ref.draftSupplement, draftTutorContentDecision(env));
+}
+
 export function resolvePinnedContentPack(
   tutorKey: string,
   ref: TutorPlanContentPackRef | undefined,
@@ -420,7 +525,9 @@ export async function composeAndPersistPlanForSession(
   const gradeBand =
     (typeof body.gradeBand === "string" && body.gradeBand) ||
     (typeof brainContext.grade_band === "string" ? (brainContext.grade_band as string) : undefined);
-  const candidates = resolvePlanContentPacks(
+  const candidates = await resolvePlanContentPacksWithCms(
+    db,
+    session.tenantId ?? null,
     tutorKey,
     typeof body.contentPackId === "string" ? body.contentPackId : undefined,
     gradeBand,
@@ -695,7 +802,7 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
     // Q12: the exact pinned version (id + version + digest) or an explicit
     // recovery — never a current/starter pack under the old provenance.
     const pinnedRef = plan.provenance.contentPackRefs[0] ?? plan.fallback.contentPackRef;
-    const contentPack = resolvePinnedContentPack(tutorKey, pinnedRef);
+    const contentPack = await resolvePinnedContentPackWithCms(db, tutorKey, pinnedRef);
     if (!contentPack) {
       return reply.code(409).send({
         error: `the plan's pinned content ${pinnedRef?.packId ?? "?"}@${pinnedRef?.version ?? "?"} is no longer available`,
@@ -879,7 +986,8 @@ export function registerLearningPlanRoutes(app: FastifyInstance, db: any): void 
           .slice(0, 40)
       : [];
     const pinnedPack =
-      resolvePinnedContentPack(plan.tutorKey, plan.provenance.contentPackRefs[0]) ?? undefined;
+      (await resolvePinnedContentPackWithCms(db, plan.tutorKey, plan.provenance.contentPackRefs[0])) ??
+      undefined;
     const priorExposedActivityIds = await loadPriorExposures(db, session.learnerId, plan.tutorKey, sessionId);
 
     let record: TutorOutcomeRecordV1;
