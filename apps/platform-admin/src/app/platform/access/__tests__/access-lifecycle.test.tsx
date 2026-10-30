@@ -435,6 +435,30 @@ describe("operator lifecycle v1 — mutations", () => {
     expect(buttons(rowEl("op-2"))).toHaveLength(0);
   });
 
+  it.each([
+    [401, "SESSION_EXPIRED"],
+    [403, "Forbidden"],
+    [409, "VERSION_CONFLICT"],
+    [409, "IDEMPOTENCY_KEY_REUSED"],
+    [404, "NOT_FOUND"],
+    [422, "VALIDATION"],
+  ])("a %s %s on a resend cannot resolve an earlier uncertain write", async (status, code) => {
+    await mount([v1Row("op-2", "SUPPORT", [grant("suspend", "op-2")])]);
+    on(isLifecycle("op-2"), () => json({ error: "upstream" }, 502));
+    await click("Suspend", rowEl("op-2"));
+    await giveReason("Contract ended");
+    await click("Confirm");
+    const journal = sessionStorage.getItem(PENDING_OPERATION_KEY);
+    on(isReceipt, () => json({ error: "no record", code: "OPERATION_NOT_FOUND" }, 404));
+    await click("Check status");
+    on(isLifecycle("op-2"), () => json({ error: code, code }, status));
+    await click("Send the same request again");
+    expect(sessionStorage.getItem(PENDING_OPERATION_KEY)).toBe(journal);
+    expect(posts()[1].init!.body).toBe(posts()[0].init!.body);
+    expect(header(posts()[1], "idempotency-key")).toBe(header(posts()[0], "idempotency-key"));
+    expect(document.body.textContent).not.toContain("Saved by the identity service.");
+  });
+
   it("a found receipt resolves the unknown operation without any second write and shows delivery failure", async () => {
     await mount([v1Row("inv-1", "SUPPORT", [grant("invite_resend", "inv-1")], {
       accountState: "invited",

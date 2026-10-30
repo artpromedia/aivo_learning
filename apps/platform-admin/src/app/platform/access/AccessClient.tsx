@@ -671,6 +671,12 @@ export function AccessClient({
       return;
     }
     const classified = raw ? classifyLifecycleResult(raw, expectationFor(op)) : { kind: "unknown" as const };
+    if (retryingUncertain && classified.kind !== "receipt") {
+      keepUncertain(t("pending.stillUnknown"));
+      if (classified.kind === "session_expired") changeAuthority("signed_out");
+      else if (classified.kind === "denied" && classified.code === "forbidden") changeAuthority("denied");
+      return;
+    }
     switch (classified.kind) {
       case "receipt":
         finishWithReceipt(op, classified.receipt);
