@@ -108,9 +108,10 @@ def _wire(
     monkeypatch: pytest.MonkeyPatch, *, grounding: dict, content: str
 ) -> tuple[list[tuple], dict[str, Any]]:
     """Fake the grounding client, the LLM call and the receipt attach;
-    returns (attach calls, kwargs captured from generate_completion_self_hosted).
-    The hosted-cascading ``generate_completion`` is wired to fail: neither
-    route may reach it (model policy — AIVO's own models only)."""
+    returns (attach calls, kwargs captured from generate_completion).
+    Both routes enter the owned-first gateway; fallback eligibility (baseline
+    is high-impact and stays owned-only) is decided there and tested in
+    test_anthropic_fallback.py. The direct self-hosted entry is wired to fail."""
     attached: list[tuple] = []
     llm_kwargs: dict[str, Any] = {}
 
@@ -133,12 +134,12 @@ def _wire(
         attached.append((receipt_id, status, district_known, subject_count))
         return True
 
-    async def hosted_cascade(**_kwargs: Any) -> dict:
-        raise AssertionError("baseline/discovery must never call the hosted-cascading gateway")
+    async def direct_self_hosted(**_kwargs: Any) -> dict:
+        raise AssertionError("baseline/discovery must go through the owned-first gateway")
 
     monkeypatch.setattr(generate_mod, "load_curriculum_grounding", fake_grounding)
-    monkeypatch.setattr(generate_mod, "generate_completion_self_hosted", fake_completion)
-    monkeypatch.setattr(generate_mod, "generate_completion", hosted_cascade)
+    monkeypatch.setattr(generate_mod, "generate_completion", fake_completion)
+    monkeypatch.setattr(generate_mod, "generate_completion_self_hosted", direct_self_hosted)
     monkeypatch.setattr(generate_mod, "attach_grounding_status", fake_attach)
     return attached, llm_kwargs
 
@@ -148,7 +149,9 @@ class TestBaselineStatus:
     async def test_grounded_status_is_surfaced_and_recorded(
         self, monkeypatch: pytest.MonkeyPatch
     ) -> None:
-        attached, _ = _wire(monkeypatch, grounding=GROUNDED, content=_baseline_content())
+        attached, llm_kwargs = _wire(
+            monkeypatch, grounding=GROUNDED, content=_baseline_content()
+        )
         res = await generate_mod.generate_baseline(
             generate_mod.BaselineRequest(
                 parent_assessment={"learnerId": "lrn-1", "gradeLevel": "3"},
@@ -157,6 +160,8 @@ class TestBaselineStatus:
         )
         assert res.curriculum_grounding_status == "grounded"
         assert attached == [("receipt-123", "grounded", True, 1)]
+        # High-impact classification keeps the baseline off the hosted fallback.
+        assert llm_kwargs["routing"].signals.task_type == "assessment_generation"
 
     @pytest.mark.asyncio
     async def test_unavailable_grounding_still_generates_but_is_labeled(

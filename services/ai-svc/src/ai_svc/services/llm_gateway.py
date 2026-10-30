@@ -976,8 +976,12 @@ async def generate_completion(
                 attempted=[{"model": preferred_model, "outcome": "refused_hosted_entry"}]
             )
         chain = [preferred_model, *(model_chain or lesson_generation_model_chain())]
-    if chain and any(not is_aivo_model(m) for m in chain):
-        raise SelfHostedUnavailable(attempted=[{"outcome": "refused_hosted_entry"}])
+    hosted_entries = [m for m in chain or [] if not is_aivo_model(m)]
+    if hosted_entries:
+        raise SelfHostedUnavailable(
+            task_type=routing.signals.task_type if routing is not None else None,
+            attempted=[{"model": m, "outcome": "refused_hosted_entry"} for m in hosted_entries],
+        )
     from ..routing.taxonomy import HIGH_IMPACT_TASKS
 
     config = anthropic_fallback_config(COST_PER_1K_TOKENS) if hosted_allowed is not False else None
