@@ -45,6 +45,11 @@ export default async function ImpersonationPage() {
           )
         }
       />
+      <p className="my-4">
+        <Link href="/platform/impersonation/support-view-state" className="font-semibold text-aivo-primary hover:underline">
+          Read-only support-view consent and session evidence
+        </Link>
+      </p>
       <StatStrip
         provenance={src}
         items={[
