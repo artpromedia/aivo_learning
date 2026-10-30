@@ -137,6 +137,12 @@ test("P6: content workflow — tasks, independent review, bound publication, qua
     });
     assert.equal(taskConflict.statusCode, 409, taskConflict.body);
     assert.equal(taskConflict.json().code, "idempotency_conflict");
+    // Review finding 2: the key binds the URL pack target — the SAME body and
+    // key aimed at a different pack can never replay this pack's receipt.
+    const crossTarget = await post(`/api/admin/content-cms/packs/${PACK_ID}-other/tasks`, author, taskKey, taskBody);
+    assert.equal(crossTarget.statusCode, 409, crossTarget.body);
+    assert.equal(crossTarget.json().code, "idempotency_conflict");
+    assert.doesNotMatch(crossTarget.body, new RegExp(taskId), "never another target's receipt");
 
     // Head binding.
     const stale = await post(`/api/admin/content-cms/packs/${PACK_ID}/reviews`, reviewer, key(), {
@@ -239,9 +245,51 @@ test("P6: content workflow — tasks, independent review, bound publication, qua
       headers: { authorization: publisher.bearer },
     });
     assert.equal(computeContentDigest(packRecord.json().pack), contentDigest);
+
+    // ── Review finding 1 (deterministic interleaving): a concurrent import
+    // that lands AFTER the route's precheck but BEFORE the publish
+    // transaction must abort the WHOLE publication — snapshot included. The
+    // REAL in-transaction guard runs inside the REAL store.publish, bound to
+    // the stale (pre-import) expectations, exactly the state the route would
+    // be in when the race hits. ──────────────────────────────────────────────
+    const { StaleHeadError, publicationHeadGuard } = await import("../src/routes/content-workflow.js");
+    const { createPackStore } = await import("../src/lib/pack-store.js");
+    const racePackId = `${PACK_ID}-race`;
+    const imported2 = await post("/api/admin/content-cms/packs", author, null, { pack: makePack(racePackId) });
+    assert.equal(imported2.statusCode, 201, imported2.body);
+    const raceStore = createPackStore(db);
+    const preRace = (await raceStore.get(racePackId))!;
+    const staleExpectations = {
+      packKey: racePackId,
+      version: preRace.version,
+      contentDigest: computeContentDigest(preRace.pack),
+    };
+    // The "concurrent" import: the head moves to 9.9.9 after the precheck.
+    const bumped = makePack(racePackId) as any;
+    bumped.version = "9.9.9";
+    const { review: _r2, ...bumpContent } = bumped;
+    const resealed = sealAuthoredPack(bumpContent, {
+      reviewerId: "curriculum-review@aivolearning.com",
+      reviewerName: "AIVO Curriculum Review Board",
+      reviewedAt: (mathKFall2026 as any).publishedAt,
+      standards: [...(mathKFall2026 as any).review!.standards],
+      releaseNotes: "Race bump.",
+    });
+    const bumpRes = await post("/api/admin/content-cms/packs", author, null, { pack: resealed });
+    assert.equal(bumpRes.statusCode, 201, bumpRes.body);
+    await assert.rejects(
+      raceStore.publish(racePackId, new Date().toISOString(), publicationHeadGuard(staleExpectations)),
+      (err: any) => err instanceof StaleHeadError && err.currentVersion === "9.9.9",
+      "the stale-bound publication must abort with the typed error",
+    );
+    // NOTHING committed: no snapshot of either version, head still a draft.
+    assert.equal(await raceStore.get(`${racePackId}@${staleExpectations.version}`), null, "no stale snapshot");
+    assert.equal(await raceStore.get(`${racePackId}@9.9.9`), null, "no unreviewed snapshot");
+    assert.equal((await raceStore.get(racePackId))!.status, "draft", "the head never published");
   } finally {
-    const { contentPackTasks, contentPackPublications, contentPackReviews, contentPackWithdrawals } = await import("@aivo/db");
-    const { eq } = await import("drizzle-orm");
+    const { contentPacks, contentPackTasks, contentPackPublications, contentPackReviews, contentPackWithdrawals } = await import("@aivo/db");
+    const { eq, like } = await import("drizzle-orm");
+    await db.delete(contentPacks).where(like(contentPacks.packKey, `${PACK_ID}-race%`));
     await db.delete(contentPackWithdrawals).where(eq(contentPackWithdrawals.packKey, PACK_ID));
     await db.delete(contentPackPublications).where(eq(contentPackPublications.packKey, PACK_ID));
     await db.delete(contentPackReviews).where(eq(contentPackReviews.packKey, PACK_ID));

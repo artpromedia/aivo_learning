@@ -46,6 +46,7 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import {
   adminAuditLog,
   appendAudit,
+  contentPacks,
   contentPackPublications,
   contentPackReviews,
   contentPackTasks,
@@ -129,6 +130,40 @@ async function auditWorkflow(
   });
 }
 
+/** Review finding 1: thrown inside the publish transaction when the pack
+ *  head no longer matches the version/digest the route verified — the
+ *  snapshot, publication row, audit and receipt all roll back with it. */
+export class StaleHeadError extends Error {
+  constructor(readonly currentVersion: string | null) {
+    super("the pack changed before the publication committed");
+    this.name = "StaleHeadError";
+  }
+}
+
+/**
+ * The in-transaction head binding (review finding 1): re-reads the pack head
+ * under the SAME transaction `store.publish` runs in and throws when it no
+ * longer matches the verified version/digest — a concurrent import between
+ * the route's precheck and the publish transaction aborts everything.
+ * Exported so the interleaving test can drive the REAL guard.
+ */
+export function publicationHeadGuard(expected: { packKey: string; version: string; contentDigest: string }) {
+  return async (tx: any): Promise<void> => {
+    const [head] = await tx
+      .select({ version: contentPacks.version, pack: contentPacks.pack })
+      .from(contentPacks)
+      .where(eq(contentPacks.packKey, expected.packKey))
+      .limit(1);
+    if (
+      !head ||
+      head.version !== expected.version ||
+      computeContentDigest(head.pack) !== expected.contentDigest
+    ) {
+      throw new StaleHeadError(head?.version ?? null);
+    }
+  };
+}
+
 export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): void {
   const store: PackStore = createPackStore(db ?? undefined);
 
@@ -180,6 +215,35 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
     });
   }
 
+  /** A 23505 on the idempotency store itself (two same-key requests racing). */
+  function isIdemKeyRace(err: any): boolean {
+    let cursor: any = err;
+    for (let depth = 0; cursor && depth < 4; depth += 1) {
+      if (
+        cursor.code === "23505" &&
+        String(cursor.constraint_name ?? cursor.constraint ?? "").includes("idempotency_keys")
+      ) {
+        return true;
+      }
+      cursor = cursor.cause;
+    }
+    return false;
+  }
+
+  /** Deterministic unique-key race recovery: the loser replays the winner's
+   *  stored receipt when the identity matches, or gets the typed conflict —
+   *  never a 500. */
+  async function replayKeyRace(reply: any, actorSub: string, route: string, key: string, digest: string) {
+    const stored = await readStored(actorSub, route, key);
+    if (!stored || stored.body?.__idem?.bodySha256 !== digest) {
+      return reply.code(409).send({
+        error: "this Idempotency-Key was already used with a different request",
+        code: "idempotency_conflict",
+      });
+    }
+    return sendStored(reply, stored);
+  }
+
   /** Shared write preamble. Returns null after replying. */
   async function writeContext(
     req: any,
@@ -204,7 +268,12 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
       return null;
     }
     const body = (req.body ?? {}) as Record<string, unknown>;
-    const digest = canonicalBodyDigest(body);
+    // Review finding 2: the key binds the COMPLETE operation identity —
+    // route namespace, URL pack target and canonical body — so the same
+    // body/key aimed at a different pack can never replay another target's
+    // receipt (and the target is read BEFORE any replay decision).
+    const { id } = req.params as { id: string };
+    const digest = canonicalBodyDigest({ __route: route, __target: id, body });
     const stored = await readStored(actor.sub, route, key);
     if (stored) {
       if (stored.body?.__idem?.bodySha256 !== digest) {
@@ -217,7 +286,6 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
       sendStored(reply, stored);
       return null;
     }
-    const { id } = req.params as { id: string };
     const record = await store.get(id);
     if (!record) {
       reply.code(404).send({ error: "Pack not found" });
@@ -401,7 +469,9 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
           cell = Object.fromEntries(fields.map((f, i) => [f, values[i]!])) as Record<string, string>;
         }
       }
-      const result = await db.transaction(async (tx: any) => {
+      let result: { id: string };
+      try {
+        result = await db.transaction(async (tx: any) => {
         const [task] = await tx
           .insert(contentPackTasks)
           .values({ packKey: ctx.record.id, kind, cell, createdBy: ctx.actor.sub })
@@ -416,7 +486,13 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
           id: task.id,
         });
         return task;
-      });
+        });
+      } catch (err: any) {
+        if (isIdemKeyRace(err)) {
+          return replayKeyRace(reply, ctx.actor.sub, "admin.content.task", ctx.key, ctx.bodyDigest);
+        }
+        throw err;
+      }
       return reply.code(201).send({ id: result.id });
     },
   );
@@ -442,7 +518,9 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
       if (author && author === ctx.actor.sub) {
         return reply.code(403).send({ error: "the author cannot review their own pack", code: "reviewer_is_author" });
       }
-      const result = await db.transaction(async (tx: any) => {
+      let result: { id: string };
+      try {
+        result = await db.transaction(async (tx: any) => {
         const [review] = await tx
           .insert(contentPackReviews)
           .values({
@@ -464,7 +542,13 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
           id: review.id,
         });
         return review;
-      });
+        });
+      } catch (err: any) {
+        if (isIdemKeyRace(err)) {
+          return replayKeyRace(reply, ctx.actor.sub, "admin.content.review", ctx.key, ctx.bodyDigest);
+        }
+        throw err;
+      }
       return reply.code(201).send({ id: result.id });
     },
   );
@@ -505,6 +589,16 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
         // + idempotency receipt commit together or not at all.
         let publicationId = "";
         await store.publish(ctx.record.id, new Date().toISOString(), async (tx: any) => {
+          // Review finding 1 (blocker): the version/digest binding is
+          // re-verified INSIDE this transaction against the head the store
+          // is actually freezing. A concurrent import between the route's
+          // precheck and this transaction aborts EVERYTHING — snapshot,
+          // publication row, audit and receipt — with a typed stale_version.
+          await publicationHeadGuard({
+            packKey: ctx.record.id,
+            version: ctx.record.version,
+            contentDigest: ctx.storedDigest,
+          })(tx);
           const [publication] = await tx
             .insert(contentPackPublications)
             .values({
@@ -535,6 +629,16 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
         });
         return reply.code(201).send({ id: publicationId });
       } catch (err: any) {
+        if (err instanceof StaleHeadError) {
+          return reply.code(409).send({
+            error: "the pack changed before the publication committed",
+            code: "stale_version",
+            currentVersion: err.currentVersion ?? ctx.record.version,
+          });
+        }
+        if (isIdemKeyRace(err)) {
+          return replayKeyRace(reply, ctx.actor.sub, "admin.content.publication", ctx.key, ctx.bodyDigest);
+        }
         if (err?.code === "published_immutable" || err?.code === "published_version_conflict") {
           return reply.code(409).send({ error: err.message, code: "stale_version", currentVersion: ctx.record.version });
         }
@@ -576,7 +680,9 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
       if (!publication) {
         return reply.code(409).send({ error: "this version has no publication to withdraw", code: "review_not_approved" });
       }
-      const result = await db.transaction(async (tx: any) => {
+      let result: { id: string };
+      try {
+        result = await db.transaction(async (tx: any) => {
         // Serving invalidation rides the EXISTING register the tutor catalog
         // consults — one incident, one active content_version quarantine on
         // the exact digest. No erasure or re-qualification is claimed.
@@ -624,7 +730,13 @@ export function registerContentWorkflowRoutes(app: FastifyInstance, db: any): vo
           id: withdrawal.id,
         });
         return withdrawal;
-      });
+        });
+      } catch (err: any) {
+        if (isIdemKeyRace(err)) {
+          return replayKeyRace(reply, ctx.actor.sub, "admin.content.withdrawal", ctx.key, ctx.bodyDigest);
+        }
+        throw err;
+      }
       return reply.code(201).send({ id: result.id });
     },
   );
