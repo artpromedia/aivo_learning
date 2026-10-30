@@ -54,6 +54,39 @@ async function render(fetcher: (q: GridQueryState) => Promise<GridPage<Row>>) {
 }
 
 describe("AdminDataGrid query ⇄ router search params", () => {
+  it("portals row actions outside table overflow and supports keyboard dismissal", async () => {
+    container = document.createElement("div");
+    document.body.appendChild(container);
+    root = createRoot(container);
+    const selected = vi.fn();
+    await act(async () => {
+      root!.render(
+        <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
+          <AdminDataGrid<Row>
+            heading="Operators"
+            columns={[{ key: "id", label: "ID", cell: (row) => row.id }]}
+            rowName={(row) => row.id}
+            fetcher={async () => ({ ...EMPTY_PAGE, rows: [{ id: "last" }], total: 1 })}
+            rowActions={() => [{ label: "Reactivate", onSelect: selected }]}
+          />
+        </NextIntlClientProvider>,
+      );
+    });
+    const trigger = container.querySelector<HTMLButtonElement>("[aria-haspopup=menu]")!;
+    await act(async () => trigger.click());
+    const menu = document.querySelector<HTMLElement>("[role=menu]")!;
+    expect(menu.parentElement).toBe(document.body);
+    expect(menu.closest("table")).toBeNull();
+    expect(menu.classList.contains("fixed")).toBe(true);
+    expect(document.activeElement?.textContent).toBe("Reactivate");
+    await act(async () => menu.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })));
+    expect(document.querySelector("[role=menu]")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    await act(async () => trigger.click());
+    await act(async () => (document.querySelector("[role=menuitem]") as HTMLButtonElement).click());
+    expect(selected).toHaveBeenCalledWith({ id: "last" });
+  });
+
   it("opens on the deep-linked tab even when window.location is not yet updated", async () => {
     window.history.replaceState(null, "", "/platform");
     search = "tab=Failed";

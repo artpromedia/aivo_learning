@@ -1,8 +1,9 @@
 "use client";
 
 import {
-  useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode,
+  useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useTransition, type ReactNode,
 } from "react";
+import { createPortal } from "react-dom";
 import {
   ChevronUp, ChevronDown, ChevronsUpDown, MoreVertical, ChevronLeft, ChevronRight,
   Lock, RotateCw, AlertTriangle, X,
@@ -161,6 +162,7 @@ export function AdminDataGrid<Row extends { id: string }>({
   // ── selection / menus / density ────────────────────────────────────────────
   const [sel, setSel] = useState<Record<string, boolean>>({});
   const [menuFor, setMenuFor] = useState<string | null>(null);
+  const menuAnchor = useRef<HTMLButtonElement | null>(null);
   const [density, setDensity] = useState<GridDensity>(defaultDensity);
   const selIds = useMemo(() => Object.keys(sel), [sel]);
   const liveRef = useRef<HTMLDivElement>(null);
@@ -470,16 +472,17 @@ export function AdminDataGrid<Row extends { id: string }>({
                               aria-label={t("rowActions", { name })}
                               aria-haspopup="menu"
                               aria-expanded={menuFor === row.id}
-                              onClick={() => setMenuFor((m) => (m === row.id ? null : row.id))}
+                              onClick={(event) => {
+                                menuAnchor.current = event.currentTarget;
+                                setMenuFor((m) => (m === row.id ? null : row.id));
+                              }}
                               className="inline-flex h-[26px] w-[26px] items-center justify-center rounded-lg text-slate-400 hover:bg-plane-100 hover:text-slate-600"
                             >
                               <MoreVertical className="h-[17px] w-[17px]" aria-hidden />
                             </button>
                           ) : null}
                           {menuFor === row.id ? (
-                            <>
-                              <div className="fixed inset-0 z-[110]" onClick={() => setMenuFor(null)} />
-                              <div role="menu" aria-label={t("rowActions", { name })} className="absolute end-3 z-[111] mt-1 min-w-[184px] rounded-2xl border border-plane-200 bg-white p-1.5 text-start shadow-xl">
+                            <GridActionMenu anchor={menuAnchor.current} label={t("rowActions", { name })} onClose={() => setMenuFor(null)}>
                                 {actions.map((a) => (
                                   <button
                                     key={a.label}
@@ -493,8 +496,7 @@ export function AdminDataGrid<Row extends { id: string }>({
                                     {a.label}
                                   </button>
                                 ))}
-                              </div>
-                            </>
+                            </GridActionMenu>
                           ) : null}
                         </td>
                       ) : null}
@@ -610,6 +612,60 @@ export function AdminDataGrid<Row extends { id: string }>({
         </div>
       ) : null}
     </div>
+  );
+}
+
+function GridActionMenu({ anchor, label, onClose, children }: {
+  anchor: HTMLButtonElement | null;
+  label: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
+  const menu = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = menu.current;
+    if (!node || !anchor) return;
+    const position = () => {
+      const rect = anchor.getBoundingClientRect();
+      const width = node.offsetWidth;
+      const height = node.offsetHeight;
+      const below = rect.bottom + 4;
+      node.style.left = `${Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8))}px`;
+      node.style.top = `${Math.max(8, below + height <= window.innerHeight - 8 ? below : rect.top - height - 4)}px`;
+      node.style.maxHeight = `${window.innerHeight - 16}px`;
+    };
+    position();
+    node.querySelector<HTMLButtonElement>("[role=menuitem]")?.focus();
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
+    return () => {
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position, true);
+    };
+  }, [anchor]);
+  const close = () => { onClose(); anchor?.focus(); };
+  return createPortal(
+    <>
+      <div className="fixed inset-0 z-[110]" onClick={(event) => { event.stopPropagation(); close(); }} />
+      <div
+        ref={menu}
+        role="menu"
+        aria-label={label}
+        onClick={(event) => event.stopPropagation()}
+        className="fixed z-[111] min-w-[184px] overflow-y-auto rounded-2xl border border-plane-200 bg-white p-1.5 text-start shadow-xl"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") { event.preventDefault(); close(); return; }
+          if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          const items = Array.from(menu.current?.querySelectorAll<HTMLButtonElement>("[role=menuitem]") ?? []);
+          const index = items.indexOf(document.activeElement as HTMLButtonElement);
+          const next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1
+            : (index + (event.key === "ArrowDown" ? 1 : -1) + items.length) % items.length;
+          items[next]?.focus();
+        }}
+      >{children}</div>
+    </>,
+    document.body,
   );
 }
 
