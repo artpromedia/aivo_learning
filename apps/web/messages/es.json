@@ -29898,5 +29898,51 @@
       "reviewLabel": "Necesidades de apoyo",
       "reviewNone": "Ninguna indicada"
     }
+  },
+  "redteamD02": {
+    "capability": {
+      "cadenceTapTiming": "AIVO mide cuándo tocas. No escucha el sonido ni el tono.",
+      "cadenceNoteNames": "Tú eliges los nombres de las notas. AIVO no te oye tocar.",
+      "museTypedOnly": "Los comentarios se basan en lo que escribes sobre tu arte. AIVO no mira imágenes.",
+      "vigorProposed": "Este es un plan para probar. AIVO no puede verte moverte. Puedes hacerlo sentado o con una persona adulta.",
+      "forgeReported": "Escribe qué pasó al probarlo. AIVO no pone a prueba de verdad lo que construyes.",
+      "sparkObsInference": "Lo que viste y lo que crees que significa se mantienen por separado."
+    },
+    "sending": "Enviando…",
+    "unconfirmed": "Lo enviamos, pero aún no recibimos respuesta, así que todavía no cuenta. Tu trabajo se conserva; puedes intentarlo otra vez.",
+    "evidence": {
+      "participation": "Guardado. Esto no se marca como correcto ni incorrecto.",
+      "insufficient_evidence": "Con esto no pudimos saberlo. No cuenta como incorrecto.",
+      "access_barrier": "Algo se interpuso. Esto no cuenta en tu contra.",
+      "supported": "Lo hiciste con ayuda.",
+      "independent": "Lo hiciste por tu cuenta.",
+      "practice": "¡Correcto! Esto era práctica."
+    },
+    "echo": {
+      "typeLabel": "O escribe tu mensaje"
+    },
+    "pixel": {
+      "itRan": "Se ejecutó",
+      "itError": "Se produjo un error",
+      "itStopped": "Se detuvo: tardó demasiado",
+      "outputCutShort": "El resultado se recortó"
+    },
+    "spark": {
+      "whatISaw": "Lo que vi",
+      "inference": "Lo que creo que significa",
+      "lessonData": "Estos datos venían con la lección. No son mediciones tuyas."
+    },
+    "chrono": {
+      "unavailable": "Las fuentes de esta actividad no están disponibles ahora. Puedes volver más tarde o pedir ayuda a una persona adulta.",
+      "excerptUnavailable": "Fragmento no disponible."
+    },
+    "scratchPad": {
+      "notSure": "No sabemos si leímos bien tu trabajo. Leímos: {description}",
+      "unreadable": "Aún no pudimos leerlo. Eso no significa que esté mal.",
+      "yes": "Sí, eso es",
+      "fix": "Déjame corregirlo",
+      "tryAgain": "Intentar otra vez",
+      "sendAsIs": "Enviarlo así"
+    }
   }
 }

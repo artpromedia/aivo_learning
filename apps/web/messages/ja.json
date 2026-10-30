@@ -29898,5 +29898,51 @@
       "reviewLabel": "支援ニーズ",
       "reviewNone": "共有なし"
     }
+  },
+  "redteamD02": {
+    "capability": {
+      "cadenceTapTiming": "AIVOが確認するのはタップのタイミングです。音や音程は聞きません。",
+      "cadenceNoteNames": "音名はあなたが選びます。AIVOは演奏を聞きません。",
+      "museTypedOnly": "感想は、作品について書いた内容に対するものです。AIVOは画像を見ません。",
+      "vigorProposed": "これは試してみるための計画です。AIVOは動きを見ることができません。座ったままでも、大人と一緒でもできます。",
+      "forgeReported": "試したときに起きたことを書きましょう。AIVOが作品を実際に試すことはありません。",
+      "sparkObsInference": "見たことと、それが何を意味すると思うかは分けて記録します。"
+    },
+    "sending": "送信中…",
+    "unconfirmed": "送信しましたが、まだ返事が届いていないため、まだ記録に入りません。作業は残っています。もう一度試せます。",
+    "evidence": {
+      "participation": "保存しました。正解・不正解の判定はありません。",
+      "insufficient_evidence": "これだけでは判断できません。不正解にはなりません。",
+      "access_barrier": "何かが妨げになりました。あなたの責任にはなりません。",
+      "supported": "手助けを受けてできました。",
+      "independent": "自分の力でできました。",
+      "practice": "正解です。これは練習でした。"
+    },
+    "echo": {
+      "typeLabel": "またはメッセージを入力"
+    },
+    "pixel": {
+      "itRan": "実行されました",
+      "itError": "エラーが発生しました",
+      "itStopped": "停止しました：時間がかかりすぎました",
+      "outputCutShort": "表示内容を一部省略しました"
+    },
+    "spark": {
+      "whatISaw": "見えたこと",
+      "inference": "それが何を意味すると思うか",
+      "lessonData": "この情報はレッスンに含まれていました。あなたが測った値ではありません。"
+    },
+    "chrono": {
+      "unavailable": "この課題の資料は現在利用できません。後でもう一度見るか、大人に相談してください。",
+      "excerptUnavailable": "抜粋はありません。"
+    },
+    "scratchPad": {
+      "notSure": "作品を正しく読み取れたか分かりません。読み取った内容：{description}",
+      "unreadable": "まだ読み取れませんでした。間違った答えという意味ではありません。",
+      "yes": "はい、これです",
+      "fix": "直します",
+      "tryAgain": "もう一度試す",
+      "sendAsIs": "このまま送る"
+    }
   }
 }

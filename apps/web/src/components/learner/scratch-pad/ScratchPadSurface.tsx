@@ -24,7 +24,12 @@ import { useTranslations } from "next-intl";
 import { UnavailableCard } from "@aivo/learner-ui";
 import * as api from "@/lib/api";
 import type { RenderableStageBeat, StageSurfaceResponse } from "@/lib/tutor-stage/beatAdapter";
-import type { ScratchPadCanvasSnapshot, ScratchPadTemplate, ScratchPadMode } from "@aivo/scratch-pad";
+import type {
+  RecognitionConfidenceBand,
+  ScratchPadCanvasSnapshot,
+  ScratchPadTemplate,
+  ScratchPadMode,
+} from "@aivo/scratch-pad";
 import { describeSnapshot } from "@aivo/scratch-pad";
 import { ScratchPadCanvas } from "./ScratchPadCanvas";
 
@@ -46,6 +51,22 @@ interface OpenSession {
   template: ScratchPadTemplate;
 }
 
+type RecognitionConfirmationKind = "needs_confirmation" | "unreadable";
+
+const CONFIRMATION_KIND_BY_BAND: Record<
+  Exclude<RecognitionConfidenceBand, "recognized">,
+  RecognitionConfirmationKind
+> = {
+  uncertain: "needs_confirmation",
+  not_recognized: "unreadable",
+  human_review_recommended: "unreadable",
+};
+
+function confirmationKindForBand(band: string | undefined): RecognitionConfirmationKind | null {
+  if (!band || band === "recognized") return null;
+  return CONFIRMATION_KIND_BY_BAND[band as Exclude<RecognitionConfidenceBand, "recognized">] ?? "unreadable";
+}
+
 function modeFromBeat(beat: RenderableStageBeat): { mode: ScratchPadMode; template: ScratchPadTemplate } {
   const payload = (beat.surface.capture ?? {}) as Record<string, unknown>;
   const mode = typeof payload.scratchPadMode === "string" ? payload.scratchPadMode : "math_scratch";
@@ -62,8 +83,17 @@ function modeFromBeat(beat: RenderableStageBeat): { mode: ScratchPadMode; templa
 export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
   const t = useTranslations("learner.scratchPad");
   const tUnavailable = useTranslations("learner.lesson.unavailable");
+  const td02 = useTranslations("redteamD02.scratchPad");
   const [session, setSession] = React.useState<OpenSession | null>(null);
   const [status, setStatus] = React.useState<"opening" | "ready" | "local" | "submitted">("opening");
+  const [retrySnapshot, setRetrySnapshot] = React.useState<ScratchPadCanvasSnapshot | null>(null);
+  const [recognitionConfirmation, setRecognitionConfirmation] = React.useState<{
+    kind: RecognitionConfirmationKind;
+    capture: StageSurfaceResponse;
+    snapshot: ScratchPadCanvasSnapshot;
+    description: string;
+  } | null>(null);
+  const confirmationRef = React.useRef<HTMLDivElement>(null);
   const [localNoticeDismissed, setLocalNoticeDismissed] = React.useState(false);
   const openedFor = React.useRef<string | null>(null);
   /** Real cause of local mode — ops evidence only, never learner-visible. */
@@ -71,42 +101,91 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
 
   const { mode, template } = modeFromBeat(props.beat);
 
-  React.useEffect(() => {
-    if (openedFor.current === props.beat.id) return;
-    openedFor.current = props.beat.id;
-    let cancelled = false;
-    (async () => {
-      const result = await api.createScratchPadSession(props.learnerId, {
-        mode,
-        template,
-        prompt: props.beat.surface.prompt,
-        lessonId: props.lessonSessionId ?? "",
-        lessonSessionId: props.lessonSessionId ?? "",
-        beatId: props.beat.id,
-        surfaceId: props.beat.surface.id,
-        tutorKey: props.tutorKey,
-        subjectId: props.subjectId,
-      });
-      if (cancelled) return;
-      if (result.status === "success" && result.data) {
-        setSession({
+  const createSession = React.useCallback(async () => {
+    const result = await api.createScratchPadSession(props.learnerId, {
+      mode,
+      template,
+      prompt: props.beat.surface.prompt,
+      lessonId: props.lessonSessionId ?? "",
+      lessonSessionId: props.lessonSessionId ?? "",
+      beatId: props.beat.id,
+      surfaceId: props.beat.surface.id,
+      tutorKey: props.tutorKey,
+      subjectId: props.subjectId,
+    });
+    if (result.status === "success" && result.data) {
+      return {
+        session: {
           sessionId: result.data.session.id,
           pageId: result.data.pageId,
           adaptation: result.data.adaptation ?? {},
           mode,
           template: (result.data.session.template as ScratchPadTemplate) ?? template,
-        });
+        } satisfies OpenSession,
+      };
+    }
+    return {
+      errorCode: result.error?.code ?? "scratch_pad_session_open_failed",
+    };
+  }, [
+    mode,
+    props.beat.id,
+    props.beat.surface.id,
+    props.beat.surface.prompt,
+    props.learnerId,
+    props.lessonSessionId,
+    props.subjectId,
+    props.tutorKey,
+    template,
+  ]);
+
+  React.useEffect(() => {
+    if (recognitionConfirmation) confirmationRef.current?.focus();
+  }, [recognitionConfirmation]);
+
+  React.useEffect(() => {
+    if (openedFor.current === props.beat.id) return;
+    openedFor.current = props.beat.id;
+    let cancelled = false;
+    (async () => {
+      const result = await createSession();
+      if (cancelled) return;
+      if ("session" in result && result.session) {
+        setSession(result.session);
         setStatus("ready");
       } else {
         // Local-only degradation: canvas still works; capture summarizes.
-        localCause.current = result.error?.code ?? "scratch_pad_session_open_failed";
+        localCause.current = result.errorCode;
         setStatus("local");
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [props.beat.id, props.beat.surface.id, props.beat.surface.prompt, props.learnerId, props.lessonSessionId, props.subjectId, props.tutorKey, mode, template]);
+  }, [props.beat.id, createSession]);
+
+  const returnToCanvas = React.useCallback(
+    async (snapshot: ScratchPadCanvasSnapshot) => {
+      setRecognitionConfirmation(null);
+      setRetrySnapshot(snapshot);
+      setSession(null);
+      setStatus("opening");
+      try {
+        const result = await createSession();
+        if ("session" in result && result.session) {
+          setSession(result.session);
+          setStatus("ready");
+        } else {
+          localCause.current = "scratch_pad_retry_session_open_failed";
+          setStatus("local");
+        }
+      } catch {
+        localCause.current = "scratch_pad_retry_session_open_failed";
+        setStatus("local");
+      }
+    },
+    [createSession],
+  );
 
   const handleAutosave = React.useCallback(
     async (payload: unknown): Promise<boolean> => {
@@ -134,7 +213,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
         }
       }
       setStatus("submitted");
-      props.onCapture({
+      const capture: StageSurfaceResponse = {
         kind: "scratch_pad",
         sessionId,
         strokeCount: stats.strokeCount,
@@ -143,7 +222,18 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
         description,
         recognitionBand,
         inkStrokes: snapshot.strokes,
-      });
+      };
+      const confirmationKind = confirmationKindForBand(recognitionBand);
+      if (confirmationKind) {
+        setRecognitionConfirmation({
+          kind: confirmationKind,
+          capture,
+          snapshot,
+          description,
+        });
+        return;
+      }
+      props.onCapture(capture);
     },
     [session, props],
   );
@@ -186,17 +276,79 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
           }}
         />
       )}
+      {recognitionConfirmation ? (
+        <div
+          ref={confirmationRef}
+          tabIndex={-1}
+          role="group"
+          data-testid="d02-recognition-confirm"
+          className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        >
+          <p className="text-[13px] font-semibold leading-relaxed text-amber-950">
+            {recognitionConfirmation.kind === "needs_confirmation"
+              ? td02("notSure", { description: recognitionConfirmation.description })
+              : td02("unreadable")}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {recognitionConfirmation.kind === "needs_confirmation" ? (
+              <>
+                <button
+                  type="button"
+                  className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  onClick={() => {
+                    const { capture } = recognitionConfirmation;
+                    setRecognitionConfirmation(null);
+                    props.onCapture(capture);
+                  }}
+                >
+                  {td02("yes")}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  onClick={() => void returnToCanvas(recognitionConfirmation.snapshot)}
+                >
+                  {td02("fix")}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  onClick={() => void returnToCanvas(recognitionConfirmation.snapshot)}
+                >
+                  {td02("tryAgain")}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  onClick={() => {
+                    const { capture } = recognitionConfirmation;
+                    setRecognitionConfirmation(null);
+                    props.onCapture(capture);
+                  }}
+                >
+                  {td02("sendAsIs")}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      ) : null}
       {status === "opening" ? (
         <p className="py-8 text-center text-sm font-semibold text-muted" aria-live="polite">
           {t("opening")}
         </p>
       ) : (
         <ScratchPadCanvas
+          key={session?.sessionId ?? `local-${props.beat.id}`}
           sessionId={session?.sessionId ?? `local-${props.beat.id}`}
           pageId={session?.pageId ?? "local-page"}
           template={session?.template ?? template}
           adaptation={(session?.adaptation ?? {}) as never}
           disabled={props.disabled || status === "submitted"}
+          initialSnapshot={retrySnapshot ?? undefined}
           onAutosave={handleAutosave}
           onSubmit={(snapshot, stats) => void handleSubmit(snapshot, stats)}
         />

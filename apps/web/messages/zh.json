@@ -29898,5 +29898,51 @@
       "reviewLabel": "支持需求",
       "reviewNone": "未提供"
     }
+  },
+  "redteamD02": {
+    "capability": {
+      "cadenceTapTiming": "AIVO 会检查你敲击的时间，不会听声音或音高。",
+      "cadenceNoteNames": "音符名称由你选择。AIVO 听不到你的演奏。",
+      "museTypedOnly": "反馈只针对你写下的艺术想法。AIVO 不会查看图片。",
+      "vigorProposed": "这是一个可以尝试的计划。AIVO 看不到你的动作。你可以坐着做，也可以请一位成年人陪你。",
+      "forgeReported": "写下测试时发生了什么。AIVO 不会实际测试你做的东西。",
+      "sparkObsInference": "你看到的内容和你认为它的含义会分开记录。"
+    },
+    "sending": "正在发送…",
+    "unconfirmed": "我们已发送，但还没有收到回复，因此暂不计入。你的作答已保留，可以再试一次。",
+    "evidence": {
+      "participation": "已保存。这次不判断对错。",
+      "insufficient_evidence": "从这些内容还无法判断，不会算作答错。",
+      "access_barrier": "有事情影响了你，这不会记作你的过错。",
+      "supported": "你在帮助下完成了这件事。",
+      "independent": "你独立完成了这件事。",
+      "practice": "答对了！这是练习。"
+    },
+    "echo": {
+      "typeLabel": "或者输入你的消息"
+    },
+    "pixel": {
+      "itRan": "程序已运行",
+      "itError": "运行时出现错误",
+      "itStopped": "已停止：运行时间太长",
+      "outputCutShort": "显示的内容已截短"
+    },
+    "spark": {
+      "whatISaw": "我看到了什么",
+      "inference": "我认为这意味着什么",
+      "lessonData": "这些资料由课程提供，不是你测量的数据。"
+    },
+    "chrono": {
+      "unavailable": "这项任务的资料暂时无法使用。你可以稍后再来，或请一位成年人帮忙。",
+      "excerptUnavailable": "暂无摘录。"
+    },
+    "scratchPad": {
+      "notSure": "我们不确定是否读对了你的作品。我们读到的是：{description}",
+      "unreadable": "目前还无法读出内容。这不表示答案错误。",
+      "yes": "对，就是这样",
+      "fix": "让我修改",
+      "tryAgain": "再试一次",
+      "sendAsIs": "就这样发送"
+    }
   }
 }

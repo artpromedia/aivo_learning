@@ -78,9 +78,11 @@ export function SageSurface({ step, onRespond }: DomainTaskCtx) {
 /* Echo — AAC / symbol board: pressable symbol chips compose a message. */
 export function EchoCommSurface({ step, onRespond }: DomainTaskCtx) {
   const t = useTranslations("domain");
+  const td02 = useTranslations("redteamD02");
   const p = step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[] };
   const symbols = p.aacBoard ?? p.choices ?? [];
   const [picked, setPicked] = React.useState<string[]>([]);
+  const [typedMessage, setTypedMessage] = React.useState("");
   return (
     <div data-testid="echo-comm" className={card}>
       {p.prompt && <p className="text-[14px] font-extrabold text-slate-800">{p.prompt}</p>}
@@ -98,8 +100,25 @@ export function EchoCommSurface({ step, onRespond }: DomainTaskCtx) {
         ))}
       </div>
       <p aria-live="polite" className="mt-2 min-h-5 text-[13px] font-bold text-slate-600">{picked.join(" ")}</p>
+      <label className="mt-2 block">
+        <span className="text-[12px] font-bold text-slate-600">{td02("echo.typeLabel")}</span>
+        <input
+          type="text"
+          data-testid="echo-typed-message"
+          value={typedMessage}
+          onChange={(event) => setTypedMessage(event.target.value)}
+          className={`${input} mt-1`}
+        />
+      </label>
       {!step.domainTask!.scored && <UnscoredNote />}
-      <button type="button" className={btn} disabled={picked.length === 0} onClick={() => onRespond({ message: picked.join(" ") })}>{t("send")}</button>
+      <button
+        type="button"
+        className={btn}
+        disabled={picked.length === 0 && !typedMessage.trim()}
+        onClick={() => onRespond({ message: typedMessage.trim() ? typedMessage : picked.join(" ") })}
+      >
+        {t("send")}
+      </button>
     </div>
   );
 }
@@ -108,11 +127,19 @@ export function EchoCommSurface({ step, onRespond }: DomainTaskCtx) {
    no execution backend is reachable the honest "Run isn't available" note. */
 export function PixelCodeSurface({ step, onRespond }: DomainTaskCtx) {
   const t = useTranslations("domain");
+  const td02 = useTranslations("redteamD02");
   const p = step.domainTask!.payload as {
     program?: string; goal?: string;
     execution?: { status?: "ok" | "error" | "timeout"; stdout?: string; error?: string };
   };
   const [code, setCode] = React.useState(p.program ?? "");
+  const output = p.execution?.stdout || p.execution?.error || "";
+  const truncated = output.length > 4000;
+  const runState =
+    p.execution?.status === "ok" ? "pixel.itRan"
+      : p.execution?.status === "error" ? "pixel.itError"
+        : p.execution?.status === "timeout" ? "pixel.itStopped"
+          : null;
   return (
     <div data-testid="pixel-code" className={card}>
       {p.goal && <p className="text-[14px] font-extrabold text-slate-800">{p.goal}</p>}
@@ -121,9 +148,21 @@ export function PixelCodeSurface({ step, onRespond }: DomainTaskCtx) {
         <textarea data-testid="pixel-editor" value={code} onChange={(e) => setCode(e.target.value)} spellCheck={false} className={`${input} min-h-28 font-mono text-[13px]`} />
       </label>
       {p.execution ? (
-        <output data-testid="pixel-run-result" className={`mt-2 block rounded-lg px-3 py-2 font-mono text-[12px] ${p.execution.status === "error" ? "bg-rose-50 text-rose-800" : p.execution.status === "timeout" ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>
-          {p.execution.stdout || p.execution.error || ""}
-        </output>
+        <>
+          {runState ? (
+            <p role="status" data-testid="pixel-run-state" className="mt-2 text-[12px] font-bold text-slate-700">
+              {td02(runState)}
+            </p>
+          ) : null}
+          <output data-testid="pixel-run-result" className={`mt-1 block rounded-lg px-3 py-2 font-mono text-[12px] ${p.execution.status === "error" ? "bg-rose-50 text-rose-800" : p.execution.status === "timeout" ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>
+            {output.slice(0, 4000)}
+          </output>
+          {truncated ? (
+            <p role="note" data-testid="pixel-output-truncated" className="mt-1 text-[12px] font-bold text-slate-600">
+              {td02("pixel.outputCutShort")}
+            </p>
+          ) : null}
+        </>
       ) : (
         <p data-testid="pixel-run-unavailable" className="mt-2 text-[12px] font-bold text-slate-500">{t("pixel.runUnavailable")}</p>
       )}
@@ -160,6 +199,7 @@ export function MuseProcessSurface({ step, onRespond }: DomainTaskCtx) {
 /* Spark — predict → observe (table rows) → explain. */
 export function SparkPoeSurface({ step, onRespond }: DomainTaskCtx) {
   const t = useTranslations("domain");
+  const td02 = useTranslations("redteamD02");
   const p = step.domainTask!.payload as { prediction?: string; observationRows?: Record<string, unknown>[]; explanation?: string };
   const rows = p.observationRows ?? [];
   const [prediction, setPrediction] = React.useState(p.prediction ?? "");
@@ -177,9 +217,10 @@ export function SparkPoeSurface({ step, onRespond }: DomainTaskCtx) {
         </li>
         {rows.length > 0 && (
           <li>
-            <span className="text-[12px] font-bold text-slate-600">{t("spark.observe")}</span>
+            <span className="text-[12px] font-bold text-slate-600">{td02("spark.whatISaw")}</span>
             <table className="mt-1 w-full border-collapse">
-              <thead><tr>{headers.map((h) => <th key={h} className="border border-slate-200 px-2 py-1 text-left text-[12px] font-bold text-slate-600">{h}</th>)}<th className="border border-slate-200 px-2 py-1 text-left text-[12px] font-bold text-slate-600">{t("spark.noted")}</th></tr></thead>
+              <caption className="caption-top py-1 text-left text-[12px] font-semibold text-slate-500">{td02("spark.lessonData")}</caption>
+              <thead><tr>{headers.map((h) => <th key={h} className="border border-slate-200 px-2 py-1 text-left text-[12px] font-bold text-slate-600">{h}</th>)}<th className="border border-slate-200 px-2 py-1 text-left text-[12px] font-bold text-slate-600">{td02("spark.whatISaw")}</th></tr></thead>
               <tbody>
                 {rows.map((r, i) => (
                   <tr key={i}>
@@ -195,7 +236,7 @@ export function SparkPoeSurface({ step, onRespond }: DomainTaskCtx) {
         )}
         <li>
           <label className="block">
-            <span className="text-[12px] font-bold text-slate-600">{t("spark.explain")}</span>
+            <span className="text-[12px] font-bold text-slate-600">{td02("spark.inference")}</span>
             <textarea data-testid="spark-explanation" value={explanation} onChange={(e) => setExplanation(e.target.value)} className={`${input} mt-1 min-h-16`} />
           </label>
         </li>
@@ -236,15 +277,30 @@ export function ChronoSequenceSurface({ step, onRespond }: DomainTaskCtx) {
 /* Chrono source — compare two sources side by side. */
 export function ChronoSourceSurface({ step, onRespond }: DomainTaskCtx) {
   const t = useTranslations("domain");
-  const { sources } = step.domainTask!.payload as { sources: { id: string; title: string; snippet?: string }[] };
+  const td02 = useTranslations("redteamD02");
+  const { sources = [] } = step.domainTask!.payload as { sources?: { id: string; title: string; snippet?: string }[] };
   const [note, setNote] = React.useState("");
+  if (sources.length === 0) {
+    return (
+      <div data-testid="chrono-src" className={card}>
+        <p role="status" data-testid="chrono-src-unavailable" className="text-[13px] font-semibold text-slate-700">
+          {td02("chrono.unavailable")}
+        </p>
+        <button type="button" className={btn} disabled>{t("check")}</button>
+      </div>
+    );
+  }
   return (
     <div data-testid="chrono-src" className={card}>
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {sources.map((src) => (
           <article key={src.id} data-testid={`chrono-src-${src.id}`} className="rounded-lg bg-white p-3 shadow-sm">
             <h4 className="text-[13px] font-extrabold text-slate-800">{src.title}</h4>
-            {src.snippet && <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">{src.snippet}</p>}
+            {src.snippet ? (
+              <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">{src.snippet}</p>
+            ) : (
+              <p className="mt-1 text-[12px] font-semibold text-slate-500">{td02("chrono.excerptUnavailable")}</p>
+            )}
           </article>
         ))}
       </div>

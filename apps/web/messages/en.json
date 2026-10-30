@@ -29896,5 +29896,51 @@
       "reviewLabel": "Support needs",
       "reviewNone": "None shared"
     }
+  },
+  "redteamD02": {
+    "capability": {
+      "cadenceTapTiming": "AIVO checks when you tap. It doesn't listen to sound or pitch.",
+      "cadenceNoteNames": "You choose note names. AIVO doesn't hear you play.",
+      "museTypedOnly": "Feedback is about what you write about your art. AIVO doesn't look at pictures.",
+      "vigorProposed": "This is a plan to try. AIVO can't see you move. You can do it sitting down or with a grown-up.",
+      "forgeReported": "Write what happened when you tested it. AIVO doesn't run real tests on what you build.",
+      "sparkObsInference": "What you saw and what you think it means are kept separate."
+    },
+    "sending": "Sending…",
+    "unconfirmed": "We sent this but haven't heard back yet, so it isn't counted yet. Your work is kept — you can try again.",
+    "evidence": {
+      "participation": "Saved. This one isn't marked right or wrong.",
+      "insufficient_evidence": "We couldn't tell from this. It isn't counted as wrong.",
+      "access_barrier": "Something got in the way. This doesn't count against you.",
+      "supported": "You did this with help.",
+      "independent": "You did this on your own.",
+      "practice": "Right! This was practice."
+    },
+    "echo": {
+      "typeLabel": "Or type your message"
+    },
+    "pixel": {
+      "itRan": "It ran",
+      "itError": "It hit an error",
+      "itStopped": "It stopped: it took too long",
+      "outputCutShort": "Output was cut short"
+    },
+    "spark": {
+      "whatISaw": "What I saw",
+      "inference": "What I think it means",
+      "lessonData": "These details came with the lesson. They aren't measurements you made."
+    },
+    "chrono": {
+      "unavailable": "The sources for this task aren't available right now. You can come back later or ask a grown-up.",
+      "excerptUnavailable": "Excerpt not available"
+    },
+    "scratchPad": {
+      "notSure": "We're not sure we read your work right. We read: {description}",
+      "unreadable": "We couldn't read this yet. That isn't a wrong answer.",
+      "yes": "Yes, that's it",
+      "fix": "Let me fix it",
+      "tryAgain": "Try again",
+      "sendAsIs": "Send it as it is"
+    }
   }
 }

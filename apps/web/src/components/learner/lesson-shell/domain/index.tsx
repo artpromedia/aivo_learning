@@ -17,6 +17,7 @@ import type { TaskBinding, TaskSupportResumeState } from "@aivo/lesson-shell";
 import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
 import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./comprehension";
+import { DomainCapabilityNote, DomainEvidenceLine, useDomainSubmit } from "./honesty";
 
 /** task-support@v1 wiring from the session (absent → supports/drafts not offered, answers unbound). */
 export interface TaskSupportCtx {
@@ -231,5 +232,41 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
 export function DomainTaskPanel(props: DomainTaskCtx) {
   if (!props.step.domainTask) return null;
   const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
-  return Surface ? <Surface {...props} /> : <GenericDomainTask {...props} />;
+  const Renderer = Surface ?? GenericDomainTask;
+  if (
+    props.step.domainTask.schema === TS_SCHEMAS.wordProblem ||
+    props.step.domainTask.schema === TS_SCHEMAS.sentence ||
+    props.step.domainTask.schema === TS_SCHEMAS.tense
+  ) {
+    return <Renderer {...props} />;
+  }
+  return <DomainSubmitPanel {...props} Renderer={Renderer} />;
+}
+
+function DomainSubmitPanel({
+  Renderer,
+  ...props
+}: DomainTaskCtx & { Renderer: React.ComponentType<DomainTaskCtx> }) {
+  const t = useTranslations("redteamD02");
+  const submission = useDomainSubmit(props.onRespond);
+  const schema = props.step.domainTask!.schema;
+  return (
+    <div data-testid="domain-submit-surface">
+      <fieldset disabled={submission.pending} className="m-0 min-w-0 border-0 p-0">
+        <Renderer {...props} onRespond={submission.submit} />
+      </fieldset>
+      <DomainCapabilityNote schema={schema} />
+      {submission.pending ? (
+        <p role="status" aria-live="polite" data-testid="d02-submit-pending" className="mt-2 text-[13px] font-bold text-slate-600">
+          {t("sending")}
+        </p>
+      ) : null}
+      {submission.unconfirmed ? (
+        <p role="status" data-testid="d02-submit-unconfirmed" className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-semibold text-amber-900">
+          {t("unconfirmed")}
+        </p>
+      ) : null}
+      <DomainEvidenceLine response={submission.response} />
+    </div>
+  );
 }

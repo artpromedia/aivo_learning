@@ -29898,5 +29898,51 @@
       "reviewLabel": "Besoins de soutien",
       "reviewNone": "Aucun indiqué"
     }
+  },
+  "redteamD02": {
+    "capability": {
+      "cadenceTapTiming": "AIVO vérifie le moment de vos frappes. Il n'écoute ni les sons ni les hauteurs.",
+      "cadenceNoteNames": "Vous choisissez les noms des notes. AIVO ne vous entend pas jouer.",
+      "museTypedOnly": "Les retours portent sur ce que vous écrivez au sujet de votre art. AIVO ne regarde pas les images.",
+      "vigorProposed": "Voici une idée à essayer. AIVO ne peut pas vous voir bouger. Vous pouvez le faire assis ou avec un adulte.",
+      "forgeReported": "Écrivez ce qui s'est passé pendant votre essai. AIVO ne teste pas réellement ce que vous construisez.",
+      "sparkObsInference": "Ce que vous avez vu et ce que vous pensez que cela signifie restent séparés."
+    },
+    "sending": "Envoi…",
+    "unconfirmed": "Nous l’avons envoyé, mais nous n’avons pas encore reçu de réponse : ce n’est pas encore compté. Ton travail est conservé ; tu peux réessayer.",
+    "evidence": {
+      "participation": "Enregistré. Cette réponse n'est jugée ni juste ni fausse.",
+      "insufficient_evidence": "Nous n'avons pas pu le déterminer ainsi. Ce n'est pas compté comme faux.",
+      "access_barrier": "Quelque chose vous a gêné. Cela ne vous pénalise pas.",
+      "supported": "Vous l'avez fait avec de l'aide.",
+      "independent": "Vous l'avez fait par vous-même.",
+      "practice": "Juste ! C'était un exercice."
+    },
+    "echo": {
+      "typeLabel": "Ou saisissez votre message"
+    },
+    "pixel": {
+      "itRan": "Le programme a tourné",
+      "itError": "Une erreur s'est produite",
+      "itStopped": "Arrêté : cela a pris trop de temps",
+      "outputCutShort": "Le résultat a été raccourci"
+    },
+    "spark": {
+      "whatISaw": "Ce que j'ai vu",
+      "inference": "Ce que je pense que cela signifie",
+      "lessonData": "Ces informations accompagnaient la leçon. Ce ne sont pas vos mesures."
+    },
+    "chrono": {
+      "unavailable": "Les sources de cette activité ne sont pas disponibles pour le moment. Revenez plus tard ou demandez à un adulte.",
+      "excerptUnavailable": "Extrait indisponible."
+    },
+    "scratchPad": {
+      "notSure": "Nous ne sommes pas sûrs d'avoir bien lu votre travail. Nous avons lu : {description}",
+      "unreadable": "Nous n'avons pas encore pu le lire. Cela ne signifie pas que la réponse est fausse.",
+      "yes": "Oui, c'est bien ça",
+      "fix": "Je vais corriger",
+      "tryAgain": "Réessayer",
+      "sendAsIs": "Envoyer tel quel"
+    }
   }
 }

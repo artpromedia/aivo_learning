@@ -18,7 +18,7 @@ function UnscoredNote({ t }: { t: T }) {
   return <Text testID="domain-unscored" accessibilityRole="text" style={s.note}>{t("domain.unscoredNote")}</Text>;
 }
 
-export function RatioTableSurface({ step, onRespond, t }: Props) {
+export function RatioTableSurface({ step, onRespond, submissionPending, t }: Props) {
   const p = step.domainTask!.payload as { rows: { cells: (string | number | null)[] }[]; prompt?: string };
   const [cells, setCells] = React.useState<Record<string, string>>({});
   return (
@@ -41,14 +41,14 @@ export function RatioTableSurface({ step, onRespond, t }: Props) {
           ))}
         </View>
       ))}
-      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ cells })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ cells })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function SageSurface({ step, onRespond, t }: Props) {
+export function SageSurface({ step, onRespond, submissionPending, t }: Props) {
   const dt = step.domainTask!;
   const p = dt.payload as Record<string, unknown>;
   const key = dt.schema === "SAGE-DEC@v1" ? "decoding" : dt.schema === "SAGE-FLU@v1" ? "fluency" : dt.schema === "SAGE-COMP@v1" ? "comprehension" : "writing";
@@ -81,17 +81,19 @@ export function SageSurface({ step, onRespond, t }: Props) {
         <TextInput value={text} onChangeText={setText} accessibilityLabel={t("domain.sage.answerAria")} style={[s.input, s.ta]} multiline />
       )}
       {!dt.scored && <UnscoredNote t={t} />}
-      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ construct: dt.construct, answers: { ...picked, text } })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ construct: dt.construct, answers: { ...picked, text } })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function EchoCommSurface({ step, onRespond, t }: Props) {
+export function EchoCommSurface({ step, onRespond, submissionPending, t }: Props) {
   const p = step.domainTask!.payload as { prompt?: string; choices?: string[]; aacBoard?: string[] };
   const symbols = p.aacBoard ?? p.choices ?? [];
   const [picked, setPicked] = React.useState<string[]>([]);
+  const [typedMessage, setTypedMessage] = React.useState("");
+  const submitDisabled = Boolean(submissionPending || (picked.length === 0 && !typedMessage.trim()));
   return (
     <View testID="echo-comm" style={s.card}>
       {p.prompt && <Text style={s.prompt}>{p.prompt}</Text>}
@@ -109,37 +111,59 @@ export function EchoCommSurface({ step, onRespond, t }: Props) {
         ))}
       </View>
       <Text accessibilityLiveRegion="polite" style={s.note}>{picked.join(" ")}</Text>
+      <Text style={s.label}>{t("redteamD02.echo.typeLabel")}</Text>
+      <TextInput
+        testID="echo-typed-message"
+        value={typedMessage}
+        onChangeText={setTypedMessage}
+        accessibilityLabel={t("redteamD02.echo.typeLabel")}
+        style={s.input}
+      />
       {!step.domainTask!.scored && <UnscoredNote t={t} />}
-      <Pressable accessibilityRole="button" disabled={picked.length === 0} onPress={() => onRespond({ message: picked.join(" ") })} style={[s.btn, picked.length === 0 && s.dim]}>
+      <Pressable testID="d02-submit-button" accessibilityRole="button" accessibilityState={{ disabled: submitDisabled }} disabled={submitDisabled} onPress={() => onRespond({ message: typedMessage.trim() ? typedMessage : picked.join(" ") })} style={[s.btn, submitDisabled && s.dim]}>
         <Text style={s.btnTxt}>{t("domain.send")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function PixelCodeSurface({ step, onRespond, t }: Props) {
+export function PixelCodeSurface({ step, onRespond, submissionPending, t }: Props) {
   const p = step.domainTask!.payload as { program?: string; goal?: string; execution?: { status?: string; stdout?: string; error?: string } };
   const [code, setCode] = React.useState(p.program ?? "");
+  const output = p.execution?.stdout || p.execution?.error || "";
+  const runLabel = p.execution?.status === "ok"
+    ? t("redteamD02.pixel.itRan")
+    : p.execution?.status === "error"
+      ? t("redteamD02.pixel.itError")
+      : p.execution?.status === "timeout"
+        ? t("redteamD02.pixel.itStopped")
+        : null;
   return (
     <View testID="pixel-code" style={s.card}>
       {p.goal && <Text style={s.prompt}>{p.goal}</Text>}
       <TextInput testID="pixel-editor" value={code} onChangeText={setCode} accessibilityLabel={t("domain.pixel.codeAria")} multiline style={[s.input, s.ta, s.mono]} />
       {p.execution ? (
-        <View testID="pixel-run-result" style={[s.out, p.execution.status === "error" && s.outErr]}>
-          <Text style={s.mono}>{p.execution.stdout || p.execution.error || ""}</Text>
+        <View>
+          {runLabel ? <Text testID="pixel-run-state" accessibilityLiveRegion="polite" style={s.note}>{runLabel}</Text> : null}
+          <View testID="pixel-run-result" style={[s.out, p.execution.status === "error" && s.outErr]}>
+            <Text style={s.mono}>{output.slice(0, 4000)}</Text>
+          </View>
+          {output.length > 4000 ? (
+            <Text testID="pixel-output-truncated" style={s.note}>{t("redteamD02.pixel.outputCutShort")}</Text>
+          ) : null}
         </View>
       ) : (
         <Text testID="pixel-run-unavailable" style={s.note}>{t("domain.pixel.runUnavailable")}</Text>
       )}
       {!step.domainTask!.scored && <UnscoredNote t={t} />}
-      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ program: code })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ program: code })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function MuseProcessSurface({ step, onRespond, t }: Props) {
+export function MuseProcessSurface({ step, onRespond, submissionPending, t }: Props) {
   const p = step.domainTask!.payload as { medium?: string; prompt: string; unscoredReflection?: boolean };
   const [work, setWork] = React.useState("");
   const [reflection, setReflection] = React.useState("");
@@ -152,14 +176,14 @@ export function MuseProcessSurface({ step, onRespond, t }: Props) {
       <Text style={s.label}>{t("domain.muse.reflectLabel")}</Text>
       <TextInput testID="muse-reflection" value={reflection} onChangeText={setReflection} multiline style={[s.input, s.ta]} />
       <UnscoredNote t={t} />
-      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ work, reflection })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ work, reflection })}>
         <Text style={s.btnTxt}>{t("domain.share")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function SparkPoeSurface({ step, onRespond, t }: Props) {
+export function SparkPoeSurface({ step, onRespond, submissionPending, t }: Props) {
   const p = step.domainTask!.payload as { prediction?: string; observationRows?: Record<string, unknown>[]; explanation?: string };
   const rows = p.observationRows ?? [];
   const [prediction, setPrediction] = React.useState(p.prediction ?? "");
@@ -169,24 +193,25 @@ export function SparkPoeSurface({ step, onRespond, t }: Props) {
     <View testID="spark-poe" style={s.card}>
       <Text style={s.label}>{t("domain.spark.predict")}</Text>
       <TextInput testID="spark-prediction" value={prediction} onChangeText={setPrediction} style={s.input} />
-      {rows.length > 0 && <Text style={s.label}>{t("domain.spark.observe")}</Text>}
+      {rows.length > 0 && <Text style={s.label}>{t("redteamD02.spark.whatISaw")}</Text>}
+      {rows.length > 0 && <Text style={s.note}>{t("redteamD02.spark.lessonData")}</Text>}
       {rows.map((r, i) => (
         <View key={i} style={s.obsRow}>
           <Text style={s.obsTxt}>{Object.values(r).map(String).join(" · ")}</Text>
           <TextInput value={obs[i] ?? ""} onChangeText={(v) => setObs((x) => ({ ...x, [i]: v }))} accessibilityLabel={t("domain.spark.obsAria", { row: i + 1 })} style={s.input} />
         </View>
       ))}
-      <Text style={s.label}>{t("domain.spark.explain")}</Text>
+      <Text style={s.label}>{t("redteamD02.spark.inference")}</Text>
       <TextInput testID="spark-explanation" value={explanation} onChangeText={setExplanation} multiline style={[s.input, s.ta]} />
       {!step.domainTask!.scored && <UnscoredNote t={t} />}
-      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ prediction, observations: obs, explanation })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ prediction, observations: obs, explanation })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function ChronoSequenceSurface({ step, onRespond, t }: Props) {
+export function ChronoSequenceSurface({ step, onRespond, submissionPending, t }: Props) {
   const [order, setOrder] = React.useState<string[]>([...(step.domainTask!.payload as { events: string[] }).events]);
   const move = (i: number, d: -1 | 1) => {
     const j = i + d;
@@ -208,35 +233,51 @@ export function ChronoSequenceSurface({ step, onRespond, t }: Props) {
           </Pressable>
         </View>
       ))}
-      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ order })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ order })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function ChronoSourceSurface({ step, onRespond, t }: Props) {
-  const { sources } = step.domainTask!.payload as { sources: { id: string; title: string; snippet?: string }[] };
+export function ChronoSourceSurface({ step, onRespond, submissionPending, t }: Props) {
+  const { sources = [] } = step.domainTask!.payload as { sources?: { id: string; title: string; snippet?: string }[] };
   const [note, setNote] = React.useState("");
+  if (sources.length === 0) {
+    return (
+      <View testID="chrono-src" style={s.card}>
+        <Text testID="chrono-src-unavailable" accessibilityLiveRegion="polite" style={s.note}>
+          {t("redteamD02.chrono.unavailable")}
+        </Text>
+        <Pressable accessibilityRole="button" disabled style={[s.btn, s.dim]}>
+          <Text style={s.btnTxt}>{t("domain.check")}</Text>
+        </Pressable>
+      </View>
+    );
+  }
   return (
     <View testID="chrono-src" style={s.card}>
       {sources.map((src) => (
         <View key={src.id} testID={`chrono-src-${src.id}`} style={s.src}>
           <Text style={s.srcTitle}>{src.title}</Text>
-          {src.snippet && <Text style={s.srcSnip}>{src.snippet}</Text>}
+          {src.snippet ? (
+            <Text style={s.srcSnip}>{src.snippet}</Text>
+          ) : (
+            <Text style={s.note}>{t("redteamD02.chrono.excerptUnavailable")}</Text>
+          )}
         </View>
       ))}
       <Text style={s.label}>{t("domain.chrono.compareLabel")}</Text>
       <TextInput testID="chrono-src-note" value={note} onChangeText={setNote} multiline style={[s.input, s.ta]} />
       {!step.domainTask!.scored && <UnscoredNote t={t} />}
-      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ comparison: note, sourceIds: sources.map((x) => x.id) })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ comparison: note, sourceIds: sources.map((x) => x.id) })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function AtlasMapSurface({ step, onRespond, t }: Props) {
+export function AtlasMapSurface({ step, onRespond, submissionPending, t }: Props) {
   const p = step.domainTask!.payload as { routeNodes?: { id: string; label: string }[]; textSteps?: string[] };
   const nodes = p.routeNodes ?? [];
   const [order, setOrder] = React.useState<string[]>(nodes.map((n) => n.id));
@@ -266,14 +307,14 @@ export function AtlasMapSurface({ step, onRespond, t }: Props) {
           {p.textSteps.map((x, i) => <Text key={x} style={s.seqTxt}>{i + 1}. {x}</Text>)}
         </View>
       )}
-      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ route: order })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ route: order })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function CadenceBeatSurface({ step, onRespond, t }: Props) {
+export function CadenceBeatSurface({ step, onRespond, submissionPending, t }: Props) {
   const { beats, bpm } = step.domainTask!.payload as { beats: number; bpm?: number };
   const [taps, setTaps] = React.useState<number[]>([]);
   return (
@@ -290,14 +331,14 @@ export function CadenceBeatSurface({ step, onRespond, t }: Props) {
         <Text style={s.tapTxt}>{t("domain.cadence.tap")}</Text>
       </Pressable>
       <Text accessibilityLiveRegion="polite" style={s.note}>{t("domain.cadence.tapCount", { done: taps.length, total: beats })}</Text>
-      <Pressable accessibilityRole="button" disabled={taps.length < beats} onPress={() => onRespond({ tapOffsetsMs: taps.map((t0, i) => (i === 0 ? 0 : t0 - taps[0])) })} style={[s.btn, taps.length < beats && s.dim]}>
+      <Pressable accessibilityRole="button" disabled={submissionPending || taps.length < beats} onPress={() => onRespond({ tapOffsetsMs: taps.map((t0, i) => (i === 0 ? 0 : t0 - taps[0])) })} style={[s.btn, (submissionPending || taps.length < beats) && s.dim]}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function CadenceNoteSurface({ step, onRespond, t }: Props) {
+export function CadenceNoteSurface({ step, onRespond, submissionPending, t }: Props) {
   const { notes } = step.domainTask!.payload as { notes: string[] };
   const [picked, setPicked] = React.useState<string[]>([]);
   return (
@@ -316,14 +357,14 @@ export function CadenceNoteSurface({ step, onRespond, t }: Props) {
           </Pressable>
         ))}
       </View>
-      <Pressable accessibilityRole="button" disabled={picked.length === 0} onPress={() => onRespond({ notes: picked })} style={[s.btn, picked.length === 0 && s.dim]}>
+      <Pressable accessibilityRole="button" disabled={submissionPending || picked.length === 0} onPress={() => onRespond({ notes: picked })} style={[s.btn, (submissionPending || picked.length === 0) && s.dim]}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function VigorHealthSurface({ step, onRespond, t }: Props) {
+export function VigorHealthSurface({ step, onRespond, submissionPending, t }: Props) {
   const p = step.domainTask!.payload as { topic?: string; choices?: string[]; unscoredParticipation?: boolean };
   const [choice, setChoice] = React.useState<string | null>(null);
   const [note, setNote] = React.useState("");
@@ -338,14 +379,14 @@ export function VigorHealthSurface({ step, onRespond, t }: Props) {
       <Text style={s.label}>{t("domain.vigor.noteLabel")}</Text>
       <TextInput value={note} onChangeText={setNote} multiline style={[s.input, s.ta]} />
       <UnscoredNote t={t} />
-      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ choice, note, participation: true })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ choice, note, participation: true })}>
         <Text style={s.btnTxt}>{t("domain.share")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function ForgeSurface({ step, onRespond, t }: Props) {
+export function ForgeSurface({ step, onRespond, submissionPending, t }: Props) {
   const p = step.domainTask!.payload as { sections?: string[]; steps?: string[] };
   const items = p.sections ?? p.steps ?? [];
   const isOutline = step.domainTask!.schema === "FRG-OUT@v1";
@@ -366,14 +407,14 @@ export function ForgeSurface({ step, onRespond, t }: Props) {
       <Text style={s.label}>{t("domain.forge.reviseLabel")}</Text>
       <TextInput testID="forge-revise" value={revise} onChangeText={setRevise} multiline style={[s.input, s.ta]} />
       {!step.domainTask!.scored && <UnscoredNote t={t} />}
-      <Pressable accessibilityRole="button" style={s.btn} onPress={() => onRespond({ build, testNote, revise })}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} style={s.btn} onPress={() => onRespond({ build, testNote, revise })}>
         <Text style={s.btnTxt}>{t("domain.check")}</Text>
       </Pressable>
     </View>
   );
 }
 
-export function CompassSeqSurface({ step, onRespond, t }: Props) {
+export function CompassSeqSurface({ step, onRespond, submissionPending, t }: Props) {
   const { steps } = step.domainTask!.payload as { steps: string[] };
   const [placed, setPlaced] = React.useState<string[]>([]);
   const remaining = steps.filter((x) => !placed.includes(x));
@@ -394,7 +435,7 @@ export function CompassSeqSurface({ step, onRespond, t }: Props) {
         <Pressable testID="compass-undo" accessibilityRole="button" disabled={placed.length === 0} onPress={() => setPlaced((y) => y.slice(0, -1))} style={[s.btnSm, placed.length === 0 && s.dim]}>
           <Text style={s.btnSmTxt}>{t("domain.undo")}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" disabled={remaining.length > 0} onPress={() => onRespond({ order: placed })} style={[s.btn, remaining.length > 0 && s.dim]}>
+        <Pressable accessibilityRole="button" disabled={submissionPending || remaining.length > 0} onPress={() => onRespond({ order: placed })} style={[s.btn, (submissionPending || remaining.length > 0) && s.dim]}>
           <Text style={s.btnTxt}>{t("domain.check")}</Text>
         </Pressable>
       </View>
@@ -402,7 +443,7 @@ export function CompassSeqSurface({ step, onRespond, t }: Props) {
   );
 }
 
-export function HarmonyFeelingsSurface({ step, onRespond, t }: Props) {
+export function HarmonyFeelingsSurface({ step, onRespond, submissionPending, t }: Props) {
   const { items } = step.domainTask!.payload as { items: { id: string; label: string }[]; multiAnswer: true; shareSkippable: true };
   const [picked, setPicked] = React.useState<string[]>([]);
   return (
@@ -424,10 +465,10 @@ export function HarmonyFeelingsSurface({ step, onRespond, t }: Props) {
       <Text style={s.note}>{t("domain.harmony.shareSkip")}</Text>
       <View style={s.rowWrap}>
         {/* Share is optional and opens the existing safety flow (calm screen). */}
-        <Pressable testID="harmony-share" accessibilityRole="button" onPress={() => onRespond({ shareRequested: true, selected: picked })} style={s.btnSm}>
+        <Pressable testID="harmony-share" accessibilityRole="button" disabled={submissionPending} onPress={() => onRespond({ shareRequested: true, selected: picked })} style={s.btnSm}>
           <Text style={s.btnSmTxt}>{t("domain.harmony.share")}</Text>
         </Pressable>
-        <Pressable accessibilityRole="button" disabled={picked.length === 0} onPress={() => onRespond({ selected: picked })} style={[s.btn, picked.length === 0 && s.dim]}>
+        <Pressable accessibilityRole="button" disabled={submissionPending || picked.length === 0} onPress={() => onRespond({ selected: picked })} style={[s.btn, (submissionPending || picked.length === 0) && s.dim]}>
           <Text style={s.btnTxt}>{t("domain.check")}</Text>
         </Pressable>
       </View>

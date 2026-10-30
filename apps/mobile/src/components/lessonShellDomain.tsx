@@ -5,8 +5,9 @@
  */
 import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
-import type { ClientStep as Step, TaskBinding, TaskSupportResumeState } from "@aivo/lesson-shell";
+import type { AnswerResponse, ClientStep as Step, TaskBinding, TaskSupportResumeState } from "@aivo/lesson-shell";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
+import { isAnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import {
   SageSurface, EchoCommSurface, PixelCodeSurface, MuseProcessSurface,
   SparkPoeSurface, ChronoSequenceSurface, ChronoSourceSurface, AtlasMapSurface,
@@ -32,6 +33,7 @@ export interface DomainTaskCtx {
   /** Access support: the lesson's TTS (never lowers independence). */
   readAloud?: (text: string, opts?: { lang?: string }) => void;
   task?: TaskSupportCtx;
+  submissionPending?: boolean;
 }
 
 const C = { ink: TC.warmInk, soft: TC.warmInkSoft, emerald: TC.successInk, emeraldBg: TC.successWash, indigo: TC.indigoMid, slate: TC.slateInkMid };
@@ -72,18 +74,18 @@ export function ConstructSwapBanner({ from, to, t }: { from: string; to: string;
   );
 }
 
-export function GenericDomainTask({ onRespond, t }: DomainTaskCtx & { t: (k: string) => string }) {
+export function GenericDomainTask({ onRespond, submissionPending, t }: DomainTaskCtx & { t: (k: string) => string }) {
   return (
     <View testID="domain-generic" style={s.generic}>
       <Text style={s.genericTxt}>{t("domain.genericFallback")}</Text>
-      <Pressable accessibilityRole="button" onPress={() => onRespond({ acknowledged: true })} style={s.btn}>
+      <Pressable accessibilityRole="button" disabled={submissionPending} onPress={() => onRespond({ acknowledged: true })} style={s.btn}>
         <Text style={s.btnTxt}>{t("domain.continue")}</Text>
       </Pressable>
     </View>
   );
 }
 
-function LinguaSurface({ step, onRespond, t }: DomainTaskCtx & { t: (k: string) => string }) {
+function LinguaSurface({ step, onRespond, submissionPending, t }: DomainTaskCtx & { t: (k: string) => string }) {
   const p = step.domainTask!.payload as { prompt?: string; rubricNote?: string };
   const track =
     step.domainTask!.schema === "LING-L@v1" ? "listen" : step.domainTask!.schema === "LING-R@v1" ? "read"
@@ -103,7 +105,7 @@ function LinguaSurface({ step, onRespond, t }: DomainTaskCtx & { t: (k: string) 
       />
       <Pressable
         accessibilityRole="button"
-        disabled={!text.trim()}
+        disabled={!text.trim() || Boolean(submissionPending)}
         onPress={() => onRespond({ text })}
         style={[s.btn, { backgroundColor: C.emerald }, !text.trim() && { opacity: 0.5 }]}
       >
@@ -145,9 +147,111 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
 export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => string }) {
   if (!props.step.domainTask) return null;
   const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
-  return Surface ? <Surface {...props} /> : <GenericDomainTask {...props} />;
+  if (
+    props.step.domainTask.schema === TS_SCHEMAS.wordProblem ||
+    props.step.domainTask.schema === TS_SCHEMAS.sentence ||
+    props.step.domainTask.schema === TS_SCHEMAS.tense
+  ) {
+    const Renderer = Surface ?? GenericDomainTask;
+    return <Renderer {...props} />;
+  }
+  return <DomainSubmitPanel Renderer={Surface ?? GenericDomainTask} {...props} />;
 }
 
+type MobileEvidenceTier =
+  | "participation"
+  | "insufficient_evidence"
+  | "access_barrier"
+  | "supported"
+  | "independent"
+  | "practice";
+
+function evidenceTierForAnswer(response: AnswerResponse): MobileEvidenceTier | null {
+  if (response.validity === "unscored" || response.result === "recorded" || response.result === "accepted") {
+    return "participation";
+  }
+  if (response.validity === "inconclusive") return "insufficient_evidence";
+  if (response.validity === "access_barrier") return "access_barrier";
+  if (response.result !== "correct") return null;
+  if (response.independence === "guided" || response.independence === "supported") return "supported";
+  if (response.independence === "independent" && response.countsTowardMastery === true) return "independent";
+  if (response.countsTowardMastery === false) return "practice";
+  return null;
+}
+
+const CAPABILITIES: Record<string, string> = {
+  "CAD-BEAT@v1": "cadenceTapTiming",
+  "CAD-NOTE@v1": "cadenceNoteNames",
+  "MUSE-PROC@v1": "museTypedOnly",
+  "VIG-HLTH@v1": "vigorProposed",
+  "FRG-OUT@v1": "forgeReported",
+  "FRG-PROC@v1": "forgeReported",
+  "SPARK-POE@v1": "sparkObsInference",
+};
+
+function DomainSubmitPanel({
+  Renderer,
+  ...props
+}: DomainTaskCtx & { t: (k: string) => string } & {
+  Renderer: React.ComponentType<DomainTaskCtx & { t: (k: string) => string }>;
+}) {
+  const [outcome, setOutcome] = React.useState<
+    { kind: "idle" | "pending" | "unconfirmed" } | { kind: "verdict"; response: AnswerResponse }
+  >({ kind: "idle" });
+  const inflight = React.useRef(false);
+  const submit = React.useCallback(
+    async (value: unknown, opts?: { taskBinding?: TaskBinding }) => {
+      if (inflight.current) return;
+      inflight.current = true;
+      setOutcome({ kind: "pending" });
+      try {
+        const response: unknown = opts ? await props.onRespond(value, opts) : await props.onRespond(value);
+        if (isAnswerNotSent(response)) {
+          setOutcome({ kind: "idle" });
+        } else if (response === null) {
+          setOutcome({ kind: "unconfirmed" });
+        } else if (typeof response === "object" && response !== null && "result" in response) {
+          setOutcome({ kind: "verdict", response: response as AnswerResponse });
+        } else {
+          setOutcome({ kind: "unconfirmed" });
+        }
+      } catch {
+        setOutcome({ kind: "unconfirmed" });
+      } finally {
+        inflight.current = false;
+      }
+    },
+    [props.onRespond],
+  );
+  const schema = props.step.domainTask!.schema;
+  const capability = CAPABILITIES[schema];
+  const tier = outcome.kind === "verdict" ? evidenceTierForAnswer(outcome.response) : null;
+  return (
+    <View testID="domain-submit-surface">
+      <Renderer {...props} onRespond={submit} submissionPending={outcome.kind === "pending"} />
+      {capability ? (
+        <Text testID="d02-capability-note" accessibilityRole="text" style={s.note}>
+          {props.t(`redteamD02.capability.${capability}`)}
+        </Text>
+      ) : null}
+      {outcome.kind === "pending" ? (
+        <Text testID="d02-submit-pending" accessibilityRole="text" accessibilityLiveRegion="polite" style={s.note}>
+          {props.t("redteamD02.sending")}
+        </Text>
+      ) : null}
+      {outcome.kind === "unconfirmed" ? (
+        <Text testID="d02-submit-unconfirmed" accessibilityRole="text" accessibilityLiveRegion="polite" style={s.note}>
+          {props.t("redteamD02.unconfirmed")}
+        </Text>
+      ) : null}
+      {tier ? (
+        <Text testID="d02-evidence-tier" accessibilityRole="text" accessibilityLiveRegion="polite" style={s.note}>
+          {props.t(`redteamD02.evidence.${tier}`)}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
 const s = StyleSheet.create({
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: { borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5 },
