@@ -46,11 +46,12 @@ export async function pauseForReturn(
   try {
     const result = await pauseLessonShellSession(sessionId);
     if (result.status === "success") {
-      if (!result.data?.accepted) return { state: "refused", code: "NOT_ACCEPTED" };
+      if (result.data?.accepted === false) return { state: "refused", code: "NOT_ACCEPTED" };
+      if (result.data?.accepted !== true) return { state: "uncertain" };
       return { state: "confirmed", resumableUntil: result.data.resumableUntil ?? null };
     }
     const code = result.error?.code ?? "UNKNOWN";
-    if (code === "NETWORK" || code === "REQUEST_TIMEOUT" || /^SVC_5\d\d$/.test(code)) {
+    if (code === "NETWORK" || code === "REQUEST_TIMEOUT" || code === "SERVICE_UNREACHABLE" || code === "UNKNOWN" || /^SVC_5\d\d$/.test(code)) {
       return { state: "uncertain" };
     }
     return { state: "refused", code: result.error?.code ?? "UNKNOWN" };

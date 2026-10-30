@@ -88,7 +88,7 @@ describe("pauseForReturn", () => {
   });
 
   it("keeps network errors, timeouts, upstream failures and throws uncertain", async () => {
-    for (const code of ["NETWORK", "REQUEST_TIMEOUT", "SVC_500", "SVC_502", "SVC_503", "SVC_504"]) {
+    for (const code of ["NETWORK", "REQUEST_TIMEOUT", "SERVICE_UNREACHABLE", "UNKNOWN", "SVC_500", "SVC_502", "SVC_503", "SVC_504"]) {
       api.pauseLessonShellSession.mockResolvedValue({
         status: "error",
         error: { code, message: "The save outcome is unknown" },
@@ -96,6 +96,13 @@ describe("pauseForReturn", () => {
       await expect(pauseForReturn("session-1")).resolves.toEqual({ state: "uncertain" });
     }
     api.pauseLessonShellSession.mockRejectedValueOnce(new Error("unexpected"));
+    await expect(pauseForReturn("session-1")).resolves.toEqual({ state: "uncertain" });
+  });
+
+  it("does not interpret a missing acknowledgement as confirmation or refusal", async () => {
+    api.pauseLessonShellSession.mockResolvedValue({ status: "success" });
+    await expect(pauseForReturn("session-1")).resolves.toEqual({ state: "uncertain" });
+    api.pauseLessonShellSession.mockResolvedValue({ status: "error" });
     await expect(pauseForReturn("session-1")).resolves.toEqual({ state: "uncertain" });
   });
 
