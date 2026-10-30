@@ -11,7 +11,10 @@ from pathlib import Path
 from typing import Any
 
 TEST_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(TEST_ROOT))
+# Run as a plain script in CI, so mirror tests/conftest.py's src path setup.
+for import_root in (TEST_ROOT.parent / "src", TEST_ROOT):
+    if str(import_root) not in sys.path:
+        sys.path.insert(0, str(import_root))
 
 from agent_quality_eval.http_runner import HttpTurnRunner  # noqa: E402
 from agent_quality_eval.scenarios import SCENARIOS, persona_for  # noqa: E402
