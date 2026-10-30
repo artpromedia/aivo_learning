@@ -30139,6 +30139,10 @@
     "abandonmentValue": "中止：{abandoned} / {started} · {pct}",
     "basis": "依据：{basis}",
     "interventionsReviewed": "已审核干预：{count}",
-    "interventionOutcome": "{type}：已提供 {delivered} 次；7 天内返回 {returned} 次；返回率 {returnPct}"
+    "interventionOutcome": "{type}：已提供 {delivered} 次；7 天内返回 {returned} 次；返回率 {returnPct}",
+    "outcomesTemporarilyUnavailable": "参与结果暂时不可用，请稍后重试。",
+    "abandonmentNotMeasured": "中途放弃：尚未测量",
+    "interventionsNotMeasured": "干预结果：尚未测量",
+    "outcomesContext": "最近 {windowDays} 天 · 截至 {asOf} · 群组规模 {cohortSize}"
   }
 }

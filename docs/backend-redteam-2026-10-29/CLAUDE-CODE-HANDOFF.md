@@ -8,7 +8,20 @@
 
 Legend: **REAL** = implemented in backend source and consumed by the frontend (still *real-service unverified* on a deployed candidate). **PROPOSED** = frontend consumer is wired live and fail-closed (renders unavailable on 404/405/501/malformed), backend route **absent**. **OPEN** = accepted design, frontend deliberately does not call it yet.
 
-## At a glance: implemented (real) vs missing (proposed/open)
+## Reconciliation with backend `89f0e33a3` (read first)
+
+Sections below were written against backend `216a0fd08` and are **historical where they call P1/P2/P3/P5/P7/P9 absent or PROPOSED**: on `89f0e33a3` those are **REAL in source** (real-service unverified). Still **PROPOSED**: **P4** representations, **P6** D05 privacy/consent/content workflow + `content.publish` step-up. Still **OPEN**: **P8a** support-delivery append, **P8b** canonical receipt→learning apply (`POST /api/learning/lesson-shell/:sessionId/surface-receipts/:receiptId/apply`), **P8c** adult confirmation-review projection. Because P8b is absent the frontend keeps served pins review-only: the canonical `answer` write remains the only progression write and required-step receipt progression stays disabled. Do not make pins required on lesson steps until P8b ships.
+
+Frontend changes on the reconciliation candidate (no `services/**` edits): P1 parser accepts `temporarily_unavailable`; P2 projected `ClientStep.servedSurfaceId`/`surfaceId` are parsed but **unused** on lesson-shell (canonical answer only, no receipt POST, Next restored), stage adapter sends `segmentId` = beat id and binds only top-level `servedSurfaces` pins (stage consumer unmounted); P3 typed terminal refusals no longer head-of-line block; P5 activation-only invite success, uncertain journal preserved across cancelled step-up; P7 per-section outcome states and `SVC_401/403` denials.
+
+**Remaining backend defects / gaps (Claude-owned, report-only)** — actionable list with evidence level: [FOLLOWUP-CLAUDE.md](FOLLOWUP-CLAUDE.md).
+- P3 engagement events: confirm replay ordering and that impersonation/operator tokens are refused for every write path (the client now drops `403 operator_write_refused` as terminal).
+- P5: reset-redemption, optimistic concurrency on lifecycle writes, invite-claim race between activation and collision paths, durable staff session revocation — not addressed by the frontend.
+- P7: abandonment definition (which runs count as started/abandoned) and the oversight role set need a written contract; `interventions` is always `not_measured`.
+- P7 transport: error bodies' `code` (`impersonation_refused`, `forbidden`) are collapsed to `SVC_403` by the generic web transport; the panel treats both as access denial.
+- Stage (non-lesson-shell) scoring: the `TutorStageClient` consumer is not mounted with actor/tenant scope, so stage receipts stay unavailable (fail-closed) there.
+
+## At a glance: implemented (real) vs missing (proposed/open) — historical (`216a0fd08`)
 
 | Area | IMPLEMENTED in backend source (consumed as-is) | MISSING — you must build (frontend already wired, fail-closed) |
 | --- | --- | --- |

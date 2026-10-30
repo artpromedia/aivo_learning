@@ -235,31 +235,28 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
 
 export function DomainTaskPanel(props: DomainTaskCtx) {
   if (!props.step.domainTask) return null;
-  const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
+  // A served pin stays unused here until canonical receipt→learning apply
+  // (P8b) exists: the canonical lesson answer is the only authoritative write.
+  return <CanonicalDomainTask {...props} />;
+}
+
+function CanonicalDomainTask(props: DomainTaskCtx) {
+  const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask!.schema];
   const Renderer = Surface ?? GenericDomainTask;
-  if (props.step.servedSurfaceId) return <ServedDomainTask key={JSON.stringify([props.surfaceScope, props.step.servedSurfaceId])} {...props} Renderer={Renderer} />;
   const taskIdentity = JSON.stringify([
     props.step.id,
-    props.step.domainTask.schema,
-    props.step.domainTask.itemRef ?? null,
+    props.step.domainTask!.schema,
+    props.step.domainTask!.itemRef ?? null,
     props.task?.planVersion ?? null,
   ]);
   if (
-    props.step.domainTask.schema === TS_SCHEMAS.wordProblem ||
-    props.step.domainTask.schema === TS_SCHEMAS.sentence ||
-    props.step.domainTask.schema === TS_SCHEMAS.tense
+    props.step.domainTask!.schema === TS_SCHEMAS.wordProblem ||
+    props.step.domainTask!.schema === TS_SCHEMAS.sentence ||
+    props.step.domainTask!.schema === TS_SCHEMAS.tense
   ) {
     return <Renderer {...props} />;
   }
   return <DomainSubmitPanel key={taskIdentity} {...props} Renderer={Renderer} />;
-}
-
-function ServedDomainTask({ Renderer, ...props }: DomainTaskCtx & { Renderer: React.ComponentType<DomainTaskCtx> }) {
-  const review = useSurfaceSubmission(scoringTarget(props.step.servedSurfaceId, props.step.surfaceId), props.surfaceScope);
-  return <>
-    <Renderer {...props} onRespond={async (value) => { await review.submit(domainResponseArtifact(value)); return null; }} />
-    <SurfaceReceiptReview review={review} lessonApplyUnavailable />
-  </>;
 }
 
 function DomainSubmitPanel({

@@ -634,6 +634,9 @@ export function AccessClient({
    */
   const execute = async (op: PendingOperation) => {
     const myActor = currentActor.current;
+    // Re-sending a journaled uncertain operation: a refused/cancelled step-up
+    // proves nothing about the earlier attempt, so only a receipt may clear it.
+    const retryingUncertain = pending?.idempotencyKey === op.idempotencyKey;
     const store = sessionStore();
     if (store) savePendingOperation(store, op);
     let raw: Result<unknown> | null = null;
@@ -651,7 +654,18 @@ export function AccessClient({
       setPending(null);
       setPendingStatus(null);
     };
+    const keepUncertain = (text: string) => {
+      if (store) savePendingOperation(store, op);
+      setDialog(null);
+      setPending(op);
+      setPendingStatus(null);
+      setNotice(text);
+    };
     if (outcome.status === "step_up_cancelled") {
+      if (retryingUncertain) {
+        keepUncertain(t("outcome.stepUpCancelledStillUncertain"));
+        return;
+      }
       settleDefinitive();
       setDialog((state) => (state ? { ...state, busy: false, message: { tone: "notice", text: t("outcome.stepUpCancelled") }, retryOp: null } : state));
       return;
@@ -667,6 +681,10 @@ export function AccessClient({
         setPendingStatus(null);
         return;
       case "step_up_expired":
+        if (retryingUncertain) {
+          keepUncertain(t("outcome.stepUpCancelledStillUncertain"));
+          return;
+        }
         settleDefinitive();
         setDialog((state) => (state ? { ...state, busy: false, message: { tone: "notice", text: t("outcome.stepUpExpired") }, retryOp: op } : state));
         if (!dialog) setNotice(t("outcome.stepUpExpired"));

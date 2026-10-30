@@ -266,6 +266,9 @@ export function normalizeStageBeats(beats: TutorStageBeat[], servedSurfaces?: un
       const actualId = str(record(beat.surface).id) ?? str(beat.surfaceId);
       const pin = actualId ? pins.get(actualId) : undefined;
       surface.servedSurfaceId = surface.servedSurfaceId && surface.servedSurfaceId !== pin ? undefined : pin;
+    } else {
+      // Only the server's top-level pin map binds; an inline id alone never does.
+      surface.servedSurfaceId = undefined;
     }
     const direct = DIRECT_RENDER_TYPES.has(surface.type);
     const useFallback = issues.length > 0 || !direct;

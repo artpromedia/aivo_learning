@@ -219,6 +219,20 @@ export function engagementOutboxStorageKey(accountId: string): string {
   return `${ENGAGEMENT_OUTBOX_KEY}.${encodeURIComponent(accountId)}`;
 }
 
+const SESSION_TERMINAL_CODES: Record<number, readonly string[]> = {
+  403: ["operator_write_refused"],
+  409: ["session_closed", "not_a_lesson_shell_session"],
+};
+
+/** Server refusals that no retry of the same body/key can change. */
+function terminalRefusal(response: EngagementBatchResponse): "session" | "batch" | null {
+  const body = response.body && typeof response.body === "object" ? response.body as { code?: unknown } : null;
+  const code = typeof body?.code === "string" ? body.code : null;
+  if (!code) return null;
+  if (response.status === 409 && code === "idempotency_conflict") return "batch";
+  return SESSION_TERMINAL_CODES[response.status]?.includes(code) ? "session" : null;
+}
+
 function scopeKey(scope: EngagementScope): string {
   return `${scope.accountId}\u0000${scope.tenantId ?? ""}\u0000${scope.learnerId}\u0000${scope.sessionId}`;
 }
@@ -528,7 +542,32 @@ export class EngagementLifecycleOutbox {
         }
         if (response.status < 200 || response.status >= 300) {
           outcome = "failed";
-          break;
+          const refusal = terminalRefusal(response);
+          if (!refusal) break;
+          // A definitive refusal can never land under this key; drop it (counted)
+          // so it cannot block later runs. Uncertain failures above keep body+key.
+          const dropped = await this.exclusive(async () => {
+            this.ensureAccountActive(scope.accountId);
+            const outbox = await this.read(scope.accountId);
+            const run = outbox.runs.find((candidate) =>
+              sameScope(candidate.scope, pending.scope) && candidate.batch?.id === pending.batch.id);
+            if (!run) return false;
+            const affected = refusal === "batch" ? [run] : outbox.runs.filter((candidate) => sameScope(candidate.scope, pending.scope));
+            for (const candidate of affected) {
+              outbox.droppedCount += candidate.batch?.body.events.length ?? 0;
+              delete candidate.batch;
+              if (refusal === "session") {
+                outbox.droppedCount += candidate.events.length;
+                candidate.events = [];
+              }
+            }
+            outbox.runs = outbox.runs.filter((candidate) =>
+              candidate.events.length > 0 || candidate.batch !== undefined || sameScope(candidate.scope, scope));
+            await this.write(scope.accountId, outbox);
+            return true;
+          });
+          if (!dropped) break;
+          continue;
         }
         const parsed = responseSchema.safeParse(response.body);
         const expectedIds = pending.batch.body.events.map((event) => event.clientEventId);

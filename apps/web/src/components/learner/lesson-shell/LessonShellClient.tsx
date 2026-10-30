@@ -1079,7 +1079,7 @@ export function LessonShellClient({
         ) : null}
         {/* task-support@v1 §16: the surface IS the activity; StepActivity's
             "Got it" would record the task as not attempted. */}
-        {isTaskSupportSchema(step.domainTask?.schema) || step.servedSurfaceId ? null : (
+        {isTaskSupportSchema(step.domainTask?.schema) ? null : (
           <StepActivity
             key={step.id}
             step={step}

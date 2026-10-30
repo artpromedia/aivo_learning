@@ -30139,6 +30139,10 @@
     "abandonmentValue": "中断：{abandoned} / {started} · {pct}",
     "basis": "基準：{basis}",
     "interventionsReviewed": "確認済みの介入：{count}",
-    "interventionOutcome": "{type}：提供 {delivered} 件、7日以内の再開 {returned} 件、再開率 {returnPct}"
+    "interventionOutcome": "{type}：提供 {delivered} 件、7日以内の再開 {returned} 件、再開率 {returnPct}",
+    "outcomesTemporarilyUnavailable": "エンゲージメントの結果は一時的に利用できません。しばらくしてから再試行してください。",
+    "abandonmentNotMeasured": "離脱：まだ測定されていません",
+    "interventionsNotMeasured": "介入の結果：まだ測定されていません",
+    "outcomesContext": "過去 {windowDays} 日間 · {asOf} 時点 · コホート規模 {cohortSize}"
   }
 }

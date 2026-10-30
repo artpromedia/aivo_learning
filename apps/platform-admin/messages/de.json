@@ -1470,7 +1470,8 @@
       "keyConflict": "Der Identitätsdienst hat unter dieser Referenz eine andere Anfrage gespeichert, daher wurde nichts Neues angewendet. Wenden Sie sich mit der Referenz {key} an den Support.",
       "unavailable": "Der Identitätsdienst bietet diese Aktion noch nicht an. Nichts wurde geändert.",
       "rejected": "Der Identitätsdienst hat die Änderung abgelehnt: {message}",
-      "grantExpired": "Die Berechtigung für diese Aktion ist abgelaufen. Die Liste wurde aktualisiert – versuchen Sie es erneut."
+      "grantExpired": "Die Berechtigung für diese Aktion ist abgelaufen. Die Liste wurde aktualisiert – versuchen Sie es erneut.",
+      "stepUpCancelledStillUncertain": "Die Verifizierung wurde nicht abgeschlossen. Die frühere Anfrage ist weiterhin unbestätigt – prüfen Sie ihren Status, bevor Sie erneut handeln."
     },
     "denied": {
       "self": "Sie können Ihren eigenen Zugriff nicht ändern.",

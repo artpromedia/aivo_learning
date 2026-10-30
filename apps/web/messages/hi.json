@@ -30139,6 +30139,10 @@
     "abandonmentValue": "छोड़े गए: {abandoned} / {started} · {pct}",
     "basis": "आधार: {basis}",
     "interventionsReviewed": "समीक्षित हस्तक्षेप: {count}",
-    "interventionOutcome": "{type}: दिए गए {delivered}; 7 दिनों में लौटे {returned}; वापसी दर {returnPct}"
+    "interventionOutcome": "{type}: दिए गए {delivered}; 7 दिनों में लौटे {returned}; वापसी दर {returnPct}",
+    "outcomesTemporarilyUnavailable": "सहभागिता परिणाम अस्थायी रूप से उपलब्ध नहीं हैं। कृपया थोड़ी देर में पुनः प्रयास करें।",
+    "abandonmentNotMeasured": "छोड़ना: अभी मापा नहीं गया",
+    "interventionsNotMeasured": "हस्तक्षेप परिणाम: अभी मापे नहीं गए",
+    "outcomesContext": "पिछले {windowDays} दिन · {asOf} तक · समूह आकार {cohortSize}"
   }
 }

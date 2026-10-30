@@ -185,6 +185,38 @@ test.each([
     }
   },
 );
+test("lifecycle/kill-switch outage states keep the normal lesson available", async () => {
+  mockTransport.mockImplementation(async (url: string) => {
+    const body: any = wire(url);
+    body.agenticSession = {
+      state: "temporarily_unavailable",
+      reason: "the tutor lifecycle authority could not be read",
+      stage: null,
+      rolloutPercent: null,
+    };
+    body.tools = [
+      {
+        toolId: "read",
+        state: "temporarily_unavailable",
+        reason: "the tool kill-switch register could not be read",
+      },
+    ];
+    return response(body);
+  });
+  render(<TutorPreview />);
+  await waitFor(() =>
+    expect(
+      screen.getByTestId("tutors-card-nova-availability-available"),
+    ).toBeTruthy(),
+  );
+  expect(screen.queryByTestId("tutors-card-nova-availability-invalid")).toBeNull();
+  expect(
+    screen.getByTestId("tutor-preview-start").props.accessibilityState.disabled,
+  ).toBe(false);
+  expect(
+    screen.queryByText("the tutor lifecycle authority could not be read"),
+  ).toBeNull();
+});
 test.each([401, 403, 404, 503])(
   "HTTP %s never enables start; authorization is separate",
   async (status) => {

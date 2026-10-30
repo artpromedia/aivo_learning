@@ -30139,6 +30139,10 @@
     "abandonmentValue": "중단: {abandoned} / {started} · {pct}",
     "basis": "기준: {basis}",
     "interventionsReviewed": "검토된 개입: {count}",
-    "interventionOutcome": "{type}: 제공 {delivered}회; 7일 내 복귀 {returned}회; 복귀율 {returnPct}"
+    "interventionOutcome": "{type}: 제공 {delivered}회; 7일 내 복귀 {returned}회; 복귀율 {returnPct}",
+    "outcomesTemporarilyUnavailable": "참여 결과를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+    "abandonmentNotMeasured": "이탈: 아직 측정되지 않음",
+    "interventionsNotMeasured": "개입 결과: 아직 측정되지 않음",
+    "outcomesContext": "최근 {windowDays}일 · {asOf} 기준 · 코호트 규모 {cohortSize}"
   }
 }

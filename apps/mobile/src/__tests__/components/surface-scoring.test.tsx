@@ -3,7 +3,10 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import { DomainTaskPanel } from "@mobile/components/lessonShellDomain";
 import type { ClientStep } from "@aivo/lesson-shell";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
-import { surfaceScopeKey } from "@/lib/tutor-stage/surfaceScoring";
+import { View } from "react-native";
+import { SurfaceReceiptReview } from "@mobile/components/SurfaceReceiptReview";
+import { useSurfaceSubmission } from "@/lib/tutor-stage/useSurfaceSubmission";
+import { domainResponseArtifact, scoringTarget, surfaceScopeKey } from "@/lib/tutor-stage/surfaceScoring";
 
 jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key }));
 const mockMetadata = new Map<string, string>();
@@ -25,7 +28,7 @@ afterEach(() => { global.fetch = originalFetch; });
 
 test("live native domain panel uses canonical scoring, retains work and offers receipt-bound correction without double-writing answer", async () => {
   fetchMock.mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, operationId: JSON.parse(init.body).operationId }))).mockResolvedValueOnce(reply({ error: "not implemented" }, 501));
-  render(<DomainTaskPanel step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
+  render(<ServedHarness step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
   await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
   fireEvent.changeText(screen.getByTestId("lingua-answer"), "captured raw work");
   await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
@@ -51,7 +54,7 @@ test("live native domain panel uses canonical scoring, retains work and offers r
 });
 test.each([undefined, "learner", "service"])("native %s cannot self-confirm or see the adult amendment input", async (actorRole) => {
   fetchMock.mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, operationId: JSON.parse(init.body).operationId })));
-  render(<DomainTaskPanel step={step} surfaceScope={{ ...scope, actorRole }} onRespond={onRespond} t={(key) => key} />);
+  render(<ServedHarness step={step} surfaceScope={{ ...scope, actorRole }} onRespond={onRespond} t={(key) => key} />);
   await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
   fireEvent.changeText(screen.getByTestId("lingua-answer"), "original learner work");
   await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
@@ -61,7 +64,7 @@ test.each([undefined, "learner", "service"])("native %s cannot self-confirm or s
 test("native adult amendment resolves as participation and never advances the lesson", async () => {
   fetchMock.mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, operationId: JSON.parse(init.body).operationId })))
     .mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, originalReceiptId: "r1", receiptId: "adult-confirmation", operationId: JSON.parse(init.body).operationId, verdict: "confirmed", correct: true, supportEvidence: { state: "independent", ledgerVersion: 1 } })));
-  render(<DomainTaskPanel step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
+  render(<ServedHarness step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
   await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
   fireEvent.changeText(screen.getByTestId("lingua-answer"), "immutable original");
   await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
@@ -72,7 +75,7 @@ test("native adult amendment resolves as participation and never advances the le
 });
 test.each(["rubric", "hybrid"])("native adult %s requires authorized criteria instead of a zero-score text amendment", async (mode) => {
   fetchMock.mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, mode, operationId: JSON.parse(init.body).operationId })));
-  render(<DomainTaskPanel step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
+  render(<ServedHarness step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
   await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
   fireEvent.changeText(screen.getByTestId("lingua-answer"), "original");
   await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
@@ -82,7 +85,7 @@ test.each(["rubric", "hybrid"])("native adult %s requires authorized criteria in
 
 test("server refusal of cross-learner pin never scores or awards and retains work", async () => {
   fetchMock.mockResolvedValueOnce(reply({ error: "forbidden" }, 403));
-  render(<DomainTaskPanel step={step} surfaceScope={{ ...scope, learnerId: "other" }} onRespond={onRespond} t={(key) => key} />);
+  render(<ServedHarness step={step} surfaceScope={{ ...scope, learnerId: "other" }} onRespond={onRespond} t={(key) => key} />);
   await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
   fireEvent.changeText(screen.getByTestId("lingua-answer"), "retained locally");
   await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
@@ -94,12 +97,12 @@ test("server refusal of cross-learner pin never scores or awards and retains wor
 test("late results from an old native step revision cannot appear on a new one", async () => {
   let finish!: (value: unknown) => void;
   fetchMock.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
-  const view = render(<DomainTaskPanel step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
+  const view = render(<ServedHarness step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
   await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
   fireEvent.changeText(screen.getByTestId("lingua-answer"), "old private work");
   await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
   const revised = { ...step, servedSurfaceId: "b886a0a0-0000-4000-8000-000000000002" };
-  view.rerender(<DomainTaskPanel step={revised} surfaceScope={{ ...scope, planVersion: 2 }} onRespond={onRespond} t={(key) => key} />);
+  view.rerender(<ServedHarness step={revised} surfaceScope={{ ...scope, planVersion: 2 }} onRespond={onRespond} t={(key) => key} />);
   await act(async () => { finish(reply(receipt)); });
   expect(screen.queryByText("needs_confirmation")).toBeNull();
   expect(screen.queryByText("old private work")).toBeNull();
@@ -107,7 +110,7 @@ test("late results from an old native step revision cannot appear on a new one",
 
 test("simulated native restart recovers the exact durable request without storing or resending raw work", async () => {
   fetchMock.mockRejectedValueOnce(new Error("lost response"));
-  const view = render(<DomainTaskPanel step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
+  const view = render(<ServedHarness step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
   await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
   fireEvent.changeText(screen.getByTestId("lingua-answer"), "private original artifact");
   await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
@@ -117,7 +120,7 @@ test("simulated native restart recovers the exact durable request without storin
   expect(marker).toContain(body.operationId); expect(marker).toContain(servedSurfaceId);
   expect(marker).not.toMatch(/private original|Authorization|response|body|feedback/);
   view.unmount();
-  render(<DomainTaskPanel step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
+  render(<ServedHarness step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
   await waitFor(() => expect(screen.getByText("unknown")).toBeTruthy());
   fireEvent.changeText(screen.getByTestId("lingua-answer"), "do not create a new attempt");
   await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
@@ -132,11 +135,28 @@ test.each(["read_failure", "corrupt", "write_failure"])("native %s blocks POST i
   if (failure === "read_failure") jest.mocked(secureKeyValueStore.getItem).mockRejectedValueOnce(new Error("secure store unavailable"));
   if (failure === "write_failure") jest.mocked(secureKeyValueStore.setItem).mockRejectedValueOnce(new Error("secure store full"));
   if (failure === "corrupt") mockMetadata.set(`aivo:surface-operation:${surfaceScopeKey({ ...scope, surfaceId: "surface", servedSurfaceId, scoringMode: "process" })}`, "not-json");
-  render(<DomainTaskPanel step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
+  render(<ServedHarness step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
   await waitFor(() => expect(screen.getByText(failure === "write_failure" ? "idle" : "unknown")).toBeTruthy());
   fireEvent.changeText(screen.getByTestId("lingua-answer"), "work stays editable");
   await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
   expect(fetchMock).not.toHaveBeenCalled(); expect(onRespond).not.toHaveBeenCalled();
   expect(screen.getByTestId("lingua-answer").props.value).toBe("work stays editable");
   expect(screen.getByText("unknown")).toBeTruthy();
+});
+
+function ServedHarness(props: React.ComponentProps<typeof DomainTaskPanel>) {
+  const review = useSurfaceSubmission(scoringTarget(props.step.servedSurfaceId, props.step.surfaceId), props.surfaceScope, undefined, secureKeyValueStore);
+  return <View>
+    <DomainTaskPanel {...props} step={{ ...props.step, servedSurfaceId: undefined }} onRespond={async (value) => { await review.submit(domainResponseArtifact(value)); return null; }} />
+    <SurfaceReceiptReview review={review} lessonApplyUnavailable />
+  </View>;
+}
+
+test("the lesson-shell panel ignores a served pin: one canonical answer, no receipt POST", async () => {
+  const onRespond = jest.fn(async () => undefined);
+  render(<DomainTaskPanel step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
+  fireEvent.changeText(screen.getByTestId("lingua-answer"), "captured raw work");
+  await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
+  expect(onRespond).toHaveBeenCalledTimes(1);
+  expect(fetchMock).not.toHaveBeenCalled();
 });

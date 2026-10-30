@@ -9,6 +9,12 @@ import {
 } from "@/lib/api/engagement-report";
 import type { Result } from "@/lib/contracts/types";
 
+const MISSING_ROUTE_CODES = new Set(["NOT_FOUND", "SVC_404", "SVC_405", "SVC_501"]);
+
+function isAccessDenial(code: string | null | undefined): boolean {
+  return code === "UNAUTHORIZED" || code === "FORBIDDEN" || code === "SVC_401" || code === "SVC_403";
+}
+
 function value(value: number | null, unknown: string, suffix = ""): string {
   return value == null ? unknown : `${value.toLocaleString()}${suffix}`;
 }
@@ -58,10 +64,11 @@ export function EngagementOutcomesPanel() {
   );
   const data = reportResult?.status === "success" ? reportResult.data : null;
   const reportErrorCode = reportResult?.status === "error" ? reportResult.error?.code : null;
-  const reportUnauthorized = reportErrorCode === "UNAUTHORIZED" || reportErrorCode === "FORBIDDEN";
+  const reportUnauthorized = isAccessDenial(reportErrorCode);
   const outcomesData = outcomes?.status === "success" ? outcomes.data : null;
   const outcomesErrorCode = outcomes?.status === "error" ? outcomes.error?.code : null;
-  const outcomesUnauthorized = outcomesErrorCode === "UNAUTHORIZED" || outcomesErrorCode === "FORBIDDEN";
+  const outcomesUnauthorized = isAccessDenial(outcomesErrorCode);
+  const outcomesMissing = outcomesErrorCode != null && MISSING_ROUTE_CODES.has(outcomesErrorCode);
   return (
     <section className="my-6 rounded-[18px] border border-default bg-card p-5" aria-labelledby="engagement-report-title">
       <h2 id="engagement-report-title" className="font-heading text-lg font-bold text-ink">{t("reportTitle")}</h2>
@@ -105,11 +112,23 @@ export function EngagementOutcomesPanel() {
         {outcomesLoading && <p role="status" className="mt-2 text-sm text-muted">{t("outcomesLoading")}</p>}
         {!outcomesLoading && outcomesUnauthorized && <p role="status" className="mt-2 text-sm text-muted">{t("unauthorized")}</p>}
         {!outcomesLoading && outcomesErrorCode && !outcomesUnauthorized && (
-          <p role="status" className="mt-2 text-sm text-muted">{t("outcomesUnavailable")}</p>
+          <p role="status" className="mt-2 text-sm text-muted">
+            {t(outcomesMissing ? "outcomesUnavailable" : "outcomesTemporarilyUnavailable")}
+          </p>
         )}
         {outcomesData && (
           <>
-            {outcomesData && !("status" in outcomesData.abandonment) && (
+            <p className="mt-2 text-xs text-muted" data-testid="engagement-outcomes-context">
+              {t("outcomesContext", {
+                windowDays: outcomesData.windowDays,
+                asOf: new Date(outcomesData.asOf).toLocaleString(),
+                cohortSize: value(outcomesData.cohortSize, t("unknown")),
+              })}
+            </p>
+            {"status" in outcomesData.abandonment && (
+              <p role="status" className="mt-2 text-sm text-muted">{t("abandonmentNotMeasured")}</p>
+            )}
+            {!("status" in outcomesData.abandonment) && (
               <>
                 <p className="mt-2 text-sm text-muted">
                   {t("abandonmentValue", {
@@ -121,7 +140,7 @@ export function EngagementOutcomesPanel() {
                 <p className="mt-1 text-xs text-muted">{t("basis", { basis: outcomesData.abandonment.basis })}</p>
               </>
             )}
-            {outcomesData && !("status" in outcomesData.interventions) && (
+            {!("status" in outcomesData.interventions) && (
               <>
                 <p className="mt-2 text-sm text-muted">{t("interventionsReviewed", { count: outcomesData.interventions.reviewed })}</p>
                 <ul className="mt-1 space-y-1 text-sm text-muted">
@@ -139,10 +158,8 @@ export function EngagementOutcomesPanel() {
                 <p className="mt-1 text-xs text-muted">{t("basis", { basis: outcomesData.interventions.basis })}</p>
               </>
             )}
-            {outcomesData && (
-              ("status" in outcomesData.abandonment || "status" in outcomesData.interventions) && (
-              <p role="status" className="mt-2 text-sm text-muted">{t("outcomesUnavailable")}</p>
-              )
+            {"status" in outcomesData.interventions && (
+              <p role="status" className="mt-2 text-sm text-muted">{t("interventionsNotMeasured")}</p>
             )}
           </>
         )}

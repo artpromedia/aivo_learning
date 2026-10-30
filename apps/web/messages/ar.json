@@ -30139,6 +30139,10 @@
     "abandonmentValue": "المنقطعون: {abandoned} / {started} · {pct}",
     "basis": "الأساس: {basis}",
     "interventionsReviewed": "التدخلات التي تمت مراجعتها: {count}",
-    "interventionOutcome": "{type}: تم التقديم {delivered}؛ عادوا خلال 7 أيام {returned}؛ معدل العودة {returnPct}"
+    "interventionOutcome": "{type}: تم التقديم {delivered}؛ عادوا خلال 7 أيام {returned}؛ معدل العودة {returnPct}",
+    "outcomesTemporarilyUnavailable": "نتائج التفاعل غير متاحة مؤقتًا. حاول مرة أخرى بعد قليل.",
+    "abandonmentNotMeasured": "الانقطاع: لم يُقَس بعد",
+    "interventionsNotMeasured": "نتائج التدخل: لم تُقَس بعد",
+    "outcomesContext": "آخر {windowDays} يومًا · حتى {asOf} · حجم المجموعة {cohortSize}"
   }
 }

@@ -72,8 +72,10 @@ vi.mock("@/components/ui/AdminDataGrid", () => ({
 }));
 
 vi.mock("@/components/auth/StepUpDialog", () => ({
-  StepUpDialog: ({ onElevated }: { onElevated: (token: string) => Promise<void> }) =>
-    createElement("button", { onClick: () => void onElevated("step-up-grant") }, "Elevate"),
+  StepUpDialog: ({ onElevated, onClose }: { onElevated: (token: string) => Promise<void>; onClose?: () => void }) =>
+    createElement("div", null,
+      createElement("button", { onClick: () => void onElevated("step-up-grant") }, "Elevate"),
+      createElement("button", { onClick: () => onClose?.() }, "Cancel verification")),
 }));
 
 import { AccessClient } from "../AccessClient";
@@ -413,6 +415,24 @@ describe("operator lifecycle v1 — mutations", () => {
     expect(posts()[1].init!.body).toBe(posts()[0].init!.body);
     expect(document.body.textContent).toContain("Saved by the identity service.");
     expect(sessionStorage.getItem(PENDING_OPERATION_KEY)).toBeNull();
+  });
+
+  it("cancelling step-up on a same-key resend keeps the uncertain journal; only a receipt may clear it", async () => {
+    await mount([v1Row("op-2", "SUPPORT", [grant("suspend", "op-2")])]);
+    on(isLifecycle("op-2"), () => json({ error: "upstream" }, 502));
+    await click("Suspend", rowEl("op-2"));
+    await giveReason("Contract ended");
+    await click("Confirm");
+    const key = JSON.parse(sessionStorage.getItem(PENDING_OPERATION_KEY)!).idempotencyKey as string;
+    on(isReceipt, () => json({ error: "no record", code: "OPERATION_NOT_FOUND" }, 404));
+    await click("Check status");
+    on(isLifecycle("op-2"), () => json({ error: "step_up_required" }, 401));
+    await click("Send the same request again");
+    await click("Cancel verification");
+    expect(JSON.parse(sessionStorage.getItem(PENDING_OPERATION_KEY)!).idempotencyKey).toBe(key);
+    expect(document.body.textContent).toContain("The earlier request is still unconfirmed");
+    expect(document.body.textContent).not.toContain("nothing was changed");
+    expect(buttons(rowEl("op-2"))).toHaveLength(0);
   });
 
   it("a found receipt resolves the unknown operation without any second write and shows delivery failure", async () => {

@@ -1470,7 +1470,8 @@
       "keyConflict": "身份服务在此引用下保存了另一个请求，因此未应用任何新内容。请携带引用 {key} 联系支持团队。",
       "unavailable": "身份服务尚未提供此操作。未做任何更改。",
       "rejected": "身份服务拒绝了此更改：{message}",
-      "grantExpired": "此操作的权限已过期。列表已刷新，请重试。"
+      "grantExpired": "此操作的权限已过期。列表已刷新，请重试。",
+      "stepUpCancelledStillUncertain": "验证未完成。之前的请求仍未确认——请先检查其状态再操作。"
     },
     "denied": {
       "self": "您无法更改自己的访问权限。",

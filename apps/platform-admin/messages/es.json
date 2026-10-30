@@ -1470,7 +1470,8 @@
       "keyConflict": "El servicio de identidad tiene otra solicitud con esta referencia, así que no se aplicó nada nuevo. Contacta con soporte indicando la referencia {key}.",
       "unavailable": "El servicio de identidad aún no ofrece esta acción. No se cambió nada.",
       "rejected": "El servicio de identidad rechazó el cambio: {message}",
-      "grantExpired": "El permiso para esta acción caducó. La lista se actualizó: inténtalo de nuevo."
+      "grantExpired": "El permiso para esta acción caducó. La lista se actualizó: inténtalo de nuevo.",
+      "stepUpCancelledStillUncertain": "La verificación no se completó. La solicitud anterior sigue sin confirmar: comprueba su estado antes de volver a actuar."
     },
     "denied": {
       "self": "No puedes cambiar tu propio acceso.",

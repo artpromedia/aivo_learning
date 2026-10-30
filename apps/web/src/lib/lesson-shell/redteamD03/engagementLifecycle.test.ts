@@ -382,6 +382,80 @@ describe("engagement lifecycle outbox", () => {
     expect((await outbox.snapshot(scope)).pendingCount).toBe(0);
   });
 
+  it.each([
+    [409, "session_closed"],
+    [409, "not_a_lesson_shell_session"],
+    [403, "operator_write_refused"],
+  ] as const)("a terminal %i %s drops that session's events (counted) and does not block later sessions", async (status, code) => {
+    const store = createMemoryStore();
+    const outbox = makeOutbox(store);
+    const closed = { ...scope, sessionId: "session-closed" };
+    await outbox.enqueue(closed, { type: "app_backgrounded" });
+    await outbox.enqueue(scope, { type: "app_foregrounded" });
+    const sent: string[] = [];
+    const sender = async (sentScope: EngagementScope, _key: string, body: { events: Array<{ clientEventId: string }> }) => {
+      sent.push(sentScope.sessionId);
+      if (sentScope.sessionId === closed.sessionId) return { status, body: { error: code, code } };
+      return {
+        status: 200,
+        body: {
+          contractVersion: "lesson-engagement-events.v1",
+          results: body.events.map((event) => ({ clientEventId: event.clientEventId, status: "recorded" })),
+        },
+      };
+    };
+
+    await expect(outbox.flush(scope, sender)).resolves.toMatchObject({ status: "failed", pendingCount: 0, droppedCount: 1 });
+    expect(sent).toEqual(["session-closed", "session-a"]);
+    await outbox.enqueue(scope, { type: "app_backgrounded" });
+    await expect(outbox.flush(scope, sender)).resolves.toMatchObject({ status: "confirmed", pendingCount: 0 });
+    expect(sent).toEqual(["session-closed", "session-a", "session-a"]);
+  });
+
+  it("an idempotency_conflict drops only that frozen batch; later events get their own batch", async () => {
+    const store = createMemoryStore();
+    const outbox = makeOutbox(store);
+    await outbox.enqueue(scope, { type: "app_backgrounded" });
+    const keys: string[] = [];
+    let conflicted = false;
+    await outbox.flush(scope, async (_scope, key) => {
+      keys.push(key);
+      return { status: 503, body: { error: "unavailable" } };
+    });
+    await outbox.enqueue(scope, { type: "app_foregrounded" });
+    await expect(outbox.flush(scope, async (_scope, key, body) => {
+      keys.push(key);
+      if (!conflicted) {
+        conflicted = true;
+        return { status: 409, body: { code: "idempotency_conflict" } };
+      }
+      return {
+        status: 200,
+        body: {
+          contractVersion: "lesson-engagement-events.v1",
+          results: body.events.map((event) => ({ clientEventId: event.clientEventId, status: "recorded" })),
+        },
+      };
+    })).resolves.toMatchObject({ status: "failed", pendingCount: 0, droppedCount: 1 });
+    expect(keys[0]).toBe(keys[1]);
+    expect(keys[2]).not.toBe(keys[1]);
+    expect(keys).toHaveLength(3);
+  });
+
+  it("an uncertain 5xx or unclassified 409 keeps the exact body and key queued", async () => {
+    const store = createMemoryStore();
+    const outbox = makeOutbox(store);
+    await outbox.enqueue(scope, { type: "app_backgrounded" });
+    const sent: string[] = [];
+    for (const response of [{ status: 500, body: null }, { status: 409, body: { code: "something_else" } }]) {
+      await expect(outbox.flush(scope, async (_scope, key, body) => {
+        sent.push(JSON.stringify([key, body]));
+        return response;
+      })).resolves.toMatchObject({ status: "failed", pendingCount: 1, droppedCount: 0 });
+    }
+    expect(sent[0]).toBe(sent[1]);
+  });
+
   it("rejects malformed receipts instead of confirming and sends no duration fields", async () => {
     const store = createMemoryStore();
     const outbox = makeOutbox(store);

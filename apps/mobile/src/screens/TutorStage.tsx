@@ -994,7 +994,7 @@ export function TutorStage() {
       <>
       {domainPanel}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
-      {isTaskSupportSchema(step.domainTask?.schema) || step.servedSurfaceId ? null : (
+      {isTaskSupportSchema(step.domainTask?.schema) ? null : (
       <StepActivity
         key={step.id}
         step={step}

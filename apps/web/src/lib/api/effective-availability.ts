@@ -41,12 +41,17 @@ export type AvailabilityTutor = {
       | "disabled"
       | "unreviewed"
       | "not_configured"
-      | "unsupported";
+      | "unsupported"
+      | "temporarily_unavailable";
     reason: string;
     stage: string | null;
     rolloutPercent: number | null;
   };
-  tools: { toolId: string; state: "available" | "disabled"; reason?: string }[];
+  tools: {
+    toolId: string;
+    state: "available" | "disabled" | "temporarily_unavailable";
+    reason?: string;
+  }[];
   session: {
     state: "allowed" | "quota_exhausted" | "not_entitled";
     detail?: Record<string, unknown>;
@@ -125,6 +130,7 @@ export function validateEffectiveAvailability(
       "unreviewed",
       "not_configured",
       "unsupported",
+      "temporarily_unavailable",
     ]) ||
     !str(value.agenticSession.reason) ||
     !(value.agenticSession.stage === null || str(value.agenticSession.stage)) ||
@@ -138,7 +144,7 @@ export function validateEffectiveAvailability(
       (t) =>
         object(t) &&
         str(t.toolId) &&
-        member(t.state, ["available", "disabled"]) &&
+        member(t.state, ["available", "disabled", "temporarily_unavailable"]) &&
         (t.reason === undefined || str(t.reason)),
     ) ||
     !object(value.session) ||

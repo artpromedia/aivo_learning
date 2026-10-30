@@ -25,7 +25,7 @@ describe("served scoring boundaries", () => {
   it("retains only complete server projections; no display/normalizer ID can forge one", () => {
     expect(parseServedSurfaceId({ surfaceId: "surface" })).toBeUndefined();
     const [beat] = normalizeStageBeats([{ id: "beat", surface: { id: "surface", type: "choice_grid", prompt: "Choose", servedSurfaceId: binding.servedSurfaceId } }]);
-    expect(beat.surface.servedSurfaceId).toEqual(binding.servedSurfaceId);
+    expect(beat.surface.servedSurfaceId).toBeUndefined();
     const [unbound] = normalizeStageBeats([{ id: "beat", surface: { type: "choice_grid" } }]);
     expect(unbound.surface.servedSurfaceId).toBeUndefined();
     const [missingId] = normalizeStageBeats([{ id: "beat", surface: { servedSurfaceId: binding.servedSurfaceId, type: "choice_grid" } }]);

@@ -91,6 +91,10 @@ async function setSession(userId: string, role: Role, extra?: { tenantId?: strin
 async function redirectIfPlatformIdentity(rawRole: string | undefined): Promise<void> {
   const { isPlatformRole } = await import("@aivo/security");
   if (!isPlatformRole(rawRole ?? "")) return;
+  await redirectToPlatformHandoff();
+}
+
+async function redirectToPlatformHandoff(): Promise<never> {
   try {
     const { writePlatformSurfaceNotice } = await import("./platform-notice");
     await writePlatformSurfaceNotice();
@@ -555,6 +559,8 @@ export async function acceptInviteWithPassword(
     return { error: policyText ?? result.error };
   }
 
+  // Operator activation mints no customer session: send them to the platform door.
+  if ("activated" in result) return redirectToPlatformHandoff();
   await redirectIfPlatformIdentity(result.rawRole);
   await writeSession({
     userId: result.userId,

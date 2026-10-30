@@ -1470,7 +1470,8 @@
       "keyConflict": "Le service d’identité détient une autre demande sous cette référence ; rien de nouveau n’a été appliqué. Contactez le support avec la référence {key}.",
       "unavailable": "Le service d’identité ne propose pas encore cette action. Rien n’a été modifié.",
       "rejected": "Le service d’identité a refusé le changement : {message}",
-      "grantExpired": "L’autorisation pour cette action a expiré. La liste a été actualisée — réessayez."
+      "grantExpired": "L’autorisation pour cette action a expiré. La liste a été actualisée — réessayez.",
+      "stepUpCancelledStillUncertain": "La vérification n’a pas abouti. La demande précédente n’est toujours pas confirmée : vérifiez son état avant d’agir à nouveau."
     },
     "denied": {
       "self": "Vous ne pouvez pas modifier votre propre accès.",

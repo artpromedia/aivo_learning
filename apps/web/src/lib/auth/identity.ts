@@ -612,8 +612,14 @@ export interface IdentityAcceptOk {
   /** Guardian onboarding handoff — present when the invite was bound to a learner. */
   onboarding?: { learnerId: string; next: string; learnerName?: string };
 }
+/** Platform-operator invite: activation only — no customer session is minted. */
+export interface IdentityAcceptActivated {
+  ok: true;
+  activated: true;
+}
 export type IdentityAcceptResult =
   | IdentityAcceptOk
+  | IdentityAcceptActivated
   | { ok: false; status: number; error: string; reasons?: string[]; minLength?: number };
 
 export async function acceptIdentityInvite(
@@ -642,11 +648,13 @@ export async function acceptIdentityInvite(
         accessToken?: string;
         user?: { id: string; email: string; name?: string; role: string; tenantId: string };
         onboarding?: { learnerId: string; next: string; learnerName?: string };
+        activated?: boolean;
         error?: string;
         reasons?: string[];
         minLength?: number;
       }
     | null;
+  if (res.ok && body?.activated === true && !body.user && !body.accessToken) return { ok: true, activated: true };
   if (!res.ok || !body?.user || !body.accessToken) {
     return {
       ok: false,

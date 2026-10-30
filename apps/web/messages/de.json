@@ -30139,6 +30139,10 @@
     "abandonmentValue": "Abgebrochen: {abandoned} / {started} · {pct}",
     "basis": "Grundlage: {basis}",
     "interventionsReviewed": "Überprüfte Interventionen: {count}",
-    "interventionOutcome": "{type}: {delivered} bereitgestellt; {returned} Rückkehr innerhalb von 7 Tagen; Rückkehrrate {returnPct}"
+    "interventionOutcome": "{type}: {delivered} bereitgestellt; {returned} Rückkehr innerhalb von 7 Tagen; Rückkehrrate {returnPct}",
+    "outcomesTemporarilyUnavailable": "Engagement-Ergebnisse sind vorübergehend nicht verfügbar. Bitte gleich erneut versuchen.",
+    "abandonmentNotMeasured": "Abbruch: noch nicht gemessen",
+    "interventionsNotMeasured": "Interventionsergebnisse: noch nicht gemessen",
+    "outcomesContext": "Letzte {windowDays} Tage · Stand {asOf} · Kohortengröße {cohortSize}"
   }
 }

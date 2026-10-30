@@ -136,3 +136,58 @@ describe("EngagementOutcomesPanel", () => {
     expect(screen.getByText("Basis: reviewed interventions")).toBeTruthy();
   });
 });
+
+describe("EngagementOutcomesPanel per-section outcome states", () => {
+  const base = {
+    contractVersion: "engagement-cohort-outcomes.v1",
+    tenantId: "tenant-a",
+    asOf: "2026-10-30T12:00:00.000Z",
+    windowDays: 30,
+    cohortSize: 40,
+  };
+  beforeEach(() => {
+    mocks.getReport.mockResolvedValue({ status: "success", data: report });
+  });
+
+  it("renders measured abandonment beside a not-measured intervention section, with server context", async () => {
+    mocks.getOutcomes.mockResolvedValue({
+      status: "success",
+      data: { ...base, abandonment: { startedRuns: 10, abandonedRuns: 3, abandonmentPct: 30, basis: "persisted runs" }, interventions: { status: "not_measured" } },
+    });
+    render(<EngagementOutcomesPanel />);
+    expect(await screen.findByText(/Abandoned: 3 \/ 10/)).toBeTruthy();
+    expect(screen.getByText(enMessages.redteamD03Engagement.interventionsNotMeasured)).toBeTruthy();
+    expect(screen.queryByText(enMessages.redteamD03Engagement.outcomesUnavailable)).toBeNull();
+    expect(screen.queryByText(enMessages.redteamD03Engagement.abandonmentNotMeasured)).toBeNull();
+    expect(screen.getByTestId("engagement-outcomes-context").textContent).toMatch(/30 days.*cohort size 40/);
+  });
+
+  it("renders each not-measured section on its own and an unknown cohort size as Unknown", async () => {
+    mocks.getOutcomes.mockResolvedValue({
+      status: "success",
+      data: { ...base, cohortSize: null, abandonment: { status: "not_measured" }, interventions: { status: "not_measured" } },
+    });
+    render(<EngagementOutcomesPanel />);
+    expect(await screen.findByText(enMessages.redteamD03Engagement.abandonmentNotMeasured)).toBeTruthy();
+    expect(screen.getByText(enMessages.redteamD03Engagement.interventionsNotMeasured)).toBeTruthy();
+    expect(screen.getByTestId("engagement-outcomes-context").textContent).toContain("cohort size Unknown");
+  });
+
+  it.each(["SVC_401", "SVC_403"])("treats transport %s as an access denial", async (code) => {
+    mocks.getOutcomes.mockResolvedValue({ status: "error", error: { code, message: "denied" } });
+    render(<EngagementOutcomesPanel />);
+    await screen.findByText("5");
+    expect(screen.getAllByText(enMessages.redteamD03Engagement.unauthorized).length).toBe(1);
+    expect(screen.queryByText(enMessages.redteamD03Engagement.outcomesUnavailable)).toBeNull();
+  });
+
+  it.each([
+    ["SVC_404", "outcomesUnavailable"],
+    ["SVC_503", "outcomesTemporarilyUnavailable"],
+    ["SERVICE_UNAVAILABLE", "outcomesTemporarilyUnavailable"],
+  ] as const)("distinguishes %s as %s", async (code, key) => {
+    mocks.getOutcomes.mockResolvedValue({ status: "error", error: { code, message: "x" } });
+    render(<EngagementOutcomesPanel />);
+    expect(await screen.findByText(enMessages.redteamD03Engagement[key])).toBeTruthy();
+  });
+});

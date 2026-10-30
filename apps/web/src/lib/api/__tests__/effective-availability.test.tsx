@@ -85,12 +85,45 @@ describe("real wire validation, mapping and start", () => {
     "unreviewed",
     "not_configured",
     "unsupported",
+    "temporarily_unavailable",
   ])("agentic %s and disabled tools do not gate a normal lesson", (state) => {
     const p = payload();
     p.agenticSession.state = state;
     expect(
       tutorAvailabilityState(validateEffectiveAvailability(p, scope), "nova"),
     ).toBe("available");
+  });
+  it("backend lifecycle/kill-switch outage shape parses and does not gate a normal lesson", async () => {
+    const p: any = payload();
+    p.agenticSession = {
+      state: "temporarily_unavailable",
+      reason: "the tutor lifecycle authority could not be read",
+      stage: null,
+      rolloutPercent: null,
+    };
+    p.tools = ["read", "hint"].map((toolId) => ({
+      toolId,
+      state: "temporarily_unavailable",
+      reason: "the tool kill-switch register could not be read",
+    }));
+    const parsed = validateEffectiveAvailability(p, scope);
+    expect(parsed.status).toBe("ready");
+    expect(tutorAvailabilityState(parsed, "nova")).toBe("available");
+    transport.mockResolvedValue(response(p));
+    expect(await revalidateForStart({ ...scope, tutorKey: "nova" })).toEqual({
+      allowed: true,
+      practiceOnly: false,
+    });
+  });
+  it("503 is unavailable, read once, never cached", async () => {
+    transport.mockResolvedValue(
+      response({ code: "temporarily_unavailable", retryable: true }, 503),
+    );
+    expect((await readEffectiveAvailability(scope)).status).toBe("unavailable");
+    expect(transport).toHaveBeenCalledTimes(1);
+    transport.mockResolvedValue(response(payload()));
+    expect((await readEffectiveAvailability(scope)).status).toBe("ready");
+    expect(transport).toHaveBeenCalledTimes(2);
   });
   it.each([
     "tutorKey",
@@ -111,9 +144,8 @@ describe("real wire validation, mapping and start", () => {
     if (kind === "session") delete p.session;
     if (kind === "content_enum") p.content.state = "maybe";
     if (kind === "session_enum") p.session.state = "temporarily_unavailable";
-    if (kind === "agent_enum")
-      p.agenticSession.state = "temporarily_unavailable";
-    if (kind === "tool_enum") p.tools[0].state = "temporarily_unavailable";
+    if (kind === "agent_enum") p.agenticSession.state = "maybe";
+    if (kind === "tool_enum") p.tools[0].state = "maybe";
     if (kind === "sources") p.content.sources = [123];
     if (kind === "tools") p.tools = [null];
     if (kind === "asOf") p.asOf = "yesterday";

@@ -71,6 +71,17 @@ describe("invitation request attribution", () => {
     expect(new Headers(upstream.mock.calls[0][1]?.headers).has("cookie")).toBe(false);
   });
 
+  it("accepts operator activation-only success without fabricating a customer session", async () => {
+    const upstream = vi.fn(async () =>
+      new Response(JSON.stringify({ activated: true, next: "https://platform.example.test/login" }), { status: 200 }));
+    const result = await acceptIdentityInvite("https://identity.internal", "test-token", "test-password", upstream);
+    expect(result).toEqual({ ok: true, activated: true });
+    expect(result).not.toHaveProperty("accessToken");
+    const partial = vi.fn(async () =>
+      new Response(JSON.stringify({ activated: false }), { status: 200 }));
+    expect(await acceptIdentityInvite("https://identity.internal", "t", "p", partial)).toMatchObject({ ok: false });
+  });
+
   // The real (allowlisted) frontend tuples that cross the invite seam; each
   // hits the proxy's segments[2] === "invite" / "accept-invite" injection.
   it.each([

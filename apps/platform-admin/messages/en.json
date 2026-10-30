@@ -1470,7 +1470,8 @@
       "keyConflict": "The identity service holds a different request under this reference, so nothing new was applied. Contact support with reference {key}.",
       "unavailable": "The identity service doesn’t offer this action yet. Nothing was changed.",
       "rejected": "The identity service rejected the change: {message}",
-      "grantExpired": "Permission for this action expired. The list has been refreshed — try again."
+      "grantExpired": "Permission for this action expired. The list has been refreshed — try again.",
+      "stepUpCancelledStillUncertain": "Verification was not completed. The earlier request is still unconfirmed — check its status before acting again."
     },
     "denied": {
       "self": "You can’t change your own access.",

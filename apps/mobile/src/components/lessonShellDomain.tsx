@@ -151,31 +151,27 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
 
 export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => string }) {
   if (!props.step.domainTask) return null;
-  const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
-  if (props.step.servedSurfaceId) return <ServedDomainTask key={JSON.stringify([props.surfaceScope, props.step.servedSurfaceId])} {...props} Renderer={Surface ?? GenericDomainTask} />;
+  // Served pin unused until P8b canonical apply: canonical answer is the only write.
+  return <CanonicalDomainTask {...props} />;
+}
+
+function CanonicalDomainTask(props: DomainTaskCtx & { t: (k: string) => string }) {
+  const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask!.schema];
   const taskIdentity = JSON.stringify([
     props.step.id,
-    props.step.domainTask.schema,
-    props.step.domainTask.itemRef ?? null,
+    props.step.domainTask!.schema,
+    props.step.domainTask!.itemRef ?? null,
     props.task?.planVersion ?? null,
   ]);
   if (
-    props.step.domainTask.schema === TS_SCHEMAS.wordProblem ||
-    props.step.domainTask.schema === TS_SCHEMAS.sentence ||
-    props.step.domainTask.schema === TS_SCHEMAS.tense
+    props.step.domainTask!.schema === TS_SCHEMAS.wordProblem ||
+    props.step.domainTask!.schema === TS_SCHEMAS.sentence ||
+    props.step.domainTask!.schema === TS_SCHEMAS.tense
   ) {
     const Renderer = Surface ?? GenericDomainTask;
     return <Renderer {...props} />;
   }
   return <DomainSubmitPanel key={taskIdentity} Renderer={Surface ?? GenericDomainTask} {...props} />;
-}
-
-function ServedDomainTask({ Renderer, ...props }: DomainTaskCtx & { t: (k: string) => string; Renderer: React.ComponentType<DomainTaskCtx & { t: (k: string) => string }> }) {
-  const review = useSurfaceSubmission(scoringTarget(props.step.servedSurfaceId, props.step.surfaceId), props.surfaceScope, undefined, secureKeyValueStore);
-  return <View>
-    <Renderer {...props} onRespond={async (value) => { await review.submit(domainResponseArtifact(value)); return null; }} />
-    <SurfaceReceiptReview review={review} lessonApplyUnavailable />
-  </View>;
 }
 
 type MobileEvidenceTier =

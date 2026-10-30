@@ -45,7 +45,7 @@ export interface TutorSurfaceRendererProps {
 }
 
 export function TutorSurfaceRenderer({ beat, disabled, onCapture, context }: TutorSurfaceRendererProps) {
-  const scope = context ? { learnerId: context.learnerId, sessionId: context.lessonSessionId, actorId: context.actorId, actorRole: context.actorRole, tenantId: context.tenantId } : undefined;
+  const scope = context ? { learnerId: context.learnerId, sessionId: context.lessonSessionId, stepId: beat.id, actorId: context.actorId, actorRole: context.actorRole, tenantId: context.tenantId } : undefined;
   const review = useSurfaceSubmission(beat.isFallback ? undefined : scoringTarget(beat.surface.servedSurfaceId, beat.surface.id, beat.surface.scoring?.mode), scope, context?.tutorKey);
   return <>
     <TutorSurfaceInputs beat={beat} disabled={disabled} context={context} onCapture={(response) => { void review.submit(stageResponseArtifact(response)); onCapture(response); }} />
