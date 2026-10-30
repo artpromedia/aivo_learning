@@ -63,6 +63,19 @@ test("ready plan expands to server goal, why and answer methods", async () => {
   expect(read).toHaveBeenCalledWith("/sessions", "a1");
 });
 
+test("the chip reports only a confirmed current-step representation and available hint", async () => {
+  read.mockResolvedValue({ kind: "ready", plan });
+  const representations = { status: "applied", offers: { offers: [{ kind: "plain_example", available: true }] }, applied: { kind: "nature_example" } } as never;
+  const view = render(<TeachingPlanChip sessionId="s1" representations={representations} />);
+  await screen.findByText("chip");
+  await act(async () => { fireEvent.press(screen.getByTestId("teaching-plan-chip")); });
+  expect(screen.getByText('stepUses{"kind":"nature"}')).toBeTruthy();
+  expect(screen.getByText("stepHint")).toBeTruthy();
+  view.rerender(<TeachingPlanChip sessionId="s1" representations={{ status: "stale", offers: null }} />);
+  expect(screen.queryByTestId("teaching-plan-step-representation")).toBeNull();
+  expect(screen.queryByText("stepHint")).toBeNull();
+});
+
 test("loading and none render nothing", async () => {
   let resolve!: (value: unknown) => void;
   read.mockReturnValue(new Promise((r) => { resolve = r; }));

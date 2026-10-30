@@ -45,6 +45,7 @@ import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
 import { TeachingPlanChip } from "@mobile/components/TeachingPlanChip";
+import { RepresentationControls } from "@mobile/components/RepresentationControls";
 import { goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
@@ -601,7 +602,7 @@ export function TutorStage() {
       {session.sessionId && learnerId ? (
         <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} objectiveRole={goalObjectiveRole(session.lessonGoal)} />
       ) : null}
-      {session.sessionId ? <TeachingPlanChip sessionId={session.sessionId} /> : null}
+      {session.sessionId ? <TeachingPlanChip sessionId={session.sessionId} representations={session.representations} /> : null}
       {session.sessionId ? <CoLearningLearnerPanel sessionId={session.sessionId} /> : null}
     </View>
   );
@@ -972,6 +973,7 @@ export function TutorStage() {
       <StepActivity
         key={step.id}
         step={step}
+        hideVisual={!!session.representations?.applied && session.representations.applied.delivery.media.visual.kind !== "image"}
         lesson={session.lesson}
         renderProfile={session.renderProfile}
         tutor={shellTutor}
@@ -1136,6 +1138,7 @@ export function TutorStage() {
           {bridgeReturn}
           {promptCard}
           {supportsStrip}
+          <RepresentationControls key={JSON.stringify([learnerId, session.sessionId, step.id])} state={session.representations ?? { status: "idle", offers: null }} onRequest={(kind) => void session.requestRepresentation(kind)} onRetry={() => void session.retryRepresentation()} />
           {activity}
           {feedback}
           {sayBubble}
@@ -1243,6 +1246,7 @@ export function TutorStage() {
     methodOpen && inLesson ? (
       <ResponseMethodSheet
         current={session.responseMethod}
+        compatibleMethods={session.representations?.status === "unavailable" || session.representations?.status === "unauthorized" ? undefined : session.representations?.offers?.responseMethods.filter((method) => method.compatible).map((method) => method.method)}
         adultRequired={adultRequiredMethods}
         notSaved={!session.responseMethodSaved}
         onChoose={(method) => void session.setResponseMethod(method)}

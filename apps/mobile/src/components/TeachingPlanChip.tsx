@@ -2,6 +2,7 @@ import * as React from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { C, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
+import type { RepresentationState } from "@/lib/lesson-shell/representations";
 import { useTeachingPlanSource } from "@/lib/lesson-shell/teachingPlan";
 import { planResponseMethods, readAgentLearningPlan, type LearnerTeachingPlan } from "@/lib/api/learner-plan";
 import type { LearnerInterestTheme } from "@/lib/api/learner-interests";
@@ -26,8 +27,10 @@ type ThemeState =
   | { kind: "saved"; theme: LearnerInterestTheme; result: ThemeSaveResult }
   | { kind: "failed"; theme: LearnerInterestTheme; previous: "idle" | "stopped" };
 
-export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
+export function TeachingPlanChip({ sessionId, representations }: { sessionId: string; representations?: RepresentationState }) {
   const t = useTranslations("redteamD01.plan");
+  const tr = useTranslations("redteamD01.representation");
+  const labels = { nature_example: tr("nature"), plain_example: tr("plain"), another_example: tr("another"), show_me: tr("show"), read_aloud: tr("read"), break: tr("break") };
   const source = useTeachingPlanSource(sessionId);
   const sourceKey = source ? `${source.lessonSessionId}|${source.sessionRoute}|${source.agentSessionId}` : null;
   const hidden = /pre[_-]?symbolic/i.test(source?.negotiatedLevel ?? "");
@@ -136,6 +139,8 @@ export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
       {open ? (
         <View style={s.panel} accessibilityState={{ busy }}>
           <Text style={s.heading}>{t("title")}</Text>
+          {representations?.applied ? <Text style={s.body} testID="teaching-plan-step-representation">{tr("stepUses", { kind: labels[representations.applied.kind] })}</Text> : null}
+          {representations?.status !== "unavailable" && representations?.status !== "unauthorized" && representations?.offers?.offers.some((offer) => offer.available && (offer.kind === "nature_example" || offer.kind === "plain_example")) ? <Text style={s.body} testID="teaching-plan-step-hint">{tr("stepHint")}</Text> : null}
           {problem ? (
             <View>
               <Text accessibilityLiveRegion="polite" accessibilityState={{ busy }} style={s.body} testID="teaching-plan-problem">{t(problem)}</Text>
