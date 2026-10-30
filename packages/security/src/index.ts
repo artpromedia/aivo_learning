@@ -190,7 +190,11 @@ export type StepUpScope =
   // subject's data across every service. Its own scope so a data:export
   // grant (reversible, read-only) can never be replayed into an erasure —
   // and vice versa.
-  | "data:erase";
+  | "data:erase"
+  // P6 (D05): publishing a content pack makes it servable to learners
+  // platform-wide. Its own scope so no other grant (dsar.erase, compliance
+  // export, config) can be replayed into a publication — and vice versa.
+  | "content:publish";
 
 export * from "./audit-chain.js";
 export * from "./ip-allowlist.js";
@@ -226,6 +230,7 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "org:scim",
   "focus:release",
   "data:erase",
+  "content:publish",
 ] as const;
 
 /**

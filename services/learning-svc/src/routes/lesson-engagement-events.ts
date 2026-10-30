@@ -30,7 +30,7 @@ import type { FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
 import { lessonSessions, lessonShellEvents } from "@aivo/db";
 import { emitLessonAudit } from "../lib/audit.js";
-import { requireLearnerAccess } from "../lib/tenant.js";
+import { extractAuth, requireLearnerAccess } from "../lib/tenant.js";
 import { shellOf } from "./lesson-shell.js";
 
 export const ENGAGEMENT_EVENTS_CONTRACT = "lesson-engagement-events.v1" as const;
@@ -181,7 +181,22 @@ export function registerLessonEngagementEventRoutes(app: FastifyInstance, db: an
 
       // ── Session + caller scope. ──────────────────────────────────────────
       const [row] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, sessionId));
-      if (!row) return reply.code(404).send({ error: "Session not found" });
+      if (!row) return reply.code(404).send({ error: "Session not found", code: "session_not_found" });
+      // An impersonation token would resolve as "self" through the
+      // relationship check (sub = the subject learner), so its markers are
+      // refused EXPLICITLY and FIRST — a support operator reading as a
+      // guardian/learner must never author lifecycle facts, whatever
+      // relationship the resolver would find.
+      const claims = (request as { auth?: Record<string, unknown> }).auth ?? (await extractAuth(request));
+      if (
+        claims &&
+        ((claims as { imp?: unknown }).imp === true ||
+          typeof (claims as { impersonatedBy?: unknown }).impersonatedBy === "string")
+      ) {
+        return reply
+          .code(403)
+          .send({ error: "impersonation sessions cannot record engagement events", code: "operator_write_refused" });
+      }
       const access = await requireLearnerAccess(request, reply, db, row.learnerId, "write");
       if (!access) return;
       // A learner-scope lifecycle write: service and operator principals are
@@ -193,9 +208,6 @@ export function registerLessonEngagementEventRoutes(app: FastifyInstance, db: an
       }
       const shell = shellOf(row);
       if (!shell) return reply.code(409).send({ error: "not_a_lesson_shell_session", code: "not_a_lesson_shell_session" });
-      if (row.status === "COMPLETED" || row.status === "ABANDONED") {
-        return reply.code(409).send({ error: "this session is closed", code: "session_closed" });
-      }
 
       // ── Batch replay (same key + same body → the SAME results). ─────────
       const bodyHash = createHash("sha256").update(JSON.stringify(body)).digest("hex");
@@ -222,8 +234,15 @@ export function registerLessonEngagementEventRoutes(app: FastifyInstance, db: an
           code: "idempotency_conflict",
         });
       };
+      // A batch first accepted while the session was open must stay
+      // replayable after close (a lost response is not a new write), so the
+      // replay lookup runs BEFORE the closed check; only a NEW key against a
+      // closed session is refused.
       const existingBatch = await readBatch();
       if (existingBatch) return replayOrConflict(existingBatch);
+      if (row.status === "COMPLETED" || row.status === "ABANDONED") {
+        return reply.code(409).send({ error: "this session is closed", code: "session_closed" });
+      }
 
       // ── Per-event validation (rejected results, never a batch failure).
       // `slots` keeps request order: a rejected event fills its slot now, a

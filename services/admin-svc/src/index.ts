@@ -49,6 +49,7 @@ import { registerEvidenceRoutes } from "./routes/evidence.js";
 import { registerJobsRoutes } from "./routes/jobs.js";
 import { registerAdminInternalJobRoutes } from "./routes/internal-jobs.js";
 import { registerContentCmsRoutes } from "./routes/content-cms.js";
+import { registerContentWorkflowRoutes } from "./routes/content-workflow.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerLearnerImportRoutes } from "./routes/learner-import.js";
 import { registerStaffSchoolImportRoutes } from "./routes/staff-school-import.js";
@@ -244,6 +245,7 @@ export async function buildApp(
   registerAuditVerifyRoutes(app, db);
   registerScimTokenRoutes(app, db);
   registerContentCmsRoutes(app, db);
+  registerContentWorkflowRoutes(app, db);
   registerContentPlatformRoutes(app, db);
   // School-report registry/runs are part of the district reporting suite —
   // same kill-switch as the overview consoles above, same typed 503, and

@@ -32,6 +32,7 @@
 import type { FastifyInstance } from "fastify";
 import { adminAuditLog, appendAudit } from "@aivo/db";
 import { requireCapability } from "../lib/auth.js";
+import { verifyStepUpViaIdentity } from "../lib/step-up-internal.js";
 import {
   PackStoreError,
   createPackStore,
@@ -285,8 +286,15 @@ export function registerContentCmsRoutes(
     "/api/admin/content-cms/packs/:id/publish",
     { schema: { tags: ["content-cms"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      const user = await requireCapability(req, reply, "content.manage");
+      // P6 (D05): the legacy publish is guarded EXACTLY like the workflow
+      // publication — the granular content.publish capability plus a fresh
+      // single-use step-up grant in the content:publish scope. It cannot
+      // stand in as a weaker path around the workflow contract.
+      const user = await requireCapability(req, reply, "content.publish");
       if (!user) return;
+      if (!(await verifyStepUpViaIdentity(req, "content:publish"))) {
+        return reply.code(401).send({ error: "step_up_required", scope: "content:publish" });
+      }
       const r = await store.get(req.params.id);
       if (!r) return reply.status(404).send({ error: "Pack not found" });
 

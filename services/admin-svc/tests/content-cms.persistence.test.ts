@@ -57,7 +57,22 @@ async function bootReplica() {
     role: "PLATFORM_ADMIN",
     email: "platform-admin@aivo.dev",
   } as any);
-  return { app, db, closeDb, auth: { Authorization: `Bearer ${token}` } };
+  // P6 (D05): legacy publish requires a fresh content:publish step-up grant.
+  const { ensureStubIdentity } = await import("./step-up-stub.js");
+  await ensureStubIdentity();
+  const stepUp = await signJWT({
+    sub: "00000000-0000-0000-0000-0000000000aa",
+    role: "PLATFORM_ADMIN",
+    purpose: "step-up",
+    token_use: "step_up",
+    scope: "content:publish",
+  } as any);
+  return {
+    app,
+    db,
+    closeDb,
+    auth: { Authorization: `Bearer ${token}`, "x-step-up-token": stepUp },
+  };
 }
 
 test(

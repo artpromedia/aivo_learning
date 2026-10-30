@@ -80,7 +80,7 @@ async function seed() {
     } as any)
     .returning();
   const parentToken = await signJWT({ sub: parent.id, tenantId: t.id, role: "PARENT" });
-  return { tenantId: t.id, learnerId: learner.id, sessionId: session.id, parentToken };
+  return { tenantId: t.id, learnerId: learner.id, sessionId: session.id, parentToken, parentUserId: parent.id };
 }
 
 function ev(runId: string, seq: number, type: string, extra: Record<string, unknown> = {}) {
@@ -204,9 +204,23 @@ test("typed envelope, session-state and principal denials", { skip: SKIP }, asyn
   assert.equal(notShell.statusCode, 409);
   assert.equal(notShell.json().code, "not_a_lesson_shell_session");
 
-  // A closed session refuses writes.
+  // A batch first accepted while OPEN stays replayable after close (a lost
+  // response is not a new write); only a NEW key is refused post-close.
+  const preClose = await post(s.sessionId, s.parentToken, "k-preclose", good);
+  assert.equal(preClose.statusCode, 200, preClose.body);
   const { eq } = await import("drizzle-orm");
   await db.update(lessonSessions).set({ status: "COMPLETED" }).where(eq(lessonSessions.id, s.sessionId));
+  const postCloseReplay = await post(s.sessionId, s.parentToken, "k-preclose", good);
+  assert.equal(postCloseReplay.statusCode, 200, postCloseReplay.body);
+  assert.deepEqual(postCloseReplay.json().results, preClose.json().results, "post-close replay returns the stored receipt");
+  // Same stored key + different body is still the typed conflict, not a
+  // session_closed that could mask the earlier accepted batch.
+  const postCloseConflict = await post(s.sessionId, s.parentToken, "k-preclose", {
+    ...good,
+    events: [ev(runId, 8, "visibility_visible")],
+  });
+  assert.equal(postCloseConflict.statusCode, 409);
+  assert.equal(postCloseConflict.json().code, "idempotency_conflict");
   const closed = await post(s.sessionId, s.parentToken, "k5", good);
   assert.equal(closed.statusCode, 409);
   assert.equal(closed.json().code, "session_closed");
@@ -227,6 +241,35 @@ test("typed envelope, session-state and principal denials", { skip: SKIP }, asyn
   assert.equal(svc.statusCode, 403, svc.body);
   assert.equal(svc.json().code, "operator_write_refused");
 
+  // A VALID impersonation token (verifyJWT requires imp_exp/act/imp_sid)
+  // naming the guardian is still a typed 403 — support sessions never author
+  // lifecycle facts — and nothing is persisted under its key.
+  const impToken = await signJWT({
+    sub: s.parentUserId,
+    tenantId: s.tenantId,
+    role: "PARENT",
+    imp: true,
+    imp_exp: Math.floor(Date.now() / 1000) + 600,
+    act: crypto.randomUUID(),
+    imp_sid: crypto.randomUUID(),
+  } as any);
+  const viaImp = await post(s.sessionId, impToken, "k-imp", good);
+  assert.equal(viaImp.statusCode, 403, viaImp.body);
+  assert.equal(viaImp.json().code, "operator_write_refused");
+  const { lessonShellEvents } = await import("@aivo/db");
+  const { and, eq: eq2 } = await import("drizzle-orm");
+  const impRows = await db
+    .select()
+    .from(lessonShellEvents)
+    .where(
+      and(
+        eq2(lessonShellEvents.lessonSessionId, s.sessionId),
+        eq2(lessonShellEvents.clientEventId, "engagement-batch:k-imp"),
+      ),
+    );
+  assert.equal(impRows.length, 0, "a refused impersonated batch persists nothing");
+
   const unknown = await post(crypto.randomUUID(), s.parentToken, "k7", good);
   assert.equal(unknown.statusCode, 404);
+  assert.equal(unknown.json().code, "session_not_found", "typed — distinguishable from route-not-deployed");
 });

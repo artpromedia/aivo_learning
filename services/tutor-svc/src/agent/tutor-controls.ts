@@ -22,10 +22,14 @@
 import { eq } from "drizzle-orm";
 import { tutorAgentControls } from "@aivo/db";
 import { getTutorAgentProfile, validateAllTutorAgentProfiles } from "./profiles.js";
-import { getTutorLifecycle, LEARNER_FACING_STAGES } from "./tutor-lifecycle.js";
+import { getTutorLifecycleDetailed, LEARNER_FACING_STAGES } from "./tutor-lifecycle.js";
 
 export const ENABLED_TUTORS_ENV = "AGENT_ENABLED_TUTORS";
 const CONTROLS_CACHE_MS = 15_000;
+/** Same stale bound as tutor-lifecycle.ts: a previously loaded snapshot may
+ *  keep serving through a store blip, but past this the switch state is
+ *  UNKNOWN and the gate fails closed instead of assuming "all switches off". */
+const CONTROLS_STALE_MAX_MS = 10 * CONTROLS_CACHE_MS;
 
 export interface TutorAgentGateDecision {
   available: boolean;
@@ -38,7 +42,8 @@ export interface TutorAgentGateDecision {
     | "tutor_not_enabled"
     | "tutor_kill_switch"
     | "tutor_paused"
-    | "tutor_stage_withheld";
+    | "tutor_stage_withheld"
+    | "tutor_authority_unavailable";
   /** Operator-readable reason. */
   reason: string;
 }
@@ -65,10 +70,12 @@ interface ControlsRow {
 
 let controlsCache: { rows: Map<string, ControlsRow>; at: number } | null = null;
 
-async function loadControls(db: any): Promise<Map<string, ControlsRow>> {
+async function loadControls(
+  db: any,
+): Promise<{ rows: Map<string, ControlsRow>; degraded: boolean }> {
   const now = Date.now();
   if (controlsCache && now - controlsCache.at < CONTROLS_CACHE_MS) {
-    return controlsCache.rows;
+    return { rows: controlsCache.rows, degraded: false };
   }
   const rows = new Map<string, ControlsRow>();
   try {
@@ -78,25 +85,40 @@ async function loadControls(db: any): Promise<Map<string, ControlsRow>> {
       killSwitch: boolean;
       reason: string;
     }>;
-    for (const row of found) {
-      rows.set(row.tutorKey, {
-        paused: row.paused === true,
-        killSwitch: row.killSwitch === true,
-        reason: row.reason ?? "",
-      });
+    // Defensive, matching tutor-lifecycle.ts: a fake/foreign db may answer
+    // this select with a non-array — that is "no control rows", never an
+    // outage. Only a THROWN read means the register is unreadable.
+    if (Array.isArray(found)) {
+      for (const row of found) {
+        rows.set(row.tutorKey, {
+          paused: row.paused === true,
+          killSwitch: row.killSwitch === true,
+          reason: row.reason ?? "",
+        });
+      }
     }
   } catch {
-    // Fail closed is tempting, but a transient read failure must not take
-    // down agentic tutoring platform-wide when the switches are all off;
-    // the previous cache (or empty map) stands and the next open retries.
-    if (controlsCache) return controlsCache.rows;
+    // A transient read failure must not take down agentic tutoring
+    // platform-wide while a recent snapshot exists — but only within the
+    // stale bound. A COLD or EXPIRED failure means the switch state is
+    // unknown, and an unknown kill switch is an ENGAGED one (fail closed);
+    // the failure itself is never cached.
+    if (controlsCache && now - controlsCache.at <= CONTROLS_STALE_MAX_MS) {
+      return { rows: controlsCache.rows, degraded: false };
+    }
+    return { rows, degraded: true };
   }
   controlsCache = { rows, at: now };
-  return rows;
+  return { rows, degraded: false };
 }
 
 export function _resetTutorControlsCacheForTest(): void {
   controlsCache = null;
+}
+
+/** Test hook: age the controls cache by `ms` so the stale bound is testable. */
+export function _ageTutorControlsCacheForTest(ms: number): void {
+  if (controlsCache) controlsCache.at -= ms;
 }
 
 /** Per-tutor availability decision (layered after the global gates). */
@@ -138,7 +160,17 @@ export async function resolveTutorAgentGate(
       reason: `tutor "${tutorKey}" is not in AGENT_ENABLED_TUTORS`,
     };
   }
-  const controls = await loadControls(db);
+  const { rows: controls, degraded: controlsDegraded } = await loadControls(db);
+  if (controlsDegraded) {
+    // The operator switch register is unreadable (cold or past the stale
+    // bound). An unknown kill switch is an engaged one: refuse the surface
+    // with a typed OUTAGE reason — never "all switches off".
+    return {
+      available: false,
+      reasonCode: "tutor_authority_unavailable",
+      reason: "the operator control register is temporarily unreadable — agentic serving is withheld until it answers",
+    };
+  }
   const control = controls.get(tutorKey);
   if (control?.killSwitch) {
     return {
@@ -160,7 +192,18 @@ export async function resolveTutorAgentGate(
   // rolled-back stages refuse outright). Absent row = the profile registry's
   // compile-time state governs, exactly the pre-store behavior. The rollout
   // PERCENT is enforced separately at session open (it needs the learnerId).
-  const lifecycle = await getTutorLifecycle(db, tutorKey);
+  const lifecycleRead = await getTutorLifecycleDetailed(db, tutorKey);
+  if (lifecycleRead.state === "unavailable") {
+    // Same rule as the switch register: an unreadable lifecycle store is a
+    // typed outage, never "no lifecycle row" (which would admit by registry
+    // state a persisted disable might contradict).
+    return {
+      available: false,
+      reasonCode: "tutor_authority_unavailable",
+      reason: "the lifecycle store is temporarily unreadable — agentic serving is withheld until it answers",
+    };
+  }
+  const lifecycle = lifecycleRead.row;
   if (lifecycle && !LEARNER_FACING_STAGES.has(lifecycle.stage)) {
     return {
       available: false,

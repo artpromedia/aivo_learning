@@ -775,5 +775,24 @@
     {
       "table": "speech_eval_attempts"
     }
+  ],
+  "0364_content_workflow": [
+    {
+      "table": "content_pack_tasks"
+    },
+    {
+      "table": "content_pack_reviews"
+    },
+    {
+      "table": "content_pack_publications"
+    },
+    {
+      "table": "content_pack_withdrawals"
+    }
+  ],
+  "0365_lesson_representations": [
+    {
+      "table": "lesson_representation_requests"
+    }
   ]
 }

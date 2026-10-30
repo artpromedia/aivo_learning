@@ -229,7 +229,7 @@ async function latestInvitesByEmail(db: any, emails: readonly string[]): Promise
     )
     .orderBy(desc(districtAdminInvites.createdAt));
   for (const row of rows) {
-    const key = row.email.toLowerCase();
+    const key = (row.email ?? "").toLowerCase();
     if (!map.has(key)) map.set(key, row);
   }
   return map;
@@ -352,7 +352,7 @@ export async function sendStaffDirectoryV1(db: any, req: any, reply: any): Promi
 
   const invitesByEmail = await latestInvitesByEmail(
     db,
-    userRows.map((u) => u.email.toLowerCase()),
+    userRows.map((u) => (u.email ?? "").toLowerCase()).filter((e) => e.length > 0),
   );
   const snapshots = await inviteDeliverySnapshots(
     db,
@@ -375,7 +375,7 @@ export async function sendStaffDirectoryV1(db: any, req: any, reply: any): Promi
   };
 
   let rows = userRows.map((user) => {
-    const invite = invitesByEmail.get(user.email.toLowerCase()) ?? null;
+    const invite = invitesByEmail.get((user.email ?? "").toLowerCase()) ?? null;
     const inviteState = inviteStateOf(invite, snapshots);
     const version = versionOf(user, invite);
     const accountState = accountStateOf(user, inviteState);
@@ -388,7 +388,7 @@ export async function sendStaffDirectoryV1(db: any, req: any, reply: any): Promi
   const q = typeof query.q === "string" ? query.q.trim().toLowerCase() : "";
   if (q) {
     rows = rows.filter(
-      (r) => r.user.name.toLowerCase().includes(q) || r.user.email.toLowerCase().includes(q),
+      (r) => r.user.name.toLowerCase().includes(q) || (r.user.email ?? "").toLowerCase().includes(q),
     );
   }
   const tab = typeof query.tab === "string" ? query.tab : "";
@@ -412,7 +412,7 @@ export async function sendStaffDirectoryV1(db: any, req: any, reply: any): Promi
     const factor = dir === "desc" ? -1 : dir === "asc" ? 1 : 0;
     const keyOf: Record<string, (r: (typeof rows)[number]) => string> = {
       name: (r) => r.user.name.toLowerCase(),
-      email: (r) => r.user.email.toLowerCase(),
+      email: (r) => (r.user.email ?? "").toLowerCase(),
       role: (r) => r.user.role,
       status: (r) => r.accountState,
       lastActive: (r) => r.user.lastLoginAt?.toISOString() ?? "",
@@ -421,7 +421,7 @@ export async function sendStaffDirectoryV1(db: any, req: any, reply: any): Promi
     if (!key || factor === 0) return reply.code(400).send({ error: "unsupported sort", code: "VALIDATION" });
     rows = [...rows].sort((a, b) => factor * key(a).localeCompare(key(b)));
   } else {
-    rows = [...rows].sort((a, b) => a.user.email.localeCompare(b.user.email));
+    rows = [...rows].sort((a, b) => (a.user.email ?? "").localeCompare(b.user.email ?? ""));
   }
 
   const sizeRaw = Number.parseInt(String(query.size ?? ""), 10);
@@ -593,7 +593,11 @@ export function registerStaffV1Routes(app: FastifyInstance): void {
 
       // Key reuse: a stored twin replays; a stored twin with a different
       // body is the typed 409 (the contract's byte-identical-retry rule).
-      const digest = bodyDigest(body);
+      // The digest binds the COMPLETE operation identity — route/action
+      // namespace, URL target and canonical body — so the same body sent at
+      // a different :id can never replay another target's receipt
+      // (reconciliation correction 2).
+      const digest = bodyDigest({ __route: LIFECYCLE_ROUTE, __target: id, body });
       const stored = await readStoredOperation(db, req.user.tenantId, key);
       if (stored) {
         if (stored.body?.__idem?.actorId !== req.user.sub || stored.body?.__idem?.bodySha256 !== digest) {
@@ -617,11 +621,17 @@ export function registerStaffV1Routes(app: FastifyInstance): void {
           sourceService: "identity-svc",
           reason,
           mutate: async (tx: any) => {
+            // Reconciliation correction 2: the target row is LOCKED before
+            // the version compare, so two concurrent writers serialize —
+            // the second re-reads the mutated row after the first commits
+            // and gets the honest VERSION_CONFLICT instead of both passing
+            // the same expectedVersion.
             const [target] = await tx
               .select()
               .from(users)
               .where(and(eq(users.id, id), inArray(users.role as any, [...PLATFORM_ADMIN_ROLES] as string[])))
-              .limit(1);
+              .limit(1)
+              .for("update");
             if (!target) {
               throw new StaffV1Denial(404, "STAFF_NOT_FOUND", "Platform staff account not found");
             }
@@ -647,12 +657,13 @@ export function registerStaffV1Routes(app: FastifyInstance): void {
               .from(districtAdminInvites)
               .where(
                 and(
-                  eq(districtAdminInvites.email, target.email.toLowerCase()),
+                  eq(districtAdminInvites.email, (target.email ?? "").toLowerCase()),
                   inArray(districtAdminInvites.role as any, [...PROVISIONABLE_OPERATOR_ROLES] as string[]),
                 ),
               )
               .orderBy(desc(districtAdminInvites.createdAt))
-              .limit(1);
+              .limit(1)
+              .for("update");
             const currentVersion = versionOf(target as DirectoryUserRow, (invite as InviteRow) ?? null);
             if (currentVersion !== expectedVersion) {
               throw new StaffV1Denial(409, "VERSION_CONFLICT", "The account changed since you loaded it", {
@@ -860,7 +871,20 @@ export function registerStaffV1Routes(app: FastifyInstance): void {
             },
           },
         });
-        if (out.replayed) return sendStoredReceipt(reply, { status: out.status, body: out.body }, true);
+        if (out.replayed) {
+          // The unique-key-race replay (two concurrent requests, one key)
+          // binds to the SAME operation identity as the fast path: a loser
+          // whose actor/target/body differs gets the typed 409, never
+          // another operation's receipt (reconciliation correction 2).
+          const idem = (out.body as any)?.__idem;
+          if (idem?.actorId !== req.user.sub || idem?.bodySha256 !== digest) {
+            return reply.code(409).send({
+              error: "this Idempotency-Key was already used with a different request",
+              code: "IDEMPOTENCY_KEY_REUSED",
+            });
+          }
+          return sendStoredReceipt(reply, { status: out.status, body: out.body }, true);
+        }
         return sendStoredReceipt(reply, { status: out.status ?? 200, body: out.body }, false);
       } catch (err) {
         if (err instanceof StaffV1Denial) {
@@ -904,7 +928,9 @@ export function registerStaffV1Routes(app: FastifyInstance): void {
         });
       }
 
-      const digest = bodyDigest(body);
+      // Same complete-identity digest as the lifecycle route: the invitation
+      // namespace + the invited address are part of the key's identity.
+      const digest = bodyDigest({ __route: INVITATION_ROUTE, __target: email, body });
       const stored = await readStoredOperation(db, req.user.tenantId, key);
       if (stored) {
         if (stored.body?.__idem?.actorId !== req.user.sub || stored.body?.__idem?.bodySha256 !== digest) {
@@ -1014,7 +1040,16 @@ export function registerStaffV1Routes(app: FastifyInstance): void {
             }),
           },
         });
-        if (out.replayed) return sendStoredReceipt(reply, { status: out.status, body: out.body }, true);
+        if (out.replayed) {
+          const idem = (out.body as any)?.__idem;
+          if (idem?.actorId !== req.user.sub || idem?.bodySha256 !== digest) {
+            return reply.code(409).send({
+              error: "this Idempotency-Key was already used with a different request",
+              code: "IDEMPOTENCY_KEY_REUSED",
+            });
+          }
+          return sendStoredReceipt(reply, { status: out.status, body: out.body }, true);
+        }
         return sendStoredReceipt(reply, { status: out.status ?? 201, body: out.body }, false);
       } catch (err: any) {
         if (err instanceof StaffV1Denial) {

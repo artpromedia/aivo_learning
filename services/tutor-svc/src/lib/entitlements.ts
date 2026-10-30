@@ -22,8 +22,22 @@ import {
   DEFAULT_RESERVE_SECONDS,
 } from "@aivo/entitlement-runtime";
 
-const ALLOW_UNGATED_TUTORS =
+const UNGATED_FLAG_SET =
   String(process.env.AIVO_ALLOW_UNGATED_TUTORS ?? "").toLowerCase() === "true";
+// AIVO_ALLOW_UNGATED_TUTORS is a LOCAL-DEV convenience only: in production or
+// staging it is a misconfiguration that would disable entitlement enforcement
+// platform-wide, so the service refuses to boot rather than silently honoring
+// (or silently ignoring) it.
+if (
+  UNGATED_FLAG_SET &&
+  (process.env.NODE_ENV === "production" || process.env.ENV === "production" ||
+    process.env.NODE_ENV === "staging" || process.env.ENV === "staging")
+) {
+  throw new Error(
+    "tutor-svc: AIVO_ALLOW_UNGATED_TUTORS must never be set in production/staging — entitlement gating is not optional there.",
+  );
+}
+const ALLOW_UNGATED_TUTORS = UNGATED_FLAG_SET;
 
 // Operators can switch to `deny` to lock learners out the moment a card
 // declines. Default `allow` keeps the shelf usable through Stripe's

@@ -74,7 +74,16 @@ const EXPECTED: Record<string, readonly PlatformCapability[]> = {
   // summaries); Marketing holds no model-program mutation.
   [Role.MARKETING]: [
     "ai.read",
+    // P6 (D05): the content-workflow lanes ride the same ContentManage wire
+    // permission content.manage already granted this seat — the legacy
+    // publish route was already reachable here. Publication and withdrawal
+    // are additionally step-up-gated (content:publish) per operation, and a
+    // permission bag can still revoke each lane individually.
+    "content.author",
     "content.manage",
+    "content.publish",
+    "content.review",
+    "content.withdraw",
     "curriculum.read",
     "model_program.read",
     "platform.read",

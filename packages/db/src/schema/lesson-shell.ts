@@ -19,6 +19,7 @@ import {
   text,
   uuid,
   boolean,
+  integer,
   jsonb,
   timestamp,
   varchar,
@@ -173,5 +174,48 @@ export const lessonSessionSummaries = pgTable(
     sessionUq: uniqueIndex("lesson_session_summaries_session_uq").on(t.lessonSessionId),
     learnerIdx: index("lesson_session_summaries_learner_idx").on(t.learnerId, t.tenantId, t.createdAt),
     tutorIdx: index("lesson_session_summaries_tutor_idx").on(t.tutorSlug, t.createdAt),
+  }),
+);
+
+/**
+ * P4 (D01 handoff) — representation.v1 durable request receipts (migration
+ * 0365). One row per (lesson session, client requestId): intent + idempotency
+ * digest + the generated delivery (wire projection AND the server-held
+ * replacement step the atomic apply splices — `serverStep` never ships on the
+ * wire) + lifecycle status. The row is the GET-reread receipt, the
+ * pending-recovery source after a client restart, and the adult explanation's
+ * history. Tenant-scoped RLS in the migration.
+ */
+export const lessonRepresentationRequests = pgTable(
+  "lesson_representation_requests",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    lessonSessionId: uuid("lesson_session_id").notNull(),
+    requestId: varchar("request_id", { length: 128 }).notNull(),
+    stepId: text("step_id").notNull(),
+    kind: varchar("kind", { length: 32 }).notNull(),
+    basePlanVersion: integer("base_plan_version").notNull(),
+    contentVersion: text("content_version").notNull(),
+    bodySha256: varchar("body_sha256", { length: 64 }).notNull(),
+    requestedBy: varchar("requested_by", { length: 16 }).notNull().default("learner"),
+    /** pending | delivered | failed | refused | applied */
+    status: varchar("status", { length: 16 }).notNull().default("pending"),
+    /** { code, retryable, alternatives[] } when failed/refused. */
+    failure: jsonb("failure"),
+    /** The WIRE delivery (client-safe projection; never an answer key). */
+    delivery: jsonb("delivery"),
+    /** Server-held replacement step (answers intact; never on the wire). */
+    serverStep: jsonb("server_step"),
+    revisionId: uuid("revision_id"),
+    appliedPlanVersion: integer("applied_plan_version"),
+    appliedAt: timestamp("applied_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => ({
+    requestUq: uniqueIndex("uq_lesson_repr_request").on(t.lessonSessionId, t.requestId),
+    sessionStepIdx: index("lesson_repr_session_step_idx").on(t.lessonSessionId, t.stepId, t.createdAt),
   }),
 );

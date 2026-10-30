@@ -55,6 +55,40 @@ do not build UI that pretends it does.
   deliveries are recorded server-side (`learner_theme_uses`) and repetition
   fatigue rotates themes automatically — the UI needs no "seen recently"
   bookkeeping of its own.
+- **Representation requests (handoff P4 — IMPLEMENTED, `representation.v1`):**
+  the proposed D01 family, as ruled:
+  - `GET /api/learning/lesson-shell/:sessionId/representations?stepId=&planVersion=`
+    → offers with server-issued `stepBinding` (`stepIndex`, canonical
+    `objectiveRole ∈ "target"|"prerequisite_bridge"|null`, opaque
+    `objectiveDigest`), `profile` freshness, per-kind availability
+    (`nature_example`/`plain_example`/`another_example` from the ONE tutor-svc
+    constraint engine; `show_me`/`read_aloud`/`break` ride existing shell
+    affordances), `responseMethods`, `current` (last applied revision) — and
+    `pending` (the newest open request WITH its original body) so a reloaded
+    client resumes the same receipt instead of minting a twin.
+  - `POST …/representations` `{requestId, stepId, planVersion, contentVersion,
+    kind}` → the durable Receipt. Attempt-key rules on `requestId`; exact
+    replay returns the same receipt, body drift is `409 idempotency_conflict`;
+    `409 stale_step` / `plan_version_conflict` on scope drift; the REAL
+    governed-profile 409/503 payloads (`workPreserved: true`); quarantined
+    served content fails `content_unavailable`; a non-generatable kind is a
+    durable `refused` receipt with live `alternatives`.
+  - `GET …/representations/:requestId` → the same durable Receipt.
+  - `POST …/representations/:requestId/apply` `{revisionId, planVersion}` →
+    `{status:"applied", requestId, revisionId, planVersion}`; idempotent;
+    splice ONLY after every ack field matches. `planVersion` is the
+    lesson-shell adaptive ledger's version (bumped by the delivery) —
+    never TutorLearningPlanV2's.
+  - The delivered `replacementStep` is the client projection (no answer keys,
+    no mastery fields); media (visual + narration + responseActivity) is
+    revision-bound. `simplify_words` stays reserved and is NOT offered;
+    response-method changes stay on the existing `/response-method` route.
+  - Adult explanation: the adaptation-explanation read now carries the
+    additive, adult-only `representations` section
+    (`representation-explanation.v1`) — recorded history only; absent means
+    none, never invented.
+  - The four BFF allowlist entries already exist in the frontend — do not
+    duplicate them.
 
 ## D02 — honest tutor discovery, coverage and response states (follows B02/B04/B05)
 
@@ -244,6 +278,46 @@ do not build UI that pretends it does.
   "evidence_complete" }`. A release/launch console must render `blockers`
   verbatim and treat `verdict` as the only green/red source. There is no
   override input, on purpose.
+- **Operator evidence reads + content workflow (handoff P6 — IMPLEMENTED):**
+  - `GET /api/governance/execution/policies?status=approved` →
+    `privacy-policies/v1` (status derived from the approval record:
+    `draft | approved | revoked`; `approved` requires a dated approver other
+    than the proposer; rows carry `externalOwners` and `classCount`).
+  - `GET /api/governance/execution/jobs?tenantId=&status=&cursor=` →
+    `privacy-jobs/v1`, scoped to the REQUESTED tenant only (missing tenantId
+    is `400 tenant_context_required`; opaque cursor, page 50).
+  - `GET /api/governance/execution/jobs/:id` now carries derived camelCase
+    evidence beside the legacy row: `scopeKind:"scoped"`,
+    `fullDsarConfirmed:false` (a scoped job can never claim a full DSAR),
+    `owners[]` (pending until a receipt exists), `legalHolds[]`,
+    `unclassified[]`, `objectStores[]`, `checkpoints[]`, `blockReason`,
+    `allowedActions[]`. Render owners/holds as blocking facts; never infer
+    completion client-side.
+  - `GET /api/impersonation/sessions/:sessionId/consent` →
+    `support-consent-state/v1` (reviewer capability `impersonation.start`
+    required; an impersonation token is a typed 403). The consent is joined
+    by the session's `consent_id` and withheld on subject mismatch;
+    `revocations[]` comes from the authoritative `support.consent.revoked`
+    audit events.
+  - Content workflow under `/api/admin/content-cms/packs/:id`:
+    `GET …/workflow` → `content-workflow/v1` (head version + recomputed
+    `contentDigest`, tasks/reviews/publication, serving eligibility
+    `servable | not_published | snapshot_missing | digest_mismatch |
+    future_published_at | quarantined | unknown`, caller capabilities,
+    `allowedActions`). `POST …/tasks` (`content.author`), `POST …/reviews`
+    (`content.review`; the import-audited author gets
+    `403 reviewer_is_author`), `POST …/publications` (`content.publish` plus
+    a fresh `content:publish` step-up → `401 step_up_required` without it;
+    the approving reviewer gets `403 publisher_is_reviewer`; review must bind
+    the exact version + digest), `POST …/withdrawals` (`content.withdraw` +
+    step-up; quarantines the digest through the existing serving register and
+    opens a correction incident). All writes take the W profile:
+    `Idempotency-Key` required (`428 idempotency_key_required`), exact replay
+    returns the stored receipt, reuse with a different body is
+    `409 idempotency_conflict`; head drift is `409 stale_version
+    {currentVersion}` / `409 digest_mismatch`. The legacy
+    `POST …/:id/publish` is now guarded identically (capability + step-up) —
+    it is not a weaker path around the workflow.
 
 ## D06 — final-candidate evidence
 
@@ -253,11 +327,69 @@ on this branch is **blocked** (no real post-image certification run; 138
 open coverage cells) — D06 evidence collection should expect and show that
 honestly until those close.
 
+## Reconciliation of `89f0e33a` — backend corrections landed
+
+The frontend reconciliation report's required corrections are implemented on
+this branch (commits `ab2d733e`, `37ac6cfc` and the P6 commit `c29ac9be`),
+each with acceptance tests:
+
+1. **P5 reset redemption** — an ACTIVE operator redeems the
+   `reset_credential` link at `/api/auth/accept-invite`: old credential and
+   sessions untouched until redemption; redemption atomically consumes the
+   token, enforces policy + history, replaces the credential, revokes every
+   session and audits; single-use; revoked/expired links refuse. The success
+   body is `{ reset: true, next }` (vs `{ activated: true, next }` for a
+   first activation) — route both to the platform door with no customer
+   session.
+2. **P5 atomic CAS + operation identity** — target/invite rows lock before
+   the version compare (one winner, one `VERSION_CONFLICT`); the idempotency
+   digest binds route + URL target + body, including the unique-key-race
+   replay. A key reused at a different target is `409 IDEMPOTENCY_KEY_REUSED`.
+3. **P5 invite claims** re-verify token hash/revocation/expiry/accepted and
+   account eligibility INSIDE the activation transaction; parallel accepts
+   activate exactly once.
+4. **P5 durable revocation** — staff reads/writes consult the current
+   account row and (for sid-bound tokens) the live session row; a captured
+   token after suspend/revoke/role-change gets
+   `401 {"code":"AUTHORITY_REVOKED"}` — treat it as a sign-in-again, never a
+   retry.
+5. **P3 post-close replay** — a batch accepted while open replays its stored
+   results after `session_closed` (only a NEW key is 409); impersonation
+   markers are a typed `403 operator_write_refused`; unknown session is
+   `404 {"code":"session_not_found"}` (distinguishable from
+   route-not-deployed).
+6. **P1 enforcement fail-closed** — an unreadable lifecycle store or
+   kill-switch register refuses agent session open with
+   `503 {"code":"AGENTIC_UNAVAILABLE","reasonCode":"tutor_authority_unavailable"}`
+   (retryable outage, NOT an operator disable) and withholds tools; stale
+   caches are bounded; `AIVO_ALLOW_UNGATED_TUTORS` refuses to boot in
+   production/staging.
+7. **P7/P9 pins** — see
+   `docs/release/2026-10-30-cohort-outcomes-and-summary-pins.md` (abandonment
+   timestamps/resume semantics, `attempted`, `nextReview`).
+
+F9 stands: served pins stay OPTIONAL on lesson-shell steps until the P8b
+apply bridge exists — do not require them client-side.
+
+**Second-review findings (on `5b3b667c`), both fixed on this branch:**
+the content publication now re-verifies the head version/digest INSIDE the
+publish transaction (a concurrent import aborts everything with
+`409 stale_version` — no unreviewed snapshot can commit), and every content
+workflow write binds its Idempotency-Key to the URL pack target (the same
+body/key at a different pack is `409 idempotency_conflict`, never another
+target's receipt); unique-key races recover deterministically. Findings 3–4
+(reset-only success handling, string privacy-policy versions) are frontend
+adaptations — on this wire, `POST /api/auth/accept-invite` reset success is
+`{reset: true, next}` with NO session, and privacy-policy `version` is an
+opaque server string, never an integer.
+
 ## Not available yet — do not build against
 
-- B03 explanation-strategy contract (versioned representation/strategy
-  objects, change-example / simplify-words / change-response-method as
-  distinct operations) — backend open.
+- B03 explanation-strategy, the parts beyond representation.v1:
+  change-example now ships as `representation.v1` (above);
+  change-response-method stays on the existing `/response-method` route;
+  `simplify_words` remains reserved pending its linguistic validation path,
+  and the full versioned strategy-object contract stays open.
 - B05 per-attempt support ledger (`supported` / `unverified` states on
   attempts, hint/answer-exposure downgrades) — backend open; today
   `verdict` + `receiptId` are the only trustworthy submit states, and

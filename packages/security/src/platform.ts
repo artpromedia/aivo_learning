@@ -112,6 +112,11 @@ export const HIGH_RISK_OPERATIONS = {
   // fan-out runs. Registered so any console driving fulfillment has a
   // canonical exchange key.
   "dsar.erase": { permission: Permission.ComplianceManage, scope: "data:erase" },
+  // P6 (D05): content publication makes a pack servable to learners
+  // platform-wide; withdrawals/quarantines ride the same scope so a single
+  // fresh grant covers one publish-or-withdraw decision and nothing else.
+  // Never reuse dsar.erase or compliance export as a content privilege.
+  "content.publish": { permission: Permission.ContentManage, scope: "content:publish" },
   "jobs.destructive": { permission: Permission.JobsManage, scope: "config:update" },
   "brain.reset": { permission: Permission.BrainManage, scope: "brain:reset" },
   // AIVO Focus platform ops (Phase 19). Cross-tenant remote release rides the

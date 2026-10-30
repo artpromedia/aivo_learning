@@ -159,6 +159,33 @@ export const PLATFORM_CAPABILITIES = {
     kind: "manage",
     description: "Content packs, moderation decisions, curriculum mappings, pronunciation.",
   },
+  // ── Content workflow (P6/D05): the granular lanes the content-workflow
+  // routes gate on. Same wire permission as content.manage — a bag can
+  // revoke each lane individually — with publication and withdrawal
+  // additionally step-up-gated in their own content:publish scope.
+  "content.author": {
+    permission: Permission.ContentManage,
+    kind: "manage",
+    description: "Open/author content workflow tasks on a pack.",
+  },
+  "content.review": {
+    permission: Permission.ContentManage,
+    kind: "manage",
+    description: "Record independent content reviews (reviewer is never the author).",
+  },
+  "content.publish": {
+    permission: Permission.ContentManage,
+    kind: "manage",
+    stepUpScope: "content:publish",
+    description:
+      "Publish a reviewed pack version to serving (step-up-gated; publisher is never the approving reviewer).",
+  },
+  "content.withdraw": {
+    permission: Permission.ContentManage,
+    kind: "manage",
+    stepUpScope: "content:publish",
+    description: "Withdraw or quarantine a published version from serving (step-up-gated).",
+  },
   "flags.manage": {
     permission: Permission.FeatureFlagsWrite,
     kind: "manage",
