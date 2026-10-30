@@ -32,6 +32,7 @@ import {
   PASSWORD_HISTORY_DEPTH,
   PLATFORM_ADMIN_ROLES,
   isPlatformRole,
+  isProvisionableOperatorRole,
   internalServiceToken,
   internalServiceTokenCandidates,
 } from "@aivo/security";
@@ -2885,7 +2886,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       const invite = found.invite;
 
       const role = String(invite.role || "").toUpperCase();
-      if (!(INVITE_ACCEPT_ROLES as readonly string[]).includes(role)) {
+      // P5 (D04): platform-staff v1 invitations ride this same hashed-token
+      // flow. The invited OPERATOR account already exists (created pending,
+      // no usable password, by POST /api/admin/staff/invitations), so
+      // acceptance ACTIVATES it and routes to the platform door.
+      const operatorInvite = isProvisionableOperatorRole(role);
+      if (!operatorInvite && !(INVITE_ACCEPT_ROLES as readonly string[]).includes(role)) {
         return reply.status(400).send({ error: "This invitation has an unsupported role." });
       }
 
@@ -2903,6 +2909,73 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .from(users)
         .where(and(eq(users.tenantId, invite.tenantId), emailMatches(email)))
         .limit(1);
+
+      // P5 (D04): the pending operator account the invitation created — same
+      // role, no usable password — ACTIVATES here (set the password, close
+      // the invite) and is routed to the platform surface to sign in. Only
+      // the pending shape qualifies; any live platform account still gets
+      // the collision refusal below.
+      // The account's CURRENT role is authoritative (a role_change issued
+      // after the invite wins); the invite only proves the email channel.
+      const isPendingOperatorActivation =
+        operatorInvite &&
+        !!existing &&
+        !existing.passwordHash &&
+        isProvisionableOperatorRole(existing.role);
+      if (isPendingOperatorActivation) {
+        const policy = await evaluatePassword(password, { role, email, name: invite.name });
+        if (!policy.ok) {
+          return reply.status(400).send({
+            error: "Password does not meet our policy",
+            reasons: policy.reasons,
+          });
+        }
+        const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
+        const activated = await db.transaction(async (tx: any) => {
+          const [claimed] = await tx
+            .update(districtAdminInvites)
+            .set({ acceptedAt: new Date(), acceptedUserId: existing!.id })
+            .where(and(eq(districtAdminInvites.id, invite.id), isNull(districtAdminInvites.acceptedAt)))
+            .returning({ id: districtAdminInvites.id });
+          if (!claimed) return null;
+          const [user] = await tx
+            .update(users)
+            .set({
+              passwordHash,
+              passwordChangedAt: new Date(),
+              mustChangePassword: false,
+              emailVerified: true,
+              updatedAt: new Date(),
+            } as any)
+            .where(eq(users.id, existing!.id))
+            .returning();
+          await tx.insert(passwordHistory).values({ userId: user.id, passwordHash });
+          return user;
+        });
+        if (!activated) {
+          return reply
+            .status(409)
+            .send({ error: "This invitation has already been accepted. Sign in instead." });
+        }
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: activated.tenantId,
+            userId: activated.id,
+            onBehalfOfId: null,
+            eventType: "PLATFORM_STAFF_INVITE_ACCEPTED",
+            resourceType: "platform_staff",
+            resourceId: activated.id,
+            details: { inviteId: invite.id, role },
+            ipAddress: req.ip ?? null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+          });
+        } catch (err) {
+          req.log.warn({ err: String(err) }, "operator invite-accept audit append failed");
+        }
+        // No session is minted on the customer door: platform operators sign
+        // in on the platform surface, step-up and all.
+        return reply.send({ activated: true, next: platformAdminLoginUrl() });
+      }
 
       // Defense in depth: INVITE_ACCEPT_ROLES already keeps platform roles
       // out of invites, but if the address collides with a platform-plane
