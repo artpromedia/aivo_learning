@@ -403,7 +403,10 @@
                 "tests/bx10-state-order-prepare.test.ts": 2,
                 "tests/ix04-homework-producer-db.test.ts": 3,
                 "tests/ix03-objective-coverage.test.ts": 7,
-                "tests/ix03-learner-payload-levels.test.ts": 7
+                "tests/ix03-learner-payload-levels.test.ts": 7,
+                "tests/p2-served-surface-projection.test.ts": 1,
+                "tests/p3-engagement-events.test.ts": 2,
+                "tests/p4-representations.test.ts": 3
               },
               "integration-svc": {
                 "__tests__/alignment-machine-states.test.ts": 7,

@@ -96,3 +96,15 @@ class SelfHostedUnavailable(Exception):
                 "attempted": self.attempted,
             },
         }
+
+
+class AnthropicFallbackUnavailable(SelfHostedUnavailable):
+    """A vendor attempt failed; never claim that no third party was called."""
+
+    def envelope(self) -> dict[str, object]:
+        return {
+            "code": "dependency-unavailable",
+            "message": "AI generation is temporarily unavailable. Please try again.",
+            "retryable": True,
+            "details": {"taskType": self.task_type, "attempted": self.attempted},
+        }

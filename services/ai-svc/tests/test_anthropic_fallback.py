@@ -1,0 +1,412 @@
+"""Production bridge: owned first, bounded Anthropic egress, honest outcomes."""
+
+import asyncio
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
+
+import pytest
+import yaml
+
+from ai_svc.routing.errors import (
+    AnthropicFallbackUnavailable,
+    HighImpactReviewQueued,
+    SelfHostedUnavailable,
+)
+from ai_svc.routing.orchestrator import RoutingContext
+from ai_svc.routing.taxonomy import RoutingSignals
+from ai_svc.services import llm_gateway as gateway, moderation_client
+from ai_svc.services.anthropic_fallback import anthropic_fallback_config
+
+MODEL = "anthropic/claude-sonnet-4-6"
+TEXT = "Try drawing two circles. What do you notice?"
+
+
+def reply(content=TEXT, finish_reason="stop", usage=True):
+    return SimpleNamespace(
+        choices=[
+            SimpleNamespace(message=SimpleNamespace(content=content), finish_reason=finish_reason)
+        ],
+        usage=SimpleNamespace(prompt_tokens=100, completion_tokens=20) if usage else None,
+    )
+
+
+@pytest.fixture
+def bridge(monkeypatch):
+    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_ENABLED", "true")
+    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_MODEL", MODEL)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-only-secret")
+    monkeypatch.delenv("AIVO_ANTHROPIC_FALLBACK_TENANTS", raising=False)
+    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS", "0.02")
+    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "0.1")
+    owned = AsyncMock(
+        side_effect=SelfHostedUnavailable(
+            attempted=[{"model": "aivo-tutor", "outcome": "self_hosted_fell_back"}]
+        )
+    )
+    vendor = AsyncMock(return_value=reply())
+    ledger = SimpleNamespace(check=AsyncMock(), record=AsyncMock())
+    receipts = Mock(return_value="receipt-anthropic")
+    monkeypatch.setattr(gateway, "generate_completion_self_hosted", owned)
+    monkeypatch.setattr(gateway.litellm, "acompletion", vendor)
+    monkeypatch.setattr(gateway, "get_ledger", lambda: ledger)
+    monkeypatch.setattr(gateway, "emit_routing_receipt", receipts)
+    monkeypatch.setattr(moderation_client, "is_model_disabled", lambda model: False)
+    return SimpleNamespace(owned=owned, vendor=vendor, ledger=ledger, receipts=receipts)
+
+
+async def complete(**kwargs):
+    kwargs.setdefault(
+        "routing", RoutingContext(signals=RoutingSignals(task_type="tutor_conversation"))
+    )
+    return await gateway.generate_completion(
+        "Teach with nature examples.", "Explain circles.", tenant_id="demo", **kwargs
+    )
+
+
+@pytest.mark.asyncio
+async def test_owned_failure_uses_one_priced_anthropic_model_and_honest_receipt(bridge):
+    result = await complete(max_tokens=321)
+    bridge.owned.assert_awaited_once()
+    bridge.vendor.assert_awaited_once()
+    call = bridge.vendor.await_args.kwargs
+    assert call["model"] == MODEL and call["max_tokens"] == 321
+    assert call["num_retries"] == 0 and call["timeout"] == 0.1
+    assert result["content"] == TEXT and result["self_hosted"] is False
+    assert result["provider"] == "anthropic" and result["served_pool"] == "hosted-fallback"
+    assert not result.get("artifact_digest") and not result.get("deployment_id")
+    assert result["cost_cents"] == 1  # fractions of a cent must not become free
+    assert result["validation"]["verdict"] == "pass"
+    bridge.ledger.check.assert_awaited_once_with("demo")
+    bridge.ledger.record.assert_awaited_once_with("demo", 1)
+    receipt = bridge.receipts.call_args.kwargs
+    assert receipt["served_model"] == MODEL and receipt["route"][-1]["outcome"] == "served"
+
+
+@pytest.mark.asyncio
+async def test_healthy_owned_response_and_terminal_refusal_never_reach_vendor(bridge):
+    for owned_result in (
+        {"content": TEXT, "model": "aivo-tutor", "self_hosted": True},
+        {"content": "I cannot help with that.", "model": "aivo-tutor", "refused": True},
+    ):
+        bridge.owned.side_effect = None
+        bridge.owned.return_value = owned_result
+        assert await complete() is owned_result
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_flag_disable_immediately_restores_owned_only(bridge, monkeypatch):
+    await complete()
+    bridge.vendor.reset_mock()
+    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_ENABLED", "false")
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    with pytest.raises(SelfHostedUnavailable):
+        await complete(hosted_allowed=True)
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_unclassified_call_stays_owned_even_when_fallback_enabled(bridge):
+    with pytest.raises(SelfHostedUnavailable):
+        await gateway.generate_completion(
+            "Policy", "Unclassified data", tenant_id="demo", hosted_allowed=True
+        )
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_known_direct_identifiers_in_input_do_not_egress(bridge):
+    with pytest.raises(SelfHostedUnavailable) as exc:
+        await gateway.generate_completion(
+            "Teach",
+            "My email is student@example.com",
+            tenant_id="demo",
+            routing=RoutingContext(signals=RoutingSignals(task_type="tutor_conversation")),
+        )
+    assert exc.value.attempted[-1]["outcome"] == "input_transfer_blocked"
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_explicit_transfer_veto_blocks_vendor_even_when_operator_enabled(bridge):
+    with pytest.raises(SelfHostedUnavailable):
+        await complete(hosted_allowed=False)
+    bridge.owned.assert_awaited_once()
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "task_type,iep", [("assessment_generation", False), ("tutor_conversation", True)]
+)
+async def test_high_impact_tasks_remain_owned_only(bridge, task_type, iep):
+    routing = RoutingContext(signals=RoutingSignals(task_type=task_type, high_impact_iep=iep))
+    with pytest.raises(SelfHostedUnavailable):
+        await complete(routing=routing)
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_review_hold_is_never_caught_as_availability(bridge):
+    bridge.owned.side_effect = HighImpactReviewQueued(
+        task_type="assessment_generation", review_id="review-1", reason_codes=[]
+    )
+    with pytest.raises(HighImpactReviewQueued):
+        await complete()
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        "refused_hosted_entry",
+        "skipped_breaker",
+        "dual_model_validation_failed",
+        "self_hosted_skipped_media",
+    ],
+)
+async def test_non_availability_failure_cannot_authorize_egress(bridge, outcome):
+    bridge.owned.side_effect = SelfHostedUnavailable(attempted=[{"outcome": outcome}])
+    with pytest.raises(SelfHostedUnavailable):
+        await complete()
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_cold_owned_request_is_cancelled_then_falls_back(bridge):
+    cancelled = asyncio.Event()
+
+    async def cold(*args, **kwargs):
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cancelled.set()
+
+    bridge.owned.side_effect = cold
+    result = await asyncio.wait_for(complete(), timeout=1)
+    assert cancelled.is_set() and result["provider"] == "anthropic"
+    assert bridge.receipts.call_args.kwargs["route"][0]["outcome"] == "owned_timeout"
+
+
+@pytest.mark.asyncio
+async def test_chat_keeps_system_and_multi_turn_history_for_anthropic(bridge):
+    messages = [
+        {"role": "system", "content": "Teach with nature."},
+        {"role": "user", "content": "What is a circle?"},
+        {"role": "assistant", "content": "Look at a tree ring."},
+        {"role": "user", "content": "Help me draw one."},
+    ]
+    result, model = await gateway.generate_chat_completion(
+        messages,
+        tenant_id="demo",
+        routing=RoutingContext(signals=RoutingSignals(task_type="tutor_conversation")),
+    )
+    assert bridge.vendor.await_args.kwargs["messages"] == messages
+    assert model == MODEL and result["receipt_id"] == "receipt-anthropic"
+
+
+@pytest.mark.asyncio
+async def test_schema_contract_is_forwarded_and_enforced(bridge):
+    schema = {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "lesson",
+            "schema": {
+                "type": "object",
+                "required": ["lesson"],
+                "properties": {"lesson": {"type": "string"}},
+            },
+        },
+    }
+    bridge.vendor.return_value = reply('{"lesson":"Look at a leaf."}')
+    result = await complete(response_format=schema)
+    assert bridge.vendor.await_args.kwargs["response_format"] == schema
+    assert result["content"].startswith('{"lesson"')
+    bridge.vendor.return_value = reply('{"other":"Wrong contract."}')
+    with pytest.raises(AnthropicFallbackUnavailable):
+        await complete(response_format=schema)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "content,finish",
+    [
+        ("", "stop"),
+        ("Try drawing a circle.", "length"),
+        ("Try drawing a circle.", "refusal"),
+        ("Contact student@example.com", "stop"),
+    ],
+)
+async def test_unservable_output_is_charged_receipted_and_not_served(bridge, content, finish):
+    bridge.vendor.return_value = reply(content, finish)
+    with pytest.raises(AnthropicFallbackUnavailable) as exc:
+        await complete()
+    bridge.ledger.record.assert_awaited_once()
+    assert bridge.receipts.call_args.kwargs["route"][-1]["outcome"] == "anthropic_validation_failed"
+    assert "Nothing was sent" not in str(exc.value.envelope())
+
+
+@pytest.mark.asyncio
+async def test_vendor_error_and_timeout_are_bounded_sanitized_failures(bridge, caplog):
+    bridge.vendor.side_effect = RuntimeError("secret key private learner text")
+    with pytest.raises(AnthropicFallbackUnavailable) as exc:
+        await complete()
+    assert "private learner" not in str(exc.value.envelope()) + caplog.text
+
+    async def hangs(**kwargs):
+        await asyncio.Event().wait()
+
+    bridge.vendor.side_effect = hangs
+    with pytest.raises(AnthropicFallbackUnavailable):
+        await asyncio.wait_for(complete(), timeout=1)
+
+
+@pytest.mark.asyncio
+async def test_budget_denial_prevents_paid_call(bridge):
+    from ai_svc.services.budget_caps import BudgetExceeded
+
+    bridge.ledger.check.side_effect = BudgetExceeded("demo", 100, 100)
+    with pytest.raises(BudgetExceeded):
+        await complete()
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_tenant_allowlist_and_missing_tenant_are_closed(bridge, monkeypatch):
+    monkeypatch.setenv("AIVO_ANTHROPIC_FALLBACK_TENANTS", "investor")
+    with pytest.raises(SelfHostedUnavailable):
+        await complete()
+    with pytest.raises(SelfHostedUnavailable):
+        await gateway.generate_completion("Policy", "Text", tenant_id=None)
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_provider_breaker_prevents_egress(bridge, monkeypatch):
+    monkeypatch.setattr(moderation_client, "is_model_disabled", lambda model: model == MODEL)
+    with pytest.raises(SelfHostedUnavailable):
+        await complete()
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_caller_cancellation_never_triggers_fallback(bridge):
+    bridge.owned.side_effect = asyncio.CancelledError()
+    with pytest.raises(asyncio.CancelledError):
+        await complete()
+    bridge.vendor.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_tutor_runtime_helper_reaches_controlled_fallback(bridge):
+    from ai_svc.routes.generate import _self_hosted_tutor_chat
+
+    result = await _self_hosted_tutor_chat(
+        [{"role": "user", "content": "Help with circles."}],
+        max_tokens=512,
+        tenant_id="demo",
+        routing=RoutingContext(signals=RoutingSignals(task_type="tutor_conversation")),
+    )
+    assert result["provider"] == "anthropic"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("allowed", [True, False])
+async def test_learner_linked_fallback_reads_active_permission(bridge, monkeypatch, allowed):
+    from ai_svc.services import third_party_ai_permission as permissions
+
+    check = AsyncMock(return_value=allowed)
+    monkeypatch.setattr(permissions, "has_third_party_ai_permission", check)
+    routing = RoutingContext(
+        signals=RoutingSignals(task_type="tutor_conversation"), learner_ref="learner-1"
+    )
+    if allowed:
+        assert (await complete(routing=routing))["provider"] == "anthropic"
+    else:
+        with pytest.raises(SelfHostedUnavailable) as exc:
+            await complete(routing=routing)
+        assert exc.value.attempted[-1]["outcome"] == "third_party_ai_permission_missing"
+        bridge.vendor.assert_not_awaited()
+    check.assert_awaited_once_with("demo", "learner-1")
+
+
+@pytest.mark.asyncio
+async def test_trusted_brain_permission_assertion_still_supported(bridge, monkeypatch):
+    from ai_svc.services import third_party_ai_permission as permissions
+
+    check = AsyncMock(side_effect=AssertionError("brain already verified permission"))
+    monkeypatch.setattr(permissions, "has_third_party_ai_permission", check)
+    routing = RoutingContext(
+        signals=RoutingSignals(task_type="tutor_conversation"), learner_ref="learner-1"
+    )
+    assert (await complete(routing=routing, hosted_allowed=True))["provider"] == "anthropic"
+    check.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_http_tutor_chat_serves_and_attributes_anthropic(bridge, monkeypatch):
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    from ai_svc.routes import generate
+    from ai_svc.services import third_party_ai_permission as permissions
+
+    monkeypatch.setattr(permissions, "has_third_party_ai_permission", AsyncMock(return_value=True))
+    monkeypatch.setattr(
+        generate, "evaluate_responsible_ai", AsyncMock(return_value={"allowed": True})
+    )
+    app = FastAPI()
+    app.include_router(generate.router)
+    with TestClient(app, headers={"X-Internal-Auth": "dev-tutor-svc-internal"}) as client:
+        response = client.post(
+            "/api/ai/tutor/chat",
+            json={
+                "tutor_sku": "ADDON_TUTOR_MATH",
+                "learner_id": "learner-1",
+                "brain_context": {"tenant_id": "demo", "learner_id": "learner-1"},
+                "messages": [{"role": "user", "content": "Help me draw a circle."}],
+            },
+        )
+    assert response.status_code == 200, response.text
+    assert response.json()["model"] == MODEL
+    assert response.json()["response"] == TEXT
+    bridge.vendor.assert_awaited_once()
+
+
+@pytest.mark.parametrize(
+    "name,value",
+    [
+        ("AIVO_ANTHROPIC_FALLBACK_ENABLED", "maybe"),
+        ("AIVO_ANTHROPIC_FALLBACK_MODEL", "openai/example"),
+        ("AIVO_ANTHROPIC_FALLBACK_MODEL", "anthropic/unpriced"),
+        ("ANTHROPIC_API_KEY", ""),
+        ("AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS", "nan"),
+        ("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "inf"),
+        ("AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS", "0"),
+    ],
+)
+def test_invalid_enabled_configuration_fails_closed(name, value):
+    env = {
+        "AIVO_ANTHROPIC_FALLBACK_ENABLED": "true",
+        "AIVO_ANTHROPIC_FALLBACK_MODEL": MODEL,
+        "ANTHROPIC_API_KEY": "test",
+    }
+    env[name] = value
+    with pytest.raises(RuntimeError):
+        anthropic_fallback_config(gateway.COST_PER_1K_TOKENS, env)
+
+
+def test_production_and_staging_values_enable_priced_fallback_without_embedded_key():
+    root = Path(__file__).resolve().parents[3]
+    for stage in ("staging", "production"):
+        values = yaml.safe_load(
+            (root / f"infra/helm/aivo-service/values-{stage}-ai-svc.yaml").read_text()
+        )
+        env = values["env"]
+        assert "ANTHROPIC_API_KEY" not in env
+        config = anthropic_fallback_config(
+            gateway.COST_PER_1K_TOKENS, {**env, "ANTHROPIC_API_KEY": "test-secret"}
+        )
+        assert config and config.allows("demo") and config.model == MODEL

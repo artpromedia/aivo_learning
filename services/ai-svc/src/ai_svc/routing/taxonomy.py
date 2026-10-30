@@ -57,6 +57,27 @@ HIGH_IMPACT_TASKS: frozenset[str] = frozenset(
     {"assessment_generation", "assessment_review", "learning_path_decision", "iep_adaptation"}
 )
 
+#: Capacity class by TASK (SG-3): a human is NOT waiting on these — they
+#: produce material or decisions consumed later, so they take the shared
+#: background budget. Everything else in TASK_TYPES is a turn a person is
+#: waiting on — and that includes advanced-pool work: visual homework,
+#: complex STEM and verification are interactive even though they run on
+#: the reasoner. A reasoner request is never "background" merely because
+#: it is a reasoner request.
+BACKGROUND_CAPACITY_TASKS: frozenset[str] = frozenset(
+    {"practice_generation", "assessment_generation", "learning_path_decision", "iep_adaptation"}
+)
+
+
+def capacity_class_for_task(task_type: Any) -> str | None:
+    """``interactive`` / ``background`` for a KNOWN task type, else None —
+    an unknown task keeps the verified request-context default rather than
+    guessing a class."""
+    if task_type not in TASK_TYPES:
+        return None
+    return "background" if task_type in BACKGROUND_CAPACITY_TASKS else "interactive"
+
+
 #: Tasks that run the advanced pool in thinking mode (private reasoning is
 #: produced and DROPPED at the runtime boundary; only its token count is
 #: ever recorded).

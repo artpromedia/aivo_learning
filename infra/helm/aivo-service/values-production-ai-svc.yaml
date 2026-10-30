@@ -53,6 +53,13 @@ envFrom:
 # SPEECH_BUDDY_TRANSCRIPT_KMS_KEY_ID). Value matches the production bucket
 # name from .env.production.example; update if the actual bucket differs.
 env:
+  # Temporary investor-demo bridge: owned responses remain first. Disable
+  # this flag and roll ai-svc once the owned models reliably serve traffic.
+  # ANTHROPIC_API_KEY comes from existing secret imports, never this file.
+  AIVO_ANTHROPIC_FALLBACK_ENABLED: "true"
+  AIVO_ANTHROPIC_FALLBACK_MODEL: "anthropic/claude-sonnet-4-6"
+  AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"
+  AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS: "30"
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-prod-speech-buddy-transcripts"
   # CC-05 — workload identity for the model-serving gateway. ai-svc reads the
   # projected service-account token at this path (self_hosted_route.py) and
@@ -62,8 +69,9 @@ env:
   # The ONE self-hosted inference boundary (charter invariant 13): the
   # model-serving-svc gateway in this namespace. With this set, self-hosted
   # routing is attempted for the models listed below; an unavailable plane
-  # returns typed unavailability or a reviewed deterministic response. No
-  # hosted fallback is permitted. Serving starts only when a traffic-stage binding exists
+  # returns typed unavailability or a reviewed deterministic response.
+  # Eligible text requests may then use the temporary Anthropic fallback.
+  # Owned serving starts only when a traffic-stage binding exists
   # in the gateway's registry (the governed ladder, ADR 0018/0023).
   AIVO_MODEL_GATEWAY_URL: "http://model-serving-svc.aivo-prod.svc.cluster.local:3000"
   # ADR 0024: select the newer pools, never the legacy EduCore path.
@@ -77,8 +85,8 @@ env:
   # BX03 — the lesson/practice CONTENT-GENERATION ladder. Self-hosted only by
   # contract: a hosted id in this list refuses to boot
   # (main.assert_lesson_generation_chain_self_hosted), and /api/ai/generate
-  # fails closed with the typed self_hosted_unavailable envelope rather than
-  # ever cascading to a hosted vendor. Unavailable pools remain unavailable;
+  # uses the separate, operator-controlled Anthropic fallback after owned
+  # availability failures. The owned chain never contains a vendor id;
   # neither lesson generation nor agent tiers fall back to EduCore.
   AIVO_LESSON_GENERATION_MODEL_CHAIN: "aivo-tutor,aivo-reasoner"
   AIVO_AGENT_MODELS_DECISION: "aivo-tutor"
@@ -88,7 +96,8 @@ env:
   # {DECISION,TEACH,PLAN} refuses to boot in production (NODE_ENV=production)
   # (agent/tiering.py assert_agent_tiers_self_hosted, called from main.py);
   # when the plane cannot serve a tier the turn takes its deterministic
-  # fallback and never reaches a hosted model.
+  # fallback. Generic text gateway calls may use Anthropic when enabled;
+  # explicit permission vetoes and high-impact review holds remain terminal.
   #
   # This file used to override the decision tier to the single hosted model
   # "gemini/gemini-3.1-flash-lite". That override deleted the fallback, and
@@ -144,3 +153,4 @@ volumes:
             audience: model-serving:invoke
             expirationSeconds: 600
             path: model-serving-invoke
+

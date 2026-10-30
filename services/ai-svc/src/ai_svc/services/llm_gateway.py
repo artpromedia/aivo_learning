@@ -1,10 +1,14 @@
+import asyncio
 import json
 import logging
+import math
 import os
+import re
 
 import litellm
 
 from ..routing.errors import (
+    AnthropicFallbackUnavailable,
     HighImpactReviewQueued,
     SelfHostedUnavailable,
 )
@@ -12,6 +16,7 @@ from ..routing.orchestrator import RoutedOutcome, RoutingContext, run_routed
 from ..routing.redaction import extract_text
 from ..routing.router import route as _route_decision
 from ..routing.taxonomy import RoutingDecision
+from .anthropic_fallback import AnthropicFallbackConfig, anthropic_fallback_config
 from .budget_caps import TenantBudgetRequired, get_ledger, require_tenant_budget
 from .routing_receipts import attach_routing_outcome, emit_routing_receipt
 from .self_hosted_route import (
@@ -954,14 +959,15 @@ async def generate_completion(
     response_format: dict | None = None,
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
-    hosted_allowed: bool = False,
+    hosted_allowed: bool | None = None,
+    *,
+    _fallback_messages: list[dict] | None = None,
 ) -> dict:
-    """Compatibility boundary: all runtime completions use the owned plane.
+    """Owned inference first, then an explicitly enabled Anthropic fallback.
 
-    ``hosted_allowed`` remains accepted for older service clients, but cannot
-    authorize vendor egress. An explicit hosted model is refused, never
-    substituted behind the caller's back. Legacy SDK helpers below are not
-    reachable from this public boundary.
+    False is a transfer veto; True cannot enable the operator flag. None
+    delegates to operator policy. A task routing context is required for
+    fallback eligibility; unclassified calls and certification stay owned.
     """
     chain = model_chain
     if preferred_model:
@@ -970,7 +976,22 @@ async def generate_completion(
                 attempted=[{"model": preferred_model, "outcome": "refused_hosted_entry"}]
             )
         chain = [preferred_model, *(model_chain or lesson_generation_model_chain())]
-    return await generate_completion_self_hosted(
+    if chain and any(not is_aivo_model(m) for m in chain):
+        raise SelfHostedUnavailable(attempted=[{"outcome": "refused_hosted_entry"}])
+    from ..routing.taxonomy import HIGH_IMPACT_TASKS
+
+    config = anthropic_fallback_config(COST_PER_1K_TOKENS) if hosted_allowed is not False else None
+    high_impact = routing is not None and (
+        routing.signals.task_type in HIGH_IMPACT_TASKS or routing.signals.high_impact_iep
+    )
+    eligible = bool(
+        config
+        and routing is not None
+        and config.allows(tenant_id)
+        and not high_impact
+        and isinstance(user_prompt, str)
+    )
+    owned = generate_completion_self_hosted(
         system_prompt,
         user_prompt,
         temperature=temperature,
@@ -982,6 +1003,238 @@ async def generate_completion(
         routing=routing,
         requested_model=preferred_model,
     )
+    try:
+        if not eligible:
+            return await owned
+        assert config is not None
+        async with asyncio.timeout(config.owned_timeout):
+            return await owned
+    except TimeoutError:
+        if not eligible:
+            raise
+        attempted = [{"outcome": "owned_timeout"}]
+    except SelfHostedUnavailable as exc:
+        if not eligible:
+            raise
+        attempted = exc.attempted
+        # Availability only: rejected media, safety breakers, validation
+        # failures and malformed/explicit model requests are not egress grants.
+        allowed_outcomes = {
+            "skipped_self_hosted_unconfigured",
+            "self_hosted_fell_back",
+            "dual_model_unavailable",
+            "dual_model_deadline",
+        }
+        if any(a.get("outcome") not in allowed_outcomes for a in attempted):
+            raise
+    assert config is not None and tenant_id is not None
+    assert isinstance(user_prompt, str)
+    if routing is not None and routing.learner_ref and hosted_allowed is not True:
+        from .third_party_ai_permission import has_third_party_ai_permission
+
+        if not await has_third_party_ai_permission(tenant_id, routing.learner_ref):
+            raise SelfHostedUnavailable(
+                attempted=[*attempted, {"outcome": "third_party_ai_permission_missing"}]
+            )
+    return await _anthropic_fallback_completion(
+        config=config,
+        system_prompt=system_prompt,
+        user_prompt=user_prompt,
+        messages=_fallback_messages,
+        temperature=temperature,
+        max_tokens=max_tokens,
+        tenant_id=tenant_id,
+        response_format=response_format,
+        prompt_version=prompt_version,
+        routing=routing,
+        requested_model=preferred_model,
+        attempted=attempted,
+    )
+
+
+async def _anthropic_fallback_completion(
+    *,
+    config: AnthropicFallbackConfig,
+    system_prompt: str,
+    user_prompt: str,
+    messages: list[dict] | None,
+    temperature: float,
+    max_tokens: int,
+    tenant_id: str,
+    response_format: dict | None,
+    prompt_version: str | None,
+    routing: RoutingContext | None,
+    requested_model: str | None,
+    attempted: list[dict],
+) -> dict:
+    """One bounded vendor call. Never invokes the legacy multi-vendor chain."""
+    from ..routing.policy import validation_requirements
+    from ..routing.validation import ValidationContext, validate_output
+    from .moderation_client import is_model_disabled
+    from .quality_gate import PII_PATTERNS
+
+    require_tenant_budget(tenant_id, purpose="anthropic_fallback")
+    await get_ledger().check(tenant_id)
+    if is_model_disabled(config.model):
+        raise SelfHostedUnavailable(
+            attempted=[*attempted, {"model": config.model, "outcome": "skipped_breaker"}]
+        )
+    kwargs: dict = {
+        "model": config.model,
+        "api_key": os.environ["ANTHROPIC_API_KEY"],
+        "messages": messages
+        if messages is not None
+        else [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+        "max_tokens": max_tokens,
+        "timeout": config.provider_timeout,
+        "num_retries": 0,
+    }
+    if config.model not in MODELS_WITHOUT_TEMPERATURE:
+        kwargs["temperature"] = temperature
+    thinking = _thinking_config(config.model)
+    if thinking is not None:
+        kwargs["thinking"] = thinking
+    if response_format is not None:
+        kwargs["response_format"] = response_format
+    # Reuse the platform's known direct-identifier patterns before egress.
+    # Do not silently rewrite learner context or send detected identifiers.
+    if any(
+        not isinstance(m.get("content"), str)
+        or any(re.search(pattern, m["content"]) for pattern in PII_PATTERNS.values())
+        for m in kwargs["messages"]
+    ):
+        raise SelfHostedUnavailable(attempted=[*attempted, {"outcome": "input_transfer_blocked"}])
+    try:
+        async with asyncio.timeout(config.provider_timeout):
+            response = await litellm.acompletion(**kwargs)
+    except Exception as exc:
+        # SDK exception text may contain request data or credentials.
+        logger.warning("anthropic_fallback_failed error_type=%s", type(exc).__name__)
+        raise AnthropicFallbackUnavailable(
+            attempted=[*attempted, {"model": config.model, "outcome": "anthropic_unavailable"}]
+        ) from None
+
+    content = response.choices[0].message.content or ""
+    usage = response.usage
+    # Missing usage is charged at a conservative request ceiling rather than
+    # silently allowing free calls. No prompt caching is requested here.
+    prompt_tokens = (
+        int(usage.prompt_tokens)
+        if usage and usage.prompt_tokens is not None
+        else sum(len(str(m.get("content", "")).encode("utf-8")) for m in kwargs["messages"])
+    )
+    completion_tokens = (
+        int(usage.completion_tokens)
+        if usage and usage.completion_tokens is not None
+        else max_tokens
+    )
+    costs = COST_PER_1K_TOKENS[config.model]
+    cost_cents = math.ceil(
+        (prompt_tokens * costs["prompt"] + completion_tokens * costs["completion"]) / 10
+    )
+    if cost_cents:
+        await get_ledger().record(tenant_id, cost_cents)
+
+    ctx = ValidationContext(
+        task_type=routing.signals.task_type if routing else "tutor_conversation",
+        requirements=validation_requirements(routing.signals)
+        if routing
+        else [
+            "schema",
+            "policy",
+            "age_appropriateness",
+            "hallucination_indicators",
+            "safety_escalation",
+            "pii",
+        ],
+        tenant_id=tenant_id,
+        model_used=config.model,
+    )
+    if routing:
+        signals = routing.signals.normalized()
+        ctx.delivery_level, ctx.functioning_level = (
+            routing.delivery_level,
+            signals.functioning_level,
+        )
+        ctx.grade_band, ctx.subject, ctx.tutor_key = (
+            signals.grade_band,
+            signals.subject,
+            signals.tutor_key,
+        )
+        ctx.curriculum_refs, ctx.retrieval_reference_ids = (
+            routing.curriculum_refs,
+            routing.retrieval_reference_ids,
+        )
+        ctx.math_checks, ctx.expected_answer = list(routing.math_checks), routing.expected_answer
+        ctx.response_validator = routing.response_validator
+        ctx.accessibility_needs = signals.accessibility_needs
+        ctx.sensory_profile, ctx.accommodations, ctx.access_plan = (
+            routing.sensory_profile,
+            routing.accommodations,
+            routing.access_plan,
+        )
+        ctx.learner_id, ctx.session_id, ctx.tutor_sku = (
+            routing.learner_ref,
+            routing.session_id,
+            routing.tutor_sku,
+        )
+    report = validate_output(content, ctx)
+    schema_ok = True
+    if response_format:
+        try:
+            import jsonschema
+
+            parsed = json.loads(content)
+            if response_format.get("type") == "json_schema":
+                jsonschema.validate(parsed, response_format["json_schema"]["schema"])
+        except (ValueError, KeyError, jsonschema.ValidationError, jsonschema.SchemaError):
+            schema_ok = False
+    served = (
+        report.verdict == "pass"
+        and schema_ok
+        and response.choices[0].finish_reason not in {"length", "refusal", "content_filter"}
+    )
+    route = [
+        *attempted,
+        {"model": config.model, "outcome": "served" if served else "anthropic_validation_failed"},
+    ]
+    receipt_id = emit_routing_receipt(
+        tenant_id=tenant_id,
+        requested_model=requested_model,
+        served_model=config.model,
+        route=route,
+        system_prompt=system_prompt,
+        response_content=content,
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        cost_cents=cost_cents,
+        cache_hit=False,
+        prompt_version=prompt_version,
+        served_pool="hosted-fallback",
+        validation=report.receipt_view(),
+    )
+    if not served:
+        raise AnthropicFallbackUnavailable(attempted=route)
+    return {
+        "content": content,
+        "model": config.model,
+        "self_hosted": False,
+        "served_pool": "hosted-fallback",
+        "provider": "anthropic",
+        "prompt_tokens": prompt_tokens,
+        "completion_tokens": completion_tokens,
+        "total_tokens": prompt_tokens + completion_tokens,
+        "cost_cents": cost_cents,
+        "cache_hit": False,
+        "cache_read_tokens": 0,
+        "receipt_id": receipt_id,
+        "requested_model": requested_model,
+        "validation": report.receipt_view(),
+        "quality_gate": report.quality_gate,
+    }
 
 
 async def generate_completion_self_hosted(
@@ -1153,9 +1406,9 @@ async def generate_chat_completion(
     tenant_id: str | None = None,
     prompt_version: str | None = None,
     routing: RoutingContext | None = None,
-    hosted_allowed: bool = False,
+    hosted_allowed: bool | None = None,
 ):
-    """Chat compatibility boundary with the same owned-only policy."""
+    """Text chat with owned-first, operator-controlled fallback."""
     system_text = "\n".join(
         str(m.get("content", "")) for m in messages if m.get("role") == "system"
     )
@@ -1176,5 +1429,7 @@ async def generate_chat_completion(
         tenant_id=tenant_id,
         prompt_version=prompt_version,
         routing=routing,
+        hosted_allowed=hosted_allowed,
+        _fallback_messages=messages,
     )
     return result, result["model"]

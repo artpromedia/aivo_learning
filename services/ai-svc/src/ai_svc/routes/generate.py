@@ -254,8 +254,7 @@ async def generate_content(req: ContentRequest):
     result = None
     quality = None
     # ADR 0024: lesson / practice content — default pool with complexity-based
-    # escalation, curriculum-grounded validation. BX03: the whole request is
-    # self-hosted-only; `traffic_data_class: "synthetic"` (the lesson:eval
+    # escalation, curriculum-grounded validation. `traffic_data_class: "synthetic"` (the lesson:eval
     # harness, the pre-generation job) is carried on the routing context so
     # every plane call declares it.
     routing_ctx = routing_signals.for_content_generation(
@@ -274,10 +273,8 @@ async def generate_content(req: ContentRequest):
         routing_ctx = dataclasses.replace(routing_ctx, is_synthetic=True)
     for attempt in range(2):
         try:
-            # BX03: content generation never reaches a hosted vendor — the
-            # AIVO pools and the validated lesson chain serve it, or the
-            # typed self_hosted_unavailable envelope says why not.
-            result = await generate_completion_self_hosted(
+            # Owned first; temporary Anthropic fallback follows operator policy.
+            result = await generate_completion(
                 system_prompt=system_prompt,
                 user_prompt=user_prompt,
                 max_tokens=req.max_tokens,
@@ -399,11 +396,8 @@ async def generate_content(req: ContentRequest):
     )
 
 
-#: Model policy (owner, 2026-10-25): tutor chat is served ONLY by AIVO's own
-#: Qwen models through model-serving-svc. The routed pools go first (ADR 0024
-#: escalation between them), then this plane-only ladder; there is no hosted
-#: cascade behind it — nothing self-hosted serving is the typed
-#: ``self_hosted_unavailable`` 503, never a vendor call.
+#: Owned-only decline path after a transfer veto. Ordinary tutor chat uses
+#: the gateway's owned-first policy with the temporary Anthropic flag.
 TUTOR_CHAT_MODEL_CHAIN: tuple[str, ...] = ("aivo-tutor", "aivo-educore", "aivo-reasoner")
 
 _UNSAFE_GATES = frozenset({"safety", "pii_leak"})
@@ -431,8 +425,10 @@ async def _self_hosted_tutor_chat(
     tenant_id: str | None,
     routing,
 ) -> dict:
-    """One tutor-chat generation on AIVO models only. Raises
-    ``SelfHostedUnavailable`` when nothing self-hosted serves."""
+    """Owned-first chat; enabled Anthropic fallback preserves the full turns.
+
+    Retain this internal helper name for existing callers.
+    """
     try:
         result, _model = await generate_chat_completion(
             messages=messages,
@@ -440,34 +436,32 @@ async def _self_hosted_tutor_chat(
             tenant_id=tenant_id,
             prompt_version=prompt_version("tutor_chat"),
             routing=routing,
-            # The transfer gate: the routed AIVO pools may serve; the hosted
-            # cascade is never reached from tutor chat.
-            hosted_allowed=False,
+            hosted_allowed=None,
         )
         return result
     except ThirdPartyTransferNotPermitted:
-        pass  # the routed pools did not serve — the plane-only ladder is next
-    system_text = next(
-        (str(m.get("content", "")) for m in messages if m.get("role") == "system"), ""
-    )
-    turns = [m for m in messages if m.get("role") != "system"]
-    try:
-        return await generate_completion_self_hosted(
-            system_prompt=system_text,
-            user_prompt=_render_chat_turns(turns),
-            max_tokens=max_tokens,
-            model_chain=list(TUTOR_CHAT_MODEL_CHAIN),
-            tenant_id=tenant_id,
-            prompt_version=prompt_version("tutor_chat"),
-            # The routed pools were already tried above; the ladder goes
-            # straight to the plane.
-            routing=None,
+        # Permission refusal can only reach the strictly owned decline path.
+        system_text = next(
+            (str(m.get("content", "")) for m in messages if m.get("role") == "system"), ""
         )
-    except SelfHostedUnavailable as e:
-        raise SelfHostedUnavailable(
-            task_type=routing.signals.task_type if routing is not None else "tutor_conversation",
-            attempted=e.attempted,
-        ) from e
+        turns = [m for m in messages if m.get("role") != "system"]
+        try:
+            return await generate_completion_self_hosted(
+                system_prompt=system_text,
+                user_prompt=_render_chat_turns(turns),
+                max_tokens=max_tokens,
+                model_chain=list(TUTOR_CHAT_MODEL_CHAIN),
+                tenant_id=tenant_id,
+                prompt_version=prompt_version("tutor_chat"),
+                routing=None,
+            )
+        except SelfHostedUnavailable as exc:
+            raise SelfHostedUnavailable(
+                task_type=routing.signals.task_type
+                if routing is not None
+                else "tutor_conversation",
+                attempted=exc.attempted,
+            ) from exc
 
 
 def _latest_learner_message(messages: list[dict]) -> str | None:
@@ -1252,7 +1246,7 @@ async def generate_baseline(req: BaselineRequest):
     # tokens) this prompt and maxNewTokens=8000 are refused, so production
     # answers that 503 until the plane's limits or this request change.
     async def _call(extra_user: str = "") -> dict:
-        return await generate_completion_self_hosted(
+        return await generate_completion(
             system_prompt=system_prompt,
             user_prompt=user_prompt + extra_user,
             max_tokens=8000,
@@ -1494,11 +1488,8 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
     # its output was never validated. Discovery is practice content — the
     # routing flags gate serving exactly as they do for generate-baseline,
     # and practice_generation is fallback-eligible, so when the pools cannot
-    # serve, the AIVO-only lesson-generation ladder does. Model policy
-    # (owner): never a hosted vendor — nothing self-hosted serving is the
-    # typed, retryable self_hosted_unavailable 503. Same known gap as the
-    # baseline: the plane's default 1024-token output cap refuses
-    # maxNewTokens=8000.
+    # serve, the owned lesson-generation ladder does. Availability failures
+    # may then use enabled Anthropic fallback with permission and validation.
     routing = routing_signals.for_discovery_chapter(
         functioning_level=normalize_functioning_level(req.functioning_level),
         grade_level=grade_for_grounding,
@@ -1509,7 +1500,7 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
     )
 
     try:
-        result = await generate_completion_self_hosted(
+        result = await generate_completion(
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             max_tokens=8000,

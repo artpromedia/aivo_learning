@@ -50,6 +50,34 @@ id forwarded, idempotent retry only on connect failure / 5xx (a failed
 generation has no side effects), and a client that disconnects while its
 upstream call is pending cancels it (plain TCP; counted, never failed over).
 
+Mixed upstreams (SG-1): ``AIVO_BALANCER_UPSTREAM_MODE=mixed`` lets ONE
+balancer front a warm Pod baseline plus approved RunPod Serverless
+overflow for the SAME binding. Each upstream declares its transport
+(``AIVO_BALANCER_UPSTREAM_TRANSPORT_<NAME>`` = ``pod`` | ``runpod-serverless``;
+default ``pod``) and its measured concurrency headroom
+(``AIVO_BALANCER_UPSTREAM_MAX_INFLIGHT[_<NAME>]``, REQUIRED in mixed mode:
+a ready endpoint is never infinite capacity). A serverless upstream starts
+in ``standby``: it is never probed and never routed to — polling an idle
+Serverless endpoint can wake and bill a worker — until the out-of-band
+scaling authority that actually started its workers flips it ``active``
+(``POST /admin/upstreams/<name>/activate`` / ``/standby``). Learners never
+wait through a cold start here: the qualification-only
+``warm_for_request`` path does not exist in mixed mode, and a cold or
+standby upstream is simply not a candidate. Every probe derives the
+replica's honest readiness ``phase`` from its own claims
+(``readiness{static,live,ready}`` + ``status``): ``validating-model`` →
+``loading`` → ``ready`` / ``draining`` — an HTTP answer alone is never
+inference readiness, on any transport. When a forward times out or the
+caller disconnects mid-call, the runtime may still be generating, so the
+slot is held as an ABANDONED LEASE for
+``AIVO_BALANCER_ABANDON_GRACE_SECONDS`` before the headroom returns
+(conservative accounting under uncertainty). The qualification mode
+(``runpod-serverless``) keeps its original contract unreduced: one
+endpoint, shadow stage, declared-synthetic bodies only, no background
+prober, bounded on-demand cold start. This balancer buffers the full
+upstream response before answering — token streaming does NOT exist on
+this path and must not be promised.
+
 Privacy: log upstream names, statuses and latencies — never prompt or
 completion content, never a token. Stdlib-only on purpose.
 """
@@ -151,15 +179,19 @@ class Config:
             if path and not os.path.isfile(path):
                 self.issues.append(f"client-tls-file-missing:{name}")
         self.expected = self._expected_identity(env)
-        self.upstreams = self._upstreams(env)
         mode = env.get("AIVO_BALANCER_UPSTREAM_MODE", "pods")
         self.serverless = mode == "runpod-serverless"
-        if mode not in ("pods", "runpod-serverless"):
+        self.mixed = mode == "mixed"
+        if mode not in ("pods", "runpod-serverless", "mixed"):
             self.issues.append("upstream-mode-invalid")
+        self.upstreams = self._upstreams(env)
         self.serverless_api_key = env.get("AIVO_BALANCER_RUNPOD_API_KEY", "").strip()
         self.cold_start_timeout = self._float(
             env, "AIVO_BALANCER_COLD_START_TIMEOUT_SECONDS", 120.0
         )
+        self.abandon_grace = self._float(env, "AIVO_BALANCER_ABANDON_GRACE_SECONDS", 30.0)
+        if self.mixed:
+            self._validate_mixed(env)
         if self.serverless:
             if not self.serverless_api_key:
                 self.issues.append("missing:AIVO_BALANCER_RUNPOD_API_KEY")
@@ -176,13 +208,34 @@ class Config:
                 self.issues.append("serverless-cold-start-bound:must-be-at-most-120")
             self.max_body_bytes = min(self.max_body_bytes, 30_000_000)
             for upstream in self.upstreams.values():
-                parts = urlsplit(upstream.base_url)
-                if (
-                    parts.scheme != "https"
-                    or not re.fullmatch(r"[a-z0-9-]+\.api\.runpod\.ai", parts.hostname or "")
-                    or parts.port not in (None, 443)
-                ):
-                    self.issues.append(f"serverless-endpoint-origin-invalid:{upstream.name}")
+                if upstream.transport != "runpod-serverless":
+                    self.issues.append(f"serverless-qualification-transport-fixed:{upstream.name}")
+                self._check_serverless_origin(upstream)
+
+    def _check_serverless_origin(self, upstream: Upstream) -> None:
+        parts = urlsplit(upstream.base_url)
+        if (
+            parts.scheme != "https"
+            or not re.fullmatch(r"[a-z0-9-]+\.api\.runpod\.ai", parts.hostname or "")
+            or parts.port not in (None, 443)
+        ):
+            self.issues.append(f"serverless-endpoint-origin-invalid:{upstream.name}")
+
+    def _validate_mixed(self, env: dict[str, str]) -> None:
+        """Mixed mode fronts live-ish capacity: it demands the warm Pod
+        baseline, inbound auth, provider auth for every serverless upstream
+        and an EXPLICIT measured-concurrency bound per upstream."""
+        if not self.inbound_tokens:
+            self.issues.append("mixed-inbound-token-required")
+        if not any(u.transport == "pod" for u in self.upstreams.values()):
+            self.issues.append("mixed-mode-requires-a-warm-pod-upstream")
+        for upstream in self.upstreams.values():
+            if upstream.max_inflight < 1:
+                self.issues.append(f"mixed-max-inflight-required:{upstream.name}")
+            if upstream.transport == "runpod-serverless":
+                self._check_serverless_origin(upstream)
+                if not env.get("AIVO_BALANCER_RUNPOD_API_KEY", "").strip():
+                    self.issues.append("missing:AIVO_BALANCER_RUNPOD_API_KEY")
 
     def _int(self, env: dict[str, str], name: str, default: int) -> int:
         raw = env.get(name, "").strip()
@@ -228,6 +281,7 @@ class Config:
     def _upstreams(self, env: dict[str, str]) -> dict[str, Upstream]:
         raw = env.get("AIVO_BALANCER_UPSTREAMS", "")
         shared = env.get("AIVO_BALANCER_UPSTREAM_TOKEN", "").strip()
+        shared_max_inflight = self._int(env, "AIVO_BALANCER_UPSTREAM_MAX_INFLIGHT", 0)
         upstreams: dict[str, Upstream] = {}
         for entry in (part.strip() for part in raw.split(",") if part.strip()):
             name, _, url = entry.partition("=")
@@ -246,26 +300,67 @@ class Config:
             if parts.scheme == "http" and not _is_cluster_host(parts.hostname):
                 self.issues.append(f"upstream-not-https-off-cluster:{name}")
                 continue
-            token = (
-                env.get(
-                    "AIVO_BALANCER_UPSTREAM_TOKEN_" + name.upper().replace("-", "_"), ""
-                ).strip()
-                or shared
-            )
+            suffix = name.upper().replace("-", "_")
+            token = env.get("AIVO_BALANCER_UPSTREAM_TOKEN_" + suffix, "").strip() or shared
             if not token and not self.client_cert:
                 self.issues.append(f"upstream-token-missing:{name}")
-            upstreams[name] = Upstream(name, url, token)
+            default_transport = "runpod-serverless" if self.serverless else "pod"
+            transport = (
+                env.get("AIVO_BALANCER_UPSTREAM_TRANSPORT_" + suffix, "").strip()
+                or default_transport
+            )
+            if transport not in ("pod", "runpod-serverless"):
+                self.issues.append(f"upstream-transport-invalid:{name}")
+                transport = default_transport
+            if transport == "runpod-serverless" and not (self.serverless or self.mixed):
+                self.issues.append(f"upstream-transport-needs-serverless-or-mixed-mode:{name}")
+            max_inflight = self._int(
+                env, "AIVO_BALANCER_UPSTREAM_MAX_INFLIGHT_" + suffix, shared_max_inflight
+            )
+            upstreams[name] = Upstream(
+                name,
+                url,
+                token,
+                transport=transport,
+                max_inflight=max_inflight,
+                # A serverless upstream in mixed mode starts in standby: it
+                # is never probed (a probe can wake and bill a worker) until
+                # the authority that started its workers activates it.
+                activation="standby"
+                if self.mixed and transport == "runpod-serverless"
+                else "active",
+            )
         if not upstreams and not any(i.startswith("upstream-") for i in self.issues):
             self.issues.append("missing:AIVO_BALANCER_UPSTREAMS")
         return upstreams
 
 
 class Upstream:
-    def __init__(self, name: str, base_url: str, token: str) -> None:
+    def __init__(
+        self,
+        name: str,
+        base_url: str,
+        token: str,
+        *,
+        transport: str = "pod",
+        max_inflight: int = 0,
+        activation: str = "active",
+    ) -> None:
         self.name = name
         self.base_url = base_url.rstrip("/")
         self.token = token
+        self.transport = transport  # "pod" | "runpod-serverless"
+        #: Measured concurrency bound (0 = unbounded, pods/qualification
+        #: back-compat only; mixed mode requires a positive bound).
+        self.max_inflight = max_inflight
+        #: "active" | "standby" — a standby serverless upstream is never
+        #: probed and never routed to (probing can wake and bill a worker).
+        self.activation = activation
         self.inflight = 0
+        #: Monotonic expiries of ABANDONED leases: forwards whose outcome is
+        #: unknown (timeout / caller gone) may still occupy the runtime, so
+        #: their slots stay counted against headroom until the lease lapses.
+        self.abandoned: list[float] = []
         self.consecutive_failures = 0
         self.down_until = 0.0
         self.admission = "open"  # | "withdrawn"
@@ -281,7 +376,21 @@ class Upstream:
     def off_cluster(self) -> bool:
         return not _is_cluster_host(urlsplit(self.base_url).hostname or "")
 
+    def effective_inflight(self, now: float) -> int:
+        """Live forwards plus unexpired abandoned leases (prunes in place;
+        call under the balancer lock)."""
+        self.abandoned = [expiry for expiry in self.abandoned if expiry > now]
+        return self.inflight + len(self.abandoned)
+
+    def headroom(self, now: float) -> int | None:
+        """Free admission slots under the measured bound; None = unbounded."""
+        if self.max_inflight < 1:
+            return None
+        return self.max_inflight - self.effective_inflight(now)
+
     def eligibility(self, now: float) -> str:
+        if self.activation != "active":
+            return "standby"
         if self.admission != "open":
             return "withdrawn"
         if self.quarantine:
@@ -291,6 +400,41 @@ class Upstream:
         if self.down_until > now:
             return "cooldown"
         return "eligible"
+
+    def phase(self, now: float) -> str:
+        """The honest lifecycle phase, for operators and the gateway's read
+        models. Traffic eligibility stays `eligibility`; this never widens it."""
+        if self.activation != "active":
+            return "standby"
+        if self.quarantine:
+            return "quarantined"
+        if self.admission != "open":
+            return "draining" if self.effective_inflight(now) else "drained"
+        probed = self.probe.get("phase")
+        if isinstance(probed, str) and probed:
+            return probed
+        return "unobserved" if self.probe.get("status") == "unprobed" else "unhealthy"
+
+
+def _phase_from_claims(dto: Any) -> str:
+    """The replica's OWN lifecycle claim (ingress healthz DTO): verified
+    weights/signatures (`readiness.static`), engine load + bounded permitted
+    synthetic warmup (`readiness.live`), traffic readiness (`readiness.ready`).
+    An HTTP answer with no truthful claim is only `process-alive`."""
+    if not isinstance(dto, dict):
+        return "process-alive"
+    if dto.get("status") == "draining":
+        return "draining"
+    readiness = dto.get("readiness")
+    if not isinstance(readiness, dict):
+        return "process-alive"
+    if readiness.get("ready") is True:
+        return "ready"
+    if readiness.get("static") is not True and "static" in readiness:
+        return "validating-model"
+    if readiness.get("live") is not True and "live" in readiness:
+        return "loading"
+    return "not-ready"
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -363,7 +507,7 @@ class Balancer:
         if upstream.token:
             request_headers[TOKEN_HEADER] = upstream.token
         request_headers.update(headers or {})
-        if self.config.serverless:
+        if upstream.transport == "runpod-serverless" and self.config.serverless_api_key:
             request_headers["Authorization"] = f"Bearer {self.config.serverless_api_key}"
         outcome: dict[str, Any] = {}
 
@@ -417,11 +561,16 @@ class Balancer:
                 issues.append(f"{field}-mismatch")
         return issues
 
-    def response_identity_issues(self, payload: Any) -> list[str]:
+    def response_identity_issues(self, payload: Any, upstream: Upstream | None = None) -> list[str]:
         """The per-response assertion: ``artifactDigest`` must be claimed
-        and equal; the other fields must agree WHEN claimed."""
+        and equal; the other fields must agree WHEN claimed (and must be
+        claimed at all on a serverless transport, where the provider's
+        routing layer sits between us and the worker)."""
         if not isinstance(payload, dict):
             return ["response-not-an-object"]
+        strict = self.config.serverless or (
+            upstream is not None and upstream.transport == "runpod-serverless"
+        )
         issues: list[str] = []
         if payload.get("artifactDigest") != self.expected["artifactDigest"]:
             issues.append("artifactDigest-mismatch")
@@ -431,7 +580,7 @@ class Balancer:
             if (
                 expected is not None
                 and claimed != expected
-                and (self.config.serverless or claimed not in (None, ""))
+                and (strict or claimed not in (None, ""))
             ):
                 issues.append(f"{field}-mismatch")
         return issues
@@ -451,9 +600,13 @@ class Balancer:
                 client_sock=client_sock,
             )
         except (UpstreamTimeout, ClientGone):
-            result: dict[str, Any] = {"status": "unhealthy", "reason": "probe-timeout"}
+            result: dict[str, Any] = {
+                "status": "unhealthy",
+                "reason": "probe-timeout",
+                "phase": "unreachable",
+            }
         except (OSError, http.client.HTTPException) as exc:
-            result = {"status": "unhealthy", "reason": type(exc).__name__}
+            result = {"status": "unhealthy", "reason": type(exc).__name__, "phase": "unreachable"}
         else:
             try:
                 dto = json.loads(payload)
@@ -464,21 +617,46 @@ class Balancer:
                 if isinstance(dto, dict)
                 else {}
             )
+            phase = _phase_from_claims(dto)
             readiness = dto.get("readiness") if isinstance(dto, dict) else None
             if status in (401, 403):
-                result = {"status": "unhealthy", "reason": f"http-{status}:auth"}
+                result = {
+                    "status": "unhealthy",
+                    "reason": f"http-{status}:auth",
+                    "phase": "process-alive",
+                }
             elif isinstance(readiness, dict) and readiness.get("ready") is False:
                 # The ingress answers 503 + readiness.ready=false while its
                 # checks are open: the honest reason is "not ready".
-                result = {"status": "unhealthy", "reason": "not-ready", "identity": identity}
+                result = {
+                    "status": "unhealthy",
+                    "reason": "not-ready",
+                    "identity": identity,
+                    "phase": phase,
+                }
             elif status != 200:
-                result = {"status": "unhealthy", "reason": f"http-{status}", "identity": identity}
-            elif self.config.serverless and (
-                not isinstance(readiness, dict) or readiness.get("ready") is not True
-            ):
-                result = {"status": "unhealthy", "reason": "not-ready", "identity": identity}
+                result = {
+                    "status": "unhealthy",
+                    "reason": f"http-{status}",
+                    "identity": identity,
+                    "phase": phase,
+                }
+            elif not isinstance(readiness, dict) or readiness.get("ready") is not True:
+                # 200 without a truthful readiness claim is never inference
+                # readiness — a /ping-style answer alone advertises nothing,
+                # on ANY transport.
+                result = {
+                    "status": "unhealthy",
+                    "reason": "not-ready",
+                    "identity": identity,
+                    "phase": phase,
+                }
             elif dto is None:
-                result = {"status": "unhealthy", "reason": "bad-healthz-payload"}
+                result = {
+                    "status": "unhealthy",
+                    "reason": "bad-healthz-payload",
+                    "phase": "process-alive",
+                }
             else:
                 issues = self.identity_issues(dto)
                 if issues:
@@ -486,9 +664,10 @@ class Balancer:
                         "status": "quarantined",
                         "reason": ";".join(issues),
                         "identity": identity,
+                        "phase": phase,
                     }
                 else:
-                    result = {"status": "ok", "identity": identity}
+                    result = {"status": "ok", "identity": identity, "phase": phase}
         with self.lock:
             upstream.probe = result
             upstream.probed_at = time.monotonic()
@@ -502,6 +681,11 @@ class Balancer:
 
     def probe_all(self) -> None:
         for upstream in list(self.upstreams.values()):
+            # A standby serverless upstream is NEVER probed: on a serverless
+            # endpoint the probe itself can wake and bill a worker. The
+            # scaling authority activates it only after its workers exist.
+            if upstream.activation != "active":
+                continue
             self.probe(upstream)
 
     def _probe_loop(self) -> None:
@@ -549,17 +733,45 @@ class Balancer:
 
     # ── selection ─────────────────────────────────────────────────────
 
-    def candidates(self) -> list[Upstream]:
-        """Traffic order: eligible only (never withdrawn, never quarantined,
-        never unhealthy), fewest in flight first; cooldown last."""
+    def _stale(self, upstream: Upstream, now: float) -> bool:
+        """A mixed-mode serverless observation decays: without a fresh probe
+        the endpoint's workers may have scaled away, and a stale `ok` must
+        not keep advertising ready capacity."""
+        return (
+            self.config.mixed
+            and upstream.transport == "runpod-serverless"
+            and now - upstream.probed_at > 3 * self.config.probe_interval
+        )
+
+    def candidates(self) -> tuple[list[Upstream], int]:
+        """(traffic order, saturated-ready count). Traffic order: eligible
+        only (never standby, withdrawn, quarantined, unhealthy or stale) AND
+        with free measured headroom, fewest in flight first; cooldown last.
+        A ready upstream whose headroom is spent is counted, not selected —
+        ready is never infinite capacity."""
         now = time.monotonic()
         with self.lock:
-            pool = [
+            ready = [
                 u
                 for u in self.upstreams.values()
-                if u.admission == "open" and not u.quarantine and u.probe.get("status") == "ok"
+                if u.eligibility(now) in ("eligible", "cooldown") and not self._stale(u, now)
             ]
-            return sorted(pool, key=lambda u: (u.down_until > now, u.inflight, u.name))
+            pool = [u for u in ready if (h := u.headroom(now)) is None or h > 0]
+            saturated = len(ready) - len(pool)
+            return (
+                # At equal load the warm Pod baseline is preferred; overflow
+                # absorbs what the baseline cannot take, never the reverse.
+                sorted(
+                    pool,
+                    key=lambda u: (
+                        u.down_until > now,
+                        u.effective_inflight(now),
+                        u.transport != "pod",
+                        u.name,
+                    ),
+                ),
+                saturated,
+            )
 
     def record(self, upstream: Upstream, ok: bool) -> None:
         with self.lock:
@@ -596,21 +808,30 @@ class Balancer:
                     and now - upstream.probed_at >= self.config.probe_interval
                 ):
                     eligibility = "unverified-idle"
+                elif eligibility == "eligible" and self._stale(upstream, now):
+                    eligibility = "stale-observation"
                 identity = upstream.probe.get("identity") or {}
                 if upstream.probe.get("status") in ("ok", "quarantined") and identity.get(
                     "artifactDigest"
                 ):
                     healthy_digests.add(str(identity["artifactDigest"]))
+                upstream.effective_inflight(now)  # prune lapsed abandon leases
                 report[name] = {
                     "status": upstream.probe.get("status", "unprobed"),
                     "eligibility": eligibility,
+                    "phase": upstream.phase(now),
+                    "transport": upstream.transport,
+                    "activation": upstream.activation,
                     "admission": upstream.admission,
                     "inflight": upstream.inflight,
+                    "abandonedLeases": len(upstream.abandoned),
+                    "maxInflight": upstream.max_inflight or None,
+                    "headroom": upstream.headroom(now),
                     "reason": upstream.probe.get("reason"),
                     "identity": identity,
                     **(
                         {"observationAgeSeconds": max(0.0, now - upstream.probed_at)}
-                        if self.config.serverless and upstream.probed_at
+                        if upstream.transport == "runpod-serverless" and upstream.probed_at
                         else {}
                     ),
                 }
@@ -642,8 +863,27 @@ class Balancer:
 
     def admin(self, name: str, action: str) -> tuple[int, dict[str, Any]]:
         upstream = self.upstreams.get(name)
-        if upstream is None or action not in ("drain", "resume"):
+        if upstream is None or action not in ("drain", "resume", "activate", "standby"):
             return 404, {"error": "not_found"}
+        if action in ("activate", "standby"):
+            # The activation lane exists for serverless upstreams only: it is
+            # how the out-of-band scaling authority consents to probing (and
+            # thus billing) an endpoint whose workers it actually started.
+            if upstream.transport != "runpod-serverless" or not self.config.mixed:
+                return 409, {"error": "not-a-mixed-serverless-upstream", "upstream": name}
+            with self.lock:
+                upstream.activation = "active" if action == "activate" else "standby"
+                if action == "standby":
+                    # Forget the last observation: a re-activation must prove
+                    # readiness afresh before any traffic.
+                    upstream.probe = {"status": "unprobed"}
+                    upstream.probed_at = 0.0
+                activation = upstream.activation
+                inflight = upstream.inflight
+            logger.info(
+                json.dumps({"event": "activation", "upstream": name, "activation": activation})
+            )
+            return 200, {"upstream": name, "activation": activation, "inflight": inflight}
         with self.lock:
             upstream.admission = "withdrawn" if action == "drain" else "open"
             if action == "resume":
@@ -653,8 +893,9 @@ class Balancer:
                 upstream.quarantine = None
             inflight = upstream.inflight
             admission = upstream.admission
+            phase = upstream.phase(time.monotonic())
         logger.info(json.dumps({"event": "admission", "upstream": name, "admission": admission}))
-        return 200, {"upstream": name, "admission": admission, "inflight": inflight}
+        return 200, {"upstream": name, "admission": admission, "inflight": inflight, "phase": phase}
 
     # ── auth ──────────────────────────────────────────────────────────
 
@@ -912,13 +1153,23 @@ class Handler(BaseHTTPRequestHandler):
                 balancer.count("deadline")
                 self._reply(504, {"error": "deadline-exceeded"})
                 return
-        candidates = balancer.candidates()
-        if not candidates and not balancer.config.serverless:
+        candidates, saturated = balancer.candidates()
+        if not candidates and not saturated and not balancer.config.serverless:
             # Nothing verified yet (cold start) or everything quarantined /
             # withdrawn: one synchronous probe pass, then decide honestly.
             balancer.probe_all()
-            candidates = balancer.candidates()
+            candidates, saturated = balancer.candidates()
         if not candidates:
+            if saturated:
+                # Ready capacity exists but its measured headroom is spent:
+                # an honest bounded busy, never a queue into a cold start.
+                balancer.count("refused_no_headroom")
+                self._reply(
+                    503,
+                    {"error": "backend_error", "reason": "no-headroom", "saturated": saturated},
+                    retry_after=1,
+                )
+                return
             _status, dto = balancer.healthz(refresh=False)
             balancer.count("refused_no_capacity")
             self._reply(
@@ -972,6 +1223,7 @@ class Handler(BaseHTTPRequestHandler):
         started = time.monotonic()
         outcome: int | str = "unknown"
         sent = False
+        abandoned = False
         try:
             status, payload = balancer.request(
                 upstream,
@@ -988,7 +1240,7 @@ class Handler(BaseHTTPRequestHandler):
                     decoded = json.loads(payload)
                 except ValueError:
                     decoded = None
-                issues = balancer.response_identity_issues(decoded)
+                issues = balancer.response_identity_issues(decoded, upstream)
                 if issues:
                     balancer.quarantine(upstream, "response-identity:" + ";".join(issues))
                     balancer.record(upstream, False)
@@ -1016,11 +1268,13 @@ class Handler(BaseHTTPRequestHandler):
         except ClientGone:
             balancer.count("cancelled")
             outcome = "cancelled"
+            abandoned = True  # the runtime may still be generating
             self.close_connection = True
             sent = True  # the caller is gone: nothing to fail over for
         except UpstreamTimeout:
             balancer.record(upstream, False)
             outcome = "timeout"
+            abandoned = True  # completion unknown: the slot stays leased
             if deadline_at is not None and time.monotonic() >= deadline_at - 0.05:
                 balancer.count("deadline")
                 sent = self._reply(504, {"error": "deadline-exceeded", "upstream": upstream.name})
@@ -1036,6 +1290,13 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             with balancer.lock:
                 upstream.inflight -= 1
+                if abandoned:
+                    # Conservative lease: an abandoned/unknown-outcome forward
+                    # may still occupy the runtime, so its headroom slot is
+                    # held until the grace lapses — never resold immediately.
+                    upstream.abandoned.append(time.monotonic() + balancer.config.abandon_grace)
+        if abandoned:
+            balancer.count("abandoned_lease")
         logger.info(
             json.dumps(
                 {
@@ -1072,7 +1333,11 @@ def main() -> int:
             {
                 "event": "balancer-serving",
                 "port": config.port,
+                "mode": "runpod-serverless"
+                if config.serverless
+                else ("mixed" if config.mixed else "pods"),
                 "upstreams": sorted(config.upstreams),
+                "transports": {u.name: u.transport for u in config.upstreams.values()},
                 "expected": {k: v for k, v in config.expected.items() if k != "artifactDigest"}
                 | {"artifactDigest": config.expected.get("artifactDigest")},
                 "inboundAuth": bool(config.inbound_tokens),
