@@ -57,7 +57,7 @@ async function mount(initialCaseId: string | null) {
   await act(async () => {
     root!.render(
       <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
-        <SupportClient canManage={false} initialCaseId={initialCaseId} />
+        <SupportClient canManage={false} selfId="operator-1" initialCaseId={initialCaseId} />
       </NextIntlClientProvider>,
     );
   });
