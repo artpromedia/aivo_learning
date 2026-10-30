@@ -9,6 +9,7 @@ import {
   RECALL_RUBRIC_VERSION,
   buildStagePlan,
   redactStagePlanForClient,
+  servedSurfaceSpecsFrom,
 } from "../src/services/stageplan-builder.js";
 import { validateStagePlan } from "../src/services/stageplan-validator.js";
 import { servedItemHasAnswerKey } from "../src/services/mastery-observation-contract.js";
@@ -142,4 +143,33 @@ test("science plans get a diagram scratch pad; non-writing ELA does not", () => 
   const elaWriting = buildStagePlan("Write it.", { subject: "ela", topic: "sentence writing" });
   const elaPad = elaWriting.beats.find((b) => b.surface.type === "scratchpad");
   assert.equal(elaPad!.surface.capture?.scratchPadMode, "sentence_writing");
+});
+
+test("P2 (D02): servedSurfaceSpecsFrom pins exactly the keyed recall surfaces", () => {
+  const plan = buildStagePlan(SAMPLE, { subject: "math", topic: "Counting by tens" });
+  const specs = servedSurfaceSpecsFrom(plan.beats as unknown[]);
+  assert.ok(specs.length > 0, "rich content yields pinnable surfaces");
+  assert.deepEqual(
+    specs.map((s) => s.segmentId).sort(),
+    [...plan.grading.gradableBeatIds].sort(),
+    "the pin set is exactly the gradable set",
+  );
+  for (const spec of specs) {
+    const beat = plan.beats.find((b) => b.id === spec.segmentId)!;
+    assert.equal(spec.surfaceId, beat.surface.id);
+    assert.equal(spec.scoring.mode, "exact");
+    const correct = beat.surface.choices!.find((c) => c.correct === true)!;
+    assert.equal(spec.scoring.correctAnswer, correct.id);
+  }
+  // The wire (redacted) plan carries no keys, so it can pin nothing — a pin
+  // is only ever derived from the STORED plan.
+  assert.deepEqual(
+    servedSurfaceSpecsFrom((redactStagePlanForClient(plan) as typeof plan).beats as unknown[]),
+    [],
+  );
+  // An honestly ungradable plan pins nothing.
+  assert.deepEqual(
+    servedSurfaceSpecsFrom(buildStagePlan("", { subject: "science", topic: "Plants" }).beats as unknown[]),
+    [],
+  );
 });

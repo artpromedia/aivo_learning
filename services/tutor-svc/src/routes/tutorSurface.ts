@@ -55,6 +55,24 @@ interface SurfaceBeatsBody {
   interestProfile?: LearnerContext["interestProfile"];
   /** Learner's grade band. See `POST /api/tutors/:tutorKey/plan`. */
   gradeBand?: string;
+  /**
+   * P2 (D02): canonical scope to bind the serve pins to, when the caller is
+   * serving inside one. A bound pin grades ONLY submits naming the same
+   * sessionId (409 stale_surface_revision otherwise) — stating a scope can
+   * only narrow what the pin accepts, never widen it, so it is honored for
+   * every caller.
+   */
+  sessionId?: string;
+  /** Tutor plan version in effect at serve time (not a lesson-shell version). */
+  planVersion?: string;
+}
+
+/** A canonical-scope binding value: bounded, single token, no whitespace. */
+function bindingValue(raw: unknown, max: number): string | null {
+  if (typeof raw !== "string") return null;
+  const value = raw.trim();
+  if (!value || value.length > max || !/^\S+$/.test(value)) return null;
+  return value;
 }
 
 export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void {
@@ -207,6 +225,10 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
         if (!body.contentPack && servedTenantId) {
           const served = deriveServedSurfaceScoring(plan);
           if (served.length > 0) {
+            // P2 (D02): bind the pins to the caller's canonical scope when
+            // one is named. The binding only narrows what the pin accepts.
+            const boundSessionId = bindingValue(body.sessionId, 200);
+            const boundPlanVersion = bindingValue(body.planVersion, 120);
             try {
               const rows = await db
                 .insert(tutorServedSurfaces)
@@ -222,6 +244,8 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
                     activityId: s.activityId,
                     contentPackId: contentPack.id,
                     contentPackVersion: contentPack.version,
+                    sessionId: boundSessionId,
+                    planVersion: boundPlanVersion,
                   })),
                 )
                 .returning({

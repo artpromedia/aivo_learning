@@ -2542,6 +2542,13 @@
       "when": 1792526401460,
       "tag": "0362_receipt_confirmation_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 363,
+      "version": "7",
+      "when": 1792526401461,
+      "tag": "0363_served_surface_bindings",
+      "breakpoints": true
     }
   ]
 }
