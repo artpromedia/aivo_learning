@@ -60,7 +60,12 @@ export default async function SupportPage({
           { label: "Closed", value: v(closed), tone: "ok" },
         ]}
       />
-      <SupportClient canManage={canManage} selfId={session.operatorId} initialCaseId={initialCaseId} />
+      <SupportClient
+        key={`${session.operatorId}:${session.wireRole}:${session.permissions.join(",")}`}
+        canManage={canManage}
+        selfId={session.operatorId}
+        initialCaseId={initialCaseId}
+      />
     </>
   );
 }
