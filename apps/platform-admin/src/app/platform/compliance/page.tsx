@@ -8,6 +8,9 @@ import { classifyComplianceControl, summarizeComplianceEvidence } from "@/lib/pl
 import { ComplianceClient } from "./ComplianceClient";
 import { EvidencePanel } from "./EvidencePanel";
 import { ReleaseEvidence } from "./ReleaseEvidence";
+import { PolicyDependencies } from "./PolicyDependencies";
+import { readAdjustmentPolicies } from "@/lib/platform-api/d05-dependencies-server";
+import { d05MayView } from "@/lib/platform-api/d05-console-links";
 
 export default async function CompliancePage() {
   const session = await requireConsole("compliance");
@@ -20,9 +23,10 @@ export default async function CompliancePage() {
   // export-job path still has no platform.compliance generator — that route
   // stays absent.)
   const showEvidence = canManage;
-  const [src, evidence] = await Promise.all([
+  const [src, evidence, billing] = await Promise.all([
     readComplianceEvidenceSource(),
     showEvidence ? readEvidenceSource() : Promise.resolve(null),
+    readAdjustmentPolicies(),
   ]);
   const rows = src.data ?? [];
   const v = (n: number) => (src.data == null ? null : String(n));
@@ -58,6 +62,11 @@ export default async function CompliancePage() {
       />
       <ComplianceClient source={src} />
       <ReleaseEvidence />
+      <PolicyDependencies billing={billing}
+        canModels={d05MayView(session, "model-readiness")}
+        canStatus={d05MayView(session, "intel-campaigns")}
+        canRights={d05MayView(session, "intel-licenses")}
+        canSessions={d05MayView(session, "impersonation")} />
       {showEvidence && evidence ? (
         <EvidencePanel
           bundles={evidence.data ?? []}
