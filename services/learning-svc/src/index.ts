@@ -38,6 +38,7 @@ import { registerScratchPadRoutes } from "./routes/scratch-pad.js";
 import { registerProgressRoutes } from "./routes/progress.js";
 import { registerLessonShellRoutes } from "./routes/lesson-shell.js";
 import { registerLessonShellSupportRoutes } from "./routes/lesson-shell-supports.js";
+import { registerLessonEngagementEventRoutes } from "./routes/lesson-engagement-events.js";
 import { registerLessonShellExplanationRoutes } from "./routes/lesson-shell-explanations.js";
 import { registerAdultOversightRoutes } from "./routes/adult-oversight.js";
 import { registerTeacherTargetPreviewRoutes } from "./routes/teacher-target-preview.js";
@@ -112,6 +113,7 @@ export async function buildApp() {
   registerProgressRoutes(app, db);
   registerLessonShellRoutes(app, db);
   registerLessonShellSupportRoutes(app, db);
+  registerLessonEngagementEventRoutes(app, db);
   registerLessonShellExplanationRoutes(app, db);
   registerAdultOversightRoutes(app, db);
   registerTeacherTargetPreviewRoutes(app, db);
