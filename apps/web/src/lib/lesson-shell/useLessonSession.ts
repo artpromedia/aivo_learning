@@ -1461,6 +1461,10 @@ export function useLessonSession(options: {
     void closeAgentSession(agent.sessionRoute, agent.agentSessionId, { reason }).catch(() => {});
   }, []);
 
+  React.useEffect(() => () => {
+    clearTeachingPlanSourceForAgent(agentRef.current?.agentSessionId);
+  }, []);
+
   /**
    * Apply ONE accepted agent action, the hook-side wiring around the pure
    * applier (applyAgentActionThroughShell, where the full action→mechanic
