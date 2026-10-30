@@ -1437,6 +1437,15 @@ export const sessionSummarySchema = z.object({
    * formulation, generation and transfer apart; absent when the session had
    * no task-support step.
    */
+  /** P9 (D03): steps with a recorded outcome this session — real state,
+   *  never the plan length. Absent on legacy summaries ("not reported"). */
+  attempted: z.number().int().min(0).optional(),
+  /**
+   * P9 (D03): a REAL scheduler's next-review slot. No scheduler exists yet,
+   * so nothing populates this — a date must never be inferred from elapsed
+   * time or fabricated; the UI renders "not provided yet" while absent.
+   */
+  nextReview: z.object({ at: z.string(), reason: z.string().optional() }).optional(),
   taskEvidence: z
     .object({
       contractVersion: z.literal("task-support@v1"),
