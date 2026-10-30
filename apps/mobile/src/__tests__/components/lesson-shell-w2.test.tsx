@@ -33,6 +33,7 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
  */
 
 const mockSetScreen = jest.fn();
+const mockFocusExit = jest.fn(async () => {});
 
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({
@@ -69,13 +70,14 @@ jest.mock("@/lib/api/lesson-shell", () => ({
 // Focus + Why-this-lesson chrome are production invariants with their own
 // providers/reads, inert here so this suite pins the W2 composition only.
 jest.mock("@mobile/focus/useProtectedSession", () => ({
-  useProtectedSession: () => ({ complete: jest.fn(async () => {}), exit: jest.fn(async () => {}) }),
+  useProtectedSession: () => ({ complete: jest.fn(async () => {}), exit: mockFocusExit }),
 }));
 jest.mock("@mobile/components/FocusSessionChrome", () => ({
   FocusStatusChip: () => null,
   FocusDegradedBanner: () => null,
 }));
 jest.mock("@mobile/components/WhyLessonChip", () => ({ WhyLessonChip: () => null }));
+jest.mock("@mobile/components/TeachingPlanChip", () => ({ TeachingPlanChip: () => null }));
 
 // Durable offline plumbing: quiet fakes (their behavior is covered by the
 // outbox suites); an empty queue keeps the honest offline signal at
@@ -242,7 +244,7 @@ function viewAt(overrides: Record<string, unknown> = {}) {
     readAloud: jest.fn(),
     startBreak: jest.fn(async () => {}),
     endBreak: jest.fn(async () => {}),
-    exitAndSave: jest.fn(async () => {}),
+    exitAndSave: jest.fn(async () => ({ state: "confirmed" })),
     setResponseMethod: jest.fn(async () => {}),
     acceptAgentBreak: jest.fn(),
     declineAgentBreak: jest.fn(),
@@ -269,6 +271,7 @@ function viewAt(overrides: Record<string, unknown> = {}) {
 beforeEach(() => {
   mockWindow.width = 360;
   mockSetScreen.mockClear();
+  mockFocusExit.mockClear();
   (sendLessonShellEventDurable as jest.Mock).mockClear();
   mockQueuedOps = [];
   mockLearner = learnerAt(1);
@@ -449,13 +452,43 @@ test.each([
 });
 
 test("save and exit only sends one request when pressed repeatedly", async () => {
-  mockView = viewAt();
+  mockView = viewAt({ exitAndSave: jest.fn(() => new Promise(() => {})) });
   render(<TutorStage />);
   await openSupportSheet();
   const saveExit = screen.getByTestId("support-item-save_exit", Q);
   fireEvent.press(saveExit);
   fireEvent.press(saveExit);
   expect(mockView.exitAndSave).toHaveBeenCalledTimes(1);
+});
+
+test.each(["uncertain", "refused", "rejected"])("save %s stays in the lesson and can be retried", async (outcome) => {
+  const save = jest.fn()
+    .mockImplementationOnce(() => outcome === "rejected" ? Promise.reject(new Error("network")) : Promise.resolve({ state: outcome }))
+    .mockResolvedValueOnce({ state: "confirmed" });
+  mockView = viewAt({ onBreak: true, breakSync: "queued", exitAndSave: save });
+  render(<TutorStage />);
+  expect(screen.getByText("You can return at step 3 of 4.", Q)).toBeTruthy();
+  expect(screen.getByText(msg("redteamD03.break.queued"), Q)).toBeTruthy();
+  fireEvent.press(screen.getByText("End lesson & save", Q));
+  await waitFor(() => expect(screen.getByTestId("lesson-save-unconfirmed", Q)).toBeTruthy(), WAIT);
+  expect(screen.getByTestId("lesson-save-unconfirmed", Q).props.accessibilityLiveRegion).toBe("polite");
+  expect(mockFocusExit).not.toHaveBeenCalled();
+  expect(mockSetScreen).not.toHaveBeenCalled();
+  fireEvent.press(screen.getByText("End lesson & save", Q));
+  await waitFor(() => expect(mockSetScreen).toHaveBeenCalledWith("home"), WAIT);
+  expect(mockFocusExit).toHaveBeenCalledTimes(1);
+  expect(save).toHaveBeenCalledTimes(2);
+});
+
+test("pre-symbolic break passes return point and sync state and displays save errors", async () => {
+  mockLearner = learnerAt(5);
+  await renderSettled({ onBreak: true, breakSync: "failed", exitAndSave: jest.fn().mockResolvedValue({ state: "uncertain" }) });
+  expect(screen.getByText("You can return at step 3 of 4.", Q)).toBeTruthy();
+  expect(screen.getByText(msg("redteamD03.break.failed"), Q)).toBeTruthy();
+  fireEvent.press(screen.getByText("End lesson & save", Q));
+  await waitFor(() => expect(screen.getByTestId("lesson-save-unconfirmed", Q)).toBeTruthy(), WAIT);
+  expect(mockFocusExit).not.toHaveBeenCalled();
+  expect(mockSetScreen).not.toHaveBeenCalled();
 });
 
 test("support sheet keeps its header fixed, scrolls every item, and leaves the phone footer mounted", async () => {

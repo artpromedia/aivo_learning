@@ -44,6 +44,7 @@ import { FocusStatusChip, FocusDegradedBanner } from "@mobile/components/FocusSe
 import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
+import { TeachingPlanChip } from "@mobile/components/TeachingPlanChip";
 import { goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
@@ -160,6 +161,7 @@ export function TutorStage() {
   // the SERVER validates the plan is ACTIVE (404/409 surface honestly).
   const holidayPlanItemId = intent?.query?.holidayItem || undefined;
   const t = useTranslations("learner.lesson");
+  const td03 = useTranslations("redteamD03");
   const tRoot = useTranslations();
   const learnerId = currentUser?.userId ?? null;
   const sizeClass = useSizeClass();
@@ -364,6 +366,7 @@ export function TutorStage() {
   // W2 §4.7: the ONE consolidated Support control's open state.
   const [supportOpen, setSupportOpen] = React.useState(false);
   const [exiting, setExiting] = React.useState(false);
+  const [saveUnconfirmed, setSaveUnconfirmed] = React.useState(false);
   const exitingRef = React.useRef(false);
   // D1: the in-lesson scratch surface and the response-method sheet open
   // OVER the step. Neither ever navigates away from the lesson.
@@ -402,18 +405,26 @@ export function TutorStage() {
     if (exitingRef.current || exiting) return;
     exitingRef.current = true;
     setExiting(true);
-    // The server-side pause/save is untouched (session.exitAndSave =
-    // pauseLessonShellSession, resumable 7 days). Ending early honors the
-    // Pad policy's unlockOn: under "session_end" the device unlocks; under
-    // "lesson_complete" it stays locked TO THE AIVO APP (the learner lands
-    // on the in-app home) until the lesson is finished, a teacher
-    // overrides, or the session cap expires. The v2 focus session settles
-    // with reason session_end BEFORE navigation so the guard lets us leave.
-    void session.exitAndSave().finally(() => {
-      void focusSession.exit().finally(() => {
+    setSaveUnconfirmed(false);
+    void (async () => {
+      let confirmed = false;
+      try {
+        confirmed = (await session.exitAndSave()).state === "confirmed";
+      } catch {
+        confirmed = false;
+      }
+      if (!confirmed) {
+        exitingRef.current = false;
+        setExiting(false);
+        setSaveUnconfirmed(true);
+        return;
+      }
+      try {
+        await focusSession.exit();
+      } finally {
         setScreen("home");
-      });
-    });
+      }
+    })().catch(() => {});
   }, [exiting, session, setScreen, focusSession]);
 
   // Read the current step aloud (accommodation-aware), one path shared by
@@ -530,6 +541,12 @@ export function TutorStage() {
   const tutorName = shellTutor.name;
 
   const inLesson = session.status === "inStep";
+  const returnPoint = session.lesson ? { stepNumber: session.stepIndex + 1, totalSteps: session.lesson.steps.length } : null;
+  const saveNotice = saveUnconfirmed ? (
+    <Text accessibilityLiveRegion="polite" style={s.gateBody} testID="lesson-save-unconfirmed">
+      {td03("endEarly.saveUnconfirmed")}
+    </Text>
+  ) : null;
 
   // W2 §3: the Pre-Symbolic profile REPLACES the whole shell with the
   // cause-and-effect screen, no header, no chip, no roadmap, no support
@@ -537,7 +554,7 @@ export function TutorStage() {
   // stage_help_request session event and speaks, never a dead control.
   if (shellPresentation.bespokePreSymbolic && inLesson && session.step && session.lesson && session.tutor) {
     const presymBody = session.onBreak ? (
-      <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} />
+      <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} returnPoint={returnPoint} breakSync={session.breakSync} />
     ) : (
       <PreSymbolicLesson
         tutor={shellTutor}
@@ -557,6 +574,7 @@ export function TutorStage() {
         fab={null}
       >
         {presymBody}
+        {saveNotice}
       </PhoneLessonFrame>
     );
   }
@@ -575,6 +593,7 @@ export function TutorStage() {
       </LessonShellHeader>
       {/* Honest reduced-protection note when platform protection degraded. */}
       <FocusDegradedBanner />
+      {saveNotice}
       {/* Curriculum transparency ("Why this lesson?"): reads the run's REAL
           persisted provenance + the session's adaptation decision when one is
           recorded. Renders nothing until the read answers, and never for
@@ -582,6 +601,7 @@ export function TutorStage() {
       {session.sessionId && learnerId ? (
         <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} objectiveRole={goalObjectiveRole(session.lessonGoal)} />
       ) : null}
+      {session.sessionId ? <TeachingPlanChip sessionId={session.sessionId} /> : null}
       {session.sessionId ? <CoLearningLearnerPanel sessionId={session.sessionId} /> : null}
     </View>
   );
@@ -816,7 +836,7 @@ export function TutorStage() {
   } else if (session.status === "complete" && session.summary) {
     body = <CompleteCard summary={session.summary} rewards={session.rewards} onDone={() => { rememberLessonRewards(session.rewards); setScreen("complete"); }} />;
   } else if (session.onBreak) {
-    body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} />;
+    body = <BreakOverlayCard onResume={() => void session.endBreak()} onExit={exitAndSave} returnPoint={returnPoint} breakSync={session.breakSync} />;
   } else if (session.step && session.lesson && session.tutor) {
     const step = session.step;
     // Pre-lesson explainer (ADR 0017): mounts inside the welcome step only.

@@ -63,9 +63,9 @@ describe("native redteam D03 lesson shell records", () => {
     expect(screen.getByText("learner.lesson.breakSaved")).toBeTruthy();
   });
 
-  it("preserves the saved line when sync state is not supplied", () => {
+  it("does not claim the break is saved before sync settles", () => {
     render(<BreakOverlayCard onResume={() => {}} onExit={() => {}} />);
-    expect(screen.getByText("learner.lesson.breakSaved")).toBeTruthy();
+    expect(screen.queryByText("learner.lesson.breakSaved")).toBeNull();
   });
 
   it("shows activity without confirmed rewards or unsupported independence claims", () => {

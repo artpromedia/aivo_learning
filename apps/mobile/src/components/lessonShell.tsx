@@ -1617,9 +1617,9 @@ export function BreakOverlayCard({ onResume, onExit, returnPoint, breakSync }: {
         <Text accessibilityRole="text" accessibilityLiveRegion="polite" style={s.completeFootnote}>
           {td03("break.failed")}
         </Text>
-      ) : (
+      ) : breakSync === "confirmed" ? (
         <Text style={s.completeFootnote}>{t("breakSaved")}</Text>
-      )}
+      ) : null}
       <ScanTarget onActivate={onResume} label={t("breakResume")} radius={RADIUS.md}>
         <Pressable onPress={onResume} accessibilityRole="button" style={s.primaryBtn}>
           <PrimaryCtaLabel label={t("breakResume")} />

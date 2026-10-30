@@ -291,9 +291,11 @@ test("mobile tutor stage runs the CANONICAL adaptive lesson-shell runtime (not t
   assert.match(stage, /retryCompletion/);
   // The shared hook drives the SAME transport web uses (dual BFF/local route).
   const hook = read("apps/web/src/lib/lesson-shell/useLessonSession.ts");
-  for (const fn of ["prepareLessonShell", "answerLessonShellStep", "completeLessonShellSession", "pauseLessonShellSession", "sendLessonShellEvent"]) {
+  for (const fn of ["prepareLessonShell", "answerLessonShellStep", "completeLessonShellSession", "pauseForReturn", "sendLessonShellEvent"]) {
     assert.ok(hook.includes(fn), `lesson-shell hook must call ${fn}`);
   }
+  const engagementRecord = read("apps/web/src/lib/lesson-shell/redteamD03/engagementRecord.ts");
+  assert.match(engagementRecord, /await pauseLessonShellSession\(sessionId\)/);
 });
 
 /**
