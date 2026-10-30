@@ -564,6 +564,9 @@ export const HANDOFF_TEMPLATES: LessonTemplate[] = [
         prompt: "Say it with me: hola.",
         simplePrompt: "Say: hola.",
         micSeed: "hola", micLabel: "My turn",
+        // B05/F09: the modelled line is Spanish — TTS must not read it in
+        // the UI-locale voice.
+        speechTarget: { lang: "es-ES" },
         hints: [], masteryDelta: 10,
       },
       {

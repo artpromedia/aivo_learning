@@ -11,6 +11,8 @@ import { FastifyInstance } from "fastify";
 import { getAsrProvider } from "../services/asr-provider.js";
 import { isMockMode } from "../services/mode.js";
 import { LIVE_SCORING_METHOD, MOCK_SCORING_METHOD } from "../services/scoring-method.js";
+import { hasSpeechCaptureConsent } from "../services/consent.js";
+import { requireAuth } from "./require-auth.js";
 
 /** Closed union per the packet: a language can be genuinely live-grade,
  *  currently degraded (mock, or a coarse heuristic overlay), configured but
@@ -30,7 +32,7 @@ export interface LanguageCapability {
  * evaluations, none of which have run). Ops can widen this via
  * SPEECH_EVAL_SUPPORTED_LANGUAGES once a language is actually evaluated.
  */
-function configuredLanguages(): string[] {
+export function configuredLanguages(): string[] {
   const raw = (process.env.SPEECH_EVAL_SUPPORTED_LANGUAGES ?? "").trim();
   if (!raw) return ["en-US"];
   return raw
@@ -39,7 +41,7 @@ function configuredLanguages(): string[] {
     .filter(Boolean);
 }
 
-export function registerCapabilitiesRoute(app: FastifyInstance) {
+export function registerCapabilitiesRoute(app: FastifyInstance, db: any | null = null) {
   app.get(
     "/api/speech-eval/capabilities",
     {
@@ -47,6 +49,16 @@ export function registerCapabilitiesRoute(app: FastifyInstance) {
         tags: ["SpeechEval"],
         operationId: "speechEvalCapabilities",
         summary: "Report the active scoring mode, provider, per-language capability, and scoring-method grade",
+        querystring: {
+          type: "object",
+          additionalProperties: true,
+          properties: {
+            /** B05 (F05): one language's capture verdict, so the client can hide the mic. */
+            lang: { type: "string", maxLength: 35 },
+            /** With `lang`: fold the learner's consent policy into the verdict (auth required). */
+            learnerId: { type: "string" },
+          },
+        },
         response: {
           200: {
             type: "object",
@@ -98,11 +110,12 @@ export function registerCapabilitiesRoute(app: FastifyInstance) {
         },
       },
     },
-    async () => {
+    async (request, reply) => {
       const provider = getAsrProvider();
       const mock = isMockMode();
       const providerBound = provider.name !== "null";
       const scoringMethod = mock ? MOCK_SCORING_METHOD : LIVE_SCORING_METHOD;
+      const { lang, learnerId } = (request.query ?? {}) as { lang?: string; learnerId?: string };
 
       // Never claim "live" (full validated, phoneme-level grade) for any
       // language: the only scorer that exists today is the coarse token-set
@@ -115,12 +128,61 @@ export function registerCapabilitiesRoute(app: FastifyInstance) {
         state: mock ? "degraded" : providerBound ? "degraded" : "unavailable",
       }));
 
+      // B05 (F05): the per-language capture verdict — the client hides the
+      // mic when capture is not supported for this language and learner.
+      let capture:
+        | { lang: string; state: LanguageCapabilityState; captureSupported: boolean; reasons: string[] }
+        | undefined;
+      if (lang) {
+        const supported = configuredLanguages().includes(lang);
+        const reasons: string[] = [];
+        let state: LanguageCapabilityState = supported
+          ? mock
+            ? "degraded"
+            : providerBound
+              ? "degraded"
+              : "unavailable"
+          : "unsupported";
+        if (!supported) reasons.push("language_unsupported");
+        else if (!mock && !providerBound) reasons.push("provider_unbound");
+        if (learnerId) {
+          // The learner's consent policy is private — require a caller
+          // identity before answering it.
+          await requireAuth(request as never, reply as never);
+          if (reply.sent) return reply;
+          if (!db) {
+            reasons.push("consent_unverifiable");
+            state = "unavailable";
+          } else {
+            try {
+              const consented = await hasSpeechCaptureConsent(db, learnerId);
+              if (!consented) {
+                reasons.push("consent_required");
+                state = supported ? "unavailable" : state;
+              }
+            } catch {
+              reasons.push("consent_unverifiable");
+              state = "unavailable";
+            }
+          }
+        }
+        // "live" is never emitted today (no phoneme-grade scorer exists), so
+        // capture is supported exactly when the verdict is "degraded".
+        capture = {
+          lang,
+          state,
+          captureSupported: (state as LanguageCapabilityState) === "degraded",
+          reasons,
+        };
+      }
+
       return {
         service: "speech-eval-svc",
         mode: mock ? "mock" : "live",
         provider: { name: provider.name, bound: providerBound },
         scoringMethod,
         languages,
+        ...(capture ? { capture } : {}),
         languagesNote:
           "Only languages listed here are configured/evaluated; any other BCP-47 code is unsupported.",
         retention: {

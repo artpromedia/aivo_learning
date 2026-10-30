@@ -127,6 +127,16 @@
       "description": "Speak steps: the modelled/expected utterance used for gentle matching (types.ts:98-99)."
     },
     "micLabel": { "type": "string" },
+    "speechTarget": {
+      "type": "object",
+      "required": ["lang"],
+      "additionalProperties": false,
+      "properties": {
+        "lang": { "type": "string", "minLength": 2, "maxLength": 35 },
+        "voiceHint": { "type": "string", "maxLength": 80 }
+      },
+      "description": "B05/F09: BCP-47 language the modelled utterance is spoken in when it is not the UI locale; the client calls TTS with speechTarget.lang."
+    },
     "subjects": {
       "type": "array",
       "items": { "$ref": "#/$defs/Choice" },

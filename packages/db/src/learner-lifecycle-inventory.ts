@@ -1153,6 +1153,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "speechEvalAttempts",
+    "speech_eval_attempts",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "standardAlignments",
     "standard_alignments",
     ["learner_id"],

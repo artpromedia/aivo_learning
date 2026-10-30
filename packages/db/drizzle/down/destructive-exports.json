@@ -766,5 +766,10 @@
     {
       "table": "lesson_readiness_subscriptions"
     }
+  ],
+  "0358_speech_eval_attempts": [
+    {
+      "table": "speech_eval_attempts"
+    }
   ]
 }

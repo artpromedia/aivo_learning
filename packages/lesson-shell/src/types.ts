@@ -238,6 +238,23 @@ export const stepSchema = z.object({
   micSeed: z.string().optional(),
   micLabel: z.string().optional(),
   /**
+   * B05 (frontend audit F09): the language the model utterance should be
+   * SPOKEN in when it is not the UI locale — the client calls TTS with
+   * `speechTarget.lang` (BCP-47) independent of the chrome language, so a
+   * Lingua "hola" never plays in the English voice. Set on every Lingua
+   * speak step and on any step whose modelled line is in another language.
+   * Survives composition (declared here, so zod keeps it) and the client
+   * projection (the rest-spread passes it through).
+   */
+  speechTarget: z
+    .object({
+      /** BCP-47 tag of the modelled utterance, e.g. "es-ES". */
+      lang: z.string().min(2).max(35),
+      /** Optional voice hint for the TTS engine (never a hard requirement). */
+      voiceHint: z.string().max(80).optional(),
+    })
+    .optional(),
+  /**
    * Speech steps: how to make the sound with your mouth (design W2 §5.6).
    * Articulation practice is unusable without the placement cue: the
    * modelled audio alone excludes anyone who can't hear it clearly.

@@ -11,6 +11,8 @@ import { bootEnvContract } from "./boot-env.js";
 import { registerHealthRoutes } from "./routes/health.js";
 import { registerEvaluateRoute } from "./routes/evaluate.js";
 import { registerCapabilitiesRoute } from "./routes/capabilities.js";
+import { registerAttemptsRoute } from "./routes/attempts.js";
+import { createDb } from "@aivo/db";
 import { getAsrProvider } from "./services/asr-provider.js";
 import { assertProductionReady } from "./services/mode.js";
 
@@ -52,9 +54,17 @@ export async function buildApp() {
   });
   await app.register(swaggerUI, { routePrefix: "/docs" });
 
+  // B05 (F05): the attempts contract and the per-learner consent verdict
+  // need the shared database. Optional: without DATABASE_URL the legacy
+  // evaluate/capabilities surface keeps working and /attempts refuses with a
+  // typed 503 (the idempotency + consent contract cannot be honoured
+  // without a durable store — it never evaluates anyway).
+  const db = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
+
   registerHealthRoutes(app);
   registerEvaluateRoute(app);
-  registerCapabilitiesRoute(app);
+  registerCapabilitiesRoute(app, db);
+  registerAttemptsRoute(app, db);
 
   return app;
 }
