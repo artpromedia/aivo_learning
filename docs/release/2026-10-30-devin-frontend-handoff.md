@@ -105,6 +105,22 @@ do not build UI that pretends it does.
   applies to pinned work; a foreign/stale pin is
   `409 {"code":"stale_surface_revision"}`). Submit responses echo
   `operationId` and `servedSurfaceId`.
+- **Canonical scope binding + learning pin projection (handoff P2 —
+  IMPLEMENTED):** a serve pin can be BOUND to its canonical scope
+  (migration 0363: `session_id`, `segment_id`, `plan_version`,
+  `content_version` on `tutor_served_surfaces`). Surface-beats accepts
+  optional `sessionId`/`planVersion` and records them on the pins it mints;
+  a pinned submit whose `sessionId` or `segmentId` disagrees with a stated
+  binding (absent included) is `409 stale_surface_revision`, and unpinned
+  latest-serve resolution never resolves a serve bound to a different
+  session. The learning stage now closes the handoff's BACKEND GAP: the
+  stage create response and `GET /api/learning/sessions/:sessionId` carry a
+  top-level `servedSurfaces: [{surfaceId, servedSurfaceId}]` map for the
+  plan's gradable (keyed recall) surfaces, persisted when the plan was
+  served — join by REAL surface id only and submit pinned with the lesson
+  `sessionId` and the beat id as `segmentId`. A session served before pin
+  persistence carries no `servedSurfaces` key; its surfaces stay honestly
+  unpinned and unscored by this consumer.
 - **Adult confirmation of uncertain work (D02 decisions, item 3 —
   IMPLEMENTED):** `POST /api/tutor/scoring-receipts/:receiptId/confirmation`
   with `{operationId, interpretation:{text, rubricScores?}}` (operationId
