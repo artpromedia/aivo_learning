@@ -11,7 +11,7 @@
  */
 import * as React from "react";
 import type { LessonRewards } from "@/lib/api/lesson-shell";
-import { AccessibilityInfo, findNodeHandle, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { AccessibilityInfo, AppState, findNodeHandle, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaInsetsContext } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { AGENT_ACTION_STATUS_KEYS, type AgentStatusActionKind } from "@aivo/lesson-shell";
@@ -24,7 +24,8 @@ import type { LessonSessionView, StepPhase, StuckSupport } from "@/lib/lesson-sh
 import type { AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { responseInputMode } from "@/lib/lesson-shell/responseMethod";
 import { C, FONT, GRADIENT_CTA, RADIUS, shadow } from "@mobile/theme";
-import { speak } from "@mobile/speak";
+import { speak, stopSpeaking } from "@mobile/speak";
+import { speechTargetOf } from "@/lib/speech-target";
 import { ScanControlBar, ScanTarget } from "@mobile/components/SwitchScan";
 import { CodeGridNative } from "@mobile/components/stage/CodeGridNative";
 import { InkCanvasNative } from "@mobile/components/stage/InkCanvasNative";
@@ -144,6 +145,9 @@ export interface StepActivityProps {
    */
   hostPending?: boolean;
   responseInterpretation?: AnswerResponse["responseInterpretation"];
+  speechTargetLanguage?: string | null;
+  sessionId?: string | null;
+  learnerId?: string | null;
 }
 
 /** The card-internal prompt line, honoring the W2 PromptCard suppression. */
@@ -783,12 +787,21 @@ function OrderPicker(props: StepActivityProps) {
  *     an automatic flag on every speak step.
  */
 function SpeakCard(props: StepActivityProps) {
-  const { step, renderProfile, awaitingNext, onAnswer, onVoiceUnsupported } = props;
+  const { step, renderProfile, awaitingNext, onAnswer, onVoiceUnsupported, speechTargetLanguage, sessionId, learnerId, tutor } = props;
   const t = useTranslations("learner.lesson");
   const [text, setText] = React.useState("");
   const large = Boolean(renderProfile?.largeText);
   const typedFlagged = React.useRef(false);
   const hearLine = step.micSeed ?? step.readAloud ?? promptFor(step, renderProfile);
+  React.useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state !== "active") stopSpeaking();
+    });
+    return () => {
+      subscription?.remove?.();
+      stopSpeaking();
+    };
+  }, [learnerId, sessionId, step.id, tutor.slug]);
   const prompt = cardPrompt(props);
   const submitTyped = () => {
     const v = text.trim();
@@ -796,7 +809,11 @@ function SpeakCard(props: StepActivityProps) {
     if (!typedFlagged.current) { typedFlagged.current = true; onVoiceUnsupported(); }
     void onAnswer({ text: v }, "type");
   };
-  const hearIt = () => { if (!awaitingNext) speak(hearLine); };
+  const hearIt = () => {
+    if (awaitingNext) return;
+    const target = speechTargetOf(step, speechTargetLanguage);
+    speak(hearLine, target ? { lang: target.lang } : undefined);
+  };
   const attest = () => { if (!awaitingNext) void onAnswer({ saidAloud: true }, "tap"); };
   return (
     <View style={s.card}>

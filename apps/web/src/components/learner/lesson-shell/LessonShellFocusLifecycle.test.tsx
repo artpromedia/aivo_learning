@@ -259,6 +259,7 @@ function makeView(overrides: Record<string, unknown> = {}): Record<string, unkno
     responseMethod: null,
     responseMethodSaved: true,
     languageState: null,
+    targetLanguage: null,
     explainer: null,
     explainerView: "hidden",
     agentSay: null,
@@ -378,6 +379,17 @@ describe("lesson shell: strict Focus card lifecycle", () => {
     // And a refused strict terminal release does not release anything either.
     await tabWakes();
     expect(card()).toBeTruthy();
+  });
+
+  it("plays the speak-step model using the serve's target language", async () => {
+    const readAloud = vi.fn();
+    const speakStep = { ...guided, kind: "speak", micSeed: "hola" } as unknown as Step;
+    await render(makeView({ step: speakStep, targetLanguage: "es", readAloud }));
+    const hearButton = Array.from(host.querySelectorAll("button"))
+      .find((button) => button.textContent?.includes("Hear it"));
+    expect(hearButton).toBeTruthy();
+    await click(hearButton!);
+    expect(readAloud).toHaveBeenCalledWith("hola", { lang: "es" });
   });
 
   it("takes the card, its backdrop and the whole overlay layer down when the adult releases the session", async () => {

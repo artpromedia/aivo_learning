@@ -978,6 +978,9 @@ export function TutorStage() {
         hostUnavailable={attemptUnavailable}
         hostPending={attemptPending}
         responseInterpretation={session.lastAnswer?.verdict.responseInterpretation}
+        speechTargetLanguage={session.targetLanguage}
+        sessionId={session.sessionId}
+        learnerId={learnerId}
       />
       )}
       </>

@@ -173,6 +173,29 @@ describe("F06a — profileState binding from the open response", () => {
   });
 });
 
+describe("target language — serve truth only", () => {
+  it("exposes the server-declared lesson target language", async () => {
+    api.prepareLessonShell.mockResolvedValueOnce(
+      ok({
+        ...READY,
+        languages: {
+          uiLocale: "en",
+          instructionLanguage: "en",
+          targetLanguage: "es",
+          responseLanguage: "en",
+        },
+      }),
+    );
+    await mount();
+    expect(view.targetLanguage).toBe("es");
+  });
+
+  it("keeps the target unknown when the serve omits it", async () => {
+    await mount();
+    expect(view.targetLanguage).toBeNull();
+  });
+});
+
 describe("curriculum context — server truth only", () => {
   it("binds the serve's persisted grounding, and says NOTHING when absent", async () => {
     api.prepareLessonShell.mockResolvedValueOnce(

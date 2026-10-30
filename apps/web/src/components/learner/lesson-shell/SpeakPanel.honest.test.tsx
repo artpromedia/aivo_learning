@@ -170,6 +170,11 @@ describe("SpeakPanel practice mode (no capture consent)", () => {
     expect(container.textContent).toContain("Say: The cat sat.");
   });
 
+  it("does not claim that the learner's practice or typed response was checked", () => {
+    render(false);
+    expect(container.textContent).not.toMatch(/verified pronunciation|pronunciation checked|spoken answer checked/i);
+  });
+
   it("tap attestation submits { saidAloud: true } immediately — no timer, no pretense", () => {
     vi.useFakeTimers();
     try {
