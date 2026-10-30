@@ -28,7 +28,8 @@
       "voluntary": "Tomar un descanso siempre es tu decisión."
     },
     "endEarly": {
-      "noShame": "Está bien parar aquí; puedes volver cuando estés listo."
+      "noShame": "Está bien parar aquí; puedes volver cuando estés listo.",
+      "saveUnconfirmed": "No pudimos confirmar tu punto de regreso. Inténtalo de nuevo."
     },
     "complete": {
       "activeTimeNote": "Los minutos muestran el tiempo activo de la lección; no incluyen los descansos.",

@@ -158,6 +158,42 @@ async function answerAndDeliverDecision() {
   });
 }
 
+describe("useLessonSession — break and return synchronization", () => {
+  it("reuses the event id on retry and reports queued and confirmed transitions", async () => {
+    await mountAndPrepare();
+    api.sendLessonShellEventDurable.mockReset();
+    api.sendLessonShellEventDurable
+      .mockResolvedValueOnce({ status: "error", error: { code: "NETWORK" } })
+      .mockResolvedValueOnce(ok({ queued: true }))
+      .mockResolvedValueOnce(ok({ accepted: true, queued: false }));
+    await act(async () => { await view.startBreak(); });
+    expect(view.breakSync).toBe("failed");
+    await act(async () => { await view.startBreak(); });
+    expect(view.breakSync).toBe("queued");
+    expect(view.breaks).toBe(1);
+    const first = api.sendLessonShellEventDurable.mock.calls[0][1];
+    const retry = api.sendLessonShellEventDurable.mock.calls[1][1];
+    expect(retry.clientEventId).toBe(first.clientEventId);
+    expect(first.eventType).toBe("break_started");
+    await act(async () => { await view.endBreak(); });
+    expect(view.breakSync).toBe("confirmed");
+    const end = api.sendLessonShellEventDurable.mock.calls[2][1];
+    expect(end.eventType).toBe("break_ended");
+    expect(end.clientEventId).not.toBe(first.clientEventId);
+  });
+
+  it("exposes an uncertain pause without closing the agent", async () => {
+    await mountAndPrepare();
+    api.closeAgentSession.mockClear();
+    api.pauseLessonShellSession.mockResolvedValueOnce({ status: "error", error: { code: "NETWORK" } });
+    let result: Awaited<ReturnType<View["exitAndSave"]>> | undefined;
+    await act(async () => { result = await view.exitAndSave(); });
+    expect(result).toEqual({ state: "uncertain" });
+    expect(view.saveForReturn).toEqual({ state: "uncertain" });
+    expect(api.closeAgentSession).not.toHaveBeenCalled();
+  });
+});
+
 describe("useLessonSession — applied switch_modality (auditory)", () => {
   it("re-presents the step and the EXISTING auto read-aloud effect speaks it once", async () => {
     api.sendAgentObservation.mockResolvedValue(decision({ kind: "switch_modality", modality: "auditory" }));

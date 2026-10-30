@@ -28,7 +28,8 @@
       "voluntary": "Ob du eine Pause machst, entscheidest immer du."
     },
     "endEarly": {
-      "noShame": "Du kannst hier aufhören und zurückkommen, wenn du bereit bist."
+      "noShame": "Du kannst hier aufhören und zurückkommen, wenn du bereit bist.",
+      "saveUnconfirmed": "Dein Rückkehrpunkt konnte nicht bestätigt werden. Bitte versuche es erneut."
     },
     "complete": {
       "activeTimeNote": "Die Minuten zeigen die aktive Lernzeit; Pausen sind nicht enthalten.",

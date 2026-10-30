@@ -170,7 +170,7 @@ beforeEach(() => {
   api.listLessonShellTutors.mockResolvedValue(ok({ tutors: [], homework: null }));
   api.openAgentSession.mockResolvedValue(ok({ sessionId: "agent-1", tutorKey: "nova" }));
   api.closeAgentSession.mockResolvedValue(ok({ status: "closed", sessionId: "agent-1" }));
-  api.pauseLessonShellSession.mockResolvedValue(ok({}));
+  api.pauseLessonShellSession.mockResolvedValue(ok({ accepted: true }));
   api.sendLessonShellEventDurable.mockResolvedValue(ok({}));
   api.sendLessonShellEvent.mockResolvedValue(ok({}));
   api.flushLessonShellEventOutbox.mockResolvedValue(undefined);

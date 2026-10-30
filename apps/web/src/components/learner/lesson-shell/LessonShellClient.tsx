@@ -194,6 +194,7 @@ export function LessonShellClient({
 }: LessonShellClientProps) {
   const t = useTranslations("learner.lesson");
   const tStage = useTranslations("learner.stage");
+  const td03 = useTranslations("redteamD03");
   const router = useRouter();
   const speech = useSpeech();
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
@@ -431,12 +432,17 @@ export function LessonShellClient({
     if (exiting) return;
     setExiting(true);
     try {
-      await view.exitAndSave();
+      const result = await view.exitAndSave();
+      if (result.state !== "confirmed") {
+        setInterceptedActivity(null);
+        return;
+      }
       // Exit-and-save settles the browser focus session as released; the
       // saved work is the lesson session's, already persisted above.
       await browserFocus.exit();
-    } finally {
       router.push("/learner/stages");
+    } finally {
+      setExiting(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exiting, browserFocus.exit, router, view.exitAndSave]);
@@ -760,6 +766,7 @@ export function LessonShellClient({
   // ---------------------------------------------------------------- inStep
   const step = view.step;
   const lesson = view.lesson;
+  const saveNotice = view.saveForReturn && view.saveForReturn.state !== "confirmed" ? td03("endEarly.saveUnconfirmed") : null;
   const responseInterpretation = view.lastAnswer?.verdict.responseInterpretation;
   const answerVerdictKey = view.lastAnswer?.attemptKey ?? null;
   const interpretationRetryKey =
@@ -795,8 +802,9 @@ export function LessonShellClient({
           onEmergencyAssist={handleEmergencyAssist}
         />
         {view.onBreak && (
-          <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} />
+          <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} returnPoint={{ stepNumber: view.stepIndex + 1, totalSteps: lesson.steps.length }} breakSync={view.breakSync} saveNotice={saveNotice} />
         )}
+        {!view.onBreak && saveNotice && <p role="status" className="fixed bottom-4 left-4 z-[100] rounded-xl bg-white p-4 text-sm font-bold text-orange-900">{saveNotice}</p>}
         {/* Audit F11: this branch returns before the shared shell tail, so
             the guard card must render HERE too — otherwise a protected
             pre-symbolic learner's Save & exit sets guardOpen with nothing on
@@ -1419,8 +1427,9 @@ export function LessonShellClient({
       )}
 
       {view.onBreak && (
-        <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} />
+        <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} returnPoint={{ stepNumber: view.stepIndex + 1, totalSteps: lesson.steps.length }} breakSync={view.breakSync} saveNotice={saveNotice} />
       )}
+      {!view.onBreak && saveNotice && <p role="status" className="fixed bottom-4 left-4 z-[100] rounded-xl bg-white p-4 text-sm font-bold text-orange-900">{saveNotice}</p>}
 
       {/* Agent offers are confirm-first (spec §2): the agent only ASKS.
           Accept runs the existing startBreak flow; decline is honored for
@@ -1434,6 +1443,7 @@ export function LessonShellClient({
           left on a stale stage after confirming. */}
       {view.agentEndEarlyOffer && !view.onBreak && (
         <EndEarlyDialog
+          returnPoint={{ stepNumber: view.stepIndex + 1, totalSteps: lesson.steps.length }}
           onFinish={() => {
             view.confirmAgentEndEarly();
             void handleExit();

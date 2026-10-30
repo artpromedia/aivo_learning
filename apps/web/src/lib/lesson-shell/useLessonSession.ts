@@ -65,7 +65,6 @@ import {
   flushLessonShellEventOutbox,
   listLessonShellTutors,
   openAgentSession,
-  pauseLessonShellSession,
   pendingLessonShellEventCount,
   prepareLessonShell,
   getLessonShellTaskSupportState,
@@ -116,6 +115,9 @@ import {
   type CompletionSyncState,
 } from "@/lib/lesson-shell/completionSync";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
+import { pauseForReturn, sendBreakTransition, type BreakSync } from "./redteamD03/engagementRecord";
+
+type SaveForReturn = Awaited<ReturnType<typeof pauseForReturn>>;
 
 export type LessonShellStatus =
   | "loading"
@@ -291,6 +293,8 @@ export interface LessonSessionView {
   breaks: number;
   hintsUsedTotal: number;
   onBreak: boolean;
+  breakSync: BreakSync;
+  saveForReturn: SaveForReturn | null;
   chatOpen: boolean;
   /** True right after an answer verdict while the Next button waits. */
   awaitingNext: boolean;
@@ -502,7 +506,7 @@ export interface LessonSessionActions {
   readAloud: (text: string, opts?: { lang?: string }) => void;
   startBreak: () => Promise<void>;
   endBreak: () => Promise<void>;
-  exitAndSave: () => Promise<void>;
+  exitAndSave: () => Promise<SaveForReturn>;
   // ---- Agent offer confirmations (design: AIVO Learner Shell spec §2).
   // The agent only OFFERS; these are the learner's explicit answers.
   /** Accept the agent's break offer, starts the EXISTING break flow. */
@@ -1259,6 +1263,10 @@ export function useLessonSession(options: {
   const [breaks, setBreaks] = React.useState(0);
   const [hintsUsedTotal, setHintsUsedTotal] = React.useState(0);
   const [onBreak, setOnBreak] = React.useState(false);
+  const [breakSync, setBreakSync] = React.useState<BreakSync>("failed");
+  const [saveForReturn, setSaveForReturn] = React.useState<SaveForReturn | null>(null);
+  const breakTransitionRef = React.useRef<{ sessionId: string; kind: "break_started" | "break_ended"; clientEventId: string; stepId?: string } | null>(null);
+  const breakAttemptRef = React.useRef(0);
   const [chatOpen, setChatOpen] = React.useState(false);
   const [awaitingNext, setAwaitingNext] = React.useState(false);
   const [usage, setUsage] = React.useState<LessonSessionView["usage"]>(null);
@@ -2707,28 +2715,42 @@ export function useLessonSession(options: {
     [learnerId, sessionId, speak, step?.id],
   );
 
+  const sendBreak = React.useCallback(async (kind: "break_started" | "break_ended") => {
+    if (!sessionId) {
+      setBreakSync("failed");
+      return;
+    }
+    let transition = breakTransitionRef.current;
+    if (!transition || transition.sessionId !== sessionId || transition.kind !== kind) {
+      transition = { sessionId, kind, clientEventId: eid(), stepId: step?.id };
+      breakTransitionRef.current = transition;
+    }
+    setBreakSync("failed");
+    const attempt = ++breakAttemptRef.current;
+    const result = await sendBreakTransition({ ...transition, accountId: learnerId });
+    if (breakTransitionRef.current === transition && breakAttemptRef.current === attempt) setBreakSync(result);
+  }, [learnerId, sessionId, step?.id]);
+
   const startBreak = React.useCallback(async () => {
+    const isRetry = breakTransitionRef.current?.sessionId === sessionId && breakTransitionRef.current?.kind === "break_started";
     setOnBreak(true);
     setBreakNudge(false);
-    setBreaks((b) => b + 1);
+    if (!isRetry) setBreaks((b) => b + 1);
     stepsSinceBreakRef.current = 0;
-    if (sessionId) {
-      await sendLessonShellEventDurable(sessionId, { eventType: "break_started", stepId: step?.id, clientEventId: eid() }, learnerId);
-    }
-  }, [learnerId, sessionId, step?.id]);
+    await sendBreak("break_started");
+  }, [sendBreak, sessionId]);
 
   const endBreak = React.useCallback(async () => {
     setOnBreak(false);
-    if (sessionId) {
-      await sendLessonShellEventDurable(sessionId, { eventType: "break_ended", stepId: step?.id, clientEventId: eid() }, learnerId);
-    }
-  }, [learnerId, sessionId, step?.id]);
+    await sendBreak("break_ended");
+  }, [sendBreak]);
 
   const exitAndSave = React.useCallback(async () => {
-    // Phase 9: leaving mid-lesson is the cleanup path, the agent session
-    // closes as "abandoned" (the lesson itself stays resumable as before).
-    closeAgentIfOpen("abandoned");
-    if (sessionId) await pauseLessonShellSession(sessionId);
+    setSaveForReturn(null);
+    const result: SaveForReturn = sessionId ? await pauseForReturn(sessionId) : { state: "refused", code: "NO_SESSION" };
+    setSaveForReturn(result);
+    if (result.state === "confirmed") closeAgentIfOpen("abandoned");
+    return result;
   }, [closeAgentIfOpen, sessionId]);
 
   // Keep the agent applier pointed at the CURRENT shell actions (render
@@ -3021,6 +3043,8 @@ export function useLessonSession(options: {
     breaks,
     hintsUsedTotal,
     onBreak,
+    breakSync,
+    saveForReturn,
     chatOpen,
     awaitingNext,
     usage,

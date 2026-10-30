@@ -309,7 +309,7 @@ let host: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
-  exitAndSave = vi.fn(async () => {});
+  exitAndSave = vi.fn(async () => ({ state: "confirmed", resumableUntil: null }));
   server = row();
   strictLocked = true;
   presentationMode = "standard";
@@ -416,6 +416,32 @@ describe("lesson shell: strict Focus card lifecycle", () => {
     expect(exitAndSave).toHaveBeenCalledTimes(1);
     expect(push).toHaveBeenCalledWith("/learner/stages");
     expect(card()).toBeNull();
+  });
+
+  it.each(["uncertain", "refused"])("stays in the lesson and shows an unconfirmed return for %s", async (state) => {
+    strictLocked = false;
+    server = adultReleased(server);
+    const view = makeView();
+    exitAndSave.mockImplementation(async () => {
+      view.saveForReturn = { state };
+      return { state };
+    });
+    await render(view);
+    await click(exitButton());
+    await render(view);
+    expect(push).not.toHaveBeenCalled();
+    expect(document.body.textContent).toContain("couldn't confirm your return point");
+  });
+
+  it("passes the visible return point and queued state to the break overlay", async () => {
+    await render(makeView({ onBreak: true, breakSync: "queued" }));
+    expect(document.body.textContent).toContain(`You can return at step ${guidedIndex + 1} of ${lesson.steps.length}.`);
+    expect(document.body.textContent).toContain("This break will sync when you're back online.");
+  });
+
+  it("passes the visible return point to the end-early dialog", async () => {
+    await render(makeView({ agentEndEarlyOffer: true }));
+    expect(document.body.textContent).toContain(`You can return at step ${guidedIndex + 1} of ${lesson.steps.length}.`);
   });
 
   it("closes the card when the deadline passes, without touching guard semantics", async () => {

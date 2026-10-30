@@ -11,6 +11,7 @@ export interface BreakOverlayProps {
   saving?: boolean;
   returnPoint?: { stepNumber: number; totalSteps: number } | null;
   breakSync?: BreakSync;
+  saveNotice?: string | null;
 }
 
 /**
@@ -18,7 +19,7 @@ export interface BreakOverlayProps {
  * 8s cycle only when motion is allowed; Esc RESUMES (never ends). Focus is
  * trapped inside the overlay while it is open.
  */
-export function BreakOverlay({ onResume, onEndSave, saving, returnPoint, breakSync }: BreakOverlayProps) {
+export function BreakOverlay({ onResume, onEndSave, saving, returnPoint, breakSync, saveNotice }: BreakOverlayProps) {
   const t = useTranslations("learner.lesson");
   const td03 = useTranslations("redteamD03");
   const ref = React.useRef<HTMLDivElement | null>(null);
@@ -81,6 +82,7 @@ export function BreakOverlay({ onResume, onEndSave, saving, returnPoint, breakSy
             {td03("break.returnPoint", { step: returnPoint.stepNumber, total: returnPoint.totalSteps })}
           </p>
         )}
+        {saveNotice && <p role="status" className="mx-auto mt-2 max-w-sm text-sm font-bold text-orange-900">{saveNotice}</p>}
         {breakSync === "queued" ? (
           <p role="status" className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-bold text-muted-faint">
             {td03("break.queued")}

@@ -28,7 +28,8 @@
       "voluntary": "Fazer uma pausa é sempre uma escolha sua."
     },
     "endEarly": {
-      "noShame": "Tudo bem parar por aqui; você pode voltar quando quiser."
+      "noShame": "Tudo bem parar por aqui; você pode voltar quando quiser.",
+      "saveUnconfirmed": "Não conseguimos confirmar seu ponto de retorno. Tente novamente."
     },
     "complete": {
       "activeTimeNote": "Os minutos mostram o tempo ativo da aula; as pausas não estão incluídas.",

@@ -26,7 +26,8 @@
       "voluntary": "A break is always your choice."
     },
     "endEarly": {
-      "noShame": "It's okay to stop here; you can return when you're ready."
+      "noShame": "It's okay to stop here; you can return when you're ready.",
+      "saveUnconfirmed": "We couldn't confirm your return point. Please try again."
     },
     "complete": {
       "activeTimeNote": "Minutes show active lesson time; breaks are not included.",

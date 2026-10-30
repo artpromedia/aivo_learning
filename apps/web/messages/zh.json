@@ -28,7 +28,8 @@
       "voluntary": "是否休息始终由你决定。"
     },
     "endEarly": {
-      "noShame": "现在停下来没关系；准备好时可以再回来。"
+      "noShame": "现在停下来没关系；准备好时可以再回来。",
+      "saveUnconfirmed": "无法确认你的返回位置。请重试。"
     },
     "complete": {
       "activeTimeNote": "分钟数表示课程中的有效学习时间，不包括休息。",
