@@ -24,9 +24,10 @@ export function SurfaceReceiptReview({ review, lessonApplyUnavailable = false }:
         </div>
       )}
       {review.receipt?.verdict === "needs_confirmation" && (
+        review.confirmationPolicy !== "text" ? <p>{t(review.confirmationPolicy)}</p> :
         <div className="mt-3">
           <label className="block" htmlFor={inputId}>{t("interpretation")}</label>
-          <textarea id={inputId} value={interpretation} onChange={(e) => setInterpretation(e.target.value)} className="mt-1 min-h-24 w-full rounded-lg border p-3 text-ink" />
+          <textarea id={inputId} maxLength={4000} value={interpretation} onChange={(e) => setInterpretation(e.target.value)} className="mt-1 min-h-24 w-full rounded-lg border p-3 text-ink" />
           <p className="text-sm">{t("confirmationNote")}</p>
           <button type="button" disabled={!review.canConfirm || !interpretation.trim()} onClick={() => void review.confirm(interpretation)} className="mt-2 min-h-12 rounded-lg border px-4 font-bold focus-visible:outline focus-visible:outline-2 disabled:opacity-50">{t("confirm")}</button>
         </div>

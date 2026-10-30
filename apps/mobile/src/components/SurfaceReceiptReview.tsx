@@ -19,9 +19,10 @@ export function SurfaceReceiptReview({ review, lessonApplyUnavailable = false }:
       {review.receipt && lessonApplyUnavailable ? <Text>{t("lessonApplyUnavailable")}</Text> : null}
       {review.artifact ? <View><Text>{t("captured")}</Text><Text>{review.artifact.answer !== undefined ? String(review.artifact.answer) : review.artifact.selectedChoiceId ?? t("ink", { count: review.artifact.inkStrokes?.length ?? 0 })}</Text></View> : null}
       {review.receipt?.verdict === "needs_confirmation" ? (
+        review.confirmationPolicy !== "text" ? <Text>{t(review.confirmationPolicy)}</Text> :
         <View>
           <Text>{t("interpretation")}</Text>
-          <TextInput accessibilityLabel={t("interpretation")} value={interpretation} onChangeText={setInterpretation} multiline style={{ minHeight: 96, borderWidth: 1, borderColor: C.muted, padding: 12, borderRadius: 12 }} />
+          <TextInput accessibilityLabel={t("interpretation")} maxLength={4000} value={interpretation} onChangeText={setInterpretation} multiline style={{ minHeight: 96, borderWidth: 1, borderColor: C.muted, padding: 12, borderRadius: 12 }} />
           <Text>{t("confirmationNote")}</Text>
           <Pressable accessibilityRole="button" accessibilityState={{ disabled: !review.canConfirm || !interpretation.trim() }} disabled={!review.canConfirm || !interpretation.trim()} onPress={() => void review.confirm(interpretation)} style={button}><Text>{t("confirm")}</Text></Pressable>
         </View>

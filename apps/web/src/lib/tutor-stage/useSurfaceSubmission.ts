@@ -4,7 +4,7 @@ import { authHeaders } from "@/lib/api/wire/base";
 import type { KeyValueStore } from "@/lib/offline/storage";
 import {
   makeConfirmationOperation, makeSurfaceOperation, bindScoringTarget,
-  sendSurfaceOperation, surfaceScopeKey,
+  sendSurfaceOperation, surfaceScopeKey, surfaceConfirmationPolicy,
   type RawSurfaceResponse, type SurfaceOperation, type SurfaceOutcome,
   type SurfaceReceipt, type SurfaceScope,
 } from "./surfaceScoring";
@@ -13,6 +13,7 @@ type ReviewState = { status: "idle" | "pending" | SurfaceOutcome["status"]; rece
 export interface SurfaceSubmission extends ReviewState {
   canRecover: boolean;
   canConfirm: boolean;
+  confirmationPolicy: ReturnType<typeof surfaceConfirmationPolicy>;
   submit: (artifact: RawSurfaceResponse | null) => Promise<void>;
   confirm: (text: string) => Promise<void>;
   recover: () => Promise<void>;
@@ -91,8 +92,9 @@ export function useSurfaceSubmission(rawBinding: unknown, scope?: SurfaceScope, 
   };
   return {
     ...value,
+    confirmationPolicy: surfaceConfirmationPolicy(valid, value.receipt, !!value.artifact),
     canRecover: guard.blocked || (!!guard.operation && ["unknown", "queued", "unavailable", "profile_outage"].includes(value.status)),
-    canConfirm: !!valid && guard.hydrated && !guard.blocked && !guard.busy && value.receipt?.verdict === "needs_confirmation" && !!value.receipt.receiptId && !guard.operation?.originalReceiptId,
+    canConfirm: !!valid && surfaceConfirmationPolicy(valid, value.receipt, !!value.artifact) === "text" && value.status === "receipt" && guard.hydrated && !guard.blocked && !guard.busy && value.receipt?.verdict === "needs_confirmation" && !!value.receipt.receiptId && !guard.operation?.originalReceiptId,
     submit: async (artifact) => {
       if (!active(guard) || !valid || !artifact || !guard.hydrated || guard.blocked || guard.operation || guard.busy) return;
       const op = makeSurfaceOperation(valid, artifact, newId(), tutorKey);
@@ -100,7 +102,7 @@ export function useSurfaceSubmission(rawBinding: unknown, scope?: SurfaceScope, 
       await run(op, false, JSON.parse(op.body).response as RawSurfaceResponse);
     },
     confirm: async (text) => {
-      if (!active(guard) || !valid || !valueRef.current.receipt || !guard.hydrated || guard.blocked || guard.busy || guard.operation?.originalReceiptId) return;
+      if (!active(guard) || !valid || !valueRef.current.receipt || !valueRef.current.artifact || !guard.hydrated || guard.blocked || guard.busy || guard.operation?.originalReceiptId) return;
       const op = makeConfirmationOperation(valid, valueRef.current.receipt, text, newId());
       if (op) await run(op, false);
     },

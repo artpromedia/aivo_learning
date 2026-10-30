@@ -13,7 +13,7 @@ jest.mock("@mobile/lib/secureStorage", () => ({ secureKeyValueStore: {
   removeItem: jest.fn(async (key: string) => { mockMetadata.delete(key); }),
 } }));
 const servedSurfaceId = "b886a0a0-0000-4000-8000-000000000001";
-const scope = { actorId: "actor", tenantId: "tenant", learnerId: "learner", sessionId: "session", stepId: "step", planVersion: 1, contentVersion: "pack@1:digest" };
+const scope = { actorId: "actor", actorRole: "parent", tenantId: "tenant", learnerId: "learner", sessionId: "session", stepId: "step", planVersion: 1, contentVersion: "pack@1:digest" };
 const step = { id: "step", stage: "practice", kind: "speak", prompt: "Respond", servedSurfaceId, surfaceId: "surface", domainTask: { schema: "LING-S@v1", payload: { prompt: "Say or type", rubricNote: "server rubric required" } } } as ClientStep;
 const receipt = { servedSurfaceId, operationId: "op-1", surfaceId: "surface", learnerId: "learner", sessionId: "session", tutorKey: "lingua", receiptId: "r1", correct: null, score: 0, feedback: "Confirm reading", misconceptions: [], mode: "process", verdict: "needs_confirmation" };
 const onRespond = jest.fn();
@@ -45,9 +45,39 @@ test("live native domain panel uses canonical scoring, retains work and offers r
   expect(screen.getByText("captured raw work")).toBeTruthy();
   expect(screen.getByText("recover")).toBeTruthy();
   const confirmation = JSON.parse(fetchMock.mock.calls[1][1].body);
-  expect(confirmation.originalReceiptId).toBe("r1");
+  expect(confirmation.originalReceiptId).toBeUndefined(); expect(confirmation.contractVersion).toBeUndefined();
   expect(confirmation.interpretation).toEqual({ text: "corrected reading" });
-  expect(confirmation.servedSurfaceId).toEqual(servedSurfaceId);
+  expect(confirmation.servedSurfaceId).toBeUndefined();
+});
+test.each([undefined, "learner", "service"])("native %s cannot self-confirm or see the adult amendment input", async (actorRole) => {
+  fetchMock.mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, operationId: JSON.parse(init.body).operationId })));
+  render(<DomainTaskPanel step={step} surfaceScope={{ ...scope, actorRole }} onRespond={onRespond} t={(key) => key} />);
+  await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
+  fireEvent.changeText(screen.getByTestId("lingua-answer"), "original learner work");
+  await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
+  expect(screen.getByText("adult_required")).toBeTruthy(); expect(screen.queryByLabelText("interpretation")).toBeNull(); expect(screen.queryByText("confirm")).toBeNull();
+  expect(fetchMock).toHaveBeenCalledTimes(1); expect(onRespond).not.toHaveBeenCalled();
+});
+test("native adult amendment resolves as participation and never advances the lesson", async () => {
+  fetchMock.mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, operationId: JSON.parse(init.body).operationId })))
+    .mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, originalReceiptId: "r1", receiptId: "adult-confirmation", operationId: JSON.parse(init.body).operationId, verdict: "confirmed", correct: true, supportEvidence: { state: "independent", ledgerVersion: 1 } })));
+  render(<DomainTaskPanel step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
+  await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
+  fireEvent.changeText(screen.getByTestId("lingua-answer"), "immutable original");
+  await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
+  fireEvent.changeText(screen.getByLabelText("interpretation"), "adult interpretation");
+  await act(async () => { fireEvent.press(screen.getByText("confirm")); });
+  expect(screen.getByText("participation")).toBeTruthy(); expect(screen.getByText("immutable original")).toBeTruthy();
+  expect(screen.queryByText("independent")).toBeNull(); expect(onRespond).not.toHaveBeenCalled();
+});
+test.each(["rubric", "hybrid"])("native adult %s requires authorized criteria instead of a zero-score text amendment", async (mode) => {
+  fetchMock.mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, mode, operationId: JSON.parse(init.body).operationId })));
+  render(<DomainTaskPanel step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
+  await waitFor(() => expect(screen.getByText("idle")).toBeTruthy());
+  fireEvent.changeText(screen.getByTestId("lingua-answer"), "original");
+  await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
+  expect(screen.getByText("rubric_review_required")).toBeTruthy(); expect(screen.queryByLabelText("interpretation")).toBeNull();
+  expect(fetchMock).toHaveBeenCalledTimes(1); expect(onRespond).not.toHaveBeenCalled();
 });
 
 test("server refusal of cross-learner pin never scores or awards and retains work", async () => {

@@ -142,7 +142,7 @@ function ShellStateRoot({ uiState, children }: { uiState: LessonShellUiState; ch
 
 export interface LessonShellClientProps {
   learnerId: string;
-  scoringActor?: { actorId: string; tenantId: string };
+  scoringActor?: { actorId: string; actorRole?: string; tenantId: string };
   tutorSlug: string;
   mode?: "lesson" | "homework";
   /**

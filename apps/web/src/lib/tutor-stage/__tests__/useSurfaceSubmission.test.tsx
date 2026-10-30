@@ -12,7 +12,7 @@ import { createMemoryStore, type KeyValueStore } from "@/lib/offline/storage";
 import { surfaceScopeKey } from "../surfaceScoring";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-const binding: ServedSurface = { servedSurfaceId: "b886a0a0-0000-4000-8000-000000000001", tenantId: "tenant", actorId: "actor", learnerId: "learner", sessionId: "session", stepId: "step", planVersion: 1, contentVersion: "pack@1:digest", surfaceId: "surface", scoringMode: "process" };
+const binding: ServedSurface = { servedSurfaceId: "b886a0a0-0000-4000-8000-000000000001", tenantId: "tenant", actorId: "actor", actorRole: "PARENT", learnerId: "learner", sessionId: "session", stepId: "step", planVersion: 1, contentVersion: "pack@1:digest", surfaceId: "surface", scoringMode: "process" };
 const receipt = { servedSurfaceId: binding.servedSurfaceId, operationId: "op-1", surfaceId: "surface", learnerId: "learner", sessionId: "session", tutorKey: "nova", receiptId: "receipt-1", correct: null, score: 0, feedback: "Confirm reading", misconceptions: [], mode: "process", verdict: "needs_confirmation" };
 let root: Root;
 let host: HTMLDivElement;
@@ -20,7 +20,7 @@ let review: SurfaceSubmission;
 const fetchMock = vi.fn();
 const reply = (raw: unknown, status = 200) => new Response(JSON.stringify(raw), { status });
 function Harness({ served = binding, learner = served.learnerId, store }: { served?: ServedSurface; learner?: string; store?: KeyValueStore }) {
-  review = useSurfaceSubmission(scoringTarget(served.servedSurfaceId, served.surfaceId, served.scoringMode), { learnerId: learner, actorId: served.actorId, tenantId: served.tenantId, sessionId: served.sessionId, stepId: served.stepId, planVersion: served.planVersion, contentVersion: served.contentVersion }, undefined, store);
+  review = useSurfaceSubmission(scoringTarget(served.servedSurfaceId, served.surfaceId, served.scoringMode), { learnerId: learner, actorId: served.actorId, actorRole: served.actorRole, tenantId: served.tenantId, sessionId: served.sessionId, stepId: served.stepId, planVersion: served.planVersion, contentVersion: served.contentVersion }, undefined, store);
   return <NextIntlClientProvider locale="en" messages={{ surfaceScoring: messages.surfaceScoring }} timeZone="UTC"><SurfaceReceiptReview review={review} /></NextIntlClientProvider>;
 }
 async function mount(served = binding, learner = served.learnerId, store?: KeyValueStore) { await act(async () => { root.render(<Harness served={served} learner={learner} store={store} />); }); }
@@ -93,6 +93,7 @@ it("hydrates a prior operation after remount; metadata has no artifact/body/toke
   fetchMock.mockResolvedValueOnce(reply({ contractVersion: "surface-operation.v1", operationId: body.operationId, status: "confirmed", receipt: { ...receipt, operationId: body.operationId } }));
   await act(async () => { await review.recover(); });
   expect(review.status).toBe("receipt"); expect(fetchMock.mock.calls[1][1].method).toBe("GET");
+  expect(review.canConfirm).toBe(false); expect(host.querySelector("textarea")).toBeNull(); expect(host.textContent).toContain("original work is not loaded");
 });
 it.each(["read_failure", "corrupt", "wrong_scope", "write_failure"])("blocks new POST on %s without losing or rekeying prior metadata", async (failure) => {
   const key = `aivo:surface-operation:${surfaceScopeKey(binding)}`;
@@ -130,7 +131,7 @@ it("does not send after a late metadata write when the actor changes", async () 
   await act(async () => { finish(); await submitted; });
   expect(fetchMock).not.toHaveBeenCalled(); expect(review.status).toBe("idle");
 });
-it("retains original work through proposed correction 501; only GET recovery is offered", async () => {
+it("retains original work through rolling-worker confirmation 501; only GET recovery is offered", async () => {
   fetchMock.mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, operationId: JSON.parse(init.body).operationId }))).mockResolvedValueOnce(reply({ error: "not implemented" }, 501));
   await mount();
   await act(async () => { await review.submit({ inkStrokes: [{ points: [1, 2] }], answer: "uncertain original" }); });
@@ -141,11 +142,36 @@ it("retains original work through proposed correction 501; only GET recovery is 
   expect(review.artifact?.answer).toBe("uncertain original");
   expect(host.textContent).toContain("not available");
   const confirmation = JSON.parse(fetchMock.mock.calls[1][1].body);
-  expect(confirmation.originalReceiptId).toBe("receipt-1");
+  expect(confirmation.originalReceiptId).toBeUndefined(); expect(confirmation.servedSurfaceId).toBeUndefined(); expect(confirmation.contractVersion).toBeUndefined();
   expect(confirmation.interpretation.text).toBe("corrected interpretation");
   expect(confirmation.inkStrokes).toBeUndefined();
   await act(async () => { await review.confirm("another reading"); });
   expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+it.each([undefined, "LEARNER", "service"])("hides amendment controls for %s and does not let direct calls bypass the policy", async (actorRole) => {
+  fetchMock.mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, operationId: JSON.parse(init.body).operationId })));
+  await mount({ ...binding, actorRole });
+  await act(async () => { await review.submit({ answer: "original" }); });
+  expect(review.canConfirm).toBe(false); expect(host.querySelector("textarea")).toBeNull(); expect(host.textContent).toContain("authorized adult");
+  await act(async () => { await review.confirm("must not send"); }); expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+it.each(["rubric", "hybrid"])("shows adult %s review gap rather than silently sending zero scores", async (mode) => {
+  fetchMock.mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, mode, operationId: JSON.parse(init.body).operationId })));
+  await mount(); await act(async () => { await review.submit({ answer: "original" }); });
+  expect(review.canConfirm).toBe(false); expect(host.querySelector("textarea")).toBeNull(); expect(host.textContent).toContain("no zero score");
+  await act(async () => { await review.confirm("must not send"); }); expect(fetchMock).toHaveBeenCalledTimes(1);
+});
+it("recovers a lost adult confirmation after restart with exact lineage and participation-only result", async () => {
+  fetchMock.mockImplementationOnce((_url, init) => Promise.resolve(reply({ ...receipt, operationId: JSON.parse(init.body).operationId }))).mockRejectedValueOnce(new Error("lost"));
+  await mount(); await act(async () => { await review.submit({ answer: "immutable original" }); await review.confirm("adult reading"); });
+  expect(review.status).toBe("unknown");
+  const opId = JSON.parse(fetchMock.mock.calls[1][1].body).operationId;
+  act(() => root.unmount()); root = createRoot(host); await mount();
+  expect(review.status).toBe("unknown"); expect(review.canConfirm).toBe(false);
+  fetchMock.mockResolvedValueOnce(reply({ contractVersion: "surface-operation.v1", operationId: opId, status: "confirmed", receipt: { ...receipt, originalReceiptId: "receipt-1", receiptId: "confirmation-1", operationId: opId, verdict: "confirmed", correct: true, supportEvidence: { state: "independent", ledgerVersion: 1 } } }));
+  await act(async () => { await review.recover(); });
+  expect(review.receipt?.receiptId).toBe("confirmation-1"); expect(review.status).toBe("receipt"); expect(host.textContent).toContain("participation, not independent mastery");
+  expect(fetchMock.mock.calls[2][1].method).toBe("GET"); expect(review.artifact).toBeUndefined();
 });
 it.each([[409, "profile_authority_withdrawn", "profile_withdrawn", false], [503, "profile_temporarily_unavailable", "profile_outage", true]])("keeps profile denial/outage separate with work preserved", async (httpStatus, code, status, canRecover) => {
   fetchMock.mockResolvedValueOnce(reply({ error: code, code, workPreserved: true }, httpStatus));

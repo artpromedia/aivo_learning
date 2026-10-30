@@ -16,7 +16,13 @@ export function parseServedSurfacePins(raw: unknown): Map<string, string | undef
   }
   return pins;
 }
-export type SurfaceScope = { learnerId: string; sessionId?: string; actorId?: string; tenantId?: string; stepId?: string; planVersion?: number; contentVersion?: string };
+export type SurfaceScope = { learnerId: string; sessionId?: string; actorId?: string; actorRole?: string; tenantId?: string; stepId?: string; planVersion?: number; contentVersion?: string };
+export function surfaceConfirmationPolicy(scope?: SurfaceScope, receipt?: SurfaceReceipt, artifactAvailable = true): "adult_required" | "rubric_review_required" | "artifact_review_required" | "text" {
+  const role = scope?.actorRole?.toUpperCase();
+  if (!role || !["PARENT", "TEACHER", "THERAPIST", "SCHOOL_ADMIN", "DISTRICT_ADMIN", "PLATFORM_ADMIN", "SUPPORT", "CUSTOMER_CARE"].includes(role)) return "adult_required";
+  if (receipt?.mode === "rubric" || receipt?.mode === "hybrid") return "rubric_review_required";
+  return artifactAvailable ? "text" : "artifact_review_required";
+}
 // Local request context, NOT a wire envelope or new backend authority.
 export type ServedSurface = SurfaceScope & { servedSurfaceId: string; surfaceId: string; scoringMode: z.infer<typeof mode> };
 export function parseServedSurfaceId(raw: unknown): string | undefined {
@@ -59,6 +65,7 @@ export function parseSurfaceReceipt(raw: unknown, binding: ServedSurface): Surfa
 export function receiptEvidence(receipt: SurfaceReceipt): "needs_confirmation" | "ux_only" | "participation" | "independent" | "supported" | "insufficient" {
   if (receipt.verdict === "needs_confirmation") return "needs_confirmation";
   if (!receipt.receiptId) return "ux_only";
+  if (receipt.originalReceiptId) return "participation";
   const support = receipt.supportEvidence?.state;
   return support === "independent" || support === "supported" || support === "insufficient" ? support : "participation";
 }
@@ -109,13 +116,13 @@ export function makeSurfaceOperation(binding: ServedSurface, raw: RawSurfaceResp
   }) };
 }
 export function makeConfirmationOperation(binding: ServedSurface, receipt: SurfaceReceipt, text: string, operationId: string): SurfaceOperation | null {
-  if (!receipt.receiptId || receipt.verdict !== "needs_confirmation" || !text.trim()) return null;
+  if (!parseSurfaceReceipt(receipt, binding) || !receipt.receiptId || receipt.verdict !== "needs_confirmation" || !text.trim() || text.trim().length > 4000 || surfaceConfirmationPolicy(binding, receipt) !== "text") return null;
   return { id: operationId, binding, originalReceiptId: receipt.receiptId,
     path: `/api/tutor/scoring-receipts/${encodeURIComponent(receipt.receiptId)}/confirmation`,
-    body: JSON.stringify({ contractVersion: "surface-confirmation.v1", operationId, servedSurfaceId: binding.servedSurfaceId, originalReceiptId: receipt.receiptId, interpretation: { text } }) };
+    body: JSON.stringify({ operationId, interpretation: { text: text.trim() } }) };
 }
 
-export type SurfaceFailure = "unauthorized" | "stale" | "unavailable" | "unknown" | "failed" | "profile_withdrawn" | "profile_outage";
+export type SurfaceFailure = "unauthorized" | "stale" | "unavailable" | "unknown" | "failed" | "profile_withdrawn" | "profile_outage" | "reviewer_required" | "not_confirmable" | "already_confirmed" | "artifact_unavailable";
 export type SurfaceOutcome = { status: "receipt"; receipt: SurfaceReceipt } | { status: "queued" } | { status: SurfaceFailure };
 export async function sendSurfaceOperation(operation: SurfaceOperation, recover = false): Promise<SurfaceOutcome> {
   const b = operation.binding;
@@ -133,6 +140,10 @@ export async function sendSurfaceOperation(operation: SurfaceOperation, recover 
     const code = e.code ?? e.error;
     if (code === "profile_authority_withdrawn") return { status: "profile_withdrawn" };
     if (code === "profile_temporarily_unavailable") return { status: "profile_outage" };
+    if (operation.originalReceiptId && code === "reviewer_required" && res.status === 403) return { status: "reviewer_required" };
+    if (operation.originalReceiptId && code === "not_confirmable" && res.status === 409) return { status: "not_confirmable" };
+    if (operation.originalReceiptId && code === "already_confirmed" && res.status === 409) return { status: "already_confirmed" };
+    if (operation.originalReceiptId && code === "artifact_unavailable" && res.status === 422) return { status: "artifact_unavailable" };
     if (recover && res.status === 404 && code === "operation_not_found") return { status: "unknown" };
     if (res.status === 401 || res.status === 403) return { status: "unauthorized" };
     if (res.status === 409) return { status: "stale" };
@@ -146,6 +157,6 @@ export async function sendSurfaceOperation(operation: SurfaceOperation, recover 
     payload = parsed.data.receipt;
   }
   const receipt = parseSurfaceReceipt(payload, b);
-  if (!receipt || receipt.operationId !== operation.id || (operation.originalReceiptId && receipt.originalReceiptId !== operation.originalReceiptId)) return { status: "unknown" };
+  if (!receipt || receipt.operationId !== operation.id || (operation.originalReceiptId && (receipt.originalReceiptId !== operation.originalReceiptId || receipt.verdict !== "confirmed" || !receipt.receiptId || receipt.receiptId === operation.originalReceiptId))) return { status: "unknown" };
   return { status: "receipt", receipt };
 }
