@@ -11,7 +11,7 @@
       "platform-admin": {
         "routes": 79,
         "apis": 15,
-        "controls": 609
+        "controls": 659
       },
       "help-center": {
         "routes": 15,
@@ -28,7 +28,7 @@
       "routes": 458,
       "apis": 302,
       "screens": 106,
-      "controls": 1719
+      "controls": 1769
     }
   },
   "apps": {
@@ -9229,6 +9229,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readAuditSource",
               "kind": "read",
               "wire": "server-read",
@@ -9492,6 +9500,14 @@
               "store": "services/identity-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "resetOperatorPassword",
               "kind": "mutation",
               "wire": "bff-service",
@@ -9595,6 +9611,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readSafetyIncidentsSource",
               "kind": "read",
               "wire": "server-read",
@@ -9690,6 +9714,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readAuditSource",
               "kind": "read",
               "wire": "server-read",
@@ -9783,6 +9815,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             },
             {
               "name": "readBillingSource",
@@ -9921,6 +9961,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readEvidenceSource",
               "kind": "read",
               "wire": "server-read",
@@ -10036,6 +10084,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             },
             {
               "name": "validateContentPack",
@@ -10155,6 +10211,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -10291,6 +10355,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readCouponAnalyticsSource",
               "kind": "read",
               "wire": "server-read",
@@ -10424,6 +10496,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readCurriculumSource",
               "kind": "read",
               "wire": "server-read",
@@ -10545,6 +10625,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readEmailsSource",
               "kind": "read",
               "wire": "server-read",
@@ -10652,6 +10740,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             },
             {
               "name": "readFeatureFlagsSource",
@@ -10765,6 +10861,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "requestFocusRelease",
               "kind": "mutation",
               "wire": "bff-service",
@@ -10866,6 +10970,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             },
             {
               "name": "toggleFlag",
@@ -10971,6 +11083,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readImpersonationSource",
               "kind": "read",
               "wire": "server-read",
@@ -11064,6 +11184,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -11151,6 +11279,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -11250,6 +11386,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -11337,6 +11481,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -11432,6 +11584,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -11519,6 +11679,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -11606,6 +11774,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -11693,6 +11869,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -11780,6 +11964,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -11867,6 +12059,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -11954,6 +12154,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -12041,6 +12249,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -12128,6 +12344,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -12215,6 +12439,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -12302,6 +12534,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -12389,6 +12629,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -12482,6 +12730,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -12595,6 +12851,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readDomainItemsSource",
               "kind": "read",
               "wire": "server-read",
@@ -12704,6 +12968,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             },
             {
               "name": "readJobsSource",
@@ -12821,6 +13093,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readLearnersSource",
               "kind": "read",
               "wire": "server-read",
@@ -12924,6 +13204,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readModelReadinessSource",
               "kind": "read",
               "wire": "server-read",
@@ -13025,6 +13313,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -13112,6 +13408,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             },
             {
               "name": "readPadWaitlistSource",
@@ -13223,6 +13527,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             },
             {
               "name": "readPilotsSource",
@@ -13353,6 +13665,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readSeatsSource",
               "kind": "read",
               "wire": "server-read",
@@ -13462,6 +13782,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             },
             {
               "name": "readSecuritySource",
@@ -13615,6 +13943,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "revokeApiKey",
               "kind": "mutation",
               "wire": "bff-service",
@@ -13740,6 +14076,14 @@
               "method": "POST",
               "path": "status/api/statuspage/incidents/*/updates",
               "store": "status"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             },
             {
               "name": "readStatusComponentsSource",
@@ -13893,6 +14237,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readBillingSource",
               "kind": "read",
               "wire": "server-read",
@@ -14004,6 +14356,14 @@
               "store": "services/admin-svc"
             },
             {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
+            },
+            {
               "name": "readSupportSource",
               "kind": "read",
               "wire": "server-read",
@@ -14113,6 +14473,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -14208,6 +14576,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/tenants/*/reactivate",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             },
             {
               "name": "readTenantsSource",
@@ -14339,6 +14715,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -14426,6 +14810,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         },
@@ -14513,6 +14905,14 @@
               "method": "POST",
               "path": "admin/api/admin-svc/notifications/*/unread",
               "store": "services/admin-svc"
+            },
+            {
+              "name": "readAssignableRolesSource",
+              "kind": "read",
+              "wire": "server-read",
+              "method": "GET",
+              "path": "/api/admin/staff/assignable-roles",
+              "store": "services/identity-svc"
             }
           ]
         }
