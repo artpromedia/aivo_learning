@@ -1,232 +1,225 @@
-# D02/B04 effective tutor availability
+# D02/B04 tutor availability consumer
 
-**Status: PROPOSED v1 — no backend implementation exists; not evidence of availability.**
+**CONSUMED (real) — tutor-svc tutorAvailability.ts @ claude/fervent-thompson-90mq4f 8c8cdc6f0**
 
-This document specifies the read consumed by the web and native discovery and
-entry screens. Neither client manufactures an available result when this read
-is missing. The proposal is not an implementation or a production certification.
+Source reviewed without merging the backend branch:
+`services/tutor-svc/src/routes/tutorAvailability.ts` and D02 in
+`docs/release/2026-10-30-devin-frontend-handoff.md`.
+This replaces the obsolete proposed learning-svc contract entirely. Source
+inspection and synthetic unit responses are not live production availability evidence.
 
-## Existing reads are not this contract
-
-- `services/tutor-svc/src/routes/agentAvailability.ts`,
-  `GET /api/tutor/agent/availability?tutorKey=…`, reports only the per-tutor
-  **agentic** rollout/evidence/profile/operator gates. Its callers are
-  service-token backends, not browsers. It does not resolve learner entitlement,
-  quota, profile response method, or reviewed objective coverage.
-- `services/learning-svc/src/routes/lesson-shell.ts` tutor `readiness` and
-  `readinessV2` are readiness projections owned by another PR, not effective
-  availability. Existing consumer readiness lines are unchanged.
-- `services/tutor-svc/src/lib/coverageMatrix.ts` is offline CLI coverage evidence
-  built from candidate resolution; it has no learner/plan/provider/pause decision.
-  Authored counts and registry enablement cannot stand in for this read.
-
-## Endpoint, authorization, and scope
+## Exact wire consumed
 
 ```http
-GET /api/learning/tutor-availability/effective?learnerId=<id>&language=<locale>[&tutorKey=<slug>][&objectiveId=<id>&objectiveVersion=<v>][&assignmentId=<id>]
-Cache-Control: no-store
+GET /api/tutors/:tutorKey/availability?learnerId=<id>[&gradeBand=<server band>]
 ```
 
-The route belongs to **learning-svc**. Clients use the BFF path
-`/api/bff/learning/api/learning/tutor-availability/effective` with the same query.
-`learnerId` and `language` are required. `tutorKey`, paired
-`objectiveId`/`objectiveVersion`, and `assignmentId` are optional. Reject malformed,
-unknown tutor, unpaired objective, or inconsistent assignment scope with 400.
-No client-supplied grade or response method is accepted: resolve `gradeBand` and
-`responseMethod` from the stored learner profile, including its accommodations.
+Service: tutor-svc. Client path:
+`/api/bff/tutor/api/tutors/<encodeURIComponent(tutorKey)>/availability`.
+The hub makes 14 parallel independent reads for the canonical tutor keys:
+nova, sage, spark, chrono, pixel, echo, harmony, atlas, cadence, vigor,
+lingua, forge, compass, muse. Entry and fresh Start each read one tutor.
+No local, registry, fixture, or authored-count success fallback exists.
 
-Authenticate the user, derive the tenant from authentication, and use
-`requireLearnerAccess(request, reply, db, learnerId, "read")` from
-`services/learning-svc/src/lib/tenant.ts` for learner self, linked guardian, or
-authorized staff access. Never trust a query tenant or a frontend role assertion.
-401 means missing/invalid authentication; 403 means authenticated but denied
-learner/tenant access. No step-up is needed: this is a pure read, not a reservation,
-session preparation, entitlement mutation, or usage debit. There is no idempotency
-key or idempotency ledger for this endpoint.
+Learner surfaces always send `learnerId`, so `session` MUST be present.
+The route authorizes the learner via `loadAuthorizedLearner`; service callers
+also use `requireNamedServiceCaller`. A 401/403 is an authorization problem,
+not a plan lock or an availability decision. 404 (unknown tutor), other
+non-success HTTP responses, network errors and timeouts are unavailable.
 
-## Full 200 schema
-
-The following TypeScript describes the JSON body, not an existing service export.
-Every property is required except `retryAfter`. Nullable fields must be explicit
-JSON null, not omitted. Timestamps are ISO-8601 strings; count fields are integers
-greater than or equal to zero.
+The optional band comes only from a successful, same-learner server profile read:
+`api.getLearner` → family-svc learner detail → `adaptLearnerDetail`.
+The wire field is `gradeBand`, not `gradeLevel`; the adapter copies
+`w.gradeBand ?? ""`, and the empty value is omitted, never replaced with a
+client default. Web uses the presentation hook's raw `learner` result, not
+its cached presentation envelope; native uses the existing `useData` learner
+read. Neither URL inputs nor age/presentation-derived bands are used. Reads
+wait for the pending profile and reject old-learner profile data. On profile
+failure/no band, the client omits the band and refuses to treat available
+content as level-confirmed.
 
 ```ts
-type EffectiveAvailabilityV1 = {
-  contract: "aivo.tutor-availability.effective.v1";
-  learnerId: string;
-  scope: {
-    gradeBand: string;
-    language: string;
-    responseMethod: string;
-    tutorKey: string | null;
-    objectiveId: string | null;
-    objectiveVersion: string | null;
-    assignmentId: string | null;
-  };
-  authority: {
-    revision: string;
-    issuedAt: string;
-    expiresAt: string;
-  };
-  tutors: Array<{
-    tutorKey: string;
-    subjectId: string;
+type TutorAvailability = {
+  tutorKey: string;
+  gradeBand: string | null;
+  content: {
     state:
       | "available"
-      | "locked_by_plan"
-      | "quota_exhausted"
-      | "content_not_qualified"
-      | "unsupported_response_method"
-      | "provider_unavailable"
-      | "paused_by_operator"
-      | "unavailable";
-    reasonCode: string;
-    objective: { id: string; version: string } | null;
-    reviewedCoverage: {
-      status: "reviewed" | "partial" | "not_reviewed" | "unknown";
-      reviewedObjectives: number;
-      totalObjectives: number;
-      reviewRevision: string;
-    } | null;
-    alternatives: Array<{
-      tutorKey: string;
-      objectiveId: string;
-      objectiveVersion: string;
-    }>;
-    retryAfter?: string;
+      | "starter_floor_only"
+      | "unavailable"
+      | "unsupported_band";
+    sources: string[];
+  };
+  agenticSession: {
+    state:
+      | "available"
+      | "disabled"
+      | "unreviewed"
+      | "not_configured"
+      | "unsupported";
+    reason: string;
+    stage: string | null;
+    rolloutPercent: number | null;
+  };
+  tools: Array<{
+    toolId: string;
+    state: "available" | "disabled";
+    reason?: string;
   }>;
+  session?: {
+    state: "allowed" | "quota_exhausted" | "not_entitled";
+    detail?: Record<string, unknown>;
+  };
+  asOf: string; // ISO timestamp
 };
 ```
 
-MUST include exactly one row for **all 14 canonical tutor keys** from
-`@aivo/billing-entitlements`, even for a tutor-scoped read. The canonical set is:
-`nova`, `sage`, `spark`, `chrono`, `pixel`, `echo`, `harmony`,
-`atlas`, `cadence`, `vigor`, `lingua`, `forge`, `compass`, and `muse`. The scope selects the
-entry/start context, not permission to omit unavailable tutors. Unknown future
-tutor-key rows are ignored by v1 clients; omitted known tutors display `unknown`,
-never available. Duplicate keys, unknown states, malformed known rows, wrong
-contract/learner, or mismatched echoed scope invalidate the whole response.
-`scope.language`, `tutorKey`, `objectiveId`, `objectiveVersion`, and `assignmentId`
-MUST equal the request (absent optional query values echo null). No cross-learner
-response may be reused. If an objective is requested, its ID and version must
-match the selected tutor's `objective` before a client permits Start.
+The validator rejects wrong tutor/band echoes (including another learner's
+band), missing learner-session data, unknown enums in content/agentic/tools/
+session, non-ISO `asOf`, malformed tools/sources, and non-object session detail.
+There is no learnerId echo: equal-band cross-learner payloads cannot be detected
+from this schema. Authorization is server-owned; client caches are isolated
+by authenticated session user ID, learner ID, tutor key and band.
 
-## Authority and decision sources
+## Learner mapping and priority
 
-| State                         | Meaning and required authority                                                                                                                                                                                                             |
-| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `available`                   | All required current checks passed: entitlement/quota, reviewed content qualification, stored-profile response-method support, provider health, and operator controls. Registry `unlocked` is not evidence.                                |
-| `locked_by_plan`              | Session access is denied by the real entitlement/plan decision from `resolveSessionAccess` in `packages/entitlement-runtime/src/session-access.ts`.                                                                                        |
-| `quota_exhausted`             | That same resolver's usage/quota decision denies another lesson; do not infer this from a client counter or label it a plan lock.                                                                                                          |
-| `content_not_qualified`       | The reviewed candidate/CMS qualification path used by planning cannot serve the stored grade/profile and requested objective/version. Use reviewed/published/quarantine gates, not authored counts or the offline matrix as a live answer. |
-| `unsupported_response_method` | Actual lesson/renderer capability checks cannot support the stored profile's response method and required accommodations for this tutor/objective. Do not downgrade the learner's method to obtain availability.                           |
-| `provider_unavailable`        | Current serving provider/model health/capability and routing authority cannot satisfy the request. Agentic rollout enablement alone is not provider health. Include `retryAfter` where known.                                              |
-| `paused_by_operator`          | The live tutor controls authority (`services/tutor-svc/src/agent/tutor-controls.ts`, managed through `routes/agentOps.ts`) reports pause/kill/withdrawal. Do not publish a disconnected client flag.                                       |
-| `unavailable`                 | A required authority cannot establish a safe available decision, or another explicit server refusal applies; `reasonCode` must identify the actual cause, not imply success.                                                               |
+| Priority | Returned fact / client condition                                   | Learner state / start                                                          |
+| -------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| 1        | HTTP 401/403                                                       | unauthorized, separate permission/sign-in copy; deny                           |
+| 2        | HTTP/network failure, invalid payload, stale snapshot, missing row | unavailable / invalid / stale / unknown; deny                                  |
+| 3        | session.not_entitled                                               | locked_by_plan; ask a grown-up; deny                                           |
+| 4        | session.quota_exhausted                                            | quota_exhausted; weekly lesson time exhausted; deny                            |
+| 5        | content.unsupported_band                                           | unsupported_band; deny                                                         |
+| 6        | content.unavailable                                                | content_not_qualified; lessons for your level still being checked; deny        |
+| 7        | no server band, even with available or starter content             | not_confirmed; could not confirm for your level; deny                          |
+| 8        | content.starter_floor_only + session.allowed + band                | practice_only; allow, explicitly labelled practice-only, not reviewed coverage |
+| 9        | content.available + session.allowed + band                         | available; allow                                                               |
 
-The integration must compose these existing authorities into a new learner-scoped
-read. There is no existing composed route or agreed precedence implementation.
-Multiple denials must never collapse to available; the backend must choose a
-stable, documented denial precedence and truthful `reasonCode`. No new provider
-health or response-method authority is claimed implemented by this consumer PR.
+Agentic and tool decisions do **not** gate a normal lesson. Their raw reasons
+remain in validated data for operator consumers and are never rendered to
+learners. Unknown enum additions still invalidate the response. One failed hub
+request affects that tile only; a polite notice can report the partial failure.
+All tiles remain visible. Existing independently owned readiness navigation
+restrictions are unchanged.
 
-`authority.revision` is a nonempty opaque revision binding the decision inputs;
-`issuedAt` and `expiresAt` are parseable ISO instants with expiresAt > issuedAt.
-TTL guidance: **at most 120 seconds**, shorter for volatile provider availability;
-for `provider_unavailable`, use `retryAfter` to guide a shorter expiry/recheck,
-not to extend stale authority. At now >= expiresAt the client fails closed as
-`stale` and re-reads. Do not cache in shared proxies or persistent client storage.
-The consumer has only a memory Map keyed by session user, learner, language,
-tutor, objective ID/version, and assignment, expiring at authority.expiresAt.
+## Freshness and Start
 
-## Coverage and alternatives
+The server provides `asOf`, not an expiry or revision. The client conservatively
+uses a **60-second receipt TTL** in memory only. A response with `asOf` more
+than 60 seconds old or more than 5 seconds in the future at receipt is stale.
+At receipt TTL expiry, the hook marks stale and re-reads; stale never enables
+Start. Already-stale server responses are retried after one second rather than
+spinning. Old-key responses and late Start decisions cannot affect a new key.
+Requests use `cache: "no-store"`; no storage cache is used.
 
-`reviewedCoverage` describes **reviewed content goals in the resolved scope**, not
-learner course completion, mastery, entitlement, or full grade coverage. Counts
-must come from versioned review evidence (`reviewRevision`). `reviewed` means
-reviewed scope, `partial` means only part is reviewed, `not_reviewed` means not
-reviewed, and `unknown` means review evidence is insufficient. Null means no
-coverage report. The UI says “Reviewed: n of m goals” separately from availability;
-it must never claim “K-12 complete.” A small practice set does not prove a course.
+Every Start bypasses cache and revalidates one tutor; only current available or
+practice-only results can navigate. Server session preparation remains the
+authoritative access check; this read is not a reservation or authorization
+token. The assigned-goal note remains visible whenever objectiveId,
+objectiveVersion, or assignmentId is on the entry route. The existing Start
+navigation supported only tutor ID (web path / native stage intent), not these
+query parameters; this change does not invent new Start params. The read cannot
+confirm that assigned objective's availability.
 
-Alternatives are explicit tutor + objective/version suggestions, not assignment
-replacement. Entry links carry the alternative objective and the **original**
-assignmentId and say “Your assigned goal stays the same.” Backend authorization
-and qualification must still check that alternative; no silent goal swapping.
+## Missing dimensions (honest unsupported scope)
 
-## Errors, HTTP, and versioning
+Each is a backend requirement for a future version, not something this client
+fabricates or gates on:
 
-- 400: malformed query, unsupported locale/tutor, unpaired objective version, or
-  invalid assignment/objective context.
-- 401: missing/invalid authentication.
-- 403: authenticated user lacks learner/tenant read permission.
-- 404: unknown learner (respect the access boundary; do not leak other tenants).
-- 501: proposed effective-availability contract not implemented.
-- 503: required decision authorities cannot safely answer.
+- **Objective ID/version and assignment scope:** no objective confirmation.
+- **Language:** no language-scoped availability claim.
+- **Response-method/accommodation support:** no support state.
+- **Provider health:** no normal-lesson provider-health state.
+- **Operator pause of normal lessons:** agentic lifecycle/tools are not this.
+- **Alternatives:** no server alternatives and no alternatives UI.
+- **Reviewed-coverage counts:** no reviewed n-of-m line or completion claim.
+- **Authority revision:** no revision/provenance claim.
+- **Authority expiry:** client receipt TTL is not a server expiry guarantee.
 
-Send `Cache-Control: no-store` on success and error. Clients map 401/403 to
-unauthorized; 404/501/network/timeout/5xx to contract unavailable, never ready.
-Malformed successful payloads are invalid. The contract string is the version
-boundary; any breaking schema or semantic change requires **v2**, not a silent
-change to the v1 string.
+These were fields in the old proposal; that proposal and its learning-svc
+allowlist request are no longer consumed. No K–12-complete or covered-subject
+claim is made from starter content.
 
-**`/prepare` remains authoritative and must re-check all gates** (including access,
-quota, qualification, response method, provider and pause) when preparing a real
-lesson. Client Start bypasses its memory cache and repeats this read first; an
-available discovery snapshot is never authorization for a later lesson.
+## Potential backend fail-open bugs (for Claude, not worked around)
 
-## BFF and inventory integration
+These are source-reachable conditional failure paths, not observations of a
+live production failure. Backend fault-injection route tests are still needed;
+no backend tests or code were changed here.
 
-A new prefix was chosen because the BFF allowlist's
-`GET /api/learning/lesson-shell/:param` pattern would mis-route a lesson-shell
-sub-path. The integration agent must add exactly this entry in the learning
-section of `apps/web/src/lib/services/bff-allowlist.ts`, without a wildcard:
+1. **Lifecycle failure:** the route calls
+   `getTutorLifecycle(db, tutorKey).catch(() => null)`. With a declared toolset/
+   action policy, flag on, evidence available, and a rejected lifecycle read,
+   `lifecycle` is null. The `lifecycle && !LEARNER_FACING_STAGES.has(...)`
+   branch is skipped and agenticSession falls through to available.
+   Repro/test: stub getTutorLifecycle to reject, flag on, evidence available;
+   expect **temporarily_unavailable** (the file's B04 vocabulary), currently
+   **available**. Discriminating check: flag off or evidence unavailable reaches
+   disabled/unreviewed instead, so this is not unconditional.
+   The underlying loader also catches DB failures: it uses an existing cache
+   when present, or an empty map on a cold failure, which becomes null here.
+   A cached persisted non-learner-facing stage therefore changes the outcome.
+
+2. **Tool-control failure:** the route calls
+   `listToolControls(db).catch(() => [])`. With declared tools, an empty controls
+   list means no disabledById matches, so all tools are published available.
+   Repro/test: persist a disabled tool control, stub listToolControls to reject;
+   expect tools **temporarily_unavailable**, or route **503**, currently all
+   **available**. Without declared tools the returned list is empty, not an
+   available-tool claim. The underlying loader can retain cached controls on DB
+   failure; cold-cache failure is the additional empty-map path to test.
+
+3. **Null entitlement gate — verified meaning, not an error fallback:**
+   `checkLearnerSessionAccess` in `services/tutor-svc/src/lib/entitlements.ts`
+   returns null only when module-load `AIVO_ALLOW_UNGATED_TUTORS=true`
+   (case-insensitive), explicitly documented as dev/test ungated mode.
+   Otherwise it returns `resolveTutorSessionAccess`; it does not catch authority
+   failures and turn them into null. Thus route `!gate || gate.access.allowed`
+   allows the deliberate dev/test bypass, not a verified DB-failure fallback.
+   Verify production never sets this flag and add a route test for its intended
+   boundary. Production flag configuration was **not checked** here.
+
+The content resolver's catch maps to content.unavailable: this is fail-closed
+and fine. Requested backend fix: typed **temporarily_unavailable** for unreadable
+agenticSession/tools/session authorities (already named in the route comment),
+or a truthful 503, instead of silently publishing availability. A frontend
+follow-up must map the new enum before rollout: the current strict validator
+will reject any unknown enum as invalid, not silently accept it. This consumer
+does not reinterpret disabled tools/agentic states as normal-lesson denials.
+
+## BFF integration and inventory
+
+Integration agent: add this exact entry in the **tutor** section of
+`apps/web/src/lib/services/bff-allowlist.ts`, without a wildcard:
 
 ```ts
-{ method: "GET", pattern: "/api/learning/tutor-availability/effective" }
+{ method: "GET", pattern: "/api/tutors/:param/availability" }
 ```
 
-`node apps/web/scripts/extract-bff-calls.mjs --check` resolves the template-string
-call through the shared fetch transport and reports **one uncovered web call**
-with exactly the pattern above. It does **not** request a MANUAL_REVIEW entry;
-required new MANUAL_REVIEW entries: **none**. Native reuses this source via `@/`.
-The allowlist was intentionally not edited by this consumer change.
+The consumer uses the same BFF tutor prefix/encoded-path convention as
+`apps/web/src/lib/api/lesson-shell.ts` agent-session calls. The allowlist is not
+edited here. The extractor reports one uncovered web call with exactly that pattern; no
+MANUAL_REVIEW entries are required for web or native. Native shares the web
+source, not a separate call site.
 
-`pnpm journeys:inventory` was run in gate mode, not write mode: 364 routes,
-719 controls (513 service-wired, 206 next-local, 28 audited handlers), PASS with
-zero findings. No route-control/journey inventory regeneration was requested by
-that gate. This does not certify a whole release gate: the BFF extraction check
-remains blocked until integration, and no release or generated artifacts were
-edited by hand.
+Journey inventory gate: 364 routes, 719 controls (513 service-wired, 206
+next-local, 28 audited handlers), PASS with zero findings. No route/control
+inventory regeneration is required by that gate. BFF extraction remains an
+expected integration failure until the exact entry above ships.
 
-## Consumer sources and tests
+## Sources and tests
 
-- Shared: `apps/web/src/lib/api/effective-availability.ts`,
-  `apps/web/src/lib/api/useEffectiveAvailability.ts`.
-- Web: `apps/web/src/components/learner/{StagesClient,TutorPreviewClient,TutorAvailability}.tsx`,
-  locale passed by `apps/web/src/app/learner/(app)/stages/page.tsx` and
-  `stages/[tutorId]/page.tsx`.
+- Shared: `apps/web/src/lib/api/{effective-availability,useEffectiveAvailability}.ts`.
+- Web: `apps/web/src/components/learner/{StagesClient,TutorPreviewClient,TutorAvailability}.tsx`.
 - Native: `apps/mobile/src/screens/{Tutors,TutorPreview}.tsx`,
   `apps/mobile/src/components/NativeTutorAvailability.tsx`.
-- Copy: `apps/web/messages/*.json`, shared by native.
-- Shared tests: `apps/web/src/lib/api/__tests__/effective-availability.test.tsx`.
-- Web tests: `apps/web/src/components/learner/{StagesClient,TutorPreviewClient}.test.tsx`,
-  existing `__tests__/tutor-readiness-intake.test.tsx`, i18n coverage test.
+- Shared catalogs: `apps/web/messages/{en,es,fr,de,pt,ar,hi,ja,ko,zh}.json`.
+- Web tests: `apps/web/src/lib/api/__tests__/effective-availability.test.tsx`,
+  `apps/web/src/components/learner/{StagesClient,TutorPreviewClient}.test.tsx`,
+  existing `__tests__/tutor-readiness-intake.test.tsx`, i18n coverage.
 - Native tests: `apps/mobile/src/__tests__/components/effective-availability.test.tsx`,
-  existing `tutor-discovery-w1.test.tsx` and `tutor-preview-locked.test.tsx`.
+  `tutor-discovery-w1.test.tsx`, `tutor-preview-locked.test.tsx`.
 
-## Integration risk / unavailable evidence
-
-**Until the backend ships, every lesson Start on web and native entry pages is
-fail-closed disabled. This is expected, not a successful availability read. Do
-not ship this integration to production before the backend and exact BFF
-allowlist entry ship.** E2E start-lesson journeys need the real endpoint; no
-fixture/stub fallback may make them green as evidence of production availability.
-
-Unavailable: backend implementation, real tenant/profile/entitlement/content/
-provider/pause composition, live endpoint evidence, and production Start E2E
-evidence. Unit-test transport responses are test inputs, not availability proof.
-Native and web were not visually verified. Existing readiness-based preparing
-navigation restrictions remain unchanged, as required by the readiness ownership
-boundary; effective availability itself does not hide hub tiles.
+Unavailable evidence: live endpoint/tenant checks, backend fault injection,
+production configuration and visual web/native verification. No backend branch
+was merged; this branch still needs backend/BFF integration before real journeys
+can exercise the read.

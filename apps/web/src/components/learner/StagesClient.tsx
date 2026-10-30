@@ -69,7 +69,7 @@ import type { TutorLevel } from "@/lib/api";
 import { getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
 import { TopicIntake } from "@/components/learner/TopicIntake";
 import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
-import { tutorAvailabilityState, type AvailabilityResult } from "@/lib/api/effective-availability";
+import { availabilityNotice, tutorAvailabilityState, type AvailabilityResult } from "@/lib/api/effective-availability";
 import { TutorAvailability } from "./TutorAvailability";
 
 const tutorAvatarSrc = (id: string) => `/images/tutors/${id}.png`;
@@ -115,9 +115,8 @@ function relativeDay(iso?: string): string {
   }
 }
 
-export function StagesClient({ learnerId, language = "en" }: { learnerId: string; language?: string }) {
+export function StagesClient({ learnerId }: { learnerId: string; language?: string }) {
   const ta = useTranslations("tutorAvailability");
-  const availability = useEffectiveAvailability({ sessionUserId: learnerId, learnerId, language });
   const t = useTranslations("learner.stages");
   const td = useTranslations("learner.discovery");
   const tc = useTranslations("common");
@@ -131,7 +130,11 @@ export function StagesClient({ learnerId, language = "en" }: { learnerId: string
   // cached_safe or safe_unknown, never to the least-supported rendering.
   const presentation = useLearnerPresentation(learnerId);
   const { ageBand, resolution } = presentation;
+  const profile = presentation.learner;
+  const gradeBand = profile?.status === "success" && profile.data?.id === learnerId ? profile.data.gradeBand || null : null;
+  const availability = useEffectiveAvailability({ sessionUserId: learnerId, learnerId, gradeBand }, profile?.status !== "loading" && !(profile?.status === "success" && profile.data && profile.data.id !== learnerId));
 
+  const notice = availabilityNotice(availability.result);
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
   const shellRegistry = useResult(() => listLessonShellTutors(), []);
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
@@ -323,7 +326,7 @@ export function StagesClient({ learnerId, language = "en" }: { learnerId: string
         className="mx-auto flex max-w-[980px] flex-col"
         style={{ padding: `${narrow ? 16 : 26}px ${narrow ? 16 : 26}px 90px`, gap: p.vars.gap }}
       >
-        {availability.result.status !== "ready" && <p role="status" aria-live="polite">{ta(availability.result.status)}</p>}
+        {notice && <p role="status" aria-live="polite">{ta(notice)}</p>}
         {/* Header row: back, title, read aloud (W1 §7.3). */}
         <div className="flex items-center gap-3.5">
           <Link

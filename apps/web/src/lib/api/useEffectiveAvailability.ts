@@ -5,11 +5,14 @@ import {
   type AvailabilityResult,
   type AvailabilityScope,
 } from "./effective-availability";
-export function useEffectiveAvailability(scope: AvailabilityScope): {
+export function useEffectiveAvailability(
+  scope: AvailabilityScope,
+  enabled = true,
+): {
   result: AvailabilityResult;
   retry: () => void;
 } {
-  const key = availabilityKey(scope);
+  const key = JSON.stringify([availabilityKey(scope), enabled]);
   const [attempt, setAttempt] = useState(0);
   const [snapshot, setSnapshot] = useState<{
     key: string;
@@ -34,7 +37,7 @@ export function useEffectiveAvailability(scope: AvailabilityScope): {
         timer = setTimeout(() => void read(true), 1000);
     };
     setSnapshot({ key, result: { status: "loading" } });
-    void read(attempt > 0);
+    if (enabled) void read(attempt > 0);
     return () => {
       live = false;
       clearTimeout(timer);

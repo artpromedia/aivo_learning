@@ -2,21 +2,19 @@
   "tutorAvailability": {
     "available": "배울 준비가 되었어요",
     "locked_by_plan": "어른에게 잠금 해제를 부탁해요",
-    "quota_exhausted": "오늘의 수업을 모두 사용했어요",
+    "quota_exhausted": "이번 주 수업 시간을 모두 사용했어요",
     "content_not_qualified": "내 수준에 맞는 수업을 아직 검토하고 있어요",
-    "unsupported_response_method": "내가 답하는 방식은 아직 준비되지 않았어요",
-    "provider_unavailable": "잠깐 쉬고 있어요. 조금 뒤 다시 해 봐요",
-    "paused_by_operator": "지금은 잠시 멈췄어요",
     "unavailable": "지금은 확인할 수 없어요",
     "unknown": "지금은 확인할 수 없어요",
     "stale": "확인 시간이 지났어요. 다시 확인해요",
     "loading": "수업을 확인하고 있어요…",
-    "unauthorized": "수업을 확인하려면 다시 로그인해요",
+    "unauthorized": "이 수업을 확인할 권한이 없어요. 다시 로그인해 주세요",
     "invalid": "이 확인 결과를 검증할 수 없어요",
-    "reviewed": "검토된 목표: {m}개 중 {n}개",
     "retry": "다시 확인",
     "assignedGoal": "배정된 목표는 그대로예요",
-    "alternative": "{tutor}와 탐구해요"
+    "practice_only": "연습 전용 — 검토된 학습 범위를 뜻하지 않아요",
+    "not_confirmed": "내 수준에 맞는 수업인지 확인하지 못했어요",
+    "unsupported_band": "이 튜터는 아직 내 수준을 지원하지 않아요"
   },
   "_meta": {
     "note": "Korean (ko) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",

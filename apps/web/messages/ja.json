@@ -2,21 +2,19 @@
   "tutorAvailability": {
     "available": "学ぶ準備ができています",
     "locked_by_plan": "大人の人に利用できるようお願いしよう",
-    "quota_exhausted": "今日のレッスンは使い切りました",
+    "quota_exhausted": "今週のレッスン時間を使い切りました",
     "content_not_qualified": "あなたの学習段階のレッスンを確認中です",
-    "unsupported_response_method": "あなたの答え方にはまだ対応していません",
-    "provider_unavailable": "少し休憩中です。あとでもう一度試そう",
-    "paused_by_operator": "今はお休み中です",
     "unavailable": "今は確認できませんでした",
     "unknown": "今は確認できませんでした",
     "stale": "確認の有効期限が切れました。もう一度確認しよう",
     "loading": "レッスンを確認中…",
-    "unauthorized": "もう一度ログインしてレッスンを確認しよう",
+    "unauthorized": "このレッスンを確認する権限がありません。もう一度ログインしてください",
     "invalid": "この確認結果を確かめられませんでした",
-    "reviewed": "確認済みの目標：{m}個中{n}個",
     "retry": "もう一度確認",
     "assignedGoal": "割り当てられた目標は変わりません",
-    "alternative": "{tutor}と探究しよう"
+    "practice_only": "練習のみ — 確認済みの学習範囲ではありません",
+    "not_confirmed": "あなたの段階に合うレッスンを確認できませんでした",
+    "unsupported_band": "このチューターはまだあなたの段階に対応していません"
   },
   "_meta": {
     "note": "Japanese (ja) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",

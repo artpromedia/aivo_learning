@@ -3,113 +3,265 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AVAILABILITY_STATES, readEffectiveAvailability, revalidateForStart, tutorAvailabilityState, validateEffectiveAvailability, type AvailabilityScope, type AvailabilityResult } from "../effective-availability";
+import {
+  readEffectiveAvailability,
+  revalidateForStart,
+  tutorAvailabilityState,
+  validateEffectiveAvailability,
+  type AvailabilityScope,
+} from "../effective-availability";
 import { useEffectiveAvailability } from "../useEffectiveAvailability";
-
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
 const transport = vi.hoisted(() => vi.fn());
-vi.mock("../wire/timeout", () => ({ READ_TIMEOUT_MS: 15000, fetchWithDeadline: transport }));
-const scope: AvailabilityScope = { sessionUserId: "u", learnerId: "l", language: "en" };
+vi.mock("../wire/timeout", () => ({
+  READ_TIMEOUT_MS: 15000,
+  fetchWithDeadline: transport,
+}));
+const scope: AvailabilityScope = {
+  sessionUserId: "u",
+  learnerId: "l",
+  tutorKey: "nova",
+  gradeBand: "3",
+};
 function payload(s = scope) {
   return {
-    contract: "aivo.tutor-availability.effective.v1", learnerId: s.learnerId,
-    scope: { gradeBand: "3-5", responseMethod: "typed", language: s.language, tutorKey: s.tutorKey ?? null, objectiveId: s.objectiveId ?? null, objectiveVersion: s.objectiveVersion ?? null, assignmentId: s.assignmentId ?? null },
-    authority: { revision: "r", issuedAt: new Date(Date.now() - 1000).toISOString(), expiresAt: new Date(Date.now() + 60000).toISOString() },
-    tutors: [{ tutorKey: "nova", subjectId: "math", state: "available", reasonCode: "ok", objective: { id: "goal", version: "v1" }, reviewedCoverage: null, alternatives: [] }],
+    tutorKey: s.tutorKey,
+    gradeBand: s.gradeBand ?? null,
+    content: { state: "available", sources: ["cms:reviewed"] },
+    agenticSession: {
+      state: "disabled",
+      reason: "operator-only reason",
+      stage: null,
+      rolloutPercent: null,
+    },
+    tools: [{ toolId: "read", state: "disabled", reason: "operator reason" }],
+    session: { state: "allowed" },
+    asOf: new Date().toISOString(),
   };
 }
-function response(body: unknown, status = 200) { return { kind: "response", res: { ok: status === 200, status, json: async () => body } }; }
-afterEach(() => { vi.useRealTimers(); transport.mockReset(); });
-
-describe("effective availability validation", () => {
-  it.each(AVAILABILITY_STATES)("preserves %s", state => {
-    const p = payload(); p.tutors[0].state = state;
-    expect(tutorAvailabilityState(validateEffectiveAvailability(p, scope), "nova")).toBe(state);
-  });
-  it("omitted tutors are unknown and foreign tutor keys are ignored", () => {
-    const p = payload(); p.tutors[0].tutorKey = "foreign";
-    const result = validateEffectiveAvailability(p, scope);
-    expect(result.status).toBe("ready");
-    expect(tutorAvailabilityState(result, "nova")).toBe("unknown");
-    expect(result.status === "ready" && result.perTutor.foreign).toBeUndefined();
-  });
-  it("expires to stale", () => {
+function response(body: unknown, status = 200) {
+  return {
+    kind: "response",
+    res: { ok: status === 200, status, json: async () => body },
+  };
+}
+afterEach(() => {
+  vi.useRealTimers();
+  transport.mockReset();
+});
+const cases = [
+  ["available", "allowed", "available", true],
+  ["starter_floor_only", "allowed", "practice_only", true],
+  ["unavailable", "allowed", "content_not_qualified", false],
+  ["unsupported_band", "allowed", "unsupported_band", false],
+  ["available", "quota_exhausted", "quota_exhausted", false],
+  ["unavailable", "not_entitled", "locked_by_plan", false],
+] as const;
+describe("real wire validation, mapping and start", () => {
+  it.each(cases)(
+    "content %s session %s maps %s and freshly gates start",
+    async (content, session, expected, allowed) => {
+      const p = payload();
+      p.content.state = content;
+      p.session.state = session;
+      expect(
+        tutorAvailabilityState(validateEffectiveAvailability(p, scope), "nova"),
+      ).toBe(expected);
+      transport.mockResolvedValue(response(p));
+      const result = await revalidateForStart({ ...scope, tutorKey: "nova" });
+      expect(result.allowed).toBe(allowed);
+      if (!result.allowed) expect(result.state).toBe(expected);
+    },
+  );
+  it.each([
+    "available",
+    "disabled",
+    "unreviewed",
+    "not_configured",
+    "unsupported",
+  ])("agentic %s and disabled tools do not gate a normal lesson", (state) => {
     const p = payload();
-    expect(validateEffectiveAvailability(p, scope, Date.parse(p.authority.expiresAt)).status).toBe("stale");
+    p.agenticSession.state = state;
+    expect(
+      tutorAvailabilityState(validateEffectiveAvailability(p, scope), "nova"),
+    ).toBe("available");
   });
-  it.each(["learner", "contract", "language", "tutorKey", "objectiveId", "objectiveVersion", "assignmentId", "authority", "enum", "duplicate", "malformed"])("rejects %s", field => {
-    const p = payload();
-    if (field === "learner") p.learnerId = "other";
-    else if (field === "contract") p.contract = "v2";
-    else if (field === "language") p.scope.language = "fr";
-    else if (field === "authority") p.authority.expiresAt = p.authority.issuedAt;
-    else if (field === "enum") p.tutors[0].state = "maybe";
-    else if (field === "duplicate") p.tutors.push(p.tutors[0]);
-    else if (field === "malformed") p.tutors[0].subjectId = "";
-    else Object.assign(p.scope, { [field]: "unexpected" });
+  it.each([
+    "tutorKey",
+    "gradeBand",
+    "session",
+    "content_enum",
+    "session_enum",
+    "agent_enum",
+    "tool_enum",
+    "sources",
+    "tools",
+    "asOf",
+    "detail",
+  ])("rejects malformed %s", (kind) => {
+    const p: any = payload();
+    if (kind === "tutorKey") p.tutorKey = "sage";
+    if (kind === "gradeBand") p.gradeBand = "another learner's band";
+    if (kind === "session") delete p.session;
+    if (kind === "content_enum") p.content.state = "maybe";
+    if (kind === "session_enum") p.session.state = "temporarily_unavailable";
+    if (kind === "agent_enum")
+      p.agenticSession.state = "temporarily_unavailable";
+    if (kind === "tool_enum") p.tools[0].state = "temporarily_unavailable";
+    if (kind === "sources") p.content.sources = [123];
+    if (kind === "tools") p.tools = [null];
+    if (kind === "asOf") p.asOf = "yesterday";
+    if (kind === "detail") p.session.detail = [];
     expect(validateEffectiveAvailability(p, scope).status).toBe("invalid");
   });
-});
-
-describe("transport and start revalidation", () => {
-  it.each([401, 403, 404, 501, 500])( "maps HTTP %s without fallback", async status => {
-    transport.mockResolvedValue(response(payload(), status));
-    expect((await readEffectiveAvailability(scope, true)).status).toBe(status === 401 || status === 403 ? "unauthorized" : "unavailable");
-    expect(transport).toHaveBeenCalledTimes(1);
-  });
-  it.each(["network", "timeout"])("fails closed on %s", async kind => {
-    transport.mockResolvedValue({ kind });
-    expect((await readEffectiveAvailability(scope, true)).status).toBe("unavailable");
-  });
-  it.each(AVAILABILITY_STATES.filter(s => s !== "available"))("denies start for %s", async state => {
-    const s = { ...scope, tutorKey: "nova" }; const p = payload(s); p.tutors[0].state = state;
-    transport.mockResolvedValue(response(p));
-    expect(await revalidateForStart(s)).toEqual({ allowed: false, state });
-  });
-  it("bypasses cached availability and requires matching objective", async () => {
-    const s = { ...scope, sessionUserId: "fresh-start", tutorKey: "nova", objectiveId: "goal", objectiveVersion: "v1" };
-    transport.mockResolvedValue(response(payload(s)));
-    expect((await readEffectiveAvailability(s)).status).toBe("ready");
-    expect(await revalidateForStart({ ...s, objective: { id: "goal", version: "v1" } })).toEqual({ allowed: true });
-    expect(transport).toHaveBeenCalledTimes(2);
-    const p = payload(s); p.tutors[0].objective.version = "v2";
-    transport.mockResolvedValue(response(p));
-    expect(await revalidateForStart(s)).toEqual({ allowed: false, state: "unknown" });
-    expect(transport).toHaveBeenCalledTimes(3);
-  });
-  it("denies omitted tutors and whole-read failures", async () => {
-    const s = { ...scope, tutorKey: "sage" };
-    transport.mockResolvedValue(response(payload(s)));
-    expect(await revalidateForStart(s)).toEqual({ allowed: false, state: "unknown" });
-    transport.mockResolvedValue({ kind: "timeout" });
-    expect(await revalidateForStart(s)).toEqual({ allowed: false, state: "unavailable" });
-  });
-});
-
-describe("availability hook", () => {
-  it("ignores a late old-key result and rereads at expiry", async () => {
-    vi.useFakeTimers();
-    let finishOld!: (value: unknown) => void;
-    transport.mockImplementationOnce(() => new Promise(resolve => { finishOld = resolve; }));
-    let latest: AvailabilityResult = { status: "loading" };
-    function Probe({ request }: { request: AvailabilityScope }) { latest = useEffectiveAvailability(request).result; return null; }
-    const host = document.createElement("div"); const root = createRoot(host);
-    const old = { ...scope, sessionUserId: "hook", learnerId: "old" };
-    const next = { ...old, learnerId: "new" };
-    const p = payload(next); p.authority.expiresAt = new Date(Date.now() + 100).toISOString();
-    try {
-      await act(async () => root.render(<Probe request={old} />));
+  it.each([-60001, 5001])(
+    "stale asOf offset %s denies start",
+    async (offset) => {
+      vi.useFakeTimers();
+      vi.setSystemTime(new Date("2026-10-30T12:00:00.000Z"));
+      const p = payload();
+      p.asOf = new Date(Date.now() + offset).toISOString();
       transport.mockResolvedValue(response(p));
-      await act(async () => root.render(<Probe request={next} />));
-      expect(latest.status).toBe("ready");
-      const oldPayload = payload(old); oldPayload.tutors[0].state = "locked_by_plan";
-      await act(async () => finishOld(response(oldPayload)));
-      expect(latest.status).toBe("ready");
-      expect(tutorAvailabilityState(latest, "nova")).toBe("available");
-      transport.mockResolvedValue(response(null, 404));
-      await act(async () => { await vi.advanceTimersByTimeAsync(101); });
-      expect(latest.status).toBe("unavailable");
-      expect(transport).toHaveBeenCalledTimes(3);
-    } finally { await act(async () => root.unmount()); }
+      expect(await revalidateForStart({ ...scope, tutorKey: "nova" })).toEqual({
+        allowed: false,
+        state: "stale",
+      });
+    },
+  );
+  it("expires at receipt TTL", () => {
+    const now = Date.now(),
+      r = validateEffectiveAvailability(payload(), scope, now);
+    vi.useFakeTimers();
+    vi.setSystemTime(now + 60000);
+    expect(tutorAvailabilityState(r, "nova")).toBe("stale");
+  });
+  it("omitted row is unknown; missing band never enables available or practice", async () => {
+    expect(
+      tutorAvailabilityState(
+        { status: "ready", perTutor: {}, expiresAt: Date.now() + 60000 },
+        "nova",
+      ),
+    ).toBe("unknown");
+    const s = { ...scope, tutorKey: "nova", gradeBand: null };
+    for (const state of ["available", "starter_floor_only"]) {
+      const p = payload(s);
+      p.content.state = state;
+      transport.mockResolvedValue(response(p));
+      expect(await revalidateForStart(s)).toEqual({
+        allowed: false,
+        state: "not_confirmed",
+      });
+      expect(transport.mock.calls.at(-1)?.[0]).not.toContain("gradeBand=");
+    }
+  });
+});
+describe("transport isolation and cache", () => {
+  it("accepts empty sources/tools and object detail without inventing coverage", () => {
+    const p = {
+      ...payload(),
+      tools: [],
+      content: { state: "starter_floor_only", sources: [] },
+      session: { state: "allowed", detail: {} },
+    };
+    expect(
+      tutorAvailabilityState(validateEffectiveAvailability(p, scope), "nova"),
+    ).toBe("practice_only");
+  });
+  it("fresh start rejects malformed session and thrown network errors", async () => {
+    const p: any = payload();
+    delete p.session;
+    transport.mockResolvedValue(response(p));
+    expect(await revalidateForStart({ ...scope, tutorKey: "nova" })).toEqual({
+      allowed: false,
+      state: "invalid",
+    });
+    transport.mockRejectedValue(new Error("offline"));
+    expect(await revalidateForStart({ ...scope, tutorKey: "nova" })).toEqual({
+      allowed: false,
+      state: "unavailable",
+    });
+  });
+
+  it.each([401, 403, 404, 500, 503])(
+    "HTTP %s stays fail closed",
+    async (status) => {
+      transport.mockResolvedValue(response(null, status));
+      const expected =
+        status === 401 || status === 403 ? "unauthorized" : "unavailable";
+      expect((await readEffectiveAvailability(scope, true)).status).toBe(
+        expected,
+      );
+      expect(await revalidateForStart({ ...scope, tutorKey: "nova" })).toEqual({
+        allowed: false,
+        state: expected,
+      });
+    },
+  );
+  it.each(["network", "timeout"])("%s is unavailable", async (kind) => {
+    transport.mockResolvedValue({ kind });
+    expect((await readEffectiveAvailability(scope, true)).status).toBe(
+      "unavailable",
+    );
+  });
+  it("encodes key and requests only learner and server band", async () => {
+    const s = { ...scope, tutorKey: "nova /1" };
+    transport.mockResolvedValue(response(payload(s)));
+    await readEffectiveAvailability(s, true);
+    expect(transport.mock.calls[0][0]).toBe(
+      "/api/bff/tutor/api/tutors/nova%20%2F1/availability?learnerId=l&gradeBand=3",
+    );
+  });
+  it("makes 14 parallel reads, isolating one failure", async () => {
+    transport.mockImplementation(async (url: string) => {
+      const tutorKey = url.split("/tutors/")[1].split("/")[0];
+      return tutorKey === "sage"
+        ? response(null, 404)
+        : response(payload({ ...scope, tutorKey }));
+    });
+    const r = await readEffectiveAvailability(
+      { ...scope, tutorKey: null },
+      true,
+    );
+    expect(transport).toHaveBeenCalledTimes(14);
+    expect(tutorAvailabilityState(r, "nova")).toBe("available");
+    expect(tutorAvailabilityState(r, "sage")).toBe("unavailable");
+  });
+  it("bypasses cached success at start", async () => {
+    transport.mockResolvedValue(response(payload()));
+    await readEffectiveAvailability(scope, true);
+    transport.mockResolvedValue(response(null, 403));
+    expect(await revalidateForStart({ ...scope, tutorKey: "nova" })).toEqual({
+      allowed: false,
+      state: "unauthorized",
+    });
+  });
+  it("ignores late old-key reads and rereads at expiry", async () => {
+    vi.useFakeTimers();
+    let finish!: (v: unknown) => void;
+    transport.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve;
+        }),
+    );
+    const host = document.createElement("div"),
+      root = createRoot(host);
+    function Probe({ learnerId }: { learnerId: string }) {
+      const { result } = useEffectiveAvailability({ ...scope, learnerId });
+      return <span>{tutorAvailabilityState(result, "nova")}</span>;
+    }
+    await act(async () => root.render(<Probe learnerId="old" />));
+    transport.mockResolvedValue(response(payload()));
+    await act(async () => root.render(<Probe learnerId="new" />));
+    const p = payload();
+    p.session.state = "not_entitled";
+    await act(async () => finish(response(p)));
+    expect(host.textContent).toBe("available");
+    transport.mockImplementation(async () => response(payload()));
+    await act(async () => vi.advanceTimersByTimeAsync(60000));
+    expect(transport).toHaveBeenCalledTimes(3);
+    await act(async () => root.unmount());
   });
 });

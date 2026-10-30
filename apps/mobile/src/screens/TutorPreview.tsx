@@ -48,24 +48,6 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const intent = useRouteIntent("tutor-preview");
   const tutorId = intent?.params.tutorId ?? stageTutor;
   const ta = useTranslations("tutorAvailability");
-  const scope = {
-    sessionUserId: learnerId,
-    learnerId,
-    language: locale,
-    tutorKey: tutorId,
-    objectiveId: intent?.query.objectiveId ?? null,
-    objectiveVersion: intent?.query.objectiveVersion ?? null,
-    assignmentId: intent?.query.assignmentId ?? null,
-  };
-  const availability = useEffectiveAvailability(scope);
-  const key = availabilityKey(scope);
-  const currentKey = React.useRef(key);
-  currentKey.current = key;
-  const [starting, setStarting] = React.useState(false);
-  const [denial, setDenial] = React.useState<string | null>(null);
-  React.useEffect(() => { setDenial(null); }, [key]);
-  const state = tutorAvailabilityState(availability.result, tutorId);
-  const availabilityRow = availability.result.status === "ready" ? availability.result.perTutor[tutorId] : undefined;
   const shell = getTutorShell(tutorId);
 
   // The domain summary is authoritative about entry-check availability and
@@ -88,6 +70,22 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
     && entryCheck?.status !== "skipped";
 
   const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
+  const gradeBand = learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand || null : null;
+  const assignedGoal = !!(intent?.query.objectiveId || intent?.query.objectiveVersion || intent?.query.assignmentId);
+  const scope = {
+    sessionUserId: learnerId,
+    learnerId,
+    gradeBand,
+    tutorKey: tutorId,
+  };
+  const availability = useEffectiveAvailability(scope, learner.status !== "loading" && !(learner.status === "success" && learner.data && learner.data.id !== learnerId));
+  const key = availabilityKey(scope);
+  const currentKey = React.useRef(key);
+  currentKey.current = key;
+  const [starting, setStarting] = React.useState(false);
+  const [denial, setDenial] = React.useState<string | null>(null);
+  React.useEffect(() => { setDenial(null); }, [key]);
+  const state = tutorAvailabilityState(availability.result, tutorId);
   const tutors = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
   const runs = useData<LessonRun[]>(() => api.listLessonRuns(learnerId), [learnerId], []);
   const [askState, setAskState] = React.useState<"idle" | "sending" | "sent" | "failed">("idle");
@@ -107,7 +105,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
       intent: navIntent({ canonicalPath: "/learner/stages", role: "learner", screen: "tutors", parentDestination: "home" }),
     });
   const startLesson = async () => {
-    if (starting || denial || state !== "available") return;
+    if (starting || denial || !["available", "practice_only"].includes(state)) return;
     const requestedKey = currentKey.current;
     setStarting(true);
     const result = await revalidateForStart(scope);
@@ -303,23 +301,12 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
                   <Text>{ta("retry")}</Text>
                 </Pressable>
               )}
-              {!!availabilityRow?.alternatives.length && <>
-                <Text>{ta("assignedGoal")}</Text>
-                {availabilityRow.alternatives.map(alt => (
-                  <Pressable key={`${alt.tutorKey}-${alt.objectiveId}-${alt.objectiveVersion}`} accessibilityRole="link" style={s.outlineBtn} onPress={() => {
-                    const query: Record<string, string> = { objectiveId: alt.objectiveId, objectiveVersion: alt.objectiveVersion };
-                    if (scope.assignmentId) query.assignmentId = scope.assignmentId;
-                    navigate("tutor-preview", { stageTutor: alt.tutorKey, intent: navIntent({ canonicalPath: `/learner/stages/${alt.tutorKey}`, role: "learner", screen: "tutor-preview", params: { tutorId: alt.tutorKey }, query, parentDestination: "tutors" }) });
-                  }}>
-                    <Text>{ta("alternative", { tutor: alt.tutorKey })}</Text>
-                  </Pressable>
-                ))}
-              </>}
+              {assignedGoal && <Text>{ta("assignedGoal")}</Text>}
             </View>
             <Pressable
               onPress={() => void startLesson()}
-              accessibilityState={{ disabled: starting || !!denial || state !== "available" }}
-              disabled={starting || !!denial || state !== "available"}
+              accessibilityState={{ disabled: starting || !!denial || !["available", "practice_only"].includes(state) }}
+              disabled={starting || !!denial || !["available", "practice_only"].includes(state)}
               accessibilityRole="button"
               testID="tutor-preview-start"
               style={[s.ctaWrap, shadowPurple(8)]}

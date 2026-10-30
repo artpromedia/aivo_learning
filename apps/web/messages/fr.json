@@ -2,21 +2,19 @@
   "tutorAvailability": {
     "available": "Prêt à apprendre",
     "locked_by_plan": "Demande à un adulte de déverrouiller",
-    "quota_exhausted": "Tu as utilisé les leçons du jour",
+    "quota_exhausted": "Tu as utilisé le temps de leçons de cette semaine",
     "content_not_qualified": "Les leçons de ton niveau sont encore en cours de vérification",
-    "unsupported_response_method": "Pas encore prêt pour ta façon de répondre",
-    "provider_unavailable": "Une petite pause ; réessaie bientôt",
-    "paused_by_operator": "En pause pour le moment",
     "unavailable": "Nous ne pouvons pas vérifier cela maintenant",
     "unknown": "Nous ne pouvons pas vérifier cela maintenant",
     "stale": "Cette vérification a expiré. Recommençons",
     "loading": "Vérification des leçons…",
-    "unauthorized": "Reconnecte-toi pour vérifier les leçons",
+    "unauthorized": "Tu n’as pas l’autorisation de consulter ces leçons. Reconnecte-toi",
     "invalid": "Nous ne pouvons pas valider cette vérification",
-    "reviewed": "Objectifs vérifiés : {n} sur {m}",
     "retry": "Vérifier à nouveau",
     "assignedGoal": "Ton objectif attribué reste le même",
-    "alternative": "Explore avec {tutor}"
+    "practice_only": "Entraînement uniquement — sans couverture validée",
+    "not_confirmed": "Nous ne pouvons pas confirmer les leçons pour ton niveau",
+    "unsupported_band": "Ce tuteur ne propose pas encore ton niveau"
   },
   "_meta": {
     "note": "French (fr) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",

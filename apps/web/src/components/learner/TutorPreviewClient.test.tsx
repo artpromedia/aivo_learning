@@ -98,7 +98,7 @@ let search = new URLSearchParams();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), useSearchParams: () => search }));
 const availabilityRead = vi.fn();
 const revalidate = vi.fn();
-vi.mock("@/lib/api/useEffectiveAvailability", () => ({ useEffectiveAvailability: () => ({ result: availabilityRead(), retry: vi.fn() }) }));
+vi.mock("@/lib/api/useEffectiveAvailability", () => ({ useEffectiveAvailability: (scope: unknown) => ({ result: availabilityRead(scope), retry: vi.fn() }) }));
 vi.mock("@/lib/api/effective-availability", async (original) => ({ ...await original<typeof import("@/lib/api/effective-availability")>(), revalidateForStart: (...args: unknown[]) => revalidate(...args) }));
 
 vi.mock("@/lib/api/lesson-shell", () => ({
@@ -174,6 +174,7 @@ beforeEach(() => {
   search = new URLSearchParams();
   push.mockReset();
   revalidate.mockReset();
+  availabilityRead.mockReset();
   availabilityRead.mockReturnValue({ status: "unavailable" });
   window.localStorage.clear();
   getLearner.mockReset();
@@ -200,7 +201,7 @@ afterEach(() => {
 });
 
 describe("effective availability start gate", () => {
-  const ready = (state = "available") => ({ status: "ready", expiresAt: Date.now() + 60000, perTutor: { cadence: { state, alternatives: [{ tutorKey: "nova", objectiveId: "other-goal", objectiveVersion: "v2" }], reviewedCoverage: null } } });
+  const ready = (state = "available") => ({ status: "ready", expiresAt: Date.now() + 60000, perTutor: { cadence: { gradeBand: "3", content: { state }, agenticSession: { reason: "private-operator-reason" }, tools: [{ reason: "private-operator-reason" }], session: { state: "allowed" } } } });
   it("keeps an unavailable start focusable but refuses navigation", async () => {
     const el = await mount();
     const button = el.querySelector<HTMLButtonElement>('[data-cta-kind]')!;
@@ -211,6 +212,19 @@ describe("effective availability start gate", () => {
     expect(push).not.toHaveBeenCalled();
     expect(el.textContent).toContain("We couldn't check this right now");
   });
+  it("uses only the server learner band, never a route band", async () => {
+    search = new URLSearchParams({ gradeBand: "untrusted" });
+    await mount();
+    expect(availabilityRead).toHaveBeenLastCalledWith(expect.objectContaining({ gradeBand: "3-5" }));
+  });
+  it("labels starter content practice-only, not available, without exposing operator reasons", async () => {
+    availabilityRead.mockReturnValue(ready("starter_floor_only"));
+    const el = await mount();
+    expect(el.querySelector('[data-availability="available"]')).toBeNull();
+    expect(el.textContent).toContain("Practice only — not reviewed coverage");
+    expect(el.textContent).not.toContain("private-operator-reason");
+    expect(el.querySelector('[data-cta-kind]')?.getAttribute("aria-disabled")).toBe("false");
+  });
   it("freshly revalidates before navigating", async () => {
     availabilityRead.mockReturnValue(ready());
     revalidate.mockResolvedValue({ allowed: true });
@@ -219,18 +233,16 @@ describe("effective availability start gate", () => {
     expect(revalidate).toHaveBeenCalledWith(expect.objectContaining({ learnerId: "learner-1", tutorKey: "cadence" }));
     expect(push).toHaveBeenCalledWith("/learner/stage/cadence");
   });
-  it("announces a fresh denial and keeps the assigned goal in alternative links", async () => {
+  it("announces a fresh denial and keeps the assigned goal without invented alternatives", async () => {
     search = new URLSearchParams({ objectiveId: "assigned", objectiveVersion: "v1", assignmentId: "task /1" });
     availabilityRead.mockReturnValue(ready());
     revalidate.mockResolvedValue({ allowed: false, state: "quota_exhausted" });
     const el = await mount();
-    const alt = el.querySelector<HTMLAnchorElement>('a[href^="/learner/stages/nova?"]')!;
-    expect(new URL(alt.href).searchParams.get("assignmentId")).toBe("task /1");
-    expect(new URL(alt.href).searchParams.get("objectiveId")).toBe("other-goal");
+    expect(el.querySelector('a[href^="/learner/stages/nova?"]')).toBeNull();
     expect(el.textContent).toContain("Your assigned goal stays the same");
     await act(async () => el.querySelector<HTMLButtonElement>('[data-cta-kind]')!.click());
     expect(push).not.toHaveBeenCalled();
-    expect(el.textContent).toContain("You've used today's lessons");
+    expect(el.textContent).toContain("You've used this week's lesson time");
   });
 });
 

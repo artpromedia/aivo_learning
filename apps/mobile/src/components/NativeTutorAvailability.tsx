@@ -15,21 +15,9 @@ export function NativeTutorAvailability({
 }) {
   const t = useTranslations("tutorAvailability");
   const state = tutorAvailabilityState(result, tutorKey);
-  const coverage =
-    result.status === "ready"
-      ? result.perTutor[tutorKey]?.reviewedCoverage
-      : null;
   return (
     <View testID={`tutors-card-${tutorKey}-availability-${state}`}>
       {state !== "available" && <Text>{t(state)}</Text>}
-      {coverage && (
-        <Text style={{ fontSize: 12 }}>
-          {t("reviewed", {
-            n: coverage.reviewedObjectives,
-            m: coverage.totalObjectives,
-          })}
-        </Text>
-      )}
     </View>
   );
 }

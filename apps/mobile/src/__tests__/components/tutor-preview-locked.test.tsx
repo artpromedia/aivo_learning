@@ -30,7 +30,7 @@ jest.mock("@mobile/AppContext", () => ({
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn(), stopSpeaking: jest.fn() }));
 jest.mock("@/lib/api/useEffectiveAvailability", () => ({
-  useEffectiveAvailability: () => ({ result: { status: "ready", perTutor: { nova: { state: "available", alternatives: [], reviewedCoverage: null } } }, retry: jest.fn() }),
+  useEffectiveAvailability: () => ({ result: { status: "ready", expiresAt: Date.now() + 60000, perTutor: { nova: { gradeBand: "3", content: { state: "available" }, session: { state: "allowed" } } } }, retry: jest.fn() }),
 }));
 jest.mock("@/lib/api/effective-availability", () => ({
   ...jest.requireActual("@/lib/api/effective-availability"),

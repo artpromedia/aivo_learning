@@ -13,10 +13,6 @@ export function TutorAvailability({
 }) {
   const t = useTranslations("tutorAvailability");
   const state = tutorAvailabilityState(result, tutorKey);
-  const coverage =
-    result.status === "ready"
-      ? result.perTutor[tutorKey]?.reviewedCoverage
-      : null;
   return (
     <span
       className="block break-words"
@@ -25,14 +21,6 @@ export function TutorAvailability({
     >
       {state !== "available" && (
         <span className="block text-sm">{t(state)}</span>
-      )}
-      {coverage && (
-        <span className="block text-xs">
-          {t("reviewed", {
-            n: coverage.reviewedObjectives,
-            m: coverage.totalObjectives,
-          })}
-        </span>
       )}
     </span>
   );

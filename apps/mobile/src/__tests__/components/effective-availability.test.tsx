@@ -1,119 +1,310 @@
 import * as React from "react";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react-native";
 import { ALL_TUTOR_KEYS } from "@aivo/billing-entitlements";
-import { AVAILABILITY_STATES } from "@/lib/api/effective-availability";
 
 const mockNavigate = jest.fn();
 const mockTransport = jest.fn();
 let mockLearnerId = "availability-0";
 let mockIntent: any = null;
 let counter = 0;
+let mockGradeBand: string | null = "3-5";
 
 jest.mock("@mobile/AppContext", () => ({
-  useApp: () => ({ navigate: mockNavigate, stageTutor: "nova", scenario: "populated" }),
+  useApp: () => ({
+    navigate: mockNavigate,
+    stageTutor: "nova",
+    scenario: "populated",
+  }),
   useSessionUserId: () => mockLearnerId,
   useLearnerApiId: () => mockLearnerId,
-  useRouteIntent: (name: string) => mockIntent?.screen === name ? mockIntent : null,
+  useRouteIntent: (name: string) =>
+    mockIntent?.screen === name ? mockIntent : null,
 }));
-jest.mock("@mobile/speak", () => ({ speak: jest.fn(), stopSpeaking: jest.fn() }));
-jest.mock("@/lib/api/wire/timeout", () => ({ READ_TIMEOUT_MS: 15000, fetchWithDeadline: (...args: unknown[]) => mockTransport(...args) }));
-jest.mock("@/lib/api/tutor-readiness", () => ({ getTutorReadiness: async () => [] }));
-jest.mock("@/lib/api/adaptive-learning", () => ({ listAdaptiveDomains: async () => ({ status: "success", data: { domains: [] } }) }));
+jest.mock("@mobile/speak", () => ({
+  speak: jest.fn(),
+  stopSpeaking: jest.fn(),
+}));
+jest.mock("@/lib/api/wire/timeout", () => ({
+  READ_TIMEOUT_MS: 15000,
+  fetchWithDeadline: (...args: unknown[]) => mockTransport(...args),
+}));
+jest.mock("@/lib/api/tutor-readiness", () => ({
+  getTutorReadiness: async () => [],
+}));
+jest.mock("@/lib/api/adaptive-learning", () => ({
+  listAdaptiveDomains: async () => ({
+    status: "success",
+    data: { domains: [] },
+  }),
+}));
 jest.mock("@/lib/api/lesson-shell", () => ({
-  listLessonShellTutors: async () => ({ status: "success", data: { tutors: [], homework: { slug: "homework" } } }),
+  listLessonShellTutors: async () => ({
+    status: "success",
+    data: { tutors: [], homework: { slug: "homework" } },
+  }),
 }));
 jest.mock("@/lib/api", () => ({
-  getLearner: async () => ({ status: "success", data: { id: mockLearnerId, firstName: "Jay", age: 9, gradeBand: "3-5", functioningLevel: 1 } }),
-  listTutorsForLearner: async () => ({ status: "success", data: require("@aivo/billing-entitlements").ALL_TUTOR_KEYS.map((id: string) => ({ id, name: id, subject: "math", unlocked: true, tier: "core" })) }),
+  getLearner: async () => ({
+    status: "success",
+    data: {
+      id: mockLearnerId,
+      firstName: "Jay",
+      age: 9,
+      gradeBand: mockGradeBand,
+      functioningLevel: 1,
+    },
+  }),
+  listTutorsForLearner: async () => ({
+    status: "success",
+    data: require("@aivo/billing-entitlements").ALL_TUTOR_KEYS.map(
+      (id: string) => ({
+        id,
+        name: id,
+        subject: "math",
+        unlocked: true,
+        tier: "core",
+      }),
+    ),
+  }),
   listLessonRuns: async () => ({ status: "success", data: [] }),
   getLearnerLevels: async () => ({ status: "success", data: [] }),
-  getLearnerUsage: async () => ({ status: "success", data: { usageLimited: false } }),
+  getLearnerUsage: async () => ({
+    status: "success",
+    data: { usageLimited: false },
+  }),
 }));
 
 import { Tutors } from "@mobile/screens/Tutors";
 import { TutorPreview } from "@mobile/screens/TutorPreview";
 
-function wire(url: string, states: string[] = ["available"], alternatives: unknown[] = []) {
+function wire(url: string, content = "available", session = "allowed") {
   const query = new URL(url, "https://test.invalid").searchParams;
+  const tutorKey = decodeURIComponent(url.split("/tutors/")[1].split("/")[0]);
   return {
-    contract: "aivo.tutor-availability.effective.v1", learnerId: query.get("learnerId"),
-    scope: { gradeBand: "3-5", responseMethod: "typed", language: query.get("language"), tutorKey: query.get("tutorKey"), objectiveId: query.get("objectiveId"), objectiveVersion: query.get("objectiveVersion"), assignmentId: query.get("assignmentId") },
-    authority: { revision: "r1", issuedAt: new Date(Date.now() - 1000).toISOString(), expiresAt: new Date(Date.now() + 60000).toISOString() },
-    tutors: states.map((state, i) => ({ tutorKey: ALL_TUTOR_KEYS[i], subjectId: "math", state, reasonCode: "test", objective: null, reviewedCoverage: { status: "partial", reviewedObjectives: 2, totalObjectives: 9, reviewRevision: "review-1" }, alternatives })),
+    tutorKey,
+    gradeBand: query.get("gradeBand"),
+    content: { state: content, sources: ["cms:reviewed"] },
+    agenticSession: {
+      state: "disabled",
+      reason: "internal operator reason",
+      stage: null,
+      rolloutPercent: null,
+    },
+    tools: [
+      { toolId: "read", state: "disabled", reason: "hidden kill switch" },
+    ],
+    session: { state: session },
+    asOf: new Date().toISOString(),
   };
 }
 function response(body: unknown, status = 200) {
-  return { kind: "response", res: { ok: status === 200, status, json: async () => body } };
+  return {
+    kind: "response",
+    res: { ok: status === 200, status, json: async () => body },
+  };
 }
 beforeEach(() => {
   mockLearnerId = `availability-${++counter}`;
   mockIntent = { screen: "tutors", query: { all: "1" } };
+  mockGradeBand = "3-5";
   mockNavigate.mockReset();
   mockTransport.mockReset();
   mockTransport.mockImplementation(async (url: string) => response(wire(url)));
 });
-
-test("hub renders every denial and all 14 tutors, with omissions unknown and separate reviewed coverage", async () => {
-  mockTransport.mockImplementation(async (url: string) => response(wire(url, [...AVAILABILITY_STATES])));
+test("all 14 tiles come from 14 reads; one failure affects only its tile", async () => {
+  mockTransport.mockImplementation(async (url: string) =>
+    url.includes("/sage/") ? response(null, 404) : response(wire(url)),
+  );
   render(<Tutors />);
-  await waitFor(() => expect(screen.getByTestId(`tutors-card-${ALL_TUTOR_KEYS[0]}-availability-available`)).toBeTruthy());
-  for (let i = 0; i < ALL_TUTOR_KEYS.length; i++) {
-    const state = AVAILABILITY_STATES[i] ?? "unknown";
-    expect(screen.getByTestId(`tutors-card-${ALL_TUTOR_KEYS[i]}-availability-${state}`)).toBeTruthy();
-  }
-  expect(screen.getAllByText("Reviewed: 2 of 9 goals")).toHaveLength(8);
-  expect(screen.getByText("Ask a grown-up to unlock")).toBeTruthy();
+  await waitFor(() =>
+    expect(
+      screen.getByTestId("tutors-card-nova-availability-available"),
+    ).toBeTruthy(),
+  );
+  for (const tutor of ALL_TUTOR_KEYS)
+    expect(
+      screen.getByTestId(
+        `tutors-card-${tutor}-availability-${tutor === "sage" ? "unavailable" : "available"}`,
+      ),
+    ).toBeTruthy();
+  expect(mockTransport).toHaveBeenCalledTimes(14);
+  expect(screen.queryByText("internal operator reason")).toBeNull();
+  expect(screen.queryByText("hidden kill switch")).toBeNull();
+  expect(
+    mockTransport.mock.calls.every(
+      ([url]) =>
+        new URL(url, "https://test.invalid").searchParams.get("gradeBand") ===
+        "3-5",
+    ),
+  ).toBe(true);
 });
-
-test("404 never renders available and start remains disabled", async () => {
-  mockTransport.mockResolvedValue(response(null, 404));
-  const hub = render(<Tutors />);
-  await waitFor(() => expect(screen.getByTestId("tutors-card-nova-availability-unknown")).toBeTruthy());
-  expect(screen.queryByTestId("tutors-card-nova-availability-available")).toBeNull();
-  hub.unmount();
+test.each([
+  ["available", "allowed", "available", false],
+  ["starter_floor_only", "allowed", "practice_only", false],
+  ["unavailable", "allowed", "content_not_qualified", true],
+  ["unsupported_band", "allowed", "unsupported_band", true],
+  ["available", "quota_exhausted", "quota_exhausted", true],
+  ["available", "not_entitled", "locked_by_plan", true],
+])(
+  "content %s session %s maps to %s",
+  async (content, session, state, disabled) => {
+    mockTransport.mockImplementation(async (url: string) =>
+      response(wire(url, content, session)),
+    );
+    render(<TutorPreview />);
+    await waitFor(() =>
+      expect(
+        screen.getByTestId(`tutors-card-nova-availability-${state}`),
+      ).toBeTruthy(),
+    );
+    expect(
+      screen.getByTestId("tutor-preview-start").props.accessibilityState
+        .disabled,
+    ).toBe(disabled);
+    if (state === "practice_only") {
+      expect(
+        screen.queryByTestId("tutors-card-nova-availability-available"),
+      ).toBeNull();
+      expect(
+        screen.getByText("Practice only — not reviewed coverage"),
+      ).toBeTruthy();
+    }
+  },
+);
+test.each([401, 403, 404, 503])(
+  "HTTP %s never enables start; authorization is separate",
+  async (status) => {
+    mockTransport.mockResolvedValue(response(null, status));
+    render(<TutorPreview />);
+    const state =
+      status === 401 || status === 403 ? "unauthorized" : "unavailable";
+    await waitFor(() =>
+      expect(
+        screen.getByTestId(`tutors-card-nova-availability-${state}`),
+      ).toBeTruthy(),
+    );
+    expect(
+      screen.getByTestId("tutor-preview-start").props.accessibilityState
+        .disabled,
+    ).toBe(true);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("tutor-preview-start"));
+    });
+    expect(mockNavigate).not.toHaveBeenCalled();
+  },
+);
+test.each(["quota_exhausted", "not_entitled"])(
+  "fresh session denial %s remains on entry",
+  async (session) => {
+    render(<TutorPreview />);
+    await waitFor(() =>
+      expect(
+        screen.getByTestId("tutor-preview-start").props.accessibilityState
+          .disabled,
+      ).toBe(false),
+    );
+    mockTransport.mockImplementation(async (url: string) =>
+      response(wire(url, "available", session)),
+    );
+    await act(async () => {
+      fireEvent.press(screen.getByTestId("tutor-preview-start"));
+    });
+    expect(mockNavigate).not.toHaveBeenCalled();
+    expect(
+      screen.getByTestId("tutor-preview-start").props.accessibilityState
+        .disabled,
+    ).toBe(true);
+  },
+);
+test("fresh allowed navigation and assigned goal note, no invented alternatives", async () => {
+  mockIntent = {
+    screen: "tutor-preview",
+    params: { tutorId: "nova" },
+    query: {
+      objectiveId: "goal",
+      objectiveVersion: "v1",
+      assignmentId: "assignment",
+    },
+  };
   render(<TutorPreview />);
-  await waitFor(() => expect(screen.getByTestId("tutor-preview-start")).toBeTruthy());
-  expect(screen.getByTestId("tutor-preview-start").props.accessibilityState.disabled).toBe(true);
-  await act(async () => { fireEvent.press(screen.getByTestId("tutor-preview-start")); });
-  expect(mockNavigate).not.toHaveBeenCalled();
-});
-
-test("start revalidation denial stays on entry and announces the reason", async () => {
-  render(<TutorPreview />);
-  await waitFor(() => expect(screen.getByTestId("tutor-preview-start").props.accessibilityState.disabled).toBe(false));
-  mockTransport.mockImplementation(async (url: string) => response(wire(url, ["quota_exhausted"])));
-  await act(async () => { fireEvent.press(screen.getByTestId("tutor-preview-start")); });
-  expect(mockNavigate).not.toHaveBeenCalled();
-  expect(screen.getAllByText("You've used today's lessons").length).toBeGreaterThan(0);
-  expect(mockTransport.mock.calls.length).toBeGreaterThanOrEqual(2);
-});
-
-test("allowed fresh start navigates to stage", async () => {
-  render(<TutorPreview />);
-  await waitFor(() => expect(screen.getByTestId("tutor-preview-start").props.accessibilityState.disabled).toBe(false));
-  await act(async () => { fireEvent.press(screen.getByTestId("tutor-preview-start")); });
+  await waitFor(() =>
+    expect(
+      screen.getByTestId("tutor-preview-start").props.accessibilityState
+        .disabled,
+    ).toBe(false),
+  );
+  expect(screen.getByText("Your assigned goal stays the same")).toBeTruthy();
+  expect(screen.queryByText(/Explore with/)).toBeNull();
+  await act(async () => {
+    fireEvent.press(screen.getByTestId("tutor-preview-start"));
+  });
   expect(mockTransport).toHaveBeenCalledTimes(2);
-  expect(mockNavigate).toHaveBeenCalledWith("stage", expect.objectContaining({ stageTutor: "nova" }));
+  expect(mockNavigate).toHaveBeenCalledWith(
+    "stage",
+    expect.objectContaining({ stageTutor: "nova" }),
+  );
 });
-
-test("alternative carries the original assignment and an explicit alternative objective", async () => {
-  mockIntent = { screen: "tutor-preview", params: { tutorId: "nova" }, query: { objectiveId: "original", objectiveVersion: "v1", assignmentId: "assigned /1" } };
-  mockTransport.mockImplementation(async (url: string) => response(wire(url, ["content_not_qualified"], [{ tutorKey: "sage", objectiveId: "alternative", objectiveVersion: "v2" }])));
-  render(<TutorPreview />);
-  await waitFor(() => expect(screen.getByText("Your assigned goal stays the same")).toBeTruthy());
-  await act(async () => { fireEvent.press(screen.getByText("Explore with sage")); });
-  expect(mockNavigate).toHaveBeenCalledWith("tutor-preview", expect.objectContaining({ intent: expect.objectContaining({ params: { tutorId: "sage" }, query: { objectiveId: "alternative", objectiveVersion: "v2", assignmentId: "assigned /1" } }) }));
-});
-
-test("learner change rereads and ignores a late old learner response", async () => {
-  let finish!: () => void;
-  mockTransport.mockImplementationOnce((url: string) => new Promise(resolve => { finish = () => resolve(response(wire(url, ["locked_by_plan"]))); }));
+test("learner change rereads and ignores late old-key replies", async () => {
+  const pending: (() => void)[] = [];
+  mockTransport.mockImplementation(
+    (url: string) =>
+      new Promise((resolve) =>
+        pending.push(() =>
+          resolve(response(wire(url, "available", "not_entitled"))),
+        ),
+      ),
+  );
   const view = render(<Tutors />);
-  await waitFor(() => expect(mockTransport).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(mockTransport).toHaveBeenCalledTimes(14));
+  mockTransport.mockImplementation(async (url: string) => response(wire(url)));
   mockLearnerId = `availability-${++counter}`;
   view.rerender(<Tutors />);
-  await waitFor(() => expect(screen.getByTestId("tutors-card-nova-availability-available")).toBeTruthy());
-  await act(async () => { finish(); });
-  expect(screen.queryByTestId("tutors-card-nova-availability-locked_by_plan")).toBeNull();
-  expect(mockTransport).toHaveBeenCalledTimes(2);
+  await waitFor(() =>
+    expect(
+      screen.getByTestId("tutors-card-nova-availability-available"),
+    ).toBeTruthy(),
+  );
+  await act(async () => {
+    pending.forEach((finish) => finish());
+  });
+  expect(
+    screen.queryByTestId("tutors-card-nova-availability-locked_by_plan"),
+  ).toBeNull();
+  expect(mockTransport).toHaveBeenCalledTimes(28);
 });
+
+test("no server band omits query and leaves Start unconfirmed", async () => {
+  mockGradeBand = null;
+  render(<TutorPreview />);
+  await waitFor(() =>
+    expect(
+      screen.getByTestId("tutors-card-nova-availability-not_confirmed"),
+    ).toBeTruthy(),
+  );
+  expect(mockTransport.mock.calls[0][0]).not.toContain("gradeBand=");
+  expect(
+    screen.getByTestId("tutor-preview-start").props.accessibilityState.disabled,
+  ).toBe(true);
+});
+test.each(["network", "timeout"])(
+  "%s keeps entry unavailable",
+  async (kind) => {
+    mockTransport.mockResolvedValue({ kind });
+    render(<TutorPreview />);
+    await waitFor(() =>
+      expect(
+        screen.getByTestId("tutors-card-nova-availability-unavailable"),
+      ).toBeTruthy(),
+    );
+    expect(
+      screen.getByTestId("tutor-preview-start").props.accessibilityState
+        .disabled,
+    ).toBe(true);
+  },
+);

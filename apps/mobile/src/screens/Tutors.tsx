@@ -20,6 +20,7 @@ import { getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readines
 import { learnerHomePresentation } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
+import { availabilityNotice } from "@/lib/api/effective-availability";
 import { NativeTutorAvailability } from "@mobile/components/NativeTutorAvailability";
 
 const CLOUD = require("@assets/cloud-coach.png");
@@ -63,7 +64,6 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const { locale } = useLocale();
   const learnerId = useSessionUserId();
   const ta = useTranslations("tutorAvailability");
-  const availability = useEffectiveAvailability({ sessionUserId: learnerId, learnerId, language: locale });
   const tr = useTranslations();
   const tp = useTranslations("learner.progress");
 
@@ -73,6 +73,9 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const allView = intent?.query.all === "1";
 
   const learner = useData<Learner | undefined>(() => api.getLearner(learnerId), [learnerId], undefined as never);
+  const gradeBand = learner.status === "success" && learner.data?.id === learnerId ? learner.data.gradeBand || null : null;
+  const availability = useEffectiveAvailability({ sessionUserId: learnerId, learnerId, gradeBand }, learner.status !== "loading" && !(learner.status === "success" && learner.data && learner.data.id !== learnerId));
+  const notice = availabilityNotice(availability.result);
   const tutors = useData<Tutor[]>(() => api.listTutorsForLearner(learnerId), [learnerId], []);
   const shellRegistry = useData<{ tutors: TutorShellDefinition[]; homework: TutorShellDefinition } | undefined>(
     () => listLessonShellTutors(),
@@ -199,7 +202,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
 
   return (
     <View style={{ gap: p.vars.gap }} testID="tutors-root">
-      {availability.result.status !== "ready" && <Text accessibilityLiveRegion="polite">{ta(availability.result.status)}</Text>}
+      {notice && <Text accessibilityLiveRegion="polite">{ta(notice)}</Text>}
       {/* Header row · back, title, read aloud (W1 §7.3). */}
       <View style={s.headerRow}>
         <Pressable onPress={goHome} accessibilityRole="button" accessibilityLabel={t("backAria")} style={s.roundBtn}>

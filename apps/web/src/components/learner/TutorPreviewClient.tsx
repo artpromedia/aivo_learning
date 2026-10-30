@@ -97,29 +97,10 @@ const SAMPLE_GLYPHS: Partial<Readonly<Record<ShellArchetype, readonly [string, s
 
 const SAMPLE_SLOTS = ["a", "b", "c"] as const;
 
-export function TutorPreviewClient({ learnerId, tutorId, language = "en" }: { learnerId: string; tutorId: string; language?: string }) {
+export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; tutorId: string; language?: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const ta = useTranslations("tutorAvailability");
-  const scope = { sessionUserId: learnerId, learnerId, language, tutorKey: tutorId, objectiveId: params.get("objectiveId"), objectiveVersion: params.get("objectiveVersion"), assignmentId: params.get("assignmentId") };
-  const availability = useEffectiveAvailability(scope);
-  const currentKey = React.useRef(availabilityKey(scope));
-  currentKey.current = availabilityKey(scope);
-  const [starting, setStarting] = React.useState(false);
-  const [denial, setDenial] = React.useState<string | null>(null);
-  const availabilityState = tutorAvailabilityState(availability.result, tutorId);
-  const availabilityRow = availability.result.status === "ready" ? availability.result.perTutor[tutorId] : undefined;
-  React.useEffect(() => { setDenial(null); }, [learnerId, tutorId, language, scope.objectiveId, scope.objectiveVersion, scope.assignmentId]);
-  const start = async () => {
-    if (starting || denial || availabilityState !== "available") return;
-    const key = currentKey.current;
-    setStarting(true);
-    const result = await revalidateForStart(scope);
-    setStarting(false);
-    if (currentKey.current !== key) return;
-    if (result.allowed) router.push(`/learner/stage/${tutorId}`);
-    else { setDenial(result.state); availability.retry(); }
-  };
   const t = useTranslations("learner.stages");
   const tp = useTranslations("learner.preview");
   const td = useTranslations("learner.discovery");
@@ -128,6 +109,27 @@ export function TutorPreviewClient({ learnerId, tutorId, language = "en" }: { le
 
   const presentation = useLearnerPresentation(learnerId);
   const { resolution } = presentation;
+  const profile = presentation.learner;
+  const gradeBand = profile?.status === "success" && profile.data?.id === learnerId ? profile.data.gradeBand || null : null;
+  const scope = { sessionUserId: learnerId, learnerId, tutorKey: tutorId, gradeBand };
+  const assignedGoal = !!(params.get("objectiveId") || params.get("objectiveVersion") || params.get("assignmentId"));
+  const availability = useEffectiveAvailability(scope, profile?.status !== "loading" && !(profile?.status === "success" && profile.data && profile.data.id !== learnerId));
+  const currentKey = React.useRef(availabilityKey(scope));
+  currentKey.current = availabilityKey(scope);
+  const [starting, setStarting] = React.useState(false);
+  const [denial, setDenial] = React.useState<string | null>(null);
+  const availabilityState = tutorAvailabilityState(availability.result, tutorId);
+  React.useEffect(() => { setDenial(null); }, [learnerId, tutorId, gradeBand]);
+  const start = async () => {
+    if (starting || denial || !["available", "practice_only"].includes(availabilityState)) return;
+    const key = currentKey.current;
+    setStarting(true);
+    const result = await revalidateForStart(scope);
+    setStarting(false);
+    if (currentKey.current !== key) return;
+    if (result.allowed) router.push(`/learner/stage/${tutorId}`);
+    else { setDenial(result.state); availability.retry(); }
+  };
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
   // The domain summary is authoritative about which tutor has an entry check
@@ -517,18 +519,11 @@ export function TutorPreviewClient({ learnerId, tutorId, language = "en" }: { le
                 {availability.result.status !== "ready" && <p role="status">{ta(availability.result.status)}</p>}
                 {denial && <p role="status">{ta(denial)}</p>}
                 {(denial || ["unavailable", "stale", "invalid"].includes(availability.result.status)) && <button type="button" onClick={() => { setDenial(null); availability.retry(); }} className="min-h-11 px-4 focus-visible:outline">{ta("retry")}</button>}
-                {!!availabilityRow?.alternatives.length && <div className="flex flex-col items-start gap-2">
-                  <p>{ta("assignedGoal")}</p>
-                  {availabilityRow.alternatives.map(alt => {
-                    const query = new URLSearchParams({ objectiveId: alt.objectiveId, objectiveVersion: alt.objectiveVersion });
-                    if (scope.assignmentId) query.set("assignmentId", scope.assignmentId);
-                    return <Link className="inline-flex min-h-11 items-center break-words px-2 underline focus-visible:outline" key={`${alt.tutorKey}-${alt.objectiveId}-${alt.objectiveVersion}`} href={`/learner/stages/${alt.tutorKey}?${query}`}>{ta("alternative", { tutor: alt.tutorKey })}</Link>;
-                  })}
-                </div>}
+                {assignedGoal && <p>{ta("assignedGoal")}</p>}
               </div>
               <button
                 type="button"
-                aria-disabled={starting || !!denial || availabilityState !== "available"}
+                aria-disabled={starting || !!denial || !["available", "practice_only"].includes(availabilityState)}
                 aria-describedby="tutor-availability-explanation"
                 onClick={() => void start()}
                 data-testid={TUTOR_IDS.startCta}

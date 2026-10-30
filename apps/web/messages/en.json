@@ -2,21 +2,19 @@
   "tutorAvailability": {
     "available": "Ready to learn",
     "locked_by_plan": "Ask a grown-up to unlock",
-    "quota_exhausted": "You've used today's lessons",
+    "quota_exhausted": "You've used this week's lesson time",
     "content_not_qualified": "Lessons for your level are still being checked",
-    "unsupported_response_method": "Not ready for the way you answer yet",
-    "provider_unavailable": "Taking a short break — try again soon",
-    "paused_by_operator": "Paused for now",
     "unavailable": "We couldn't check this right now",
     "unknown": "We couldn't check this right now",
     "stale": "This check has expired. Let's check again",
     "loading": "Checking lessons…",
-    "unauthorized": "Please sign in again to check lessons",
+    "unauthorized": "You don't have permission to check these lessons. Try signing in again",
     "invalid": "We couldn't verify this check",
-    "reviewed": "Reviewed: {n} of {m} goals",
     "retry": "Check again",
     "assignedGoal": "Your assigned goal stays the same",
-    "alternative": "Explore with {tutor}"
+    "practice_only": "Practice only — not reviewed coverage",
+    "not_confirmed": "We couldn't confirm lessons for your level",
+    "unsupported_band": "This tutor doesn't support your level yet"
   },
   "_meta": {
     "note": "Starter i18n source catalog for AIVO, derived from the design screens. English is the source of truth. Add es.json / zh.json / etc. by translating this file — no code changes needed. Wire via next-intl: t('parent.home.greeting'). Namespaces mirror the route groups in BACKEND-WIRING.md. This is a SCAFFOLD with representative keys per surface, not an exhaustive dump — extend per component as you build.",
