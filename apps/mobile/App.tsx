@@ -292,6 +292,7 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     // Keep-It-Fresh delayed retrieval (LEARNER-RETENTION-03) — consumes the
     // checkId from the RouteIntent, same convention as classwork-item.
     case "review": body = <ReviewCheck />; break;
+    case "learner-session-review": body = <LearnerSessionReview tablet={tablet} />; break;
     // D01 bounded entry check (design handoff §15/§16) — consumes the
     // sessionId from the RouteIntent, same convention as review.
     case "entry-check": body = <EntryCheck />; break;
@@ -482,7 +483,6 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // screen re-checks the summary's learnerId against the link's before it
     // renders · a caregiver link to it resolves wrong-role, not this screen.
     role === "parent" && screen === "session-review" ? <SessionReview tablet={tablet} /> :
-    role === "learner" && screen === "learner-session-review" ? <LearnerSessionReview tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "notifications" ? <ParentNotifications /> :
     role === "parent" && screen === "privacy" ? <Privacy tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "progress" ? <GuardianProgress /> :

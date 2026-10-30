@@ -87,7 +87,6 @@ test("App.tsx routes the screen for the role whose parity table declares the rou
   const app = read("apps/mobile/App.tsx");
   assert.match(app, /import \{ LearnerSessionReview, SessionReview \} from "@mobile\/screens\/SessionReview";/);
   assert.match(app, /role === "parent" && screen === "session-review" \? <SessionReview/);
-  assert.match(app, /role === "learner" && screen === "learner-session-review" \? <LearnerSessionReview/);
   // The route is parent-only in routeParity — no other role table declares it.
   for (const role of ["caregiver", "teacher", "therapist", "learner"] as const) {
     assert.equal(
@@ -96,6 +95,24 @@ test("App.tsx routes the screen for the role whose parity table declares the rou
       `${role} must not declare the parent per-session review route`,
     );
   }
+});
+
+test("LearnerApp renders the learner session review, not the unreachable AdultApp", () => {
+  const app = read("apps/mobile/App.tsx");
+  const learnerStart = app.indexOf("function LearnerApp(");
+  const learnerEnd = app.indexOf("function RoleSwitcher()", learnerStart);
+  assert.ok(learnerStart >= 0 && learnerEnd > learnerStart, "LearnerApp boundaries must remain discoverable");
+  const learnerApp = app.slice(learnerStart, learnerEnd);
+  assert.match(
+    learnerApp,
+    /case "learner-session-review":\s*body = <LearnerSessionReview tablet=\{tablet\} \/>;\s*break;/,
+  );
+
+  const adultStart = app.indexOf("function AdultApp(");
+  const appRoot = app.indexOf("export default function App()", adultStart);
+  assert.ok(adultStart >= 0 && appRoot > adultStart, "AdultApp boundaries must remain discoverable");
+  assert.doesNotMatch(app.slice(adultStart, appRoot), /screen === "learner-session-review"/);
+  assert.match(app, /authRole === "learner"[\s\S]{0,1000}<LearnerApp tablet=\{tablet\} \/>/);
 });
 
 test("every string on the screen is a catalog key, present in all ten locales", () => {
