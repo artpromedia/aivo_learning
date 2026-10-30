@@ -450,8 +450,8 @@ jobs:
       - name: Test (vitest — unit, contract, e2e, route)
         run: pnpm turbo test --filter='!@aivo/web'
 
-      # MEASURED unit-coverage gate (ratchet). `pnpm turbo test` above runs the
-      # full suite with NO coverage threshold (it passes at 0% coverage). This
+      # MEASURED unit-coverage gate (ratchet). The unit suites above run with
+      # NO coverage threshold (they pass at 0% coverage). This
       # step additionally runs the coverage-enabled vitest for the GATED packages
       # and fails the build if coverage regresses below a measured floor pinned in
       # each package's vitest.config.ts. Floors are real numbers measured on
