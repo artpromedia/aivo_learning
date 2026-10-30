@@ -40,7 +40,8 @@ jest.mock("@mobile/AppContext", () => ({
     mockRoute.intent && mockRoute.intent.screen === screenId ? mockRoute.intent : null,
 }));
 
-import { LearnerSessionReview, SessionReview } from "@mobile/screens/SessionReview";
+import { SessionReview } from "@mobile/screens/SessionReview";
+import { LearnerSessionReview } from "@mobile/screens/LearnerSessionReview";
 
 const LEARNER_ID = "l-ada";
 

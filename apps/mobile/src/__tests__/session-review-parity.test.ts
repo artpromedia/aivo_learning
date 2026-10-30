@@ -32,6 +32,7 @@ const read = (rel: string) => readFileSync(path.join(repo, rel), "utf8");
 const ROUTE = "learners/[learnerId]/sessions/[sessionId]";
 const LEARNER_ROUTE = "lessons/[sessionId]";
 const src = read("apps/mobile/src/screens/SessionReview.tsx");
+const learnerSrc = read("apps/mobile/src/screens/LearnerSessionReview.tsx");
 const LOCALES = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"];
 
 test("the per-session route maps to a dedicated screen, not a surface that drops the session", () => {
@@ -60,7 +61,7 @@ test("the learner lesson review route consumes its session id", () => {
   assert.ok(contract, "LearnerSessionReview must declare a destination contract");
   assert.deepEqual(contract!.consumes, ["sessionId"]);
   for (const evidence of contract!.evidence) {
-    assert.ok(src.includes(evidence), `LearnerSessionReview source must contain "${evidence}"`);
+    assert.ok(learnerSrc.includes(evidence), `LearnerSessionReview source must contain "${evidence}"`);
   }
 });
 
@@ -85,7 +86,8 @@ test("missing / not-found sessions end on the honest recovery, never a stand-in"
 
 test("App.tsx routes the screen for the role whose parity table declares the route", () => {
   const app = read("apps/mobile/App.tsx");
-  assert.match(app, /import \{ LearnerSessionReview, SessionReview \} from "@mobile\/screens\/SessionReview";/);
+  assert.match(app, /import \{ SessionReview \} from "@mobile\/screens\/SessionReview";/);
+  assert.match(app, /import \{ LearnerSessionReview \} from "@mobile\/screens\/LearnerSessionReview";/);
   assert.match(app, /role === "parent" && screen === "session-review" \? <SessionReview/);
   // The route is parent-only in routeParity — no other role table declares it.
   for (const role of ["caregiver", "teacher", "therapist", "learner"] as const) {
