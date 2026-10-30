@@ -59,7 +59,10 @@ function engagementAccounts(storage: StorageLike, accountId?: string): string[] 
 
 async function purgeEngagementStores(storage: StorageLike, accountId?: string): Promise<void> {
   const store = engagementStoreFor(storage);
-  await Promise.all(engagementAccounts(storage, accountId).map((owner) => purgeEngagementOutbox(store, owner)));
+  const owners = engagementAccounts(storage, accountId);
+  // Synchronous removal survives an immediate sign-out navigation; the locked purge then removes any in-flight rewrite.
+  removeStoreKeys(storage, ENGAGEMENT_OUTBOX_KEY, accountId);
+  await Promise.all(owners.map((owner) => purgeEngagementOutbox(store, owner)));
 }
 
 export async function purgeLessonShellClientStores(
@@ -70,10 +73,11 @@ export async function purgeLessonShellClientStores(
   try {
     removeStoreKeys(storage, SHELL_OUTBOX_KEY, accountId);
     removeStoreKeys(storage, PENDING_ATTEMPT_STORAGE_KEY, accountId);
-    await purgeEngagementStores(storage, accountId);
+    const engagementPurge = purgeEngagementStores(storage, accountId);
     if (!accountId || storage.getItem(ACTIVE_ACCOUNT_KEY) === accountId) {
       storage.removeItem(ACTIVE_ACCOUNT_KEY);
     }
+    await engagementPurge;
   } catch {
     // Blocked storage must not prevent sign-out or lesson recovery.
   }
