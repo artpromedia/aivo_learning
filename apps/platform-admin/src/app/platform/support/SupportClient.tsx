@@ -398,19 +398,18 @@ function CaseDrawer({
 
             {canManage ? (
               <div className="mt-4 grid grid-cols-2 gap-3">
-                {!RESOLVED_STATES.has(ticket.status) ? (
-                  <label className="block text-[13px] font-semibold text-slate-700">
-                    Status
-                    <select
-                      className={FIELD}
-                      value={ticket.status}
-                      disabled={pending}
-                      onChange={(event) => patch({ status: event.target.value as SupportStatus })}
-                    >
-                      {EDITABLE_STATUSES.map((status) => <option key={status} value={status}>{STATUS_LABEL[status]}</option>)}
-                    </select>
-                  </label>
-                ) : <div />}
+                <label className="block text-[13px] font-semibold text-slate-700">
+                  Status
+                  <select
+                    className={FIELD}
+                    value={ticket.status}
+                    disabled={pending}
+                    onChange={(event) => patch({ status: event.target.value as SupportStatus })}
+                  >
+                    {RESOLVED_STATES.has(ticket.status) ? <option value={ticket.status} disabled>{STATUS_LABEL[ticket.status]}</option> : null}
+                    {EDITABLE_STATUSES.map((status) => <option key={status} value={status}>{STATUS_LABEL[status]}</option>)}
+                  </select>
+                </label>
                 <label className="block text-[13px] font-semibold text-slate-700">
                   Priority
                   <select className={FIELD} value={ticket.priority} disabled={pending} onChange={(event) => patch({ priority: event.target.value as SupportPriority })}>
