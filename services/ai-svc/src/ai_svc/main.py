@@ -24,7 +24,9 @@ from .routes.speech_buddy_dsar import router as speech_buddy_dsar_router
 from .routes.term_syllabus import router as term_syllabus_router
 from .routes.transcribe import router as transcribe_router
 from .routes.tutor_agent import router as tutor_agent_router
+from .services.anthropic_fallback import anthropic_fallback_config
 from .services.capacity_context import VerifiedCapacityContextMiddleware
+from .services.llm_gateway import COST_PER_1K_TOKENS
 
 app = FastAPI(
     title="AIVO AI Service",
@@ -188,6 +190,7 @@ assert_agent_tiers_self_hosted()
 # staging refuses to boot on any mismatch; dev logs and disables the flag.
 # No-op while the flag is off. See docs/quality/agent-certification.md.
 verify_agentic_boot()
+anthropic_fallback_config(COST_PER_1K_TOKENS)
 
 app.include_router(health_router)
 app.include_router(health_root_router)
