@@ -30068,10 +30068,24 @@
     "attemptedCount": "الخطوات التي جرت محاولتها: {count}",
     "supportsNotReported": "وسائل الدعم: غير مُبلّغ عنها",
     "supportsCount": "وسائل الدعم: {count}",
+    "supportsWithScaffoldsNotReported": "الدعم: {hints} تلميحات؛ وسائل الدعم الإضافية لم تُذكر",
+    "scaffoldsNotReported": "وسائل الدعم الإضافية لم تُذكر",
+    "scaffoldsNone": "وسائل الدعم الإضافية: لم يُسجّل شيء",
+    "scaffoldsItems": "وسائل الدعم الإضافية: {items}",
     "nextReviewNotProvided": "المراجعة التالية: لم تُحدّد بعد",
     "nextReview": "المراجعة التالية: {date}",
     "reportTitle": "تقرير التفاعل",
     "enrolledLearners": "المتعلمون المسجلون: {value}",
-    "outcomesTitle": "نتائج الانقطاع والتدخل"
+    "outcomesTitle": "نتائج الانقطاع والتدخل",
+    "reportLoading": "جارٍ تحميل تقرير التفاعل…",
+    "outcomesLoading": "جارٍ تحميل نتائج التفاعل…",
+    "unauthorized": "ليس لديك صلاحية الوصول إلى تقارير التفاعل",
+    "xpDau": "إجمالي XP اليومي",
+    "xpWau": "إجمالي XP الأسبوعي",
+    "xpMau": "إجمالي XP الشهري",
+    "abandonmentValue": "المنقطعون: {abandoned} / {started} · {pct}",
+    "basis": "الأساس: {basis}",
+    "interventionsReviewed": "التدخلات التي تمت مراجعتها: {count}",
+    "interventionOutcome": "{type}: تم التقديم {delivered}؛ عادوا خلال 7 أيام {returned}؛ معدل العودة {returnPct}"
   }
 }

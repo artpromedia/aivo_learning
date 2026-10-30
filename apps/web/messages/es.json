@@ -30068,10 +30068,24 @@
     "attemptedCount": "Pasos intentados: {count}",
     "supportsNotReported": "Apoyos: no se han informado",
     "supportsCount": "Apoyos: {count}",
+    "supportsWithScaffoldsNotReported": "Apoyos: {hints} pistas; apoyos adicionales no informados",
+    "scaffoldsNotReported": "Apoyos adicionales no informados",
+    "scaffoldsNone": "Apoyos adicionales: ninguno registrado",
+    "scaffoldsItems": "Apoyos adicionales: {items}",
     "nextReviewNotProvided": "Próxima revisión: aún no se ha indicado",
     "nextReview": "Próxima revisión: {date}",
     "reportTitle": "Informe de participación",
     "enrolledLearners": "Alumnos inscritos: {value}",
-    "outcomesTitle": "Resultados de abandono e intervención"
+    "outcomesTitle": "Resultados de abandono e intervención",
+    "reportLoading": "Cargando el informe de participación…",
+    "outcomesLoading": "Cargando los resultados de participación…",
+    "unauthorized": "No tienes acceso a los informes de participación",
+    "xpDau": "Recuento diario de XP",
+    "xpWau": "Recuento semanal de XP",
+    "xpMau": "Recuento mensual de XP",
+    "abandonmentValue": "Abandonos: {abandoned} / {started} · {pct}",
+    "basis": "Base: {basis}",
+    "interventionsReviewed": "Intervenciones revisadas: {count}",
+    "interventionOutcome": "{type}: entregadas {delivered}; regresaron en 7 días {returned}; tasa de regreso {returnPct}"
   }
 }

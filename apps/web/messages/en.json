@@ -30093,10 +30093,24 @@
     "attemptedCount": "Attempted steps: {count}",
     "supportsNotReported": "Supports: not reported",
     "supportsCount": "Supports: {count}",
+    "supportsWithScaffoldsNotReported": "Supports: {hints} hints; scaffolds not reported",
+    "scaffoldsNotReported": "Scaffolds not reported",
+    "scaffoldsNone": "Scaffolds: none recorded",
+    "scaffoldsItems": "Scaffolds: {items}",
     "nextReviewNotProvided": "Next review: not provided yet",
     "nextReview": "Next review: {date}",
     "reportTitle": "Engagement report",
     "enrolledLearners": "Enrolled learners: {value}",
-    "outcomesTitle": "Abandonment and intervention outcomes"
+    "outcomesTitle": "Abandonment and intervention outcomes",
+    "reportLoading": "Loading engagement report…",
+    "outcomesLoading": "Loading engagement outcomes…",
+    "unauthorized": "You don't have access to engagement reporting",
+    "xpDau": "XP daily count",
+    "xpWau": "XP weekly count",
+    "xpMau": "XP monthly count",
+    "abandonmentValue": "Abandoned: {abandoned} / {started} · {pct}",
+    "basis": "Basis: {basis}",
+    "interventionsReviewed": "Reviewed interventions: {count}",
+    "interventionOutcome": "{type}: delivered {delivered}; returned within 7 days {returned}; return rate {returnPct}"
   }
 }

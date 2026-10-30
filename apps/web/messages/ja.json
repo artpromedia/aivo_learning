@@ -30068,10 +30068,24 @@
     "attemptedCount": "試行したステップ：{count}",
     "supportsNotReported": "サポート：未報告",
     "supportsCount": "サポート：{count}",
+    "supportsWithScaffoldsNotReported": "サポート：ヒント {hints} 件、その他の支援は報告なし",
+    "scaffoldsNotReported": "その他の支援：報告なし",
+    "scaffoldsNone": "その他の支援：記録なし",
+    "scaffoldsItems": "その他の支援：{items}",
     "nextReviewNotProvided": "次の復習：まだ提示されていません",
     "nextReview": "次の復習：{date}",
     "reportTitle": "エンゲージメントレポート",
     "enrolledLearners": "登録済み学習者：{value}",
-    "outcomesTitle": "離脱と介入の結果"
+    "outcomesTitle": "離脱と介入の結果",
+    "reportLoading": "エンゲージメントレポートを読み込み中…",
+    "outcomesLoading": "エンゲージメント結果を読み込み中…",
+    "unauthorized": "エンゲージメントレポートへのアクセス権がありません",
+    "xpDau": "XPの日次件数",
+    "xpWau": "XPの週次件数",
+    "xpMau": "XPの月次件数",
+    "abandonmentValue": "中断：{abandoned} / {started} · {pct}",
+    "basis": "基準：{basis}",
+    "interventionsReviewed": "確認済みの介入：{count}",
+    "interventionOutcome": "{type}：提供 {delivered} 件、7日以内の再開 {returned} 件、再開率 {returnPct}"
   }
 }

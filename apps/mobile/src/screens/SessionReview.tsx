@@ -58,6 +58,7 @@ export function SessionReview({ tablet }: { tablet?: boolean }) {
   const intent = useRouteIntent("session-review");
   const t = useTranslations("mobile.pages.sessionReview");
   const summaryT = useTranslations("parent.lessonSummary");
+  const d03T = useTranslations("redteamD03.parent");
   const engagementT = useTranslations("redteamD03Engagement");
 
   const learnerId = intent?.params.learnerId ?? intent?.learnerContext ?? "";
@@ -107,7 +108,7 @@ export function SessionReview({ tablet }: { tablet?: boolean }) {
           // The link named a learner: prove the session is THAT learner's
           // before rendering a word of it.
           if (learnerId && summary.learnerId && summary.learnerId !== learnerId) return notFound;
-          return <SummaryBody summary={summary} t={t} summaryT={summaryT} engagementT={engagementT} />;
+          return <SummaryBody summary={summary} t={t} summaryT={summaryT} d03T={d03T} engagementT={engagementT} />;
         }}
       </DataState>
     </View>
@@ -118,11 +119,13 @@ function SummaryBody({
   summary,
   t,
   summaryT,
+  d03T,
   engagementT,
 }: {
   summary: SessionSummary;
   t: (key: string, vals?: Record<string, string | number>) => string;
   summaryT: (key: string, vals?: Record<string, string | number>) => string;
+  d03T: (key: string, vals?: Record<string, string | number>) => string;
   engagementT: (key: string, vals?: Record<string, string | number>) => string;
 }) {
   const estimateFrom = Math.round(summary.masteryFrom);
@@ -139,12 +142,20 @@ function SummaryBody({
     scaffoldsUsed?: unknown;
   };
   const scaffolds = Array.isArray(proposed.scaffoldsUsed) &&
-    proposed.scaffoldsUsed.every((item) => item && typeof item.count === "number" && Number.isInteger(item.count) && item.count >= 0)
-    ? proposed.scaffoldsUsed.reduce((total, item) => total + item.count, 0)
+    proposed.scaffoldsUsed.every((item) =>
+      item && typeof item.name === "string" && item.name.length > 0 &&
+      typeof item.count === "number" && Number.isInteger(item.count) && item.count >= 0)
+    ? proposed.scaffoldsUsed as Array<{ name: string; count: number }>
     : null;
-  const supportsCount = typeof summary.hintsUsed === "number" && Number.isInteger(summary.hintsUsed) && summary.hintsUsed >= 0 && scaffolds !== null
-    ? summary.hintsUsed + scaffolds
+  const scaffoldsCount = scaffolds?.reduce((total, item) => total + item.count, 0) ?? null;
+  const supportsCount = typeof summary.hintsUsed === "number" && Number.isInteger(summary.hintsUsed) && summary.hintsUsed >= 0 && scaffoldsCount !== null
+    ? summary.hintsUsed + scaffoldsCount
     : null;
+  const scaffoldsLabel = scaffolds === null
+    ? engagementT("scaffoldsNotReported")
+    : scaffolds.length === 0
+      ? engagementT("scaffoldsNone")
+      : engagementT("scaffoldsItems", { items: scaffolds.map((item) => `${item.name} × ${item.count}`).join(" · ") });
   const attempted = typeof proposed.attempted === "number" && Number.isInteger(proposed.attempted) && proposed.attempted >= 0
     ? proposed.attempted
     : null;
@@ -172,9 +183,13 @@ function SummaryBody({
 
       <View style={s.statRow}>
         <Stat label={engagementT("elapsedLessonTime")} value={String(summary.mins)} />
+        <Stat label={summaryT("statHints")} value={String(summary.hintsUsed)} />
         <Stat label={t("statBreaks")} value={String(summary.breaks)} />
         <Stat label={t("statStars")} value={String(summary.stars)} />
       </View>
+      <Text style={s.quiet}>
+        {summary.completed ? d03T("attemptedFinished") : d03T("attemptedStarted")}
+      </Text>
       <Text style={s.quiet}>
         {attempted === null
           ? engagementT("attemptedNotReported")
@@ -182,9 +197,10 @@ function SummaryBody({
       </Text>
       <Text style={s.quiet}>
         {supportsCount === null
-          ? engagementT("supportsNotReported")
+          ? engagementT("supportsWithScaffoldsNotReported", { hints: summary.hintsUsed })
           : engagementT("supportsCount", { count: supportsCount })}
       </Text>
+      <Text style={s.quiet}>{scaffoldsLabel}</Text>
       <Text style={s.quiet}>
         {nextReviewDate
           ? engagementT("nextReview", { date: nextReviewDate })

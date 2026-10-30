@@ -93,7 +93,13 @@ describe("engagement lifecycle outbox", () => {
     const store = createMemoryStore();
     const outbox = makeOutbox(store);
     await outbox.enqueue(scope, { type: "meaningful_interaction", interaction: "navigation" });
-    await outbox.enqueue({ ...scope, tenantId: "tenant-b", learnerId: "learner-b", sessionId: "session-b" }, {
+    const sibling = { ...scope, learnerId: "learner-b", sessionId: "sibling-session" };
+    const otherTenant = { ...scope, tenantId: "tenant-b", sessionId: "tenant-session" };
+    await outbox.enqueue(sibling, {
+      type: "meaningful_interaction",
+      interaction: "navigation",
+    });
+    await outbox.enqueue(otherTenant, {
       type: "meaningful_interaction",
       interaction: "navigation",
     });
@@ -111,8 +117,31 @@ describe("engagement lifecycle outbox", () => {
     });
 
     expect(sent).toEqual(["tenant-a:learner-a:1"]);
-    const other = await outbox.snapshot({ ...scope, tenantId: "tenant-b", learnerId: "learner-b", sessionId: "session-b" });
-    expect(other.pendingCount).toBe(1);
+    expect((await outbox.snapshot(sibling)).pendingCount).toBe(1);
+    expect((await outbox.snapshot(otherTenant)).pendingCount).toBe(1);
+  });
+
+  it("drains pending runs from earlier sessions for the same learner and tenant", async () => {
+    const store = createMemoryStore();
+    const outbox = makeOutbox(store);
+    const earlierSession = { ...scope, sessionId: "session-earlier" };
+    await outbox.enqueue(earlierSession, { type: "app_backgrounded" });
+    await outbox.enqueue(scope, { type: "app_foregrounded" });
+    const sent: Array<{ sessionId: string; runId: string }> = [];
+
+    await outbox.flush(scope, async (sentScope, _key, body) => {
+      sent.push({ sessionId: sentScope.sessionId, runId: body.runId });
+      return {
+        status: 200,
+        body: {
+          contractVersion: "lesson-engagement-events.v1",
+          results: body.events.map((event) => ({ clientEventId: event.clientEventId, status: "recorded" })),
+        },
+      };
+    });
+
+    expect(sent.map(({ sessionId }) => sessionId)).toEqual(["session-earlier", "session-a"]);
+    expect((await outbox.snapshot(scope)).pendingCount).toBe(0);
   });
 
   it("rejects malformed receipts instead of confirming and sends no duration fields", async () => {

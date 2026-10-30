@@ -39,12 +39,20 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
     scaffoldsUsed?: unknown;
   };
   const scaffolds = Array.isArray(proposed.scaffoldsUsed) &&
-    proposed.scaffoldsUsed.every((item) => item && typeof item.count === "number" && Number.isInteger(item.count) && item.count >= 0)
-    ? proposed.scaffoldsUsed.reduce((total, item) => total + item.count, 0)
+    proposed.scaffoldsUsed.every((item) =>
+      item && typeof item.name === "string" && item.name.length > 0 &&
+      typeof item.count === "number" && Number.isInteger(item.count) && item.count >= 0)
+    ? proposed.scaffoldsUsed as Array<{ name: string; count: number }>
     : null;
-  const supportsCount = typeof summary.hintsUsed === "number" && Number.isInteger(summary.hintsUsed) && summary.hintsUsed >= 0 && scaffolds !== null
-    ? summary.hintsUsed + scaffolds
+  const scaffoldsCount = scaffolds?.reduce((total, item) => total + item.count, 0) ?? null;
+  const supportsCount = typeof summary.hintsUsed === "number" && Number.isInteger(summary.hintsUsed) && summary.hintsUsed >= 0 && scaffoldsCount !== null
+    ? summary.hintsUsed + scaffoldsCount
     : null;
+  const scaffoldsLabel = scaffolds === null
+    ? te("scaffoldsNotReported")
+    : scaffolds.length === 0
+      ? te("scaffoldsNone")
+      : te("scaffoldsItems", { items: scaffolds.map((item) => `${item.name} × ${item.count}`).join(" · ") });
   const attempted = typeof proposed.attempted === "number" && Number.isInteger(proposed.attempted) && proposed.attempted >= 0
     ? proposed.attempted
     : null;
@@ -83,12 +91,16 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
 
       <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         <Stat icon={Timer} label={te("elapsedLessonTime")} value={String(summary.mins)} />
+        <Stat icon={Lightbulb} label={t("statHints")} value={String(summary.hintsUsed)} />
         <Stat icon={CloudSun} label={t("statBreaks")} value={String(summary.breaks)} />
         {typeof summary.stars === "number" && <Stat icon={Star} label={t("statStars")} value={String(summary.stars)} />}
       </dl>
 
       <section data-testid="parent-activity-facts" className="mt-4 rounded-[12px] border border-slate-200 bg-slate-50 px-4 py-3">
         <h4 className="text-[12.5px] font-bold uppercase tracking-wide text-slate-600">{td03("heading")}</h4>
+        <p className="mt-1 text-[12.5px] text-slate-700">
+          {summary.completed ? td03("attemptedFinished") : td03("attemptedStarted")}
+        </p>
         <p className="mt-1 text-[12.5px] text-slate-700">
           {attempted === null ? te("attemptedNotReported") : te("attemptedCount", { count: attempted })}
         </p>
@@ -103,9 +115,10 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
         </p>
         <p className="mt-1 text-[12.5px] text-slate-700">
           {supportsCount === null
-            ? te("supportsNotReported")
+            ? te("supportsWithScaffoldsNotReported", { hints: summary.hintsUsed })
             : te("supportsCount", { count: supportsCount })}
         </p>
+        <p className="mt-1 text-[12.5px] text-slate-700">{scaffoldsLabel}</p>
         <p className="mt-1 text-[12.5px] text-slate-700">{td03("breaks", { count: summary.breaks })}</p>
         <p className="mt-1 text-[12.5px] text-slate-700">
           {nextReviewDate

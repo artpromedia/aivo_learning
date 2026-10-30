@@ -63,7 +63,7 @@ Types: `app_backgrounded`, `app_foregrounded`, `visibility_hidden`, `visibility_
 - Success: HTTP 200 and strict JSON `{contractVersion:"lesson-engagement-events.v1",results:[{clientEventId,status:"recorded"|"duplicate"|"rejected",code?}]}`.
 - Denials: 401 unauthenticated, 403 learner access denied, 404 session not found, 409 `not_a_lesson_shell_session` or `session_closed`, and 422 invalid event (per-event rejection).
 - A missing route (404/405/501) is `unavailable` to clients, not a confirmation. Network/uncertain responses keep the exact persisted body and idempotency key. Only recorded/duplicate results are confirmed; rejected events are removed and counted.
-- No step-up is required for reads; impersonated operator access is denied.
+- No step-up is required for the learner write; impersonated and operator principals are refused.
 
 ## Proposed operator cohort outcomes v1 (backend unavailable)
 
@@ -97,7 +97,15 @@ The allowlist is intentionally unchanged here.
 
 ## Proposed summary extensions
 
-`SessionSummary` may later include optional `attempted: number` and `nextReview: { at: ISODate; reason?: string }`. The shared type is unchanged. Consumers validate fields at runtime and show “Attempted steps: not reported yet” and “Next review: not provided yet” when absent/invalid. Supports are reported only when `hintsUsed` and `scaffoldsUsed` are present; elapsed lesson time is not active learning time.
+`SessionSummary` may later include optional `attempted: number` and `nextReview: { at: ISODate; reason?: string }`. The shared type is unchanged. Consumers validate fields at runtime and show “Attempted steps: not reported yet” and “Next review: not provided yet” when absent/invalid. `hintsUsed` remains independently reportable when scaffold details are absent; elapsed lesson time is not active learning time.
+
+## Claude backend requirements
+
+1. **`engagement-events` write:** enforce uniqueness per `(session, runId, clientEventId)`; derive tenant and learner from the lesson-shell session row; reject events for closed sessions with HTTP 409. If active time is computed, derive it server-side from event pairs with a server-owned idle cap and never trust client durations. Retain only minimized lifecycle facts for the documented period; do not store or accept lesson content, answers, response content, or affect data.
+2. **`cohort-outcomes` read:** define abandonment on the server as started lesson-shell runs that were neither completed nor resumed within the 7-day resumable window. Keep interventions at `not_measured` until reviewed interventions from B10.3–B10.5 exist.
+3. **Optional summary additions:** `SessionSummary.attempted` and `SessionSummary.nextReview` remain optional. Populate `nextReview` only from a real scheduler; do not infer or fabricate a review date.
+4. **BFF allowlist for the integrator:** add `engagement: GET /api/engagement/operator/cohort-outcomes` and `learning: POST /api/learning/lesson-shell/:param/engagement-events` when the proposed routes are enabled.
+5. **Web deployment configuration:** the web-owned district report route requires `INTERNAL_SERVICE_TOKEN` and `ENGAGEMENT_SVC_URL` in the web deployment environment.
 
 ## Source files and focused tests
 
@@ -105,6 +113,6 @@ The allowlist is intentionally unchanged here.
 - Purge paths: `apps/web/src/lib/lesson-shell/clientStoreScope.ts`, `apps/mobile/src/lib/offline.ts`.
 - Operator report/panel: `apps/web/src/app/api/district/analytics/engagement-report/route.ts`, `apps/web/src/lib/api/engagement-report.ts`, `apps/web/src/components/admin/engagement/EngagementOutcomesPanel.tsx`.
 - Parent read: `apps/web/src/components/parent/views/LessonShellSummaryCard.tsx`, `apps/mobile/src/screens/SessionReview.tsx`.
-- Lifecycle unit coverage: `apps/web/src/lib/lesson-shell/redteamD03/engagementLifecycle.test.ts`, `useLessonEngagementLifecycle.test.tsx`, `apps/mobile/src/__tests__/engagementLifecycle.test.ts`.
+- Lifecycle unit coverage: `apps/web/src/lib/lesson-shell/redteamD03/engagementLifecycle.test.ts`, `useLessonEngagementLifecycle.test.tsx`, `apps/mobile/src/__tests__/components/engagement-lifecycle.test.tsx`.
 - Additional focused coverage: operator report route/panel tests, factual parent summary tests, existing server-return-point tests, completion outbox replay and duplicate-completion tests, and the mobile theme refetch test.
 - Remaining service-owned work: implement both proposed endpoints and their backend idempotency, authorization, retention, and audit contracts; publish OpenAPI/BFF allowlist updates under a separate backend change.

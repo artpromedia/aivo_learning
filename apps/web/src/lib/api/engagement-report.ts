@@ -71,17 +71,34 @@ const cohortOutcomesSchema = z.union([
 
 export type EngagementCohortOutcomes = z.infer<typeof cohortOutcomesSchema>;
 
-export async function getDistrictEngagementReport(signal?: AbortSignal): Promise<EngagementReport> {
-  const response = await fetch("/api/district/analytics/engagement-report", {
-    credentials: "same-origin",
-    headers: { accept: "application/json" },
-    signal,
-  });
-  const payload = await response.json().catch(() => null) as { data?: unknown; error?: { code?: string } } | null;
-  if (!response.ok || !payload || !payload.data) {
-    throw new Error(payload?.error?.code ?? "engagement_report_unavailable");
+export async function getDistrictEngagementReport(signal?: AbortSignal): Promise<Result<EngagementReport>> {
+  try {
+    const response = await fetch("/api/district/analytics/engagement-report", {
+      credentials: "same-origin",
+      headers: { accept: "application/json" },
+      signal,
+    });
+    const payload = await response.json().catch(() => null) as { data?: unknown; error?: { code?: string } } | null;
+    if (response.status === 401) {
+      return { status: "error", error: { code: "UNAUTHORIZED", message: "Engagement reporting access is unauthorized" } };
+    }
+    if (response.status === 403) {
+      return { status: "error", error: { code: "FORBIDDEN", message: "Engagement reporting access is forbidden" } };
+    }
+    if (!response.ok || !payload || !("data" in payload)) {
+      return {
+        status: "error",
+        error: { code: payload?.error?.code ?? "SERVICE_UNAVAILABLE", message: "Engagement report unavailable" },
+      };
+    }
+    const parsed = engagementReportSchema.safeParse(payload.data);
+    if (!parsed.success) {
+      return { status: "error", error: { code: "CONTRACT_INVALID", message: "Engagement report response was invalid" } };
+    }
+    return { status: "success", data: parsed.data };
+  } catch {
+    return { status: "error", error: { code: "SERVICE_UNAVAILABLE", message: "Engagement report unavailable" } };
   }
-  return engagementReportSchema.parse(payload.data);
 }
 
 export function getEngagementCohortOutcomes(signal?: AbortSignal): Promise<Result<EngagementCohortOutcomes>> {

@@ -30068,10 +30068,24 @@
     "attemptedCount": "尝试的步骤：{count}",
     "supportsNotReported": "支持：尚未报告",
     "supportsCount": "支持：{count}",
+    "supportsWithScaffoldsNotReported": "支持：{hints} 条提示；其他支持未报告",
+    "scaffoldsNotReported": "其他支持未报告",
+    "scaffoldsNone": "其他支持：无记录",
+    "scaffoldsItems": "其他支持：{items}",
     "nextReviewNotProvided": "下次复习：尚未提供",
     "nextReview": "下次复习：{date}",
     "reportTitle": "参与度报告",
     "enrolledLearners": "已注册学习者：{value}",
-    "outcomesTitle": "中止和干预结果"
+    "outcomesTitle": "中止和干预结果",
+    "reportLoading": "正在加载参与度报告…",
+    "outcomesLoading": "正在加载参与度结果…",
+    "unauthorized": "你无权查看参与度报告",
+    "xpDau": "每日 XP 计数",
+    "xpWau": "每周 XP 计数",
+    "xpMau": "每月 XP 计数",
+    "abandonmentValue": "中止：{abandoned} / {started} · {pct}",
+    "basis": "依据：{basis}",
+    "interventionsReviewed": "已审核干预：{count}",
+    "interventionOutcome": "{type}：已提供 {delivered} 次；7 天内返回 {returned} 次；返回率 {returnPct}"
   }
 }

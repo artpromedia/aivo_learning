@@ -9,6 +9,7 @@ import {
 } from "./engagementLifecycle";
 
 export const IDLE_MS = 90_000;
+export const FLUSH_DEBOUNCE_MS = 3_000;
 
 const browserStore: KeyValueStore = {
   async getItem(key) {
@@ -92,6 +93,10 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
   const generation = React.useRef(0);
   const idlePaused = React.useRef(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flushTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const appBackgrounded = React.useRef(false);
+  const documentHidden = React.useRef(typeof document !== "undefined" && document.visibilityState === "hidden");
+  const flushCallback = React.useRef<() => Promise<void>>(async () => {});
   const [snapshot, setSnapshot] = React.useState<LifecycleStatusSnapshot>({
     status: "idle",
     pendingCount: 0,
@@ -102,7 +107,9 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
     generation.current += 1;
     idlePaused.current = false;
     if (timer.current) clearTimeout(timer.current);
+    if (flushTimer.current) clearTimeout(flushTimer.current);
     timer.current = null;
+    flushTimer.current = null;
     const currentGeneration = generation.current;
     if (!scope || !active) {
       setSnapshot({ status: "idle", pendingCount: 0, droppedCount: 0 });
@@ -115,9 +122,20 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
     });
     return () => {
       if (timer.current) clearTimeout(timer.current);
+      if (flushTimer.current) clearTimeout(flushTimer.current);
       timer.current = null;
+      flushTimer.current = null;
     };
-  }, [active, outbox, scopeKey]);
+  }, [active, online, outbox, scopeKey]);
+
+  const scheduleFlush = React.useCallback(() => {
+    if (!scope || !active || !online) return;
+    if (flushTimer.current) clearTimeout(flushTimer.current);
+    flushTimer.current = setTimeout(() => {
+      flushTimer.current = null;
+      void flushCallback.current();
+    }, FLUSH_DEBOUNCE_MS);
+  }, [active, online, scopeKey]);
 
   const persist = React.useCallback(async (
     type: Parameters<EngagementLifecycleOutbox["enqueue"]>[1]["type"],
@@ -128,15 +146,25 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
     try {
       const result = await outbox.enqueue(scope, { type, ...details });
       if (result && generation.current === currentGeneration && activeScopeKey.current === scopeKey) {
-        setSnapshot(options.online ? result.snapshot : { ...result.snapshot, status: "offline" });
+        setSnapshot((previous) => ({
+          ...result.snapshot,
+          status: !options.online
+            ? "offline"
+            : previous.status === "unavailable"
+              ? "unavailable"
+              : result.snapshot.status,
+        }));
+        if (options.online) scheduleFlush();
       }
     } catch {
       if (generation.current === currentGeneration && activeScopeKey.current === scopeKey) setSnapshot((previous) => ({ ...previous, status: "failed", error: "storage" }));
     }
-  }, [active, options.online, outbox, scope, scopeKey]);
+  }, [active, options.online, outbox, scheduleFlush, scope, scopeKey]);
 
   const flush = React.useCallback(async () => {
     if (!scope || !active) return;
+    if (flushTimer.current) clearTimeout(flushTimer.current);
+    flushTimer.current = null;
     if (!online) {
       const currentGeneration = generation.current;
       try {
@@ -152,18 +180,28 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
       return;
     }
     const currentGeneration = generation.current;
-    setSnapshot((previous) => ({ ...previous, status: "sending" }));
+    setSnapshot((previous) => previous.status === "unavailable"
+      ? previous
+      : { ...previous, status: "sending" });
     const next = await outbox.flush(scope, sendBatch);
     if (generation.current === currentGeneration && activeScopeKey.current === scopeKey) setSnapshot(next);
   }, [active, online, outbox, scope, scopeKey]);
+  flushCallback.current = flush;
+
+  const clearIdle = React.useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+  }, []);
 
   const scheduleIdle = React.useCallback(() => {
-    if (timer.current) clearTimeout(timer.current);
+    clearIdle();
+    if (!scope || !active || appBackgrounded.current || documentHidden.current) return;
     timer.current = setTimeout(() => {
+      timer.current = null;
       idlePaused.current = true;
       void persist("engagement_paused", { reason: "idle" });
     }, IDLE_MS);
-  }, [persist]);
+  }, [active, clearIdle, persist, scope, scopeKey]);
 
   const meaningfulInteraction = React.useCallback((interaction: "answer_submitted" | "support_used" | "stage_input" | "navigation") => {
     if (idlePaused.current) {
@@ -185,12 +223,16 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
 
   const appState = React.useCallback((state: "active" | "background") => {
     if (state === "background") {
+      appBackgrounded.current = true;
+      clearIdle();
       void persist("app_backgrounded").then(() => persist("engagement_paused", { reason: "background" }));
     } else {
+      appBackgrounded.current = false;
       void persist("app_foregrounded").then(() => persist("engagement_resumed", { reason: "background" }));
+      scheduleIdle();
       void flush();
     }
-  }, [flush, persist]);
+  }, [clearIdle, flush, persist, scheduleIdle]);
 
   React.useEffect(() => {
     if (!scope || !active || !online) return;
@@ -199,19 +241,24 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
 
   React.useEffect(() => {
     if (!scope || !active || typeof document === "undefined") return;
-    let hidden = document.visibilityState === "hidden";
+    documentHidden.current = document.visibilityState === "hidden";
     const onVisibility = () => {
       const nextHidden = document.visibilityState === "hidden";
-      if (hidden === nextHidden) return;
-      hidden = nextHidden;
+      if (documentHidden.current === nextHidden) return;
+      documentHidden.current = nextHidden;
       if (nextHidden) {
+        clearIdle();
         void persist("visibility_hidden").then(() => persist("engagement_paused", { reason: "hidden" }));
       } else {
         void persist("visibility_visible").then(() => persist("engagement_resumed", { reason: "hidden" }));
+        scheduleIdle();
         void flush();
       }
     };
-    const onPageHide = () => { void flush(); };
+    const onPageHide = () => {
+      clearIdle();
+      void flush();
+    };
     document.addEventListener("visibilitychange", onVisibility);
     if (typeof window !== "undefined") {
       window.addEventListener("pagehide", onPageHide);
@@ -224,7 +271,7 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
         window.removeEventListener("online", onPageHide);
       }
     };
-  }, [active, flush, persist, scopeKey]);
+  }, [active, clearIdle, flush, persist, scheduleIdle, scopeKey]);
 
   React.useEffect(() => {
     if (!scope || !active || !stepId) return;
@@ -232,10 +279,10 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
   }, [active, persist, scopeKey, stepId]);
 
   React.useEffect(() => {
-    if (active && scope) scheduleIdle();
-    else if (timer.current) clearTimeout(timer.current);
-    return () => { if (timer.current) clearTimeout(timer.current); };
-  }, [active, scheduleIdle, scopeKey]);
+    if (active && scope && !appBackgrounded.current && !documentHidden.current) scheduleIdle();
+    else clearIdle();
+    return clearIdle;
+  }, [active, clearIdle, scheduleIdle, scopeKey]);
 
   return { snapshot, meaningfulInteraction, pause, resume, appState, flush };
 }

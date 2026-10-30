@@ -30068,10 +30068,24 @@
     "attemptedCount": "Étapes tentées : {count}",
     "supportsNotReported": "Aides : non indiquées",
     "supportsCount": "Aides : {count}",
+    "supportsWithScaffoldsNotReported": "Aides : {hints} indices ; autres aides non renseignées",
+    "scaffoldsNotReported": "Autres aides non renseignées",
+    "scaffoldsNone": "Autres aides : aucune enregistrée",
+    "scaffoldsItems": "Autres aides : {items}",
     "nextReviewNotProvided": "Prochaine révision : pas encore indiquée",
     "nextReview": "Prochaine révision : {date}",
     "reportTitle": "Rapport d’engagement",
     "enrolledLearners": "Élèves inscrits : {value}",
-    "outcomesTitle": "Résultats d’abandon et d’intervention"
+    "outcomesTitle": "Résultats d’abandon et d’intervention",
+    "reportLoading": "Chargement du rapport d’engagement…",
+    "outcomesLoading": "Chargement des résultats d’engagement…",
+    "unauthorized": "Vous n’avez pas accès aux rapports d’engagement",
+    "xpDau": "Total quotidien d’XP",
+    "xpWau": "Total hebdomadaire d’XP",
+    "xpMau": "Total mensuel d’XP",
+    "abandonmentValue": "Abandons : {abandoned} / {started} · {pct}",
+    "basis": "Base : {basis}",
+    "interventionsReviewed": "Interventions examinées : {count}",
+    "interventionOutcome": "{type} : distribuées {delivered} ; retours sous 7 jours {returned} ; taux de retour {returnPct}"
   }
 }

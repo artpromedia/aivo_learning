@@ -77,8 +77,12 @@ describe("LessonShellSummaryCard redteam D03 activity facts", () => {
     });
     const facts = host!.querySelector('[data-testid="parent-activity-facts"]');
     expect(facts?.textContent).toContain("What happened");
+    expect(facts?.textContent).toContain("The session was finished.");
     expect(facts?.textContent).toContain("Attempted steps: 4");
+    expect(host!.textContent).toContain("Hints");
+    expect(host!.textContent).toContain("2");
     expect(facts?.textContent).toContain("Supports: 5");
+    expect(facts?.textContent).toContain("Scaffolds: hint × 2 · worked_example × 1");
     expect(facts?.textContent).toContain("Practice with support: 3 items");
     expect(facts?.textContent).toContain("Breaks: 1; breaks don't count against progress.");
     expect(facts?.textContent).toContain("Next review: not provided yet");
@@ -89,9 +93,11 @@ describe("LessonShellSummaryCard redteam D03 activity facts", () => {
   it("uses honest missing states when attempted steps, support details, and next review are absent", () => {
     render({ ...baseSummary, completed: false });
     const facts = host!.querySelector('[data-testid="parent-activity-facts"]');
+    expect(facts?.textContent).toContain("The session was started, not finished.");
     expect(facts?.textContent).toContain("Attempted steps: not reported yet");
     expect(facts?.textContent).toContain("Independent practice wasn't reported.");
-    expect(facts?.textContent).toContain("Supports: not reported");
+    expect(facts?.textContent).toContain("Supports: 2 hints; scaffolds not reported");
+    expect(facts?.textContent).toContain("Scaffolds not reported");
     expect(facts?.textContent).toContain("Next review: not provided yet");
   });
 
@@ -104,6 +110,7 @@ describe("LessonShellSummaryCard redteam D03 activity facts", () => {
     });
     const facts = host!.querySelector('[data-testid="parent-activity-facts"]');
     expect(facts?.textContent).toContain("Attempted steps: not reported yet");
+    expect(facts?.textContent).toContain("Scaffolds: none recorded");
     expect(facts?.textContent).toMatch(/Next review: 11\/3\/2026|Next review: 3\/11\/2026/);
   });
 });

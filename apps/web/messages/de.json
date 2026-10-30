@@ -30068,10 +30068,24 @@
     "attemptedCount": "Bearbeitete Schritte: {count}",
     "supportsNotReported": "Hilfen: nicht angegeben",
     "supportsCount": "Hilfen: {count}",
+    "supportsWithScaffoldsNotReported": "Unterstützungen: {hints} Hinweise; weitere Hilfen nicht angegeben",
+    "scaffoldsNotReported": "Weitere Hilfen nicht angegeben",
+    "scaffoldsNone": "Weitere Hilfen: keine erfasst",
+    "scaffoldsItems": "Weitere Hilfen: {items}",
     "nextReviewNotProvided": "Nächste Wiederholung: noch nicht angegeben",
     "nextReview": "Nächste Wiederholung: {date}",
     "reportTitle": "Engagement-Bericht",
     "enrolledLearners": "Eingeschriebene Lernende: {value}",
-    "outcomesTitle": "Abbruch- und Interventionsergebnisse"
+    "outcomesTitle": "Abbruch- und Interventionsergebnisse",
+    "reportLoading": "Engagement-Bericht wird geladen…",
+    "outcomesLoading": "Engagement-Ergebnisse werden geladen…",
+    "unauthorized": "Du hast keinen Zugriff auf Engagement-Berichte",
+    "xpDau": "Tägliche XP-Zählung",
+    "xpWau": "Wöchentliche XP-Zählung",
+    "xpMau": "Monatliche XP-Zählung",
+    "abandonmentValue": "Abgebrochen: {abandoned} / {started} · {pct}",
+    "basis": "Grundlage: {basis}",
+    "interventionsReviewed": "Überprüfte Interventionen: {count}",
+    "interventionOutcome": "{type}: {delivered} bereitgestellt; {returned} Rückkehr innerhalb von 7 Tagen; Rückkehrrate {returnPct}"
   }
 }

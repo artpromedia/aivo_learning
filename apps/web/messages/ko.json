@@ -30068,10 +30068,24 @@
     "attemptedCount": "시도한 단계: {count}",
     "supportsNotReported": "지원: 보고되지 않았어요",
     "supportsCount": "지원: {count}",
+    "supportsWithScaffoldsNotReported": "지원: 힌트 {hints}개, 추가 지원은 보고되지 않음",
+    "scaffoldsNotReported": "추가 지원: 보고되지 않음",
+    "scaffoldsNone": "추가 지원: 기록 없음",
+    "scaffoldsItems": "추가 지원: {items}",
     "nextReviewNotProvided": "다음 복습: 아직 제공되지 않았어요",
     "nextReview": "다음 복습: {date}",
     "reportTitle": "참여 보고서",
     "enrolledLearners": "등록 학습자: {value}",
-    "outcomesTitle": "이탈 및 개입 결과"
+    "outcomesTitle": "이탈 및 개입 결과",
+    "reportLoading": "참여 보고서를 불러오는 중…",
+    "outcomesLoading": "참여 결과를 불러오는 중…",
+    "unauthorized": "참여 보고서에 접근할 권한이 없습니다",
+    "xpDau": "일일 XP 집계",
+    "xpWau": "주간 XP 집계",
+    "xpMau": "월간 XP 집계",
+    "abandonmentValue": "중단: {abandoned} / {started} · {pct}",
+    "basis": "기준: {basis}",
+    "interventionsReviewed": "검토된 개입: {count}",
+    "interventionOutcome": "{type}: 제공 {delivered}회; 7일 내 복귀 {returned}회; 복귀율 {returnPct}"
   }
 }

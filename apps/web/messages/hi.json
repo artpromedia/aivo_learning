@@ -30068,10 +30068,24 @@
     "attemptedCount": "कोशिश किए गए चरण: {count}",
     "supportsNotReported": "सहायता: रिपोर्ट नहीं की गई",
     "supportsCount": "सहायता: {count}",
+    "supportsWithScaffoldsNotReported": "सहायता: {hints} संकेत; अतिरिक्त सहायताएँ रिपोर्ट नहीं की गईं",
+    "scaffoldsNotReported": "अतिरिक्त सहायताएँ रिपोर्ट नहीं की गईं",
+    "scaffoldsNone": "अतिरिक्त सहायताएँ: कोई दर्ज नहीं",
+    "scaffoldsItems": "अतिरिक्त सहायताएँ: {items}",
     "nextReviewNotProvided": "अगली समीक्षा: अभी उपलब्ध नहीं",
     "nextReview": "अगली समीक्षा: {date}",
     "reportTitle": "भागीदारी रिपोर्ट",
     "enrolledLearners": "नामांकित विद्यार्थी: {value}",
-    "outcomesTitle": "पाठ छोड़ने और हस्तक्षेप के परिणाम"
+    "outcomesTitle": "पाठ छोड़ने और हस्तक्षेप के परिणाम",
+    "reportLoading": "भागीदारी रिपोर्ट लोड हो रही है…",
+    "outcomesLoading": "भागीदारी के परिणाम लोड हो रहे हैं…",
+    "unauthorized": "आपको भागीदारी रिपोर्ट देखने की अनुमति नहीं है",
+    "xpDau": "दैनिक XP गिनती",
+    "xpWau": "साप्ताहिक XP गिनती",
+    "xpMau": "मासिक XP गिनती",
+    "abandonmentValue": "छोड़े गए: {abandoned} / {started} · {pct}",
+    "basis": "आधार: {basis}",
+    "interventionsReviewed": "समीक्षित हस्तक्षेप: {count}",
+    "interventionOutcome": "{type}: दिए गए {delivered}; 7 दिनों में लौटे {returned}; वापसी दर {returnPct}"
   }
 }

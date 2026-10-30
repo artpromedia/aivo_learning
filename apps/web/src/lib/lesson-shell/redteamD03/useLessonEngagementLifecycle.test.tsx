@@ -4,13 +4,14 @@ import { act, renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryStore } from "@/lib/offline/storage";
 import { EngagementLifecycleOutbox } from "./engagementLifecycle";
-import { IDLE_MS, useLessonEngagementLifecycle } from "./useLessonEngagementLifecycle";
+import { FLUSH_DEBOUNCE_MS, IDLE_MS, useLessonEngagementLifecycle } from "./useLessonEngagementLifecycle";
 
 const scope = { accountId: "account-a", tenantId: "tenant-a", learnerId: "learner-a", sessionId: "session-a" };
 
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
 });
 
 describe("useLessonEngagementLifecycle", () => {
@@ -46,6 +47,98 @@ describe("useLessonEngagementLifecycle", () => {
       !("response" in event) && !("answer" in event) && !("emotion" in event),
     )).toBe(true);
     expect(await outbox.snapshot(scope)).toMatchObject({ pendingCount: 3 });
+  });
+
+  it("does not emit an idle pause while the document is hidden and restarts the timer when visible", async () => {
+    vi.useFakeTimers();
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+    const store = createMemoryStore();
+    renderHook(() => useLessonEngagementLifecycle({ ...scope, active: true, online: false, store }));
+
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "hidden" });
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      for (let index = 0; index < 20; index += 1) await Promise.resolve();
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(IDLE_MS + 1); });
+
+    let raw = await store.getItem("aivo.lesson-engagement.outbox.v1.account-a");
+    let events = JSON.parse(raw ?? "{}").runs[0].events.map(({ event }: { event: { type: string; reason?: string } }) => event);
+    expect(events.some((event: { reason?: string }) => event.reason === "idle")).toBe(false);
+
+    Object.defineProperty(document, "visibilityState", { configurable: true, value: "visible" });
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      for (let index = 0; index < 20; index += 1) await Promise.resolve();
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(IDLE_MS); });
+    raw = await store.getItem("aivo.lesson-engagement.outbox.v1.account-a");
+    events = JSON.parse(raw ?? "{}").runs[0].events.map(({ event }: { event: { type: string; reason?: string } }) => event);
+    expect(events.filter((event: { type: string; reason?: string }) =>
+      event.type === "engagement_paused" && event.reason === "idle")).toHaveLength(1);
+  });
+
+  it("keeps unavailable status when new events are queued for the same scope", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async () => ({ status: 404, json: async () => null }) as Response);
+    vi.stubGlobal("fetch", fetchMock);
+    const store = createMemoryStore();
+    const { result, unmount } = renderHook(() => useLessonEngagementLifecycle({
+      ...scope,
+      active: true,
+      online: true,
+      store,
+    }));
+
+    await act(async () => {
+      result.current.meaningfulInteraction("navigation");
+      for (let index = 0; index < 20; index += 1) await Promise.resolve();
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(FLUSH_DEBOUNCE_MS); });
+    expect(result.current.snapshot.status).toBe("unavailable");
+
+    await act(async () => {
+      result.current.meaningfulInteraction("stage_input");
+      for (let index = 0; index < 20; index += 1) await Promise.resolve();
+    });
+    expect(result.current.snapshot).toMatchObject({ status: "unavailable", pendingCount: 2 });
+    unmount();
+  });
+
+  it("coalesces multiple online enqueues into one debounced flush", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
+      const body = JSON.parse(String(init?.body)) as { events: Array<{ clientEventId: string }> };
+      return {
+        status: 200,
+        json: async () => ({
+          contractVersion: "lesson-engagement-events.v1",
+          results: body.events.map((event) => ({ clientEventId: event.clientEventId, status: "recorded" })),
+        }),
+      } as Response;
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const store = createMemoryStore();
+    const { result, unmount } = renderHook(() => useLessonEngagementLifecycle({
+      ...scope,
+      active: true,
+      online: true,
+      store,
+    }));
+
+    await act(async () => {
+      result.current.meaningfulInteraction("navigation");
+      result.current.meaningfulInteraction("stage_input");
+      result.current.meaningfulInteraction("answer_submitted");
+      for (let index = 0; index < 30; index += 1) await Promise.resolve();
+    });
+    await act(async () => { await vi.advanceTimersByTimeAsync(FLUSH_DEBOUNCE_MS); });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const sent = JSON.parse(String(fetchMock.mock.calls[0][1]?.body));
+    expect(sent.events).toHaveLength(3);
+    expect(result.current.snapshot).toMatchObject({ status: "confirmed", pendingCount: 0 });
+    unmount();
   });
 
   it("does not apply a late flush result after the active account and session change", async () => {

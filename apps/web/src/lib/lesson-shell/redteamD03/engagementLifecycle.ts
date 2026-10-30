@@ -111,6 +111,10 @@ function scopeKey(scope: EngagementScope): string {
   return `${scope.accountId}\u0000${scope.tenantId ?? ""}\u0000${scope.learnerId}\u0000${scope.sessionId}`;
 }
 
+function ownerScopeKey(scope: EngagementScope): string {
+  return `${scope.accountId}\u0000${scope.tenantId ?? ""}\u0000${scope.learnerId}`;
+}
+
 function sameScope(a: EngagementScope, b: EngagementScope): boolean {
   return scopeKey(a) === scopeKey(b);
 }
@@ -155,10 +159,6 @@ function transitionKey(type: LifecycleEventType, reason?: EngagementReason): key
   if (type === "visibility_hidden" || type === "visibility_visible") return "visibility";
   if (type === "engagement_paused" || type === "engagement_resumed") return `paused:${reason ?? "idle"}`;
   return null;
-}
-
-function isActiveScope(run: StoredRun, scope: EngagementScope): boolean {
-  return scopedTo(run, scope) && run.scope.sessionId === scope.sessionId;
 }
 
 export class EngagementLifecycleOutbox {
@@ -254,7 +254,11 @@ export class EngagementLifecycleOutbox {
         outbox.droppedCount += 1;
       }
       await this.write(scope.accountId, outbox);
-      const snapshot = this.snapshotFrom(outbox, scope);
+      const rawSnapshot = this.snapshotFrom(outbox, scope);
+      const status = this.statusByScope.get(scopeKey(scope))?.status === "unavailable"
+        ? "unavailable"
+        : rawSnapshot.status;
+      const snapshot = { ...rawSnapshot, status };
       this.statusByScope.set(scopeKey(scope), snapshot);
       return { clientEventId: event.clientEventId, snapshot };
     });
@@ -282,8 +286,9 @@ export class EngagementLifecycleOutbox {
   async flush(scope: EngagementScope, send: EngagementBatchSender): Promise<LifecycleStatusSnapshot> {
     if (!scope.accountId || !scope.learnerId || !scope.sessionId) return { status: "idle", pendingCount: 0, droppedCount: 0 };
     const key = scopeKey(scope);
-    if (this.inFlight.has(key)) return this.snapshot(scope);
-    this.inFlight.add(key);
+    const flightKey = ownerScopeKey(scope);
+    if (this.inFlight.has(flightKey)) return this.snapshot(scope);
+    this.inFlight.add(flightKey);
     try {
       let outcome: LifecycleStatus = "confirmed";
       let contractInvalid = false;
@@ -291,7 +296,7 @@ export class EngagementLifecycleOutbox {
       while (true) {
         const pending = await this.exclusive(async () => {
           const outbox = await this.read(scope.accountId);
-          const run = outbox.runs.find((candidate) => isActiveScope(candidate, scope) && candidate.events.length > 0);
+          const run = outbox.runs.find((candidate) => scopedTo(candidate, scope) && candidate.events.length > 0);
           if (!run) return null;
           if (!run.batch) {
             const events = run.events.slice(0, ENGAGEMENT_BATCH_LIMIT).map(({ event }) => event);
@@ -333,7 +338,8 @@ export class EngagementLifecycleOutbox {
         if (parsed.data.results.some((result) => result.status === "rejected")) outcome = "failed";
         await this.exclusive(async () => {
           const outbox = await this.read(scope.accountId);
-          const run = outbox.runs.find((candidate) => isActiveScope(candidate, scope) && candidate.batch?.id === pending.batch.id);
+          const run = outbox.runs.find((candidate) =>
+            sameScope(candidate.scope, pending.scope) && candidate.batch?.id === pending.batch.id);
           if (!run) return;
           const results = new Map(parsed.data.results.map((result) => [result.clientEventId, result]));
           const batchIds = new Set(expectedIds);
@@ -364,7 +370,7 @@ export class EngagementLifecycleOutbox {
       this.statusByScope.set(key, snapshot);
       return snapshot;
     } finally {
-      this.inFlight.delete(key);
+      this.inFlight.delete(flightKey);
     }
   }
 
