@@ -29974,12 +29974,17 @@
       "excerptUnavailable": "발췌문을 볼 수 없어요."
     },
     "scratchPad": {
-      "notSure": "작업을 제대로 읽었는지 확실하지 않아요. 이렇게 읽었어요: {description}",
+      "notSure": "작업을 제대로 읽었는지 확실하지 않아요. AIVO가 읽은 내용: {description}",
       "unreadable": "아직 읽을 수 없어요. 답이 틀렸다는 뜻은 아니에요.",
       "yes": "네, 맞아요",
       "fix": "고칠게요",
       "tryAgain": "다시 시도",
-      "sendAsIs": "그대로 보내기"
+      "sendAsIs": "그대로 보내기",
+      "submitFailed": "아직 작업을 저장하지 못했어요. 작업은 여기에 남아 있어요. 다시 시도할 수 있어요.",
+      "notChecked": "작업이 저장되었어요. AIVO가 확인하지 않아 정답이나 오답으로 표시되지 않아요.",
+      "notSaved": "이 작업은 이 기기에만 있어요. 저장되거나 확인되지 않았어요.",
+      "sendToTutor": "튜터에게 보내기",
+      "keepWorking": "계속 작업하기"
     }
   }
 }

@@ -29972,12 +29972,17 @@
       "excerptUnavailable": "Excerpt not available"
     },
     "scratchPad": {
-      "notSure": "We're not sure we read your work right. We read: {description}",
+      "notSure": "We're not sure we read your work right. AIVO's reading: {description}",
       "unreadable": "We couldn't read this yet. That isn't a wrong answer.",
       "yes": "Yes, that's it",
       "fix": "Let me fix it",
       "tryAgain": "Try again",
-      "sendAsIs": "Send it as it is"
+      "sendAsIs": "Send it as it is",
+      "submitFailed": "We couldn't save your work yet. It's still here — you can try again.",
+      "notChecked": "Your work is saved. AIVO didn't check it, so it isn't marked right or wrong.",
+      "notSaved": "This work is only on this device. It wasn't saved or checked.",
+      "sendToTutor": "Send it to my tutor",
+      "keepWorking": "Keep working"
     }
   }
 }

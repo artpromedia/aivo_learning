@@ -292,15 +292,14 @@ export function isCorrectResponse(beat: RenderableStageBeat, response: StageSurf
 }
 
 export function responseToTurnSignal(response: StageSurfaceResponse, correct?: boolean): string {
+  if (response.kind === "scratch_pad") {
+    // The turn API has no neutral signal; "unsure" avoids crediting the drawing.
+    return "unsure";
+  }
   if (correct === true) return "correct";
   if (correct === false) return "incorrect";
   if (response.kind === "free_text" && response.value.trim().length === 0) return "unsure";
   if (response.kind === "voice" && response.transcript.trim().length === 0) return "unsure";
-  if (response.kind === "scratch_pad") {
-    // Process engagement (mirrors @aivo/scoring scoreProcess): visible work
-    // advances the turn; an empty pad asks for help instead.
-    return response.strokeCount + response.objectCount > 0 ? "correct" : "unsure";
-  }
   return "retry";
 }
 

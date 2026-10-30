@@ -29974,12 +29974,17 @@
       "excerptUnavailable": "Extrait indisponible."
     },
     "scratchPad": {
-      "notSure": "Nous ne sommes pas sûrs d'avoir bien lu votre travail. Nous avons lu : {description}",
+      "notSure": "Nous ne sommes pas sûrs d'avoir bien lu votre travail. Lecture d'AIVO : {description}",
       "unreadable": "Nous n'avons pas encore pu le lire. Cela ne signifie pas que la réponse est fausse.",
       "yes": "Oui, c'est bien ça",
       "fix": "Je vais corriger",
       "tryAgain": "Réessayer",
-      "sendAsIs": "Envoyer tel quel"
+      "sendAsIs": "Envoyer tel quel",
+      "submitFailed": "Nous n'avons pas encore pu enregistrer votre travail. Il est toujours là — vous pouvez réessayer.",
+      "notChecked": "Votre travail est enregistré. AIVO ne l'a pas vérifié : il n'est donc pas noté juste ou faux.",
+      "notSaved": "Ce travail est uniquement sur cet appareil. Il n'a été ni enregistré ni vérifié.",
+      "sendToTutor": "L'envoyer à mon tuteur",
+      "keepWorking": "Continuer à travailler"
     }
   }
 }

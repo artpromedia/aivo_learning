@@ -29974,12 +29974,17 @@
       "excerptUnavailable": "Fragmento no disponible."
     },
     "scratchPad": {
-      "notSure": "No sabemos si leímos bien tu trabajo. Leímos: {description}",
+      "notSure": "No sabemos si leímos bien tu trabajo. Lectura de AIVO: {description}",
       "unreadable": "Aún no pudimos leerlo. Eso no significa que esté mal.",
       "yes": "Sí, eso es",
       "fix": "Déjame corregirlo",
       "tryAgain": "Intentar otra vez",
-      "sendAsIs": "Enviarlo así"
+      "sendAsIs": "Enviarlo así",
+      "submitFailed": "Aún no pudimos guardar tu trabajo. Sigue aquí; puedes volver a intentarlo.",
+      "notChecked": "Tu trabajo está guardado. AIVO no lo revisó, así que no se marca como correcto ni incorrecto.",
+      "notSaved": "Este trabajo solo está en este dispositivo. No se guardó ni se revisó.",
+      "sendToTutor": "Enviarlo a mi tutor",
+      "keepWorking": "Seguir trabajando"
     }
   }
 }

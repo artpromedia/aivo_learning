@@ -51,7 +51,26 @@ interface OpenSession {
   template: ScratchPadTemplate;
 }
 
+interface ScratchPadSubmitAttempt {
+  snapshot: ScratchPadCanvasSnapshot;
+  stats: { strokeCount: number; objectCount: number; durationMs: number };
+}
+
 type RecognitionConfirmationKind = "needs_confirmation" | "unreadable";
+type SubmissionPrompt =
+  | (ScratchPadSubmitAttempt & {
+      kind: "submit_failed";
+    })
+  | (ScratchPadSubmitAttempt & {
+      kind: "not_checked" | "not_saved";
+      capture: StageSurfaceResponse;
+    })
+  | {
+      kind: RecognitionConfirmationKind;
+      capture: StageSurfaceResponse;
+      snapshot: ScratchPadCanvasSnapshot;
+      description: string;
+    };
 
 const CONFIRMATION_KIND_BY_BAND: Record<
   Exclude<RecognitionConfidenceBand, "recognized">,
@@ -85,14 +104,9 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
   const tUnavailable = useTranslations("learner.lesson.unavailable");
   const td02 = useTranslations("redteamD02.scratchPad");
   const [session, setSession] = React.useState<OpenSession | null>(null);
-  const [status, setStatus] = React.useState<"opening" | "ready" | "local" | "submitted">("opening");
+  const [status, setStatus] = React.useState<"opening" | "ready" | "local" | "submitting" | "submitted">("opening");
   const [retrySnapshot, setRetrySnapshot] = React.useState<ScratchPadCanvasSnapshot | null>(null);
-  const [recognitionConfirmation, setRecognitionConfirmation] = React.useState<{
-    kind: RecognitionConfirmationKind;
-    capture: StageSurfaceResponse;
-    snapshot: ScratchPadCanvasSnapshot;
-    description: string;
-  } | null>(null);
+  const [submissionPrompt, setSubmissionPrompt] = React.useState<SubmissionPrompt | null>(null);
   const confirmationRef = React.useRef<HTMLDivElement>(null);
   const [localNoticeDismissed, setLocalNoticeDismissed] = React.useState(false);
   const openedFor = React.useRef<string | null>(null);
@@ -140,8 +154,8 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
   ]);
 
   React.useEffect(() => {
-    if (recognitionConfirmation) confirmationRef.current?.focus();
-  }, [recognitionConfirmation]);
+    if (submissionPrompt) confirmationRef.current?.focus();
+  }, [submissionPrompt]);
 
   React.useEffect(() => {
     if (openedFor.current === props.beat.id) return;
@@ -166,7 +180,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
 
   const returnToCanvas = React.useCallback(
     async (snapshot: ScratchPadCanvasSnapshot) => {
-      setRecognitionConfirmation(null);
+      setSubmissionPrompt(null);
       setRetrySnapshot(snapshot);
       setSession(null);
       setStatus("opening");
@@ -201,39 +215,62 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
       snapshot: ScratchPadCanvasSnapshot,
       stats: { strokeCount: number; objectCount: number; durationMs: number },
     ) => {
-      let description = describeSnapshot(snapshot);
-      let recognitionBand: string | undefined;
-      let sessionId: string | undefined;
-      if (session) {
-        const result = await api.submitScratchPad(session.sessionId);
-        if (result.status === "success" && result.data) {
-          sessionId = session.sessionId;
-          description = result.data.description ?? description;
-          recognitionBand = result.data.recognition?.confidenceBand;
-        }
-      }
-      setStatus("submitted");
-      const capture: StageSurfaceResponse = {
+      const attempt = { snapshot, stats };
+      const makeCapture = (description: string, recognitionBand?: string): StageSurfaceResponse => ({
         kind: "scratch_pad",
-        sessionId,
+        ...(session ? { sessionId: session.sessionId } : {}),
         strokeCount: stats.strokeCount,
         objectCount: stats.objectCount,
         durationMs: stats.durationMs,
         description,
-        recognitionBand,
+        ...(recognitionBand ? { recognitionBand } : {}),
         inkStrokes: snapshot.strokes,
-      };
-      const confirmationKind = confirmationKindForBand(recognitionBand);
-      if (confirmationKind) {
-        setRecognitionConfirmation({
-          kind: confirmationKind,
-          capture,
-          snapshot,
-          description,
+      });
+
+      setSubmissionPrompt(null);
+      if (!session) {
+        setSubmissionPrompt({
+          kind: "not_saved",
+          ...attempt,
+          capture: makeCapture(describeSnapshot(snapshot)),
         });
         return;
       }
-      props.onCapture(capture);
+
+      setStatus("submitting");
+      try {
+        const result = await api.submitScratchPad(session.sessionId);
+        if (result.status !== "success" || !result.data || !result.data.submitted) {
+          setStatus("ready");
+          setSubmissionPrompt({ kind: "submit_failed", ...attempt });
+          return;
+        }
+
+        const recognitionBand = result.data.recognition?.confidenceBand;
+        const description = result.data.description ?? describeSnapshot(snapshot);
+        const capture = makeCapture(description, recognitionBand);
+        setStatus("submitted");
+
+        if (!recognitionBand) {
+          setSubmissionPrompt({ kind: "not_checked", ...attempt, capture });
+          return;
+        }
+
+        const confirmationKind = confirmationKindForBand(recognitionBand);
+        if (confirmationKind) {
+          setSubmissionPrompt({
+            kind: confirmationKind,
+            capture,
+            snapshot,
+            description,
+          });
+          return;
+        }
+        props.onCapture(capture);
+      } catch {
+        setStatus("ready");
+        setSubmissionPrompt({ kind: "submit_failed", ...attempt });
+      }
     },
     [session, props],
   );
@@ -276,7 +313,97 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
           }}
         />
       )}
-      {recognitionConfirmation ? (
+      {submissionPrompt?.kind === "submit_failed" ? (
+        <div
+          ref={confirmationRef}
+          tabIndex={-1}
+          role="alert"
+          data-testid="d02-scratch-submit-failed"
+          className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        >
+          <p className="text-[13px] font-semibold leading-relaxed text-amber-950">{td02("submitFailed")}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              onClick={() => void handleSubmit(submissionPrompt.snapshot, submissionPrompt.stats)}
+            >
+              {td02("tryAgain")}
+            </button>
+            <button
+              type="button"
+              className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              onClick={() => setSubmissionPrompt(null)}
+            >
+              {td02("keepWorking")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {submissionPrompt?.kind === "not_checked" ? (
+        <div
+          ref={confirmationRef}
+          tabIndex={-1}
+          role="group"
+          data-testid="d02-scratch-not-checked"
+          className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        >
+          <p className="text-[13px] font-semibold leading-relaxed text-amber-950">{td02("notChecked")}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              onClick={() => {
+                const { capture } = submissionPrompt;
+                setSubmissionPrompt(null);
+                props.onCapture(capture);
+              }}
+            >
+              {td02("sendToTutor")}
+            </button>
+            <button
+              type="button"
+              className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              onClick={() => void returnToCanvas(submissionPrompt.snapshot)}
+            >
+              {td02("keepWorking")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {submissionPrompt?.kind === "not_saved" ? (
+        <div
+          ref={confirmationRef}
+          tabIndex={-1}
+          role="group"
+          data-testid="d02-scratch-not-saved"
+          className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        >
+          <p className="text-[13px] font-semibold leading-relaxed text-amber-950">{td02("notSaved")}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              type="button"
+              className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              onClick={() => {
+                const { capture } = submissionPrompt;
+                setSubmissionPrompt(null);
+                setStatus("submitted");
+                props.onCapture(capture);
+              }}
+            >
+              {td02("sendToTutor")}
+            </button>
+            <button
+              type="button"
+              className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+              onClick={() => setSubmissionPrompt(null)}
+            >
+              {td02("keepWorking")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+      {submissionPrompt && (submissionPrompt.kind === "needs_confirmation" || submissionPrompt.kind === "unreadable") ? (
         <div
           ref={confirmationRef}
           tabIndex={-1}
@@ -285,19 +412,19 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
           className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
         >
           <p className="text-[13px] font-semibold leading-relaxed text-amber-950">
-            {recognitionConfirmation.kind === "needs_confirmation"
-              ? td02("notSure", { description: recognitionConfirmation.description })
+            {submissionPrompt.kind === "needs_confirmation"
+              ? td02("notSure", { description: submissionPrompt.description })
               : td02("unreadable")}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {recognitionConfirmation.kind === "needs_confirmation" ? (
+            {submissionPrompt.kind === "needs_confirmation" ? (
               <>
                 <button
                   type="button"
                   className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
                   onClick={() => {
-                    const { capture } = recognitionConfirmation;
-                    setRecognitionConfirmation(null);
+                    const { capture } = submissionPrompt;
+                    setSubmissionPrompt(null);
                     props.onCapture(capture);
                   }}
                 >
@@ -306,7 +433,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
                 <button
                   type="button"
                   className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
-                  onClick={() => void returnToCanvas(recognitionConfirmation.snapshot)}
+                  onClick={() => void returnToCanvas(submissionPrompt.snapshot)}
                 >
                   {td02("fix")}
                 </button>
@@ -316,7 +443,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
                 <button
                   type="button"
                   className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
-                  onClick={() => void returnToCanvas(recognitionConfirmation.snapshot)}
+                  onClick={() => void returnToCanvas(submissionPrompt.snapshot)}
                 >
                   {td02("tryAgain")}
                 </button>
@@ -324,8 +451,8 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
                   type="button"
                   className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
                   onClick={() => {
-                    const { capture } = recognitionConfirmation;
-                    setRecognitionConfirmation(null);
+                    const { capture } = submissionPrompt;
+                    setSubmissionPrompt(null);
                     props.onCapture(capture);
                   }}
                 >
@@ -347,7 +474,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
           pageId={session?.pageId ?? "local-page"}
           template={session?.template ?? template}
           adaptation={(session?.adaptation ?? {}) as never}
-          disabled={props.disabled || status === "submitted"}
+          disabled={props.disabled || status === "submitting" || status === "submitted"}
           initialSnapshot={retrySnapshot ?? undefined}
           onAutosave={handleAutosave}
           onSubmit={(snapshot, stats) => void handleSubmit(snapshot, stats)}

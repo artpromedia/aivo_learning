@@ -233,6 +233,12 @@ export function DomainTaskPanel(props: DomainTaskCtx) {
   if (!props.step.domainTask) return null;
   const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
   const Renderer = Surface ?? GenericDomainTask;
+  const taskIdentity = JSON.stringify([
+    props.step.id,
+    props.step.domainTask.schema,
+    props.step.domainTask.itemRef ?? null,
+    props.task?.planVersion ?? null,
+  ]);
   if (
     props.step.domainTask.schema === TS_SCHEMAS.wordProblem ||
     props.step.domainTask.schema === TS_SCHEMAS.sentence ||
@@ -240,7 +246,7 @@ export function DomainTaskPanel(props: DomainTaskCtx) {
   ) {
     return <Renderer {...props} />;
   }
-  return <DomainSubmitPanel {...props} Renderer={Renderer} />;
+  return <DomainSubmitPanel key={taskIdentity} {...props} Renderer={Renderer} />;
 }
 
 function DomainSubmitPanel({
@@ -248,7 +254,13 @@ function DomainSubmitPanel({
   ...props
 }: DomainTaskCtx & { Renderer: React.ComponentType<DomainTaskCtx> }) {
   const t = useTranslations("redteamD02");
-  const submission = useDomainSubmit(props.onRespond);
+  const identity = JSON.stringify([
+    props.step.id,
+    props.step.domainTask!.schema,
+    props.step.domainTask!.itemRef ?? null,
+    props.task?.planVersion ?? null,
+  ]);
+  const submission = useDomainSubmit(props.onRespond, identity);
   const schema = props.step.domainTask!.schema;
   return (
     <div data-testid="domain-submit-surface">

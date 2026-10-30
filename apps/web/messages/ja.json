@@ -29974,12 +29974,17 @@
       "excerptUnavailable": "抜粋はありません。"
     },
     "scratchPad": {
-      "notSure": "作品を正しく読み取れたか分かりません。読み取った内容：{description}",
+      "notSure": "作品を正しく読み取れたか分かりません。AIVOの読み取り結果：{description}",
       "unreadable": "まだ読み取れませんでした。間違った答えという意味ではありません。",
       "yes": "はい、これです",
       "fix": "直します",
       "tryAgain": "もう一度試す",
-      "sendAsIs": "このまま送る"
+      "sendAsIs": "このまま送る",
+      "submitFailed": "まだ作品を保存できませんでした。ここに残っています。もう一度試せます。",
+      "notChecked": "作品は保存されました。AIVOは確認していないため、正解・不正解の判定はありません。",
+      "notSaved": "この作品はこの端末にだけあります。保存も確認もされていません。",
+      "sendToTutor": "先生に送る",
+      "keepWorking": "続けて作業する"
     }
   }
 }
