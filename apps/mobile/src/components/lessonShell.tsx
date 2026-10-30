@@ -792,16 +792,22 @@ function SpeakCard(props: StepActivityProps) {
   const [text, setText] = React.useState("");
   const large = Boolean(renderProfile?.largeText);
   const typedFlagged = React.useRef(false);
+  const modelSpeechStartedRef = React.useRef(false);
   const hearLine = step.micSeed ?? step.readAloud ?? promptFor(step, renderProfile);
+  const stopModelSpeech = React.useCallback(() => {
+    if (!modelSpeechStartedRef.current) return;
+    modelSpeechStartedRef.current = false;
+    stopSpeaking();
+  }, []);
   React.useEffect(() => {
     const subscription = AppState.addEventListener("change", (state) => {
-      if (state !== "active") stopSpeaking();
+      if (state !== "active") stopModelSpeech();
     });
     return () => {
       subscription?.remove?.();
-      stopSpeaking();
+      stopModelSpeech();
     };
-  }, [learnerId, sessionId, step.id, tutor.slug]);
+  }, [learnerId, sessionId, step.id, stopModelSpeech, tutor.slug]);
   const prompt = cardPrompt(props);
   const submitTyped = () => {
     const v = text.trim();
@@ -812,6 +818,7 @@ function SpeakCard(props: StepActivityProps) {
   const hearIt = () => {
     if (awaitingNext) return;
     const target = speechTargetOf(step, speechTargetLanguage);
+    modelSpeechStartedRef.current = true;
     speak(hearLine, target ? { lang: target.lang } : undefined);
   };
   const attest = () => { if (!awaitingNext) void onAnswer({ saidAloud: true }, "tap"); };

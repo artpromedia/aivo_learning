@@ -88,6 +88,7 @@ describe("native target-language model speech", () => {
       return { remove } as ReturnType<typeof AppState.addEventListener>;
     });
     const view = renderSpeakStep({ sessionId: "session-1", learnerId: "learner-1" });
+    fireEvent.press(screen.getAllByRole("button", { name: /Hear it first/ })[1]);
     view.rerender(<StepActivity
       {...view.props}
       step={{ ...SPEAK_STEP, id: "speak-2" } as Step}
@@ -96,11 +97,28 @@ describe("native target-language model speech", () => {
       tutor={{ ...TUTOR, slug: "nova" }}
     />);
     expect(stopSpeaking).toHaveBeenCalledTimes(1);
+    fireEvent.press(screen.getAllByRole("button", { name: /Hear it first/ })[1]);
     onAppStateChange?.("background");
     expect(stopSpeaking).toHaveBeenCalledTimes(2);
+    fireEvent.press(screen.getAllByRole("button", { name: /Hear it first/ })[1]);
     view.unmount();
     expect(stopSpeaking).toHaveBeenCalledTimes(3);
     expect(remove).toHaveBeenCalledTimes(2);
+    listenerSpy.mockRestore();
+  });
+
+  it("does not stop AAC speech on background or step change without model playback", () => {
+    let onAppStateChange: ((state: string) => void) | undefined;
+    const listenerSpy = jest.spyOn(AppState, "addEventListener").mockImplementation((_, listener) => {
+      onAppStateChange = listener as (state: string) => void;
+      return { remove: jest.fn() } as ReturnType<typeof AppState.addEventListener>;
+    });
+    const view = renderSpeakStep({ sessionId: "session-1", learnerId: "learner-1" });
+    speak("I need a break");
+    onAppStateChange?.("background");
+    expect(stopSpeaking).not.toHaveBeenCalled();
+    view.rerender(<StepActivity {...view.props} step={{ ...SPEAK_STEP, id: "speak-2" } as Step} />);
+    expect(stopSpeaking).not.toHaveBeenCalled();
     listenerSpy.mockRestore();
   });
 

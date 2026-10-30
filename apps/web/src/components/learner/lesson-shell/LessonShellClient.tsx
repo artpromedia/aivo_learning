@@ -198,6 +198,12 @@ export function LessonShellClient({
   const router = useRouter();
   const speech = useSpeech();
   const cancelSpeech = speech.cancel;
+  const modelSpeechStartedRef = React.useRef(false);
+  const stopModelSpeech = React.useCallback(() => {
+    if (!modelSpeechStartedRef.current) return;
+    modelSpeechStartedRef.current = false;
+    cancelSpeech();
+  }, [cancelSpeech]);
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
   // consent), the agent applier refuses capture-type surfaces without it.
   // FX04: "being prepared" variant of no_lesson_for_grade, from BX03 readiness.
@@ -211,8 +217,8 @@ export function LessonShellClient({
   }, [tutorSlug, learnerId]);
   const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic });
   React.useEffect(
-    () => () => cancelSpeech(),
-    [cancelSpeech, learnerId, tutorSlug, view.sessionId, view.step?.id],
+    () => () => stopModelSpeech(),
+    [stopModelSpeech, learnerId, tutorSlug, view.sessionId, view.step?.id],
   );
 
   // AAC input (WS5): the learner's canonical accessibility prefs
@@ -1079,6 +1085,7 @@ export function LessonShellClient({
             soundCount={sound.count}
             soundNote={sound.note}
             onHearModel={step.micSeed ? () => {
+              modelSpeechStartedRef.current = true;
               const target = speechTargetOf(step, view.targetLanguage);
               view.readAloud(step.micSeed!, target ? { lang: target.lang } : undefined);
             } : undefined}
