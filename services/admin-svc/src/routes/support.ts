@@ -11,10 +11,17 @@
  *   PATCH  /api/admin-svc/support/tickets/:id                          — status/priority/assignee/resolution
  *   POST   /api/admin-svc/support/tickets/:id/comments                 — add a comment
  *
- * Visible to platform admins and the support role. A SUPPORT agent bound to a
- * tenant only sees/creates that tenant's cases; PLATFORM_ADMIN is cross-tenant.
- * Every mutation is hash-chained into admin_audit_log and mirrored as a
- * timeline event so the console renders a unified history.
+ * Authorization is the CANONICAL capability policy (@aivo/security
+ * platform-capabilities via lib/auth requireCapability) — never a literal
+ * role list: reads require `support.read`, every mutation requires
+ * `support.manage`. That grants exactly the roles whose baseline carries the
+ * permissions (PLATFORM_ADMIN, SUPPORT, CUSTOMER_CARE today), honors an
+ * explicit permission bag — including an EMPTY bag, which is a revocation,
+ * not an absence — and refuses impersonation tokens outright. An agent bound
+ * to a tenant (tenantId claim) only sees/creates that tenant's cases;
+ * PLATFORM_ADMIN is cross-tenant. Every mutation is hash-chained into
+ * admin_audit_log and mirrored as a timeline event so the console renders a
+ * unified history.
  *
  * Canonical enums (DB ↔ API ↔ UI agree):
  *   status   ∈ open | in_progress | escalated | resolved | closed
@@ -28,7 +35,7 @@ import {
   adminAuditLog,
   appendAudit,
 } from "@aivo/db";
-import { verifyJWT } from "@aivo/security";
+import { requireCapability } from "../lib/auth.js";
 import { encodeCursor, decodeCursor } from "./audit.js";
 
 const STATUSES = new Set(["open", "in_progress", "escalated", "resolved", "closed"]);
@@ -46,27 +53,6 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const PRIORITIES = new Set(["low", "normal", "high", "urgent"]);
 /** Terminal states carry a resolution note. */
 const RESOLVED_STATES = new Set(["resolved", "closed"]);
-const SUPPORT_ROLES = new Set(["PLATFORM_ADMIN", "SUPPORT"]);
-
-async function requireSupportAgent(req: any, reply: any): Promise<boolean> {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    reply.status(401).send({ error: "Missing authorization header" });
-    return false;
-  }
-  try {
-    const payload = await verifyJWT<any>(auth.slice(7));
-    if (!SUPPORT_ROLES.has(payload.role as string)) {
-      reply.status(403).send({ error: "Support or platform admin access required" });
-      return false;
-    }
-    req.user = payload;
-    return true;
-  } catch {
-    reply.status(401).send({ error: "Invalid token" });
-    return false;
-  }
-}
 
 /**
  * Tenant visibility: PLATFORM_ADMIN is cross-tenant; a SUPPORT agent that is
@@ -161,8 +147,8 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/support/tickets",
     { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requireSupportAgent(req, reply))) return;
-      const actor = (req as any).user;
+      const actor = await requireCapability(req, reply, "support.read");
+      if (!actor) return;
       const scope = tenantScope(actor);
       const conds: any[] = [];
       // Explicit ?status= wins; the grid's ?tab= is the same filter by label.
@@ -279,8 +265,8 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/support/tickets",
     { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requireSupportAgent(req, reply))) return;
-      const actor = (req as any).user;
+      const actor = await requireCapability(req, reply, "support.manage");
+      if (!actor) return;
       const body = req.body ?? {};
       const subject = String(body.subject ?? "").trim();
       if (!subject) return reply.code(400).send({ error: "subject is required" });
@@ -322,8 +308,8 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/support/tickets/:id",
     { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requireSupportAgent(req, reply))) return;
-      const actor = (req as any).user;
+      const actor = await requireCapability(req, reply, "support.read");
+      if (!actor) return;
       const [row] = await db
         .select()
         .from(supportTickets)
@@ -350,8 +336,8 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/support/tickets/:id",
     { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requireSupportAgent(req, reply))) return;
-      const actor = (req as any).user;
+      const actor = await requireCapability(req, reply, "support.manage");
+      if (!actor) return;
       const { id } = req.params;
       const body = req.body ?? {};
 
@@ -425,8 +411,8 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
     "/api/admin-svc/support/tickets/:id/comments",
     { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
-      if (!(await requireSupportAgent(req, reply))) return;
-      const actor = (req as any).user;
+      const actor = await requireCapability(req, reply, "support.manage");
+      if (!actor) return;
       const { id } = req.params;
       const text = String(req.body?.body ?? "").trim();
       if (!text) return reply.code(400).send({ error: "comment body is required" });
