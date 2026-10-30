@@ -76,6 +76,19 @@ const source = (lessonSessionId = "run-A", agentSessionId = "agent-A", negotiate
   publishTeachingPlanSource({ lessonSessionId, sessionRoute: "/api/tutor/agent/session", agentSessionId, negotiatedLevel });
 
 describe("TeachingPlanChip", () => {
+  it("shows only confirmed step usage and hints from available offers", async () => {
+    readPlan.mockResolvedValue(plan()); getInterests.mockResolvedValue(interests("active")); source();
+    const representations = { status: "applied", applied: { kind: "plain_example" }, offers: { offers: [{ kind: "nature_example", available: true }] } } as unknown as import("@/lib/lesson-shell/representations").RepresentationState;
+    await mount(<TeachingPlanChip sessionId="run-A" representations={representations} />); await flush(); await click("teaching-plan-chip");
+    expect(q("teaching-plan-step-representation")?.textContent).toContain("redteamD01.representation.stepUses");
+    expect(q("teaching-plan-step-hint")).not.toBeNull();
+    await act(async () => root!.render(<React.StrictMode><TeachingPlanChip sessionId="run-A" representations={{ ...representations, applied: { ...representations.applied!, kind: "simplify_words" } }} /></React.StrictMode>));
+    expect(q("teaching-plan-step-representation")?.textContent).toContain("redteamD01.representation.simplifyWords");
+    await act(async () => root!.render(<TeachingPlanChip sessionId="run-A" representations={{ ...representations, status: "unavailable" }} />));
+    expect(q("teaching-plan-step-hint")).toBeNull();
+    await act(async () => root!.render(<TeachingPlanChip sessionId="run-A" representations={{ status: "idle", offers: null }} />));
+    expect(q("teaching-plan-step-representation")).toBeNull(); expect(q("teaching-plan-step-hint")).toBeNull();
+  });
   it("renders nothing without a published agent session, and nothing when the server has no plan", async () => {
     await mount(<TeachingPlanChip sessionId="run-A" />);
     expect(q("teaching-plan")).toBeNull();

@@ -1,5 +1,12 @@
 import { SHELL_OUTBOX_KEY } from "@/lib/api/lesson-shell";
 import { PENDING_ATTEMPT_STORAGE_KEY } from "./pendingAttemptStore";
+import {
+  ENGAGEMENT_OUTBOX_KEY,
+  markEngagementAccountActive,
+  purgeEngagementOutbox,
+} from "./redteamD03/engagementLifecycle";
+import type { KeyValueStore } from "@/lib/offline/storage";
+import { browserStore } from "./redteamD03/useLessonEngagementLifecycle";
 
 const ACTIVE_ACCOUNT_KEY = "aivo.lesson-shell.active-account.v1";
 
@@ -27,17 +34,50 @@ function removeStoreKeys(storage: StorageLike, baseKey: string, accountId?: stri
   for (const key of keys) storage.removeItem(key);
 }
 
-export function purgeLessonShellClientStores(
+function engagementStoreFor(storage: StorageLike): KeyValueStore {
+  if (storage === browserStorage()) return browserStore;
+  return {
+    async getItem(key) { return storage.getItem(key); },
+    async setItem(key, value) { storage.setItem(key, value); },
+    async removeItem(key) { storage.removeItem(key); },
+  };
+}
+
+function engagementAccounts(storage: StorageLike, accountId?: string): string[] {
+  if (accountId) return [accountId];
+  const prefix = `${ENGAGEMENT_OUTBOX_KEY}.`;
+  const accounts = new Set<string>();
+  const activeAccount = storage.getItem(ACTIVE_ACCOUNT_KEY);
+  if (activeAccount) accounts.add(activeAccount);
+  for (let index = 0; index < storage.length; index += 1) {
+    const key = storage.key(index);
+    if (!key?.startsWith(prefix)) continue;
+    try { accounts.add(decodeURIComponent(key.slice(prefix.length))); } catch { /* ignore malformed keys */ }
+  }
+  return [...accounts];
+}
+
+async function purgeEngagementStores(storage: StorageLike, accountId?: string): Promise<void> {
+  const store = engagementStoreFor(storage);
+  const owners = engagementAccounts(storage, accountId);
+  // Synchronous removal survives an immediate sign-out navigation; the locked purge then removes any in-flight rewrite.
+  removeStoreKeys(storage, ENGAGEMENT_OUTBOX_KEY, accountId);
+  await Promise.all(owners.map((owner) => purgeEngagementOutbox(store, owner)));
+}
+
+export async function purgeLessonShellClientStores(
   accountId?: string,
   storage: StorageLike | null = browserStorage(),
-): void {
+): Promise<void> {
   if (!storage) return;
   try {
     removeStoreKeys(storage, SHELL_OUTBOX_KEY, accountId);
     removeStoreKeys(storage, PENDING_ATTEMPT_STORAGE_KEY, accountId);
+    const engagementPurge = purgeEngagementStores(storage, accountId);
     if (!accountId || storage.getItem(ACTIVE_ACCOUNT_KEY) === accountId) {
       storage.removeItem(ACTIVE_ACCOUNT_KEY);
     }
+    await engagementPurge;
   } catch {
     // Blocked storage must not prevent sign-out or lesson recovery.
   }
@@ -49,14 +89,17 @@ export function activateLessonShellAccount(
 ): void {
   if (!accountId || !storage) return;
   try {
+    const engagementStore = engagementStoreFor(storage);
     const previousAccount = storage.getItem(ACTIVE_ACCOUNT_KEY);
     if (previousAccount && previousAccount !== accountId) {
-      purgeLessonShellClientStores(previousAccount, storage);
+      void purgeLessonShellClientStores(previousAccount, storage);
     } else if (!previousAccount) {
       removeStoreKeys(storage, SHELL_OUTBOX_KEY);
       removeStoreKeys(storage, PENDING_ATTEMPT_STORAGE_KEY);
+      void purgeEngagementStores(storage).catch(() => undefined);
     }
     storage.setItem(ACTIVE_ACCOUNT_KEY, accountId);
+    markEngagementAccountActive(engagementStore, accountId);
   } catch {
     // Storage is only a recovery aid; an unavailable store stays inert.
   }

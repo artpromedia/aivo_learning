@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { DEFAULT_PAGE_SIZE, type SavedView } from "@aivo/admin-contracts/grid";
 import { Badge, Button, Card } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
-import { cursorFetcher } from "@/lib/platform-api/grid";
 import {
   deactivateOperator,
   inviteOperator,
@@ -23,7 +24,38 @@ import {
   type CreateStaffResponse,
   type OperatorEmailLookup,
 } from "@/lib/platform-api/operator-access";
+import {
+  DirectoryError,
+  INVITATION_CONTRACT,
+  LIFECYCLE_CONTRACT,
+  classifyLifecycleResult,
+  clearPendingOperation,
+  expectationFor,
+  grantUsable,
+  loadPendingOperation,
+  newIdempotencyKey,
+  operatorDirectoryFetcher,
+  readOperationReceipt,
+  savePendingOperation,
+  sendPendingOperation,
+  type AccessRow,
+  type ActionGrant,
+  type DenialCode,
+  type DirectoryMode,
+  type LifecycleAction,
+  type OperationReceipt,
+  type PendingOperation,
+} from "@/lib/platform-api/operator-lifecycle";
 import { useCreateIntent } from "@/lib/use-create-intent";
+import {
+  InvitationBadge,
+  InvitationDialog,
+  LifecycleDialog,
+  PendingOperationPanel,
+  ReceiptPanel,
+  type DialogMessage,
+  type PendingStatus,
+} from "./OperatorLifecyclePanels";
 import type { OperatorRow, Result } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
 import { platformRoleFromWire, ROLES } from "@/lib/rbac/roles";
@@ -388,10 +420,51 @@ function InviteDialog({
   );
 }
 
+type DirectoryIssue = "QUERY_UNSUPPORTED" | "MALFORMED" | "ACTOR_MISMATCH" | null;
+
+type LifecycleDialogState =
+  | {
+      kind: "lifecycle";
+      row: AccessRow;
+      action: LifecycleAction;
+      grant: ActionGrant;
+      busy: boolean;
+      message: DialogMessage;
+      /** Set after a refused/expired step-up: "Verify again" re-sends THIS exact request. */
+      retryOp: PendingOperation | null;
+    }
+  | {
+      kind: "invite";
+      grant: ActionGrant;
+      busy: boolean;
+      message: DialogMessage;
+      retryOp: PendingOperation | null;
+    };
+
+const ACTION_ORDER: readonly LifecycleAction[] = [
+  "role_change",
+  "suspend",
+  "reactivate",
+  "reset_credential",
+  "revoke_sessions",
+  "invite_resend",
+  "invite_revoke",
+];
+const DANGER_ACTIONS: ReadonlySet<LifecycleAction> = new Set(["suspend", "revoke_sessions", "invite_revoke"]);
+
+function sessionStore(): Storage | null {
+  try {
+    return typeof window === "undefined" ? null : window.sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
 export function AccessClient({
   canManage,
   canProvision,
   selfId,
+  actorScope,
   assignableRoles,
   operator,
   matrix,
@@ -400,11 +473,16 @@ export function AccessClient({
   canManage: boolean;
   canProvision: boolean;
   selfId: string;
+  /** Operator + role + permission fingerprint; scopes every pending record. */
+  actorScope?: string;
   assignableRoles: AssignableRoles;
   operator: Operator;
   matrix: MatrixRow[];
   roleCols: { key: string; label: string; color: string }[];
 }) {
+  const t = useTranslations("operatorLifecycle");
+  const lifecycleActionLabel = (lifecycleAction: LifecycleAction) => t(`actions.${lifecycleAction}`);
+  const scope = actorScope ?? selfId;
   const [inviting, setInviting] = useState(false);
   const [restoreInvite, setRestoreInvite] = useState<InviteRecord | null>(null);
   const [authority, setAuthority] = useState<Authority>("ok");
@@ -418,20 +496,43 @@ export function AccessClient({
   } | null>(null);
   const [actionResult, setActionResult] = useState<{ delivery: CredentialDelivery } | null>(null);
   const [announcement, setAnnouncement] = useState("");
+  const [mode, setMode] = useState<DirectoryMode | null>(null);
+  const [directoryIssue, setDirectoryIssue] = useState<DirectoryIssue>(null);
+  const [dialog, setDialog] = useState<LifecycleDialogState | null>(null);
+  const [pending, setPending] = useState<PendingOperation | null>(null);
+  const [pendingStatus, setPendingStatus] = useState<PendingStatus>(null);
+  const [pendingBusy, setPendingBusy] = useState(false);
+  const [receipt, setReceipt] = useState<{ receipt: OperationReceipt; label: string } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const lastMutation = useRef<Result<unknown> | null>(null);
   const lastMutationDelivery = useRef<CredentialDelivery | null>(null);
   const lastCreate = useRef<Result<unknown> | null>(null);
   const lastCreateResponse = useRef<CreateStaffResponse | null>(null);
+  // The actor a response belongs to; late responses for an older actor (or after unmount) are dropped.
+  const actorKey = `${selfId}|${scope}`;
+  const currentActor = useRef(actorKey);
   const { run, node } = useStepUp(operator);
   const effectiveProvision = canManage && canProvision && authority === "ok";
 
   useEffect(() => {
+    currentActor.current = actorKey;
     setAuthority("ok");
     setActionState(null);
     setActionResult(null);
     setInviting(false);
     setAnnouncement("");
-  }, [selfId]);
+    setDialog(null);
+    setReceipt(null);
+    setNotice(null);
+    setMode(null);
+    setDirectoryIssue(null);
+    setPendingStatus(null);
+    const store = sessionStore();
+    setPending(store ? loadPendingOperation(store, scope) : null);
+    return () => {
+      currentActor.current = "";
+    };
+  }, [actorKey, scope]);
 
   useEffect(() => {
     try {
@@ -454,9 +555,20 @@ export function AccessClient({
     }
   }, [selfId]);
 
+  const provisionableRoles = useMemo(
+    () => (assignableRoles.state === "available" ? assignableRoles.provisionable.map((role) => role.role as string) : []),
+    [assignableRoles],
+  );
+  const v1 = mode?.kind === "v1" ? mode : null;
+  const createGrant = v1 && grantUsable(v1.createGrant) ? v1.createGrant : null;
+  const inviteRoleOptions = createGrant ? createGrant.roles.filter((role) => provisionableRoles.includes(role)) : [];
+
   useCreateIntent("operator", () => {
-    if (effectiveProvision && assignableRoles.state === "available" && assignableRoles.provisionable.length > 0) {
+    if (!effectiveProvision || pending) return;
+    if (mode?.kind === "legacy" && assignableRoles.state === "available" && assignableRoles.provisionable.length > 0) {
       setInviting(true);
+    } else if (createGrant && inviteRoleOptions.length > 0) {
+      setDialog({ kind: "invite", grant: createGrant, busy: false, message: null, retryOp: null });
     }
   });
 
@@ -465,22 +577,206 @@ export function AccessClient({
     if (next !== "ok") {
       setInviting(false);
       setActionState(null);
+      setDialog(null);
     }
   };
 
   const fetcher = useMemo(() => {
-    const fetchPage = cursorFetcher("identity/api/admin/staff", adaptOperator);
+    const isCurrent = () => currentActor.current === actorKey;
+    const fetchPage = operatorDirectoryFetcher({
+      actorId: selfId,
+      isCurrent,
+      onMode: (next) => {
+        setMode(next);
+        setDirectoryIssue(null);
+      },
+    });
     return async (...args: Parameters<typeof fetchPage>) => {
       try {
         return await fetchPage(...args);
       } catch (error) {
-        const message = error instanceof Error ? error.message : "";
-        if (message === "HTTP_403") changeAuthority("denied");
-        if (message === "HTTP_401") changeAuthority("signed_out");
+        if (isCurrent() && error instanceof DirectoryError) {
+          if (error.code === "HTTP_403") changeAuthority("denied");
+          else if (error.code === "HTTP_401") changeAuthority("signed_out");
+          else if (error.code !== "UNAVAILABLE") setDirectoryIssue(error.code);
+        }
         throw error;
       }
     };
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- rebuilt per actor; changeAuthority only sets state
+  }, [actorKey]);
+
+  const roleText = useCallback((role: string) => roleLabel(role), []);
+  const describeRole = useCallback(
+    (role: string) => (assignableRoles.state === "available"
+      ? assignableRoles.provisionable.find((candidate) => candidate.role === role)?.description ?? null
+      : null),
+    [assignableRoles],
+  );
+
+  const denialText = (code: DenialCode | "forbidden") => t(`denied.${code === "insufficient_permission" ? "forbidden" : code}`);
+
+  const finishWithReceipt = (op: PendingOperation, found: OperationReceipt) => {
+    const store = sessionStore();
+    if (store) clearPendingOperation(store);
+    setPending(null);
+    setPendingStatus(null);
+    setDialog(null);
+    setReceipt({ receipt: found, label: op.label });
+    setAnnouncement(op.label);
+    setReload((current) => current + 1);
+  };
+
+  /**
+   * Send a journaled request (first attempt or byte-identical retry). The
+   * journal is written BEFORE the request so a crash mid-flight still leaves
+   * the key to recover by.
+   */
+  const execute = async (op: PendingOperation) => {
+    const myActor = currentActor.current;
+    const store = sessionStore();
+    if (store) savePendingOperation(store, op);
+    let raw: Result<unknown> | null = null;
+    setDialog((state) => (state ? { ...state, busy: true, message: null } : state));
+    setPendingBusy(true);
+    const outcome = await run("role.change", op.label, async (token) => {
+      const result = await sendPendingOperation(op, token);
+      raw = result;
+      return result;
+    });
+    if (currentActor.current !== myActor) return;
+    setPendingBusy(false);
+    const settleDefinitive = () => {
+      if (store) clearPendingOperation(store);
+      setPending(null);
+      setPendingStatus(null);
+    };
+    if (outcome.status === "step_up_cancelled") {
+      settleDefinitive();
+      setDialog((state) => (state ? { ...state, busy: false, message: { tone: "notice", text: t("outcome.stepUpCancelled") }, retryOp: null } : state));
+      return;
+    }
+    const classified = raw ? classifyLifecycleResult(raw, expectationFor(op)) : { kind: "unknown" as const };
+    switch (classified.kind) {
+      case "receipt":
+        finishWithReceipt(op, classified.receipt);
+        return;
+      case "unknown":
+        setDialog(null);
+        setPending(op);
+        setPendingStatus(null);
+        return;
+      case "step_up_expired":
+        settleDefinitive();
+        setDialog((state) => (state ? { ...state, busy: false, message: { tone: "notice", text: t("outcome.stepUpExpired") }, retryOp: op } : state));
+        if (!dialog) setNotice(t("outcome.stepUpExpired"));
+        return;
+      case "version_conflict":
+        settleDefinitive();
+        setDialog(null);
+        setNotice(t("outcome.versionConflict"));
+        setReload((current) => current + 1);
+        return;
+      case "session_expired":
+        settleDefinitive();
+        changeAuthority("signed_out");
+        return;
+      case "denied":
+        settleDefinitive();
+        if (classified.code === "forbidden") {
+          changeAuthority("denied");
+          return;
+        }
+        setDialog((state) => (state ? { ...state, busy: false, message: { tone: "error", text: denialText(classified.code) }, retryOp: null } : state));
+        setReload((current) => current + 1);
+        return;
+      case "key_conflict":
+        settleDefinitive();
+        setDialog(null);
+        setNotice(t("outcome.keyConflict", { key: op.idempotencyKey }));
+        return;
+      case "unavailable":
+        settleDefinitive();
+        setDialog((state) => (state ? { ...state, busy: false, message: { tone: "error", text: t("outcome.unavailable") }, retryOp: null } : state));
+        if (!dialog) setNotice(t("outcome.unavailable"));
+        return;
+      case "rejected":
+        settleDefinitive();
+        setDialog((state) => (state ? { ...state, busy: false, message: { tone: "error", text: t("outcome.rejected", { message: classified.message }) }, retryOp: null } : state));
+        if (!dialog) setNotice(t("outcome.rejected", { message: classified.message }));
+        return;
+    }
+  };
+
+  const checkPending = async () => {
+    if (!pending) return;
+    const myActor = currentActor.current;
+    setPendingBusy(true);
+    const lookup = await readOperationReceipt(expectationFor(pending));
+    if (currentActor.current !== myActor) return;
+    setPendingBusy(false);
+    if (lookup.kind === "found") finishWithReceipt(pending, lookup.receipt);
+    else if (lookup.kind === "not_found") setPendingStatus("not_found");
+    else if (lookup.kind === "unavailable") setPendingStatus("receipt_unavailable");
+    else if (lookup.kind === "denied") changeAuthority("denied");
+    else if (lookup.kind === "session_expired") changeAuthority("signed_out");
+    else setPendingStatus("still_unknown");
+  };
+
+  const confirmLifecycle = (input: { reason: string; role?: string }) => {
+    if (!dialog || dialog.kind !== "lifecycle" || !dialog.row.lifecycle) return;
+    const { row, action, grant } = dialog;
+    if (!grantUsable(grant)) {
+      setDialog(null);
+      setNotice(t("outcome.grantExpired"));
+      setReload((current) => current + 1);
+      return;
+    }
+    const lifecycle = row.lifecycle!;
+    const op: PendingOperation = {
+      v: 1,
+      actorScope: scope,
+      actorId: selfId,
+      idempotencyKey: newIdempotencyKey(),
+      createdAt: new Date().toISOString(),
+      label: t("label.lifecycle", { action: lifecycleActionLabel(action), email: row.email }),
+      request: {
+        kind: "lifecycle",
+        targetId: row.id,
+        body: {
+          contractVersion: LIFECYCLE_CONTRACT,
+          action,
+          expectedVersion: lifecycle.version,
+          reason: input.reason,
+          ...(action === "role_change" && input.role ? { role: input.role } : {}),
+        },
+      },
+    };
+    void execute(op);
+  };
+
+  const confirmInvite = (input: { name: string; email: string; role: string }) => {
+    if (!dialog || dialog.kind !== "invite") return;
+    if (!grantUsable(dialog.grant)) {
+      setDialog(null);
+      setNotice(t("outcome.grantExpired"));
+      setReload((current) => current + 1);
+      return;
+    }
+    const op: PendingOperation = {
+      v: 1,
+      actorScope: scope,
+      actorId: selfId,
+      idempotencyKey: newIdempotencyKey(),
+      createdAt: new Date().toISOString(),
+      label: t("label.invite", { email: input.email, role: roleLabel(input.role) }),
+      request: {
+        kind: "invitation",
+        body: { contractVersion: INVITATION_CONTRACT, email: input.email, name: input.name, role: input.role },
+      },
+    };
+    void execute(op);
+  };
 
   const mutationForAction = (row: OperatorRow, action: OperatorAction, reason: string, token?: string) => {
     if (action === "suspend") return deactivateOperator(row.id, reason, token);
@@ -589,42 +885,78 @@ export function AccessClient({
     return { state: "rejected", message: raw.status === "error" ? raw.error : "The account request was rejected." };
   };
 
-  const columns: GridColumn<OperatorRow>[] = [
+  const roleChangeOptions = (row: AccessRow, grant: ActionGrant) =>
+    grant.roles.filter((role) => role !== row.role && provisionableRoles.includes(role));
+
+  const columns: GridColumn<AccessRow>[] = [
     {
       key: "name",
       label: "Name",
-      sortable: true,
+      sortable: v1 !== null,
       cardRole: "title",
-      cell: (row) => (
-        <div>
-          <span className="font-bold text-ink">{row.name}</span>
-          {row.id === selfId ? (
-            <p className="text-[11px] text-slate-500">You can&apos;t change your own access here.</p>
-          ) : !row.manageable ? (
-            <p className="text-[11px] text-slate-500">Privileged seat — managed outside staff provisioning.</p>
-          ) : null}
-        </div>
-      ),
+      cell: (row) => {
+        const firstDenial = row.lifecycle?.denials[0]?.denial ?? null;
+        return (
+          <div>
+            <span className="font-bold text-ink">{row.name}</span>
+            {row.id === selfId ? (
+              <p className="text-[11px] text-slate-500">You can&apos;t change your own access here.</p>
+            ) : row.lifecycle ? (
+              firstDenial ? <p className="text-[11px] text-slate-500">{denialText(firstDenial)}</p>
+                : row.lifecycle.privilegedSeat ? <p className="text-[11px] text-slate-500">{t("row.privilegedSeat")}</p> : null
+            ) : !row.manageable ? (
+              <p className="text-[11px] text-slate-500">Privileged seat — managed outside staff provisioning.</p>
+            ) : null}
+          </div>
+        );
+      },
     },
-    { key: "email", label: "Email", sortable: true, cell: (row) => <code className="text-[12px]">{row.email}</code> },
-    { key: "role", label: "Role", sortable: true, cardRole: "badge", cell: (row) => <Badge tone="info">{roleLabel(row.role)}</Badge> },
+    { key: "email", label: "Email", sortable: v1 !== null, cell: (row) => <code className="break-all text-[12px]">{row.email}</code> },
+    { key: "role", label: "Role", sortable: v1 !== null, cardRole: "badge", cell: (row) => <Badge tone="info">{roleLabel(row.role)}</Badge> },
     {
       key: "status",
       label: "Status",
-      sortable: true,
+      sortable: v1 !== null,
       cardRole: "badge",
       cell: (row) => (
-        <div className="flex flex-wrap gap-1.5">
-          <Badge tone={row.status === "active" ? "ok" : "danger"}>{row.status === "active" ? "Active" : "Suspended"}</Badge>
-          {row.credentialPending ? <Badge tone="warn">Temporary credential not yet changed</Badge> : null}
-        </div>
+        row.lifecycle ? (
+          <div className="flex flex-wrap gap-1.5">
+            <Badge tone={row.lifecycle.accountState === "active" ? "ok" : row.lifecycle.accountState === "suspended" ? "danger" : "warn"}>
+              {t(`states.${row.lifecycle.accountState}`)}
+            </Badge>
+            {row.lifecycle.invitation ? <InvitationBadge invitation={row.lifecycle.invitation} /> : null}
+          </div>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            <Badge tone={row.status === "active" ? "ok" : "danger"}>{row.status === "active" ? "Active" : "Suspended"}</Badge>
+            {row.credentialPending ? <Badge tone="warn">Temporary credential not yet changed</Badge> : null}
+          </div>
+        )
       ),
     },
-    { key: "lastActive", label: "Last active", sortable: true, cell: (row) => <span className="text-slate-400">{row.lastActive}</span> },
+    { key: "lastActive", label: "Last active", sortable: v1 !== null, cell: (row) => <span className="text-slate-400">{row.lastActive}</span> },
   ];
 
-  const rowActions = (row: OperatorRow): GridRowAction<OperatorRow>[] => {
-    if (!effectiveProvision || !row.manageable || row.id === selfId) return [];
+  const rowActions = (row: AccessRow): GridRowAction<AccessRow>[] => {
+    if (!effectiveProvision || row.id === selfId || pending) return [];
+    if (row.lifecycle) {
+      const lifecycle = row.lifecycle;
+      return ACTION_ORDER.flatMap((action) => {
+        const grant = lifecycle.grants.find((candidate) => candidate.action === action);
+        if (!grantUsable(grant)) return [];
+        if (action === "role_change" && (lifecycle.privilegedSeat || roleChangeOptions(row, grant).length === 0)) return [];
+        return [{
+          label: lifecycleActionLabel(action),
+          danger: DANGER_ACTIONS.has(action),
+          onSelect: () => {
+            setReceipt(null);
+            setNotice(null);
+            setDialog({ kind: "lifecycle", row, action, grant, busy: false, message: null, retryOp: null });
+          },
+        }];
+      });
+    }
+    if (mode?.kind !== "legacy" || !row.manageable) return [];
     return [
       ...(row.status === "active"
         ? [{ label: "Suspend", danger: true, onSelect: () => {
@@ -642,15 +974,32 @@ export function AccessClient({
     ];
   };
 
+  const tabs = v1 ? [
+    { key: "active", label: t("states.active") },
+    { key: "suspended", label: t("states.suspended") },
+    { key: "invited", label: t("states.invited") },
+  ] : undefined;
+  const savedViews: SavedView[] | undefined = v1?.filterRoles.length
+    ? v1.filterRoles.map((role) => ({
+        id: `role-${role}`,
+        label: roleLabel(role),
+        query: { pageSize: DEFAULT_PAGE_SIZE, sort: null, filters: [{ field: "role", op: "eq", value: role }], search: "", tab: "" },
+      }))
+    : undefined;
+
   const unavailableReasonId = "assignable-roles-unavailable";
-  const canCreate = effectiveProvision
+  const canCreateLegacy = mode?.kind === "legacy"
+    && effectiveProvision
     && assignableRoles.state === "available"
     && assignableRoles.provisionable.length > 0;
+  const canCreateV1 = effectiveProvision && inviteRoleOptions.length > 0;
   const unavailableReason = assignableRoles.state === "unavailable"
     ? assignableRoles.reason === "denied"
       ? "The identity service refused the assignable-role list for your account."
       : "Onboarding is paused: the identity service's assignable-role list could not be loaded."
-    : "No roles are provisionable for your account.";
+    : v1
+      ? v1.createDenial ? denialText(v1.createDenial) : t("create.unavailable")
+      : "No roles are provisionable for your account.";
 
   return (
     <div className="flex flex-col gap-6">
@@ -663,9 +1012,32 @@ export function AccessClient({
           Your session ended. <Link href="/login" className="underline">Sign in again.</Link>
         </p>
       ) : null}
+      {pending && authority === "ok" ? (
+        <PendingOperationPanel
+          label={pending.label}
+          status={pendingStatus}
+          busy={pendingBusy}
+          onCheck={() => void checkPending()}
+          onRetry={() => void execute(pending)}
+        />
+      ) : null}
+      {directoryIssue === "QUERY_UNSUPPORTED" ? (
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-900">
+          <p>{t("directory.queryUnsupported")}</p>
+          <Link href="/platform/access" className="mt-1 inline-block font-semibold underline">{t("directory.showAll")}</Link>
+        </div>
+      ) : directoryIssue ? (
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-semibold text-red-700">
+          {directoryIssue === "ACTOR_MISMATCH" ? t("directory.actorMismatch") : t("directory.malformed")}
+        </p>
+      ) : null}
       <p className="rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-[13px] text-slate-600">
-        Lists every platform operator account the identity service returns. Server search, filters and paging aren&apos;t supported yet.
+        {v1
+          ? t("directory.v1Note")
+          : <>Lists every platform operator account the identity service returns. Server search, filters and paging aren&apos;t supported yet.</>}
       </p>
+      {notice ? <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-semibold text-amber-900">{notice}</p> : null}
+      {receipt ? <ReceiptPanel receipt={receipt.receipt} label={receipt.label} onDismiss={() => setReceipt(null)} /> : null}
 
       <AdminDataGrid
         heading="Operators"
@@ -675,20 +1047,35 @@ export function AccessClient({
         rowActions={rowActions}
         canManage={effectiveProvision}
         reloadKey={reload}
+        tabs={tabs}
+        savedViews={savedViews}
         emptyTitle="No operators yet"
         emptyBody="Operators appear here once they are created in the identity service."
       />
 
-      {effectiveProvision ? (
+      {effectiveProvision && mode ? (
         <div>
-          {!canCreate ? (
+          {pending ? (
+            <p className="text-[12px] text-slate-600">{t("pending.blocking")}</p>
+          ) : canCreateLegacy ? (
+            <Button onClick={() => setInviting(true)}>Create operator account</Button>
+          ) : canCreateV1 && createGrant ? (
+            <Button onClick={() => {
+              setReceipt(null);
+              setNotice(null);
+              setDialog({ kind: "invite", grant: createGrant, busy: false, message: null, retryOp: null });
+            }}
+            >
+              {t("create.open")}
+            </Button>
+          ) : (
             <>
               <span aria-describedby={unavailableReasonId}><Badge tone="warn">Operator creation unavailable</Badge></span>
               <p id={unavailableReasonId} className="mt-2 text-[12px] text-slate-500">
                 {unavailableReason}
               </p>
             </>
-          ) : <Button onClick={() => setInviting(true)}>Create operator account</Button>}
+          )}
         </div>
       ) : null}
 
@@ -721,15 +1108,17 @@ export function AccessClient({
         </div>
       </Card>
 
-      <Card>
-        <h2 className="font-heading text-[15.5px] font-semibold text-ink">Not available yet</h2>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-slate-600">
-          <li>Change role</li>
-          <li>Revoke operator sessions</li>
-          <li>Invitation revoke/expiry (platform staff still use emailed temporary credentials)</li>
-        </ul>
-        <p className="mt-2 text-[12px] text-slate-500">The identity service has no endpoint for these yet.</p>
-      </Card>
+      {!v1 ? (
+        <Card>
+          <h2 className="font-heading text-[15.5px] font-semibold text-ink">Not available yet</h2>
+          <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-slate-600">
+            <li>Change role</li>
+            <li>Revoke operator sessions</li>
+            <li>Invitation revoke/expiry (platform staff still use emailed temporary credentials)</li>
+          </ul>
+          <p className="mt-2 text-[12px] text-slate-500">The identity service has no endpoint for these yet.</p>
+        </Card>
+      ) : null}
 
       <p aria-live="polite" className="sr-only">{announcement}</p>
       {actionResult ? (
@@ -753,6 +1142,35 @@ export function AccessClient({
           error={actionState.error}
           onCancel={() => setActionState(null)}
           onConfirm={confirmAction}
+        />
+      ) : null}
+      {dialog?.kind === "lifecycle" && authority === "ok" ? (
+        <LifecycleDialog
+          key={`${dialog.row.id}:${dialog.action}`}
+          action={dialog.action}
+          name={dialog.row.name}
+          email={dialog.row.email}
+          roleOptions={roleChangeOptions(dialog.row, dialog.grant)}
+          roleLabel={roleText}
+          busy={dialog.busy}
+          message={dialog.message}
+          canVerifyAgain={dialog.retryOp !== null}
+          onVerifyAgain={() => { if (dialog.retryOp) void execute(dialog.retryOp); }}
+          onCancel={() => setDialog(null)}
+          onConfirm={confirmLifecycle}
+        />
+      ) : null}
+      {dialog?.kind === "invite" && authority === "ok" ? (
+        <InvitationDialog
+          roleOptions={inviteRoleOptions}
+          roleLabel={roleText}
+          describeRole={describeRole}
+          busy={dialog.busy}
+          message={dialog.message}
+          canVerifyAgain={dialog.retryOp !== null}
+          onVerifyAgain={() => { if (dialog.retryOp) void execute(dialog.retryOp); }}
+          onCancel={() => setDialog(null)}
+          onConfirm={confirmInvite}
         />
       ) : null}
       {inviting && effectiveProvision ? (

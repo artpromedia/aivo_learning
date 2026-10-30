@@ -273,7 +273,7 @@ test("the sheet opens on the CURRENT method and switching is one tap, always all
   expect(screen.getByTestId("method-item-aac", Q).props.accessibilityState).toMatchObject({ selected: true });
   expect(screen.getByTestId("method-current-aac", Q)).toBeTruthy();
   expect(screen.getByTestId("method-item-tap", Q).props.accessibilityState).toMatchObject({ selected: false });
-  // Choosing another method applies immediately.
+  // Choosing another method dispatches a request.
   fireEvent.press(screen.getByTestId("method-item-switch", Q));
   expect(handlers.onChoose).toHaveBeenCalledWith("switch");
 });
@@ -299,7 +299,7 @@ test("moving away from an adult-configured method still works NOW and routes the
   expect(handlers.onAdultChange).toHaveBeenCalledTimes(1);
 });
 
-test("response-method switches land on the learner-analytics plane as from → to; re-choosing reports nothing", () => {
+test("response-method selection does not report a change before acknowledgement", () => {
   configureLearnerAnalytics({ surface: "mobile", store: null, autoFlushMs: 0 });
   try {
     renderMethodSheet({ current: "tap" });
@@ -307,8 +307,7 @@ test("response-method switches land on the learner-analytics plane as from → t
     // Re-choosing the method already in force is not a change.
     fireEvent.press(screen.getByTestId("method-item-tap", Q));
     const changed = learnerAnalyticsQueueSnapshot().filter((e) => e.name === "response_method_changed");
-    expect(changed).toHaveLength(1);
-    expect(changed[0]?.props).toMatchObject({ from: "tap", to: "partner" });
+    expect(changed).toHaveLength(0);
   } finally {
     _resetLearnerAnalytics();
   }

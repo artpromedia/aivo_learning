@@ -25,14 +25,14 @@ beforeEach(() => {
   });
 });
 
-afterEach(() => {
-  purgeLessonShellClientStores();
+afterEach(async () => {
+  await purgeLessonShellClientStores();
   if (originalWindow === undefined) delete (globalThis as { window?: Window }).window;
   else Object.defineProperty(globalThis, "window", { configurable: true, value: originalWindow });
 });
 
 describe("lesson-shell event outbox account scope", () => {
-  it("stores each account's queued events separately and purges the selected account", () => {
+  it("stores each account's queued events separately and purges the selected account", async () => {
     queueLessonShellEvent("session-a", { eventType: "break_started", clientEventId: "event-a" }, "learner-a");
     queueLessonShellEvent("session-b", { eventType: "break_started", clientEventId: "event-b" }, "learner-b");
 
@@ -41,7 +41,7 @@ describe("lesson-shell event outbox account scope", () => {
     expect(window.localStorage.getItem(`${SHELL_OUTBOX_KEY}.learner-a`)).not.toBeNull();
     expect(window.localStorage.getItem(`${SHELL_OUTBOX_KEY}.learner-b`)).not.toBeNull();
 
-    purgeLessonShellClientStores("learner-a");
+    await purgeLessonShellClientStores("learner-a");
 
     expect(pendingLessonShellEventCount("learner-a")).toBe(0);
     expect(pendingLessonShellEventCount("learner-b")).toBe(1);

@@ -19,6 +19,7 @@
  * the `aivo.authProvider` key). Learners never touch Clerk — pinLogin is byte-identical.
  */
 import * as SecureStore from "expo-secure-store";
+import { clearAvailabilityCache } from "@/lib/api/effective-availability";
 import { apiUrl, setAuthHeaderProvider, type AuthHeaders } from "@/lib/api/wire/base";
 import type { Role } from "@mobile/shared";
 import { availableRolesFromToken, decodeJwtPayload } from "@mobile/jwt";
@@ -864,6 +865,7 @@ export async function acceptInviteWithPassword(token: string, password: string):
  *  leaving Clerk signed in after an AIVO sign-out would silently re-establish
  *  the session on the next exchange. */
 export async function signOut(): Promise<void> {
+  clearAvailabilityCache();
   accessToken = null;
   refreshToken = null;
   activeRole = null;

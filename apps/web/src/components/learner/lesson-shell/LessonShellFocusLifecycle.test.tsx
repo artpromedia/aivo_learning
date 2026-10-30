@@ -298,7 +298,8 @@ function makeView(overrides: Record<string, unknown> = {}): Record<string, unkno
 
 let currentView: Record<string, unknown>;
 vi.mock("@/lib/lesson-shell/useLessonSession", () => ({
-  useLessonSession: () => currentView,
+  // Engagement lifecycle (D03) is covered by its own suites; idle here.
+  useLessonSession: () => ({ engagement: { snapshot: { status: "idle", pendingCount: 0, droppedCount: 0 }, appState: () => {} }, ...currentView }),
 }));
 
 /* ---------------------------------------------------------------- */

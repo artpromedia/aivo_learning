@@ -3,7 +3,7 @@
  * ResponseMethodSwitcher (board 2c). Locks:
  *  1. every step ships ALL eight ways to answer, in the board's order, and
  *     none of them is ever hidden, disabled or gated;
- *  2. choosing one is instant and unconditional: one press, one onChoose, no
+ *  2. choosing one dispatches immediately: one press, one onChoose, no
  *     confirmation step and no waiting on the network;
  *  3. a method an adult set up is never silently removed. The switch still
  *     happens for this session, and making it permanent routes to the adult
@@ -22,7 +22,7 @@ import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { RESPONSE_METHODS, type ResponseMethod } from "@aivo/lesson-shell";
-import { ResponseMethodSwitcher, type ResponseMethodSwitcherProps } from "./ResponseMethodSwitcher";
+import { compatibleRepresentationMethods, ResponseMethodSwitcher, type ResponseMethodSwitcherProps } from "./ResponseMethodSwitcher";
 
 vi.mock("next-intl", async () => {
   const nodeFs = await import("node:fs");
@@ -76,6 +76,20 @@ const press = (method: ResponseMethod) =>
   act(() => host.querySelector<HTMLButtonElement>(`[data-method="${method}"]`)!.click());
 
 describe("ResponseMethodSwitcher", () => {
+  it("uses compatible offers only while offers are usable", () => {
+    const offers = { responseMethods: [{ method: "tap", compatible: true }, { method: "voice", compatible: false }] } as import("@/lib/api/lesson-representations").RepresentationOffers;
+    expect(compatibleRepresentationMethods({ status: "idle", offers })).toEqual(["tap"]);
+    expect(compatibleRepresentationMethods({ status: "unavailable", offers })).toBeUndefined();
+    expect(compatibleRepresentationMethods({ status: "unauthorized", offers })).toBeUndefined();
+    expect(compatibleRepresentationMethods({ status: "idle", offers: null })).toBeUndefined();
+  });
+  it("filters to server-compatible methods when supplied, including an empty list", () => {
+    render({ compatibleMethods: ["voice", "tap"] });
+    expect(methodIds()).toEqual(["tap", "voice"]);
+    act(() => root!.unmount()); host.remove();
+    render({ compatibleMethods: [] });
+    expect(methodIds()).toEqual([]);
+  });
   it("lists all eight response methods, in the board's order, none disabled", () => {
     render({});
     expect(methodIds()).toEqual(["tap", "voice", "type", "move", "aac", "switch", "partner", "look"]);
@@ -92,7 +106,7 @@ describe("ResponseMethodSwitcher", () => {
     }
   });
 
-  it("choosing a method is one press: instant, unconditional, no confirmation", () => {
+  it("choosing a method dispatches with one press", () => {
     const props = render({ current: "tap" });
     press("switch");
     expect(props.onChoose).toHaveBeenCalledTimes(1);
@@ -134,7 +148,7 @@ describe("ResponseMethodSwitcher", () => {
 
     render({ current: "tap", notSaved: true });
     const status = host.querySelector('[role="status"]')!;
-    expect(status.textContent).toContain("It did not save for next time.");
+    expect(status.textContent).toContain("That choice wasn't confirmed.");
   });
 
   it("is a named modal dialog with focus inside, and Escape closes it", () => {

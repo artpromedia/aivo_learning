@@ -86,7 +86,7 @@ describe("CompleteOverlay redteam D03 activity record", () => {
   it("shows useful activity facts when the completion has no confirmed rewards", () => {
     render(summary);
     expect(host!.querySelector('[data-testid="complete-active-time-note"]')?.textContent).toBe(
-      "Minutes show active lesson time; breaks are not included.",
+      "Minutes show elapsed lesson time; breaks may be included.",
     );
     expect(host!.textContent).toContain("Breaks taken: 2");
     expect(host!.querySelector('[data-testid="complete-rewards-pending"]')?.textContent).toBe(

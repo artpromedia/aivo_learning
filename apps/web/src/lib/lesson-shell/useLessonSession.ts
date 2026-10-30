@@ -14,11 +14,14 @@
 import * as React from "react";
 import type { LessonSupportsWire, SupportDeliveryReport, SupportReconcileResponse } from "@aivo/lesson-shell";
 import type { Result } from "@/lib/contracts/types";
+import { trackLearnerEvent } from "@/lib/learner-analytics";
 
 type SupportKey = SupportDeliveryReport["supportKey"];
 type SupportUnavailableCause = NonNullable<SupportDeliveryReport["cause"]>;
 import { reconcileLessonSupports, reportSupportDelivery } from "@/lib/api/profile-visibility";
 import { detectClientCapabilities } from "./clientCapabilities";
+import { replaceCurrentStep, useRepresentations, type RepresentationScope, type RepresentationState } from "./representations";
+import type { RepresentationKind } from "@/lib/api/lesson-representations";
 import {
   type LessonGoal,
   AGENT_ACTION_STATUS_KEYS,
@@ -116,6 +119,9 @@ import {
 } from "@/lib/lesson-shell/completionSync";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
 import { pauseForReturn, sendBreakTransition, type BreakSync } from "./redteamD03/engagementRecord";
+import { useLessonEngagementLifecycle } from "./redteamD03/useLessonEngagementLifecycle";
+import type { LessonEngagementLifecycle } from "./redteamD03/useLessonEngagementLifecycle";
+import type { KeyValueStore } from "@/lib/offline/storage";
 
 type SaveForReturn = Awaited<ReturnType<typeof pauseForReturn>>;
 
@@ -233,6 +239,7 @@ export function reconcileNotice(res: Result<SupportReconcileResponse>): Supports
 }
 
 export interface LessonSessionView {
+  representations: RepresentationState;
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
   stateContext: Record<string, string | number | null> | null;
@@ -313,6 +320,8 @@ export interface LessonSessionView {
   summary: SessionSummary | null;
   /** BX04 rewards echoed by the complete response; null when the echo failed. */
   rewards: LessonRewards | null;
+  /** D03: durable lifecycle sync state, separate from lesson completion. */
+  engagement: LessonEngagementLifecycle;
   /** breakReminders flag: nudge after this many steps without a break. */
   breakNudge: boolean;
   /**
@@ -406,8 +415,7 @@ export interface LessonSessionView {
    */
   responseMethod: ResponseMethod | null;
   /**
-   * False only when the last method choice is live in this lesson but did NOT
-   * persist for next time. Never a claim that something saved when it did not.
+   * False when the last method choice was not acknowledged by the server.
    */
   responseMethodSaved: boolean;
   /**
@@ -465,6 +473,9 @@ export function clientTimingForStep(
 }
 
 export interface LessonSessionActions {
+  requestRepresentation: (kind: RepresentationKind) => Promise<void>;
+  retryRepresentation: () => Promise<void>;
+  dismissRepresentation: () => void;
   start: (opts?: { resumeSessionId?: string; startFresh?: boolean }) => void;
   answer: (
     response: Record<string, unknown>,
@@ -477,11 +488,7 @@ export interface LessonSessionActions {
     opts?: { hintsUsed?: number; domainResponse?: { schema: string; value: unknown }; taskBinding?: TaskBinding },
   ) => Promise<AnswerResponse | AnswerNotSent | null>;
   /**
-   * Choose how to answer this session. Adding or switching is ALWAYS allowed
-   * and applies immediately; the server write only decides whether the choice
-   * survives a resume, and a failed write flips `responseMethodSaved` instead
-   * of pretending. The SERVER logs response_method_changed, so this never
-   * double-logs the shell event.
+   * Request a response method; it becomes current only after acknowledgement.
    */
   setResponseMethod: (method: ResponseMethod) => Promise<void>;
   next: () => void;
@@ -1206,6 +1213,12 @@ export function useLessonSession(options: {
     pending?: () => Promise<string | null>;
     setAside?: (sessionId: string) => Promise<void>;
   };
+  /** D03 native adapter; browser uses its own localStorage implementation. */
+  engagementLifecycleStore?: KeyValueStore;
+  engagementLifecycleMaxEvents?: number;
+  engagementLifecycleIsAccountActive?: (accountId: string) => boolean;
+  engagementAccountId?: string;
+  engagementTenantId?: string;
 }): LessonSessionView & LessonSessionActions {
   const {
     learnerId,
@@ -1226,6 +1239,11 @@ export function useLessonSession(options: {
     pendingAttemptStore,
     connectivity,
     completionIntentStore,
+    engagementLifecycleStore,
+    engagementLifecycleMaxEvents,
+    engagementLifecycleIsAccountActive,
+    engagementAccountId,
+    engagementTenantId,
   } = options;
   const defaultPendingAttemptStore = React.useMemo(
     () => createLocalStoragePendingAttemptStore(undefined, learnerId),
@@ -1351,6 +1369,9 @@ export function useLessonSession(options: {
   const [errorCode, setErrorCode] = React.useState<LessonSessionErrorCode | null>(null);
   const [responseMethod, setResponseMethodState] = React.useState<ResponseMethod | null>(null);
   const [responseMethodSaved, setResponseMethodSaved] = React.useState(true);
+  const responseMethodRequest = React.useRef(0);
+  const responseMethodSession = React.useRef(sessionId);
+  responseMethodSession.current = sessionId;
   const [languageState, setLanguageState] = React.useState<LessonLanguageState | null>(null);
   const [explainer, setExplainer] = React.useState<LessonExplainerDescriptor | null>(null);
   // Prompt 2: the server-decided support plan for THIS session (null = the
@@ -1690,6 +1711,37 @@ export function useLessonSession(options: {
   );
 
   const step = lesson?.steps[stepIndex] ?? null;
+  const engagement = useLessonEngagementLifecycle({
+    accountId: engagementAccountId ?? learnerId,
+    tenantId: engagementTenantId,
+    learnerId,
+    sessionId,
+    stepId: step?.id,
+    planVersion,
+    contentVersion,
+    active: status === "inStep",
+    online,
+    store: engagementLifecycleStore,
+    maxEvents: engagementLifecycleMaxEvents,
+    isAccountActive: engagementLifecycleIsAccountActive,
+  });
+  const applyRepresentation = React.useCallback((replacement: Step, version: number, scope: RepresentationScope) => {
+    const current = lessonRef.current;
+    const currentStep = current?.steps[scope.stepIndex];
+    if (!current || stepIndexRef.current !== scope.stepIndex || currentStep?.id !== scope.step.id || (currentStep.objectiveRole ?? null) !== (scope.step.objectiveRole ?? null)) return false;
+    const updated = replaceCurrentStep(current, scope.stepIndex, replacement);
+    lessonRef.current = updated;
+    setLesson(updated);
+    setPlanVersion(version);
+    return true;
+  }, []);
+  const representationActions = useRepresentations(
+    sessionId && step && planVersion !== null
+      ? { learnerId, sessionId, step, stepIndex, planVersion, contentVersion }
+      : null,
+    applyRepresentation,
+    eid,
+  );
   const supportStepIdRef = React.useRef<string | null>(step?.id ?? null);
   supportStepIdRef.current = step?.id ?? null;
   React.useEffect(() => {
@@ -1759,6 +1811,7 @@ export function useLessonSession(options: {
     setAgentSurface(null);
     setResponseMethodState(null);
     setResponseMethodSaved(true);
+    responseMethodRequest.current += 1;
     setLanguageState(null);
     // A re-prepare invalidates the previous open's profile state and the
     // previous serve's curriculum grounding; unknown until the server says.
@@ -1835,6 +1888,12 @@ export function useLessonSession(options: {
       setContentVersion(typeof data.contentVersion === "string" ? data.contentVersion : null);
       setContentStatus(data.contentStatus ?? null);
       setPlanVersion(typeof data.planVersion === "number" ? data.planVersion : null);
+      if (!data.contentVersion && data.sessionId && typeof data.planVersion === "number") {
+        void getLessonShellTaskSupportState(data.sessionId).then((result) => {
+          if (cancelled || result.status !== "success" || !result.data || result.data.planVersion !== data.planVersion) return;
+          if (typeof result.data.contentVersion === "string" && result.data.contentVersion) setContentVersion(result.data.contentVersion);
+        }).catch(() => {});
+      }
       setTaskSupport(data.taskSupport ?? null);
       setLesson(data.lesson ?? null);
       setEntryError(null);
@@ -2248,6 +2307,7 @@ export function useLessonSession(options: {
       if (!sessionId || !step) return answerNotSent("no_session");
       if (awaitingNext) return answerNotSent("awaiting_next");
       if (busyRef.current) return answerNotSent("busy");
+      engagement.meaningfulInteraction("answer_submitted");
       busyRef.current = true;
       // D01 §1 (fix 5): snapshot the discard generation on entry — a discard
       // that lands while this send is still awaiting the device record below
@@ -2519,7 +2579,7 @@ export function useLessonSession(options: {
         busyRef.current = false;
       }
     },
-    [awaitingNext, lesson, observeForAgent, refreshTaskSupportState, revealedHints.length, sessionId, step, stepIndex],
+    [awaitingNext, engagement.meaningfulInteraction, lesson, observeForAgent, refreshTaskSupportState, revealedHints.length, sessionId, step, stepIndex],
   );
 
   // D01 §1: resend the lost attempt — same response ⇒ `answer` reuses the
@@ -2589,6 +2649,7 @@ export function useLessonSession(options: {
 
   const stuck = React.useCallback(async (): Promise<StuckSupport | null> => {
     if (!sessionId || !step || supportPendingRef.current !== null) return null;
+    engagement.meaningfulInteraction("support_used");
     const requestedStepId = step.id;
     supportPendingRef.current = "hint";
     setSupportPending("hint");
@@ -2635,33 +2696,35 @@ export function useLessonSession(options: {
       supportPendingRef.current = null;
       setSupportPending(null);
     }
-  }, [online, sessionId, step]);
+  }, [engagement.meaningfulInteraction, online, sessionId, step]);
 
-  /**
-   * D1: pick how to answer. The choice lands in the UI FIRST and always
-   * (adding or switching a way to answer is never refused, never queued
-   * behind a round trip, and never scored differently). The server call is
-   * only about durability: it stores the method on the shell state so a
-   * resume comes back the same way, and it logs response_method_changed
-   * itself, so nothing here logs that shell event a second time.
-   */
+  /** A method becomes current only when the server acknowledges that method. */
   const setResponseMethod = React.useCallback(
     async (method: ResponseMethod) => {
-      setResponseMethodState(method);
+      const request = ++responseMethodRequest.current;
       if (!sessionId) {
-        // No durable session yet (welcome stage before prepare landed): the
-        // method is live for this lesson, and it plainly did not persist.
         setResponseMethodSaved(false);
         return;
       }
-      const result = await setLessonShellResponseMethod(sessionId, method, eid());
-      setResponseMethodSaved(result.status === "success" && result.data?.accepted === true);
+      try {
+        const result = await setLessonShellResponseMethod(sessionId, method, eid());
+        if (responseMethodRequest.current !== request || responseMethodSession.current !== sessionId) return;
+        const accepted = result.status === "success" && result.data?.accepted === true && result.data.method === method;
+        if (accepted) {
+          if (method !== responseMethod) trackLearnerEvent("response_method_changed", { ...(responseMethod ? { from: responseMethod } : {}), to: method });
+          setResponseMethodState(method);
+        }
+        setResponseMethodSaved(accepted);
+      } catch {
+        if (responseMethodRequest.current === request && responseMethodSession.current === sessionId) setResponseMethodSaved(false);
+      }
     },
-    [sessionId],
+    [sessionId, responseMethod],
   );
 
   const anotherWay = React.useCallback(async (): Promise<StuckSupport | null> => {
     if (!sessionId || !step || supportPendingRef.current !== null) return null;
+    engagement.meaningfulInteraction("support_used");
     const requestedStepId = step.id;
     supportPendingRef.current = "another_way";
     setSupportPending("another_way");
@@ -2704,7 +2767,7 @@ export function useLessonSession(options: {
       supportPendingRef.current = null;
       setSupportPending(null);
     }
-  }, [online, sessionId, step]);
+  }, [engagement.meaningfulInteraction, online, sessionId, step]);
 
   const readAloud = React.useCallback(
     (text: string, opts?: { lang?: string }) => {
@@ -2738,25 +2801,28 @@ export function useLessonSession(options: {
 
   const startBreak = React.useCallback(async () => {
     const isRetry = breakTransitionRef.current?.sessionId === sessionId && breakTransitionRef.current?.kind === "break_started";
+    engagement.pause("break");
     setOnBreak(true);
     setBreakNudge(false);
     if (!isRetry) setBreaks((b) => b + 1);
     stepsSinceBreakRef.current = 0;
     await sendBreak("break_started");
-  }, [sendBreak, sessionId]);
+  }, [engagement.pause, sendBreak, sessionId]);
 
   const endBreak = React.useCallback(async () => {
+    engagement.resume("break");
     setOnBreak(false);
     await sendBreak("break_ended");
-  }, [sendBreak]);
+  }, [engagement.resume, sendBreak]);
 
   const exitAndSave = React.useCallback(async () => {
+    engagement.pause("exit");
     setSaveForReturn(null);
     const result: SaveForReturn = sessionId ? await pauseForReturn(sessionId) : { state: "refused", code: "NO_SESSION" };
     setSaveForReturn(result);
     if (result.state === "confirmed") closeAgentIfOpen("abandoned");
     return result;
-  }, [closeAgentIfOpen, sessionId]);
+  }, [closeAgentIfOpen, engagement.pause, sessionId]);
 
   // Keep the agent applier pointed at the CURRENT shell actions (render
   // assignment, the same pattern as statusRef below). This exists because
@@ -2834,6 +2900,7 @@ export function useLessonSession(options: {
   const stageEvent = React.useCallback(
     (type: string, payload: Record<string, string | number | boolean>) => {
       if (!sessionId) return;
+      if (type.startsWith("stage_")) engagement.meaningfulInteraction("stage_input");
       if (!isClientShellEventType(type)) {
         if (process.env.NODE_ENV !== "production") {
           console.warn(`[lesson-shell] learner event "${type}" is not a client-postable shell event type; not sent`);
@@ -2847,7 +2914,7 @@ export function useLessonSession(options: {
         clientEventId: eid(),
       }, learnerId);
     },
-    [learnerId, sessionId, step?.id],
+    [engagement.meaningfulInteraction, learnerId, sessionId, step?.id],
   );
 
   // ---- Explainer slice (ADR 0017) -----------------------------------------
@@ -2988,6 +3055,7 @@ export function useLessonSession(options: {
   const requestTaskSupport = React.useCallback<LessonSessionActions["requestTaskSupport"]>(
     async (input) => {
       if (!sessionId) return { kind: "unavailable" };
+      engagement.meaningfulInteraction("support_used");
       const r = await requestLessonShellTaskSupport(sessionId, { ...input, requestId: newTaskRequestId() });
       if (r.status === "success" && r.data?.accepted) return { kind: "served", served: r.data };
       if (isStaleTaskBinding(r.error)) {
@@ -2996,7 +3064,7 @@ export function useLessonSession(options: {
       }
       return { kind: "unavailable" };
     },
-    [sessionId, refreshTaskSupportState],
+    [engagement.meaningfulInteraction, sessionId, refreshTaskSupportState],
   );
 
   const saveTaskDraft = React.useCallback<LessonSessionActions["saveTaskDraft"]>(
@@ -3015,6 +3083,7 @@ export function useLessonSession(options: {
   );
 
   return {
+    ...representationActions,
     status,
     systemState,
     stateContext,
@@ -3060,6 +3129,7 @@ export function useLessonSession(options: {
     resume,
     summary,
     rewards,
+    engagement,
     breakNudge,
     online,
     syncState,

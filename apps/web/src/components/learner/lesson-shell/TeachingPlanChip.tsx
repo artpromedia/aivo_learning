@@ -29,6 +29,7 @@ import { useTranslations } from "next-intl";
 import { ListChecks, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useTeachingPlanSource } from "@/lib/lesson-shell/teachingPlan";
+import type { RepresentationState } from "@/lib/lesson-shell/representations";
 import { planResponseMethods, readAgentLearningPlan, type LearnerTeachingPlan } from "@/lib/api/learner-plan";
 import {
   actOnLearnerInterest,
@@ -60,8 +61,10 @@ const EXPECTED_STATE: Record<LearnerInterestAction, "active" | "paused" | "stopp
   stop: "stopped",
 };
 
-export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
+export function TeachingPlanChip({ sessionId, representations }: { sessionId: string; representations?: RepresentationState }) {
   const t = useTranslations("redteamD01.plan");
+  const tr = useTranslations("redteamD01.representation");
+  const labels = { nature_example: tr("nature"), plain_example: tr("plain"), another_example: tr("another"), simplify_words: tr("simplifyWords"), show_me: tr("show"), read_aloud: tr("read"), break: tr("break") };
   const source = useTeachingPlanSource(sessionId);
   const [plan, setPlan] = React.useState<PlanState>({ kind: "loading" });
   const [theme, setTheme] = React.useState<ThemeState>({ kind: "hidden" });
@@ -210,6 +213,8 @@ export function TeachingPlanChip({ sessionId }: { sessionId: string }) {
             </button>
           </div>
           <div className="flex flex-col gap-2.5 p-3.5">
+            {representations?.applied && <p data-testid="teaching-plan-step-representation" className="text-sm text-slate-700">{tr("stepUses", { kind: labels[representations.applied.kind] })}</p>}
+            {representations?.status !== "unavailable" && representations?.status !== "unauthorized" && representations?.offers?.offers.some((offer) => offer.available && (offer.kind === "nature_example" || offer.kind === "plain_example")) && <p data-testid="teaching-plan-step-hint" className="text-sm text-slate-700">{tr("stepHint")}</p>}
             {problem && (
               <div role="status" data-testid="teaching-plan-problem" data-problem={problem} className="rounded-[14px] border border-amber-200 bg-amber-50 px-3 py-2.5 text-[12.5px] font-semibold text-amber-900">
                 <p>{t(problem === "offline" ? "offline" : "unavailable")}</p>

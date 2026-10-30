@@ -17,6 +17,10 @@ import {
 import { C as TC } from "@mobile/theme";
 import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
 import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./lessonShellComprehension";
+import { useSurfaceSubmission } from "@/lib/tutor-stage/useSurfaceSubmission";
+import { domainResponseArtifact, scoringTarget, type SurfaceScope } from "@/lib/tutor-stage/surfaceScoring";
+import { SurfaceReceiptReview } from "./SurfaceReceiptReview";
+import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 
 /** task-support@v1 wiring from the session (absent → supports/drafts not offered, answers unbound). */
 export interface TaskSupportCtx {
@@ -28,6 +32,7 @@ export interface TaskSupportCtx {
 
 export interface DomainTaskCtx {
   step: Step;
+  surfaceScope?: SurfaceScope;
   /** Resolves with the shared hook's outcome for receipt-rendering surfaces. */
   onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => void | Promise<unknown>;
   /** Access support: the lesson's TTS (never lowers independence). */
@@ -147,6 +152,7 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
 export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => string }) {
   if (!props.step.domainTask) return null;
   const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
+  if (props.step.servedSurfaceId) return <ServedDomainTask key={JSON.stringify([props.surfaceScope, props.step.servedSurfaceId])} {...props} Renderer={Surface ?? GenericDomainTask} />;
   const taskIdentity = JSON.stringify([
     props.step.id,
     props.step.domainTask.schema,
@@ -162,6 +168,14 @@ export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => strin
     return <Renderer {...props} />;
   }
   return <DomainSubmitPanel key={taskIdentity} Renderer={Surface ?? GenericDomainTask} {...props} />;
+}
+
+function ServedDomainTask({ Renderer, ...props }: DomainTaskCtx & { t: (k: string) => string; Renderer: React.ComponentType<DomainTaskCtx & { t: (k: string) => string }> }) {
+  const review = useSurfaceSubmission(scoringTarget(props.step.servedSurfaceId, props.step.surfaceId), props.surfaceScope, undefined, secureKeyValueStore);
+  return <View>
+    <Renderer {...props} onRespond={async (value) => { await review.submit(domainResponseArtifact(value)); return null; }} />
+    <SurfaceReceiptReview review={review} lessonApplyUnavailable />
+  </View>;
 }
 
 type MobileEvidenceTier =

@@ -54,6 +54,7 @@ export default async function AccessPage() {
         canManage={canManage}
         canProvision={canProvision}
         selfId={session.operatorId}
+        actorScope={`${session.operatorId}:${session.wireRole}:${session.permissions.join(",")}`}
         assignableRoles={assignableRoles}
         operator={operatorOf(session)}
         matrix={matrix}

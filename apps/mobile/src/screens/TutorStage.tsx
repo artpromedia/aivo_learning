@@ -1,6 +1,6 @@
 import * as React from "react";
 import { getTutorReadiness } from "@/lib/api/tutor-readiness";
-import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
@@ -36,7 +36,8 @@ import { lessonShellPresentation, type LearnerPresentationMode } from "@/compone
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { AccessBarrierNoticeNative, ExpandedExplanationNative, RequiredSupportsStripNative } from "@mobile/components/requiredSupports";
-import { flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
+import { currentDurableAccount, flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
+import { chunkedSecureKeyValueStore } from "@mobile/lib/chunkedSecureKeyValueStore";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { HomeworkScratchpadSheet } from "@mobile/components/homeworkJourney";
@@ -45,6 +46,7 @@ import { LessonChat } from "@mobile/components/LessonChat";
 import { LessonLiveRail } from "@mobile/components/LessonLiveRail";
 import { WhyLessonChip } from "@mobile/components/WhyLessonChip";
 import { TeachingPlanChip } from "@mobile/components/TeachingPlanChip";
+import { RepresentationControls } from "@mobile/components/RepresentationControls";
 import { goalObjectiveRole } from "@mobile/lib/whyLessonChip";
 import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
 import { AttemptSyncCard } from "@mobile/components/AttemptSyncCard";
@@ -75,6 +77,8 @@ import {
   SupportSheet,
   type LessonSessionChipState,
 } from "@mobile/components/lessonShellW2";
+
+const isDurableEngagementAccountActive = (accountId: string) => currentDurableAccount() === accountId;
 
 /**
  * The learner's language, named in that language ("español", never "es").
@@ -135,7 +139,7 @@ function newClientEventId(): string {
  *  - system states surface their real gate reason with a real way forward.
  */
 export function TutorStage() {
-  const { setScreen, currentUser, stageTutor, navigate } = useApp();
+  const { setScreen, currentUser, authRole, stageTutor, navigate } = useApp();
   // FX04 (web parity): "being prepared" variant of no_lesson_for_grade.
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
   React.useEffect(() => {
@@ -162,6 +166,7 @@ export function TutorStage() {
   const holidayPlanItemId = intent?.query?.holidayItem || undefined;
   const t = useTranslations("learner.lesson");
   const td03 = useTranslations("redteamD03");
+  const te = useTranslations("redteamD03Engagement");
   const tRoot = useTranslations();
   const learnerId = currentUser?.userId ?? null;
   const sizeClass = useSizeClass();
@@ -262,7 +267,27 @@ export function TutorStage() {
     pendingAttemptStore,
     // P04: the finished lesson's completion intent, durable across a kill.
     completionIntentStore,
+    engagementLifecycleStore: chunkedSecureKeyValueStore,
+    engagementLifecycleMaxEvents: 120,
+    engagementLifecycleIsAccountActive: isDurableEngagementAccountActive,
+    engagementAccountId: currentDurableAccount() ?? "",
+    engagementTenantId: currentUser?.tenantId,
   });
+  const engagementStatusKey = {
+    idle: null,
+    queued: "savedWillSync",
+    offline: "savedWillSync",
+    sending: "syncing",
+    confirmed: "synced",
+    unavailable: "unavailable",
+    failed: "failed",
+  }[session.engagement.snapshot.status];
+  React.useEffect(() => {
+    const reportAppState = (state: string) => session.engagement.appState(state === "active" ? "active" : "background");
+    if (AppState.currentState !== "active") reportAppState(AppState.currentState);
+    const subscription = AppState.addEventListener("change", reportAppState);
+    return () => subscription.remove();
+  }, [session.engagement.appState]);
 
   // W2 presentation from the D0 resolution. While a step is ACTIVE the mode
   // is LOCKED for the session (web LessonShellClient parity): recovery from
@@ -601,7 +626,7 @@ export function TutorStage() {
       {session.sessionId && learnerId ? (
         <WhyLessonChip sessionId={session.sessionId} learnerId={learnerId} objectiveRole={goalObjectiveRole(session.lessonGoal)} />
       ) : null}
-      {session.sessionId ? <TeachingPlanChip sessionId={session.sessionId} /> : null}
+      {session.sessionId ? <TeachingPlanChip sessionId={session.sessionId} representations={session.representations} /> : null}
       {session.sessionId ? <CoLearningLearnerPanel sessionId={session.sessionId} /> : null}
     </View>
   );
@@ -948,6 +973,7 @@ export function TutorStage() {
       <DomainTaskPanel
         key={`domain-${step.id}`}
         step={step}
+        surfaceScope={session.sessionId && learnerId ? { learnerId, actorId: currentUser?.userId, actorRole: authRole ?? undefined, tenantId: currentUser?.tenantId, sessionId: session.sessionId, stepId: step.id, planVersion: session.planVersion ?? undefined, contentVersion: session.contentVersion ?? undefined } : undefined}
         t={tRoot}
         onRespond={(value, o) =>
           session.answer({}, "tap", {
@@ -968,10 +994,11 @@ export function TutorStage() {
       <>
       {domainPanel}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
-      {isTaskSupportSchema(step.domainTask?.schema) ? null : (
+      {isTaskSupportSchema(step.domainTask?.schema) || step.servedSurfaceId ? null : (
       <StepActivity
         key={step.id}
         step={step}
+        hideVisual={!!session.representations?.applied && session.representations.applied.delivery.media.visual.kind !== "image"}
         lesson={session.lesson}
         renderProfile={session.renderProfile}
         tutor={shellTutor}
@@ -1136,6 +1163,7 @@ export function TutorStage() {
           {bridgeReturn}
           {promptCard}
           {supportsStrip}
+          <RepresentationControls key={JSON.stringify([learnerId, session.sessionId, step.id])} state={session.representations ?? { status: "idle", offers: null }} onRequest={(kind) => void session.requestRepresentation(kind)} onRetry={() => void session.retryRepresentation()} />
           {activity}
           {feedback}
           {sayBubble}
@@ -1243,6 +1271,7 @@ export function TutorStage() {
     methodOpen && inLesson ? (
       <ResponseMethodSheet
         current={session.responseMethod}
+        compatibleMethods={session.representations?.status === "unavailable" || session.representations?.status === "unauthorized" ? undefined : session.representations?.offers?.responseMethods.filter((method) => method.compatible).map((method) => method.method)}
         adultRequired={adultRequiredMethods}
         notSaved={!session.responseMethodSaved}
         onChoose={(method) => void session.setResponseMethod(method)}
@@ -1283,6 +1312,11 @@ export function TutorStage() {
         <View style={s.resumedBanner} accessibilityLiveRegion="polite">
           <Text style={s.resumedBannerText}>{t("session.resumedBanner")}</Text>
         </View>
+      ) : null}
+      {inLesson && engagementStatusKey ? (
+        <Text style={s.engagementStatus} accessibilityRole="text" accessibilityLiveRegion="polite" testID="lesson-engagement-status">
+          {te(engagementStatusKey)}
+        </Text>
       ) : null}
       {header}
       {/* D05 §16 progress rows (warm-up / assignment n of m), server values. */}
@@ -1383,6 +1417,7 @@ const s = StyleSheet.create({
   // Honest language state line (D9), the degraded pair, never an error red.
   languageFallback: { backgroundColor: C.stateDegradedBg, borderWidth: 1.5, borderColor: C.stateDegradedFg, borderRadius: RADIUS.md, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 10 },
   languageFallbackText: { fontSize: 12.5, fontWeight: "700", color: C.stateDegradedFg },
+  engagementStatus: { marginHorizontal: 12, marginTop: 6, color: C.muted, fontSize: 12, fontWeight: "600" },
   // Failed save/answer line (session.error.* catalog), honest, translatable.
   sessionErrorLine: { backgroundColor: C.stateRecoveryBg, borderWidth: 1.5, borderColor: C.stateRecoveryFg, borderRadius: RADIUS.md, paddingVertical: 7, paddingHorizontal: 12, marginBottom: 10 },
   sessionErrorText: { fontSize: 12.5, fontWeight: "800", color: C.stateRecoveryFg },

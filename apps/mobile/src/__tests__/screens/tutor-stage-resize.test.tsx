@@ -2,6 +2,8 @@ import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { TutorStage } from "@mobile/screens/TutorStage";
 
+jest.mock("expo-audio", () => ({ createAudioPlayer: jest.fn() }));
+
 const mockWindow = { width: 390, height: 844, scale: 1, fontScale: 1 };
 const mockStepActivityMounts = { count: 0 };
 const mockOnAnswer = jest.fn();
@@ -74,7 +76,9 @@ jest.mock("@mobile/lib/offline", () => ({
   flushOutbox: jest.fn(async () => {}),
   lessonCache: { put: jest.fn(async () => {}) },
   startOutboxAutoFlush: jest.fn(),
+  currentDurableAccount: jest.fn(() => "acct-test"),
 }));
+jest.mock("@mobile/components/RepresentationControls", () => ({ RepresentationControls: () => null }));
 jest.mock("@/lib/offline/offlineOutbox", () => ({
   queueExplainerEvent: jest.fn(async () => {}),
   queueLessonShellCompletion: jest.fn(async () => {}),
@@ -266,6 +270,7 @@ jest.mock("@/lib/lesson-shell/useLessonSession", () => {
     declineAgentBreak: jest.fn(),
     confirmAgentEndEarly: jest.fn(),
     declineAgentEndEarly: jest.fn(),
+    engagement: { snapshot: { status: "idle", pendingCount: 0, droppedCount: 0 }, appState: jest.fn() },
   };
   return {
     prepareResolverErrorAction: () => null,

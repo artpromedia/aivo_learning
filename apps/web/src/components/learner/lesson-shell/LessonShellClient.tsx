@@ -61,9 +61,10 @@ import { LessonStateScreen } from "./LessonStateScreen";
 import { PreSymbolicLesson } from "./PreSymbolicLesson";
 import { StepActivity } from "./StepActivity";
 import { StepVisualView } from "./StepVisualView";
-import { ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
+import { compatibleRepresentationMethods, ResponseMethodSwitcher } from "./ResponseMethodSwitcher";
 import { ScratchpadOverlay } from "./ScratchpadOverlay";
 import { SupportTray } from "./SupportTray";
+import { RepresentationControls } from "./RepresentationControls";
 import { CoLearningLearnerPanel } from "@/components/learning-experience/CoLearningLearnerPanel";
 import { ClassroomLearnerBanner } from "@/components/learning-experience/ClassroomExperience";
 import { TalkBar } from "./TalkBar";
@@ -141,6 +142,7 @@ function ShellStateRoot({ uiState, children }: { uiState: LessonShellUiState; ch
 
 export interface LessonShellClientProps {
   learnerId: string;
+  scoringActor?: { actorId: string; actorRole?: string; tenantId: string };
   tutorSlug: string;
   mode?: "lesson" | "homework";
   /**
@@ -178,6 +180,7 @@ export interface LessonShellClientProps {
 
 export function LessonShellClient({
   learnerId,
+  scoringActor,
   tutorSlug,
   mode = "lesson",
   realSpeechCapture = false,
@@ -195,6 +198,7 @@ export function LessonShellClient({
   const t = useTranslations("learner.lesson");
   const tStage = useTranslations("learner.stage");
   const td03 = useTranslations("redteamD03");
+  const te = useTranslations("redteamD03Engagement");
   const router = useRouter();
   const speech = useSpeech();
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
@@ -208,7 +212,16 @@ export function LessonShellClient({
     });
     return () => { live = false; };
   }, [tutorSlug, learnerId]);
-  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic });
+  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
+  const engagementStatusKey = {
+    idle: null,
+    queued: "savedWillSync",
+    offline: "savedWillSync",
+    sending: "syncing",
+    confirmed: "synced",
+    unavailable: "unavailable",
+    failed: "failed",
+  }[view.engagement.snapshot.status];
 
   // AAC input (WS5): the learner's canonical accessibility prefs
   // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
@@ -898,7 +911,7 @@ export function LessonShellClient({
     ((step.kind === "mcq" || step.kind === "guided" || step.kind === "exit") && !!step.choices?.length) ||
     ((step.kind === "order" || step.kind === "pads") && !!step.items?.length);
 
-  const visualBlock = step.visual ? (
+  const visualBlock = step.visual && (!view.representations?.applied || view.representations.applied.delivery.media.visual.kind === "image") ? (
     <div className="mt-4">
       <StepVisualView
         visual={step.visual}
@@ -958,6 +971,7 @@ export function LessonShellClient({
             learnerId={learnerId}
             enabled={whyLessonPanel}
             objectiveRole={goalObjectiveRole(view.lessonGoal)}
+            representations={view.representations}
           />
         )}
         {step.isCheck && step.noHintPenalty && (
@@ -1031,6 +1045,7 @@ export function LessonShellClient({
         </div>
       )}
       {!visualsLead && visualBlock}
+      <RepresentationControls state={view.representations ?? { status: "idle", offers: null }} onRequest={(kind) => void view.requestRepresentation(kind)} onRetry={() => void view.retryRepresentation()} tutor={tutor} revealClues={revealClues} largeText={largeText} onSpeak={(text) => view.readAloud(text)} dyslexiaDefault={!!a11yProfile?.dyslexiaFriendlyFont} />
 
       <div className="mt-5">
         <RequiredSupportsStrip
@@ -1046,6 +1061,7 @@ export function LessonShellClient({
         {step.domainTask ? (
           <DomainTaskPanel
             step={step}
+            surfaceScope={view.sessionId ? { ...scoringActor, learnerId, sessionId: view.sessionId, stepId: step.id, planVersion: view.planVersion ?? undefined, contentVersion: view.contentVersion ?? undefined } : undefined}
             onRespond={(value, o) =>
               view.answer({}, "tap", {
                 domainResponse: { schema: step.domainTask!.schema, value },
@@ -1063,7 +1079,7 @@ export function LessonShellClient({
         ) : null}
         {/* task-support@v1 §16: the surface IS the activity; StepActivity's
             "Got it" would record the task as not attempted. */}
-        {isTaskSupportSchema(step.domainTask?.schema) ? null : (
+        {isTaskSupportSchema(step.domainTask?.schema) || step.servedSurfaceId ? null : (
           <StepActivity
             key={step.id}
             step={step}
@@ -1230,6 +1246,16 @@ export function LessonShellClient({
       <AssignmentProgress progress={view.entryProgress} />
       {offlineBanner}
       {resumedBanner}
+      {view.sessionId && engagementStatusKey && (
+        <p
+          role="status"
+          aria-live="polite"
+          data-testid="lesson-engagement-status"
+          className="mx-auto max-w-[1280px] px-4 pt-2 text-xs font-semibold text-muted-faint lg:px-6"
+        >
+          {te(engagementStatusKey)}
+        </p>
+      )}
 
       <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-3 lg:px-6 lg:pt-5">
         {/* < 1024px: roadmap becomes a horizontal chip stepper under the header. */}
@@ -1302,6 +1328,7 @@ export function LessonShellClient({
                 }
                 context={{
                   learnerId,
+                  ...scoringActor,
                   lessonSessionId: view.sessionId ?? undefined,
                   tutorKey: tutorSlug,
                 }}
@@ -1395,6 +1422,7 @@ export function LessonShellClient({
         open={methodOpen}
         onClose={() => setMethodOpen(false)}
         current={view.responseMethod}
+        compatibleMethods={compatibleRepresentationMethods(view.representations)}
         adultRequired={adultRequiredMethods}
         notSaved={!view.responseMethodSaved}
         onChoose={(method) => void view.setResponseMethod(method)}

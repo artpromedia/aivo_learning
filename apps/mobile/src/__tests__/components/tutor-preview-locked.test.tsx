@@ -29,6 +29,13 @@ jest.mock("@mobile/AppContext", () => ({
 }));
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn(), stopSpeaking: jest.fn() }));
+jest.mock("@/lib/api/useEffectiveAvailability", () => ({
+  useEffectiveAvailability: () => ({ result: { status: "ready", expiresAt: Date.now() + 60000, perTutor: { nova: { gradeBand: "3", content: { state: "available" }, session: { state: "allowed" } } } }, retry: jest.fn() }),
+}));
+jest.mock("@/lib/api/effective-availability", () => ({
+  ...jest.requireActual("@/lib/api/effective-availability"),
+  revalidateForStart: jest.fn(async () => ({ allowed: true })),
+}));
 
 let mockUpgrade: () => Promise<unknown> = async () => ({ status: "success", data: {} });
 
@@ -91,7 +98,7 @@ test("an unlocked tutor renders its preview and Start deep-links THAT tutor's st
   expect(screen.getByText(/We take math one small step at a time\./)).toBeTruthy();
   // Real recommendation meta from the READY run.
   expect(screen.getByText(/Recommended for you/)).toBeTruthy();
-  fireEvent.press(screen.getByTestId("tutor-preview-start"));
+  await act(async () => { fireEvent.press(screen.getByTestId("tutor-preview-start")); });
   expect(mockNavigate).toHaveBeenCalledWith(
     "stage",
     expect.objectContaining({

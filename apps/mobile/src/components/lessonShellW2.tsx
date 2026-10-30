@@ -665,21 +665,19 @@ const METHOD_EMOJI: Readonly<Record<ResponseMethod, string>> = {
 export interface ResponseMethodSheetProps {
   /** The method in force for this session, or null when none was chosen. */
   current: ResponseMethod | null;
+  compatibleMethods?: readonly ResponseMethod[];
   /**
    * Methods an adult configured in the learner's accessibility profile.
-   * Nothing here is ever hidden or disabled because of it: the learner can
-   * always add or switch for this session. The list exists so MAKING that
+   * The adult profile itself does not hide or disable methods. The list exists so MAKING that
    * change permanent routes to the adult workflow instead of quietly
    * rewriting a support someone else put in place.
    */
   adultRequired?: readonly ResponseMethod[];
   /**
-   * True when the last choice is live in this lesson but did not persist for
-   * next time (offline, or the server refused the write). False = nothing to
-   * say, and the sheet says nothing. Never a claim that something saved.
+   * True when the last choice was not acknowledged by the server.
    */
   notSaved?: boolean;
-  /** Applies the method to this session. Always allowed, always instant. */
+  /** Requests an available method for this session. */
   onChoose: (method: ResponseMethod) => void;
   /** Where a permanent change is requested from an adult. */
   onAdultChange: () => void;
@@ -687,15 +685,14 @@ export interface ResponseMethodSheetProps {
 }
 
 /**
- * The in-lesson response-method sheet (board 2c): every step ships all eight
- * ways to answer, and the learner picks. Opened in place from the tray's
+ * The in-lesson response-method sheet (board 2c): the learner picks among the
+ * available ways to answer. Opened in place from the tray's
  * "AAC & input" row, so changing how you answer never costs the lesson you
- * are in (the old row deep-linked to the Settings screen). The client logs
- * only the learner-analytics response_method_changed event; the SERVER logs
- * the shell event when the write lands, so nothing double-logs.
+ * are in (the old row deep-linked to the Settings screen).
  */
 export function ResponseMethodSheet({
   current,
+  compatibleMethods,
   adultRequired = [],
   notSaved = false,
   onChoose,
@@ -710,14 +707,6 @@ export function ResponseMethodSheet({
   const [movedAwayFrom, setMovedAwayFrom] = React.useState<ResponseMethod | null>(null);
 
   const choose = (method: ResponseMethod) => {
-    if (method !== current) {
-      trackLearnerEvent("response_method_changed", {
-        ...(current ? { from: current } : {}),
-        to: method,
-      });
-    }
-    // An adult-configured method is never removed from here. The switch still
-    // happens; what routes to the adult is making it stick.
     setMovedAwayFrom(current && current !== method && adultRequired.includes(current) ? current : null);
     onChoose(method);
   };
@@ -759,7 +748,7 @@ export function ResponseMethodSheet({
             </ScanTarget>
           </View>
           <ScrollView style={{ maxHeight: 420, flexShrink: 1 }} showsVerticalScrollIndicator={false}>
-            {RESPONSE_METHOD_ORDER.map((method) => {
+            {RESPONSE_METHOD_ORDER.filter((method) => !compatibleMethods || compatibleMethods.includes(method)).map((method) => {
               const selected = current === method;
               const label = t(`methods.${method}.label`);
               return (
@@ -785,8 +774,7 @@ export function ResponseMethodSheet({
               );
             })}
           </ScrollView>
-          {/* Honest persistence state. Silence means the choice is simply in
-              force; this line appears only when the write really did not land. */}
+          {/* Silence means no failed acknowledgement. */}
           {notSaved ? (
             <Text accessibilityLiveRegion="polite" style={w.methodNotSaved} testID="lesson-method-not-saved">
               {t("notSaved")}

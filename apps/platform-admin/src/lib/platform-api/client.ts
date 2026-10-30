@@ -9,7 +9,8 @@ import type { Result } from "./types";
  */
 
 const FIXTURES_ENABLED =
-  process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true" && process.env.NODE_ENV !== "production";
+  process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true" &&
+  process.env.NODE_ENV !== "production";
 
 /**
  * Browser → platform BFF GET.
@@ -56,10 +57,16 @@ export async function bffMutate<T>(
   path: string,
   body?: unknown,
   stepUpToken?: string,
+  options?: { idempotencyKey?: string },
 ): Promise<Result<T>> {
   try {
-    const headers: Record<string, string> = { "content-type": "application/json" };
+    const headers: Record<string, string> = {
+      "content-type": "application/json",
+    };
     if (stepUpToken) headers["x-step-up-token"] = stepUpToken;
+    // A retried uncertain write must carry the SAME key so the backend can
+    // replay its receipt instead of executing twice.
+    if (options?.idempotencyKey) headers["idempotency-key"] = options.idempotencyKey;
     const res = await fetch(`/api/bff/${path}`, {
       method,
       headers,
@@ -75,14 +82,24 @@ export async function bffMutate<T>(
       // `{ error, code, field }`), forward the structured hints so callers can
       // anchor the error against a specific input.
       const j = (await res.json().catch(() => ({}))) as {
-        error?: string | { code?: string; message?: string; fields?: Array<{ field?: string }> };
+        error?:
+          | string
+          | {
+              code?: string;
+              message?: string;
+              fields?: Array<{ field?: string }>;
+            };
         message?: string;
         code?: string;
         field?: string;
       };
-      const nested = j.error && typeof j.error === "object" ? j.error : undefined;
+      const nested =
+        j.error && typeof j.error === "object" ? j.error : undefined;
       const rawError = typeof j.error === "string" ? j.error : nested?.message;
-      const code = j.code ?? nested?.code;
+      const code =
+        j.code ??
+        nested?.code ??
+        (typeof j.error === "string" ? j.error : undefined);
       // Step-up requirement — surfaced FIRST, regardless of status code, so
       // the island can open <StepUpDialog/> and retry with a fresh grant.
       // Backends are inconsistent on the wire: most admin-svc routes reply
@@ -93,20 +110,34 @@ export async function bffMutate<T>(
       // as an opaque HTTP_4xx.
       const marker = (code ?? rawError ?? "").toLowerCase();
       if (marker === "step_up_required") {
-        return { status: "error", error: "step_up_required", httpStatus: res.status };
+        return {
+          status: "error",
+          error: "step_up_required",
+          httpStatus: res.status,
+        };
       }
       // The BFF refuses to proxy once the identity access token has expired
       // and cannot be re-minted (401 { code: "SESSION_EXPIRED" }). Surface it
       // as a typed marker so consoles can say "sign in again" instead of the
       // opaque HTTP_401 that made the coupon-create failure untraceable.
       if (marker === "session_expired") {
-        return { status: "error", error: "SESSION_EXPIRED", httpStatus: res.status };
+        return {
+          status: "error",
+          error: "SESSION_EXPIRED",
+          httpStatus: res.status,
+        };
       }
       if (res.status === 401) {
         return { status: "error", error: "HTTP_401", httpStatus: res.status };
       }
       const detail = String(rawError ?? j.message ?? "").trim();
-      const out: { status: "error"; error: string; code?: string; field?: string; httpStatus?: number } = {
+      const out: {
+        status: "error";
+        error: string;
+        code?: string;
+        field?: string;
+        httpStatus?: number;
+      } = {
         status: "error",
         error: detail || `HTTP_${res.status}`,
         httpStatus: res.status,

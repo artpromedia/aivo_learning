@@ -111,9 +111,13 @@ describe("SessionReview", () => {
 
     await waitFor(() => expect(screen.getByText("Ada finished “Comparing fractions” with Nova")).toBeTruthy());
     expect(screen.getByText("Lesson completed")).toBeTruthy();
+    expect(screen.getByText("The session was finished.")).toBeTruthy();
     // Stat values come from the payload, never a placeholder.
     expect(screen.getByText("18")).toBeTruthy();
     expect(screen.getByText("3")).toBeTruthy();
+    expect(screen.getByText("Hints")).toBeTruthy();
+    expect(screen.getByText("Scaffolds not reported")).toBeTruthy();
+    expect(screen.getByText("Supports: 3 hints; scaffolds not reported")).toBeTruthy();
     expect(screen.getByText("1")).toBeTruthy();
     expect(screen.getByText("4")).toBeTruthy();
     // In-session estimate numbers are rounded from the real payload.
@@ -132,12 +136,29 @@ describe("SessionReview", () => {
     expect(screen.queryByText("Preview offered")).toBeNull();
   });
 
+  it("renders itemized scaffolds with their counts", async () => {
+    mockGetSummary.mockImplementation(() =>
+      ok({
+        sessionId: "s-42",
+        summary: summaryFixture({
+          scaffoldsUsed: [{ name: "hint", count: 2 }, { name: "worked_example", count: 1 }],
+        }),
+        createdAt: "2026-08-01T15:30:00.000Z",
+      }),
+    );
+    render(<SessionReview />);
+
+    await waitFor(() => expect(screen.getByText("Scaffolds: hint × 2 · worked_example × 1")).toBeTruthy());
+    expect(screen.getByText("Supports: 6")).toBeTruthy();
+  });
+
   it("an unfinished session says so instead of claiming completion", async () => {
     mockGetSummary.mockImplementation(() =>
       ok({ sessionId: "s-42", summary: summaryFixture({ completed: false }), createdAt: "2026-08-01T15:30:00.000Z" }),
     );
     render(<SessionReview />);
     await waitFor(() => expect(screen.getByText("Lesson not finished")).toBeTruthy());
+    expect(screen.getByText("The session was started, not finished.")).toBeTruthy();
     expect(screen.queryByText("Lesson completed")).toBeNull();
   });
 

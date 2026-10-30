@@ -47,6 +47,7 @@ export default async function TutorStagePage({
   return (
     <LessonShellClient
       learnerId={user.id}
+      scoringActor={user.tenantId && session ? { actorId: session.impersonator?.userId ?? session.userId, actorRole: user.role, tenantId: user.tenantId } : undefined}
       tutorSlug={tutorId}
       mode={mode === "homework" ? "homework" : "lesson"}
       realSpeechCapture={flags.stageRealSpeechCapture && speechCaptureConsented}

@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 364 | 277 | 719 |
-| apps/platform-admin | 79 | 15 | 659 |
+| apps/web | 364 | 278 | 719 |
+| apps/platform-admin | 80 | 15 | 670 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 106 (106 registered) | — | 321 |
-| **Repo** | **458 + 106 screens** | **302** | **1769** |
+| **Repo** | **459 + 106 screens** | **303** | **1780** |
 
 ## apps/web
 
@@ -403,6 +403,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/compliance` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc)<br>readEvidenceSource (server-read → services/admin-svc)<br>runEvidenceBundle (bff-service → services/admin-svc) |
 | `/platform/config` | operator | — |
 | `/platform/content` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>importContentPack (bff-service → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc)<br>validateContentPack (bff-service → services/admin-svc) |
+| `/platform/content/[packId]` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getAccessDirectory (server-read → services/identity-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readAssignableRolesSource (server-read → services/identity-svc) |
 | `/platform/content/sufficiency` | operator | — |
 | `/platform/content/sufficiency/[scopeId]` | operator | — |
 | `/platform/continuity` | operator | — |

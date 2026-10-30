@@ -547,7 +547,7 @@ describe("fix 4 / F2 + F3 — code grid", () => {
     expect(sync()?.dataset.attemptSync).toBe("saved");
     // The grid held nothing unverified any more, so the verdict is not painted over the edited
     // plan: its coach line (the first polite status on the page, above the card) is the prompt.
-    const coach = host.querySelector<HTMLElement>('p[role="status"]')!;
+    const coach = host.querySelector<HTMLElement>('p[role="status"]:not([data-testid="lesson-engagement-status"])')!;
     expect(coach.textContent).toBe(codeStep.scene!.prompt);
     expect(coach.textContent).not.toContain(CODE_HINT);
     // And nothing is resent for the abandoned plan.

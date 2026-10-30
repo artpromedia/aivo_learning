@@ -266,6 +266,27 @@ async function advance(ms: number) {
 const completeCalls = () => api.completeLessonShellSession.mock.calls.length;
 
 describe("useLessonSession — durable completion recovery (P04)", () => {
+  it("joins duplicate final-step completion triggers and renders rewards only from the single server response", async () => {
+    api.completeLessonShellSession.mockResolvedValue(confirmed);
+    await render(true);
+    await act(async () => {
+      await view.answer({ choiceIndex: 0 }, "tap");
+    });
+    await settle();
+    expect(view.finishArmed).toBe(true);
+
+    await act(async () => {
+      view.next();
+      view.next();
+    });
+    await settle();
+
+    expect(completeCalls()).toBe(1);
+    expect(view.status).toBe("complete");
+    expect(view.summary).toEqual(confirmed.data.summary);
+    expect(view.rewards).toBeNull();
+  });
+
   it("a lost completion response while online is 'retrying' (no device claim) and the machine's own resend completes it", async () => {
     api.completeLessonShellSession.mockResolvedValueOnce(networkError).mockResolvedValue(confirmed);
     await finishOnLastStep(true);

@@ -29,6 +29,10 @@ import { createRoot, type Root } from "react-dom/client";
 import { learnerPresentationCacheKey } from "@aivo/learner-ui/presentation";
 import type { Learner, LessonRun, Result, Tutor } from "@/lib/contracts/types";
 import type { LearnerInterestsPayload } from "@/lib/api/learner-interests";
+import { ALL_TUTOR_KEYS } from "@aivo/billing-entitlements";
+
+const availabilityScope = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/api/useEffectiveAvailability", () => ({ useEffectiveAvailability: (scope: unknown) => { availabilityScope(scope); return ({ result: { status: "ready", perTutor: {}, expiresAt: Date.now() + 60000 }, retry: vi.fn() }); } }));
 
 const FRAGMENT: Record<string, string> = {
   "learner.discovery.catalogTitle": "The whole team",
@@ -212,12 +216,12 @@ const STOPPED: LearnerInterestsPayload = {
 let root: Root | null = null;
 let host: HTMLElement;
 
-async function mount(): Promise<HTMLElement> {
+async function mount(sessionUserId: string | null = "actor-1"): Promise<HTMLElement> {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
   await act(async () => {
-    root!.render(<StagesClient learnerId="learner-1" />);
+    root!.render(<StagesClient learnerId="learner-1" sessionUserId={sessionUserId} />);
   });
   return host;
 }
@@ -560,6 +564,26 @@ describe("interest controls re-render from the action response", () => {
 /* ------------------------------------------------------------------ */
 
 describe("the whole team and the routes", () => {
+  it("keeps the authenticated actor separate from the target learner", async () => {
+    await mount("caregiver-1");
+    expect(availabilityScope).toHaveBeenLastCalledWith(expect.objectContaining({ sessionUserId: "caregiver-1", learnerId: "learner-1" }));
+    await act(async () => root!.render(<StagesClient learnerId="learner-1" sessionUserId="caregiver-2" />));
+    expect(availabilityScope).toHaveBeenLastCalledWith(expect.objectContaining({ sessionUserId: "caregiver-2", learnerId: "learner-1" }));
+  });
+  it("does not manufacture an actor when none was supplied", async () => {
+    await mount(null);
+    expect(availabilityScope).toHaveBeenLastCalledWith(expect.objectContaining({ sessionUserId: null }));
+  });
+
+  it("keeps all fourteen tiles and fails closed for omitted availability", async () => {
+    listTutorsForLearner.mockResolvedValue({ status: "success", data: ALL_TUTOR_KEYS.map(k => tutor(k)) });
+    const el = await mount();
+    for (const key of ALL_TUTOR_KEYS) {
+      expect(q(`tutors-card-${key}-availability-unknown`)?.textContent).toContain("We couldn't check this right now");
+      expect(q(`tutors-card-${key}`)?.getAttribute("href")).toBe(`/learner/stages/${key}`);
+    }
+    expect(el.querySelectorAll('a[data-availability="unknown"]')).toHaveLength(14);
+  });
   it("keeps every entitled tutor first-class with its tier named", async () => {
     const el = await mount();
     expect(q("tutor-catalog")).not.toBeNull();

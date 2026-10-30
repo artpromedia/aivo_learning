@@ -4,14 +4,21 @@ import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readEvidenceSource } from "@/lib/platform-api/server";
 import { readComplianceEvidenceSource } from "@/lib/platform-api/compliance-evidence-server";
-import { classifyComplianceControl, summarizeComplianceEvidence } from "@/lib/platform-api/compliance-evidence";
+import {
+  classifyComplianceControl,
+  summarizeComplianceEvidence,
+} from "@/lib/platform-api/compliance-evidence";
 import { ComplianceClient } from "./ComplianceClient";
 import { EvidencePanel } from "./EvidencePanel";
 import { ReleaseEvidence } from "./ReleaseEvidence";
+import { TutorReleaseEvidence } from "./TutorReleaseEvidence";
+import {
+  readTutorCertification,
+  readTutorCoverage,
+} from "@/lib/platform-api/tutor-release-evidence-server";
 import { PolicyDependencies } from "./PolicyDependencies";
 import { readAdjustmentPolicies } from "@/lib/platform-api/d05-dependencies-server";
 import { d05MayView } from "@/lib/platform-api/d05-console-links";
-
 export default async function CompliancePage() {
   const session = await requireConsole("compliance");
   const canManage = mayManage(session, "compliance");
@@ -23,15 +30,19 @@ export default async function CompliancePage() {
   // export-job path still has no platform.compliance generator — that route
   // stays absent.)
   const showEvidence = canManage;
-  const [src, evidence, billing] = await Promise.all([
+  const [src, evidence, billing, certification, coverage] = await Promise.all([
     readComplianceEvidenceSource(),
     showEvidence ? readEvidenceSource() : Promise.resolve(null),
     readAdjustmentPolicies(),
+    readTutorCertification(),
+    readTutorCoverage(),
   ]);
   const rows = src.data ?? [];
   const v = (n: number) => (src.data == null ? null : String(n));
 
-  const counts = summarizeComplianceEvidence(rows.map((r) => classifyComplianceControl(r, Date.parse(src.readAt))));
+  const counts = summarizeComplianceEvidence(
+    rows.map((r) => classifyComplianceControl(r, Date.parse(src.readAt))),
+  );
 
   return (
     <>
@@ -57,16 +68,23 @@ export default async function CompliancePage() {
           { label: "Verified", value: v(counts.verified) },
           { label: "Observed", value: v(counts.observed) },
           { label: "Configured only", value: v(counts.configured) },
-          { label: "Stale or unknown", value: v(counts.stale + counts.unknown), tone: "warn" },
+          {
+            label: "Stale or unknown",
+            value: v(counts.stale + counts.unknown),
+            tone: "warn",
+          },
         ]}
       />
       <ComplianceClient source={src} />
+      <TutorReleaseEvidence certification={certification} coverage={coverage} />
       <ReleaseEvidence />
-      <PolicyDependencies billing={billing}
+      <PolicyDependencies
+        billing={billing}
         canModels={d05MayView(session, "model-readiness")}
         canStatus={d05MayView(session, "intel-campaigns")}
         canRights={d05MayView(session, "intel-licenses")}
-        canSessions={d05MayView(session, "impersonation")} />
+        canSessions={d05MayView(session, "impersonation")}
+      />
       {showEvidence && evidence ? (
         <EvidencePanel
           bundles={evidence.data ?? []}

@@ -99,6 +99,8 @@ export default defineConfig({
         // the specs hard-fail without that stack by design, so they must
         // never be collected here — they run via `pnpm e2e:fullstack`.
         /tests[\\/]fullstack[\\/]/,
+        // D06 red-team real-service probes: own config (playwright.redteam.config.ts).
+        /tests[\\/]redteam[\\/]/,
         /iep-canonical\.e2e\.spec\.ts/,
       ],
     },
