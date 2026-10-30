@@ -84,13 +84,18 @@ subject = "system:serviceaccount:aivo-staging:agent-certification"
 if not any(x["issuer"] == issuer for x in trust["issuers"]):
     raise SystemExit("The staging cluster issuer is not trusted")
 matches = [x for x in trust["grants"] if x["issuer"] == issuer and x["subject"] == subject]
-if matches and (len(matches) != 1 or matches[0].get("scopes") != ["invoke"]):
+scopes = ["invoke", "internal-eval"]
+# Only the earlier invoke-only grant may be upgraded; any other grant is refused.
+if matches and (len(matches) != 1 or sorted(matches[0].get("scopes", [])) not in (["invoke"], sorted(scopes))):
     raise SystemExit("Existing certification grant differs; refusing privilege changes")
-if not matches:
-    trust["grants"].append({"issuer": issuer, "subject": subject, "scopes": ["invoke"]})
+if not matches or sorted(matches[0]["scopes"]) != sorted(scopes):
+    if matches:
+        matches[0]["scopes"] = scopes
+    else:
+        trust["grants"].append({"issuer": issuer, "subject": subject, "scopes": scopes})
     doc["data"]["trust.json"] = json.dumps(trust, indent=2)
     subprocess.run([*cmd, "replace", "-f", "-"], input=json.dumps(doc), text=True, check=True)
-print("Verified staging certification grant: invoke only; no Kubernetes RBAC role granted")
+print("Verified staging certification grant: invoke + internal-eval; no Kubernetes RBAC role granted")
 PY
 while read -r name service port; do
   cat > "/etc/systemd/system/aivo-certification-${name}.service" <<EOF

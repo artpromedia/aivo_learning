@@ -174,9 +174,12 @@ on the bastion; CI receives no kubeconfig or Kubernetes API credentials.
 
 The forced command has no caller-selected arguments, environment, namespace,
 service account, or secret names. It issues a one-hour
-`model-serving:invoke` TokenRequest for
-`system:serviceaccount:aivo-staging:agent-certification`, whose only gateway
-grant is `invoke` and which has no Kubernetes RBAC role. It returns that
+TokenRequest with exactly the `model-serving:invoke` and
+`model-serving:internal-eval` audiences for
+`system:serviceaccount:aivo-staging:agent-certification`, whose gateway
+grant is exactly `invoke` and `internal-eval` and which has no Kubernetes
+RBAC role. The installer upgrades an earlier invoke-only grant and refuses
+any other existing grant. It returns that
 assertion plus the staging responsible-AI credential over the encrypted SSH
 session. CI masks both before exporting them. The assertion is refreshed in
 the **same mounted inode** immediately before the bounded 45-minute live eval;
