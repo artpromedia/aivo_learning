@@ -1,17 +1,17 @@
 "use client";
 
 /**
- * Response methods (board 2c): every step ships all eight ways to answer, and
- * the learner picks. Opened in place from the tray's "AAC and input" row, so
+ * Response methods (board 2c): the learner picks from the methods available
+ * for this step. Opened in place from the tray's "AAC and input" row, so
  * changing how you answer never costs you the lesson you are in.
  *
  * Two rules the sheet exists to keep:
- *  1. ADDING or SWITCHING a method is always allowed and instant. The choice
+ *  1. ADDING or SWITCHING an available method is instant. The choice
  *     applies to this session the moment it is made; the server write only
  *     makes it survive a resume, and a failed write is reported honestly
  *     instead of being hidden or retried behind the learner's back.
- *  2. A method an adult set up is never silently taken away. The learner can
- *     still answer any way they like right now; making that change permanent
+ *  2. A method an adult set up is never removed from their profile here;
+ *     making a change permanent
  *     is an adult workflow (the accommodation-change request), and the sheet
  *     says so and links there rather than quietly rewriting the profile.
  */
@@ -22,6 +22,7 @@ import { RESPONSE_METHODS, type ResponseMethod } from "@aivo/lesson-shell";
 import { focusTrapDialogProps, useFocusTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
+import type { RepresentationState } from "@/lib/lesson-shell/representations";
 import { FOCUS_RING } from "./identity";
 
 /** Board 2c order and glyphs. The glyph is decoration; the label is the name. */
@@ -39,6 +40,11 @@ const METHOD_EMOJI: Readonly<Record<ResponseMethod, string>> = {
 /** Board 2c lists them in this order; the wire enum happens to differ. */
 const METHOD_ORDER: readonly ResponseMethod[] = ["tap", "voice", "type", "move", "aac", "switch", "partner", "look"];
 
+export function compatibleRepresentationMethods(state?: RepresentationState): ResponseMethod[] | undefined {
+  if (!state?.offers || state.status === "unavailable" || state.status === "unauthorized") return undefined;
+  return state.offers.responseMethods.filter((method) => method.compatible).map((method) => method.method);
+}
+
 export interface ResponseMethodSwitcherProps {
   open: boolean;
   onClose: () => void;
@@ -50,7 +56,7 @@ export interface ResponseMethodSwitcherProps {
    * nothing on this sheet is ever hidden or disabled because of it.
    */
   adultRequired?: readonly ResponseMethod[];
-  /** Applies the method to this session. Always allowed, always instant. */
+  /** Applies an available method to this session immediately. */
   onChoose: (method: ResponseMethod) => void;
   /**
    * True when the last choice is live in this lesson but did not persist for
@@ -60,6 +66,7 @@ export interface ResponseMethodSwitcherProps {
   notSaved?: boolean;
   /** Where a permanent change is requested from an adult. */
   changeRequestHref?: string;
+  compatibleMethods?: readonly ResponseMethod[];
 }
 
 export function ResponseMethodSwitcher({
@@ -70,6 +77,7 @@ export function ResponseMethodSwitcher({
   onChoose,
   notSaved = false,
   changeRequestHref = "/learner/setup",
+  compatibleMethods,
 }: ResponseMethodSwitcherProps) {
   const t = useTranslations("learner.lesson.responseMethod");
   const headingId = React.useId();
@@ -134,7 +142,7 @@ export function ResponseMethodSwitcher({
         </div>
 
         <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {METHOD_ORDER.map((method) => {
+          {METHOD_ORDER.filter((method) => !compatibleMethods || compatibleMethods.includes(method)).map((method) => {
             const selected = current === method;
             return (
               <li key={method}>

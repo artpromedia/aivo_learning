@@ -31,6 +31,7 @@ import { LessonCache } from "@/lib/offline/lessonCache";
 import { apiUrl, authHeaders } from "@/lib/api/wire/base";
 import * as api from "@/lib/api";
 import { secureKeyValueStore } from "./secureStorage";
+import { ENGAGEMENT_OUTBOX_KEY } from "@/lib/lesson-shell/redteamD03/engagementLifecycle";
 import { AssessmentSubmitOutbox } from "./assessmentSubmitOutbox";
 import { BrainCorrectionOutbox } from "./brainCorrectionOutbox";
 import { IepCanonicalCache } from "./iepCanonicalCache";
@@ -201,6 +202,9 @@ export async function purgeLearnerDurableStores(accountId: string | null): Promi
       // returns), like the other outboxes.
       learningProfileCache.clear(),
       learningProfileAckOutbox.purgeForSignOut(accountId),
+      accountId
+        ? secureKeyValueStore.removeItem(`${ENGAGEMENT_OUTBOX_KEY}.${encodeURIComponent(accountId)}`)
+        : Promise.resolve(),
       purgeLearningExperienceDurableStores(accountId),
     ].map((p) => (p as Promise<unknown>).catch(() => undefined)),
   );

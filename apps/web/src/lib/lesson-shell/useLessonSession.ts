@@ -19,6 +19,8 @@ type SupportKey = SupportDeliveryReport["supportKey"];
 type SupportUnavailableCause = NonNullable<SupportDeliveryReport["cause"]>;
 import { reconcileLessonSupports, reportSupportDelivery } from "@/lib/api/profile-visibility";
 import { detectClientCapabilities } from "./clientCapabilities";
+import { replaceCurrentStep, useRepresentations, type RepresentationScope, type RepresentationState } from "./representations";
+import type { RepresentationKind } from "@/lib/api/lesson-representations";
 import {
   type LessonGoal,
   AGENT_ACTION_STATUS_KEYS,
@@ -116,6 +118,9 @@ import {
 } from "@/lib/lesson-shell/completionSync";
 import { readContentProvenance, type ContentProvenance } from "@/lib/lesson/source-label";
 import { pauseForReturn, sendBreakTransition, type BreakSync } from "./redteamD03/engagementRecord";
+import { useLessonEngagementLifecycle } from "./redteamD03/useLessonEngagementLifecycle";
+import type { LessonEngagementLifecycle } from "./redteamD03/useLessonEngagementLifecycle";
+import type { KeyValueStore } from "@/lib/offline/storage";
 
 type SaveForReturn = Awaited<ReturnType<typeof pauseForReturn>>;
 
@@ -233,6 +238,7 @@ export function reconcileNotice(res: Result<SupportReconcileResponse>): Supports
 }
 
 export interface LessonSessionView {
+  representations: RepresentationState;
   status: LessonShellStatus;
   systemState: PrepareLessonResponse["status"] | null;
   stateContext: Record<string, string | number | null> | null;
@@ -313,6 +319,8 @@ export interface LessonSessionView {
   summary: SessionSummary | null;
   /** BX04 rewards echoed by the complete response; null when the echo failed. */
   rewards: LessonRewards | null;
+  /** D03: durable lifecycle sync state, separate from lesson completion. */
+  engagement: LessonEngagementLifecycle;
   /** breakReminders flag: nudge after this many steps without a break. */
   breakNudge: boolean;
   /**
@@ -465,6 +473,9 @@ export function clientTimingForStep(
 }
 
 export interface LessonSessionActions {
+  requestRepresentation: (kind: RepresentationKind) => Promise<void>;
+  retryRepresentation: () => Promise<void>;
+  dismissRepresentation: () => void;
   start: (opts?: { resumeSessionId?: string; startFresh?: boolean }) => void;
   answer: (
     response: Record<string, unknown>,
@@ -1206,6 +1217,10 @@ export function useLessonSession(options: {
     pending?: () => Promise<string | null>;
     setAside?: (sessionId: string) => Promise<void>;
   };
+  /** D03 native adapter; browser uses its own localStorage implementation. */
+  engagementLifecycleStore?: KeyValueStore;
+  engagementAccountId?: string;
+  engagementTenantId?: string;
 }): LessonSessionView & LessonSessionActions {
   const {
     learnerId,
@@ -1226,6 +1241,9 @@ export function useLessonSession(options: {
     pendingAttemptStore,
     connectivity,
     completionIntentStore,
+    engagementLifecycleStore,
+    engagementAccountId,
+    engagementTenantId,
   } = options;
   const defaultPendingAttemptStore = React.useMemo(
     () => createLocalStoragePendingAttemptStore(undefined, learnerId),
@@ -1690,6 +1708,35 @@ export function useLessonSession(options: {
   );
 
   const step = lesson?.steps[stepIndex] ?? null;
+  const engagement = useLessonEngagementLifecycle({
+    accountId: engagementAccountId ?? learnerId,
+    tenantId: engagementTenantId,
+    learnerId,
+    sessionId,
+    stepId: step?.id,
+    planVersion,
+    contentVersion,
+    active: status === "inStep",
+    online,
+    store: engagementLifecycleStore,
+  });
+  const applyRepresentation = React.useCallback((replacement: Step, version: number, scope: RepresentationScope) => {
+    const current = lessonRef.current;
+    const currentStep = current?.steps[scope.stepIndex];
+    if (!current || stepIndexRef.current !== scope.stepIndex || currentStep?.id !== scope.step.id || (currentStep.objectiveRole ?? null) !== (scope.step.objectiveRole ?? null)) return false;
+    const updated = replaceCurrentStep(current, scope.stepIndex, replacement);
+    lessonRef.current = updated;
+    setLesson(updated);
+    setPlanVersion(version);
+    return true;
+  }, []);
+  const representationActions = useRepresentations(
+    sessionId && step && planVersion !== null
+      ? { learnerId, sessionId, step, stepIndex, planVersion, contentVersion }
+      : null,
+    applyRepresentation,
+    eid,
+  );
   const supportStepIdRef = React.useRef<string | null>(step?.id ?? null);
   supportStepIdRef.current = step?.id ?? null;
   React.useEffect(() => {
@@ -2248,6 +2295,7 @@ export function useLessonSession(options: {
       if (!sessionId || !step) return answerNotSent("no_session");
       if (awaitingNext) return answerNotSent("awaiting_next");
       if (busyRef.current) return answerNotSent("busy");
+      engagement.meaningfulInteraction("answer_submitted");
       busyRef.current = true;
       // D01 §1 (fix 5): snapshot the discard generation on entry — a discard
       // that lands while this send is still awaiting the device record below
@@ -2519,7 +2567,7 @@ export function useLessonSession(options: {
         busyRef.current = false;
       }
     },
-    [awaitingNext, lesson, observeForAgent, refreshTaskSupportState, revealedHints.length, sessionId, step, stepIndex],
+    [awaitingNext, engagement.meaningfulInteraction, lesson, observeForAgent, refreshTaskSupportState, revealedHints.length, sessionId, step, stepIndex],
   );
 
   // D01 §1: resend the lost attempt — same response ⇒ `answer` reuses the
@@ -2589,6 +2637,7 @@ export function useLessonSession(options: {
 
   const stuck = React.useCallback(async (): Promise<StuckSupport | null> => {
     if (!sessionId || !step || supportPendingRef.current !== null) return null;
+    engagement.meaningfulInteraction("support_used");
     const requestedStepId = step.id;
     supportPendingRef.current = "hint";
     setSupportPending("hint");
@@ -2635,7 +2684,7 @@ export function useLessonSession(options: {
       supportPendingRef.current = null;
       setSupportPending(null);
     }
-  }, [online, sessionId, step]);
+  }, [engagement.meaningfulInteraction, online, sessionId, step]);
 
   /**
    * D1: pick how to answer. The choice lands in the UI FIRST and always
@@ -2662,6 +2711,7 @@ export function useLessonSession(options: {
 
   const anotherWay = React.useCallback(async (): Promise<StuckSupport | null> => {
     if (!sessionId || !step || supportPendingRef.current !== null) return null;
+    engagement.meaningfulInteraction("support_used");
     const requestedStepId = step.id;
     supportPendingRef.current = "another_way";
     setSupportPending("another_way");
@@ -2704,7 +2754,7 @@ export function useLessonSession(options: {
       supportPendingRef.current = null;
       setSupportPending(null);
     }
-  }, [online, sessionId, step]);
+  }, [engagement.meaningfulInteraction, online, sessionId, step]);
 
   const readAloud = React.useCallback(
     (text: string, opts?: { lang?: string }) => {
@@ -2738,25 +2788,28 @@ export function useLessonSession(options: {
 
   const startBreak = React.useCallback(async () => {
     const isRetry = breakTransitionRef.current?.sessionId === sessionId && breakTransitionRef.current?.kind === "break_started";
+    engagement.pause("break");
     setOnBreak(true);
     setBreakNudge(false);
     if (!isRetry) setBreaks((b) => b + 1);
     stepsSinceBreakRef.current = 0;
     await sendBreak("break_started");
-  }, [sendBreak, sessionId]);
+  }, [engagement.pause, sendBreak, sessionId]);
 
   const endBreak = React.useCallback(async () => {
+    engagement.resume("break");
     setOnBreak(false);
     await sendBreak("break_ended");
-  }, [sendBreak]);
+  }, [engagement.resume, sendBreak]);
 
   const exitAndSave = React.useCallback(async () => {
+    engagement.pause("exit");
     setSaveForReturn(null);
     const result: SaveForReturn = sessionId ? await pauseForReturn(sessionId) : { state: "refused", code: "NO_SESSION" };
     setSaveForReturn(result);
     if (result.state === "confirmed") closeAgentIfOpen("abandoned");
     return result;
-  }, [closeAgentIfOpen, sessionId]);
+  }, [closeAgentIfOpen, engagement.pause, sessionId]);
 
   // Keep the agent applier pointed at the CURRENT shell actions (render
   // assignment, the same pattern as statusRef below). This exists because
@@ -2834,6 +2887,7 @@ export function useLessonSession(options: {
   const stageEvent = React.useCallback(
     (type: string, payload: Record<string, string | number | boolean>) => {
       if (!sessionId) return;
+      if (type.startsWith("stage_")) engagement.meaningfulInteraction("stage_input");
       if (!isClientShellEventType(type)) {
         if (process.env.NODE_ENV !== "production") {
           console.warn(`[lesson-shell] learner event "${type}" is not a client-postable shell event type; not sent`);
@@ -2847,7 +2901,7 @@ export function useLessonSession(options: {
         clientEventId: eid(),
       }, learnerId);
     },
-    [learnerId, sessionId, step?.id],
+    [engagement.meaningfulInteraction, learnerId, sessionId, step?.id],
   );
 
   // ---- Explainer slice (ADR 0017) -----------------------------------------
@@ -2988,6 +3042,7 @@ export function useLessonSession(options: {
   const requestTaskSupport = React.useCallback<LessonSessionActions["requestTaskSupport"]>(
     async (input) => {
       if (!sessionId) return { kind: "unavailable" };
+      engagement.meaningfulInteraction("support_used");
       const r = await requestLessonShellTaskSupport(sessionId, { ...input, requestId: newTaskRequestId() });
       if (r.status === "success" && r.data?.accepted) return { kind: "served", served: r.data };
       if (isStaleTaskBinding(r.error)) {
@@ -2996,7 +3051,7 @@ export function useLessonSession(options: {
       }
       return { kind: "unavailable" };
     },
-    [sessionId, refreshTaskSupportState],
+    [engagement.meaningfulInteraction, sessionId, refreshTaskSupportState],
   );
 
   const saveTaskDraft = React.useCallback<LessonSessionActions["saveTaskDraft"]>(
@@ -3015,6 +3070,7 @@ export function useLessonSession(options: {
   );
 
   return {
+    ...representationActions,
     status,
     systemState,
     stateContext,
@@ -3060,6 +3116,7 @@ export function useLessonSession(options: {
     resume,
     summary,
     rewards,
+    engagement,
     breakNudge,
     online,
     syncState,

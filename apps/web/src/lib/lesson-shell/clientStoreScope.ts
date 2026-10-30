@@ -1,5 +1,6 @@
 import { SHELL_OUTBOX_KEY } from "@/lib/api/lesson-shell";
 import { PENDING_ATTEMPT_STORAGE_KEY } from "./pendingAttemptStore";
+import { ENGAGEMENT_OUTBOX_KEY } from "./redteamD03/engagementLifecycle";
 
 const ACTIVE_ACCOUNT_KEY = "aivo.lesson-shell.active-account.v1";
 
@@ -35,6 +36,7 @@ export function purgeLessonShellClientStores(
   try {
     removeStoreKeys(storage, SHELL_OUTBOX_KEY, accountId);
     removeStoreKeys(storage, PENDING_ATTEMPT_STORAGE_KEY, accountId);
+    removeStoreKeys(storage, ENGAGEMENT_OUTBOX_KEY, accountId);
     if (!accountId || storage.getItem(ACTIVE_ACCOUNT_KEY) === accountId) {
       storage.removeItem(ACTIVE_ACCOUNT_KEY);
     }
@@ -55,6 +57,7 @@ export function activateLessonShellAccount(
     } else if (!previousAccount) {
       removeStoreKeys(storage, SHELL_OUTBOX_KEY);
       removeStoreKeys(storage, PENDING_ATTEMPT_STORAGE_KEY);
+      removeStoreKeys(storage, ENGAGEMENT_OUTBOX_KEY);
     }
     storage.setItem(ACTIVE_ACCOUNT_KEY, accountId);
   } catch {

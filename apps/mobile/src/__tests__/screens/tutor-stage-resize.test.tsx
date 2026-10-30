@@ -2,6 +2,8 @@ import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { TutorStage } from "@mobile/screens/TutorStage";
 
+jest.mock("expo-audio", () => ({ createAudioPlayer: jest.fn() }));
+
 const mockWindow = { width: 390, height: 844, scale: 1, fontScale: 1 };
 const mockStepActivityMounts = { count: 0 };
 const mockOnAnswer = jest.fn();

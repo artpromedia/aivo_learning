@@ -3,6 +3,8 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { StyleSheet } from "react-native";
 import { prepareResolverErrorAction } from "@/lib/lesson-shell/useLessonSession";
 
+jest.mock("expo-audio", () => ({ createAudioPlayer: jest.fn() }));
+
 const mockWindow = { width: 360, height: 640, scale: 1, fontScale: 1 };
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   __esModule: true,
@@ -621,6 +623,24 @@ test("AAC & input opens the response-method sheet IN the lesson, on the current 
   // write, so this screen never double-logs it.
   fireEvent.press(screen.getByTestId("method-item-switch", Q));
   expect(mockView.setResponseMethod).toHaveBeenCalledWith("switch");
+});
+
+test("representation offers drive step controls and compatible response methods", async () => {
+  const request = jest.fn();
+  mockView = viewAt({ requestRepresentation: request, retryRepresentation: jest.fn(), representations: { status: "idle", offers: { profile: { status: "current" }, offers: [{ kind: "plain_example", available: true }], responseMethods: [{ method: "tap", compatible: true }, { method: "voice", compatible: false }] } } });
+  render(<TutorStage />);
+  await act(async () => {});
+  await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Plain example" })); });
+  expect(request).toHaveBeenCalledWith("plain_example");
+  await openSupportSheet();
+  await act(async () => { fireEvent.press(screen.getByTestId("support-item-aac_input", Q)); });
+  expect(screen.getByTestId("method-item-tap", Q)).toBeTruthy();
+  expect(screen.queryByTestId("method-item-voice", Q)).toBeNull();
+  expect(screen.queryByTestId("method-item-aac", Q)).toBeNull();
+  mockView = viewAt({ sessionId: "sess-2", representations: { status: "idle", offers: null } });
+  screen.rerender(<TutorStage />);
+  expect(screen.queryByRole("button", { name: "Plain example" })).toBeNull();
+  expect(screen.getByTestId("method-item-voice", Q)).toBeTruthy();
 });
 
 test("scratchpad is a REAL in-lesson surface: opens the on-device pad keyed by this session", async () => {

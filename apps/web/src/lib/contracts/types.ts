@@ -660,6 +660,7 @@ export interface TutorStageChoice {
 }
 export interface TutorStageSurfaceSpec {
   id: string;
+  servedSurfaceId?: string;
   type: TutorStageSurfaceType | "free_text";
   prompt: string;
   instructions?: string;

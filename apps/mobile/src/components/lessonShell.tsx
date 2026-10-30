@@ -67,6 +67,7 @@ export function PrimaryCtaLabel({ label }: { label: string }) {
 
 export interface StepActivityProps {
   step: Step;
+  hideVisual?: boolean;
   lesson: Lesson;
   renderProfile: RenderProfile | null;
   tutor: TutorShellIdentity;
@@ -425,7 +426,7 @@ function ChoiceList(props: StepActivityProps & { unscored?: boolean }) {
   return (
     <View style={s.card}>
       {prompt ? <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text> : null}
-      <StepVisualView step={step} />
+      {!props.hideVisual ? <StepVisualView step={step} /> : null}
       <View style={s.choiceWrap}>
         {indexes.map((i) => {
           const choice = all[i];
@@ -922,7 +923,7 @@ function IntakeCard(props: StepActivityProps) {
 
 /** Learner-safe step visuals (bars/number line · passage · highlighted
  *  sentence · emoji scene), the native mirror of web's StepVisualView. */
-export function StepVisualView({ step }: { step: Step }) {
+export function StepVisualView({ step }: { step: Pick<Step, "visual"> }) {
   const visual = step.visual;
   if (!visual) return null;
   if (visual.type === "scene") {

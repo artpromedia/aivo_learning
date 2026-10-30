@@ -23,6 +23,7 @@ import { independentEvidence } from "@/lib/lesson-shell/redteamD03/engagementRec
 export function LessonShellSummaryCard({ summary }: { summary: SessionSummary }) {
   const t = useTranslations("parent.lessonSummary");
   const td03 = useTranslations("redteamD03.parent");
+  const te = useTranslations("redteamD03Engagement");
   // Spec 4: audience-trimmed payloads (server-side RBAC) may lack graded
   // numbers and itemized observation strings — absent fields render nothing,
   // never NaN or a crash. Full payloads render exactly as before.
@@ -32,8 +33,34 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
   const flagsUsed = summary.flagsUsed ?? [];
   const supportsActive = summary.supportsActive ?? [];
   const evidence = independentEvidence(summary);
-  const supportsUsed = summary.scaffoldsUsed
-    ? summary.scaffoldsUsed.map(({ name, count }) => `${name} × ${count}`).join(" · ")
+  const proposed = summary as SessionSummary & {
+    attempted?: unknown;
+    nextReview?: unknown;
+    scaffoldsUsed?: unknown;
+  };
+  const scaffolds = Array.isArray(proposed.scaffoldsUsed) &&
+    proposed.scaffoldsUsed.every((item) =>
+      item && typeof item.name === "string" && item.name.length > 0 &&
+      typeof item.count === "number" && Number.isInteger(item.count) && item.count >= 0)
+    ? proposed.scaffoldsUsed as Array<{ name: string; count: number }>
+    : null;
+  const scaffoldsCount = scaffolds?.reduce((total, item) => total + item.count, 0) ?? null;
+  const supportsCount = typeof summary.hintsUsed === "number" && Number.isInteger(summary.hintsUsed) && summary.hintsUsed >= 0 && scaffoldsCount !== null
+    ? summary.hintsUsed + scaffoldsCount
+    : null;
+  const scaffoldsLabel = scaffolds === null
+    ? te("scaffoldsNotReported")
+    : scaffolds.length === 0
+      ? te("scaffoldsNone")
+      : te("scaffoldsItems", { items: scaffolds.map((item) => `${item.name} × ${item.count}`).join(" · ") });
+  const attempted = typeof proposed.attempted === "number" && Number.isInteger(proposed.attempted) && proposed.attempted >= 0
+    ? proposed.attempted
+    : null;
+  const nextReview = proposed.nextReview && typeof proposed.nextReview === "object"
+    ? proposed.nextReview as { at?: unknown; reason?: unknown }
+    : null;
+  const nextReviewDate = typeof nextReview?.at === "string" && isIsoDateTime(nextReview.at)
+    ? new Date(nextReview.at).toLocaleDateString()
     : null;
   // Honest lesson source (ADR 0014, phase 9): the persisted serve provenance
   // when the summary payload carries it. Older summaries (or deployments that
@@ -63,7 +90,7 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
       </header>
 
       <dl className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <Stat icon={Timer} label={t("statMinutes")} value={String(summary.mins)} />
+        <Stat icon={Timer} label={te("elapsedLessonTime")} value={String(summary.mins)} />
         <Stat icon={Lightbulb} label={t("statHints")} value={String(summary.hintsUsed)} />
         <Stat icon={CloudSun} label={t("statBreaks")} value={String(summary.breaks)} />
         {typeof summary.stars === "number" && <Stat icon={Star} label={t("statStars")} value={String(summary.stars)} />}
@@ -75,6 +102,9 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
           {summary.completed ? td03("attemptedFinished") : td03("attemptedStarted")}
         </p>
         <p className="mt-1 text-[12.5px] text-slate-700">
+          {attempted === null ? te("attemptedNotReported") : te("attemptedCount", { count: attempted })}
+        </p>
+        <p className="mt-1 text-[12.5px] text-slate-700">
           {evidence.kind === "independent"
             ? td03("independent", { solo: evidence.solo, total: evidence.total })
             : evidence.kind === "supported_only"
@@ -84,12 +114,17 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
                 : td03("notReported")}
         </p>
         <p className="mt-1 text-[12.5px] text-slate-700">
-          {supportsUsed !== null
-            ? td03("supportsUsed", { supports: supportsUsed || td03("noneRecorded") })
-            : td03("hintsUsed", { count: summary.hintsUsed })}
+          {supportsCount === null
+            ? te("supportsWithScaffoldsNotReported", { hints: summary.hintsUsed })
+            : te("supportsCount", { count: supportsCount })}
         </p>
+        <p className="mt-1 text-[12.5px] text-slate-700">{scaffoldsLabel}</p>
         <p className="mt-1 text-[12.5px] text-slate-700">{td03("breaks", { count: summary.breaks })}</p>
-        <p className="mt-1 text-[12.5px] text-slate-700">{td03("nextReviewMissing")}</p>
+        <p className="mt-1 text-[12.5px] text-slate-700">
+          {nextReviewDate
+            ? te("nextReview", { date: nextReviewDate })
+            : te("nextReviewNotProvided")}
+        </p>
       </section>
 
       {hasEstimate && (
@@ -194,6 +229,11 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
       )}
     </article>
   );
+}
+
+function isIsoDateTime(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+    Number.isFinite(Date.parse(value));
 }
 
 function explainerOutcomeKey(outcome: SessionSummary["explainerOutcome"]): string {

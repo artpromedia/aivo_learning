@@ -72,6 +72,7 @@ export async function jsonCall<T>(
   body?: unknown,
   method?: string,
   refTag = "LESSON",
+  expectedStatus?: number | "classify",
 ): Promise<Result<T>> {
   const resolvedMethod = method ?? (body === undefined ? "GET" : "POST");
   const init: RequestInit = {
@@ -104,7 +105,14 @@ export async function jsonCall<T>(
     }
   }
   const payload = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (((typeof expectedStatus === "number" && res.status !== expectedStatus) || (expectedStatus === "classify" && !res.ok)) && payload?.status !== "error") {
+    return { status: "error", error: { code: `SVC_${res.status}`, message: `Request failed (${res.status})`, ref: `AIVO-${refTag}-${res.status}`, details: payload ?? undefined } };
+  }
   if (payload && (payload.status === "success" || payload.status === "error")) {
+    if (expectedStatus !== undefined && payload.status === "error" && payload.error && typeof payload.error === "object") {
+      const error = payload.error as Result<T>["error"];
+      if (error) return { status: "error", error: { ...error, details: { ...error.details, httpStatus: res.status } } };
+    }
     return payload as unknown as Result<T>;
   }
   if (!res.ok) {
@@ -156,8 +164,8 @@ export function typedServiceRefusalCode(details: unknown): string | null {
  * lesson. Under `SERVICE_UNCONFIGURED` the mirror is the authority and its
  * answer stands, 404 included.
  */
-export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string): Promise<Result<T>> {
-  const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method);
+export async function dual<T>(svcPath: string, localPath: string, body?: unknown, method?: string, expectedStatus?: number | "classify"): Promise<Result<T>> {
+  const viaSvc = await jsonCall<T>(`/api/bff/learning${svcPath}`, body, method, "LESSON", expectedStatus);
   if (viaSvc.status === "success") return viaSvc;
   // A 502/503 that carries learning-svc's own TYPED refusal (e.g.
   // profile_temporarily_unavailable, lesson_generation_unavailable) is the
@@ -167,7 +175,7 @@ export async function dual<T>(svcPath: string, localPath: string, body?: unknown
   // (Profile Visibility & Recap §1, A07 regression).
   if (viaSvc.error && typedServiceRefusalCode(viaSvc.error.details) !== null) return viaSvc;
   if (viaSvc.error && SETUP_CODES.has(viaSvc.error.code)) {
-    const viaLocal = await jsonCall<T>(localPath, body, method);
+    const viaLocal = await jsonCall<T>(localPath, body, method, "LESSON", expectedStatus);
     if (
       viaLocal.status === "error" &&
       viaLocal.error &&

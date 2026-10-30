@@ -63,6 +63,19 @@ test("ready plan expands to server goal, why and answer methods", async () => {
   expect(read).toHaveBeenCalledWith("/sessions", "a1");
 });
 
+test("the chip reports only a confirmed current-step representation and available hint", async () => {
+  read.mockResolvedValue({ kind: "ready", plan });
+  const representations = { status: "applied", offers: { offers: [{ kind: "plain_example", available: true }] }, applied: { kind: "nature_example" } } as never;
+  const view = render(<TeachingPlanChip sessionId="s1" representations={representations} />);
+  await screen.findByText("chip");
+  await act(async () => { fireEvent.press(screen.getByTestId("teaching-plan-chip")); });
+  expect(screen.getByText('stepUses{"kind":"nature"}')).toBeTruthy();
+  expect(screen.getByText("stepHint")).toBeTruthy();
+  view.rerender(<TeachingPlanChip sessionId="s1" representations={{ status: "stale", offers: null }} />);
+  expect(screen.queryByTestId("teaching-plan-step-representation")).toBeNull();
+  expect(screen.queryByText("stepHint")).toBeNull();
+});
+
 test("loading and none render nothing", async () => {
   let resolve!: (value: unknown) => void;
   read.mockReturnValue(new Promise((r) => { resolve = r; }));
@@ -130,6 +143,19 @@ test("no theme control without a usable learner theme (403, unreadable, none usa
   await openReady();
   expect(screen.queryByTestId("teaching-plan-theme")).toBeNull();
   expect(getInterests).toHaveBeenCalled();
+});
+
+test("server-refetched paused or stopped themes are not locally re-enabled or auto-resubmitted", async () => {
+  getInterests.mockResolvedValue(interests("stopped"));
+  const first = await openReady();
+  expect(screen.queryByTestId("teaching-plan-theme")).toBeNull();
+  expect(actOn).not.toHaveBeenCalled();
+  first.unmount();
+
+  getInterests.mockResolvedValue(interests("paused"));
+  await openReady();
+  expect(screen.queryByTestId("teaching-plan-theme")).toBeNull();
+  expect(actOn).not.toHaveBeenCalled();
 });
 
 test("stop stays a request until family-svc confirms, then says new lessons only and offers undo", async () => {

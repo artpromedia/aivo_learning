@@ -38,6 +38,7 @@ import { degradationReasonKey, freshnessBucket } from "@/components/curriculum-t
 import { FOCUS_RING } from "./identity";
 import { WhyLessonChip, type ObjectiveRole } from "./WhyLessonChip";
 import { TeachingPlanChip } from "./TeachingPlanChip";
+import type { RepresentationState } from "@/lib/lesson-shell/representations";
 
 const ADAPTATION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   language: MessageCircle,
@@ -249,12 +250,13 @@ export function WhyLessonPanel(props: {
   sessionId: string;
   learnerId?: string;
   enabled: boolean;
+  representations?: RepresentationState;
   objectiveRole?: ObjectiveRole;
 }) {
   return (
     <>
       <WhyLessonPanelInner {...props} />
-      <TeachingPlanChip sessionId={props.sessionId} />
+      <TeachingPlanChip sessionId={props.sessionId} representations={props.representations} />
     </>
   );
 }

@@ -16,9 +16,31 @@
  * fabricated explanation.
  */
 import type { Result } from "@/lib/contracts/types";
+import { z } from "zod";
 import { viaService } from "./wire/transport";
 
 const SVC = "learning";
+
+/** Proposed additive top-level response section; not yet served by learning-svc. */
+const nonempty = z.string().trim().min(1);
+const reasonSchema = z.object({ code: nonempty, label: nonempty }).strict();
+const representationExplanationSchema = z.object({
+  contractVersion: z.literal("representation-explanation.v1"),
+  asOf: nonempty,
+  profileFreshness: z.object({ status: z.enum(["current", "stale", "withdrawn", "missing"]), asOf: nonempty.nullable() }).strict(),
+  deliveries: z.array(z.object({
+    requestId: nonempty, stepId: nonempty, objectiveLabel: nonempty, kind: nonempty,
+    status: z.enum(["applied", "failed", "refused", "pending"]),
+    requestedBy: z.enum(["learner", "adult", "system"]), reasons: z.array(reasonSchema),
+    failureCode: nonempty.nullable().optional(), deliveredAt: nonempty.nullable(),
+  }).strict()),
+  missingEvidence: z.array(reasonSchema),
+}).strict();
+export type RepresentationExplanation = z.infer<typeof representationExplanationSchema>;
+export function parseRepresentationExplanation(value: unknown): RepresentationExplanation | null {
+  const result = representationExplanationSchema.safeParse(value);
+  return result.success ? result.data : null;
+}
 
 /** Closed 12-code reason library (wire mirror of @aivo/aivo-intelligence-contracts explanation.ts — the service validates against the real contract; this app-side type follows it). */
 export type ExplanationReasonCode =
@@ -36,6 +58,7 @@ export type ExplanationReasonCode =
   | "SERVICE_FALLBACK";
 
 export interface AdaptationExplanation {
+  representations?: RepresentationExplanation | null;
   decisionId: string;
   learnerId: string;
   sessionId: string | null;
@@ -69,10 +92,10 @@ export async function getAdaptationExplanation(
   learnerId: string,
   sessionId: string,
 ): Promise<Result<AdaptationExplanation | null>> {
-  const res = await viaService<{ explanation?: AdaptationExplanation }, AdaptationExplanation | null>(
+  const res = await viaService<{ explanation?: AdaptationExplanation; representations?: unknown } | null, AdaptationExplanation | null>(
     SVC,
     `/api/learning/learners/${encodeURIComponent(learnerId)}/sessions/${encodeURIComponent(sessionId)}/adaptation-explanation`,
-    (w) => w.explanation ?? null,
+    (w) => w?.explanation ? { ...w.explanation, representations: parseRepresentationExplanation(w.representations) } : null,
     // Fixture mode has no explanation fixtures: absence is the honest demo state.
     async () => ({ status: "success", data: null }),
   );

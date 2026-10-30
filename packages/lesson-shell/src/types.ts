@@ -454,6 +454,9 @@ export const STEP_SERVER_HELD_COPY_FIELDS = ["feedbackRight", "anotherWay", "hin
 export type StepServerHeldCopyField = (typeof STEP_SERVER_HELD_COPY_FIELDS)[number];
 
 export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | StepServerHeldCopyField> & {
+  /** Exact tutor_served_surfaces row pin, only when supplied by the server. */
+  servedSurfaceId?: string;
+  surfaceId?: string;
   choices?: ClientChoice[];
   subjects?: ClientChoice[];
   scene?: ClientSceneSpec;
@@ -1530,4 +1533,3 @@ export interface LessonTemplate {
   gradeBand?: string;
   lesson: Lesson;
 }
-
