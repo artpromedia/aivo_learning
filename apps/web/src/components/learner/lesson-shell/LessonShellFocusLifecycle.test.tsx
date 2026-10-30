@@ -57,8 +57,9 @@ vi.mock("next-intl", async () => {
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+const mockedSpeech = vi.hoisted(() => ({ speak: vi.fn(), cancel: vi.fn() }));
 vi.mock("@/lib/useSpeech", () => ({
-  useSpeech: () => ({ speak: vi.fn(), cancel: vi.fn(), speaking: false, supported: false }),
+  useSpeech: () => ({ speak: mockedSpeech.speak, cancel: mockedSpeech.cancel, speaking: false, supported: false }),
   useSpeechRecognition: () => ({ start: vi.fn(), stop: vi.fn(), listening: false, supported: false }),
 }));
 vi.mock("@/hooks/useLearnerReadingPrefs", () => ({
@@ -259,6 +260,7 @@ function makeView(overrides: Record<string, unknown> = {}): Record<string, unkno
     responseMethod: null,
     responseMethodSaved: true,
     languageState: null,
+    targetLanguage: null,
     explainer: null,
     explainerView: "hidden",
     agentSay: null,
@@ -379,6 +381,40 @@ describe("lesson shell: strict Focus card lifecycle", () => {
     // And a refused strict terminal release does not release anything either.
     await tabWakes();
     expect(card()).toBeTruthy();
+  });
+
+  it("plays the speak-step model using the serve's target language", async () => {
+    const readAloud = vi.fn();
+    const speakStep = { ...guided, kind: "speak", micSeed: "hola" } as unknown as Step;
+    await render(makeView({ step: speakStep, targetLanguage: "es", readAloud }));
+    const hearButton = Array.from(host.querySelectorAll("button"))
+      .find((button) => button.textContent?.includes("Hear it"));
+    expect(hearButton).toBeTruthy();
+    await click(hearButton!);
+    expect(readAloud).toHaveBeenCalledWith("hola", { lang: "es" });
+  });
+
+  it("stops model speech it started when the session and step change", async () => {
+    const speakStep = { ...guided, kind: "speak", micSeed: "hola" } as unknown as Step;
+    await render(makeView({ step: speakStep }));
+    const hearButton = Array.from(host.querySelectorAll("button"))
+      .find((button) => button.textContent?.includes("Hear it"));
+    expect(hearButton).toBeTruthy();
+    await click(hearButton!);
+    await render(makeView({ step: speakStep, sessionId: "sess-2" }));
+    expect(mockedSpeech.cancel).toHaveBeenCalledTimes(1);
+    const nextHearButton = Array.from(host.querySelectorAll("button"))
+      .find((button) => button.textContent?.includes("Hear it"));
+    await click(nextHearButton!);
+    await render(makeView({ step: { ...guided, id: "next-step" } as Step, sessionId: "sess-2" }));
+    expect(mockedSpeech.cancel).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not cancel AAC speech when a step changes without model playback", async () => {
+    await render();
+    mockedSpeech.speak("I need a break");
+    await render(makeView({ step: { ...guided, id: "next-step" } as Step }));
+    expect(mockedSpeech.cancel).not.toHaveBeenCalled();
   });
 
   it("takes the card, its backdrop and the whole overlay layer down when the adult releases the session", async () => {

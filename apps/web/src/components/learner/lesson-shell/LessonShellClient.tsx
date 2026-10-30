@@ -20,6 +20,7 @@ import { AacQuickBar, AnnounceOnce, StateBanner, type SessionChipState } from "@
 import { cn } from "@/lib/cn";
 import { describeResponse } from "@/lib/tutor-stage/beatAdapter";
 import { useSpeech } from "@/lib/useSpeech";
+import { speechTargetOf } from "@/lib/speech-target";
 import { STAGE_MOTION } from "@aivo/brand";
 import { useLearnerAccessibilityProfile, useLearnerReadingPrefs } from "@/hooks/useLearnerReadingPrefs";
 import {
@@ -201,6 +202,13 @@ export function LessonShellClient({
   const te = useTranslations("redteamD03Engagement");
   const router = useRouter();
   const speech = useSpeech();
+  const cancelSpeech = speech.cancel;
+  const modelSpeechStartedRef = React.useRef(false);
+  const stopModelSpeech = React.useCallback(() => {
+    if (!modelSpeechStartedRef.current) return;
+    modelSpeechStartedRef.current = false;
+    cancelSpeech();
+  }, [cancelSpeech]);
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
   // consent), the agent applier refuses capture-type surfaces without it.
   // FX04 readiness marker is not a durable preparation-job record; keep the no-lesson gate honest.
@@ -223,6 +231,10 @@ export function LessonShellClient({
     unavailable: "unavailable",
     failed: "failed",
   }[view.engagement.snapshot.status];
+  React.useEffect(
+    () => () => stopModelSpeech(),
+    [stopModelSpeech, learnerId, tutorSlug, view.sessionId, view.step?.id],
+  );
 
   // AAC input (WS5): the learner's canonical accessibility prefs
   // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
@@ -1098,7 +1110,11 @@ export function LessonShellClient({
             realSpeechCapture={realSpeechCapture}
             soundCount={sound.count}
             soundNote={sound.note}
-            onHearModel={step.micSeed ? () => view.readAloud(step.micSeed!) : undefined}
+            onHearModel={step.micSeed ? () => {
+              modelSpeechStartedRef.current = true;
+              const target = speechTargetOf(step, view.targetLanguage);
+              view.readAloud(step.micSeed!, target ? { lang: target.lang } : undefined);
+            } : undefined}
             soundCue={sound.cue}
             speak={(text, opts) => view.readAloud(text, opts)}
             onLearnerEvent={view.stageEvent}

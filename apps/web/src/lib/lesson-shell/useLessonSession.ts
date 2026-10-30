@@ -424,6 +424,8 @@ export interface LessonSessionView {
    * learner their lesson is not in the language they asked for.
    */
   languageState: LessonLanguageState | null;
+  /** The serve's declared target language; absent means keep the device default. */
+  targetLanguage: string | null;
   /** Pre-lesson explainer descriptor (ADR 0017). Null = feature off. */
   explainer: LessonExplainerDescriptor | null;
   /** Presentation state for the ready-stage explainer surfaces. */
@@ -1373,6 +1375,7 @@ export function useLessonSession(options: {
   const responseMethodSession = React.useRef(sessionId);
   responseMethodSession.current = sessionId;
   const [languageState, setLanguageState] = React.useState<LessonLanguageState | null>(null);
+  const [targetLanguage, setTargetLanguage] = React.useState<string | null>(null);
   const [explainer, setExplainer] = React.useState<LessonExplainerDescriptor | null>(null);
   // Prompt 2: the server-decided support plan for THIS session (null = the
   // server sent none — nothing is invented client-side).
@@ -1813,6 +1816,7 @@ export function useLessonSession(options: {
     setResponseMethodSaved(true);
     responseMethodRequest.current += 1;
     setLanguageState(null);
+    setTargetLanguage(null);
     // A re-prepare invalidates the previous open's profile state and the
     // previous serve's curriculum grounding; unknown until the server says.
     setAgentProfileState(null);
@@ -1874,6 +1878,7 @@ export function useLessonSession(options: {
       // Served language, straight from the server. A payload without it says
       // nothing about language, so neither does the shell.
       setLanguageState(readLanguageState(data as unknown as Record<string, unknown>));
+      setTargetLanguage(typeof data.languages?.targetLanguage === "string" ? data.languages.targetLanguage : null);
       // Lesson source provenance (ADR 0014 Decision 6): read the persisted
       // serve provenance IF the prepare payload carries it, absent keys stay
       // null (nothing is ever invented client-side; the learner line renders
@@ -3148,6 +3153,7 @@ export function useLessonSession(options: {
     responseMethod,
     responseMethodSaved,
     languageState,
+    targetLanguage,
     explainer,
     explainerView,
     lessonGoal,
