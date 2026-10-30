@@ -862,8 +862,8 @@ test("A06 scene fallback (values): one honest action submits an EMPTY scene resp
     prompt: "Balance the scale",
     hints: ["Try the other pan.", "Count the ones."],
     scene: {
-      primitive: "balance", prompt: "Balance it",
-      bandActivity: { kind: "balance" },
+      primitive: "evidence", prompt: "Balance it",
+      bandActivity: { kind: "evidence" },
       answer: { kind: "values", expected: { x: 3 } },
     },
   };
@@ -896,8 +896,8 @@ test("A06 scene fallback (choice): the highlighted option comes from the reveal,
     prompt: "Which pan is heavier?",
     hints: ["Look at the ones."],
     scene: {
-      primitive: "balance", prompt: "Which is heavier?",
-      bandActivity: { kind: "balance" },
+      primitive: "evidence", prompt: "Which is heavier?",
+      bandActivity: { kind: "evidence" },
       answer: { kind: "choice", question: "Pick one", options: [3, 4], correct: 3 },
     },
   };

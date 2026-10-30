@@ -378,7 +378,7 @@ test("the native stage wires the shared hook's attempt state and same-key retry,
   assert.match(codeNative, /if \(rerun && appliedHostKeyRef\.current !== hostKeyAtRun\) return;\s*submitPlan\(ran, rerun\);/, "code grid: a rerun overlapping the host's resend never submits a second time");
   assert.match(codeNative, /const discardUnverified = \(\) => \{\s*if \(!unverifiedRef\.current\) return;\s*setUnverified\(null\);\s*setCoachLine\(scene\.prompt\);\s*onDiscardUnverified\?\.\(\);/, "code grid: editing the unverified plan forgets the resend");
   // The web renderers carry the same seam (the two platforms agree on the rule).
-  for (const file of ["apps/web/src/components/learner/stage/RhythmPads.tsx", "apps/web/src/components/learner/stage/CodeGrid.tsx", "apps/web/src/components/learner/stage/band/useSupportLadder.ts"]) {
+  for (const file of ["apps/web/src/components/learner/stage/RhythmPads.tsx", "apps/web/src/components/learner/stage/CodeGrid.tsx", "apps/web/src/components/learner/stage/band/useSupportLadderCore.ts"]) {
     const web = read(file);
     assert.match(web, /appliedHostKeyRef\.current = hostKey;/, `${file}: once per key`);
     assert.match(web, /hostUnavailable \? tStage\("unverifiedOnline"\) : online === true \? t\("unverifiedOnline"\) : t\("unverified"\)/, `${file}: copy per cause`);
@@ -459,7 +459,7 @@ test("fix 4 (verify-3 F1/F2/F3): the host's in-flight resend locks the native re
   assert.match(padsWeb, /if \(!unverified \|\| online !== true \|\| hostUnavailable\) return;\s*const retry = retryRef\.current;\s*if \(!retry \|\| retry\.disabled\) return;\s*retry\.focus\(\);/);
   const codeWeb = read("apps/web/src/components/learner/stage/CodeGrid.tsx");
   assert.match(codeWeb, /\|\| !!hostUnavailable \|\| !!hostPending\}/);
-  const ladder = read("apps/web/src/components/learner/stage/band/useSupportLadder.ts");
+  const ladder = read("apps/web/src/components/learner/stage/band/useSupportLadderCore.ts");
   assert.match(ladder, /if \(resolvedRef\.current \|\| pendingRef\.current \|\| hostPendingRef\.current\) return "dropped";/, "band ladder: nothing is sent (or released) while the host's resend is on the wire");
   assert.match(ladder, /unverifiedRef\.current = resendOfHeld \? \{ response, opts \} : previouslyHeld;/, "band ladder: a host-refused different response restores the held one");
   assert.match(ladder, /pending: pending \|\| hostPending === true,/);
