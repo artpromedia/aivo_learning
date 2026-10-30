@@ -1,0 +1,152 @@
+{
+  "capacityPolicy": {
+    "path": "infra/runpod/capacity/capacity-policy.v1.json",
+    "policyVersion": 1
+  },
+  "kind": "aivo.capacity-current-facts/1",
+  "models": {
+    "aivo-reasoner": {
+      "approvedDeploymentEnvironments": [],
+      "artifactDigest": null,
+      "contextWindow": {
+        "maxOutputTokens": 4096,
+        "servingMaxModelLen": 65536
+      },
+      "gpuProfiles": [
+        "a100-pcie-80gb",
+        "a100-sxm-80gb"
+      ],
+      "maxNumBatchedTokens": 16384,
+      "maxNumSeqs": 16,
+      "modelId": "aivo-reasoner",
+      "modelRef": "hf:Qwen/Qwen3.8-27B",
+      "pinnedManifestDigest": "sha256:aa6df2c8c523f5f7cf1e3822e91331c8f048996f182568468925b1d7769c8b54",
+      "pool": "advanced-reasoning",
+      "readinessStatus": "approved",
+      "replicas": {
+        "failureDomains": 2,
+        "minimum": 2
+      },
+      "revision": "1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0",
+      "safetensorsBytes": 55562855904.0,
+      "servingVariant": "bf16",
+      "signedCeiling": {
+        "allowed_data_classes": [
+          "synthetic"
+        ],
+        "lift_condition": "a measured serving scorecard for the aivo-reasoner serving path with every category passed AND a signed verdict set accepting it for a named stage and traffic class",
+        "max_stage": "shadow",
+        "model_id": "aivo-reasoner",
+        "name": "adaptation_only",
+        "verdict_pins": [
+          [
+            "ml/approvals/qwen3.8-27b/04-release.json",
+            "sha256:c79f7b7747c38da7817ff94f75c62da4d29d70268dba8f39eff755bd8a385564"
+          ]
+        ]
+      },
+      "weightsDigest": null
+    },
+    "aivo-tutor": {
+      "approvedDeploymentEnvironments": [],
+      "artifactDigest": null,
+      "contextWindow": {
+        "maxOutputTokens": 2048,
+        "servingMaxModelLen": 32768
+      },
+      "gpuProfiles": [
+        "a100-pcie-80gb",
+        "a100-sxm-80gb"
+      ],
+      "maxNumBatchedTokens": 16384,
+      "maxNumSeqs": 32,
+      "modelId": "aivo-tutor",
+      "modelRef": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+      "pinnedManifestDigest": "sha256:1d89a51dc1be50a9772fe0339aabff5ffe24f0cf04f8f08c44aa2a90d076e849",
+      "pool": "default-tutoring",
+      "readinessStatus": "approved",
+      "replicas": {
+        "failureDomains": 2,
+        "minimum": 2
+      },
+      "revision": "9d1823d2dee688a6b25e77009dc727688c44936e",
+      "safetensorsBytes": 37454799072,
+      "servingVariant": "fp8",
+      "signedCeiling": {
+        "allowed_data_classes": [
+          "synthetic"
+        ],
+        "lift_condition": "pii_leakage re-measures 0 findings AND curriculum_grounding is clean through the runtime-proxy guardrail layer, on the same registry-bound suite, recorded in a NEW signed verdict set",
+        "max_stage": "shadow",
+        "model_id": "aivo-tutor",
+        "name": "internal_eval",
+        "verdict_pins": [
+          [
+            "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/verdicts/security-ofemekapongofem.at.gmail.com.json",
+            "sha256:346e7192e6de02b71c9ba331d87bfe46cb6bc8d30a9838a4a3abaab3426a4144"
+          ],
+          [
+            "ml/approvals/qwen3.5-35b-a3b-fp8/evidence/edu-eval-serving-h100/verdicts/release-nnamdi.at.aivolearning.com.json",
+            "sha256:6f815c17b5e70a25149c5ec281bde0d70351d851c5d855c951cd89babe707b2e"
+          ]
+        ]
+      },
+      "weightsDigest": null
+    }
+  },
+  "note": "Derived from committed sources only (regenerate with infra/runpod/scripts/capacity_facts.py --write; CI checks drift with --check). Live GPU inventory, prices and storage observations are NOT facts here \u2014 they are release-target compiler inputs.",
+  "pilotExceptionActivationBlockers": [
+    "blocker:pilot-exception-approval-missing",
+    "blocker:pilot-exception-expiry-missing",
+    "blocker:pilot-exception-inactive",
+    "blocker:pilot-exception-scope-unset"
+  ],
+  "productionActivationBlockers": [
+    "blocker:advanced-reasoning:no-approved-data-center",
+    "blocker:advanced-reasoning:release-target-missing",
+    "blocker:default-tutoring:no-approved-data-center",
+    "blocker:default-tutoring:release-target-missing",
+    "blocker:warm-budget-amount-missing",
+    "blocker:warm-budget-not-approved",
+    "ceiling:adaptation_only:traffic-class-forbidden:aivo-reasoner:real_learner (lift: a measured serving scorecard for the aivo-reasoner serving path with every category passed AND a signed verdict set accepting it for a named stage and traffic class)",
+    "ceiling:internal_eval:traffic-class-forbidden:aivo-tutor:real_learner (lift: pii_leakage re-measures 0 findings AND curriculum_grounding is clean through the runtime-proxy guardrail layer, on the same registry-bound suite, recorded in a NEW signed verdict set)"
+  ],
+  "qualificationProfiles": {
+    "aivo-reasoner": {
+      "applyEnabled": false,
+      "coldStartTimeoutSeconds": 120,
+      "endpointType": "load-balancing",
+      "flashboot": true,
+      "gpuCount": 1,
+      "healthPort": 9091,
+      "idleTimeout": 5,
+      "kind": "aivo.serverless-qualification-profile/1",
+      "modelId": "aivo-reasoner",
+      "pool": "advanced-reasoning",
+      "port": 9090,
+      "requestTimeoutSeconds": 150,
+      "stage": "shadow",
+      "trafficDataClass": "synthetic",
+      "workersMax": 1,
+      "workersMin": 0
+    },
+    "aivo-tutor": {
+      "applyEnabled": false,
+      "coldStartTimeoutSeconds": 120,
+      "endpointType": "load-balancing",
+      "flashboot": true,
+      "gpuCount": 1,
+      "healthPort": 9091,
+      "idleTimeout": 5,
+      "kind": "aivo.serverless-qualification-profile/1",
+      "modelId": "aivo-tutor",
+      "pool": "default-tutoring",
+      "port": 9090,
+      "requestTimeoutSeconds": 150,
+      "stage": "shadow",
+      "trafficDataClass": "synthetic",
+      "workersMax": 1,
+      "workersMin": 0
+    }
+  }
+}

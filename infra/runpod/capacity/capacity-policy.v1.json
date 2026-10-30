@@ -1,0 +1,95 @@
+{
+  "kind": "aivo.capacity-policy/1",
+  "policyVersion": 1,
+  "title": "Warm capacity and serverless overflow — capacity policy (SG-0)",
+  "adr": "docs/adr/0027-warm-capacity-and-overflow-capacity-policy.md",
+  "note": "Validated by infra/runpod/aivo_runpod/capacity_policy.py and ml/tests/test_capacity_policy.py. This document defines policy only: nothing in it creates provider resources, and the signed serving ceilings (serving_ceiling.py) outrank every field here.",
+  "classes": {
+    "qualification": {
+      "profiles": [
+        "infra/runpod/serverless/tutor-qualification.json",
+        "infra/runpod/serverless/reasoner-qualification.json"
+      ],
+      "spendEnvelope": {
+        "maxUsd": 100,
+        "maxRunSeconds": 14400,
+        "authority": "infra/runpod/aivo_runpod/serverless_control.py (shutdown-only)",
+        "providerCapGuaranteed": false
+      },
+      "note": "Authorized synthetic traffic only, one worker maximum, shadow stage, applyEnabled false. This class is applied through scripts/serverless_qualification.py and supervised by the shutdown-only controller; it can never be applied as a staging or production capacity policy (capacity_policy.apply_issues)."
+    },
+    "pilot_exception": {
+      "active": false,
+      "replicas": {
+        "minimum": 1,
+        "failureDomains": 1
+      },
+      "overflowMaxWorkers": 1,
+      "reducedRedundancy": true,
+      "scope": {
+        "environment": null,
+        "pools": [],
+        "tenants": []
+      },
+      "expiresAtUtc": null,
+      "approval": null,
+      "note": "A single warm replica is NOT the pilot default. This exception ships inactive and stays inactive until a signed approval record (path + payloadSha256) is pinned here with a future expiry and an explicit non-production scope. Activation never deletes the production minimums."
+    },
+    "production": {
+      "pools": [
+        {
+          "pool": "default-tutoring",
+          "modelId": "aivo-tutor",
+          "baselineReplicas": 2,
+          "failureDomains": 2,
+          "overflowMaxWorkers": 2,
+          "gpuTypes": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "dataCenters": {
+            "allowed": [],
+            "note": "No data center is approved yet: approval requires a verified signed weights snapshot volume and storage binding IN that data center (release_target.py storage observations). A volume in one location does not establish weights in another."
+          },
+          "intendedTrafficDataClasses": [
+            "real_learner"
+          ]
+        },
+        {
+          "pool": "advanced-reasoning",
+          "modelId": "aivo-reasoner",
+          "baselineReplicas": 2,
+          "failureDomains": 2,
+          "overflowMaxWorkers": 1,
+          "gpuTypes": [
+            "NVIDIA A100 80GB PCIe",
+            "NVIDIA A100-SXM4-80GB"
+          ],
+          "dataCenters": {
+            "allowed": [],
+            "note": "Same storage-binding requirement as default-tutoring; the reasoner additionally has no measured serving evidence at all (BLOCKED_REAL_ENV)."
+          },
+          "intendedTrafficDataClasses": [
+            "real_learner"
+          ]
+        }
+      ],
+      "budgets": {
+        "approved": false,
+        "monthlyWarmUsd": null,
+        "note": "No warm-service budget is approved. The $100/four-hour qualification envelope is a separate evaluation control and never funds warm service (cost_worksheet reports them separately). Worksheet: infra/runpod/capacity/cost-worksheet.md."
+      },
+      "queueDeadlineBudgets": {
+        "interactiveQueueWaitP95Seconds": 1,
+        "firstSafeLearnerResultP95Seconds": 3,
+        "shortTutorResponseP95Seconds": 8,
+        "shortTutorResponseP99Seconds": 15,
+        "noAdmittedInteractiveColdWait": true
+      },
+      "serviceObjectives": {
+        "provisional": true,
+        "note": "Proposed initial validation targets (SG-3), not existing performance claims. Changing them needs an explicit product decision, not a silent weaker threshold."
+      }
+    }
+  }
+}
