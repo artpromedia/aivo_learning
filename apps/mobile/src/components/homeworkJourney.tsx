@@ -361,9 +361,30 @@ export function HomeworkChatSheet({
               </View>
             ) : null}
             {chatError ? (
-              <Text style={s.chatError} accessibilityLiveRegion="polite">
-                {ts("chatError")}
-              </Text>
+              <View style={s.chatRecovery} testID="homework-chat-recovery">
+                <Text style={s.chatRecoveryText} accessibilityLiveRegion="polite">
+                  {ts("helpUnavailable")}
+                </Text>
+                <View style={s.chatRecoveryActions}>
+                  <Pressable
+                    onPress={onSend}
+                    disabled={thinking || !composer.trim()}
+                    accessibilityRole="button"
+                    testID="homework-chat-retry"
+                    style={[s.chatRecoveryButton, { minHeight: minH }, (thinking || !composer.trim()) && s.disabled]}
+                  >
+                    <Text style={s.chatRecoveryButtonText}>{ts("retryHelp")}</Text>
+                  </Pressable>
+                  <Pressable
+                    onPress={onClose}
+                    accessibilityRole="button"
+                    testID="homework-chat-keep-working"
+                    style={[s.chatRecoveryButton, { minHeight: minH }]}
+                  >
+                    <Text style={s.chatRecoveryButtonText}>{ts("keepWorking")}</Text>
+                  </Pressable>
+                </View>
+              </View>
             ) : null}
           </ScrollView>
           <View style={s.composerRow}>
@@ -682,7 +703,11 @@ const s = StyleSheet.create({
   messageContext: { fontSize: 10.5, fontWeight: "700", marginBottom: 4, color: C.warmInkSoft, fontFamily: FONT.body },
   bubbleText: { fontSize: 13, lineHeight: 19.5, fontWeight: "600", fontFamily: FONT.body },
   integrityNote: { fontSize: 11, lineHeight: 15, fontWeight: "700", marginTop: 6, color: C.warmInkSoft, fontFamily: FONT.body },
-  chatError: { fontSize: 12.5, fontWeight: "700", color: C.dangerInk, fontFamily: FONT.body },
+  chatRecovery: { gap: 8, borderWidth: 1, borderColor: C.warnBorder, borderRadius: 12, backgroundColor: C.sessionOfflineBg, padding: 12 },
+  chatRecoveryText: { fontSize: 12.5, lineHeight: 19, fontWeight: "700", color: C.sessionOfflineFg, fontFamily: FONT.body },
+  chatRecoveryActions: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  chatRecoveryButton: { minWidth: 44, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.warmControlBorder, borderRadius: RADIUS.pill, backgroundColor: "#FFFFFF", paddingHorizontal: 14 },
+  chatRecoveryButtonText: { fontSize: 12.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
   composerRow: {
     flexDirection: "row",
     alignItems: "flex-end",

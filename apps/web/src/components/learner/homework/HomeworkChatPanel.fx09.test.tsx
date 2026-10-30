@@ -41,7 +41,16 @@ import { HomeworkChatPanel } from "./HomeworkChatPanel";
 let root: Root | null = null;
 let host: HTMLElement;
 
-async function render(messages: HomeworkChatMessage[]) {
+async function render(
+  messages: HomeworkChatMessage[],
+  options: {
+    chatError?: boolean;
+    composer?: string;
+    thinking?: boolean;
+    onSend?: () => void;
+    onClose?: () => void;
+  } = {},
+) {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -54,12 +63,12 @@ async function render(messages: HomeworkChatMessage[]) {
         questionNumber={1}
         helpStep={2}
         messages={messages}
-        thinking={false}
-        chatError={false}
-        composer=""
+        thinking={options.thinking ?? false}
+        chatError={options.chatError ?? false}
+        composer={options.composer ?? ""}
         onComposerChange={() => {}}
-        onSend={() => {}}
-        onClose={() => {}}
+        onSend={options.onSend ?? (() => {})}
+        onClose={options.onClose ?? (() => {})}
       />,
     ),
   );
@@ -103,5 +112,29 @@ describe("HomeworkChatPanel FX09", () => {
   it("a reply with no server rung carries no rung label", async () => {
     await render([{ role: "assistant", content: "…", problemNumber: 1 }]);
     expect(host.querySelector('[data-testid="homework-chat-rung"]')).toBeNull();
+  });
+
+  it("shows factual recovery, retries the question, and keeps the work available", async () => {
+    const onSend = vi.fn();
+    const onClose = vi.fn();
+    await render([], { chatError: true, composer: "Help me with this", onSend, onClose });
+
+    const recovery = host.querySelector('[data-testid="homework-chat-recovery"]');
+    expect(recovery?.getAttribute("role")).toBe("status");
+    expect(recovery?.getAttribute("aria-live")).toBe("polite");
+    expect(recovery?.textContent).toContain("Help can't answer right now. Your question is back in the box, and your work on this page is still here.");
+    expect(host.querySelector('[role="progressbar"]')).toBeNull();
+    expect(host.querySelector('[data-testid="homework-chat-retry"]')?.textContent).toBe("Try again");
+    expect(host.querySelector('[data-testid="homework-chat-keep-working"]')?.textContent).toBe("Keep working");
+
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-testid="homework-chat-retry"]')?.click());
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-testid="homework-chat-keep-working"]')?.click());
+    expect(onSend).toHaveBeenCalledOnce();
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("disables retry when the composer is empty after trimming", async () => {
+    await render([], { chatError: true, composer: "  " });
+    expect(host.querySelector<HTMLButtonElement>('[data-testid="homework-chat-retry"]')?.disabled).toBe(true);
   });
 });
