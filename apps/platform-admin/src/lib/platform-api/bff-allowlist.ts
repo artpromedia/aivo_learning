@@ -213,6 +213,7 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
   identity: [
     { method: "POST", pattern: "/api/admin/pilots" },
     { method: "GET", pattern: "/api/admin/staff" },
+    { method: "GET", pattern: "/api/admin/staff/assignable-roles" },
     { method: "POST", pattern: "/api/admin/staff" },
     { method: "POST", pattern: "/api/admin/staff/:param/deactivate" },
     { method: "POST", pattern: "/api/admin/staff/:param/reactivate" },

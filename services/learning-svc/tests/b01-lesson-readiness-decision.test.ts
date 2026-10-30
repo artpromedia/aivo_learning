@@ -1,0 +1,152 @@
+/**
+ * B01 (frontend audit F02) — unit proofs over the ONE readiness decision
+ * both `/api/learning/lesson-shell/tutors` and `/prepare` consume:
+ *
+ *   1. a returning learner's mastered skill never comes back as the
+ *      projected objective (the old projection walked with an empty set);
+ *   2. under authored_only, a cell with no in-band template is
+ *      `unavailable` with `no_inventory` — never `preparing`;
+ *   3. `preparing` is ONLY emitted when a durable preparation record
+ *      exists, whatever the script mode says;
+ *   4. the etag changes when any input changes (completion evidence,
+ *      preparation status), so clients can invalidate;
+ *   5. entitlement and consent gate as `locked`.
+ *
+ * Pure — no DB, no app boot.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { getTutorShell } from "@aivo/lesson-shell";
+import {
+  decideLessonReadiness,
+  type LessonReadinessInput,
+} from "../src/services/lesson-readiness.js";
+
+const NOW = new Date("2026-10-30T12:00:00Z");
+
+function input(overrides: Partial<LessonReadinessInput> = {}): LessonReadinessInput {
+  const shell = getTutorShell("nova")!;
+  return {
+    tutorSlug: "nova",
+    subject: shell.subject,
+    learner: {
+      gradeLevel: "3",
+      curriculumAlignment: { grade_band: "3", delivery_level: "3" },
+    },
+    masteredSkillIds: new Set<string>(),
+    hasEvidence: false,
+    evidenceFingerprint: null,
+    scriptMode: "authored_only",
+    servingDecision: null,
+    entitlement: "entitled",
+    baselineCompleted: true,
+    consentReady: true,
+    certifiedAvailable: null,
+    preparation: null,
+    now: NOW,
+    ...overrides,
+  };
+}
+
+function sageGrade12(overrides: Partial<LessonReadinessInput> = {}): LessonReadinessInput {
+  const shell = getTutorShell("sage")!;
+  return input({
+    tutorSlug: "sage",
+    subject: shell.subject,
+    learner: {
+      gradeLevel: "12",
+      curriculumAlignment: { grade_band: "12", delivery_level: "12" },
+    },
+    ...overrides,
+  });
+}
+
+test("a mastered skill never returns as the projected objective (F02 defect 1)", () => {
+  const fresh = decideLessonReadiness(input());
+  assert.ok(fresh.readinessV2.objective, "grade-3 Nova projects a first target");
+  const firstTarget = fresh.readinessV2.objective!.id;
+  const returning = decideLessonReadiness(
+    input({
+      masteredSkillIds: new Set([firstTarget]),
+      hasEvidence: true,
+      evidenceFingerprint: "2:2026-10-29T00:00:00.000Z",
+    }),
+  );
+  assert.notEqual(returning.readinessV2.objective?.id, firstTarget, "the walk moved past the mastered skill");
+  assert.equal(returning.readinessV2.nextBasis, "learner_evidence");
+  assert.equal(fresh.readinessV2.nextBasis, "fresh_start");
+});
+
+test("authored_only + no in-band template → unavailable/no_inventory, never preparing (F02 defect 2)", () => {
+  const d = decideLessonReadiness(sageGrade12());
+  assert.equal(d.readinessV2.state, "unavailable");
+  assert.ok(d.readinessV2.reasons.includes("no_inventory"));
+  assert.equal(d.readiness, "none", "legacy projection derives from the honest state");
+  assert.equal(d.inBandCount, 0, "fixture: sage has no grade-12 templates");
+});
+
+test("an llm mode alone is NOT a preparation job: no record → no preparing", () => {
+  const d = decideLessonReadiness(sageGrade12({ scriptMode: "llm_preferred" }));
+  assert.equal(d.readinessV2.state, "unavailable");
+  assert.notEqual(d.readiness, "preparing");
+  assert.equal(d.readinessV2.inventory, "generated_eligible");
+});
+
+test("a durable preparation record is what makes 'preparing' honest", () => {
+  const preparation = {
+    requestId: "11111111-1111-4111-8111-111111111111",
+    status: "requested" as const,
+    updatedAt: "2026-10-30T11:00:00.000Z",
+  };
+  const d = decideLessonReadiness(sageGrade12({ scriptMode: "llm_preferred", preparation }));
+  assert.equal(d.readinessV2.state, "preparing");
+  assert.equal(d.readiness, "preparing");
+  assert.deepEqual(d.readinessV2.preparation, preparation);
+  // A finished/ready record is no longer "preparing".
+  const done = decideLessonReadiness(
+    sageGrade12({ scriptMode: "llm_preferred", preparation: { ...preparation, status: "ready" } }),
+  );
+  assert.notEqual(done.readinessV2.state, "preparing");
+});
+
+test("etag changes when evidence or preparation inputs change (invalidation)", () => {
+  const base = decideLessonReadiness(input());
+  const afterCompletion = decideLessonReadiness(
+    input({ hasEvidence: true, evidenceFingerprint: "1:2026-10-30T10:00:00.000Z" }),
+  );
+  assert.notEqual(base.readinessV2.etag, afterCompletion.readinessV2.etag);
+  const prep = decideLessonReadiness(
+    sageGrade12({
+      scriptMode: "llm_preferred",
+      preparation: { requestId: "r1", status: "requested", updatedAt: "2026-10-30T11:00:00.000Z" },
+    }),
+  );
+  const prepDone = decideLessonReadiness(
+    sageGrade12({
+      scriptMode: "llm_preferred",
+      preparation: { requestId: "r1", status: "ready", updatedAt: "2026-10-30T11:30:00.000Z" },
+    }),
+  );
+  assert.notEqual(prep.readinessV2.etag, prepDone.readinessV2.etag);
+  // Deterministic: identical inputs → identical etag.
+  assert.equal(base.readinessV2.etag, decideLessonReadiness(input()).readinessV2.etag);
+});
+
+test("entitlement and consent gate as locked", () => {
+  const locked = decideLessonReadiness(input({ entitlement: "not_entitled" }));
+  assert.equal(locked.readinessV2.state, "locked");
+  assert.deepEqual(locked.readinessV2.reasons, ["not_entitled"]);
+  const consent = decideLessonReadiness(input({ consentReady: false }));
+  assert.equal(consent.readinessV2.state, "locked");
+  assert.deepEqual(consent.readinessV2.reasons, ["consent_required"]);
+  const baseline = decideLessonReadiness(input({ baselineCompleted: false }));
+  assert.equal(baseline.readinessV2.state, "unavailable");
+  assert.deepEqual(baseline.readinessV2.reasons, ["baseline_required"]);
+});
+
+test("a bound in-band template is ready with authored inventory", () => {
+  const d = decideLessonReadiness(input());
+  assert.equal(d.readinessV2.state, "ready");
+  assert.equal(d.readinessV2.inventory, "authored");
+  assert.ok(d.nextLessonTitle, "ready carries the bound lesson title");
+});

@@ -8,6 +8,7 @@ import {
   timestamp,
   jsonb,
   index,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { learners } from "./learners.js";
@@ -38,11 +39,74 @@ export const homeworkAssignments = pgTable(
     instructionalContext: jsonb("instructional_context"),
     /** That context's fingerprint (sha256:<hex>) — the cheap staleness check. */
     instructionalContextFingerprint: varchar("instructional_context_fingerprint", { length: 80 }),
+    // ── B03 (frontend audit F04, migration 0356): correction/version contract.
+    /** The current (highest) immutable version; 1 = the original upload. */
+    currentVersion: integer("current_version").notNull().default(1),
+    /** The original upload artifact — kept across corrections AND cancel. */
+    artifactId: uuid("artifact_id"),
+    /** Recoverable cancel: the artifact and versions stay. */
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index("homework_assignments_learner_id_idx").on(t.learnerId),
     index("homework_assignments_status_idx").on(t.status),
+  ],
+);
+
+/**
+ * B03 (frontend audit F04): the uploaded homework page itself, stored once
+ * and referenced by every version of the assignment. Corrections NEVER edit
+ * or re-upload it; cancel keeps it. Inline storage (base64) is the v1
+ * transport — `storage` names it so an object-store backend can take over
+ * without a shape change.
+ */
+export const homeworkArtifacts = pgTable(
+  "homework_artifacts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learners.id, { onDelete: "cascade" }),
+    mimeType: varchar("mime_type", { length: 64 }),
+    sha256: varchar("sha256", { length: 80 }),
+    byteSize: integer("byte_size"),
+    storage: varchar("storage", { length: 16 }).notNull().default("inline"),
+    contentBase64: text("content_base64"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("homework_artifacts_learner_idx").on(t.learnerId)],
+);
+
+/**
+ * B03: one immutable row per assignment version. Version 1 is written at
+ * upload; each correction appends the next version carrying the SAME
+ * artifact reference, the recognized questions, the selected problem and
+ * the capture/recognition provenance (who changed what and when, plus the
+ * OCR engine + version). Rows are never updated or deleted by corrections.
+ */
+export const homeworkAssignmentVersions = pgTable(
+  "homework_assignment_versions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    assignmentId: uuid("assignment_id")
+      .notNull()
+      .references(() => homeworkAssignments.id, { onDelete: "cascade" }),
+    version: integer("version").notNull(),
+    subject: varchar("subject", { length: 64 }),
+    tutorSku: varchar("tutor_sku", { length: 100 }),
+    artifactId: uuid("artifact_id").references(() => homeworkArtifacts.id, { onDelete: "set null" }),
+    pageIndex: integer("page_index").notNull().default(0),
+    /** { pages: [{ index, status }], questions: [...] } — never re-OCRed on read. */
+    recognition: jsonb("recognition").notNull().default({}),
+    selectedProblem: jsonb("selected_problem"),
+    provenance: jsonb("provenance").notNull().default({}),
+    createdBy: uuid("created_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("homework_assignment_versions_uidx").on(t.assignmentId, t.version),
+    index("homework_assignment_versions_assignment_idx").on(t.assignmentId),
   ],
 );
 

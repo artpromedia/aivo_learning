@@ -43,6 +43,10 @@ export const LEARNING_DATA = [
   ["tutor_learning_plans", s.tutorLearningPlans],
   ["tutor_agent_outcomes", s.tutorAgentOutcomes],
   ["lesson_shell_plan_revisions", s.lessonShellPlanRevisions],
+  ["lesson_preparation_requests", s.lessonPreparationRequests],
+  // B04: comms-owned rows in the shared DB; this lifecycle subscriber
+  // exports/erases them like care_support_evidence above.
+  ["lesson_readiness_subscriptions", s.lessonReadinessSubscriptions],
   // Banked domain responses + task-support@v1 evidence receipts (0319/0331).
   // Their adult-review rows (keyed by response id, no learner column) are
   // exported/erased first as children in learningData below.

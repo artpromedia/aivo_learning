@@ -749,9 +749,27 @@
       "where": "consent_id IS NOT NULL"
     }
   ],
-  "0330_learning_content_reviews": [
+  "0355_lesson_preparation_requests": [
     {
-      "table": "learning_content_reviews"
+      "table": "lesson_preparation_requests"
+    }
+  ],
+  "0356_homework_correction_versions": [
+    {
+      "table": "homework_artifacts"
+    },
+    {
+      "table": "homework_assignment_versions"
+    }
+  ],
+  "0357_lesson_readiness_subscriptions": [
+    {
+      "table": "lesson_readiness_subscriptions"
+    }
+  ],
+  "0358_speech_eval_attempts": [
+    {
+      "table": "speech_eval_attempts"
     }
   ]
 }

@@ -364,6 +364,33 @@ export async function deliverLearningOutboxRow(
       };
     }
   }
+  // B04: comms-svc deliveries use the x-internal-key envelope its internal
+  // routes verify (the same contract assessment-svc's baseline-readiness
+  // producer uses) — not callInternalService's x-service-token.
+  if (row.audience === "comms-svc") {
+    const commsUrl = process.env.COMMS_SVC_URL;
+    if (!commsUrl) return { ok: false, error: "comms_svc_url_unset", retryable: true };
+    if (!row.targetPath) return { ok: false, error: "missing_target_path", retryable: false };
+    const key = process.env.INTERNAL_SERVICE_KEY ?? process.env.INTERNAL_SERVICE_TOKEN;
+    if (!key) return { ok: false, error: "internal_service_key_unset", retryable: true };
+    try {
+      const res = await fetch(`${commsUrl}${row.targetPath}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-internal-key": key },
+        body: JSON.stringify({
+          eventType: row.eventType,
+          tenantId: row.tenantId,
+          learnerId: row.learnerId,
+          idempotencyKey: row.idempotencyKey,
+          payload: row.payload,
+        }),
+      });
+      if (!res.ok) return { ok: false, error: `comms_http_${res.status}`, retryable: true };
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, error: err instanceof Error ? err.message : String(err), retryable: true };
+    }
+  }
   const baseUrl =
     row.audience === "recommendation-svc"
       ? RECOMMENDATION_SVC_URL

@@ -2486,6 +2486,41 @@
       "when": 1792526401452,
       "tag": "0354_model_binding_invariants_reassert",
       "breakpoints": true
+    },
+    {
+      "idx": 355,
+      "version": "7",
+      "when": 1792526401453,
+      "tag": "0355_lesson_preparation_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 356,
+      "version": "7",
+      "when": 1792526401454,
+      "tag": "0356_homework_correction_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 357,
+      "version": "7",
+      "when": 1792526401455,
+      "tag": "0357_lesson_readiness_subscriptions",
+      "breakpoints": true
+    },
+    {
+      "idx": 358,
+      "version": "7",
+      "when": 1792526401456,
+      "tag": "0358_speech_eval_attempts",
+      "breakpoints": true
+    },
+    {
+      "idx": 359,
+      "version": "7",
+      "when": 1792526401457,
+      "tag": "0359_scoring_receipt_verdict",
+      "breakpoints": true
     }
   ]
 }

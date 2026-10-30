@@ -415,3 +415,45 @@ describe("explainThemeChoice", () => {
     expect(explained.reasonCode).toBeNull();
   });
 });
+
+describe("nature taxonomy (B03/BR03)", () => {
+  const natureProfile = (slug: string): LearnerInterestProfile => ({
+    learnerId: "learner-nature",
+    signals: [
+      { slug, source: "caregiver_intake", polarity: 1, confidence: 1, observedAt: ISO(3) },
+    ],
+  });
+
+  it("registers nature and each subcontext as a pickable theme", () => {
+    for (const slug of ["nature", "plants", "habitats", "ecosystems"]) {
+      const theme = pickTheme(natureProfile(slug));
+      expect(theme?.slug, slug).toBe(slug);
+      expect(theme!.nouns.length).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it("never resolves a nature preference to farm animals", () => {
+    const theme = pickTheme(natureProfile("nature"));
+    expect(theme?.slug).toBe("nature");
+    expect(theme?.assetNamespaces).not.toContain("farm");
+  });
+
+  it("ecosystems is age-respectful for an older learner; farm animals is not offered there", () => {
+    const eco = pickTheme(natureProfile("ecosystems"), { ageBand: "6-8" });
+    expect(eco?.slug).toBe("ecosystems");
+    const farm = SEED_THEMES.find((t) => t.slug === "animals_farm")!;
+    expect(farm.ageBands).not.toContain("6-8");
+  });
+
+  it("nature themes carry no sensory cautions and survive caution exclusions", () => {
+    const theme = pickTheme(natureProfile("nature"), {
+      excludeCautions: ["loud_audio", "flashing", "fast_motion"],
+    });
+    expect(theme?.slug).toBe("nature");
+  });
+
+  it("a stopped nature theme is still a hard exclusion", () => {
+    const theme = pickTheme(natureProfile("plants"), { excludeSlugs: ["plants"] });
+    expect(theme).toBeNull();
+  });
+});

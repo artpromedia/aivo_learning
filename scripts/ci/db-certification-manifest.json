@@ -1156,6 +1156,18 @@
           "minCases": 5
         },
         {
+          "file": "tests/b01-lesson-readiness.integration.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "tests/b03-intake-assignment-binding.integration.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "tests/b05-speech-target.integration.test.ts",
+          "minCases": 1
+        },
+        {
           "file": "tests/learner-access-relationship.test.ts",
           "minCases": 9
         },

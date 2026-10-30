@@ -77,6 +77,10 @@ export const EVENTS = {
   // reasons, never silent.
   ASSESSMENT_ITEM_SOURCE_SERVED: "assessment.item.source_served",
   LESSON_SOURCE_SERVED: "lesson.source_served",
+  // B04 (frontend audit F06): a (learner, tutor, objective) cell's readiness
+  // moved to `ready` — learning-svc produces it when a preparation record is
+  // fulfilled; comms-svc matches it against lesson_readiness_subscriptions.
+  LESSON_READINESS_AVAILABLE: "lesson.readiness_available",
   // AIVO Focus add-on + Focus Mode. billing-svc publishes focus.addon.* after
   // a real rail event (Stripe webhook / Apple ASN / Play RTDN); the web BFF
   // device domain publishes focus.session.* / focus.device.* /
@@ -641,6 +645,17 @@ export interface BaselineReadinessChangedPayload {
   /** Structured blocker codes only — never narratives or member names. */
   blockerCodes: string[];
   readinessSnapshotId?: string | null;
+}
+
+/** B04: lesson.readiness_available payload — ids and codes only, no PII. */
+export interface LessonReadinessAvailablePayload {
+  learnerId: string;
+  tutorSlug: string;
+  objectiveId: string | null;
+  grade: string | null;
+  locale: string | null;
+  /** The readiness etag the transition produced (client cache invalidation). */
+  readinessEtag: string | null;
 }
 
 /** baseline.started / baseline.finalized payload. */

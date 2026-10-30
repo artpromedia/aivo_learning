@@ -295,27 +295,51 @@ export interface ResolvedInterestContext {
   themeOptions?: PickThemeOptions;
 }
 
+export interface ResolveInterestOptions {
+  /**
+   * Whether the caller-supplied profile may be used at all. Only a trusted
+   * SERVICE caller that resolved the learner's interests upstream qualifies;
+   * a human caller's profile is ignored (B01/BR03 — a request body is not
+   * permission to theme with something the learner stopped).
+   */
+  trustBodyProfile?: boolean;
+  now?: Date;
+}
+
 /**
  * Resolve the interest inputs for one planning call. Shared by both planning
  * entrypoints (`/api/tutors/:tutorKey/plan` and
  * `/api/tutor/:tutorKey/surface-beats`) so the two cannot drift.
  *
- * A caller-supplied `interestProfile` is honored exactly as sent: service
- * callers that already resolved a learner's interests upstream stay in
- * control, and this function does not second-guess them or go to the
- * database. Only when the body omits one do we read the learner's own state.
+ * The learner's STORED stop/pause controls and sensory cautions are mandatory
+ * constraints on every path (B01/BR03). A trusted service caller may supply
+ * the scoring profile, but the stored exclusions are reapplied on top of it;
+ * when the stored constraints cannot be read, a supplied profile is NOT
+ * served on trust — the session runs unthemed rather than on constraints
+ * nobody verified. A non-service caller's profile is ignored entirely.
  */
 export async function resolveInterestContext(
   db: any,
   learnerId: string,
   bodyProfile: LearnerInterestProfile | undefined,
-  now: Date = new Date(),
+  opts: ResolveInterestOptions = {},
 ): Promise<ResolvedInterestContext> {
-  if (bodyProfile) return { interestProfile: bodyProfile };
-
+  const now = opts.now ?? new Date();
   const loaded = await loadLearnerInterests(db, learnerId, now);
-  if (!loaded) return {};
 
+  if (bodyProfile && opts.trustBodyProfile) {
+    // Constraints unreadable → constraints unverifiable → no theming.
+    if (!loaded) return {};
+    return {
+      interestProfile: bodyProfile,
+      themeOptions: {
+        excludeSlugs: loaded.excludeSlugs,
+        excludeCautions: loaded.excludeCautions,
+      },
+    };
+  }
+
+  if (!loaded) return {};
   return {
     interestProfile: loaded.profile,
     themeOptions: {

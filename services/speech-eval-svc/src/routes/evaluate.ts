@@ -68,7 +68,7 @@ export interface EvaluateResult {
  * environment via SPEECH_EVAL_MIN_ASR_CONFIDENCE pending a validated
  * calibration against held-out passages (see the packet's launch evaluations).
  */
-const MIN_ASR_CONFIDENCE = (() => {
+export const MIN_ASR_CONFIDENCE = (() => {
   const raw = Number(process.env.SPEECH_EVAL_MIN_ASR_CONFIDENCE);
   return Number.isFinite(raw) && raw > 0 && raw <= 1 ? raw : 0.4;
 })();
@@ -346,7 +346,7 @@ export function registerEvaluateRoute(app: FastifyInstance) {
 // per-word scores when a real ASR is wired. Phoneme-level alignment is
 // the next iteration (separate service); this is the engineering floor —
 // see LIVE_SCORING_METHOD, which self-describes this grade honestly.
-function scoreAgainstTarget(
+export function scoreAgainstTarget(
   asrResult: Extract<AsrResult, { status: "ok" }>,
   targetText: string,
 ): EvaluateResult {
@@ -471,7 +471,7 @@ function buildNotEnoughEvidenceResult(asrResult: Extract<AsrResult, { status: "o
   };
 }
 
-function tokenize(text: string): string[] {
+export function tokenize(text: string): string[] {
   return text
     .toLowerCase()
     .replace(/[^a-z0-9\s'-]/g, "")

@@ -50,9 +50,11 @@ import {
 } from "../agent/agentic-availability.js";
 import {
   buildLearnerContext,
+  gateClientGradeOverrides,
   isScaffoldAllowedByEnv,
   negotiateFunctioningLevel,
 } from "../lib/learnerContext.js";
+import { fetchBrainContextDetailed } from "../lib/brain.js";
 import { resolveInterestContext } from "../lib/interestLoader.js";
 import { getStarterContentPack } from "../content-packs/index.js";
 import {
@@ -203,10 +205,12 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       // ignore body.tenantId in their case and use the learner's own
       // tenantId so a caller cannot smuggle a foreign tenant into
       // verifyTutorConsent below.
-      if (isServiceCaller(req)) {
+      const service = isServiceCaller(req);
+      let authedLearner: Awaited<ReturnType<typeof loadAuthorizedLearner>> = null;
+      if (service) {
         if (!requireNamedServiceCaller(req, reply, body.learnerId)) return;
       } else {
-        const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
+        authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
         if (!authedLearner) return;
         body.tenantId = authedLearner.tenantId;
 
@@ -302,24 +306,61 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
         throw err;
       }
 
-      // Interest context (design handoff D3). The body still wins when a
-      // service caller supplies a profile; otherwise the learner's own
-      // interest signals, their stop/pause controls and their sensory
-      // cautions are read here, which is what finally connects the interest
-      // engine to a real lesson. A failed read degrades to no theming.
-      const interest = await resolveInterestContext(db, body.learnerId, body.interestProfile);
+      // B01 (BR04): learner-context fields in the body are honored ONLY for
+      // a trusted service caller that resolved them upstream. For a human
+      // caller every one is ignored and named for the audit — a parent or
+      // learner token can never raise the grade, change the functioning
+      // level, or inject mastery/outcome history through the request body.
+      // Their context comes from the canonical stores instead: the learner
+      // row's enrolled grade and the approved brain revision's functioning
+      // level (which degrade to honest absence, never a fabricated value).
+      const gated = gateClientGradeOverrides(
+        { gradeBand: body.gradeBand, functioningLevel: body.functioningLevel },
+        service,
+      );
+      const ignoredFields = [...gated.ignored];
+      let functioningLevel = service ? gated.functioningLevel : null;
+      let gradeBand = service ? gated.gradeBand : null;
+      if (!service) {
+        for (const field of ["masteryRecords", "recentOutcomes", "recentlyCovered", "interestProfile"] as const) {
+          if (body[field] !== undefined) ignoredFields.push(field);
+        }
+        const brain = await fetchBrainContextDetailed(body.learnerId);
+        functioningLevel =
+          ((brain.context.functioning_level_profile as { level?: string } | undefined)?.level ??
+            null);
+        const enrolledGrade = (authedLearner as Record<string, unknown> | null)?.gradeLevel;
+        gradeBand =
+          (typeof enrolledGrade === "string" && enrolledGrade) ||
+          (typeof brain.context.grade_band === "string" ? brain.context.grade_band : null);
+      }
+      if (ignoredFields.length > 0) {
+        req.log?.warn?.(
+          { learnerId: body.learnerId, tutorKey, ignored: ignoredFields },
+          "tutor.plan ignored client-supplied learner-context fields (non-service caller)",
+        );
+      }
+
+      // Interest context (design handoff D3). A trusted service caller may
+      // supply the scoring profile, but the learner's stored stop/pause
+      // controls and sensory cautions are reapplied as hard constraints on
+      // every path; a human caller's profile is ignored and the learner's
+      // own stored state is read instead. A failed read means no theming.
+      const interest = await resolveInterestContext(db, body.learnerId, body.interestProfile, {
+        trustBodyProfile: service,
+      });
 
       // Negotiate a supported functioning level. This lets the runtime
       // serve a learner whose nominal level isn't on the tutor's list,
       // by stepping toward the most-supportive level the tutor offers.
       const baseCtx: LearnerContext = buildLearnerContext({
         learnerId: body.learnerId,
-        functioningLevel: body.functioningLevel,
-        masteryRecords: body.masteryRecords,
-        recentOutcomes: body.recentOutcomes,
-        recentlyCovered: body.recentlyCovered,
+        functioningLevel,
+        masteryRecords: service ? body.masteryRecords : undefined,
+        recentOutcomes: service ? body.recentOutcomes : undefined,
+        recentlyCovered: service ? body.recentlyCovered : undefined,
         interestProfile: interest.interestProfile,
-        gradeBand: body.gradeBand,
+        gradeBand,
       });
       const negotiated = negotiateFunctioningLevel(baseCtx.functioningLevel, def);
       if (!negotiated) {

@@ -142,4 +142,6 @@ export const homeworkStatusEnum = pgEnum("homework_status", [
   "IN_PROGRESS",
   "COMPLETED",
   "FAILED",
+  // B03 (migration 0356): recoverable cancel — the artifact and versions stay.
+  "CANCELLED",
 ]);

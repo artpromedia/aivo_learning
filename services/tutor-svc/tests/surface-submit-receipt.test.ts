@@ -280,3 +280,101 @@ describe("POST /api/tutor/surface-submit — receipts derive from SERVER-HELD tr
     assert.equal(receiptInserts[0].correct, true);
   });
 });
+
+/** A rubric-scored scratch-pad surface the server recorded serving. */
+const SERVED_RUBRIC_ROW = {
+  id: "55555555-5555-4555-8555-555555555552",
+  tenantId: TENANT,
+  learnerId: LEARNER,
+  tutorKey: "nova",
+  surfaceId: "surf-2",
+  scoring: { mode: "rubric", rubric: [{ id: "r1", points: 2 }] },
+  createdAt: new Date("2026-09-01T12:00:00Z"),
+};
+
+const rubricPayload = (extraResponse: Record<string, unknown>) => ({
+  learnerId: LEARNER,
+  sessionId: SESSION,
+  tutorKey: "nova",
+  segmentId: "seg-independent-1",
+  surface: {
+    id: "surf-2",
+    type: "scratchpad",
+    scoring: { mode: "rubric", rubric: [{ id: "r1", points: 2 }] },
+  },
+  response: { surfaceId: "surf-2", answer: "my working", ...extraResponse },
+});
+
+describe("POST /api/tutor/surface-submit — uncertain recognition (B05/BR06)", () => {
+  it("uncertain recognition with visible work is needs_confirmation, never minted correctness", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(
+      makeFakeDb({ receiptInserts, servedSurfaceRows: [SERVED_RUBRIC_ROW] }),
+      NAMED_SERVICE,
+    );
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: rubricPayload({ recognitionBand: "uncertain", inkStrokes: [{ p: [1, 2] }] }),
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const reply = res.json() as { correct: boolean | null; verdict: string };
+    assert.equal(reply.verdict, "needs_confirmation");
+    assert.equal(reply.correct, null, "uncertain perception is neither right nor wrong to the client");
+
+    // The receipt records the typed state and the RAW deterministic outcome —
+    // an arbitrary recognitionBand can never mint correct=true (the old
+    // coercion did exactly that).
+    assert.equal(receiptInserts.length, 1);
+    assert.equal(receiptInserts[0].verdict, "needs_confirmation");
+    assert.equal(receiptInserts[0].correct, false);
+  });
+
+  it("recognized work scores deterministically as confirmed", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(
+      makeFakeDb({ receiptInserts, servedSurfaceRows: [SERVED_RUBRIC_ROW] }),
+      NAMED_SERVICE,
+    );
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: rubricPayload({ recognitionBand: "recognized", inkStrokes: [{ p: [1, 2] }] }),
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    const reply = res.json() as { correct: boolean; verdict: string };
+    assert.equal(reply.verdict, "confirmed");
+    assert.equal(reply.correct, false);
+    assert.equal(receiptInserts[0].verdict, "confirmed");
+    assert.equal(receiptInserts[0].correct, false);
+  });
+
+  it("an uncertain band cannot dodge an exact-mode miss", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(makeFakeDb({ receiptInserts }), NAMED_SERVICE);
+    const body = payload("6") as Record<string, any>;
+    body.response.recognitionBand = "uncertain";
+    body.response.inkStrokes = [{ p: [1, 2] }];
+    const res = await app.inject({ method: "POST", url: "/api/tutor/surface-submit", payload: body });
+    assert.equal(res.statusCode, 200, res.body);
+    const reply = res.json() as { correct: boolean; verdict: string };
+    assert.equal(reply.verdict, "confirmed");
+    assert.equal(reply.correct, false);
+    assert.equal(receiptInserts[0].verdict, "confirmed");
+  });
+
+  it("an uncertain band without visible work stays a confirmed verdict", async () => {
+    const receiptInserts: Record<string, unknown>[] = [];
+    const app = makeApp(
+      makeFakeDb({ receiptInserts, servedSurfaceRows: [SERVED_RUBRIC_ROW] }),
+      NAMED_SERVICE,
+    );
+    const res = await app.inject({
+      method: "POST",
+      url: "/api/tutor/surface-submit",
+      payload: rubricPayload({ recognitionBand: "uncertain" }),
+    });
+    assert.equal(res.statusCode, 200, res.body);
+    assert.equal((res.json() as { verdict: string }).verdict, "confirmed");
+  });
+});

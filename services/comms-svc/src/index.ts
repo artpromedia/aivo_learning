@@ -25,6 +25,7 @@ import {
 import { assertRealtimeBusReady } from "./realtime/bus.js";
 import { registerBillingNotificationRoutes } from "./routes/billing-notifications.js";
 import { registerBaselineReadinessNotificationRoutes } from "./routes/baseline-readiness-notifications.js";
+import { registerLessonReadinessSubscriptionRoutes } from "./routes/lesson-readiness-subscriptions.js";
 import { registerMessageRoutes } from "./routes/messages.js";
 import { registerInboxStreamRoutes } from "./routes/inbox-stream.js";
 import { registerEmailEventsRoutes } from "./routes/webhook-email-events.js";
@@ -132,6 +133,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerNotificationTaskRoutes(app, db);
   registerBillingNotificationRoutes(app, db);
   registerBaselineReadinessNotificationRoutes(app, db);
+  registerLessonReadinessSubscriptionRoutes(app, db);
   registerMessageRoutes(app, db);
   registerInboxStreamRoutes(app, db);
   registerUnsubscribeRoutes(app, db);

@@ -10,8 +10,9 @@
  */
 import { FastifyInstance } from "fastify";
 import { users, auditEvents } from "@aivo/db";
-import { ADMIN_ENTERPRISE, verifyJWT, getPublicKeyPEM } from "@aivo/security";
+import { ADMIN_ENTERPRISE, getPublicKeyPEM } from "@aivo/security";
 import { sql, gte, inArray, and } from "drizzle-orm";
+import { capabilityPreHandler } from "../lib/auth.js";
 import { getAdminSvcComplianceControlsSchema } from "./schemas.js";
 
 type ControlStatus = "pass" | "warn" | "fail" | "unknown";
@@ -28,22 +29,6 @@ interface ControlResult {
 
 const RUNBOOK_BASE =
   process.env.RUNBOOK_BASE_URL || "https://github.com/aivo/aivo/blob/main/docs/runbooks";
-
-async function requireAdmin(req: any, reply: any) {
-  const auth = req.headers.authorization;
-  if (!auth?.startsWith("Bearer ")) {
-    return reply.status(401).send({ error: "Missing authorization header" });
-  }
-  try {
-    const payload = await verifyJWT(auth.slice(7));
-    if (!["PLATFORM_ADMIN", "DISTRICT_ADMIN"].includes(payload.role as string)) {
-      return reply.status(403).send({ error: "Admin access required" });
-    }
-    req.user = payload;
-  } catch {
-    return reply.status(401).send({ error: "Invalid token" });
-  }
-}
 
 /**
  * Count how many distinct admin endpoints in identity-svc are wired with
@@ -62,9 +47,16 @@ const STEP_UP_PROTECTED_ROUTES = [
 ];
 
 export function registerComplianceRoutes(app: FastifyInstance, db: any) {
+  // Platform-namespace compliance posture: gated on the CANONICAL
+  // `compliance.read` capability (PLATFORM_ADMIN, SECURITY, FINANCE, DEVOPS
+  // baselines today). Customer district roles stay outside the platform
+  // namespace — their compliance surface is district-compliance.ts.
   app.get(
     "/api/admin-svc/compliance/controls",
-    { schema: getAdminSvcComplianceControlsSchema, preHandler: requireAdmin },
+    {
+      schema: getAdminSvcComplianceControlsSchema,
+      preHandler: capabilityPreHandler("compliance.read"),
+    },
     async () => {
       const now = new Date().toISOString();
       const controls: ControlResult[] = [];

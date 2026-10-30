@@ -17,9 +17,11 @@ import { eq } from "drizzle-orm";
 import { learners, tutorServedSurfaces } from "@aivo/db";
 import {
   buildLearnerContext,
+  gateClientGradeOverrides,
   isScaffoldAllowedByEnv,
   negotiateFunctioningLevel,
 } from "../lib/learnerContext.js";
+import { fetchBrainContextDetailed } from "../lib/brain.js";
 import { planSession, TutorPolicyError, type LearnerContext } from "@aivo/tutor-runtime";
 import { getTutorDefinition } from "../modes/registry.js";
 import { getStarterContentPack } from "../content-packs/index.js";
@@ -78,7 +80,9 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
       // eligibility (null tenant → nothing persisted → submissions stay
       // unreceipted), never with fabricated scope.
       let servedTenantId: string | null = null;
-      if (isServiceCaller(req)) {
+      const service = isServiceCaller(req);
+      let authedLearner: Awaited<ReturnType<typeof loadAuthorizedLearner>> = null;
+      if (service) {
         if (!requireNamedServiceCaller(req, reply, body.learnerId)) return;
         if (UUID_RE.test(body.learnerId)) {
           const [learner] = await db
@@ -88,7 +92,7 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
           servedTenantId = learner?.tenantId ?? null;
         }
       } else {
-        const authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
+        authedLearner = await loadAuthorizedLearner(db, req, reply, body.learnerId);
         if (!authedLearner) return;
         servedTenantId = authedLearner.tenantId;
       }
@@ -110,20 +114,53 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
         return reply.code(400).send({ error: `no content pack available for tutor "${tutorKey}"` });
       }
 
+      // B01 (BR04): learner-context fields in the body are honored ONLY for
+      // a trusted service caller (same gate as /api/tutors/:tutorKey/plan).
+      // A human caller's values are ignored and named for the audit; their
+      // context comes from the canonical stores instead.
+      const gated = gateClientGradeOverrides(
+        { gradeBand: body.gradeBand, functioningLevel: body.functioningLevel },
+        service,
+      );
+      const ignoredFields = [...gated.ignored];
+      let functioningLevel = service ? gated.functioningLevel : null;
+      let gradeBand = service ? gated.gradeBand : null;
+      if (!service) {
+        for (const field of ["masteryRecords", "recentOutcomes", "recentlyCovered", "interestProfile"] as const) {
+          if (body[field] !== undefined) ignoredFields.push(field);
+        }
+        const brain = await fetchBrainContextDetailed(body.learnerId);
+        functioningLevel =
+          ((brain.context.functioning_level_profile as { level?: string } | undefined)?.level ??
+            null);
+        const enrolledGrade = (authedLearner as Record<string, unknown> | null)?.gradeLevel;
+        gradeBand =
+          (typeof enrolledGrade === "string" && enrolledGrade) ||
+          (typeof brain.context.grade_band === "string" ? brain.context.grade_band : null);
+      }
+      if (ignoredFields.length > 0) {
+        req.log?.warn?.(
+          { learnerId: body.learnerId, tutorKey, ignored: ignoredFields },
+          "tutor.surface_beats ignored client-supplied learner-context fields (non-service caller)",
+        );
+      }
+
       // Interest context (design handoff D3), resolved through the same
       // shared helper the plan route uses so the two entrypoints cannot
-      // drift: caller-supplied profile wins, otherwise the learner's own
-      // interest state is read here, and a failed read means no theming.
-      const interest = await resolveInterestContext(db, body.learnerId, body.interestProfile);
+      // drift: the learner's stored stop/pause and sensory constraints are
+      // mandatory on every path, and a failed read means no theming.
+      const interest = await resolveInterestContext(db, body.learnerId, body.interestProfile, {
+        trustBodyProfile: service,
+      });
 
       const baseCtx = buildLearnerContext({
         learnerId: body.learnerId,
-        functioningLevel: body.functioningLevel,
-        masteryRecords: body.masteryRecords,
-        recentOutcomes: body.recentOutcomes,
-        recentlyCovered: body.recentlyCovered,
+        functioningLevel,
+        masteryRecords: service ? body.masteryRecords : undefined,
+        recentOutcomes: service ? body.recentOutcomes : undefined,
+        recentlyCovered: service ? body.recentlyCovered : undefined,
         interestProfile: interest.interestProfile,
-        gradeBand: body.gradeBand,
+        gradeBand,
       });
       const negotiated = negotiateFunctioningLevel(baseCtx.functioningLevel, def);
       if (!negotiated) {

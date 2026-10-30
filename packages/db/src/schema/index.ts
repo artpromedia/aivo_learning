@@ -154,3 +154,7 @@ export * from "./lms-integration.js";
 export * from "./care-support-evidence.js";
 
 export * from "./launch-identity.js";
+
+export * from "./lesson-readiness.js";
+
+export * from "./speech-eval.js";

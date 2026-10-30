@@ -221,10 +221,27 @@ test("tutors: base envelope, and the learnerId variant adds readiness with the c
   );
   assert.deepEqual([...TUTOR_READINESS_STATES].sort(), ["none", "practice_only", "preparing", "ready"]);
   for (const [slug, entry] of Object.entries(FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER.readiness)) {
-    assert.deepEqual(Object.keys(entry).sort(), ["deliveryBand", "nextLessonTitle", "readiness"], slug);
+    assert.deepEqual(
+      Object.keys(entry).sort(),
+      ["deliveryBand", "nextLessonTitle", "readiness", "readinessV2"],
+      slug,
+    );
     assert.ok((TUTOR_READINESS_STATES as readonly string[]).includes(entry.readiness), slug);
     // Invariant: "none" shows no next-lesson title (nothing in band, generation off).
     if (entry.readiness === "none") assert.equal(entry.nextLessonTitle, null, slug);
+    // B01: the structured verdict rides beside the legacy string.
+    assert.deepEqual(
+      Object.keys(entry.readinessV2).sort(),
+      ["asOf", "entitlement", "etag", "inventory", "nextBasis", "objective", "preparation", "reasons", "state"],
+      `${slug}.readinessV2`,
+    );
+    // B01 invariant: "preparing" only with a real preparation record behind it.
+    if (entry.readinessV2.state === "preparing") {
+      assert.ok(entry.readinessV2.preparation, `${slug}: preparing requires a preparation record`);
+    }
+    if (entry.readiness === "preparing") {
+      assert.equal(entry.readinessV2.state, "preparing", slug);
+    }
   }
 });
 
