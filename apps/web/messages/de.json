@@ -29857,5 +29857,51 @@
       "reviewLabel": "Unterstützungsbedarf",
       "reviewNone": "Keine Angaben"
     }
+  },
+  "redteamD02": {
+    "capability": {
+      "cadenceTapTiming": "AIVO prüft, wann du tippst. Es hört weder Klänge noch Tonhöhen.",
+      "cadenceNoteNames": "Du wählst die Notennamen. AIVO hört dich nicht spielen.",
+      "museTypedOnly": "Die Rückmeldung bezieht sich auf deine Texte über deine Kunst. AIVO betrachtet keine Bilder.",
+      "vigorProposed": "Das ist ein Plan zum Ausprobieren. AIVO kann dich nicht bewegen sehen. Du kannst im Sitzen oder mit einer erwachsenen Person mitmachen.",
+      "forgeReported": "Schreibe auf, was beim Testen passiert ist. AIVO prüft dein Bauwerk nicht wirklich.",
+      "sparkObsInference": "Was du gesehen hast und was du darunter verstehst, bleibt getrennt."
+    },
+    "sending": "Wird gesendet…",
+    "notSent": "Noch nicht gesendet. Deine Arbeit bleibt erhalten — versuche es erneut.",
+    "evidence": {
+      "participation": "Gespeichert. Diese Antwort wird nicht als richtig oder falsch bewertet.",
+      "insufficient_evidence": "Das konnten wir daraus nicht erkennen. Es zählt nicht als falsch.",
+      "access_barrier": "Etwas hat dich behindert. Das wird dir nicht angelastet.",
+      "supported": "Du hast es mit Hilfe geschafft.",
+      "independent": "Du hast es allein geschafft.",
+      "practice": "Richtig! Das war eine Übung."
+    },
+    "echo": {
+      "typeLabel": "Oder gib deine Nachricht ein"
+    },
+    "pixel": {
+      "itRan": "Es wurde ausgeführt",
+      "itError": "Es ist ein Fehler aufgetreten",
+      "itStopped": "Gestoppt: Es hat zu lange gedauert",
+      "outputCutShort": "Die Ausgabe wurde gekürzt"
+    },
+    "spark": {
+      "whatISaw": "Was ich gesehen habe",
+      "inference": "Was ich glaube, dass es bedeutet",
+      "lessonData": "Diese Angaben stammen aus der Lektion. Du hast sie nicht selbst gemessen."
+    },
+    "chrono": {
+      "unavailable": "Die Quellen für diese Aufgabe sind gerade nicht verfügbar. Komm später wieder oder frage eine erwachsene Person.",
+      "excerptUnavailable": "Auszug nicht verfügbar."
+    },
+    "scratchPad": {
+      "notSure": "Wir sind uns nicht sicher, ob wir deine Arbeit richtig gelesen haben. Wir haben gelesen: {description}",
+      "unreadable": "Das konnten wir noch nicht lesen. Das heißt nicht, dass deine Antwort falsch ist.",
+      "yes": "Ja, genau",
+      "fix": "Ich möchte es verbessern",
+      "tryAgain": "Erneut versuchen",
+      "sendAsIs": "So abschicken"
+    }
   }
 }

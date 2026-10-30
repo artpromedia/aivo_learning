@@ -29857,5 +29857,51 @@
       "reviewLabel": "Necessidades de apoio",
       "reviewNone": "Nenhuma informada"
     }
+  },
+  "redteamD02": {
+    "capability": {
+      "cadenceTapTiming": "AIVO verifica quando você toca. Não escuta sons nem notas.",
+      "cadenceNoteNames": "Você escolhe os nomes das notas. AIVO não ouve você tocar.",
+      "museTypedOnly": "Os comentários se referem ao que você escreve sobre sua arte. AIVO não olha imagens.",
+      "vigorProposed": "Este é um plano para experimentar. AIVO não consegue ver você se mexer. Você pode fazer sentado ou com uma pessoa adulta.",
+      "forgeReported": "Escreva o que aconteceu no teste. AIVO não testa de verdade o que você constrói.",
+      "sparkObsInference": "O que você viu e o que acha que isso significa ficam separados."
+    },
+    "sending": "Enviando…",
+    "notSent": "Ainda não foi enviado. Seu trabalho está guardado — tente de novo.",
+    "evidence": {
+      "participation": "Salvo. Esta resposta não é marcada como certa ou errada.",
+      "insufficient_evidence": "Não deu para saber por isso. Não conta como resposta errada.",
+      "access_barrier": "Algo atrapalhou. Isso não será usado contra você.",
+      "supported": "Você fez isso com ajuda.",
+      "independent": "Você fez isso sem ajuda.",
+      "practice": "Certo! Isto era um exercício."
+    },
+    "echo": {
+      "typeLabel": "Ou digite sua mensagem"
+    },
+    "pixel": {
+      "itRan": "Foi executado",
+      "itError": "Ocorreu um erro",
+      "itStopped": "Parou: levou tempo demais",
+      "outputCutShort": "O resultado foi encurtado"
+    },
+    "spark": {
+      "whatISaw": "O que eu vi",
+      "inference": "O que acho que isso significa",
+      "lessonData": "Esses dados vieram com a lição. Você não os mediu."
+    },
+    "chrono": {
+      "unavailable": "As fontes desta atividade não estão disponíveis agora. Você pode voltar depois ou pedir ajuda a uma pessoa adulta.",
+      "excerptUnavailable": "Trecho indisponível."
+    },
+    "scratchPad": {
+      "notSure": "Não temos certeza de que lemos seu trabalho corretamente. Lemos: {description}",
+      "unreadable": "Ainda não conseguimos ler. Isso não quer dizer que sua resposta esteja errada.",
+      "yes": "Sim, é isso",
+      "fix": "Quero corrigir",
+      "tryAgain": "Tentar de novo",
+      "sendAsIs": "Enviar assim mesmo"
+    }
   }
 }

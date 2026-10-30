@@ -62,14 +62,25 @@ function modeFromBeat(beat: RenderableStageBeat): { mode: ScratchPadMode; templa
 export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
   const t = useTranslations("learner.scratchPad");
   const tUnavailable = useTranslations("learner.lesson.unavailable");
+  const td02 = useTranslations("redteamD02.scratchPad");
   const [session, setSession] = React.useState<OpenSession | null>(null);
   const [status, setStatus] = React.useState<"opening" | "ready" | "local" | "submitted">("opening");
+  const [recognitionConfirmation, setRecognitionConfirmation] = React.useState<{
+    kind: "needs_confirmation" | "unreadable";
+    capture: StageSurfaceResponse;
+    description: string;
+  } | null>(null);
+  const confirmationRef = React.useRef<HTMLDivElement>(null);
   const [localNoticeDismissed, setLocalNoticeDismissed] = React.useState(false);
   const openedFor = React.useRef<string | null>(null);
   /** Real cause of local mode — ops evidence only, never learner-visible. */
   const localCause = React.useRef<string>("scratch_pad_session_open_failed");
 
   const { mode, template } = modeFromBeat(props.beat);
+
+  React.useEffect(() => {
+    if (recognitionConfirmation) confirmationRef.current?.focus();
+  }, [recognitionConfirmation]);
 
   React.useEffect(() => {
     if (openedFor.current === props.beat.id) return;
@@ -134,7 +145,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
         }
       }
       setStatus("submitted");
-      props.onCapture({
+      const capture: StageSurfaceResponse = {
         kind: "scratch_pad",
         sessionId,
         strokeCount: stats.strokeCount,
@@ -143,7 +154,16 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
         description,
         recognitionBand,
         inkStrokes: snapshot.strokes,
-      });
+      };
+      if (recognitionBand && recognitionBand !== "recognized") {
+        setRecognitionConfirmation({
+          kind: recognitionBand === "uncertain" ? "needs_confirmation" : "unreadable",
+          capture,
+          description,
+        });
+        return;
+      }
+      props.onCapture(capture);
     },
     [session, props],
   );
@@ -186,6 +206,72 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
           }}
         />
       )}
+      {recognitionConfirmation ? (
+        <div
+          ref={confirmationRef}
+          tabIndex={-1}
+          role="group"
+          data-testid="d02-recognition-confirm"
+          className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+        >
+          <p className="text-[13px] font-semibold leading-relaxed text-amber-950">
+            {recognitionConfirmation.kind === "needs_confirmation"
+              ? td02("notSure", { description: recognitionConfirmation.description })
+              : td02("unreadable")}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {recognitionConfirmation.kind === "needs_confirmation" ? (
+              <>
+                <button
+                  type="button"
+                  className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  onClick={() => {
+                    const { capture } = recognitionConfirmation;
+                    setRecognitionConfirmation(null);
+                    props.onCapture(capture);
+                  }}
+                >
+                  {td02("yes")}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  onClick={() => {
+                    setRecognitionConfirmation(null);
+                    setStatus("ready");
+                  }}
+                >
+                  {td02("fix")}
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  onClick={() => {
+                    setRecognitionConfirmation(null);
+                    setStatus("ready");
+                  }}
+                >
+                  {td02("tryAgain")}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
+                  onClick={() => {
+                    const { capture } = recognitionConfirmation;
+                    setRecognitionConfirmation(null);
+                    props.onCapture(capture);
+                  }}
+                >
+                  {td02("sendAsIs")}
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      ) : null}
       {status === "opening" ? (
         <p className="py-8 text-center text-sm font-semibold text-muted" aria-live="polite">
           {t("opening")}

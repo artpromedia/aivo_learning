@@ -1,0 +1,109 @@
+"use client";
+
+import * as React from "react";
+import { useTranslations } from "next-intl";
+import type { AnswerResponse, TaskBinding } from "@aivo/lesson-shell";
+import { isAnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
+
+const CAPABILITIES: Record<string, string> = {
+  "CAD-BEAT@v1": "cadenceTapTiming",
+  "CAD-NOTE@v1": "cadenceNoteNames",
+  "MUSE-PROC@v1": "museTypedOnly",
+  "VIG-HLTH@v1": "vigorProposed",
+  "FRG-OUT@v1": "forgeReported",
+  "FRG-PROC@v1": "forgeReported",
+  "SPARK-POE@v1": "sparkObsInference",
+};
+
+type EvidenceTier =
+  | "participation"
+  | "insufficient_evidence"
+  | "access_barrier"
+  | "supported"
+  | "independent"
+  | "practice";
+
+export function evidenceTierForAnswer(response: AnswerResponse): EvidenceTier | null {
+  if (response.validity === "unscored" || response.result === "recorded" || response.result === "accepted") {
+    return "participation";
+  }
+  if (response.validity === "inconclusive") return "insufficient_evidence";
+  if (response.validity === "access_barrier") return "access_barrier";
+  if (response.result !== "correct") return null;
+  if (response.independence === "guided" || response.independence === "supported") return "supported";
+  if (response.independence === "independent" && response.countsTowardMastery === true) return "independent";
+  if (response.countsTowardMastery === false) return "practice";
+  return null;
+}
+
+export function DomainCapabilityNote({ schema }: { schema: string }) {
+  const t = useTranslations("redteamD02");
+  const capability = CAPABILITIES[schema];
+  if (!capability) return null;
+  return (
+    <p
+      role="note"
+      data-testid="d02-capability-note"
+      data-capability={capability}
+      className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-[12px] font-semibold leading-relaxed text-slate-700"
+    >
+      {t(`capability.${capability}`)}
+    </p>
+  );
+}
+
+export function DomainEvidenceLine({ response }: { response: AnswerResponse | null }) {
+  const t = useTranslations("redteamD02");
+  if (!response) return null;
+  const tier = evidenceTierForAnswer(response);
+  if (!tier) return null;
+  return (
+    <p
+      role="status"
+      data-testid="d02-evidence-tier"
+      data-tier={tier}
+      className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-[13px] font-semibold text-slate-700"
+    >
+      {t(`evidence.${tier}`)}
+    </p>
+  );
+}
+
+type DomainSubmitOutcome =
+  | { kind: "idle" | "pending" | "not_sent" }
+  | { kind: "verdict"; response: AnswerResponse };
+
+export function useDomainSubmit(onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => unknown) {
+  const [outcome, setOutcome] = React.useState<DomainSubmitOutcome>({ kind: "idle" });
+  const inflight = React.useRef(false);
+
+  const submit = React.useCallback(
+    async (value: unknown, opts?: { taskBinding?: TaskBinding }) => {
+      if (inflight.current) return;
+      inflight.current = true;
+      setOutcome({ kind: "pending" });
+      try {
+        const result: unknown = opts ? await onRespond(value, opts) : await onRespond(value);
+        if (result === null || isAnswerNotSent(result)) {
+          setOutcome({ kind: "not_sent" });
+        } else if (typeof result === "object" && result !== null && "result" in result) {
+          setOutcome({ kind: "verdict", response: result as AnswerResponse });
+        } else {
+          setOutcome({ kind: "not_sent" });
+        }
+      } catch {
+        setOutcome({ kind: "not_sent" });
+      } finally {
+        inflight.current = false;
+      }
+    },
+    [onRespond],
+  );
+
+  return {
+    submit,
+    pending: outcome.kind === "pending",
+    notSent: outcome.kind === "not_sent",
+    response: outcome.kind === "verdict" ? outcome.response : null,
+  };
+}
