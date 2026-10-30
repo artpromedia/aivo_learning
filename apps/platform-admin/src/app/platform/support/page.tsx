@@ -60,7 +60,7 @@ export default async function SupportPage({
           { label: "Closed", value: v(closed), tone: "ok" },
         ]}
       />
-      <SupportClient canManage={canManage} initialCaseId={initialCaseId} />
+      <SupportClient canManage={canManage} selfId={session.operatorId} initialCaseId={initialCaseId} />
     </>
   );
 }

@@ -377,10 +377,10 @@ export const resendEmail = (id: string) =>
   bffMutate("POST", `admin/api/admin-svc/settings/emails/${encodeURIComponent(id)}/retry`, {});
 
 // --- Access (operators = identity-svc platform staff) -----------------------
-// Invite creates a managed-staff user (step-up gated server-side; emails a
-// temp credential). `name` is derived from the email local-part when omitted.
+// Creates a managed-staff user (step-up gated server-side; requests a
+// temporary credential email).
 export const inviteOperator = (
-  input: { email: string; role: string; name?: string },
+  input: { email: string; role: string; name: string },
   stepUpToken?: string,
 ) =>
   bffMutate(
@@ -389,16 +389,16 @@ export const inviteOperator = (
     {
       email: input.email,
       role: input.role,
-      name: input.name ?? input.email.split("@")[0].replace(/[._]/g, " "),
+      name: input.name,
     },
     stepUpToken,
   );
-export const deactivateOperator = (id: string, reason: string) =>
-  bffMutate("POST", `identity/api/admin/staff/${encodeURIComponent(id)}/deactivate`, { reason });
-export const reactivateOperator = (id: string, reason: string) =>
-  bffMutate("POST", `identity/api/admin/staff/${encodeURIComponent(id)}/reactivate`, { reason });
-export const resetOperatorPassword = (id: string, reason: string) =>
-  bffMutate("POST", `identity/api/admin/staff/${encodeURIComponent(id)}/reset-password`, { reason });
+export const deactivateOperator = (id: string, reason: string, stepUpToken?: string) =>
+  bffMutate("POST", `identity/api/admin/staff/${encodeURIComponent(id)}/deactivate`, { reason }, stepUpToken);
+export const reactivateOperator = (id: string, reason: string, stepUpToken?: string) =>
+  bffMutate("POST", `identity/api/admin/staff/${encodeURIComponent(id)}/reactivate`, { reason }, stepUpToken);
+export const resetOperatorPassword = (id: string, reason: string, stepUpToken?: string) =>
+  bffMutate("POST", `identity/api/admin/staff/${encodeURIComponent(id)}/reset-password`, { reason }, stepUpToken);
 
 // --- Settings ---------------------------------------------------------------
 export const revokeSession = (id: string) =>

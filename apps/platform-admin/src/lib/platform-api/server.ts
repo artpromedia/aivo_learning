@@ -5,6 +5,7 @@ import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { serviceBaseUrl } from "./service-registry";
 import { modelServingAuthorization } from "./model-serving-identity";
 import { PILOT_FIXTURES } from "./pilot-fixtures";
+import { adaptOperator, parseAssignableRoles } from "./operator-access";
 import { SESSION } from "@/lib/env";
 import type {
   PlatformKpi, PlatformHealthRow, TenantRow, BillingRow, FeatureFlagRow, AuditRow,
@@ -965,19 +966,31 @@ export const getImpersonationSessions = (): Promise<ImpersonationRow[]> =>
 export const getAccessDirectory = (): Promise<OperatorRow[]> =>
   // identity-svc's platform-staff directory (managed internal roles).
   read("identity", "/api/admin/staff",
-    (w) => A(w, "staff", "operators", "items").map((r: any) => ({
-      id: str(r.id ?? r.userId),
-      name: str(r.name ?? r.displayName ?? r.email, "Operator"),
-      email: str(r.email),
-      role: str(r.role).toUpperCase() || "SUPPORT",
-      status: (r.deactivatedAt ? "suspended" : r.mustChangePassword && !r.lastLoginAt ? "invited" : "active") as OperatorRow["status"],
-      lastActive: iso(r.lastLoginAt ?? r.lastActiveAt) || "—",
-    })),
+    (w) => A(w, "staff", "operators", "items").map(adaptOperator),
     () => [
-      { id: "op_1", name: "Ada Ops", email: "ada@aivolearning.com", role: "PLATFORM_ADMIN", status: "active", lastActive: "2026-06-28T07:10:00Z" },
-      { id: "op_2", name: "Devon Eng", email: "devon@aivolearning.com", role: "DEVOPS", status: "active", lastActive: "2026-06-27T22:40:00Z" },
-      { id: "op_3", name: "Fin Lee", email: "fin@aivolearning.com", role: "FINANCE", status: "invited", lastActive: "—" },
+      { id: "op_1", name: "Ada Ops", email: "ada@aivolearning.com", role: "PLATFORM_ADMIN", status: "active", credentialPending: false, lastActive: "2026-06-28T07:10:00Z" },
+      { id: "op_2", name: "Devon Eng", email: "devon@aivolearning.com", role: "DEVOPS", status: "active", credentialPending: false, lastActive: "2026-06-27T22:40:00Z" },
+      { id: "op_3", name: "Fin Lee", email: "fin@aivolearning.com", role: "FINANCE", status: "active", credentialPending: true, lastActive: "—" },
     ]);
+
+export const readAccessDirectorySource = (): Promise<OverviewSourceResult<{
+  operators: OperatorRow[];
+  assignableRoles: ReturnType<typeof parseAssignableRoles>;
+}>> =>
+  readSource({
+    svc: "identity",
+    path: "/api/admin/staff",
+    source: "identity-svc · platform staff",
+    adapt: (w) => ({
+      operators: A(w, "staff").map(adaptOperator),
+      assignableRoles: parseAssignableRoles(w),
+    }),
+    fixture: async () => ({
+      operators: await getAccessDirectory(),
+      assignableRoles: { state: "unavailable", reason: "contract_absent" },
+    }),
+    isEmpty: (data) => data.operators.length === 0,
+  });
 
 // --- Settings (identity self-service + admin webhooks/integrations) ---------
 

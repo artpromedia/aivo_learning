@@ -27,32 +27,32 @@ describe("bffMutate step-up marker normalization", () => {
 
   it("401 with error-only marker (feature flags / config / suspend / seat-limit shape)", async () => {
     mockFetchOnce(401, { error: "step_up_required", scope: "config:update" });
-    expect(await bffMutate("PATCH", "admin/x", {})).toEqual({ status: "error", error: "step_up_required" });
+    expect(await bffMutate("PATCH", "admin/x", {})).toEqual({ status: "error", error: "step_up_required", httpStatus: 401 });
   });
 
   it("401 with code-only marker, legacy uppercase", async () => {
     mockFetchOnce(401, { code: "STEP_UP_REQUIRED", error: "Step-up rejected" });
-    expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "step_up_required" });
+    expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "step_up_required", httpStatus: 401 });
   });
 
   it("403 invalid/expired-token refusal (evidence shape) still opens the dialog", async () => {
     mockFetchOnce(403, { error: "step_up_required", code: "step_up_required", scope: "data:export", reason: "expired" });
-    expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "step_up_required" });
+    expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "step_up_required", httpStatus: 403 });
   });
 
   it("403 whose human error text drifts keeps working via code", async () => {
     mockFetchOnce(403, { error: "Step-up rejected", code: "step_up_required" });
-    expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "step_up_required" });
+    expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "step_up_required", httpStatus: 403 });
   });
 
   it("a plain 401 without the marker stays an opaque HTTP_401", async () => {
     mockFetchOnce(401, { error: "invalid_token" });
-    expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "HTTP_401" });
+    expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "HTTP_401", httpStatus: 401 });
   });
 
   it("a plain 403 without the marker surfaces the backend's real reason", async () => {
     mockFetchOnce(403, { error: "forbidden", code: "forbidden" });
     const res = await bffMutate("POST", "admin/x", {});
-    expect(res).toMatchObject({ status: "error", error: "forbidden" });
+    expect(res).toMatchObject({ status: "error", error: "forbidden", httpStatus: 403 });
   });
 });

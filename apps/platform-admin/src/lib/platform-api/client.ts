@@ -93,22 +93,23 @@ export async function bffMutate<T>(
       // as an opaque HTTP_4xx.
       const marker = (code ?? rawError ?? "").toLowerCase();
       if (marker === "step_up_required") {
-        return { status: "error", error: "step_up_required" };
+        return { status: "error", error: "step_up_required", httpStatus: res.status };
       }
       // The BFF refuses to proxy once the identity access token has expired
       // and cannot be re-minted (401 { code: "SESSION_EXPIRED" }). Surface it
       // as a typed marker so consoles can say "sign in again" instead of the
       // opaque HTTP_401 that made the coupon-create failure untraceable.
       if (marker === "session_expired") {
-        return { status: "error", error: "SESSION_EXPIRED" };
+        return { status: "error", error: "SESSION_EXPIRED", httpStatus: res.status };
       }
       if (res.status === 401) {
-        return { status: "error", error: "HTTP_401" };
+        return { status: "error", error: "HTTP_401", httpStatus: res.status };
       }
       const detail = String(rawError ?? j.message ?? "").trim();
-      const out: { status: "error"; error: string; code?: string; field?: string } = {
+      const out: { status: "error"; error: string; code?: string; field?: string; httpStatus?: number } = {
         status: "error",
         error: detail || `HTTP_${res.status}`,
+        httpStatus: res.status,
       };
       if (typeof code === "string" && code) out.code = code;
       if (typeof j.field === "string" && j.field) out.field = j.field;
