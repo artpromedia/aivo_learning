@@ -1,0 +1,142 @@
+import type { Result } from "../contracts/types";
+import { viaServiceWrite } from "./wire/transport";
+
+export interface HomeworkCorrection {
+  assignmentId: string;
+  version: number;
+  subject: string;
+  tutorSlug: string;
+  intakeId: string;
+  recognition: Record<string, unknown>;
+  provenance: Record<string, unknown>;
+}
+
+export type HomeworkCorrectionErrorCode =
+  | "stale_version"
+  | "subject_not_supported_for_upload"
+  | "forbidden"
+  | "not_found"
+  | "unavailable";
+
+export interface HomeworkCorrectionInput {
+  learnerId: string;
+  expectedVersion: number;
+  subject: string;
+}
+
+const unavailable = <T>(): Promise<Result<T>> => Promise.resolve({
+  status: "error",
+  error: {
+    code: "unavailable",
+    message: "Changing the subject of this uploaded page is unavailable.",
+    ref: "AIVO-HOMEWORK-CORRECTION-UNAVAILABLE",
+  },
+});
+
+function objectOf(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? value as Record<string, unknown>
+    : null;
+}
+
+function parseCorrection(value: unknown): HomeworkCorrection | null {
+  const outer = objectOf(value);
+  const data = objectOf(outer?.data) ?? outer;
+  if (
+    !data ||
+    typeof data.assignmentId !== "string" ||
+    typeof data.version !== "number" ||
+    !Number.isFinite(data.version) ||
+    typeof data.subject !== "string" ||
+    typeof data.tutorSlug !== "string" ||
+    typeof data.intakeId !== "string"
+  ) {
+    return null;
+  }
+  const recognition = objectOf(data.recognition);
+  const provenance = objectOf(data.provenance);
+  if (!recognition || !provenance) return null;
+  return {
+    assignmentId: data.assignmentId,
+    version: data.version,
+    subject: data.subject,
+    tutorSlug: data.tutorSlug,
+    intakeId: data.intakeId,
+    recognition,
+    provenance,
+  };
+}
+
+function codeOf(details: Record<string, unknown> | undefined): string | null {
+  if (!details) return null;
+  if (typeof details.code === "string") return details.code;
+  if (typeof details.error === "string") return details.error;
+  const nested = objectOf(details.error);
+  return typeof nested?.code === "string" ? nested.code : null;
+}
+
+function mapFailure<T>(result: Result<T>): Result<T> {
+  if (result.status !== "error" || !result.error) return result;
+  const details = result.error.details;
+  const wireCode = codeOf(details);
+  const code = wireCode === "stale_version" ||
+    wireCode === "subject_not_supported_for_upload" ||
+    wireCode === "forbidden" ||
+    wireCode === "not_found"
+    ? wireCode
+    : result.error.code === "SVC_403"
+      ? "forbidden"
+      : result.error.code === "SVC_404"
+        ? "unavailable"
+        : result.error.code === "NETWORK" ||
+          result.error.code === "SERVICE_UNREACHABLE" ||
+          result.error.code === "SERVICE_UNCONFIGURED" ||
+          result.error.code === "SVC_502" ||
+          result.error.code === "SVC_503" ||
+          result.error.code === "SVC_504"
+          ? "unavailable"
+          : null;
+  if (!code) return result;
+  const normalizedDetails: Record<string, unknown> = { ...(details ?? {}), code };
+  if (code === "subject_not_supported_for_upload") {
+    const supportedSubjects = Array.isArray(normalizedDetails.supportedSubjects)
+      ? normalizedDetails.supportedSubjects.filter((subject): subject is string => typeof subject === "string")
+      : [];
+    normalizedDetails.supportedSubjects = supportedSubjects;
+  }
+  return {
+    ...result,
+    error: { ...result.error, code, details: normalizedDetails },
+  };
+}
+
+export async function correctHomeworkAssignment(
+  assignmentId: string,
+  input: HomeworkCorrectionInput,
+  idempotencyKey: string,
+): Promise<Result<HomeworkCorrection>> {
+  const response = await viaServiceWrite<unknown, unknown>(
+    "tutor",
+    `/api/tutors/homework/${encodeURIComponent(assignmentId)}/correction`,
+    {
+      method: "POST",
+      body: input,
+      headers: { "Idempotency-Key": idempotencyKey },
+    },
+    (wire) => wire,
+    unavailable<unknown>,
+  );
+  if (response.status === "success") {
+    const correction = parseCorrection(response.data);
+    if (correction) return { status: "success", data: correction };
+    return {
+      status: "error",
+      error: {
+        code: "SVC_PARSE",
+        message: "Homework correction returned an invalid response.",
+        ref: "AIVO-HOMEWORK-CORRECTION-PARSE",
+      },
+    };
+  }
+  return mapFailure(response) as Result<HomeworkCorrection>;
+}

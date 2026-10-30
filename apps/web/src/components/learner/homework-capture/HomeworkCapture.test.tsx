@@ -23,6 +23,7 @@ import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import type { HomeworkAssignment } from "@/lib/contracts/types";
 import type { HomeworkCapturePresentation } from "@/components/home/contract";
 
 vi.mock("next-intl", async () => {
@@ -55,20 +56,28 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 const getLearner = vi.fn();
 const uploadHomework = vi.fn();
 const requestParentUpgrade = vi.fn();
+const listHomework = vi.fn((_learnerId?: string): Promise<{ status: "success"; data: Array<HomeworkAssignment & { version?: number }> }> =>
+  Promise.resolve({ status: "success", data: [] }),
+);
 vi.mock("@/lib/api", () => ({
   getLearner: (...args: unknown[]) => getLearner(...args),
   uploadHomework: (...args: unknown[]) => uploadHomework(...args),
   requestParentUpgrade: (...args: unknown[]) => requestParentUpgrade(...args),
   // §5.16 continue section: default = no in-flight assignments (renders nothing).
-  listHomework: () => Promise.resolve({ status: "success", data: [] }),
+  listHomework: (learnerId?: string) => listHomework(learnerId),
 }));
 
 const intake = vi.fn();
+const correctAssignment = vi.fn();
+vi.mock("@/lib/api/homework-correction", () => ({
+  correctHomeworkAssignment: (...args: unknown[]) => correctAssignment(...args),
+}));
+const confirmIntake = vi.fn();
 const rejectIntake = vi.fn(async () => ({ status: "success", data: { intakeId: "in-1", status: "rejected" } }));
 vi.mock("@/lib/api/lesson-shell", () => ({
   lessonShellHomeworkIntake: (...args: unknown[]) => intake(...args),
   rejectHomeworkIntake: (...args: unknown[]) => rejectIntake(...(args as [])),
-  confirmHomeworkIntake: vi.fn(),
+  confirmHomeworkIntake: (...args: unknown[]) => confirmIntake(...args),
 }));
 
 // The contract resolver is mockable so a test can prove the component
@@ -143,6 +152,7 @@ beforeEach(() => {
     status: "success",
     data: { id: "learner-1", functioningLevel: 1, gradeBand: "3-5" },
   });
+  listHomework.mockResolvedValue({ status: "success", data: [] });
 });
 
 afterEach(() => {
@@ -325,6 +335,187 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
       await flush();
     });
     expect(push).toHaveBeenCalledWith("/learner/homework/hw-205");
+  });
+
+  it("an unavailable upload correction keeps the same page and offers honest next actions", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "error",
+      error: { code: "unavailable", message: "unavailable" },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      buttonByText("Reading")!.click();
+      await flush();
+    });
+
+    expect(correctAssignment).toHaveBeenCalledTimes(1);
+    expect(intake).not.toHaveBeenCalled();
+    expect(text()).toContain("Math homework");
+    expect(text()).toContain("Problems I found on your page: 5");
+    expect(text()).toContain("Changing the subject of an uploaded page isn't available yet");
+    expect(buttonByText("Keep this subject and continue")).toBeTruthy();
+    expect(buttonByText("Retake the photo")).toBeTruthy();
+    expect(buttonByText("Type it as a new task")).toBeTruthy();
+    await act(async () => {
+      buttonByText("Keep this subject and continue")!.click();
+      await flush();
+    });
+    expect(push).toHaveBeenCalledWith("/learner/homework/hw-205");
+  });
+
+  it("a successful correction keeps the assignment id and carries its new version through confirmation to stage", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "success",
+      data: {
+        assignmentId: "hw-205",
+        version: 7,
+        subject: "science",
+        tutorSlug: "spark",
+        intakeId: "corrected-intake-2",
+        recognition: {},
+        provenance: {},
+      },
+    });
+    confirmIntake.mockResolvedValue({ status: "success", data: { intakeId: "corrected-intake-2", status: "confirmed" } });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      buttonByText("Science")!.click();
+      await flush();
+    });
+    expect(text()).toContain("Science homework");
+    expect(intake).not.toHaveBeenCalled();
+    expect(correctAssignment).toHaveBeenCalledWith("hw-205", {
+      learnerId: "learner-1",
+      expectedVersion: 0,
+      subject: "science",
+    }, expect.any(String));
+
+    await act(async () => {
+      buttonByText("Looks right, let's start")!.click();
+      await flush();
+    });
+    expect(confirmIntake).toHaveBeenCalledWith("corrected-intake-2");
+    expect(push).toHaveBeenCalledWith(
+      "/learner/stage/spark?mode=homework&assignmentId=hw-205&assignmentVersion=7&intakeId=corrected-intake-2",
+    );
+  });
+
+  it("a fast duplicate subject tap sends one correction with one idempotency key", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    let resolveCorrection: ((value: unknown) => void) | undefined;
+    correctAssignment.mockImplementation(() => new Promise((resolve) => { resolveCorrection = resolve; }));
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      const chip = buttonByText("Science")!;
+      chip.click();
+      chip.click();
+      await flush();
+    });
+    expect(correctAssignment).toHaveBeenCalledTimes(1);
+    const [, , idempotencyKey] = correctAssignment.mock.calls[0] as [string, unknown, string];
+    expect(idempotencyKey).toBeTruthy();
+    await act(async () => {
+      resolveCorrection?.({ status: "error", error: { code: "unavailable" } });
+      await flush();
+    });
+    expect(intake).not.toHaveBeenCalled();
+  });
+
+  it("a stale correction rereads the assignment and asks the learner to choose again", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "error",
+      error: { code: "stale_version", details: { currentVersion: 9 } },
+    });
+    listHomework.mockResolvedValue({
+      status: "success",
+      data: [{ id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, version: 9, createdAt: "2026-08-25T00:00:00Z" }],
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      buttonByText("Science")!.click();
+      await flush();
+    });
+    expect(listHomework).toHaveBeenCalledWith("learner-1");
+    expect(text()).toContain("This page changed while you were choosing");
+    expect(text()).toContain("Math homework");
+    expect(correctAssignment).toHaveBeenCalledWith("hw-205", {
+      learnerId: "learner-1",
+      expectedVersion: 0,
+      subject: "science",
+    }, expect.any(String));
+    await act(async () => {
+      buttonByText("Science")!.click();
+      await flush();
+    });
+    expect(correctAssignment).toHaveBeenCalledWith("hw-205", {
+      learnerId: "learner-1",
+      expectedVersion: 9,
+      subject: "science",
+    }, expect.any(String));
+  });
+
+  it("an unsupported correction shows only the subjects returned by the server", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "error",
+      error: { code: "subject_not_supported_for_upload", details: { supportedSubjects: ["math"] } },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      buttonByText("Reading")!.click();
+      await flush();
+    });
+    expect(buttonByText("Math")).toBeTruthy();
+    expect(buttonByText("Science")).toBeUndefined();
+    expect(buttonByText("Reading")).toBeUndefined();
+    expect(text()).toContain("That subject can't be used for this uploaded page");
+  });
+
+  it("capture-screen subject chips continue to use the generic intake", async () => {
+    intake.mockResolvedValue({
+      status: "success",
+      data: { intakeId: "in-1", tutorSlug: "nova", detectedSubject: "math", confidence: "keyword", objectiveGuess: { subject: "Math" }, banner: "Math" },
+    });
+    await render();
+    await act(async () => {
+      buttonByText("Math")!.click();
+      await flush();
+    });
+    expect(intake).toHaveBeenCalledWith({ learnerId: "learner-1", subject: "math" });
+    expect(correctAssignment).not.toHaveBeenCalled();
   });
 
   it("HW-01: typed intake echoes the persisted question; 'Fix my question' rejects it and keeps the words", async () => {
