@@ -442,11 +442,13 @@ jobs:
           AGENT_EVAL_PROVIDER_NAME: aivo
           AGENT_EVAL_PROVIDER_MODEL: ${{ env.AIVO_SELF_HOSTED_DEFAULT_MODEL }}
           AGENT_EVAL_EVIDENCE_DIR: ${{ github.workspace }}/.sweep/agent-eval-evidence
+          AIVO_SELF_HOSTED_DEFAULT_MODEL: ${{ env.AIVO_SELF_HOSTED_DEFAULT_MODEL }}
         run: |
           set -euo pipefail
           if [ -n "${CERT_SSH_STATE_DIR:-}" ]; then
             python3 scripts/ci/agent-certification-access.py --refresh
           fi
+          python3 services/ai-svc/tests/agent_quality_eval/smoke.py
           python3 -m pytest services/ai-svc/tests/agent_quality_eval -q -rA
 
       - name: Assert the eval genuinely ran (evidence + scorecard exist)
