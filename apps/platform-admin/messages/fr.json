@@ -1,5 +1,8 @@
 {
   "d05Operations": {
+    "unresolvedWrite": "Le résultat d’une demande précédente est inconnu — réessayez la même demande ou vérifiez son état. La modification et les nouveaux envois sont bloqués.",
+    "retentionLimited": "La demande conservée ne peut pas être rejouée en toute sécurité (expirée, étrangère, stockage indisponible ou contenu masqué). Consultez l’état faisant autorité ; aucun résultat n’est déduit.",
+    "acknowledgeExpired": "Accuser réception de la demande conservée après consultation de l’état faisant autorité",
     "contentFields": {
       "kind": "Type de tâche",
       "author": "Rédaction",
@@ -60,19 +63,16 @@
     "contentLoopWorkflow": "Tâches de rédaction/revue : consulter le détail du paquet pour les preuves actuelles ; un contrat indisponible ne donne aucune approbation.",
     "contentLoopPublish": "Publication : uniquement les actions autorisées, versions/empreintes concordantes et un éditeur distinct. L’ancienne publication n’est pas utilisée.",
     "contentLoopServing": "Diffusion : consulter le détail pour les preuves du résolveur. Une preuve absente est indisponible ; publier n’est ni éligibilité ni qualification.",
-    "releaseLedger": "Registre des blocages de livraison",
-    "noCiSubstitute": "Le succès générique de CI ne remplace jamais les preuves liées au candidat.",
-    "candidate": "Candidat",
-    "releaseUnavailable": "Preuves de livraison indisponibles.",
-    "selectCandidate": "Sélectionner un candidat listé ; les identifiants inconnus ne sont pas résolus.",
-    "missingKinds": "Types de blocage obligatoires manquants",
-    "releaseStates": {
-      "ready": "Prêt",
-      "blocked": "Bloqué",
-      "satisfied": "Satisfait",
-      "candidateMismatch": "Candidat incohérent — exclu",
-      "stale": "Périmé",
-      "unknown": "Inconnu"
+    "manifest": {
+      "title": "Aperçu du manifeste de publication",
+      "localWarning": "Aperçu de fichier local — ne constitue pas une preuve de déploiement fiable ou certifiée ; seul le verdict de la CLI fait foi",
+      "unavailable": "API de publication indisponible. Générez un manifeste avec la CLI ci-dessous. Le fichier reste en mémoire dans ce navigateur ; aucun téléversement ni stockage persistant.",
+      "file": "Choisir le manifeste JSON (1 Mio maximum)",
+      "invalid": "Manifeste invalide ou illisible — aucun résultat accepté.",
+      "reading": "Lecture du fichier local…",
+      "verdict": "Verdict de la CLI",
+      "sections": "Rubriques",
+      "blockers": "Blocages"
     },
     "createReplay": "Réessayer avec le corps et la clé d’origine récupère la tâche précédente par répétition POST idempotente ; consulter une autre tâche n’est pas une récupération.",
     "evidence": "Preuves d’exécution du serveur",

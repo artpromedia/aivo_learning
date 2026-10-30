@@ -86,6 +86,7 @@ export function PrivacyOperations({
   const [notice, setNotice] = useState("");
   const [unknown, setUnknown] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const controller = useRef(createWriteController());
   const generation = useRef(0);
   const lock = useRef(false);
@@ -94,6 +95,31 @@ export function PrivacyOperations({
     let active = true;
     const writes = controller.current;
     const epoch = generation;
+    writes.restore({ operatorId, kind: "privacy-create" });
+    const retained = writes.current();
+    const family = retained
+      ? (JSON.parse(retained.scopeKey) as string[])
+      : writes.retainedFamily();
+    if (family) {
+      const [, tenant, subject] = family;
+      setTenantId(tenant);
+      setSubjectId(subject);
+      if (
+        retained?.body &&
+        typeof retained.body === "object" &&
+        "policyId" in retained.body
+      ) {
+        const body = retained.body as {
+          policyId: string;
+          operation: "export" | "erase" | "retention";
+        };
+        setPolicyId(body.policyId);
+        setOperation(body.operation);
+      }
+    }
+    setUnknown(writes.unresolved());
+    if (writes.unresolved()) setNotice(t("unresolvedWrite"));
+    setHydrated(true);
     void readPrivacyPolicies().then((data) => {
       if (active) setPolicies(data);
     });
@@ -102,14 +128,15 @@ export function PrivacyOperations({
       epoch.current++;
       writes.invalidate();
     };
-  }, [operatorId]);
+  }, [operatorId, t]);
   function edited() {
+    if (!controller.current.invalidate()) return false;
     generation.current++;
-    controller.current.invalidate();
     setUnknown(false);
     setNotice("");
     setJobs(null);
     setRecoveryId("");
+    return true;
   }
   const eligible =
     policies?.state === "ok" ? eligiblePrivacyPolicies(policies.data) : [];
@@ -131,21 +158,34 @@ export function PrivacyOperations({
       setBusy(false);
     }
   }
-  async function create() {
-    if (lock.current || !canManage || !valid || !selected) return;
+  async function create(retry = false) {
+    if (
+      lock.current ||
+      !canManage ||
+      !hydrated ||
+      (retry ? !controller.current.canRetry() : unknown || !valid || !selected)
+    )
+      return;
     const mine = generation.current;
     const view = ++viewGeneration.current;
-    controller.current.prepare({
-      scopeKey: writeScopeKey(
-        operatorId,
-        tenantId,
-        subjectId,
-        `${selected.version}:${selected.manifestHash}`,
-      ),
-      method: "POST",
-      path: privacyCreatePath,
-      body: { tenantId, subjectId, operation, policyId },
-    });
+    if (!retry) {
+      const prepared = controller.current.prepare({
+        scopeKey: writeScopeKey(
+          operatorId,
+          tenantId,
+          subjectId,
+          `${selected!.version}:${selected!.manifestHash}`,
+        ),
+        method: "POST",
+        path: privacyCreatePath,
+        body: { tenantId, subjectId, operation, policyId },
+      });
+      if (prepared.blocked) {
+        setUnknown(true);
+        setNotice(t("unresolvedWrite"));
+        return;
+      }
+    }
     lock.current = true;
     setBusy(true);
     setNotice("");
@@ -190,6 +230,8 @@ export function PrivacyOperations({
     } finally {
       lock.current = false;
       setBusy(false);
+      setUnknown(controller.current.unresolved());
+      if (controller.current.unresolved()) setNotice(t("unresolvedWrite"));
     }
   }
   async function recover() {
@@ -227,10 +269,10 @@ export function PrivacyOperations({
           <input
             required
             className="block rounded border p-2"
-            disabled={busy}
+            disabled={busy || unknown || !hydrated}
             value={tenantId}
             onChange={(event) => {
-              edited();
+              if (!edited()) return;
               setTenantId(event.target.value);
             }}
           />
@@ -240,10 +282,10 @@ export function PrivacyOperations({
           <input
             required
             className="block rounded border p-2"
-            disabled={busy}
+            disabled={busy || unknown || !hydrated}
             value={subjectId}
             onChange={(event) => {
-              edited();
+              if (!edited()) return;
               setSubjectId(event.target.value);
             }}
           />
@@ -252,10 +294,10 @@ export function PrivacyOperations({
           {t("operation")}
           <select
             className="block rounded border p-2"
-            disabled={busy}
+            disabled={busy || unknown || !hydrated}
             value={operation}
             onChange={(event) => {
-              edited();
+              if (!edited()) return;
               setOperation(event.target.value as typeof operation);
             }}
           >
@@ -271,10 +313,10 @@ export function PrivacyOperations({
           <select
             required
             className="block max-w-full rounded border p-2"
-            disabled={busy || !eligible.length}
+            disabled={busy || unknown || !hydrated || !eligible.length}
             value={policyId}
             onChange={(event) => {
-              edited();
+              if (!edited()) return;
               setPolicyId(event.target.value);
             }}
           >
@@ -291,6 +333,8 @@ export function PrivacyOperations({
             type="submit"
             disabled={
               busy ||
+              unknown ||
+              !hydrated ||
               !valid ||
               ["confirmed", "failed"].includes(
                 controller.current.current()?.state ?? "",
@@ -298,7 +342,7 @@ export function PrivacyOperations({
             }
             className="rounded border p-2 disabled:opacity-50"
           >
-            {unknown ? t("retry") : t("create")}
+            {t("create")}
           </button>
         ) : (
           <span>{canManage ? t("policiesUnavailable") : t("permission")}</span>
@@ -315,7 +359,19 @@ export function PrivacyOperations({
       {notice ? <p role="status">{notice}</p> : null}
       {unknown ? (
         <>
+          <p role="status">{t("unresolvedWrite")}</p>
           <p role="status">{t("createReplay")}</p>
+          {controller.current.retentionIssue() ? (
+            <p role="alert">{t("retentionLimited")}</p>
+          ) : null}
+          <button
+            type="button"
+            disabled={busy || !canManage || !controller.current.canRetry()}
+            className="rounded border p-2"
+            onClick={() => void create(true)}
+          >
+            {t("retry")}
+          </button>
           <div className="my-3 flex flex-wrap items-end gap-3">
             <label>
               {t("recoveryId")}
@@ -335,6 +391,29 @@ export function PrivacyOperations({
               {t("recover")}
             </button>
           </div>
+          {["expired", "invalid_or_foreign"].includes(
+            controller.current.retentionIssue() ?? "",
+          ) ? (
+            <button
+              type="button"
+              disabled={busy || !isPrivacyUuid(recoveryId)}
+              className="rounded border p-2"
+              onClick={async () => {
+                if (
+                  await controller.current.acknowledgeExpired(
+                    async () =>
+                      (await readPrivacyJob(recoveryId, tenantId)).state ===
+                      "ok",
+                  )
+                ) {
+                  setUnknown(false);
+                  setNotice(t("readOnly"));
+                }
+              }}
+            >
+              {t("acknowledgeExpired")}
+            </button>
+          ) : null}
         </>
       ) : null}
       {jobs?.state === "ok" ? (

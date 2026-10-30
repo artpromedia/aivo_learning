@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/primitives";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import {
   canRetryPrivacyJob,
   isPrivacyUuid,
-  mutatePrivacyJob,
   readPrivacyCatalog,
   readPrivacyJob,
   PRIVACY_COMPLETION_DEPENDENCY,
@@ -17,6 +16,10 @@ import {
   type PrivacyRead,
 } from "@/lib/platform-api/privacy-execution";
 import { PrivacyOperations, PrivacyProposedDetails } from "./PrivacyOperations";
+import {
+  createWriteController,
+  writeScopeKey,
+} from "@/lib/platform-api/d05-write-op";
 
 export function PrivacyJobDetails({ job }: { job: PrivacyJob }) {
   return (
@@ -104,14 +107,52 @@ export function PrivacyJobsClient({
   );
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const [unresolved, setUnresolved] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const controller = useRef(createWriteController());
   const inFlight = useRef(false);
   const generation = useRef(0);
-  useEffect(
-    () => () => {
-      generation.current++;
+  const readAndRecover = useCallback(
+    async (jobId: string, tenantId: string) => {
+      const mine = generation.current;
+      const read = await readPrivacyJob(jobId, tenantId);
+      if (mine !== generation.current) return;
+      setJob(read);
+      if (
+        read.state === "ok" &&
+        ["complete", "cancelled"].includes(read.data.status)
+      ) {
+        await controller.current.recover(
+          async () => read,
+          jobId,
+          (data) => (data.state === "ok" ? data.data.id : null),
+        );
+      }
+      setUnresolved(controller.current.unresolved());
     },
     [],
   );
+  useEffect(() => {
+    const writes = controller.current;
+    const epoch = generation;
+    writes.restore({ operatorId, kind: "privacy-job" });
+    setUnresolved(writes.unresolved());
+    setHydrated(true);
+    const retained = writes.current();
+    const family = retained
+      ? (JSON.parse(retained.scopeKey) as string[])
+      : writes.retainedFamily();
+    if (family) {
+      const [, tenantId, jobId] = family;
+      setId(jobId);
+      setTenant(tenantId);
+      void readAndRecover(jobId, tenantId);
+    }
+    return () => {
+      epoch.current++;
+      writes.invalidate();
+    };
+  }, [operatorId, readAndRecover]);
   const { run, node } = useStepUp(operator);
   useEffect(() => {
     let active = true;
@@ -134,10 +175,8 @@ export function PrivacyJobsClient({
     setBusy(true);
     setJob(null);
     setNotice("");
-    const mine = generation.current;
     try {
-      const read = await readPrivacyJob(id, tenant);
-      if (mine === generation.current) setJob(read);
+      await readAndRecover(id, tenant);
     } finally {
       inFlight.current = false;
       setBusy(false);
@@ -146,6 +185,8 @@ export function PrivacyJobsClient({
   async function act(action: "run" | "cancel") {
     if (
       inFlight.current ||
+      !hydrated ||
+      controller.current.unresolved() ||
       !canManage ||
       job?.state !== "ok" ||
       ["complete", "cancelled"].includes(job.data.status)
@@ -159,6 +200,23 @@ export function PrivacyJobsClient({
     )
       return;
     const mine = generation.current;
+    controller.current.invalidate();
+    const prepared = controller.current.prepare({
+      scopeKey: writeScopeKey(
+        operatorId,
+        current.tenantId,
+        current.id,
+        current.updatedAt,
+      ),
+      method: "POST",
+      path: `governance/api/governance/execution/jobs/${encodeURIComponent(current.id)}/${action}`,
+      body: { tenantId: current.tenantId },
+    });
+    if (prepared.blocked) {
+      setUnresolved(true);
+      setNotice(t("unresolvedWrite"));
+      return;
+    }
     inFlight.current = true;
     setBusy(true);
     setJob(null);
@@ -171,15 +229,28 @@ export function PrivacyJobsClient({
           if (mine !== generation.current)
             return { status: "error", error: "superseded" };
           setJob(null);
-          const outcome = await mutatePrivacyJob(
-            action,
-            current.id,
-            current.tenantId,
+          const outcome = await controller.current.send(
+            (wire: unknown) =>
+              wire &&
+              typeof wire === "object" &&
+              "id" in wire &&
+              wire.id === current.id
+                ? current.id
+                : null,
             token,
           );
+          if (!outcome) return { status: "error", error: "unresolved_write" };
           if (mine === generation.current) {
-            setJob(outcome.current);
-            setNotice(outcome.notice);
+            await readAndRecover(current.id, current.tenantId);
+            setNotice(
+              controller.current.unresolved()
+                ? t("unresolvedWrite")
+                : outcome.operation.state === "denied"
+                  ? t("permission")
+                  : outcome.result.status === "error"
+                    ? `${t("failed")}: ${outcome.result.code ?? outcome.result.error}`
+                    : t("readOnly"),
+            );
           }
           return outcome.result;
         },
@@ -187,6 +258,7 @@ export function PrivacyJobsClient({
     } finally {
       inFlight.current = false;
       setBusy(false);
+      setUnresolved(controller.current.unresolved());
     }
   }
   const actionable =
@@ -220,7 +292,7 @@ export function PrivacyJobsClient({
             <input
               className="block rounded border p-2"
               value={id}
-              disabled={busy}
+              disabled={busy || unresolved || !hydrated}
               onChange={(event) => {
                 generation.current++;
                 setId(event.target.value);
@@ -234,7 +306,7 @@ export function PrivacyJobsClient({
             <input
               className="block rounded border p-2"
               value={tenant}
-              disabled={busy}
+              disabled={busy || unresolved || !hydrated}
               onChange={(event) => {
                 generation.current++;
                 setTenant(event.target.value);
@@ -255,6 +327,31 @@ export function PrivacyJobsClient({
           <p role="status" className="mt-3">
             {notice}
           </p>
+        ) : null}
+        {unresolved ? <p role="status">{t("unresolvedWrite")}</p> : null}
+        {controller.current.retentionIssue() ? (
+          <p role="alert">{t("retentionLimited")}</p>
+        ) : null}
+        {["expired", "invalid_or_foreign"].includes(
+          controller.current.retentionIssue() ?? "",
+        ) ? (
+          <button
+            type="button"
+            disabled={busy || !isPrivacyUuid(id) || !isPrivacyUuid(tenant)}
+            className="rounded border p-2"
+            onClick={async () => {
+              if (
+                await controller.current.acknowledgeExpired(
+                  async () => (await readPrivacyJob(id, tenant)).state === "ok",
+                )
+              ) {
+                setUnresolved(false);
+                setNotice(t("readOnly"));
+              }
+            }}
+          >
+            {t("acknowledgeExpired")}
+          </button>
         ) : null}
         {!canManage ? (
           <p>
@@ -282,7 +379,7 @@ export function PrivacyJobsClient({
           (!["partial", "blocked"].includes(job.data.status) ||
             canRetryPrivacyJob(job.data)) ? (
             <button
-              disabled={busy}
+              disabled={busy || unresolved || !hydrated}
               onClick={() => void act("run")}
               className="rounded border p-2 disabled:opacity-50"
             >
@@ -292,7 +389,7 @@ export function PrivacyJobsClient({
             </button>
           ) : null}
           <button
-            disabled={busy}
+            disabled={busy || unresolved || !hydrated}
             onClick={() => void act("cancel")}
             className="rounded border p-2 disabled:opacity-50"
           >

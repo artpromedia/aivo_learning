@@ -1,5 +1,8 @@
 {
   "d05Operations": {
+    "unresolvedWrite": "Una solicitud anterior tiene un resultado desconocido — reintente la misma solicitud o consulte su estado. La edición y los nuevos envíos están bloqueados.",
+    "retentionLimited": "La solicitud retenida no se puede repetir de forma segura (caducada, ajena, almacenamiento no disponible o contenido oculto). Consulte el estado autorizado; no se infiere ningún resultado.",
+    "acknowledgeExpired": "Reconocer la solicitud retenida tras consultar el estado autorizado",
     "contentFields": {
       "kind": "Tipo de tarea",
       "author": "Autoría",
@@ -60,19 +63,16 @@
     "contentLoopWorkflow": "Tareas de autoría/revisión: abra el detalle del paquete para ver evidencia actual; un contrato no disponible no concede aprobación.",
     "contentLoopPublish": "Publicación: solo acciones permitidas por el servidor, versiones/resúmenes coincidentes y un publicador distinto. No se usa la publicación heredada.",
     "contentLoopServing": "Servicio en ejecución: consulte el detalle para ver evidencia del resolutor. La evidencia ausente no está disponible; publicar no implica elegibilidad ni cualificación.",
-    "releaseLedger": "Registro de bloqueos de lanzamiento",
-    "noCiSubstitute": "El éxito genérico de CI nunca sustituye la evidencia de lanzamiento vinculada al candidato.",
-    "candidate": "Candidato",
-    "releaseUnavailable": "Evidencia de lanzamiento no disponible.",
-    "selectCandidate": "Seleccione un candidato listado; no se resuelven IDs desconocidos.",
-    "missingKinds": "Faltan tipos de bloqueo obligatorios",
-    "releaseStates": {
-      "ready": "Listo",
-      "blocked": "Bloqueado",
-      "satisfied": "Satisfecho",
-      "candidateMismatch": "Candidato no coincidente — excluido",
-      "stale": "Obsoleto",
-      "unknown": "Desconocido"
+    "manifest": {
+      "title": "Vista previa del manifiesto de lanzamiento",
+      "localWarning": "Vista previa de archivo local — no es evidencia de despliegue fiable ni certificada; el veredicto de la CLI es el único resultado",
+      "unavailable": "API de lanzamiento no disponible. Genere un manifiesto con la CLI siguiente. El archivo permanece en la memoria del navegador; no se sube ni se guarda de forma persistente.",
+      "file": "Elegir JSON del manifiesto (máximo 1 MiB)",
+      "invalid": "Manifiesto no válido o ilegible — no se acepta ningún resultado.",
+      "reading": "Leyendo archivo local…",
+      "verdict": "Veredicto de la CLI",
+      "sections": "Secciones",
+      "blockers": "Bloqueos"
     },
     "createReplay": "Reintentar con el cuerpo y la clave originales recupera el trabajo anterior mediante repetición POST idempotente; inspeccionar otro trabajo no es recuperación.",
     "evidence": "Evidencia de ejecución del servidor",

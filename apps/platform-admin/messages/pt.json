@@ -1,5 +1,8 @@
 {
   "d05Operations": {
+    "unresolvedWrite": "Uma solicitação anterior tem resultado desconhecido — repita a mesma solicitação ou consulte o status. Edições e novos envios estão bloqueados.",
+    "retentionLimited": "A solicitação retida não pode ser repetida com segurança (expirada, de outro contexto, armazenamento indisponível ou conteúdo oculto). Consulte o status oficial; nenhum resultado é inferido.",
+    "acknowledgeExpired": "Reconhecer a solicitação retida após consultar o status oficial",
     "contentFields": {
       "kind": "Tipo de tarefa",
       "author": "Autoria",
@@ -60,19 +63,16 @@
     "contentLoopWorkflow": "Tarefas de autoria/revisão: abra os detalhes do pacote para evidências atuais; contratos indisponíveis não concedem aprovação.",
     "contentLoopPublish": "Publicação: somente ações permitidas, versões/resumos correspondentes e publicador separado. A publicação legada não é usada.",
     "contentLoopServing": "Serviço em execução: veja nos detalhes as evidências do resolvedor. Evidência ausente é indisponível; publicar não é elegibilidade nem qualificação.",
-    "releaseLedger": "Registro de bloqueios de lançamento",
-    "noCiSubstitute": "Sucesso genérico de CI nunca substitui evidências vinculadas ao candidato.",
-    "candidate": "Candidato",
-    "releaseUnavailable": "Evidências de lançamento indisponíveis.",
-    "selectCandidate": "Selecione um candidato listado; IDs desconhecidos não são resolvidos.",
-    "missingKinds": "Faltam tipos obrigatórios de bloqueio",
-    "releaseStates": {
-      "ready": "Pronto",
-      "blocked": "Bloqueado",
-      "satisfied": "Satisfeito",
-      "candidateMismatch": "Candidato divergente — excluído",
-      "stale": "Desatualizado",
-      "unknown": "Desconhecido"
+    "manifest": {
+      "title": "Prévia do manifesto de lançamento",
+      "localWarning": "Prévia de arquivo local — não é evidência de implantação confiável ou certificada; o veredito da CLI é o único resultado",
+      "unavailable": "API de lançamento indisponível. Gere um manifesto com a CLI abaixo. O arquivo fica na memória do navegador; nada é enviado ou armazenado permanentemente.",
+      "file": "Escolher JSON do manifesto (máximo de 1 MiB)",
+      "invalid": "Manifesto inválido ou ilegível — nenhum resultado aceito.",
+      "reading": "Lendo arquivo local…",
+      "verdict": "Veredito da CLI",
+      "sections": "Seções",
+      "blockers": "Bloqueios"
     },
     "createReplay": "Repetir com o corpo e a chave originais recupera o trabalho anterior por repetição POST idempotente; consultar outro trabalho não é recuperação.",
     "evidence": "Evidências de execução do servidor",

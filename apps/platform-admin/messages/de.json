@@ -1,5 +1,8 @@
 {
   "d05Operations": {
+    "unresolvedWrite": "Eine frühere Anfrage hat einen unbekannten Ausgang — wiederholen Sie dieselbe Anfrage oder prüfen Sie den Status. Bearbeitung und neue Anfragen sind gesperrt.",
+    "retentionLimited": "Die gespeicherte Anfrage kann nicht sicher wiederholt werden (abgelaufen, fremd, Speicher nicht verfügbar oder Inhalt geschwärzt). Prüfen Sie den verbindlichen Status; es wird kein Ergebnis abgeleitet.",
+    "acknowledgeExpired": "Gespeicherte Anfrage nach verbindlicher Statusabfrage bestätigen",
     "contentFields": {
       "kind": "Aufgabenart",
       "author": "Autor",
@@ -60,19 +63,16 @@
     "contentLoopWorkflow": "Autoren-/Prüfaufgaben: Paketdetails zeigen aktuelle Workflow-Nachweise; nicht verfügbare Verträge erteilen keine Genehmigung.",
     "contentLoopPublish": "Veröffentlichung: nur serverseitig erlaubte Aktionen mit passenden Versionen/Digests und separatem Herausgeber. Alte Veröffentlichung wird nicht verwendet.",
     "contentLoopServing": "Laufzeitauslieferung: Resolver-Nachweise in den Paketdetails. Fehlende Nachweise sind nicht verfügbar; Veröffentlichung ist weder Berechtigung noch Qualifikation.",
-    "releaseLedger": "Freigabeblocker-Verzeichnis",
-    "noCiSubstitute": "Allgemeiner CI-Erfolg ersetzt niemals kandidatengebundene Freigabenachweise.",
-    "candidate": "Kandidat",
-    "releaseUnavailable": "Freigabenachweise nicht verfügbar.",
-    "selectCandidate": "Gelisteten Kandidaten auswählen; unbekannte IDs werden nicht aufgelöst.",
-    "missingKinds": "Erforderliche Blockerarten fehlen",
-    "releaseStates": {
-      "ready": "Bereit",
-      "blocked": "Blockiert",
-      "satisfied": "Erfüllt",
-      "candidateMismatch": "Kandidatenabweichung — ausgeschlossen",
-      "stale": "Veraltet",
-      "unknown": "Unbekannt"
+    "manifest": {
+      "title": "Vorschau des Release-Manifests",
+      "localWarning": "Lokale Dateivorschau — kein vertrauenswürdiger oder zertifizierter Bereitstellungsnachweis; nur das CLI-Urteil zählt",
+      "unavailable": "Release-API nicht verfügbar. Erstellen Sie das Manifest mit dem folgenden CLI-Befehl. Die Datei bleibt im Browserspeicher; nichts wird hochgeladen oder dauerhaft gespeichert.",
+      "file": "Manifest-JSON auswählen (maximal 1 MiB)",
+      "invalid": "Ungültiges oder unlesbares Manifest — kein Ergebnis akzeptiert.",
+      "reading": "Lokale Datei wird gelesen…",
+      "verdict": "CLI-Urteil",
+      "sections": "Abschnitte",
+      "blockers": "Blockaden"
     },
     "createReplay": "Erneutes Senden mit ursprünglichem Inhalt und Schlüssel stellt den früheren Auftrag per idempotenter POST-Wiederholung wieder her; ein fremder Auftrag ist keine Wiederherstellung.",
     "evidence": "Ausführungsnachweise des Servers",

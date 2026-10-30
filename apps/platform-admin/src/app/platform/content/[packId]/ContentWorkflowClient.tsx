@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Card } from "@/components/primitives";
 import type { D05Read } from "@/lib/platform-api/d05-read-state";
@@ -45,17 +45,10 @@ export function ContentWorkflowClient({
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [uncertain, setUncertain] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
   const controller = useRef(createWriteController());
   const epoch = useRef(0);
   const locked = useRef(false);
-  useEffect(() => {
-    const writes = controller.current;
-    const generation = epoch;
-    return () => {
-      generation.current++;
-      writes.invalidate();
-    };
-  }, []);
   const actions =
     pack.state === "ok" &&
     workflow.state === "ok" &&
@@ -63,30 +56,60 @@ export function ContentWorkflowClient({
       ? allowedContentActions(pack.data, workflow.data)
       : [];
 
-  async function refresh(mine = epoch.current) {
-    const [nextPack, nextWorkflow] = await Promise.all([
-      readContentDetailBrowser(packId),
-      readContentWorkflowBrowser(packId),
-    ]);
-    if (mine !== epoch.current) return;
-    setPack(nextPack);
-    setWorkflow(nextWorkflow);
-    const receiptId = controller.current.current()?.receiptId;
-    if (receiptId && nextWorkflow.state === "ok") {
-      await controller.current.recover(
-        async () => nextWorkflow.data,
-        receiptId,
-        (data) =>
-          data.publication?.id === receiptId
-            ? data.publication.id
-            : (data.reviews.find((review) => review.id === receiptId)?.id ??
-              data.tasks.find((task) => task.id === receiptId)?.id ??
-              null),
-      );
+  const refresh = useCallback(
+    async (mine = epoch.current) => {
+      const [nextPack, nextWorkflow] = await Promise.all([
+        readContentDetailBrowser(packId),
+        readContentWorkflowBrowser(packId),
+      ]);
+      if (mine !== epoch.current) return;
+      setPack(nextPack);
+      setWorkflow(nextWorkflow);
+      const receiptId = controller.current.current()?.receiptId;
+      if (receiptId && nextWorkflow.state === "ok") {
+        await controller.current.recover(
+          async () => nextWorkflow.data,
+          receiptId,
+          (data) =>
+            data.publication?.id === receiptId
+              ? data.publication.id
+              : (data.reviews.find((review) => review.id === receiptId)?.id ??
+                data.tasks.find((task) => task.id === receiptId)?.id ??
+                null),
+        );
+      }
+      setUncertain(controller.current.unresolved());
+    },
+    [packId],
+  );
+  useEffect(() => {
+    const writes = controller.current;
+    const generation = epoch;
+    writes.restore({
+      operatorId,
+      tenantId,
+      resourceId: packId,
+      kind: "content",
+    });
+    setUncertain(writes.unresolved());
+    setHydrated(true);
+    if (writes.unresolved()) {
+      setNotice(t("unresolvedWrite"));
+      void refresh();
     }
-  }
+    return () => {
+      generation.current++;
+      writes.invalidate();
+    };
+  }, [operatorId, tenantId, packId, t, refresh]);
   async function send(retry = false) {
-    if (locked.current || (!retry && uncertain)) return;
+    if (
+      !hydrated ||
+      locked.current ||
+      (!retry && uncertain) ||
+      (retry && !controller.current.canRetry())
+    )
+      return;
     if (!retry) {
       if (
         pack.state !== "ok" ||
@@ -101,7 +124,7 @@ export function ContentWorkflowClient({
           action,
           contentActionParameters(action, values),
         );
-        controller.current.prepare({
+        const prepared = controller.current.prepare({
           scopeKey: writeScopeKey(
             operatorId,
             tenantId,
@@ -112,6 +135,11 @@ export function ContentWorkflowClient({
           path: plan.path,
           body: plan.body,
         });
+        if (prepared.blocked) {
+          setUncertain(true);
+          setNotice(t("unresolvedWrite"));
+          return;
+        }
       } catch {
         setNotice(t("invalidParameters"));
         return;
@@ -161,10 +189,11 @@ export function ContentWorkflowClient({
     }
   }
   function edited() {
+    if (!controller.current.invalidate()) return false;
     epoch.current++;
-    controller.current.invalidate();
     setUncertain(false);
     setNotice("");
+    return true;
   }
   return (
     <div className="space-y-4 text-sm">
@@ -245,10 +274,10 @@ export function ContentWorkflowClient({
                   {t("operation")}
                   <select
                     className="ml-2 max-w-full rounded border p-2"
-                    disabled={busy}
+                    disabled={busy || uncertain || !hydrated}
                     value={actions.includes(action) ? action : ""}
                     onChange={(event) => {
-                      edited();
+                      if (!edited()) return;
                       const next = event.target.value as ContentAction;
                       setAction(next);
                       setValues(initialContentActionValues);
@@ -268,9 +297,9 @@ export function ContentWorkflowClient({
                   <ContentActionInputs
                     action={action}
                     values={values}
-                    disabled={busy}
+                    disabled={busy || uncertain || !hydrated}
                     onChange={(next) => {
-                      edited();
+                      if (!edited()) return;
                       setValues(next);
                     }}
                   />
@@ -279,6 +308,7 @@ export function ContentWorkflowClient({
                   type="submit"
                   disabled={
                     busy ||
+                    !hydrated ||
                     uncertain ||
                     !actions.includes(action) ||
                     ["confirmed", "failed", "denied"].includes(
@@ -305,14 +335,42 @@ export function ContentWorkflowClient({
         )}
         {notice ? <p role="status">{notice}</p> : null}
         {uncertain ? (
-          <button
-            type="button"
-            disabled={busy}
-            className="my-2 rounded border p-2"
-            onClick={() => void send(true)}
-          >
-            {t("retry")}
-          </button>
+          <>
+            <p role="status">{t("unresolvedWrite")}</p>
+            {controller.current.retentionIssue() ? (
+              <p role="alert">{t("retentionLimited")}</p>
+            ) : null}
+            <button
+              type="button"
+              disabled={busy || !controller.current.canRetry()}
+              className="my-2 rounded border p-2"
+              onClick={() => void send(true)}
+            >
+              {t("retry")}
+            </button>
+            {["expired", "invalid_or_foreign"].includes(
+              controller.current.retentionIssue() ?? "",
+            ) ? (
+              <button
+                type="button"
+                disabled={busy}
+                className="rounded border p-2"
+                onClick={async () => {
+                  if (
+                    await controller.current.acknowledgeExpired(async () => {
+                      const next = await readContentWorkflowBrowser(packId);
+                      return next.state === "ok" && next.data.packId === packId;
+                    })
+                  ) {
+                    setUncertain(false);
+                    setNotice(t("readOnly"));
+                  }
+                }}
+              >
+                {t("acknowledgeExpired")}
+              </button>
+            ) : null}
+          </>
         ) : null}
         <button
           type="button"
@@ -327,6 +385,9 @@ export function ContentWorkflowClient({
             } finally {
               locked.current = false;
               setBusy(false);
+              setUncertain(controller.current.unresolved());
+              if (controller.current.unresolved())
+                setNotice(t("unresolvedWrite"));
             }
           }}
         >

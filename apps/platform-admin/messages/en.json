@@ -1,5 +1,8 @@
 {
   "d05Operations": {
+    "unresolvedWrite": "An earlier request has an unknown outcome — retry the same request or check status. Editing and new submissions are blocked.",
+    "retentionLimited": "Retained request cannot be replayed safely (expired, foreign, unavailable storage or redacted body). Check authoritative status; no outcome is inferred.",
+    "acknowledgeExpired": "Acknowledge retained request after an authoritative status read",
     "contentFields": {
       "kind": "Task kind",
       "author": "Author",
@@ -60,19 +63,16 @@
     "contentLoopWorkflow": "Author/review tasks: open a pack detail page for live workflow evidence; unavailable contracts grant no approval.",
     "contentLoopPublish": "Publication: only server-allowed actions, matching versions/digests and a separate publisher may proceed. Legacy publish is not used.",
     "contentLoopServing": "Runtime serving: see pack detail for resolver evidence. Missing evidence is unavailable; publication is not eligibility or qualification.",
-    "releaseLedger": "Release blocker ledger",
-    "noCiSubstitute": "Generic CI success never substitutes for candidate-bound release evidence.",
-    "candidate": "Candidate",
-    "releaseUnavailable": "Release evidence unavailable.",
-    "selectCandidate": "Select a listed candidate; unknown IDs are not resolved.",
-    "missingKinds": "Missing required blocker kinds",
-    "releaseStates": {
-      "ready": "Ready",
-      "blocked": "Blocked",
-      "satisfied": "Satisfied",
-      "candidateMismatch": "Candidate mismatch — excluded",
-      "stale": "Stale",
-      "unknown": "Unknown"
+    "manifest": {
+      "title": "Release manifest preview",
+      "localWarning": "Local file preview — not trusted or certified deployment evidence; the CLI verdict is the only result",
+      "unavailable": "Release API unavailable. Generate a manifest with the CLI below. The file stays in memory in this browser; nothing is uploaded or persisted.",
+      "file": "Choose manifest JSON (maximum 1 MiB)",
+      "invalid": "Invalid or unreadable manifest — no result accepted.",
+      "reading": "Reading local file…",
+      "verdict": "CLI verdict",
+      "sections": "Sections",
+      "blockers": "Blockers"
     },
     "createReplay": "Retry with the original body and key recovers the prior job through idempotent POST replay; inspecting an unrelated job is not recovery.",
     "evidence": "Server execution evidence",

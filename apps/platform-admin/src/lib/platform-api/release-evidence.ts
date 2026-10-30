@@ -1,130 +1,161 @@
 import { z } from "zod";
+
+const text = z.string().min(1);
 const at = z.string().datetime({ offset: true });
-const identity = z.string().min(1);
-const digests = z.record(identity, identity);
-export const releaseKinds = [
+const sha256 = z.string().regex(/^[0-9a-f]{64}$/);
+const count = z.number().int().nonnegative();
+const blocked = z
+  .object({ state: z.literal("blocked"), reason: text })
+  .strict();
+const summary = z
+  .object({
+    total: count,
+    covered_exact: count,
+    covered_band_group: count,
+    starter_only: count,
+    unresolvable: count,
+  })
+  .strict();
+const sectionNames = [
+  "integration",
+  "migrations",
+  "corpus",
   "certification",
-  "reviewed_coverage",
-  "browser_device",
-  "external_decision",
+  "coverage",
 ] as const;
-export const releaseCandidatesSchema = z
+const sections = z
   .object({
-    contract: z.literal("release-candidates/v1"),
-    candidates: z.array(
-      z.object({ id: identity, gitSha: identity, createdAt: at, digests }),
-    ),
-    asOf: at,
+    integration: z.union([
+      blocked,
+      z
+        .object({
+          state: z.literal("evidence"),
+          sha: z.string().regex(/^[0-9a-f]{40}$/),
+          dirtyWorkingTree: z.boolean(),
+        })
+        .strict(),
+    ]),
+    migrations: z.union([
+      blocked,
+      z
+        .object({
+          state: z.literal("evidence"),
+          latestTag: text,
+          journalCount: count,
+          latestDownMigrationPresent: z.boolean(),
+        })
+        .strict(),
+    ]),
+    corpus: z.union([
+      blocked,
+      z
+        .object({
+          state: z.literal("evidence"),
+          corpusSha256: sha256,
+          scenarioSha256: sha256,
+          orchestratorSha256: sha256,
+          promptVersions: z.record(text),
+          evalTutors: z.array(text),
+          passThreshold: z.number().finite(),
+        })
+        .strict(),
+    ]),
+    certification: z.union([
+      blocked,
+      z
+        .object({
+          state: z.literal("evidence"),
+          executionMode: z.literal("post-image-http"),
+          servedModel: text.nullable(),
+          imageDigest: text.nullable(),
+          corpusSha256: sha256.nullable(),
+          verdict: z.union([z.string(), z.boolean(), z.null()]),
+        })
+        .strict(),
+    ]),
+    coverage: z.union([
+      blocked.extend({ summary: summary.optional() }).strict(),
+      z
+        .object({
+          state: z.literal("evidence"),
+          generatedAt: at.optional(),
+          summary,
+          openGapCells: count,
+        })
+        .strict(),
+    ]),
   })
-  .superRefine((value, ctx) => {
-    if (
-      new Set(value.candidates.map((item) => item.id)).size !==
-      value.candidates.length
-    )
-      ctx.addIssue({ code: "custom", message: "duplicate_candidates" });
-  });
-export const releaseBlockersSchema = z
+  .strict();
+
+export const releaseManifestSchema = z
   .object({
-    contract: z.literal("release-blockers/v1"),
-    candidateId: identity,
-    gitSha: identity,
-    digests: digests.optional(),
-    stages: z.array(
-      z.object({
-        stage: z.enum(["staging", "production"]),
-        decision: z.enum(["blocked", "ready", "unknown"]),
-        blockers: z.array(
-          z.object({
-            id: identity,
-            kind: z.enum(releaseKinds),
-            status: z.enum(["blocked", "satisfied", "stale", "unknown"]),
-            candidateId: identity,
-            digests: digests.optional(),
-            source: z.object({
-              system: identity,
-              ref: identity,
-              url: z.string().url().nullable(),
-            }),
-            scope: identity,
-            observedAt: at,
-            expiresAt: at.nullable(),
-            owner: z.string().nullable(),
-            detail: z.string(),
-          }),
-        ),
-      }),
+    schema: z.literal("aivo.release-evidence-manifest/v1"),
+    generatedAt: at,
+    sections,
+    blockers: z.array(
+      z.object({ section: z.enum(sectionNames), reason: text }).strict(),
     ),
-    asOf: at,
+    verdict: z.enum(["blocked", "evidence_complete"]),
   })
-  .superRefine((value, ctx) => {
+  .strict()
+  .superRefine((manifest, ctx) => {
+    const expected = sectionNames.flatMap((section) => {
+      const value = manifest.sections[section];
+      return value.state === "blocked"
+        ? [{ section, reason: value.reason }]
+        : [];
+    });
+    const coverage = manifest.sections.coverage;
+    if (coverage.summary) {
+      const value = coverage.summary;
+      if (
+        value.total !==
+        value.covered_exact +
+          value.covered_band_group +
+          value.starter_only +
+          value.unresolvable
+      )
+        ctx.addIssue({ code: "custom", message: "coverage_summary_mismatch" });
+    }
+    if (coverage.state === "evidence") {
+      if (
+        coverage.openGapCells !==
+        coverage.summary.unresolvable + coverage.summary.starter_only
+      )
+        ctx.addIssue({ code: "custom", message: "coverage_gap_mismatch" });
+      if (coverage.openGapCells > 0)
+        expected.push({
+          section: "coverage",
+          reason: `${coverage.openGapCells} promised cells lack objective coverage`,
+        });
+    }
     if (
-      new Set(value.stages.map((stage) => stage.stage)).size !==
-      value.stages.length
+      JSON.stringify(expected) !==
+      JSON.stringify(
+        manifest.blockers.map(({ section, reason }) => ({ section, reason })),
+      )
     )
-      ctx.addIssue({ code: "custom", message: "duplicate_stages" });
+      ctx.addIssue({ code: "custom", message: "blockers_mismatch" });
+    if (
+      manifest.verdict !== (expected.length ? "blocked" : "evidence_complete")
+    )
+      ctx.addIssue({ code: "custom", message: "verdict_mismatch" });
+    const { corpus, certification } = manifest.sections;
+    if (
+      corpus.state === "evidence" &&
+      certification.state === "evidence" &&
+      certification.corpusSha256 !== null &&
+      certification.corpusSha256 !== corpus.corpusSha256
+    )
+      ctx.addIssue({ code: "custom", message: "corpus_digest_mismatch" });
   });
-export type ReleaseCandidates = z.infer<typeof releaseCandidatesSchema>;
-export type ReleaseCandidate = ReleaseCandidates["candidates"][number];
-export type ReleaseBlockers = z.infer<typeof releaseBlockersSchema>;
-const digestMatch = (
-  expected: Record<string, string>,
-  actual?: Record<string, string>,
-) =>
-  actual === undefined ||
-  (Object.keys(expected).length === Object.keys(actual).length &&
-    Object.entries(expected).every(([key, value]) => actual[key] === value));
-export function releaseStage(
-  candidate: ReleaseCandidate,
-  evidence: ReleaseBlockers,
-  stage: "staging" | "production",
-  readAt: string,
-) {
-  const row = evidence.stages.find((value) => value.stage === stage);
-  const now = Date.parse(readAt);
-  const envelopeMatches =
-    evidence.candidateId === candidate.id &&
-    evidence.gitSha === candidate.gitSha &&
-    digestMatch(candidate.digests, evidence.digests);
-  const validTime =
-    Number.isFinite(now) &&
-    Date.parse(evidence.asOf) <= now &&
-    Date.parse(candidate.createdAt) <= now;
-  const blockers = (row?.blockers ?? []).map((blocker) => ({
-    ...blocker,
-    assessment:
-      !envelopeMatches ||
-      blocker.candidateId !== candidate.id ||
-      !digestMatch(candidate.digests, blocker.digests)
-        ? "candidateMismatch"
-        : blocker.status === "stale" ||
-            (blocker.expiresAt !== null && Date.parse(blocker.expiresAt) <= now)
-          ? "stale"
-          : !validTime ||
-              Date.parse(blocker.observedAt) > now ||
-              Date.parse(blocker.observedAt) < Date.parse(candidate.createdAt)
-            ? "unknown"
-            : blocker.status,
-  }));
-  const missing = releaseKinds.filter(
-    (kind) =>
-      !blockers.some(
-        (item) => item.kind === kind && item.assessment !== "candidateMismatch",
-      ),
-  );
-  const ready =
-    validTime &&
-    envelopeMatches &&
-    row?.decision === "ready" &&
-    missing.length === 0 &&
-    blockers.every((blocker) => blocker.assessment === "satisfied");
-  return {
-    state: ready
-      ? "ready"
-      : row?.decision === "blocked" ||
-          blockers.some((blocker) => blocker.assessment === "blocked")
-        ? "blocked"
-        : "unknown",
-    blockers,
-    missing,
-  };
+export type ReleaseManifest = z.infer<typeof releaseManifestSchema>;
+export const RELEASE_MANIFEST_COMMAND =
+  "pnpm release:evidence-manifest --scorecard <sealed-scorecard.json> --coverage <coverage-matrix.json> --out <manifest.json>";
+export const MAX_MANIFEST_BYTES = 1024 * 1024;
+export async function readReleaseManifestFile(
+  file: Pick<File, "size" | "text">,
+): Promise<ReleaseManifest> {
+  if (file.size > MAX_MANIFEST_BYTES) throw new Error("manifest_too_large");
+  return releaseManifestSchema.parse(JSON.parse(await file.text()));
 }

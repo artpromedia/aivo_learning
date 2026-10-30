@@ -1,5 +1,8 @@
 {
   "d05Operations": {
+    "unresolvedWrite": "先前请求的结果未知 — 请重试相同请求或检查状态。编辑和新提交已被阻止。",
+    "retentionLimited": "保留的请求无法安全重放（已过期、属于其他用户、存储不可用或正文已隐藏）。请检查权威状态；不会推断结果。",
+    "acknowledgeExpired": "读取权威状态后确认保留的请求",
     "contentFields": {
       "kind": "任务类型",
       "author": "编写",
@@ -60,19 +63,16 @@
     "contentLoopWorkflow": "编写/审核任务：请打开内容包详情查看实时证据；不可用的契约不授予批准。",
     "contentLoopPublish": "发布：仅允许服务器授权的操作，且版本/摘要匹配、发布者与审核者分离。不使用旧发布接口。",
     "contentLoopServing": "运行时提供：解析器证据见内容包详情。缺失证据为不可用；发布不等于提供资格或课程资格。",
-    "releaseLedger": "发布阻断项台账",
-    "noCiSubstitute": "通用 CI 成功绝不能替代绑定候选版本的发布证据。",
-    "candidate": "候选版本",
-    "releaseUnavailable": "发布证据不可用。",
-    "selectCandidate": "请选择列表中的候选版本；不解析未知 ID。",
-    "missingKinds": "缺少必需的阻断项类型",
-    "releaseStates": {
-      "ready": "就绪",
-      "blocked": "已阻止",
-      "satisfied": "已满足",
-      "candidateMismatch": "候选版本不匹配 — 已排除",
-      "stale": "已陈旧",
-      "unknown": "未知"
+    "manifest": {
+      "title": "发布清单预览",
+      "localWarning": "本地文件预览 — 不属于可信或经认证的部署证据；CLI 判定是唯一结果",
+      "unavailable": "发布 API 不可用。请使用下方 CLI 生成清单。文件仅保留在此浏览器的内存中，不会上传或持久保存。",
+      "file": "选择清单 JSON（最大 1 MiB）",
+      "invalid": "清单无效或无法读取 — 不接受任何结果。",
+      "reading": "正在读取本地文件…",
+      "verdict": "CLI 判定",
+      "sections": "章节",
+      "blockers": "阻塞项"
     },
     "createReplay": "使用原始请求体和密钥重试，通过幂等 POST 重放恢复先前任务；查看无关任务不是恢复。",
     "evidence": "服务器执行证据",

@@ -12,10 +12,41 @@ edited. `@aivo/security` ignored dist was rebuilt to repair stale local exports;
 `git status --short -- packages` remained empty.
 
 Scope: privacy execution, support consent evidence, content workflow, release
-blockers, and their existing page dependencies. `/platform/corrections` and audit
+manifest preview, and their existing page dependencies. `/platform/corrections` and audit
 are navigation destinations, not new D05 HTTP consumers. Caller-owned consent
 CRUD, privacy-policy proposal/approval/revoke, and legacy content publish are not
 called by this implementation.
+
+## Authoritative reconciliation at 8c8cdc6f0
+
+Fetched `origin/claude/fervent-thompson-90mq4f` and confirmed its exact head:
+`8c8cdc6f0ce4ba13d05783f8e2f00a73cebec295`. Read files via `git show`,
+not a merge. The D05 section in
+`docs/release/2026-10-30-devin-frontend-handoff.md` supersedes older release asks.
+
+**EXISTING / consumed real:** `services/admin-svc/src/routes/compliance.ts`
+now returns `evidenceState: configured | observed | verified | stale | unknown`
+beside `status: pass | warn | fail | unknown`, with ID, label, category, evidence,
+optional runbook and lastCheckedAt. GET path is
+`/api/admin-svc/compliance/controls`, no query/body/version string; server
+`compliance.read` capability, no step-up. Standard R errors apply.
+The reader normalizes missing/invalid evidenceState to unknown; classification
+uses the server state, not IDs, environment strings or inferred timestamp age.
+Only **status pass AND evidenceState observed/verified** can render green.
+Configured is "configured — not verified", stale is amber, unknown is neutral;
+non-pass is never green. This is not candidate binding or release certification.
+`mfa-adoption` (internal nine-role roster) and
+`mfa-adoption-customer-admins` remain separate controls in the response/UI.
+
+**PROPOSED / proposed-not-implemented:** the handoff states no new real privacy
+policy/job lists, operator consent evidence or CMS workflow contracts. Inspection
+of the authoritative governance execution, identity impersonation and admin CMS
+routes likewise found existing real endpoints, not the proposed list/consent/
+workflow paths. Existing create-job same-key/body replay remains the recovery
+path; the optional operationKeyDigest lookup is still not built or called.
+Caller-owned consent CRUD is not substituted for an operator-scoped consent
+read. Legacy CMS publish is still not called; serving eligibility has no HTTP
+read contract. The wire examples below for these proposals remain proposals.
 
 ## Shared transport, errors, authorization and write rules
 
@@ -43,18 +74,24 @@ called by this implementation.
   `idempotency_conflict`**. Require **428 `idempotency_key_required`** if absent or
   invalid. Store body digest and result transactionally with the mutation/audit.
   Do not apply this requirement retroactively to legacy run/cancel/import calls:
-  those consumers currently send no idempotency header.
-- `d05-write-op.ts` freezes exact JSON bodies and retains keys in memory only.
+  legacy import still sends no key. Run/cancel now use the shared controller for
+  retention and an idempotency header, but the backend does not promise replay:
+  unknown run/cancel is recovered by reading the known job, never automatic resend.
+- `d05-write-op.ts` freezes exact JSON bodies; unresolved write metadata is retained per tab.
   Network/408/5xx or malformed successful receipt → unknown; retry resends original
   bytes/key. Other 4xx → failed; 401/403 → denied. New user input invalidates the
-  old generation; late results cannot overwrite a newer scope. Unknown content
-  writes have a dedicated exact-retry button; ordinary submit cannot mint a key
-  after a refresh. No localStorage/sessionStorage or optimistic server state.
+  old generation only after a definitive result. Sending/unknown operations cannot
+  be replaced by prepare, edit, dismiss or unmount. Unknown content writes have an
+  exact-retry button while their exact body remains in memory; ordinary submits
+  cannot mint a new key. No localStorage or optimistic server state. The write
+  retention exception below uses non-secret sessionStorage metadata only.
 - A proposed content write success is `{ "id": "persisted-operation-id" }` (200/201)
   at minimum. IDs are receipts, not completion/qualification. UI rereads detail and
   workflow. Recovery must match a returned receipt ID to a server entity. Workflow
   presently exposes task/review/publication IDs, not withdrawal receipt history;
-  a lost withdrawal response therefore relies on idempotent POST replay.
+  a lost withdrawal response therefore relies on idempotent POST replay while
+  the exact body remains in memory. Reloaded digest-only metadata cannot replay
+  it and remains blocked pending backend receipt correlation.
 - Content writes: **409 `stale_version`, `digest_mismatch`, `review_not_approved`**
   → version/digest/approval conflict, reread before editing; **403
   `reviewer_is_author`, `publisher_is_reviewer`, `capability_required`** →
@@ -80,8 +117,8 @@ called by this implementation.
   proposed granular capabilities are registered merely because the UI validates
   their names. Consent: impersonation reviewer authority (existing platform
   **`impersonation.start`** capability), plus authority over the specific session,
-  tenant and subject. Release: proposed **`release.read`** capability (must be
-  registered and enforced; no existing release route/capability is claimed).
+  tenant and subject. No release capability or certification API is requested:
+  the release preview reads a local file only.
 
 ## 1. Governance execution contracts
 
@@ -89,7 +126,7 @@ All paths in this section use data-governance-svc (`governance`) and active
 PLATFORM_ADMIN. GETs need no step-up. New POST jobs uses W and `dsar.erase`;
 existing run/cancel use `dsar.erase`, no key or expectedVersion/digest today.
 
-### Real catalog — no version literal
+### EXISTING catalog — no version literal
 
 **GET `/api/governance/execution/catalog`**; query none; body absent.
 
@@ -105,7 +142,7 @@ Success 200. R applies, including 503 `privacy_storage_unavailable`/
 `privacy_execution_unavailable`; 403 `privacy_operator_required` is permission-
 limited. Empty classes do not establish full physical coverage.
 
-### Proposed approved-policy list — `privacy-policies/v1`
+### PROPOSED approved-policy list — `privacy-policies/v1` — proposed-not-implemented
 
 **GET `/api/governance/execution/policies?status=approved`**; query `status=approved`;
 body absent; proposed 200:
@@ -136,7 +173,7 @@ approver. Draft/revoked are valid enum values but ineligible. Unavailable or 403
 cannot enable creation; no free-form policy ID fallback. Empty list says no
 eligible policy, not outage. This GET does **not exist** in the verified backend.
 
-### Real create job — no version literal
+### EXISTING create job — no version literal
 
 **POST `/api/governance/execution/jobs`**; query none; request:
 
@@ -169,7 +206,7 @@ permission-limited; 503 storage/execution unavailable → unknown/exact retry.
 After a valid receipt the UI GETs that ID with the same tenant; POST is not a
 rendered job. Same key/body POST replay **already returns the prior job**.
 
-### Real known-job read with proposed optional evidence — no version literal
+### EXISTING known-job read with proposed optional evidence — no version literal
 
 **GET `/api/governance/execution/jobs/:id?tenantId=<uuid>`**; query required
 `tenantId`, body absent. 200 example includes the proposed optional extensions:
@@ -236,7 +273,7 @@ the approved manifest and job. UI additionally requires server boolean true AND
 scope full. A scoped job can never fulfill a full DSAR. Existing JSON receipt and
 checkpoint parsing must remain compatible.
 
-### Proposed job list — `privacy-jobs/v1`
+### PROPOSED job list — `privacy-jobs/v1` — proposed-not-implemented
 
 **GET `/api/governance/execution/jobs?tenantId=<uuid>&status=&cursor=`**; required
 tenantId; status/cursor are strings (currently empty when unfiltered); no body.
@@ -262,7 +299,7 @@ Proposed 200; R applies. All returned tenants must equal requested tenant. Empty
 jobs are empty; 404/501/invalid is list unavailable, preserving the known-job
 inspector. This list GET **does not exist** in the verified backend.
 
-### Real run/retry and cancel — no version literals
+### EXISTING run/retry and cancel — no version literals
 
 **POST `/api/governance/execution/jobs/:id/run`** and **POST
 `/api/governance/execution/jobs/:id/cancel`**; no query; each request:
@@ -353,7 +390,7 @@ Example 200 responses respectively:
 shape. R applies. Past endsAt without endedAt is expired-unrecorded; wire
 allowWrites true is a warning, never write authority.
 
-### Proposed session consent — `support-consent-state/v1`
+### PROPOSED session consent — `support-consent-state/v1` — proposed-not-implemented
 
 identity-svc **GET `/api/impersonation/sessions/:sessionId/consent`**; no query/body,
 step-up or idempotency. Require authenticated impersonation reviewer authority
@@ -402,7 +439,7 @@ an accurate asOf. No current consent grants writes.
 
 ## 3. Content packs and workflow
 
-### Real list/detail/import/validate — no version literals
+### EXISTING list/detail/import/validate — no version literals
 
 admin-svc, server `content.manage` required. No query, step-up or idempotency on
 these existing calls; no expectedVersion/contentDigest write precondition on
@@ -496,7 +533,7 @@ text for 400/403/409/422/5xx/network; no optimistic import success or automatic
 new-key replay. Detail 404 is unavailable. Legacy POST `/packs/:id/publish` exists
 but is not called and must not stand in for the proposed publications contract.
 
-### Proposed workflow — `content-workflow/v1`
+### PROPOSED workflow — `content-workflow/v1` — proposed-not-implemented
 
 **GET `/api/admin/content-cms/packs/:id/workflow`**, admin-svc; no query/body,
 step-up/idempotency; server read authority `content.manage`. Proposed 200:
@@ -574,7 +611,7 @@ Serving eligibility: servable/not_published/review_missing/digest_mismatch/
 snapshot_missing/future_published_at/quarantined/unknown. Quarantine, if exposed:
 `{"id":"incident","status":"active","scopeValue":"pack-1@1.0.0"}`.
 
-### Proposed content writes — W, no separate response version literal
+### PROPOSED content writes — W, no separate response version literal — proposed-not-implemented
 
 All admin-svc, no query; bodies below; 200/201 response example for EACH endpoint
 is `{"id":"persisted-operation-id"}`. They are the proposed workflow-v1 write
@@ -622,84 +659,80 @@ server state only. Coverage cells have no pack ID, so navigation falls back to
 `/platform/content#pack-details` and actual linked pack IDs; no invented cell-to-
 pack association or task. Corrections remain linked at `/platform/corrections`.
 
-## 4. Candidate release blocker ledger
+## 4. EXISTING CLI release manifest / local untrusted preview
 
-Both proposed GETs: admin-svc, proposed server **`release.read`** capability,
-no body, no query, step-up, idempotency or write preconditions. R applies. Neither
-API exists in the verified backend. No generic CI endpoint substitutes for them.
+Authoritative source: `8c8cdc6f0:scripts/ci/generate-release-evidence-manifest.mjs`,
+with package script `"release:evidence-manifest": "node scripts/ci/generate-release-evidence-manifest.mjs"`.
+The backend handoff explicitly says a candidate certification API is unavailable.
+Searches for the manifest generator and candidate endpoints across `services/**`
+and the handoff found **no approved BFF/service-reachable manifest read route**.
+Unrelated historical artifact/certification records are not a read API for this
+manifest.
 
-**GET `/api/admin-svc/release/candidates`**, `release-candidates/v1`, proposed 200:
+**Explicitly not requested — certification API unavailable per handoff:**
+the previously invented release candidate/blocker endpoints are withdrawn, not
+backend asks. The server reader, candidate ledger, `?candidate=` selection,
+runtime contracts, tests and unused translation keys for those APIs were removed.
+No replacement HTTP endpoint or allowlist entry is proposed.
 
-```json
-{
-  "contract": "release-candidates/v1",
-  "candidates": [
-    {
-      "id": "candidate-1",
-      "gitSha": "abcdef",
-      "createdAt": "2026-10-29T10:00:00Z",
-      "digests": { "content": "digest" }
-    }
-  ],
-  "asOf": "2026-10-29T12:00:00Z"
-}
+Generate a file on the integrated checkout that includes the authoritative CLI:
+
+```sh
+pnpm release:evidence-manifest --scorecard <sealed-scorecard.json> --coverage <coverage-matrix.json> --out <manifest.json>
 ```
 
-**GET `/api/admin-svc/release/candidates/:id/blockers`**, `release-blockers/v1`,
-proposed 200 (short example intentionally lacks required kinds and is NOT ready):
+The flags take paths, not booleans. The CLI is on the authoritative backend branch;
+this frontend-only reconciliation does not copy its script/package changes.
 
-```json
-{
-  "contract": "release-blockers/v1",
-  "candidateId": "candidate-1",
-  "gitSha": "abcdef",
-  "stages": [
-    {
-      "stage": "staging",
-      "decision": "unknown",
-      "blockers": [
-        {
-          "id": "cert-1",
-          "kind": "certification",
-          "status": "satisfied",
-          "candidateId": "candidate-1",
-          "source": {
-            "system": "certification",
-            "ref": "receipt-1",
-            "url": null
-          },
-          "scope": "candidate",
-          "observedAt": "2026-10-29T11:00:00Z",
-          "expiresAt": null,
-          "owner": "owner",
-          "detail": "Recorded evidence"
-        }
-      ]
-    }
-  ],
-  "asOf": "2026-10-29T12:00:00Z"
-}
-```
+The console offers only a labelled local JSON file picker (maximum 1 MiB).
+It reads file text in the browser, runtime-validates it, then renders
+`sections`, `blockers` and `verdict` verbatim as values, without summarizing away
+blocker reasons. The visible label is:
+**Local file preview — not trusted or certified deployment evidence; the CLI
+verdict is the only result**. There is a static release-API-unavailable note and
+the full CLI command. No upload, HTTP request, storage, server action, mutation,
+override or readiness assertion is involved. State is in React memory only;
+changing the selection clears the old result, and superseded reads are ignored.
+Invalid/unreadable/oversized files display an invalid result, never prior success.
 
-Stages staging/production; decision blocked/ready/unknown; kinds certification/
-reviewed_coverage/browser_device/external_decision; statuses blocked/satisfied/
-stale/unknown. Optional envelope/blocker `digests` maps are supported and compared
-exactly with candidate.digests when present. Base v1 does not require those maps:
-candidateId + gitSha binding is mandatory; absent maps are not a separately
-observed digest match. Backend must ensure candidate identity commits its digests
-or expose maps. Reject reused candidate IDs for changed content.
+### CLI schema: `aivo.release-evidence-manifest/v1`
 
-**Claude:** derive candidate-bound evidence, not aggregate CI status. Ready only
-if the server says ready AND all four kinds are present, candidate-matched,
-satisfied, unexpired/non-stale. Cross-candidate/SHA/digest data is excluded and
-shown as candidate mismatch. Future/pre-candidate observations, expired/stale
-evidence, absent stages or missing kinds cannot yield ready. Enforce tenant/
-resource visibility and authorized external decisions, provenance and expiry
-server-side. UI rejects duplicate candidate/stage IDs. Empty candidate list is
-empty; unavailable list keeps the old four unavailable evidence inputs. Only IDs
-in the live candidate list are selected via `?candidate=`; arbitrary IDs are not
-resolved. Suggested 403 `capability_required`, 404 `candidate_not_found`, 501
-unsupported contract use R (status-driven, no special code text).
+Top-level fields are exactly `schema`, `generatedAt`, `sections`, `blockers`,
+`verdict`. Timestamps must be valid ISO datetimes; verdict is
+`blocked | evidence_complete`. Section names are exactly `integration`,
+`migrations`, `corpus`, `certification`, `coverage`.
+Every blocked section is `{state:"blocked", reason:string}`; blocked coverage
+may additionally retain `summary` (the seeds-only case).
+
+| Evidence section | Exact evidence fields besides `state:"evidence"`                                                                                                                           |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| integration      | `sha` (40 lowercase hex), `dirtyWorkingTree` (boolean)                                                                                                                     |
+| migrations       | `latestTag` (string), `journalCount` (nonnegative integer), `latestDownMigrationPresent` (boolean)                                                                         |
+| corpus           | `corpusSha256`, `scenarioSha256`, `orchestratorSha256` (64 lowercase hex); `promptVersions` (string map); `evalTutors` (string array); `passThreshold` (finite number)     |
+| certification    | `executionMode:"post-image-http"`; nullable `servedModel`, `imageDigest`, `corpusSha256`; `verdict` (string, boolean or null, copied from scorecard, not re-verdicting it) |
+| coverage         | optional `generatedAt` (the generator omits it when its input does); `summary` and `openGapCells` (nonnegative integer)                                                    |
+
+Coverage summary has exactly nonnegative integer `total`, `covered_exact`,
+`covered_band_group`, `starter_only`, `unresolvable`. The total must match
+the category sum and `openGapCells = unresolvable + starter_only`.
+
+Blockers are exactly `{section,reason}`. Validation requires the generator's
+ordered blockers: each blocked section and its exact reason, followed by a
+coverage blocker when an evidence coverage section has open gaps
+(`"<n> promised cells lack objective coverage"`). Only an empty blocker list
+can accompany `evidence_complete`; `blocked` must have the matching blockers.
+The UI rejects inconsistencies, never repairs or upgrades the verdict.
+
+If both corpus and certification expose a corpus SHA256 they must match. The
+actual schema contains **no candidateId, gitSha alias, candidate digest map or
+cross-section image-SHA binding**. Unknown/invented fields are rejected, not
+silently stripped. There is no claim to validate provenance, signatures, a
+scorecard seal, deployment identity or actual evidence truth in a local file.
+
+**Current authoritative handoff facts (not independently live-verified here):**
+the live manifest is **blocked**, **138 coverage cells are missing**, and there
+is **no post-image certification**. An imported file cannot override those facts
+or establish deployment/candidate readiness.
 
 ## 5. Existing page dependencies (not new proposed APIs)
 
@@ -707,15 +740,15 @@ These remain independent from execution/full DSAR, content qualification and
 candidate readiness. All have no version literal; GET body absent. Query none
 unless shown. They do not use W or expectedVersion/contentDigest.
 
-| Service / method / exact path                            | Request / success JSON example                                                                                                                                                                                                                    | Authority and failure UX                                                                                                                                                                                                                          |
-| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| billing-svc GET `/api/billing/admin/adjustment-policies` | No body; 200 `{"policies":[{"version":"v1","status":"draft","proposed_by":"author"}],"proposedDefault":null}`                                                                                                                                     | Active PLATFORM_ADMIN; no step-up; R. Draft remains proposed; active only independently approved with valid approved_at; proposedDefault presence is not approval.                                                                                |
-| admin-svc GET `/api/admin-svc/compliance/controls`       | No body; 200 `{"controls":[{"id":"tls","label":"TLS","status":"pass","category":"security","lastCheckedAt":"2026-10-29T12:00:00Z"}],"generatedAt":"2026-10-29T12:00:00Z"}`                                                                        | `compliance.read`; no step-up; R. Probe pass is not release qualification.                                                                                                                                                                        |
-| admin-svc GET `/api/admin-svc/compliance/evidence`       | No body; 200 `{"bundles":[{"id":"bundle","bundleDate":"2026-10-29","filename":"evidence.tar.gz","sizeBytes":100,"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","summary":{},"generatedAt":"2026-10-29T12:00:00Z"}]}` | Existing compliance managers PLATFORM_ADMIN/SECURITY; no step-up for listing; R; not candidate release evidence.                                                                                                                                  |
-| admin-svc POST `/api/admin-svc/compliance/evidence/run`  | Body `{}`; 200 `{"status":"generated","bundleDate":"2026-10-29","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sizeBytes":100}`                                                                                     | PLATFORM_ADMIN/SECURITY compliance managers; existing `compliance.export`/`data:export` step-up. 401/403 step_up_required invokes runner; other denials show bundle generation failure; no D05 idempotency key.                                   |
-| admin-svc GET `/api/admin-svc/compliance/evidence/:date` | No query/body; binary gzip success, not JSON; headers include x-evidence-sha256 and content-disposition. Error JSON example `{"error":"step_up_required"}`                                                                                        | Same compliance-manager authority and `compliance.export`/`data:export` step-up; audited download; failure shown as download failure, not a release decision.                                                                                     |
-| data-governance-svc GET `/dsar`                          | No query/body; 200 `{"requests":[]}`                                                                                                                                                                                                              | Existing signed DSAR reviewer authority; linked D06/R14 queue, unchanged here. Error says queue state unknown, not empty.                                                                                                                         |
-| data-governance-svc GET `/dsar/:id`                      | No query/body; 200 `{"request":{"id":"request-1","status":"fulfilled","type":"erase","tenantId":"tenant"},"timeline":[],"sla":{}}`                                                                                                                | Signed platform_admin or district_admin processor; district_admin pinned to own tenant. 403 Out of scope / platform_admin or district_admin required and 404 Not found render unavailable. Timeline arrives in this response, not a separate GET. |
+| Service / method / exact path                            | Request / success JSON example                                                                                                                                                                                                                        | Authority and failure UX                                                                                                                                                                                                                          |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| billing-svc GET `/api/billing/admin/adjustment-policies` | No body; 200 `{"policies":[{"version":"v1","status":"draft","proposed_by":"author"}],"proposedDefault":null}`                                                                                                                                         | Active PLATFORM_ADMIN; no step-up; R. Draft remains proposed; active only independently approved with valid approved_at; proposedDefault presence is not approval.                                                                                |
+| admin-svc GET `/api/admin-svc/compliance/controls`       | No body; 200 `{"controls":[{"id":"https-ingress","label":"TLS","status":"warn","evidenceState":"configured","evidence":"TLS receipt unavailable","category":"Network","lastCheckedAt":"2026-10-29T12:00:00Z"}],"generatedAt":"2026-10-29T12:00:00Z"}` | `compliance.read`; no step-up; R. Probe pass is not release qualification.                                                                                                                                                                        |
+| admin-svc GET `/api/admin-svc/compliance/evidence`       | No body; 200 `{"bundles":[{"id":"bundle","bundleDate":"2026-10-29","filename":"evidence.tar.gz","sizeBytes":100,"sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","summary":{},"generatedAt":"2026-10-29T12:00:00Z"}]}`     | Existing compliance managers PLATFORM_ADMIN/SECURITY; no step-up for listing; R; not candidate release evidence.                                                                                                                                  |
+| admin-svc POST `/api/admin-svc/compliance/evidence/run`  | Body `{}`; 200 `{"status":"generated","bundleDate":"2026-10-29","sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","sizeBytes":100}`                                                                                         | PLATFORM_ADMIN/SECURITY compliance managers; existing `compliance.export`/`data:export` step-up. 401/403 step_up_required invokes runner; other denials show bundle generation failure; no D05 idempotency key.                                   |
+| admin-svc GET `/api/admin-svc/compliance/evidence/:date` | No query/body; binary gzip success, not JSON; headers include x-evidence-sha256 and content-disposition. Error JSON example `{"error":"step_up_required"}`                                                                                            | Same compliance-manager authority and `compliance.export`/`data:export` step-up; audited download; failure shown as download failure, not a release decision.                                                                                     |
+| data-governance-svc GET `/dsar`                          | No query/body; 200 `{"requests":[]}`                                                                                                                                                                                                                  | Existing signed DSAR reviewer authority; linked D06/R14 queue, unchanged here. Error says queue state unknown, not empty.                                                                                                                         |
+| data-governance-svc GET `/dsar/:id`                      | No query/body; 200 `{"request":{"id":"request-1","status":"fulfilled","type":"erase","tenantId":"tenant"},"timeline":[],"sla":{}}`                                                                                                                    | Signed platform_admin or district_admin processor; district_admin pinned to own tenant. 403 Out of scope / platform_admin or district_admin required and 404 Not found render unavailable. Timeline arrives in this response, not a separate GET. |
 
 For both legacy DSAR reads, retain the actual service's signed platform_admin or
 district_admin processor/tenant checks (`requireDsarProcessor` and
@@ -920,6 +953,8 @@ in its existing review table (governance POST jobs is already allowlisted):
   expr: "bffMutate(operation.method)",
   covers: [
     "POST governance /api/governance/execution/jobs",
+    "POST governance /api/governance/execution/jobs/:param/run",
+    "POST governance /api/governance/execution/jobs/:param/cancel",
     "POST admin /api/admin/content-cms/packs/:param/tasks",
     "POST admin /api/admin/content-cms/packs/:param/reviews",
     "POST admin /api/admin/content-cms/packs/:param/publications",
@@ -929,8 +964,10 @@ in its existing review table (governance POST jobs is already allowlisted):
 },
 ```
 
-Consent and release reads are server-side `svcJsonMeta` calls, not browser BFF
-calls, and are not extractor gaps. Do not widen an allowlist wildcard for them.
+Consent evidence reads are server-side `svcJsonMeta` calls, not browser BFF
+calls, and are not extractor gaps. Release has no service read at all: it is a
+local-only manifest preview. No release candidate/blocker entry remains required.
+Do not widen an allowlist wildcard for these surfaces.
 
 ## 7. Source ↔ test map
 
@@ -943,48 +980,113 @@ Paths relative to `apps/platform-admin/src/`; test basenames under
 | `lib/platform-api/privacy-execution.ts`; `app/platform/privacy/jobs/{PrivacyOperations,PrivacyJobsClient,page}.tsx`                                                                                | `privacy-operations.test.tsx`, `privacy-execution.test.ts`, `privacy-detail-render.test.tsx`, `privacy-job-render.test.tsx`: policy/list validation, scope/full gate, holds, unclassified evidence, create and denials                                                 |
 | `lib/platform-api/d05-support-state.ts`, `d05-dependencies-server.ts`; `app/platform/impersonation/support-view-state/{ConsentFacts,SupportViewState}.tsx`                                         | `support-consent.test.tsx`, `d05-support-state.test.ts`, `d05-dependencies-server.test.ts`, `d05-dependencies-render.test.tsx`: timestamps, mismatches, revoke/expiry/stale, bounded reads, permissions, write warning                                                 |
 | `lib/platform-api/content-lifecycle{,-server,-workflow}.ts`; `app/platform/content/[packId]/{page,ContentWorkflowClient,ContentActionInputs}.tsx`; content list/action-loop/sufficiency navigation | `content-workflow.test.tsx`, `content-lifecycle{,-server}.test.ts`, `content-lifecycle-render.test.tsx`, `content-sufficiency-view.test.ts`: digest/version binding, reviewer separation, proposed writes, unknown exact retry, typed controls and empty/invalid input |
-| `lib/platform-api/release-evidence{,-server}.ts`; `app/platform/compliance/{ReleaseEvidence,ReleaseLedger,page}.tsx`                                                                               | `release-evidence.test.tsx`, `compliance-render.test.tsx`: candidate mismatch, expiry/stale, missing kinds, empty/unavailable/permissions                                                                                                                              |
+| `lib/platform-api/release-evidence.ts`; `app/platform/compliance/{ReleaseEvidence,page}.tsx`                                                                                                       | `release-evidence.test.tsx`: valid blocked/complete manifests, exact blockers/verdict, digest/count mismatches, malformed/unknown-field rejection, local file read errors/size limit and labelled read-only markup                                                     |
+| `lib/platform-api/compliance-evidence{,-server}.ts`; `app/platform/compliance/ComplianceClient.tsx`                                                                                                | `compliance-evidence{,-server}.test.ts`, `compliance-render.test.tsx`: server evidenceState validation, green only pass + observed/verified, two separate MFA populations, empty/unavailable/permission-limited                                                        |
 | `messages/{ar,de,en,es,fr,hi,ja,ko,pt,zh}.json`                                                                                                                                                    | Existing catalog tests and render tests; new labels in `d05Operations` only                                                                                                                                                                                            |
+
+## Write-recovery retention follow-up
+
+The unresolved-write review supersedes the original in-memory-only write design.
+**Release manifest previews remain non-persistent.** Write retention is a separate,
+explicit exception: sessionStorage under `aivo:d05-write:` + encoded
+`[operatorId,tenantId,resourceId]`. No operator session ID is supplied to these
+forms; operator/tenant/resource isolation is enforced rather than inventing one.
+
+Only method, path, scopeKey, exact permitted body (or redacted-body SHA256),
+idempotencyKey, startedAt and state are serialized. No step-up token, auth header,
+learner response artifact or receipt payload is retained. Privacy create's
+tenantId/subjectId/policyId are validated pseudonymous UUIDs; this constrained
+metadata is considered acceptable here, **not anonymous data**. Content review
+notes and withdrawal reasons may contain sensitive free text. All content bodies
+are therefore conservatively stored as a SHA256 marker, never plaintext. Their
+exact body remains only in memory; after reload they cannot be safely replayed.
+
+Load validates the strict record shape, operator/tenant/resource namespace,
+body allowlist, idempotency format and age (maximum 24 hours). Persisted sending
+becomes unknown. Foreign records under another operator/tenant namespace are not
+disclosed or retried and remain for their original owner. Invalid or foreign-scope
+records inside the current namespace are quarantined and shown as unresolved.
+Expired/future records are not replayed and are not silently removed.
+Acknowledgement is an explicit operator action that performs a successful
+authoritative read before clearing an expired/quarantined record; it does **not**
+assert that the earlier write succeeded. Failed/unavailable reads cannot clear it.
+Storage failure blocks new writes rather than quietly degrading retention.
+
+Prepare refuses replacement of sending/unknown operations (including edits to
+body, path, action or version in the same family). Edit and unmount do not discard
+them. Forms disable edits/new submits and show
+"An earlier request has an unknown outcome — retry the same request or check
+status." No new key or optimistic success resolves an unknown.
+
+- Privacy create: mount rehydrates metadata; explicitly offer same-key/body POST
+  replay, never auto-send it. A random known-job GET cannot attribute a lost
+  create response. Replay works even if the proposed policy list is unavailable.
+- Privacy run/cancel/retry: mount re-reads the known job; a matching terminal job
+  read can resolve the retained operation. Partial/blocked/nonterminal state alone
+  is not proof that a batch ran. Unknown run/cancel is not automatically or
+  manually reissued by this form: the backend has no replay guarantee for it.
+- Content: mount re-reads pack/workflow and matches returned receipt IDs when
+  available. Unknown writes without a returned receipt cannot be correlated by
+  merely seeing a similar task/review/publication. A redacted reloaded body
+  therefore stays blocked, with no unsafe exact-retry claim. The proposed workflow
+  currently has no withdrawal receipt history.
+
+**Retention limits:** sessionStorage is per tab and cleared on tab close; another
+browser/device cannot see it. The replay window is 24 hours. These limitations,
+and redacted content bodies, require backend recovery support: operator-scoped
+recent idempotency receipts, e.g.
+`GET /api/governance/execution/jobs?tenantId=&operationKeyDigest=` plus equivalent
+operator/tenant/resource-scoped content-write receipt lookup. Neither is built or
+called. Multiple older unresolved records remain a fail-closed recovery limitation
+until the backend supplies receipt correlation; the UI does not discard them.
+
+Tests: `d05-write-retention.test.ts` covers remount/reload, exact body/key replay,
+foreign operator/tenant isolation, invalid/quarantined and expired records,
+explicit read-before-acknowledgement, sensitive-body digesting, no stored grant,
+unavailable storage and known-job recovery. `d05-write-op.test.ts` covers refused
+replacement, preserved edits/unmounts, definitive results and receipt matching.
+
+**Backend status update:** certification-state endpoint in progress backend-side;
+frontend will consume only after its published fields are relayed. No endpoint
+name/fields are guessed, and the local manifest preview remains non-authoritative.
 
 ## 8. Availability and verification
 
-Proposed policy/job lists, session consent, content workflow/actions and release
-APIs remain unavailable until implemented and authorized server-side. Browser
-content detail refresh also needs its exact BFF allowlist entry. Typed controls,
-mocked tests and readiness derivation do not make those backend contracts exist.
-Source protections and no-browser-testing rule remain in effect.
+Privacy policy/job lists, optional job-detail evidence, operator-scoped session
+consent, and content workflow/actions remain **PROPOSED / proposed-not-implemented**.
+Existing real governance execution, session lists and content pack endpoints are
+unchanged. A proposed live-wired consumer is not an implemented backend contract:
+unavailable/404/501/invalid responses stay unavailable, 403 stays permission-limited.
+The protected browser BFF allowlist still requires section 6 integration.
 
-Before typed-control follow-up, recorded checks: lint clean; typecheck exit 0;
-platform-api **28 files / 207 tests passed**; full suite **1 failed / 101 passed
-files, 1 failed / 862 passed tests**. Sole failure was expected BFF extractor
-coverage; no other failures. Route audit **PASS total=0**; diff check exit 0.
-Final typed-control/formatting verification is recorded below.
-Existing unrelated full-suite next-intl timezone warnings were present in the
-earlier baseline; new render tests specify UTC.
+Candidate certification APIs are **explicitly not requested**, not proposals to
+implement. Local manifest parsing cannot certify or authorize deployment.
+No backend, package source, shared allowlist, generated artifact, README, D06,
+lockfile, merge, PR or browser/UI test is part of this reconciliation.
 
-### Final verification
+### Prior verification at c3e65f8d4 (not results for this reconciliation)
 
-- `pnpm --filter @aivo/platform-admin lint`: exit 0, **No ESLint warnings or errors**.
-- `pnpm --filter @aivo/platform-admin typecheck`: exit 0,
-  `tsc --noEmit && tsc --noEmit -p tsconfig.tests.json`.
-- `pnpm exec vitest run src/lib/platform-api/__tests__` in the app:
-  **28 test files passed; 209 tests passed**.
-- `pnpm run test` in the app: **1 failed | 101 passed (102) files;
-  1 failed | 864 passed (865) tests**. Sole failure:
-  `bff-route-allowlist.test.ts`, protected allowlist coverage, exactly the four
-  unmatched GETs and one unresolved manual-review item above. No other failures.
-- `node scripts/check-route-audit.mjs`: **PASS: total=0 P0=0 P1=0 P2=0 P3=0**.
-- `git diff --check`: exit 0.
-- `pnpm exec prettier --check` on all changed implementation/catalog/doc files:
-  **All matched files use Prettier code style!**
+Lint/typecheck passed; platform-api: 28 files / 209 tests passed; full suite:
+1 failed / 101 passed files, 1 failed / 864 passed tests. Sole failure was the
+protected BFF allowlist extractor. Route audit: PASS total=0; prettier and diff
+check passed. Original logs: `/home/ubuntu/d05-final-*.log`.
 
-Post-format extractor locations: content workflow GET lines 280/304, privacy
-list GETs 319/321, shared mutation manual review at line 82. Paths and patterns
-are in section 6. Logs are under `/home/ubuntu/d05-final-*.log` and
-`/home/ubuntu/d05-prettier-check.log`.
+### Reconciliation verification
 
-Prettier/lint-staged/commitlint were absent from the loaded environment. They
-were installed as global CLI tools only, without manifest or lockfile changes.
-The repository's existing Husky pre-commit and commit-msg hooks will be invoked
-for the commit; hooks are not bypassed. These results are frontend-only checks,
-not backend/live evidence.
+Current reconciliation checks (frontend only, never backend/live evidence):
+
+- Lint: `✔ No ESLint warnings or errors`.
+- Typecheck: `tsc --noEmit && tsc --noEmit -p tsconfig.tests.json`, exit 0.
+- Platform-api: `Test Files 29 passed (29)`, `Tests 232 passed (232)`.
+- Full suite: `Test Files 1 failed | 102 passed (103)`,
+  `Tests 1 failed | 887 passed (888)`. The only failure is the protected BFF
+  allowlist extractor: four GET gaps and one dynamic method/service manual-review
+  mapping listed in section 6. The write mapping now includes job run/cancel.
+- Route audit: `PASS: total=0 P0=0 P1=0 P2=0 P3=0`.
+- Prettier and whitespace checks are run over the final changed-file set.
+
+Logs: `/home/ubuntu/d05-reconcile-{lint,typecheck,api-tests,full-tests,route-audit}.log`.
+The full suite initially caught an EN-identical French manifest label; it was
+translated and the suite re-run with no failure except the protected extractor.
+Existing Next/Vite deprecation and next-intl test time-zone warnings do not imply
+live or backend verification. No browser/UI verification was performed.

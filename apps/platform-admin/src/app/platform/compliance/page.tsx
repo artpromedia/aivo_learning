@@ -14,16 +14,7 @@ import { ReleaseEvidence } from "./ReleaseEvidence";
 import { PolicyDependencies } from "./PolicyDependencies";
 import { readAdjustmentPolicies } from "@/lib/platform-api/d05-dependencies-server";
 import { d05MayView } from "@/lib/platform-api/d05-console-links";
-import {
-  readReleaseBlockers,
-  readReleaseCandidates,
-} from "@/lib/platform-api/release-evidence-server";
-
-export default async function CompliancePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ candidate?: string | string[] }>;
-}) {
+export default async function CompliancePage() {
   const session = await requireConsole("compliance");
   const canManage = mayManage(session, "compliance");
   // Evidence export is the REAL admin-svc bundle workflow (list / generate /
@@ -34,22 +25,11 @@ export default async function CompliancePage({
   // export-job path still has no platform.compliance generator — that route
   // stays absent.)
   const showEvidence = canManage;
-  const [src, evidence, billing, candidates, query] = await Promise.all([
+  const [src, evidence, billing] = await Promise.all([
     readComplianceEvidenceSource(),
     showEvidence ? readEvidenceSource() : Promise.resolve(null),
     readAdjustmentPolicies(),
-    readReleaseCandidates(),
-    searchParams,
   ]);
-  const selected =
-    candidates.state === "ok" && typeof query.candidate === "string"
-      ? candidates.data.candidates.find(
-          (candidate) => candidate.id === query.candidate,
-        )
-      : undefined;
-  const blockers = selected
-    ? await readReleaseBlockers(selected.id)
-    : undefined;
   const rows = src.data ?? [];
   const v = (n: number) => (src.data == null ? null : String(n));
 
@@ -89,11 +69,7 @@ export default async function CompliancePage({
         ]}
       />
       <ComplianceClient source={src} />
-      <ReleaseEvidence
-        candidates={candidates}
-        selected={selected}
-        blockers={blockers}
-      />
+      <ReleaseEvidence />
       <PolicyDependencies
         billing={billing}
         canModels={d05MayView(session, "model-readiness")}

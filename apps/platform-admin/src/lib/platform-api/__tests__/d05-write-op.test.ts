@@ -53,21 +53,40 @@ describe("D05 exact write operations", () => {
     );
     expect(await controller.send(identify)).toBeNull();
   });
-  it("creates a new operation only when inputs change, including scope", () => {
+  it("refuses edited inputs, paths and version scopes while sending or unknown, and edits cannot discard them", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
     const controller = createWriteController();
     const first = controller.prepare(input);
-    expect(controller.prepare(input)).toBe(first);
-    const edited = controller.prepare({
-      ...input,
-      body: { ...input.body, policyId: "p2" },
-    });
-    expect(edited.idempotencyKey).not.toBe(first.idempotencyKey);
-    expect(
-      controller.prepare({
+    for (const replacement of [
+      { ...input, body: { ...input.body, policyId: "p2" } },
+      { ...input, path: input.path + "/different" },
+      {
         ...input,
-        scopeKey: writeScopeKey("other", "tenant", "subject", "v1"),
-      }).idempotencyKey,
-    ).not.toBe(edited.idempotencyKey);
+        scopeKey: writeScopeKey("operator", "tenant", "subject", "v2"),
+      },
+    ]) {
+      expect(controller.prepare(replacement).blocked).toBe(true);
+      expect(controller.current()).toBe(first);
+    }
+    expect(controller.invalidate()).toBe(false);
+    await controller.send(identify);
+    expect(controller.invalidate()).toBe(false);
+    expect(controller.prepare({ ...input, body: {} }).blocked).toBe(true);
+    expect(controller.current()?.idempotencyKey).toBe(first.idempotencyKey);
+  });
+  it("permits a new operation after a definitive denial or failure, not after an unknown", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(json({ error: "invalid" }, 400)),
+    );
+    const controller = createWriteController();
+    const first = controller.prepare(input);
+    await controller.send(identify);
+    expect(controller.invalidate()).toBe(true);
+    expect(
+      controller.prepare({ ...input, body: { ...input.body, policyId: "p2" } })
+        .idempotencyKey,
+    ).not.toBe(first.idempotencyKey);
     expect(writeScopeKey("a:b", "c", "d", "e")).not.toBe(
       writeScopeKey("a", "b:c", "d", "e"),
     );
@@ -99,16 +118,26 @@ describe("D05 exact write operations", () => {
     controller.prepare(input);
     expect((await controller.send(identify))?.operation.state).toBe("unknown");
   });
-  it("recovers only from a matching server GET receipt without another write", async () => {
+  it("does not attribute a lost create response to an arbitrary job read", async () => {
     const fetcher = vi.fn().mockRejectedValue(new Error("timeout"));
     vi.stubGlobal("fetch", fetcher);
     const controller = createWriteController();
-    const first = controller.prepare(input);
+    controller.prepare(input);
+    await controller.send(identify);
+    expect(
+      await controller.recover(async () => ({ id: "job1" }), "job1", identify),
+    ).toBeNull();
+    expect(controller.current()?.state).toBe("unknown");
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+  it("recovers only from a returned receipt ID matching an authoritative read", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ id: "job1" })));
+    const controller = createWriteController();
+    controller.prepare(input);
     await controller.send(identify);
     expect(
       await controller.recover(async () => ({ id: "other" }), "job1", identify),
     ).toBeNull();
-    expect(controller.current()?.state).toBe("unknown");
     expect(
       await controller.recover(
         async () => {
@@ -119,17 +148,13 @@ describe("D05 exact write operations", () => {
       ),
     ).toBeNull();
     expect(
+      await controller.recover(async () => ({ id: "job1" }), "other", identify),
+    ).toBeNull();
+    expect(
       await controller.recover(async () => ({ id: "job1" }), "job1", identify),
     ).toEqual({ id: "job1" });
-    expect(controller.current()).toMatchObject({
-      state: "confirmed",
-      receiptId: "job1",
-      idempotencyKey: first.idempotencyKey,
-      body: input.body,
-    });
-    expect(fetcher).toHaveBeenCalledTimes(1);
   });
-  it("ignores late writes for a superseded generation and prevents concurrent sends", async () => {
+  it("prevents concurrent sends, edit and unmount from discarding a sending operation", async () => {
     let finish!: (response: Response) => void;
     vi.stubGlobal(
       "fetch",
@@ -141,17 +166,27 @@ describe("D05 exact write operations", () => {
       ),
     );
     const controller = createWriteController();
-    controller.prepare(input);
+    const first = controller.prepare(input);
     const sending = controller.send(identify);
     expect(await controller.send(identify)).toBeNull();
-    const next = controller.prepare({ ...input, scopeKey: "new-scope" });
-    finish(json({ id: "old-job" }));
-    expect(await sending).toBeNull();
-    expect(controller.current()).toBe(next);
+    expect(
+      controller.prepare({
+        ...input,
+        scopeKey: writeScopeKey("operator", "tenant", "subject", "v2"),
+      }).blocked,
+    ).toBe(true);
+    expect(controller.invalidate()).toBe(false);
+    finish(json({ id: "job1" }));
+    expect((await sending)?.operation).toMatchObject({
+      state: "confirmed",
+      idempotencyKey: first.idempotencyKey,
+    });
   });
-  it("ignores late recovery when inputs are edited or the form unmounts", async () => {
+  it("ignores late recovery after a resolved operation is dismissed", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ id: "job1" })));
     const controller = createWriteController();
     controller.prepare(input);
+    await controller.send(identify);
     let finish!: (value: { id: string }) => void;
     const recovering = controller.recover(
       () =>
@@ -161,7 +196,7 @@ describe("D05 exact write operations", () => {
       "job1",
       identify,
     );
-    controller.invalidate();
+    expect(controller.invalidate()).toBe(true);
     finish({ id: "job1" });
     expect(await recovering).toBeNull();
     expect(controller.current()).toBeNull();
