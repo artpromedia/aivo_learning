@@ -45,7 +45,7 @@ export function adaptPage<Row>(wire: unknown, adaptRow: (w: unknown) => Row): Gr
   const w = wire as Record<string, unknown>;
   const list = Array.isArray(wire)
     ? (wire as unknown[])
-    : firstArray(w, "rows", "items", "learners", "tenants", "data");
+    : firstArray(w, "rows", "items", "staff", "learners", "tenants", "data");
   const rows = list.map(adaptRow);
   const paginated = !Array.isArray(wire) && ("nextCursor" in w || "prevCursor" in w || "offset" in w);
   return {
