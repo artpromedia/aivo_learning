@@ -131,9 +131,10 @@ as the drafts describe.
 
 ## Implementation order (backend)
 
-1. **DONE when merged:** idempotent `surface-submit` with `operationId`
+1. **DONE (on the branch):** idempotent `surface-submit` with `operationId`
    replay + `GET /api/tutor/surface-submissions/:operationId` +
    `servedSurfaceId` pinning (closes the live duplicate-receipt defect).
+   Migration 0361; contract spelled out in the frontend handoff doc.
 2. Support-delivery route on the lesson-shell event system
    (write-before-disclosure), then the scoring join + `supportEvidence`.
 3. Receipt confirmation/rescore route (linked receipts).
