@@ -1657,7 +1657,11 @@
       "nextLesson": "आगे: {title}",
       "notReadyAtLevel": "अभी तुम्हारे स्तर के लिए उपलब्ध नहीं है",
       "startsWith": "{title} से शुरू करें",
-      "preparationStatus": "तैयारी की स्थिति: {status}"
+      "preparationRequested": "इस पाठ को तैयार करने का अनुरोध भेजा गया है",
+      "preparationRunning": "हम इस पाठ को तैयार कर रहे हैं",
+      "preparationReady": "यह पाठ उपलब्ध है",
+      "preparationFailed": "हम यह पाठ तैयार नहीं कर सके",
+      "preparationOutdated": "इस पाठ की तैयारी को अपडेट करना होगा"
     },
     "topicIntake": {
       "title": "आप क्या सीखना चाहते हैं?",

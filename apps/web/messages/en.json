@@ -5078,7 +5078,11 @@
       "nextLesson": "Next: {title}",
       "notReadyAtLevel": "Not ready at your level yet",
       "startsWith": "Starts with {title}",
-      "preparationStatus": "Preparation status: {status}"
+      "preparationRequested": "We asked to prepare this lesson",
+      "preparationRunning": "We're preparing this lesson",
+      "preparationReady": "This lesson is available",
+      "preparationFailed": "We couldn't prepare this lesson",
+      "preparationOutdated": "This lesson's setup needs an update"
     },
     "topicIntake": {
       "title": "What do you want to learn?",

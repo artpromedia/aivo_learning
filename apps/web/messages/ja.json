@@ -1657,7 +1657,11 @@
       "nextLesson": "次：{title}",
       "notReadyAtLevel": "あなたのレベルにはまだ対応していません",
       "startsWith": "{title}から始める",
-      "preparationStatus": "準備状況：{status}"
+      "preparationRequested": "このレッスンの準備を依頼しました",
+      "preparationRunning": "このレッスンを準備しています",
+      "preparationReady": "このレッスンを利用できます",
+      "preparationFailed": "このレッスンを準備できませんでした",
+      "preparationOutdated": "このレッスンの設定を更新する必要があります"
     },
     "topicIntake": {
       "title": "何を学びたい？",

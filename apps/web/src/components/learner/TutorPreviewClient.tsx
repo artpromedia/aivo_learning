@@ -47,7 +47,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { INTEREST_EMOJI } from "@/components/learner/discovery/InterestControlSheet";
 import { EntryCheckOffer } from "@/components/learner/entry-check/EntryCheckOffer";
 import { listAdaptiveDomains } from "@/lib/api/adaptive-learning";
-import { effectiveReadiness, getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
+import { effectiveReadiness, getTutorReadiness, PREPARATION_STATUS_KEYS, type TutorReadiness } from "@/lib/api/tutor-readiness";
 import type { Result } from "@/lib/contracts/types";
 
 function relativeDay(iso?: string): string {
@@ -540,7 +540,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                 className="rounded-2xl border border-subtle bg-card px-4 py-3"
               >
                 <h3 className="font-extrabold">{unavailable ? tp("readinessUnavailableTitle") : tp("readinessPreparingTitle")}</h3>
-                <p>{unavailable ? tp("readinessUnavailableBody") : tr("preparationStatus", { status: preparation!.status })}</p>
+                <p>{unavailable ? tp("readinessUnavailableBody") : tr(PREPARATION_STATUS_KEYS[preparation!.status])}</p>
                 {unavailable ? (
                   <Link href="/learner/stages" data-testid="preview-pick-another-tutor" className="mt-2 inline-flex min-h-11 items-center font-extrabold">
                     {tp("pickAnotherTutor")}

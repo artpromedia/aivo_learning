@@ -1657,7 +1657,11 @@
       "nextLesson": "Als Nächstes: {title}",
       "notReadyAtLevel": "Für dein Niveau noch nicht verfügbar",
       "startsWith": "Beginnt mit {title}",
-      "preparationStatus": "Vorbereitungsstatus: {status}"
+      "preparationRequested": "Wir haben die Vorbereitung dieser Lektion angefragt",
+      "preparationRunning": "Wir bereiten diese Lektion vor",
+      "preparationReady": "Diese Lektion ist verfügbar",
+      "preparationFailed": "Wir konnten diese Lektion nicht vorbereiten",
+      "preparationOutdated": "Die Einrichtung dieser Lektion muss aktualisiert werden"
     },
     "topicIntake": {
       "title": "Was möchtest du lernen?",

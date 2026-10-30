@@ -16,7 +16,7 @@ import { relativeDay } from "@mobile/presentation";
 import { speak } from "@mobile/speak";
 import { TutorTileBox } from "@mobile/components/TutorTile";
 import { EmptyState } from "@mobile/components/StateKit";
-import { effectiveReadiness, getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
+import { effectiveReadiness, getTutorReadiness, PREPARATION_STATUS_KEYS, type TutorReadiness } from "@/lib/api/tutor-readiness";
 import { learnerHomePresentation } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 
@@ -409,7 +409,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                       ? trd("practiceOnly")
                       : readinessState === "unavailable" || readinessState === "preparing"
                         ? preparation
-                          ? trd("preparationStatus", { status: preparation.status })
+                          ? trd(PREPARATION_STATUS_KEYS[preparation.status])
                           : trd("notReadyAtLevel")
                           : ready.nextLessonTitle
                             ? ready.nextBasis === "learner_evidence"

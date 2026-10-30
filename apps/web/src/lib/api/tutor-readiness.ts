@@ -15,6 +15,20 @@ import { listLessonShellTutors } from "./lesson-shell";
 export type TutorReadinessState = "ready" | "practice_only" | "preparing" | "none";
 export type EffectiveTutorReadiness = "ready" | "practice_only" | "preparing" | "unavailable" | "locked";
 export type PreparationStatus = "requested" | "running" | "ready" | "failed" | "outdated";
+export type PreparationStatusKey =
+  | "preparationRequested"
+  | "preparationRunning"
+  | "preparationReady"
+  | "preparationFailed"
+  | "preparationOutdated";
+
+export const PREPARATION_STATUS_KEYS: Record<PreparationStatus, PreparationStatusKey> = {
+  requested: "preparationRequested",
+  running: "preparationRunning",
+  ready: "preparationReady",
+  failed: "preparationFailed",
+  outdated: "preparationOutdated",
+};
 
 export interface TutorReadinessV2 {
   state: EffectiveTutorReadiness;

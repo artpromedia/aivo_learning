@@ -66,7 +66,7 @@ import {
 } from "@/components/learner/discovery/InterestControlSheet";
 import { LevelChip } from "@/components/learner/LevelChip";
 import type { TutorLevel } from "@/lib/api";
-import { effectiveReadiness, getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
+import { effectiveReadiness, getTutorReadiness, PREPARATION_STATUS_KEYS, type TutorReadiness } from "@/lib/api/tutor-readiness";
 import { TopicIntake } from "@/components/learner/TopicIntake";
 
 const tutorAvatarSrc = (id: string) => `/images/tutors/${id}.png`;
@@ -855,7 +855,7 @@ export function TutorCard({
       ? tr("practiceOnly")
       : notReady
         ? preparation
-          ? tr("preparationStatus", { status: preparation.status })
+          ? tr(PREPARATION_STATUS_KEYS[preparation.status])
           : tr("notReadyAtLevel")
           : readiness.nextLessonTitle
             ? readiness.nextBasis === "learner_evidence"

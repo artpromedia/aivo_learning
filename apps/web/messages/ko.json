@@ -1657,7 +1657,11 @@
       "nextLesson": "다음: {title}",
       "notReadyAtLevel": "아직 내 수준에 맞는 수업이 없어요",
       "startsWith": "{title}부터 시작해요",
-      "preparationStatus": "준비 상태: {status}"
+      "preparationRequested": "이 수업 준비를 요청했어요",
+      "preparationRunning": "이 수업을 준비하고 있어요",
+      "preparationReady": "이 수업을 이용할 수 있어요",
+      "preparationFailed": "이 수업을 준비하지 못했어요",
+      "preparationOutdated": "이 수업 설정을 업데이트해야 해요"
     },
     "topicIntake": {
       "title": "무엇을 배우고 싶나요?",

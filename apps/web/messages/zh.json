@@ -1657,7 +1657,11 @@
       "nextLesson": "下一课：{title}",
       "notReadyAtLevel": "目前还没有适合你水平的课程",
       "startsWith": "从{title}开始",
-      "preparationStatus": "准备状态：{status}"
+      "preparationRequested": "已请求准备这节课",
+      "preparationRunning": "正在准备这节课",
+      "preparationReady": "这节课现已开放",
+      "preparationFailed": "这节课未能准备完成",
+      "preparationOutdated": "这节课的设置需要更新"
     },
     "topicIntake": {
       "title": "你想学什么？",

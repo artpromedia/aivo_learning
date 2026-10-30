@@ -101,6 +101,13 @@ const readinessApi = vi.hoisted(() => ({ get: vi.fn() }));
 const linkNavigation = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/api/tutor-readiness", () => ({
   getTutorReadiness: (id: string) => readinessApi.get(id),
+  PREPARATION_STATUS_KEYS: {
+    requested: "preparationRequested",
+    running: "preparationRunning",
+    ready: "preparationReady",
+    failed: "preparationFailed",
+    outdated: "preparationOutdated",
+  },
   effectiveReadiness: (row: { readiness?: string; readinessV2?: { state: string } }) =>
     row.readinessV2?.state ?? (row.readiness === "ready" || row.readiness === "practice_only" ? row.readiness : "unavailable"),
 }));
@@ -263,7 +270,8 @@ describe("readiness controls preview entry honestly", () => {
       }],
     });
     const el = await mount();
-    expect(q("preview-readiness-preparing")?.textContent).toContain("running");
+    expect(q("preview-readiness-preparing")?.textContent).toContain("We're preparing this lesson");
+    expect(q("preview-readiness-preparing")?.textContent).not.toMatch(/\b(requested|running|ready|failed|outdated)\b/i);
     expect(q(TUTOR_IDS.startCta)).toBeNull();
     expect(el.textContent).toContain("A lesson for your level is being prepared");
   });

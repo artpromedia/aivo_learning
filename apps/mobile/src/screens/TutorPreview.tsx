@@ -9,7 +9,7 @@ import { useApp, useLearnerApiId, useRouteIntent, useSessionUserId } from "@mobi
 import { navIntent } from "@mobile/routeParity";
 import { listAdaptiveDomains } from "@/lib/api/adaptive-learning";
 import { offerEntryCheck } from "@/lib/api/entry-check";
-import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
+import { effectiveReadiness, getTutorReadiness, PREPARATION_STATUS_KEYS } from "@/lib/api/tutor-readiness";
 import { useData } from "@mobile/useData";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
@@ -35,6 +35,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   const { navigate, stageTutor } = useApp();
   const t = useTranslations("learner.stages");
   const tp = useTranslations("learner.preview");
+  const trd = useTranslations("learner.readiness");
   const tt = useTranslations("tutors");
   const tc = useTranslations("common");
   const { locale } = useLocale();
@@ -321,7 +322,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
               <Text style={s.offerBody}>
                 {readinessUnavailable
                   ? tp("readinessUnavailableBody")
-                  : tp("preparationStatus", { status: preparation!.status })}
+                  : trd(PREPARATION_STATUS_KEYS[preparation!.status])}
               </Text>
               {readinessUnavailable ? (
                 <Pressable onPress={goTutors} accessibilityRole="button" testID="preview-pick-another-tutor" style={s.outlineBtn}>

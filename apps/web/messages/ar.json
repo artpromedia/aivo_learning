@@ -1657,7 +1657,11 @@
       "nextLesson": "التالي: {title}",
       "notReadyAtLevel": "لا يتوفر بعد درس يناسب مستواك",
       "startsWith": "ابدأ بـ {title}",
-      "preparationStatus": "حالة التحضير: {status}"
+      "preparationRequested": "طلبنا إعداد هذا الدرس",
+      "preparationRunning": "نعمل على إعداد هذا الدرس",
+      "preparationReady": "هذا الدرس متاح",
+      "preparationFailed": "تعذّر علينا إعداد هذا الدرس",
+      "preparationOutdated": "يلزم تحديث إعداد هذا الدرس"
     },
     "topicIntake": {
       "title": "ماذا تريد أن تتعلم؟",
