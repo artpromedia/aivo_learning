@@ -1,14 +1,34 @@
 import "server-only";
 import { svcJsonMeta } from "./server";
 import { record, type D05Read } from "./d05-read-state";
-import { parseSupportSession, type SupportSession } from "./d05-support-state";
+import {
+  parseSupportSession,
+  supportConsentSchema,
+  supportHistoryForDisplay,
+  type SupportConsent,
+  type SupportSession,
+} from "./d05-support-state";
 
-async function read<T>(service: "identity" | "billing", path: string, adapt: (body: unknown) => T): Promise<D05Read<T>> {
+async function read<T>(
+  service: "identity" | "billing",
+  path: string,
+  adapt: (body: unknown) => T,
+): Promise<D05Read<T>> {
   const readAt = new Date().toISOString();
   try {
     const result = await svcJsonMeta(service, path);
-    if (!result.ok) return { state: result.reason === "forbidden" ? "permission_limited" : "unavailable", data: null, readAt };
-    return { state: "ok", data: adapt(result.body), readAt };
+    if (!result.ok)
+      return {
+        state:
+          result.reason === "forbidden" ? "permission_limited" : "unavailable",
+        data: null,
+        readAt,
+      };
+    return {
+      state: "ok",
+      data: adapt(result.body),
+      readAt: new Date().toISOString(),
+    };
   } catch {
     return { state: "unavailable", data: null, readAt };
   }
@@ -25,7 +45,30 @@ export async function readSupportViewState() {
       return value.map(parseSupportSession);
     }),
   ]);
-  return { active, history };
+  const shown = [
+    ...(active.state === "ok" && active.data ? [active.data] : []),
+    ...supportHistoryForDisplay(active, history),
+  ];
+  const ids = [
+    ...new Set(shown.flatMap((session) => (session.id ? [session.id] : []))),
+  ].slice(0, 25);
+  const entries = await Promise.all(
+    ids.map(
+      async (id) =>
+        [
+          id,
+          await read(
+            "identity",
+            `/api/impersonation/sessions/${encodeURIComponent(id)}/consent`,
+            (body) => supportConsentSchema.parse(body),
+          ),
+        ] as const,
+    ),
+  );
+  const consents: Record<string, D05Read<SupportConsent>> = Object.fromEntries(
+    entries,
+  );
+  return { active, history, consents };
 }
 export interface AdjustmentPolicy {
   version: string;
@@ -44,9 +87,11 @@ export function readAdjustmentPolicies(): Promise<D05Read<AdjustmentPolicies>> {
     if (!Array.isArray(wire.policies)) throw new Error("invalid policies");
     const policies = wire.policies.map((value) => {
       const row = record(value);
-      if (typeof row.version !== "string" || typeof row.status !== "string") throw new Error("invalid policy");
+      if (typeof row.version !== "string" || typeof row.status !== "string")
+        throw new Error("invalid policy");
       for (const key of ["proposed_by", "approved_by", "approved_at"]) {
-        if (row[key] != null && typeof row[key] !== "string") throw new Error("invalid approval evidence");
+        if (row[key] != null && typeof row[key] !== "string")
+          throw new Error("invalid approval evidence");
       }
       return row as unknown as AdjustmentPolicy;
     });

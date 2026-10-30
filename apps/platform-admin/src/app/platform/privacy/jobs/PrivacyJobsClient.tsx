@@ -1,85 +1,338 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Card } from "@/components/primitives";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
-import { isPrivacyUuid, mutatePrivacyJob, readPrivacyCatalog, readPrivacyJob, PRIVACY_COMPLETION_DEPENDENCY, SCOPED_PRIVACY_NOTICE, type PrivacyJob, type PrivacyCatalog, type PrivacyRead } from "@/lib/platform-api/privacy-execution";
+import {
+  canRetryPrivacyJob,
+  isPrivacyUuid,
+  mutatePrivacyJob,
+  readPrivacyCatalog,
+  readPrivacyJob,
+  PRIVACY_COMPLETION_DEPENDENCY,
+  SCOPED_PRIVACY_NOTICE,
+  type PrivacyJob,
+  type PrivacyCatalog,
+  type PrivacyRead,
+} from "@/lib/platform-api/privacy-execution";
+import { PrivacyOperations, PrivacyProposedDetails } from "./PrivacyOperations";
 
 export function PrivacyJobDetails({ job }: { job: PrivacyJob }) {
-  return <Card>
-    <h2 className="font-bold">Job {job.id} · Status: {job.status}</h2>
-    <p className="my-2 font-bold">{SCOPED_PRIVACY_NOTICE}</p>
-    <p>Dependency: {PRIVACY_COMPLETION_DEPENDENCY}</p>
-    {job.status === "blocked" ? <p className="font-bold">{job.legalHold ? "Legal-hold block — review the hold with its owner before further execution." : "Blocked — legal hold or unclassified data may require review. The job read does not expose the block reason; review with the privacy owner."}</p> : null}
-    <dl className="my-3 space-y-2">
-      {Object.entries({ Operation: job.operation, Tenant: job.tenantId, Subject: job.subjectId, Scope: job.scope, Coverage: job.coverage, classesDone: job.classesDone, externalOwnersPending: job.externalOwnersPending, "Exports purged (scoped)": job.exportsPurged, "Checkpoint digest": job.checkpointDigest, "As of": job.asOf, Updated: job.updatedAt }).map(([label, value]) => <div key={label}><dt className="font-bold">{label}</dt><dd className="break-all">{value}</dd></div>)}
-    </dl>
-    <h3 className="font-bold">Owner receipts</h3>
-    {job.owners.length === 0 ? <p>No owner receipts recorded — review outstanding owners; no success assumed.</p> : <ul>{job.owners.map((owner) => <li key={owner.name} className="my-2">
-      <strong>{owner.name}: {owner.ok ? "Receipt reports success" : "Action required — owner failed or unconfirmed"}</strong>
-      <p>Counts: {owner.counts}</p>{!owner.ok ? <p>Error: {owner.error}. Review with the owner and resolve before retrying.</p> : null}
-    </li>)}</ul>}
-  </Card>;
+  return (
+    <Card>
+      <h2 className="font-bold">
+        Job {job.id} · Status: {job.status}
+      </h2>
+      {!job.fullDsarConfirmed ? (
+        <p className="my-2 font-bold">{SCOPED_PRIVACY_NOTICE}</p>
+      ) : null}
+      <p>Dependency: {PRIVACY_COMPLETION_DEPENDENCY}</p>
+      {job.status === "blocked" ? (
+        <p className="font-bold">
+          {job.legalHold
+            ? "Legal-hold block — review the hold with its owner before further execution."
+            : "Blocked — legal hold or unclassified data may require review. The job read does not expose the block reason; review with the privacy owner."}
+        </p>
+      ) : null}
+      <dl className="my-3 space-y-2">
+        {Object.entries({
+          Operation: job.operation,
+          Tenant: job.tenantId,
+          Subject: job.subjectId,
+          Scope: job.scope,
+          Coverage: job.coverage,
+          classesDone: job.classesDone,
+          externalOwnersPending: job.externalOwnersPending,
+          "Exports purged (scoped)": job.exportsPurged,
+          "Checkpoint digest": job.checkpointDigest,
+          "As of": job.asOf,
+          Updated: job.updatedAt,
+        }).map(([label, value]) => (
+          <div key={label}>
+            <dt className="font-bold">{label}</dt>
+            <dd className="break-all">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <h3 className="font-bold">Owner receipts</h3>
+      {job.owners.length === 0 ? (
+        <p>
+          No owner receipts recorded — review outstanding owners; no success
+          assumed.
+        </p>
+      ) : (
+        <ul>
+          {job.owners.map((owner) => (
+            <li key={owner.name} className="my-2">
+              <strong>
+                {owner.name}:{" "}
+                {owner.ok
+                  ? "Receipt reports success"
+                  : "Action required — owner failed or unconfirmed"}
+              </strong>
+              <p>Counts: {owner.counts}</p>
+              {!owner.ok ? (
+                <p>
+                  Error: {owner.error}. Review with the owner and resolve before
+                  retrying.
+                </p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
 }
 
-export function PrivacyJobsClient({ canManage, operator }: { canManage: boolean; operator: Operator }) {
+export function PrivacyJobsClient({
+  canManage,
+  operator,
+  operatorId,
+}: {
+  canManage: boolean;
+  operator: Operator;
+  operatorId: string;
+}) {
+  const t = useTranslations("d05Operations");
   const [id, setId] = useState("");
   const [tenant, setTenant] = useState("");
   const [job, setJob] = useState<PrivacyRead<PrivacyJob> | null>(null);
-  const [catalog, setCatalog] = useState<PrivacyRead<PrivacyCatalog> | null>(null);
+  const [catalog, setCatalog] = useState<PrivacyRead<PrivacyCatalog> | null>(
+    null,
+  );
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
+  const generation = useRef(0);
+  useEffect(
+    () => () => {
+      generation.current++;
+    },
+    [],
+  );
   const { run, node } = useStepUp(operator);
-  useEffect(() => { let active = true; void readPrivacyCatalog().then((result) => { if (active) setCatalog(result); }); return () => { active = false; }; }, []);
+  useEffect(() => {
+    let active = true;
+    void readPrivacyCatalog().then((result) => {
+      if (active) setCatalog(result);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function inspect() {
     if (inFlight.current) return;
-    if (!isPrivacyUuid(id) || !isPrivacyUuid(tenant)) { setNotice("Enter a valid UUID for both job and tenant."); setJob(null); return; }
-    inFlight.current = true; setBusy(true); setJob(null); setNotice("");
-    try { setJob(await readPrivacyJob(id, tenant)); }
-    finally { inFlight.current = false; setBusy(false); }
+    if (!isPrivacyUuid(id) || !isPrivacyUuid(tenant)) {
+      setNotice("Enter a valid UUID for both job and tenant.");
+      setJob(null);
+      return;
+    }
+    inFlight.current = true;
+    setBusy(true);
+    setJob(null);
+    setNotice("");
+    const mine = generation.current;
+    try {
+      const read = await readPrivacyJob(id, tenant);
+      if (mine === generation.current) setJob(read);
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
   }
   async function act(action: "run" | "cancel") {
-    if (inFlight.current || !canManage || job?.state !== "ok" || ["complete", "cancelled"].includes(job.data.status)) return;
+    if (
+      inFlight.current ||
+      !canManage ||
+      job?.state !== "ok" ||
+      ["complete", "cancelled"].includes(job.data.status)
+    )
+      return;
     const current = job.data;
-    inFlight.current = true; setBusy(true); setJob(null); setNotice("");
+    if (
+      action === "run" &&
+      ["partial", "blocked"].includes(current.status) &&
+      !canRetryPrivacyJob(current)
+    )
+      return;
+    const mine = generation.current;
+    inFlight.current = true;
+    setBusy(true);
+    setJob(null);
+    setNotice("");
     try {
-      await run("dsar.erase", action === "run" ? "Run next privacy batch" : "Cancel privacy job", async (token) => {
-        setJob(null);
-        const outcome = await mutatePrivacyJob(action, current.id, current.tenantId, token);
-        setJob(outcome.current); setNotice(outcome.notice);
-        return outcome.result;
-      });
-    } finally { inFlight.current = false; setBusy(false); }
+      await run(
+        "dsar.erase",
+        action === "run" ? "Run next privacy batch" : "Cancel privacy job",
+        async (token) => {
+          if (mine !== generation.current)
+            return { status: "error", error: "superseded" };
+          setJob(null);
+          const outcome = await mutatePrivacyJob(
+            action,
+            current.id,
+            current.tenantId,
+            token,
+          );
+          if (mine === generation.current) {
+            setJob(outcome.current);
+            setNotice(outcome.notice);
+          }
+          return outcome.result;
+        },
+      );
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
   }
-  const actionable = job?.state === "ok" && !["complete", "cancelled"].includes(job.data.status);
-  return <div className="space-y-4 text-sm">
-    <Card>
-      <form onSubmit={(event) => { event.preventDefault(); void inspect(); }} className="flex flex-wrap items-end gap-3">
-        <label>Job ID<input className="block rounded border p-2" value={id} disabled={busy} onChange={(event) => { setId(event.target.value); setJob(null); }} required /></label>
-        <label>Tenant ID<input className="block rounded border p-2" value={tenant} disabled={busy} onChange={(event) => { setTenant(event.target.value); setJob(null); }} required /></label>
-        <button type="submit" disabled={busy} className="rounded border p-2 disabled:opacity-50">{busy ? "Reading / action in flight…" : "Inspect / re-read job"}</button>
-      </form>
-      {notice ? <p role="status" className="mt-3">{notice}</p> : null}
-      {!canManage ? <p>Read-only controls. Only PLATFORM_ADMIN with compliance manage permission can operate; backend reads may also be permission-limited.</p> : null}
-    </Card>
-    {job?.state === "ok" ? <PrivacyJobDetails job={job.data} /> : job ? <Card><p role="status">Job {job.state}: {job.error}. No current server state available.</p></Card> : null}
-    {canManage && actionable ? <div className="flex gap-3">
-      <button disabled={busy} onClick={() => void act("run")} className="rounded border p-2 disabled:opacity-50">Run next batch</button>
-      <button disabled={busy} onClick={() => void act("cancel")} className="rounded border p-2 disabled:opacity-50">Cancel job</button>
-    </div> : null}
-    <Card>
-      <h2 className="font-bold">Execution catalog</h2>
-      <p>fullPhysicalCoverageCertified: false — unclassified data remains work, not covered data. {PRIVACY_COMPLETION_DEPENDENCY}</p>
-      {catalog?.state === "ok" ? <><p>Scope: {catalog.data.scope}</p><pre className="overflow-x-auto whitespace-pre-wrap">{JSON.stringify(catalog.data.classes, null, 2)}</pre>{catalog.data.classes.length === 0 ? <p>No classes returned; no coverage assumed.</p> : null}</> : <p>Catalog {catalog ? `${catalog.state}: ${catalog.error}` : "loading"}.</p>}
-    </Card>
-    <Card>
-      <h2 className="font-bold">Create job — unavailable</h2>
-      <p>Dependency: reviewed approved-policy selection/read contract. The BFF forwards Idempotency-Key, but this inspector does not create jobs or invent a policy selection.</p>
-      <h2 className="mt-3 font-bold">Propose / approve / revoke policy — unavailable</h2>
-      <p>Dependency: policy list/read endpoint and reviewed policy lifecycle evidence. No policy decisions can be inferred here.</p>
-    </Card>
-    {node}
-  </div>;
+  const actionable =
+    job?.state === "ok" && !["complete", "cancelled"].includes(job.data.status);
+  return (
+    <div className="space-y-4 text-sm">
+      <PrivacyOperations
+        operatorId={operatorId}
+        operator={operator}
+        canManage={canManage}
+        viewGeneration={generation}
+        onRead={(read) => {
+          generation.current++;
+          setJob(read);
+          if (read.state === "ok") {
+            setId(read.data.id);
+            setTenant(read.data.tenantId);
+          }
+        }}
+      />
+      <Card>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void inspect();
+          }}
+          className="flex flex-wrap items-end gap-3"
+        >
+          <label>
+            Job ID
+            <input
+              className="block rounded border p-2"
+              value={id}
+              disabled={busy}
+              onChange={(event) => {
+                generation.current++;
+                setId(event.target.value);
+                setJob(null);
+              }}
+              required
+            />
+          </label>
+          <label>
+            Tenant ID
+            <input
+              className="block rounded border p-2"
+              value={tenant}
+              disabled={busy}
+              onChange={(event) => {
+                generation.current++;
+                setTenant(event.target.value);
+                setJob(null);
+              }}
+              required
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={busy}
+            className="rounded border p-2 disabled:opacity-50"
+          >
+            {busy ? "Reading / action in flight…" : "Inspect / re-read job"}
+          </button>
+        </form>
+        {notice ? (
+          <p role="status" className="mt-3">
+            {notice}
+          </p>
+        ) : null}
+        {!canManage ? (
+          <p>
+            Read-only controls. Only PLATFORM_ADMIN with compliance manage
+            permission can operate; backend reads may also be
+            permission-limited.
+          </p>
+        ) : null}
+      </Card>
+      {job?.state === "ok" ? (
+        <>
+          <PrivacyJobDetails job={job.data} />
+          <PrivacyProposedDetails job={job.data} />
+        </>
+      ) : job ? (
+        <Card>
+          <p role="status">
+            Job {job.state}: {job.error}. No current server state available.
+          </p>
+        </Card>
+      ) : null}
+      {canManage && actionable ? (
+        <div className="flex gap-3">
+          {job?.state === "ok" &&
+          (!["partial", "blocked"].includes(job.data.status) ||
+            canRetryPrivacyJob(job.data)) ? (
+            <button
+              disabled={busy}
+              onClick={() => void act("run")}
+              className="rounded border p-2 disabled:opacity-50"
+            >
+              {["partial", "blocked"].includes(job.data.status)
+                ? t("retry")
+                : "Run next batch"}
+            </button>
+          ) : null}
+          <button
+            disabled={busy}
+            onClick={() => void act("cancel")}
+            className="rounded border p-2 disabled:opacity-50"
+          >
+            Cancel job
+          </button>
+        </div>
+      ) : null}
+      <Card>
+        <h2 className="font-bold">Execution catalog</h2>
+        <p>
+          fullPhysicalCoverageCertified: false — unclassified data remains work,
+          not covered data. {PRIVACY_COMPLETION_DEPENDENCY}
+        </p>
+        {catalog?.state === "ok" ? (
+          <>
+            <p>Scope: {catalog.data.scope}</p>
+            <pre className="overflow-x-auto whitespace-pre-wrap">
+              {JSON.stringify(catalog.data.classes, null, 2)}
+            </pre>
+            {catalog.data.classes.length === 0 ? (
+              <p>No classes returned; no coverage assumed.</p>
+            ) : null}
+          </>
+        ) : (
+          <p>
+            Catalog {catalog ? `${catalog.state}: ${catalog.error}` : "loading"}
+            .
+          </p>
+        )}
+      </Card>
+      <Card>
+        <h2 className="mt-3 font-bold">
+          Propose / approve / revoke policy — unavailable
+        </h2>
+        <p>
+          Dependency: policy list/read endpoint and reviewed policy lifecycle
+          evidence. No policy decisions can be inferred here.
+        </p>
+      </Card>
+      {node}
+    </div>
+  );
 }
