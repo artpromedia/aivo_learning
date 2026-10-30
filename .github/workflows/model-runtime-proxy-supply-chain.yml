@@ -154,8 +154,8 @@ jobs:
         run: |
           set -o pipefail
           docker run --rm -i --pull always --network none \
-            -e AIVO_UPSTREAM=http://127.0.0.1:8000 \
-            -e AIVO_ALLOWED_PATHS=/v1/chat/completions,/v1/completions \
+            -e AIVO_UPSTREAM=http://127.0.0.1:8080 \
+            -e AIVO_ALLOWED_PATHS=/invoke,/healthz \
             --entrypoint python3 "${IMAGE_REF}" - <<'PY' | tee "$RUNNER_TEMP/proxy-contract.log"
           import importlib.metadata as md
           import json, os, subprocess, sys
@@ -186,6 +186,13 @@ jobs:
           )
           if bad.returncode == 0:
               problems.append("self-check-accepted-non-loopback-upstream")
+          # C09: raw engine routes are never a pod ingress in production posture.
+          raw = subprocess.run(
+              [sys.executable, "/app/proxy.py", "--self-check"], capture_output=True, text=True,
+              env={**os.environ, "AIVO_ALLOWED_PATHS": "/v1/chat/completions,/v1/completions"},
+          )
+          if raw.returncode == 0:
+              problems.append("self-check-accepted-raw-runtime-path")
           record = {
               "kind": "runtime-proxy-contract",
               "python": sys.version.split()[0],
