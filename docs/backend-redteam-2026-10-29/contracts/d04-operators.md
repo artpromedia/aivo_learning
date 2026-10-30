@@ -10,6 +10,20 @@ identity-svc ships these routes, the console keeps running on the current B07 co
 ("legacy mode"). Any v1 call that gets a 404, 405 or 501 renders as *unavailable*. It never
 renders as success.
 
+## Reconciliation with the backend handoff (`claude/fervent-thompson-90mq4f` @ `8c8cdc6f0`)
+
+`docs/release/2026-10-30-devin-frontend-handoff.md` §D04 describes only the B07 contract this
+branch already consumes in legacy mode:
+- `assignable-roles` with all nine roles and `PLATFORM_ADMIN` `provisionable:false`
+- directory `manageable`
+- `credentialDelivery` `email_queued|email_failed` with reason/retryable/`reset-password` retry
+- `403` privileged seat, `400` unknown role, `409` duplicate email, `409` self-deactivation, `404` PLATFORM_ADMIN target
+
+Since the merge-base there are no changes under `services/identity-svc`, `packages/security` or
+`packages/admin-contracts`. None of the v1 requests below has been satisfied, so all of them
+stay **PROPOSED**. The legacy UI renders those B07 refusals as definitive rejections showing
+the server's message. It never renders "email sent" from a 201, and it never shows `tempPassword`.
+
 ## Source and tests
 
 | Area | File |
