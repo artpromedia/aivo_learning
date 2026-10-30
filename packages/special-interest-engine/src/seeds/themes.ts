@@ -78,4 +78,40 @@ export const SEED_THEMES: readonly InterestTheme[] = [
     ageBands: ["K-2", "3-5"],
     sensoryCautions: ["flashing"],
   },
+  // ── Nature taxonomy (B03/BR03) ─────────────────────────────────────────
+  // A usable nature catalog with age-respectful subcontexts, so a nature
+  // preference themes as nature instead of being forced into farm animals
+  // (or nothing). Quiet themes: no sensory cautions apply.
+  {
+    slug: "nature",
+    label: "Nature",
+    nouns: ["leaf", "tree", "river", "mountain", "flower", "forest"],
+    verbs: ["grow", "bloom", "flow", "explore"],
+    assetNamespaces: ["nature"],
+    ageBands: ["PK", "K-2", "3-5", "6-8", "9-12"],
+  },
+  {
+    slug: "plants",
+    label: "Plants & Gardens",
+    nouns: ["seed", "leaf", "root", "stem", "flower", "garden bed"],
+    verbs: ["sprout", "grow", "bloom", "water"],
+    assetNamespaces: ["plants", "nature"],
+    ageBands: ["PK", "K-2", "3-5", "6-8"],
+  },
+  {
+    slug: "habitats",
+    label: "Habitats",
+    nouns: ["nest", "burrow", "forest", "pond", "meadow", "den"],
+    verbs: ["build", "shelter", "roam", "hide"],
+    assetNamespaces: ["habitats", "nature"],
+    ageBands: ["K-2", "3-5", "6-8"],
+  },
+  {
+    slug: "ecosystems",
+    label: "Ecosystems",
+    nouns: ["ecosystem", "food web", "producer", "consumer", "habitat", "water cycle"],
+    verbs: ["balance", "cycle", "depend", "adapt"],
+    assetNamespaces: ["ecosystems", "nature"],
+    ageBands: ["3-5", "6-8", "9-12"],
+  },
 ] as const;
