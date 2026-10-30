@@ -1,17 +1,58 @@
 import type { OperatorRow, Result } from "./types";
+import type { AssignableOperatorRole } from "@aivo/security";
 import { bffGet } from "./client";
 
-export interface AssignableRolesAvailable {
-  state: "available";
-  roles: string[];
+export type AssignableRoles =
+  | {
+      state: "available";
+      provisionable: AssignableOperatorRole[];
+      privileged: AssignableOperatorRole[];
+    }
+  | {
+      state: "unavailable";
+      reason: "denied" | "unavailable" | "malformed";
+    };
+
+export function parseAssignableRolesResponse(wire: unknown): AssignableRoles {
+  const roles = (wire as { roles?: unknown } | null)?.roles;
+  if (!Array.isArray(roles) || roles.length === 0) {
+    return { state: "unavailable", reason: "malformed" };
+  }
+
+  const parsed: AssignableOperatorRole[] = [];
+  for (const candidate of roles) {
+    if (!candidate || typeof candidate !== "object") {
+      return { state: "unavailable", reason: "malformed" };
+    }
+    const row = candidate as Record<string, unknown>;
+    if (
+      typeof row.role !== "string" ||
+      !row.role.trim() ||
+      (row.policy !== "credential_invite" && row.policy !== "privileged_seat") ||
+      typeof row.provisionable !== "boolean" ||
+      typeof row.description !== "string"
+    ) {
+      return { state: "unavailable", reason: "malformed" };
+    }
+    parsed.push({
+      role: row.role.trim().toUpperCase() as AssignableOperatorRole["role"],
+      policy: row.policy,
+      provisionable: row.provisionable,
+      description: row.description,
+    });
+  }
+
+  return {
+    state: "available",
+    provisionable: parsed.filter((role) => role.provisionable && role.policy === "credential_invite"),
+    privileged: parsed.filter((role) => !(role.provisionable && role.policy === "credential_invite")),
+  };
 }
 
-export interface AssignableRolesUnavailable {
-  state: "unavailable";
-  reason: "contract_absent";
-}
-
-export type AssignableRoles = AssignableRolesAvailable | AssignableRolesUnavailable;
+export type CredentialDelivery =
+  | { state: "queued" }
+  | { state: "failed"; reason: string; retryable: boolean; retryAction: "reset-password" | null }
+  | { state: "unknown" };
 
 export function adaptOperator(wire: unknown): OperatorRow {
   const row = wire as Record<string, unknown> | null;
@@ -22,20 +63,30 @@ export function adaptOperator(wire: unknown): OperatorRow {
     role: String(row?.role ?? "").toUpperCase() || "UNKNOWN",
     status: row?.deactivatedAt ? "suspended" : "active",
     credentialPending: row?.mustChangePassword === true,
+    manageable: row?.manageable === true,
     lastActive: typeof row?.lastLoginAt === "string" && row.lastLoginAt ? row.lastLoginAt : "—",
   };
 }
 
-export function parseAssignableRoles(wire: unknown): AssignableRoles {
-  const roles = (wire as { assignableRoles?: unknown } | null)?.assignableRoles;
-  if (!Array.isArray(roles) || roles.length === 0 || !roles.every((role) => typeof role === "string" && role.trim())) {
-    // Requested identity contract (B07), absent at aae80ede — fail closed.
-    return { state: "unavailable", reason: "contract_absent" };
+export function adaptCredentialDelivery(wire: unknown): CredentialDelivery {
+  const response = wire as {
+    credentialDelivery?: unknown;
+    credentialDeliveryReason?: unknown;
+    credentialDeliveryRetryable?: unknown;
+    credentialDeliveryRetryAction?: unknown;
+  } | null;
+  if (response?.credentialDelivery === "email_queued") return { state: "queued" };
+  if (response?.credentialDelivery === "email_failed") {
+    return {
+      state: "failed",
+      reason: typeof response.credentialDeliveryReason === "string"
+        ? response.credentialDeliveryReason
+        : "unknown reason",
+      retryable: response.credentialDeliveryRetryable === true,
+      retryAction: response.credentialDeliveryRetryAction === "reset-password" ? "reset-password" : null,
+    };
   }
-  const unique = [...new Set(roles.map((role) => (role as string).trim().toUpperCase()))];
-  return unique.length
-    ? { state: "available", roles: unique }
-    : { state: "unavailable", reason: "contract_absent" };
+  return { state: "unknown" };
 }
 
 export function classifyMutation(
@@ -54,22 +105,19 @@ export function classifyMutation(
 export interface CreateStaffResponse {
   accountId: string;
   email: string;
+  name: string;
   role: string;
-  delivery: "requested_unconfirmed" | "returned_nonprod" | "unknown";
+  delivery: CredentialDelivery;
 }
 
 export function adaptCreateStaffResponse(wire: unknown): CreateStaffResponse {
-  const response = wire as { user?: Record<string, unknown>; credentialDelivery?: unknown } | null;
-  const delivery = response?.credentialDelivery === "email"
-    ? "requested_unconfirmed"
-    : response?.credentialDelivery === "response"
-      ? "returned_nonprod"
-      : "unknown";
+  const response = wire as { user?: Record<string, unknown> } | null;
   return {
     accountId: String(response?.user?.id ?? ""),
     email: String(response?.user?.email ?? ""),
+    name: String(response?.user?.name ?? ""),
     role: String(response?.user?.role ?? "").toUpperCase(),
-    delivery,
+    delivery: adaptCredentialDelivery(wire),
   };
 }
 

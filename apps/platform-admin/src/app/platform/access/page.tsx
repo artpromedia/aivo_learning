@@ -1,7 +1,7 @@
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { StatStrip } from "@/components/ui/StatStrip";
-import { readAccessDirectorySource } from "@/lib/platform-api/server";
+import { readAccessDirectorySource, readAssignableRolesSource } from "@/lib/platform-api/server";
 import { ROLES, CAP_AREAS, accessLevel, type PlatformRole } from "@/lib/rbac/roles";
 import { AccessClient, type MatrixRow } from "./AccessClient";
 import { Permission, hasPermission } from "@aivo/security/permissions";
@@ -15,7 +15,10 @@ export default async function AccessPage() {
   const session = await requireConsole("access");
   const canManage = mayManage(session, "access");
   const canProvision = canManage && hasPermission(session.permissions, Permission.StaffProvision);
-  const src = await readAccessDirectorySource();
+  const [src, assignableRoles] = await Promise.all([
+    readAccessDirectorySource(),
+    readAssignableRolesSource(),
+  ]);
   const operators = src.data?.operators ?? [];
 
   const roles = Object.keys(ROLES) as PlatformRole[];
@@ -47,10 +50,11 @@ export default async function AccessPage() {
         ]}
       />
       <AccessClient
+        key={`${session.operatorId}:${session.wireRole}:${session.permissions.join(",")}`}
         canManage={canManage}
         canProvision={canProvision}
         selfId={session.operatorId}
-        assignableRoles={src.data?.assignableRoles ?? { state: "unavailable", reason: "contract_absent" }}
+        assignableRoles={assignableRoles}
         operator={operatorOf(session)}
         matrix={matrix}
         roleCols={roleCols}

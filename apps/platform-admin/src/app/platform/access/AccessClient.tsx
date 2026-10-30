@@ -14,10 +14,12 @@ import {
 } from "@/lib/platform-api";
 import {
   adaptCreateStaffResponse,
+  adaptCredentialDelivery,
   adaptOperator,
   classifyMutation,
   lookupOperatorByEmail,
   type AssignableRoles,
+  type CredentialDelivery,
   type CreateStaffResponse,
   type OperatorEmailLookup,
 } from "@/lib/platform-api/operator-access";
@@ -38,6 +40,21 @@ const FIELD = "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text
 type Authority = "ok" | "denied" | "signed_out";
 type OperatorAction = "suspend" | "reactivate" | "reset";
 
+function roleLabel(role: string) {
+  const mapped = platformRoleFromWire(role);
+  return mapped ? ROLES[mapped].label : role;
+}
+
+function credentialDeliveryLine(delivery: CredentialDelivery) {
+  if (delivery.state === "queued") {
+    return "Credential email queued for delivery. Queued is not delivered — confirm the operator received it.";
+  }
+  if (delivery.state === "failed") {
+    return `Credential email failed (${delivery.reason}). The account exists.`;
+  }
+  return "The service did not report credential delivery.";
+}
+
 interface InviteRecord {
   email: string;
   name: string;
@@ -52,6 +69,10 @@ type InviteSubmission =
   | { state: "uncertain" }
   | { state: "step_up_cancelled" }
   | { state: "authority_lost" };
+
+type CreatePanelResult =
+  | { state: "created"; response: CreateStaffResponse; heading: string }
+  | { state: "directory"; heading: string };
 
 function ReasonDialog({
   action,
@@ -127,6 +148,7 @@ function InviteDialog({
   onClose,
   onAuthorityChange,
   onUncertainRecord,
+  onRetryDelivery,
   onSubmit,
 }: {
   assignableRoles: AssignableRoles;
@@ -135,16 +157,23 @@ function InviteDialog({
   onClose: () => void;
   onAuthorityChange: (state: Authority) => void;
   onUncertainRecord: (record: InviteRecord | null) => void;
+  onRetryDelivery: (response: CreateStaffResponse) => void;
   onSubmit: (input: { email: string; name: string; role: string }) => Promise<InviteSubmission>;
 }) {
   const [email, setEmail] = useState(initialRecord?.email ?? "");
   const [name, setName] = useState(initialRecord?.name ?? "");
-  const [role, setRole] = useState(initialRecord?.role ?? (assignableRoles.state === "available" ? assignableRoles.roles[0] : ""));
+  const provisionableRoles = assignableRoles.state === "available" ? assignableRoles.provisionable : [];
+  const [role, setRole] = useState(() => (
+    initialRecord && provisionableRoles.some((candidate) => candidate.role === initialRecord.role)
+      ? initialRecord.role
+      : provisionableRoles[0]?.role ?? ""
+  ));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
-  const [result, setResult] = useState<{ heading: string; line: string } | null>(null);
+  const [result, setResult] = useState<CreatePanelResult | null>(null);
   const [uncertain, setUncertain] = useState<InviteRecord | null>(initialRecord);
+  const selectedRole = provisionableRoles.find((candidate) => candidate.role === role);
 
   const saveUncertain = (record: InviteRecord) => {
     setUncertain(record);
@@ -162,12 +191,17 @@ function InviteDialog({
       sessionStorage.removeItem(UNCERTAIN_INVITE_KEY);
       setUncertain(null);
       onUncertainRecord(null);
-      const deliveryLine = submitted.response.delivery === "requested_unconfirmed"
-        ? "Credential email requested — delivery is not confirmed by the service."
-        : submitted.response.delivery === "returned_nonprod"
-          ? "Non-production: credential returned to the server and not shown here."
-          : "Credential delivery is unknown.";
-      setResult({ heading: `Account saved for ${input.email} as ${input.role}.`, line: deliveryLine });
+      const response = {
+        ...submitted.response,
+        email: submitted.response.email || input.email,
+        name: submitted.response.name || input.name,
+        role: submitted.response.role || input.role,
+      };
+      setResult({
+        state: "created",
+        response,
+        heading: `Account saved for ${response.email} as ${roleLabel(response.role)}.`,
+      });
       return;
     }
     if (submitted.state === "rejected") {
@@ -201,8 +235,8 @@ function InviteDialog({
       setUncertain(null);
       onUncertainRecord(null);
       setResult({
+        state: "directory",
         heading: "Account found in directory; credential delivery is not confirmed.",
-        line: "",
       });
     } else if (lookup.state === "not_found") {
       setNotice("No matching account is visible in the directory. Verify before submitting again.");
@@ -214,7 +248,7 @@ function InviteDialog({
     }
   };
 
-  const roleAvailable = assignableRoles.state === "available";
+  const roleAvailable = assignableRoles.state === "available" && provisionableRoles.length > 0;
   const canSubmit = roleAvailable && email.trim() && name.trim() && role && !busy && !uncertain && !result;
 
   return (
@@ -229,13 +263,41 @@ function InviteDialog({
         <DialogTrap onClose={onClose} />
         <h2 id="create-operator-title" className="font-heading text-lg font-semibold text-ink">Create operator account</h2>
         <p className="mt-1.5 text-[13px] text-slate-500">
-          Creates a platform account. The identity service emails a temporary password to this address and the operator sets their own password at first sign-in. This is not an SSO invitation.
+          Creates a platform account. The identity service may queue a temporary password email for this address, and the operator sets their own password at first sign-in. This is not an SSO invitation.
         </p>
 
         {result ? (
-          <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4">
-            <p className="font-semibold text-emerald-900">{result.heading}</p>
-            {result.line ? <p className="mt-1 text-[13px] text-emerald-800">{result.line}</p> : null}
+          <div className={result.state === "created" && result.response.delivery.state === "failed"
+            ? "mt-5 rounded-xl border border-red-200 bg-red-50 p-4"
+            : "mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4"}
+          >
+            <p className={result.state === "created" && result.response.delivery.state === "failed"
+              ? "font-semibold text-red-900"
+              : "font-semibold text-emerald-900"}
+            >
+              {result.heading}
+            </p>
+            {result.state === "created" ? (
+              result.response.delivery.state === "failed" ? (
+                <div role="alert" className="mt-2 rounded-lg border border-red-200 bg-red-50 p-3 text-[13px] text-red-800">
+                  <p>{credentialDeliveryLine(result.response.delivery)}</p>
+                  {result.response.delivery.retryable && result.response.delivery.retryAction === "reset-password" ? (
+                    <Button
+                      className="mt-3"
+                      onClick={() => onRetryDelivery(result.response)}
+                    >
+                      Reset credential to resend
+                    </Button>
+                  ) : (
+                    <p className="mt-1">This failure can&apos;t be retried by resending; check the email address.</p>
+                  )}
+                </div>
+              ) : (
+                <p className="mt-1 text-[13px] text-emerald-800">
+                  {credentialDeliveryLine(result.response.delivery)}
+                </p>
+              )
+            ) : null}
           </div>
         ) : (
           <>
@@ -249,12 +311,30 @@ function InviteDialog({
             </label>
             <label className="mt-3 block text-xs font-bold text-slate-600">
               Role
-              <select className={FIELD} value={role} onChange={(event) => setRole(event.target.value)} disabled={!roleAvailable}>
-                {roleAvailable ? assignableRoles.roles.map((assignableRole) => (
-                  <option key={assignableRole} value={assignableRole}>{assignableRole}</option>
-                )) : null}
+              <select
+                className={FIELD}
+                value={role}
+                onChange={(event) => setRole(event.target.value)}
+                disabled={!roleAvailable}
+                aria-describedby="operator-role-description"
+              >
+                {provisionableRoles.map((assignableRole) => (
+                  <option key={assignableRole.role} value={assignableRole.role}>{roleLabel(assignableRole.role)}</option>
+                ))}
               </select>
             </label>
+            {selectedRole ? (
+              <p id="operator-role-description" className="mt-1 text-[12px] text-slate-500">{selectedRole.description}</p>
+            ) : null}
+            {assignableRoles.state === "available" && assignableRoles.privileged.length > 0 ? (
+              <ul className="mt-3 space-y-1 text-[12px] text-slate-500">
+                {assignableRoles.privileged.map((privilegedRole) => (
+                  <li key={privilegedRole.role}>
+                    {roleLabel(privilegedRole.role)} isn&apos;t offered here: {privilegedRole.description}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </>
         )}
 
@@ -336,11 +416,22 @@ export function AccessClient({
     notice: string | null;
     error: string | null;
   } | null>(null);
+  const [actionResult, setActionResult] = useState<{ delivery: CredentialDelivery } | null>(null);
   const [announcement, setAnnouncement] = useState("");
   const lastMutation = useRef<Result<unknown> | null>(null);
+  const lastMutationDelivery = useRef<CredentialDelivery | null>(null);
   const lastCreate = useRef<Result<unknown> | null>(null);
+  const lastCreateResponse = useRef<CreateStaffResponse | null>(null);
   const { run, node } = useStepUp(operator);
   const effectiveProvision = canManage && canProvision && authority === "ok";
+
+  useEffect(() => {
+    setAuthority("ok");
+    setActionState(null);
+    setActionResult(null);
+    setInviting(false);
+    setAnnouncement("");
+  }, [selfId]);
 
   useEffect(() => {
     try {
@@ -364,7 +455,9 @@ export function AccessClient({
   }, [selfId]);
 
   useCreateIntent("operator", () => {
-    if (effectiveProvision && assignableRoles.state === "available") setInviting(true);
+    if (effectiveProvision && assignableRoles.state === "available" && assignableRoles.provisionable.length > 0) {
+      setInviting(true);
+    }
   });
 
   const changeAuthority = (next: Authority) => {
@@ -404,13 +497,22 @@ export function AccessClient({
       reset: `Reset credential for ${row.email}`,
     };
     lastMutation.current = null;
+    lastMutationDelivery.current = null;
     setActionState((state) => state ? { ...state, busy: true, error: null, notice: null } : state);
     const outcome = await run("role.change", labels[action], async (token) => {
       const result = await mutationForAction(row, action, reason, token);
-      lastMutation.current = result;
+      if (action === "reset" && result.status === "success") {
+        lastMutation.current = { status: "success", data: null };
+        lastMutationDelivery.current = adaptCredentialDelivery(result.data);
+      } else {
+        lastMutation.current = result;
+      }
       return result;
     });
     const raw = lastMutation.current as Result<unknown> | null;
+    const deliveryResult = lastMutationDelivery.current as CredentialDelivery | null;
+    lastMutation.current = null;
+    lastMutationDelivery.current = null;
     if (outcome.status === "step_up_cancelled") {
       setActionState((state) => state ? { ...state, busy: false, notice: "Step-up cancelled; nothing was changed." } : state);
       return;
@@ -418,12 +520,14 @@ export function AccessClient({
     if (raw) {
       const classification = classifyMutation(raw);
       if (classification === "confirmed") {
+        const delivery = action === "reset" ? deliveryResult ?? { state: "unknown" as const } : null;
         const message = action === "suspend"
           ? "Operator suspended (confirmed by identity service)."
           : action === "reactivate"
             ? "Operator reactivated (confirmed by identity service)."
-            : "Temporary credential re-issued. The service does not confirm email delivery — confirm with the operator.";
+            : `Temporary credential re-issued. ${credentialDeliveryLine(delivery ?? { state: "unknown" })}`;
         setAnnouncement(message);
+        setActionResult(delivery ? { delivery } : null);
         setActionState(null);
         setReload((current) => current + 1);
         return;
@@ -451,18 +555,27 @@ export function AccessClient({
 
   const submitInvite = async (input: { email: string; name: string; role: string }): Promise<InviteSubmission> => {
     lastCreate.current = null;
+    lastCreateResponse.current = null;
     const outcome = await run("role.change", `Create operator account for ${input.email} as ${input.role}`, async (token) => {
       const result = await inviteOperator(input, token);
-      lastCreate.current = result;
+      if (result.status === "success") {
+        lastCreate.current = { status: "success", data: null };
+        lastCreateResponse.current = adaptCreateStaffResponse(result.data);
+      } else {
+        lastCreate.current = result;
+      }
       return result;
     });
-    if (outcome.status === "step_up_cancelled") return { state: "step_up_cancelled" };
     const raw = lastCreate.current as Result<unknown> | null;
+    const response = lastCreateResponse.current as CreateStaffResponse | null;
+    lastCreate.current = null;
+    lastCreateResponse.current = null;
+    if (outcome.status === "step_up_cancelled") return { state: "step_up_cancelled" };
     if (!raw) return { state: "uncertain" };
     const classification = classifyMutation(raw);
-    if (classification === "confirmed" && raw.status === "success") {
+    if (classification === "confirmed" && raw.status === "success" && response) {
       setReload((current) => current + 1);
-      return { state: "confirmed", response: adaptCreateStaffResponse(raw.data) };
+      return { state: "confirmed", response };
     }
     if (classification === "denied") {
       changeAuthority("denied");
@@ -476,11 +589,6 @@ export function AccessClient({
     return { state: "rejected", message: raw.status === "error" ? raw.error : "The account request was rejected." };
   };
 
-  const roleName = (role: string) => {
-    const mapped = platformRoleFromWire(role);
-    return mapped ? ROLES[mapped].label : role;
-  };
-
   const columns: GridColumn<OperatorRow>[] = [
     {
       key: "name",
@@ -490,12 +598,16 @@ export function AccessClient({
       cell: (row) => (
         <div>
           <span className="font-bold text-ink">{row.name}</span>
-          {authority === "ok" && row.id === selfId ? <p className="text-[11px] text-slate-500">You can&apos;t change your own access here.</p> : null}
+          {row.id === selfId ? (
+            <p className="text-[11px] text-slate-500">You can&apos;t change your own access here.</p>
+          ) : !row.manageable ? (
+            <p className="text-[11px] text-slate-500">Privileged seat — managed outside staff provisioning.</p>
+          ) : null}
         </div>
       ),
     },
     { key: "email", label: "Email", sortable: true, cell: (row) => <code className="text-[12px]">{row.email}</code> },
-    { key: "role", label: "Role", sortable: true, cardRole: "badge", cell: (row) => <Badge tone="info">{roleName(row.role)}</Badge> },
+    { key: "role", label: "Role", sortable: true, cardRole: "badge", cell: (row) => <Badge tone="info">{roleLabel(row.role)}</Badge> },
     {
       key: "status",
       label: "Status",
@@ -512,17 +624,33 @@ export function AccessClient({
   ];
 
   const rowActions = (row: OperatorRow): GridRowAction<OperatorRow>[] => {
-    if (!effectiveProvision || row.id === selfId) return [];
+    if (!effectiveProvision || !row.manageable || row.id === selfId) return [];
     return [
       ...(row.status === "active"
-        ? [{ label: "Suspend", danger: true, onSelect: () => setActionState({ row, action: "suspend", busy: false, notice: null, error: null }) }]
-        : [{ label: "Reactivate", onSelect: () => setActionState({ row, action: "reactivate", busy: false, notice: null, error: null }) }]),
-      { label: "Reset credential", onSelect: () => setActionState({ row, action: "reset", busy: false, notice: null, error: null }) },
+        ? [{ label: "Suspend", danger: true, onSelect: () => {
+            setActionResult(null);
+            setActionState({ row, action: "suspend", busy: false, notice: null, error: null });
+          } }]
+        : [{ label: "Reactivate", onSelect: () => {
+            setActionResult(null);
+            setActionState({ row, action: "reactivate", busy: false, notice: null, error: null });
+          } }]),
+      { label: "Reset credential", onSelect: () => {
+        setActionResult(null);
+        setActionState({ row, action: "reset", busy: false, notice: null, error: null });
+      } },
     ];
   };
 
   const unavailableReasonId = "assignable-roles-unavailable";
-  const canCreate = effectiveProvision && assignableRoles.state === "available";
+  const canCreate = effectiveProvision
+    && assignableRoles.state === "available"
+    && assignableRoles.provisionable.length > 0;
+  const unavailableReason = assignableRoles.state === "unavailable"
+    ? assignableRoles.reason === "denied"
+      ? "The identity service refused the assignable-role list for your account."
+      : "Onboarding is paused: the identity service's assignable-role list could not be loaded."
+    : "No roles are provisionable for your account.";
 
   return (
     <div className="flex flex-col gap-6">
@@ -536,7 +664,7 @@ export function AccessClient({
         </p>
       ) : null}
       <p className="rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-[13px] text-slate-600">
-        The identity service&apos;s staff directory does not yet list every platform seat or support server search, filters, or paging, so some operators may be missing.
+        Lists every platform operator account the identity service returns. Server search, filters and paging aren&apos;t supported yet.
       </p>
 
       <AdminDataGrid
@@ -553,11 +681,11 @@ export function AccessClient({
 
       {effectiveProvision ? (
         <div>
-          {assignableRoles.state === "unavailable" ? (
+          {!canCreate ? (
             <>
               <span aria-describedby={unavailableReasonId}><Badge tone="warn">Operator creation unavailable</Badge></span>
               <p id={unavailableReasonId} className="mt-2 text-[12px] text-slate-500">
-                Onboarding is paused: the identity service does not yet publish which roles you can assign.
+                {unavailableReason}
               </p>
             </>
           ) : <Button onClick={() => setInviting(true)}>Create operator account</Button>}
@@ -598,12 +726,23 @@ export function AccessClient({
         <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-slate-600">
           <li>Change role</li>
           <li>Revoke operator sessions</li>
-          <li>Resend / revoke / expire invitation</li>
+          <li>Invitation revoke/expiry (platform staff still use emailed temporary credentials)</li>
         </ul>
-        <p className="mt-2 text-[12px] text-slate-500">The identity service has no endpoint for this yet.</p>
+        <p className="mt-2 text-[12px] text-slate-500">The identity service has no endpoint for these yet.</p>
       </Card>
 
       <p aria-live="polite" className="sr-only">{announcement}</p>
+      {actionResult ? (
+        <div
+          role={actionResult.delivery.state === "failed" ? "alert" : "status"}
+          className={actionResult.delivery.state === "failed"
+            ? "rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-semibold text-red-800"
+            : "rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-[13px] text-slate-700"}
+        >
+          <p className="font-semibold">Temporary credential re-issued.</p>
+          <p className="mt-1">{credentialDeliveryLine(actionResult.delivery)}</p>
+        </div>
+      ) : null}
       {actionState && authority === "ok" ? (
         <ReasonDialog
           key={`${actionState.row.id}:${actionState.action}`}
@@ -626,6 +765,26 @@ export function AccessClient({
           }}
           onAuthorityChange={changeAuthority}
           onUncertainRecord={setRestoreInvite}
+          onRetryDelivery={(response) => {
+            setActionResult(null);
+            setActionState({
+              row: {
+                id: response.accountId,
+                name: response.name,
+                email: response.email,
+                role: response.role,
+                status: "active",
+                credentialPending: true,
+                manageable: true,
+                lastActive: "—",
+              },
+              action: "reset",
+              busy: false,
+              notice: null,
+              error: null,
+            });
+            setInviting(false);
+          }}
           onSubmit={submitInvite}
         />
       ) : null}

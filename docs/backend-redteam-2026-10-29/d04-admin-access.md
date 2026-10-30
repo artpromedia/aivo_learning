@@ -1,46 +1,40 @@
-# D04 — Admin access and operator workflows (frontend)
+# D04 — Admin access and operator workflows
 
-Base: `aae80ede113e3b68f5d6745e60b23bdcbab154b9`. Findings: BR07, BR08. Backend deps: B06, B07.
-Frontend only (`apps/platform-admin`). No services/db/infra/contract edits. No new routes.
+Frontend: `apps/platform-admin`. The integrated identity and admin-service contracts are consumed as provided; this change does not add backend routes.
 
 ## Implemented
 
-| Pack requirement | Status | Notes |
-|---|---|---|
-| 1 Authoritative assignable roles | Fail-closed | Local `ROLE_OPTIONS` deleted. `parseAssignableRoles` reads `assignableRoles` from `GET /api/admin/staff` only if present; absent today → "Create operator account" disabled with explanation. |
-| 2 Honest onboarding wording | Done | Copy says a temporary password is emailed; "not an SSO invitation". Name is required (no longer derived from email). |
-| 3 Directory | Partial | Shared `adaptOperator`; guessed `invited` status removed → `active`/`suspended` + `credentialPending` (`mustChangePassword`). Stat strip uses `readAccessDirectorySource` (provenance, no false zeros). Tabs removed (backend ignores them). Notice that the directory is incomplete and has no server search/filter/paging. |
-| 4 Operator actions | Partial | Suspend / Reactivate / Reset credential with a required reason, step-up `role.change` (scope `role:change`) forwarded as `x-step-up-token`. No actions on own row. |
-| 5 Delivery states | Partial | Success shows "Account saved" and "Credential email requested — delivery not confirmed". The words "sent" and "SSO invite" are not used. `tempPassword` is never shown. |
-| 6 Uncertain outcome + recovery | Done (directory-based) | NETWORK/5xx → `uncertain`. Submit is blocked; "Check directory" looks up the email in the staff list (found → confirmed; not found → explicit "Submit again" with the same body). The record is kept in `sessionStorage` (`aivo.access.uncertainInvite`) and only restored for the same actor. No automatic retry. No idempotency header sent (the backend doesn't accept one). |
-| 7 Capabilities follow session | Done | `canProvision` = `mayManage(access)` && `staff:provision`. A 403 or 401 on any read or mutation hides all mutation controls and shows a denied or signed-out banner. Pages render on the server for each request. |
-| 8 Customer Care support workflow | Frontend done, backend-blocked | Assign to me / Unassign. Explicit Resolve and Close buttons that need a note and send `{status,resolution}` in one PATCH. Resolved/closed cases can be reopened. Uncertain comments keep their text and lock Comment until the activity reloads. Detail errors split into not-found, refused, signed-out and unavailable (with retry). No impersonation entry. admin-svc still returns 403 to CUSTOMER_CARE → shown as "refused", not as an outage. |
-| 9 Security/Finance compliance reads | Backend-blocked | `readComplianceSource` already maps 403→`permission_limited` and other failures→`unavailable`. admin-svc `compliance.ts` still admits only PLATFORM_ADMIN/DISTRICT_ADMIN. Compliance pages are out of D04 scope. |
-| 10 Step-up UX | Done (existing `useStepUp`/`StepUpDialog`) | Cancelling shows "nothing was changed" and Retry uses the same body. The retry reuses the exact closure. |
+- The access page reads `GET identity/api/admin/staff/assignable-roles`. It validates the shared `{roles:[{role,policy,provisionable,description}]}` contract, offers only provisionable `credential_invite` roles, and explains privileged seats separately. Missing, malformed, denied, or unavailable role data fails closed; there are no role fixtures.
+- The staff directory lists the identity service's returned platform accounts and consumes each row's `manageable` flag. Missing `manageable` fails closed. Server search, filters, and paging are not supported.
+- Account creation requires name, email, and a server-listed role. `email_queued` is not represented as delivery confirmation; `email_failed` is shown as an alert with the server's reason and, when permitted by its response, a step-up-protected reset-password retry. Temporary passwords are never retained or displayed.
+- NETWORK/5xx create outcomes remain uncertain: the submit is blocked until the operator checks the directory, and any resubmission reuses the saved body. The record is actor-bound in `sessionStorage`; the backend has no idempotency key or receipt.
+- Suspend, Reactivate, and Reset credential require a reason and forward the step-up token. Row actions require `manageable`; self-actions remain unavailable. 401/403 outcomes hide mutation controls and update the authority banner.
+- Support assignment, resolution-note gating, uncertain-comment handling, and error states are implemented. B06 is now resolved: the canonical `support.read` / `support.manage` permissions admit CUSTOMER_CARE and SUPPORT, and `compliance.read` grants SECURITY/FINANCE their appropriate compliance access.
 
-## Blocked — exact missing contracts
+## Remaining backend blockers
 
-- **B07 identity-svc**: an assignable-role contract (proposed: `assignableRoles: string[]` on `GET /api/admin/staff` or a dedicated route). Covering every seat, including PLATFORM_ADMIN/FINANCE/CUSTOMER_CARE, which `MANAGED_PLATFORM_STAFF_ROLES` rejects or filters today. Server pagination, search and filtering. A canonical invitation/credential state (queued, provider accepted, delivery failed, expired, revoked, accepted). Today `sendPlatformStaffCredentials` failures are swallowed and still return 201. An idempotency key and receipt endpoint for `POST /api/admin/staff`. Expected-version on lifecycle routes. A staff role-change endpoint. Admin revocation of another operator's sessions. Resend/revoke invitation. Server-confirmed last-admin/self-lockout errors.
-- **B06 admin-svc**: the support guard (`SUPPORT_ROLES = PLATFORM_ADMIN, SUPPORT`) must use effective permissions (`support:*`). It must admit CUSTOMER_CARE and refuse a narrowed or empty bag. The compliance guard must admit SECURITY (manage) and FINANCE (read).
+- Directory paging, search, and filtering.
+- Provider-accepted/delivered and credential expired/revoked/accepted states; `email_queued` does not mean delivered.
+- A hashed-token invitation flow.
+- Idempotency key and durable operation receipt.
+- Expected-version lifecycle mutations.
+- Operator role-change endpoint.
+- Session revocation on suspension and administrator-driven session revocation.
 
-## Routes / fields consumed
+## Routes and fields consumed
 
-- `GET identity/api/admin/staff` → `staff[].{id,email,name,role,mustChangePassword,deactivatedAt,lastLoginAt}`, optional `assignableRoles`.
-- `POST identity/api/admin/staff` `{email,name,role}` → `user.{id,email,role}`, `credentialDelivery` (`email`|`response`). `tempPassword` is ignored.
-- `POST identity/api/admin/staff/:id/{deactivate,reactivate,reset-password}` `{reason}` + `x-step-up-token`.
-- `GET/POST admin/api/admin-svc/support/tickets`, `GET/PATCH …/:id` `{status,priority,assigneeId,resolution}`, `POST …/:id/comments` `{body}`.
-- `bffMutate` errors now carry `httpStatus`. `classifyMutation` → confirmed / step_up_required / session_expired / denied / rejected / uncertain.
-
-## Changed screens
-
-`/platform/access` (AccessClient, page) and `/platform/support` (SupportClient, page).
+- `GET identity/api/admin/staff` → `staff[].{id,tenantId,email,name,role,mustChangePassword,deactivatedAt,lastLoginAt,createdAt,active,manageable}`.
+- `GET identity/api/admin/staff/assignable-roles` → `{roles:[{role,policy,provisionable,description}]}`.
+- `POST identity/api/admin/staff` `{email,name,role}` → `user.{id,email,name,role}`, `credentialDelivery` (`email_queued` | `email_failed`) and failure metadata (`credentialDeliveryReason`, `credentialDeliveryRetryable`, `credentialDeliveryRetryAction`). Non-production `tempPassword` is ignored.
+- Staff deactivate/reactivate/reset-password use `{reason}` and `x-step-up-token`; reset-password delivery metadata uses the same `email_queued` / `email_failed` shape.
+- Support ticket list/create/detail/patch/comment routes use the existing admin-svc contract; resolved/closed updates include `{status,resolution}`.
 
 ## Tests
 
 - `lib/platform-api/__tests__/operator-access.test.ts`
+- `lib/platform-api/__tests__/operator-access-server.test.ts`
 - `app/platform/access/__tests__/access-workflows.test.tsx`
-- `app/platform/support/__tests__/support-workflows.test.tsx`
-- `lib/rbac/__tests__/operator-workflows-roles.test.ts` (all nine roles)
-- `lib/__tests__/bff-step-up-marker.test.ts` (updated)
+- `lib/rbac/__tests__/operator-workflows-roles.test.ts`
+- Support workflow and BFF step-up marker tests
 
 Run: `cd apps/platform-admin && pnpm run lint && pnpm run typecheck && pnpm run test`.

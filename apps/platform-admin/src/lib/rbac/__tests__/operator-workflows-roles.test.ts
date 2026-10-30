@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { assignableOperatorRoles } from "@aivo/security";
 import { effectivePermissions, hasPermission, Permission } from "@aivo/security/permissions";
 import {
   canManage,
@@ -38,6 +39,18 @@ function canManageConsole(wireRole: (typeof WIRE_ROLES)[number], navKey: string,
 }
 
 describe("operator workflow role policy composition", () => {
+  it("matches every shared provisioning role to frontend policy", () => {
+    const contractRoles = assignableOperatorRoles();
+    expect(contractRoles).toHaveLength(9);
+    expect(contractRoles.map(({ role }) => role).sort()).toEqual([...WIRE_ROLES].sort());
+    for (const definition of contractRoles) {
+      const privileged = definition.role === "PLATFORM_ADMIN";
+      expect(definition.policy, definition.role).toBe(privileged ? "privileged_seat" : "credential_invite");
+      expect(definition.provisionable, definition.role).toBe(!privileged);
+      expect(platformRoleFromWire(definition.role), definition.role).toBeTruthy();
+    }
+  });
+
   it("maps all nine wire roles and composes effective permissions with route policy", () => {
     for (const wireRole of WIRE_ROLES) {
       expect(platformRoleFromWire(wireRole), wireRole).toBeTruthy();
