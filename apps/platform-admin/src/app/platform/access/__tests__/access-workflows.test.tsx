@@ -5,9 +5,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, createElement, useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import { assignableOperatorRoles } from "@aivo/security";
 import type { GridFetcher } from "@aivo/admin-contracts/grid";
 import type { GridColumn, GridRowAction } from "@/components/ui/AdminDataGrid";
 import type { OperatorRow } from "@/lib/platform-api/types";
+import { parseAssignableRolesResponse, type AssignableRoles } from "@/lib/platform-api/operator-access";
+import { platformRoleFromWire, ROLES } from "@/lib/rbac/roles";
 import enMessages from "../../../../../messages/en.json";
 
 const mocks = vi.hoisted(() => ({
@@ -105,6 +108,7 @@ const activeRow = {
   role: "SUPPORT",
   status: "active",
   credentialPending: false,
+  manageable: true,
   lastActive: "—",
 } satisfies OperatorRow;
 
@@ -127,12 +131,12 @@ afterEach(() => {
 });
 
 async function mount({
-  roles = { state: "unavailable", reason: "contract_absent" } as const,
+  roles = { state: "unavailable", reason: "unavailable" } as const,
   rows = [activeRow],
   gridError = null,
   selfId = "operator-self",
 }: {
-  roles?: { state: "available"; roles: string[] } | { state: "unavailable"; reason: "contract_absent" };
+  roles?: AssignableRoles;
   rows?: unknown[];
   gridError?: string | null;
   selfId?: string;
@@ -143,20 +147,35 @@ async function mount({
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root!.render(
-      <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
-        <AccessClient
-          canManage
-          canProvision
-          selfId={selfId}
-          assignableRoles={roles}
-          operator={{ name: "Admin User", email: "admin@example.test", initials: "AU" }}
-          matrix={[]}
-          roleCols={[]}
-        />
-      </NextIntlClientProvider>,
-    );
+    root!.render(accessTree(selfId, roles));
   });
+}
+
+function contractAssignableRoles(): Extract<AssignableRoles, { state: "available" }> {
+  const parsed = parseAssignableRolesResponse({ roles: assignableOperatorRoles() });
+  if (parsed.state !== "available") throw new Error("The shared operator provisioning payload was malformed");
+  return parsed;
+}
+
+function roleLabel(role: string) {
+  const mapped = platformRoleFromWire(role);
+  return mapped ? ROLES[mapped].label : role;
+}
+
+function accessTree(selfId: string, roles: AssignableRoles) {
+  return (
+    <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
+      <AccessClient
+        canManage
+        canProvision
+        selfId={selfId}
+        assignableRoles={roles}
+        operator={{ name: "Admin User", email: "admin@example.test", initials: "AU" }}
+        matrix={[]}
+        roleCols={[]}
+      />
+    </NextIntlClientProvider>
+  );
 }
 
 function button(label: string): HTMLButtonElement {
@@ -174,29 +193,133 @@ async function changeValue(element: HTMLInputElement | HTMLTextAreaElement | HTM
   });
 }
 
+async function fillCreateForm(name: string, email: string, role = "SUPPORT") {
+  await act(async () => button("Create operator account").click());
+  await changeValue(document.querySelectorAll("input")[0] as HTMLInputElement, name);
+  await changeValue(document.querySelector('input[type="email"]')!, email);
+  await changeValue(document.querySelector("select")!, role);
+}
+
 describe("platform access operator workflows", () => {
-  it("fails closed when assignable roles are unavailable", async () => {
-    await mount();
+  it("fails closed when assignable roles are unavailable or denied", async () => {
+    await mount({ roles: { state: "unavailable", reason: "unavailable" } });
     expect([...document.querySelectorAll("button")].some((b) => b.textContent === "Create operator account")).toBe(false);
     expect(document.body.textContent).toContain("Operator creation unavailable");
-    expect(document.body.textContent).toContain("the identity service does not yet publish which roles you can assign");
+    expect(document.body.textContent).toContain("Onboarding is paused: the identity service's assignable-role list could not be loaded.");
     expect(document.querySelectorAll("option")).toHaveLength(0);
+
+    act(() => root?.unmount());
+    root = null;
+    container?.remove();
+    container = null;
+    await mount({ roles: { state: "unavailable", reason: "denied" } });
+    expect(document.body.textContent).toContain("The identity service refused the assignable-role list for your account.");
+    expect(document.body.textContent).not.toContain("Create operator account");
   });
 
-  it("offers only server-provided roles and avoids invitation or delivery claims", async () => {
-    await mount({ roles: { state: "available", roles: ["SUPPORT", "SECURITY"] } });
+  it("offers exactly the provisionable contract roles and explains privileged seats", async () => {
+    const roles = contractAssignableRoles();
+    await mount({ roles });
     await act(async () => button("Create operator account").click());
-    expect(Array.from(document.querySelectorAll("#create-operator-title ~ label select option")).map((option) => option.textContent))
-      .toEqual(["SUPPORT", "SECURITY"]);
+    const options = Array.from(document.querySelectorAll("select option"));
+    expect(options.map((option) => option.getAttribute("value")))
+      .toEqual(roles.provisionable.map((item) => item.role));
+    expect(options.map((option) => option.textContent))
+      .toEqual(roles.provisionable.map((item) => roleLabel(item.role)));
+    expect(options.map((option) => option.getAttribute("value"))).toHaveLength(8);
+    expect(options.map((option) => option.getAttribute("value"))).not.toContain("PLATFORM_ADMIN");
+    expect(document.body.textContent).toContain(`${roleLabel("PLATFORM_ADMIN")} isn't offered here:`);
+    expect(document.querySelector("select")?.getAttribute("aria-describedby")).toBe("operator-role-description");
+    expect(document.body.textContent).toContain(roles.provisionable[0].description);
     expect(document.body.textContent).not.toMatch(/SSO invite|\bsent\b/i);
+  });
+
+  it("shows no creation control when the authoritative response has no provisionable roles", async () => {
+    const roles = contractAssignableRoles();
+    await mount({
+      roles: {
+        state: "available",
+        provisionable: [],
+        privileged: [...roles.provisionable, ...roles.privileged],
+      },
+    });
+    expect(document.body.textContent).toContain("No roles are provisionable for your account.");
+    expect(document.body.textContent).not.toContain("Create operator account");
+  });
+
+  it("shows queued create status without claiming delivery or exposing tempPassword", async () => {
+    mocks.inviteOperator.mockResolvedValueOnce({
+      status: "success",
+      data: {
+        user: { id: "operator-new", email: "new@example.test", name: "New Operator", role: "SUPPORT" },
+        credentialDelivery: "email_queued",
+        tempPassword: "never-render-this-password",
+      },
+    });
+    await mount({ roles: contractAssignableRoles() });
+    await fillCreateForm("New Operator", "new@example.test");
+    await act(async () => button("Create account").click());
+    expect(document.body.textContent).toContain(`Account saved for new@example.test as ${roleLabel("SUPPORT")}.`);
+    expect(document.body.textContent).toContain("Credential email queued for delivery.");
+    expect(document.body.textContent).toContain("Queued is not delivered");
+    expect(document.body.textContent).not.toMatch(/\bsent\b/i);
+    expect(document.body.textContent).not.toContain("never-render-this-password");
+  });
+
+  it("shows failed create delivery in an alert and offers the reset-password retry flow", async () => {
+    mocks.inviteOperator.mockResolvedValueOnce({
+      status: "success",
+      data: {
+        user: { id: "operator-new", email: "new@example.test", name: "New Operator", role: "SUPPORT" },
+        credentialDelivery: "email_failed",
+        credentialDeliveryReason: "mailbox rejected",
+        credentialDeliveryRetryable: true,
+        credentialDeliveryRetryAction: "reset-password",
+        tempPassword: "never-render-this-password",
+      },
+    });
+    await mount({ roles: contractAssignableRoles() });
+    await fillCreateForm("New Operator", "new@example.test");
+    await act(async () => button("Create account").click());
+    const alert = document.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain("Credential email failed (mailbox rejected). The account exists.");
+    expect(alert?.textContent).toContain("Reset credential to resend");
+    expect(alert?.className).toContain("bg-red-50");
+    expect(document.body.textContent).not.toContain("never-render-this-password");
+    await act(async () => button("Reset credential to resend").click());
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Reset credential");
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain("new@example.test");
+  });
+
+  it("renders failed reset delivery as a visible non-success alert", async () => {
+    mocks.resetOperatorPassword.mockResolvedValueOnce({
+      status: "success",
+      data: {
+        success: true,
+        credentialDelivery: "email_failed",
+        credentialDeliveryReason: "provider refused the message",
+        credentialDeliveryRetryable: false,
+        credentialDeliveryRetryAction: "reset-password",
+        tempPassword: "never-render-this-password",
+      },
+    });
+    await mount();
+    await act(async () => button("Reset credential").click());
+    await changeValue(document.querySelector("textarea[required]")!, "Operator requested a reset");
+    await act(async () => button("Confirm").click());
+    const alert = document.querySelector('[role="alert"]');
+    expect(alert?.textContent).toContain("Temporary credential re-issued.");
+    expect(alert?.textContent).toContain("Credential email failed (provider refused the message). The account exists.");
+    expect(alert?.className).toContain("bg-red-50");
+    expect(alert?.className).not.toContain("bg-emerald-50");
+    expect(document.body.textContent).not.toContain("never-render-this-password");
   });
 
   it("shows uncertain account creation for a 500 and checks the directory after NETWORK", async () => {
     mocks.inviteOperator.mockResolvedValueOnce({ status: "error", error: "upstream failure", httpStatus: 500 });
-    await mount({ roles: { state: "available", roles: ["SUPPORT"] } });
-    await act(async () => button("Create operator account").click());
-    await changeValue(document.querySelector('input[autocomplete="off"]') ?? document.querySelector('input[type="text"]') ?? document.querySelectorAll("input")[0], "New Operator");
-    await changeValue(document.querySelector('input[type="email"]')!, "new@example.test");
+    const roles = contractAssignableRoles();
+    await mount({ roles });
+    await fillCreateForm("New Operator", "new@example.test");
     await act(async () => button("Create account").click());
     expect(document.body.textContent).toContain("We couldn't confirm whether the account was created.");
     expect(document.body.textContent).not.toContain("Account saved");
@@ -217,10 +340,8 @@ describe("platform access operator workflows", () => {
       state: "found",
       row: { id: "operator-new", email: "new@example.test", role: "SUPPORT" },
     });
-    await mount({ roles: { state: "available", roles: ["SUPPORT"] } });
-    await act(async () => button("Create operator account").click());
-    await changeValue(document.querySelectorAll("input")[0], "New Operator");
-    await changeValue(document.querySelector('input[type="email"]')!, "new@example.test");
+    await mount({ roles });
+    await fillCreateForm("New Operator", "new@example.test");
     await act(async () => button("Create account").click());
     expect(document.body.textContent).toContain("We couldn't confirm whether the account was created.");
     await act(async () => button("Check directory").click());
@@ -236,7 +357,7 @@ describe("platform access operator workflows", () => {
       at: "2026-01-01T00:00:00.000Z",
       actorId: "different-actor",
     }));
-    await mount({ roles: { state: "available", roles: ["SUPPORT"] } });
+    await mount({ roles: contractAssignableRoles() });
     expect(sessionStorage.getItem("aivo.access.uncertainInvite")).toBeNull();
     await act(async () => button("Create operator account").click());
     expect(document.body.textContent).not.toContain("We couldn't confirm whether the account was created.");
@@ -258,6 +379,32 @@ describe("platform access operator workflows", () => {
     expect(document.body.textContent).not.toContain("Create operator account");
     expect(document.body.textContent).not.toContain("Operator creation unavailable");
     expect(document.body.textContent).not.toContain("Suspend");
+  });
+
+  it("hides actions for non-manageable privileged rows", async () => {
+    await mount({
+      rows: [{
+        ...activeRow,
+        id: "platform-admin",
+        role: "PLATFORM_ADMIN",
+        manageable: false,
+      }],
+    });
+    expect(document.body.textContent).toContain("Privileged seat — managed outside staff provisioning.");
+    expect(document.body.textContent).not.toContain("Suspend");
+    expect(document.body.textContent).not.toContain("Reset credential");
+  });
+
+  it("resets denial when the actor changes", async () => {
+    const roles = contractAssignableRoles();
+    await mount({ gridError: "HTTP_403", roles });
+    expect(document.body.textContent).toContain("The identity service refused directory access for your account.");
+    expect(document.body.textContent).not.toContain("Create operator account");
+
+    mocks.gridError = null;
+    await act(async () => root!.render(accessTree("another-operator", roles)));
+    expect(document.body.textContent).not.toContain("The identity service refused directory access for your account.");
+    expect(button("Create operator account")).toBeTruthy();
   });
 
   it("retries a step-up-protected suspension with the issued token", async () => {

@@ -5,7 +5,7 @@ import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { serviceBaseUrl } from "./service-registry";
 import { modelServingAuthorization } from "./model-serving-identity";
 import { PILOT_FIXTURES } from "./pilot-fixtures";
-import { adaptOperator, parseAssignableRoles } from "./operator-access";
+import { adaptOperator, parseAssignableRolesResponse, type AssignableRoles } from "./operator-access";
 import { SESSION } from "@/lib/env";
 import type {
   PlatformKpi, PlatformHealthRow, TenantRow, BillingRow, FeatureFlagRow, AuditRow,
@@ -968,29 +968,33 @@ export const getAccessDirectory = (): Promise<OperatorRow[]> =>
   read("identity", "/api/admin/staff",
     (w) => A(w, "staff", "operators", "items").map(adaptOperator),
     () => [
-      { id: "op_1", name: "Ada Ops", email: "ada@aivolearning.com", role: "PLATFORM_ADMIN", status: "active", credentialPending: false, lastActive: "2026-06-28T07:10:00Z" },
-      { id: "op_2", name: "Devon Eng", email: "devon@aivolearning.com", role: "DEVOPS", status: "active", credentialPending: false, lastActive: "2026-06-27T22:40:00Z" },
-      { id: "op_3", name: "Fin Lee", email: "fin@aivolearning.com", role: "FINANCE", status: "active", credentialPending: true, lastActive: "—" },
+      { id: "op_1", name: "Ada Ops", email: "ada@aivolearning.com", role: "PLATFORM_ADMIN", status: "active", credentialPending: false, manageable: false, lastActive: "2026-06-28T07:10:00Z" },
+      { id: "op_2", name: "Devon Eng", email: "devon@aivolearning.com", role: "DEVOPS", status: "active", credentialPending: false, manageable: true, lastActive: "2026-06-27T22:40:00Z" },
+      { id: "op_3", name: "Fin Lee", email: "fin@aivolearning.com", role: "FINANCE", status: "active", credentialPending: true, manageable: true, lastActive: "—" },
     ]);
 
-export const readAccessDirectorySource = (): Promise<OverviewSourceResult<{
-  operators: OperatorRow[];
-  assignableRoles: ReturnType<typeof parseAssignableRoles>;
-}>> =>
+export const readAccessDirectorySource = (): Promise<OverviewSourceResult<{ operators: OperatorRow[] }>> =>
   readSource({
     svc: "identity",
     path: "/api/admin/staff",
     source: "identity-svc · platform staff",
     adapt: (w) => ({
       operators: A(w, "staff").map(adaptOperator),
-      assignableRoles: parseAssignableRoles(w),
     }),
-    fixture: async () => ({
-      operators: await getAccessDirectory(),
-      assignableRoles: { state: "unavailable", reason: "contract_absent" },
-    }),
+    fixture: async () => ({ operators: await getAccessDirectory() }),
     isEmpty: (data) => data.operators.length === 0,
   });
+
+export async function readAssignableRolesSource(): Promise<AssignableRoles> {
+  const source = await readSource({
+    svc: "identity",
+    path: "/api/admin/staff/assignable-roles",
+    source: "identity-svc · assignable operator roles",
+    adapt: parseAssignableRolesResponse,
+  });
+  if (source.state === "permission_limited") return { state: "unavailable", reason: "denied" };
+  return source.data ?? { state: "unavailable", reason: "unavailable" };
+}
 
 // --- Settings (identity self-service + admin webhooks/integrations) ---------
 

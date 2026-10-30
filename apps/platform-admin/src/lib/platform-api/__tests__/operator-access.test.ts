@@ -1,12 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { assignableOperatorRoles } from "@aivo/security";
 import { deactivateOperator, inviteOperator, reactivateOperator, resetOperatorPassword } from "../index";
 import { bffMutate } from "../client";
 import {
+  adaptCredentialDelivery,
   adaptCreateStaffResponse,
   adaptOperator,
   classifyMutation,
   lookupOperatorByEmail,
-  parseAssignableRoles,
+  parseAssignableRolesResponse,
 } from "../operator-access";
 
 const response = (body: unknown, status = 200) =>
@@ -32,17 +34,36 @@ describe("operator access wire adapters", () => {
       role: "UNKNOWN",
       status: "active",
       credentialPending: true,
+      manageable: false,
       lastActive: "—",
     });
     expect(adaptOperator({ id: "operator-2", deactivatedAt: "2025-01-01", lastLoginAt: "2025-01-02" }).status).toBe("suspended");
     expect(adaptOperator({ id: "operator-3", lastLoginAt: "" }).lastActive).toBe("—");
+    expect(adaptOperator({ id: "operator-4", manageable: true }).manageable).toBe(true);
   });
 
-  it("only accepts a non-empty string assignable-role contract and normalizes it", () => {
-    expect(parseAssignableRoles({ assignableRoles: ["support", "SECURITY", "SUPPORT"] }))
-      .toEqual({ state: "available", roles: ["SUPPORT", "SECURITY"] });
-    for (const wire of [null, {}, { assignableRoles: [] }, { assignableRoles: [""] }, { assignableRoles: ["SUPPORT", null] }]) {
-      expect(parseAssignableRoles(wire)).toEqual({ state: "unavailable", reason: "contract_absent" });
+  it("adapts the shared contract into eight provisionable roles and one privileged seat", () => {
+    const parsed = parseAssignableRolesResponse({ roles: assignableOperatorRoles() });
+    expect(parsed.state).toBe("available");
+    if (parsed.state !== "available") return;
+    expect(parsed.provisionable).toHaveLength(8);
+    expect(parsed.provisionable.map((role) => role.role)).toContain("SECURITY");
+    expect(parsed.provisionable.map((role) => role.role)).toContain("FINANCE");
+    expect(parsed.provisionable.map((role) => role.role)).toContain("CUSTOMER_CARE");
+    expect(parsed.privileged.map((role) => role.role)).toEqual(["PLATFORM_ADMIN"]);
+  });
+
+  it("fails closed for missing, empty, or malformed assignable-role payloads", () => {
+    const malformedEntries = [
+      null,
+      {},
+      { role: "", policy: "credential_invite", provisionable: true, description: "x" },
+      { role: "SUPPORT", policy: "other", provisionable: true, description: "x" },
+      { role: "SUPPORT", policy: "credential_invite", provisionable: "true", description: "x" },
+      { role: "SUPPORT", policy: "credential_invite", provisionable: true, description: null },
+    ];
+    for (const wire of [null, {}, { roles: [] }, ...malformedEntries.map((role) => ({ roles: [role] }))]) {
+      expect(parseAssignableRolesResponse(wire)).toEqual({ state: "unavailable", reason: "malformed" });
     }
   });
 
@@ -57,21 +78,61 @@ describe("operator access wire adapters", () => {
     expect(classifyMutation({ status: "error", error: "upstream failure", httpStatus: 500 })).toBe("uncertain");
   });
 
-  it("adapts create responses without retaining returned temporary credentials", () => {
+  it("adapts delivery states without retaining returned temporary credentials", () => {
+    expect(adaptCredentialDelivery({ credentialDelivery: "email_queued" })).toEqual({ state: "queued" });
+    expect(adaptCredentialDelivery({
+      credentialDelivery: "email_failed",
+      credentialDeliveryReason: "mailbox unavailable",
+      credentialDeliveryRetryable: true,
+      credentialDeliveryRetryAction: "reset-password",
+    })).toEqual({
+      state: "failed",
+      reason: "mailbox unavailable",
+      retryable: true,
+      retryAction: "reset-password",
+    });
+    expect(adaptCredentialDelivery({
+      credentialDelivery: "email_failed",
+      credentialDeliveryReason: "permanent refusal",
+      credentialDeliveryRetryable: false,
+      credentialDeliveryRetryAction: "reset-password",
+    })).toEqual({
+      state: "failed",
+      reason: "permanent refusal",
+      retryable: false,
+      retryAction: "reset-password",
+    });
+    expect(adaptCredentialDelivery({ credentialDelivery: "email_failed" })).toMatchObject({
+      state: "failed",
+      retryable: false,
+      retryAction: null,
+    });
+    expect(adaptCredentialDelivery({})).toEqual({ state: "unknown" });
+
     const adapted = adaptCreateStaffResponse({
-      user: { id: "operator-9", email: "new@example.test", role: "SUPPORT" },
-      credentialDelivery: "response",
+      user: { id: "operator-9", email: "new@example.test", name: "New Operator", role: "SUPPORT" },
+      credentialDelivery: "email_queued",
       tempPassword: "must-not-escape",
     });
     expect(adapted).toEqual({
       accountId: "operator-9",
       email: "new@example.test",
+      name: "New Operator",
       role: "SUPPORT",
-      delivery: "returned_nonprod",
+      delivery: { state: "queued" },
     });
     expect(adapted).not.toHaveProperty("tempPassword");
-    expect(adaptCreateStaffResponse({ credentialDelivery: "email" }).delivery).toBe("requested_unconfirmed");
-    expect(adaptCreateStaffResponse({}).delivery).toBe("unknown");
+    expect(adaptCreateStaffResponse({
+      user: { id: "operator-10", email: "fail@example.test", name: "Fail", role: "SUPPORT" },
+      credentialDelivery: "email_failed",
+      credentialDeliveryReason: "queue failure",
+      credentialDeliveryRetryable: false,
+      credentialDeliveryRetryAction: "reset-password",
+      tempPassword: "also-must-not-escape",
+    })).toMatchObject({
+      delivery: { state: "failed", reason: "queue failure", retryable: false, retryAction: "reset-password" },
+    });
+    expect(adaptCreateStaffResponse({}).delivery).toEqual({ state: "unknown" });
   });
 
   it("keeps directory lookup distinctions and matches email case-insensitively", async () => {

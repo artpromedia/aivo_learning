@@ -498,6 +498,7 @@ export interface OperatorRow {
   role: string;
   status: "active" | "suspended";
   credentialPending: boolean;
+  manageable: boolean;
   lastActive: string;
 }
 
