@@ -21,8 +21,20 @@ test.skipIf(!db)(
       "speech_eval_attempts",
       "tutor_surface_operations",
     ];
-    const up = await readFile(new URL("../../drizzle/0366_integrated_subject_erasure_fences.sql", import.meta.url), "utf8");
-    const down = await readFile(new URL("../../drizzle/down/0366_integrated_subject_erasure_fences.down.sql", import.meta.url), "utf8");
+    const up = await readFile(
+      new URL(
+        "../../drizzle/0366_integrated_subject_erasure_fences.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    const down = await readFile(
+      new URL(
+        "../../drizzle/down/0366_integrated_subject_erasure_fences.down.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
     await db!.transaction(async (tx) => {
       const fenced = async () => {
         const rows = await tx.execute(sql`
@@ -31,7 +43,10 @@ test.skipIf(!db)(
           WHERE n.nspname='public' AND t.tgname='aivo_privacy_erasure_fence'
             AND t.tgenabled='O' AND NOT t.tgisinternal
             AND t.tgfoid='public.aivo_check_privacy_fence()'::regprocedure
-            AND c.relname IN (${sql.join(tables.map((name) => sql`${name}`), sql`, `)})
+            AND c.relname IN (${sql.join(
+              tables.map((name) => sql`${name}`),
+              sql`, `,
+            )})
           ORDER BY c.relname
         `);
         return rows.map((row) => row.relname);
