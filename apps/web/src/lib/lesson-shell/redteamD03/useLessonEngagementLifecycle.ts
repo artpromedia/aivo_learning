@@ -26,7 +26,7 @@ const browserStore: KeyValueStore = {
 const defaultOutbox = new EngagementLifecycleOutbox(browserStore);
 
 async function sendBatch(scope: EngagementScope, batchId: string, body: Parameters<Parameters<EngagementLifecycleOutbox["flush"]>[1]>[2]) {
-  const response = await fetch(apiUrl(`/api/learning/lesson-shell/${encodeURIComponent(scope.sessionId)}/engagement-events`), {
+  const response = await fetch(apiUrl(`/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(scope.sessionId)}/engagement-events`), {
     method: "POST",
     headers: {
       ...authHeaders(),

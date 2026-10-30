@@ -179,6 +179,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     // IX01: per-tutor level rows for the hub (BX04 item 3).
     { method: "GET", pattern: "/api/engagement/learners/:param/levels" },
     { method: "GET", pattern: "/api/engagement/learners/:param/state" },
+    // RT D03 (PROPOSED engagement-cohort-outcomes.v1): server enforces district-admin read, tenant from auth.
+    { method: "GET", pattern: "/api/engagement/operator/cohort-outcomes" },
     { method: "GET", pattern: "/api/engagement/quests/progress/:param" },
     { method: "GET", pattern: "/api/engagement/quests/worlds" },
     { method: "GET", pattern: "/api/engagement/shop/items" },
@@ -644,6 +646,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/answer" },
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/complete" },
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/complete" },
+    // RT D03 (PROPOSED lesson-engagement-events.v1): idempotent lifecycle batch write.
+    { method: "POST", pattern: "/api/learning/lesson-shell/:param/engagement-events" },
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/event" },
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/event" },
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/explainer" },
@@ -655,6 +659,11 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/pause" },
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/pause" },
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/reconcile" },
+    // RT D01 (PROPOSED representation.v1, learning-svc): fail-closed until the backend ships.
+    { method: "GET", pattern: "/api/learning/lesson-shell/:param/representations" }, // MANUAL_REVIEW
+    { method: "POST", pattern: "/api/learning/lesson-shell/:param/representations" }, // MANUAL_REVIEW
+    { method: "GET", pattern: "/api/learning/lesson-shell/:param/representations/:param" }, // MANUAL_REVIEW
+    { method: "POST", pattern: "/api/learning/lesson-shell/:param/representations/:param/apply" }, // MANUAL_REVIEW
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/response-method" },
     { method: "POST", pattern: "/api/learning/lesson-shell/:param/response-method" },
     { method: "GET", pattern: "/api/learning/lesson-shell/:param/summary" },
@@ -762,6 +771,10 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/tutor/agent/session/open" }, // MANUAL_REVIEW
     { method: "GET", pattern: "/api/tutor/agent/sessions/:param/actions" },
     { method: "GET", pattern: "/api/tutor/agent/sessions/:param/evidence" },
+    // RT D02 scoring (REAL, tutor-svc routes ebd6ff6e/30a1355e): pinned idempotent submit, recovery read, adult confirmation.
+    { method: "GET", pattern: "/api/tutor/surface-submissions/:param" },
+    { method: "POST", pattern: "/api/tutor/surface-submit" },
+    { method: "POST", pattern: "/api/tutor/scoring-receipts/:param/confirmation" },
     // IX03: tutor chat (BX07 answerWithholding on every reply).
     { method: "POST", pattern: "/api/tutor/session/:param/message" },
     { method: "POST", pattern: "/api/tutor/session/start" },
@@ -773,6 +786,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/tutors/homework/upload" },
     // IX03: "asked for the answer n times; got guidance instead" — adult counts only (FX09 item 4).
     { method: "GET", pattern: "/api/tutors/learners/:param/answer-requests" },
+    // RT D02 availability (REAL B04, tutor-svc cc7fba46): per-tutor effective availability, learner scope-gated.
+    { method: "GET", pattern: "/api/tutors/:param/availability" },
   ],
 };
 
@@ -814,6 +829,29 @@ const FIXTURE_ROUTE_SERVICES = new Set(["identity", "family", "tutor", "learning
  * Each was read by hand; `covers` names the narrowest patterns that serve it.
  */
 export const MANUAL_REVIEW: ManualReviewEntry[] = [
+  {
+    file: "apps/web/src/lib/tutor-stage/useSurfaceSubmission.ts",
+    expr: "run(op)",
+    covers: ["POST tutor /api/tutor/surface-submit", "POST tutor /api/tutor/scoring-receipts/:param/confirmation", "GET tutor /api/tutor/surface-submissions/:param"],
+    note: "op comes only from makeSurfaceOperation()/makeConfirmationOperation() (surfaceScoring.ts): the two fixed POSTs; sendSurfaceOperation(recover=true) is the fixed GET recovery read.",
+  },
+  {
+    file: "apps/web/src/lib/tutor-stage/useSurfaceSubmission.ts",
+    expr: "run(guard.operation)",
+    covers: ["POST tutor /api/tutor/surface-submit", "POST tutor /api/tutor/scoring-receipts/:param/confirmation", "GET tutor /api/tutor/surface-submissions/:param"],
+    note: "Recovery of the same stored operation (GET recovery read, or the exact same body + Idempotency-Key).",
+  },
+  {
+    file: "apps/web/src/lib/api/lesson-representations.ts",
+    expr: "dual(...p)",
+    covers: [
+      "GET learning /api/learning/lesson-shell/:param/representations",
+      "POST learning /api/learning/lesson-shell/:param/representations",
+      "GET learning /api/learning/lesson-shell/:param/representations/:param",
+      "POST learning /api/learning/lesson-shell/:param/representations/:param/apply",
+    ],
+    note: "paths() spreads the [learning-svc, local-mirror] pair into dual(); each of the four exported calls fixes its own method (offers GET, request POST, receipt GET, apply POST). PROPOSED representation.v1 — the local mirror has no such route, so absence fails closed.",
+  },
   {
     file: "apps/web/src/components/learner/lesson-shell/explainer/ExpandedExplanation.tsx",
     expr: "src={videoSrc}",

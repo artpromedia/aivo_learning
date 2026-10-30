@@ -126,12 +126,16 @@ export type SurfaceFailure = "unauthorized" | "stale" | "unavailable" | "unknown
 export type SurfaceOutcome = { status: "receipt"; receipt: SurfaceReceipt } | { status: "queued" } | { status: SurfaceFailure };
 export async function sendSurfaceOperation(operation: SurfaceOperation, recover = false): Promise<SurfaceOutcome> {
   const b = operation.binding;
-  const path = recover ? `/api/tutor/surface-submissions/${encodeURIComponent(operation.id)}?learnerId=${encodeURIComponent(b.learnerId)}` : operation.path;
-  const outcome = await fetchWithDeadline(apiUrl(`/api/bff/tutor${path}`), {
-    method: recover ? "GET" : "POST", cache: "no-store",
-    headers: { ...authHeaders(), accept: "application/json", ...(!recover ? { "content-type": "application/json", "Idempotency-Key": operation.id } : {}) },
-    ...(!recover ? { body: operation.body } : {}),
-  }, { timeoutMs: recover ? READ_TIMEOUT_MS : WRITE_TIMEOUT_MS, retry: false });
+  // Recovery is a read of the same operation; it never re-sends the write.
+  const outcome = recover
+    ? await fetchWithDeadline(apiUrl(`/api/bff/tutor/api/tutor/surface-submissions/${encodeURIComponent(operation.id)}?learnerId=${encodeURIComponent(b.learnerId)}`), {
+      method: "GET", cache: "no-store", headers: { ...authHeaders(), accept: "application/json" },
+    }, { timeoutMs: READ_TIMEOUT_MS, retry: false })
+    : await fetchWithDeadline(apiUrl(`/api/bff/tutor${operation.path}`), {
+      method: "POST", cache: "no-store",
+      headers: { ...authHeaders(), accept: "application/json", "content-type": "application/json", "Idempotency-Key": operation.id },
+      body: operation.body,
+    }, { timeoutMs: WRITE_TIMEOUT_MS, retry: false });
   if (outcome.kind !== "response") return { status: "unknown" };
   const { res } = outcome;
   const raw: unknown = await res.json().catch(() => null);

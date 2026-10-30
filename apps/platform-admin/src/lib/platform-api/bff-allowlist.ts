@@ -141,6 +141,13 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "POST", pattern: "/api/admin-svc/tenants/:param/suspend" },
     { method: "GET", pattern: "/api/admin/content-cms/packs" },
     { method: "POST", pattern: "/api/admin/content-cms/packs" },
+    { method: "GET", pattern: "/api/admin/content-cms/packs/:param" },
+    // RT D05 (PROPOSED content-workflow/v1): fail-closed until admin-svc ships.
+    { method: "POST", pattern: "/api/admin/content-cms/packs/:param/publications" }, // MANUAL_REVIEW
+    { method: "POST", pattern: "/api/admin/content-cms/packs/:param/reviews" }, // MANUAL_REVIEW
+    { method: "POST", pattern: "/api/admin/content-cms/packs/:param/tasks" }, // MANUAL_REVIEW
+    { method: "POST", pattern: "/api/admin/content-cms/packs/:param/withdrawals" }, // MANUAL_REVIEW
+    { method: "GET", pattern: "/api/admin/content-cms/packs/:param/workflow" },
     { method: "POST", pattern: "/api/admin/content-cms/packs/validate" },
   ],
   billing: [
@@ -194,6 +201,9 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
   ],
   governance: [
     { method: "GET", pattern: "/api/governance/execution/catalog" },
+    // RT D05 (PROPOSED privacy-policies/v1, privacy-jobs/v1).
+    { method: "GET", pattern: "/api/governance/execution/policies" },
+    { method: "GET", pattern: "/api/governance/execution/jobs" },
     { method: "POST", pattern: "/api/governance/execution/policies" },
     { method: "POST", pattern: "/api/governance/execution/policies/:param/approve" },
     { method: "POST", pattern: "/api/governance/execution/policies/:param/revoke" },
@@ -216,8 +226,12 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "GET", pattern: "/api/admin/staff/assignable-roles" },
     { method: "POST", pattern: "/api/admin/staff" },
     { method: "POST", pattern: "/api/admin/staff/:param/deactivate" },
+    // RT D04 (PROPOSED platform-staff-lifecycle.v1 / -invitation.v1 / -operation.v1).
+    { method: "POST", pattern: "/api/admin/staff/:param/lifecycle" },
     { method: "POST", pattern: "/api/admin/staff/:param/reactivate" },
     { method: "POST", pattern: "/api/admin/staff/:param/reset-password" },
+    { method: "POST", pattern: "/api/admin/staff/invitations" },
+    { method: "GET", pattern: "/api/admin/staff/operations/:param" },
     { method: "DELETE", pattern: "/api/auth/sessions/:param" },
     { method: "GET", pattern: "/api/impersonation/history" },
     { method: "GET", pattern: "/api/impersonation/active" },
@@ -285,6 +299,20 @@ export const DELEGATED_SERVICES: ReadonlySet<string> = new Set(["model-serving"]
  * Each was read by hand; `covers` names the narrowest patterns that serve it.
  */
 export const MANUAL_REVIEW: ManualReviewEntry[] = [
+  {
+    file: "apps/platform-admin/src/lib/platform-api/d05-write-op.ts",
+    expr: "bffMutate(operation.method)",
+    covers: [
+      "POST governance /api/governance/execution/jobs",
+      "POST governance /api/governance/execution/jobs/:param/run",
+      "POST governance /api/governance/execution/jobs/:param/cancel",
+      "POST admin /api/admin/content-cms/packs/:param/tasks",
+      "POST admin /api/admin/content-cms/packs/:param/reviews",
+      "POST admin /api/admin/content-cms/packs/:param/publications",
+      "POST admin /api/admin/content-cms/packs/:param/withdrawals",
+    ],
+    note: "runD05WriteOperation() only receives operations built by privacy-execution.ts (job create/run/cancel) and content-lifecycle-workflow.ts (task/review/publication/withdrawal); method is always POST with an Idempotency-Key.",
+  },
   {
     file: "apps/platform-admin/src/components/intel/execution/ExecutionActions.tsx",
     expr: "fetchImpl(`/api/bff/${path}`)",
