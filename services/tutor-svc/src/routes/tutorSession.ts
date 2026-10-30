@@ -55,7 +55,11 @@ import {
   negotiateFunctioningLevel,
 } from "../lib/learnerContext.js";
 import { fetchBrainContextDetailed } from "../lib/brain.js";
-import { resolveInterestContext } from "../lib/interestLoader.js";
+import {
+  recordThemeDeliveries,
+  resolveInterestContext,
+  themedSlugsOf,
+} from "../lib/interestLoader.js";
 import { getStarterContentPack } from "../content-packs/index.js";
 import {
   citedDraftActivityIds,
@@ -348,6 +352,7 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
       // own stored state is read instead. A failed read means no theming.
       const interest = await resolveInterestContext(db, body.learnerId, body.interestProfile, {
         trustBodyProfile: service,
+        gradeBand,
       });
 
       // Negotiate a supported functioning level. This lets the runtime
@@ -375,6 +380,14 @@ export function registerTutorSessionRoutes(app: FastifyInstance, db: any): void 
           maxActivities: body.maxActivities,
           allowScaffold: isScaffoldAllowedByEnv(),
           themeOptions: interest.themeOptions,
+        });
+        // B10 (BR10): record the themes this plan actually DELIVERS so the
+        // repetition-fatigue window sees them on the next pick.
+        await recordThemeDeliveries(db, {
+          tenantId: body.tenantId,
+          learnerId: body.learnerId,
+          tutorKey,
+          slugs: themedSlugsOf(plan.activities),
         });
         const servedDrafts = citedDraftActivityIds(
           plan.activities.map((a) => a.id),

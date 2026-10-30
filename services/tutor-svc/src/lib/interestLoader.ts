@@ -22,10 +22,11 @@
  * the routes read as "no theming this session": a lesson must never fail to
  * start because we could not read what a learner likes.
  */
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, gte } from "drizzle-orm";
 import {
   learnerInterestControls,
   learnerInterestSignals,
+  learnerThemeUses,
   sensoryProfiles,
 } from "@aivo/db";
 import { scoreInterests } from "@aivo/special-interest-engine";
@@ -34,6 +35,7 @@ import type {
   LearnerInterestProfile,
   LearnerInterestSignal,
   PickThemeOptions,
+  RecentThemeUse,
 } from "@aivo/special-interest-engine";
 
 /** The caution vocabulary the interest engine filters themes by. */
@@ -295,6 +297,100 @@ export interface ResolvedInterestContext {
   themeOptions?: PickThemeOptions;
 }
 
+/** Engine age band for a platform grade band (enrolled grade is the
+ *  platform's age-respect signal — B01). Unknown input maps to nothing:
+ *  the engine then applies no age filter rather than a guessed one. */
+export function engineAgeBandFromGrade(
+  gradeBand: string | null | undefined,
+): InterestTheme["ageBands"][number] | undefined {
+  if (!gradeBand) return undefined;
+  const g = gradeBand.trim().toUpperCase();
+  if (g === "PRE_K" || g === "PK") return "PK";
+  if (g === "K" || g === "1" || g === "2") return "K-2";
+  if (g === "3" || g === "4" || g === "5") return "3-5";
+  if (g === "6" || g === "7" || g === "8") return "6-8";
+  if (g === "9" || g === "10" || g === "11" || g === "12") return "9-12";
+  return undefined;
+}
+
+/** Fatigue-window days loaded back into the picker (engine default is 7;
+ *  a wider read costs nothing and survives a tuned window). */
+const THEME_USE_LOOKBACK_DAYS = 14;
+const MAX_THEME_USE_ROWS = 100;
+
+/** Recent theme DELIVERIES (learner_theme_uses) for the fatigue window.
+ *  Fatigue is repetition relief, not safety: a failed read degrades to an
+ *  empty window, never blocks the lesson. */
+export async function loadRecentThemeUses(
+  db: any,
+  learnerId: string,
+  now: Date = new Date(),
+): Promise<RecentThemeUse[]> {
+  try {
+    const since = new Date(now.getTime() - THEME_USE_LOOKBACK_DAYS * 86_400_000);
+    const rows = await db
+      .select({ slug: learnerThemeUses.slug, usedAt: learnerThemeUses.usedAt })
+      .from(learnerThemeUses)
+      .where(and(eq(learnerThemeUses.learnerId, learnerId), gte(learnerThemeUses.usedAt, since)))
+      .orderBy(desc(learnerThemeUses.usedAt))
+      .limit(MAX_THEME_USE_ROWS);
+    const out: RecentThemeUse[] = [];
+    for (const row of (rows ?? []) as Array<{ slug?: unknown; usedAt?: unknown }>) {
+      const usedAt = toIso(row.usedAt);
+      if (typeof row.slug === "string" && usedAt) out.push({ slug: row.slug, usedAt });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Record the themes a served plan/surface actually DELIVERED (never a mere
+ * selection). Best-effort: recording must never break the lesson, but a
+ * skipped record means the fatigue window under-counts, which only risks a
+ * repeat — never a safety constraint.
+ */
+export async function recordThemeDeliveries(
+  db: any,
+  args: {
+    tenantId: string | null | undefined;
+    learnerId: string;
+    tutorKey: string | null;
+    slugs: readonly string[];
+  },
+  now: Date = new Date(),
+): Promise<void> {
+  const slugs = [...new Set(args.slugs.filter((s) => typeof s === "string" && s.length > 0))];
+  if (slugs.length === 0 || !args.tenantId) return;
+  try {
+    await db.insert(learnerThemeUses).values(
+      slugs.map((slug) => ({
+        tenantId: args.tenantId,
+        learnerId: args.learnerId,
+        tutorKey: args.tutorKey,
+        slug,
+        usedAt: now,
+      })),
+    );
+  } catch {
+    /* best-effort */
+  }
+}
+
+/** Distinct theme slugs a plan's activities actually carry (`themed:` tags). */
+export function themedSlugsOf(
+  activities: ReadonlyArray<{ tags?: readonly string[] }> | undefined,
+): string[] {
+  const out = new Set<string>();
+  for (const activity of activities ?? []) {
+    for (const tag of activity.tags ?? []) {
+      if (tag.startsWith("themed:") && tag.length > 7) out.add(tag.slice(7));
+    }
+  }
+  return [...out];
+}
+
 export interface ResolveInterestOptions {
   /**
    * Whether the caller-supplied profile may be used at all. Only a trusted
@@ -303,6 +399,12 @@ export interface ResolveInterestOptions {
    * permission to theme with something the learner stopped).
    */
   trustBodyProfile?: boolean;
+  /**
+   * The learner's resolved grade band (enrolled grade / age-respect). Maps
+   * to the engine's age bands so an age-ineligible theme is never offered,
+   * whatever it scores (B01.6).
+   */
+  gradeBand?: string | null;
   now?: Date;
 }
 
@@ -326,25 +428,19 @@ export async function resolveInterestContext(
 ): Promise<ResolvedInterestContext> {
   const now = opts.now ?? new Date();
   const loaded = await loadLearnerInterests(db, learnerId, now);
+  if (!loaded) return {}; // constraints unreadable → no theming, on any path
+
+  // Age band (hard filter) and the persisted fatigue window (soft filter)
+  // ride every themed path, including a trusted upstream profile (B01.6/B10).
+  const themeOptions: PickThemeOptions = {
+    excludeSlugs: loaded.excludeSlugs,
+    excludeCautions: loaded.excludeCautions,
+    ageBand: engineAgeBandFromGrade(opts.gradeBand),
+    recentlyUsed: await loadRecentThemeUses(db, learnerId, now),
+  };
 
   if (bodyProfile && opts.trustBodyProfile) {
-    // Constraints unreadable → constraints unverifiable → no theming.
-    if (!loaded) return {};
-    return {
-      interestProfile: bodyProfile,
-      themeOptions: {
-        excludeSlugs: loaded.excludeSlugs,
-        excludeCautions: loaded.excludeCautions,
-      },
-    };
+    return { interestProfile: bodyProfile, themeOptions };
   }
-
-  if (!loaded) return {};
-  return {
-    interestProfile: loaded.profile,
-    themeOptions: {
-      excludeSlugs: loaded.excludeSlugs,
-      excludeCautions: loaded.excludeCautions,
-    },
-  };
+  return { interestProfile: loaded.profile, themeOptions };
 }

@@ -35,7 +35,11 @@ import {
   buildTutorSurfaceBeats,
   deriveServedSurfaceScoring,
 } from "../lib/tutorSurfaceResponseNormalizer.js";
-import { resolveInterestContext } from "../lib/interestLoader.js";
+import {
+  recordThemeDeliveries,
+  resolveInterestContext,
+  themedSlugsOf,
+} from "../lib/interestLoader.js";
 import { isServiceCaller, loadAuthorizedLearner, requireNamedServiceCaller } from "../lib/scope.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -151,6 +155,7 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
       // mandatory on every path, and a failed read means no theming.
       const interest = await resolveInterestContext(db, body.learnerId, body.interestProfile, {
         trustBodyProfile: service,
+        gradeBand,
       });
 
       const baseCtx = buildLearnerContext({
@@ -175,6 +180,13 @@ export function registerTutorSurfaceRoutes(app: FastifyInstance, db: any): void 
           maxActivities: body.maxActivities ?? 6,
           allowScaffold: isScaffoldAllowedByEnv(),
           themeOptions: interest.themeOptions,
+        });
+        // B10 (BR10): record the themes these beats actually DELIVER.
+        await recordThemeDeliveries(db, {
+          tenantId: servedTenantId,
+          learnerId: body.learnerId,
+          tutorKey,
+          slugs: themedSlugsOf(plan.activities),
         });
         const beats = buildTutorSurfaceBeats(plan);
         const servedDrafts = citedDraftActivityIds(
