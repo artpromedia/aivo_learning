@@ -30055,7 +30055,7 @@
         "STANDARD": "Arbeitet mit üblicher Unterstützung im Unterricht",
         "SUPPORTED": "Braucht etwas zusätzliche Unterstützung",
         "LOW_VERBAL": "Kommuniziert mit wenigen Wörtern",
-        "NON_VERBAL": "Kommuniziert ohne Lautsprache (UK, Gebärden, Gesten)",
+        "NON_VERBAL": "Kommuniziert ohne Lautsprache (UK/AAC, Gebärden, Gesten)",
         "PRE_SYMBOLIC": "Frühe Kommunikation (Laute, Mimik, Berührung)"
       },
       "sensoryLabel": "Sensorische Empfindlichkeiten",
