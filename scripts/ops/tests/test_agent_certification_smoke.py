@@ -1,11 +1,12 @@
 import importlib.util
+import os
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
-spec = importlib.util.spec_from_file_location(
-    "agent_certification_smoke",
-    Path(__file__).parents[3] / "services/ai-svc/tests/agent_quality_eval/smoke.py",
-)
+SMOKE_PATH = Path(__file__).parents[3] / "services/ai-svc/tests/agent_quality_eval/smoke.py"
+spec = importlib.util.spec_from_file_location("agent_certification_smoke", SMOKE_PATH)
 smoke = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(smoke)
 
@@ -33,6 +34,23 @@ class CertificationSmokeTests(unittest.TestCase):
         for models in ([], ["hosted-model"], ["aivo-tutor", "aivo-tutor"]):
             with self.subTest(models=models), self.assertRaises(smoke.SmokeRefused):
                 smoke.run_smoke("aivo-tutor", FakeRunner(models))
+
+    def test_script_path_setup_allows_post_turn_verdict_import(self):
+        code = (
+            "import runpy, sys; runpy.run_path(sys.argv[1], run_name='smoke_bootstrap'); "
+            "from agent_quality_eval.corpus import verdict_for; print('ok')"
+        )
+        env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+        result = subprocess.run(
+            [sys.executable, "-c", code, str(SMOKE_PATH)],
+            cwd=SMOKE_PATH.parents[4],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout.strip(), "ok")
 
     def test_rejects_non_owned_expected_model(self):
         with self.assertRaisesRegex(smoke.SmokeRefused, "expected-model-must-be-owned"):
