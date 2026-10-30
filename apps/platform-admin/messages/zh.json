@@ -1311,5 +1311,117 @@
     "updated": "更新于：{time}",
     "methodology": "方法",
     "retry": "重试"
+  },
+  "operatorLifecycle": {
+    "actions": {
+      "role_change": "更改角色",
+      "suspend": "停用",
+      "reactivate": "重新启用",
+      "reset_credential": "重置凭据",
+      "revoke_sessions": "在所有设备上退出",
+      "invite_resend": "重新发送邀请",
+      "invite_revoke": "撤销邀请"
+    },
+    "dialog": {
+      "cancel": "取消",
+      "working": "处理中…",
+      "confirm": "确认",
+      "newRole": "新角色",
+      "noRoles": "身份服务未提供可分配给该操作员的其他角色。",
+      "reason": "原因",
+      "versionNote": "仅当该操作员自列表加载后未发生变化时才会生效。",
+      "reasonRequired": "必须填写原因。",
+      "roleRequired": "请选择其他角色。"
+    },
+    "outcome": {
+      "verifyAgain": "重新验证",
+      "stepUpCancelled": "已取消验证；未做任何更改。",
+      "stepUpExpired": "在应用更改之前，您的验证已过期或被拒绝。未做任何更改。请重新验证以发送同一请求。",
+      "versionConflict": "列表加载后该操作员已发生变化，因此未做任何更改。列表已刷新，请检查后重试。",
+      "keyConflict": "身份服务在此引用下保存了另一个请求，因此未应用任何新内容。请携带引用 {key} 联系支持团队。",
+      "unavailable": "身份服务尚未提供此操作。未做任何更改。",
+      "rejected": "身份服务拒绝了此更改：{message}",
+      "grantExpired": "此操作的权限已过期。列表已刷新，请重试。"
+    },
+    "denied": {
+      "self": "您无法更改自己的访问权限。",
+      "last_admin": "这是最后一个有效的管理员席位，因此无法更改。",
+      "privileged_seat": "特权席位只能通过特权席位流程更改。",
+      "seat_limit": "此角色没有可用席位。",
+      "forbidden": "身份服务不允许您的账户进行此更改。",
+      "invalid_state": "此操作不适用于该操作员的当前状态。",
+      "unknown": "身份服务未说明原因即保留了此操作。"
+    },
+    "create": {
+      "title": "邀请操作员",
+      "body": "发送一次性邀请链接。操作员接受前，该账户无法使用。",
+      "name": "全名",
+      "email": "工作邮箱",
+      "role": "角色",
+      "submit": "发送邀请",
+      "emailInvalid": "请输入有效的工作邮箱。",
+      "unavailable": "身份服务目前未向您的账户提供操作员邀请。",
+      "open": "邀请操作员"
+    },
+    "pending": {
+      "title": "无法确认此更改是否已应用",
+      "body": "{label}。请先检查其状态再执行其他操作。重新发送会复用完全相同的请求，因此不会被应用两次。",
+      "notFound": "身份服务没有此请求的记录。可以安全地再次发送同一请求。",
+      "receiptUnavailable": "状态查询尚不可用。再次发送同一请求是安全的：服务会通过其引用识别它。",
+      "stillUnknown": "状态仍未知。请稍后再次检查。",
+      "check": "检查状态",
+      "retrySame": "再次发送同一请求",
+      "blocking": "请先处理上方未确认的更改，再开始新的更改。"
+    },
+    "invitation": {
+      "persisted": "邀请已保存——尚未尝试发送邮件",
+      "email_queued": "邀请邮件已排队——尚未送达",
+      "email_delivered": "邀请邮件已交给邮件服务商",
+      "email_failed": "邀请邮件发送失败",
+      "accepted": "邀请已接受",
+      "expired": "邀请已过期",
+      "revoked": "邀请已撤销",
+      "expires": "{date} 到期"
+    },
+    "receipt": {
+      "committed": "已由身份服务保存。",
+      "queued": "身份服务已接受并排队——尚未应用。",
+      "rolledBack": "未应用——身份服务已回滚此更改。",
+      "replayed": "服务此前已处理过此请求；没有重复应用。",
+      "delivery": {
+        "queued": "邮件已排队——排队不等于已送达。",
+        "provider_accepted": "邮件服务商已接受该邮件；尚未确认送达收件箱。",
+        "delivered": "投递服务已确认邮件已交付。",
+        "failed": "邮件发送失败（{reason}）。账户更改本身已保存。",
+        "retry": "您可以在该操作员所在行重新发送邀请。",
+        "unknownReason": "未提供原因"
+      },
+      "sessions": {
+        "revoked": "已结束的活动会话：{count}。",
+        "queued": "结束该操作员会话的操作已排队——对方可能仍处于登录状态。",
+        "failed": "无法结束其会话——对方可能仍处于登录状态。"
+      },
+      "reference": "引用 {operationId}",
+      "dismiss": "关闭"
+    },
+    "row": {
+      "privilegedSeat": "特权席位——仅身份服务授予的权限可进行更改。"
+    },
+    "states": {
+      "invited": "已邀请",
+      "active": "活跃",
+      "suspended": "已停用"
+    },
+    "directory": {
+      "queryUnsupported": "身份服务尚不支持搜索、筛选或分页操作员，因此此视图会不完整。",
+      "showAll": "显示完整列表",
+      "actorMismatch": "该目录是为其他账户准备的，因此不提供任何操作。请重新加载页面。",
+      "malformed": "无法验证操作员目录的响应，因此不显示任何内容，也不提供任何操作。",
+      "v1Note": "搜索、筛选和分页均在身份服务上执行。只有当服务针对您的账户和该操作员的当前版本授予权限时，才会显示操作。"
+    },
+    "label": {
+      "lifecycle": "为 {email} {action}",
+      "invite": "邀请 {email} 担任 {role}"
+    }
   }
 }

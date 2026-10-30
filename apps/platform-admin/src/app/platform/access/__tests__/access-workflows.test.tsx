@@ -6,7 +6,7 @@ import { act, createElement, useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import { assignableOperatorRoles } from "@aivo/security";
-import type { GridFetcher } from "@aivo/admin-contracts/grid";
+import { EMPTY_QUERY, type GridFetcher } from "@aivo/admin-contracts/grid";
 import type { GridColumn, GridRowAction } from "@/components/ui/AdminDataGrid";
 import type { OperatorRow } from "@/lib/platform-api/types";
 import { parseAssignableRolesResponse, type AssignableRoles } from "@/lib/platform-api/operator-access";
@@ -34,22 +34,6 @@ vi.mock("@/lib/platform-api", () => ({
   resetOperatorPassword: mocks.resetOperatorPassword,
 }));
 
-vi.mock("@/lib/platform-api/grid", () => ({
-  cursorFetcher: (_path: string, adaptRow: (wire: unknown) => OperatorRow) => async () => {
-    if (mocks.gridError) throw new Error(mocks.gridError);
-    return {
-      rows: mocks.gridRows.map(adaptRow),
-      nextCursor: null,
-      prevCursor: null,
-      total: mocks.gridRows.length,
-      offset: 1,
-      hiddenColumns: [],
-      missingSources: [],
-      asOf: "2026-01-01T00:00:00.000Z",
-    };
-  },
-}));
-
 vi.mock("@/lib/platform-api/operator-access", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/platform-api/operator-access")>();
   return { ...actual, lookupOperatorByEmail: mocks.lookupOperatorByEmail };
@@ -70,7 +54,7 @@ vi.mock("@/components/ui/AdminDataGrid", () => ({
     const [rows, setRows] = useState<OperatorRow[]>([]);
     useEffect(() => {
       let mounted = true;
-      void fetcher({} as Parameters<GridFetcher<OperatorRow>>[0]).then((page) => {
+      void fetcher(EMPTY_QUERY).then((page) => {
         if (mounted) setRows([...page.rows]);
       }).catch(() => {
         if (mounted) setRows([]);
@@ -128,6 +112,7 @@ afterEach(() => {
   mocks.resetOperatorPassword.mockReset();
   mocks.lookupOperatorByEmail.mockReset();
   sessionStorage.clear();
+  vi.unstubAllGlobals();
 });
 
 async function mount({
@@ -143,6 +128,14 @@ async function mount({
 } = {}) {
   mocks.gridRows = rows;
   mocks.gridError = gridError;
+  // The real directory fetcher runs against the current (legacy) B07 wire shape.
+  vi.stubGlobal("fetch", vi.fn(async (url: string) => {
+    if (!String(url).startsWith("/api/bff/identity/api/admin/staff?")) throw new Error(`unexpected fetch ${url}`);
+    if (mocks.gridError) {
+      return new Response(JSON.stringify({ error: "refused" }), { status: Number(mocks.gridError.replace("HTTP_", "")) });
+    }
+    return new Response(JSON.stringify({ staff: mocks.gridRows }), { status: 200, headers: { "content-type": "application/json" } });
+  }));
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);

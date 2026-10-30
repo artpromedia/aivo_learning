@@ -1311,5 +1311,117 @@
     "updated": "Actualizado: {time}",
     "methodology": "Metodología",
     "retry": "Reintentar"
+  },
+  "operatorLifecycle": {
+    "actions": {
+      "role_change": "Cambiar rol",
+      "suspend": "Suspender",
+      "reactivate": "Reactivar",
+      "reset_credential": "Restablecer credencial",
+      "revoke_sessions": "Cerrar sesión en todas partes",
+      "invite_resend": "Reenviar invitación",
+      "invite_revoke": "Revocar invitación"
+    },
+    "dialog": {
+      "cancel": "Cancelar",
+      "working": "Procesando…",
+      "confirm": "Confirmar",
+      "newRole": "Nuevo rol",
+      "noRoles": "El servicio de identidad no ofrece otro rol que puedas asignar a este operador.",
+      "reason": "Motivo",
+      "versionNote": "Solo se aplica si este operador no ha cambiado desde que se cargó la lista.",
+      "reasonRequired": "Se requiere un motivo.",
+      "roleRequired": "Elige otro rol."
+    },
+    "outcome": {
+      "verifyAgain": "Verificar de nuevo",
+      "stepUpCancelled": "Verificación cancelada; no se cambió nada.",
+      "stepUpExpired": "Tu verificación caducó o fue rechazada antes de aplicar el cambio. No se cambió nada. Verifica de nuevo para enviar la misma solicitud.",
+      "versionConflict": "Este operador cambió después de cargar la lista, así que no se cambió nada. La lista se actualizó: revísala e inténtalo de nuevo.",
+      "keyConflict": "El servicio de identidad tiene otra solicitud con esta referencia, así que no se aplicó nada nuevo. Contacta con soporte indicando la referencia {key}.",
+      "unavailable": "El servicio de identidad aún no ofrece esta acción. No se cambió nada.",
+      "rejected": "El servicio de identidad rechazó el cambio: {message}",
+      "grantExpired": "El permiso para esta acción caducó. La lista se actualizó: inténtalo de nuevo."
+    },
+    "denied": {
+      "self": "No puedes cambiar tu propio acceso.",
+      "last_admin": "Este es el último puesto de administrador activo, así que no se puede cambiar.",
+      "privileged_seat": "Los puestos privilegiados solo cambian mediante el proceso de puestos privilegiados.",
+      "seat_limit": "No hay ningún puesto disponible para este rol.",
+      "forbidden": "El servicio de identidad no permite este cambio para tu cuenta.",
+      "invalid_state": "Esta acción no corresponde al estado actual del operador.",
+      "unknown": "El servicio de identidad retuvo esta acción sin indicar motivo."
+    },
+    "create": {
+      "title": "Invitar a un operador",
+      "body": "Envía un enlace de invitación de un solo uso. La cuenta no se puede usar hasta que el operador la acepte.",
+      "name": "Nombre completo",
+      "email": "Correo de trabajo",
+      "role": "Rol",
+      "submit": "Enviar invitación",
+      "emailInvalid": "Introduce un correo de trabajo válido.",
+      "unavailable": "El servicio de identidad no ofrece ahora invitaciones de operadores a tu cuenta.",
+      "open": "Invitar operador"
+    },
+    "pending": {
+      "title": "No pudimos confirmar si se aplicó este cambio",
+      "body": "{label}. Comprueba su estado antes de hacer nada más. Volver a enviarla reutiliza exactamente la misma solicitud, así que no puede aplicarse dos veces.",
+      "notFound": "El servicio de identidad no tiene registro de esta solicitud. Es seguro volver a enviar la misma solicitud.",
+      "receiptUnavailable": "La consulta de estado aún no está disponible. Volver a enviar la misma solicitud es seguro: el servicio la reconoce por su referencia.",
+      "stillUnknown": "El estado sigue siendo desconocido. Vuelve a comprobarlo en breve.",
+      "check": "Comprobar estado",
+      "retrySame": "Volver a enviar la misma solicitud",
+      "blocking": "Resuelve el cambio sin confirmar de arriba antes de iniciar otro."
+    },
+    "invitation": {
+      "persisted": "Invitación guardada: aún sin intento de correo",
+      "email_queued": "Correo de invitación en cola: aún no entregado",
+      "email_delivered": "Correo de invitación entregado al proveedor de correo",
+      "email_failed": "Falló el correo de invitación",
+      "accepted": "Invitación aceptada",
+      "expired": "Invitación caducada",
+      "revoked": "Invitación revocada",
+      "expires": "Caduca el {date}"
+    },
+    "receipt": {
+      "committed": "Guardado por el servicio de identidad.",
+      "queued": "Aceptado y en cola en el servicio de identidad: aún no aplicado.",
+      "rolledBack": "No aplicado: el servicio de identidad revirtió el cambio.",
+      "replayed": "El servicio ya había procesado esta solicitud; no se aplicó nada dos veces.",
+      "delivery": {
+        "queued": "Correo en cola: en cola no significa entregado.",
+        "provider_accepted": "El proveedor de correo aceptó el mensaje; la entrega en la bandeja no está confirmada.",
+        "delivered": "El servicio de entrega confirmó el envío del correo.",
+        "failed": "Falló el correo ({reason}). El cambio de cuenta sí se guardó.",
+        "retry": "Puedes reenviar la invitación desde la fila del operador.",
+        "unknownReason": "sin motivo indicado"
+      },
+      "sessions": {
+        "revoked": "Sesiones activas cerradas: {count}.",
+        "queued": "El cierre de las sesiones del operador está en cola: puede que siga conectado.",
+        "failed": "No se pudieron cerrar sus sesiones: puede que siga conectado."
+      },
+      "reference": "Referencia {operationId}",
+      "dismiss": "Descartar"
+    },
+    "row": {
+      "privilegedSeat": "Puesto privilegiado: solo los permisos del servicio de identidad permiten cambios."
+    },
+    "states": {
+      "invited": "Invitado",
+      "active": "Activo",
+      "suspended": "Suspendido"
+    },
+    "directory": {
+      "queryUnsupported": "El servicio de identidad aún no puede buscar, filtrar ni paginar operadores, así que esta vista estaría incompleta.",
+      "showAll": "Mostrar la lista completa",
+      "actorMismatch": "El directorio se preparó para otra cuenta, así que no se ofrecen acciones. Recarga la página.",
+      "malformed": "No se pudo verificar la respuesta del directorio de operadores, así que no se muestra nada ni se ofrecen acciones.",
+      "v1Note": "La búsqueda, los filtros y la paginación se ejecutan en el servicio de identidad. Las acciones aparecen solo cuando el servicio las concede para tu cuenta y esta versión exacta del operador."
+    },
+    "label": {
+      "lifecycle": "{action} para {email}",
+      "invite": "Invitar a {email} como {role}"
+    }
   }
 }

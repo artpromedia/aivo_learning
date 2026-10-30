@@ -1311,5 +1311,117 @@
     "updated": "Mis à jour : {time}",
     "methodology": "Méthodologie",
     "retry": "Réessayer"
+  },
+  "operatorLifecycle": {
+    "actions": {
+      "role_change": "Changer le rôle",
+      "suspend": "Suspendre",
+      "reactivate": "Réactiver",
+      "reset_credential": "Réinitialiser l’identifiant",
+      "revoke_sessions": "Déconnecter partout",
+      "invite_resend": "Renvoyer l’invitation",
+      "invite_revoke": "Révoquer l’invitation"
+    },
+    "dialog": {
+      "cancel": "Annuler",
+      "working": "En cours…",
+      "confirm": "Confirmer",
+      "newRole": "Nouveau rôle",
+      "noRoles": "Le service d’identité ne propose aucun autre rôle que vous pouvez attribuer à cet opérateur.",
+      "reason": "Motif",
+      "versionNote": "S’applique uniquement si cet opérateur n’a pas changé depuis le chargement de la liste.",
+      "reasonRequired": "Un motif est requis.",
+      "roleRequired": "Choisissez un autre rôle."
+    },
+    "outcome": {
+      "verifyAgain": "Vérifier à nouveau",
+      "stepUpCancelled": "Vérification annulée ; rien n’a été modifié.",
+      "stepUpExpired": "Votre vérification a expiré ou a été refusée avant l’application du changement. Rien n’a été modifié. Vérifiez à nouveau pour envoyer la même demande.",
+      "versionConflict": "Cet opérateur a changé après le chargement de la liste ; rien n’a donc été modifié. La liste a été actualisée — vérifiez-la et réessayez.",
+      "keyConflict": "Le service d’identité détient une autre demande sous cette référence ; rien de nouveau n’a été appliqué. Contactez le support avec la référence {key}.",
+      "unavailable": "Le service d’identité ne propose pas encore cette action. Rien n’a été modifié.",
+      "rejected": "Le service d’identité a refusé le changement : {message}",
+      "grantExpired": "L’autorisation pour cette action a expiré. La liste a été actualisée — réessayez."
+    },
+    "denied": {
+      "self": "Vous ne pouvez pas modifier votre propre accès.",
+      "last_admin": "C’est le dernier siège d’administrateur actif ; il ne peut donc pas être modifié.",
+      "privileged_seat": "Les sièges privilégiés ne changent que via la procédure dédiée.",
+      "seat_limit": "Aucun siège n’est disponible pour ce rôle.",
+      "forbidden": "Le service d’identité n’autorise pas ce changement pour votre compte.",
+      "invalid_state": "Cette action ne s’applique pas à l’état actuel de l’opérateur.",
+      "unknown": "Le service d’identité a bloqué cette action sans motif."
+    },
+    "create": {
+      "title": "Inviter un opérateur",
+      "body": "Envoie un lien d’invitation à usage unique. Le compte reste inutilisable tant que l’opérateur ne l’a pas accepté.",
+      "name": "Nom complet",
+      "email": "E-mail professionnel",
+      "role": "Rôle",
+      "submit": "Envoyer l’invitation",
+      "emailInvalid": "Saisissez une adresse e-mail professionnelle valide.",
+      "unavailable": "Le service d’identité ne propose pas d’invitations d’opérateurs à votre compte pour le moment.",
+      "open": "Inviter un opérateur"
+    },
+    "pending": {
+      "title": "Nous n’avons pas pu confirmer l’application de ce changement",
+      "body": "{label}. Vérifiez son statut avant toute autre action. Le renvoi réutilise exactement la même demande ; elle ne peut donc pas être appliquée deux fois.",
+      "notFound": "Le service d’identité n’a aucune trace de cette demande. Vous pouvez renvoyer la même demande sans risque.",
+      "receiptUnavailable": "La consultation du statut n’est pas encore disponible. Renvoyer la même demande est sûr : le service la reconnaît grâce à sa référence.",
+      "stillUnknown": "Le statut est toujours inconnu. Vérifiez à nouveau dans un instant.",
+      "check": "Vérifier le statut",
+      "retrySame": "Renvoyer la même demande",
+      "blocking": "Résolvez le changement non confirmé ci-dessus avant d’en commencer un autre."
+    },
+    "invitation": {
+      "persisted": "Invitation enregistrée — aucun envoi tenté",
+      "email_queued": "E-mail d’invitation en file d’attente — pas encore remis",
+      "email_delivered": "E-mail d’invitation transmis au fournisseur de messagerie",
+      "email_failed": "Échec de l’e-mail d’invitation",
+      "accepted": "Invitation acceptée",
+      "expired": "Invitation expirée",
+      "revoked": "Invitation révoquée",
+      "expires": "Expire le {date}"
+    },
+    "receipt": {
+      "committed": "Enregistré par le service d’identité.",
+      "queued": "Accepté et mis en file par le service d’identité — pas encore appliqué.",
+      "rolledBack": "Non appliqué — le service d’identité a annulé le changement.",
+      "replayed": "Le service avait déjà traité cette demande ; rien n’a été appliqué deux fois.",
+      "delivery": {
+        "queued": "E-mail en file d’attente — en file ne veut pas dire remis.",
+        "provider_accepted": "Le fournisseur de messagerie a accepté l’e-mail ; la remise en boîte de réception n’est pas confirmée.",
+        "delivered": "Le service de distribution a confirmé la transmission de l’e-mail.",
+        "failed": "L’e-mail a échoué ({reason}). La modification du compte a bien été enregistrée.",
+        "retry": "Vous pouvez renvoyer l’invitation depuis la ligne de l’opérateur.",
+        "unknownReason": "aucun motif indiqué"
+      },
+      "sessions": {
+        "revoked": "Sessions actives fermées : {count}.",
+        "queued": "La fermeture des sessions de l’opérateur est en file — il est peut-être encore connecté.",
+        "failed": "Ses sessions n’ont pas pu être fermées — il est peut-être encore connecté."
+      },
+      "reference": "Référence {operationId}",
+      "dismiss": "Masquer"
+    },
+    "row": {
+      "privilegedSeat": "Siège privilégié — seules les autorisations du service d’identité permettent des changements."
+    },
+    "states": {
+      "invited": "Invité",
+      "active": "Actif",
+      "suspended": "Suspendu"
+    },
+    "directory": {
+      "queryUnsupported": "Le service d’identité ne sait pas encore rechercher, filtrer ni paginer les opérateurs ; cette vue serait incomplète.",
+      "showAll": "Afficher la liste complète",
+      "actorMismatch": "L’annuaire a été préparé pour un autre compte ; aucune action n’est proposée. Rechargez la page.",
+      "malformed": "La réponse de l’annuaire des opérateurs n’a pas pu être vérifiée ; rien n’est affiché et aucune action n’est proposée.",
+      "v1Note": "La recherche, les filtres et la pagination s’exécutent sur le service d’identité. Les actions n’apparaissent que si le service les accorde à votre compte pour cette version précise de l’opérateur."
+    },
+    "label": {
+      "lifecycle": "{action} pour {email}",
+      "invite": "Inviter {email} en tant que {role}"
+    }
   }
 }

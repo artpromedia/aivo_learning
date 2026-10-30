@@ -1311,5 +1311,117 @@
     "updated": "Updated: {time}",
     "methodology": "Methodology",
     "retry": "Retry"
+  },
+  "operatorLifecycle": {
+    "actions": {
+      "role_change": "Change role",
+      "suspend": "Suspend",
+      "reactivate": "Reactivate",
+      "reset_credential": "Reset credential",
+      "revoke_sessions": "Sign out everywhere",
+      "invite_resend": "Resend invitation",
+      "invite_revoke": "Revoke invitation"
+    },
+    "dialog": {
+      "cancel": "Cancel",
+      "working": "Working…",
+      "confirm": "Confirm",
+      "newRole": "New role",
+      "noRoles": "The identity service offers no other role you can assign to this operator.",
+      "reason": "Reason",
+      "versionNote": "Applies only if this operator hasn’t changed since the list loaded.",
+      "reasonRequired": "A reason is required.",
+      "roleRequired": "Choose a different role."
+    },
+    "outcome": {
+      "verifyAgain": "Verify again",
+      "stepUpCancelled": "Verification cancelled; nothing was changed.",
+      "stepUpExpired": "Your verification expired or was refused before the change was applied. Nothing was changed. Verify again to send the same request.",
+      "versionConflict": "This operator changed after the list loaded, so nothing was changed. The list has been refreshed — review it and try again.",
+      "keyConflict": "The identity service holds a different request under this reference, so nothing new was applied. Contact support with reference {key}.",
+      "unavailable": "The identity service doesn’t offer this action yet. Nothing was changed.",
+      "rejected": "The identity service rejected the change: {message}",
+      "grantExpired": "Permission for this action expired. The list has been refreshed — try again."
+    },
+    "denied": {
+      "self": "You can’t change your own access.",
+      "last_admin": "This is the last active administrator seat, so it can’t be changed.",
+      "privileged_seat": "Privileged seats change only through the privileged-seat process.",
+      "seat_limit": "No seat is available for this role.",
+      "forbidden": "The identity service doesn’t allow this change for your account.",
+      "invalid_state": "This action doesn’t apply to the operator’s current state.",
+      "unknown": "The identity service withheld this action without a reason."
+    },
+    "create": {
+      "title": "Invite an operator",
+      "body": "Sends a single-use invitation link. The account can’t be used until the operator accepts it.",
+      "name": "Full name",
+      "email": "Work email",
+      "role": "Role",
+      "submit": "Send invitation",
+      "emailInvalid": "Enter a valid work email.",
+      "unavailable": "The identity service isn’t offering operator invitations to your account right now.",
+      "open": "Invite operator"
+    },
+    "pending": {
+      "title": "We couldn’t confirm whether this change was applied",
+      "body": "{label}. Check its status before doing anything else. Sending it again reuses the exact same request, so it can’t be applied twice.",
+      "notFound": "The identity service has no record of this request. It’s safe to send the same request again.",
+      "receiptUnavailable": "Status lookup isn’t available yet. Sending the same request again is safe: the service recognizes it by its reference.",
+      "stillUnknown": "The status is still unknown. Check again shortly.",
+      "check": "Check status",
+      "retrySame": "Send the same request again",
+      "blocking": "Resolve the unconfirmed change above before starting another."
+    },
+    "invitation": {
+      "persisted": "Invitation saved — no email attempt yet",
+      "email_queued": "Invitation email queued — not delivered yet",
+      "email_delivered": "Invitation email handed to the mail provider",
+      "email_failed": "Invitation email failed",
+      "accepted": "Invitation accepted",
+      "expired": "Invitation expired",
+      "revoked": "Invitation revoked",
+      "expires": "Expires {date}"
+    },
+    "receipt": {
+      "committed": "Saved by the identity service.",
+      "queued": "Accepted and queued by the identity service — not applied yet.",
+      "rolledBack": "Not applied — the identity service rolled the change back.",
+      "replayed": "The service had already processed this request; nothing was applied twice.",
+      "delivery": {
+        "queued": "Email queued — queued isn’t delivered.",
+        "provider_accepted": "The mail provider accepted the email; inbox delivery isn’t confirmed.",
+        "delivered": "The delivery service confirmed the email was handed off.",
+        "failed": "The email failed ({reason}). The account change itself was saved.",
+        "retry": "You can resend the invitation from the operator’s row.",
+        "unknownReason": "no reason given"
+      },
+      "sessions": {
+        "revoked": "Active sessions ended: {count}.",
+        "queued": "Ending the operator’s sessions is queued — they may still be signed in.",
+        "failed": "Their sessions couldn’t be ended — they may still be signed in."
+      },
+      "reference": "Reference {operationId}",
+      "dismiss": "Dismiss"
+    },
+    "row": {
+      "privilegedSeat": "Privileged seat — only the identity service’s grants allow changes."
+    },
+    "states": {
+      "invited": "Invited",
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "directory": {
+      "queryUnsupported": "The identity service can’t search, filter or page operators yet, so this view would be incomplete.",
+      "showAll": "Show the full list",
+      "actorMismatch": "The directory was prepared for a different account, so no actions are offered. Reload the page.",
+      "malformed": "The operator directory response couldn’t be verified, so nothing is shown and no actions are offered.",
+      "v1Note": "Search, filters and paging run on the identity service. Actions appear only when the service grants them for your account and this exact version of the operator."
+    },
+    "label": {
+      "lifecycle": "{action} for {email}",
+      "invite": "Invite {email} as {role}"
+    }
   }
 }

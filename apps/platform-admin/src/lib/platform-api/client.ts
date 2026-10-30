@@ -56,10 +56,14 @@ export async function bffMutate<T>(
   path: string,
   body?: unknown,
   stepUpToken?: string,
+  options?: { idempotencyKey?: string },
 ): Promise<Result<T>> {
   try {
     const headers: Record<string, string> = { "content-type": "application/json" };
     if (stepUpToken) headers["x-step-up-token"] = stepUpToken;
+    // A retried uncertain write must carry the SAME key so the backend can
+    // replay its receipt instead of executing twice.
+    if (options?.idempotencyKey) headers["idempotency-key"] = options.idempotencyKey;
     const res = await fetch(`/api/bff/${path}`, {
       method,
       headers,

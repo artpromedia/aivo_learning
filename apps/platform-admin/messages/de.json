@@ -1311,5 +1311,117 @@
     "updated": "Aktualisiert: {time}",
     "methodology": "Methodik",
     "retry": "Erneut versuchen"
+  },
+  "operatorLifecycle": {
+    "actions": {
+      "role_change": "Rolle ändern",
+      "suspend": "Sperren",
+      "reactivate": "Reaktivieren",
+      "reset_credential": "Zugangsdaten zurücksetzen",
+      "revoke_sessions": "Überall abmelden",
+      "invite_resend": "Einladung erneut senden",
+      "invite_revoke": "Einladung widerrufen"
+    },
+    "dialog": {
+      "cancel": "Abbrechen",
+      "working": "Wird ausgeführt…",
+      "confirm": "Bestätigen",
+      "newRole": "Neue Rolle",
+      "noRoles": "Der Identitätsdienst bietet keine andere Rolle an, die Sie diesem Operator zuweisen können.",
+      "reason": "Begründung",
+      "versionNote": "Gilt nur, wenn sich dieser Operator seit dem Laden der Liste nicht geändert hat.",
+      "reasonRequired": "Eine Begründung ist erforderlich.",
+      "roleRequired": "Wählen Sie eine andere Rolle."
+    },
+    "outcome": {
+      "verifyAgain": "Erneut verifizieren",
+      "stepUpCancelled": "Verifizierung abgebrochen; nichts wurde geändert.",
+      "stepUpExpired": "Ihre Verifizierung ist abgelaufen oder wurde abgelehnt, bevor die Änderung angewendet wurde. Nichts wurde geändert. Verifizieren Sie erneut, um dieselbe Anfrage zu senden.",
+      "versionConflict": "Dieser Operator hat sich nach dem Laden der Liste geändert, daher wurde nichts geändert. Die Liste wurde aktualisiert – prüfen Sie sie und versuchen Sie es erneut.",
+      "keyConflict": "Der Identitätsdienst hat unter dieser Referenz eine andere Anfrage gespeichert, daher wurde nichts Neues angewendet. Wenden Sie sich mit der Referenz {key} an den Support.",
+      "unavailable": "Der Identitätsdienst bietet diese Aktion noch nicht an. Nichts wurde geändert.",
+      "rejected": "Der Identitätsdienst hat die Änderung abgelehnt: {message}",
+      "grantExpired": "Die Berechtigung für diese Aktion ist abgelaufen. Die Liste wurde aktualisiert – versuchen Sie es erneut."
+    },
+    "denied": {
+      "self": "Sie können Ihren eigenen Zugriff nicht ändern.",
+      "last_admin": "Dies ist der letzte aktive Administratorplatz und kann daher nicht geändert werden.",
+      "privileged_seat": "Privilegierte Plätze werden nur über das Verfahren für privilegierte Plätze geändert.",
+      "seat_limit": "Für diese Rolle ist kein Platz verfügbar.",
+      "forbidden": "Der Identitätsdienst erlaubt diese Änderung für Ihr Konto nicht.",
+      "invalid_state": "Diese Aktion passt nicht zum aktuellen Zustand des Operators.",
+      "unknown": "Der Identitätsdienst hat diese Aktion ohne Begründung zurückgehalten."
+    },
+    "create": {
+      "title": "Operator einladen",
+      "body": "Sendet einen einmalig nutzbaren Einladungslink. Das Konto ist erst nutzbar, wenn der Operator die Einladung annimmt.",
+      "name": "Vollständiger Name",
+      "email": "Geschäftliche E-Mail",
+      "role": "Rolle",
+      "submit": "Einladung senden",
+      "emailInvalid": "Geben Sie eine gültige geschäftliche E-Mail ein.",
+      "unavailable": "Der Identitätsdienst bietet Ihrem Konto derzeit keine Operator-Einladungen an.",
+      "open": "Operator einladen"
+    },
+    "pending": {
+      "title": "Wir konnten nicht bestätigen, ob diese Änderung angewendet wurde",
+      "body": "{label}. Prüfen Sie zuerst den Status. Erneutes Senden verwendet exakt dieselbe Anfrage, sie kann also nicht doppelt angewendet werden.",
+      "notFound": "Der Identitätsdienst hat diese Anfrage nicht erfasst. Sie können dieselbe Anfrage gefahrlos erneut senden.",
+      "receiptUnavailable": "Die Statusabfrage ist noch nicht verfügbar. Dieselbe Anfrage erneut zu senden ist sicher: Der Dienst erkennt sie an ihrer Referenz.",
+      "stillUnknown": "Der Status ist weiterhin unbekannt. Prüfen Sie es gleich noch einmal.",
+      "check": "Status prüfen",
+      "retrySame": "Dieselbe Anfrage erneut senden",
+      "blocking": "Klären Sie die unbestätigte Änderung oben, bevor Sie eine neue starten."
+    },
+    "invitation": {
+      "persisted": "Einladung gespeichert – noch kein E-Mail-Versuch",
+      "email_queued": "Einladungs-E-Mail in der Warteschlange – noch nicht zugestellt",
+      "email_delivered": "Einladungs-E-Mail an den Mailanbieter übergeben",
+      "email_failed": "Einladungs-E-Mail fehlgeschlagen",
+      "accepted": "Einladung angenommen",
+      "expired": "Einladung abgelaufen",
+      "revoked": "Einladung widerrufen",
+      "expires": "Läuft ab am {date}"
+    },
+    "receipt": {
+      "committed": "Vom Identitätsdienst gespeichert.",
+      "queued": "Vom Identitätsdienst angenommen und eingereiht – noch nicht angewendet.",
+      "rolledBack": "Nicht angewendet – der Identitätsdienst hat die Änderung zurückgesetzt.",
+      "replayed": "Der Dienst hatte diese Anfrage bereits verarbeitet; nichts wurde doppelt angewendet.",
+      "delivery": {
+        "queued": "E-Mail eingereiht – eingereiht heißt nicht zugestellt.",
+        "provider_accepted": "Der Mailanbieter hat die E-Mail angenommen; die Zustellung ins Postfach ist nicht bestätigt.",
+        "delivered": "Der Zustelldienst hat die Übergabe der E-Mail bestätigt.",
+        "failed": "Die E-Mail ist fehlgeschlagen ({reason}). Die Kontoänderung selbst wurde gespeichert.",
+        "retry": "Sie können die Einladung in der Zeile des Operators erneut senden.",
+        "unknownReason": "keine Begründung angegeben"
+      },
+      "sessions": {
+        "revoked": "Beendete aktive Sitzungen: {count}.",
+        "queued": "Das Beenden der Sitzungen ist eingereiht – der Operator ist eventuell noch angemeldet.",
+        "failed": "Die Sitzungen konnten nicht beendet werden – der Operator ist eventuell noch angemeldet."
+      },
+      "reference": "Referenz {operationId}",
+      "dismiss": "Ausblenden"
+    },
+    "row": {
+      "privilegedSeat": "Privilegierter Platz – nur Freigaben des Identitätsdienstes erlauben Änderungen."
+    },
+    "states": {
+      "invited": "Eingeladen",
+      "active": "Aktiv",
+      "suspended": "Gesperrt"
+    },
+    "directory": {
+      "queryUnsupported": "Der Identitätsdienst kann Operatoren noch nicht suchen, filtern oder seitenweise laden, daher wäre diese Ansicht unvollständig.",
+      "showAll": "Vollständige Liste anzeigen",
+      "actorMismatch": "Das Verzeichnis wurde für ein anderes Konto erstellt, daher werden keine Aktionen angeboten. Laden Sie die Seite neu.",
+      "malformed": "Die Antwort des Operator-Verzeichnisses konnte nicht überprüft werden, daher wird nichts angezeigt und keine Aktion angeboten.",
+      "v1Note": "Suche, Filter und Seitenaufteilung laufen im Identitätsdienst. Aktionen erscheinen nur, wenn der Dienst sie Ihrem Konto für genau diese Version des Operators gewährt."
+    },
+    "label": {
+      "lifecycle": "{action} für {email}",
+      "invite": "{email} als {role} einladen"
+    }
   }
 }
