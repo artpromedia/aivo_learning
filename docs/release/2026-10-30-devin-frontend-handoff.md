@@ -87,7 +87,8 @@ do not build UI that pretends it does.
     additive, adult-only `representations` section
     (`representation-explanation.v1`) — recorded history only; absent means
     none, never invented.
-  - Add the four BFF allowlist entries from the d01 doc when enabling.
+  - The four BFF allowlist entries already exist in the frontend — do not
+    duplicate them.
 
 ## D02 — honest tutor discovery, coverage and response states (follows B02/B04/B05)
 

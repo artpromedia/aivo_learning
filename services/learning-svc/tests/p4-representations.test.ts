@@ -307,10 +307,23 @@ test("scope authorization and quarantined content", { skip: SKIP }, async () => 
     404,
   );
 
-  // Quarantined served content never delivers a revision.
+  // Deliver a revision FIRST — review R1 pins that a quarantine landing
+  // AFTER delivery still refuses the apply.
   const offers = await get(`${base}?stepId=s1&planVersion=0`, s.parentToken);
   const contentVersion = offers.json().contentVersion;
-  const { learningCorrectionIncidents, contentServingQuarantines } = await import("@aivo/db");
+  const deliveredId = `req-${crypto.randomUUID()}`;
+  const delivered = await post(base, s.parentToken, {
+    requestId: deliveredId,
+    stepId: "s1",
+    planVersion: 0,
+    contentVersion,
+    kind: "plain_example",
+  });
+  assert.equal(delivered.statusCode, 200, delivered.body);
+  assert.equal(delivered.json().status, "delivered");
+  const deliveredRevision = delivered.json().delivery.revisionId;
+
+  const { learningCorrectionIncidents, contentServingQuarantines, lessonSessions } = await import("@aivo/db");
   const { eq } = await import("drizzle-orm");
   const [incident] = await db
     .insert(learningCorrectionIncidents)
@@ -344,6 +357,21 @@ test("scope authorization and quarantined content", { skip: SKIP }, async () => 
     assert.equal(blocked.statusCode, 200, blocked.body);
     assert.equal(blocked.json().status, "failed");
     assert.equal(blocked.json().failure.code, "content_unavailable");
+
+    // Review R1: the already-DELIVERED revision refuses to apply under the
+    // quarantine — typed, and NOTHING mutates (shell, plan version, receipt).
+    const applyBlocked = await post(`${base}/${deliveredId}/apply`, s.parentToken, {
+      revisionId: deliveredRevision,
+      planVersion: 1,
+    });
+    assert.equal(applyBlocked.statusCode, 409, applyBlocked.body);
+    assert.equal(applyBlocked.json().code, "content_unavailable");
+    const [rowAfter] = await db.select().from(lessonSessions).where(eq(lessonSessions.id, s.sessionId));
+    const shellAfter = (rowAfter.sessionData as any).lessonShell;
+    assert.doesNotMatch(shellAfter.lesson.steps[0].prompt, /^GEN\(/, "the shell never mutated");
+    assert.equal(shellAfter.state.adaptive?.planVersion ?? 0, 0, "the plan version never moved");
+    const receiptAfter = await get(`${base}/${deliveredId}`, s.parentToken);
+    assert.equal(receiptAfter.json().status, "delivered", "the receipt stays delivered, not applied");
   } finally {
     // Lift the quarantine so later runs against the shared database are
     // never blocked by this test's digest.
@@ -352,4 +380,81 @@ test("scope authorization and quarantined content", { skip: SKIP }, async () => 
       .set({ status: "lifted", liftedBy: "p4-test", liftedAt: new Date() })
       .where(eq(contentServingQuarantines.incidentId, incident.id));
   }
+  // Once the quarantine lifts, the untouched delivered revision applies —
+  // the refusal mutated nothing it would need back.
+  const applyAfterLift = await post(`${base}/${deliveredId}/apply`, s.parentToken, {
+    revisionId: deliveredRevision,
+    planVersion: 1,
+  });
+  assert.equal(applyAfterLift.statusCode, 200, applyAfterLift.body);
+});
+
+test("R2: aged pending recovery is exact-body only, lease-claimed and never overwrites a winner", { skip: SKIP }, async () => {
+  const s = await seed();
+  const base = `/api/learning/lesson-shell/${s.sessionId}/representations`;
+  const { lessonRepresentationRequests } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  const { createHash } = await import("node:crypto");
+
+  const offers = await get(`${base}?stepId=s1&planVersion=0`, s.parentToken);
+  const contentVersion = offers.json().contentVersion;
+  const requestId = `req-${crypto.randomUUID()}`;
+  const body = { requestId, stepId: "s1", planVersion: 0, contentVersion, kind: "plain_example" };
+  const digestOf = (b: typeof body) =>
+    createHash("sha256")
+      .update(JSON.stringify([b.requestId, b.stepId, b.planVersion, b.contentVersion, b.kind]))
+      .digest("hex");
+
+  // A durable CRASHED pending row: claimed 60s ago, never finished.
+  const aged = new Date(Date.now() - 60_000);
+  await db.insert(lessonRepresentationRequests).values({
+    tenantId: s.tenantId,
+    learnerId: s.learnerId,
+    lessonSessionId: s.sessionId,
+    requestId,
+    stepId: "s1",
+    kind: "plain_example",
+    basePlanVersion: 0,
+    contentVersion,
+    bodySha256: digestOf(body),
+    requestedBy: "adult",
+    status: "pending",
+    createdAt: aged,
+    updatedAt: aged,
+  } as any);
+
+  // A DIFFERENT body under the crashed key is the typed conflict — the row
+  // keeps its original identity and nothing generates.
+  const callsBefore = generateCalls;
+  const hijack = await post(base, s.parentToken, { ...body, kind: "nature_example" });
+  assert.equal(hijack.statusCode, 409, hijack.body);
+  assert.equal(hijack.json().code, "idempotency_conflict");
+  assert.equal(generateCalls, callsBefore, "a conflicting body never generates");
+  const [untouched] = await db
+    .select()
+    .from(lessonRepresentationRequests)
+    .where(and(eq(lessonRepresentationRequests.lessonSessionId, s.sessionId), eq(lessonRepresentationRequests.requestId, requestId)));
+  assert.equal(untouched.kind, "plain_example");
+  assert.equal(untouched.status, "pending", "the crashed row is untouched by the conflicting body");
+
+  // The EXACT body reclaims the crashed work: one generation, the original
+  // identity, a delivered receipt.
+  const reclaimed = await post(base, s.parentToken, body);
+  assert.equal(reclaimed.statusCode, 200, reclaimed.body);
+  assert.equal(reclaimed.json().status, "delivered");
+  assert.equal(reclaimed.json().kind, "plain_example");
+  assert.match(reclaimed.json().delivery.replacementStep.prompt, /^GEN\(plain_example\)/);
+  assert.equal(generateCalls, callsBefore + 1, "exactly one generation for the reclaim");
+
+  // A stale retry of the SAME body against the now-delivered row replays the
+  // receipt — even when the row looks aged again, the status guard holds and
+  // nothing regenerates or overwrites the winner.
+  await db
+    .update(lessonRepresentationRequests)
+    .set({ updatedAt: new Date(Date.now() - 120_000) })
+    .where(and(eq(lessonRepresentationRequests.lessonSessionId, s.sessionId), eq(lessonRepresentationRequests.requestId, requestId)));
+  const replay = await post(base, s.parentToken, body);
+  assert.equal(replay.statusCode, 200, replay.body);
+  assert.deepEqual(replay.json(), reclaimed.json(), "the winner's receipt replays verbatim");
+  assert.equal(generateCalls, callsBefore + 1, "no second generation");
 });

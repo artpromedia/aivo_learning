@@ -33,7 +33,7 @@
  */
 import { createHash, randomUUID } from "node:crypto";
 import type { FastifyInstance } from "fastify";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, lt } from "drizzle-orm";
 import { lessonRepresentationRequests, lessonSessions } from "@aivo/db";
 import {
   adaptiveLedgerOf,
@@ -466,8 +466,21 @@ export function registerLessonRepresentationRoutes(
           ),
         )
         .limit(1);
-      if (existing && !(existing.status === "pending" && Date.now() - new Date(existing.createdAt).getTime() > PENDING_RETRY_AFTER_MS)) {
-        return replayOrConflict(existing);
+      // Review R2: canonical identity is compared for EVERY existing row,
+      // whatever its age or status — only an EXACT-body retry may recover
+      // crashed pending work. A different body under a known key is always
+      // the typed conflict, never a regeneration under the old identity.
+      if (existing) {
+        if (existing.bodySha256 !== digest) {
+          return reply.code(409).send({
+            error: "this requestId was already used with a different body",
+            code: "idempotency_conflict",
+          });
+        }
+        const agedPending =
+          existing.status === "pending" &&
+          Date.now() - new Date(existing.createdAt).getTime() > PENDING_RETRY_AFTER_MS;
+        if (!agedPending) return reply.send(receiptOf(existing));
       }
 
       const resolved = resolveStep(reply, scope.shell, stepId, planVersion);
@@ -503,8 +516,37 @@ export function registerLessonRepresentationRoutes(
         });
       }
 
-      // Claim the key (or adopt the crashed pending row).
-      let row: any = existing ?? null;
+      // Claim the key — or reclaim the crashed pending row under a CAS
+      // lease (review R2): the UPDATE only matches while the row is still
+      // pending AND still aged, so of two concurrent reclaimers exactly one
+      // wins; the loser reads the row back and returns its receipt.
+      let row: any = null;
+      if (existing) {
+        const [claimed] = await db
+          .update(lessonRepresentationRequests)
+          .set({ updatedAt: new Date() })
+          .where(
+            and(
+              eq(lessonRepresentationRequests.id, existing.id),
+              eq(lessonRepresentationRequests.status, "pending"),
+              lt(
+                lessonRepresentationRequests.updatedAt,
+                new Date(Date.now() - PENDING_RETRY_AFTER_MS),
+              ),
+            ),
+          )
+          .returning();
+        if (!claimed) {
+          const [current] = await db
+            .select()
+            .from(lessonRepresentationRequests)
+            .where(eq(lessonRepresentationRequests.id, existing.id))
+            .limit(1);
+          if (current) return replayOrConflict(current);
+          return reply.code(409).send({ error: "concurrent duplicate request", code: "idempotency_conflict" });
+        }
+        row = claimed;
+      }
       if (!row) {
         const inserted = await db
           .insert(lessonRepresentationRequests)
@@ -542,13 +584,28 @@ export function registerLessonRepresentationRoutes(
         row = inserted[0];
       }
 
+      // Terminal transitions only land on a row that is STILL pending
+      // (review R2): a stale worker racing a reclaimer can never overwrite
+      // the winner's revision or receipt — it reads the winner's receipt
+      // back instead.
       const finish = async (patch: Record<string, unknown>) => {
         const [updated] = await db
           .update(lessonRepresentationRequests)
           .set({ ...patch, updatedAt: new Date() })
-          .where(eq(lessonRepresentationRequests.id, row.id))
+          .where(
+            and(
+              eq(lessonRepresentationRequests.id, row.id),
+              eq(lessonRepresentationRequests.status, "pending"),
+            ),
+          )
           .returning();
-        return updated;
+        if (updated) return updated;
+        const [current] = await db
+          .select()
+          .from(lessonRepresentationRequests)
+          .where(eq(lessonRepresentationRequests.id, row.id))
+          .limit(1);
+        return current ?? row;
       };
       const failWith = async (
         status: "failed" | "refused",
@@ -673,7 +730,7 @@ export function registerLessonRepresentationRoutes(
         operationId: "applyRepresentation",
         summary: "Atomically apply a delivered representation revision (representation.v1)",
         body: LOOSE,
-        response: { 200: LOOSE, 401: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE },
+        response: { 200: LOOSE, 401: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 503: LOOSE },
       },
     },
     async (request, reply) => {
@@ -717,6 +774,27 @@ export function registerLessonRepresentationRoutes(
           return {
             status: 409,
             body: { error: "the plan moved since this revision was generated", code: "plan_version_conflict", currentPlanVersion: ledger.planVersion },
+          } as const;
+        }
+        // Review R1: serving eligibility is re-validated at the APPLY
+        // boundary, inside the canonical apply transaction — a quarantine
+        // that landed after delivery refuses the splice (nothing mutates:
+        // shell, plan version and receipt all stay as they were), and an
+        // unreadable register fails closed instead of waving the revision
+        // through on a generation-time read.
+        let quarantine: unknown;
+        try {
+          quarantine = (await activeQuarantinesFor(tx, { contentVersion: row.contentVersion }))[0] ?? null;
+        } catch {
+          return {
+            status: 503,
+            body: { error: "the serving authority is temporarily unreadable", code: "quarantine_authority_unavailable", retryable: true },
+          } as const;
+        }
+        if (quarantine) {
+          return {
+            status: 409,
+            body: { error: "the source content was quarantined after this revision was delivered", code: "content_unavailable" },
           } as const;
         }
         const steps = (shell.lesson?.steps ?? []) as Step[];
