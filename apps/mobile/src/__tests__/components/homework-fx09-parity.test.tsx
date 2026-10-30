@@ -5,7 +5,7 @@
  * together". Same catalog and testIDs as web.
  */
 import * as React from "react";
-import { render, screen } from "@testing-library/react-native";
+import { fireEvent, render, screen } from "@testing-library/react-native";
 import { HOMEWORK_HINT_LADDER } from "@aivo/lesson-shell";
 import { HintLadderCardNative, HomeworkChatSheet } from "@mobile/components/homeworkJourney";
 import { FeedbackBanner } from "@mobile/components/lessonShell";
@@ -62,6 +62,71 @@ describe("FX09 native parity", () => {
     expect(screen.getByTestId("homework-chat-answer-withheld")).toBeTruthy();
     expect(screen.getByText("Let's work it out together")).toBeTruthy();
     expect(screen.getByTestId("homework-chat-rung").props.children).toBe("A hint to think with");
+  });
+
+  it("shows recovery actions, retries the preserved question, and keeps working", () => {
+    const onSend = jest.fn();
+    const onClose = jest.fn();
+    render(
+      <HomeworkChatSheet
+        tutorName="Nova"
+        questionNumber={1}
+        helpStep={2}
+        messages={[]}
+        thinking={false}
+        chatError
+        composer="Help me with this"
+        onComposerChange={noop}
+        onSend={onSend}
+        onClose={onClose}
+        hitTarget={44}
+      />,
+    );
+
+    expect(screen.getByTestId("homework-chat-recovery")).toBeTruthy();
+    expect(screen.getByText("Help can't answer right now. Your question is back in the box, and your work on this page is still here.").props.accessibilityLiveRegion).toBe("polite");
+    expect(screen.getByTestId("homework-chat-retry").props.accessibilityRole).toBe("button");
+    expect(screen.getByTestId("homework-chat-keep-working").props.accessibilityRole).toBe("button");
+    fireEvent.press(screen.getByTestId("homework-chat-retry"));
+    fireEvent.press(screen.getByTestId("homework-chat-keep-working"));
+    expect(onSend).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("disables retry when the composer is blank or the chat is thinking", () => {
+    const { rerender } = render(
+      <HomeworkChatSheet
+        tutorName="Nova"
+        questionNumber={1}
+        helpStep={0}
+        messages={[]}
+        thinking={false}
+        chatError
+        composer="  "
+        onComposerChange={noop}
+        onSend={noop}
+        onClose={noop}
+        hitTarget={44}
+      />,
+    );
+    expect(screen.getByTestId("homework-chat-retry").props.accessibilityState.disabled).toBe(true);
+
+    rerender(
+      <HomeworkChatSheet
+        tutorName="Nova"
+        questionNumber={1}
+        helpStep={0}
+        messages={[]}
+        thinking
+        chatError
+        composer="question"
+        onComposerChange={noop}
+        onSend={noop}
+        onClose={noop}
+        hitTarget={44}
+      />,
+    );
+    expect(screen.getByTestId("homework-chat-retry").props.accessibilityState.disabled).toBe(true);
   });
 
   it("a guided pass reads as worked together", () => {

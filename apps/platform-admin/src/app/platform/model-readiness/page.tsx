@@ -1,6 +1,7 @@
 import { requireConsole } from "@/lib/auth/console";
 import { Badge, Card, PageHeader } from "@/components/primitives";
 import { readModelReadinessSource, type ModelReadinessRow } from "@/lib/platform-api/server";
+import { CapacityPosture } from "./CapacityPosture";
 
 /**
  * /platform/model-readiness — the per-tutor-model readiness matrix
@@ -42,7 +43,10 @@ export default async function ModelReadinessPage() {
           </div>
         </Card>
       ) : (
-        <ModelMatrix rows={source.data ?? []} sourceAsOf={source.sourceAsOf} />
+        <>
+          <ModelMatrix rows={source.data ?? []} sourceAsOf={source.sourceAsOf} />
+          <CapacityPosture rows={source.data ?? []} />
+        </>
       )}
     </>
   );

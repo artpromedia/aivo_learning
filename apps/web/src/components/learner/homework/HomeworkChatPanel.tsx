@@ -170,9 +170,33 @@ export function HomeworkChatPanel({
           </div>
         )}
         {chatError && (
-          <p aria-live="polite" className="text-[12.5px] font-bold text-error">
-            {ts("chatError")}
-          </p>
+          <div
+            data-testid="homework-chat-recovery"
+            role="status"
+            aria-live="polite"
+            className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3"
+          >
+            <p className="text-[12.5px] font-bold text-amber-900">{ts("helpUnavailable")}</p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                data-testid="homework-chat-retry"
+                onClick={onSend}
+                disabled={thinking || !composer.trim()}
+                className={cn("min-h-11 rounded-full border border-amber-300 bg-white px-4 text-[12.5px] font-extrabold text-amber-950 disabled:opacity-60", FOCUS_RING)}
+              >
+                {ts("retryHelp")}
+              </button>
+              <button
+                type="button"
+                data-testid="homework-chat-keep-working"
+                onClick={onClose}
+                className={cn("min-h-11 rounded-full border border-subtle bg-white px-4 text-[12.5px] font-extrabold text-ink", FOCUS_RING)}
+              >
+                {ts("keepWorking")}
+              </button>
+            </div>
+          </div>
         )}
         <div ref={endRef} />
       </div>
