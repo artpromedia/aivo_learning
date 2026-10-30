@@ -2535,6 +2535,13 @@
       "when": 1792526401459,
       "tag": "0361_tutor_surface_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 362,
+      "version": "7",
+      "when": 1792526401460,
+      "tag": "0362_receipt_confirmation_columns",
+      "breakpoints": true
     }
   ]
 }

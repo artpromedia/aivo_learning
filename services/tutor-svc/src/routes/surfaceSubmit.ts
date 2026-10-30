@@ -343,6 +343,8 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
               verdict,
               score: typeof result.score === "number" ? result.score : null,
               responseDigest,
+              // D02 decisions: the durable pin a confirmation re-scores against.
+              servedSurfaceId: typeof servedRow?.id === "string" ? servedRow.id : null,
             })
             .returning();
           receiptId = receipt?.id ?? null;
