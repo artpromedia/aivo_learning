@@ -1,8 +1,10 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { readContentSource } from "@/lib/platform-api/server";
+import { readContentLifecycleSource } from "@/lib/platform-api/content-lifecycle-server";
 import { ContentClient } from "./ContentClient";
+import { ContentActionLoop } from "./ContentActionLoop";
+import { ContentQualificationNotice } from "./ContentQualificationNotice";
 
 /**
  * /platform/content — read-only global content console. Follows the tenants
@@ -11,15 +13,13 @@ import { ContentClient } from "./ContentClient";
 export default async function ContentPage() {
   const session = await requireConsole("content");
   const canManage = mayManage(session, "content");
-  // The stat strip reads the summary server-side; the list itself is fetched
-  // by the grid through the cursor endpoint one page at a time (D20).
-  const src = await readContentSource();
+  const src = await readContentLifecycleSource();
   const rows = src.data ?? [];
   const v = (n: number) => (src.data == null ? null : String(n));
 
-  const published = rows.filter((r) => r.status === "published").length;
-  const inReview = rows.filter((r) => r.status === "in_review").length;
-  const draft = rows.filter((r) => r.status === "draft").length;
+  const published = rows.filter((r) => r.lifecycle === "Published").length;
+  const unknown = rows.filter((r) => r.lifecycle === "Unknown").length;
+  const draft = rows.filter((r) => r.lifecycle === "Draft").length;
 
   return (
     <>
@@ -28,19 +28,21 @@ export default async function ContentPage() {
           CTA because the dialog needs client state. */}
       <PageHeader
         title="Global content"
-        subtitle="Platform-wide content library, review, and publishing."
+        subtitle="CMS lifecycle records — publication is not runtime discovery or curriculum qualification."
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         provenance={src}
         items={[
-          { label: "Items", value: v(rows.length), foot: "across the platform" },
-          { label: "Published", value: v(published), tone: "ok" },
-          { label: "In review", value: v(inReview), tone: "warn" },
+          { label: "CMS packs", value: v(rows.length), foot: "not runtime inventory" },
+          { label: "Published (CMS only)", value: v(published) },
+          { label: "Unknown lifecycle", value: v(unknown), tone: "warn" },
           { label: "Draft", value: v(draft), tone: "neutral" },
         ]}
       />
-      <ContentClient canManage={canManage} />
+      <ContentQualificationNotice />
+      <ContentActionLoop />
+      <ContentClient canManage={canManage} source={src} />
     </>
   );
 }

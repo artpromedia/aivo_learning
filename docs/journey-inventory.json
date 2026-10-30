@@ -29,9 +29,9 @@
         "controls": 719
       },
       "platform-admin": {
-        "routes": 77,
+        "routes": 78,
         "apis": 15,
-        "controls": 549
+        "controls": 547
       },
       "help-center": {
         "routes": 15,
@@ -45,10 +45,10 @@
       }
     },
     "repo": {
-      "routes": 456,
+      "routes": 457,
       "apis": 302,
       "screens": 106,
-      "controls": 1659
+      "controls": 1657
     }
   },
   "routes": [
@@ -8174,14 +8174,6 @@
             "store": "services/admin-svc"
           },
           {
-            "name": "readComplianceSource",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/admin-svc/compliance/controls",
-            "store": "services/admin-svc"
-          },
-          {
             "name": "readEvidenceSource",
             "kind": "read",
             "wire": "server-read",
@@ -8288,14 +8280,6 @@
             "wire": "bff-service",
             "method": "POST",
             "path": "admin/api/admin-svc/notifications/*/unread",
-            "store": "services/admin-svc"
-          },
-          {
-            "name": "readContentSource",
-            "kind": "read",
-            "wire": "server-read",
-            "method": "GET",
-            "path": "/api/admin/content-cms/packs",
             "store": "services/admin-svc"
           },
           {
@@ -11159,6 +11143,12 @@
             "store": "services/billing-svc"
           }
         ]
+      },
+      {
+        "route": "/platform/privacy/jobs",
+        "file": "apps/platform-admin/src/app/platform/privacy/jobs/page.tsx",
+        "persona": "operator",
+        "controls": []
       },
       {
         "route": "/platform/privacy/requests",

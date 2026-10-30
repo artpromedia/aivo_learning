@@ -14,7 +14,7 @@ export default async function PlatformPrivacyRequestDetailPage({
     <>
       <PageHeader
         title="Privacy request"
-        subtitle="Owner receipts, holds and export cleanup — 'hard deleted' only when the canonical service confirms all of it."
+        subtitle="Owner receipts, holds and export cleanup — scoped completion does not confirm full request fulfillment."
       />
       <RequestDetailClient requestId={id} />
     </>

@@ -1,6 +1,7 @@
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { PrivacyRequestsClient } from "./PrivacyRequestsClient";
+import Link from "next/link";
 
 /** /platform/privacy/requests — DSAR/erasure queue (D06/R14). */
 export default async function PlatformPrivacyRequestsPage() {
@@ -9,7 +10,8 @@ export default async function PlatformPrivacyRequestsPage() {
     <>
       <PageHeader
         title="Privacy requests"
-        subtitle="DSAR and erasure requests — deletion is claimed only when every owner, export storage included, confirms."
+        subtitle="DSAR and erasure requests — scoped completion is not full request fulfillment."
+        actions={<Link href="/platform/privacy/jobs" className="font-bold text-aivo-primary underline">Privacy execution inspector →</Link>}
       />
       <PrivacyRequestsClient />
     </>

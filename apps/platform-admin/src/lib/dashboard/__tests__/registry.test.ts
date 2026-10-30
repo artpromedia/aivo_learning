@@ -72,7 +72,7 @@ function fullBag(): SourceBag {
     pilots: ok([{ tenantId: "p1", districtName: "Northgate", plan: null, tier: null, seatLimit: 250, seatsUsed: 100, seatsRemaining: 150, parentsOnboarded: 10, therapistsOnboarded: 1, learnersCreated: 100, couponCode: null, redemptions: 1, expiresAt: "2026-08-10T00:00:00Z", status: "active" as const }], "billing-svc · pilots"),
     audit: ok([{ id: "a1", occurredAt: "2026-08-06T08:00:00Z", actor: "ops@aivo", action: "tenant.suspend", target: "t_044", outcome: "success" as const }], "admin-svc · audit log"),
     support: ok([{ id: "SUP-1", subject: "Roster stuck", tenant: "t1", tenantId: "t1", priority: "urgent" as const, status: "open" as const, assigneeId: null, updatedAt: "2026-08-06T08:10:00Z" }], "admin-svc · support tickets"),
-    content: ok([{ id: "c1", title: "Fractions", kind: "pack" as const, status: "in_review" as const, owner: "content@aivo", updatedAt: "2026-08-01" }], "admin-svc · content packs"),
+    content: ok([{ id: "c1", title: "Fractions", kind: "pack" as const, status: "draft" as const, owner: "content@aivo", updatedAt: "2026-08-01" }], "admin-svc · content packs"),
     aiCosts: ok([{ tenant: "Riverside", type: "district", requests24h: 41200, costUsd24h: 182.5, warned: true, exceeded: false }], "admin-svc · ai costs"),
     couponAnalytics: ok({
       totals: { codes: 14, activeCodes: 11, succeeded: 428, failed: 37 },

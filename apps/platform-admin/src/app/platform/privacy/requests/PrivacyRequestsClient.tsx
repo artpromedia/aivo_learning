@@ -7,9 +7,8 @@ import { bffGet } from "@/lib/platform-api/client";
 
 /**
  * D06/R14 — the DSAR/erasure request queue. Statuses are the service's own
- * vocabulary (glyph + word, never color alone); "fulfilled" is the ONLY
- * state that may read as complete, and the detail screen decides whether
- * hard deletion can honestly be claimed. A failed read is an outage view.
+ * vocabulary (glyph + word, never color alone). Fulfilled is scoped unless
+ * explicit full-request evidence says otherwise. A failed read is an outage view.
  */
 
 export interface DsarRow {
@@ -29,7 +28,7 @@ const STATUS_META: Record<string, { glyph: string; label: string; tone: "ok" | "
   assigned: { glyph: "◐", label: "Assigned", tone: "neutral" },
   approved: { glyph: "●", label: "Approved", tone: "neutral" },
   fulfilling: { glyph: "◐", label: "Fulfilling", tone: "neutral" },
-  fulfilled: { glyph: "✓", label: "Fulfilled", tone: "ok" },
+  fulfilled: { glyph: "✓", label: "Fulfilled (scoped)", tone: "neutral" },
   rejected: { glyph: "⊘", label: "Rejected", tone: "danger" },
 };
 

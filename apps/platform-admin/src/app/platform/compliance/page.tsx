@@ -2,9 +2,12 @@ import Link from "next/link";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
-import { readComplianceSource, readEvidenceSource } from "@/lib/platform-api/server";
+import { readEvidenceSource } from "@/lib/platform-api/server";
+import { readComplianceEvidenceSource } from "@/lib/platform-api/compliance-evidence-server";
+import { classifyComplianceControl, summarizeComplianceEvidence } from "@/lib/platform-api/compliance-evidence";
 import { ComplianceClient } from "./ComplianceClient";
 import { EvidencePanel } from "./EvidencePanel";
+import { ReleaseEvidence } from "./ReleaseEvidence";
 
 export default async function CompliancePage() {
   const session = await requireConsole("compliance");
@@ -17,18 +20,14 @@ export default async function CompliancePage() {
   // export-job path still has no platform.compliance generator — that route
   // stays absent.)
   const showEvidence = canManage;
-  // Server-side read feeds the stat strip only; the list itself is fetched by
-  // the grid through the cursor endpoint one page at a time.
   const [src, evidence] = await Promise.all([
-    readComplianceSource(),
+    readComplianceEvidenceSource(),
     showEvidence ? readEvidenceSource() : Promise.resolve(null),
   ]);
   const rows = src.data ?? [];
   const v = (n: number) => (src.data == null ? null : String(n));
 
-  const met = rows.filter((r) => r.status === "met").length;
-  const inProgress = rows.filter((r) => r.status === "in_progress").length;
-  const gaps = rows.filter((r) => r.status === "gap").length;
+  const counts = summarizeComplianceEvidence(rows.map((r) => classifyComplianceControl(r, Date.parse(src.readAt))));
 
   return (
     <>
@@ -51,13 +50,14 @@ export default async function CompliancePage() {
       <StatStrip
         provenance={src}
         items={[
-          { label: "Controls", value: v(rows.length) },
-          { label: "Met", value: v(met), tone: "ok" },
-          { label: "In progress", value: v(inProgress), tone: "warn" },
-          { label: "Gaps", value: v(gaps), tone: "danger" },
+          { label: "Verified", value: v(counts.verified) },
+          { label: "Observed", value: v(counts.observed) },
+          { label: "Configured only", value: v(counts.configured) },
+          { label: "Stale or unknown", value: v(counts.stale + counts.unknown), tone: "warn" },
         ]}
       />
-      <ComplianceClient canManage={canManage} />
+      <ComplianceClient source={src} />
+      <ReleaseEvidence />
       {showEvidence && evidence ? (
         <EvidencePanel
           bundles={evidence.data ?? []}
