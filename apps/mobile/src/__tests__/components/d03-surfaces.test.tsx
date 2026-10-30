@@ -1,4 +1,4 @@
-import { render, fireEvent } from "@testing-library/react-native";
+import { render, fireEvent, act } from "@testing-library/react-native";
 import * as React from "react";
 import { DomainTaskPanel } from "../../components/lessonShellDomain";
 import type { Step } from "@aivo/lesson-shell";
@@ -115,11 +115,13 @@ describe("D03 mobile domain surfaces", () => {
     expect(onRespond).toHaveBeenCalledWith({ order: ["a", "b"] });
   });
 
-  it("HarmonyFeelings multi + share", () => {
+  it("HarmonyFeelings multi + share", async () => {
     const { getByTestId, getByText, onRespond } = panel("HAR-ID@v1", { items: [{ id: "f1", label: "happy" }], multiAnswer: true, shareSkippable: true });
     fireEvent.press(getByText("happy"));
     fireEvent.press(getByTestId("harmony-share"));
     expect(onRespond).toHaveBeenCalledWith({ shareRequested: true, selected: ["f1"] });
+    // The shared submit guard holds the second press until the first settles.
+    await act(async () => {});
     fireEvent.press(getByText("domain.check"));
     expect(onRespond).toHaveBeenLastCalledWith({ selected: ["f1"] });
   });

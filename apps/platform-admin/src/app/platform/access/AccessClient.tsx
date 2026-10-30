@@ -555,7 +555,7 @@ export function AccessClient({
         <div>
           {assignableRoles.state === "unavailable" ? (
             <>
-              <Button disabled onClick={() => undefined} aria-describedby={unavailableReasonId}>Create operator account</Button>
+              <span aria-describedby={unavailableReasonId}><Badge tone="warn">Operator creation unavailable</Badge></span>
               <p id={unavailableReasonId} className="mt-2 text-[12px] text-slate-500">
                 Onboarding is paused: the identity service does not yet publish which roles you can assign.
               </p>

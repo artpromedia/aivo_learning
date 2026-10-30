@@ -31,7 +31,7 @@
       "platform-admin": {
         "routes": 78,
         "apis": 15,
-        "controls": 547
+        "controls": 599
       },
       "help-center": {
         "routes": 15,
@@ -48,7 +48,7 @@
       "routes": 457,
       "apis": 302,
       "screens": 106,
-      "controls": 1657
+      "controls": 1709
     }
   },
   "routes": [
@@ -7474,6 +7474,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -7697,6 +7705,14 @@
         "persona": "operator",
         "controls": [
           {
+            "name": "deactivateOperator",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "identity/api/admin/staff/*/deactivate",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "dismissPlatformNotification",
             "kind": "mutation",
             "wire": "bff-service",
@@ -7783,6 +7799,30 @@
             "method": "POST",
             "path": "admin/api/admin-svc/notifications/*/unread",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "reactivateOperator",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "identity/api/admin/staff/*/reactivate",
+            "store": "services/identity-svc"
+          },
+          {
+            "name": "readAccessDirectorySource",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
+            "name": "resetOperatorPassword",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "identity/api/admin/staff/*/reset-password",
+            "store": "services/identity-svc"
           }
         ]
       },
@@ -7798,6 +7838,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -7895,6 +7943,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -7980,6 +8036,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -8110,6 +8174,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -8209,6 +8281,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -8330,6 +8410,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -8446,6 +8534,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getCouponRedemptions",
@@ -8573,6 +8669,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -8694,6 +8798,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -8795,6 +8907,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -8888,6 +9008,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getFocusOpsSummary",
@@ -8993,6 +9121,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -9088,6 +9224,14 @@
             "store": "services/identity-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -9173,6 +9317,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -9266,6 +9418,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -9345,6 +9505,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -9422,6 +9590,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getAuditEvents",
@@ -9511,6 +9687,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -9588,6 +9772,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -9669,6 +9861,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -9746,6 +9946,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -9827,6 +10035,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -9904,6 +10120,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -9985,6 +10209,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -10062,6 +10294,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -10143,6 +10383,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -10222,6 +10470,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -10299,6 +10555,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -10384,6 +10648,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -10479,6 +10751,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -10592,6 +10872,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -10699,6 +10987,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -10794,6 +11090,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -10881,6 +11185,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -10966,6 +11278,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -11069,6 +11389,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -11191,6 +11519,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -11292,6 +11628,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -11403,6 +11747,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getActiveSessions",
@@ -11548,6 +11900,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -11691,6 +12051,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -11802,6 +12170,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -11897,6 +12273,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -11982,6 +12366,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",
@@ -12115,6 +12507,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -12194,6 +12594,14 @@
             "store": "services/admin-svc"
           },
           {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
+          },
+          {
             "name": "getGeneratedLessonsFlag",
             "kind": "read",
             "wire": "server-read",
@@ -12271,6 +12679,14 @@
             "method": "DELETE",
             "path": "admin/api/admin-svc/notifications/*",
             "store": "services/admin-svc"
+          },
+          {
+            "name": "getAccessDirectory",
+            "kind": "read",
+            "wire": "server-read",
+            "method": "GET",
+            "path": "/api/admin/staff",
+            "store": "services/identity-svc"
           },
           {
             "name": "getGeneratedLessonsFlag",

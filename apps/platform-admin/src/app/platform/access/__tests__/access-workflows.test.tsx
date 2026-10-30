@@ -177,7 +177,8 @@ async function changeValue(element: HTMLInputElement | HTMLTextAreaElement | HTM
 describe("platform access operator workflows", () => {
   it("fails closed when assignable roles are unavailable", async () => {
     await mount();
-    expect(button("Create operator account").disabled).toBe(true);
+    expect([...document.querySelectorAll("button")].some((b) => b.textContent === "Create operator account")).toBe(false);
+    expect(document.body.textContent).toContain("Operator creation unavailable");
     expect(document.body.textContent).toContain("the identity service does not yet publish which roles you can assign");
     expect(document.querySelectorAll("option")).toHaveLength(0);
   });
@@ -245,7 +246,7 @@ describe("platform access operator workflows", () => {
   it("omits self-actions and hides all mutation controls after directory denial", async () => {
     await mount({ rows: [{ ...activeRow, id: "operator-self", name: "Admin User" }], selfId: "operator-self" });
     expect(document.body.textContent).toContain("You can't change your own access here.");
-    expect(document.querySelectorAll("button").length).toBeGreaterThan(0);
+    expect(document.body.textContent).toContain("Operator creation unavailable");
     expect(Array.from(document.querySelectorAll("button")).some((item) => item.textContent === "Suspend")).toBe(false);
 
     act(() => root?.unmount());
@@ -255,6 +256,7 @@ describe("platform access operator workflows", () => {
     await mount({ gridError: "HTTP_403" });
     expect(document.body.textContent).toContain("The identity service refused directory access for your account.");
     expect(document.body.textContent).not.toContain("Create operator account");
+    expect(document.body.textContent).not.toContain("Operator creation unavailable");
     expect(document.body.textContent).not.toContain("Suspend");
   });
 
