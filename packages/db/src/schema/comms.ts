@@ -30,6 +30,45 @@ export const notificationPushDispatches = pgTable("notification_push_dispatches"
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [index("notification_push_dispatch_due_idx").on(t.status, t.nextAttemptAt), index("notification_push_dispatch_user_idx").on(t.userId, t.attemptedAt)]);
 
+/**
+ * B04 (frontend audit F06): scoped "tell me when it's ready" subscriptions.
+ * One ACTIVE row per (recipient, learner, tutor, objective, grade, locale);
+ * the learning-svc producer's lesson.readiness_available events are matched
+ * against these and each recipient is notified once per idempotency key.
+ * NEVER backed by the generic push.sessionReminders preference.
+ */
+export const lessonReadinessSubscriptions = pgTable(
+  "lesson_readiness_subscriptions",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id").notNull(),
+    recipientUserId: uuid("recipient_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    learnerId: uuid("learner_id")
+      .notNull()
+      .references(() => learners.id, { onDelete: "cascade" }),
+    tutorSlug: text("tutor_slug").notNull(),
+    domain: text("domain"),
+    objectiveId: text("objective_id"),
+    grade: text("grade"),
+    locale: text("locale"),
+    /** Channels this recipient may be reached on (child: never email/marketing). */
+    channelSet: jsonb("channel_set").notNull().default(["in_app", "push"]),
+    /** active | fulfilled | cancelled */
+    status: varchar("status", { length: 16 }).notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    fulfilledAt: timestamp("fulfilled_at", { withTimezone: true }),
+    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("lesson_readiness_subscriptions_learner_idx").on(t.learnerId, t.status),
+    index("lesson_readiness_subscriptions_recipient_idx").on(t.recipientUserId, t.status),
+    // The unique ACTIVE key lives in SQL (partial index with COALESCE over
+    // the nullable columns; migration 0357).
+  ],
+);
+
 export const contactSubmissions = pgTable(
   "contact_submissions",
   {

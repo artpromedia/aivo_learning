@@ -311,6 +311,27 @@ test("a committed serve fulfils the open preparation record (preparing → ready
   assert.notEqual(after.sage.readinessV2.state, "preparing", "the serve fulfilled the record");
   assert.equal(after.sage.readinessV2.preparation?.status, "ready");
   assert.notEqual(after.sage.readinessV2.etag, before.sage.readinessV2.etag, "preparation change invalidates the etag");
+
+  // B04: the ready transition EMITTED the lesson.readiness_available outbox
+  // event, in the same transaction as the serve, addressed to comms-svc's
+  // internal consumer.
+  const { adaptiveEventOutbox } = await import("@aivo/db");
+  const { and, eq } = await import("drizzle-orm");
+  const events = await db
+    .select()
+    .from(adaptiveEventOutbox)
+    .where(and(
+      eq(adaptiveEventOutbox.learnerId, fam12.learnerId),
+      eq(adaptiveEventOutbox.eventType, "lesson.readiness_available"),
+    ));
+  assert.equal(events.length, 1, "one event per fulfilled preparation record");
+  assert.equal(events[0].audience, "comms-svc");
+  assert.equal(events[0].targetPath, "/api/comms/internal/lesson-readiness-event");
+  const payload = events[0].payload as Record<string, unknown>;
+  assert.equal(payload.tutorSlug, "sage");
+  assert.equal(payload.grade, "12");
+  assert.ok(payload.readinessEtag, "the transition carries its readiness etag");
+  assert.equal(events[0].idempotencyKey, `lesson-readiness:${reqRes.json().preparation.requestId}:ready`);
   void fam;
 });
 

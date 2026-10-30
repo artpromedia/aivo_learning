@@ -3782,8 +3782,37 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           .onConflictDoNothing();
       }
       // B01/B04: a committed serve for this (learner, tutor) fulfils the open
-      // preparation records behind any "preparing" readiness state.
+      // preparation records behind any "preparing" readiness state, and each
+      // fulfilled cell produces ONE lesson.readiness_available outbox event in
+      // the SAME transaction — the event exists iff the transition committed.
+      // comms-svc's internal consumer matches it against the scoped
+      // "tell me when it's ready" subscriptions (F06).
       const fulfilledPreparations = await markPreparationsReady(tx, { learnerId, tutorSlug });
+      for (const prep of fulfilledPreparations) {
+        const readinessEtag = createHash("sha256")
+          .update(stableStringify({ learnerId, tutorSlug, prepId: prep.id, status: "ready" }))
+          .digest("hex")
+          .slice(0, 16);
+        await enqueueAdaptiveEvent(tx, {
+          tenantId,
+          learnerId,
+          eventType: EVENTS.LESSON_READINESS_AVAILABLE,
+          aggregateType: "lesson_preparation_request",
+          aggregateId: prep.id,
+          payload: {
+            learnerId,
+            tutorSlug,
+            objectiveId: prep.objectiveId || null,
+            grade: gradeLevel ?? null,
+            locale: servedLocale,
+            readinessEtag,
+          },
+          sourceService: "learning-svc",
+          audience: "comms-svc",
+          targetPath: "/api/comms/internal/lesson-readiness-event",
+          idempotencyKey: `lesson-readiness:${prep.id}:ready`,
+        });
+      }
       return { ...row, fulfilledPreparations };
     });
 

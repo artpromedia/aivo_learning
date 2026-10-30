@@ -761,5 +761,10 @@
     {
       "table": "homework_assignment_versions"
     }
+  ],
+  "0357_lesson_readiness_subscriptions": [
+    {
+      "table": "lesson_readiness_subscriptions"
+    }
   ]
 }
