@@ -1844,7 +1844,14 @@
       "practiceOnly": "Práctica de hoy",
       "preparing": "Se está preparando una lección para tu nivel",
       "none": "Aún no hay lección aquí",
-      "nextLesson": "Siguiente: {title}"
+      "nextLesson": "Siguiente: {title}",
+      "notReadyAtLevel": "Aún no está disponible para tu nivel",
+      "startsWith": "Empieza con {title}",
+      "preparationRequested": "Hemos solicitado preparar esta lección",
+      "preparationRunning": "Estamos preparando esta lección",
+      "preparationReady": "Esta lección está disponible",
+      "preparationFailed": "No pudimos preparar esta lección",
+      "preparationOutdated": "Hay que actualizar la configuración de esta lección"
     },
     "topicIntake": {
       "title": "¿Qué quieres aprender?",
@@ -3805,6 +3812,10 @@
     "preview": {
       "samplesTitle": "Tres cosas que podríamos hacer",
       "honesty": "Las vistas previas son libres de explorar, nada cuenta para los límites.",
+      "readinessUnavailableTitle": "Todavía no hay una lección para tu nivel",
+      "readinessUnavailableBody": "Este tutor no tiene una lección para tu nivel. Elige otro tutor para seguir aprendiendo.",
+      "readinessPreparingTitle": "Se está preparando una lección para tu nivel",
+      "pickAnotherTutor": "Elige otro tutor",
       "samples": {
         "math_workspace": {
           "a": "Saltos en la recta numérica",

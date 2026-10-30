@@ -1844,7 +1844,14 @@
       "practiceOnly": "Prática de hoje",
       "preparing": "Uma lição para o seu nível está sendo preparada",
       "none": "Ainda não há lição aqui",
-      "nextLesson": "A seguir: {title}"
+      "nextLesson": "A seguir: {title}",
+      "notReadyAtLevel": "Ainda não está disponível para o seu nível",
+      "startsWith": "Começa com {title}",
+      "preparationRequested": "Pedimos que esta aula fosse preparada",
+      "preparationRunning": "Estamos preparando esta aula",
+      "preparationReady": "Esta aula está disponível",
+      "preparationFailed": "Não conseguimos preparar esta aula",
+      "preparationOutdated": "A configuração desta aula precisa ser atualizada"
     },
     "topicIntake": {
       "title": "O que você quer aprender?",
@@ -3805,6 +3812,10 @@
     "preview": {
       "samplesTitle": "Três coisas que podemos fazer",
       "honesty": "Espiar é grátis, nada conta nos seus limites.",
+      "readinessUnavailableTitle": "Ainda não há uma lição para o seu nível",
+      "readinessUnavailableBody": "Este tutor não tem uma lição para o seu nível. Escolha outro tutor para continuar aprendendo.",
+      "readinessPreparingTitle": "Uma lição para o seu nível está sendo preparada",
+      "pickAnotherTutor": "Escolha outro tutor",
       "samples": {
         "math_workspace": {
           "a": "Pulos na reta numérica",

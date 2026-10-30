@@ -1844,7 +1844,14 @@
       "practiceOnly": "今日练习",
       "preparing": "正在为你的水平准备课程",
       "none": "这里还没有课程",
-      "nextLesson": "下一课：{title}"
+      "nextLesson": "下一课：{title}",
+      "notReadyAtLevel": "目前还没有适合你水平的课程",
+      "startsWith": "从{title}开始",
+      "preparationRequested": "已请求准备这节课",
+      "preparationRunning": "正在准备这节课",
+      "preparationReady": "这节课现已开放",
+      "preparationFailed": "这节课未能准备完成",
+      "preparationOutdated": "这节课的设置需要更新"
     },
     "topicIntake": {
       "title": "你想学什么？",
@@ -3805,6 +3812,10 @@
     "preview": {
       "samplesTitle": "我们可能会做的三件事",
       "honesty": "先看看是免费的，不占用任何次数。",
+      "readinessUnavailableTitle": "目前还没有适合你水平的课程",
+      "readinessUnavailableBody": "这位辅导老师目前没有适合你水平的课程。选择另一位辅导老师继续学习。",
+      "readinessPreparingTitle": "正在为你的水平准备课程",
+      "pickAnotherTutor": "选择另一位辅导老师",
       "samples": {
         "math_workspace": {
           "a": "在数轴上跳一跳",

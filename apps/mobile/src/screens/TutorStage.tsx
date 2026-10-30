@@ -1,5 +1,5 @@
 import * as React from "react";
-import { getTutorReadiness } from "@/lib/api/tutor-readiness";
+import { effectiveReadiness, getTutorReadiness } from "@/lib/api/tutor-readiness";
 import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
@@ -144,8 +144,9 @@ export function TutorStage() {
   const [tutorPreparing, setTutorPreparing] = React.useState(false);
   React.useEffect(() => {
     let live = true;
-    void getTutorReadiness(currentUser?.userId ?? null).then((rows) => {
-      if (live) setTutorPreparing(rows.some((r) => r.tutorSlug === stageTutor && r.readiness === "preparing"));
+    void getTutorReadiness(currentUser?.userId ?? null).then(({ rows }) => {
+      const row = rows.find((item) => item.tutorSlug === stageTutor);
+      if (live) setTutorPreparing(!!row?.readinessV2?.preparation && effectiveReadiness(row) === "preparing");
     });
     return () => { live = false; };
   }, [stageTutor, currentUser?.userId]);

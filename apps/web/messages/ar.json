@@ -1844,7 +1844,14 @@
       "practiceOnly": "تدريب اليوم",
       "preparing": "يتم تحضير درس يناسب مستواك",
       "none": "لا يوجد درس هنا بعد",
-      "nextLesson": "التالي: {title}"
+      "nextLesson": "التالي: {title}",
+      "notReadyAtLevel": "لا يتوفر بعد درس يناسب مستواك",
+      "startsWith": "ابدأ بـ {title}",
+      "preparationRequested": "طلبنا إعداد هذا الدرس",
+      "preparationRunning": "نعمل على إعداد هذا الدرس",
+      "preparationReady": "هذا الدرس متاح",
+      "preparationFailed": "تعذّر علينا إعداد هذا الدرس",
+      "preparationOutdated": "يلزم تحديث إعداد هذا الدرس"
     },
     "topicIntake": {
       "title": "ماذا تريد أن تتعلم؟",
@@ -3805,6 +3812,10 @@
     "preview": {
       "samplesTitle": "ثلاثة أشياء قد نفعلها معًا",
       "honesty": "المعاينات مجانية للاستكشاف، لا شيء يُحسب من حدودك.",
+      "readinessUnavailableTitle": "لا يتوفر درس يناسب مستواك بعد",
+      "readinessUnavailableBody": "لا يتوفر لدى هذا المعلّم درس يناسب مستواك. اختر معلّمًا آخر لمواصلة التعلّم.",
+      "readinessPreparingTitle": "يجري إعداد درس يناسب مستواك",
+      "pickAnotherTutor": "اختر معلّمًا آخر",
       "samples": {
         "math_workspace": {
           "a": "قفزات على خط الأعداد",

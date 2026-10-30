@@ -47,6 +47,7 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { INTEREST_EMOJI } from "@/components/learner/discovery/InterestControlSheet";
 import { EntryCheckOffer } from "@/components/learner/entry-check/EntryCheckOffer";
 import { listAdaptiveDomains } from "@/lib/api/adaptive-learning";
+import { effectiveReadiness, getTutorReadiness, PREPARATION_STATUS_KEYS, type TutorReadiness } from "@/lib/api/tutor-readiness";
 import type { Result } from "@/lib/contracts/types";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
@@ -106,6 +107,7 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
   const td = useTranslations("learner.discovery");
   const tt = useTranslations("tutors");
   const tc = useTranslations("common");
+  const tr = useTranslations("learner.readiness");
 
   const presentation = useLearnerPresentation(learnerId);
   const { resolution } = presentation;
@@ -117,24 +119,69 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
   const currentKey = React.useRef(availabilityKey(scope));
   currentKey.current = availabilityKey(scope);
   const [starting, setStarting] = React.useState(false);
+  const startingRef = React.useRef(false);
   const [denial, setDenial] = React.useState<string | null>(null);
   const availabilityState = tutorAvailabilityState(availability.result, tutorId);
-  React.useEffect(() => { setDenial(null); }, [sessionUserId, learnerId, tutorId, gradeBand]);
+  React.useEffect(() => { setDenial(null); startingRef.current = false; setStarting(false); }, [sessionUserId, learnerId, tutorId, gradeBand]);
   const start = async () => {
-    if (starting || denial || !["available", "practice_only"].includes(availabilityState)) return;
+    if (startingRef.current || startBlocked || denial || !["available", "practice_only"].includes(availabilityState)) return;
     const key = currentKey.current;
+    startingRef.current = true;
     setStarting(true);
     const result = await revalidateForStart(scope);
-    setStarting(false);
     if (currentKey.current !== key) return;
     if (result.allowed) router.push(`/learner/stage/${tutorId}`);
-    else { setDenial(result.state); availability.retry(); }
+    else { startingRef.current = false; setStarting(false); setDenial(result.state); availability.retry(); }
   };
   const tutors = useResult(() => api.listTutorsForLearner(learnerId), [learnerId]);
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
   // The domain summary is authoritative about which tutor has an entry check
   // and which subject key the offer endpoint accepts.
   const domains = useResult(() => listAdaptiveDomains(learnerId), [learnerId]);
+  const [readinessSnapshot, setReadinessSnapshot] = React.useState<{
+    learnerId: string;
+    tutorId: string;
+    status: "ok" | "error";
+    row: TutorReadiness | null;
+  } | null>(null);
+  React.useEffect(() => {
+    let live = true;
+    let request = 0;
+    setReadinessSnapshot({ learnerId, tutorId, status: "error", row: null });
+    const refresh = () => {
+      const current = ++request;
+      void getTutorReadiness(learnerId).then((result) => {
+        if (live && current === request) {
+          setReadinessSnapshot({
+            learnerId,
+            tutorId,
+            status: result.status,
+            row: result.rows.find((item) => item.tutorSlug === tutorId) ?? null,
+          });
+        }
+      });
+    };
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      live = false;
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
+  }, [learnerId, tutorId]);
+  const readiness = readinessSnapshot?.learnerId === learnerId && readinessSnapshot.tutorId === tutorId
+    && readinessSnapshot.status === "ok"
+    ? readinessSnapshot.row
+    : null;
+  const readinessState = readiness ? effectiveReadiness(readiness) : undefined;
+  const preparation = readiness?.readinessV2?.preparation;
+  const unavailable = readinessState === "unavailable" || (readinessState === "preparing" && !preparation);
+  const preparing = readinessState === "preparing" && !!preparation;
+  const startBlocked = unavailable || preparing;
   const entryCheckSummary = domains.status === "success"
     ? (domains.data?.domains ?? []).find((d) => d.tutorSlug === tutorId && d.entryCheck?.available)
     : undefined;
@@ -513,6 +560,21 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
             {entryCheckAvailable && entryCheckDomain ? (
               <EntryCheckOffer learnerId={learnerId} domain={entryCheckDomain} />
             ) : null}
+            {startBlocked ? (
+              <section
+                role="status"
+                data-testid={unavailable ? "preview-readiness-unavailable" : "preview-readiness-preparing"}
+                className="rounded-2xl border border-subtle bg-card px-4 py-3"
+              >
+                <h3 className="font-extrabold">{unavailable ? tp("readinessUnavailableTitle") : tp("readinessPreparingTitle")}</h3>
+                <p>{unavailable ? tp("readinessUnavailableBody") : tr(PREPARATION_STATUS_KEYS[preparation!.status])}</p>
+                {unavailable ? (
+                  <Link href="/learner/stages" data-testid="preview-pick-another-tutor" className="mt-2 inline-flex min-h-11 items-center font-extrabold">
+                    {tp("pickAnotherTutor")}
+                  </Link>
+                ) : null}
+              </section>
+            ) : null}
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
               <div id="tutor-availability-explanation" className="w-full" aria-live="polite">
                 <TutorAvailability result={availability.result} tutorKey={tutorId} />
@@ -521,21 +583,23 @@ export function TutorPreviewClient({ learnerId, tutorId, sessionUserId }: { lear
                 {(denial || ["unavailable", "stale", "invalid"].includes(availability.result.status)) && <button type="button" onClick={() => { setDenial(null); availability.retry(); }} className="min-h-11 px-4 focus-visible:outline">{ta("retry")}</button>}
                 {assignedGoal && <p>{ta("assignedGoal")}</p>}
               </div>
-              <button
-                type="button"
-                aria-disabled={starting || !!denial || !["available", "practice_only"].includes(availabilityState)}
-                aria-describedby="tutor-availability-explanation"
-                onClick={() => void start()}
-                data-testid={TUTOR_IDS.startCta}
-                data-cta-kind={ctaKind}
-                className="inline-flex min-h-14 items-center rounded-pill px-[26px] font-heading text-lg font-semibold text-white focus-visible:outline focus-visible:outline-2 aria-disabled:opacity-60"
-                style={{
-                  background: "linear-gradient(135deg, var(--aivo-primary, var(--brand-600)), var(--brand-700))",
-                  boxShadow: "0 8px 20px rgba(91,33,182,0.35)",
-                }}
-              >
-                {t("startWith", { name: shell.name })}
-              </button>
+              {!startBlocked ? (
+                <button
+                  type="button"
+                  data-testid={TUTOR_IDS.startCta}
+                  data-cta-kind={ctaKind}
+                  aria-disabled={starting || !!denial || !["available", "practice_only"].includes(availabilityState)}
+                  aria-describedby="tutor-availability-explanation"
+                  onClick={() => void start()}
+                  className="inline-flex min-h-14 items-center rounded-pill px-[26px] font-heading text-lg font-semibold text-white transition-transform active:scale-[0.98]"
+                  style={{
+                    background: "linear-gradient(135deg, var(--aivo-primary, var(--brand-600)), var(--brand-700))",
+                    boxShadow: "0 8px 20px rgba(91,33,182,0.35)",
+                  }}
+                >
+                  {t("startWith", { name: shell.name })}
+                </button>
+              ) : null}
               <button
                 type="button"
                 onClick={() => {

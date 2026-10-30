@@ -21,6 +21,7 @@ const mockListTutors = jest.fn();
 const mockListRuns = jest.fn();
 const mockListDomains = jest.fn();
 const mockOffer = jest.fn();
+const mockReadiness = jest.fn();
 let mockApiLearnerId: string | null = "l-1";
 let mockIntent: unknown = null;
 
@@ -53,6 +54,11 @@ jest.mock("@/lib/api/adaptive-learning", () => ({
 
 jest.mock("@/lib/api/entry-check", () => ({
   offerEntryCheck: (...a: unknown[]) => mockOffer(...a),
+}));
+jest.mock("@/lib/api/tutor-readiness", () => ({
+  getTutorReadiness: (id: string) => mockReadiness(id),
+  effectiveReadiness: (row: { readiness?: string; readinessV2?: { state: string } }) =>
+    row.readinessV2?.state ?? (row.readiness === "ready" || row.readiness === "practice_only" ? row.readiness : "unavailable"),
 }));
 
 import { TutorPreview } from "@mobile/screens/TutorPreview";
@@ -94,6 +100,7 @@ beforeEach(() => {
   mockListTutors.mockReturnValue(cadenceUnlocked());
   mockListRuns.mockReturnValue(ok([]));
   mockListDomains.mockReturnValue(domainsWith(available()));
+  mockReadiness.mockResolvedValue({ status: "ok", rows: [] });
 });
 
 test("offered → Start offers the real session and opens the runner", async () => {
@@ -191,4 +198,15 @@ test("a non-Cadence tutor with an available check uses its subject key", async (
   await screen.findByTestId("tutor-preview-root", undefined, WAIT);
   fireEvent.press(await screen.findByTestId("entry-check-offer-start", undefined, WAIT));
   await waitFor(() => expect(mockOffer).toHaveBeenCalledWith("l-1", "science"), WAIT);
+});
+
+test("unavailable readiness shows an honest panel and hides the start action", async () => {
+  mockReadiness.mockResolvedValue({
+    status: "ok",
+    rows: [{ tutorSlug: "cadence", readiness: "none" }],
+  });
+  render(<TutorPreview />);
+  expect(await screen.findByTestId("preview-readiness-unavailable", undefined, WAIT)).toBeTruthy();
+  expect(screen.queryByTestId("tutor-preview-start")).toBeNull();
+  expect(screen.getByTestId("preview-pick-another-tutor")).toBeTruthy();
 });

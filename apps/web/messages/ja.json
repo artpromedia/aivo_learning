@@ -1844,7 +1844,14 @@
       "practiceOnly": "今日の練習",
       "preparing": "あなたのレベルに合ったレッスンを準備中です",
       "none": "ここにはまだレッスンがありません",
-      "nextLesson": "次：{title}"
+      "nextLesson": "次：{title}",
+      "notReadyAtLevel": "あなたのレベルにはまだ対応していません",
+      "startsWith": "{title}から始める",
+      "preparationRequested": "このレッスンの準備を依頼しました",
+      "preparationRunning": "このレッスンを準備しています",
+      "preparationReady": "このレッスンを利用できます",
+      "preparationFailed": "このレッスンを準備できませんでした",
+      "preparationOutdated": "このレッスンの設定を更新する必要があります"
     },
     "topicIntake": {
       "title": "何を学びたい？",
@@ -3805,6 +3812,10 @@
     "preview": {
       "samplesTitle": "いっしょにできそうな3つのこと",
       "honesty": "プレビューは自由に見て大丈夫。回数にはカウントされないよ。",
+      "readinessUnavailableTitle": "あなたのレベルに合うレッスンはまだありません",
+      "readinessUnavailableBody": "このチューターには今のレベルに合うレッスンがありません。別のチューターを選んで学習を続けましょう。",
+      "readinessPreparingTitle": "あなたのレベルに合うレッスンを準備中です",
+      "pickAnotherTutor": "別のチューターを選ぶ",
       "samples": {
         "math_workspace": {
           "a": "数直線でジャンプ",

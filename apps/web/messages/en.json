@@ -5265,7 +5265,14 @@
       "practiceOnly": "Practice today",
       "preparing": "A lesson for your level is being prepared",
       "none": "No lesson here yet",
-      "nextLesson": "Next: {title}"
+      "nextLesson": "Next: {title}",
+      "notReadyAtLevel": "Not ready at your level yet",
+      "startsWith": "Starts with {title}",
+      "preparationRequested": "We asked to prepare this lesson",
+      "preparationRunning": "We're preparing this lesson",
+      "preparationReady": "This lesson is available",
+      "preparationFailed": "We couldn't prepare this lesson",
+      "preparationOutdated": "This lesson's setup needs an update"
     },
     "topicIntake": {
       "title": "What do you want to learn?",
@@ -7226,6 +7233,10 @@
     "preview": {
       "samplesTitle": "Three things we might do",
       "honesty": "Previews are free to explore, nothing counts against limits.",
+      "readinessUnavailableTitle": "No lesson for your level yet",
+      "readinessUnavailableBody": "This tutor doesn't have a lesson for your level right now. Pick another tutor to keep learning.",
+      "readinessPreparingTitle": "A lesson for your level is being prepared",
+      "pickAnotherTutor": "Pick another tutor",
       "samples": {
         "math_workspace": {
           "a": "Number line jumps",

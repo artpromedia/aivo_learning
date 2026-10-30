@@ -1844,7 +1844,14 @@
       "practiceOnly": "Entraînement du jour",
       "preparing": "Une leçon à ton niveau est en préparation",
       "none": "Pas encore de leçon ici",
-      "nextLesson": "Ensuite : {title}"
+      "nextLesson": "Ensuite : {title}",
+      "notReadyAtLevel": "Pas encore disponible à ton niveau",
+      "startsWith": "Commence par {title}",
+      "preparationRequested": "Nous avons demandé la préparation de cette leçon",
+      "preparationRunning": "Nous préparons cette leçon",
+      "preparationReady": "Cette leçon est disponible",
+      "preparationFailed": "Nous n'avons pas pu préparer cette leçon",
+      "preparationOutdated": "La configuration de cette leçon doit être mise à jour"
     },
     "topicIntake": {
       "title": "Qu'est-ce que tu veux apprendre ?",
@@ -3805,6 +3812,10 @@
     "preview": {
       "samplesTitle": "Trois choses qu'on pourrait faire",
       "honesty": "Les aperçus sont libres à explorer, rien ne compte dans tes limites.",
+      "readinessUnavailableTitle": "Pas encore de leçon pour ton niveau",
+      "readinessUnavailableBody": "Ce tuteur n’a pas de leçon pour ton niveau. Choisis-en un autre pour continuer à apprendre.",
+      "readinessPreparingTitle": "Une leçon pour ton niveau est en préparation",
+      "pickAnotherTutor": "Choisir un autre tuteur",
       "samples": {
         "math_workspace": {
           "a": "Des sauts sur la droite numérique",
