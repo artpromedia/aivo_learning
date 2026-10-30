@@ -90,7 +90,7 @@ describe("Redteam D02 domain honesty", () => {
     expect(r.container.querySelector('[data-testid="pixel-output-truncated"]')?.textContent).toBe("Output was cut short");
   });
 
-  it("shows unavailable sources without offering Chrono Check when sources are empty", async () => {
+  it("shows unavailable sources and offers no Chrono Check when sources are empty", async () => {
     const onRespond = vi.fn();
     r = await renderWithIntl(<DomainTaskPanel step={step("CHR-SRC@v1", { sources: [] })} onRespond={onRespond} />);
     expect(r.container.querySelector('[data-testid="chrono-src-unavailable"]')?.textContent).toBe(

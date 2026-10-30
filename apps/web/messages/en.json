@@ -33,7 +33,7 @@
     "interpolation": "Use {name}, {count}, {date} ICU placeholders. Pluralize with ICU select/plural."
   },
   "surfaceScoring": {
-    "lessonApplyUnavailable": "This receipt has not updated your lesson step. Lesson progress sync is unavailable; your work stays here. You can leave without claiming completion.",
+    "lessonApplyUnavailable": "This receipt has not updated your lesson step. Lesson progress sync is off for this receipt; your work stays here. You can leave without claiming completion.",
     "title": "Review captured work",
     "idle": "Your response will be checked by the scoring service, not on this device.",
     "pending": "Checking your response. You can still edit your work here.",
@@ -7799,7 +7799,9 @@
       "emptyBody": "Let’s try again with a clearer photo, or type the question instead.",
       "backToUpload": "Try another upload",
       "composer": "Ask about a problem, or share your answer…",
-      "chatError": "Hmm, I couldn’t answer that one, let’s try sending it again.",
+      "helpUnavailable": "Help can't answer right now. Your question is back in the box, and your work on this page is still here.",
+      "retryHelp": "Try again",
+      "keepWorking": "Keep working",
       "finish": "I’m all done!",
       "finishing": "Saving…",
       "finishError": "We couldn’t save your session just now, please try again.",

@@ -18,6 +18,7 @@ const WIRE = {
       observedAt: "2026-08-10T12:00:00Z",
       reasonCodes: ["never-deployed"],
       servable: false,
+      ceiling: null,
     },
     {
       modelId: "aivo-rerank",
@@ -37,6 +38,7 @@ const WIRE = {
       observedAt: "2026-08-10T12:00:00Z",
       reasonCodes: [],
       servable: true,
+      ceiling: { name: "production-hold", maxStage: "canary" },
     },
   ],
 };
@@ -57,6 +59,19 @@ describe("adaptModelReadiness", () => {
     expect(rerank.observed?.activeTraffic?.rollbackDeploymentId).toBe("dep_0");
     expect(rerank.observed?.latestScorecard?.dataOrigin).toBe("real");
     expect(rerank.observed?.stagesPresent).toContain("production");
+    expect(rerank.ceiling).toEqual({ name: "production-hold", maxStage: "canary" });
+    expect(rows.find((r) => r.modelId === "aivo-educore")?.ceiling).toBeNull();
+  });
+
+  it("maps absent or malformed ceilings to null", () => {
+    const absent = adaptModelReadiness({
+      models: [{ modelId: "absent-ceiling", servable: true }],
+    });
+    const malformed = adaptModelReadiness({
+      models: [{ modelId: "malformed-ceiling", servable: false, ceiling: { name: "hold", maxStage: 3 } }],
+    });
+    expect(absent[0]?.ceiling).toBeNull();
+    expect(malformed[0]?.ceiling).toBeNull();
   });
 
   it("throws on an unrecognized wire document so the source reads unavailable", () => {

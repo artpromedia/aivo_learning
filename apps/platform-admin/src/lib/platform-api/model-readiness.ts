@@ -38,6 +38,7 @@ export interface ModelReadinessRow {
   observedAt: string;
   reasonCodes: string[];
   servable: boolean;
+  ceiling: { name: string; maxStage: string } | null;
 }
 
 export function adaptModelReadiness(w: unknown): ModelReadinessRow[] {
@@ -52,6 +53,7 @@ export function adaptModelReadiness(w: unknown): ModelReadinessRow[] {
       throw new Error("model readiness row shape unrecognized");
     }
     const observedRaw = row.observed as Record<string, unknown> | null | undefined;
+    const ceilingRaw = row.ceiling;
     return {
       modelId: row.modelId,
       observed: observedRaw
@@ -68,6 +70,16 @@ export function adaptModelReadiness(w: unknown): ModelReadinessRow[] {
       observedAt: String(row.observedAt ?? ""),
       reasonCodes: Array.isArray(row.reasonCodes) ? row.reasonCodes.map(String) : [],
       servable: row.servable,
+      ceiling:
+        ceilingRaw &&
+        typeof ceilingRaw === "object" &&
+        typeof (ceilingRaw as Record<string, unknown>).name === "string" &&
+        typeof (ceilingRaw as Record<string, unknown>).maxStage === "string"
+          ? {
+              name: (ceilingRaw as Record<string, string>).name,
+              maxStage: (ceilingRaw as Record<string, string>).maxStage,
+            }
+          : null,
     };
   });
 }
