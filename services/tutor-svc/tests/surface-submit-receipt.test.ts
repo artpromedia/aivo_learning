@@ -18,7 +18,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
-import { learners, tutorScoringReceipts, tutorServedSurfaces } from "@aivo/db";
+import { learners, tutorScoringReceipts, tutorServedSurfaces, tutorSessions } from "@aivo/db";
 import { registerTutorSurfaceSubmitRoute } from "../src/routes/surfaceSubmit.js";
 
 const TENANT = "33333333-3333-4333-8333-333333333333";
@@ -72,6 +72,11 @@ function makeFakeDb(opts: {
           if (table === tutorServedSurfaces) {
             return rowChain(() => opts.servedSurfaceRows ?? [SERVED_SURFACE_ROW]);
           }
+          // P2: the receipt's session_id is a VERIFIED binding (FK to
+          // tutor_sessions) — the route stores it only when the submitted
+          // sessionId names a real tutor session, so the fake db must know
+          // the session for the stored-binding assertions to hold.
+          if (table === tutorSessions) return rowChain(() => [{ id: SESSION }]);
           return rowChain(() => []);
         },
       };
