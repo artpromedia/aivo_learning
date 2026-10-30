@@ -33,6 +33,12 @@ import type {
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
   PadWaitlistSubmission, PadDepositReceipt, PadDeposit,
 } from "../contracts/types";
+export { correctHomeworkAssignment } from "./homework-correction";
+export type {
+  HomeworkCorrection,
+  HomeworkCorrectionErrorCode,
+  HomeworkCorrectionInput,
+} from "./homework-correction";
 import type {
   ContentRevalidationAnswer,
   CorrectionExplanation,

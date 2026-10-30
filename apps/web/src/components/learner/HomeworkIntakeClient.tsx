@@ -40,6 +40,7 @@ import { ArrowRight, RotateCcw } from "lucide-react";
 import { StateBanner, UnavailableCard } from "@aivo/learner-ui";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { confirmHomeworkIntake, lessonShellHomeworkIntake, rejectHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
+import { correctHomeworkAssignment, type HomeworkCorrection } from "@/lib/api/homework-correction";
 import { AssignedToYou } from "@/components/learner/assignments/AssignedToYou";
 import type { HomeworkAssignment } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
@@ -95,7 +96,7 @@ function useOnline(): boolean {
 type Screen =
   | { kind: "capture" }
   | { kind: "processing"; fileName: string }
-  | { kind: "review"; assignment: HomeworkAssignment }
+  | { kind: "review"; assignment: HomeworkAssignment & { version?: number; tutorSlug?: string; intakeId?: string; correction?: HomeworkCorrection } }
   | { kind: "ocrError" }
   | { kind: "unavailable"; cause: string }
   | { kind: "subLock"; detectedSubject: string | null }
@@ -127,6 +128,10 @@ export function HomeworkIntakeClient({
   const [text, setText] = React.useState("");
   const [detecting, setDetecting] = React.useState(false);
   const [detected, setDetected] = React.useState<HomeworkIntakeResult | null>(null);
+  const [correcting, setCorrecting] = React.useState(false);
+  const [confirmingUpload, setConfirmingUpload] = React.useState(false);
+  const [correctionUnavailable, setCorrectionUnavailable] = React.useState(false);
+  const [supportedSubjects, setSupportedSubjects] = React.useState<string[] | null>(null);
 
   const cameraRef = React.useRef<HTMLInputElement>(null);
   const galleryRef = React.useRef<HTMLInputElement>(null);
@@ -142,6 +147,9 @@ export function HomeworkIntakeClient({
   /** The last picked File, retained in memory for retry / offline auto-send. */
   const heldFileRef = React.useRef<File | null>(null);
   const busyRef = React.useRef(false);
+  const correctionBusyRef = React.useRef(false);
+  const confirmUploadBusyRef = React.useRef(false);
+  const correctionKeyRef = React.useRef<{ assignmentId: string; subject: string; version: number; key: string } | null>(null);
 
   /* ---------------- photo / gallery / PDF → tutor-svc OCR ---------------- */
 
@@ -247,11 +255,147 @@ export function HomeworkIntakeClient({
     setDetecting(false);
     if (result.status === "success" && result.data) {
       setDetected(result.data);
-      // Wherever the chip was pressed (capture or the review's subject fix),
-      // the one confirm surface lives on the capture screen.
       setScreen({ kind: "capture" });
     } else {
       setInlineError(result.error?.message ?? msg("uploadError", "That upload didn't go through. Try again, or tell me about it below."));
+    }
+  };
+
+  const correctSubject = async (subject: string) => {
+    if (screen.kind !== "review" || correctionBusyRef.current) return;
+    const assignment = screen.assignment;
+    const version = typeof assignment.version === "number" ? assignment.version : 0;
+    correctionBusyRef.current = true;
+    setCorrecting(true);
+    setInlineError(null);
+    setCorrectionUnavailable(false);
+    setSupportedSubjects(null);
+    let request = correctionKeyRef.current;
+    if (
+      !request ||
+      request.assignmentId !== assignment.id ||
+      request.subject !== subject ||
+      request.version !== version
+    ) {
+      request = {
+        assignmentId: assignment.id,
+        subject,
+        version,
+        key: typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `homework-correction-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      };
+      correctionKeyRef.current = request;
+    }
+    try {
+      const result = await correctHomeworkAssignment(
+        assignment.id,
+        { learnerId, expectedVersion: version, subject },
+        request.key,
+      );
+      if (result.status === "success") {
+        const corrected = result.data;
+        if (!corrected || corrected.assignmentId !== assignment.id) {
+          setInlineError(msg("reviewCorrectionFailure", "Couldn't change the subject of this page. Your uploaded work is still here."));
+          return;
+        }
+        correctionKeyRef.current = null;
+        setScreen((current) => current.kind === "review" && current.assignment.id === assignment.id
+          ? {
+              kind: "review",
+              assignment: {
+                ...current.assignment,
+                subject: corrected.subject,
+                detectedSubject: corrected.subject,
+                version: corrected.version,
+                tutorSlug: corrected.tutorSlug,
+                intakeId: corrected.intakeId,
+                correction: corrected,
+              },
+            }
+          : current);
+        return;
+      }
+      const details = (result.error?.details ?? {}) as {
+        currentVersion?: number;
+        supportedSubjects?: string[];
+      };
+      if (result.error?.code === "unavailable") {
+        setCorrectionUnavailable(true);
+      } else if (result.error?.code === "stale_version") {
+        correctionKeyRef.current = null;
+        let refreshed: Awaited<ReturnType<typeof api.listHomework>> | null = null;
+        try {
+          refreshed = await api.listHomework(learnerId);
+        } catch {
+          refreshed = null;
+        }
+        const latest = refreshed?.status === "success" && refreshed.data
+          ? refreshed.data.find((item) => item.id === assignment.id)
+          : undefined;
+        if (!latest) {
+          setInlineError(msg("reviewCorrectionFailure", "Couldn't change the subject of this page. Your uploaded work is still here."));
+          return;
+        }
+        setScreen((current) => current.kind === "review" && current.assignment.id === assignment.id
+          ? {
+              kind: "review",
+              assignment: {
+                ...current.assignment,
+                ...latest,
+                version: details.currentVersion ?? (latest as HomeworkAssignment & { version?: number }).version ?? version,
+              },
+            }
+          : current);
+        setInlineError(msg("reviewCorrectionStale", "This page changed while you were choosing. We refreshed it; choose a subject again."));
+      } else if (result.error?.code === "subject_not_supported_for_upload") {
+        setSupportedSubjects(Array.isArray(details.supportedSubjects)
+          ? details.supportedSubjects.filter((value): value is string => typeof value === "string")
+          : []);
+        setInlineError(msg("reviewSubjectUnsupported", "That subject can't be used for this uploaded page. Choose one of the supported subjects below."));
+      } else {
+        setInlineError(msg("reviewCorrectionFailure", "Couldn't change the subject of this page. Your uploaded work is still here."));
+      }
+    } catch {
+      setCorrectionUnavailable(true);
+    } finally {
+      correctionBusyRef.current = false;
+      setCorrecting(false);
+    }
+  };
+
+  const confirmUploadReview = async () => {
+    if (screen.kind !== "review" || confirmUploadBusyRef.current) return;
+    confirmUploadBusyRef.current = true;
+    setConfirmingUpload(true);
+    let navigated = false;
+    try {
+      const correction = screen.assignment.correction;
+      if (!correction) {
+        router.push(`/learner/homework/${encodeURIComponent(screen.assignment.id)}`);
+        navigated = true;
+        return;
+      }
+      const confirmed = await confirmHomeworkIntake(correction.intakeId);
+      if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
+        setInlineError(confirmed.error?.message ?? msg("confirmError", "Couldn't confirm that subject. Try again."));
+        return;
+      }
+      const query = new URLSearchParams({
+        mode: "homework",
+        assignmentId: correction.assignmentId,
+        assignmentVersion: String(correction.version),
+        intakeId: correction.intakeId,
+      });
+      router.push(`/learner/stage/${encodeURIComponent(correction.tutorSlug)}?${query.toString()}`);
+      navigated = true;
+    } catch {
+      setInlineError(msg("confirmError", "Couldn't confirm that subject. Try again."));
+    } finally {
+      if (!navigated) {
+        confirmUploadBusyRef.current = false;
+        setConfirmingUpload(false);
+      }
     }
   };
 
@@ -296,6 +440,7 @@ export function HomeworkIntakeClient({
   }, []);
 
   const goTyped = React.useCallback(() => {
+    setText("");
     goCapture();
     // After the capture screen mounts, put the caret in the typed intake.
     requestAnimationFrame(() => textRef.current?.focus());
@@ -385,13 +530,16 @@ export function HomeworkIntakeClient({
           <ReviewCheck
             assignment={screen.assignment}
             showTypedPath={pres.showTypedPath}
-            detecting={detecting}
+            detecting={detecting || correcting}
             errorText={inlineError}
+            correctionUnavailable={correctionUnavailable}
+            confirming={confirmingUpload}
+            supportedSubjects={supportedSubjects}
             vars={pres.vars}
-            onConfirm={() => router.push(`/learner/homework/${encodeURIComponent(screen.assignment.id)}`)}
+            onConfirm={() => void confirmUploadReview()}
             onRetake={openCamera}
             onTypeInstead={goTyped}
-            onPickSubject={(subject) => void detect(subject)}
+            onPickSubject={(subject) => void correctSubject(subject)}
           />
         )}
 

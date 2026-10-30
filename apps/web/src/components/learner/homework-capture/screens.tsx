@@ -392,6 +392,9 @@ export function ReviewCheck({
   showTypedPath,
   detecting,
   errorText,
+  correctionUnavailable = false,
+  confirming = false,
+  supportedSubjects = null,
   onConfirm,
   onRetake,
   onTypeInstead,
@@ -403,6 +406,9 @@ export function ReviewCheck({
   detecting: boolean;
   /** A failed subject re-run's real error, shown right here. */
   errorText?: string | null;
+  correctionUnavailable?: boolean;
+  confirming?: boolean;
+  supportedSubjects?: string[] | null;
   onConfirm: () => void;
   onRetake: () => void;
   onTypeInstead: () => void;
@@ -413,6 +419,17 @@ export function ReviewCheck({
   const [notRightOpen, setNotRightOpen] = React.useState(false);
   const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(false);
   const subjectLabel = detectedSubjectLabel(msg, assignment.detectedSubject ?? assignment.subject);
+  const subjectOptions = supportedSubjects === null
+    ? SUBJECT_CHIPS.map((chip) => ({
+        key: chip.key,
+        label: msg(chip.labelKey, chip.fallback),
+        emoji: chip.emoji,
+      }))
+    : supportedSubjects.map((subject) => ({
+        key: subject,
+        label: detectedSubjectLabel(msg, subject),
+        emoji: SUBJECT_CHIPS.find((chip) => chip.key.toUpperCase() === subject.toUpperCase())?.emoji ?? "📚",
+      }));
   const tutorKey = assignment.detectedSubject
     ? DETECTED_SUBJECT_TO_TUTOR[assignment.detectedSubject.toUpperCase()]
     : undefined;
@@ -451,10 +468,14 @@ export function ReviewCheck({
         <button
           type="button"
           onClick={onConfirm}
+          disabled={confirming}
+          aria-busy={confirming || undefined}
           className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
           style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
         >
-          {msg("reviewStart", "Looks right — let's start")}
+          {correctionUnavailable
+            ? msg("reviewKeepDetected", "Keep this subject and continue")
+            : msg("reviewStart", "Looks right — let's start")}
         </button>
         <button
           type="button"
@@ -502,20 +523,36 @@ export function ReviewCheck({
         </p>
       )}
 
+      {correctionUnavailable && (
+        <div className="mt-3 rounded-[12px] bg-amber-50 px-4 py-3 text-[13px] font-bold text-amber-900" role="status">
+          <p>{msg("reviewCorrectionUnavailable", "Changing the subject of an uploaded page isn't available yet. Your page is still here. Keep this subject and continue, retake or upload the page again, or type it as a new task.")}</p>
+          <div className="mt-3 flex flex-wrap gap-2.5">
+            <button type="button" onClick={onRetake} className={`inline-flex min-h-11 items-center rounded-pill border-2 border-amber-200 bg-white px-4 text-[13px] font-extrabold text-amber-950 ${FOCUS_RING}`}>
+              {msg("reviewRetake", "Retake or upload again")}
+            </button>
+            {showTypedPath && (
+              <button type="button" onClick={onTypeInstead} className={`inline-flex min-h-11 items-center rounded-pill border-2 border-amber-200 bg-white px-4 text-[13px] font-extrabold text-amber-950 ${FOCUS_RING}`}>
+                {msg("reviewTypeNewTask", "Type it as a new task")}
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
       {wrongSubjectOpen && (
         <div className="mt-3">
           <p className="text-[13px] font-semibold text-muted">{msg("reviewPickSubject", "Pick the right one and we'll start from there:")}</p>
           <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-4" role="group" aria-label={msg("reviewPickSubject", "Pick the right one and we'll start from there:")}>
-            {SUBJECT_CHIPS.map((chip) => (
+            {subjectOptions.map((option) => (
               <button
-                key={chip.key}
+                key={option.key}
                 type="button"
                 disabled={detecting}
-                onClick={() => onPickSubject(chip.key)}
+                onClick={() => onPickSubject(option.key)}
                 className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[16px] border-2 border-subtle bg-white px-3 py-2 text-[13px] font-extrabold text-ink transition hover:border-teal-300 hover:bg-teal-50/40 disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-teal-500`}
               >
-                <span aria-hidden className="text-lg">{chip.emoji}</span>
-                {msg(chip.labelKey, chip.fallback)}
+                <span aria-hidden className="text-lg">{option.emoji}</span>
+                {option.label}
               </button>
             ))}
           </div>

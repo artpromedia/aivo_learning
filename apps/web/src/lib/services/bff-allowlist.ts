@@ -784,6 +784,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "POST", pattern: "/api/tutors/homework/session/:param/message" },
     { method: "POST", pattern: "/api/tutors/homework/session/start" },
     { method: "POST", pattern: "/api/tutors/homework/upload" },
+    { method: "POST", pattern: "/api/tutors/homework/:param/correction" },
     // IX03: "asked for the answer n times; got guidance instead" — adult counts only (FX09 item 4).
     { method: "GET", pattern: "/api/tutors/learners/:param/answer-requests" },
     // RT D02 availability (REAL B04, tutor-svc cc7fba46): per-tutor effective availability, learner scope-gated.
@@ -1077,4 +1078,3 @@ export function normalizedPathForLog(segments: readonly string[]): string {
     .map((s) => (s.length > 40 || s.includes("@") || (/\d/.test(s) && s.length >= 6) ? ":param" : s))
     .join("/")}`;
 }
-

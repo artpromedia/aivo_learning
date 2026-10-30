@@ -8,6 +8,7 @@ import type { HomeworkAssignment, LearnerEngagement, LessonRun } from "@mobile/s
 import { getTutorShell } from "@aivo/lesson-shell";
 import type { TutorKey } from "@aivo/billing-entitlements";
 import { confirmHomeworkIntake, lessonShellHomeworkIntake, rejectHomeworkIntake, type HomeworkIntakeResult } from "@/lib/api/lesson-shell";
+import { correctHomeworkAssignment, type HomeworkCorrection } from "@/lib/api/homework-correction";
 import { homeworkCapturePresentation, isOpenHomework } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
@@ -56,7 +57,7 @@ const CLOUD = require("@assets/cloud-coach.png");
 type Screen =
   | { kind: "capture" }
   | { kind: "processing" }
-  | { kind: "review"; assignment: HomeworkAssignment }
+  | { kind: "review"; assignment: HomeworkAssignment & { version?: number; tutorSlug?: string; intakeId?: string; correction?: HomeworkCorrection } }
   | { kind: "ocrError" }
   | { kind: "unavailable" }
   | { kind: "subLock"; detectedSubject: string | null };
@@ -126,9 +127,16 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const [text, setText] = React.useState("");
   const [detecting, setDetecting] = React.useState(false);
   const [detected, setDetected] = React.useState<HomeworkIntakeResult | null>(null);
+  const [correcting, setCorrecting] = React.useState(false);
+  const [confirmingUpload, setConfirmingUpload] = React.useState(false);
+  const [correctionUnavailable, setCorrectionUnavailable] = React.useState(false);
+  const [supportedSubjects, setSupportedSubjects] = React.useState<string[] | null>(null);
   /** The last picked page, retained in memory for an honest retry. */
   const heldRef = React.useRef<{ base64: string; mimeType: string } | null>(null);
   const busyRef = React.useRef(false);
+  const correctionBusyRef = React.useRef(false);
+  const confirmUploadBusyRef = React.useRef(false);
+  const correctionKeyRef = React.useRef<{ assignmentId: string; subject: string; version: number; key: string } | null>(null);
   const textRef = React.useRef<TextInput>(null);
 
   /* ---------------- photo / gallery → tutor-svc OCR ---------------- */
@@ -203,11 +211,168 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     setDetecting(false);
     if (result.status === "success" && result.data) {
       setDetected(result.data);
-      // Wherever the chip was pressed (capture or the review's subject fix),
-      // the one confirm surface lives on the capture screen.
       setScreen({ kind: "capture" });
     } else {
       setInlineError(errorText(result.error, t("uploadError")));
+    }
+  };
+
+  const correctSubject = async (subject: string) => {
+    if (screen.kind !== "review" || correctionBusyRef.current) return;
+    const assignment = screen.assignment;
+    const version = typeof assignment.version === "number" ? assignment.version : 0;
+    correctionBusyRef.current = true;
+    setCorrecting(true);
+    setInlineError(null);
+    setCorrectionUnavailable(false);
+    setSupportedSubjects(null);
+    let request = correctionKeyRef.current;
+    if (
+      !request ||
+      request.assignmentId !== assignment.id ||
+      request.subject !== subject ||
+      request.version !== version
+    ) {
+      request = {
+        assignmentId: assignment.id,
+        subject,
+        version,
+        key: typeof crypto !== "undefined" && "randomUUID" in crypto
+          ? crypto.randomUUID()
+          : `homework-correction-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+      };
+      correctionKeyRef.current = request;
+    }
+    try {
+      const result = await correctHomeworkAssignment(
+        assignment.id,
+        { learnerId, expectedVersion: version, subject },
+        request.key,
+      );
+      if (result.status === "success") {
+        const corrected = result.data;
+        if (!corrected || corrected.assignmentId !== assignment.id) {
+          setInlineError(t("reviewCorrectionFailure"));
+          return;
+        }
+        correctionKeyRef.current = null;
+        setScreen((current) => current.kind === "review" && current.assignment.id === assignment.id
+          ? {
+              kind: "review",
+              assignment: {
+                ...current.assignment,
+                subject: corrected.subject,
+                detectedSubject: corrected.subject,
+                version: corrected.version,
+                tutorSlug: corrected.tutorSlug,
+                intakeId: corrected.intakeId,
+                correction: corrected,
+              },
+            }
+          : current);
+        return;
+      }
+      const details = (result.error?.details ?? {}) as {
+        currentVersion?: number;
+        supportedSubjects?: string[];
+      };
+      if (result.error?.code === "unavailable") {
+        setCorrectionUnavailable(true);
+      } else if (result.error?.code === "stale_version") {
+        correctionKeyRef.current = null;
+        let refreshed: Awaited<ReturnType<typeof api.listHomework>> | null = null;
+        try {
+          refreshed = await api.listHomework(learnerId);
+        } catch {
+          refreshed = null;
+        }
+        const latest = refreshed?.status === "success" && refreshed.data
+          ? refreshed.data.find((item) => item.id === assignment.id)
+          : undefined;
+        if (!latest) {
+          setInlineError(t("reviewCorrectionFailure"));
+          return;
+        }
+        setScreen((current) => current.kind === "review" && current.assignment.id === assignment.id
+          ? {
+              kind: "review",
+              assignment: {
+                ...current.assignment,
+                ...latest,
+                version: details.currentVersion ?? (latest as HomeworkAssignment & { version?: number }).version ?? version,
+              },
+            }
+          : current);
+        setInlineError(t("reviewCorrectionStale"));
+      } else if (result.error?.code === "subject_not_supported_for_upload") {
+        setSupportedSubjects(Array.isArray(details.supportedSubjects)
+          ? details.supportedSubjects.filter((value): value is string => typeof value === "string")
+          : []);
+        setInlineError(t("reviewSubjectUnsupported"));
+      } else {
+        setInlineError(t("reviewCorrectionFailure"));
+      }
+    } catch {
+      setCorrectionUnavailable(true);
+    } finally {
+      correctionBusyRef.current = false;
+      setCorrecting(false);
+    }
+  };
+
+  const confirmUploadReview = async (assignment: HomeworkAssignment & { correction?: HomeworkCorrection }) => {
+    if (confirmUploadBusyRef.current) return;
+    confirmUploadBusyRef.current = true;
+    setConfirmingUpload(true);
+    let navigated = false;
+    try {
+      if (!assignment.correction) {
+        openWorkspace(assignment.id);
+        navigated = true;
+        return;
+      }
+      const correction = assignment.correction;
+      const confirmed = await confirmHomeworkIntake(correction.intakeId);
+      if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
+        setInlineError(errorText(confirmed.error, t("uploadError")));
+        return;
+      }
+      const params = new URLSearchParams({
+        mode: "homework",
+        assignmentId: correction.assignmentId,
+        assignmentVersion: String(correction.version),
+        intakeId: correction.intakeId,
+      });
+      navigate("stage", {
+        intent: navIntent({
+          canonicalPath: `/learner/stage/${encodeURIComponent(correction.tutorSlug)}?${params.toString()}`,
+          role: "learner",
+          screen: "stage",
+          params: {
+            tutorId: correction.tutorSlug,
+            assignmentId: correction.assignmentId,
+            assignmentVersion: String(correction.version),
+            intakeId: correction.intakeId,
+          },
+          query: {
+            mode: "homework",
+            assignmentId: correction.assignmentId,
+            assignmentVersion: String(correction.version),
+            intakeId: correction.intakeId,
+          },
+          mode: "homework",
+          parentDestination: "homework",
+        }),
+        stageTutor: correction.tutorSlug,
+      });
+      navigated = true;
+    } catch {
+      setInlineError(errorText(null, t("uploadError")));
+    } finally {
+      if (!navigated) {
+        confirmUploadBusyRef.current = false;
+        setConfirmingUpload(false);
+      }
     }
   };
 
@@ -246,6 +411,11 @@ export function Homework({ tablet }: { tablet?: boolean }) {
     setDetected(null);
     setInlineError(null);
     setScreen({ kind: "capture" });
+  };
+  const startTypedNewTask = () => {
+    setText("");
+    goCapture();
+    requestAnimationFrame(() => textRef.current?.focus());
   };
 
   const openWorkspace = (assignmentId: string) => {
@@ -326,14 +496,17 @@ export function Homework({ tablet }: { tablet?: boolean }) {
           <ReviewCheck
             assignment={screen.assignment}
             showTypedPath={pres.showTypedPath}
-            detecting={detecting}
+            detecting={detecting || correcting}
             errorText={inlineError}
+            correctionUnavailable={correctionUnavailable}
+            confirming={confirmingUpload}
+            supportedSubjects={supportedSubjects}
             vars={pres.vars}
             subjectLabel={subjectLabel}
-            onConfirm={() => openWorkspace(screen.assignment.id)}
+            onConfirm={() => void confirmUploadReview(screen.assignment)}
             onRetake={() => void takePhoto()}
-            onTypeInstead={goCapture}
-            onPickSubject={(subject) => void detect(subject)}
+            onTypeInstead={startTypedNewTask}
+            onPickSubject={(subject) => void correctSubject(subject)}
           />
         ) : null}
 
@@ -585,12 +758,16 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 /* ------------------------------------------------------------------ */
 
 function ReviewCheck({
-  assignment, showTypedPath, detecting, errorText, vars, subjectLabel, onConfirm, onRetake, onTypeInstead, onPickSubject,
+  assignment, showTypedPath, detecting, errorText, correctionUnavailable = false, confirming = false, supportedSubjects = null,
+  vars, subjectLabel, onConfirm, onRetake, onTypeInstead, onPickSubject,
 }: {
-  assignment: HomeworkAssignment;
+  assignment: HomeworkAssignment & { version?: number; tutorSlug?: string; intakeId?: string; correction?: HomeworkCorrection };
   showTypedPath: boolean;
   detecting: boolean;
   errorText: string | null;
+  correctionUnavailable?: boolean;
+  confirming?: boolean;
+  supportedSubjects?: string[] | null;
   vars: { radius: number; h2: number; ctaHeight: number; ctaFont: number };
   subjectLabel: (detectedSubject: string | null | undefined) => string;
   onConfirm: () => void;
@@ -602,6 +779,13 @@ function ReviewCheck({
   const [notRightOpen, setNotRightOpen] = React.useState(false);
   const [wrongSubjectOpen, setWrongSubjectOpen] = React.useState(false);
   const label = subjectLabel(assignment.detectedSubject ?? assignment.subject);
+  const subjectOptions = supportedSubjects === null
+    ? SUBJECT_CHIPS.map((chip) => ({ key: chip.key, label: t(chip.labelKey), emoji: chip.emoji }))
+    : supportedSubjects.map((subject) => ({
+        key: subject,
+        label: subjectLabel(subject),
+        emoji: SUBJECT_CHIPS.find((chip) => chip.key.toUpperCase() === subject.toUpperCase())?.emoji ?? "📚",
+      }));
   const tutorKey = assignment.detectedSubject
     ? DETECTED_SUBJECT_TO_TUTOR[assignment.detectedSubject.toUpperCase()]
     : undefined;
@@ -624,9 +808,16 @@ function ReviewCheck({
       <Text style={s.reviewCount}>{t("reviewProblems", { count: assignment.problemCount })}</Text>
       <Text style={s.cardBody}>{t("reviewNote")}</Text>
 
-      <Pressable onPress={onConfirm} accessibilityRole="button" testID="homework-review-start" style={[s.primary, shadowPurple(10)]}>
+      <Pressable
+        onPress={onConfirm}
+        disabled={confirming}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: confirming }}
+        testID="homework-review-start"
+        style={[s.primary, shadowPurple(10), confirming && { opacity: 0.6 }]}
+      >
         <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: vars.ctaHeight }]}>
-          <Text style={[s.primaryText, { fontSize: vars.ctaFont }]}>{t("reviewStart")}</Text>
+          <Text style={[s.primaryText, { fontSize: vars.ctaFont }]}>{correctionUnavailable ? t("reviewKeepDetected") : t("reviewStart")}</Text>
         </LinearGradient>
       </Pressable>
       <View style={s.reviewBtnRow}>
@@ -667,20 +858,36 @@ function ReviewCheck({
         </View>
       ) : null}
 
+      {correctionUnavailable ? (
+        <View style={[s.inlineError, { marginTop: 10 }]} accessibilityLiveRegion="polite" testID="homework-correction-unavailable">
+          <Text style={s.inlineErrorText}>{t("reviewCorrectionUnavailable")}</Text>
+          <View style={[s.reviewBtnRow, { marginTop: 10 }]}>
+            <Pressable onPress={onRetake} accessibilityRole="button" style={[s.softBtn, { minHeight: 48, flex: 1 }]}>
+              <Text style={s.softBtnText}>{t("reviewRetake")}</Text>
+            </Pressable>
+            {showTypedPath ? (
+              <Pressable onPress={onTypeInstead} accessibilityRole="button" style={[s.softBtn, { minHeight: 48, flex: 1 }]}>
+                <Text style={s.softBtnText}>{t("reviewTypeNewTask")}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
+
       {wrongSubjectOpen ? (
         <View style={{ marginTop: 10 }}>
           <Text style={s.cardBody}>{t("reviewPickSubject")}</Text>
           <View style={s.chipsGrid}>
-            {SUBJECT_CHIPS.map((chip) => (
+            {subjectOptions.map((option) => (
               <Pressable
-                key={chip.key}
-                onPress={() => onPickSubject(chip.key)}
+                key={option.key}
+                onPress={() => onPickSubject(option.key)}
                 disabled={detecting}
                 accessibilityRole="button"
                 style={[s.subjectChip, { borderRadius: 16 }, detecting && s.dim]}
               >
-                <Text style={{ fontSize: 17 }} accessibilityElementsHidden>{chip.emoji}</Text>
-                <Text style={s.subjectChipText}>{t(chip.labelKey)}</Text>
+                <Text style={{ fontSize: 17 }} accessibilityElementsHidden>{option.emoji}</Text>
+                <Text style={s.subjectChipText}>{option.label}</Text>
               </Pressable>
             ))}
           </View>
