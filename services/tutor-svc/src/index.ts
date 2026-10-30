@@ -26,6 +26,7 @@ import { registerAgentOpsRoutes } from "./routes/agentOps.js";
 import { registerAgentAvailabilityRoute } from "./routes/agentAvailability.js";
 import { registerTutorSurfaceRoutes } from "./routes/tutorSurface.js";
 import { registerTutorAvailabilityRoutes } from "./routes/tutorAvailability.js";
+import { registerTutorOpsStatusRoutes } from "./routes/tutorOpsStatus.js";
 import { registerTutorSurfaceSubmitRoute } from "./routes/surfaceSubmit.js";
 import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendationCandidates.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
@@ -118,6 +119,7 @@ export async function buildApp() {
   registerAgentAvailabilityRoute(app, db);
   registerTutorSurfaceRoutes(app, db);
   registerTutorAvailabilityRoutes(app, db);
+  registerTutorOpsStatusRoutes(app, db);
   registerTutorSurfaceSubmitRoute(app, db);
   registerTutorRecommendationCandidatesRoute(app, db);
   await registerSpeechBuddyRoutes(app, db);
