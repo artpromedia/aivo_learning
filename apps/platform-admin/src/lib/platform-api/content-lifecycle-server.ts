@@ -2,17 +2,96 @@ import "server-only";
 import { svcJsonMeta } from "./server";
 import { adaptContentPacks, type ContentPackFacts } from "./content-lifecycle";
 import type { OverviewSourceResult } from "./types";
+import {
+  adaptContentDetail,
+  adaptContentWorkflow,
+  type ContentDetail,
+  type ContentWorkflow,
+} from "./content-lifecycle-workflow";
+import type { D05Read } from "./d05-read-state";
 
-export async function readContentLifecycleSource(): Promise<OverviewSourceResult<ContentPackFacts[]>> {
-  const provenance = { source: "admin-svc · /content-cms/packs", readAt: new Date().toISOString() };
+export async function readContentDetail(
+  packId: string,
+): Promise<D05Read<ContentDetail>> {
+  const readAt = new Date().toISOString();
+  try {
+    const response = await svcJsonMeta(
+      "admin",
+      `/api/admin/content-cms/packs/${encodeURIComponent(packId)}`,
+    );
+    if (!response.ok)
+      return {
+        state:
+          response.reason === "forbidden"
+            ? "permission_limited"
+            : "unavailable",
+        data: null,
+        readAt,
+      };
+    const data = await adaptContentDetail(response.body);
+    if (data.id !== packId) throw new Error("pack_scope_mismatch");
+    return { state: "ok", data, readAt };
+  } catch {
+    return { state: "unavailable", data: null, readAt };
+  }
+}
+export async function readContentWorkflow(
+  packId: string,
+): Promise<D05Read<ContentWorkflow>> {
+  const readAt = new Date().toISOString();
+  try {
+    const response = await svcJsonMeta(
+      "admin",
+      `/api/admin/content-cms/packs/${encodeURIComponent(packId)}/workflow`,
+    );
+    if (!response.ok)
+      return {
+        state:
+          response.reason === "forbidden"
+            ? "permission_limited"
+            : "unavailable",
+        data: null,
+        readAt,
+      };
+    return {
+      state: "ok",
+      data: adaptContentWorkflow(response.body, packId),
+      readAt,
+    };
+  } catch {
+    return { state: "unavailable", data: null, readAt };
+  }
+}
+
+export async function readContentLifecycleSource(): Promise<
+  OverviewSourceResult<ContentPackFacts[]>
+> {
+  const provenance = {
+    source: "admin-svc · /content-cms/packs",
+    readAt: new Date().toISOString(),
+  };
   const result = await svcJsonMeta("admin", "/api/admin/content-cms/packs");
-  if (!result.ok) return { ...provenance, data: null,
-    state: result.reason === "forbidden" ? "permission_limited" : result.reason === "unconfigured" ? "not_configured" : "unavailable",
-    reasonCode: result.reason };
+  if (!result.ok)
+    return {
+      ...provenance,
+      data: null,
+      state:
+        result.reason === "forbidden"
+          ? "permission_limited"
+          : result.reason === "unconfigured"
+            ? "not_configured"
+            : "unavailable",
+      reasonCode: result.reason,
+    };
   try {
     const data = adaptContentPacks(result.body);
     return { ...provenance, state: data.length ? "ok" : "empty", data };
   } catch {
-    return { ...provenance, state: "unavailable", data: null, reasonCode: "invalid_response" };
+    return {
+      ...provenance,
+      state: "unavailable",
+      data: null,
+      reasonCode: "invalid_response",
+    };
   }
 }
