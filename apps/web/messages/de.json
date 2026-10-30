@@ -2590,10 +2590,9 @@
         "noLessonForGradeTitle": "{tutor} hat noch keine Lektion für deine Klassenstufe",
         "noLessonForGradeSub": "Neue Lektionen sind unterwegs. Probier heute einen anderen Tutor.",
         "noLessonForGradeCta": "Zurück zu meinen Tutoren",
-        "preparingTitle": "{tutor} bereitet eine Lektion für dein Niveau vor",
-        "preparingSub": "Sie ist bald fertig. Wir können dir Bescheid geben.",
-        "notifyToggle": "Sag mir Bescheid, wenn sie fertig ist",
-        "notifyOn": "Wir sagen dir Bescheid, wenn sie fertig ist",
+        "pickAnotherTutorCta": "Anderen Tutor auswählen",
+        "preparingTitle": "{tutor} hat noch keine Lektion für dein Niveau",
+        "preparingSub": "Dieser Tutor hat keine Lektion für dein Niveau. Wähle einen anderen Tutor, um weiterzulernen.",
         "serviceUnavailableTitle": "{tutor} kommt gerade nicht an deine Lektion",
         "serviceUnavailableSub": "Nichts hat sich geändert und nichts ist verloren — deine Hilfen und dein Fortschritt sind gespeichert. Versuch es gleich noch einmal."
       },

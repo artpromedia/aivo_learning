@@ -1,10 +1,8 @@
 "use client";
 
-import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { PrepareLessonResponse, TutorShellIdentity } from "@aivo/lesson-shell";
 import { Button } from "@/components/primitives/Button";
-import { optInLessonReadyReminder } from "@/lib/api/tutor-readiness";
 import { tutorOrFallback } from "./identity";
 
 type SystemState = Exclude<PrepareLessonResponse["status"], "ready" | "resume">;
@@ -74,10 +72,9 @@ export function LessonStateScreen({
   onResumeStartFresh,
   preparing,
 }: LessonStateScreenProps & {
-  /** FX04: the tutors payload (BX03) said a lesson for this level is being prepared. */
+  /** FX04 readiness marker: this level has no lesson yet. */
   preparing?: boolean;
 }) {
-  const [notifyState, setNotifyState] = React.useState<"idle" | "saving" | "on" | "error">("idle");
   const t = useTranslations("learner.lesson");
   const format = useFormatter();
   const tutor = tutorOrFallback(tutorIn, tutorSlug);
@@ -146,20 +143,15 @@ export function LessonStateScreen({
     case "empty_curriculum":
       if (context?.reason === "no_lesson_for_grade") {
         if (preparing) {
-          // FX04: same honest state, plus the "being prepared" variant and an
-          // opt-in to hear when it is ready (existing comms reminder opt-in).
+          // A readiness marker is not evidence of a durable preparation job.
           title = t("states.preparingTitle", { tutor: name });
           sub = t("states.preparingSub");
           ctas = [
             {
-              label: notifyState === "on" ? t("states.notifyOn") : t("states.notifyToggle"),
-              onClick: () => {
-                if (notifyState === "on" || notifyState === "saving" || !learnerId) return;
-                setNotifyState("saving");
-                void optInLessonReadyReminder(learnerId).then((ok) => setNotifyState(ok ? "on" : "error"));
-              },
+              label: t("states.pickAnotherTutorCta"),
+              href: "/learner/stages",
               variant: "primary",
-              testId: "lesson-preparing-notify",
+              testId: "lesson-gate-pick-another-tutor",
             },
             backCta(t("states.noLessonForGradeCta"), "ghost"),
           ];
