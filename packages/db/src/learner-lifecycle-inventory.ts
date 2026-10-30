@@ -1279,6 +1279,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learning-svc/export+erase",
   ],
   [
+    "tutorSurfaceOperations",
+    "tutor_surface_operations",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "tutorSessionEvidence",
     "tutor_session_evidence",
     ["learner_id"],

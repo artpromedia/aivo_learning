@@ -589,6 +589,36 @@ export const tutorScoringReceipts = pgTable(
 );
 
 /**
+ * Mirrors migration 0361 (D02/B05 contract decisions): idempotent
+ * surface-submit operations. One row per (tenant, learner, operationId)
+ * stores the request's body hash and the exact response served, so a client
+ * retry replays the same receipt instead of minting a second one, and the
+ * same key with a different body is a typed 409 conflict.
+ */
+export const tutorSurfaceOperations = pgTable(
+  "tutor_surface_operations",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id, { onDelete: "cascade" })
+      .notNull(),
+    operationId: varchar("operation_id", { length: 128 }).notNull(),
+    /** sha256 hex over the exact request body — replay must match it. */
+    bodyHash: varchar("body_hash", { length: 64 }).notNull(),
+    receiptId: uuid("receipt_id").references(() => tutorScoringReceipts.id),
+    /** The exact response body the first delivery returned. */
+    response: jsonb("response").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("tutor_surface_operations_op_uq").on(t.tenantId, t.learnerId, t.operationId),
+  ],
+);
+
+/**
  * F13 follow-up (migration 0281): the server-held scoring truth for every
  * scorable surface tutor-svc itself served. The surface-beats route records
  * one row per scorable surface at generation time — the spec is derived from

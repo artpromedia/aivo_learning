@@ -91,6 +91,20 @@ do not build UI that pretends it does.
   `contentDigest`); a revision against content that is no longer servable
   returns `409 {"code":"pinned_content_unavailable"}` — offer "start a new
   plan", never silently reuse.
+- **Idempotent submit + recovery (D02 decisions, item 1 — IMPLEMENTED):**
+  send `operationId` in the body or as the `Idempotency-Key` header (1–128
+  chars, no whitespace/colon; both present must agree). A replay with the
+  same body returns the same receipt; the same key with a different body is
+  `409 {"code":"idempotency_conflict"}`. Recover a lost response with
+  `GET /api/tutor/surface-submissions/:operationId?learnerId=` →
+  `{contractVersion:"surface-operation.v1", operationId, status:"confirmed",
+  receipt:<the submit payload>}`, or a typed 404 `operation_not_found`
+  (after which an exact-body POST replay is safe). Surface-beats responses
+  now include `servedSurfaces: [{surfaceId, servedSurfaceId}]`; submit with
+  `servedSurfaceId` to pin the exact serve ("latest serve wins" never
+  applies to pinned work; a foreign/stale pin is
+  `409 {"code":"stale_surface_revision"}`). Submit responses echo
+  `operationId` and `servedSurfaceId`.
 - **Surface submit verdicts (B05):** `POST /api/tutor/surface-submit` →
   `{ surfaceId, learnerId, sessionId, tutorKey, receiptId, correct, score,
   feedback, misconceptions, mode, verdict }` where
