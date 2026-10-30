@@ -28,6 +28,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -135,12 +136,16 @@ def list_objects(s3, bucket: str, prefix: str) -> dict[str, int]:
         token = page.get("NextContinuationToken")
 
 
+def download_sha256(s3, bucket: str, key: str, destination: Path) -> str:
+    # Managed downloads retry interrupted ranged reads; get_object body reads do not.
+    s3.download_file(bucket, key, str(destination))
+    with destination.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
 def sha256_object(s3, bucket: str, key: str) -> str:
-    digest = hashlib.sha256()
-    body = s3.get_object(Bucket=bucket, Key=key)["Body"]
-    for chunk in iter(lambda: body.read(8 * 1024 * 1024), b""):
-        digest.update(chunk)
-    return digest.hexdigest()
+    with tempfile.TemporaryDirectory(prefix="aivo-snapshot-inventory-") as directory:
+        return download_sha256(s3, bucket, key, Path(directory) / "object.part")
 
 
 def inventory(

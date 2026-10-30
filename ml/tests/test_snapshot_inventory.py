@@ -51,6 +51,35 @@ class FakeS3:
         self.downloaded.append(Key)
         return {"Body": io.BytesIO(self.objects[Key])}
 
+    def download_file(self, Bucket, Key, Filename):
+        Path(Filename).write_bytes(self.get_object(Bucket, Key)["Body"].read())
+
+
+@pytest.mark.parametrize("fail", [False, True])
+def test_hash_uses_managed_download_and_cleans_temporary_file(fail):
+    class ManagedStore:
+        destination: Path | None = None
+
+        def download_file(self, bucket, key, filename):
+            assert (bucket, key) == ("bucket", "object")
+            self.destination = Path(filename)
+            self.destination.write_bytes(b"partial" if fail else b"verified")
+            if fail:
+                raise ConnectionError("interrupted-download")
+
+    store = ManagedStore()
+    if fail:
+        with pytest.raises(ConnectionError, match="interrupted-download"):
+            inventory.sha256_object(store, "bucket", "object")
+    else:
+        assert (
+            inventory.sha256_object(store, "bucket", "object")
+            == hashlib.sha256(b"verified").hexdigest()
+        )
+    assert store.destination is not None
+    assert not store.destination.exists()
+    assert not store.destination.parent.exists()
+
 
 def _store(snapshot: dict, *, drop=None, resize=None, corrupt=None, extra=None) -> FakeS3:
     """Bound inventory-unit-test objects to KiB, never allocate production shards."""

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Staging-only forced SSH command. Its credential response must never be logged."""
+"""Staging-only forced SSH command. Its credential response must never be logged.
+
+The dedicated subject receives only invoke + synthetic internal-eval audiences;
+the staging trust document must grant those same two scopes.
+"""
 
 import base64
 import ipaddress
@@ -10,7 +14,7 @@ import time
 
 NAMESPACE = "aivo-staging"
 SERVICE_ACCOUNT = "agent-certification"
-AUDIENCE = "model-serving:invoke"
+AUDIENCES = ("model-serving:invoke", "model-serving:internal-eval")
 FORWARD_TARGETS = {
     "model-serving-svc": "127.0.0.1:39080",
     "responsible-ai-svc": "127.0.0.1:39081",
@@ -23,9 +27,12 @@ class BridgeError(RuntimeError):
 
 def kubectl(*args: str) -> str:
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603 — fixed kubectl path; arguments are bridge-owned constants
             ["/usr/local/bin/kubectl", "-n", NAMESPACE, *args],
-            capture_output=True, text=True, timeout=30, check=False,
+            capture_output=True,
+            text=True,
+            timeout=30,
+            check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise BridgeError("cluster command unavailable") from exc
@@ -47,8 +54,11 @@ def issue_credentials() -> dict:
     model_target = target("model-serving-svc")
     responsible_ai_target = target("responsible-ai-svc")
     token = kubectl(
-        "create", "token", SERVICE_ACCOUNT,
-        f"--audience={AUDIENCE}", "--duration=3600s",
+        "create",
+        "token",
+        SERVICE_ACCOUNT,
+        *(f"--audience={audience}" for audience in AUDIENCES),
+        "--duration=3600s",
     )
     parts = token.split(".")
     if len(parts) != 3:
@@ -57,7 +67,9 @@ def issue_credentials() -> dict:
     now = time.time()
     if (
         claims.get("sub") != f"system:serviceaccount:{NAMESPACE}:{SERVICE_ACCOUNT}"
-        or claims.get("aud") != [AUDIENCE]
+        or not isinstance(claims.get("aud"), list)
+        or len(claims["aud"]) != len(AUDIENCES)
+        or set(claims["aud"]) != set(AUDIENCES)
         or not now + 300 < claims.get("exp", 0) <= now + 3660
     ):
         raise BridgeError("TokenRequest returned unexpected subject, audience, or lifetime")
