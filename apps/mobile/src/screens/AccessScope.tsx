@@ -238,7 +238,7 @@ const s = StyleSheet.create({
   permText: { fontSize: 11.5, fontWeight: "700", color: C.primary },
   inviteBtns: { flexDirection: "row", gap: 10, marginTop: 12 },
   btnPrimary: { flex: 1, borderRadius: RADIUS.md, backgroundColor: C.primary, paddingVertical: 11, alignItems: "center" },
-  btnPrimaryText: { color: "#fff", fontWeight: "800", fontSize: 13.5 },
+  btnPrimaryText: { color: C.white, fontWeight: "800", fontSize: 13.5 },
   btnGhost: { flex: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: "center", marginTop: 0 },
   btnGhostText: { color: C.muted, fontWeight: "800", fontSize: 13.5 },
   btnDim: { opacity: 0.6 },

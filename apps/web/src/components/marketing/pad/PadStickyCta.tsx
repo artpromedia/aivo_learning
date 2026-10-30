@@ -21,7 +21,7 @@ export function PadStickyCta() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-[60] flex items-center justify-between gap-3.5 border-t border-[#EFEAF8] bg-white/95 px-[18px] py-3 shadow-[0_-10px_30px_rgba(30,20,60,0.08)] backdrop-blur min-[801px]:hidden">
       <div>
-        <div className="font-heading text-base font-bold text-[#1C1733]">AIVO Pad · {variant.name}</div>
+        <div className="font-heading text-base font-bold text-ink">AIVO Pad · {variant.name}</div>
         <div className="text-[12.5px] font-bold text-[#8A82A0]">{priceLine}</div>
       </div>
       <PadReserveLink

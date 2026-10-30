@@ -428,7 +428,7 @@ const st = StyleSheet.create({
   progressTrack: { flex: 1, flexDirection: "row", height: 6, borderRadius: 3, backgroundColor: C.slateBorder, overflow: "hidden" },
   stepText: { fontSize: 11, fontWeight: "800", color: C.slateMuted },
   controls: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-  ctrl: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff" },
+  ctrl: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card },
   ctrlText: { fontSize: 12.5, fontWeight: "800", color: C.slateInk2 },
   caption: { fontSize: 13, color: C.slateInk2, fontStyle: "italic", paddingHorizontal: 4 },
   sourceCard: { padding: 14, gap: 3 },

@@ -141,7 +141,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
         <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>{t("pickLearnerTitle")}</Text>
         <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.adultRegular }}>{t("pickLearnerSub", { roster })}</Text>
         <Pressable onPress={() => setScreen(roster)} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 }}>
-          <Text style={{ color: "#fff", fontWeight: "800" }}>{t("chooseLearner")}</Text>
+          <Text style={{ color: C.white, fontWeight: "800" }}>{t("chooseLearner")}</Text>
         </Pressable>
       </View>
     );
@@ -920,11 +920,11 @@ const s = StyleSheet.create({
   tab: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: RADIUS.pill, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
   tabActive: { backgroundColor: C.primary, borderColor: C.primary },
   tabText: { fontWeight: "800", fontSize: 13, color: C.muted },
-  tabTextActive: { color: "#fff" },
+  tabTextActive: { color: C.white },
   inviteTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 16, color: C.ink },
   inviteSub: { fontSize: 13, color: C.muted, marginTop: 3 },
   inviteLabel: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 8 },
-  inviteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontWeight: "600" },
+  inviteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontWeight: "600" },
   inviteBanner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
   inviteBannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
   inviteCancel: { textAlign: "center", fontWeight: "800", fontSize: 13.5, color: C.muted, paddingVertical: 12 },
@@ -963,7 +963,7 @@ const s = StyleSheet.create({
   monLabel: { fontSize: 11, color: C.muted, fontWeight: "700", marginTop: 2 },
   stdCode: { fontWeight: "800", fontSize: 14, color: C.ink },
   stdDesc: { fontSize: 12, color: C.muted, fontWeight: "600" },
-  editBtn: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 14, minHeight: TARGET.min, justifyContent: "center", marginTop: 10 },
+  editBtn: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, minHeight: TARGET.min, justifyContent: "center", marginTop: 10 },
   editBtnText: { color: C.primary, fontWeight: "800", fontSize: 13 },
   runHighlight: { borderWidth: 1.5, borderColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 10, marginHorizontal: -10 },
   runCta: { borderWidth: 1, borderColor: C.primary, borderRadius: RADIUS.pill, paddingHorizontal: 13, minHeight: 38, justifyContent: "center" },

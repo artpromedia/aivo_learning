@@ -1,0 +1,241 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
+const parsed = spawnSync("python3", ["-c", `
+import json, sys, yaml
+print(json.dumps(yaml.safe_load(open(sys.argv[1]))))
+`, join(root, ".github/workflows/agent-certification.yml")], { encoding: "utf8" });
+assert.equal(parsed.status, 0, parsed.stderr);
+const workflow = JSON.parse(parsed.stdout);
+const steps = workflow.jobs.certify.steps;
+const step = (name) => {
+  const found = steps.find((entry) => entry.name === name);
+  assert.ok(found, `missing step: ${name}`);
+  return found;
+};
+const config = step("Require owned model configuration (fail-closed)");
+const start = step("Start the isolated certification environment (exact digests)");
+const cleanup = step("Tear down the certification environment");
+const valid = {
+  AIVO_MODEL_GATEWAY_URL: "https://models.example.test",
+  AIVO_SELF_HOSTED_MODELS: "aivo-tutor,aivo-reasoner",
+  AIVO_SELF_HOSTED_DEFAULT_MODEL: "aivo-tutor",
+  RESPONSIBLE_AI_SVC_URL: "https://responsible-ai.example.test",
+  WORKLOAD_ASSERTION: "test-workload-assertion",
+  INTERNAL_SERVICE_TOKEN: "test-responsible-ai-token",
+};
+
+function fixture(t) {
+  const dir = mkdtempSync(join(tmpdir(), "agent-certification-runtime-"));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const envFile = join(dir, "github-env");
+  writeFileSync(envFile, "");
+  const calls = join(dir, "docker-calls");
+  const docker = join(dir, "docker");
+  writeFileSync(docker, `#!/usr/bin/env node
+import { appendFileSync } from "node:fs";
+appendFileSync(process.env.DOCKER_CALLS, JSON.stringify(process.argv.slice(2)) + "\\n");
+`, { mode: 0o700 });
+  return {
+    dir, envFile, calls,
+    env: {
+      PATH: `${dir}:${process.env.PATH}`,
+      RUNNER_TEMP: dir,
+      GITHUB_ENV: envFile,
+      DOCKER_CALLS: calls,
+      ...valid,
+    },
+  };
+}
+
+function run(script, env) {
+  return spawnSync("bash", ["-c", script], { env, encoding: "utf8" });
+}
+
+function exportedEnv(path) {
+  return Object.fromEntries(readFileSync(path, "utf8").trim().split("\n").map((line) => {
+    const index = line.indexOf("=");
+    return [line.slice(0, index), line.slice(index + 1)];
+  }));
+}
+
+test("owned runtime inputs are explicitly forwarded through the reusable workflow", () => {
+  const caller = spawnSync("python3", ["-c", `
+import json, sys, yaml
+print(json.dumps(yaml.safe_load(open(sys.argv[1]))["jobs"]["certify"]["secrets"]))
+`, join(root, ".github/workflows/build-artifacts.yml")], { encoding: "utf8" });
+  assert.equal(caller.status, 0, caller.stderr);
+  const secrets = JSON.parse(caller.stdout);
+  const declared = workflow.on?.workflow_call ?? workflow.true.workflow_call;
+  for (const name of ["AIVO_CONTENT_EVAL_WORKLOAD_TOKEN", "INTERNAL_SERVICE_TOKEN", "AIVO_CERTIFICATION_SSH_KEY"]) {
+    assert.ok(Object.hasOwn(declared.secrets, name));
+    assert.equal(secrets[name], `\${{ secrets.${name} }}`);
+  }
+  for (const name of Object.keys(valid).filter((name) => !["WORKLOAD_ASSERTION", "INTERNAL_SERVICE_TOKEN"].includes(name))) {
+    assert.equal(workflow.env[name], name === "AIVO_MODEL_GATEWAY_URL"
+      ? "${{ vars.AIVO_MODEL_GATEWAY_URL || secrets.AGENT_CERT_MODEL_GATEWAY_URL }}"
+      : `\${{ vars.${name} }}`);
+  }
+  assert.ok(steps.indexOf(config) < steps.indexOf(start));
+  assert.ok(steps.indexOf(step("Open restricted staging certification access")) < steps.indexOf(config));
+});
+
+test("access-only diagnostics cannot bypass release certification through workflow_call", () => {
+  const events = workflow.on ?? workflow.true;
+  assert.equal(events.workflow_dispatch.inputs.runtime_access_only.default, false);
+  assert.equal(events.workflow_call.inputs.runtime_access_only, undefined);
+  assert.equal(workflow.jobs.certify.if, "${{ github.event_name != 'workflow_dispatch' || inputs.runtime_access_only != true }}");
+  assert.equal(workflow.jobs["access-preflight"].if, "${{ github.event_name == 'workflow_dispatch' && inputs.runtime_access_only == true }}");
+  const preflight = readFileSync(join(root, ".github/workflows/agent-certification-access.yml"), "utf8");
+  assert.match(preflight, /--probe/);
+  assert.match(preflight, /--refresh/);
+  assert.match(preflight, /if: \$\{\{ always\(\) \}\}/);
+  assert.doesNotMatch(preflight, /agent_quality_eval|docker run|upload_agent_evidence|upload-artifact/);
+});
+
+test("private SSH transport and bridge regression suites pass without external dependencies", () => {
+  for (const directory of ["scripts/ci/__tests__", "scripts/ops/tests"]) {
+    const result = spawnSync("python3", ["-m", "unittest", "discover", "-s", directory, "-p", "test_agent_certification*.py"], {
+      cwd: root, encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+  }
+});
+
+test("the installed SSH identity permits only fixed staging loopback forwards", () => {
+  const install = readFileSync(join(root, "scripts/ops/install-agent-certification-access.sh"), "utf8");
+  assert.match(install, /PermitOpen 127\.0\.0\.1:39080 127\.0\.0\.1:39081/);
+  assert.match(install, /AllowTcpForwarding local/);
+  assert.match(install, /AllowStreamLocalForwarding no/);
+  assert.match(install, /PermitTTY no/);
+  assert.match(install, /PermitUserRC no/);
+  assert.match(install, /ForceCommand \/usr\/bin\/sudo -n \/usr\/local\/sbin\/aivo-certification-bridge/);
+  assert.match(install, /--namespace=aivo-staging port-forward --address=127\.0\.0\.1/);
+  assert.doesNotMatch(install, /aivo-prod/);
+  const evaluate = step("Run the live-model agent quality eval (post-image, HTTP)");
+  assert.equal(evaluate["timeout-minutes"], 45);
+  assert.match(evaluate.run, /agent-certification-access\.py --refresh/);
+});
+
+test("missing and non-owned configuration fails before Docker startup", (t) => {
+  const f = fixture(t);
+  for (const name of Object.keys(valid)) {
+    const result = run(config.run, { ...f.env, [name]: "" });
+    assert.notEqual(result.status, 0, name);
+    assert.match(result.stdout, /::error::/, name);
+    assert.equal(readFileSync(f.envFile, "utf8"), "", name);
+  }
+  for (const overrides of [
+    { AIVO_MODEL_GATEWAY_URL: "http://models.example.test" },
+    { RESPONSIBLE_AI_SVC_URL: "http://responsible-ai.example.test" },
+    { AIVO_SELF_HOSTED_MODELS: "aivo-educore,openai/gpt-4o" },
+    { AIVO_SELF_HOSTED_MODELS: "aivo-educore, aivo-tutor" },
+    { AIVO_SELF_HOSTED_DEFAULT_MODEL: "aivo-missing" },
+    { AIVO_SELF_HOSTED_DEFAULT_MODEL: "anthropic/claude" },
+    { AIVO_SELF_HOSTED_MODELS: "aivo-educore", AIVO_SELF_HOSTED_DEFAULT_MODEL: "aivo-educore" },
+    { AIVO_SELF_HOSTED_MODELS: "aivo-tutor" },
+  ]) {
+    const result = run(config.run, { ...f.env, ...overrides });
+    assert.notEqual(result.status, 0, JSON.stringify(overrides));
+    assert.match(result.stdout, /::error::/);
+  }
+});
+
+test("startup supplies the actual production boot contract and cleans up the assertion", (t) => {
+  const f = fixture(t);
+  assert.equal(run(config.run, f.env).status, 0);
+  const exported = exportedEnv(f.envFile);
+  const tokenPath = exported.CERT_WORKLOAD_TOKEN_FILE;
+  assert.equal(readFileSync(tokenPath, "utf8"), valid.WORKLOAD_ASSERTION);
+  assert.equal(statSync(dirname(tokenPath)).mode & 0o777, 0o700);
+  assert.equal(statSync(tokenPath).mode & 0o777, 0o444);
+  const result = run(start.run, {
+    ...f.env, ...exported,
+    CERT_NETWORK: "test-certification",
+    AI_SVC_IMAGE: "test-ai-svc",
+    AI_SVC_DIGEST: `sha256:${"a".repeat(64)}`,
+    TUTOR_SVC_IMAGE: "test-tutor-svc",
+    TUTOR_SVC_DIGEST: `sha256:${"b".repeat(64)}`,
+    GIT_SHA: "c".repeat(40),
+    MODEL: "anthropic/judge-only",
+    ANTHROPIC_API_KEY: "", OPENAI_API_KEY: "", GEMINI_API_KEY: "",
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const calls = readFileSync(f.calls, "utf8").trim().split("\n").map(JSON.parse);
+  const ai = calls.find((args) => args.includes("cert-ai-svc"));
+  const tutor = calls.find((args) => args.includes("cert-tutor-svc"));
+  const envOf = (args) => Object.fromEntries(args.flatMap((arg, index) => {
+    if (args[index - 1] !== "-e") return [];
+    const separator = arg.indexOf("=");
+    return [[arg.slice(0, separator), arg.slice(separator + 1)]];
+  }));
+  const aiEnv = envOf(ai);
+  const tutorEnv = envOf(tutor);
+  for (const values of [aiEnv, tutorEnv]) {
+    assert.equal(values.NODE_ENV, "production");
+    assert.equal(values.AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS, "true");
+    assert.equal(values.INTERNAL_SERVICE_TOKEN, valid.INTERNAL_SERVICE_TOKEN);
+    assert.equal(values.RESPONSIBLE_AI_SVC_URL, valid.RESPONSIBLE_AI_SVC_URL);
+  }
+  assert.equal(aiEnv.AIVO_MODEL_GATEWAY_URL, valid.AIVO_MODEL_GATEWAY_URL);
+  assert.equal(aiEnv.AIVO_SELF_HOSTED_MODELS, valid.AIVO_SELF_HOSTED_MODELS);
+  assert.equal(aiEnv.AIVO_AGENT_MODELS_DECISION, valid.AIVO_SELF_HOSTED_DEFAULT_MODEL);
+  assert.equal(aiEnv.AIVO_SELF_HOSTED_DEFAULT_MODEL, valid.AIVO_SELF_HOSTED_DEFAULT_MODEL);
+  assert.equal(aiEnv.AIVO_SELF_HOSTED_FIRST, "on");
+  assert.equal(aiEnv.AIVO_AGENT_MODELS_TEACH, "aivo-tutor");
+  assert.equal(aiEnv.AIVO_AGENT_MODELS_PLAN, "aivo-reasoner");
+  assert.equal(aiEnv.AIVO_FEATURE_DUAL_MODEL_ROUTING, "true");
+  assert.equal(aiEnv.AIVO_DUAL_MODEL_ROLLOUT_STAGE, "internal_eval");
+  assert.equal(aiEnv.AIVO_DUAL_MODEL_ROLLOUT_PERCENT, "0");
+  assert.equal(aiEnv.AIVO_LESSON_GENERATION_MODEL_CHAIN, "aivo-tutor,aivo-reasoner");
+  assert.equal(aiEnv.SPEECH_BUDDY_STT_PROVIDER, "owned");
+  assert.equal(aiEnv.SPEECH_BUDDY_TTS_PROVIDER, "owned");
+  assert.ok(ai.includes(`type=bind,source=${tokenPath},target=${aiEnv.AIVO_WORKLOAD_TOKEN_FILE},readonly`));
+  assert.ok(!Object.values(aiEnv).includes("anthropic/judge-only"));
+  const guards = spawnSync("python3", ["-c", `
+import ast, json, pathlib, sys
+source = pathlib.Path(sys.argv[1]).read_text()
+names = {"assert_llm_keys_configured", "assert_no_mock_provider_in_production"}
+tree = ast.parse(source)
+module = ast.Module(body=[node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names], type_ignores=[])
+scope = {}
+exec(compile(module, sys.argv[1], "exec"), scope)
+env = json.loads(sys.argv[2])
+for name in names:
+    scope[name](env)
+`, join(root, "services/ai-svc/src/ai_svc/main.py"), JSON.stringify(aiEnv)], { encoding: "utf8" });
+  assert.equal(guards.status, 0, guards.stderr);
+  assert.equal(cleanup.if, "${{ always() }}");
+  assert.equal(run(cleanup.run, { ...f.env, ...exported, CERT_NETWORK: "test-certification" }).status, 0);
+  assert.throws(() => statSync(tokenPath), { code: "ENOENT" });
+  assert.throws(() => statSync(dirname(tokenPath)), { code: "ENOENT" });
+});
+
+test("an exited image fails health polling without waiting for the timeout", () => {
+  const health = step("Wait for health endpoints (fail closed)");
+  const result = run(`
+docker() { if [ "$1" = inspect ]; then printf 'false'; fi; }
+curl() { echo 'unexpected curl'; return 1; }
+sleep() { echo 'unexpected sleep'; }
+${health.run}
+`, { PATH: process.env.PATH, AI_SVC_URL: "http://127.0.0.1:18080" });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stdout, /ai-svc exited before becoming healthy/);
+  assert.doesNotMatch(result.stdout, /unexpected/);
+});
+
+test("scorecard and verifier pin the owned serving model rather than the vendor input", () => {
+  const evaluate = step("Run the live-model agent quality eval (post-image, HTTP)");
+  assert.equal(evaluate.env.AGENT_EVAL_PROVIDER_NAME, "aivo");
+  assert.equal(evaluate.env.AGENT_EVAL_PROVIDER_MODEL, "${{ env.AIVO_SELF_HOSTED_DEFAULT_MODEL }}");
+  const verify = steps.find((entry) => entry.run?.includes("node scripts/ci/verify-agent-scorecard.mjs"));
+  assert.match(verify.run, /--expect-provider aivo/);
+  assert.match(verify.run, /--expect-model "\$\{AIVO_SELF_HOSTED_DEFAULT_MODEL\}"/);
+  assert.doesNotMatch(verify.run, /--expect-model "\$\{MODEL\}"/);
+});

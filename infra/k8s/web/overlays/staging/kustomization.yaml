@@ -13,6 +13,7 @@ resources:
   - ../../base
   # Public front door for the exact-SHA journey-evidence gate (see ingress.yaml).
   - ingress.yaml
+  - shop-ingress.yaml
 
 labels:
   - pairs:
@@ -42,6 +43,10 @@ patches:
     patch: "- { op: replace, path: /spec/replicas, value: 1 }"
   - target: { kind: Deployment, name: web-help-center }
     patch: "- { op: replace, path: /spec/replicas, value: 1 }"
+  - target: { kind: Deployment, name: web-shop }
+    patch: "- { op: replace, path: /spec/replicas, value: 1 }"
+  - target: { kind: HorizontalPodAutoscaler, name: web-shop }
+    patch: "- { op: replace, path: /spec/minReplicas, value: 1 }"
   # Clerk adult-auth rollout (ADR 0022, cutover step 3): staging runs DUAL —
   # the Clerk unified start serves /signin, legacy stays at /signin/legacy.
   # Production is ALSO committed to "dual" (its overlay patches the base the

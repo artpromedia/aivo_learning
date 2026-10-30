@@ -417,7 +417,7 @@ const s = StyleSheet.create({
   stepDot: { width: 30, height: 30, borderRadius: 15, backgroundColor: C.primaryWash2, alignItems: "center", justifyContent: "center", marginBottom: 4 },
   stepDotOn: { backgroundColor: C.primary },
   stepNum: { fontSize: 13, fontWeight: "800", color: C.slateMuted },
-  stepNumOn: { color: "#fff" },
+  stepNumOn: { color: C.white },
   stepLabel: { fontSize: 11, textAlign: "center", color: C.slateMuted },
   banner: { backgroundColor: C.successWash, borderRadius: RADIUS.md, padding: 10, marginBottom: 12 },
   bannerErr: { backgroundColor: C.dangerWashRose },

@@ -77,7 +77,7 @@ export function BrainCloneHero({
       <div
         aria-hidden
         className="pointer-events-none absolute -left-16 -top-16 size-56 rounded-full opacity-30 blur-3xl"
-        style={{ background: "#8B5CF6" }}
+        style={{ background: "var(--brand-500)" }}
       />
       <div
         aria-hidden

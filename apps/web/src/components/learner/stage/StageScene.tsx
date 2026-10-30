@@ -815,7 +815,7 @@ export function StageScene({
                 {item.badge > 0 && (
                   <span
                     className="absolute -right-1.5 -top-1.5 z-[2] grid size-[30px] place-items-center rounded-full border-[2.5px] border-white font-heading text-[17px] font-bold text-white motion-safe:animate-pop-in"
-                    style={{ background: "#7C3AED" }}
+                    style={{ background: "var(--brand-600)" }}
                     aria-hidden
                   >
                     {item.badge}
@@ -860,7 +860,7 @@ export function StageScene({
                       type="button"
                       onClick={retryUnverified}
                       className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
-                      style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
+                      style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)" }}
                     >
                       {t("retrySend")}
                     </button>
@@ -885,7 +885,7 @@ export function StageScene({
                 aria-label={t("a11yReadAloud")}
                 onClick={readAloudSweep}
                 className={cn("grid size-11 shrink-0 place-items-center rounded-full", FOCUS_RING)}
-                style={{ background: "#EDE9FE", color: "#7C3AED" }}
+                style={{ background: "var(--brand-100)", color: "var(--brand-600)" }}
               >
                 <Volume2 className="size-5" aria-hidden />
               </button>
@@ -894,7 +894,7 @@ export function StageScene({
                   <span className="sr-only">{prompt}</span>
                   <span aria-hidden>
                     {words.map((word, i) => (
-                      <span key={`${i}-${word}`} className="rounded-[6px] px-[3px]" style={reading === i ? { background: "#DDD6FE" } : undefined}>
+                      <span key={`${i}-${word}`} className="rounded-[6px] px-[3px]" style={reading === i ? { background: "var(--brand-200)" } : undefined}>
                         {word}{" "}
                       </span>
                     ))}
@@ -914,7 +914,7 @@ export function StageScene({
               </div>
               <div className="grid grid-cols-5 gap-1.5" role="img" aria-label={t("a11yTenFrame", { filled: placedCount(state) })}>
                 {Array.from({ length: 10 }, (_, i) => (
-                  <span key={i} className="size-[34px] rounded-[8px] border-2 border-slate-200" style={{ background: i < placedCount(state) ? "#7C3AED" : "#fff", transition: "background .3s" }} />
+                  <span key={i} className="size-[34px] rounded-[8px] border-2 border-slate-200" style={{ background: i < placedCount(state) ? "var(--brand-600)" : "#fff", transition: "background .3s" }} />
                 ))}
               </div>
             </div>
@@ -976,7 +976,7 @@ export function StageScene({
                 disabled={checkDisabled || awaitingNext}
                 onClick={runCheck}
                 className={cn("h-12 rounded-pill font-heading text-[18px] font-semibold text-white", FOCUS_RING)}
-                style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)", opacity: checkDisabled ? 0.55 : 1 }}
+                style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)", opacity: checkDisabled ? 0.55 : 1 }}
               >
                 {t("check")}
               </button>
@@ -991,7 +991,7 @@ export function StageScene({
                 disabled={awaitingNext}
                 onClick={runCheck}
                 className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
-                style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
+                style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)" }}
               >
                 {t("check")}
               </button>
@@ -1025,7 +1025,7 @@ export function StageScene({
                         style={
                           locked && rung !== 0
                             ? { background: "rgba(255,255,255,.15)", color: "rgba(255,255,255,.7)", opacity: 0.45 }
-                            : { background: "#fff", color: "#5B21B6" }
+                            : { background: "var(--card)", color: "var(--brand-800)" }
                         }
                       >
                         {label}
@@ -1078,7 +1078,7 @@ export function StageScene({
               <div className="mx-6 max-w-[620px] rounded-[28px] p-8 motion-safe:animate-pop-in" style={{ background: "rgba(255,255,255,.97)" }}>
                 <div className="mb-3 text-[13px] font-extrabold uppercase tracking-[.12em] text-primary">{pack.name} · {scene.skill}</div>
                 <div className="flex items-start gap-3.5">
-                  <button type="button" aria-label={t("a11yReadAloud")} onClick={readAloudSweep} className={cn("grid size-[52px] shrink-0 place-items-center rounded-full", FOCUS_RING)} style={{ background: "#EDE9FE", color: "#7C3AED" }}>
+                  <button type="button" aria-label={t("a11yReadAloud")} onClick={readAloudSweep} className={cn("grid size-[52px] shrink-0 place-items-center rounded-full", FOCUS_RING)} style={{ background: "var(--brand-100)", color: "var(--brand-600)" }}>
                     <Volume2 className="size-6" aria-hidden />
                   </button>
                   <p className="font-heading text-[24px] font-semibold leading-snug text-slate-900">{prompt}</p>
@@ -1091,7 +1091,7 @@ export function StageScene({
                       sound.cue("tap");
                     }}
                     className={cn("h-14 rounded-pill px-8 font-heading text-[20px] font-semibold text-white", FOCUS_RING)}
-                    style={{ background: "linear-gradient(135deg,#7C3AED,#9333EA)" }}
+                    style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)" }}
                   >
                     {t("letsGo")}
                   </button>
@@ -1139,7 +1139,7 @@ export function StageScene({
               <style>{`@keyframes stageBurst{0%{transform:translate(0,0) scale(.4) rotate(0)}12%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1) rotate(var(--rot));opacity:0}}`}</style>
               <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center motion-safe:animate-pop-in">
                 {scene.answer.kind !== "placement" && (
-                  <div className="font-heading text-[110px] font-bold leading-none text-white" style={{ textShadow: "0 8px 40px rgba(124,58,237,.75)" }}>
+                  <div className="font-heading text-[110px] font-bold leading-none text-white" style={{ textShadow: "0 8px 40px rgb(var(--brand-600-rgb)/.75)" }}>
                     {/* Solve-together: the SERVER's revealed answer, never a local one. */}
                     {revealedValue ?? state.entry}
                   </div>

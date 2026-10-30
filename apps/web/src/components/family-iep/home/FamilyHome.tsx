@@ -70,7 +70,7 @@ function JourneyCard({ phase }: { phase: FamilyPlanPhase }) {
                 : { bg: WARM.softBg, border: `1px dashed ${WARM.controlBorder}`, color: WARM.tertiary };
           const dot =
             state === "current"
-              ? { bg: WARM.purple, color: "#FFFFFF" }
+              ? { bg: WARM.purple, color: "var(--fg-inverse)" }
               : state === "done"
                 ? { bg: WARM.greenBorder, color: "#047857" }
                 : { bg: WARM.cardBorder, color: WARM.tertiary };

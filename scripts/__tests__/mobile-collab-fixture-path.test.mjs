@@ -317,6 +317,24 @@ test("the device lanes and the converge address the SAME resolved recipient", ()
       `the controller converge/lease addresses the invitation to the resolved ${name}`,
     );
   }
+
+  const resolverStart = WORKFLOW.indexOf("- name: Resolve the collaboration recipient (masked)");
+  const resolverEnd = WORKFLOW.indexOf("FULL fixture convergence", resolverStart);
+  assert.ok(resolverStart >= 0 && resolverEnd > resolverStart, "the shared resolver step exists");
+  const resolver = WORKFLOW.slice(resolverStart, resolverEnd);
+  assert.match(resolver, /ANDROID_SELECTED_FLOWS: \$\{\{ needs\.plan\.outputs\.android_selected_flows \}\}/);
+  assert.match(resolver, /IOS_SELECTED_FLOWS: \$\{\{ needs\.plan\.outputs\.ios_selected_flows \}\}/);
+  assert.match(resolver, /selected_flows="\$ANDROID_SELECTED_FLOWS"/);
+  assert.match(resolver, /\[ "\$PLATFORM" = "ios" \] && selected_flows="\$IOS_SELECTED_FLOWS"/);
+
+  const manifestQueries =
+    WORKFLOW.match(
+      /^[ \t]*[^\n]*node (?:apps\/mobile\/)?scripts\/maestro-fixture-manifest\.mjs[^\n]*/gm,
+    ) ?? [];
+  assert.ok(manifestQueries.length > 0, "workflow has collaboration fixture manifest queries");
+  for (const query of manifestQueries) {
+    assert.match(query, /--flows "\$selected_flows"/, `manifest query uses selected flows: ${query.trim()}`);
+  }
 });
 
 test("the fixture preflight never executes a discovered variable name", () => {

@@ -85,7 +85,7 @@ export function AgentPanel({ learnerId, onClose }: { learnerId: string; onClose:
       <Link
         href={`/learners/${encodeURIComponent(learnerId)}/iep/agent`}
         className="rounded-input px-3.5 py-2.5 text-center text-[12.5px] font-extrabold text-white"
-        style={{ backgroundColor: "#7C3AED" }}
+        style={{ backgroundColor: "var(--brand-600)" }}
       >
         {t("openWorkspace")}
       </Link>

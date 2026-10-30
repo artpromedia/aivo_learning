@@ -260,7 +260,7 @@ export function ProfileReviewClient({
     return (
       <div className="theme-cool font-rounded grid min-h-screen place-items-center bg-[#F8F7FC] px-6 text-ink">
         <form
-          className="w-full max-w-[520px] rounded-[26px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.2)]"
+          className="w-full max-w-[520px] rounded-[26px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.2)]"
           onSubmit={(e) => {
             e.preventDefault();
             if (draft.length === 0) return;
@@ -299,7 +299,7 @@ export function ProfileReviewClient({
   if (state.phase === "unavailable" || state.phase === "empty") {
     return (
       <div className="theme-cool font-rounded grid min-h-screen place-items-center bg-[#F8F7FC] px-6 text-ink">
-        <div className="w-full max-w-[520px] rounded-[26px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.2)]">
+        <div className="w-full max-w-[520px] rounded-[26px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.2)]">
           <Scale className="mx-auto mb-3 size-10 text-primary" aria-hidden />
           <h1 className="font-heading text-[24px] font-bold">
             {state.phase === "empty" ? t("emptyTitle") : t("unavailableTitle")}
@@ -562,8 +562,8 @@ export function ProfileReviewClient({
             </div>
 
             {(sp.missingEvidence ?? []).length > 0 && (
-              <div className="rounded-[20px] border-[1.5px] border-dashed border-[#CBD5E1] bg-white p-5">
-                <h4 className="mb-2 font-heading text-[16px] font-semibold text-[#94A3B8]">{t("needsMore")}</h4>
+              <div className="rounded-[20px] border-[1.5px] border-dashed border-slate-300 bg-white p-5">
+                <h4 className="mb-2 font-heading text-[16px] font-semibold text-slate-400">{t("needsMore")}</h4>
                 {(sp.missingEvidence ?? []).slice(0, 8).map((m, i) => (
                   <p key={i} className="py-1 text-[13.5px] font-semibold text-muted">
                     <span className="font-mono text-[12px] text-muted-faint">{m.constructId}</span>{" "}
@@ -600,7 +600,7 @@ export function ProfileReviewClient({
                     {b.label}
                   </span>
                 ))}
-                <span className="rounded-full border-[1.5px] border-dashed border-[#CBD5E1] bg-white px-2.5 py-1 text-[12px] font-bold text-[#94A3B8]">
+                <span className="rounded-full border-[1.5px] border-dashed border-slate-300 bg-white px-2.5 py-1 text-[12px] font-bold text-slate-400">
                   {t("needsMore")}
                 </span>
               </div>

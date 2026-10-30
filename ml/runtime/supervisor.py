@@ -714,8 +714,15 @@ def main(argv: list[str] | None = None) -> int:
             port = args.serverless_health_port
             if not 1024 <= port <= 65535 or port in (int(bind.rpartition(":")[2]), args.vllm_port):
                 raise ingress.ReleaseTargetError(["serverless-health-port:invalid-or-conflicting"])
-            if target.model_id != "aivo-tutor" or target.stage != "shadow":
-                raise ingress.ReleaseTargetError(["serverless-qualification:tutor-shadow-only"])
+            if (target.model_id, target.pool) not in (
+                ("aivo-tutor", "default-tutoring"),
+                ("aivo-reasoner", "advanced-reasoning"),
+            ) or target.stage != "shadow":
+                raise ingress.ReleaseTargetError(
+                    ["serverless-qualification:dual-model-shadow-only"]
+                )
+            if target.bounds.get("AIVO_POOL") != target.pool:
+                raise ingress.ReleaseTargetError(["serverless-qualification:runtime-pool-mismatch"])
             if env.get("PORT", str(target.ingress_port)) != str(target.ingress_port):
                 raise ingress.ReleaseTargetError(["serverless-PORT:release-target-mismatch"])
             if env.get("PORT_HEALTH", str(port)) != str(port):

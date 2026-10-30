@@ -117,7 +117,7 @@ export default function AddLearnerPage() {
       className="theme-warm flex min-h-screen flex-col items-center px-5 text-ink"
       style={{
         background:
-          "radial-gradient(ellipse 100% 60% at 50% 0%, #F3EEFE 0%, transparent 55%), #FBF8F2",
+          "radial-gradient(ellipse 100% 60% at 50% 0%, var(--brand-wash) 0%, transparent 55%), var(--canvas)",
       }}
     >
       <header className="flex w-full max-w-[560px] items-center justify-between py-5">
@@ -158,7 +158,7 @@ export default function AddLearnerPage() {
                   "h-[50px] w-full rounded-[13px] border-[1.5px] bg-white px-[15px] text-[15px] text-ink outline-none focus:ring-4",
                   nameError
                     ? "border-error focus:ring-error/15"
-                    : "border-[#E2D9C9] focus:border-primary focus:ring-primary/15",
+                    : "border-border focus:border-primary focus:ring-primary/15",
                 )}
               />
               {nameError && <FieldError>{ta("firstNameRequired")}</FieldError>}
@@ -284,7 +284,7 @@ export default function AddLearnerPage() {
                     aria-describedby="ln-place-why"
                     className={cn(
                       "h-[50px] w-full rounded-[13px] border-[1.5px] bg-white px-[15px] text-[15px] uppercase text-ink outline-none focus:ring-4",
-                      placeError ? "border-error focus:ring-error/15" : "border-[#E2D9C9] focus:border-primary focus:ring-primary/15",
+                      placeError ? "border-error focus:ring-error/15" : "border-border focus:border-primary focus:ring-primary/15",
                     )}
                   />
                   {placeError && <FieldError>{ta("countryInvalid")}</FieldError>}
@@ -308,7 +308,7 @@ export default function AddLearnerPage() {
                     data-testid="onboarding-zip"
                     className={cn(
                       "h-[50px] w-full rounded-[13px] border-[1.5px] bg-white px-[15px] text-[15px] text-ink outline-none focus:ring-4",
-                      placeError ? "border-error focus:ring-error/15" : "border-[#E2D9C9] focus:border-primary focus:ring-primary/15",
+                      placeError ? "border-error focus:ring-error/15" : "border-border focus:border-primary focus:ring-primary/15",
                     )}
                   />
                   {placeError && <FieldError>{ta("zipInvalid")}</FieldError>}

@@ -113,7 +113,7 @@ const s = StyleSheet.create({
     borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: C.warnWashAmber,
-    backgroundColor: "#FFFFFF",
+    backgroundColor: C.card,
     paddingHorizontal: 13,
     paddingVertical: 11,
   },
@@ -138,5 +138,5 @@ const s = StyleSheet.create({
     paddingHorizontal: 19,
     paddingVertical: 9,
   },
-  startText: { fontFamily: FONT.heading, fontSize: 14, color: "#FFFFFF" },
+  startText: { fontFamily: FONT.heading, fontSize: 14, color: C.white },
 });

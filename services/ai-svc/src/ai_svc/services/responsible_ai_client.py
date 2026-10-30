@@ -98,7 +98,11 @@ async def evaluate(
             response = await client.post(
                 f"{_RESPONSIBLE_AI_SVC_URL}/api/responsible-ai/evaluate",
                 json=body,
-                headers={"x-service-token": token},
+                headers={
+                    "x-service-token": token,
+                    "x-internal-service": "ai-svc",
+                    "x-aivo-audience": "responsible-ai-svc",
+                },
             )
             if response.status_code != 200:
                 # 401/503 here is a wiring fault, not a verdict — say so loudly.

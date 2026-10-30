@@ -200,10 +200,10 @@ const s = StyleSheet.create({
   learnerRow: { gap: 10, paddingVertical: 10 },
   actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
   smallBtn: { borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1 },
-  smallBtnGhost: { borderColor: C.border, backgroundColor: "#fff" },
+  smallBtnGhost: { borderColor: C.border, backgroundColor: C.card },
   smallBtnGhostText: { color: C.ink, fontWeight: "800", fontSize: 12 },
   smallBtnPrimary: { borderColor: C.primary, backgroundColor: C.primary },
-  smallBtnPrimaryText: { color: "#fff", fontWeight: "800", fontSize: 12 },
+  smallBtnPrimaryText: { color: C.white, fontWeight: "800", fontSize: 12 },
   smallBtnDanger: { borderColor: C.dangerInk, backgroundColor: C.dangerInk },
   feedback: { marginTop: 10, color: C.teal, fontWeight: "700", fontSize: 12.5 },
 });

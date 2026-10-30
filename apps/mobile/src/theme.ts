@@ -12,13 +12,33 @@
  * and it lands on both platforms at once.
  */
 import { useWindowDimensions } from "react-native";
+import * as SecureStore from "expo-secure-store";
 import { NATIVE_TOKENS } from "@aivo/design-tokens";
 import type { Role } from "@mobile/shared";
+import { parseWorkspaceTheme } from "./workspaceTheme";
 
 const T = NATIVE_TOKENS;
 
 /** Palette — learner (playful) surfaces first, then the adult slate set. */
-export const C = T.color;
+let activeTheme: "warm" | "classic" = "warm";
+try {
+  activeTheme = parseWorkspaceTheme(SecureStore.getItem("aivo.workspaceTheme"));
+} catch {
+  activeTheme = "warm";
+}
+
+export const ACTIVE_WORKSPACE_THEME = activeTheme;
+export const C = ACTIVE_WORKSPACE_THEME === "classic" ? T.color : T.colorWarm;
+export const WORKSPACE = ACTIVE_WORKSPACE_THEME === "classic" ? T.workspace : T.workspaceWarm;
+
+export function colorWithAlpha(color: string, alpha: number): string {
+  const match = /^#([\da-f]{6})$/i.exec(color);
+  if (!match) return color;
+  const value = match[1];
+  const channels = [0, 2, 4].map((offset) => Number.parseInt(value.slice(offset, offset + 2), 16));
+  const opacity = Number.isFinite(alpha) ? Math.max(0, Math.min(1, alpha)) : 1;
+  return `rgba(${channels[0]}, ${channels[1]}, ${channels[2]}, ${opacity})`;
+}
 
 /**
  * Artwork palette.
@@ -29,7 +49,7 @@ export const C = T.color;
  * "successWash" would be a lie, and putting it next to the semantic roles
  * would invite someone to reach for it as one.
  */
-export const ART = T.illustration;
+export const ART = ACTIVE_WORKSPACE_THEME === "classic" ? T.illustration : T.illustrationWarm;
 
 /**
  * Personalized Lesson Explainer stage palette (ADR 0017, design §30):
@@ -39,9 +59,10 @@ export const ART = T.illustration;
 export const EXPLAINER = T.explainer;
 
 /** Brand gradients. */
-export const GRADIENT = T.gradient.brand;
-export const GRADIENT_CTA = T.gradient.cta;
-export const HERO_WASH = T.gradient.hero;
+const BRAND_GRADIENTS = ACTIVE_WORKSPACE_THEME === "classic" ? T.gradient : T.gradientWarm;
+export const GRADIENT = BRAND_GRADIENTS.brand;
+export const GRADIENT_CTA = BRAND_GRADIENTS.cta;
+export const HERO_WASH = BRAND_GRADIENTS.hero;
 export const HOMEWORK_WASH = T.gradient.homework;
 export const JOURNEY_WASH = T.gradient.journey;
 
@@ -60,7 +81,7 @@ export const JOURNEY = T.journey;
  * `adult*` is the Nunito set adult roles (parent/teacher/therapist/caregiver)
  * use for interface copy, tables and forms — the learner keeps Quicksand.
  */
-export const FONT = T.font;
+export const FONT = ACTIVE_WORKSPACE_THEME === "warm" ? T.fontWarm : T.font;
 
 /** Body/nav type minimums — nav labels are never rendered below 11sp. */
 export const TYPE_MIN = T.type;
@@ -68,7 +89,9 @@ export const TYPE_MIN = T.type;
 /** Minimum touch targets (48dp native; learner tabs get 56dp). */
 export const TARGET = T.target;
 
-export const RADIUS = T.radius;
+export const RADIUS = ACTIVE_WORKSPACE_THEME === "warm" ? T.radiusWarm : T.radius;
+export const radiusAction = RADIUS.action;
+export const radiusCard = ACTIVE_WORKSPACE_THEME === "warm" ? RADIUS.card : RADIUS.xl;
 export const SPACE = T.space;
 
 export const shadow = (elev = 6) => ({

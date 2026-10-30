@@ -64,7 +64,7 @@ describe("UnavailableCard — truthful unavailable contract", () => {
     expect(first.textContent).toBe("Keep going with tap & type");
     expect(second.textContent).toBe("Try the microphone again");
     // Primary carries the accent fill; retry is the quiet outlined secondary.
-    expect(first.style.background).toContain("--aivo-primary");
+    expect(first.style.background).toContain("--brand-600");
     expect(second.style.background).toBe("transparent");
   });
 

@@ -102,7 +102,7 @@ export function TargetObjectiveCard({ target, learnerId }: { target: NonNullable
   const t = useTranslations("adaptive.domain.target");
   const validated = target.targetStatus === "validated";
   return (
-    <section className="rounded-[22px] bg-[#1C1733] p-5 text-white shadow-card" aria-labelledby="target-heading">
+    <section className="rounded-[22px] bg-ink p-5 text-white shadow-card" aria-labelledby="target-heading">
       <div className="flex flex-wrap items-center gap-2">
         <h3 id="target-heading" className="text-[11px] font-extrabold uppercase tracking-wide text-white/70">
           {t("heading", { grade: target.targetGrade })}

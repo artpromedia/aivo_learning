@@ -236,10 +236,10 @@ const s = StyleSheet.create({
   barFloat: { position: "absolute", left: 14, right: 14, bottom: 18 },
   // In-flow variant for sheet interiors (see ScanControlBar).
   barInline: { marginTop: 10 },
-  barTitle: { color: "#fff", fontWeight: "800", fontSize: 14, fontFamily: FONT.headingMd },
+  barTitle: { color: C.white, fontWeight: "800", fontSize: 14, fontFamily: FONT.headingMd },
   barHint: { color: C.primaryOnDark, fontSize: 11.5, marginTop: 1 },
   nextBtn: { borderWidth: 1, borderColor: "rgba(255,255,255,0.3)", borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 10 },
-  nextText: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  nextText: { color: C.white, fontWeight: "800", fontSize: 13 },
   selectBtn: { backgroundColor: C.scanHighlight, borderRadius: RADIUS.pill, paddingHorizontal: 18, paddingVertical: 10 },
   selectText: { color: C.ink, fontWeight: "800", fontSize: 14 },
 });

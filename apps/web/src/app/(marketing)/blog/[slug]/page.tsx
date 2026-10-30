@@ -83,14 +83,14 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
           <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#8A82A0]">
             <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
             <Link href="/blog" className="hover:text-primary">{t("breadcrumb")}</Link><span className="px-1.5">/</span>
-            <span className="text-[#5B5470]">{post.tag}</span>
+            <span className="text-muted">{post.tag}</span>
           </nav>
           <div className="flex items-center gap-3">
             <span className="grid size-12 place-items-center rounded-2xl bg-white text-2xl shadow-card" aria-hidden>{post.emoji}</span>
             <span className="rounded-pill bg-primary/10 px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-wide text-primary">{post.tag}</span>
           </div>
-          <h1 className="mt-5 font-heading text-[34px] font-bold leading-[1.12] tracking-[-0.3px] text-[#1C1733] sm:text-[42px]">{post.title}</h1>
-          {post.excerpt ? <p className="mt-4 text-[18px] leading-relaxed text-[#5B5470]">{post.excerpt}</p> : null}
+          <h1 className="mt-5 font-heading text-[34px] font-bold leading-[1.12] tracking-[-0.3px] text-ink sm:text-[42px]">{post.title}</h1>
+          {post.excerpt ? <p className="mt-4 text-[18px] leading-relaxed text-muted">{post.excerpt}</p> : null}
           <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] font-semibold text-[#8A82A0]">
             <span>{post.authorName}</span>
             <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-3.5" aria-hidden /> {fmtDate(published)}</span>

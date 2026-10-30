@@ -2,6 +2,7 @@ packages:
   - "apps/web"
   - "apps/help-center"
   - "apps/platform-admin"
+  - "apps/shop"
   - "packages/*"
   - "services/*"
 
@@ -9,6 +10,8 @@ overrides:
   "drizzle-orm@>=0.44.0 <0.45.2": "0.45.2"
   "@types/react": "19.2.17"
   "@types/react-dom": "19.2.2"
+  "@aivo/shop>postcss": "^8.5.23"
+  "@aivo/shop>sharp": "0.35.5"
   shell-quote: 1.11.0
 
 onlyBuiltDependencies:

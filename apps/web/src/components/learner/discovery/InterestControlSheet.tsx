@@ -155,7 +155,7 @@ export function InterestControlSheet({
             <span
               aria-hidden
               className="grid size-12 shrink-0 place-items-center rounded-[16px] text-[26px]"
-              style={{ background: "var(--brand-wash, #F3EEFE)" }}
+              style={{ background: "var(--brand-wash)" }}
             >
               {glyph}
             </span>
@@ -163,13 +163,13 @@ export function InterestControlSheet({
           <div className="min-w-0 flex-1">
             <h2
               className="font-heading text-[18px] font-semibold"
-              style={{ color: "var(--learner-warm-ink, #1F1B16)" }}
+              style={{ color: "var(--learner-warm-ink)" }}
             >
               {interest.label}
             </h2>
             <p
               className="text-[12.5px] font-semibold leading-snug"
-              style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+              style={{ color: "var(--learner-warm-ink-soft)" }}
             >
               {/* Attribution only when the server actually attributed it. */}
               {interest.reasonCode
@@ -183,8 +183,8 @@ export function InterestControlSheet({
             aria-label={t("close")}
             className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-[17px]"
             style={{
-              border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
-              color: "var(--learner-warm-ink-soft, #6B6459)",
+              border: "1.5px solid var(--learner-warm-control-border)",
+              color: "var(--learner-warm-ink-soft)",
             }}
           >
             <span aria-hidden>✕</span>
@@ -209,15 +209,15 @@ export function InterestControlSheet({
                   aria-pressed={row.action === "use" ? isCurrent : undefined}
                   className="flex min-h-[52px] w-full items-center gap-3 rounded-[14px] px-3.5 py-2.5 text-left text-[15px] font-extrabold disabled:opacity-70"
                   style={{
-                    background: isCurrent ? "var(--brand-wash, #F3EEFE)" : "#FFFFFF",
+                    background: isCurrent ? "var(--brand-wash)" : "#FFFFFF",
                     border: `1.5px solid ${
-                      isCurrent ? "#DDD6FE" : "var(--learner-warm-card-border, #EFE8DF)"
+                      isCurrent ? "#DDD6FE" : "var(--learner-warm-card-border)"
                     }`,
                     color: destructive
                       ? "var(--state-recovery-fg, #991B1B)"
                       : isCurrent
                         ? "var(--brand-900, #4C1D95)"
-                        : "var(--learner-warm-ink, #1F1B16)",
+                        : "var(--learner-warm-ink)",
                   }}
                 >
                   <span aria-hidden className="text-[18px]">
@@ -227,7 +227,7 @@ export function InterestControlSheet({
                   {isCurrent && (
                     <span
                       className="shrink-0 text-[12.5px] font-extrabold"
-                      style={{ color: "var(--aivo-primary, #7C3AED)" }}
+                      style={{ color: "var(--brand-600)" }}
                     >
                       {t("onNow")}
                     </span>
@@ -235,7 +235,7 @@ export function InterestControlSheet({
                   {busy && (
                     <span
                       className="shrink-0 text-[12.5px] font-bold"
-                      style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+                      style={{ color: "var(--learner-warm-ink-soft)" }}
                     >
                       {t("saving")}
                     </span>
@@ -256,7 +256,7 @@ export function InterestControlSheet({
           style={{
             color: outcome
               ? "var(--state-recovery-fg, #991B1B)"
-              : "var(--learner-warm-ink-soft, #6B6459)",
+              : "var(--learner-warm-ink-soft)",
           }}
         >
           {outcome === "failed" && t("failed")}
@@ -266,8 +266,8 @@ export function InterestControlSheet({
         <p
           className="mt-1 rounded-[14px] px-3.5 py-3 text-[12.5px] font-semibold leading-snug"
           style={{
-            background: "var(--learner-warm-soft-bg, #FAF7F2)",
-            color: "var(--learner-warm-ink-soft, #6B6459)",
+            background: "var(--learner-warm-soft-bg)",
+            color: "var(--learner-warm-ink-soft)",
           }}
         >
           {t("goalNote")}

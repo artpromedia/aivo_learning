@@ -118,7 +118,7 @@ export function LearnerProfileDrawer({
                   </button>
                 </div>
 
-                <div className="rounded-2xl bg-gradient-to-br from-[#2E1065] via-[#4C1D95] to-aivo-primary p-5 text-white">
+                <div className="rounded-2xl bg-gradient-to-br from-[#2E1065] via-violet-900 to-aivo-primary p-5 text-white">
                   <div className="flex items-center gap-2.5"><span aria-hidden className="text-lg">🧠</span><span className="font-heading text-[15px] font-semibold">Brain Clone</span><span className="ml-auto text-[11px] font-bold opacity-80">Living digital twin</span></div>
                   <p className="mt-1.5 text-[12.5px] leading-snug opacity-80">{p.brainCloneSummary ?? "Brain Clone summary is unavailable right now — the upstream read failed."}</p>
                   <div className="mt-4 flex gap-2.5">

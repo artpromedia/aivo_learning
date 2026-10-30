@@ -511,14 +511,19 @@ function CaregiverHomeV2Content({
       header={header}
       primary={primary}
       inbox={
-        <section aria-label={t("tasksAcrossAllLearners")}>
-          <div className="mb-2 flex items-center justify-between gap-3">
-          <h2 className="font-heading text-base font-bold text-ink">
-            {t("tasksAcrossAllLearners")}
-          </h2>
-          <button type="button" aria-pressed={allLearners} onClick={() => setAllLearners((value) => !value)} className="text-sm font-bold text-primary">
-            {allLearners ? scopeCopy("activeLearner") : scopeCopy("allLearners")}
-          </button>
+        <section aria-label={th("tasksAcrossAllLearners")}>
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <h2 className="min-w-0 flex-1 break-words font-heading text-base font-bold text-ink">
+              {th("tasksAcrossAllLearners")}
+            </h2>
+            <button
+              type="button"
+              aria-pressed={allLearners}
+              onClick={() => setAllLearners((value) => !value)}
+              className="shrink-0 text-sm font-bold text-primary"
+            >
+              {allLearners ? scopeCopy("activeLearner") : scopeCopy("allLearners")}
+            </button>
           </div>
           <PriorityInbox
             role="caregiver"

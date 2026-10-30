@@ -242,7 +242,7 @@ export function SupportTray({
         open ? "z-30" : "z-40",
         FOCUS_RING,
       )}
-      style={{ background: "var(--learner-warm-toast-bg, #1A1A2E)" }}
+      style={{ background: "var(--learner-warm-toast-bg)" }}
     >
       <span aria-hidden>🛟</span> {t("label")}
     </button>
@@ -283,12 +283,12 @@ export function SupportTray({
         aria-busy={isSupportPending}
         onClick={() => press(item)}
         className={cn(
-          "rounded-[14px] bg-white px-3 py-2 text-left hover:border-[#C4B5FD] hover:bg-[#FBFAFF]",
+          "rounded-[14px] bg-white px-3 py-2 text-left hover:border-violet-300 hover:bg-[#FBFAFF]",
           wide ? "flex items-center gap-2.5" : "flex flex-col items-center justify-center gap-1 text-center",
           FOCUS_RING,
         )}
         style={{
-          border: "1.5px solid var(--learner-warm-card-border, #EFE8DF)",
+          border: "1.5px solid var(--learner-warm-card-border)",
           minHeight: wide ? rowMinHeight(rep) : tileMinHeight(rep),
         }}
       >
@@ -311,7 +311,7 @@ export function SupportTray({
             {item.label}
           </span>
           {rep === "full" && (
-            <span className="block break-words text-[11.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+            <span className="block break-words text-[11.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
               {item.sub}
             </span>
           )}
@@ -329,7 +329,7 @@ export function SupportTray({
       role="status"
       aria-live="polite"
       data-testid="lesson-support-notice"
-      className="rounded-[12px] bg-[#F5F3FF] px-3 py-2 text-[13px] font-semibold leading-relaxed text-[#4338CA]"
+      className="rounded-[12px] bg-violet-50 px-3 py-2 text-[13px] font-semibold leading-relaxed text-[#4338CA]"
     >
       {supportNotice.kind === "none_available"
         ? supportNotice.control === "hint"
@@ -368,7 +368,7 @@ export function SupportTray({
 
   const header = (
     <div className="flex items-center justify-between">
-      <span className="text-xs font-extrabold uppercase tracking-wide" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+      <span className="text-xs font-extrabold uppercase tracking-wide" style={{ color: "var(--learner-warm-ink-soft)" }}>
         {t("label")}
       </span>
       <button
@@ -389,7 +389,7 @@ export function SupportTray({
         <aside
           aria-label={t("label")}
           className="fixed bottom-0 right-0 top-0 z-40 flex w-[252px] flex-col gap-3 overflow-y-auto bg-white p-3"
-          style={{ borderLeft: "1px solid var(--learner-warm-divider, #EDE7DF)" }}
+          style={{ borderLeft: "1px solid var(--learner-warm-divider)" }}
         >
           {header}
           {list}
@@ -409,7 +409,7 @@ export function SupportTray({
         {...focusTrapDialogProps(t("label"))}
         className="fixed inset-x-0 bottom-0 z-40 max-h-[70%] overflow-y-auto rounded-t-[22px] bg-white p-4 shadow-[0_-12px_40px_rgba(26,26,46,0.25)]"
       >
-        <div className="mx-auto mb-3 h-[5px] w-11 rounded-pill" style={{ background: "var(--learner-warm-control-border, #E4DCD2)" }} aria-hidden />
+        <div className="mx-auto mb-3 h-[5px] w-11 rounded-pill" style={{ background: "var(--learner-warm-control-border)" }} aria-hidden />
         <div className="mb-2">{header}</div>
         {list}
         {emergency}

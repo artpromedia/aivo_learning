@@ -235,7 +235,7 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
         <button
           type="button"
           onClick={() => setShowRequest((v) => !v)}
-          className="inline-flex min-h-[40px] items-center rounded-pill border border-[#DDD6FE] bg-card px-4 text-[12.5px] font-extrabold text-primary-dark hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[40px] items-center rounded-pill border border-violet-200 bg-card px-4 text-[12.5px] font-extrabold text-primary-dark hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           aria-expanded={showRequest}
         >
           {t("requestCta")}
@@ -259,7 +259,7 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
             </select>
           </label>
           {kind === "amendment" && (
-            <div className="mt-3 rounded-[10px] border border-[#DDD6FE] bg-primary/5 p-3">
+            <div className="mt-3 rounded-[10px] border border-violet-200 bg-primary/5 p-3">
               <p className="text-[12px] font-semibold text-primary-dark">{t("amendmentBindingHint")}</p>
 
               {picker.status === "loading" && <p className="mt-2 text-[12px] text-muted">{t("picker.loading")}</p>}
@@ -272,7 +272,7 @@ export function StaffConsentView({ learnerId }: { learnerId: string }) {
                     {picker.outstanding.map((r) => (
                       <label
                         key={r.id}
-                        className="flex cursor-pointer items-start gap-2.5 rounded-[10px] border border-subtle bg-card p-3 hover:border-[#DDD6FE] has-[:checked]:border-primary has-[:checked]:bg-primary/5"
+                        className="flex cursor-pointer items-start gap-2.5 rounded-[10px] border border-subtle bg-card p-3 hover:border-violet-200 has-[:checked]:border-primary has-[:checked]:bg-primary/5"
                       >
                         <input
                           type="radio"

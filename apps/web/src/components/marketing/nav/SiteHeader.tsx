@@ -8,6 +8,7 @@ import { MobileNavDrawer } from "./MobileNavDrawer";
 import { HeaderCtas } from "./HeaderCtas";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { resolveAppStoreLinks } from "@/lib/app-stores";
+import { SHOP_URL } from "./nav-model";
 
 /**
  * Global marketing header.
@@ -50,6 +51,12 @@ export async function SiteHeader({ compact = false }: { compact?: boolean }) {
         </Link>
 
         <MegaMenu />
+        <a
+          href={SHOP_URL}
+          className="hidden min-h-11 items-center rounded-lg px-2 py-2 font-body text-sm font-bold text-muted-strong transition duration-fast hover:text-primary lg:inline-flex"
+        >
+          {t("items.shop")}
+        </a>
 
         <div className="ms-auto flex items-center gap-2 sm:gap-3">
           {/* The shared, contract-driven switcher replaces the bespoke Arabic-only pill:

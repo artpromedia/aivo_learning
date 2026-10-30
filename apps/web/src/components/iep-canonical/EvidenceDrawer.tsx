@@ -67,7 +67,7 @@ export function EvidenceDrawer({
         <button
           type="button"
           aria-label="Close evidence drawer"
-          className="flex size-11 items-center justify-center rounded-full text-muted hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+          className="flex size-11 items-center justify-center rounded-full text-muted hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
           onClick={() => {
             onClose();
             restoreFocusRef?.current?.focus();
@@ -162,7 +162,7 @@ function DrawerEvidenceItem({
           <p className="text-[12px] text-ink-2">The evidence preview could not be loaded.</p>
           <button
             type="button"
-            className="min-h-[32px] rounded-[8px] border border-default px-2.5 py-1 text-[11.5px] font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD]"
+            className="min-h-[32px] rounded-[8px] border border-default px-2.5 py-1 text-[11.5px] font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
             onClick={() => void load()}
           >
             Try again
@@ -190,7 +190,7 @@ function DrawerEvidenceItem({
             type="button"
             aria-expanded={sourceOpen}
             aria-controls={detailId}
-            className="mt-1.5 inline-flex min-h-[44px] items-center text-[12px] font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
+            className="mt-1.5 inline-flex min-h-[44px] items-center text-[12px] font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
             onClick={() => setSourceOpen((v) => !v)}
           >
             Open source

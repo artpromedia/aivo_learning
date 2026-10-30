@@ -839,4 +839,3 @@ export async function checkDelayDays(db: Db, check: s.WebRetentionCheck): Promis
   if (!from) return FIRST_REVIEW_DELAY_DAYS * check.cycle;
   return Math.max(1, Math.round((check.scheduledFor.getTime() - from) / DAY_MS));
 }
-

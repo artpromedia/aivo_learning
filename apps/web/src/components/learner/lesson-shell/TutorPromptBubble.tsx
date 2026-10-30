@@ -45,7 +45,7 @@ export function TutorPromptBubble({
   return (
     <div
       className="relative overflow-hidden rounded-[20px] bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]"
-      style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+      style={{ border: "1px solid var(--learner-warm-card-border)" }}
     >
       <span aria-hidden className="absolute inset-x-0 top-0 h-[5px] opacity-85" style={{ background: tutor.color }} />
       <div className="flex items-start gap-3">
@@ -87,8 +87,8 @@ export function TutorPromptBubble({
           aria-label={t("a11y.readQuestionAloud")}
           className={cn("grid size-11 shrink-0 place-items-center rounded-full bg-white", FOCUS_RING)}
           style={{
-            border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
-            color: "var(--learner-warm-ink-soft, #6B6459)",
+            border: "1.5px solid var(--learner-warm-control-border)",
+            color: "var(--learner-warm-ink-soft)",
           }}
         >
           <Volume2 className="size-4" aria-hidden />

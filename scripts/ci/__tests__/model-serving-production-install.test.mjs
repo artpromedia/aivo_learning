@@ -140,8 +140,16 @@ test("dual-model preparation selects only the newer pools across deployment and 
     }
   }
   const certification = read(".github/workflows/agent-certification.yml");
+  const validatedInputs = {
+    AIVO_SELF_HOSTED_MODELS: '"${AIVO_SELF_HOSTED_MODELS}"',
+    AIVO_SELF_HOSTED_DEFAULT_MODEL: '"${AIVO_SELF_HOSTED_DEFAULT_MODEL}"',
+    AIVO_AGENT_MODELS_DECISION: '"${AIVO_SELF_HOSTED_DEFAULT_MODEL}"',
+  };
+  assert.ok(certification.includes(
+    '[[ "$AIVO_SELF_HOSTED_DEFAULT_MODEL" == aivo-tutor && "$AIVO_SELF_HOSTED_MODELS" == aivo-tutor,aivo-reasoner ]] ||',
+  ), "certification validates the exact dual-model inputs before startup");
   for (const [key, value] of Object.entries(expected)) {
-    assert.ok(certification.includes(`-e ${key}=${value} \\\n`), `certification:${key}`);
+    assert.ok(certification.includes(`-e ${key}=${validatedInputs[key] ?? value} \\\n`), `certification:${key}`);
   }
 });
 

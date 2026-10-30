@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT } from "@mobile/theme";
+import { C, FONT, WORKSPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Conversation, RosterStudent, TeacherRosterEntry } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
@@ -118,6 +118,7 @@ export function TeacherHome() {
     const header = (
       <HomeContextHeader
         greeting={t("welcomeBack")}
+        workspace
         // Freshness only reflects the roster read: fresh on success,
         // unavailable on failure — never a badge beside data that isn't there.
         // No class switcher: no multi-class read exists (one context only).
@@ -133,7 +134,7 @@ export function TeacherHome() {
 
     if (students.status === "loading") {
       return (
-        <View>
+        <View style={{ backgroundColor: WORKSPACE.canvas }}>
           {header}
           <HomeSkeleton />
         </View>
@@ -170,9 +171,9 @@ export function TeacherHome() {
       // The roster is the page-critical read: an honest retry card, never
       // empty KPI or roster shells rendered from a failure.
       return (
-        <View>
+        <View style={{ backgroundColor: WORKSPACE.canvas }}>
           {header}
-          <PrimaryActionCard icon="⚠️" title={th("errorTitle")} ctaLabel={hc("tryAgain")} onAct={students.reload} />
+          <PrimaryActionCard workspace icon="⚠️" title={th("errorTitle")} ctaLabel={hc("tryAgain")} onAct={students.reload} />
         </View>
       );
     }
@@ -180,9 +181,9 @@ export function TeacherHome() {
     if (list.length === 0) {
       // No-class guidance (board 1i): header + ONE guidance card.
       return (
-        <View>
+        <View style={{ backgroundColor: WORKSPACE.canvas }}>
           {header}
-          <Card>
+          <Card style={s.workspaceCard}>
             <Text style={s.guideTitle}>{t("noClassTitle")}</Text>
             <Text style={s.guideBody}>{t("noClassBody")}</Text>
           </Card>
@@ -199,6 +200,7 @@ export function TeacherHome() {
       });
       primary = (
         <PrimaryActionCard
+          workspace
           icon="📋"
           title={label}
           why={primaryPresentation.task.learnerName ?? undefined}
@@ -212,6 +214,7 @@ export function TeacherHome() {
       const { tag, note } = flagCopy(stu.flag!);
       primary = (
         <PrimaryActionCard
+          workspace
           icon="⚠️"
           title={`${stu.name} · ${tag}`}
           why={note}
@@ -222,6 +225,7 @@ export function TeacherHome() {
     } else if (primaryKind === "familyMessage" && unread[0]) {
       primary = (
         <PrimaryActionCard
+          workspace
           icon="💬"
           title={t("messageTitle", { name: unread[0].name })}
           why={unread[0].preview}
@@ -232,6 +236,7 @@ export function TeacherHome() {
     } else {
       primary = (
         <PrimaryActionCard
+          workspace
           icon="🧭"
           title={t("snapshotTitle")}
           why={t("snapshotWhy")}
@@ -292,13 +297,14 @@ export function TeacherHome() {
     ];
 
     return (
-      <View>
+      <View style={{ backgroundColor: WORKSPACE.canvas }}>
         {header}
         <LxCapabilityLinks variant="teacher" />
         {primary}
         <HomeMobileSection>
           <PriorityInbox
             tasks={tasks}
+            workspace
             coverage={taskFeed.data?.coverage}
             pending={sourceState(taskFeed) === "pending"}
             degraded={sourceState(taskFeed) === "failed" || sourceState(taskFeed) === "denied"
@@ -315,7 +321,7 @@ export function TeacherHome() {
         {/* Class snapshot: one line of real counts from the roster read only
             (students + IEP workload) with the IEP workspace link. */}
         <HomeMobileSection>
-          <Card>
+          <Card style={s.workspaceCard}>
             <View style={s.snapRow}>
               <Text style={s.snapLine} numberOfLines={2}>
                 🧑‍🏫 {t("snapshotStudents", { count: list.length })} · 📋 {t("snapshotIeps", { count: iepCount })}
@@ -353,9 +359,10 @@ const s = StyleSheet.create({
   sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
   strip: { fontSize: 12.5, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 12 },
   // Home recomposition (board 1i)
-  guideTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink },
-  guideBody: { fontSize: 13, color: C.muted, marginTop: 4, lineHeight: 19, fontFamily: FONT.adultRegular },
+  guideTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: WORKSPACE.ink },
+  guideBody: { fontSize: 13, color: WORKSPACE.muted, marginTop: 4, lineHeight: 19, fontFamily: FONT.adultRegular },
+  workspaceCard: { backgroundColor: WORKSPACE.card, borderColor: WORKSPACE.border, borderRadius: WORKSPACE.radiusCard },
   snapRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  snapLine: { flex: 1, minWidth: 0, fontFamily: FONT.adultBold, fontSize: 13, color: C.ink },
-  snapLink: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.primary },
+  snapLine: { flex: 1, minWidth: 0, fontFamily: FONT.adultBold, fontSize: 13, color: WORKSPACE.ink },
+  snapLink: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: WORKSPACE.primary },
 });

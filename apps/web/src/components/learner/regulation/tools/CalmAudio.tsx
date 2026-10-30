@@ -203,7 +203,7 @@ export function CalmAudio({ onDone }: CalmAudioProps) {
               onClick={() => pick(id)}
               className={
                 selected
-                  ? `${cellBase} border-primary-light bg-[#F3EEFE] text-[#4C1D95]`
+                  ? `${cellBase} border-primary-light bg-brand-wash text-violet-900`
                   : `${cellBase} border-subtle bg-white text-ink hover:bg-surface`
               }
             >

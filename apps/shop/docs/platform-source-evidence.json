@@ -1,0 +1,39 @@
+{
+  "repository": "artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
+  "commit": "a17070402633018534a4acea911f44d56e09e22f",
+  "reviewed": "2026-10-27",
+  "files": [
+    {
+      "path": "apps/web/src/app/api/billing/checkout/session/route.ts",
+      "sha": "817dff37f7c9011c22e58d17e0939eceeaad368d"
+    },
+    {
+      "path": "apps/web/src/server/core/http.ts",
+      "sha": "50e3bb5515405323526b2da8d8d27464fd5dc826"
+    },
+    {
+      "path": "apps/web/src/server/core/ratelimit.ts",
+      "sha": "ebb564dafa17a2f106810e8032d332b3d8c84a62"
+    },
+    {
+      "path": "apps/web/src/server/services/billing/gateways.ts",
+      "sha": "2f8d45c8a98c1600958aaec70eb98f8ca1a23f0b"
+    },
+    {
+      "path": "apps/web/src/lib/aivo-pad.ts",
+      "sha": "dbf13717c2c56839c4ea186e5347a1afb77092a7"
+    },
+    {
+      "path": "packages/mobile-store-contract/src/index.ts",
+      "sha": "5138f2608c64f6b2c6e948687e8865402774e51f"
+    },
+    {
+      "path": "apps/mobile/app.json",
+      "sha": "4eac5a8c52c6fa9275610b48fb61ef67e691f9f9"
+    },
+    {
+      "path": "services/billing-svc/src/routes/webhooks.ts",
+      "sha": "a0b20cb7ae3696941274d1d816f186535312f292"
+    }
+  ]
+}

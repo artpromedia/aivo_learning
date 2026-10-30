@@ -7,7 +7,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Menu, X } from "lucide-react";
-import { NAV, isActive } from "./nav-model";
+import { NAV, isActive, SHOP_URL } from "./nav-model";
 import { appHostUrl } from "@/lib/marketing-links";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import type { StoreLink } from "@/lib/app-store-links";
@@ -181,6 +181,12 @@ export function MobileNavDrawer({ storeLinks = [] }: { storeLinks?: readonly Sto
                       </ul>
                     </div>
                   ))}
+                  <a
+                    href={SHOP_URL}
+                    className="hit-target flex min-h-11 items-center rounded-lg px-2.5 py-2.5 font-body text-[15px] font-bold text-ink"
+                  >
+                    {t("items.shop")}
+                  </a>
                 </nav>
 
                 <div className="flex flex-col gap-2.5 border-t border-subtle pt-3.5">

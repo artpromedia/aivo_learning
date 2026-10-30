@@ -36,14 +36,14 @@ on:
       base_digest:
         description: >-
           Reviewed digest of vllm/vllm-openai (sha256:<64 hex>; e.g. `crane digest
-          vllm/vllm-openai:v0.31.0`). Falls back to repo variable
+          vllm/vllm-openai:v0.32.0`). Falls back to repo variable
           AIVO_SERVING_BASE_IMAGE_DIGEST when empty.
         required: false
         default: ""
       base_tag:
         description: Human-readable tag the digest was resolved from (recorded, never used to pull).
         required: false
-        default: "v0.31.0"
+        default: "v0.32.0"
 
 permissions:
   contents: read
@@ -102,7 +102,7 @@ jobs:
               echo "infra/k8s/model-serving/supply-chain-record.json image.* stays null."
               echo '```'
               echo "gh secret set AIVO_REGISTRY_TOKEN        # ghcr.io token with packages:write"
-              echo "crane digest vllm/vllm-openai:v0.31.0    # review the base, then dispatch with base_digest=sha256:<64 hex>"
+              echo "crane digest vllm/vllm-openai:v0.32.0    # review the base, then dispatch with base_digest=sha256:<64 hex>"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
             echo "BLOCKED_REAL_ENV: registry credential / reviewed base digest absent — failing honestly."

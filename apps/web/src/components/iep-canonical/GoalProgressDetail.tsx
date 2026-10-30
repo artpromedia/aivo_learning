@@ -701,7 +701,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
             <button
               type="submit"
               className="mt-1 min-h-[44px] self-start rounded-input px-4 py-2.5 text-[13px] font-extrabold text-white disabled:opacity-60 sm:col-span-2"
-              style={{ backgroundColor: "#7C3AED" }}
+              style={{ backgroundColor: "var(--brand-600)" }}
               disabled={busyId === "add"}
             >
               {busyId === "add" ? "Saving…" : "Record observation"}

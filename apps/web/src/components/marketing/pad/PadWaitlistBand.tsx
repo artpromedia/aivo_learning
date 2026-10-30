@@ -18,8 +18,8 @@ export function PadWaitlistBand() {
       <div className="mx-auto max-w-[1200px] px-6">
         <div className="grid items-center gap-11 rounded-[30px] border border-[#EFEAF8] bg-[#FBFAFE] px-12 py-11 lg:grid-cols-2">
           <div className="min-w-0">
-            <h2 id="pad-waitlist-band" className="mb-3 font-heading text-[34px] font-bold text-[#1C1733]">{t("waitlistBand.title")}</h2>
-            <p className="mb-[22px] text-[16.5px] leading-relaxed text-[#5B5470]">{t("waitlistBand.sub")}</p>
+            <h2 id="pad-waitlist-band" className="mb-3 font-heading text-[34px] font-bold text-ink">{t("waitlistBand.title")}</h2>
+            <p className="mb-[22px] text-[16.5px] leading-relaxed text-muted">{t("waitlistBand.sub")}</p>
             <div className="flex flex-wrap items-center gap-[13px]">
               <PadPrimaryCta placement="waitlist_band" className="px-8 py-[15px] text-[17px]">
                 {t("common.cta")}
@@ -44,7 +44,7 @@ export function PadWaitlistBand() {
                 className="inline-block size-[18px] rounded-full border-2 border-white"
                 style={{ background: variant.swatch, boxShadow: "0 0 0 1.5px #E4DDF4" }}
               />
-              <span className="text-[14.5px] font-extrabold text-[#1C1733]">{t("waitlistBand.yourColor", { name: variant.name })}</span>
+              <span className="text-[14.5px] font-extrabold text-ink">{t("waitlistBand.yourColor", { name: variant.name })}</span>
             </div>
             <div className="mt-1.5 text-[13px] text-[#A8A2BC]">{t("waitlistBand.changeNote")}</div>
           </div>

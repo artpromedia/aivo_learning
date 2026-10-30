@@ -166,7 +166,7 @@ export function ConsentCheck(p: { label: string; checked: boolean; onToggle: () 
           justifyContent: "center",
         }}
       >
-        {p.checked ? <Text style={{ color: "#fff", fontWeight: "800", fontSize: 14 }}>✓</Text> : null}
+        {p.checked ? <Text style={{ color: C.white, fontWeight: "800", fontSize: 14 }}>✓</Text> : null}
       </View>
       <Text style={{ flex: 1, fontSize: 12.5, lineHeight: 19, color: C.ink, fontWeight: "700" }}>{p.label}</Text>
     </Pressable>

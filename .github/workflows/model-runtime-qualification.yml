@@ -84,7 +84,7 @@ on:
         required: false
         default: false
       runpod_access_preflight:
-        description: "Verify RunPod Pod-list and existing snapshot-volume read access only. No resource mutations, inference or paid activation."
+        description: "Verify Pod and Serverless inventory plus snapshot-volume metadata. No resource mutations, cache proof, inference or paid activation."
         type: boolean
         required: false
         default: false
@@ -180,6 +180,10 @@ jobs:
           ( cd ml && python -m pytest -q \
               tests/test_runpod_funded_operations.py \
               tests/test_runpod_budget_watchdog.py \
+              tests/test_serverless_control.py \
+              tests/test_snapshot_inventory.py \
+              tests/test_snapshot_publish.py \
+              tests/test_serverless_volume_artifacts.py \
               tests/test_runpod_restv2.py \
               tests/test_runpod_training_replacement.py \
               tests/test_runpod_storage_bindings.py )
@@ -475,12 +479,20 @@ jobs:
           python infra/runpod/scripts/access_preflight.py \
             --volume-id zwm555gmyp \
             --out "$RUNNER_TEMP/runpod-access-preflight.json"
+      - name: Verify Serverless control-plane and volume metadata reads
+        if: ${{ !cancelled() }}
+        env:
+          AIVO_RUNPOD_API_KEY: ${{ secrets.AIVO_RUNPOD_API_KEY }}
+        run: |
+          python infra/runpod/scripts/serverless_access_preflight.py \
+            --volume-id zwm555gmyp --data-center US-KS-2 \
+            --out "$RUNNER_TEMP/runpod-access-preflight-serverless.json"
       - name: Preserve allowlisted access report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: runpod-access-preflight
-          path: ${{ runner.temp }}/runpod-access-preflight.json
+          path: ${{ runner.temp }}/runpod-access-preflight*.json
           if-no-files-found: error
 
   runpod-gpu-qualification-preflight:

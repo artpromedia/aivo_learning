@@ -482,10 +482,10 @@ function RollbackForm({ runId, onRolledBack }: { runId: string; onRolledBack: (r
 function ReceiptCard({ run, receipt }: { run: MigrationRunWire; receipt: Record<string, unknown> | null }) {
   if (!receipt && !run.signedBy) return null;
   return (
-    <div className="mt-4 rounded-input border border-default bg-[#0F172A] p-3.5 text-[rgba(255,255,255,.82)]">
-      <div className="text-[11px] font-extrabold uppercase tracking-wide text-[#C4B5FD]">Receipt</div>
+    <div className="mt-4 rounded-input border border-default bg-slate-900 p-3.5 text-[rgba(255,255,255,.82)]">
+      <div className="text-[11px] font-extrabold uppercase tracking-wide text-violet-300">Receipt</div>
       <p className="mt-1 text-[12.5px]">
-        Signed by <span className="font-mono text-[#C4B5FD]">{(receipt?.signedBy as string) ?? run.signedBy}</span>
+        Signed by <span className="font-mono text-violet-300">{(receipt?.signedBy as string) ?? run.signedBy}</span>
         {run.signedAt ? ` at ${new Date(run.signedAt).toLocaleString()}` : ""}.
       </p>
       {!receipt && (

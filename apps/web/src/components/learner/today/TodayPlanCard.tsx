@@ -126,10 +126,10 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
   // still covers the OS setting for everyone else.
   const lift = d.motionBudget > 0 ? "transition hover:-translate-y-0.5 motion-reduce:transform-none " : "";
   const ctaClass =
-    "flex w-full items-center justify-center rounded-full px-5 text-[14px] font-extrabold focus-visible:ring-[3px] focus-visible:ring-offset-2 sm:w-auto sm:shrink-0 " +
+    "flex w-full items-center justify-center rounded-action px-5 text-[14px] font-extrabold focus-visible:ring-[3px] focus-visible:ring-offset-2 sm:w-auto sm:shrink-0 " +
     lift +
     (primaryCta
-      ? "bg-gradient-to-r from-violet-600 to-violet-700 text-white shadow-2xl shadow-purple-900/40 focus-visible:ring-violet-400"
+      ? "bg-gradient-to-r from-violet-600 to-violet-700 action-primary text-white shadow-2xl shadow-purple-900/40 focus-visible:ring-violet-400"
       : "border border-slate-200 bg-white text-slate-600 focus-visible:ring-slate-300");
 
   return (
@@ -168,7 +168,7 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
             </span>
             <span
               className={
-                "rounded-full px-2.5 py-0.5 text-[11px] font-extrabold " +
+                "rounded-chip px-2.5 py-0.5 text-[11px] font-extrabold " +
                 (item.required && !completed
                   ? "bg-red-50 text-red-700"
                   : completed

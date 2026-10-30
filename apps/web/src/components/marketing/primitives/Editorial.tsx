@@ -31,7 +31,7 @@ export function Eyebrow({
       : "border-violet-200 bg-card text-primary-dark";
   return (
     <p
-      className={`inline-flex max-w-full items-center gap-2 rounded-pill border px-3.5 py-1.5 font-body text-[13px] font-bold ${tone} ${className}`}
+      className={`editorial-eyebrow inline-flex max-w-full items-center gap-2 rounded-chip border px-3.5 py-1.5 font-body text-[13px] font-bold ${tone} ${className}`}
     >
       <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-current" />
       <span className="min-w-0">{children}</span>

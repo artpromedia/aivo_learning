@@ -1,0 +1,67 @@
+name: Agent Certification - Runtime Access Preflight
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    secrets:
+      AIVO_CERTIFICATION_SSH_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  access:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CERT_NETWORK: agent-cert-access-${{ github.run_id }}-${{ github.run_attempt }}
+      AIVO_CERTIFICATION_SSH_HOST: ${{ vars.AIVO_CERTIFICATION_SSH_HOST }}
+      AIVO_CERTIFICATION_SSH_HOST_KEY: ${{ vars.AIVO_CERTIFICATION_SSH_HOST_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Open restricted staging access
+        env:
+          AIVO_CERTIFICATION_SSH_KEY: ${{ secrets.AIVO_CERTIFICATION_SSH_KEY }}
+        run: python3 scripts/ci/agent-certification-access.py
+      - name: Verify authentication and refresh without model inference
+        run: |
+          set -euo pipefail
+          python3 scripts/ci/agent-certification-access.py --probe
+          umask 077
+          workload_dir="$(mktemp -d "${RUNNER_TEMP}/agent-eval-workload.XXXXXX")"
+          export CERT_WORKLOAD_TOKEN_FILE="$workload_dir/token"
+          printf 'CERT_WORKLOAD_TOKEN_FILE=%s\n' "$CERT_WORKLOAD_TOKEN_FILE" >> "$GITHUB_ENV"
+          printf '%s' "$WORKLOAD_ASSERTION" > "$CERT_WORKLOAD_TOKEN_FILE"
+          chmod 0444 "$CERT_WORKLOAD_TOKEN_FILE"
+          inode="$(stat -c %i "$CERT_WORKLOAD_TOKEN_FILE")"
+          original_hash="$(sha256sum "$CERT_WORKLOAD_TOKEN_FILE")"
+          python3 scripts/ci/agent-certification-access.py --refresh
+          test "$inode" = "$(stat -c %i "$CERT_WORKLOAD_TOKEN_FILE")"
+          test "$original_hash" != "$(sha256sum "$CERT_WORKLOAD_TOKEN_FILE")"
+          python3 scripts/ci/agent-certification-access.py --probe
+          {
+            echo "## Runtime credential access verified"
+            echo "- Pinned private SSH transport and both service health checks passed."
+            echo "- Initial and refreshed invoke-only assertions passed authentication."
+            echo "- Unauthenticated invoke and read-scope access were denied."
+            echo "- Refresh preserved the mounted token inode and changed the assertion."
+            echo "- No real model ID, runtime inference, model promotion, or GPU activation."
+            echo "- This is an access check, not an agent certification scorecard."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Close private access and remove credentials
+        if: ${{ always() }}
+        run: |
+          set -uo pipefail
+          status=0
+          python3 scripts/ci/agent-certification-access.py --close || status=$?
+          if docker network inspect "$CERT_NETWORK" >/dev/null 2>&1; then
+            docker network rm "$CERT_NETWORK" || status=$?
+          fi
+          if [ -n "${CERT_WORKLOAD_TOKEN_FILE:-}" ]; then
+            rm -f -- "$CERT_WORKLOAD_TOKEN_FILE" || status=$?
+            rmdir -- "$(dirname "$CERT_WORKLOAD_TOKEN_FILE")" || status=$?
+          fi
+          exit "$status"

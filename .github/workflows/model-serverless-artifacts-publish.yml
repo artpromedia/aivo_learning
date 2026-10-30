@@ -1,0 +1,124 @@
+# Build and publish the per-model Serverless volume artifacts
+# (aivo-serverless/<model>/{release-target.json,snapshot.approved.json}) that
+# a worker's supervisor reads at start. Every value is a committed fact except
+# the shadow-stage deployment ids the staging registry issued. The runtime
+# release target is validated by the runtime's own loader and rendered through
+# the HOLD-only Serverless planner before anything is uploaded; the upload uses
+# the training (read-write) principal and is verified by re-download.
+#
+# No Pod, no GPU, no endpoint mutation, no serving authorization.
+name: model-serverless-artifacts-publish
+run-name: "serverless artifacts — tutor=${{ inputs.tutor_deployment_id }} reasoner=${{ inputs.reasoner_deployment_id }} publish=${{ inputs.publish }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      tutor_deployment_id:
+        description: "Shadow-stage deploymentId for aivo-tutor from the staging registry (dep_tutor_shadow_snap-…); empty skips the tutor."
+        type: string
+        required: false
+        default: ""
+      reasoner_deployment_id:
+        description: "Shadow-stage deploymentId for aivo-reasoner from the staging registry (dep_reasoner_shadow_snap-…); empty skips the reasoner."
+        type: string
+        required: false
+        default: ""
+      publish:
+        description: "Upload to the volume bucket (false = build + validate only, artifact preserved)."
+        type: boolean
+        required: false
+        default: false
+      replace:
+        description: "Allow replacing an existing differing object (otherwise a differing object refuses)."
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-serverless-artifacts-publish
+  cancel-in-progress: false
+
+jobs:
+  artifacts:
+    name: Build, validate and (optionally) publish volume artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Refuse anything but main
+        env:
+          SOURCE_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_REF" == "refs/heads/main" ]] || { echo "Refused: dispatch from main only"; exit 1; }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: Build and validate the release targets (runtime loader + HOLD planner)
+        env:
+          TUTOR_ID: ${{ inputs.tutor_deployment_id }}
+          REASONER_ID: ${{ inputs.reasoner_deployment_id }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          out="$RUNNER_TEMP/serverless-artifacts"
+          mkdir -p "$out"
+          digest="$(python3 -c "import json; print(json.load(open('infra/k8s/model-serving/supply-chain-record.json'))['image']['imageDigest'])")"
+          built=0
+          if [ -n "$TUTOR_ID" ]; then
+            python infra/runpod/scripts/serverless_volume_artifacts.py --model aivo-tutor \
+              --deployment-id "$TUTOR_ID" --image-digest "$digest" --source-sha "$SOURCE_SHA" --out "$out"
+            built=$((built + 1))
+          fi
+          if [ -n "$REASONER_ID" ]; then
+            python infra/runpod/scripts/serverless_volume_artifacts.py --model aivo-reasoner \
+              --deployment-id "$REASONER_ID" --image-digest "$digest" --source-sha "$SOURCE_SHA" --out "$out"
+            built=$((built + 1))
+          fi
+          [ "$built" -gt 0 ] || { echo "::error::no deployment id given; nothing to build"; exit 1; }
+          {
+            echo "## Serverless volume artifacts built (image $digest)"
+            echo ""
+            find "$out" -type f | sort | while read -r f; do
+              printf -- '- %s sha256:%s\n' "${f#"$out"/}" "$(sha256sum "$f" | cut -d' ' -f1)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Install pinned S3 client
+        if: inputs.publish
+        run: python -m pip install --disable-pip-version-check boto3==1.43.91 botocore==1.43.91
+      - name: Publish and verify by re-download (training principal)
+        if: inputs.publish
+        env:
+          AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY: ${{ secrets.AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY }}
+          AIVO_TRAINING_OBJECT_STORE_SECRET_KEY: ${{ secrets.AIVO_TRAINING_OBJECT_STORE_SECRET_KEY }}
+          REPLACE: ${{ inputs.replace }}
+        run: |
+          set -euo pipefail
+          umask 077
+          extra=()
+          if [ "$REPLACE" = "true" ]; then extra+=(--replace); fi
+          python infra/runpod/scripts/serverless_artifacts_publish.py \
+            --built "$RUNNER_TEMP/serverless-artifacts" \
+            --bucket zwm555gmyp --endpoint-host s3api-us-ks-2.runpod.io \
+            --out "$RUNNER_TEMP/serverless-artifacts-publish.json" "${extra[@]}"
+          {
+            echo "## Published (verified by re-download)"
+            echo '```json'
+            cat "$RUNNER_TEMP/serverless-artifacts-publish.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve built artifacts and publish report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: serverless-volume-artifacts
+          path: |
+            ${{ runner.temp }}/serverless-artifacts
+            ${{ runner.temp }}/serverless-artifacts-publish.json
+          if-no-files-found: error

@@ -95,7 +95,7 @@ export function LessonLiveRail({ step, lesson, tutor, renderProfile, aacSlot }: 
 
 const r = StyleSheet.create({
   rail: { gap: 12 },
-  card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.divider, borderRadius: RADIUS.banner, paddingHorizontal: 16, paddingVertical: 14, ...shadow(2) },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.divider, borderRadius: RADIUS.banner, paddingHorizontal: 16, paddingVertical: 14, ...shadow(2) },
   eyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 0.9, textTransform: "uppercase", color: C.primary, marginBottom: 9 },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   wordChip: { borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 16, minHeight: 46, alignItems: "center", justifyContent: "center" },

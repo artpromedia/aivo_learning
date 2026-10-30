@@ -1,0 +1,8 @@
+import {writeFileSync,mkdirSync} from 'node:fs';
+import {shopPolicies,policyDraft,shopBusiness,schoolSections,productGuideSections,orderSections} from '../src/lib/shop-policies.ts';
+const sectionText=s=>['## '+s.title,...(s.paragraphs||[]),...(s.bullets||[]).map(t=>'- '+t),...(s.steps||[]).map((t,i)=>(i+1)+'. '+t),...(s.note?['Note: '+s.note]:[]),...(s.links||[]).map(l=>'['+l.label+']('+l.href+')')].join('\n\n');
+let text='# Aivo Shop — Prelaunch policy copy\n\n'+policyDraft.label+' · Updated '+policyDraft.updated+'\n\n'+policyDraft.notice+'\n\nOperator: '+shopBusiness.legalName+'\nSupport: '+shopBusiness.supportEmail+'\nPrivacy: '+shopBusiness.privacyEmail+'\n\n';
+for(const p of shopPolicies)text+='# '+p.title+'\n\n'+p.intro+'\n\n'+p.sections.map(sectionText).join('\n\n')+'\n\n---\n\n';
+text+='# Orders & payments\n\n'+orderSections.map(sectionText).join('\n\n')+'\n\n';
+text+='# For schools & organisations\n\n'+schoolSections.map(sectionText).join('\n\n')+'\n\n# Fit & product guides\n\n'+productGuideSections.map(sectionText).join('\n\n')+'\n\n# Contact & support\n\nFor order, delivery, returns, product, or school enquiries: '+shopBusiness.supportEmail+'. Include the order number if available and a short description. Proposed response target: within 2 business days, Monday to Friday excluding public holidays. For privacy: '+shopBusiness.privacyEmail+'. For legal enquiries: '+shopBusiness.legalEmail+'. Do not email passwords, full card details, or confidential child information.\n';
+mkdirSync('docs',{recursive:true});writeFileSync('docs/AIVO_Shop_Prelaunch_Policies.md',text);console.log('Exported complete prelaunch policy copy.');

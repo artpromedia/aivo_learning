@@ -22,6 +22,8 @@ import {
   flushLearnerAnalytics,
 } from "@/lib/learner-analytics";
 import { activateLessonShellAccount } from "@/lib/lesson-shell/clientStoreScope";
+import type { WorkspaceTheme } from "@/lib/theme/workspace-theme";
+import { getLearnerShellThemeClasses } from "@/lib/theme/learner-shell-theme";
 
 /**
  * Full-screen learner shell: warm canvas, registry-driven side or bottom
@@ -47,7 +49,15 @@ import { activateLessonShellAccount } from "@/lib/lesson-shell/clientStoreScope"
  *    leaving learner mode tears the transport down. The queue is flushed
  *    first, so nothing already recorded is thrown away.
  */
-export function LearnerAppShell({ user, children }: { user: User; children: React.ReactNode }) {
+export function LearnerAppShell({
+  user,
+  children,
+  workspaceTheme,
+}: {
+  user: User;
+  children: React.ReactNode;
+  workspaceTheme: WorkspaceTheme;
+}) {
   const t = useTranslations("learner");
   const tShell = useTranslations("auth.shell");
   // Side nav lives on web widths and tablet landscape.
@@ -96,7 +106,7 @@ export function LearnerAppShell({ user, children }: { user: User; children: Reac
   return (
     <LearnerPresentationContext.Provider value={presentation}>
       <div
-        className={`theme-cool font-rounded bg-[radial-gradient(ellipse_90%_50%_at_80%_-5%,#EEE9FB_0%,transparent_55%),#F8F7FD] text-ink ${
+        className={`${getLearnerShellThemeClasses(workspaceTheme)} font-rounded text-ink ${
           bottomNavVisible ? "flex flex-col overflow-hidden" : "min-h-screen"
         }`}
         style={bottomNavVisible ? { height: "100dvh" } : undefined}

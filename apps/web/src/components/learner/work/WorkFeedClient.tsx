@@ -75,11 +75,11 @@ export function WorkFeedClient({
     <main className="mx-auto max-w-[720px]" data-testid="work-feed-root">
       <h1
         className="font-heading text-[22px] font-bold sm:text-[26px]"
-        style={{ color: "var(--learner-warm-ink, #1F1B16)" }}
+        style={{ color: "var(--learner-warm-ink)" }}
       >
         {t("title")}
       </h1>
-      <p className="mt-1 text-[13.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+      <p className="mt-1 text-[13.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
         {t("subtitle")}
       </p>
       <CapabilityLinks learnerId={learnerId} flags={learningExperienceFlags} />
@@ -145,7 +145,7 @@ export function WorkFeedClient({
           className={cn("inline-flex items-center rounded-pill bg-white px-5 text-[13.5px] font-extrabold", FOCUS_RING)}
           style={{
             minHeight: Math.max(44, hitTarget),
-            border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
+            border: "1.5px solid var(--learner-warm-control-border)",
             color: "#5B4B8A",
           }}
           data-testid="work-add-homework"
@@ -157,7 +157,7 @@ export function WorkFeedClient({
           className={cn("inline-flex items-center rounded-pill bg-white px-5 text-[13.5px] font-extrabold", FOCUS_RING)}
           style={{
             minHeight: Math.max(44, hitTarget),
-            border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
+            border: "1.5px solid var(--learner-warm-control-border)",
             color: "#5B4B8A",
           }}
         >
@@ -170,9 +170,9 @@ export function WorkFeedClient({
       <p
         className="mt-5 rounded-[14px] px-4 py-3 text-center text-[12.5px] font-bold"
         style={{
-          background: "var(--learner-warm-journey-bg, #F6F1EA)",
-          border: "1px solid var(--learner-warm-journey-border, #EDE4D8)",
-          color: "var(--learner-warm-ink-soft, #6B6459)",
+          background: "var(--learner-warm-journey-bg)",
+          border: "1px solid var(--learner-warm-journey-border)",
+          color: "var(--learner-warm-ink-soft)",
         }}
         data-testid="work-trust-note"
       >
@@ -240,7 +240,7 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
   return (
     <li
       className="flex flex-wrap items-center gap-2 rounded-[16px] bg-white p-3"
-      style={{ border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+      style={{ border: "1px solid var(--learner-warm-card-border)" }}
       data-testid={`work-row-${row.source}`}
     >
       <Link
@@ -256,12 +256,12 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
         <span className="min-w-0 flex-1">
           <span
             className={cn("block truncate text-[14px] font-extrabold", row.removedAtSource && "opacity-70")}
-            style={{ color: "var(--learner-warm-ink, #1F1B16)" }}
+            style={{ color: "var(--learner-warm-ink)" }}
           >
             {title}
           </span>
           {context || row.removedAtSource ? (
-            <span className="block truncate text-[12px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+            <span className="block truncate text-[12px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
               {context}
               {row.removedAtSource ? `${context ? " · " : ""}${t("removedAtSource")}` : ""}
             </span>
@@ -300,7 +300,7 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
             style={
               row.progress === "done"
                 ? { background: "var(--learner-floor-bg, #ECFDF5)", color: "var(--learner-floor-fg, #065F46)" }
-                : { background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
+                : { background: "var(--brand-wash)", color: "var(--brand-800)" }
             }
           >
             {t(`state.${row.progress}` as never)}
@@ -320,8 +320,8 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
           className={cn("inline-flex shrink-0 items-center rounded-pill bg-white px-3 text-[11.5px] font-extrabold", FOCUS_RING)}
           style={{
             minHeight: Math.max(44, hitTarget),
-            border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
-            color: "var(--learner-warm-ink-soft, #6B6459)",
+            border: "1.5px solid var(--learner-warm-control-border)",
+            color: "var(--learner-warm-ink-soft)",
           }}
           data-testid="work-check-in-source"
         >
@@ -342,9 +342,9 @@ function AivoChip({ label, short }: { label: string; short: string }) {
     <span
       className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold"
       style={{
-        background: "var(--brand-wash, #F3EEFE)",
-        color: "var(--brand-600, #7C3AED)",
-        border: "1px solid var(--brand-600, #7C3AED)",
+        background: "var(--brand-wash)",
+        color: "var(--brand-600)",
+        border: "1px solid var(--brand-600)",
       }}
       data-testid="work-aivo-chip"
     >

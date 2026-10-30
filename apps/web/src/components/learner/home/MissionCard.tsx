@@ -82,7 +82,7 @@ export const MISSION_KIND_EVENT_ID = {
 } as const;
 
 const tutorName = (slug: string) => getTutorShell(slug)?.name ?? slug;
-const tutorTint = (slug: string) => getTutorShell(slug)?.tint ?? "var(--brand-wash, #F3EEFE)";
+const tutorTint = (slug: string) => getTutorShell(slug)?.tint ?? "var(--brand-wash)";
 
 /**
  * The deep link that resumes the EXACT saved session. Exported so the tests
@@ -186,15 +186,15 @@ export function MissionCard({
       className="relative overflow-hidden bg-white"
       style={{
         borderRadius: p.vars.radius,
-        border: "1px solid var(--learner-warm-card-border, #EFE8DF)",
-        boxShadow: "0 10px 28px rgba(124,58,237,0.10)",
+        border: "1px solid var(--learner-warm-card-border)",
+        boxShadow: "0 10px 28px rgb(var(--brand-600-rgb)/0.10)",
         padding: narrow ? 16 : dense ? 18 : 22,
       }}
     >
       <span
         aria-hidden
         className="absolute inset-x-0 top-0 h-1.5 opacity-90"
-        style={{ background: "linear-gradient(90deg, var(--aivo-primary, #7C3AED), var(--brand-700, #6D28D9))" }}
+        style={{ background: "linear-gradient(90deg, var(--brand-600), var(--brand-700))" }}
       />
       <div className={cn("flex gap-4", safeUnknown ? "flex-col items-center text-center" : "items-start")}>
         {slug && (
@@ -208,7 +208,7 @@ export function MissionCard({
         <div className={cn("min-w-0", safeUnknown ? "w-full" : "flex-1")}>
           <div
             className="text-[12.5px] font-extrabold uppercase tracking-[0.06em]"
-            style={{ color: "var(--brand-800, #5B21B6)" }}
+            style={{ color: "var(--brand-800)" }}
           >
             {kicker}
           </div>
@@ -216,13 +216,13 @@ export function MissionCard({
           <h2
             id={headingId}
             className="my-1 font-heading font-semibold leading-tight"
-            style={{ fontSize: p.vars.h2, color: "var(--learner-warm-ink, #1F1B16)" }}
+            style={{ fontSize: p.vars.h2, color: "var(--learner-warm-ink)" }}
           >
             {title}
           </h2>
 
           {mission.kind === "chooseTutor" && (
-            <p className="mb-1 text-[15px]" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+            <p className="mb-1 text-[15px]" style={{ color: "var(--learner-warm-ink-soft)" }}>
               {t("mission.pickTutorBody")}
             </p>
           )}
@@ -242,13 +242,13 @@ export function MissionCard({
                     style={{
                       background:
                         i < displayStep - 1
-                          ? "var(--brand-700, #6D28D9)"
+                          ? "var(--brand-700)"
                           : i === displayStep - 1
-                            ? "var(--brand-400, #A78BFA)"
-                            : "var(--learner-warm-stage-idle, #E7DFD4)",
+                            ? "var(--brand-400)"
+                            : "var(--learner-warm-stage-idle)",
                       outline:
                         i === displayStep - 1
-                          ? "2px solid var(--aivo-primary, #7C3AED)"
+                          ? "2px solid var(--brand-600)"
                           : undefined,
                     }}
                   />
@@ -256,7 +256,7 @@ export function MissionCard({
               </span>
               <p
                 className="text-[13.5px] font-bold"
-                style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+                style={{ color: "var(--learner-warm-ink-soft)" }}
               >
                 {t("mission.stepOf", { step: displayStep, total })}
               </p>
@@ -268,7 +268,7 @@ export function MissionCard({
           {!hasProgress && displayStep !== null && total === null && (
             <p
               className="mt-2 text-[13.5px] font-bold"
-              style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+              style={{ color: "var(--learner-warm-ink-soft)" }}
             >
               {t("mission.savedAtStep", { step: displayStep })}
             </p>
@@ -322,7 +322,7 @@ export function MissionCard({
             <p
               data-testid="mission-stale"
               className="mt-2 text-[12.5px] font-bold"
-              style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+              style={{ color: "var(--learner-warm-ink-soft)" }}
             >
               {t("stale.asOf", { when: staleAsOf })}
             </p>
@@ -345,8 +345,8 @@ export function MissionCard({
                 });
               }}
               style={{
-                background: "var(--brand-wash, #F3EEFE)",
-                border: "1px solid var(--brand-400, #A78BFA)",
+                background: "var(--brand-wash)",
+                border: "1px solid var(--brand-400)",
               }}
             >
               <summary
@@ -383,12 +383,9 @@ export function MissionCard({
                 minHeight: ctaMinHeight,
                 minWidth: safeUnknown ? 280 : undefined,
                 fontSize: p.vars.ctaFont,
-                background:
-                  "linear-gradient(135deg, var(--aivo-primary, #7C3AED), var(--brand-700, #6D28D9))",
-                boxShadow: "0 8px 20px rgba(91,33,182,0.35)",
               }}
               className={cn(
-                "inline-flex items-center justify-center gap-2.5 rounded-pill px-[26px] font-heading font-semibold text-white",
+                "inline-flex items-center justify-center gap-2.5 rounded-action bg-gradient-primary-br action-primary px-[26px] font-heading font-semibold text-white shadow-purple",
                 !still && "transition-transform active:scale-[0.98] motion-reduce:transition-none",
               )}
             >
@@ -401,7 +398,7 @@ export function MissionCard({
                 className="inline-flex items-center rounded-pill bg-white px-[18px] text-[14.5px] font-extrabold hover:bg-[#F8F5FF]"
                 style={{
                   minHeight: Math.max(48, Math.min(ctaMinHeight, 72)),
-                  border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
+                  border: "1.5px solid var(--learner-warm-control-border)",
                   color: "#5B4B8A",
                 }}
               >

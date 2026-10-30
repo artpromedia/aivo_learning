@@ -1,7 +1,7 @@
 name: reusable-deploy
 
-# Reusable, digest-pinned, fail-closed deploy of the two CI-built frontends
-# (web-learner, web-help-center) to a Kubernetes namespace via the kustomize
+# Reusable, digest-pinned, fail-closed deploy of the CI-built frontends
+# (web-learner, web-help-center, web-shop) to a Kubernetes namespace via the kustomize
 # overlays under infra/k8s/web/overlays/<env>.
 #
 # Contract:
@@ -43,6 +43,11 @@ on:
         default: ""
       help_center_image:
         description: "Immutable help-center ref (repo@sha256:...). Empty = skip."
+        type: string
+        required: false
+        default: ""
+      shop_image:
+        description: "Immutable Shop ref (repo@sha256:...). Empty = skip."
         type: string
         required: false
         default: ""
@@ -162,6 +167,7 @@ jobs:
           KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
           WEB: ${{ inputs.web_learner_image }}
           HELP: ${{ inputs.help_center_image }}
+          SHOP: ${{ inputs.shop_image }}
           ADMIN: ${{ inputs.platform_admin_image }}
           ADMIN_OVERLAY: ${{ inputs.platform_admin_overlay_path }}
           # env-indirected: caller-supplied input never expands inside the script.
@@ -173,11 +179,11 @@ jobs:
             echo "::error title=No kubeconfig::secrets.KUBE_CONFIG is empty for environment '${ENVIRONMENT}'."
             fail=1
           fi
-          if [ -z "${WEB}" ] && [ -z "${HELP}" ] && [ -z "${ADMIN}" ]; then
-            echo "::error title=Nothing to deploy::Provide web_learner_image, help_center_image, and/or platform_admin_image."
+          if [ -z "${WEB}" ] && [ -z "${HELP}" ] && [ -z "${SHOP}" ] && [ -z "${ADMIN}" ]; then
+            echo "::error title=Nothing to deploy::Provide web_learner_image, help_center_image, shop_image, and/or platform_admin_image."
             fail=1
           fi
-          for ref in "${WEB}" "${HELP}" "${ADMIN}"; do
+          for ref in "${WEB}" "${HELP}" "${SHOP}" "${ADMIN}"; do
             [ -z "${ref}" ] && continue
             case "${ref}" in
               *@sha256:*) : ;; # immutable digest — OK
@@ -215,12 +221,13 @@ jobs:
           ENVIRONMENT: ${{ inputs.environment }}
           WEB: ${{ inputs.web_learner_image }}
           HELP: ${{ inputs.help_center_image }}
+          SHOP: ${{ inputs.shop_image }}
           ADMIN: ${{ inputs.platform_admin_image }}
           CANDIDATE_EVIDENCE_HMAC_KEY: ${{ secrets.CANDIDATE_EVIDENCE_HMAC_KEY }}
         run: |
           set -euo pipefail
           images=()
-          for ref in "${WEB}" "${HELP}" "${ADMIN}"; do
+          for ref in "${WEB}" "${HELP}" "${SHOP}" "${ADMIN}"; do
             if [ -n "${ref}" ]; then images+=(--expect-image "${ref}"); fi
           done
           node scripts/ci/verify-candidate-evidence.mjs verify \
@@ -419,24 +426,19 @@ jobs:
         env:
           WEB: ${{ inputs.web_learner_image }}
           HELP: ${{ inputs.help_center_image }}
+          SHOP: ${{ inputs.shop_image }}
         working-directory: ${{ inputs.overlay_path }}
         run: |
           set -euo pipefail
           if [ -n "${WEB}" ]; then kustomize edit set image "aivo/web-learner=${WEB}"; fi
           if [ -n "${HELP}" ]; then kustomize edit set image "aivo/web-help-center=${HELP}"; fi
+          if [ -n "${SHOP}" ]; then kustomize edit set image "aivo/web-shop=${SHOP}"; fi
           echo "--- rendered images ---"
-          kustomize build . | grep -E "image:"
-          # The contract at the top of this file is "refuses any image reference
-          # that is not pinned by @sha256: digest (no :latest)" — but that was
-          # only ever checked on the INPUTS. The base carries deliberate
-          # placeholders (infra/k8s/web/base/web-learner.yaml:
-          # `image: aivo/web-learner:latest`), and this overlay always contains
-          # BOTH web Deployments, so an input that arrived empty — a GHCR read
-          # failure upstream resolves to "" and is treated as "not built" —
-          # skipped its pin and left the placeholder in place, and the apply
-          # below then pushed `:latest` into the cluster. Check what will
-          # actually be applied, not what was passed in.
-          unpinned="$(kustomize build . | grep -E "^\s*image:" | grep -v "@sha256:" || true)"
+          rendered="$(bash "${GITHUB_WORKSPACE}/scripts/ci/kustomize-web-build.sh" "${SHOP}")"
+          printf '%s\n' "${rendered}" | grep -E "image:"
+          # Check what will actually be applied, not just what was passed in.
+          # The optional Shop resources are omitted when no image exists.
+          unpinned="$(printf '%s\n' "${rendered}" | grep -E "^\s*image:" | grep -v "@sha256:" || true)"
           if [ -n "${unpinned}" ]; then
             echo "::error title=Mutable image in rendered overlay::Refusing to apply. Not digest-pinned:"
             echo "${unpinned}"
@@ -444,6 +446,8 @@ jobs:
           fi
 
       - name: Apply (server-side)
+        env:
+          SHOP: ${{ inputs.shop_image }}
         working-directory: ${{ inputs.overlay_path }}
         run: |
           set -euo pipefail
@@ -452,13 +456,15 @@ jobs:
           # CD apply, field ownership must be adopted or kubectl errors "Apply failed with N
           # conflicts". Forcing conflicts transfers ownership to field-manager=github-cd; it is
           # not data-destructive (kustomize build is the single source of truth for these objects).
-          kustomize build . | kubectl apply --server-side --field-manager=github-cd --force-conflicts -f -
+          bash "${GITHUB_WORKSPACE}/scripts/ci/kustomize-web-build.sh" "${SHOP}" \
+            | kubectl apply --server-side --field-manager=github-cd --force-conflicts -f -
 
       - name: Verify rollouts (health gate — fail closed)
         env:
           NS: ${{ inputs.namespace }}
           WEB: ${{ inputs.web_learner_image }}
           HELP: ${{ inputs.help_center_image }}
+          SHOP: ${{ inputs.shop_image }}
         run: |
           set -euo pipefail
           # `[ -n "$X" ] && cmd` as the LAST command of a `set -e` script makes
@@ -471,6 +477,9 @@ jobs:
           fi
           if [ -n "${HELP}" ]; then
             kubectl -n "${NS}" rollout status deployment/web-help-center --timeout=300s
+          fi
+          if [ -n "${SHOP}" ]; then
+            kubectl -n "${NS}" rollout status deployment/web-shop --timeout=300s
           fi
 
       # envFrom does not hot-reload: when the app-links ConfigMap CONTENT
@@ -487,7 +496,7 @@ jobs:
           kubectl -n "${NS}" rollout status deployment/web-learner --timeout=300s
 
       # web-platform-admin lives in its OWN kustomize overlay (separate from the
-      # web-learner/help-center overlay above), so it needs its own pin+apply.
+      # web-learner/help-center/Shop overlay above), so it needs its own pin+apply.
       # Without this the control-plane app was never deployed to staging, and the
       # in-cluster smoke (which marks it required) failed on connection-refused.
       # Its secret-backed env vars are optional, so it comes Ready without the
@@ -517,7 +526,7 @@ jobs:
         run: |
           set +e
           echo "=== deployments ==="
-          kubectl -n "${NS}" get deploy web-learner web-help-center web-platform-admin -o wide
+          kubectl -n "${NS}" get deploy web-learner web-help-center web-shop web-platform-admin -o wide
           echo "=== pods ==="
           kubectl -n "${NS}" get pods -o wide
           echo "=== non-running / not-ready pod details ==="
@@ -535,8 +544,10 @@ jobs:
             # probes never show. The web images are node:22-slim (no curl), so
             # use node's built-in fetch from inside the pod.
             echo "--- health endpoint body pod/${p} ---"
+            port="$(kubectl -n "${NS}" get pod "${p}" -o jsonpath='{.spec.containers[0].ports[0].containerPort}' 2>/dev/null)"
+            if ! [[ "${port}" =~ ^[0-9]+$ ]]; then port=3000; fi
             kubectl -n "${NS}" exec "${p}" -- node -e \
-              "fetch('http://localhost:3000/api/health').then(async r=>{console.log('status',r.status);console.log(await r.text());}).catch(e=>console.log('fetch failed:',e.message))" \
+              "fetch('http://localhost:${port}/api/health').then(async r=>{console.log('status',r.status);console.log(await r.text());}).catch(e=>console.log('fetch failed:',e.message))" \
               || echo "(exec failed — container may lack node or be restarting)"
           done
           echo "=== nodes ==="
@@ -550,16 +561,18 @@ jobs:
         env:
           WEB: ${{ inputs.web_learner_image }}
           HELP: ${{ inputs.help_center_image }}
+          SHOP: ${{ inputs.shop_image }}
           NS: ${{ inputs.namespace }}
           ENVIRONMENT: ${{ inputs.environment }}
         run: |
           set -euo pipefail
-          json=$(printf '{"web_learner":"%s","help_center":"%s","namespace":"%s","environment":"%s"}' \
-            "${WEB}" "${HELP}" "${NS}" "${ENVIRONMENT}")
+          json=$(printf '{"web_learner":"%s","help_center":"%s","shop":"%s","namespace":"%s","environment":"%s"}' \
+            "${WEB}" "${HELP}" "${SHOP}" "${NS}" "${ENVIRONMENT}")
           echo "deployed=${json}" >> "$GITHUB_OUTPUT"
           {
             echo "### Deployed to ${ENVIRONMENT} (namespace ${NS})"
             echo ""
-            [ -n "${WEB}" ]  && echo "- web-learner: \`${WEB}\`"
-            [ -n "${HELP}" ] && echo "- help-center: \`${HELP}\`"
+            if [ -n "${WEB}" ]; then echo "- web-learner: \`${WEB}\`"; fi
+            if [ -n "${HELP}" ]; then echo "- help-center: \`${HELP}\`"; fi
+            if [ -n "${SHOP}" ]; then echo "- shop: \`${SHOP}\`"; fi
           } >> "$GITHUB_STEP_SUMMARY"

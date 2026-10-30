@@ -41,7 +41,7 @@ export function HomeContextHeader({
         )}
         <h1 className="font-heading text-[28px] font-bold leading-tight tracking-[-0.015em] text-ink sm:text-[34px]">{greeting}</h1>
       </div>
-      <div className="flex shrink-0 items-center gap-3 pt-1.5">
+      <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3 pt-1.5 sm:shrink-0">
         {freshness && <DataFreshnessBadge input={freshness} />}
         {switcher}
       </div>

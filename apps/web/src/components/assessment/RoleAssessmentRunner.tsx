@@ -221,7 +221,7 @@ export function RoleAssessmentRunner({
     const status = SYNC_STATUS_COPY[submitState.syncStatus] ?? SYNC_STATUS_COPY.submitted;
     return (
       <div className="theme-cool font-rounded grid min-h-screen place-items-center bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#ECE7FB_0%,transparent_60%)] px-6 text-ink">
-        <div className="w-full max-w-[520px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgba(124,58,237,0.3)]">
+        <div className="w-full max-w-[520px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
           <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
             <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
           </div>
@@ -852,7 +852,7 @@ function ReviewPane({
           type="checkbox"
           checked={attested}
           onChange={onAttest}
-          className="mt-0.5 size-[22px] accent-[#7C3AED] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-0.5 size-[22px] accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         />
         <span className="text-[15px] leading-relaxed text-[#4B4364]">
           {t("attestation", { name: learnerName })}

@@ -50,7 +50,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
     ) : state === "current" ? (
       <span
         className="grid size-6 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white"
-        style={{ background: "var(--aivo-primary, #7C3AED)" }}
+        style={{ background: "var(--brand-600)" }}
         aria-hidden
       >
         {index + 1}
@@ -58,7 +58,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
     ) : (
       <span
         className="grid size-6 shrink-0 place-items-center rounded-full text-[12px] font-extrabold"
-        style={{ background: "var(--learner-warm-card-border, #EFE8DF)", color: "var(--learner-warm-ink-soft, #6B6459)" }}
+        style={{ background: "var(--learner-warm-card-border)", color: "var(--learner-warm-ink-soft)" }}
         aria-hidden
       >
         {index + 1}
@@ -105,7 +105,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
     <nav data-testid="lesson-roadmap" aria-label={t("a11y.roadmap")} className="rounded-[18px] border border-subtle bg-[#FCFAF7] p-3 shadow-card">
       <div
         className="mb-2 px-1 text-[10.5px] font-extrabold uppercase tracking-[0.06em]"
-        style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+        style={{ color: "var(--learner-warm-ink-soft)" }}
       >
         {t("myLesson")}
       </div>
@@ -122,7 +122,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
             )}
             style={
               state === "current"
-                ? { background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }
+                ? { background: "var(--brand-wash)", color: "var(--brand-800)" }
                 : undefined
             }
           >
@@ -133,7 +133,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
           </li>
         ))}
       </ol>
-      <div className="mt-2 px-1 text-[11px] font-bold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+      <div className="mt-2 px-1 text-[11px] font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
         {t("stageOf", { current: currentNumber, total: items.length })}
       </div>
     </nav>

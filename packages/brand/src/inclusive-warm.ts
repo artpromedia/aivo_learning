@@ -67,6 +67,16 @@ export function getInclusiveWarmDataset(input: {
   return attrs;
 }
 
+export function getInclusiveWarmWorkspaceWarmDataset(input: {
+  sensoryMode?: string | null;
+  dyslexiaFont?: boolean | null;
+}): Record<string, string> {
+  return {
+    ...getInclusiveWarmDataset(input),
+    "data-workspace-theme": "warm",
+  };
+}
+
 /**
  * Named color families that compose the Inclusive Warm identity.
  * Use these when you need a palette ramp (e.g. building a chart
@@ -97,6 +107,19 @@ export const LAVENDER = {
   700: "#6d28d9",
   800: "#5b21b6",
   900: "#4c1d95",
+} as const;
+
+export const LAVENDER_WARM = {
+  50: "#F7F3FC",
+  100: "#EFE8F8",
+  200: "#DED1F1",
+  300: "#BFA8E6",
+  400: "#9B78D6",
+  500: "#8A5FCF",
+  600: "#7949C4",
+  700: "#6336AA",
+  800: "#522C8E",
+  900: "#3F2270",
 } as const;
 
 export const SUNSHINE = {
@@ -176,6 +199,23 @@ export const INCLUSIVE_WARM_PALETTE = {
   darkSurface: "#0e1014",
 } as const;
 
+export const INCLUSIVE_WARM_PALETTE_WARM = {
+  ...INCLUSIVE_WARM_PALETTE,
+  primary: "#7949C4",
+  primaryHover: "#6336AA",
+  primaryDeep: "#522C8E",
+  primarySoft: "#F0EAF8",
+  bgPage: "#FFFEFA",
+  bgCard: "#FAFBF7",
+  bgRaised: "#F1F4EC",
+  ink: "#203E36",
+  inkMuted: "#56645C",
+  inkSubtle: "#56645C",
+  border: "#E7EDDF",
+  borderStrong: "#DEE3D9",
+  gradientStart: "#7949C4",
+} as const;
+
 export type InclusiveWarmColor = keyof typeof INCLUSIVE_WARM_PALETTE;
 
 export const INCLUSIVE_WARM_GRADIENTS = {
@@ -189,6 +229,11 @@ export const INCLUSIVE_WARM_GRADIENTS = {
   sensoryBrand: `linear-gradient(135deg, var(--aivo-sensory-primary) 0%, var(--aivo-sensory-accent) 100%)`,
   hero: `linear-gradient(180deg, var(--aivo-sensory-bgPage) 0%, var(--aivo-sensory-bgRaised) 70%)`,
   warmHighlight: `linear-gradient(180deg, transparent 55%, var(--aivo-sensory-accentSoft) 55%)`,
+} as const;
+
+export const INCLUSIVE_WARM_GRADIENTS_WARM = {
+  ...INCLUSIVE_WARM_GRADIENTS,
+  brand: `linear-gradient(135deg, ${INCLUSIVE_WARM_PALETTE_WARM.gradientStart} 0%, ${INCLUSIVE_WARM_PALETTE_WARM.gradientEnd} 100%)`,
 } as const;
 
 export const INCLUSIVE_WARM_RADII = {
@@ -357,6 +402,34 @@ export const INCLUSIVE_WARM_BY_MODE: Record<
   },
 };
 
+export const INCLUSIVE_WARM_BY_MODE_WARM: typeof INCLUSIVE_WARM_BY_MODE = {
+  standard: {
+    ...INCLUSIVE_WARM_BY_MODE.standard,
+    bgPage: "#FFFEFA",
+    bgCard: "#FAFBF7",
+    bgRaised: "#F1F4EC",
+    primary: "#7949C4",
+    primaryHover: "#6336AA",
+    ink: "#203E36",
+    inkMuted: "#56645C",
+    border: "#DEE3D9",
+    ringFocus: "#7949C4",
+  },
+  calm: {
+    ...INCLUSIVE_WARM_BY_MODE.calm,
+    bgPage: "#FAFBF7",
+    bgCard: "#FFFEFA",
+    bgRaised: "#F1F4EC",
+    primary: "#6336AA",
+    primaryHover: "#522C8E",
+    ink: "#203E36",
+    inkMuted: "#56645C",
+    border: "#C5CDC0",
+    ringFocus: "#6336AA",
+  },
+  "high-contrast": INCLUSIVE_WARM_BY_MODE["high-contrast"],
+};
+
 /** Default brand identity (logo variants + wordmark). Source files live
  *  in `apps/marketing/public/images/`; canonical names mirrored from
  *  `./assets.ts`. */
@@ -381,6 +454,15 @@ export const INCLUSIVE_WARM = {
   logos: INCLUSIVE_WARM_LOGOS,
   resolveSensoryMode,
   getDataset: getInclusiveWarmDataset,
+} as const;
+
+export const INCLUSIVE_WARM_WORKSPACE_WARM = {
+  ...INCLUSIVE_WARM,
+  palette: INCLUSIVE_WARM_PALETTE_WARM,
+  paletteByMode: INCLUSIVE_WARM_BY_MODE_WARM,
+  ramps: { calmSky: CALM_SKY, lavender: LAVENDER_WARM, sunshine: SUNSHINE },
+  gradients: INCLUSIVE_WARM_GRADIENTS_WARM,
+  getDataset: getInclusiveWarmWorkspaceWarmDataset,
 } as const;
 
 export type InclusiveWarmPreset = typeof INCLUSIVE_WARM;

@@ -476,7 +476,7 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
         <section
           aria-labelledby={prefsHeadingId}
           data-testid="setup-prefs"
-          className="rounded-[20px] border border-[#F1F5F9] bg-white p-5 sm:p-[22px]"
+          className="rounded-[20px] border border-slate-100 bg-white p-5 sm:p-[22px]"
         >
           <h2 id={prefsHeadingId} className="font-heading text-[16px] font-bold text-ink">
             {t("prefs.title")}
@@ -524,7 +524,7 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
                   pinned by a floor: the contract floors presence, never method. */}
               <div className="mt-3 flex flex-col gap-2">
                 <div
-                  className="rounded-[14px] border border-[#F1F5F9] px-3.5 py-2.5"
+                  className="rounded-[14px] border border-slate-100 px-3.5 py-2.5"
                   style={{ minHeight: Math.max(52, hitTarget) }}
                 >
                   <label
@@ -553,7 +553,7 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
                 </div>
 
                 <div
-                  className="rounded-[14px] border border-[#F1F5F9] px-3.5 py-2.5"
+                  className="rounded-[14px] border border-slate-100 px-3.5 py-2.5"
                   style={{ minHeight: Math.max(52, hitTarget) }}
                 >
                   <label

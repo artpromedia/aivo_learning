@@ -88,7 +88,7 @@ function fixtureProfile(id: string): LearnerProfile {
     id,
     name: "Jordan P.",
     initials: "JP",
-    color: "#7C3AED",
+    color: "var(--brand-600)",
     tenant: "Riverside USD",
     grade: "Grade 4",
     level: 2,

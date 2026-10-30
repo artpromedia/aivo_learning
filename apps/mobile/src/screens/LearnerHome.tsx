@@ -512,9 +512,9 @@ function JourneyStrip({
               style={[
                 s.trailNode,
                 marker === "current"
-                  ? { backgroundColor: "#fff", borderWidth: 2, borderColor: C.primary }
+                  ? { backgroundColor: C.card, borderWidth: 2, borderColor: C.primary }
                   : marker === "done"
-                    ? { backgroundColor: "#fff", borderWidth: 1, borderColor: C.warmStageIdle }
+                    ? { backgroundColor: C.card, borderWidth: 1, borderColor: C.warmStageIdle }
                     : { borderWidth: 1.5, borderColor: C.warmDashedIdle, borderStyle: "dashed" },
               ]}
             >
@@ -852,7 +852,7 @@ const s = StyleSheet.create({
   greetRow: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatar: {
     overflow: "hidden", backgroundColor: C.primaryWash,
-    borderWidth: 2.5, borderColor: "#fff", ...shadow(3),
+    borderWidth: 2.5, borderColor: C.white, ...shadow(3),
   },
   h1: { fontFamily: FONT.heading, fontWeight: "700" },
   h2: { fontFamily: FONT.headingMd, fontWeight: "600", color: C.warmInk, marginTop: 2 },
@@ -860,10 +860,10 @@ const s = StyleSheet.create({
   sub: { fontWeight: "600", marginTop: 3, fontFamily: FONT.body },
   body: { fontSize: 14, fontFamily: FONT.body, fontWeight: "600" },
   roundBtn: {
-    width: 48, height: 48, borderRadius: 24, backgroundColor: "#fff",
+    width: 48, height: 48, borderRadius: 24, backgroundColor: C.card,
     borderWidth: 1.5, borderColor: C.warmControlBorder, alignItems: "center", justifyContent: "center",
   },
-  card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.warmCardBorder },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.warmCardBorder },
 
   missionCard: { padding: 18, overflow: "hidden", ...shadow(4) },
   missionAccent: { position: "absolute", top: 0, left: 0, right: 0, height: 6, opacity: 0.9 },
@@ -876,9 +876,9 @@ const s = StyleSheet.create({
   ctaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 14 },
   ctaWrap: { borderRadius: RADIUS.pill, overflow: "hidden" },
   ctaGrad: { paddingHorizontal: 24, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600" },
+  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600" },
   outlineBtn: {
-    minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.warmControlBorder,
+    minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.warmControlBorder,
     paddingHorizontal: 18, alignItems: "center", justifyContent: "center",
   },
   outlineBtnText: { fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
@@ -886,17 +886,17 @@ const s = StyleSheet.create({
     minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: C.primary,
     paddingHorizontal: 20, alignItems: "center", justifyContent: "center",
   },
-  solidBtnText: { color: "#fff", fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
+  solidBtnText: { color: C.white, fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
 
   hwCard: {
-    flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#fff",
+    flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.card,
     borderWidth: 1.5, borderColor: C.infoBorderSoft, paddingHorizontal: 16, paddingVertical: 14, flexWrap: "wrap",
   },
   hwIcon: { width: 44, height: 44, borderRadius: 14, backgroundColor: C.infoWashSky, alignItems: "center", justifyContent: "center" },
   hwTitle: { fontSize: 15.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
   hwMeta: { fontSize: 13, fontWeight: "600", color: C.warmInkSoft, marginTop: 1, fontFamily: FONT.body },
   hwBtn: { minHeight: 44, borderRadius: RADIUS.pill, backgroundColor: C.cyan, paddingHorizontal: 18, alignItems: "center", justifyContent: "center" },
-  hwBtnText: { color: "#fff", fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
+  hwBtnText: { color: C.white, fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
   hwBtnSoft: {
     minHeight: 44, borderRadius: RADIUS.pill, backgroundColor: C.infoWashSky, borderWidth: 1.5, borderColor: C.infoBorderSoft,
     paddingHorizontal: 14, alignItems: "center", justifyContent: "center",
@@ -911,14 +911,14 @@ const s = StyleSheet.create({
 
   journey: { backgroundColor: C.warmJourneyBg, borderWidth: 1, borderColor: C.warmJourneyBorder, paddingHorizontal: 16, paddingVertical: 14 },
   journeyHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, marginBottom: 10 },
-  starPill: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.sessionSavingBorder, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 4 },
+  starPill: { backgroundColor: C.card, borderWidth: 1, borderColor: C.sessionSavingBorder, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 4 },
   starPillText: { fontSize: 13, fontWeight: "800", color: C.sessionSavingFg, fontFamily: FONT.body },
   trailNode: { width: 132, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10 },
   trailName: { fontSize: 11.5, fontWeight: "700", color: C.warmInk, marginTop: 2, fontFamily: FONT.body },
   trailTag: { fontSize: 10.5, fontWeight: "700", color: C.warmInkSoft, opacity: 0.9, marginTop: 1, fontFamily: FONT.body },
 
   aacBar: {
-    flexDirection: "row", gap: 8, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.warmControlBorder,
+    flexDirection: "row", gap: 8, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.warmControlBorder,
     borderRadius: 20, padding: 10, ...shadow(5),
   },
   aacBtn: { minHeight: 64, borderRadius: 14, borderWidth: 1.5, alignItems: "center", justifyContent: "center", gap: 2, paddingVertical: 6 },
@@ -937,7 +937,7 @@ const s = StyleSheet.create({
   presymTile: { alignSelf: "stretch", height: 72, borderRadius: 16, alignItems: "center", justifyContent: "center" },
   presymTag: { fontSize: 15, fontWeight: "800", fontFamily: FONT.body },
   presymCta: { minHeight: 180, borderRadius: 28, alignItems: "center", justifyContent: "center", gap: 12, padding: 24 },
-  presymCtaText: { color: "#fff", fontFamily: FONT.heading, fontWeight: "700", fontSize: 32, textAlign: "center" },
+  presymCtaText: { color: C.white, fontFamily: FONT.heading, fontWeight: "700", fontSize: 32, textAlign: "center" },
   presymSupportBtn: { minHeight: 96, borderRadius: 24, borderWidth: 2.5, alignItems: "center", justifyContent: "center", gap: 4 },
   presymSupportText: { fontSize: 19, fontWeight: "800", fontFamily: FONT.body },
 });

@@ -178,7 +178,7 @@
     "Production-scale, license-cleared corpus acquisition",
     "Model serving proven against a real vLLM/ONNX runtime UNDER LOAD (full matrix) — single-session H100 serving-path measurements from the signed inference build exist, 2026-09-18/19",
     "RunPod Secure Cloud Pod creation under platform-held credentials (operator-run CC-02 sessions used operator credentials)",
-    "Aivo ALI inference image REBUILD pipeline under platform-held builder/registry credentials — a signed build (sha256:d524b5ed…) exists, pinned and registry-confirmed 2026-09-19",
+    "Aivo ALI inference image REBUILD pipeline under platform-held builder/registry credentials — signed builds exist: sha256:d524b5ed… (pinned and registry-confirmed 2026-09-19, the digest all recorded serving measurements were taken on) and its vLLM 0.31.0 successor sha256:f6034b74… (run 40566735785, 0 Critical / 0 High, pinned 2026-10-28)",
     "Two-replica failover demonstration (no deployment)",
     "GPU benchmark and load-test matrix execution (no standing GPU endpoint; session-scoped H100 latency/throughput measurements 2026-09-19 are recorded in sc-aivo-tutor-edu-eval-serving-0001)",
     "Cost per successful learner interaction (no real measurements)",
@@ -290,9 +290,10 @@
     "productionAuthorized": {
       "status": "HOLD",
       "evidenceAsOf": "2026-09-22",
-      "note": "Zero active traffic bindings; the production stage is above both signed ceilings; the inference image carries a security HOLD (nine High findings, cryptography and httplib2 dispositions open, reviewed 2026-09-13); no two-replica failover, canary or rollback drill has run; no qualified rollback target exists. The application's availability behaviour in ai-svc is not a model-plane route, and a guardrail refusal is terminal (C11).",
+      "note": "Zero active traffic bindings; the production stage is above both signed ceilings; the pinned inference image is security-clear (0 Critical / 0 High, 2026-10-28) but every serving-path measurement was taken on the superseded sha256:d524b5ed… build and is not yet re-measured on it; no two-replica failover, canary or rollback drill has run; no qualified rollback target exists. The application's availability behaviour in ai-svc is not a model-plane route, and a guardrail refusal is terminal (C11).",
       "gates": [
-        {"gate": "inference image High findings fixed or accepted per finding id by the security authority (supply-chain-record.json image.securityReview.dispositions)", "owner": "security reviewer + inference image maintainer", "status": "HOLD"},
+        {"gate": "inference image High findings fixed or accepted per finding id by the security authority (supply-chain-record.json image.securityReview.dispositions)", "owner": "security reviewer + inference image maintainer", "status": "PASS"},
+        {"gate": "serving-path parity and edu-eval scorecard re-measured on the pinned inference image sha256:f6034b74… (all recorded measurements are from the superseded sha256:d524b5ed… build)", "owner": "ml-platform-engineer + release authority", "status": "HOLD"},
         {"gate": "verified real-data scorecard + rollback target for a canary/production binding (ADR 0018, invariant 19)", "owner": "release authority", "status": "HOLD"},
         {"gate": "two-replica capacity / failover / drain / recovery and canary proof on the real route (C12)", "owner": "operator + ml-platform-engineer", "status": "BLOCKED_REAL_ENV"},
         {"gate": "qualified traffic authority (named-stage decision) recorded on the binding", "owner": "release authority", "status": "HOLD"}
@@ -307,12 +308,12 @@
       ]
     },
     "inferenceImageDisposition": {
-      "status": "HOLD",
-      "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
-      "reviewedAt": "2026-09-13",
-      "highFindings": 9,
-      "openDispositions": ["cryptography", "httplib2"],
-      "note": "Recorded disposition state, not a new review: the split of the nine High findings and their ids are not in-repo (count and findingIds stay null in the record rather than invented). Image signing and vulnerability acceptance remain distinct from model quality qualification.",
+      "status": "PASS",
+      "imageDigest": "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
+      "reviewedAt": "2026-10-28",
+      "highFindings": 0,
+      "openDispositions": [],
+      "note": "Recorded disposition state, not a new review: the vLLM 0.31.0 rebuild (model-serving-image-supply-chain run 40566735785, 2026-10-27) scans 0 Critical / 0 High on a 2026-10-27 grype DB with SBOM, scan, SLSA provenance and keyless signature recorded for this digest, so nothing is left to disposition; the nine High findings on the superseded sha256:d524b5ed… build were remediated by the rebuild, not accepted (supply-chain-record.json image.securityReviewHistory). Image signing and vulnerability clearance remain distinct from model quality qualification: every serving-path measurement in this file was taken on the superseded digest and must be re-measured on this image before any traffic-stage binding.",
       "evidence": [
         "infra/k8s/model-serving/supply-chain-record.json",
         "scripts/ci/check-image-evidence-policy.mjs"

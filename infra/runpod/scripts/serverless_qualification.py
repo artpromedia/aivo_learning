@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render a held, tutor-only serverless plan. No API calls or paid mutations.
+"""Render a held, model-specific serverless plan. No API calls or paid mutations.
 
 Input is the supervisor's aivo.release-target/1 document, not a hand-written
 model identity. Exit 3 means a rendered plan still needs operator release
@@ -23,7 +23,10 @@ if TYPE_CHECKING:
 else:
     from ingress import ReleaseTargetError, load_release_target
 
-PROFILE = ROOT / "infra/runpod/serverless/tutor-qualification.json"
+PROFILES = {
+    "aivo-tutor": ROOT / "infra/runpod/serverless/tutor-qualification.json",
+    "aivo-reasoner": ROOT / "infra/runpod/serverless/reasoner-qualification.json",
+}
 GPU_TYPES = {
     "a100-pcie-80gb": "NVIDIA A100 80GB PCIe",
     "a100-sxm-80gb": "NVIDIA A100-SXM4-80GB",
@@ -32,10 +35,18 @@ GPU_TYPES = {
 
 def render_plan(release_target: Path, endpoint_id: str | None = None) -> dict[str, Any]:
     target = load_release_target(release_target)
-    profile = json.loads(PROFILE.read_text(encoding="utf-8"))
+    if target.model_id not in PROFILES:
+        raise ReleaseTargetError(["qualification-requires-supported-model-shadow-binding"])
+    profile = json.loads(PROFILES[target.model_id].read_text(encoding="utf-8"))
     issues: list[str] = []
-    if (target.model_id, target.pool, target.stage) != ("aivo-tutor", "default-tutoring", "shadow"):
-        issues.append("qualification-requires-tutor-shadow-binding")
+    if (target.model_id, target.pool, target.stage) != (
+        profile["modelId"],
+        profile["pool"],
+        "shadow",
+    ):
+        issues.append("qualification-requires-supported-model-shadow-binding")
+    if target.bounds.get("AIVO_POOL") != target.pool:
+        issues.append("qualification-runtime-pool-mismatch")
     if target.gpu_profile not in GPU_TYPES:
         issues.append("qualification-requires-approved-a100-80gb-profile")
     if target.ingress_port != profile["port"] or target.tls_ref:
@@ -78,6 +89,9 @@ def render_plan(release_target: Path, endpoint_id: str | None = None) -> dict[st
         env["AIVO_BALANCER_EXPECTED_BUNDLE_DIGEST"] = target.bundle_digest
     if endpoint_id:
         env["AIVO_BALANCER_UPSTREAMS"] = f"endpoint=https://{endpoint_id}.api.runpod.ai"
+    artifact_dir = PurePosixPath("/runpod-volume/aivo-serverless") / target.model_id.removeprefix(
+        "aivo-"
+    )
     return {
         "kind": "aivo.serverless-qualification-plan/1",
         "status": "HOLD",
@@ -96,9 +110,9 @@ def render_plan(release_target: Path, endpoint_id: str | None = None) -> dict[st
                 "-m",
                 "supervisor",
                 "--release-target",
-                "/runpod-volume/aivo-serverless/tutor/release-target.json",
+                str(artifact_dir / "release-target.json"),
                 "--snapshot-document",
-                "/runpod-volume/aivo-serverless/tutor/snapshot.approved.json",
+                str(artifact_dir / "snapshot.approved.json"),
                 "--snapshot-dir",
                 str(PurePosixPath("/runpod-volume") / snapshot),
                 "--serverless-health-port",
@@ -122,6 +136,7 @@ def render_plan(release_target: Path, endpoint_id: str | None = None) -> dict[st
         },
         "requiredBeforeApply": [
             "fresh signed inference and balancer images containing serverless support",
+            "signed authorization permitting this model's synthetic shadow evaluation",
             "verified release target, signed snapshot approval and sealed volume contents",
             "serving verification keyring through existing secret references",
             "endpoint-scoped RunPod inference key in balancer secret only",

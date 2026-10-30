@@ -10,7 +10,7 @@ import {
 } from "@/lib/seo";
 
 const PATH = "/contact";
-const ICON_BG = ["#F3EEFE", "#E6F7F4", "#FEF7E6", "#FCE7F3"];
+const ICON_BG = ["var(--brand-wash)", "#E6F7F4", "#FEF7E6", "#FCE7F3"];
 const CONTACT_TYPE = ["customer support", "privacy", "technical support", "press"];
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -65,11 +65,11 @@ export default async function ContactPage() {
         <div className="mx-auto max-w-[900px] px-6 pb-10 pt-10 text-center">
           <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#8A82A0]">
             <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
-            <span className="text-[#5B5470]">{t("breadcrumb")}</span>
+            <span className="text-muted">{t("breadcrumb")}</span>
           </nav>
           <span className="inline-flex items-center gap-2 rounded-pill bg-primary/10 px-3.5 py-1.5 text-[12.5px] font-extrabold uppercase tracking-wide text-primary-dark">💬 {hero.eyebrow}</span>
-          <h1 className="mx-auto mt-4 max-w-[640px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-[#1C1733] sm:text-[50px]">{hero.title}</h1>
-          <p className="mx-auto mt-4 max-w-[560px] text-[17.5px] leading-relaxed text-[#5B5470]">{hero.sub}</p>
+          <h1 className="mx-auto mt-4 max-w-[640px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-ink sm:text-[50px]">{hero.title}</h1>
+          <p className="mx-auto mt-4 max-w-[560px] text-[17.5px] leading-relaxed text-muted">{hero.sub}</p>
         </div>
       </section>
 

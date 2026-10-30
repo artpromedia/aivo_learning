@@ -13,7 +13,7 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "bg-gradient-primary text-white font-heading font-semibold shadow-purple hover:-translate-y-0.5 hover:brightness-[1.03]",
+    "bg-gradient-primary action-primary text-white font-heading font-semibold shadow-purple hover:-translate-y-0.5 hover:brightness-[1.03]",
   secondary:
     "bg-card text-primary font-body font-extrabold border border-primary-light/60 hover:bg-primary/5",
   ghost:
@@ -29,7 +29,7 @@ const sizes: Record<ButtonSize, string> = {
 };
 
 const shapes = {
-  pill: "rounded-pill",
+  pill: "rounded-action",
   rounded: "rounded-input",
 } as const;
 

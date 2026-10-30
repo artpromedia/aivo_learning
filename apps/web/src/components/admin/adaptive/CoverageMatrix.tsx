@@ -41,10 +41,10 @@ export function CoverageMatrix({ selectedTutor }: { selectedTutor?: string | nul
   const counts = coverageCounts();
   const emojiOf = new Map(TUTORS.map((t) => [t.slug, t.emoji]));
   return (
-    <section aria-labelledby="coverage-heading" className="rounded-[22px] border border-[#E8E6F1] bg-white p-5 shadow-sm">
+    <section aria-labelledby="coverage-heading" className="rounded-[22px] border border-ws-border bg-white p-5 shadow-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h2 id="coverage-heading" className="font-heading text-[16px] font-bold text-[#1B1A22]">Coverage &amp; qualification · all 14 tutors</h2>
+          <h2 id="coverage-heading" className="font-heading text-[16px] font-bold text-ws-pill">Coverage &amp; qualification · all 14 tutors</h2>
           <p className="text-[12px] text-[#5E5A6E]">
             From supported-matrix.json v{COVERAGE_MATRIX.version} + MODEL_PROGRAM_TRUTH ({MODEL_PROGRAM_TRUTH.overallProductionDecision}) · a registry entry is not a qualification
           </p>
@@ -58,7 +58,7 @@ export function CoverageMatrix({ selectedTutor }: { selectedTutor?: string | nul
       <div className="mt-3 overflow-x-auto">
         <table className="w-full border-collapse text-[12.5px]">
           <thead>
-            <tr className="border-b border-[#E8E6F1] text-left text-[10.5px] uppercase tracking-[0.07em] text-[#5E5A6E]">
+            <tr className="border-b border-ws-border text-left text-[10.5px] uppercase tracking-[0.07em] text-[#5E5A6E]">
               <th className="py-2 pr-3">Tutor · subject</th>
               <th className="py-2 pr-3">Scope on file</th>
               <th className="py-2 pr-3">Serving state</th>
@@ -69,8 +69,8 @@ export function CoverageMatrix({ selectedTutor }: { selectedTutor?: string | nul
           </thead>
           <tbody>
             {rows.map((r) => (
-              <tr key={r.tutorSlug} className={`border-b border-[#F0EEF6] align-top ${selectedTutor === r.tutorSlug ? "bg-[#F6F5FB]" : ""}`}>
-                <td className="py-2.5 pr-3 font-bold text-[#1B1A22]">
+              <tr key={r.tutorSlug} className={`border-b border-[#F0EEF6] align-top ${selectedTutor === r.tutorSlug ? "bg-ws-panel" : ""}`}>
+                <td className="py-2.5 pr-3 font-bold text-ws-pill">
                   <TutorTile tutorKey={r.tutorSlug} compact />
                 </td>
                 <td className="py-2.5 pr-3 text-[#34313F]">{r.scopeOnFile}</td>
@@ -101,8 +101,8 @@ export function CellEvidenceDetail({ tutorSlug }: { tutorSlug: string }) {
   const ev = row.evidence[0] ?? null;
   const cell = row.cells[0] ?? null;
   return (
-    <section aria-labelledby="cell-heading" className="rounded-[22px] border border-[#E8E6F1] bg-white p-5 shadow-sm">
-      <h2 id="cell-heading" className="font-heading text-[16px] font-bold text-[#1B1A22]">
+    <section aria-labelledby="cell-heading" className="rounded-[22px] border border-ws-border bg-white p-5 shadow-sm">
+      <h2 id="cell-heading" className="font-heading text-[16px] font-bold text-ws-pill">
         {row.name} · {cell ? `${cell.pool} · ${cell.subject} · grades ${cell.gradeBand} · ${cell.language} · ${cell.jurisdiction} · ${cell.curriculum}` : "no cell on file"}
       </h2>
       <p className="mt-1 text-[12px] text-[#5E5A6E]">{cell?.reason ?? row.blocking.join(" ")}</p>

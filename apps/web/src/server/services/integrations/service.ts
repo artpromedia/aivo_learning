@@ -73,7 +73,7 @@ async function computeKpis(db: Db, tenantId: string, rosterMax: number): Promise
   const growth = deltas.length > 0 ? Math.round((deltas.reduce((a, b) => a + b, 0) / deltas.length) * 1000) / 10 : 0;
 
   return [
-    { label: "Active learners", value: rosterMax.toLocaleString("en-US"), note: "rostered + synced", color: "#7C3AED", noteUp: true },
+    { label: "Active learners", value: rosterMax.toLocaleString("en-US"), note: "rostered + synced", color: "var(--brand-600)", noteUp: true },
     { label: "Goals on track", value: `${goalsPct}%`, note: `${onTrack}/${goals.length} goals`, color: "#10B981", noteUp: goalsPct >= 50 },
     { label: "Avg. mastery growth", value: `${growth >= 0 ? "+" : ""}${growth}%`, note: "per decision", color: "#0EA5E9", noteUp: growth >= 0 },
     { label: "IDEA service compliance", value: `${compliance}%`, note: "minutes delivered", color: "#D97706", noteUp: compliance >= 90 },

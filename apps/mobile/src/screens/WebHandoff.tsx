@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
   error: { color: C.dangerInk, fontFamily: FONT.body, fontSize: 14 },
   primary: { minHeight: TARGET.min, borderRadius: RADIUS.md, padding: 14, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
   disabled: { opacity: 0.5 },
-  primaryText: { color: "#fff", fontFamily: FONT.body, fontWeight: "700" },
+  primaryText: { color: C.white, fontFamily: FONT.body, fontWeight: "700" },
   cancel: { minHeight: TARGET.min, borderRadius: RADIUS.md, padding: 14, borderWidth: 1, borderColor: C.border, alignItems: "center", justifyContent: "center" },
   cancelText: { color: C.ink, fontFamily: FONT.body, fontWeight: "700" },
 });

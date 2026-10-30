@@ -25,7 +25,7 @@ function inline(text: string, key: string): React.ReactNode {
   let n = 0;
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) out.push(text.slice(last, m.index));
-    if (m[1] !== undefined) out.push(<strong key={`${key}-${n}`} className="font-bold text-[#1C1733]">{inline(m[1], `${key}-${n}b`)}</strong>);
+    if (m[1] !== undefined) out.push(<strong key={`${key}-${n}`} className="font-bold text-ink">{inline(m[1], `${key}-${n}b`)}</strong>);
     else if (m[2] !== undefined) out.push(<code key={`${key}-${n}`} className="rounded bg-[#F4F1FB] px-1.5 py-0.5 text-[13px] font-semibold text-[#6B5E9E]">{m[2]}</code>);
     else if (m[3] !== undefined) {
       const href = remap(m[4]);
@@ -92,9 +92,9 @@ export function parseLegalMarkdown(md: string): ParsedLegal {
       pendingId = null;
       if (level === 2) {
         toc.push({ id, label });
-        nodes.push(<h2 key={k++} id={id} className="scroll-mt-28 mt-11 mb-3 font-heading text-[22px] font-bold text-[#1C1733]">{label}</h2>);
+        nodes.push(<h2 key={k++} id={id} className="scroll-mt-28 mt-11 mb-3 font-heading text-[22px] font-bold text-ink">{label}</h2>);
       } else if (level === 3) {
-        nodes.push(<h3 key={k++} id={id} className="scroll-mt-28 mt-7 mb-2 font-heading text-[17px] font-bold text-[#1C1733]">{label}</h3>);
+        nodes.push(<h3 key={k++} id={id} className="scroll-mt-28 mt-7 mb-2 font-heading text-[17px] font-bold text-ink">{label}</h3>);
       } else {
         nodes.push(<h4 key={k++} id={id} className="scroll-mt-28 mt-5 mb-1.5 text-[15px] font-extrabold text-[#3A2E5E]">{label}</h4>);
       }
@@ -112,7 +112,7 @@ export function parseLegalMarkdown(md: string): ParsedLegal {
           <table className="w-full border-collapse text-[13.5px]">
             <thead>
               <tr className="bg-[#F4F1FB]">
-                {header.map((c, ci) => <th key={ci} className="border-b border-[#EAE4F7] px-3.5 py-2.5 text-left align-top font-bold text-[#1C1733]">{inline(c, `th-${k}-${ci}`)}</th>)}
+                {header.map((c, ci) => <th key={ci} className="border-b border-[#EAE4F7] px-3.5 py-2.5 text-left align-top font-bold text-ink">{inline(c, `th-${k}-${ci}`)}</th>)}
               </tr>
             </thead>
             <tbody>

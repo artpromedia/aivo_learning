@@ -6,6 +6,7 @@ import {
   CONTRAST_AA_NORMAL,
   GUARD_SURFACES,
 } from "./contrast-guard.js";
+import { TIER_THEME_DATA, TIER_THEME_DATA_WARM } from "./generated/tier-themes.js";
 import { SEMANTIC } from "./tokens.js";
 
 describe("contrastRatio", () => {
@@ -81,4 +82,24 @@ describe("shadeHex", () => {
     expect(shadeHex("#808080", 0.5)).toBe("#404040");
     expect(shadeHex("not-a-color", 0.5)).toBe("not-a-color");
   });
+});
+
+describe("tier theme contrast", () => {
+  for (const [variant, data] of [
+    ["classic", TIER_THEME_DATA],
+    ["warm", TIER_THEME_DATA_WARM],
+  ] as const) {
+    for (const tier of ["EARLY", "MIDDLE", "HIGH"] as const) {
+      it(`${variant} ${tier} text and primary colors retain their contrast`, () => {
+        const { colors } = data[tier];
+        expect(contrastRatio(colors.text, colors.bg)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(colors.text, colors.surfaceAlt)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(colors.textSoft, colors.surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio("#FFFFFF", colors.primary)).toBeGreaterThanOrEqual(4.5);
+        if (colors.primarySoft.startsWith("#")) {
+          expect(contrastRatio(colors.primary, colors.primarySoft)).toBeGreaterThanOrEqual(3);
+        }
+      });
+    }
+  }
 });

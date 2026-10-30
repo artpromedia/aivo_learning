@@ -344,7 +344,7 @@ const s = StyleSheet.create({
     alignItems: "center", justifyContent: "center", marginTop: 12,
   },
   primaryBtnDisabled: { opacity: 0.5 },
-  primaryBtnText: { color: "#fff", fontFamily: FONT.adultBold, fontSize: 13.5 },
+  primaryBtnText: { color: C.white, fontFamily: FONT.adultBold, fontSize: 13.5 },
   link: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.primary },
   degraded: {
     flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: C.warnBorderTan,

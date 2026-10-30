@@ -7,6 +7,7 @@ import { ToastProvider } from "@/components/primitives/Toast";
 import { LocaleLiveRegion } from "@/hooks/useLocalePreferences";
 import { SITE_URL } from "@/lib/seo";
 import { clientAuthMode } from "@/lib/auth/provider-mode";
+import { resolveWorkspaceTheme } from "@/lib/theme/workspace-theme";
 import { dirForLocale, ogLocale } from "@/i18n/config";
 // Design tokens first: every variable globals.css and Tailwind read is defined
 // by @aivo/design-tokens, the same source apps/mobile compiles its theme from.
@@ -52,6 +53,18 @@ const jetbrains = localFont({
   variable: "--font-jetbrains",
   display: "swap",
 });
+const manrope = localFont({
+  src: "./fonts/manrope.woff2",
+  weight: "200 800",
+  variable: "--font-manrope",
+  display: "swap",
+});
+const dmSans = localFont({
+  src: "./fonts/dm-sans.woff2",
+  weight: "100 1000",
+  variable: "--font-dm-sans",
+  display: "swap",
+});
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
@@ -79,7 +92,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html
       lang={locale}
       dir={dirForLocale(locale)}
-      className={`${fredoka.variable} ${nunito.variable} ${quicksand.variable} ${jetbrains.variable}`}
+      data-workspace-theme={resolveWorkspaceTheme()}
+      className={`${fredoka.variable} ${nunito.variable} ${quicksand.variable} ${jetbrains.variable} ${manrope.variable} ${dmSans.variable}`}
     >
       <body>
         {/* Apply the saved sensory mode before paint to avoid a flash (see src/lib/sensory.ts). */}

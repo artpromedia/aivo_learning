@@ -167,12 +167,11 @@ class Config:
                 self.issues.append("serverless-inbound-token-required")
             if len(self.upstreams) != 1:
                 self.issues.append("serverless-qualification-one-endpoint-required")
-            if (
-                self.expected.get("modelId") != "aivo-tutor"
-                or self.expected.get("pool") != "default-tutoring"
-                or self.expected.get("stage") != "shadow"
-            ):
-                self.issues.append("serverless-qualification-tutor-shadow-only")
+            if (self.expected.get("modelId"), self.expected.get("pool")) not in (
+                ("aivo-tutor", "default-tutoring"),
+                ("aivo-reasoner", "advanced-reasoning"),
+            ) or self.expected.get("stage") != "shadow":
+                self.issues.append("serverless-qualification-dual-model-shadow-only")
             if not 0 < self.cold_start_timeout <= 120:
                 self.issues.append("serverless-cold-start-bound:must-be-at-most-120")
             self.max_body_bytes = min(self.max_body_bytes, 30_000_000)

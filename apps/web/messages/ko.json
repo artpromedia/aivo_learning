@@ -32,7 +32,9 @@
       "questionSource": "아래 문항은 이 제출물에 저장된 문항입니다.",
       "savedRefreshFailed": "저장했지만 새로고침에 실패했습니다. 다시 시도하여 저장된 채점의 현재 상태를 확인하세요.",
       "refreshRequired": "기록 버전이 변경되었습니다. 새로 고친 기록을 검토한 뒤 명시적으로 다시 시도하세요.",
-      "response": "학습자 응답"
+      "response": "학습자 응답",
+      "accessDenied": "이 제출물에 접근할 권한이 없습니다",
+      "backToQueue": "검토 대기열로 돌아가기"
     },
     "iepInput": {
       "expired": "이 요청은 만료되었습니다.",
@@ -41,7 +43,9 @@
       "savedNotComplete": "입력 내용은 저장했지만 아직 요청을 완료하지 못했습니다. 작업 목록에 그대로 남아 있습니다.",
       "title": "IEP 의견 제공",
       "checkStatus": "상태 확인",
-      "withdrawn": "이 요청은 철회되었습니다."
+      "withdrawn": "이 요청은 철회되었습니다.",
+      "accessDenied": "이 요청에 접근할 권한이 없습니다",
+      "backToTherapist": "치료사 홈으로 돌아가기"
     },
     "teacherAccess": {
       "body": "학습자 {learner}, 권한 {grant}에 대한 교사 액세스를 사용할 수 없습니다.",
@@ -74,7 +78,8 @@
       "saveAndExit": "저장 후 종료",
       "backToDashboard": "대시보드로 돌아가기",
       "prev": "이전",
-      "close": "닫기"
+      "close": "닫기",
+      "retrying": "다시 시도 중…"
     },
     "states": {
       "loading": "불러오는 중…",
@@ -3298,7 +3303,8 @@
         "hybrid_school_subject": "학교 프로그램에서",
         "hybrid_home_subject": "가정 학습 계획에서",
         "independent": "너의 학습 목표에서 골랐어"
-      }
+      },
+      "classPlan": "너희 반은 지금 {unit}을(를) 공부하고 있어 — 이 수업이 바로 그걸 도와줘! 🎯"
     },
     "waiting": {
       "title": "어른이 너의 배움 모험을 준비하고 있어요!",
@@ -7692,7 +7698,8 @@
         "snapshot": {
           "title": "우리 학급 현황 살펴보기",
           "why": "지금 급한 일은 없어요 — 학급 상황과 다음에 도움이 필요한 학생을 확인해 보세요.",
-          "cta": "학생 보기"
+          "cta": "학생 보기",
+          "incompleteTitle": "일부 항목을 불러오지 못했습니다"
         }
       },
       "inbox": {
@@ -8490,6 +8497,7 @@
         "contact": "문의하기",
         "logIn": "로그인",
         "helpCenter": "고객 지원 센터",
+        "shop": "쇼핑몰",
         "privacy": "개인정보처리방침",
         "terms": "이용약관",
         "coppa": "COPPA 고지",
@@ -12516,6 +12524,14 @@
         },
         "implementationCta": "학교 도입에는 무엇이 필요한가",
         "homeschoolCta": "홈스쿨 가정을 위한 Aivo"
+      },
+      "shop": {
+        "eyebrow": "AIVO 스토어",
+        "title": "AIVO Pad를 만나보세요",
+        "body": "AIVO의 안내형 맞춤 학습을 위해 설계된 학습용 태블릿과 액세서리를 만나보세요. 스토어는 출시를 준비 중이며 아직 주문할 수 없습니다.",
+        "visitShop": "AIVO 스토어 방문하기",
+        "learnPad": "AIVO Pad 알아보기",
+        "imageAlt": "세 가지 색상의 AIVO Pad"
       }
     },
     "gtm": {
@@ -22222,7 +22238,7 @@
       },
       "primarySession": {
         "cta": "세션 보기",
-        "title": "{name}님의 세션이 곧 있어요"
+        "title": "{name}님과의 다음 세션"
       },
       "primaryUpdate": {
         "title": "오늘 {name}님의 새로운 소식이 있어요",
@@ -22370,7 +22386,7 @@
       "empty": "예정된 세션 없음",
       "subtitle": "{learner}님의 예정된 학습 세션과 최근 학습 세션입니다.",
       "title": "세션",
-      "errorTitle": "세션을 불러올 수 없습니다"
+      "errorTitle": "세션을 불러오지 못했어요"
     },
     "settings": {
       "accessHeading": "볼 수 있는 항목",

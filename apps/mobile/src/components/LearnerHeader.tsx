@@ -111,7 +111,7 @@ export function LearnerHeader({ name, tablet }: { name?: string; tablet?: boolea
                   const active = tierId === id;
                   return (
                     <Pressable key={id} onPress={() => setTierId(id)} style={[s.prefPill, active && { backgroundColor: C.primary, borderColor: C.primary }]}>
-                      <Text style={[s.prefPillText, active && { color: "#fff" }]} numberOfLines={1}>{tRoot(TIERS[id].nameKey)}</Text>
+                      <Text style={[s.prefPillText, active && { color: C.white }]} numberOfLines={1}>{tRoot(TIERS[id].nameKey)}</Text>
                     </Pressable>
                   );
                 })}
@@ -121,10 +121,10 @@ export function LearnerHeader({ name, tablet }: { name?: string; tablet?: boolea
               <Text style={s.prefLabel}>{t("access")}</Text>
               <View style={s.prefRow}>
                 <Pressable onPress={() => setScanning(!scanning)} accessibilityRole="switch" accessibilityState={{ checked: scanning }} style={[s.togglePill, scanning && { backgroundColor: C.primary, borderColor: C.primary }]}>
-                  <Text style={[s.togglePillText, scanning && { color: "#fff" }]}>{t("switchScan", { state: scanning ? t("on") : t("off") })}</Text>
+                  <Text style={[s.togglePillText, scanning && { color: C.white }]}>{t("switchScan", { state: scanning ? t("on") : t("off") })}</Text>
                 </Pressable>
                 <Pressable onPress={() => setAudioFirst(!audioFirst)} accessibilityRole="switch" accessibilityState={{ checked: audioFirst }} style={[s.togglePill, audioFirst && { backgroundColor: C.primary, borderColor: C.primary }]}>
-                  <Text style={[s.togglePillText, audioFirst && { color: "#fff" }]}>{t("audioFirst", { state: audioFirst ? t("on") : t("off") })}</Text>
+                  <Text style={[s.togglePillText, audioFirst && { color: C.white }]}>{t("audioFirst", { state: audioFirst ? t("on") : t("off") })}</Text>
                 </Pressable>
               </View>
             </View>
@@ -143,14 +143,14 @@ const s = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 10 },
   left: { flexDirection: "row", alignItems: "center", gap: 12 },
   right: { flexDirection: "row", alignItems: "center", gap: 10 },
-  menuBtn: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+  menuBtn: { width: 42, height: 42, borderRadius: 13, borderWidth: 1, borderColor: C.border, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
   logo: { height: 28, width: 96, resizeMode: "contain" },
   badge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.tealWash, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 7 },
   badgeText: { fontWeight: "800", fontSize: 13, color: C.teal },
   avatar: { width: 34, height: 34, borderRadius: 17, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
-  avatarText: { color: "#fff", fontWeight: "800", fontSize: 14 },
+  avatarText: { color: C.white, fontWeight: "800", fontSize: 14 },
   scrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.4)" },
-  sheet: { position: "absolute", top: 0, bottom: 0, left: 0, width: 280, backgroundColor: "#fff", ...shadow(16) },
+  sheet: { position: "absolute", top: 0, bottom: 0, left: 0, width: 280, backgroundColor: C.card, ...shadow(16) },
   sheetContent: { padding: 18, paddingTop: 56, paddingBottom: 32 },
   sheetName: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 16 },
   item: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: RADIUS.md, marginBottom: 4 },

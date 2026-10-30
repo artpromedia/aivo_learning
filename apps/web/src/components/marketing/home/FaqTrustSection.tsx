@@ -3,7 +3,7 @@ import { AssessmentFAQ } from "./AssessmentFAQ";
 import { EvidenceTrustSection } from "./EvidenceTrustSection";
 
 /**
- * Band 7 of 7 — FAQ / trust entry points (D01 §1 "Homepage").
+ * Band 8 of 8 — FAQ / trust entry points (D01 §1 "Homepage").
  *
  * One band, two blocks: the family FAQ (native <details>, with the repeated
  * instrumented free-assessment CTA) followed by the evidence-and-trust block

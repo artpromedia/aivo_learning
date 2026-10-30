@@ -54,7 +54,7 @@ export function ContactForm() {
 
   return (
     <div className="rounded-[18px] border border-[#EFEAF8] bg-white p-6">
-      <div className="font-heading text-[19px] font-bold text-[#1C1733]">{t("formTitle")}</div>
+      <div className="font-heading text-[19px] font-bold text-ink">{t("formTitle")}</div>
       <p className="mb-4 mt-1 text-sm text-[#8A82A0]">{t("formSub")}</p>
       {sent ? (
         <div className="flex items-center gap-2 rounded-input border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-[14px] font-extrabold text-emerald-700">

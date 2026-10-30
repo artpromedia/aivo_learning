@@ -220,8 +220,10 @@ def test_committed_template_compiles_honestly_without_real_inputs():
         "storage.weights-cache.resourceId",
         "gpu.observation",
         "approval.signatureVerification",
-        "image.securityReview",
     } <= fields
+    # the recorded inference image is security-clear (0 Critical / 0 High on
+    # the vLLM 0.31.0 rebuild): its review is no longer an open input
+    assert "image.securityReview" not in fields
     assert all(u["producer"] and u["requiredAction"] for u in target["unresolved"])
     assert (
         target["approval"]["status"] == "BLOCKED_REAL_ENV"
@@ -229,7 +231,7 @@ def test_committed_template_compiles_honestly_without_real_inputs():
     )
     assert (
         target["image"]["reference"].endswith("@" + target["image"]["digest"])
-        and target["image"]["sourceCommit"] == "9a318257a8fbd8666f35f8f359f4cd2c7a54d22b"
+        and target["image"]["sourceCommit"] == "8703393511e9732de4815148a78a94384be6f92b"
     )
     assert (
         target["model"]["modelId"] == "aivo-tutor"
@@ -402,6 +404,46 @@ def test_training_digest_is_never_copied_onto_the_inference_repository(tmp_path)
     assert not any(u["field"].startswith("image.") for u in clean["unresolved"])
     missing = compile_target(TUTOR_TEMPLATE, image_evidence=None)
     assert any(u["field"] == "image.evidence" for u in missing["unresolved"])
+
+
+def test_canonical_image_evidence_shape_resolves_every_digest():
+    # The signed lanes emit aivo.image-evidence/1 with the digests NESTED
+    # (sbom.digest / scan.digest / provenance.digest / baseImage.digest — the
+    # shape check-image-evidence-policy.mjs validates). Reading only the flat
+    # spelling left a genuinely attested image reporting three unresolved
+    # digests, i.e. unproven.
+    evidence = {
+        "kind": "aivo.image-evidence/1",
+        "lane": "inference",
+        "image": "ghcr.io/artpromedia/aivo-ali-inference",
+        "imageDigest": _json(TUTOR_TEMPLATE)["imageDigest"],
+        "sourceCommit": SOURCE_SHA,
+        "baseImage": {"ref": "vllm/vllm-openai", "tag": "v0.31.0", "digest": "sha256:" + "b" * 64},
+        "sbom": {"digest": "sha256:" + "1" * 64, "format": "cyclonedx-json", "tool": "syft"},
+        "scan": {
+            "tool": "grype",
+            "version": "0.118.0",
+            "digest": "sha256:" + "2" * 64,
+            "dbBuilt": OBSERVED_AT,
+            "counts": {"critical": 0, "high": 0, "medium": 1, "low": 0, "negligible": 0},
+        },
+        "provenance": {"type": "slsaprovenance (cosign attest)", "digest": "sha256:" + "3" * 64},
+        "signature": {
+            "tool": "cosign",
+            "mode": "keyless",
+            "identity": "https://github.com/artpromedia/",
+            "verifiedInRun": True,
+        },
+        "builtAt": OBSERVED_AT,
+    }
+    target = compile_target(TUTOR_TEMPLATE, image_evidence=evidence)
+    recorded = target["image"]["evidence"]
+    assert recorded["baseImageDigest"] == "sha256:" + "b" * 64
+    assert recorded["sbomDigest"] == "sha256:" + "1" * 64
+    assert recorded["scanDigest"] == "sha256:" + "2" * 64
+    assert recorded["provenanceDigest"] == "sha256:" + "3" * 64
+    assert not any(i.startswith("image-") for i in target["validation"]["issues"])
+    assert not any(u["field"].startswith("image.") for u in target["unresolved"])
 
 
 def test_snapshot_cross_checks(tmp_path):

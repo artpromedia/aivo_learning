@@ -115,12 +115,12 @@ export function HomeworkPhaseBar({ phase }: { phase: HomeworkPhase }) {
             className="h-[7px] rounded-pill"
             style={{
               flex: i === currentIndex ? 2 : 1,
-              background: i < currentIndex ? "#10B981" : i === currentIndex ? "#7C3AED" : "#E7DFD4",
+              background: i < currentIndex ? "#10B981" : i === currentIndex ? "#7C3AED" : "var(--learner-warm-stage-idle)",
             }}
           />
         ))}
       </div>
-      <span className="text-[11px] font-extrabold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+      <span className="text-[11px] font-extrabold" style={{ color: "var(--learner-warm-ink-soft)" }}>
         {msg(current.labelKey, current.fallback)}
       </span>
     </div>
@@ -142,12 +142,12 @@ export function ProcessingCard({ fileName, vars }: { fileName: string | null; va
     <div
       role="status"
       className="mt-5 flex items-center gap-4 border bg-white p-4"
-      style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border, #EFE8DF)" }}
+      style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border)" }}
     >
       <span
         aria-hidden
         className="grid h-[50px] w-[38px] shrink-0 place-items-center rounded-md border text-lg motion-safe:animate-pulse motion-reduce:animate-none"
-        style={{ background: "#FBF6EC", borderColor: "#E7DFD4" }}
+        style={{ background: "#FBF6EC", borderColor: "var(--learner-warm-stage-idle)" }}
       >
         📄
       </span>
@@ -160,7 +160,7 @@ export function ProcessingCard({ fileName, vars }: { fileName: string | null; va
             {fileName}
           </p>
         )}
-        <div className="mt-2 h-2 overflow-hidden rounded-pill" style={{ background: "#F0E9DF" }}>
+        <div className="mt-2 h-2 overflow-hidden rounded-pill" style={{ background: "var(--learner-warm-soft-border)" }}>
           <div
             aria-hidden
             className="h-full w-1/3 rounded-pill motion-safe:animate-pulse motion-reduce:animate-none"
@@ -238,7 +238,7 @@ export function RecognitionErrorCard({
     <div
       role="status"
       className="mt-5 flex flex-col items-center gap-3 border bg-white px-6 py-8 text-center"
-      style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border, #EFE8DF)" }}
+      style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border)" }}
     >
       <img src="/assets/cloud-coach.png" alt="" aria-hidden className="h-[70px] w-auto opacity-90" />
       <h2 className="font-heading font-semibold text-ink" style={{ fontSize: vars.h2 }}>
@@ -254,7 +254,7 @@ export function RecognitionErrorCard({
         <button
           type="button"
           onClick={onRetake}
-          className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+          className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
           style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
         >
           {msg("ocrErrRetake", "Retake the photo")}
@@ -308,11 +308,11 @@ export function SubLockCard({
   return (
     <div
       className="mt-5 flex flex-col items-center gap-3 border bg-white px-6 py-8 text-center"
-      style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border, #EFE8DF)" }}
+      style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border)" }}
     >
       <span aria-hidden className="relative text-[42px] leading-none">
         📝
-        <span className="absolute -bottom-1 -right-3 grid size-[26px] place-items-center rounded-full border bg-white text-[13px]" style={{ borderColor: "#E4DCD2" }}>
+        <span className="absolute -bottom-1 -right-3 grid size-[26px] place-items-center rounded-full border bg-white text-[13px]" style={{ borderColor: "var(--learner-warm-control-border)" }}>
           🔒
         </span>
       </span>
@@ -336,7 +336,7 @@ export function SubLockCard({
                 onClick={() => void askGrownup()}
                 disabled={askState === "sending"}
                 aria-busy={askState === "sending"}
-                className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+                className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white disabled:opacity-60 ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
                 style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
               >
                 {askState === "sending" ? msg("lockSending", "Sending your note…") : msg("lockAsk", "Ask my grown-up")}
@@ -363,7 +363,7 @@ export function SubLockCard({
           <button
             type="button"
             onClick={onPickAnother}
-            className={`mt-1 inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+            className={`mt-1 inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
             style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
           >
             {msg("lockOther", "Try another subject")}
@@ -421,9 +421,9 @@ export function ReviewCheck({
   return (
     <div
       className="mt-5 border bg-white p-5"
-      style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border, #EFE8DF)" }}
+      style={{ borderRadius: vars.radius, borderColor: "var(--learner-warm-card-border)" }}
     >
-      <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "#6B6459" }}>
+      <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
         {msg("reviewEyebrow", "AIVO read your page as")}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -451,7 +451,7 @@ export function ReviewCheck({
         <button
           type="button"
           onClick={onConfirm}
-          className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+          className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
           style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
         >
           {msg("reviewStart", "Looks right — let's start")}
@@ -468,8 +468,8 @@ export function ReviewCheck({
           type="button"
           aria-expanded={wrongSubjectOpen}
           onClick={() => setWrongSubjectOpen((open) => !open)}
-          className={`inline-flex min-h-11 items-center px-2 text-[12.5px] font-extrabold underline ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
-          style={{ color: "#6D28D9" }}
+          className={`inline-flex min-h-11 items-center px-2 text-[12.5px] font-extrabold underline ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
+          style={{ color: "var(--brand-700)" }}
         >
           {msg("reviewWrongSubject", "This isn't the right subject")}
         </button>

@@ -49,7 +49,7 @@ export function TeamReviewTab({
 
   if (!approval || !versionId) {
     return (
-      <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-5 text-[13px] text-[#64748B] shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
+      <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-5 text-[13px] text-slate-500 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
         Team review opens once a draft version exists for this IEP.
       </div>
     );
@@ -58,15 +58,15 @@ export function TeamReviewTab({
   return (
     <div className="grid items-start gap-[18px] lg:grid-cols-[minmax(0,1fr)_320px]">
       <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)]">
-        <div className="mb-1 font-heading text-base font-bold text-[#0F172A]">Team review</div>
-        <p className="mb-3.5 text-[12.5px] text-[#94A3B8]">
+        <div className="mb-1 font-heading text-base font-bold text-slate-900">Team review</div>
+        <p className="mb-3.5 text-[12.5px] text-slate-400">
           Advisory input and legal consent are different things — each member&apos;s authority is explicit.
           Policy: {approval.policy.name} v{approval.policy.version}.
         </p>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[560px] text-left">
             <thead>
-              <tr className="border-b border-[#EEF0F4] text-[11px] font-extrabold uppercase tracking-wide text-[#94A3B8]">
+              <tr className="border-b border-[#EEF0F4] text-[11px] font-extrabold uppercase tracking-wide text-slate-400">
                 <th className="py-2.5 pr-3 font-extrabold">Member</th>
                 <th className="py-2.5 pr-3 font-extrabold">Authority</th>
                 <th className="py-2.5 pr-3 font-extrabold">Review status</th>
@@ -81,7 +81,7 @@ export function TeamReviewTab({
 
         {!readOnly && (
           <div className="mt-4 border-t border-[#F4F5F8] pt-3.5">
-            <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-[#94A3B8]">Your decision on this version</div>
+            <div className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-slate-400">Your decision on this version</div>
             <div className="flex flex-wrap gap-2">
               <ActionBtn label="Mark reviewed" disabled={busy} onClick={() => void decide("review", "reviewed")} />
               <ActionBtn label="Request changes…" disabled={busy} onClick={() => { setReason(""); setReasonFor({ decision: "changes_requested", title: "Request changes" }); }} />
@@ -89,7 +89,7 @@ export function TeamReviewTab({
               <ActionBtn label="Decline…" tone="danger" disabled={busy} onClick={() => { setReason(""); setReasonFor({ decision: "declined", title: "Decline this version" }); }} />
               <ActionBtn label="Abstain" disabled={busy} onClick={() => void decide("approval", "abstained")} />
             </div>
-            <p className="mt-2 text-[11.5px] text-[#94A3B8]">
+            <p className="mt-2 text-[11.5px] text-slate-400">
               The server checks your team membership and authority for each action.
             </p>
           </div>
@@ -97,7 +97,7 @@ export function TeamReviewTab({
       </div>
 
       <div className="rounded-[16px] border border-[#EEF0F4] bg-white p-5 shadow-[0_4px_14px_rgba(15,23,42,0.03)] lg:sticky lg:top-[150px]">
-        <div className="mb-3 font-heading text-[15px] font-bold text-[#0F172A]">Approval chain</div>
+        <div className="mb-3 font-heading text-[15px] font-bold text-slate-900">Approval chain</div>
         <div className="flex flex-col" aria-live="polite">
           <CheckRow passed={approval.reviewersComplete} label="All required reviewers complete" />
           <CheckRow passed={approval.approversComplete} label={approval.unanimousMet ? "Approvals complete (unanimous)" : "Approvals complete"} detail={approval.declines > 0 ? `${approval.declines} decline(s) blocking` : undefined} />
@@ -134,7 +134,7 @@ function MemberRow({ m }: { m: IepTeamMemberState }) {
             {m.name.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase()}
           </span>
           <div>
-            <div className="text-[13px] font-extrabold text-[#1E293B]">{m.name}</div>
+            <div className="text-[13px] font-extrabold text-slate-800">{m.name}</div>
             <div className="text-[11.5px] text-[#94A3B8]">{m.role.replace(/_/g, " ")}</div>
           </div>
         </div>
@@ -147,7 +147,7 @@ function MemberRow({ m }: { m: IepTeamMemberState }) {
         ) : m.signatureRequired ? (
           <span className="text-[11.5px] font-extrabold text-[#B45309]">✍ Required</span>
         ) : (
-          <span className="text-[11.5px] text-[#94A3B8]">Not required</span>
+          <span className="text-[11.5px] text-slate-400">Not required</span>
         )}
       </td>
     </tr>
@@ -158,7 +158,7 @@ function AuthorityLabel({ m }: { m: IepTeamMemberState }) {
   // Authority is explicit per member (ADR 0010): consent is parent-only;
   // advisory members carry no consent or blocking weight.
   if (m.advisory) {
-    return <span className="rounded-pill bg-[#F1F5F9] px-2.5 py-[3px] text-[11px] font-extrabold text-[#64748B]">Advisory — no consent authority</span>;
+    return <span className="rounded-pill bg-slate-100 px-2.5 py-[3px] text-[11px] font-extrabold text-slate-500">Advisory — no consent authority</span>;
   }
   const parts: string[] = [];
   if (m.canConsent) parts.push(m.signatureRequired ? "Consent + sign" : "Consent");
@@ -181,7 +181,7 @@ function ActionBtn({ label, onClick, disabled, tone = "neutral" }: { label: stri
         "rounded-[10px] px-3.5 py-2.5 text-[12.5px] font-extrabold disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
         tone === "primary" && "bg-gradient-primary text-white shadow-purple",
         tone === "danger" && "border border-[#FECACA] bg-[#FEECEB] text-[#B91C1C] hover:bg-[#FEE2E2]",
-        tone === "neutral" && "border border-[#E2E8F0] bg-white text-[#475569] hover:bg-[#F8FAFC]",
+        tone === "neutral" && "border border-slate-200 bg-white text-slate-600 hover:bg-slate-50",
       )}>
       {label}
     </button>

@@ -16,7 +16,7 @@ interface QData { keyKey: string; opts: Opt[] }
 const QUESTIONS: QData[] = [
   { keyKey: "q1", opts: [
     { id: "glad", correct: true, icon: Smile, color: "#F59E0B" },
-    { id: "tired", correct: false, icon: Moon, color: "#7C3AED" },
+    { id: "tired", correct: false, icon: Moon, color: "var(--brand-600)" },
     { id: "fast", correct: false, icon: Zap, color: "#EF4444" },
   ] },
   { keyKey: "q2", opts: [
@@ -135,10 +135,10 @@ export default function LegacyBaselineClient() {
 
   if (saveState === "saving") {
     return (
-      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-[#1C1733]">
+      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-ink">
         <div className="max-w-[520px] animate-pop-in rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto animate-floaty" aria-hidden />
-          <p className="mt-4 text-base font-semibold text-[#5B5470]">{t("saving")}</p>
+          <p className="mt-4 text-base font-semibold text-muted">{t("saving")}</p>
         </div>
       </div>
     );
@@ -147,11 +147,11 @@ export default function LegacyBaselineClient() {
   if (saveState === "error") {
     // The save FAILED — never show "All done" over an unsaved result.
     return (
-      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-[#1C1733]">
+      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-ink">
         <div className="max-w-[520px] animate-pop-in rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]" role="alert">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[130px] w-auto" aria-hidden />
-          <h1 className="mt-2 font-heading text-[28px] font-bold text-[#1C1733]">{t("saveErrorTitle")}</h1>
-          <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-[#5B5470]">{t("saveErrorBody")}</p>
+          <h1 className="mt-2 font-heading text-[28px] font-bold text-ink">{t("saveErrorTitle")}</h1>
+          <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-muted">{t("saveErrorBody")}</p>
           <button
             type="button"
             onClick={retrySave}
@@ -166,11 +166,11 @@ export default function LegacyBaselineClient() {
 
   if (done) {
     return (
-      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-[#1C1733]">
+      <div className="font-rounded grid min-h-screen place-items-center bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-6 text-ink">
         <div className="max-w-[520px] animate-pop-in rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[170px] w-auto animate-floaty" aria-hidden />
-          <h1 className="mt-2 font-heading text-[32px] font-bold text-[#1C1733]">{t("doneTitle")}</h1>
-          <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-[#5B5470]">
+          <h1 className="mt-2 font-heading text-[32px] font-bold text-ink">{t("doneTitle")}</h1>
+          <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-muted">
             {t("doneBody", { count: stars })}
           </p>
           <button
@@ -186,7 +186,7 @@ export default function LegacyBaselineClient() {
   }
 
   return (
-    <div className="font-rounded flex min-h-screen flex-col bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] text-[#1C1733]">
+    <div className="font-rounded flex min-h-screen flex-col bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] text-ink">
       <header className="flex items-center justify-between px-6 py-5 sm:px-8">
         <div className="flex items-center gap-3.5 rounded-full bg-white py-2 pl-3.5 pr-[18px] shadow-[0_6px_18px_rgba(60,40,110,0.08)]">
           <div className="flex gap-1.5" aria-hidden>
@@ -200,7 +200,7 @@ export default function LegacyBaselineClient() {
           </span>
         </div>
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2 rounded-full bg-white px-[18px] py-2.5 text-[15px] font-extrabold text-[#1C1733] shadow-[0_6px_18px_rgba(60,40,110,0.08)]">
+          <div className="flex items-center gap-2 rounded-full bg-white px-[18px] py-2.5 text-[15px] font-extrabold text-ink shadow-[0_6px_18px_rgba(60,40,110,0.08)]">
             <Star className="size-[18px] fill-amber-400 text-amber-400" aria-hidden /> {t("stars", { count: stars })}
           </div>
           <button
@@ -219,12 +219,12 @@ export default function LegacyBaselineClient() {
           <div className="flex flex-col items-center">
             <img src="/assets/cloud-coach.png" alt="" className="h-auto w-[230px] animate-floaty" aria-hidden />
             <div className="-mt-2.5 max-w-[420px] animate-pop-in rounded-[22px] bg-white px-[26px] py-6 shadow-[0_16px_40px_rgba(60,40,110,0.12)]">
-              <div className="font-heading text-[23px] font-semibold leading-snug text-[#1C1733]">
+              <div className="font-heading text-[23px] font-semibold leading-snug text-ink">
                 {t(`questions.${q.keyKey}.pre`)}
                 <span className="text-amber-500">{t(`questions.${q.keyKey}.keyword`)}</span>
                 {t(`questions.${q.keyKey}.post`)}
               </div>
-              <div className="mt-2 text-[17px] font-semibold text-[#5B5470]">
+              <div className="mt-2 text-[17px] font-semibold text-muted">
                 {t(`questions.${q.keyKey}.ask`)}
               </div>
               <div className="mt-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#F4F1FB] px-3.5 py-1.5 text-[12.5px] font-bold text-primary">
@@ -256,7 +256,7 @@ export default function LegacyBaselineClient() {
                   <span className="grid size-[52px] shrink-0 place-items-center rounded-[15px]" style={{ background: `${o.color}1A` }}>
                     <o.icon className="size-[26px]" style={{ color: o.color }} aria-hidden />
                   </span>
-                  <span className="flex-1 font-heading text-2xl font-semibold text-[#1C1733]">
+                  <span className="flex-1 font-heading text-2xl font-semibold text-ink">
                     {t(`options.${o.id}`)}
                   </span>
                   {(showCorrect || showWrong) && (

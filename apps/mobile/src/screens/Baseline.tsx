@@ -472,7 +472,7 @@ const s = StyleSheet.create({
   sub: { fontSize: 14.5, color: C.muted, marginTop: 8, lineHeight: 21 },
   loadingText: { marginTop: 12, fontSize: 14, color: C.muted, fontWeight: "700" },
   prompt: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 20, color: C.ink, lineHeight: 27 },
-  choice: { borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 16 },
+  choice: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 16 },
   choiceText: { fontSize: 16, fontWeight: "700", color: C.ink },
   progress: { textAlign: "center", fontSize: 12.5, fontWeight: "800", color: C.muted, marginBottom: 10 },
   progressStrip: { flexDirection: "row", flexWrap: "wrap", justifyContent: "center", gap: 6, marginBottom: 12 },

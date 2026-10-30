@@ -131,7 +131,7 @@ export function Quizzes({ tablet }: { tablet?: boolean }) {
                       </View>
                     ) : (
                       <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.goCircle, shadowPurple(8)]}>
-                        <Text style={[s.goArrow, { color: "#fff" }]}>→</Text>
+                        <Text style={[s.goArrow, { color: C.white }]}>→</Text>
                       </LinearGradient>
                     )}
                   </Pressable>
@@ -376,12 +376,12 @@ const s = StyleSheet.create({
   optRow: { flexDirection: "row", gap: 8 },
   option: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10 },
   optDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  optDotCheck: { color: "#fff", fontSize: 11, fontWeight: "800" },
+  optDotCheck: { color: C.white, fontSize: 11, fontWeight: "800" },
   optText: { flex: 1, fontSize: 14.5, fontWeight: "600", fontFamily: FONT.body },
   input: { borderWidth: 1, borderRadius: RADIUS.md, padding: 12, minHeight: 48, fontSize: 15, fontFamily: FONT.body },
   error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 16 },
   primaryGrad: { flexDirection: "row", gap: 10, height: 54, alignItems: "center", justifyContent: "center" },
   busy: { flexDirection: "row", height: 54, alignItems: "center", justifyContent: "center", backgroundColor: C.primary },
-  primaryText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17 },
+  primaryText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17 },
 });

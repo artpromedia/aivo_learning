@@ -59,7 +59,7 @@ validate_kustomize() { # overlay-dir  name=img[,name=img...]
 echo "### web overlays"
 for env in staging production; do
   validate_kustomize "infra/k8s/web/overlays/${env}" \
-    "aivo/web-learner=${PREFIX}/aivo-web-learner@${DUMMY_DIGEST},aivo/web-help-center=${PREFIX}/aivo-help-center@${DUMMY_DIGEST}" \
+    "aivo/web-learner=${PREFIX}/aivo-web-learner@${DUMMY_DIGEST},aivo/web-help-center=${PREFIX}/aivo-help-center@${DUMMY_DIGEST},aivo/web-shop=${PREFIX}/aivo-shop@${DUMMY_DIGEST}" \
     && echo "  OK web/${env}"
 done
 

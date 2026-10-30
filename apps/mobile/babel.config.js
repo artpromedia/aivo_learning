@@ -47,6 +47,9 @@ module.exports = function babelConfig(api) {
             // Cross-platform design system: one token source (colours, type,
             // radii, elevation) and one navigation registry shared with the web app.
             "@aivo/design-tokens": "../../packages/design-tokens/src/index",
+            // Generated learner tier palette only; keep the native app on the
+            // same warm tier values without importing the full brand package.
+            "@aivo/brand/tier-themes": "../../packages/brand/src/generated/tier-themes",
             "@aivo/nav-registry": "../../packages/nav-registry/src/index",
             "@aivo/identity-display": "../../packages/identity-display/src/index",
             "@aivo/state-contract": "../../packages/state-contract/src/index",

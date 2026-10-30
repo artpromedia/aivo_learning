@@ -32,7 +32,7 @@ export function PriorityInbox({
    * claim "nothing needs your attention" over unknown state (doc 13). Renders
    * in place of the all-clear row, or appended beneath a partial list.
    */
-  degraded?: { message: string; onRetry?: () => void };
+  degraded?: { message: string; onRetry?: () => void; retrying?: boolean };
   sourceStatus?: SourceState;
   coverage?: RoleTaskCoverage[];
   className?: string;
@@ -96,7 +96,11 @@ export function PriorityInbox({
       </p>
       {visible.length === 0 ? (
         sourceStatus === "pending" ? null : degraded ? (
-          <PartialDataState message={degraded.message} onRetry={degraded.onRetry} />
+          <PartialDataState
+            message={degraded.message}
+            onRetry={degraded.onRetry}
+            retrying={degraded.retrying}
+          />
         ) : (
           <CompactEmptyState message={t("nothingNeedsAttention")} icon="🌤" />
         )
@@ -141,6 +145,7 @@ export function PriorityInbox({
               className="mt-2.5"
               message={degraded.message}
               onRetry={degraded.onRetry}
+              retrying={degraded.retrying}
             />
           )}
         </>

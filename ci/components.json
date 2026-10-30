@@ -17,6 +17,7 @@
   "hostRouting": {
     "app.aivolearning.com": "web-learner",
     "help.aivolearning.com": "web-help-center",
+    "shop.aivolearning.com": "web-shop",
     "admin.aivolearning.com": "web-platform-admin",
     "aivolearning.com": "web-learner"
   },
@@ -676,6 +677,22 @@
       "kustomizeImageName": "aivo/web-help-center",
       "k8sDeployment": "web-help-center",
       "ingressHost": "help.aivolearning.com"
+    },
+    {
+      "name": "web-shop",
+      "kind": "webapp",
+      "required": false,
+      "image": "aivo-shop",
+      "source": "apps/shop",
+      "workspace": "@aivo/shop",
+      "dockerfile": "apps/shop/Dockerfile",
+      "port": 3300,
+      "health": "/api/health",
+      "deploy": "kustomize-web",
+      "overlayBase": "infra/k8s/web/overlays",
+      "kustomizeImageName": "aivo/web-shop",
+      "k8sDeployment": "web-shop",
+      "ingressHost": "shop.aivolearning.com"
     },
     {
       "name": "web-platform-admin",

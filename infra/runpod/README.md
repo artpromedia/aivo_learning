@@ -85,6 +85,37 @@ A deployment id comes ONLY from the registry readback
 template, a flag or SQL. Generated targets are never committed; the source
 examples in `deployments/` are never edited by the compiler.
 
+## Read-only snapshot inventory
+
+The `model-snapshot-inventory` dispatch workflow compares the tutor and
+reasoner objects under `snapshots/<candidateId>/<revision>/` (the governed
+prefix every deployment template pins) with their committed snapshot manifests
+using the inference read-only principal. Snapshot and approval signatures must verify against the
+configured receipt keyring before an inventory can report `VERIFIED`.
+
+Run with `hash_all=true` to download and hash every shard, and
+`release_inputs=true` to collect release-target readbacks and unresolved
+requirements. Exit 3 (`PRESENT_NOT_FULLY_VERIFIED`) means hashes or signature
+verification remain incomplete; the workflow records a notice and preserves
+that report, not deployment approval. Invalid signatures, missing objects,
+size/hash mismatches and provider failures exit 2. Neither a successful
+inventory nor its reported approval state authorizes serving or starts a
+worker; activation still requires the separate release approvals.
+
+## Publishing acquired snapshots into the governed layout
+
+Acquisition lands upstream files in the volume's Hugging Face cache
+(`model-cache/models/huggingface/<repo>/<revision>/`), which the weights cache
+refuses. The `model-snapshot-publish` dispatch workflow (main only) copies just
+the signed-manifest files into `snapshots/<candidateId>/<revision>/` with the
+training principal. The signed ladder must verify first, and every file is
+downloaded and sha256-checked against the manifest before upload. `apply=false`
+(default) only reports the plan. A destination object of the wrong size refuses
+unless `replace=true`. Follow it with the inventory (`hash_all=true`).
+Publication and inventory use the S3 client's managed downloads, which retry
+interrupted shard reads. Each download is staged in a temporary file before
+hashing; only one shard per snapshot is retained locally at a time.
+
 ## Topology (what `fleet.json` declares)
 
 ```
@@ -338,16 +369,38 @@ nothing here changes them.
 
 ## Specialists and overflow
 
-### Tutor serverless qualification (opt-in, no automatic provisioning)
+### Tutor and reasoner serverless qualification (opt-in, no automatic provisioning)
 
-The newer tutor can be qualified on a RunPod **load-balancing** endpoint
+Each model can be prepared for qualification on its own RunPod **load-balancing** endpoint
 with custom HTTP routes, not a queue-based `/run` or `/runsync` worker.
-The checked-in [qualification profile](serverless/tutor-qualification.json)
-fixes `aivo-tutor`, `shadow`, synthetic requests, zero minimum workers,
-one maximum worker and one A100 80GB GPU. The reasoner is not enabled.
+The checked-in [tutor profile](serverless/tutor-qualification.json) and
+[reasoner profile](serverless/reasoner-qualification.json) fix each model
+to its own pool, `shadow`, synthetic requests, zero minimum workers,
+one maximum worker and one A100 80GB GPU per endpoint. Model/pool mismatches
+are refused by the planner, balancer and supervisor. Runtime bounds come
+from each model's verified release target, not from the other model's
+profile: reasoner uses bf16 and thinking by default, while tutor uses FP8
+and non-thinking by default. Do not co-locate the models on one worker.
 No endpoint, paid worker or release authorization is created by this code.
+Reasoner's signed approval remains `adaptation_only`; preparation does
+not lift that ceiling or either gateway kill switch.
 
-The existing gateway still calls the in-cluster tutor balancer. With
+The manual `model-runtime-qualification` workflow's `runpod_access_preflight`
+also reads Serverless endpoint inventory and the existing snapshot volume's
+identity, size and expected `US-KS-2` data center. The Serverless probe uses
+the documented `https://rest.runpod.io/v1` control plane; it does not change
+the older Pod adapter's API contract. Only GET requests are permitted and
+redirects are refused. Reports contain counts and allowlisted volume metadata,
+never endpoint environments or provider error bodies. Both access reports are
+uploaded even when a read fails. This proves neither endpoint write authority,
+cache bytes, shutdown behavior nor GPU readiness. A rejected key is a blocker,
+not a reason to activate a worker or fall back to legacy inference.
+The probe identifies itself with `User-Agent: aivo-runpod-serverless-preflight/1`.
+On 2026-10-29, the default Python urllib user agent received Cloudflare error
+1010 (HTTP 403) before API authentication. Explicit client identification avoids
+that rejection; valid credentials and successful metadata reads are still required.
+
+The existing gateway still calls the corresponding in-cluster pool balancer. With
 `AIVO_BALANCER_UPSTREAM_MODE=runpod-serverless`, that balancer:
 
 - admits exactly one `https://<endpoint-id>.api.runpod.ai` origin;
@@ -391,7 +444,14 @@ blocker, not permission to fabricate identities or reuse test fixtures.
 python3 infra/runpod/scripts/serverless_qualification.py \
   --release-target /secure/evidence/tutor-runtime-release-target.json \
   --endpoint-id <observed-endpoint-id>
+
+python3 infra/runpod/scripts/serverless_qualification.py \
+  --release-target /secure/evidence/reasoner-runtime-release-target.json \
+  --endpoint-id <observed-reasoner-endpoint-id>
 ```
+
+The verified target's model ID selects the profile; there is no flag that
+relabels a tutor target as a reasoner target.
 
 Omit `--endpoint-id` until the endpoint exists. Exit **3 / HOLD** is
 intentional even with valid input; exit 2 refuses invalid input. This is a
@@ -427,27 +487,51 @@ does not continue finding shadowed distro installations. A fresh scan of
 the resulting image, not these pins alone, proves remediation.
 
 Mount the existing approved volume at `/runpod-volume`; stage the validated
-release target and approval under `aivo-serverless/tutor/` and preserve a
+release target and approval under `aivo-serverless/tutor/` or
+`aivo-serverless/reasoner/`, matching the plan, and preserve a
 sealed read-only snapshot directory. Runtime verification must still pass
 on the actual mounted bytes. The plan requires one matching read-only
 volume binding and emits secret **names** only; provision the serving
 verification keyring through the existing secret-reference path.
 
 Apply the plan's local-probe configuration, identity and secret references
-to the tutor balancer through the canonical release path, not to the
-reasoner balancer. The gateway URL and network-policy boundary do not
+to the matching model's balancer through the canonical release path.
+Never apply the tutor plan to the reasoner balancer or vice versa.
+The gateway URL and network-policy boundary do not
 change. Use `qualificationGatewayEnv` only in the controlled evaluation
 environment; the 160-second total budget accommodates a 120-second cold
 start within a 150-second runtime budget. Do not silently extend learner
 request deadlines.
 
 Before any paid activation, an operator must approve an aggregate spend
-cap and deadline and enforce endpoint shutdown. `workersMax=1` limits
+cap and deadline and enforce endpoint shutdown. If both endpoints are
+used, the cap covers their combined spend. `workersMax=1` limits
 concurrency, **not cumulative spend**. Existing funded-pod supervision does
 not manage serverless endpoints; this planner deliberately has no `apply`.
 Keep production model kill switches and signed serving ceilings unchanged.
 Use the existing `qualify_serving_candidate.py` with synthetic data, a
 signed current suite, permitted bindings and `--request-timeout 160`.
+
+#### Reasoner activation gates (not satisfied by a rendered plan)
+
+1. Obtain a signed decision permitting controlled reasoner evaluation;
+   a code-review approval or image signature is not serving authorization.
+2. Build/sign inference and balancer images containing these exact changes.
+   An earlier signed image, including the image pinned by PR #308, does not
+   contain the newly added reasoner serverless path.
+3. Verify provider access, snapshot/cache bytes and seals, the runtime-format
+   release target, registry binding, verification keyring and endpoint-scoped
+   credentials. Do not substitute test fixtures for missing evidence.
+4. Establish durable external Serverless spend accounting and deadline
+   enforcement before creating or waking a paid worker. The pod supervisor
+   is not an endpoint shutdown controller; this planner still has no `apply`.
+5. In an authorized, synthetic-only evaluation environment, read back the
+   endpoint settings and verify cold-start readiness and inference through
+   the authenticated gateway. Record measured safety, quality, latency,
+   cost and verified shutdown evidence. Offline/FakeEngine tests do not
+   satisfy these gates.
+6. Obtain the required signed serving verdicts before enabling learner
+   traffic. Keep production holds in place throughout qualification.
 Measure cold and warm requests separately, failure/overload behavior,
 provider billed worker time and storage costs before considering a warm
 worker or a larger worker cap. A local FakeEngine test is not GPU
@@ -457,6 +541,108 @@ Provider references:
 [load-balancing contract](https://docs.runpod.io/serverless/load-balancing/overview),
 [endpoint settings](https://docs.runpod.io/serverless/endpoints/endpoint-configurations),
 [billing](https://docs.runpod.io/serverless/pricing).
+
+#### Shutdown-only Serverless controller (prepare and qualify before activation)
+
+[`serverless_control.py`](scripts/serverless_control.py) runs outside the GPU
+workers and CI, on the operator's `aivo-app1`. Its only provider mutation is
+`PATCH /endpoints/{id}` with `workersMin=0, workersMax=0`. It never creates or
+deletes resources, raises worker limits, invokes models, changes credentials,
+or authorizes serving. The existing planner remains HOLD-only.
+
+The private campaign JSON has these exact fields:
+
+- `kind`: `aivo.serverless-control-plan/1`; `campaignId`: a unique bounded run name.
+- `budgetUsd`: at most 100, aggregate across both enrolled endpoints.
+- `maxRunSeconds`: at most 14400; `shutdownGraceSeconds`: at least 300 and less
+  than the duration. The fixed deadline starts at **preparation, before paid
+  activation**, conservatively earlier than four hours after first use.
+- `incrementalStorageReserveUsd`: a reviewed allowance for incremental storage
+  not included in the hourly ceilings. Existing volume capacity is not proof of
+  free space or verified model bytes.
+- `endpoints`: one or two records with `modelId` (`aivo-tutor` or `aivo-reasoner`),
+  `endpointId`, `templateId`, `volumeId`, `dataCenterId` (`US-KS-2`), `gpuTypeId`
+  (one of the two approved A100 80GB types), `image` (the signed immutable
+  `ghcr.io/artpromedia/aivo-ali-inference@sha256:...` reference),
+  `priceObservedAt` (timezone-bearing UTC, no older than five minutes when
+  preparing), and `rateCeilingUsdPerHour` (reviewed compute + worker-storage
+  ceiling, not a quoted Pod rate). Never put credentials or endpoint environments
+  in this document. It does not replace signed model/release evidence.
+
+Preparation requires matching provider metadata, both worker limits zero,
+an explicitly empty worker list, and readable billing. It reserves the whole
+campaign budget in a **dedicated Serverless ledger**, using the existing
+`BudgetLedger` lock/durability implementation. Both models share that reservation.
+Do not use a ledger owned by the Pod supervisor: that supervisor only understands
+Pod operations. Do not initialize a second ledger to evade a held reservation.
+The conservative estimate charges every enrolled slot continuously at its
+ceiling, including cold-start/idle time, until shutdown is verified; reported
+provider billing and higher observed worker prices can only increase accounting.
+Hourly billing is delayed and must never be treated as a real-time hard cap.
+
+On the operator host, install the reviewed source at `/opt/aivo-serverless` and
+the [systemd unit](serverless/aivo-serverless-control.service). Provision a dedicated
+`aivo-serverless` account, its mode-0700 `/var/lib/aivo-serverless` directory, a
+root-owned/readable-by-service campaign file at `/etc/aivo-serverless/campaign.json`,
+and the root-only provider credential at `/etc/aivo-serverless/runpod-api-key`.
+The unit loads that credential with `LoadCredential`, never into a GPU worker.
+Prepare as the service account with the credential securely injected, then start
+the service promptly:
+
+```bash
+python3 infra/runpod/scripts/serverless_control.py prepare \
+  --plan /etc/aivo-serverless/campaign.json \
+  --state-dir /var/lib/aivo-serverless \
+  --budget-ledger /var/lib/aivo-serverless/budget-ledger.json
+# Exit 3 / PREPARED_NOT_SUPERVISED is intentional, not activation permission.
+sudo systemctl start aivo-serverless-control
+python3 infra/runpod/scripts/serverless_control.py status \
+  --plan /etc/aivo-serverless/campaign.json \
+  --state-dir /var/lib/aivo-serverless \
+  --budget-ledger /var/lib/aivo-serverless/budget-ledger.json
+```
+
+`status` requires the resident process lock and a fresh heartbeat; a prepared
+JSON file alone is never a live supervisor. `run` requires explicit
+`--execute-shutdown` authority. SIGTERM requests shutdown and the process keeps
+retrying until it verifies zero workers; the unit deliberately has no stop timeout.
+Do not force-kill or reboot the operator host while any enrolled worker may run.
+
+The controller starts shutdown at least the grace interval before the deadline,
+or sooner for the combined spending threshold, metadata/price drift, billing/read
+failure, heartbeat gap or clock reversal. It sends shutdown even if pre-reads
+fail. Missing/corrupt state or ledger produces an ALERT and shutdown attempts,
+never a reset deadline or a freed budget. Preserve both files for recovery;
+restore verified backups instead of re-preparing a missing record.
+Two matching zero-limit/empty-worker readbacks at least ten seconds apart are
+required for `STOPPED_VERIFIED_BILLING_HELD`. Even then the reservation stays held
+for explicit billing reconciliation; `measuredUsd` is not a final invoice.
+
+**Remaining qualification boundary:** source tests and a systemd unit are not a
+live-provider shutdown drill. Provider outages, operator-host loss, stale prices
+and delayed billing can exceed software estimates; `providerCapGuaranteed=false`
+and `activationAuthorized=false` are unconditional. Monitor the journal and
+nonzero `status` exit codes externally, and verify recovery/shutdown on a
+separately authorized bounded drill before trusting this lane for paid evaluation.
+Keep the signed serving ceilings and production holds unchanged.
+
+For each real mounted cache, use the existing verifier with the signed weight
+and sealed-manifest digest, not a metadata-only volume read:
+
+```bash
+python3 infra/runpod/scripts/sync_model_cache.py verify \
+  --cache-dir /runpod-volume/<verified-cache-entry> \
+  --expected-digest sha256:<signed-weights-digest> \
+  --sealed-manifest-digest sha256:<sealed-manifest-digest>
+```
+
+If no existing read-only mount/authorized object-store path is available, cache
+verification remains blocked. Never start an ungoverned GPU just to inspect it.
+The PATCH, GET (with `includeWorkers=true` and `includeTemplate=true`) and billing
+contracts were checked against the provider reference on 2026-10-29:
+[update](https://docs.runpod.io/api-reference/endpoints/PATCH/endpoints/endpointId),
+[read](https://docs.runpod.io/api-reference/endpoints/GET/endpoints/endpointId),
+[billing](https://docs.runpod.io/api-reference/billing/GET/billing/endpoints).
 
 `aivo-math` and `aivo-code` are **in the frozen model family** (coordinated
 contracts change under ADR 0023: `packages/aivo-intelligence-contracts`

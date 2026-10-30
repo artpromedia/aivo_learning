@@ -21,14 +21,14 @@ export function ReleaseEvidencePanel() {
   const ev = ADAPTIVE_PROMISE_RELEASE_EVIDENCE;
   const counts = coverageCounts();
   return (
-    <section aria-labelledby="release-evidence-heading" className="mt-6 rounded-[22px] border border-[#E8E6F1] bg-white p-5 shadow-sm">
-      <h2 id="release-evidence-heading" className="font-heading text-[16px] font-bold text-[#1B1A22]">Adaptive promise · release evidence</h2>
+    <section aria-labelledby="release-evidence-heading" className="mt-6 rounded-[22px] border border-ws-border bg-white p-5 shadow-sm">
+      <h2 id="release-evidence-heading" className="font-heading text-[16px] font-bold text-ws-pill">Adaptive promise · release evidence</h2>
       <p className="text-[12px] text-[#5E5A6E]">
         Audited baseline {ev.candidate.auditedBaseline.slice(0, 12)} · matrix v{COVERAGE_MATRIX.version} ({counts.supported} supported, {counts["evaluated-limited"]} evaluated-limited) · truth {MODEL_PROGRAM_TRUTH.overallProductionDecision} · INTERNAL, not a customer surface
       </p>
       <ol className="mt-3 grid gap-3 md:grid-cols-5">
         {ev.labels.map((l, i) => (
-          <li key={l.key} className="rounded-2xl border border-[#E8E6F1] p-3">
+          <li key={l.key} className="rounded-2xl border border-ws-border p-3">
             <div className="text-[10.5px] uppercase tracking-wide text-[#5E5A6E]">{i + 1} · {l.title}</div>
             <div className={`mt-1 inline-block rounded-full border px-2 py-0.5 text-[11px] font-bold ${STATE_TONE[l.state]}`}>{l.state.replace(/_/g, " ")}</div>
             <p className="mt-1.5 text-[12px] leading-snug text-[#34313F]">{l.detail}</p>
@@ -37,10 +37,10 @@ export function ReleaseEvidencePanel() {
           </li>
         ))}
       </ol>
-      <h3 className="mt-5 text-[13px] font-bold text-[#1B1A22]">Remaining external dependencies</h3>
+      <h3 className="mt-5 text-[13px] font-bold text-ws-pill">Remaining external dependencies</h3>
       <table className="mt-2 w-full border-collapse text-[12px]">
         <thead>
-          <tr className="border-b border-[#E8E6F1] text-left text-[10.5px] uppercase tracking-[0.07em] text-[#5E5A6E]">
+          <tr className="border-b border-ws-border text-left text-[10.5px] uppercase tracking-[0.07em] text-[#5E5A6E]">
             <th className="py-1.5 pr-3">Named role</th><th className="py-1.5 pr-3">Concrete action</th><th className="py-1.5 pr-3">Expected receipt</th><th className="py-1.5 pr-3">State</th>
           </tr>
         </thead>
@@ -55,7 +55,7 @@ export function ReleaseEvidencePanel() {
           ))}
         </tbody>
       </table>
-      <h3 className="mt-5 text-[13px] font-bold text-[#1B1A22]">Runtime flags · name + expected state (never values)</h3>
+      <h3 className="mt-5 text-[13px] font-bold text-ws-pill">Runtime flags · name + expected state (never values)</h3>
       <ul className="mt-1 grid gap-1 text-[12px] md:grid-cols-2">
         {ev.flags.map((f) => (
           <li key={f.name} className="flex justify-between gap-3 border-b border-[#F0EEF6] py-1">
@@ -64,7 +64,7 @@ export function ReleaseEvidencePanel() {
           </li>
         ))}
       </ul>
-      <p className="mt-4 rounded-xl bg-[#F6F5FB] px-3 py-2 text-[12px] text-[#1B1A22]">{ev.handoffStatement}</p>
+      <p className="mt-4 rounded-xl bg-ws-panel px-3 py-2 text-[12px] text-ws-pill">{ev.handoffStatement}</p>
     </section>
   );
 }

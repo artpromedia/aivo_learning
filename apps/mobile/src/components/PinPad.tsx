@@ -46,7 +46,7 @@ const s = StyleSheet.create({
   dot: { width: 16, height: 16, borderRadius: 8, borderWidth: 2, borderColor: C.primaryOnDark, backgroundColor: "transparent" },
   dotFilled: { backgroundColor: C.primary, borderColor: C.primary },
   pad: { width: 252, flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center" },
-  key: { width: 72, height: 72, borderRadius: RADIUS.lg, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", ...shadow(3) },
+  key: { width: 72, height: 72, borderRadius: RADIUS.lg, backgroundColor: C.card, alignItems: "center", justifyContent: "center", ...shadow(3) },
   keyMuted: { backgroundColor: C.slateBorderSoft },
   keyText: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
 });

@@ -198,7 +198,7 @@ function SignatureLines({
           return (
             <div
               key={`${line.personId}-${line.role}`}
-              className={`rounded-[14px] border bg-card p-4 ${mine ? "border-[#C4B5FD]" : "border-default"}`}
+              className={`rounded-[14px] border bg-card p-4 ${mine ? "border-violet-300" : "border-default"}`}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>

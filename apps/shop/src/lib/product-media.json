@@ -1,0 +1,428 @@
+{
+  "pad": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/pad-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 900,
+        "height": 600
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/pad-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 900,
+        "height": 600
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/pad-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 900,
+        "height": 600
+      }
+    ]
+  },
+  "vest": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/vest-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 533,
+        "height": 674
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/vest-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 534,
+        "height": 674
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/vest-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 533,
+        "height": 674
+      }
+    ]
+  },
+  "vest-connect": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/vest-connect-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 533,
+        "height": 674
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/vest-connect-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 534,
+        "height": 674
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/vest-connect-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 533,
+        "height": 674
+      }
+    ]
+  },
+  "harness": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/harness-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 533,
+        "height": 800
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/harness-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 534,
+        "height": 800
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/harness-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 533,
+        "height": 800
+      }
+    ]
+  },
+  "hybrid": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/hybrid-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 535
+      },
+      {
+        "src": "/images/variants/hybrid-navy-sage-rear.webp",
+        "label": "Rear view",
+        "width": 512,
+        "height": 489
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/hybrid-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 535
+      },
+      {
+        "src": "/images/variants/hybrid-ocean-teal-rear.webp",
+        "label": "Rear view",
+        "width": 512,
+        "height": 489
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/hybrid-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 535
+      },
+      {
+        "src": "/images/variants/hybrid-lilac-rose-rear.webp",
+        "label": "Rear view",
+        "width": 512,
+        "height": 489
+      }
+    ]
+  },
+  "hybrid-connect": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/hybrid-connect-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 535
+      },
+      {
+        "src": "/images/variants/hybrid-connect-navy-sage-rear.webp",
+        "label": "Rear view",
+        "width": 512,
+        "height": 489
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/hybrid-connect-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 535
+      },
+      {
+        "src": "/images/variants/hybrid-connect-ocean-teal-rear.webp",
+        "label": "Rear view",
+        "width": 512,
+        "height": 489
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/hybrid-connect-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 535
+      },
+      {
+        "src": "/images/variants/hybrid-connect-lilac-rose-rear.webp",
+        "label": "Rear view",
+        "width": 512,
+        "height": 489
+      }
+    ]
+  },
+  "compact": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/compact-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 414
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/compact-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 414
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/compact-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 414
+      }
+    ]
+  },
+  "school": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/school-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 605
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/school-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 605
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/school-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 512,
+        "height": 605
+      }
+    ]
+  },
+  "create": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/create-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/create-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/create-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ]
+  },
+  "crayons": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/crayons-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 390
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/crayons-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 390
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/crayons-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 390
+      }
+    ]
+  },
+  "coloured-pencils": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/coloured-pencils-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 390
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/coloured-pencils-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 390
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/coloured-pencils-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 390
+      }
+    ]
+  },
+  "paint": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/paint-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 480
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/paint-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 480
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/paint-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 480
+      }
+    ]
+  },
+  "pencils": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/pencils-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/pencils-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/pencils-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ]
+  },
+  "pens": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/pens-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/pens-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/pens-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ]
+  },
+  "writing": {
+    "navy-sage": [
+      {
+        "src": "/images/variants/writing-navy-sage-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ],
+    "ocean-teal": [
+      {
+        "src": "/images/variants/writing-ocean-teal-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ],
+    "lilac-rose": [
+      {
+        "src": "/images/variants/writing-lilac-rose-front.webp",
+        "label": "Product view",
+        "width": 724,
+        "height": 724
+      }
+    ]
+  }
+}

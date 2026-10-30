@@ -20,7 +20,7 @@ type Size = "hero" | "default" | "compact" | "header";
 type Surface = "light" | "dark";
 
 const BASE =
-  "inline-flex items-center justify-center gap-1.5 max-w-full text-center sm:whitespace-nowrap rounded-pill font-body font-bold transition duration-fast ease-out hit-target";
+  "inline-flex items-center justify-center gap-1.5 max-w-full text-center sm:whitespace-nowrap rounded-action font-body font-bold transition duration-fast ease-out hit-target";
 
 const SIZES: Record<Size, string> = {
   hero: "px-[26px] py-3.5 text-base",
@@ -31,8 +31,8 @@ const SIZES: Record<Size, string> = {
 
 const VARIANTS: Record<Variant, Record<Surface, string>> = {
   primary: {
-    light: "bg-gradient-primary-br text-ink-inverse shadow-purple hover:-translate-y-0.5 hover:shadow-purple-lg",
-    dark: "bg-gradient-primary-br text-ink-inverse shadow-purple hover:-translate-y-0.5 hover:shadow-purple-lg",
+    light: "bg-gradient-primary-br action-primary text-ink-inverse shadow-purple hover:-translate-y-0.5 hover:shadow-purple-lg",
+    dark: "bg-gradient-primary-br action-primary text-ink-inverse shadow-purple hover:-translate-y-0.5 hover:shadow-purple-lg",
   },
   secondary: {
     light: "border-[1.5px] border-default bg-card text-ink hover:bg-surface-hover",

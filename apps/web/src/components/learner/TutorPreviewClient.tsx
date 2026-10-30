@@ -202,7 +202,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
         id="main"
         data-testid={TUTOR_IDS.previewFor(lockRace ? "lock-race" : "locked")}
         className="min-h-[60vh]"
-        style={{ background: "var(--learner-warm-page, #FAF7F4)" }}
+        style={{ background: "var(--learner-warm-page)" }}
       >
         <div className="mx-auto flex max-w-[640px] flex-col gap-4 px-6 py-7">
           {lockRace && (
@@ -226,18 +226,18 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
               href="/learner/stages"
               aria-label={t("previewBackAria")}
               className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-lg"
-              style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)" }}
+              style={{ border: "1.5px solid var(--learner-warm-control-border)" }}
             >
               <span aria-hidden>←</span>
             </Link>
-            <span className="text-[13px] font-extrabold uppercase tracking-[0.04em]" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+            <span className="text-[13px] font-extrabold uppercase tracking-[0.04em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
               {shell.name} · {subjectLabel}
             </span>
           </div>
 
           <div
             className="flex flex-col items-center gap-3 bg-white px-6 py-[30px] text-center"
-            style={{ borderRadius: p.vars.radius, border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+            style={{ borderRadius: p.vars.radius, border: "1px solid var(--learner-warm-card-border)" }}
           >
             <TutorAvatar
               name={shell.name}
@@ -249,10 +249,10 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
             />
             {askState === "idle" && (
               <>
-                <h1 className="font-heading text-2xl font-semibold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+                <h1 className="font-heading text-2xl font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
                   {t("lockedNotInPlan", { name: shell.name })}
                 </h1>
-                <p className="max-w-[400px] text-[15px] font-semibold leading-relaxed" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+                <p className="max-w-[400px] text-[15px] font-semibold leading-relaxed" style={{ color: "var(--learner-warm-ink-soft)" }}>
                   {t("lockedExpansion", { name: shell.name, subject: subjectLabel })}
                 </p>
                 <div className="mt-1 flex flex-wrap justify-center gap-2.5">
@@ -260,15 +260,15 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                     type="button"
                     data-testid={TUTOR_IDS.previewLockedAsk}
                     onClick={askGrownup}
-                    className="inline-flex min-h-[52px] items-center rounded-pill px-6 font-heading text-[16.5px] font-semibold text-white hover:bg-[var(--brand-700,#6D28D9)]"
-                    style={{ background: "var(--aivo-primary, #7C3AED)" }}
+                    className="inline-flex min-h-[52px] items-center rounded-pill px-6 font-heading text-[16.5px] font-semibold text-white hover:bg-[var(--brand-700)]"
+                    style={{ background: "var(--aivo-primary, var(--brand-600))" }}
                   >
                     {t("askGrownupCta")}
                   </button>
                   <Link
                     href="/learner/stages"
                     className="inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-[14px] font-extrabold"
-                    style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "var(--learner-warm-ink-soft, #6B6459)" }}
+                    style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "var(--learner-warm-ink-soft)" }}
                   >
                     {t("backToTutors")}
                   </Link>
@@ -277,13 +277,13 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
             )}
             {askState === "sending" && (
               <>
-                <h1 className="font-heading text-2xl font-semibold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }} role="status">
+                <h1 className="font-heading text-2xl font-semibold" style={{ color: "var(--learner-warm-ink)" }} role="status">
                   {t("lockSending")}
                 </h1>
                 <span
                   aria-hidden
                   className="h-3 w-[180px] animate-pulse rounded-pill"
-                  style={{ background: "var(--learner-warm-stage-idle, #E7DFD4)" }}
+                  style={{ background: "var(--learner-warm-stage-idle)" }}
                 />
               </>
             )}
@@ -292,21 +292,21 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                 <h1 className="font-heading text-2xl font-semibold" style={{ color: "var(--session-saved-fg, #047857)" }} role="status">
                   {t("lockSentTitle")} <span aria-hidden>✓</span>
                 </h1>
-                <p className="max-w-[400px] text-[15px] font-semibold leading-relaxed" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+                <p className="max-w-[400px] text-[15px] font-semibold leading-relaxed" style={{ color: "var(--learner-warm-ink-soft)" }}>
                   {t("lockSentBody", { name: shell.name })}
                 </p>
                 <div className="mt-1 flex flex-wrap justify-center gap-2.5">
                   <Link
                     href="/learner/stages"
                     className="inline-flex min-h-[52px] items-center rounded-pill px-6 text-[15px] font-extrabold text-white"
-                    style={{ background: "var(--aivo-primary, #7C3AED)" }}
+                    style={{ background: "var(--aivo-primary, var(--brand-600))" }}
                   >
                     {t("keepExploring")}
                   </Link>
                   <Link
                     href="/learner"
                     className="inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-[14px] font-extrabold"
-                    style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "var(--learner-warm-ink-soft, #6B6459)" }}
+                    style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "var(--learner-warm-ink-soft)" }}
                   >
                     {t("back")}
                   </Link>
@@ -318,7 +318,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                 <h1 className="font-heading text-2xl font-semibold" style={{ color: "var(--session-saving-fg, #8A5A00)" }} role="status">
                   {t("lockFailedTitle")}
                 </h1>
-                <p className="max-w-[400px] text-[15px] font-semibold leading-relaxed" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+                <p className="max-w-[400px] text-[15px] font-semibold leading-relaxed" style={{ color: "var(--learner-warm-ink-soft)" }}>
                   {t("lockFailedBody")}
                 </p>
                 <div className="mt-1 flex flex-wrap justify-center gap-2.5">
@@ -326,14 +326,14 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                     type="button"
                     onClick={askGrownup}
                     className="inline-flex min-h-[52px] items-center rounded-pill px-6 text-[15px] font-extrabold text-white"
-                    style={{ background: "var(--aivo-primary, #7C3AED)" }}
+                    style={{ background: "var(--aivo-primary, var(--brand-600))" }}
                   >
                     {tc("actions.tryAgain")}
                   </button>
                   <Link
                     href="/learner/stages"
                     className="inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-[14px] font-extrabold"
-                    style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "var(--learner-warm-ink-soft, #6B6459)" }}
+                    style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "var(--learner-warm-ink-soft)" }}
                   >
                     {t("backToTutors")}
                   </Link>
@@ -374,7 +374,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
       id="main"
       data-testid={TUTOR_IDS.previewFor("ready")}
       className="min-h-[60vh]"
-      style={{ background: "var(--learner-warm-page, #FAF7F4)" }}
+      style={{ background: "var(--learner-warm-page)" }}
     >
       <div className="mx-auto flex max-w-[760px] flex-col gap-4 px-6 py-7">
         <div className="flex items-center gap-3.5">
@@ -382,31 +382,31 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
             href="/learner/stages"
             aria-label={t("previewBackAria")}
             className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-lg"
-            style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)" }}
+            style={{ border: "1.5px solid var(--learner-warm-control-border)" }}
           >
             <span aria-hidden>←</span>
           </Link>
-          <span className="text-[13px] font-extrabold uppercase tracking-[0.06em]" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+          <span className="text-[13px] font-extrabold uppercase tracking-[0.06em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
             {t("previewKicker")}
           </span>
         </div>
 
         <div
           className="overflow-hidden bg-white"
-          style={{ borderRadius: p.vars.radius, border: "1px solid var(--learner-warm-card-border, #EFE8DF)" }}
+          style={{ borderRadius: p.vars.radius, border: "1px solid var(--learner-warm-card-border)" }}
         >
           {/* Hero band */}
           <div
             className="flex flex-col items-start gap-3 p-[26px]"
-            style={{ background: `linear-gradient(140deg, ${shell.tint}, var(--brand-wash, #F3EEFE) 60%, #FFFFFF)` }}
+            style={{ background: `linear-gradient(140deg, ${shell.tint}, var(--brand-wash) 60%, #FFFFFF)` }}
           >
             <TutorAvatar name={shell.name} src={`/images/tutors/${tutorId}.png`} tintColor={shell.tint} size={110} />
-            <h1 className="font-heading text-[32px] font-semibold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+            <h1 className="font-heading text-[32px] font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
               {shell.name}
             </h1>
             <span
               className="rounded-pill px-3 py-1 text-xs font-extrabold uppercase"
-              style={{ color: "var(--brand-800, #5B21B6)", background: "var(--brand-wash, #F3EEFE)" }}
+              style={{ color: "var(--brand-800)", background: "var(--brand-wash)" }}
             >
               {subjectLabel}
             </span>
@@ -414,7 +414,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
               “{shell.promise}”
             </p>
             {(recommended || lastVisit) && (
-              <p className="text-[13px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }} data-visual-mask>
+              <p className="text-[13px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }} data-visual-mask>
                 {[
                   recommended ? t("metaRecommended") : null,
                   lastVisit ? t("metaRecent", { name: shell.name, when: relativeDay(lastVisit.completedAt ?? lastVisit.startedAt) }) : null,
@@ -431,7 +431,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
               <p
                 data-testid="preview-why"
                 className="text-[13px] font-semibold"
-                style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+                style={{ color: "var(--learner-warm-ink-soft)" }}
               >
                 <span className="font-extrabold">{td("why.label")}</span>{" "}
                 {recommended ? td("why.readyRun") : ""}
@@ -444,7 +444,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
 
           {/* Body */}
           <div className="flex flex-col gap-3.5 px-[26px] pb-[26px] pt-5">
-            <h2 className="font-heading text-lg font-semibold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+            <h2 className="font-heading text-lg font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
               {samples ? tp("samplesTitle") : t("whatTogether")}
             </h2>
             <div className="grid gap-2.5" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))" }}>
@@ -468,7 +468,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
             <p
               data-testid="preview-honesty"
               className="text-[12.5px] font-semibold"
-              style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}
+              style={{ color: "var(--learner-warm-ink-soft)" }}
             >
               {tp("honesty")}
             </p>
@@ -476,7 +476,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
               <p
                 data-testid="preview-theme-chip"
                 className="inline-flex w-fit items-center gap-1.5 rounded-pill px-3 py-1 text-[12px] font-extrabold"
-                style={{ background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-800, #5B21B6)" }}
+                style={{ background: "var(--brand-wash)", color: "var(--brand-800)" }}
               >
                 {INTEREST_EMOJI[theme.slug] && <span aria-hidden>{INTEREST_EMOJI[theme.slug]}</span>}
                 {td("themeChip", { interest: theme.label })}
@@ -492,7 +492,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                 data-cta-kind={ctaKind}
                 className="inline-flex min-h-14 items-center rounded-pill px-[26px] font-heading text-lg font-semibold text-white transition-transform active:scale-[0.98]"
                 style={{
-                  background: "linear-gradient(135deg, var(--aivo-primary, #7C3AED), var(--brand-700, #6D28D9))",
+                  background: "linear-gradient(135deg, var(--aivo-primary, var(--brand-600)), var(--brand-700))",
                   boxShadow: "0 8px 20px rgba(91,33,182,0.35)",
                 }}
               >
@@ -510,12 +510,12 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                   }
                 }}
                 className="inline-flex min-h-12 items-center gap-1.5 rounded-pill bg-white px-4 text-[14px] font-extrabold"
-                style={{ border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)", color: "var(--learner-warm-ink-soft, #6B6459)" }}
+                style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "var(--learner-warm-ink-soft)" }}
               >
                 <span aria-hidden>🔊</span> {t("hearAbout", { name: shell.name })}
               </button>
             </div>
-            <p className="text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+            <p className="text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
               {t("picksUp")}
             </p>
           </div>
@@ -536,16 +536,16 @@ function CapabilityTile({ emoji, title, body }: { emoji: string; title: string; 
     <div
       className="flex flex-col gap-1 rounded-2xl px-3.5 py-3"
       style={{
-        background: "var(--learner-warm-soft-bg, #FAF7F2)",
-        border: "1px solid var(--learner-warm-soft-border, #F0E9DF)",
+        background: "var(--learner-warm-soft-bg)",
+        border: "1px solid var(--learner-warm-soft-border)",
       }}
     >
       <span aria-hidden className="text-xl">{emoji}</span>
-      <span className="text-[13.5px] font-extrabold" style={{ color: "var(--learner-warm-ink, #1F1B16)" }}>
+      <span className="text-[13.5px] font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
         {title}
       </span>
       {body && (
-        <span className="text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
+        <span className="text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
           {body}
         </span>
       )}

@@ -1,6 +1,7 @@
 import { requireRole } from "@/lib/auth/session";
 import { LearnerAppShell } from "@/components/learner/LearnerAppShell";
 import { RoleDenied } from "@/components/shell/RoleDenied";
+import { resolveWorkspaceTheme } from "@/lib/theme/workspace-theme";
 
 // (app) route group: the signed-in learner surface (session-gated shell).
 // /learner/pin and /learner/exit live OUTSIDE the group — the PIN gate must
@@ -11,5 +12,9 @@ import { RoleDenied } from "@/components/shell/RoleDenied";
 export default async function LearnerLayout({ children }: { children: React.ReactNode }) {
   const { user, allowed } = await requireRole(["learner"]);
   if (!allowed) return <RoleDenied user={user} />;
-  return <LearnerAppShell user={user}>{children}</LearnerAppShell>;
+  return (
+    <LearnerAppShell user={user} workspaceTheme={resolveWorkspaceTheme()}>
+      {children}
+    </LearnerAppShell>
+  );
 }

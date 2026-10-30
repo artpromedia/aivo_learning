@@ -58,11 +58,11 @@ const MOUTH_CUE_INK = "#BE185D";
  * under the 4.5:1 floor for text this size. Every small line here uses the
  * warm soft ink (#6B6459, 5.9:1) instead.
  */
-const INK_SOFT = "var(--learner-warm-ink-soft, #6B6459)";
+const INK_SOFT = "var(--learner-warm-ink-soft)";
 
 /** Shared workbench toggle pill (W2 §5.2): selected green, unselected neutral. */
 const TOGGLE_SELECTED: React.CSSProperties = { borderColor: "#10B981", background: "#ECFDF5", color: "#047857" };
-const TOGGLE_UNSELECTED: React.CSSProperties = { borderColor: "#E4DCD2", background: "#FFFFFF", color: "#5E5750" };
+const TOGGLE_UNSELECTED: React.CSSProperties = { borderColor: "#E4DCD2", background: "var(--card)", color: "#5E5750" };
 
 type AnswerMode = "say" | "type";
 

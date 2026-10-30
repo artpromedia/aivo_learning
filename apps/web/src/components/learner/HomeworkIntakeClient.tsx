@@ -590,12 +590,12 @@ export function HomeworkIntakeClient({
                 className="mt-5 border bg-white p-5"
                 style={{ borderRadius: pres.vars.radius, borderColor: "#99F6E4" }}
               >
-                <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "#6B6459" }}>
+                <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
                   {msg("detectedEyebrow", "Sounds like")}
                 </p>
                 {/* D05 ObjectiveConfirmCard: the objective guess + confidence
                     render on EVERY intake path before binding (typed + upload). */}
-                <p className="mt-1 text-[13px] font-bold" style={{ color: "#6B6459" }}>
+                <p className="mt-1 text-[13px] font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
                   {t("objective", { subject: String((detected.objectiveGuess as { subject?: unknown } | null)?.subject ?? detected.detectedSubject) })}
                   {" · "}
                   {t("confidence", { level: t(`confLabel.${detected.confidence}`) })}
@@ -607,7 +607,7 @@ export function HomeworkIntakeClient({
                     data-testid="homework-intake-task-text"
                     className="mt-2 border-l-4 border-teal-300 pl-3"
                   >
-                    <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "#6B6459" }}>
+                    <p className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--learner-warm-ink-soft)" }}>
                       {t("taskEyebrow")}
                     </p>
                     <p className="mt-0.5 whitespace-pre-wrap break-words text-[15px] font-bold text-ink">{detected.taskText}</p>
@@ -618,14 +618,14 @@ export function HomeworkIntakeClient({
                   {getTutorShell(detected.tutorSlug) && (
                     <span
                       className="inline-flex items-center gap-1.5 rounded-pill py-1 pl-1.5 pr-3 text-[13px] font-extrabold"
-                      style={{ background: "#EDE9FE", color: "#5B21B6" }}
+                      style={{ background: "var(--brand-100)", color: "var(--brand-800)" }}
                     >
                       <img
                         src={`/images/tutors/${detected.tutorSlug}.png`}
                         alt=""
                         aria-hidden
                         className="size-[26px] rounded-[24%] object-cover"
-                        style={{ background: "#EDE9FE" }}
+                        style={{ background: "var(--brand-100)" }}
                       />
                       {getTutorShell(detected.tutorSlug)?.name}
                     </span>
@@ -635,7 +635,7 @@ export function HomeworkIntakeClient({
                   <button
                     type="button"
                     onClick={startShell}
-                    className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[#7C3AED]`}
+                    className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-violet-600`}
                     style={{ ...PRIMARY_CTA_STYLE, minHeight: pres.vars.ctaHeight, fontSize: pres.vars.ctaFont }}
                   >
                     {t("looksRight")}

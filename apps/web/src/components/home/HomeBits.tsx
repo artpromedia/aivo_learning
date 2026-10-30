@@ -66,11 +66,13 @@ export function PartialDataState({
   message,
   onRetry,
   retryLabel,
+  retrying = false,
   className,
 }: {
   message: string;
   onRetry?: () => void;
   retryLabel?: string;
+  retrying?: boolean;
   className?: string;
 }) {
   const t = useTranslations("common");
@@ -87,9 +89,11 @@ export function PartialDataState({
         <button
           type="button"
           onClick={onRetry}
+          disabled={retrying}
+          aria-busy={retrying}
           className="shrink-0 font-extrabold text-primary hover:underline"
         >
-          {retryLabel ?? t("actions.tryAgain")}
+          {retrying ? t("actions.retrying") : retryLabel ?? t("actions.tryAgain")}
         </button>
       )}
     </div>

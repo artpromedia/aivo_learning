@@ -17,144 +17,108 @@
   "image": {
     "name": "ghcr.io/artpromedia/aivo-ali-inference",
     "dockerfile": "docker/Dockerfile.ali-inference",
-    "sourceCommit": "9a318257a8fbd8666f35f8f359f4cd2c7a54d22b",
-    "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
-    "buildTimestamp": "2026-09-13",
+    "sourceCommit": "8703393511e9732de4815148a78a94384be6f92b",
+    "imageDigest": "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
+    "buildTimestamp": "2026-10-27",
     "baseImage": {
       "ref": "vllm/vllm-openai",
       "pinnedByDigest": true,
-      "digest": "sha256:c2914767605584b6d8f45686b82de173ecc99e781897aa3d0a66dacd72c51ae1",
-      "note": "REVIEWED pin — vllm/vllm-openai:v0.29.0 resolved from the Docker Hub manifest list 2026-09-11 and passed to the lane as the base_digest input (run 34728283796); the committed Dockerfile ARG keeps the all-zero placeholder so a local build fails closed until the operator supplies this digest. vLLM >= 0.17.0 is the floor for the ADR 0024 pool architectures (ml/runtime/vllm_config.py)."
+      "digest": "sha256:c1c9f6fd5c109ba7f0546a59f5b2f15fb87f64c77782e90a27b648b42a8e67c3",
+      "note": "REVIEWED pin — vllm/vllm-openai:v0.31.0 resolved and content-hash verified 2026-10-27 and passed to the lane as the base_digest input (run 40566735785); the committed Dockerfile ARG keeps the all-zero placeholder so a local build fails closed until the operator supplies this digest. vLLM >= 0.31.0 is now the inference security floor (infra/runpod/README.md); the ADR 0024 pool architectures need >= 0.17.0 (ml/runtime/vllm_config.py)."
     },
     "runtimeFloor": {
       "verifiedInImage": true,
-      "run": "34728283796",
+      "run": "40566735785",
       "status": "PASS",
       "argvCheck": "static (installed vllm source)",
-      "vllm": "0.29.0",
-      "transformers": "5.16.1",
+      "vllm": "0.31.0",
+      "transformers": "5.17.0",
       "torch": "2.13.0+cu130",
       "safetensors": "0.8.0",
       "numpy": "2.2.6",
-      "minVllmVersion": "0.17.0",
+      "minVllmVersion": "0.31.0",
       "requiredArchitectures": [
         "Qwen2ForCausalLM",
         "Qwen3_5ForConditionalGeneration",
         "Qwen3_5MoeForConditionalGeneration"
-      ]
+      ],
+      "floorRecordDigest": "sha256:022a44dbe70818756add0793e0e979cb951549239927181f119a1e37fb2ee044"
     },
     "attestations": {
       "sbom": {
         "required": true,
         "format": "CycloneDX",
         "tool": "syft",
-        "digest": "sha256:1d6d4694697a608de8a87f480ee9bafa85c5c19eb47c7d033869f70e7969a0c4",
+        "digest": "sha256:369743d3eccee74cc0fdc57712ac56037886cd421c977495ea52599afa3dde34",
         "catalogerExclusions": [
           "binary",
           "dotnet-deps-binary-cataloger",
           "graalvm-native-image-cataloger",
           "model"
         ],
-        "scopeNote": "Run 34728283796 excluded binary and model introspection to bound scanner memory; package database and metadata catalogers remained enabled. The vulnerability result covers this selected SBOM, not the excluded catalogers."
+        "scopeNote": "Run 40566735785 excluded binary and model introspection to bound scanner memory; package database and metadata catalogers remained enabled. The vulnerability result covers this selected SBOM on linux/amd64, not the excluded catalogers.",
+        "toolVersion": "1.51.1",
+        "components": 15406
       },
       "vulnerabilityScan": {
         "required": true,
         "tool": "grype",
-        "digest": "sha256:08b6254705af1fbea6f89843dc2003ac3dee51d4b3e57bc81f63925bd3b65d36",
+        "digest": "sha256:a8ba313bf4c7d9049ba47b8d330f4226256ef35f304660becb0d9bce92a813cf",
         "maxSeverityAllowed": "HIGH-with-review",
         "failOn": "critical",
         "observed": {
           "critical": 0,
-          "high": 9,
-          "medium": 1390,
-          "low": 152,
-          "negligible": 19
+          "high": 0,
+          "medium": 1720,
+          "low": 187,
+          "negligible": 20
         }
       },
       "provenance": {
         "required": true,
         "tool": "cosign attest (slsaprovenance)",
-        "digest": "sha256:9262c778af738e25a5ec06f82a4fac8231c686c8bab3d27bd2980209cfc14feb"
+        "digest": "sha256:ac141e13c1c29f3e33fbb039e426c87f614324b0a92b0f310c1d9fd3a071b56b"
       },
       "signature": {
         "required": true,
         "tool": "cosign",
-        "identity": "keyless (Fulcio) — GitHub Actions OIDC, repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY, run 34728283796; verified in-run"
+        "identity": "keyless (Fulcio) — GitHub Actions OIDC, repo artpromedia/AIVO-LEARNING-ENTERPRISE-READY, run 40566735785; verified in-run"
       }
     },
     "securityReview": {
-      "status": "HOLD",
-      "reviewedAt": "2026-09-13",
-      "method": "Hash verification and finding inventory of the CI SBOM and scan linked to the signed image in run 34728283796; not human risk acceptance",
-      "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
-      "sbomDigest": "sha256:1d6d4694697a608de8a87f480ee9bafa85c5c19eb47c7d033869f70e7969a0c4",
-      "scanDigest": "sha256:08b6254705af1fbea6f89843dc2003ac3dee51d4b3e57bc81f63925bd3b65d36",
+      "status": "PASS",
+      "reviewedAt": "2026-10-28",
+      "method": "Mechanical reconciliation of the lane's aivo.image-evidence/1 artifact (image-evidence-inference, run 40566735785) against the job log and evidencePolicy: critical 0 and high 0 on a grype DB built 2026-10-27T06:30:41Z (within maxScanAgeDaysForRelease), SBOM/scan/provenance digests and the keyless signature recorded for THIS digest. There is no Critical or High finding to disposition, so no risk acceptance is recorded or implied; not human risk acceptance.",
+      "imageDigest": "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
+      "sbomDigest": "sha256:369743d3eccee74cc0fdc57712ac56037886cd421c977495ea52599afa3dde34",
+      "scanDigest": "sha256:a8ba313bf4c7d9049ba47b8d330f4226256ef35f304660becb0d9bce92a813cf",
       "scanner": "grype",
       "scannerVersion": "0.118.0",
-      "databaseBuilt": "2026-09-12T06:27:25Z",
+      "databaseBuilt": "2026-10-27T06:30:41Z",
+      "scannedAt": "2026-10-27T19:37:10.938388591Z",
       "observed": {
         "critical": 0,
-        "high": 9,
-        "medium": 1390,
-        "low": 152,
-        "negligible": 19
+        "high": 0,
+        "medium": 1720,
+        "low": 187,
+        "negligible": 20
       },
-      "scannerIgnoredCritical": 5,
-      "scannerIgnoredCriticalReason": "Grype default exact-indirect-match rule for linux-libc-dev kernel-header matches; no operator suppression added",
-      "evidenceLocation": "operator-private: inference-image-34728283796/inference-scan.json",
-      "dispositions": [
-        {
-          "status": "open",
-          "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
-          "severity": "High",
-          "package": "cryptography",
-          "findingIds": null,
-          "count": null,
-          "fixedVersion": null,
-          "openedAt": "2026-09-13",
-          "requiredAction": "pin cryptography to its fixed release in docker/Dockerfile.ali-inference (the fixed versions are in the operator-private grype output: matches[].vulnerability.fix.versions), add the in-build floor assertion the training image uses, rebuild through model-serving-image-supply-chain.yml, re-scan against a fresh DB; OR record the existing security authority's evidence-backed acceptance here per finding id (status accepted: authority, decidedAt, evidenceRef, findingIds). Never a blanket suppression.",
-          "owner": "security reviewer (ml-platform security role; separation of duties from the evidence operator) + inference image maintainer",
-          "note": "the split of the nine High findings between cryptography and httplib2 and their ids are not recorded in-repo; count and findingIds stay null rather than invented"
-        },
-        {
-          "status": "open",
-          "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
-          "severity": "High",
-          "package": "httplib2",
-          "findingIds": null,
-          "count": null,
-          "fixedVersion": null,
-          "openedAt": "2026-09-13",
-          "requiredAction": "pin httplib2 to its fixed release in docker/Dockerfile.ali-inference (the fixed versions are in the operator-private grype output: matches[].vulnerability.fix.versions), add the in-build floor assertion the training image uses, rebuild through model-serving-image-supply-chain.yml, re-scan against a fresh DB; OR record the existing security authority's evidence-backed acceptance here per finding id (status accepted: authority, decidedAt, evidenceRef, findingIds). Never a blanket suppression.",
-          "owner": "security reviewer (ml-platform security role; separation of duties from the evidence operator) + inference image maintainer",
-          "note": "the split of the nine High findings between cryptography and httplib2 and their ids are not recorded in-repo; count and findingIds stay null rather than invented"
-        }
-      ],
-      "findingsInventory": "operator-private (inference-image-34728283796/inference-scan.json); ids not recorded in-repo",
+      "unknownSeverity": 0,
+      "scannerIgnoredTotal": 4060,
+      "scannerIgnoredNote": "grype's own ignored-match count as emitted in scan.ignored; the lane invokes grype with no ignore configuration (job log: grype sbom:… --fail-on critical -o json), so no operator suppression exists",
+      "evidenceLocation": "GitHub Actions run 40566735785: artifacts image-evidence-inference (aivo.image-evidence/1, id 12765312273), inference-image-sbom, inference-image-supply-chain (scan + provenance)",
+      "dispositions": [],
+      "findingsInventory": "Critical 0, High 0; Medium 1720, Low 187, Negligible 20 are not gated by evidencePolicy (failOn critical; High requires disposition)",
       "undispositioned": {
-        "high": 9,
-        "packages": [
-          "cryptography",
-          "httplib2"
-        ],
-        "note": "9 of 9 High findings have no fixed/accepted disposition; the gate (check-image-evidence-policy.mjs --release) refuses this digest until they do"
+        "high": 0,
+        "packages": [],
+        "note": "nothing to disposition: zero Critical and zero High findings on this digest"
       },
       "evidenceAge": {
-        "scanDatabaseBuilt": "2026-09-12T06:27:25Z",
-        "note": "historical, digest-specific evidence from run 34728283796 — not a fresh scan and not proof of runtime enforcement; stale for release once older than evidencePolicy.maxScanAgeDaysForRelease"
+        "scanDatabaseBuilt": "2026-10-27T06:30:41Z",
+        "note": "digest-specific evidence from run 40566735785; stale for release once older than evidencePolicy.maxScanAgeDaysForRelease — rescan the exact digest with current tooling before a release past that window"
       },
-      "resolutionPath": {
-        "steps": [
-          "1. Bump the affected packages in docker/Dockerfile.ali-inference (cryptography, httplib2 — fixed versions from the operator-private grype output) with an in-build floor assertion, as trainingImage.securityReview.remediation did for the training image (commit a5ad0a0a).",
-          "2. Rebuild through .github/workflows/model-serving-image-supply-chain.yml with the reviewed base digest as base_digest: the lane re-scans against a fresh grype DB, signs, attests and emits the image-evidence-inference artifact (aivo.image-evidence/1) binding scan scope, source SHA, base digest and measured runtime versions to the new digest.",
-          "3. Pass that artifact to the release-target compiler (--image-evidence FILE) instead of copying digests by hand; it pins image.imageDigest, the inference templates and the pool bindings from the document.",
-          "4. Run `pnpm audit:image-evidence -- --release --evidence <image-evidence.json>`: it passes only when critical=0, every High is fixed/accepted by the existing authority with evidence, the scan is within evidencePolicy.maxScanAgeDaysForRelease and signature/provenance/SBOM are recorded for THAT digest.",
-          "5. Record the new digest here (image.*) with a fresh securityReview; this HOLD entry stays as history. A rebuilt image needs its serving quality/capacity re-measured — image signing and vulnerability acceptance are distinct from model qualification."
-        ],
-        "alternative": "an evidence-backed disposition by the existing security authority per finding id (status accepted with authority, decidedAt, evidenceRef, findingIds) — never a blanket suppression of High findings",
-        "gate": "scripts/ci/check-image-evidence-policy.mjs --release"
-      },
-      "note": "The green workflow enforces Critical only. Nine unsuppressed High entries remain across cryptography and httplib2 and require evidence-backed Ubuntu-backport review or remediation before security clearance. The selected SBOM excludes binary and model introspection as recorded above. No finding is waived, and no model approval, GPU qualification, or production risk acceptance is recorded here."
+      "note": "Image signing and vulnerability clearance are distinct from model qualification: the serving-quality and parity evidence under ml/approvals/*/evidence/ was measured on the previous digest sha256:d524b5ed… and must be re-measured on this image before any traffic-stage binding (ADR 0018 / invariant 19). No model approval, GPU qualification or production risk acceptance is recorded here."
     },
     "runtimePosture": {
       "nonRoot": true,
@@ -180,7 +144,86 @@
       ],
       "note": "8000 is the loopback-only vLLM port behind the in-Pod proxy; a C compiler is present because Triton JIT-compiles kernel launchers at runtime."
     },
-    "status": "BUILT: signed image ghcr.io/artpromedia/aivo-ali-inference@sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10 from commit 9a318257 (run 34728283796, workflow model-serving-image-supply-chain); runtime floor verified INSIDE the image (vLLM 0.29.0, both Qwen3_5 architectures registered, argv checked statically against installed source only). GPU execution and CLI parsing remain unqualified. Selected SBOM, critical-clean scan (9 HIGH still under security HOLD), SLSA provenance and cosign keyless signature verified in-run; downloaded evidence hashes match the linkage record."
+    "status": "BUILT: signed image ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445 from commit 87033935 (run 40566735785, workflow model-serving-image-supply-chain); runtime floor verified INSIDE the image (vLLM 0.31.0, both Qwen3_5 architectures registered, argv checked statically against installed source only). GPU execution and CLI parsing remain unqualified. Selected SBOM, scan with 0 Critical / 0 High on a 2026-10-27 DB, SLSA provenance and cosign keyless signature verified in-run; evidence taken from the lane's aivo.image-evidence/1 artifact. Serving-quality evidence predates this digest and must be re-measured before any traffic stage.",
+    "securityReviewHistory": [
+      {
+        "status": "HOLD",
+        "reviewedAt": "2026-09-13",
+        "method": "Hash verification and finding inventory of the CI SBOM and scan linked to the signed image in run 34728283796; not human risk acceptance",
+        "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+        "sbomDigest": "sha256:1d6d4694697a608de8a87f480ee9bafa85c5c19eb47c7d033869f70e7969a0c4",
+        "scanDigest": "sha256:08b6254705af1fbea6f89843dc2003ac3dee51d4b3e57bc81f63925bd3b65d36",
+        "scanner": "grype",
+        "scannerVersion": "0.118.0",
+        "databaseBuilt": "2026-09-12T06:27:25Z",
+        "observed": {
+          "critical": 0,
+          "high": 9,
+          "medium": 1390,
+          "low": 152,
+          "negligible": 19
+        },
+        "scannerIgnoredCritical": 5,
+        "scannerIgnoredCriticalReason": "Grype default exact-indirect-match rule for linux-libc-dev kernel-header matches; no operator suppression added",
+        "evidenceLocation": "operator-private: inference-image-34728283796/inference-scan.json",
+        "dispositions": [
+          {
+            "status": "open",
+            "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+            "severity": "High",
+            "package": "cryptography",
+            "findingIds": null,
+            "count": null,
+            "fixedVersion": null,
+            "openedAt": "2026-09-13",
+            "requiredAction": "pin cryptography to its fixed release in docker/Dockerfile.ali-inference (the fixed versions are in the operator-private grype output: matches[].vulnerability.fix.versions), add the in-build floor assertion the training image uses, rebuild through model-serving-image-supply-chain.yml, re-scan against a fresh DB; OR record the existing security authority's evidence-backed acceptance here per finding id (status accepted: authority, decidedAt, evidenceRef, findingIds). Never a blanket suppression.",
+            "owner": "security reviewer (ml-platform security role; separation of duties from the evidence operator) + inference image maintainer",
+            "note": "the split of the nine High findings between cryptography and httplib2 and their ids are not recorded in-repo; count and findingIds stay null rather than invented"
+          },
+          {
+            "status": "open",
+            "imageDigest": "sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10",
+            "severity": "High",
+            "package": "httplib2",
+            "findingIds": null,
+            "count": null,
+            "fixedVersion": null,
+            "openedAt": "2026-09-13",
+            "requiredAction": "pin httplib2 to its fixed release in docker/Dockerfile.ali-inference (the fixed versions are in the operator-private grype output: matches[].vulnerability.fix.versions), add the in-build floor assertion the training image uses, rebuild through model-serving-image-supply-chain.yml, re-scan against a fresh DB; OR record the existing security authority's evidence-backed acceptance here per finding id (status accepted: authority, decidedAt, evidenceRef, findingIds). Never a blanket suppression.",
+            "owner": "security reviewer (ml-platform security role; separation of duties from the evidence operator) + inference image maintainer",
+            "note": "the split of the nine High findings between cryptography and httplib2 and their ids are not recorded in-repo; count and findingIds stay null rather than invented"
+          }
+        ],
+        "findingsInventory": "operator-private (inference-image-34728283796/inference-scan.json); ids not recorded in-repo",
+        "undispositioned": {
+          "high": 9,
+          "packages": [
+            "cryptography",
+            "httplib2"
+          ],
+          "note": "9 of 9 High findings have no fixed/accepted disposition; the gate (check-image-evidence-policy.mjs --release) refuses this digest until they do"
+        },
+        "evidenceAge": {
+          "scanDatabaseBuilt": "2026-09-12T06:27:25Z",
+          "note": "historical, digest-specific evidence from run 34728283796 — not a fresh scan and not proof of runtime enforcement; stale for release once older than evidencePolicy.maxScanAgeDaysForRelease"
+        },
+        "resolutionPath": {
+          "steps": [
+            "1. Bump the affected packages in docker/Dockerfile.ali-inference (cryptography, httplib2 — fixed versions from the operator-private grype output) with an in-build floor assertion, as trainingImage.securityReview.remediation did for the training image (commit a5ad0a0a).",
+            "2. Rebuild through .github/workflows/model-serving-image-supply-chain.yml with the reviewed base digest as base_digest: the lane re-scans against a fresh grype DB, signs, attests and emits the image-evidence-inference artifact (aivo.image-evidence/1) binding scan scope, source SHA, base digest and measured runtime versions to the new digest.",
+            "3. Pass that artifact to the release-target compiler (--image-evidence FILE) instead of copying digests by hand; it pins image.imageDigest, the inference templates and the pool bindings from the document.",
+            "4. Run `pnpm audit:image-evidence -- --release --evidence <image-evidence.json>`: it passes only when critical=0, every High is fixed/accepted by the existing authority with evidence, the scan is within evidencePolicy.maxScanAgeDaysForRelease and signature/provenance/SBOM are recorded for THAT digest.",
+            "5. Record the new digest here (image.*) with a fresh securityReview; this HOLD entry stays as history. A rebuilt image needs its serving quality/capacity re-measured — image signing and vulnerability acceptance are distinct from model qualification."
+          ],
+          "alternative": "an evidence-backed disposition by the existing security authority per finding id (status accepted with authority, decidedAt, evidenceRef, findingIds) — never a blanket suppression of High findings",
+          "gate": "scripts/ci/check-image-evidence-policy.mjs --release"
+        },
+        "note": "The green workflow enforces Critical only. Nine unsuppressed High entries remain across cryptography and httplib2 and require evidence-backed Ubuntu-backport review or remediation before security clearance. The selected SBOM excludes binary and model introspection as recorded above. No finding is waived, and no model approval, GPU qualification, or production risk acceptance is recorded here.",
+        "supersededBy": "sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445",
+        "supersededAt": "2026-10-28",
+        "supersededNote": "Resolved by rebuilding through model-serving-image-supply-chain.yml on the vLLM 0.31.0 base (run 40566735785): the rebuilt image scans 0 Critical / 0 High, so the nine High findings on sha256:d524b5ed… were remediated by the rebuild rather than dispositioned. Kept as history per resolutionPath step 5."
+      }
+    ]
   },
   "trainingImage": {
     "name": "ghcr.io/artpromedia/aivo-ali-training",
@@ -309,13 +352,13 @@
     ]
   },
   "pins": {
-    "vllm": "0.29.0 (measured inside image.imageDigest, run 34728283796)",
+    "vllm": "0.31.0 (measured inside image.imageDigest, run 40566735785)",
     "cudaRuntime": "torch 2.13.0+cu130 inside image.imageDigest (CUDA 13.0 build)",
     "torchTraining": "from the pinned training base image digest (CUDA-matched)",
     "safetensors": "0.8.0 (inference image, measured); training image per its own base",
     "numpy": "2.2.6 (inference image, measured)",
     "adaptationRequirements": "ml/requirements-adaptation.txt (transformers 5.17.0, peft 0.20.0, accelerate 1.15.0, bitsandbytes 0.50.2, datasets 5.0.1, safetensors 0.8.0; bumped 2026-09-12 because the 85d42ec0 build's transformers 4.57.1 did not register qwen3_5 / qwen3_5_moe). Measured inside trainingImage.imageDigest by the adaptation-floor step of run 34761051111.",
-    "transformersServing": "5.16.1 measured inside image.imageDigest, run 34728283796; compatibility with model execution remains subject to GPU qualification"
+    "transformersServing": "5.17.0 measured inside image.imageDigest, run 40566735785; compatibility with model execution remains subject to GPU qualification"
   },
   "attestations": {
     "$comment": "superseded by image.attestations (inference) and trainingImage.attestations (training); kept for readers of recordVersion 1",
@@ -369,7 +412,7 @@
     "cosign attest --yes --type slsaprovenance --predicate provenance.json ghcr.io/artpromedia/aivo-ali-training@<digest>",
     "cosign verify ghcr.io/artpromedia/aivo-ali-training@<digest> --certificate-identity-regexp '.*artpromedia.*'"
   ],
-  "status": "BOTH IMAGES BUILT AND SIGNED; NOT PRODUCTION CLEARED. TRAINING: trainingImage.imageDigest sha256:1b69c7af… (run 34761051111, commit a5ad0a0a) supersedes 6bff3c84 and 85d42ec0; adaptation floor (transformers 5.17.0, qwen2 + qwen3_5 + qwen3_5_moe) verified inside the image; scan 0 Critical / 0 High after remediating the 27 inherited High findings in our layer; both training templates pin it. INFERENCE: image.imageDigest sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10 (run 34728283796, commit 9a318257) on the reviewed vllm/vllm-openai:v0.29.0 base; selected SBOM, critical-clean scan, provenance and keyless signature recorded under image.attestations and verified in-run. Downloaded evidence hashes match the linkage record; nine High findings remain under security HOLD. CPU runtime-floor verification is not GPU qualification. Every inference deployment template pins image.imageDigest; templates remain refused for their null modelSnapshotDigest and snapshotObjectKey until a ladder-APPROVED snapshot is imported (ml/approvals). RUNTIME PROXY: runtimeProxyImage.imageDigest sha256:36bd2076… (run 35491353233, commit f56cc971) on the reviewed python:3.11-slim base; in-image contract check PASS; pinned into all six runtime-proxy containers.",
+  "status": "BUILT: signed image ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445 from commit 87033935 (run 40566735785, workflow model-serving-image-supply-chain); runtime floor verified INSIDE the image (vLLM 0.31.0, both Qwen3_5 architectures registered, argv checked statically against installed source only). GPU execution and CLI parsing remain unqualified. Selected SBOM, scan with 0 Critical / 0 High on a 2026-10-27 DB, SLSA provenance and cosign keyless signature verified in-run; evidence taken from the lane's aivo.image-evidence/1 artifact. Serving-quality evidence predates this digest and must be re-measured before any traffic stage.",
   "runtimeProxyImage": {
     "name": "ghcr.io/artpromedia/aivo-runtime-proxy",
     "dockerfile": "docker/Dockerfile.runtime-proxy",

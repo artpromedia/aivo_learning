@@ -32,7 +32,9 @@
       "questionSource": "Las preguntas que aparecen son las guardadas para esta entrega.",
       "savedRefreshFailed": "Se guardó, pero no se pudo actualizar. Vuelve a intentarlo para comprobar el estado actual de la revisión guardada.",
       "refreshRequired": "Cambió la versión del registro. Revisa el registro actualizado y vuelve a intentarlo explícitamente.",
-      "response": "Respuesta del estudiante"
+      "response": "Respuesta del estudiante",
+      "accessDenied": "No tienes acceso a esta entrega",
+      "backToQueue": "Volver a la cola de revisión"
     },
     "iepInput": {
       "expired": "Esta solicitud venció.",
@@ -41,7 +43,9 @@
       "savedNotComplete": "Tus aportes se guardaron, pero aún no pudimos completar esta solicitud. Sigue en tus tareas.",
       "title": "Aportar al IEP",
       "checkStatus": "Comprobar estado",
-      "withdrawn": "Esta solicitud se retiró."
+      "withdrawn": "Esta solicitud se retiró.",
+      "accessDenied": "No tienes acceso a esta solicitud",
+      "backToTherapist": "Volver a la página de terapia"
     },
     "teacherAccess": {
       "body": "El acceso docente no está disponible para el estudiante {learner}, permiso {grant}.",
@@ -74,7 +78,8 @@
       "saveAndExit": "Guardar y salir",
       "backToDashboard": "Volver al panel",
       "prev": "Anterior",
-      "close": "Cerrar"
+      "close": "Cerrar",
+      "retrying": "Reintentando…"
     },
     "states": {
       "loading": "Cargando…",
@@ -3298,7 +3303,8 @@
         "hybrid_school_subject": "De tu programa escolar",
         "hybrid_home_subject": "De tu plan de aprendizaje en casa",
         "independent": "Elegido de tus metas de aprendizaje"
-      }
+      },
+      "classPlan": "Tu clase está trabajando en {unit} — ¡esta lección te ayuda con eso! 🎯"
     },
     "waiting": {
       "title": "¡Una persona mayor está preparando tu aventura de aprendizaje!",
@@ -7692,7 +7698,8 @@
         "snapshot": {
           "title": "Revisa el resumen de tu clase",
           "why": "No hay nada urgente ahora mismo — mira cómo va tu clase y quién podría necesitarte después.",
-          "cta": "Ver estudiantes"
+          "cta": "Ver estudiantes",
+          "incompleteTitle": "No se pudieron cargar algunos elementos"
         }
       },
       "inbox": {
@@ -8490,6 +8497,7 @@
         "contact": "Contacto",
         "logIn": "Iniciar sesión",
         "helpCenter": "Centro de ayuda",
+        "shop": "Tienda",
         "privacy": "Privacidad",
         "terms": "Términos",
         "coppa": "Aviso de COPPA",
@@ -12516,6 +12524,14 @@
         },
         "implementationCta": "Qué implica una implementación escolar",
         "homeschoolCta": "Aivo para familias que educan en casa"
+      },
+      "shop": {
+        "eyebrow": "Tienda AIVO",
+        "title": "Conoce AIVO Pad",
+        "body": "Descubre una tablet educativa y accesorios diseñados para el aprendizaje guiado y adaptativo de AIVO. La tienda se prepara para su lanzamiento; todavía no se pueden hacer pedidos.",
+        "visitShop": "Visita la tienda AIVO",
+        "learnPad": "Más información sobre AIVO Pad",
+        "imageAlt": "AIVO Pad en tres colores"
       }
     },
     "gtm": {
@@ -22222,7 +22238,7 @@
       },
       "primarySession": {
         "cta": "Ver sesiones",
-        "title": "{name} tiene una sesión próximamente"
+        "title": "Próxima sesión con {name}"
       },
       "primaryUpdate": {
         "title": "Algo nuevo de {name} hoy",
@@ -22370,7 +22386,7 @@
       "empty": "No hay sesiones programadas",
       "subtitle": "Sesiones de aprendizaje próximas y recientes de {learner}.",
       "title": "Sesiones",
-      "errorTitle": "No pudimos cargar las sesiones"
+      "errorTitle": "No se pudieron cargar las sesiones"
     },
     "settings": {
       "accessHeading": "Lo que puedes ver",

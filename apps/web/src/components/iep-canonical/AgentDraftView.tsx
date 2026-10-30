@@ -79,7 +79,7 @@ export function AgentDraftView({ learnerId, draftId }: { learnerId: string; draf
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-4 p-5">
       <div className="flex items-center gap-2">
-        <Link href={backHref} className="inline-flex min-h-[44px] items-center gap-1 text-[12.5px] font-extrabold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2">
+        <Link href={backHref} className="inline-flex min-h-[44px] items-center gap-1 text-[12.5px] font-extrabold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2">
           <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
         </Link>
       </div>
@@ -137,9 +137,9 @@ export function AgentDraftView({ learnerId, draftId }: { learnerId: string; draf
       )}
 
       {draft.proposal && (
-        <div className="rounded-input border border-[#DDD6FE] bg-[#F3EEFE] p-3.5">
+        <div className="rounded-input border border-violet-200 bg-brand-wash p-3.5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[13.5px] font-extrabold text-[#7C3AED]">{draft.proposal.title}</h2>
+            <h2 className="text-[13.5px] font-extrabold text-violet-600">{draft.proposal.title}</h2>
             <Pill visual={{ glyph: "✦", label: draft.proposal.materiality === "material" ? "Material" : "Minor", text: "#7C3AED", bg: "#FFFFFF" }} />
           </div>
           <dl className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -153,7 +153,7 @@ export function AgentDraftView({ learnerId, draftId }: { learnerId: string; draf
             </div>
           </dl>
           <p className="mt-2 text-[12.5px] text-ink-2">{draft.proposal.impact}</p>
-          <p className="mt-1.5 text-[11.5px] font-bold text-[#7C3AED]">Nothing is applied — this is a proposal for the team to decide.</p>
+          <p className="mt-1.5 text-[11.5px] font-bold text-violet-600">Nothing is applied — this is a proposal for the team to decide.</p>
         </div>
       )}
 

@@ -158,7 +158,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
             <span
               aria-hidden="true"
               className="grid size-[38px] shrink-0 place-items-center rounded-full text-[13px] font-extrabold"
-              style={{ backgroundColor: "#EDE9FE", color: "#5B21B6" }}
+              style={{ backgroundColor: "var(--brand-100)", color: "var(--brand-800)" }}
             >
               {initials ?? "•"}
             </span>
@@ -268,7 +268,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
             <button
               type="button"
               className="rounded-pill px-4 py-2 text-[12.5px] font-extrabold text-white"
-              style={{ backgroundColor: "#7C3AED", minHeight: 40 }}
+              style={{ backgroundColor: "var(--brand-600)", minHeight: 40 }}
               onClick={() => setTab((nextAction.cta as { kind: "tab"; tab: CaseTabId }).tab)}
             >
               {t(`nextAction.states.${nextAction.key}.cta`)}
@@ -277,7 +277,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
             <Link
               href={`/learners/${encodeURIComponent(learnerId)}/iep/evidence`}
               className="inline-flex items-center rounded-pill px-4 py-2 text-[12.5px] font-extrabold text-white"
-              style={{ backgroundColor: "#7C3AED", minHeight: 40 }}
+              style={{ backgroundColor: "var(--brand-600)", minHeight: 40 }}
             >
               {t(`nextAction.states.${nextAction.key}.cta`)}
             </Link>
@@ -299,7 +299,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
               className={`whitespace-nowrap px-3 py-3 text-[12.5px] ${
                 active ? "font-extrabold" : "font-semibold text-muted hover:text-ink"
               }`}
-              style={active ? { color: "#5B21B6", boxShadow: "inset 0 -2.5px 0 #7C3AED" } : undefined}
+              style={active ? { color: "var(--brand-800)", boxShadow: "inset 0 -2.5px 0 #7C3AED" } : undefined}
               onClick={() => setTab(id)}
             >
               {tabLabel(id)}
@@ -311,7 +311,7 @@ export function IepCaseWorkspace({ learnerId }: { learnerId: string }) {
           type="button"
           aria-pressed={agentOpen}
           className={`whitespace-nowrap px-3 py-3 text-[12.5px] ${agentOpen ? "font-extrabold" : "font-semibold text-muted hover:text-ink"}`}
-          style={agentOpen ? { color: "#5B21B6", boxShadow: "inset 0 -2.5px 0 #7C3AED" } : undefined}
+          style={agentOpen ? { color: "var(--brand-800)", boxShadow: "inset 0 -2.5px 0 #7C3AED" } : undefined}
           onClick={() => setAgentOpen((v) => !v)}
         >
           ✦ {t("agent.toggle")}

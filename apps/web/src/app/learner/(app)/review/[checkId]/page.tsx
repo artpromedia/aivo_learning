@@ -15,7 +15,7 @@ export default async function ReviewCheckPage({
       <main
         id="main"
         className="min-h-[60vh] px-4 py-6 sm:px-6"
-        style={{ background: "var(--learner-warm-page, #FAF7F4)" }}
+        style={{ background: "var(--learner-warm-page, var(--canvas))" }}
       >
         <ReviewCheck checkId={checkId} />
       </main>

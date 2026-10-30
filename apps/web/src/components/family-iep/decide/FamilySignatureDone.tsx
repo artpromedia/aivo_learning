@@ -124,7 +124,7 @@ export function FamilySignatureDone({ learnerId }: { learnerId: string }) {
 
       <Link
         href={`/family/${encodeURIComponent(learnerId)}/iep`}
-        className="inline-flex min-h-[48px] items-center rounded-pill border border-default bg-card px-5 text-[13px] font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C4B5FD] focus-visible:ring-offset-2"
+        className="inline-flex min-h-[48px] items-center rounded-pill border border-default bg-card px-5 text-[13px] font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
       >
         {tc("backToPlan")}
       </Link>

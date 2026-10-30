@@ -97,7 +97,7 @@ export function QuizzesClient() {
                   ) : (
                     <span
                       className="inline-flex items-center rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold"
-                      style={{ background: "var(--brand-wash, #F3EEFE)", color: "var(--brand-600, #7C3AED)" }}
+                      style={{ background: "var(--brand-wash)", color: "var(--brand-600)" }}
                     >
                       {t("new")}
                     </span>

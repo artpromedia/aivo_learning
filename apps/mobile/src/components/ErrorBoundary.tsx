@@ -94,11 +94,11 @@ function ErrorFallback({ onRetry, showLanguage = false }: { onRetry: () => void;
 
 const s = StyleSheet.create({
   wrap: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: C.bg, padding: 24 },
-  card: { backgroundColor: "#fff", borderRadius: RADIUS.card, padding: 24, alignItems: "center", maxWidth: 420, width: "100%", borderWidth: 1, borderColor: C.border },
+  card: { backgroundColor: C.card, borderRadius: RADIUS.card, padding: 24, alignItems: "center", maxWidth: 420, width: "100%", borderWidth: 1, borderColor: C.border },
   emoji: { fontSize: 44, marginBottom: 8 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, textAlign: "center" },
   body: { marginTop: 8, fontSize: 14.5, color: C.muted, textAlign: "center", lineHeight: 20, fontFamily: FONT.body },
   btn: { marginTop: 18, borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 22, paddingVertical: 12 },
-  btnText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  btnText: { color: C.white, fontWeight: "800", fontSize: 15 },
   language: { marginTop: 14, alignItems: "center" },
 });

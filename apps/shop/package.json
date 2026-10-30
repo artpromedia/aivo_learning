@@ -1,0 +1,34 @@
+{
+  "name": "@aivo/shop",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/dev.mjs --port 3300",
+    "build": "next build",
+    "build:preview": "node scripts/build-preview.mjs",
+    "build:production": "next build",
+    "start": "next start --port 3300",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "lint": "next lint",
+    "assets:variants": "node scripts/export-product-variants.mjs",
+    "check:platform-env": "node scripts/check-platform-env.mjs"
+  },
+  "dependencies": {
+    "next": "^15.5.28",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "stripe": "^20.0.0",
+    "postgres": "^3.4.7",
+    "ioredis": "5.10.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "sharp": "0.35.5",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^15.5.0"
+  }
+}

@@ -78,7 +78,7 @@ export function RecommendationDecisionFamily({ learnerId }: { learnerId: string 
           <Link
             href={`/family/${learnerId}/iep`}
             className="inline-flex min-h-[48px] items-center self-start rounded-pill px-4 text-[13px] font-extrabold text-white"
-            style={{ backgroundColor: "#7C3AED" }}
+            style={{ backgroundColor: "var(--brand-600)" }}
           >
             {t("consentCta")}
           </Link>

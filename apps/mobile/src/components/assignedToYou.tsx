@@ -139,7 +139,7 @@ const s = StyleSheet.create({
   sub: { fontSize: 13, fontWeight: "700", color: C.soft },
   meta: { fontSize: 12, fontWeight: "700", color: C.soft },
   pill: { borderRadius: 999, backgroundColor: C.acc, paddingHorizontal: 16, paddingVertical: 9 },
-  pillTxt: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  pillTxt: { color: TC.white, fontWeight: "800", fontSize: 13 },
   pillOff: { borderRadius: 999, backgroundColor: TC.slateLine, paddingHorizontal: 12, paddingVertical: 7 },
   pillOffTxt: { color: C.soft, fontWeight: "800", fontSize: 12 },
   progress: { flexDirection: "column", gap: 2, paddingHorizontal: 16, paddingTop: 4 },

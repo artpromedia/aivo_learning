@@ -71,11 +71,11 @@ export default async function AboutPage() {
         <div className="mx-auto max-w-[900px] px-6 pb-12 pt-10 text-center">
           <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#8A82A0]">
             <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
-            <span className="text-[#5B5470]">{t("breadcrumb")}</span>
+            <span className="text-muted">{t("breadcrumb")}</span>
           </nav>
           <span className="inline-flex items-center gap-2 rounded-pill bg-primary/10 px-3.5 py-1.5 text-[12.5px] font-extrabold uppercase tracking-wide text-primary-dark">🎯 {hero.eyebrow}</span>
-          <h1 className="mx-auto mt-4 max-w-[680px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-[#1C1733] sm:text-[52px]">{hero.title}</h1>
-          <p className="mx-auto mt-5 max-w-[680px] text-[17.5px] leading-relaxed text-[#5B5470]">{hero.sub}</p>
+          <h1 className="mx-auto mt-4 max-w-[680px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-ink sm:text-[52px]">{hero.title}</h1>
+          <p className="mx-auto mt-5 max-w-[680px] text-[17.5px] leading-relaxed text-muted">{hero.sub}</p>
         </div>
       </section>
 
@@ -84,7 +84,7 @@ export default async function AboutPage() {
         <div className="mx-auto max-w-[1000px] px-6 py-14">
           <div className="rounded-[24px] border border-[#EAE4F7] bg-gradient-to-br from-[#FBFAFE] to-[#F4F1FB] p-7 sm:p-9">
             <p className="text-[11px] font-extrabold uppercase tracking-[0.1em] text-primary">{answer.eyebrow}</p>
-            <h2 id="answer-h" className="mt-2 font-heading text-[24px] font-bold text-[#1C1733] sm:text-[27px]">{answer.q}</h2>
+            <h2 id="answer-h" className="mt-2 font-heading text-[24px] font-bold text-ink sm:text-[27px]">{answer.q}</h2>
             <p className="mt-3 text-[16.5px] leading-[1.75] text-[#3A3553]">{answer.a}</p>
             <ul className="mt-5 grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
               {answer.facts.map((f) => (

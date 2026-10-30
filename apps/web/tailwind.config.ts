@@ -1,23 +1,121 @@
 import type { Config } from "tailwindcss";
+import { WEB_VARS } from "@aivo/design-tokens";
+
+const webVars = WEB_VARS as Record<string, string>;
+
+function withAlphaColors<T>(colors: T): T {
+  if (typeof colors === "string") {
+    const variable = /^var\((--[\w-]+)\)$/.exec(colors)?.[1];
+    if (!variable) return colors as T;
+    if (!webVars[`${variable}-rgb`]) {
+      throw new Error(`Missing generated RGB channel for runtime color ${variable}`);
+    }
+    const alpha = webVars[`${variable}-alpha`];
+    const expression =
+      alpha && alpha !== "1"
+        ? `rgb(var(${variable}-rgb) / calc(var(${variable}-alpha) * <alpha-value>))`
+        : `rgb(var(${variable}-rgb) / <alpha-value>)`;
+    return expression as T;
+  }
+  if (colors && typeof colors === "object") {
+    return Object.fromEntries(
+      Object.entries(colors).map(([key, value]) => [key, withAlphaColors(value)]),
+    ) as T;
+  }
+  return colors;
+}
 
 /**
  * AIVO design tokens → Tailwind theme.
  * Every value resolves to a CSS variable emitted by @aivo/design-tokens
  * (packages/design-tokens/tokens.json → src/generated/tokens.css, imported in
  * src/app/layout.tsx) — the same source apps/mobile compiles its theme from.
- * Tailwind's default palette stays enabled because the designs use exact
- * Tailwind hexes (slate/violet/red/amber/emerald…) for state surfaces.
+ * Runtime colors use generated RGB channels so Tailwind opacity modifiers keep
+ * working when the workspace theme changes.
  */
 const config: Config = {
   content: ["./src/**/*.{ts,tsx,mdx}"],
   theme: {
     extend: {
-      colors: {
+      colors: withAlphaColors({
+        slate: {
+          50: "var(--slate-50)",
+          100: "var(--slate-100)",
+          200: "var(--slate-200)",
+          300: "var(--slate-300)",
+          400: "var(--slate-400)",
+          500: "var(--slate-500)",
+          600: "var(--slate-600)",
+          700: "var(--slate-700)",
+          800: "var(--slate-800)",
+          900: "var(--slate-900)",
+          950: "var(--slate-900)",
+        },
+        gray: {
+          50: "var(--slate-50)",
+          100: "var(--slate-100)",
+          200: "var(--slate-200)",
+          300: "var(--slate-300)",
+          400: "var(--slate-400)",
+          500: "var(--slate-500)",
+          600: "var(--slate-600)",
+          700: "var(--slate-700)",
+          800: "var(--slate-800)",
+          900: "var(--slate-900)",
+          950: "var(--slate-900)",
+        },
+        violet: {
+          50: "var(--brand-50)",
+          100: "var(--brand-100)",
+          200: "var(--brand-200)",
+          300: "var(--brand-300)",
+          400: "var(--brand-400)",
+          500: "var(--brand-500)",
+          600: "var(--brand-600)",
+          700: "var(--brand-700)",
+          800: "var(--brand-800)",
+          900: "var(--brand-900)",
+          950: "var(--brand-900)",
+        },
+        purple: {
+          50: "var(--brand-50)",
+          100: "var(--brand-100)",
+          200: "var(--brand-200)",
+          300: "var(--brand-300)",
+          400: "var(--brand-400)",
+          500: "var(--brand-500)",
+          600: "var(--brand-600)",
+          700: "var(--brand-700)",
+          800: "var(--brand-800)",
+          900: "var(--brand-900)",
+          950: "var(--brand-900)",
+        },
+        indigo: {
+          50: "var(--brand-50)",
+          100: "var(--brand-100)",
+          200: "var(--brand-200)",
+          300: "var(--brand-300)",
+          400: "var(--brand-400)",
+          500: "var(--brand-500)",
+          600: "var(--brand-600)",
+          700: "var(--brand-700)",
+          800: "var(--brand-800)",
+          900: "var(--brand-900)",
+          950: "var(--brand-900)",
+        },
         // brand
+        brand: {
+          wash: "var(--brand-wash)",
+        },
         primary: {
           DEFAULT: "var(--aivo-primary)",
           light: "var(--aivo-primary-light)",
           dark: "var(--aivo-primary-dark)",
+        },
+        action: {
+          DEFAULT: "var(--action-bg)",
+          hover: "var(--action-hover)",
+          fg: "var(--action-fg)",
         },
         secondary: "var(--aivo-secondary)",
         accent: "var(--aivo-accent)",
@@ -50,7 +148,7 @@ const config: Config = {
         },
         // semantic foreground
         ink: {
-          DEFAULT: "var(--fg-1)",
+          DEFAULT: "var(--ink)",
           2: "var(--fg-2)",
           inverse: "var(--fg-inverse)",
         },
@@ -163,8 +261,8 @@ const config: Config = {
           "fg-faint": "var(--glass-fg-faint)",
           scrim: "var(--glass-scrim)",
         },
-      },
-      borderColor: {
+      }),
+      borderColor: withAlphaColors({
         DEFAULT: "var(--border-default)",
         subtle: "var(--border-subtle)",
         default: "var(--border-default)",
@@ -172,7 +270,7 @@ const config: Config = {
         "glass-weak": "var(--glass-border-weak)",
         "glass-faint": "var(--glass-border-faint)",
         "glass-cta": "var(--glass-border-cta)",
-      },
+      }),
       fontFamily: {
         // Semantic names from the type decision record (03). `heading`/`body`/
         // `rounded` are the historical aliases and stay wired to the same vars.
@@ -211,9 +309,12 @@ const config: Config = {
         xl: "var(--radius-xl)",
         "2xl": "var(--radius-2xl)",
         "3xl": "var(--radius-3xl)",
-        card: "var(--radius-3xl)",
+        card: "var(--radius-card)",
         input: "var(--radius-xl)",
         pill: "var(--radius-full)",
+        action: "var(--radius-action)",
+        chip: "var(--radius-chip)",
+        row: "var(--workspace-radius-row)",
         full: "var(--radius-full)",
         panel: "var(--workspace-radius-panel)",
         "ws-card": "var(--workspace-radius-card)",

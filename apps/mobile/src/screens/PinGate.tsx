@@ -42,7 +42,7 @@ export function PinGate({ name, learnerId, bg, img, onUnlock, error, onExit }: {
 const s = StyleSheet.create({
   wrap: { flex: 1, padding: 18 },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  exit: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.borderSoft, borderRadius: 9999, paddingHorizontal: 14, paddingVertical: 8 },
+  exit: { backgroundColor: C.card, borderWidth: 1, borderColor: C.borderSoft, borderRadius: 9999, paddingHorizontal: 14, paddingVertical: 8 },
   exitText: { color: C.primary, fontWeight: "800", fontSize: 13.5 },
   kidsafe: { flexDirection: "row", alignItems: "center" },
   kidsafeText: { fontWeight: "800", fontSize: 13, color: C.slateMuted },
@@ -51,7 +51,7 @@ const s = StyleSheet.create({
   hi: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
   avatar: { width: 30, height: 30, borderRadius: 15, alignItems: "center", justifyContent: "center" },
   avatarImg: { width: 32, height: 32, borderRadius: 16, backgroundColor: C.primaryWash3, resizeMode: "cover" },
-  avatarText: { color: "#fff", fontWeight: "800", fontSize: 13 },
+  avatarText: { color: C.white, fontWeight: "800", fontSize: 13 },
   hiText: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink2 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, color: C.ink, marginTop: 6 },
   sub: { fontSize: 14, color: C.muted, textAlign: "center", marginTop: 4, fontFamily: FONT.body },

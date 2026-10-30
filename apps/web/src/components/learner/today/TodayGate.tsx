@@ -158,7 +158,7 @@ export function TodayGate({
   }
 
   return (
-    <main id="main" className="min-h-[60vh] px-4 py-6 sm:px-6" style={{ background: "var(--learner-warm-page, #FAF7F4)" }}>
+    <main id="main" className="min-h-[60vh] px-4 py-6 sm:px-6" style={{ background: "var(--learner-warm-page)" }}>
       <TodayScreen
         envelope={{ ...envelope, data: plan }}
         fallbackName={name}

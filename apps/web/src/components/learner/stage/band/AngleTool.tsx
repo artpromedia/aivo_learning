@@ -270,7 +270,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
               disabled={locked}
               onClick={runCheck}
               className={cn("h-16 rounded-pill px-7 font-heading text-[18px] font-semibold text-white", FOCUS_RING)}
-              style={{ ...ringStyle(tutor.color), background: "linear-gradient(135deg,#7C3AED,#9333EA)", opacity: locked ? 0.7 : 1 }}
+              style={{ ...ringStyle(tutor.color), background: "linear-gradient(135deg,var(--brand-600),#9333EA)", opacity: locked ? 0.7 : 1 }}
             >
               {t("check")}
             </button>
@@ -311,7 +311,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
                   disabled={awaitingNext}
                   onClick={giveNudge}
                   className={cn("h-11 rounded-pill px-4 text-[13px] font-extrabold", FOCUS_RING)}
-                  style={{ ...ringStyle(tutor.color), background: "#fff", color: "#5B21B6" }}
+                  style={{ ...ringStyle(tutor.color), background: "#fff", color: "var(--brand-800)" }}
                 >
                   {t("nudge")}
                 </button>

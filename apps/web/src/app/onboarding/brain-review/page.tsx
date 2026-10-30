@@ -218,7 +218,7 @@ export default function BrainReviewPage() {
               <div className="absolute -right-3.5 top-1.5 z-[2] rounded-[14px_14px_14px_2px] bg-white px-3.5 py-2 text-sm font-bold text-ink shadow-[0_8px_22px_rgba(60,40,110,0.12)]">
                 {t("ready")}
               </div>
-              <div className="animate-floaty text-[140px] leading-none [filter:drop-shadow(0_18px_24px_rgba(124,58,237,0.25))]">🧠</div>
+              <div className="animate-floaty text-[140px] leading-none [filter:drop-shadow(0_18px_24px_rgb(var(--brand-600-rgb)/0.25))]">🧠</div>
             </div>
             <h1 className="mt-3.5 font-heading text-[32px] font-bold text-ink">{t("title", { name })}</h1>
             <p className="mx-auto mb-6 mt-3.5 max-w-sm text-base leading-relaxed text-muted">

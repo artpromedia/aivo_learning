@@ -412,7 +412,7 @@ async function seedTrust(db: Db): Promise<void> {
   await db.insert(s.a11yLevels).values([
     { tenantId: T, tier: "L1", name: "Emerging", description: "AAC, switch & symbol access", color: "#DC2626", learnersActive: 24 },
     { tenantId: T, tier: "L2", name: "Developing", description: "Guided, high-support, audio-first", color: "#D97706", learnersActive: 61 },
-    { tenantId: T, tier: "L3", name: "Expanding", description: "Visual + text, scaffolded", color: "#7C3AED", learnersActive: 188 },
+    { tenantId: T, tier: "L3", name: "Expanding", description: "Visual + text, scaffolded", color: "var(--brand-600)", learnersActive: 188 },
     { tenantId: T, tier: "L4", name: "Bridging", description: "Text-forward, light support", color: "#0EA5E9", learnersActive: 142 },
     { tenantId: T, tier: "L5", name: "Independent", description: "Full autonomy, stretch goals", color: "#10B981", learnersActive: 96 },
   ]);

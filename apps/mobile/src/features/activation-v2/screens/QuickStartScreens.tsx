@@ -282,7 +282,7 @@ export function SnapshotScreen(p: {
     <ActivationScaffold testID="act-snapshot-screen" onBack={p.onBack}>
       {p.offline ? (
         <View accessibilityLiveRegion="polite" testID="act-snapshot-offline" style={{ backgroundColor: C.slateInkDeep, borderRadius: RADIUS.lg, padding: 12, marginTop: 12 }}>
-          <Text style={{ color: "#fff", fontSize: 11.5, fontWeight: "800" }}>{t("offlineBanner")}</Text>
+          <Text style={{ color: C.white, fontSize: 11.5, fontWeight: "800" }}>{t("offlineBanner")}</Text>
           <Text style={{ color: C.onDarkTextSoft, fontSize: 11, fontWeight: "600", marginTop: 3 }}>
             {t("offlineBody")} {p.queuedCount > 0 ? t("offlineQueued", { count: p.queuedCount }) : ""}
           </Text>

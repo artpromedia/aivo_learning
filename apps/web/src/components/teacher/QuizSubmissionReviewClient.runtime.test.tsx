@@ -56,6 +56,38 @@ describe("QuizSubmissionReviewClient runtime recovery", () => {
     });
   });
 
+  it.each(["SVC_500", "SERVICE_UNREACHABLE"] as const)(
+    "offers a retry for an initial %s read failure",
+    async (code) => {
+      mockGet
+        .mockResolvedValueOnce(error(code))
+        .mockResolvedValueOnce({ status: "success", data: detail });
+      render(<QuizSubmissionReviewClient quizId="quiz-1" submissionId="submission-1" />);
+
+      fireEvent.click(await screen.findByRole("button", { name: "common.actions.tryAgain" }));
+      await screen.findByDisplayValue("1");
+      expect(mockGet).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it("shows teacher-specific access recovery and clears the submission on an initial 403", async () => {
+    mockGet.mockResolvedValue(error("SVC_403"));
+    render(<QuizSubmissionReviewClient quizId="quiz-1" submissionId="submission-1" />);
+
+    expect(await screen.findByText("d1Routes.submission.accessDenied")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "d1Routes.submission.backToQueue" })).toBeTruthy();
+    expect(screen.queryByDisplayValue("1")).toBeNull();
+    expect(screen.queryByText("Quiz")).toBeNull();
+  });
+
+  it("keeps an initial 404 as not-found rather than a retryable transport error", async () => {
+    mockGet.mockResolvedValue(error("SVC_404"));
+    render(<QuizSubmissionReviewClient quizId="quiz-1" submissionId="submission-1" />);
+
+    expect(await screen.findByText("common.states.notFoundTitle")).toBeTruthy();
+    expect(screen.queryByDisplayValue("1")).toBeNull();
+  });
+
   it.each([
     ["SVC_400", undefined, "common.validation.saveFailed"],
     ["SVC_409", { body: { error: "idempotency_key_conflict" } }, "d1Routes.submission.idempotencyConflict"],
@@ -73,7 +105,7 @@ describe("QuizSubmissionReviewClient runtime recovery", () => {
   });
 
   it("clears the record UI for access denial and not found", async () => {
-    for (const [code, title] of [["SVC_403", "common.states.deniedTitle"], ["SVC_404", "common.states.notFoundTitle"]] as const) {
+    for (const [code, title] of [["SVC_403", "d1Routes.submission.accessDenied"], ["SVC_404", "common.states.notFoundTitle"]] as const) {
       mockGet.mockResolvedValue({ status: "success", data: detail });
       mockReview.mockResolvedValue(error(code));
       const view = render(<QuizSubmissionReviewClient quizId="quiz-1" submissionId="submission-1" />);
@@ -122,6 +154,29 @@ describe("QuizSubmissionReviewClient runtime recovery", () => {
     fireEvent.click(screen.getByRole("button", { name: "common.actions.tryAgain" }));
     await waitFor(() => expect(mockGet).toHaveBeenCalledTimes(3));
     expect(mockReview).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("button", { name: "common.actions.save" })).toBeNull();
+  });
+
+  it("does not show generic failure copy for successful graded reads", async () => {
+    const gradedDetail = {
+      ...detail,
+      submission: { ...detail.submission, status: "graded", gradedAt: "2026-10-01T00:01:00Z" },
+      canReview: false,
+      reviewBlockedReason: "submission_not_pending",
+      version: "version-2",
+    };
+    mockGet
+      .mockResolvedValueOnce({ status: "success", data: detail })
+      .mockResolvedValueOnce({ status: "success", data: gradedDetail })
+      .mockResolvedValueOnce({ status: "success", data: gradedDetail })
+      .mockResolvedValueOnce({ status: "success", data: gradedDetail });
+    render(<QuizSubmissionReviewClient quizId="quiz-1" submissionId="submission-1" />);
+    await screen.findByDisplayValue("1");
+    fireEvent.click(screen.getByRole("button", { name: "common.actions.save" }));
+
+    await screen.findByText("d1Routes.submission.alreadyGraded");
+    expect(screen.queryByText("common.states.errorBody")).toBeNull();
+    expect(screen.queryByText("d1Routes.submission.savedRefreshFailed")).toBeNull();
     expect(screen.queryByRole("button", { name: "common.actions.save" })).toBeNull();
   });
 });

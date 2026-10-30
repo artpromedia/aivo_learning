@@ -32,7 +32,9 @@
       "questionSource": "Les questions affichées sont celles enregistrées pour cette remise.",
       "savedRefreshFailed": "Enregistré, mais l’actualisation a échoué. Réessayez pour vérifier l’état actuel de la correction enregistrée.",
       "refreshRequired": "La version de l’enregistrement a changé. Vérifiez la version actualisée, puis réessayez explicitement.",
-      "response": "Réponse de l’élève"
+      "response": "Réponse de l’élève",
+      "accessDenied": "Vous n’avez pas accès à cette soumission",
+      "backToQueue": "Retour à la file de révision"
     },
     "iepInput": {
       "expired": "Cette demande a expiré.",
@@ -41,7 +43,9 @@
       "savedNotComplete": "Votre contribution a été enregistrée, mais nous n’avons pas encore pu terminer cette demande. Elle reste dans vos tâches.",
       "title": "Contribuer au PEI",
       "checkStatus": "Vérifier l’état",
-      "withdrawn": "Cette demande a été retirée."
+      "withdrawn": "Cette demande a été retirée.",
+      "accessDenied": "Vous n’avez pas accès à cette demande",
+      "backToTherapist": "Retour à la page du thérapeute"
     },
     "teacherAccess": {
       "body": "L’accès enseignant est indisponible pour l’élève {learner}, autorisation {grant}.",
@@ -74,7 +78,8 @@
       "saveAndExit": "Enregistrer et quitter",
       "backToDashboard": "Retour au tableau de bord",
       "prev": "Précédent",
-      "close": "Fermer"
+      "close": "Fermer",
+      "retrying": "Nouvelle tentative…"
     },
     "states": {
       "loading": "Chargement…",
@@ -3298,7 +3303,8 @@
         "hybrid_school_subject": "De ton programme scolaire",
         "hybrid_home_subject": "De ton plan d'apprentissage à la maison",
         "independent": "Choisi parmi tes objectifs d'apprentissage"
-      }
+      },
+      "classPlan": "Ta classe travaille sur {unit} — cette leçon t’y aide ! 🎯"
     },
     "waiting": {
       "title": "Un adulte prépare ton aventure d'apprentissage !",
@@ -7692,7 +7698,8 @@
         "snapshot": {
           "title": "Consulter l’aperçu de votre classe",
           "why": "Rien d’urgent pour le moment — voyez comment va votre classe et qui pourrait avoir besoin de vous.",
-          "cta": "Voir les élèves"
+          "cta": "Voir les élèves",
+          "incompleteTitle": "Certains éléments n’ont pas pu être chargés"
         }
       },
       "inbox": {
@@ -8490,6 +8497,7 @@
         "contact": "Contact",
         "logIn": "Se connecter",
         "helpCenter": "Centre d'aide",
+        "shop": "Boutique",
         "privacy": "Confidentialité",
         "terms": "Conditions",
         "coppa": "Avis COPPA",
@@ -12516,6 +12524,14 @@
         },
         "implementationCta": "Ce qu'implique un déploiement scolaire",
         "homeschoolCta": "Aivo pour les familles en école à la maison"
+      },
+      "shop": {
+        "eyebrow": "Boutique AIVO",
+        "title": "Découvrez AIVO Pad",
+        "body": "Découvrez une tablette éducative et des accessoires conçus pour l’apprentissage guidé et adaptatif d’AIVO. La boutique prépare son lancement ; les commandes ne sont pas encore ouvertes.",
+        "visitShop": "Visiter la boutique AIVO",
+        "learnPad": "En savoir plus sur AIVO Pad",
+        "imageAlt": "AIVO Pad en trois coloris"
       }
     },
     "gtm": {
@@ -22222,7 +22238,7 @@
       },
       "primarySession": {
         "cta": "Voir les séances",
-        "title": "{name} a une séance à venir"
+        "title": "Prochaine séance avec {name}"
       },
       "primaryUpdate": {
         "title": "Du nouveau du côté de {name} aujourd’hui",

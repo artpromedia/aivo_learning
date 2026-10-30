@@ -206,7 +206,7 @@ function DevicesTab() {
   // KPI tiles — labels are i18n; values are the persisted counts. No note is
   // rendered for values the backend cannot honestly compute (empty fleet).
   const kpis = [
-    { label: tf("kpi.enrolled"), value: String(c.enrolled), note: c.checkedInPct !== null ? tf("kpi.checkedIn", { pct: c.checkedInPct }) : null, color: "#7C3AED" },
+    { label: tf("kpi.enrolled"), value: String(c.enrolled), note: c.checkedInPct !== null ? tf("kpi.checkedIn", { pct: c.checkedInPct }) : null, color: "var(--brand-600)" },
     { label: tf("kpi.verified"), value: String(c.verifiedProtection), note: tf("kpi.verifiedNote"), color: "#10B981" },
     { label: tf("kpi.sessions"), value: String(c.activeFocusSessions), note: tf("kpi.sessionsNote"), color: "#0EA5E9" },
     { label: tf("kpi.attention"), value: String(c.needsAttention), note: tf("kpi.attentionNote"), color: "#D97706" },

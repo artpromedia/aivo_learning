@@ -26,7 +26,7 @@ export interface InkPanelProps {
   onSubmit: (response: { sceneResponse: Record<string, unknown> }, opts: { hintsUsed: number }) => void;
 }
 
-const INK_COLORS = ["#7C3AED", "#F59E0B"] as const;
+const INK_COLORS = ["var(--brand-600)", "#F59E0B"] as const;
 
 export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPanelProps) {
   const t = useTranslations("learner.lesson.stage");

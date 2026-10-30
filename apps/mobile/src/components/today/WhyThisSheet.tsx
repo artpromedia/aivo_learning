@@ -128,7 +128,7 @@ const s = StyleSheet.create({
   wrap: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,.4)" },
   sheet: {
     maxHeight: "86%",
-    backgroundColor: "#fff",
+    backgroundColor: C.card,
     borderTopLeftRadius: 28,
     borderTopRightRadius: 28,
     overflow: "hidden",
@@ -196,5 +196,5 @@ const s = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  ctaText: { color: "#fff", fontWeight: "800", fontSize: 13.5, fontFamily: FONT.headingMd },
+  ctaText: { color: C.white, fontWeight: "800", fontSize: 13.5, fontFamily: FONT.headingMd },
 });

@@ -165,7 +165,7 @@ function BarsVisual({ visual, tutor, largeText }: { visual: BarsVisual; tutor: T
                     style={
                       i < bar.fill
                         ? { background: color, borderColor: color }
-                        : { background: "#FFFFFF", borderColor: `${color}55` }
+                        : { background: "var(--card)", borderColor: `${color}55` }
                     }
                   />
                 ))}
@@ -306,7 +306,7 @@ function TogglePill({ on, onClick, label, glyph }: { on: boolean; onClick: () =>
       style={
         on
           ? { borderColor: "#10B981", background: "#ECFDF5", color: "#047857" }
-          : { borderColor: "var(--learner-warm-line, #E4DCD2)", background: "#FFFFFF", color: "#5E5750" }
+          : { borderColor: "var(--learner-warm-control-border)", background: "var(--card)", color: "#5E5750" }
       }
     >
       {glyph && <span aria-hidden>{glyph}</span>}

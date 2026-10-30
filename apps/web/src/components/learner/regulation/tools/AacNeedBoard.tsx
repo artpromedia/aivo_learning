@@ -102,7 +102,7 @@ export function AacNeedBoard({ learnerId, onDone }: AacNeedBoardProps) {
           const className = urgent
             ? `${cellBase} border-red-200 bg-red-50 text-red-800 hover:bg-red-100 focus-visible:ring-red-500`
             : selected
-              ? `${cellBase} border-[#DDD6FE] bg-[#F3EEFE] text-[#4C1D95] focus-visible:ring-primary`
+              ? `${cellBase} border-violet-200 bg-brand-wash text-violet-900 focus-visible:ring-primary`
               : `${cellBase} border-subtle bg-white text-ink hover:bg-surface focus-visible:ring-primary`;
           return (
             <button

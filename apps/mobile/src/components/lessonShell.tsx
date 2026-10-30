@@ -1696,7 +1696,7 @@ const s = StyleSheet.create({
   goalText: { marginTop: 2, fontFamily: FONT.heading, fontWeight: "700", fontSize: 17, color: C.ink },
   goalWarmUp: { marginTop: 6, alignSelf: "flex-start", paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.8)", fontSize: 12.5, fontWeight: "700", color: C.ink },
   goalSupports: { marginTop: 6, fontSize: 11.5, fontWeight: "700", color: C.muted },
-  card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 16, marginBottom: 14, ...shadow(2) },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 16, marginBottom: 14, ...shadow(2) },
   cardTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 20, color: C.ink, marginBottom: 8, lineHeight: 26 },
   cardPrompt: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, lineHeight: 24, marginBottom: 10 },
   brainLine: { fontSize: 13.5, color: C.primary, fontWeight: "700", marginBottom: 8 },
@@ -1711,23 +1711,23 @@ const s = StyleSheet.create({
   subjectChip: { backgroundColor: C.blueWash, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
   subjectChipText: { fontSize: 14, fontWeight: "800", color: C.blue },
   choiceWrap: { gap: 9, marginBottom: 12 },
-  choice: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, backgroundColor: "#fff" },
+  choice: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, backgroundColor: C.card },
   choicePicked: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
   choiceCorrect: { borderColor: C.green, backgroundColor: C.successWash },
   // Solve-together: everything the server did not reveal recedes.
   choiceDim: { opacity: 0.55 },
   moveBtn: { alignSelf: "center", width: 130, height: 130, borderRadius: 65, backgroundColor: C.successAccentBright, alignItems: "center", justifyContent: "center", marginVertical: 8 },
-  moveBtnText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 17, textAlign: "center", paddingHorizontal: 8 },
+  moveBtnText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 17, textAlign: "center", paddingHorizontal: 8 },
   moveStars: { flexDirection: "row", justifyContent: "center", gap: 8, marginVertical: 10 },
   moveStar: { width: 44, height: 44, borderRadius: 12, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
   moveStarDone: { backgroundColor: C.successWashSoft, borderColor: C.successBorderSoft },
-  sceneEntry: { borderWidth: 2, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 10, paddingHorizontal: 14, fontSize: 22, fontWeight: "700", textAlign: "center", color: C.ink, backgroundColor: "#fff", marginBottom: 10 },
+  sceneEntry: { borderWidth: 2, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 10, paddingHorizontal: 14, fontSize: 22, fontWeight: "700", textAlign: "center", color: C.ink, backgroundColor: C.card, marginBottom: 10 },
   choiceWrong: { borderColor: C.amber, backgroundColor: C.warnWash },
   choiceText: { fontSize: 15, fontWeight: "700", color: C.ink },
   input: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12, minHeight: 64, fontSize: 15, color: C.ink, fontFamily: FONT.body, marginBottom: 10, textAlignVertical: "top" },
   primaryBtn: { marginTop: 12, borderRadius: RADIUS.md, overflow: "hidden" },
   primaryBtnFill: { minHeight: 48, paddingVertical: 13, paddingHorizontal: 14, alignItems: "center", justifyContent: "center" },
-  primaryBtnText: { color: "#fff", fontWeight: "800", fontSize: 15 },
+  primaryBtnText: { color: C.white, fontWeight: "800", fontSize: 15 },
   ghostBtn: { marginTop: 8, borderRadius: RADIUS.md, paddingVertical: 11, alignItems: "center" },
   ghostBtnText: { color: C.muted, fontWeight: "800", fontSize: 13.5 },
   btnDisabled: { opacity: 0.5 },
@@ -1742,7 +1742,7 @@ const s = StyleSheet.create({
   bannerTitle: { fontSize: 14.5, fontWeight: "800", marginBottom: 2 },
   bannerBody: { fontSize: 13, fontWeight: "600", lineHeight: 19, fontFamily: FONT.body },
   tryHintBtn: { minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: C.warnInk, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
-  tryHintBtnText: { color: "#fff", fontSize: 13.5, fontWeight: "800" },
+  tryHintBtnText: { color: C.white, fontSize: 13.5, fontWeight: "800" },
   solveTogetherKicker: { fontSize: 11.5, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase", color: C.cyanDeep, marginBottom: 4 },
   bannerHint: { marginTop: 6, fontSize: 13.5, color: C.ink2, fontFamily: FONT.body, lineHeight: 19 },
   scene: { alignItems: "center", marginBottom: 10 },
@@ -1761,7 +1761,7 @@ const s = StyleSheet.create({
   numberLineMarker: { width: 14, height: 24, borderRadius: 6 },
   numberLinePointLabel: { fontSize: 12, fontWeight: "800", marginTop: 2 },
   // Reading-control pills + passage body (design W2 §5.2).
-  visualToggle: { minHeight: 48, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
+  visualToggle: { minHeight: 48, borderRadius: RADIUS.pill, borderWidth: 1.5, borderColor: C.warmControlBorder, backgroundColor: C.card, alignItems: "center", justifyContent: "center", paddingHorizontal: 14 },
   visualToggleOn: { borderColor: C.green, backgroundColor: C.successWash },
   visualToggleText: { fontSize: 13, fontWeight: "800", color: C.warmInkSoft },
   visualToggleTextOn: { color: C.sessionSavedFg },
@@ -1785,7 +1785,7 @@ const s = StyleSheet.create({
   confText: { fontSize: 12.5, fontWeight: "800", color: C.ink },
 
   // Speak card (hear-it / attestation / typed fallback).
-  hearItBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: RADIUS.pill, minHeight: 48, alignItems: "center", justifyContent: "center", marginBottom: 6 },
+  hearItBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, minHeight: 48, alignItems: "center", justifyContent: "center", marginBottom: 6 },
   hearItBtnText: { fontWeight: "800", fontSize: 14.5, color: C.primary },
   ccLine: { fontSize: 12, fontWeight: "800", color: C.muted, textAlign: "center", marginBottom: 8 },
   // W2 §5.6 mouth cue card (speech steps).
@@ -1797,11 +1797,11 @@ const s = StyleSheet.create({
   ghostSendBtnText: { color: C.ink2, fontWeight: "800", fontSize: 13.5 },
 
   // AAC quick-words strip (tablet rail card, 2×2 grid, ≥64px cells).
-  aacCard: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14, marginTop: 12, ...shadow(2) },
+  aacCard: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14, marginTop: 12, ...shadow(2) },
   aacTitle: { fontSize: 11, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase", color: C.primary, marginBottom: 8 },
   aacGrid: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
   aacCell: { flexBasis: "47%", flexGrow: 1 },
-  aacBtn: { alignItems: "center", justifyContent: "center", gap: 4, borderWidth: 2, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 10, paddingHorizontal: 6, minHeight: 64, backgroundColor: "#fff" },
+  aacBtn: { alignItems: "center", justifyContent: "center", gap: 4, borderWidth: 2, borderColor: C.border, borderRadius: RADIUS.md, paddingVertical: 10, paddingHorizontal: 6, minHeight: 64, backgroundColor: C.card },
   aacBtnText: { fontSize: 12, fontWeight: "800", color: C.ink },
   aacNote: { marginTop: 8, fontSize: 10.5, color: C.muted, fontWeight: "700" },
 
@@ -1810,18 +1810,18 @@ const s = StyleSheet.create({
   // Phone bottom support bar + "⋯" bottom sheet. Pill targets sit on the
   // 48px floor (spec §2 target sizes).
   sheetWrap: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15,23,42,.35)" },
-  sheet: { backgroundColor: "#fff", borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 26, gap: 6, ...shadow(14) },
+  sheet: { backgroundColor: C.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 14, paddingBottom: 26, gap: 6, ...shadow(14) },
   sheetHandle: { width: 40, height: 4, borderRadius: RADIUS.pill, backgroundColor: C.border, alignSelf: "center", marginBottom: 14 },
   // Described Today's-plan roadmap inside the "⋯" sheet (LessonLiveRail's
   // Today's-plan block, phone-sized).
 
   // Agent status line (spec §2 typed action states): small, calm, near the
   // stage counter. Text only, never a spinner.
-  agentStatusText: { borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8, textAlign: "center", fontSize: 12.5, fontWeight: "800", color: C.muted, marginBottom: 10, ...shadow(2) },
+  agentStatusText: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 8, textAlign: "center", fontSize: 12.5, fontWeight: "800", color: C.muted, marginBottom: 10, ...shadow(2) },
 
   // Agent say bubble: tutor-prefixed COMPLETE utterance; long text scrolls
   // inside (~3 lines of 19px line-height visible).
-  sayBubble: { borderWidth: 1.5, backgroundColor: "#fff", borderRadius: RADIUS.lg, borderTopLeftRadius: 4, padding: 12, marginBottom: 12, ...shadow(2) },
+  sayBubble: { borderWidth: 1.5, backgroundColor: C.card, borderRadius: RADIUS.lg, borderTopLeftRadius: 4, padding: 12, marginBottom: 12, ...shadow(2) },
   sayPrefix: { fontSize: 13, fontWeight: "800", marginBottom: 4 },
   sayScroll: { maxHeight: 62 },
   sayText: { fontSize: 13.5, fontWeight: "700", color: C.ink, fontFamily: FONT.body, lineHeight: 19 },
@@ -1832,7 +1832,7 @@ const s = StyleSheet.create({
   offerTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 20, color: C.ink, textAlign: "center", marginBottom: 6, lineHeight: 26 },
   offerBody: { fontSize: 14, color: C.ink2, fontFamily: FONT.body, fontWeight: "600", lineHeight: 20, textAlign: "center", marginBottom: 8 },
   offerAcceptBtn: { minHeight: 56, borderRadius: RADIUS.md, backgroundColor: C.primary, alignItems: "center", justifyContent: "center", marginTop: 8 },
-  offerAcceptText: { color: "#fff", fontWeight: "800", fontSize: 15.5 },
-  offerKeepBtn: { minHeight: 56, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: C.border, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginTop: 8 },
+  offerAcceptText: { color: C.white, fontWeight: "800", fontSize: 15.5 },
+  offerKeepBtn: { minHeight: 56, borderRadius: RADIUS.md, borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, alignItems: "center", justifyContent: "center", marginTop: 8 },
   offerKeepText: { color: C.ink2, fontWeight: "800", fontSize: 15.5 },
 });

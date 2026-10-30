@@ -27,7 +27,7 @@ export function AuthBrandPanel() {
   ];
   return (
     <div className="relative hidden flex-[1.05] overflow-hidden bg-[radial-gradient(120%_90%_at_18%_8%,#4C1D95_0%,#2E1065_38%,#0B1020_78%)] lg:flex">
-      <div aria-hidden className="absolute -start-32 -top-20 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,#7C3AED,transparent_65%)] opacity-60 blur-[40px]" />
+      <div aria-hidden className="absolute -start-32 -top-20 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,var(--brand-600),transparent_65%)] opacity-60 blur-[40px]" />
       <div aria-hidden className="absolute -bottom-32 -end-32 h-[440px] w-[440px] rounded-full bg-[radial-gradient(circle,#06B6D4,transparent_65%)] opacity-40 blur-[48px]" />
 
       <div className="relative z-[2] flex w-full flex-col px-14 py-12">

@@ -59,11 +59,11 @@ export default async function CareersPage() {
         <div className="mx-auto max-w-[900px] px-6 pb-12 pt-10 text-center">
           <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#8A82A0]">
             <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
-            <span className="text-[#5B5470]">{t("breadcrumb")}</span>
+            <span className="text-muted">{t("breadcrumb")}</span>
           </nav>
           <span className="inline-flex items-center gap-2 rounded-pill bg-teal-50 px-3.5 py-1.5 text-[12.5px] font-extrabold uppercase tracking-wide text-teal-700">🚀 {hero.eyebrow}</span>
-          <h1 className="mx-auto mt-4 max-w-[680px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-[#1C1733] sm:text-[52px]">{hero.title}</h1>
-          <p className="mx-auto mt-5 max-w-[640px] text-[17.5px] leading-relaxed text-[#5B5470]">{hero.sub}</p>
+          <h1 className="mx-auto mt-4 max-w-[680px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-ink sm:text-[52px]">{hero.title}</h1>
+          <p className="mx-auto mt-5 max-w-[640px] text-[17.5px] leading-relaxed text-muted">{hero.sub}</p>
         </div>
       </section>
 
@@ -105,7 +105,7 @@ export default async function CareersPage() {
                           <span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" aria-hidden /> {role.location}</span>
                         </div>
                       </div>
-                      <a href={`mailto:careers@aivolearning.com?subject=Application: ${encodeURIComponent(role.title)}`} className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-[#F3EEFE] px-5 py-2.5 font-heading text-sm font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{applyLabel} <ArrowRight className="size-4" aria-hidden /></a>
+                      <a href={`mailto:careers@aivolearning.com?subject=Application: ${encodeURIComponent(role.title)}`} className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-brand-wash px-5 py-2.5 font-heading text-sm font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{applyLabel} <ArrowRight className="size-4" aria-hidden /></a>
                     </div>
                   ))}
                 </div>

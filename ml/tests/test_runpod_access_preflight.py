@@ -107,4 +107,8 @@ def test_manual_workflow_exposes_only_the_runpod_key():
     assert step["env"] == {"AIVO_RUNPOD_API_KEY": "${{ secrets.AIVO_RUNPOD_API_KEY }}"}
     assert "access_preflight.py" in step["run"] and "--volume-id zwm555gmyp" in step["run"]
     assert job["steps"][-1]["if"] == "always()"
-    assert job["steps"][-1]["with"]["path"] == "${{ runner.temp }}/runpod-access-preflight.json"
+    serverless = next(step for step in job["steps"] if "serverless_access_preflight.py" in step.get("run", ""))
+    assert serverless["env"] == {"AIVO_RUNPOD_API_KEY": "${{ secrets.AIVO_RUNPOD_API_KEY }}"}
+    assert serverless["if"] == "${{ !cancelled() }}"
+    assert "--data-center US-KS-2" in serverless["run"]
+    assert job["steps"][-1]["with"]["path"] == "${{ runner.temp }}/runpod-access-preflight*.json"

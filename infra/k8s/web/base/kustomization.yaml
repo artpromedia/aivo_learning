@@ -14,3 +14,4 @@ resources:
   - feature-flags-configmap.yaml
   - web-learner.yaml
   - web-help-center.yaml
+  - web-shop.yaml

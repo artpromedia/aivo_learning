@@ -363,7 +363,7 @@ const s = StyleSheet.create({
   bubble: { borderRadius: 16, padding: 10, maxWidth: "88%", gap: 4 },
   bubbleMine: { alignSelf: "flex-end", backgroundColor: C.primary },
   bubbleTheirs: { alignSelf: "flex-start", backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
-  bubbleMineText: { color: "#fff", fontFamily: FONT.adult, fontSize: 13.5 },
+  bubbleMineText: { color: C.white, fontFamily: FONT.adult, fontSize: 13.5 },
   bubbleTheirsText: { color: C.ink, fontFamily: FONT.adult, fontSize: 13.5 },
   optionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   optionChip: {
@@ -392,7 +392,7 @@ const s = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 16,
   },
-  applyBtnText: { color: "#fff", fontFamily: FONT.adultBold, fontSize: 13 },
+  applyBtnText: { color: C.white, fontFamily: FONT.adultBold, fontSize: 13 },
   receipt: {
     borderWidth: 1,
     borderColor: C.successBorderMint,
@@ -422,5 +422,5 @@ const s = StyleSheet.create({
     justifyContent: "center",
     paddingHorizontal: 16,
   },
-  sendBtnText: { color: "#fff", fontFamily: FONT.adultBold, fontSize: 13.5 },
+  sendBtnText: { color: C.white, fontFamily: FONT.adultBold, fontSize: 13.5 },
 });

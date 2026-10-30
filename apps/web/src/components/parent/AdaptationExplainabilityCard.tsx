@@ -131,7 +131,7 @@ function AdaptationReceipt({ learnerId, explanation }: { learnerId: string; expl
 
       <div className="mt-2.5 flex flex-wrap gap-1.5">
         {explanation.reasonCodes.map((code: string) => (
-          <span key={code} className="rounded-full bg-[#F5F3FF] px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[#5B21B6] ring-1 ring-[#DDD6FE]">
+          <span key={code} className="rounded-full bg-violet-50 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-violet-800 ring-1 ring-violet-200">
             {code}
           </span>
         ))}

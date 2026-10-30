@@ -12,7 +12,8 @@
    build if you do. Add it to tokens.json and rebuild the package.
 
    Fonts are loaded by next/font in layout.tsx and exposed as --font-fredoka /
-   --font-nunito / --font-quicksand / --font-jetbrains; the tokens map them to
+   --font-nunito / --font-quicksand / --font-jetbrains / --font-manrope /
+   --font-dm-sans; the tokens map them to
    --font-display (Fredoka), --font-body-adult (Nunito) and --font-body-learner
    (Quicksand), with per-script fallbacks for zh/ja/ko/ar/hi.
    ========================================================================= */
@@ -31,17 +32,65 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+  .theme-workspace {
+    font-family: var(--font-body);
+  }
   h1, h2, h3, h4, h5 {
     font-family: var(--font-heading);
-    color: var(--fg-1);
+    color: var(--ink);
   }
-
   /* WCAG 2.2 — visible focus on keyboard nav across all interactive elements */
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
     outline: var(--focus-ring-width) solid var(--focus-ring-color);
     outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-md);
   }
+}
+
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1, h2, h3, h4, h5) {
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+:root[data-workspace-theme="warm"]:not([lang="zh"]):not([lang="ja"]):not([lang="ko"]):not([lang="ar"]):not([lang="hi"]) :is(h1, .font-display) {
+  font-weight: 500;
+  letter-spacing: -0.055em;
+}
+
+:root[data-workspace-theme="warm"] .action-primary {
+  background-color: var(--action-bg);
+  background-image: none;
+  border-radius: var(--radius-action);
+  box-shadow: none;
+}
+
+:root[data-workspace-theme="warm"] .action-primary:hover:not(:disabled) {
+  background-color: var(--action-hover);
+  box-shadow: none;
+}
+
+:root[data-workspace-theme="warm"] :is(.shadow-xl, .shadow-2xl, .shadow-purple, .shadow-purple-lg, .shadow-purple-xl) {
+  box-shadow: none;
+}
+
+:root[data-workspace-theme="warm"] .editorial-eyebrow {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+  color: var(--fg-2);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+:root[data-workspace-theme="warm"] .marketing-home-hero {
+  background: var(--marketing-home-hero-surface-warm);
+}
+
+:root[data-workspace-theme="warm"] .marketing-home-hero > [aria-hidden="true"] {
+  display: none;
 }
 
 /* =========================================================================

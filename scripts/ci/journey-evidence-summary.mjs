@@ -118,10 +118,11 @@ if (env.RELEASE_IMAGE_DIGESTS) {
   } catch {
     releaseImageDigests = { unparsed: env.RELEASE_IMAGE_DIGESTS };
   }
-} else if (env.RELEASE_IMAGE_WEB || env.RELEASE_IMAGE_HELP || env.RELEASE_IMAGE_ADMIN) {
+} else if (env.RELEASE_IMAGE_WEB || env.RELEASE_IMAGE_HELP || env.RELEASE_IMAGE_SHOP || env.RELEASE_IMAGE_ADMIN) {
   releaseImageDigests = {
     web: env.RELEASE_IMAGE_WEB || null,
     help: env.RELEASE_IMAGE_HELP || null,
+    shop: env.RELEASE_IMAGE_SHOP || null,
     admin: env.RELEASE_IMAGE_ADMIN || null,
   };
 }

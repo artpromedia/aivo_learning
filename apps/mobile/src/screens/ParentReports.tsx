@@ -321,7 +321,7 @@ const s = StyleSheet.create({
   },
   actionBtnPrimary: { backgroundColor: C.primary, borderColor: C.primary },
   actionText: { fontWeight: "800", fontSize: 13, color: C.primary },
-  actionTextPrimary: { color: "#fff" },
+  actionTextPrimary: { color: C.white },
   pressed: { opacity: 0.85 },
   note: { fontSize: 12.5, fontWeight: "700", marginTop: 9 },
   noteOk: { color: C.successInkGreen },

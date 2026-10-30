@@ -523,8 +523,17 @@ def test_readiness_reads_the_registry_when_configured(client, monkeypatch):
     results = body["results"]
     assert results["realTrainingProven"]["derivedStatus"] == "HOLD"
     assert "candidate-awaits-qualification" in results["realTrainingProven"]["reasonCodes"]
-    assert results["productionAuthorized"]["derivedStatus"] == "HOLD"
-    assert "inference-image-security-hold" in results["productionAuthorized"]["reasonCodes"]
+    production = results["productionAuthorized"]
+    # the committed truth still holds production (serving evidence must be
+    # re-measured on the pinned image); the route's own derivation no longer
+    # adds an image hold because the recorded inference image is security-clear
+    assert production["committedStatus"] == "HOLD"
+    assert production["derivedStatus"] == "PASS"
+    assert "inference-image-security-hold" not in production["reasonCodes"]
+    review_item = next(
+        i for i in production["evidence"] if i["name"] == "inference-image-security-review"
+    )
+    assert "status PASS" in review_item["note"] and "high findings 0" in review_item["note"]
     embed = next(m for m in body["models"] if m["modelId"] == "aivo-embed")
     assert (
         embed["servable"] is True

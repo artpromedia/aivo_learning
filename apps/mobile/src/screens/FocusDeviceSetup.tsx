@@ -438,7 +438,7 @@ function IosProtectionCard({ onReady, sync }: { onReady: () => void; sync: () =>
 const s = StyleSheet.create({
   page: { flex: 1, padding: 16, gap: 12 },
   h1: { fontFamily: FONT.heading, fontSize: 22, color: C.ink },
-  card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.card, padding: 14, gap: 10, ...shadow(1) },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.card, padding: 14, gap: 10, ...shadow(1) },
   cardTitle: { fontFamily: FONT.heading, fontSize: 16, color: C.ink },
   label: { fontFamily: FONT.adult, fontWeight: "800", fontSize: 14, color: C.ink },
   body: { fontFamily: FONT.adult, fontSize: 14, color: C.ink2, lineHeight: 20 },
@@ -449,6 +449,6 @@ const s = StyleSheet.create({
     borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md,
     paddingHorizontal: 14, paddingVertical: 12, fontFamily: FONT.heading,
     fontSize: 22, letterSpacing: 4, color: C.ink, textAlign: "center",
-    backgroundColor: "#fff", minHeight: 52,
+    backgroundColor: C.card, minHeight: 52,
   },
 });

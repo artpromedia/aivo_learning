@@ -1,0 +1,90 @@
+# Publish the already-acquired tutor/reasoner base snapshots from the volume's
+# Hugging Face cache (model-cache/models/huggingface/<repo>/<rev>/, outside the
+# governed layout) into the governed base-snapshots prefix
+# snapshots/<candidateId>/<rev>/ that every deployment template pins.
+#
+# Only files in the signed 00-snapshot.json manifest are copied, each one
+# sha256-verified against that manifest on the runner BEFORE upload, with the
+# training (read-write) principal. Default is a plan only (apply=false).
+# Follow with model-snapshot-inventory (hash_all=true) for read-only proof.
+#
+# No Pod, no GPU, no endpoint mutation, no serving authorization.
+name: model-snapshot-publish
+run-name: "snapshot publish — apply=${{ inputs.apply }} replace=${{ inputs.replace }}"
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Copy (download, verify sha256, upload). false = plan from listings only."
+        type: boolean
+        required: false
+        default: false
+      replace:
+        description: "Allow replacing a destination object whose size differs from the signed manifest."
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: model-snapshot-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Publish signed snapshots into the governed layout (training principal)
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - name: Refuse anything but main
+        env:
+          SOURCE_REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_REF" == "refs/heads/main" ]] || { echo "Refused: dispatch from main only"; exit 1; }
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: "3.11"
+      - name: Install pinned S3 client
+        run: python -m pip install --disable-pip-version-check boto3==1.43.91 botocore==1.43.91
+      - name: Publish tutor and reasoner snapshots
+        env:
+          AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY: ${{ secrets.AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY }}
+          AIVO_TRAINING_OBJECT_STORE_SECRET_KEY: ${{ secrets.AIVO_TRAINING_OBJECT_STORE_SECRET_KEY }}
+          AIVO_TRAINING_RECEIPT_KEY_V2: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V2 }}
+          AIVO_TRAINING_RECEIPT_KEY_V4: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V4 }}
+          APPLY: ${{ inputs.apply }}
+          REPLACE: ${{ inputs.replace }}
+        run: |
+          set -uo pipefail
+          umask 077
+          extra=()
+          if [ "$APPLY" = "true" ]; then extra+=(--apply); fi
+          if [ "$REPLACE" = "true" ]; then extra+=(--replace); fi
+          python infra/runpod/scripts/snapshot_publish.py \
+            --snapshot ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json \
+            --snapshot ml/approvals/qwen3.8-27b/00-snapshot.json \
+            --bucket zwm555gmyp --endpoint-host s3api-us-ks-2.runpod.io \
+            --out "$RUNNER_TEMP/snapshot-publish.json" "${extra[@]}"
+          rc=$?
+          {
+            echo "## Snapshot publish (no Pod, no serving authorization)"
+            echo '```json'
+            cat "$RUNNER_TEMP/snapshot-publish.json"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
+      - name: Preserve publish report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: snapshot-publish
+          path: ${{ runner.temp }}/snapshot-publish.json
+          if-no-files-found: ignore
+          retention-days: 90

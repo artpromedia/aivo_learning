@@ -1,0 +1,14 @@
+# Aivo Shop launch work
+
+The review storefront is implemented. The following items depend on production data and deployment accounts, so they remain open.
+
+1. The platform repository is confirmed as artpromedia/AIVO-LEARNING-ENTERPRISE-READY. Apply the monorepo and adult-facing navigation changes described in INTEGRATION.md; the upstream main branch and app release have not been modified.
+2. Supply/approve final SKU export, colour/size mapping, measurements, pack counts, descriptions, production photos, retail prices, tax codes, inventory quantities, and Connect compatibility. Replace the sample catalogue and size guide.
+3. Confirm the $299 Pad offer and whether any Aivo subscription is actually included. There is no automatic subscription entitlement or bundled year of Pro in this shop implementation.
+4. Configure PostgreSQL, approved Stripe prices, stock, shipping countries/rates, Stripe Tax, verified client-IP header, shared Redis checkout rate limiting, webhook endpoint, receipts, secret rotation, and database access/backup controls.
+5. Connect warehouse/order processing to the fulfilment outbox, with idempotent processing, failure alerts, support tools, stock replenishment, and daily payment/order reconciliation.
+6. Review and approve the completed prelaunch policy drafts in docs/AIVO_Shop_Prelaunch_Policies.md and the concrete proposals in docs/Prelaunch_Policy_Review_Notes.md. Seller/support details are sourced from the repository. Confirm operational targets, returns routing, product warranties, and privacy operations; set effective dates and replace draft/prelaunch notices before live selling. Update indexing metadata for the public launch.
+7. With Stripe test keys, verify: successful card checkout, declined payment, cancellation and retry, missing/bad signature, duplicate event delivery, webhook retry after DB failure, expired-session stock recovery, concurrent last-unit purchases, stale Stripe price rejection, shipping destinations, taxes, guest receipts, paid order outbox consumption, and reconciliation after an ambiguous session-create timeout. These require configured services and are not yet executed.
+8. Verify mobile widths with browser device tools on representative iOS and Android devices, full keyboard navigation, screen reader labels, disabled controls, zoom/reflow, and contrast. Run checkout return flows on both app platforms.
+9. Deploy the Node production build, configure only the shop subdomain using the provider’s actual DNS instructions, verify HTTPS, set live keys, and make a controlled real purchase/refund through the team before opening the store publicly.
+10. Monitor failed checkouts, pending reservations, webhook retries, orders awaiting fulfilment, refunds, stock discrepancies, and performance. Do not launch paid merchandise ads until order operations are working.

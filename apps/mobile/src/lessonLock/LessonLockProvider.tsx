@@ -391,9 +391,9 @@ const s = StyleSheet.create({
     paddingVertical: 9,
     ...shadow(4),
   },
-  pillText: { color: "#fff", fontWeight: "800", fontSize: 12.5 },
+  pillText: { color: C.white, fontWeight: "800", fontSize: 12.5 },
   backdrop: { flex: 1, backgroundColor: "rgba(15,23,42,0.55)", alignItems: "center", justifyContent: "center", padding: 24 },
-  card: { width: "100%", maxWidth: 360, backgroundColor: "#fff", borderRadius: RADIUS.lg, padding: 20, ...shadow(6) },
+  card: { width: "100%", maxWidth: 360, backgroundColor: C.card, borderRadius: RADIUS.lg, padding: 20, ...shadow(6) },
   title: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 19, color: C.ink },
   body: { marginTop: 6, fontFamily: FONT.body, fontWeight: "600", color: C.muted, lineHeight: 20 },
   input: {
@@ -412,5 +412,5 @@ const s = StyleSheet.create({
   cancelBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
   cancelText: { fontWeight: "800", color: C.muted },
   unlockBtn: { backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 16, paddingVertical: 10 },
-  unlockText: { fontWeight: "800", color: "#fff" },
+  unlockText: { fontWeight: "800", color: C.white },
 });

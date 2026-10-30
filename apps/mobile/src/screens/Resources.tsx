@@ -195,7 +195,7 @@ const s = StyleSheet.create({
   textButton: { marginTop: 11, alignSelf: "flex-start" },
   textButtonText: { color: C.primary, fontWeight: "800", fontSize: 13 },
   primary: { backgroundColor: C.primary, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
-  primaryText: { color: "#fff", fontWeight: "800" },
+  primaryText: { color: C.white, fontWeight: "800" },
   savedRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, paddingVertical: 10 },
   savedText: { flex: 1, color: C.ink, fontWeight: "800", fontSize: 13.5 },
   divider: { borderBottomWidth: 1, borderBottomColor: C.divider },

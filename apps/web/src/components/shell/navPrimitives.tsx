@@ -58,7 +58,7 @@ export function NavEntry({
       ? "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm min-h-[--nav-tap-min]"
       : variant === "rail"
         ? "flex w-full flex-col items-center gap-1 rounded-ws-row px-1 py-2 text-center min-h-[--nav-tap-min]"
-        : "flex flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 min-h-[--nav-tap-min]";
+        : "flex min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 min-h-[--nav-tap-min]";
 
   const stacked = variant === "rail" || variant === "tab";
   // Rows take the charcoal pill; stacked rail/tab entries carry it on the icon
@@ -74,7 +74,7 @@ export function NavEntry({
   // always visible and never smaller than this.
   const labelClass =
     variant === "rail" || variant === "tab"
-      ? "text-[11px] leading-tight"
+      ? "min-w-0 max-w-full truncate text-[11px] leading-tight"
       : "flex-1 text-start";
 
   const content = (

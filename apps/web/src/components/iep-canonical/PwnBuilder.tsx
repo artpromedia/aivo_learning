@@ -344,7 +344,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
           <button
             type="button"
             className="mt-3 min-h-[44px] rounded-input px-4 text-[13px] font-extrabold text-white disabled:opacity-60"
-            style={{ backgroundColor: "#7C3AED" }}
+            style={{ backgroundColor: "var(--brand-600)" }}
             disabled={creating}
             onClick={() => void onCreate()}
           >
@@ -520,7 +520,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
             <IssueSummary issues={mirrorBlockingIssues(form)} />
 
             {!frozen && (
-              <button type="button" className="min-h-[44px] self-start rounded-input px-4 text-[13px] font-extrabold text-white disabled:opacity-60" style={{ backgroundColor: "#7C3AED" }} disabled={saving} onClick={() => void onSaveFields()}>
+              <button type="button" className="min-h-[44px] self-start rounded-input px-4 text-[13px] font-extrabold text-white disabled:opacity-60" style={{ backgroundColor: "var(--brand-600)" }} disabled={saving} onClick={() => void onSaveFields()}>
                 {saving ? "Saving…" : "Save fields"}
               </button>
             )}
@@ -571,7 +571,7 @@ export function PwnBuilder({ learnerId, noticeId }: { learnerId: string; noticeI
               <button
                 type="button"
                 className="mt-2 min-h-[44px] rounded-input px-4 text-[13px] font-extrabold text-white disabled:opacity-60"
-                style={{ backgroundColor: "#7C3AED" }}
+                style={{ backgroundColor: "var(--brand-600)" }}
                 disabled={issueBusy}
                 onClick={() => void onIssue()}
               >

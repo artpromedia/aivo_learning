@@ -55,7 +55,7 @@ export function TrackRequestAbsent({ learnerId }: { learnerId: string }) {
         <Link
           href={`/family/${learnerId}/request`}
           className="inline-flex min-h-[48px] items-center rounded-pill px-4 text-[13px] font-extrabold text-white"
-          style={{ backgroundColor: "#7C3AED" }}
+          style={{ backgroundColor: "var(--brand-600)" }}
         >
           {t("prepare")}
         </Link>
