@@ -33,7 +33,7 @@
     "interpolation": "Use {name}, {count}, {date} ICU placeholders. Pluralize with ICU select/plural."
   },
   "surfaceScoring": {
-    "lessonApplyUnavailable": "This receipt has not updated your lesson step. Lesson progress sync is not available yet; your work stays here. You can leave without claiming completion.",
+    "lessonApplyUnavailable": "This receipt has not updated your lesson step. Lesson progress sync is off for this receipt; your work stays here. You can leave without claiming completion.",
     "title": "Review captured work",
     "idle": "Your response will be checked by the scoring service, not on this device.",
     "pending": "Checking your response. You can still edit your work here.",

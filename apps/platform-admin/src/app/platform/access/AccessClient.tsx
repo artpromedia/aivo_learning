@@ -1134,7 +1134,7 @@ export function AccessClient({
 
       {!v1 ? (
         <Card>
-          <h2 className="font-heading text-[15.5px] font-semibold text-ink">Not available yet</h2>
+          <h2 className="font-heading text-[15.5px] font-semibold text-ink">Not supported in this console</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-slate-600">
             <li>Change role</li>
             <li>Revoke operator sessions</li>

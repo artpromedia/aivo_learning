@@ -107,7 +107,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     // screen consuming the tutorId, same convention as homework/[assignmentId]
     // → HomeworkSession. A link to one tutor opens THAT tutor's preview (or
     // its ask-my-grown-up flow when locked), never the generic catalog.
-    "stages/[tutorId]": { mobileScreen: "tutor-preview", component: "TutorPreview" },
+    "stages/[tutorId]": { mobileScreen: "tutor-preview", component: "TutorPreview", queryKeys: ["objectiveId", "objectiveVersion", "assignmentId"] },
     surfaces: { mobileScreen: "surfaces", component: "LearnerSurfaces" },
     // Clerk auth migration (ADR 0022): the learner PIN gate and adult-release
     // screens are pre-auth surfaces hosted by the Login screen on mobile
