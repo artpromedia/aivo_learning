@@ -49,7 +49,7 @@ import {
   type MfaChallengeJWT,
   type AuthSurface,
 } from "@aivo/security";
-import { eq, and, sql, lt, isNull, inArray } from "drizzle-orm";
+import { eq, and, sql, gt, lt, isNull, isNotNull, inArray } from "drizzle-orm";
 import crypto from "crypto";
 import argon2 from "argon2";
 import QRCode from "qrcode";
@@ -2931,13 +2931,29 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           });
         }
         const passwordHash = await argon2.hash(password, { type: argon2.argon2id });
-        const activated = await db.transaction(async (tx: any) => {
+        const ACTIVATION_INELIGIBLE = "__activation_ineligible__";
+        const runActivation = () => db.transaction(async (tx: any) => {
+          // Reconciliation correction 3: the claim re-verifies EVERYTHING the
+          // earlier lookup saw — token hash (a resend between lookup and
+          // claim rotated it), revocation, expiry — inside the transaction.
+          // A stale lookup can never activate.
           const [claimed] = await tx
             .update(districtAdminInvites)
             .set({ acceptedAt: new Date(), acceptedUserId: existing!.id })
-            .where(and(eq(districtAdminInvites.id, invite.id), isNull(districtAdminInvites.acceptedAt)))
+            .where(
+              and(
+                eq(districtAdminInvites.id, invite.id),
+                eq(districtAdminInvites.tokenHash, hashInviteToken(token)),
+                isNull(districtAdminInvites.acceptedAt),
+                isNull(districtAdminInvites.revokedAt),
+                gt(districtAdminInvites.expiresAt, new Date()),
+              ),
+            )
             .returning({ id: districtAdminInvites.id });
           if (!claimed) return null;
+          // Account eligibility re-check in the SAME transaction: only a
+          // still-passwordless account activates — a parallel accept (or a
+          // concurrent credential set) leaves exactly one winner.
           const [user] = await tx
             .update(users)
             .set({
@@ -2947,11 +2963,20 @@ export async function registerAuthRoutes(app: FastifyInstance) {
               emailVerified: true,
               updatedAt: new Date(),
             } as any)
-            .where(eq(users.id, existing!.id))
+            .where(and(eq(users.id, existing!.id), isNull(users.passwordHash)))
             .returning();
+          // Throw (not return): the invite claim above must ROLL BACK when
+          // the account turned ineligible under us.
+          if (!user) throw new Error(ACTIVATION_INELIGIBLE);
           await tx.insert(passwordHistory).values({ userId: user.id, passwordHash });
           return user;
         });
+        let activated: any = null;
+        try {
+          activated = await runActivation();
+        } catch (err: any) {
+          if (err?.message !== ACTIVATION_INELIGIBLE) throw err;
+        }
         if (!activated) {
           return reply
             .status(409)
@@ -2975,6 +3000,120 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         // No session is minted on the customer door: platform operators sign
         // in on the platform surface, step-up and all.
         return reply.send({ activated: true, next: platformAdminLoginUrl() });
+      }
+
+      // Reconciliation correction 1 — ACTIVE-operator credential reset
+      // redemption. staff-v1 `reset_credential` issues a hashed-token link
+      // for an operator who already holds a password (nothing destructive at
+      // issue time: the old credential stays valid until redemption).
+      // Redeeming it here atomically consumes the token (full validity
+      // re-check in the claim), enforces password policy + history, replaces
+      // the credential, REVOKES every session and audits. Single use: a
+      // second redemption finds the invite accepted and gets the 409 above.
+      const isActiveOperatorReset =
+        operatorInvite &&
+        !!existing &&
+        !!existing.passwordHash &&
+        isProvisionableOperatorRole(existing.role);
+      if (isActiveOperatorReset) {
+        const recentHashes = await db
+          .select()
+          .from(passwordHistory)
+          .where(eq(passwordHistory.userId, existing!.id))
+          .orderBy(sql`${passwordHistory.createdAt} DESC`)
+          .limit(PASSWORD_HISTORY_DEPTH);
+        const policy = await evaluatePassword(password, {
+          role: existing!.role,
+          email,
+          name: invite.name,
+          historyVerifier: async (cand: string) => {
+            for (const h of recentHashes) {
+              try {
+                if (await verifyPassword(h.passwordHash, cand)) return true;
+              } catch {
+                /* skip undecodable history rows */
+              }
+            }
+            return false;
+          },
+        });
+        if (!policy.ok) {
+          return reply.status(400).send({
+            error: "Password does not meet our policy",
+            reasons: policy.reasons,
+            minLength: minLengthFor(existing!.role),
+          });
+        }
+        const newHash = await hashPassword(password);
+        const RESET_INELIGIBLE = "__reset_ineligible__";
+        let reset: any = null;
+        try {
+          reset = await db.transaction(async (tx: any) => {
+            const [claimed] = await tx
+              .update(districtAdminInvites)
+              .set({ acceptedAt: new Date(), acceptedUserId: existing!.id })
+              .where(
+                and(
+                  eq(districtAdminInvites.id, invite.id),
+                  eq(districtAdminInvites.tokenHash, hashInviteToken(token)),
+                  isNull(districtAdminInvites.acceptedAt),
+                  isNull(districtAdminInvites.revokedAt),
+                  gt(districtAdminInvites.expiresAt, new Date()),
+                ),
+              )
+              .returning({ id: districtAdminInvites.id });
+            if (!claimed) return null;
+            // Eligibility re-check in the SAME transaction: the account must
+            // still be an active (non-suspended) operator WITH a credential.
+            const [user] = await tx
+              .update(users)
+              .set({
+                passwordHash: newHash,
+                passwordChangedAt: new Date(),
+                mustChangePassword: false,
+                updatedAt: new Date(),
+              } as any)
+              .where(
+                and(
+                  eq(users.id, existing!.id),
+                  isNotNull(users.passwordHash),
+                  isNull(users.deactivatedAt),
+                ),
+              )
+              .returning();
+            if (!user) throw new Error(RESET_INELIGIBLE);
+            await tx.insert(passwordHistory).values({ userId: user.id, passwordHash: newHash });
+            // The reset revokes every live session/refresh token: a captured
+            // credential or token dies with the redemption.
+            await tx.delete(sessions).where(eq(sessions.userId, user.id));
+            return user;
+          });
+        } catch (err: any) {
+          if (err?.message !== RESET_INELIGIBLE) throw err;
+        }
+        if (!reset) {
+          return reply
+            .status(409)
+            .send({ error: "This reset link is no longer usable. Ask for a new one." });
+        }
+        try {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: reset.tenantId,
+            userId: reset.id,
+            onBehalfOfId: null,
+            eventType: "PLATFORM_STAFF_CREDENTIAL_RESET",
+            resourceType: "platform_staff",
+            resourceId: reset.id,
+            details: { inviteId: invite.id, role: reset.role, sessionsRevoked: true },
+            ipAddress: req.ip ?? null,
+            userAgent: (req.headers["user-agent"] as string) || null,
+          });
+        } catch (err) {
+          req.log.warn({ err: String(err) }, "operator credential-reset audit append failed");
+        }
+        // No session on the customer door — the operator signs in afresh on
+        // the platform surface with the new credential.
+        return reply.send({ reset: true, next: platformAdminLoginUrl() });
       }
 
       // Defense in depth: INVITE_ACCEPT_ROLES already keeps platform roles
@@ -3025,10 +3164,21 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       // Claim the invite and create the account in one transaction: a concurrent
       // accept blocks on the claim row lock, then finds it taken and gets 409.
       const user: any = await db.transaction(async (tx: any) => {
+        // Reconciliation correction 3: the claim re-verifies token hash,
+        // revocation and expiry INSIDE the transaction — a rotation, revoke
+        // or expiry between lookup and claim can never activate.
         const [claimed] = await tx
           .update(districtAdminInvites)
           .set({ acceptedAt: new Date() })
-          .where(and(eq(districtAdminInvites.id, invite.id), isNull(districtAdminInvites.acceptedAt)))
+          .where(
+            and(
+              eq(districtAdminInvites.id, invite.id),
+              eq(districtAdminInvites.tokenHash, hashInviteToken(token)),
+              isNull(districtAdminInvites.acceptedAt),
+              isNull(districtAdminInvites.revokedAt),
+              gt(districtAdminInvites.expiresAt, new Date()),
+            ),
+          )
           .returning({ id: districtAdminInvites.id });
         if (!claimed) return null;
         let created: any;
@@ -3043,8 +3193,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
               emailVerified: true,
               schoolId: invite.schoolId ?? null,
             } as any)
-            .where(eq(users.id, existing!.id))
+            .where(and(eq(users.id, existing!.id), isNull(users.passwordHash)))
             .returning();
+          // The pending account turned active under us: roll the claim back
+          // (throwing aborts the transaction) instead of overwriting a
+          // credential this invite never owned.
+          if (!created) throw new Error("__guardian_activation_ineligible__");
         } else {
           [created] = await tx
             .insert(users)
@@ -3066,6 +3220,9 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .set({ acceptedUserId: created.id })
           .where(eq(districtAdminInvites.id, invite.id));
         return created;
+      }).catch((err: any) => {
+        if (err?.message === "__guardian_activation_ineligible__") return null;
+        throw err;
       });
       if (!user) {
         return reply

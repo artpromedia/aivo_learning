@@ -194,7 +194,7 @@ test("P5: directory v1, invitations, lifecycle, receipts and acceptance", { skip
     // ── Directory v1. ────────────────────────────────────────────────────
     const dir = await app.inject({
       method: "GET",
-      url: "/api/admin/staff?contract=v1&size=100",
+      url: `/api/admin/staff?contract=v1&size=100&q=${suffix}`,
       headers: { authorization: adminAuth },
     });
     assert.equal(dir.statusCode, 200, dir.body);
@@ -267,7 +267,7 @@ test("P5: directory v1, invitations, lifecycle, receipts and acceptance", { skip
     // Reactivate with the fresh version, then role_change.
     const dir2 = await app.inject({
       method: "GET",
-      url: "/api/admin/staff?contract=v1&size=100",
+      url: `/api/admin/staff?contract=v1&size=100&q=${suffix}`,
       headers: { authorization: adminAuth },
     });
     const suspendedRow = rowFor(dir2.json(), invitedUser.id);
@@ -282,7 +282,7 @@ test("P5: directory v1, invitations, lifecycle, receipts and acceptance", { skip
 
     const dir3 = await app.inject({
       method: "GET",
-      url: "/api/admin/staff?contract=v1&size=100",
+      url: `/api/admin/staff?contract=v1&size=100&q=${suffix}`,
       headers: { authorization: adminAuth },
     });
     const activeRow = rowFor(dir3.json(), invitedUser.id);
@@ -297,7 +297,7 @@ test("P5: directory v1, invitations, lifecycle, receipts and acceptance", { skip
     // invite_resend rotates the token; invite_revoke closes it.
     const dir4 = await app.inject({
       method: "GET",
-      url: "/api/admin/staff?contract=v1&size=100",
+      url: `/api/admin/staff?contract=v1&size=100&q=${suffix}`,
       headers: { authorization: adminAuth },
     });
     const row4 = rowFor(dir4.json(), invitedUser.id);
@@ -343,7 +343,7 @@ test("P5: directory v1, invitations, lifecycle, receipts and acceptance", { skip
     // After acceptance the directory reads active, invite closed.
     const dir5 = await app.inject({
       method: "GET",
-      url: "/api/admin/staff?contract=v1&size=100",
+      url: `/api/admin/staff?contract=v1&size=100&q=${suffix}`,
       headers: { authorization: adminAuth },
     });
     const finalRow = rowFor(dir5.json(), invitedUser.id);

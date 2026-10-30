@@ -1,8 +1,8 @@
 import type { FastifyInstance } from "fastify";
 import crypto from "crypto";
 import argon2 from "argon2";
-import { and, eq, inArray, isNull } from "drizzle-orm";
-import { adminAuditLog, appendAudit, users } from "@aivo/db";
+import { and, eq, gt, inArray, isNull } from "drizzle-orm";
+import { adminAuditLog, appendAudit, sessions, users } from "@aivo/db";
 import {
   OPERATOR_ROLE_PROVISIONING,
   PLATFORM_ADMIN_ROLES,
@@ -70,6 +70,51 @@ export async function requirePlatformStaffActor(req: any, reply: any) {
   }
   if (!(INTERNAL_STAFF_ROLES as readonly string[]).includes(payload.role)) {
     reply.status(403).send({ error: "Platform staff access required" });
+    return null;
+  }
+  // Reconciliation correction 4 — durable revocation: a signature-valid JWT
+  // is not authority by itself on the staff plane. Every staff read/write
+  // consults the CURRENT account row (a suspended account or a changed role
+  // dies now, not at token expiry) and, when the token is session-bound
+  // (sid), the live session row — suspend / revoke_sessions / role_change
+  // delete those rows, so a captured access token is refused on its next
+  // request. A read failure refuses (fail closed), never waves through.
+  const db = (req.server as any)?.db;
+  if (db) {
+    try {
+      const [account] = await db
+        .select({ role: users.role, deactivatedAt: users.deactivatedAt })
+        .from(users)
+        .where(eq(users.id, payload.sub))
+        .limit(1);
+      if (!account || account.deactivatedAt || account.role !== payload.role) {
+        reply.status(401).send({ error: "This session is no longer valid. Sign in again.", code: "AUTHORITY_REVOKED" });
+        return null;
+      }
+      const sid = typeof payload.sid === "string" && payload.sid ? payload.sid : null;
+      if (sid) {
+        const [live] = await db
+          .select({ id: sessions.id })
+          .from(sessions)
+          .where(and(eq(sessions.id, sid), eq(sessions.userId, payload.sub), gt(sessions.expiresAt, new Date())))
+          .limit(1);
+        if (!live) {
+          reply.status(401).send({ error: "This session is no longer valid. Sign in again.", code: "AUTHORITY_REVOKED" });
+          return null;
+        }
+      } else if (IS_PROD) {
+        // Production staff tokens are always session-bound; one without a
+        // sid was not minted by the login path.
+        reply.status(401).send({ error: "This session is no longer valid. Sign in again.", code: "AUTHORITY_REVOKED" });
+        return null;
+      }
+    } catch (err) {
+      req.log?.warn?.({ err: String(err) }, "staff authority re-check failed — refusing (fail closed)");
+      reply.status(503).send({ error: "Authority could not be verified. Try again shortly." });
+      return null;
+    }
+  } else if (IS_PROD) {
+    reply.status(503).send({ error: "Authority could not be verified. Try again shortly." });
     return null;
   }
   req.user = payload;
