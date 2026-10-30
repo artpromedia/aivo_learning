@@ -355,7 +355,13 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
           resetsAt: prev?.resetsAt ?? null,
         }));
       }
-      await runTutorTurn(responseToTurnSignal(response, correct), context, correct);
+      const signal = responseToTurnSignal(response, correct);
+      if (signal === null) {
+        setTutorReply(null);
+        setStatus("render");
+        return;
+      }
+      await runTutorTurn(signal, context, correct);
     },
     [beatIndex, currentBeat, learnerId, runTutorTurn, session, thinking],
   );

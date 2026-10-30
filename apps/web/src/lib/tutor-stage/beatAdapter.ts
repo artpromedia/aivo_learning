@@ -291,10 +291,10 @@ export function isCorrectResponse(beat: RenderableStageBeat, response: StageSurf
   return undefined;
 }
 
-export function responseToTurnSignal(response: StageSurfaceResponse, correct?: boolean): string {
+export function responseToTurnSignal(response: StageSurfaceResponse, correct?: boolean): string | null {
   if (response.kind === "scratch_pad") {
-    // The turn API has no neutral signal; "unsure" avoids crediting the drawing.
-    return "unsure";
+    // No supported turn signal represents ungraded work without implying help.
+    return null;
   }
   if (correct === true) return "correct";
   if (correct === false) return "incorrect";

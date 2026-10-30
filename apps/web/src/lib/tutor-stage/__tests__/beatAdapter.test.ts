@@ -6,7 +6,7 @@ describe("responseToTurnSignal", () => {
     { strokeCount: 3, objectCount: 0 },
     { strokeCount: 0, objectCount: 2 },
     { strokeCount: 0, objectCount: 0 },
-  ])("keeps scratch-pad work unsure regardless of ink or correctness hints", (counts) => {
+  ])("does not invent a correctness or help signal for scratch-pad work", (counts) => {
     const response: StageSurfaceResponse = {
       kind: "scratch_pad",
       ...counts,
@@ -14,8 +14,8 @@ describe("responseToTurnSignal", () => {
       description: "Visible work",
     };
 
-    expect(responseToTurnSignal(response, true)).toBe("unsure");
-    expect(responseToTurnSignal(response, false)).toBe("unsure");
-    expect(responseToTurnSignal(response)).toBe("unsure");
+    expect(responseToTurnSignal(response, true)).toBeNull();
+    expect(responseToTurnSignal(response, false)).toBeNull();
+    expect(responseToTurnSignal(response)).toBeNull();
   });
 });
