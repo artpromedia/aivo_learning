@@ -32,3 +32,6 @@ it("shows server reasons, freshness, missing evidence and recorded delivery stat
 it("renders an unknown kind as data without treating inherited object keys as labels", () => {
   expect(draw({ ...valid, deliveries: [{ ...valid.deliveries[0], kind: "toString" }] })).toContain("toString");
 });
+it("labels a simplified-words delivery separately", () => {
+  expect(draw({ ...valid, deliveries: [{ ...valid.deliveries[0], kind: "simplify_words" }] })).toContain("simplifyWords");
+});

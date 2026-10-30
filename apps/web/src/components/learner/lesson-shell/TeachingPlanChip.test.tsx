@@ -82,6 +82,8 @@ describe("TeachingPlanChip", () => {
     await mount(<TeachingPlanChip sessionId="run-A" representations={representations} />); await flush(); await click("teaching-plan-chip");
     expect(q("teaching-plan-step-representation")?.textContent).toContain("redteamD01.representation.stepUses");
     expect(q("teaching-plan-step-hint")).not.toBeNull();
+    await act(async () => root!.render(<React.StrictMode><TeachingPlanChip sessionId="run-A" representations={{ ...representations, applied: { ...representations.applied!, kind: "simplify_words" } }} /></React.StrictMode>));
+    expect(q("teaching-plan-step-representation")?.textContent).toContain("redteamD01.representation.simplifyWords");
     await act(async () => root!.render(<TeachingPlanChip sessionId="run-A" representations={{ ...representations, status: "unavailable" }} />));
     expect(q("teaching-plan-step-hint")).toBeNull();
     await act(async () => root!.render(<TeachingPlanChip sessionId="run-A" representations={{ status: "idle", offers: null }} />));

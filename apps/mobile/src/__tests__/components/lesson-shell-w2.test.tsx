@@ -630,7 +630,7 @@ test("representation offers drive step controls and compatible response methods"
   mockView = viewAt({ requestRepresentation: request, retryRepresentation: jest.fn(), representations: { status: "idle", offers: { profile: { status: "current" }, offers: [{ kind: "plain_example", available: true }], responseMethods: [{ method: "tap", compatible: true }, { method: "voice", compatible: false }] } } });
   render(<TutorStage />);
   await act(async () => {});
-  await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Plain example" })); });
+  await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Unthemed example" })); });
   expect(request).toHaveBeenCalledWith("plain_example");
   await openSupportSheet();
   await act(async () => { fireEvent.press(screen.getByTestId("support-item-aac_input", Q)); });
@@ -639,7 +639,7 @@ test("representation offers drive step controls and compatible response methods"
   expect(screen.queryByTestId("method-item-aac", Q)).toBeNull();
   mockView = viewAt({ sessionId: "sess-2", representations: { status: "idle", offers: null } });
   screen.rerender(<TutorStage />);
-  expect(screen.queryByRole("button", { name: "Plain example" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Unthemed example" })).toBeNull();
   expect(screen.getByTestId("method-item-voice", Q)).toBeTruthy();
 });
 

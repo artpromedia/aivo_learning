@@ -21,14 +21,14 @@ describe("RepresentationControls", () => {
   it.each([["profile_withdrawn", false], ["profile_unavailable", true]] as const)("shows saved work for %s", (status, retryable) => {
     const { onRetry } = renderControls({ ...state, status });
     expect(screen.getByRole("status").textContent).toContain("Your work is saved.");
-    expect(screen.queryByRole("button", { name: "Plain example" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Unthemed example" })).toBeNull();
     const retry = screen.queryByRole("button", { name: "Retry" });
     expect(!!retry).toBe(retryable);
     if (retry) { fireEvent.click(retry); expect(onRetry).toHaveBeenCalledOnce(); }
   });
   it("only offers available known kinds, with permitted reason and profile notes", () => {
     const { onRequest } = renderControls(state);
-    expect(screen.getByRole("button", { name: "Plain example" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Unthemed example" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Show me" }));
     expect(onRequest).toHaveBeenCalledWith("show_me");
     expect(screen.queryByRole("button", { name: "Nature example" })).toBeNull();
@@ -36,11 +36,23 @@ describe("RepresentationControls", () => {
     expect(screen.getByText(/paused for today/)).toBeTruthy();
     expect(screen.getByText(/using defaults/)).toBeTruthy();
   });
+  it("only offers simplify words when the server makes it available", () => {
+    const { rerender, onRequest, onRetry } = renderControls(state);
+    expect(screen.queryByRole("button", { name: "Simplify the words" })).toBeNull();
+    const unavailable = { ...offers, offers: [...offers.offers, { kind: "simplify_words" as const, available: false }] };
+    rerender(<RepresentationControls state={{ ...state, offers: unavailable }} onRequest={onRequest} onRetry={onRetry} {...visualProps} />);
+    expect(screen.queryByRole("button", { name: "Simplify the words" })).toBeNull();
+    const available = { ...offers, offers: [...offers.offers, { kind: "simplify_words" as const, available: true }] };
+    rerender(<RepresentationControls state={{ ...state, offers: available }} onRequest={onRequest} onRetry={onRetry} {...visualProps} />);
+    fireEvent.click(screen.getByRole("button", { name: "Simplify the words" }));
+    expect(onRequest).toHaveBeenCalledWith("simplify_words");
+    expect(screen.getByRole("button", { name: "Unthemed example" })).toBeTruthy();
+  });
   it("shows pending rather than applied and disables offers", () => {
     renderControls({ ...state, status: "pending", requested: true });
     expect(screen.getByRole("status").textContent).toContain("Making a new example");
     expect(screen.getByRole("status").getAttribute("aria-busy")).toBe("true");
-    expect((screen.getByRole("button", { name: "Plain example" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole("button", { name: "Unthemed example" }) as HTMLButtonElement).disabled).toBe(true);
     expect(screen.queryByText(/Here's a new way/)).toBeNull();
   });
   it("routes offered read-aloud and break through representation requests", () => {
@@ -83,12 +95,12 @@ describe("RepresentationControls", () => {
   });
   it("does not expose offers on unavailable or unauthorized reads", () => {
     const { rerender } = renderControls({ ...state, status: "unavailable", requested: true });
-    expect(screen.queryByRole("button", { name: "Plain example" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Unthemed example" })).toBeNull();
     expect(screen.getByText("This isn't available right now.")).toBeTruthy();
     rerender(<RepresentationControls state={{ ...state, status: "unauthorized" }} onRequest={vi.fn()} onRetry={vi.fn()} {...visualProps} />);
-    expect(screen.queryByRole("button", { name: "Plain example" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Unthemed example" })).toBeNull();
     rerender(<RepresentationControls state={{ status: "stale", offers: null }} onRequest={vi.fn()} onRetry={vi.fn()} {...visualProps} />);
-    expect(screen.queryByRole("button", { name: "Plain example" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Unthemed example" })).toBeNull();
     expect(screen.getByRole("status").textContent).toContain("This step changed");
   });
   it("does not display an empty success panel for unread or empty offers", () => {

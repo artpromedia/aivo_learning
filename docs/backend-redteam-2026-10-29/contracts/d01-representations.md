@@ -8,11 +8,13 @@ REAL on the backend branch (per that handoff): governed-profile refusals are `40
 
 REAL: B01 ignores human-supplied functioningLevel, gradeBand, masteryRecords, recentOutcomes, recentlyCovered and interestProfile on tutor plan/surface-beats calls; it loads server-owned context. The representation request body here sends none of these (checked `apps/web/src/lib/api/lesson-representations.ts` and `apps/web/src/lib/lesson-shell/representations.ts`). Stop/pause and sensory cautions are enforced by planning, themed activities have `themed:<slug>` in `activity.tags`, and fatigue and `learner_theme_uses` are server-owned; the frontend does no seen-recently bookkeeping. Per-action alternatives are not in the real availability contract; the `alternatives` below are proposed.
 
-PROPOSED mapping to B03: nature_example and another_example → change-example; plain_example → simplify-words; compatible response-method choice → change-response-method. show_me, read_aloud and break are existing support concepts; their representation offers here are proposed and must not be mistaken for shipped B03 operations.
+PROPOSED mapping to B03: nature_example and another_example → change-example; plain_example → an unthemed example (change-example with the theme removed), **not** simplify-words; simplify_words → simplify-words; compatible response-method choice → change-response-method. show_me, read_aloud and break are existing support concepts; their representation offers here are proposed and must not be mistaken for shipped B03 operations.
 
 ## Scope and ownership
 
-learning-svc owns profile/consent, offers, canonical generation, durable receipts, versions, projection and apply records. Web and native consume the same web hook in memory, scoped by learner, session, step id/index/role, planVersion and contentVersion. No representation data is persisted by clients. The local mirror is attempted only for setup-degrade; a missing route is unavailable. Theme stop/pause in the existing teaching-plan chip applies to **new lessons**, not retroactive changes.
+PROPOSED cross-service ownership: learning-svc owns canonical lesson state, offers, durable receipts, versions, and the atomic apply record; tutor-svc generates and projects representations and owns served scoring provenance. Profile and consent remain owned by their existing sources, not re-owned by either representation endpoint. A generated revision becomes live only on atomic apply; a theme-only change does not rewrite history. Web and native consume the same web hook in memory, scoped by learner, session, step id/index/role, planVersion and contentVersion. The local mirror is attempted only for setup-degrade; a missing route is unavailable. Theme stop/pause in the existing teaching-plan chip applies to **new lessons**, not retroactive changes.
+
+Pending intent is held only in client memory and is lost on reload or restart. The server **must** expose the current pending requestId and original request body for the scope on offers/receipt reread so a client can resume the same receipt rather than mint a new operation. This recovery field and client resume behavior are **remaining work**, not implemented: the current offers parser ignores such a field and the client may start a fresh operation after restart. Safe implementation needs a defined pending payload, authorization, version/scope and receipt-matching rules, and a recovery path that cannot accidentally repost a different body on 404.
 
 | Client state | Web and native behavior |
 |---|---|
@@ -39,7 +41,7 @@ All paths below are learning-svc paths; browser/native BFF prefix is `/api/bff/l
 
 Notation: all object fields required unless marked `?`; S = nonempty string, N = nonnegative integer, B = boolean, nullable = string or null. Unknown kinds/methods in lists are dropped; malformed required fields fail closed. The actual parsers are authoritative for exact validation.
 
-* Kind = `nature_example|plain_example|another_example|show_me|read_aloud|break`; method = `tap|voice|type|move|aac|switch|partner|look`.
+* Kind = `nature_example|plain_example|another_example|simplify_words|show_me|read_aloud|break`; method = `tap|voice|type|move|aac|switch|partner|look`.
 * Binding = `{stepId:S,stepIndex:N,objectiveRole:"target"|"bridge"|null,objectiveDigest:S}` (opaque server-issued digest, same scope on offers and delivery).
 * `GET /api/learning/lesson-shell/:sessionId/representations?stepId=<id>&planVersion=<n>`, no body → `{contractVersion:"representation.v1",sessionId:S,stepId:S,planVersion:N,contentVersion:S,stepBinding:Binding,profile:{status:"current"|"stale"|"withdrawn"|"missing",asOf:string|null},offers:[{kind:string,available:B,unavailableReason?:"content_unavailable"|"theme_stopped"|"theme_paused"|"quota_exhausted"|"profile_withdrawn"|"not_supported_for_step"|null}],responseMethods:[{method:string,compatible:B}],current:{representationId:string|null,revisionId:string|null,kind:string|null}}`.
 * `POST /api/learning/lesson-shell/:sessionId/representations`, no query, body `{requestId:S,stepId:S,planVersion:N,contentVersion:S,kind:Kind}` → Receipt. requestId is a valid attempt key (1–128 characters, no whitespace or colon; UUID or existing `eid()` fallback). Same key + same body returns same receipt; same key + different body is 409 `idempotency_conflict`. A lost response is recovered by GET first, then exact same POST only on absent receipt.
@@ -62,7 +64,7 @@ Notation: all object fields required unless marked `?`; S = nonempty string, N =
 | failed/refused receipt | failed/refused with typed failure; invalid delivered media → recoverable media_failed |
 | other malformed response | unavailable; 409 idempotency_conflict is not success |
 
-PROPOSED server must increment planVersion on delivery, pin basePlanVersion and contentVersion, and echo the exact binding/digest. The client checks identity and equality but does not itself enforce an increment. Offers are server-authoritative from governed profile and theme controls, including stopped/paused themes. Generate through the canonical engine in place, preserving objective, position and progress; v1 policy: representation changes charge **no score or hint** and do not mutate mastery. Persist delivered representation and record idempotent apply. Never ship an answer-bearing server step. Ensure visual, alt description, narration and response activity all belong to the same revision.
+PROPOSED server must increment planVersion for a delivered revision, pin basePlanVersion and contentVersion, and echo the exact binding/digest; the revision becomes live only on atomic apply. The client checks identity and equality but does not itself enforce an increment. Offers are server-authoritative from governed profile and theme controls, including stopped/paused themes. Tutor-svc generates/projects and learning-svc atomically applies through the canonical engine in place, preserving objective and position. B05 owns instructional-assistance and answer-exposure classification; no blanket scoring, hint or mastery policy is asserted here. The client does not mutate score or progress itself. Persist delivered representation and record idempotent apply. Never ship an answer-bearing server step. Ensure visual, alt description, narration and response activity all belong to the same revision.
 
 ## SYNTHETIC examples (not live responses)
 
@@ -85,11 +87,12 @@ The following receipt snippets use this common envelope `{"contractVersion":"rep
 2. Stop/pause/profile withdrawal suppress affected offers, with truthful reasons; respect sensory cautions and server-owned context.
 3. Same key/body returns same durable receipt; altered body returns 409; recovery and concurrent duplicate writes do not generate twice.
 4. Pending polls transition to a durable delivery/failure; apply same revision twice records once; mismatched/stale versions never apply.
-5. Replacement preserves objective digest, step identity/index, tail, progress, score, hint and mastery, and increments planVersion.
+5. Replacement preserves objective digest, step identity/index and tail; increments planVersion and becomes live only on atomic apply. Verify B05 classifies instructional assistance and answer exposure; the client does not mutate score or progress.
 6. Projection removes choice correctness, ordering and scene targets; reject answer leakage and deliver a valid client scene.
 7. Image and diagram/scene include revision-bound graphic, alt, narration and response activity; reject incomplete media.
 8. Persist applied/failed/refused history and authorized adult explanation including freshness and missing evidence; no invented history on absence.
 9. Governed-profile 409/503 preserve saved work, with typed payloads; no fallback or unauthorized representation.
+10. After client restart, offers/receipt reread exposes a scoped pending request and its original body so a recovering client can resume without minting a duplicate; reject sibling and stale scopes.
 
 ## BFF integration (not edited here)
 
@@ -130,4 +133,4 @@ Actual `node apps/web/scripts/extract-bff-calls.mjs --check` output:
 
 Sources: `apps/web/src/lib/api/{lesson-representations,lesson-shell,learner-plan,explanations}.ts`, `apps/web/src/lib/lesson-shell/{representations,clientStepSchema,useLessonSession}.ts`, web learner shell controls and parent explanation panels; mobile `TutorStage.tsx`, `RepresentationControls.tsx`, `TeachingPlanChip.tsx`, `BrainInsights.tsx` and `RepresentationExplanationPanel.tsx`. Tests: web `src/lib/lesson-shell/__tests__/representations.test.tsx`, `src/lib/api/__tests__/{lesson-representations,representation-explanation}.test.ts`, web learner shell and parent panel tests; mobile representation-controls, lesson-shell-w2, tutor-stage-resize, teaching-plan-chip and representation-explanation tests.
 
-No representation backend integration, real device/audio or visual verification has been performed. The generated i18n matrix is not committed/regenerated here; engine theme labels are English and rendered verbatim. Server-supplied reason labels are not semantically checked. Existing adaptation events must identify a session before an adult report can be fetched.
+No representation backend integration, restart recovery, real device/audio or visual verification has been performed. The generated i18n matrix is not committed/regenerated here; engine theme labels are English and rendered verbatim. Server-supplied reason labels are not semantically checked. Existing adaptation events must identify a session before an adult report can be fetched.

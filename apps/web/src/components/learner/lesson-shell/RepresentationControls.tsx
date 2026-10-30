@@ -20,7 +20,7 @@ export function RepresentationControls({ state, onRequest, onRetry, tutor, revea
 }) {
   const t = useTranslations("redteamD01.representation");
   const labels: Record<RepresentationKind, string> = {
-    nature_example: t("nature"), plain_example: t("plain"), another_example: t("another"),
+    nature_example: t("nature"), plain_example: t("plain"), another_example: t("another"), simplify_words: t("simplifyWords"),
     show_me: t("show"), read_aloud: t("read"), break: t("break"),
   };
   const reasons = {

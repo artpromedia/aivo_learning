@@ -13,7 +13,7 @@ export function RepresentationControls({ state, onRequest, onRetry }: {
   onRetry: () => void;
 }) {
   const t = useTranslations("redteamD01.representation");
-  const labels: Record<RepresentationKind, string> = { nature_example: t("nature"), plain_example: t("plain"), another_example: t("another"), show_me: t("show"), read_aloud: t("read"), break: t("break") };
+  const labels: Record<RepresentationKind, string> = { nature_example: t("nature"), plain_example: t("plain"), another_example: t("another"), simplify_words: t("simplifyWords"), show_me: t("show"), read_aloud: t("read"), break: t("break") };
   const reasons = { theme_paused: t("paused"), theme_stopped: t("stopped"), profile_withdrawn: t("withdrawn"), quota_exhausted: t("quota") };
   const failures = { generation_timeout: t("timeout"), quota_exhausted: t("quota"), media_failed: t("mediaFailed"), content_unavailable: t("contentUnavailable"), profile_withdrawn: t("withdrawn"), profile_stale: t("profileStale"), stale_step: t("stale"), plan_version_conflict: t("stale") };
   const busy = ["requesting", "pending", "delivered", "applying"].includes(state.status);

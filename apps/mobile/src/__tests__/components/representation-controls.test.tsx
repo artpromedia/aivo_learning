@@ -45,6 +45,19 @@ test("only available offers become accessible buttons; reasons stay text", async
   expect(onRequest).toHaveBeenCalledWith("nature_example");
 });
 
+test("only offers simplified words when available from the server", async () => {
+  const view = render(<RepresentationControls state={state({ status: "idle", offers })} onRequest={onRequest} onRetry={onRetry} />);
+  expect(screen.queryByRole("button", { name: "simplifyWords" })).toBeNull();
+  const unavailable = { ...offers, offers: [...offers.offers, { kind: "simplify_words", available: false }] };
+  view.rerender(<RepresentationControls state={state({ status: "idle", offers: unavailable })} onRequest={onRequest} onRetry={onRetry} />);
+  expect(screen.queryByRole("button", { name: "simplifyWords" })).toBeNull();
+  const available = { ...offers, offers: [...offers.offers, { kind: "simplify_words", available: true }] };
+  view.rerender(<RepresentationControls state={state({ status: "idle", offers: available })} onRequest={onRequest} onRetry={onRetry} />);
+  await act(async () => { fireEvent.press(screen.getByRole("button", { name: "simplifyWords" })); });
+  expect(onRequest).toHaveBeenCalledWith("simplify_words");
+  expect(screen.getByRole("button", { name: "plain" })).toBeTruthy();
+});
+
 test("pending is busy, never applied; unavailable and empty states have no offers", () => {
   const view = render(<RepresentationControls state={state({ status: "pending", offers })} onRequest={onRequest} onRetry={onRetry} />);
   expect(screen.getByText("making")).toBeTruthy();

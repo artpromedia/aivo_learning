@@ -64,7 +64,7 @@ const EXPECTED_STATE: Record<LearnerInterestAction, "active" | "paused" | "stopp
 export function TeachingPlanChip({ sessionId, representations }: { sessionId: string; representations?: RepresentationState }) {
   const t = useTranslations("redteamD01.plan");
   const tr = useTranslations("redteamD01.representation");
-  const labels = { nature_example: tr("nature"), plain_example: tr("plain"), another_example: tr("another"), show_me: tr("show"), read_aloud: tr("read"), break: tr("break") };
+  const labels = { nature_example: tr("nature"), plain_example: tr("plain"), another_example: tr("another"), simplify_words: tr("simplifyWords"), show_me: tr("show"), read_aloud: tr("read"), break: tr("break") };
   const source = useTeachingPlanSource(sessionId);
   const [plan, setPlan] = React.useState<PlanState>({ kind: "loading" });
   const [theme, setTheme] = React.useState<ThemeState>({ kind: "hidden" });

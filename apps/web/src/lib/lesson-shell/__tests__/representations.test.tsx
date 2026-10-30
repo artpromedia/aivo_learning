@@ -24,6 +24,12 @@ const sceneReceipt = { ...receipt, delivery: { ...receipt.delivery, replacementS
 beforeEach(() => { vi.clearAllMocks(); api.readRepresentationOffers.mockResolvedValue(ok(offers)); api.requestRepresentationReceipt.mockResolvedValue(ok(receipt)); api.readRepresentationReceipt.mockResolvedValue(ok(receipt)); api.applyRepresentationReceipt.mockResolvedValue(ok(ack)); });
 
 describe("representation contract", () => {
+  it("keeps unthemed examples and simplified words as distinct kinds", () => {
+    const parsed = parseRepresentationOffers({ ...offers, offers: [{ kind: "plain_example", available: true }, { kind: "simplify_words", available: true }] });
+    expect(parsed?.offers.map((item) => item.kind)).toEqual(["plain_example", "simplify_words"]);
+    expect(parseRepresentationReceipt({ ...receipt, kind: "simplify_words" })?.kind).toBe("simplify_words");
+    expect(parseRepresentationReceipt({ ...receipt, status: "failed", delivery: undefined, failure: { code: "media_failed", retryable: true, alternatives: ["plain_example", "simplify_words"] } })?.failure?.alternatives).toEqual(["plain_example", "simplify_words"]);
+  });
   it("drops unknown offers and methods but rejects malformed required data", () => {
     const parsed = parseRepresentationOffers(offers)!;
     expect(parsed.offers.map((o) => o.kind)).toEqual(["plain_example"]);

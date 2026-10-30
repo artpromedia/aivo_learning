@@ -6,7 +6,7 @@ import type { RepresentationExplanation } from "@/lib/api/explanations";
 export function RepresentationExplanationPanel({ value }: { value: RepresentationExplanation | null }) {
   const t = useTranslations("redteamD01.representationExplanation");
   const kinds = useTranslations("redteamD01.representation");
-  const kindLabels: Record<string, string> = { nature_example: kinds("nature"), plain_example: kinds("plain"), another_example: kinds("another"), show_me: kinds("show"), read_aloud: kinds("read"), break: kinds("break") };
+  const kindLabels: Record<string, string> = { nature_example: kinds("nature"), plain_example: kinds("plain"), another_example: kinds("another"), simplify_words: kinds("simplifyWords"), show_me: kinds("show"), read_aloud: kinds("read"), break: kinds("break") };
   return (
     <section className="mt-4 rounded-xl border border-default p-4" aria-label={t("title")}>
       <h3 className="font-bold text-ink">{t("title")}</h3>

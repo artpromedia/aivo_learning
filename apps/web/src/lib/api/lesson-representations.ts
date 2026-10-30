@@ -3,7 +3,7 @@ import { z } from "zod";
 import { clientStepSchema } from "@/lib/lesson-shell/clientStepSchema";
 import { dual } from "./lesson-shell";
 
-export const REPRESENTATION_KINDS = ["nature_example", "plain_example", "another_example", "show_me", "read_aloud", "break"] as const;
+export const REPRESENTATION_KINDS = ["nature_example", "plain_example", "another_example", "simplify_words", "show_me", "read_aloud", "break"] as const;
 export type RepresentationKind = (typeof REPRESENTATION_KINDS)[number];
 const nonempty = z.string().trim().min(1);
 const version = z.number().int().nonnegative();
