@@ -3,11 +3,14 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/primitives/Button";
+import type { BreakSync } from "@/lib/lesson-shell/redteamD03/engagementRecord";
 
 export interface BreakOverlayProps {
   onResume: () => void;
   onEndSave: () => void;
   saving?: boolean;
+  returnPoint?: { stepNumber: number; totalSteps: number } | null;
+  breakSync?: BreakSync;
 }
 
 /**
@@ -15,8 +18,9 @@ export interface BreakOverlayProps {
  * 8s cycle only when motion is allowed; Esc RESUMES (never ends). Focus is
  * trapped inside the overlay while it is open.
  */
-export function BreakOverlay({ onResume, onEndSave, saving }: BreakOverlayProps) {
+export function BreakOverlay({ onResume, onEndSave, saving, returnPoint, breakSync }: BreakOverlayProps) {
   const t = useTranslations("learner.lesson");
+  const td03 = useTranslations("redteamD03");
   const ref = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
@@ -71,7 +75,23 @@ export function BreakOverlay({ onResume, onEndSave, saving }: BreakOverlayProps)
       <div className="text-center">
         <h2 className="font-heading text-2xl font-bold text-ink">{t("breakTitle")}</h2>
         <p className="mx-auto mt-2 max-w-sm text-[14.5px] font-semibold leading-relaxed text-muted">{t("breakBody")}</p>
-        <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-bold text-muted-faint">{t("breakSaved")}</p>
+        <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-semibold text-muted">{td03("break.noProgressLost")}</p>
+        {returnPoint && (
+          <p className="mx-auto mt-1 max-w-sm text-[12.5px] font-bold text-muted-faint">
+            {td03("break.returnPoint", { step: returnPoint.stepNumber, total: returnPoint.totalSteps })}
+          </p>
+        )}
+        {breakSync === "queued" ? (
+          <p role="status" className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-bold text-muted-faint">
+            {td03("break.queued")}
+          </p>
+        ) : breakSync === "failed" ? (
+          <p role="status" className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-bold text-muted-faint">
+            {td03("break.failed")}
+          </p>
+        ) : (
+          <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-bold text-muted-faint">{t("breakSaved")}</p>
+        )}
       </div>
       <div className="flex flex-col items-center gap-2.5 sm:flex-row">
         <Button variant="primary" onClick={onResume} disabled={saving} data-testid="lesson-break-resume">

@@ -17,6 +17,42 @@
       "hi"
     ]
   },
+  "redteamD03": {
+    "break": {
+      "noProgressLost": "Tomar un descanso no borra el trabajo que ya hiciste.",
+      "returnPoint": "Puedes volver al paso {step} de {total}.",
+      "queued": "El descanso se sincronizará cuando vuelvas a tener conexión.",
+      "failed": "Aún no pudimos confirmar este descanso."
+    },
+    "breakOffer": {
+      "voluntary": "Tomar un descanso siempre es tu decisión."
+    },
+    "endEarly": {
+      "noShame": "Está bien parar aquí; puedes volver cuando estés listo."
+    },
+    "complete": {
+      "activeTimeNote": "Los minutos muestran el tiempo activo de la lección; no incluyen los descansos.",
+      "breaksTaken": "Descansos tomados: {count}.",
+      "supportedPractice": "Esta práctica se hizo con apoyo.",
+      "rewardsHeading": "Recompensas por el esfuerzo",
+      "rewardsNote": "Las recompensas reconocen el esfuerzo, no son una calificación.",
+      "rewardsNotConfirmed": "Las recompensas aún no están confirmadas."
+    },
+    "parent": {
+      "heading": "Qué ocurrió",
+      "attemptedFinished": "La sesión se terminó.",
+      "attemptedStarted": "La sesión empezó, pero no se terminó.",
+      "independent": "Respuestas por cuenta propia: {solo} de {total}.",
+      "supportedOnly": "Práctica con apoyo: {supported} elementos.",
+      "unscored": "No se registró trabajo calificado.",
+      "notReported": "No se informó sobre la práctica independiente.",
+      "supportsUsed": "Apoyos usados: {supports}.",
+      "noneRecorded": "ninguno registrado",
+      "hintsUsed": "Pistas usadas: {count}.",
+      "breaks": "Descansos: {count}; no cuentan para el progreso.",
+      "nextReviewMissing": "Próxima revisión: no se indicó una fecha."
+    }
+  },
   "d1Routes": {
     "caregiverScope": {
       "activeLearner": "Estudiante activo",

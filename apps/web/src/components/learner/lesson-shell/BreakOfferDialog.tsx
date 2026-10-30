@@ -27,6 +27,7 @@ export interface BreakOfferDialogProps {
 
 export function BreakOfferDialog({ onAccept, onDecline }: BreakOfferDialogProps) {
   const t = useTranslations("learner.lesson.agent");
+  const td03 = useTranslations("redteamD03");
   const ref = React.useRef<HTMLDivElement | null>(null);
   const keepRef = React.useRef<HTMLButtonElement | null>(null);
 
@@ -69,6 +70,7 @@ export function BreakOfferDialog({ onAccept, onDecline }: BreakOfferDialogProps)
         role="dialog"
         aria-modal="true"
         aria-labelledby="break-offer-title"
+        aria-describedby="break-offer-body"
         onKeyDown={onKeyDown}
         className="w-full max-w-sm rounded-card border border-subtle bg-card px-6 py-7 text-center shadow-card motion-safe:animate-pop-in"
       >
@@ -78,6 +80,9 @@ export function BreakOfferDialog({ onAccept, onDecline }: BreakOfferDialogProps)
         <h2 id="break-offer-title" className="font-heading text-xl font-bold text-ink">
           {t("breakOfferTitle")}
         </h2>
+        <p id="break-offer-body" className="mx-auto mt-2 max-w-sm text-[14px] font-semibold leading-relaxed text-muted">
+          {td03("breakOffer.voluntary")}
+        </p>
         <div className="mt-5 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row">
           <button
             type="button"

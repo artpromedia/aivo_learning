@@ -23,10 +23,12 @@ import { FOCUS_RING } from "./identity";
 export interface EndEarlyDialogProps {
   onFinish: () => void;
   onKeepGoing: () => void;
+  returnPoint?: { stepNumber: number; totalSteps: number } | null;
 }
 
-export function EndEarlyDialog({ onFinish, onKeepGoing }: EndEarlyDialogProps) {
+export function EndEarlyDialog({ onFinish, onKeepGoing, returnPoint }: EndEarlyDialogProps) {
   const t = useTranslations("learner.lesson.agent");
+  const td03 = useTranslations("redteamD03");
   const ref = React.useRef<HTMLDivElement | null>(null);
   const keepRef = React.useRef<HTMLButtonElement | null>(null);
 
@@ -82,6 +84,14 @@ export function EndEarlyDialog({ onFinish, onKeepGoing }: EndEarlyDialogProps) {
         <p id="end-early-body" className="mx-auto mt-2 max-w-sm text-[14.5px] font-semibold leading-relaxed text-muted">
           {t("endEarlyBody")}
         </p>
+        <p className="mx-auto mt-2 max-w-sm text-[13px] font-semibold leading-relaxed text-muted">
+          {td03("endEarly.noShame")}
+        </p>
+        {returnPoint && (
+          <p className="mx-auto mt-1 max-w-sm text-[12.5px] font-bold text-muted-faint">
+            {td03("break.returnPoint", { step: returnPoint.stepNumber, total: returnPoint.totalSteps })}
+          </p>
+        )}
         <div className="mt-5 flex flex-col items-stretch justify-center gap-2.5 sm:flex-row">
           <button
             type="button"

@@ -17,6 +17,42 @@
       "hi"
     ]
   },
+  "redteamD03": {
+    "break": {
+      "noProgressLost": "잠깐 쉬어도 지금까지 한 일이 사라지지 않아요.",
+      "returnPoint": "전체 {total}단계 중 {step}단계부터 다시 시작할 수 있어요.",
+      "queued": "온라인으로 돌아오면 휴식 기록이 동기화돼요.",
+      "failed": "아직 이 휴식 기록을 확인하지 못했어요."
+    },
+    "breakOffer": {
+      "voluntary": "쉴지 말지는 언제나 여러분이 선택해요."
+    },
+    "endEarly": {
+      "noShame": "여기서 멈춰도 괜찮아요. 준비가 되면 다시 돌아올 수 있어요."
+    },
+    "complete": {
+      "activeTimeNote": "분은 실제 수업 활동 시간이며 휴식 시간은 포함되지 않아요.",
+      "breaksTaken": "휴식 횟수: {count}회.",
+      "supportedPractice": "이번 연습은 지원을 받으며 진행했어요.",
+      "rewardsHeading": "노력에 대한 보상",
+      "rewardsNote": "보상은 노력에 대한 것이며 점수가 아니에요.",
+      "rewardsNotConfirmed": "보상은 아직 확인되지 않았어요."
+    },
+    "parent": {
+      "heading": "학습 기록",
+      "attemptedFinished": "이번 학습을 마쳤어요.",
+      "attemptedStarted": "이번 학습을 시작했지만 마치지는 않았어요.",
+      "independent": "혼자 답한 항목: {total}개 중 {solo}개.",
+      "supportedOnly": "도움을 받으며 연습한 항목: {supported}개.",
+      "unscored": "점수가 매겨진 학습은 기록되지 않았어요.",
+      "notReported": "혼자 한 연습은 보고되지 않았어요.",
+      "supportsUsed": "사용한 지원: {supports}.",
+      "noneRecorded": "기록 없음",
+      "hintsUsed": "힌트 사용: {count}회.",
+      "breaks": "휴식: {count}회. 휴식은 학습 진도에 영향을 주지 않아요.",
+      "nextReviewMissing": "다음 복습: 날짜가 제공되지 않았어요."
+    }
+  },
   "d1Routes": {
     "caregiverScope": {
       "activeLearner": "활성 학습자",

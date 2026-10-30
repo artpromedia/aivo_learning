@@ -18,9 +18,11 @@ import { listLessonShellSummaries } from "@/lib/api/lesson-shell";
 import { readContentProvenance } from "@/lib/lesson/source-label";
 import { SourceLabel } from "@/components/lesson/SourceLabel";
 import { cn } from "@/lib/cn";
+import { independentEvidence } from "@/lib/lesson-shell/redteamD03/engagementRecord";
 
 export function LessonShellSummaryCard({ summary }: { summary: SessionSummary }) {
   const t = useTranslations("parent.lessonSummary");
+  const td03 = useTranslations("redteamD03.parent");
   // Spec 4: audience-trimmed payloads (server-side RBAC) may lack graded
   // numbers and itemized observation strings — absent fields render nothing,
   // never NaN or a crash. Full payloads render exactly as before.
@@ -29,6 +31,10 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
   const estimateTo = hasEstimate ? Math.round(summary.masteryTo) : 0;
   const flagsUsed = summary.flagsUsed ?? [];
   const supportsActive = summary.supportsActive ?? [];
+  const evidence = independentEvidence(summary);
+  const supportsUsed = summary.scaffoldsUsed
+    ? summary.scaffoldsUsed.map(({ name, count }) => `${name} × ${count}`).join(" · ")
+    : null;
   // Honest lesson source (ADR 0014, phase 9): the persisted serve provenance
   // when the summary payload carries it. Older summaries (or deployments that
   // haven't propagated provenance into summaries yet) have none — the label
@@ -62,6 +68,29 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
         <Stat icon={CloudSun} label={t("statBreaks")} value={String(summary.breaks)} />
         {typeof summary.stars === "number" && <Stat icon={Star} label={t("statStars")} value={String(summary.stars)} />}
       </dl>
+
+      <section data-testid="parent-activity-facts" className="mt-4 rounded-[12px] border border-slate-200 bg-slate-50 px-4 py-3">
+        <h4 className="text-[12.5px] font-bold uppercase tracking-wide text-slate-600">{td03("heading")}</h4>
+        <p className="mt-1 text-[12.5px] text-slate-700">
+          {summary.completed ? td03("attemptedFinished") : td03("attemptedStarted")}
+        </p>
+        <p className="mt-1 text-[12.5px] text-slate-700">
+          {evidence.kind === "independent"
+            ? td03("independent", { solo: evidence.solo, total: evidence.total })
+            : evidence.kind === "supported_only"
+              ? td03("supportedOnly", { supported: evidence.supported })
+              : evidence.kind === "unscored"
+                ? td03("unscored")
+                : td03("notReported")}
+        </p>
+        <p className="mt-1 text-[12.5px] text-slate-700">
+          {supportsUsed !== null
+            ? td03("supportsUsed", { supports: supportsUsed || td03("noneRecorded") })
+            : td03("hintsUsed", { count: summary.hintsUsed })}
+        </p>
+        <p className="mt-1 text-[12.5px] text-slate-700">{td03("breaks", { count: summary.breaks })}</p>
+        <p className="mt-1 text-[12.5px] text-slate-700">{td03("nextReviewMissing")}</p>
+      </section>
 
       {hasEstimate && (
         <div className="mt-4">

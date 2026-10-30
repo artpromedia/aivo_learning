@@ -17,6 +17,42 @@
       "hi"
     ]
   },
+  "redteamD03": {
+    "break": {
+      "noProgressLost": "الاستراحة لا تلغي ما أنجزته حتى الآن.",
+      "returnPoint": "يمكنك المتابعة من الخطوة {step} من أصل {total}.",
+      "queued": "ستتم مزامنة الاستراحة عند عودة الاتصال بالإنترنت.",
+      "failed": "لم نتمكن من تأكيد هذه الاستراحة بعد."
+    },
+    "breakOffer": {
+      "voluntary": "قرار أخذ استراحة يعود إليك دائمًا."
+    },
+    "endEarly": {
+      "noShame": "لا بأس أن تتوقف هنا؛ يمكنك العودة عندما تكون مستعدًا."
+    },
+    "complete": {
+      "activeTimeNote": "تُظهر الدقائق وقت التعلّم الفعلي، ولا تشمل فترات الاستراحة.",
+      "breaksTaken": "عدد الاستراحات: {count}.",
+      "supportedPractice": "تم هذا التدريب مع بعض الدعم.",
+      "rewardsHeading": "مكافآت الجهد",
+      "rewardsNote": "المكافآت تقدير للجهد وليست نتيجة.",
+      "rewardsNotConfirmed": "لم يتم تأكيد المكافآت بعد."
+    },
+    "parent": {
+      "heading": "ما الذي حدث",
+      "attemptedFinished": "اكتملت الجلسة.",
+      "attemptedStarted": "بدأت الجلسة ولم تكتمل.",
+      "independent": "إجابات دون مساعدة: {solo} من أصل {total}.",
+      "supportedOnly": "تدريب مع الدعم: {supported} عناصر.",
+      "unscored": "لم يُسجّل أي عمل خاضع للتقييم.",
+      "notReported": "لم يُبلّغ عن التدريب المستقل.",
+      "supportsUsed": "وسائل الدعم المستخدمة: {supports}.",
+      "noneRecorded": "لم يُسجّل شيء",
+      "hintsUsed": "التلميحات المستخدمة: {count}.",
+      "breaks": "الاستراحات: {count}؛ ولا تؤثر في التقدم.",
+      "nextReviewMissing": "المراجعة التالية: لم يُحدّد موعد."
+    }
+  },
   "d1Routes": {
     "caregiverScope": {
       "activeLearner": "المتعلّم النشط",

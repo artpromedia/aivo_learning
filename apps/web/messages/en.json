@@ -15,6 +15,42 @@
     ],
     "interpolation": "Use {name}, {count}, {date} ICU placeholders. Pluralize with ICU select/plural."
   },
+  "redteamD03": {
+    "break": {
+      "noProgressLost": "Taking a break won't undo the work you've completed.",
+      "returnPoint": "You can return at step {step} of {total}.",
+      "queued": "This break will sync when you're back online.",
+      "failed": "We couldn't confirm this break yet."
+    },
+    "breakOffer": {
+      "voluntary": "A break is always your choice."
+    },
+    "endEarly": {
+      "noShame": "It's okay to stop here; you can return when you're ready."
+    },
+    "complete": {
+      "activeTimeNote": "Minutes show active lesson time; breaks are not included.",
+      "breaksTaken": "Breaks taken: {count}.",
+      "supportedPractice": "This practice was completed with support.",
+      "rewardsHeading": "Effort rewards",
+      "rewardsNote": "Rewards are for effort, not a score.",
+      "rewardsNotConfirmed": "Rewards are not confirmed yet."
+    },
+    "parent": {
+      "heading": "What happened",
+      "attemptedFinished": "The session was finished.",
+      "attemptedStarted": "The session was started, not finished.",
+      "independent": "Independent practice: {solo} of {total} responses.",
+      "supportedOnly": "Practice with support: {supported} items.",
+      "unscored": "No scored work was recorded.",
+      "notReported": "Independent practice wasn't reported.",
+      "supportsUsed": "Supports used: {supports}.",
+      "noneRecorded": "none recorded",
+      "hintsUsed": "Hints used: {count}.",
+      "breaks": "Breaks: {count}; breaks don't count against progress.",
+      "nextReviewMissing": "Next review: no date was provided."
+    }
+  },
   "d1Routes": {
     "caregiverScope": {
       "activeLearner": "Active learner",

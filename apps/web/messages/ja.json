@@ -17,6 +17,42 @@
       "hi"
     ]
   },
+  "redteamD03": {
+    "break": {
+      "noProgressLost": "休憩をしても、ここまでの学習が取り消されることはありません。",
+      "returnPoint": "全 {total} ステップのうち、ステップ {step} から再開できます。",
+      "queued": "オンラインに戻ると、この休憩が同期されます。",
+      "failed": "この休憩をまだ確認できませんでした。"
+    },
+    "breakOffer": {
+      "voluntary": "休憩するかどうかは、いつでも自分で決められます。"
+    },
+    "endEarly": {
+      "noShame": "ここで終わりにしても大丈夫です。準備ができたら戻れます。"
+    },
+    "complete": {
+      "activeTimeNote": "分数はレッスン中の学習時間です。休憩時間は含みません。",
+      "breaksTaken": "休憩回数：{count} 回。",
+      "supportedPractice": "この練習はサポートを受けて行いました。",
+      "rewardsHeading": "努力へのごほうび",
+      "rewardsNote": "ごほうびは努力へのもので、点数ではありません。",
+      "rewardsNotConfirmed": "ごほうびはまだ確認されていません。"
+    },
+    "parent": {
+      "heading": "学習の記録",
+      "attemptedFinished": "このセッションは完了しました。",
+      "attemptedStarted": "このセッションは開始されましたが、完了していません。",
+      "independent": "自分で回答した数：{total} 件中 {solo} 件。",
+      "supportedOnly": "サポートを受けた練習：{supported} 件。",
+      "unscored": "採点対象の学習は記録されていません。",
+      "notReported": "自分で行った練習は報告されていません。",
+      "supportsUsed": "使用したサポート：{supports}。",
+      "noneRecorded": "記録なし",
+      "hintsUsed": "ヒントの使用：{count} 回。",
+      "breaks": "休憩：{count} 回。休憩は進捗に影響しません。",
+      "nextReviewMissing": "次の復習：日付は提示されていません。"
+    }
+  },
   "d1Routes": {
     "caregiverScope": {
       "activeLearner": "アクティブな学習者",
