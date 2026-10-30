@@ -6,6 +6,16 @@ import type { StageSurfaceResponse } from "./beatAdapter";
 const id = z.string().min(1);
 const mode = z.enum(["exact", "rubric", "process", "hybrid"]);
 export const servedSurfaceIdSchema = z.string().uuid();
+const servedSurfacePinsSchema = z.array(z.object({ surfaceId: id, servedSurfaceId: servedSurfaceIdSchema }));
+export function parseServedSurfacePins(raw: unknown): Map<string, string | undefined> {
+  const parsed = servedSurfacePinsSchema.safeParse(raw);
+  const pins = new Map<string, string | undefined>();
+  if (parsed.success) for (const pin of parsed.data) {
+    // An ambiguous serve is not a license to choose the latest row.
+    pins.set(pin.surfaceId, pins.has(pin.surfaceId) ? undefined : pin.servedSurfaceId);
+  }
+  return pins;
+}
 export type SurfaceScope = { learnerId: string; sessionId?: string; actorId?: string; tenantId?: string; stepId?: string; planVersion?: number; contentVersion?: string };
 // Local request context, NOT a wire envelope or new backend authority.
 export type ServedSurface = SurfaceScope & { servedSurfaceId: string; surfaceId: string; scoringMode: z.infer<typeof mode> };
@@ -32,15 +42,15 @@ const receiptSchema = z.object({
   verdict: z.enum(["confirmed", "needs_confirmation"]),
   // Not live B05 authority until the server implements the ledger join.
   supportEvidence: z.object({ state: z.enum(["independent", "supported", "insufficient", "unrecorded"]), ledgerVersion: z.number().int().nonnegative() }).optional(),
-  servedSurfaceId: servedSurfaceIdSchema.optional(), originalReceiptId: id.optional(),
+  servedSurfaceId: servedSurfaceIdSchema, operationId: id, originalReceiptId: id.optional(),
 });
 export type SurfaceReceipt = z.infer<typeof receiptSchema>;
 export function parseSurfaceReceipt(raw: unknown, binding: ServedSurface): SurfaceReceipt | null {
   const result = receiptSchema.safeParse(raw);
   if (!result.success) return null;
   const r = result.data;
-  if (r.surfaceId !== binding.surfaceId || r.learnerId !== binding.learnerId || (binding.sessionId !== undefined && r.sessionId !== binding.sessionId)) return null;
-  if (r.servedSurfaceId && r.servedSurfaceId !== binding.servedSurfaceId) return null;
+  if (r.surfaceId !== binding.surfaceId || r.learnerId !== binding.learnerId || r.sessionId !== (binding.sessionId ?? null)) return null;
+  if (r.servedSurfaceId !== binding.servedSurfaceId) return null;
   if (r.verdict === "needs_confirmation" && r.correct !== null) return null;
   if (r.verdict === "confirmed" && r.correct === null) return null;
   return r;
@@ -109,7 +119,7 @@ export type SurfaceFailure = "unauthorized" | "stale" | "unavailable" | "unknown
 export type SurfaceOutcome = { status: "receipt"; receipt: SurfaceReceipt } | { status: "queued" } | { status: SurfaceFailure };
 export async function sendSurfaceOperation(operation: SurfaceOperation, recover = false): Promise<SurfaceOutcome> {
   const b = operation.binding;
-  const path = recover ? `/api/tutor/surface-submissions/${encodeURIComponent(operation.id)}?learnerId=${encodeURIComponent(b.learnerId)}${b.sessionId ? `&sessionId=${encodeURIComponent(b.sessionId)}` : ""}` : operation.path;
+  const path = recover ? `/api/tutor/surface-submissions/${encodeURIComponent(operation.id)}?learnerId=${encodeURIComponent(b.learnerId)}` : operation.path;
   const outcome = await fetchWithDeadline(apiUrl(`/api/bff/tutor${path}`), {
     method: recover ? "GET" : "POST", cache: "no-store",
     headers: { ...authHeaders(), accept: "application/json", ...(!recover ? { "content-type": "application/json", "Idempotency-Key": operation.id } : {}) },
@@ -123,6 +133,7 @@ export async function sendSurfaceOperation(operation: SurfaceOperation, recover 
     const code = e.code ?? e.error;
     if (code === "profile_authority_withdrawn") return { status: "profile_withdrawn" };
     if (code === "profile_temporarily_unavailable") return { status: "profile_outage" };
+    if (recover && res.status === 404 && code === "operation_not_found") return { status: "unknown" };
     if (res.status === 401 || res.status === 403) return { status: "unauthorized" };
     if (res.status === 409) return { status: "stale" };
     if ([404, 501].includes(res.status)) return { status: "unavailable" };
@@ -130,13 +141,11 @@ export async function sendSurfaceOperation(operation: SurfaceOperation, recover 
   }
   let payload = raw;
   if (recover) {
-    const parsed = z.object({ contractVersion: z.literal("surface-operation.v1"), operationId: id, servedSurfaceId: servedSurfaceIdSchema, status: z.enum(["pending", "confirmed", "failed"]), receipt: z.unknown().optional() }).safeParse(raw);
-    if (!parsed.success || parsed.data.operationId !== operation.id || parsed.data.servedSurfaceId !== b.servedSurfaceId) return { status: "unknown" };
-    if (parsed.data.status === "pending") return { status: "queued" };
-    if (parsed.data.status === "failed") return { status: "failed" };
+    const parsed = z.object({ contractVersion: z.literal("surface-operation.v1"), operationId: id, status: z.literal("confirmed"), receipt: z.unknown() }).safeParse(raw);
+    if (!parsed.success || parsed.data.operationId !== operation.id) return { status: "unknown" };
     payload = parsed.data.receipt;
   }
   const receipt = parseSurfaceReceipt(payload, b);
-  if (!receipt || (operation.originalReceiptId && (receipt.originalReceiptId !== operation.originalReceiptId || receipt.servedSurfaceId !== b.servedSurfaceId))) return { status: "unknown" };
+  if (!receipt || receipt.operationId !== operation.id || (operation.originalReceiptId && receipt.originalReceiptId !== operation.originalReceiptId)) return { status: "unknown" };
   return { status: "receipt", receipt };
 }

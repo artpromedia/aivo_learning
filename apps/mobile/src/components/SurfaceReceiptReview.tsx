@@ -13,6 +13,7 @@ export function SurfaceReceiptReview({ review, lessonApplyUnavailable = false }:
   return (
     <View testID="surface-receipt-review" accessibilityLabel={t("title")} style={{ padding: 16, marginTop: 12, borderWidth: 1, borderColor: C.muted, borderRadius: 12 }}>
       <Text accessibilityLiveRegion="polite">{t(review.status === "receipt" && evidence ? evidence : review.status)}</Text>
+      {!review.artifact && review.canRecover ? <Text>{t("requestReferenceOnly")}</Text> : null}
       {review.receipt ? <Text>{review.receipt.feedback}</Text> : null}
       {review.receipt && !review.receipt.receiptId && evidence === "needs_confirmation" ? <Text>{t("ux_only")}</Text> : null}
       {review.receipt && lessonApplyUnavailable ? <Text>{t("lessonApplyUnavailable")}</Text> : null}

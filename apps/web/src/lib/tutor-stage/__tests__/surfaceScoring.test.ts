@@ -8,10 +8,20 @@ import { normalizeStageBeats } from "../beatAdapter";
 import { clientStepSchema } from "@/lib/lesson-shell/clientStepSchema";
 
 export const binding: ServedSurface = { servedSurfaceId: "b886a0a0-0000-4000-8000-000000000001", tenantId: "tenant", actorId: "actor", learnerId: "learner", sessionId: "session", stepId: "step", planVersion: 1, contentVersion: "pack@1:digest", surfaceId: "surface", scoringMode: "process" };
-export const receipt = { surfaceId: "surface", learnerId: "learner", sessionId: "session", tutorKey: "nova", receiptId: "receipt-1", correct: null, score: 0, feedback: "We need to confirm this reading", misconceptions: [], mode: "process", verdict: "needs_confirmation" };
+export const receipt = { servedSurfaceId: binding.servedSurfaceId, operationId: "op-1", surfaceId: "surface", learnerId: "learner", sessionId: "session", tutorKey: "nova", receiptId: "receipt-1", correct: null, score: 0, feedback: "We need to confirm this reading", misconceptions: [], mode: "process", verdict: "needs_confirmation" };
 afterEach(() => vi.unstubAllGlobals());
 
 describe("served scoring boundaries", () => {
+  it("joins the real top-level servedSurfaces map only by actual surface ID", () => {
+    const beats = [{ id: "beat", surface: { id: "surface", type: "choice_grid" as const, prompt: "Choose" } }];
+    const pins = [{ surfaceId: "surface", servedSurfaceId: binding.servedSurfaceId }];
+    expect(normalizeStageBeats(beats, pins)[0].surface.servedSurfaceId).toBe(binding.servedSurfaceId);
+    for (const raw of [[], {}, [{ ...pins[0], servedSurfaceId: "bad" }], [...pins, ...pins], [{ ...pins[0], surfaceId: "other" }]]) {
+      expect(normalizeStageBeats(beats, raw)[0].surface.servedSurfaceId).toBeUndefined();
+    }
+    expect(normalizeStageBeats([{ id: "surface", surface: { type: "choice_grid" } }], pins)[0].surface.servedSurfaceId).toBeUndefined();
+    expect(normalizeStageBeats([{ ...beats[0], surface: { ...beats[0].surface, servedSurfaceId: "b886a0a0-0000-4000-8000-000000000002" } }], pins)[0].surface.servedSurfaceId).toBeUndefined();
+  });
   it("retains only complete server projections; no display/normalizer ID can forge one", () => {
     expect(parseServedSurfaceId({ surfaceId: "surface" })).toBeUndefined();
     const [beat] = normalizeStageBeats([{ id: "beat", surface: { id: "surface", type: "choice_grid", prompt: "Choose", servedSurfaceId: binding.servedSurfaceId } }]);
@@ -71,9 +81,32 @@ describe("served scoring boundaries", () => {
   });
 });
 
-describe("real submit transport and PROPOSED recovery/confirmation", () => {
+describe("real submit/recovery transport and PROPOSED confirmation", () => {
+  it.each([
+    { servedSurfaceId: undefined }, { servedSurfaceId: null }, { servedSurfaceId: "not-a-uuid" },
+    { servedSurfaceId: "b886a0a0-0000-4000-8000-000000000002" },
+    { operationId: undefined }, { operationId: "other" }, { sessionId: "other" },
+    { learnerId: "other" }, { surfaceId: "other" },
+  ])("rejects missing or mismatched canonical echoes on direct submit AND recovery: %j", async (change) => {
+    const wrong = { ...receipt, ...change };
+    const fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify(wrong)))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ contractVersion: "surface-operation.v1", operationId: "op-1", status: "confirmed", receipt: wrong })));
+    vi.stubGlobal("fetch", fetch);
+    const op = makeSurfaceOperation(binding, { answer: "raw" }, "op-1")!;
+    expect(await sendSurfaceOperation(op)).toEqual({ status: "unknown" });
+    expect(await sendSurfaceOperation(op, true)).toEqual({ status: "unknown" });
+  });
+  it("rejects an unexpected session even when no lesson session was sent", async () => {
+    const op = makeSurfaceOperation({ ...binding, sessionId: undefined }, { answer: "raw" }, "op-1")!;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(receipt))));
+    expect(await sendSurfaceOperation(op)).toEqual({ status: "unknown" });
+  });
+  it("accepts the actual echoed POST and does not require invented outer recovery pin", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify(receipt))));
+    expect(await sendSurfaceOperation(makeSurfaceOperation(binding, { answer: "x" }, "op-1")!)).toMatchObject({ status: "receipt", receipt: { servedSurfaceId: binding.servedSurfaceId, operationId: "op-1" } });
+  });
   it("makes exactly one write on network loss and recovers using GET with same operation", async () => {
-    const fetch = vi.fn().mockRejectedValueOnce(new Error("lost")).mockResolvedValueOnce(new Response(JSON.stringify({ contractVersion: "surface-operation.v1", operationId: "op-1", servedSurfaceId: binding.servedSurfaceId, status: "confirmed", receipt })));
+    const fetch = vi.fn().mockRejectedValueOnce(new Error("lost")).mockResolvedValueOnce(new Response(JSON.stringify({ contractVersion: "surface-operation.v1", operationId: "op-1", status: "confirmed", receipt })));
     vi.stubGlobal("fetch", fetch);
     const op = makeSurfaceOperation(binding, { answer: "x" }, "op-1")!;
     expect(await sendSurfaceOperation(op)).toEqual({ status: "unknown" });
@@ -81,7 +114,7 @@ describe("real submit transport and PROPOSED recovery/confirmation", () => {
     expect(fetch.mock.calls[0][0]).toBe("/api/bff/tutor/api/tutor/surface-submit");
     expect(fetch.mock.calls[0][1]).toMatchObject({ method: "POST", body: op.body, headers: { "Idempotency-Key": "op-1" } });
     expect(await sendSurfaceOperation(op, true)).toMatchObject({ status: "receipt", receipt: { receiptId: "receipt-1", correct: null } });
-    expect(fetch.mock.calls[1][0]).toBe("/api/bff/tutor/api/tutor/surface-submissions/op-1?learnerId=learner&sessionId=session");
+    expect(fetch.mock.calls[1][0]).toBe("/api/bff/tutor/api/tutor/surface-submissions/op-1?learnerId=learner");
     expect(fetch.mock.calls[1][1]).toMatchObject({ method: "GET", cache: "no-store" });
     expect(fetch.mock.calls[1][1].body).toBeUndefined();
   });

@@ -13,6 +13,7 @@ export function SurfaceReceiptReview({ review, lessonApplyUnavailable = false }:
   return (
     <section className="mt-3 rounded-xl border border-slate-200 bg-slate-50 p-4" aria-label={t("title")} data-testid="surface-receipt-review">
       <p role="status" aria-live="polite">{t(review.status === "receipt" && evidence ? evidence : review.status)}</p>
+      {!review.artifact && review.canRecover && <p>{t("requestReferenceOnly")}</p>}
       {review.receipt && <p className="mt-2 text-sm">{review.receipt.feedback}</p>}
       {review.receipt && !review.receipt.receiptId && evidence === "needs_confirmation" && <p>{t("ux_only")}</p>}
       {review.receipt && lessonApplyUnavailable && <p>{t("lessonApplyUnavailable")}</p>}

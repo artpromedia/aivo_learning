@@ -1,5 +1,7 @@
 import * as React from "react";
+import { z } from "zod";
 import { authHeaders } from "@/lib/api/wire/base";
+import type { KeyValueStore } from "@/lib/offline/storage";
 import {
   makeConfirmationOperation, makeSurfaceOperation, bindScoringTarget,
   sendSurfaceOperation, surfaceScopeKey,
@@ -16,67 +18,96 @@ export interface SurfaceSubmission extends ReviewState {
   recover: () => Promise<void>;
 }
 const newId = () => globalThis.crypto?.randomUUID?.() ?? `surface-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+const markerSchema = z.object({ version: z.literal(1), scopeKey: z.string(), id: z.string().regex(/^[^\s:]{1,128}$/), originalReceiptId: z.string().min(1).optional() }).strict();
+const webMetadataStore: KeyValueStore = {
+  async getItem(key) { return localStorage.getItem(key); },
+  async setItem(key, value) { localStorage.setItem(key, value); },
+  async removeItem(key) { localStorage.removeItem(key); },
+};
 
-/** Per mounted authenticated work surface, memory only. Unknown POSTs are GET-recovered, never replayed. */
-export function useSurfaceSubmission(rawBinding: unknown, scope?: SurfaceScope, tutorKey?: string): SurfaceSubmission {
-  const valid = bindScoringTarget(rawBinding, scope);
+/** Only scoped operation metadata is durable. Artifacts, body and credentials stay in memory. */
+export function useSurfaceSubmission(rawBinding: unknown, scope?: SurfaceScope, tutorKey?: string, metadataStore: KeyValueStore = webMetadataStore): SurfaceSubmission {
+  const target = bindScoringTarget(rawBinding, scope);
+  const valid = target?.actorId && target.tenantId ? target : undefined;
   const key = JSON.stringify([valid ? surfaceScopeKey(valid) : null, scope]);
-  // The token is compared only in memory, never persisted or put in a cache key.
   const principal = authHeaders().Authorization;
-  const generation = React.useRef({ key, principal });
-  const operation = React.useRef<SurfaceOperation | null>(null);
-  const busy = React.useRef(false);
-  const [stored, setStored] = React.useState<{ key: string; principal: string | undefined; value: ReviewState }>({ key, principal, value: { status: valid ? "idle" : "unavailable" } });
-  if (generation.current.key !== key || generation.current.principal !== principal) {
-    generation.current = { key, principal };
-    operation.current = null;
-    busy.current = false;
-  }
-  const value = stored.key === key && stored.principal === principal ? stored.value : { status: valid ? "idle" as const : "unavailable" as const };
+  const createGeneration = () => ({ key, principal, metadataStore, binding: valid, hydrated: false, blocked: false, busy: false, operation: null as SurfaceOperation | null });
+  const generation = React.useRef(createGeneration());
+  if (generation.current.key !== key || generation.current.principal !== principal || generation.current.metadataStore !== metadataStore) generation.current = createGeneration();
+  const guard = generation.current;
+  const [stored, setStored] = React.useState<{ guard: typeof guard; value: ReviewState }>({ guard, value: { status: valid ? "pending" : "unavailable" } });
+  const value: ReviewState = stored.guard === guard ? stored.value : { status: valid ? "pending" : "unavailable" };
   const valueRef = React.useRef(value);
   valueRef.current = value;
   const mounted = React.useRef(true);
   React.useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const active = (g: typeof guard) => mounted.current && generation.current === g && authHeaders().Authorization === g.principal;
+  const storageKey = (g: typeof guard) => `aivo:surface-operation:${surfaceScopeKey(g.binding!)}`;
 
-  const run = async (op: SurfaceOperation, recover = false, artifact?: RawSurfaceResponse) => {
-    if (busy.current || generation.current.key !== key || generation.current.principal !== principal) return;
-    busy.current = true;
-    const guard = generation.current;
+  const hydrate = React.useCallback(async (g: typeof guard) => {
+    if (!g.binding || g.busy) return;
+    g.busy = true;
+    try {
+      const raw = await g.metadataStore.getItem(`aivo:surface-operation:${surfaceScopeKey(g.binding)}`);
+      const marker = raw === null ? null : markerSchema.parse(JSON.parse(raw));
+      if (marker && marker.scopeKey !== surfaceScopeKey(g.binding)) throw new Error("Operation scope mismatch");
+      if (!mounted.current || generation.current !== g || authHeaders().Authorization !== g.principal) return;
+      g.operation = marker ? { id: marker.id, originalReceiptId: marker.originalReceiptId, binding: g.binding, path: "/api/tutor/surface-submit", body: "" } : null;
+      g.hydrated = true;
+      g.blocked = false;
+      setStored({ guard: g, value: { status: marker ? "unknown" : "idle" } });
+    } catch {
+      if (mounted.current && generation.current === g && authHeaders().Authorization === g.principal) {
+        g.blocked = true;
+        setStored({ guard: g, value: { status: "unknown" } });
+      }
+    } finally { g.busy = false; }
+  }, []);
+  React.useEffect(() => { void hydrate(guard); }, [guard, hydrate]);
+
+  const run = async (op: SurfaceOperation, recover: boolean, artifact?: RawSurfaceResponse) => {
+    if (!active(guard) || guard.busy || !guard.hydrated || guard.blocked) return;
+    guard.busy = true;
     const previous = valueRef.current;
-    setStored({ key, principal, value: { ...previous, artifact: artifact ?? previous.artifact, status: "pending" } });
+    const retained = artifact ?? previous.artifact;
+    setStored({ guard, value: { ...previous, artifact: retained, status: "pending" } });
+    if (!recover) {
+      guard.operation = op;
+      try {
+        await metadataStore.setItem(storageKey(guard), JSON.stringify({ version: 1, scopeKey: surfaceScopeKey(op.binding), id: op.id, originalReceiptId: op.originalReceiptId }));
+      } catch {
+        if (active(guard)) setStored({ guard, value: { ...previous, artifact: retained, status: "unknown" } });
+        guard.busy = false;
+        return;
+      }
+      if (!active(guard)) { guard.busy = false; return; }
+    }
     const outcome = await sendSurfaceOperation(op, recover).catch(() => ({ status: "unknown" as const }));
-    if (!mounted.current || generation.current !== guard || authHeaders().Authorization !== principal) return;
-    busy.current = false;
-    const next = { ...previous, artifact: artifact ?? previous.artifact, ...outcome };
+    guard.busy = false;
+    if (!active(guard)) return;
+    const next = { ...previous, artifact: retained, ...outcome };
     valueRef.current = next;
-    setStored({ key, principal, value: next });
+    setStored({ guard, value: next });
   };
   return {
     ...value,
-    canRecover: !!operation.current && ["unknown", "queued", "unavailable", "profile_outage"].includes(value.status),
-    canConfirm: !!valid && !busy.current && value.receipt?.verdict === "needs_confirmation" && !!value.receipt.receiptId && !operation.current?.originalReceiptId,
+    canRecover: guard.blocked || (!!guard.operation && ["unknown", "queued", "unavailable", "profile_outage"].includes(value.status)),
+    canConfirm: !!valid && guard.hydrated && !guard.blocked && !guard.busy && value.receipt?.verdict === "needs_confirmation" && !!value.receipt.receiptId && !guard.operation?.originalReceiptId,
     submit: async (artifact) => {
-      if (generation.current.key !== key || generation.current.principal !== principal) return;
-      if (!valid || !artifact) {
-        setStored({ key, principal, value: { ...valueRef.current, status: "unavailable" } });
-        return;
-      }
-      // One immutable operation per served revision; edits never rewrite a lost request.
-      if (operation.current || busy.current) return;
+      if (!active(guard) || !valid || !artifact || !guard.hydrated || guard.blocked || guard.operation || guard.busy) return;
       const op = makeSurfaceOperation(valid, artifact, newId(), tutorKey);
-      if (!op) { setStored({ key, principal, value: { status: "unavailable" } }); return; }
-      operation.current = op;
-      // Detached snapshot: caller edits cannot mutate the captured artifact.
+      if (!op) { setStored({ guard, value: { status: "unavailable" } }); return; }
       await run(op, false, JSON.parse(op.body).response as RawSurfaceResponse);
     },
     confirm: async (text) => {
-      if (generation.current.key !== key || generation.current.principal !== principal) return;
-      if (!valid || !valueRef.current.receipt || busy.current || operation.current?.originalReceiptId) return;
+      if (!active(guard) || !valid || !valueRef.current.receipt || !guard.hydrated || guard.blocked || guard.busy || guard.operation?.originalReceiptId) return;
       const op = makeConfirmationOperation(valid, valueRef.current.receipt, text, newId());
-      if (!op) return;
-      operation.current = op;
-      await run(op);
+      if (op) await run(op, false);
     },
-    recover: async () => { if (operation.current && !busy.current) await run(operation.current, true); },
+    recover: async () => {
+      if (!active(guard)) return;
+      if (guard.blocked) await hydrate(guard);
+      else if (guard.operation) await run(guard.operation, true);
+    },
   };
 }
