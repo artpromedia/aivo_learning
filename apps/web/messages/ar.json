@@ -1,4 +1,23 @@
 {
+  "tutorAvailability": {
+    "available": "جاهز للتعلّم",
+    "locked_by_plan": "اطلب من شخص بالغ فتحه",
+    "quota_exhausted": "لقد استخدمت دروس اليوم",
+    "content_not_qualified": "ما زالت دروس مستواك قيد المراجعة",
+    "unsupported_response_method": "غير جاهز لطريقتك في الإجابة بعد",
+    "provider_unavailable": "استراحة قصيرة — حاول مجددًا قريبًا",
+    "paused_by_operator": "متوقف مؤقتًا الآن",
+    "unavailable": "لم نتمكن من التحقق الآن",
+    "unknown": "لم نتمكن من التحقق الآن",
+    "stale": "انتهت صلاحية التحقق. لنتحقق مجددًا",
+    "loading": "جارٍ التحقق من الدروس…",
+    "unauthorized": "سجّل الدخول مجددًا للتحقق من الدروس",
+    "invalid": "لم نتمكن من تأكيد هذا التحقق",
+    "reviewed": "تمت مراجعة {n} من {m} أهداف",
+    "retry": "تحقق مجددًا",
+    "assignedGoal": "هدفك المعيّن يبقى كما هو",
+    "alternative": "استكشف مع {tutor}"
+  },
   "_meta": {
     "note": "Arabic (ar, RTL) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",
     "locale": "ar",

@@ -19,6 +19,8 @@ import { EmptyState } from "@mobile/components/StateKit";
 import { getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
 import { learnerHomePresentation } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
+import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
+import { NativeTutorAvailability } from "@mobile/components/NativeTutorAvailability";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -60,6 +62,8 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
   const tHome = useTranslations("learner.home");
   const { locale } = useLocale();
   const learnerId = useSessionUserId();
+  const ta = useTranslations("tutorAvailability");
+  const availability = useEffectiveAvailability({ sessionUserId: learnerId, learnerId, language: locale });
   const tr = useTranslations();
   const tp = useTranslations("learner.progress");
 
@@ -195,6 +199,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
 
   return (
     <View style={{ gap: p.vars.gap }} testID="tutors-root">
+      {availability.result.status !== "ready" && <Text accessibilityLiveRegion="polite">{ta(availability.result.status)}</Text>}
       {/* Header row · back, title, read aloud (W1 §7.3). */}
       <View style={s.headerRow}>
         <Pressable onPress={goHome} accessibilityRole="button" accessibilityLabel={t("backAria")} style={s.roundBtn}>
@@ -427,6 +432,7 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                     >
                       <TutorTileBox tutorKey={tut.id} size={56} locked={locked} />
                       <View style={{ flex: 1, minWidth: 0 }}>
+                        <NativeTutorAvailability result={availability.result} tutorKey={tut.id} />
                         <View style={s.tutorNameRow}>
                           <Text style={s.tutorName}>{tut.name}</Text>
                           {badge ? (

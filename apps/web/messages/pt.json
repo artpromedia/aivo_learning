@@ -1,4 +1,23 @@
 {
+  "tutorAvailability": {
+    "available": "Pronto para aprender",
+    "locked_by_plan": "Peça a um adulto para desbloquear",
+    "quota_exhausted": "Você já usou as lições de hoje",
+    "content_not_qualified": "As lições do seu nível ainda estão sendo verificadas",
+    "unsupported_response_method": "Ainda não está pronto para seu jeito de responder",
+    "provider_unavailable": "Uma breve pausa; tente novamente em breve",
+    "paused_by_operator": "Em pausa por enquanto",
+    "unavailable": "Não conseguimos verificar isso agora",
+    "unknown": "Não conseguimos verificar isso agora",
+    "stale": "Esta verificação expirou. Vamos verificar de novo",
+    "loading": "Verificando as lições…",
+    "unauthorized": "Entre novamente para verificar as lições",
+    "invalid": "Não conseguimos confirmar esta verificação",
+    "reviewed": "Metas verificadas: {n} de {m}",
+    "retry": "Verificar de novo",
+    "assignedGoal": "Sua meta atribuída continua a mesma",
+    "alternative": "Explore com {tutor}"
+  },
   "_meta": {
     "note": "Portuguese (pt) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",
     "locale": "pt",

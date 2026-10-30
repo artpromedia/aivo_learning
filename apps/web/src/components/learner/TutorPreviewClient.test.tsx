@@ -93,7 +93,13 @@ vi.mock("@/lib/api/adaptive-learning", () => ({
 vi.mock("@/lib/api/entry-check", () => ({
   offerEntryCheck: (...args: unknown[]) => offerEntryCheck(...args),
 }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+const push = vi.fn();
+let search = new URLSearchParams();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), useSearchParams: () => search }));
+const availabilityRead = vi.fn();
+const revalidate = vi.fn();
+vi.mock("@/lib/api/useEffectiveAvailability", () => ({ useEffectiveAvailability: () => ({ result: availabilityRead(), retry: vi.fn() }) }));
+vi.mock("@/lib/api/effective-availability", async (original) => ({ ...await original<typeof import("@/lib/api/effective-availability")>(), revalidateForStart: (...args: unknown[]) => revalidate(...args) }));
 
 vi.mock("@/lib/api/lesson-shell", () => ({
   // Named so an accidental prepare on the preview path is a visible failure.
@@ -165,6 +171,10 @@ function q(testId: string): HTMLElement | null {
 }
 
 beforeEach(() => {
+  search = new URLSearchParams();
+  push.mockReset();
+  revalidate.mockReset();
+  availabilityRead.mockReturnValue({ status: "unavailable" });
   window.localStorage.clear();
   getLearner.mockReset();
   listLessonRuns.mockReset();
@@ -187,6 +197,41 @@ afterEach(() => {
   if (root) act(() => root!.unmount());
   root = null;
   host?.remove();
+});
+
+describe("effective availability start gate", () => {
+  const ready = (state = "available") => ({ status: "ready", expiresAt: Date.now() + 60000, perTutor: { cadence: { state, alternatives: [{ tutorKey: "nova", objectiveId: "other-goal", objectiveVersion: "v2" }], reviewedCoverage: null } } });
+  it("keeps an unavailable start focusable but refuses navigation", async () => {
+    const el = await mount();
+    const button = el.querySelector<HTMLButtonElement>('[data-cta-kind]')!;
+    expect(button.tagName).toBe("BUTTON");
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    await act(async () => button.click());
+    expect(revalidate).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+    expect(el.textContent).toContain("We couldn't check this right now");
+  });
+  it("freshly revalidates before navigating", async () => {
+    availabilityRead.mockReturnValue(ready());
+    revalidate.mockResolvedValue({ allowed: true });
+    const el = await mount();
+    await act(async () => el.querySelector<HTMLButtonElement>('[data-cta-kind]')!.click());
+    expect(revalidate).toHaveBeenCalledWith(expect.objectContaining({ learnerId: "learner-1", tutorKey: "cadence" }));
+    expect(push).toHaveBeenCalledWith("/learner/stage/cadence");
+  });
+  it("announces a fresh denial and keeps the assigned goal in alternative links", async () => {
+    search = new URLSearchParams({ objectiveId: "assigned", objectiveVersion: "v1", assignmentId: "task /1" });
+    availabilityRead.mockReturnValue(ready());
+    revalidate.mockResolvedValue({ allowed: false, state: "quota_exhausted" });
+    const el = await mount();
+    const alt = el.querySelector<HTMLAnchorElement>('a[href^="/learner/stages/nova?"]')!;
+    expect(new URL(alt.href).searchParams.get("assignmentId")).toBe("task /1");
+    expect(new URL(alt.href).searchParams.get("objectiveId")).toBe("other-goal");
+    expect(el.textContent).toContain("Your assigned goal stays the same");
+    await act(async () => el.querySelector<HTMLButtonElement>('[data-cta-kind]')!.click());
+    expect(push).not.toHaveBeenCalled();
+    expect(el.textContent).toContain("You've used today's lessons");
+  });
 });
 
 describe("sample activities (board 4e)", () => {

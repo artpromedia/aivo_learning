@@ -29,6 +29,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { learnerPresentationCacheKey } from "@aivo/learner-ui/presentation";
 import type { Learner, LessonRun, Result, Tutor } from "@/lib/contracts/types";
 import type { LearnerInterestsPayload } from "@/lib/api/learner-interests";
+import { ALL_TUTOR_KEYS } from "@aivo/billing-entitlements";
+
+vi.mock("@/lib/api/useEffectiveAvailability", () => ({ useEffectiveAvailability: () => ({ result: { status: "ready", perTutor: {}, expiresAt: Date.now() + 60000 }, retry: vi.fn() }) }));
 
 const FRAGMENT: Record<string, string> = {
   "learner.discovery.catalogTitle": "The whole team",
@@ -560,6 +563,15 @@ describe("interest controls re-render from the action response", () => {
 /* ------------------------------------------------------------------ */
 
 describe("the whole team and the routes", () => {
+  it("keeps all fourteen tiles and fails closed for omitted availability", async () => {
+    listTutorsForLearner.mockResolvedValue({ status: "success", data: ALL_TUTOR_KEYS.map(k => tutor(k)) });
+    const el = await mount();
+    for (const key of ALL_TUTOR_KEYS) {
+      expect(q(`tutors-card-${key}-availability-unknown`)?.textContent).toContain("We couldn't check this right now");
+      expect(q(`tutors-card-${key}`)?.getAttribute("href")).toBe(`/learner/stages/${key}`);
+    }
+    expect(el.querySelectorAll('a[data-availability="unknown"]')).toHaveLength(14);
+  });
   it("keeps every entitled tutor first-class with its tier named", async () => {
     const el = await mount();
     expect(q("tutor-catalog")).not.toBeNull();

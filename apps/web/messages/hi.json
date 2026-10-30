@@ -1,4 +1,23 @@
 {
+  "tutorAvailability": {
+    "available": "सीखने के लिए तैयार",
+    "locked_by_plan": "खोलने के लिए किसी बड़े से पूछो",
+    "quota_exhausted": "आज के पाठ पूरे इस्तेमाल हो गए हैं",
+    "content_not_qualified": "तुम्हारे स्तर के पाठ अभी जाँचे जा रहे हैं",
+    "unsupported_response_method": "तुम्हारे जवाब देने के तरीके के लिए अभी तैयार नहीं है",
+    "provider_unavailable": "थोड़ा विराम — जल्द फिर कोशिश करो",
+    "paused_by_operator": "अभी रुका हुआ है",
+    "unavailable": "अभी हम इसकी जाँच नहीं कर सके",
+    "unknown": "अभी हम इसकी जाँच नहीं कर सके",
+    "stale": "इस जाँच का समय समाप्त हुआ। फिर जाँचते हैं",
+    "loading": "पाठों की जाँच हो रही है…",
+    "unauthorized": "पाठ जाँचने के लिए फिर से साइन इन करो",
+    "invalid": "हम इस जाँच की पुष्टि नहीं कर सके",
+    "reviewed": "जाँचे गए लक्ष्य: {m} में से {n}",
+    "retry": "फिर जाँचो",
+    "assignedGoal": "तुम्हारा दिया गया लक्ष्य वही रहता है",
+    "alternative": "{tutor} के साथ खोजो"
+  },
   "_meta": {
     "note": "Hindi (hi) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",
     "locale": "hi",

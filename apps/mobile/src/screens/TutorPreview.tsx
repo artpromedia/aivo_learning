@@ -17,6 +17,9 @@ import { TutorTile } from "@mobile/components/TutorTile";
 import { Loading, ErrorState, EmptyState } from "@mobile/components/StateKit";
 import { learnerHomePresentation } from "@/components/home/contract";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
+import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
+import { availabilityKey, revalidateForStart, tutorAvailabilityState } from "@/lib/api/effective-availability";
+import { NativeTutorAvailability } from "@mobile/components/NativeTutorAvailability";
 
 /**
  * Tutor preview + locked-tutor screen · Aivo redesign W1 §7.4/§7.5, the
@@ -44,6 +47,25 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
   // (navIntent), with the entry's stageTutor as the defensive fallback.
   const intent = useRouteIntent("tutor-preview");
   const tutorId = intent?.params.tutorId ?? stageTutor;
+  const ta = useTranslations("tutorAvailability");
+  const scope = {
+    sessionUserId: learnerId,
+    learnerId,
+    language: locale,
+    tutorKey: tutorId,
+    objectiveId: intent?.query.objectiveId ?? null,
+    objectiveVersion: intent?.query.objectiveVersion ?? null,
+    assignmentId: intent?.query.assignmentId ?? null,
+  };
+  const availability = useEffectiveAvailability(scope);
+  const key = availabilityKey(scope);
+  const currentKey = React.useRef(key);
+  currentKey.current = key;
+  const [starting, setStarting] = React.useState(false);
+  const [denial, setDenial] = React.useState<string | null>(null);
+  React.useEffect(() => { setDenial(null); }, [key]);
+  const state = tutorAvailabilityState(availability.result, tutorId);
+  const availabilityRow = availability.result.status === "ready" ? availability.result.perTutor[tutorId] : undefined;
   const shell = getTutorShell(tutorId);
 
   // The domain summary is authoritative about entry-check availability and
@@ -84,7 +106,18 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
     navigate("tutors", {
       intent: navIntent({ canonicalPath: "/learner/stages", role: "learner", screen: "tutors", parentDestination: "home" }),
     });
-  const startLesson = () =>
+  const startLesson = async () => {
+    if (starting || denial || state !== "available") return;
+    const requestedKey = currentKey.current;
+    setStarting(true);
+    const result = await revalidateForStart(scope);
+    setStarting(false);
+    if (currentKey.current !== requestedKey) return;
+    if (!result.allowed) {
+      setDenial(result.state);
+      availability.retry();
+      return;
+    }
     navigate("stage", {
       intent: navIntent({
         canonicalPath: `/learner/stage/${tutorId}`,
@@ -95,6 +128,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
       }),
       stageTutor: tutorId,
     });
+  };
 
   // Unknown tutor slug: the web route 404s · the honest native equivalent is
   // the empty recovery with a real way back, never a substituted tutor.
@@ -260,8 +294,32 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
           ) : null}
 
           <View style={[s.btnRow, { justifyContent: "flex-start" }]}>
+            <View style={{ width: "100%", gap: 8 }} accessibilityLiveRegion="polite">
+              <NativeTutorAvailability result={availability.result} tutorKey={tutorId} />
+              {availability.result.status !== "ready" && <Text>{ta(availability.result.status)}</Text>}
+              {denial && <Text accessibilityLiveRegion="polite">{ta(denial)}</Text>}
+              {(denial || ["unavailable", "stale", "invalid"].includes(availability.result.status)) && (
+                <Pressable accessibilityRole="button" style={s.outlineBtn} onPress={() => { setDenial(null); availability.retry(); }}>
+                  <Text>{ta("retry")}</Text>
+                </Pressable>
+              )}
+              {!!availabilityRow?.alternatives.length && <>
+                <Text>{ta("assignedGoal")}</Text>
+                {availabilityRow.alternatives.map(alt => (
+                  <Pressable key={`${alt.tutorKey}-${alt.objectiveId}-${alt.objectiveVersion}`} accessibilityRole="link" style={s.outlineBtn} onPress={() => {
+                    const query: Record<string, string> = { objectiveId: alt.objectiveId, objectiveVersion: alt.objectiveVersion };
+                    if (scope.assignmentId) query.assignmentId = scope.assignmentId;
+                    navigate("tutor-preview", { stageTutor: alt.tutorKey, intent: navIntent({ canonicalPath: `/learner/stages/${alt.tutorKey}`, role: "learner", screen: "tutor-preview", params: { tutorId: alt.tutorKey }, query, parentDestination: "tutors" }) });
+                  }}>
+                    <Text>{ta("alternative", { tutor: alt.tutorKey })}</Text>
+                  </Pressable>
+                ))}
+              </>}
+            </View>
             <Pressable
-              onPress={startLesson}
+              onPress={() => void startLesson()}
+              accessibilityState={{ disabled: starting || !!denial || state !== "available" }}
+              disabled={starting || !!denial || state !== "available"}
               accessibilityRole="button"
               testID="tutor-preview-start"
               style={[s.ctaWrap, shadowPurple(8)]}

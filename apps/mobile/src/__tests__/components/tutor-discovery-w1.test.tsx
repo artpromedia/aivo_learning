@@ -114,7 +114,7 @@ test("Standard profile: intent chips show, catalog is open, registry order is au
   // WS2), which shares the prefix and must not count as a card here.
   const cards = screen
     .getAllByTestId(/^tutors-card-/)
-    .filter((c) => !/-(?:unlocked|locked)$/.test(String(c.props.testID)));
+    .filter((c) => !/-(?:unlocked|locked)$|-availability-/.test(String(c.props.testID)));
   expect(cards[0].props.testID).toBe("tutors-card-sage");
   expect(cards[1].props.testID).toBe("tutors-card-nova");
 });

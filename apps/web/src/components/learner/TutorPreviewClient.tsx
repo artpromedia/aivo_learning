@@ -48,6 +48,10 @@ import { INTEREST_EMOJI } from "@/components/learner/discovery/InterestControlSh
 import { EntryCheckOffer } from "@/components/learner/entry-check/EntryCheckOffer";
 import { listAdaptiveDomains } from "@/lib/api/adaptive-learning";
 import type { Result } from "@/lib/contracts/types";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
+import { availabilityKey, revalidateForStart, tutorAvailabilityState } from "@/lib/api/effective-availability";
+import { TutorAvailability } from "./TutorAvailability";
 
 function relativeDay(iso?: string): string {
   const at = iso ? Date.parse(iso) : Number.NaN;
@@ -93,7 +97,29 @@ const SAMPLE_GLYPHS: Partial<Readonly<Record<ShellArchetype, readonly [string, s
 
 const SAMPLE_SLOTS = ["a", "b", "c"] as const;
 
-export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; tutorId: string }) {
+export function TutorPreviewClient({ learnerId, tutorId, language = "en" }: { learnerId: string; tutorId: string; language?: string }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const ta = useTranslations("tutorAvailability");
+  const scope = { sessionUserId: learnerId, learnerId, language, tutorKey: tutorId, objectiveId: params.get("objectiveId"), objectiveVersion: params.get("objectiveVersion"), assignmentId: params.get("assignmentId") };
+  const availability = useEffectiveAvailability(scope);
+  const currentKey = React.useRef(availabilityKey(scope));
+  currentKey.current = availabilityKey(scope);
+  const [starting, setStarting] = React.useState(false);
+  const [denial, setDenial] = React.useState<string | null>(null);
+  const availabilityState = tutorAvailabilityState(availability.result, tutorId);
+  const availabilityRow = availability.result.status === "ready" ? availability.result.perTutor[tutorId] : undefined;
+  React.useEffect(() => { setDenial(null); }, [learnerId, tutorId, language, scope.objectiveId, scope.objectiveVersion, scope.assignmentId]);
+  const start = async () => {
+    if (starting || denial || availabilityState !== "available") return;
+    const key = currentKey.current;
+    setStarting(true);
+    const result = await revalidateForStart(scope);
+    setStarting(false);
+    if (currentKey.current !== key) return;
+    if (result.allowed) router.push(`/learner/stage/${tutorId}`);
+    else { setDenial(result.state); availability.retry(); }
+  };
   const t = useTranslations("learner.stages");
   const tp = useTranslations("learner.preview");
   const td = useTranslations("learner.discovery");
@@ -486,18 +512,35 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
               <EntryCheckOffer learnerId={learnerId} domain={entryCheckDomain} />
             ) : null}
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
-              <Link
-                href={`/learner/stage/${tutorId}`}
+              <div id="tutor-availability-explanation" className="w-full" aria-live="polite">
+                <TutorAvailability result={availability.result} tutorKey={tutorId} />
+                {availability.result.status !== "ready" && <p role="status">{ta(availability.result.status)}</p>}
+                {denial && <p role="status">{ta(denial)}</p>}
+                {(denial || ["unavailable", "stale", "invalid"].includes(availability.result.status)) && <button type="button" onClick={() => { setDenial(null); availability.retry(); }} className="min-h-11 px-4 focus-visible:outline">{ta("retry")}</button>}
+                {!!availabilityRow?.alternatives.length && <div className="flex flex-col items-start gap-2">
+                  <p>{ta("assignedGoal")}</p>
+                  {availabilityRow.alternatives.map(alt => {
+                    const query = new URLSearchParams({ objectiveId: alt.objectiveId, objectiveVersion: alt.objectiveVersion });
+                    if (scope.assignmentId) query.set("assignmentId", scope.assignmentId);
+                    return <Link className="inline-flex min-h-11 items-center break-words px-2 underline focus-visible:outline" key={`${alt.tutorKey}-${alt.objectiveId}-${alt.objectiveVersion}`} href={`/learner/stages/${alt.tutorKey}?${query}`}>{ta("alternative", { tutor: alt.tutorKey })}</Link>;
+                  })}
+                </div>}
+              </div>
+              <button
+                type="button"
+                aria-disabled={starting || !!denial || availabilityState !== "available"}
+                aria-describedby="tutor-availability-explanation"
+                onClick={() => void start()}
                 data-testid={TUTOR_IDS.startCta}
                 data-cta-kind={ctaKind}
-                className="inline-flex min-h-14 items-center rounded-pill px-[26px] font-heading text-lg font-semibold text-white transition-transform active:scale-[0.98]"
+                className="inline-flex min-h-14 items-center rounded-pill px-[26px] font-heading text-lg font-semibold text-white focus-visible:outline focus-visible:outline-2 aria-disabled:opacity-60"
                 style={{
                   background: "linear-gradient(135deg, var(--aivo-primary, var(--brand-600)), var(--brand-700))",
                   boxShadow: "0 8px 20px rgba(91,33,182,0.35)",
                 }}
               >
                 {t("startWith", { name: shell.name })}
-              </Link>
+              </button>
               <button
                 type="button"
                 onClick={() => {

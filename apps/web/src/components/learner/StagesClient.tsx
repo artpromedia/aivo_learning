@@ -68,6 +68,9 @@ import { LevelChip } from "@/components/learner/LevelChip";
 import type { TutorLevel } from "@/lib/api";
 import { getTutorReadiness, type TutorReadiness } from "@/lib/api/tutor-readiness";
 import { TopicIntake } from "@/components/learner/TopicIntake";
+import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
+import { tutorAvailabilityState, type AvailabilityResult } from "@/lib/api/effective-availability";
+import { TutorAvailability } from "./TutorAvailability";
 
 const tutorAvatarSrc = (id: string) => `/images/tutors/${id}.png`;
 const tutorTint = (id: string) => getTutorShell(id)?.tint ?? "var(--brand-wash)";
@@ -112,7 +115,9 @@ function relativeDay(iso?: string): string {
   }
 }
 
-export function StagesClient({ learnerId }: { learnerId: string }) {
+export function StagesClient({ learnerId, language = "en" }: { learnerId: string; language?: string }) {
+  const ta = useTranslations("tutorAvailability");
+  const availability = useEffectiveAvailability({ sessionUserId: learnerId, learnerId, language });
   const t = useTranslations("learner.stages");
   const td = useTranslations("learner.discovery");
   const tc = useTranslations("common");
@@ -318,6 +323,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
         className="mx-auto flex max-w-[980px] flex-col"
         style={{ padding: `${narrow ? 16 : 26}px ${narrow ? 16 : 26}px 90px`, gap: p.vars.gap }}
       >
+        {availability.result.status !== "ready" && <p role="status" aria-live="polite">{ta(availability.result.status)}</p>}
         {/* Header row: back, title, read aloud (W1 §7.3). */}
         <div className="flex items-center gap-3.5">
           <Link
@@ -632,6 +638,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                     <TutorCard
                       key={tut.id}
                       tutor={tut}
+                      availability={availability.result}
                       promise={promiseFor(tut.id)}
                       forYou={readyTutorIds.has(tut.id)}
                       recent={recentTutorIds.has(tut.id)}
@@ -798,6 +805,7 @@ export function TutorCard({
   radius,
   level,
   readiness,
+  availability = { status: "loading" },
 }: {
   tutor: Tutor;
   promise: string;
@@ -807,6 +815,7 @@ export function TutorCard({
   level?: TutorLevel;
   /** FX04: server readiness; absent = no claim either way. */
   readiness?: TutorReadiness;
+  availability?: AvailabilityResult;
 }) {
   const t = useTranslations("learner.stages");
   const td = useTranslations("learner.discovery");
@@ -851,6 +860,7 @@ export function TutorCard({
       onClick={preparing ? (e) => e.preventDefault() : undefined}
       aria-disabled={preparing || undefined}
       data-readiness={readiness?.readiness}
+      data-availability={tutorAvailabilityState(availability, tutor.id)}
       data-testid={`tutors-card-${tutor.id}`}
       aria-label={locked ? t("cardLocked", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) }) : t("cardAria", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) })}
       className="flex items-start gap-3 p-3.5 text-left transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)]"
@@ -864,6 +874,7 @@ export function TutorCard({
           fallback, never the emoji as identity. locked dims it. */}
       <TutorTileBox tutorKey={tutor.id} size={56} locked={locked} />
       <span className="min-w-0 flex-1">
+        <TutorAvailability result={availability} tutorKey={tutor.id} />
         <span className="flex items-center gap-2">
           <span className="text-[15px] font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
             {tutor.name}
