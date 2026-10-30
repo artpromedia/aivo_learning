@@ -67,6 +67,7 @@ import {
 } from "@aivo/scoring";
 import { requireLearnerAccess } from "../lib/tenant.js";
 import { buildAdaptationExplanation, learnerAdaptationExplanation } from "../services/adaptation-explanation.js";
+import { representationExplanationFor } from "./lesson-representations.js";
 import { planAdaptiveLesson } from "../services/adaptive-lesson-planner.js";
 import { graphsForSubject } from "../services/skill-sequencer.js";
 import type { ScaffoldLevels } from "../services/scaffold-fading.js";
@@ -243,8 +244,18 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
           : null,
       };
     }
+    // P4 (D01): additive, ADULT-read-only representation history
+    // (representation-explanation.v1). Absent when the session recorded no
+    // representation requests — never invented, never on the learner's own
+    // read (the self branch returned above).
+    const representations = await representationExplanationFor(db, {
+      sessionId,
+      profileStatus: "current",
+      profileAsOf: explanation.freshness ?? null,
+    }).catch(() => null);
     return {
       explanation,
+      ...(representations ? { representations } : {}),
       // Additive content provenance (migration 0232): the plan row's reading
       // demand and MEASURED serve facts. Null = honestly unknown (legacy
       // plans / failed measurement), never fabricated.

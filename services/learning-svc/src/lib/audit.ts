@@ -111,7 +111,9 @@ export type LessonRunAuditEventType =
   // Optional expanded / recap / reteach explanation requested (its narrated items become guided practice).
   | "LESSON_EXPLANATION_REQUESTED"
   // P3 (D03): one engagement lifecycle batch recorded (attribution + counts only).
-  | "LESSON_ENGAGEMENT_EVENTS_RECORDED";
+  | "LESSON_ENGAGEMENT_EVENTS_RECORDED"
+  | "LESSON_REPRESENTATION_REQUESTED"
+  | "LESSON_REPRESENTATION_APPLIED";
 
 export interface EmitLessonAuditInput {
   db: any;

@@ -789,5 +789,10 @@
     {
       "table": "content_pack_withdrawals"
     }
+  ],
+  "0365_lesson_representations": [
+    {
+      "table": "lesson_representation_requests"
+    }
   ]
 }

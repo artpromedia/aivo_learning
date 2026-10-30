@@ -1,0 +1,11 @@
+-- DOWN migration for journaled migration 0365_lesson_representations
+-- Reverses: drizzle/0365_lesson_representations.sql
+-- Hand-written and reviewed. Apply via:
+--   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
+--
+-- LOSSY: drops the durable representation-request receipts (intent,
+-- delivery, apply history). The lesson sessions themselves — including any
+-- APPLIED replacement steps already spliced into session state — are
+-- untouched; the rows are exported by migrate-down (destructive-exports.json)
+-- before the drop.
+DROP TABLE IF EXISTS "lesson_representation_requests";

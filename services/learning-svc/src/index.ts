@@ -39,6 +39,7 @@ import { registerProgressRoutes } from "./routes/progress.js";
 import { registerLessonShellRoutes } from "./routes/lesson-shell.js";
 import { registerLessonShellSupportRoutes } from "./routes/lesson-shell-supports.js";
 import { registerLessonEngagementEventRoutes } from "./routes/lesson-engagement-events.js";
+import { registerLessonRepresentationRoutes } from "./routes/lesson-representations.js";
 import { registerLessonShellExplanationRoutes } from "./routes/lesson-shell-explanations.js";
 import { registerAdultOversightRoutes } from "./routes/adult-oversight.js";
 import { registerTeacherTargetPreviewRoutes } from "./routes/teacher-target-preview.js";
@@ -114,6 +115,8 @@ export async function buildApp() {
   registerLessonShellRoutes(app, db);
   registerLessonShellSupportRoutes(app, db);
   registerLessonEngagementEventRoutes(app, db);
+  // P4 (D01): representation.v1 — offers, idempotent request, receipt, apply.
+  registerLessonRepresentationRoutes(app, db);
   registerLessonShellExplanationRoutes(app, db);
   registerAdultOversightRoutes(app, db);
   registerTeacherTargetPreviewRoutes(app, db);

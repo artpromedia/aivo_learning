@@ -900,6 +900,10 @@
           "minCases": 1
         },
         {
+          "file": "tests/p4-representations.test.ts",
+          "minCases": 2
+        },
+        {
           "file": "tests/p3-engagement-events.test.ts",
           "minCases": 2
         },

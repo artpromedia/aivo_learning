@@ -29,6 +29,7 @@ import { registerTutorAvailabilityRoutes } from "./routes/tutorAvailability.js";
 import { registerTutorOpsStatusRoutes } from "./routes/tutorOpsStatus.js";
 import { registerReceiptConfirmationRoute } from "./routes/receiptConfirmation.js";
 import { registerTutorSurfaceSubmitRoute } from "./routes/surfaceSubmit.js";
+import { registerInternalRepresentationRoutes } from "./routes/internalRepresentations.js";
 import { registerTutorRecommendationCandidatesRoute } from "./routes/recommendationCandidates.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { registerAuthHook } from "./lib/tenant.js";
@@ -123,6 +124,10 @@ export async function buildApp() {
   registerTutorOpsStatusRoutes(app, db);
   registerReceiptConfirmationRoute(app, db);
   registerTutorSurfaceSubmitRoute(app, db);
+  // P4 (D01): the ONE constraint engine for representation.v1 — learning-svc
+  // delegates generation here (named internal service call) so interest
+  // stop/pause/caution/fatigue are decided in exactly one place.
+  registerInternalRepresentationRoutes(app, db);
   registerTutorRecommendationCandidatesRoute(app, db);
   await registerSpeechBuddyRoutes(app, db);
   // Test-only fixture helpers (no-op unless TUTOR_TEST_MODE=1 outside
