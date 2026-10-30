@@ -109,7 +109,9 @@ export type LessonRunAuditEventType =
   // or district / sponsor admin with an x-support-reason, no link to the child).
   | "LEARNER_SUPPORT_ACCESS"
   // Optional expanded / recap / reteach explanation requested (its narrated items become guided practice).
-  | "LESSON_EXPLANATION_REQUESTED";
+  | "LESSON_EXPLANATION_REQUESTED"
+  // P3 (D03): one engagement lifecycle batch recorded (attribution + counts only).
+  | "LESSON_ENGAGEMENT_EVENTS_RECORDED";
 
 export interface EmitLessonAuditInput {
   db: any;

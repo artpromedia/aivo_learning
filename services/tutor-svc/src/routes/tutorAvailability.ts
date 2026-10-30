@@ -34,16 +34,22 @@ import { getTutorDefinition } from "../modes/registry.js";
 import { resolveAgenticAvailability } from "../agent/agentic-availability.js";
 import {
   LEARNER_FACING_STAGES,
-  getTutorLifecycle,
-  listToolControls,
+  getTutorLifecycleDetailed,
+  listToolControlsDetailed,
 } from "../agent/tutor-lifecycle.js";
 import { resolvePlanContentPacksWithCms } from "./learningPlan.js";
 import { checkLearnerSessionAccess, sessionDenialPayload } from "../lib/entitlements.js";
 import { isServiceCaller, loadAuthorizedLearner, requireNamedServiceCaller } from "../lib/scope.js";
 
 type ContentState = "available" | "starter_floor_only" | "unavailable" | "unsupported_band";
-type AgenticState = "available" | "disabled" | "unreviewed" | "not_configured" | "unsupported";
-type ToolState = "available" | "disabled";
+type AgenticState =
+  | "available"
+  | "disabled"
+  | "unreviewed"
+  | "not_configured"
+  | "unsupported"
+  | "temporarily_unavailable";
+type ToolState = "available" | "disabled" | "temporarily_unavailable";
 type SessionState = "allowed" | "quota_exhausted" | "not_entitled";
 
 interface AvailabilityResponse {
@@ -132,11 +138,21 @@ export function registerTutorAvailabilityRoutes(app: FastifyInstance, db: any): 
         };
       } else {
         const availability = resolveAgenticAvailability();
-        const lifecycle = await getTutorLifecycle(db, tutorKey).catch(() => null);
+        const lifecycleRead = await getTutorLifecycleDetailed(db, tutorKey);
+        const lifecycle = lifecycleRead.row;
         const stage = lifecycle?.stage ?? null;
         const rolloutPercent = lifecycle?.rolloutPercent ?? null;
         if (!availability.flagOn) {
           agentic = { state: "disabled", reason: availability.reason, stage, rolloutPercent };
+        } else if (lifecycleRead.state === "unavailable") {
+          // P1 (BR05): an unreadable lifecycle authority is a DEGRADED read,
+          // never "no persisted row → available".
+          agentic = {
+            state: "temporarily_unavailable",
+            reason: "the tutor lifecycle authority could not be read",
+            stage: null,
+            rolloutPercent: null,
+          };
         } else if (!availability.available) {
           // Evidence gate withheld: missing/stale/sha-mismatched scorecard.
           agentic = { state: "unreviewed", reason: availability.reason, stage, rolloutPercent };
@@ -154,17 +170,30 @@ export function registerTutorAvailabilityRoutes(app: FastifyInstance, db: any): 
         }
       }
 
-      // ── Tools (declared toolset × persisted kill switches). ─────────────
-      const controls = await listToolControls(db).catch(() => []);
-      const disabledById = new Map(
-        controls.filter((c) => c.tutorKey === tutorKey && c.disabled).map((c) => [c.toolId, c]),
-      );
-      const tools = (def.toolset ?? []).map((toolId) => {
-        const control = disabledById.get(toolId);
-        return control
-          ? { toolId, state: "disabled" as const, reason: control.reason || "operator kill switch" }
-          : { toolId, state: "available" as const };
-      });
+      // ── Tools (declared toolset × persisted kill switches). P1 (BR05): a
+      // failed kill-switch register read must never publish every tool as
+      // available — the whole list degrades to temporarily_unavailable. ────
+      const controlsRead = await listToolControlsDetailed(db);
+      let tools: Array<{ toolId: string; state: ToolState; reason?: string }>;
+      if (controlsRead.state === "unavailable") {
+        tools = (def.toolset ?? []).map((toolId) => ({
+          toolId,
+          state: "temporarily_unavailable" as const,
+          reason: "the tool kill-switch register could not be read",
+        }));
+      } else {
+        const disabledById = new Map(
+          controlsRead.rows
+            .filter((c) => c.tutorKey === tutorKey && c.disabled)
+            .map((c) => [c.toolId, c]),
+        );
+        tools = (def.toolset ?? []).map((toolId) => {
+          const control = disabledById.get(toolId);
+          return control
+            ? { toolId, state: "disabled" as const, reason: control.reason || "operator kill switch" }
+            : { toolId, state: "available" as const };
+        });
+      }
 
       const response: AvailabilityResponse = {
         tutorKey,

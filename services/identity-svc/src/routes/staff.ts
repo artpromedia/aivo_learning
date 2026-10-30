@@ -15,6 +15,7 @@ import {
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import { requireStepUp } from "./step-up.js";
+import { sendStaffDirectoryV1 } from "./staff-v1.js";
 
 // The operator role sets are the SERVER-AUTHORITATIVE contract in
 // @aivo/security (operator-provisioning.ts, B07/BR08): the directory covers
@@ -42,7 +43,7 @@ function isManagedPlatformStaffRole(role: string): boolean {
   return isProvisionableOperatorRole(role);
 }
 
-function hasRoutePermission(
+export function hasRoutePermission(
   payload: { role?: string | null; permissions?: readonly string[] | null },
   permission: Permission,
   fallbackRoles: readonly string[],
@@ -54,7 +55,7 @@ function hasRoutePermission(
   return requestHasPermission(payload, permission);
 }
 
-async function requirePlatformStaffActor(req: any, reply: any) {
+export async function requirePlatformStaffActor(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
     reply.status(401).send({ error: "Missing authorization" });
@@ -75,7 +76,7 @@ async function requirePlatformStaffActor(req: any, reply: any) {
   return payload;
 }
 
-function ensurePermission(
+export function ensurePermission(
   reply: any,
   payload: { role?: string | null; permissions?: readonly string[] | null },
   permission: Permission,
@@ -182,6 +183,13 @@ export async function registerStaffRoutes(app: FastifyInstance) {
     const actor = await requirePlatformStaffActor(req, reply);
     if (!actor) return;
     if (!ensurePermission(reply, actor, Permission.UserRead, ["PLATFORM_ADMIN"])) return;
+
+    // P5 (D04): the v1 directory — action grants, invitation states, grid
+    // query — is OPT-IN via ?contract=v1; the legacy shape below stays
+    // byte-identical for existing consumers (the StatStrip reads it).
+    if ((req.query as { contract?: string } | undefined)?.contract === "v1") {
+      return sendStaffDirectoryV1(db, req, reply);
+    }
 
     const rows = await db
       .select({

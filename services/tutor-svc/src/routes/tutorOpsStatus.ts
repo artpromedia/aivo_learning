@@ -30,7 +30,7 @@ import {
   resolveAgenticAvailability,
   tutorAgenticModeFlagOn,
 } from "../agent/agentic-availability.js";
-import { listTutorLifecycles } from "../agent/tutor-lifecycle.js";
+import { listTutorLifecyclesDetailed } from "../agent/tutor-lifecycle.js";
 import { isServiceCaller } from "../lib/scope.js";
 
 async function requireOperatorOrNamedService(
@@ -92,9 +92,16 @@ export function registerTutorOpsStatusRoutes(app: FastifyInstance, db: any): voi
   app.get("/api/tutors/certification-state", async (req, reply) => {
     if (!(await requireOperatorOrNamedService(req, reply))) return;
     const availability = resolveAgenticAvailability();
-    const lifecycles = await listTutorLifecycles(db).catch(
-      () => new Map<string, never>(),
-    );
+    // P1 (BR05): a failed lifecycle lookup is a typed, retryable outage —
+    // never an empty-success "no lifecycles".
+    const lifecyclesRead = await listTutorLifecyclesDetailed(db);
+    if (lifecyclesRead.state === "unavailable") {
+      return reply.code(503).send({
+        error: "the tutor lifecycle authority could not be read",
+        code: "temporarily_unavailable",
+        retryable: true,
+      });
+    }
     return {
       state: availability.available ? "certified_for_agentic" : "blocked",
       rolloutFlagOn: tutorAgenticModeFlagOn(),
@@ -104,7 +111,7 @@ export function registerTutorOpsStatusRoutes(app: FastifyInstance, db: any): voi
         scorecardSha: availability.gate?.scorecardSha ?? null,
         generatedAt: availability.gate?.generatedAt ?? null,
       },
-      lifecycles: [...lifecycles.values()].map((row) => ({
+      lifecycles: lifecyclesRead.rows.map((row) => ({
         tutorKey: row.tutorKey,
         stage: row.stage,
         rolloutPercent: row.rolloutPercent,

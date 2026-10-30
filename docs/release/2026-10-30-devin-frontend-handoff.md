@@ -105,6 +105,62 @@ do not build UI that pretends it does.
   applies to pinned work; a foreign/stale pin is
   `409 {"code":"stale_surface_revision"}`). Submit responses echo
   `operationId` and `servedSurfaceId`.
+- **Canonical scope binding + learning pin projection (handoff P2 —
+  IMPLEMENTED):** a serve pin can be BOUND to its canonical scope
+  (migration 0363: `session_id`, `segment_id`, `plan_version`,
+  `content_version` on `tutor_served_surfaces`). Surface-beats accepts
+  optional `sessionId`/`planVersion` and records them on the pins it mints;
+  a pinned submit whose `sessionId` or `segmentId` disagrees with a stated
+  binding (absent included) is `409 stale_surface_revision`, and unpinned
+  latest-serve resolution never resolves a serve bound to a different
+  session. The learning stage now closes the handoff's BACKEND GAP: the
+  stage create response and `GET /api/learning/sessions/:sessionId` carry a
+  top-level `servedSurfaces: [{surfaceId, servedSurfaceId}]` map for the
+  plan's gradable (keyed recall) surfaces, persisted when the plan was
+  served — join by REAL surface id only and submit pinned with the lesson
+  `sessionId` and the beat id as `segmentId`. A session served before pin
+  persistence carries no `servedSurfaces` key; its surfaces stay honestly
+  unpinned and unscored by this consumer.
+- **Engagement lifecycle write (handoff P3 — IMPLEMENTED):**
+  `POST /api/learning/lesson-shell/:sessionId/engagement-events`
+  (`lesson-engagement-events.v1`, ≤50 events, `Idempotency-Key: <batchId>`).
+  Events append to the lesson-shell event system (`engagement.<type>` rows,
+  per-event idempotency on run-scoped client ids); an exact batch replay
+  returns the SAME results, a reused key with a different body is 409
+  `idempotency_conflict`. Per-event rejection is in-band
+  (`status:"rejected"`, codes incl. `unknown_field` — durations/affect/
+  answers never land). Typed denials: 422 envelope, 404 session, 409
+  `not_a_lesson_shell_session`/`session_closed`, 403 service principals.
+  Add the BFF allowlist entry
+  (`learning: POST /api/learning/lesson-shell/:param/engagement-events`)
+  when enabling.
+- **Operator cohort outcomes (handoff P7 — IMPLEMENTED):**
+  `GET /api/engagement/operator/cohort-outcomes?windowDays=` →
+  `engagement-cohort-outcomes.v1`. Tenant from the operator token only
+  (district-oversight roles; impersonation is a typed 403). Abandonment is
+  server-defined (lesson-shell runs whose 7-day resumable window elapsed,
+  never completed; basis string names it); zero classifiable runs reads
+  `{status:"not_measured"}`, and `interventions` stays
+  `{status:"not_measured"}` until B10.3–B10.5. Add the BFF allowlist entry
+  (`engagement: GET /api/engagement/operator/cohort-outcomes`) when
+  enabling.
+- **Platform staff v1 (handoff P5 — IMPLEMENTED):**
+  `GET /api/admin/staff?contract=v1` (legacy shape untouched without the
+  flag) with per-row opaque `version`, `accountState`, invitation states and
+  bound/expiring `actions[]` grants; `POST /api/admin/staff/:id/lifecycle`
+  (`platform-staff-lifecycle.v1` — expectedVersion, Idempotency-Key,
+  flag-gated `role:change` step-up; suspend/role_change revoke sessions and
+  report the count; hashed-token resets/resends via the outbox);
+  `POST /api/admin/staff/invitations` (account created invited, no usable
+  password, 409 `EMAIL_IN_USE`, 403 `PRIVILEGED_SEAT`);
+  `GET /api/admin/staff/operations/:idempotencyKey` (creating actor only,
+  404 `OPERATION_NOT_FOUND`). Error codes exactly per the d04 contract
+  (`VERSION_CONFLICT{currentVersion}`, `IDEMPOTENCY_KEY_REUSED`,
+  `LAST_ADMIN`, `SELF_ACTION`, `INVALID_TRANSITION`, `VALIDATION`).
+  Invite acceptance activates the pending operator account through the
+  existing `/accept-invite` flow and routes to the platform login. Add the
+  three platform-admin BFF allowlist entries from the d04 doc when
+  enabling.
 - **Adult confirmation of uncertain work (D02 decisions, item 3 —
   IMPLEMENTED):** `POST /api/tutor/scoring-receipts/:receiptId/confirmation`
   with `{operationId, interpretation:{text, rubricScores?}}` (operationId

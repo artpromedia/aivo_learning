@@ -656,6 +656,19 @@ export const tutorServedSurfaces = pgTable(
     activityId: text("activity_id"),
     contentPackId: text("content_pack_id"),
     contentPackVersion: text("content_pack_version"),
+    /**
+     * Migration 0363 (D02 P2): canonical scope the serve was bound to, where
+     * the serving route exposes one. A pinned submit whose sessionId or
+     * segmentId disagrees with a stated binding is refused
+     * (409 stale_surface_revision); null keeps the legacy
+     * tenant/learner/surface check.
+     */
+    sessionId: text("session_id"),
+    segmentId: text("segment_id"),
+    /** Tutor plan version at serve time (not a lesson-shell version). */
+    planVersion: text("plan_version"),
+    /** Quarantine-probed served-content digest for learning-stage serves. */
+    contentVersion: text("content_version"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [
@@ -664,6 +677,9 @@ export const tutorServedSurfaces = pgTable(
       t.surfaceId,
       t.createdAt,
     ),
+    index("tutor_served_surfaces_session_idx")
+      .on(t.sessionId)
+      .where(sql`"session_id" IS NOT NULL`),
   ],
 );
 

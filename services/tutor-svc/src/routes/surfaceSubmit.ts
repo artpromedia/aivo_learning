@@ -18,11 +18,12 @@
 
 import { createHash } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull, or } from "drizzle-orm";
 import {
   learners,
   tutorScoringReceipts,
   tutorServedSurfaces,
+  tutorSessions,
   tutorSurfaceOperations,
 } from "@aivo/db";
 import { scoreSurfaceResponse, type SurfaceScoringSpec } from "@aivo/scoring";
@@ -249,8 +250,36 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
             code: "stale_surface_revision",
           });
         }
+        // P2 (D02): a serve bound to a canonical scope grades only submits
+        // from that scope. A binding the serve row states must be matched
+        // exactly (absent counts as a mismatch — fail closed); a null
+        // binding keeps the legacy tenant/learner/surface check for rows
+        // that predate migration 0363.
+        if (pinned.sessionId != null && (body.sessionId ?? null) !== pinned.sessionId) {
+          return reply.code(409).send({
+            error: "this serve is bound to a different session",
+            code: "stale_surface_revision",
+          });
+        }
+        if (pinned.segmentId != null && (body.segmentId ?? null) !== pinned.segmentId) {
+          return reply.code(409).send({
+            error: "this serve is bound to a different step",
+            code: "stale_surface_revision",
+          });
+        }
         servedRow = pinned as Record<string, unknown>;
       } else {
+        // P2 (D02): stage surface ids are plan-local, so a session-bound
+        // serve may only resolve for a submit naming THAT session — an
+        // unbound (legacy) serve resolves for any. Prevents another
+        // session's serve of the same surface id becoming "latest".
+        const sessionScope =
+          typeof body.sessionId === "string" && body.sessionId
+            ? or(
+                isNull(tutorServedSurfaces.sessionId),
+                eq(tutorServedSurfaces.sessionId, body.sessionId),
+              )
+            : isNull(tutorServedSurfaces.sessionId);
         const [latest] = await db
           .select()
           .from(tutorServedSurfaces)
@@ -259,6 +288,7 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
               eq(tutorServedSurfaces.surfaceId, body.surface.id),
               eq(tutorServedSurfaces.learnerId, body.learnerId),
               eq(tutorServedSurfaces.tenantId, tenantId),
+              sessionScope,
             ),
           )
           .orderBy(desc(tutorServedSurfaces.createdAt))
@@ -314,6 +344,20 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
       // operation row commit in ONE transaction: a concurrent duplicate
       // loses on the unique index, rolls its receipt back, and replays the
       // winner's stored response — one receipt per operation, always.
+      // The receipt's session_id column references tutor_sessions: it may
+      // only carry a sessionId that names a REAL tutor session. A lesson
+      // session id (or anything else) stays on the serve row's binding and
+      // in the response payload — never forged into the tutor FK.
+      let receiptSessionId: string | null = null;
+      if (typeof body.sessionId === "string" && UUID_RE.test(body.sessionId)) {
+        const [tutorSession] = await db
+          .select({ id: tutorSessions.id })
+          .from(tutorSessions)
+          .where(eq(tutorSessions.id, body.sessionId))
+          .limit(1);
+        receiptSessionId = tutorSession?.id ?? null;
+      }
+
       const persist = async (
         handle: any,
       ): Promise<{ receiptId: string | null; payload: Record<string, unknown> }> => {
@@ -325,7 +369,7 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
             .values({
               tenantId,
               learnerId: body.learnerId,
-              sessionId: body.sessionId ?? null,
+              sessionId: receiptSessionId,
               tutorKey: body.tutorKey ?? null,
               surfaceId: body.surface.id,
               segmentId:

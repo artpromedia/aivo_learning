@@ -40,6 +40,7 @@ import {
 } from "@aivo/db";
 import { scoreSurfaceResponse, type SurfaceScoringSpec } from "@aivo/scoring";
 import { isServiceCaller, loadAuthorizedLearner } from "../lib/scope.js";
+import { emitTutorAudit } from "../lib/audit.js";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OPERATION_ID_RE = /^[^\s:]{1,128}$/;
@@ -266,6 +267,23 @@ export function registerReceiptConfirmationRoute(app: FastifyInstance, db: any):
       try {
         const payload =
           typeof db.transaction === "function" ? await db.transaction(persist) : await persist(db);
+        // Hash-chained audit row: who confirmed which receipt, attribution
+        // only (the interpretation text never enters the audit trail).
+        await emitTutorAudit({
+          db,
+          request: req,
+          eventType: "TUTOR_RECEIPT_CONFIRMED",
+          tenantId: original.tenantId ?? null,
+          learnerId: original.learnerId,
+          sessionId: original.sessionId ?? null,
+          resourceType: "scoring_receipt",
+          details: {
+            originalReceiptId: original.id,
+            confirmationReceiptId: payload.receiptId,
+            operationId,
+            correct: payload.correct,
+          },
+        });
         return reply.send(payload);
       } catch (err: any) {
         if (err?.code === "23505" || err?.cause?.code === "23505") {

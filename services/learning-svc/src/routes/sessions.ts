@@ -1,6 +1,6 @@
 import { FastifyInstance } from "fastify";
 import { eq, and, desc, ne } from "drizzle-orm";
-import { lessonSessions, lessonContent, gradebookEntries, learningPaths, learners, learnerProfiles, brainStates, learnerAdaptiveProfiles, consents } from "@aivo/db";
+import { lessonSessions, lessonContent, gradebookEntries, learningPaths, learners, learnerProfiles, brainStates, learnerAdaptiveProfiles, consents, tutorServedSurfaces } from "@aivo/db";
 import { canTeach } from "@aivo/db";
 import { emitLessonAudit } from "../lib/audit.js";
 import {
@@ -8,7 +8,7 @@ import {
   getSubjectForTutor,
   fetchPersonalizedTopics,
 } from "../services/content-generator.js";
-import { buildStagePlan, redactStagePlanForClient } from "../services/stageplan-builder.js";
+import { buildStagePlan, redactStagePlanForClient, servedSurfaceSpecsFrom } from "../services/stageplan-builder.js";
 import { projectLessonForClient, type Lesson } from "@aivo/lesson-shell";
 import { mergeBeatProgress, type BeatProgress } from "../services/beat-progress.js";
 import {
@@ -1310,6 +1310,49 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         })
         .where(eq(lessonSessions.id, session.id));
 
+      // P2 (D02): bind the exact content just served. One
+      // tutor_served_surfaces pin per gradable stagePlan surface, scoped to
+      // THIS session + beat and the served-content digest, projected to the
+      // client as the top-level servedSurfaces map (no second plan, no
+      // client-side join). A persistence failure costs pin eligibility only
+      // — the lesson still serves, those surfaces stay honestly unpinned and
+      // therefore unscored by the pinned-submission consumer.
+      let servedSurfaces: Array<{ surfaceId: string; servedSurfaceId: string }> | undefined;
+      {
+        const surfaceSpecs = servedSurfaceSpecsFrom(stagePlan.beats as unknown[]);
+        if (surfaceSpecs.length > 0) {
+          try {
+            const pinRows = await db
+              .insert(tutorServedSurfaces)
+              .values(
+                surfaceSpecs.map((s) => ({
+                  tenantId,
+                  learnerId,
+                  tutorKey: isTutorSku(tutorSku) ? getTutorKeyForTutorSku(tutorSku) : null,
+                  surfaceId: s.surfaceId,
+                  scoring: s.scoring,
+                  sessionId: session.id,
+                  segmentId: s.segmentId,
+                  contentVersion: servedContentVersion(stagePlan.beats as unknown[]),
+                })),
+              )
+              .returning({
+                id: tutorServedSurfaces.id,
+                surfaceId: tutorServedSurfaces.surfaceId,
+              });
+            servedSurfaces = (pinRows as Array<{ id: string; surfaceId: string }>).map((r) => ({
+              surfaceId: r.surfaceId,
+              servedSurfaceId: r.id,
+            }));
+          } catch (err) {
+            request.log.warn(
+              { event: "learning.served_surface_persist_failed", sessionId: session.id, err: String(err) },
+              "stage serve pins not persisted — these surfaces mint no scoring receipts",
+            );
+          }
+        }
+      }
+
       // Usage-limited learners (Free weekly pool): open a reservation tied
       // to this lesson session so concurrent devices cannot overspend the
       // 60-minute pool. Beat captures heartbeat time into the ledger and
@@ -1371,6 +1414,9 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         schoolingMode: provenance.schoolingMode,
         curriculumSource: provenance.curriculumSource,
         curriculumProvenance: learnerSessionProvenance(persistedProvenanceBlob),
+        // P2 (D02): the serve pins for this session's gradable surfaces —
+        // the client joins by REAL surface id and submits pinned.
+        ...(servedSurfaces && servedSurfaces.length > 0 ? { servedSurfaces } : {}),
         ...(usage ? { usage } : {}),
         ...(tracker.isDegraded()
           ? { degraded: true as const, degradedSubsystems: tracker.snapshot() }
@@ -2192,6 +2238,32 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           ? ((sessionData as any).beats as unknown[])
           : [];
 
+      // P2 (D02): project the PERSISTED serve pins recorded when this
+      // session's plan was served — never recomputed, never joined client
+      // side. A session served before pin persistence simply carries none.
+      let servedSurfaces: Array<{ surfaceId: string; servedSurfaceId: string }> = [];
+      try {
+        const pinRows = await db
+          .select({ id: tutorServedSurfaces.id, surfaceId: tutorServedSurfaces.surfaceId })
+          .from(tutorServedSurfaces)
+          .where(
+            and(
+              eq(tutorServedSurfaces.sessionId, row.id),
+              eq(tutorServedSurfaces.learnerId, row.learnerId),
+            ),
+          )
+          .orderBy(tutorServedSurfaces.createdAt);
+        servedSurfaces = (pinRows as Array<{ id: string; surfaceId: string }>).map((r) => ({
+          surfaceId: r.surfaceId,
+          servedSurfaceId: r.id,
+        }));
+      } catch (err) {
+        request.log.warn(
+          { event: "learning.served_surface_read_failed", sessionId: row.id, err: String(err) },
+          "serve pins unreadable — session returned without servedSurfaces",
+        );
+      }
+
       return {
         sessionId: row.id,
         learnerId: row.learnerId,
@@ -2230,6 +2302,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
         // Keys stay server-side (F05): clients render the redacted beats but
         // echo the contentVersion issued over the STORED beats below.
         stagePlan: { beats: redactStagePlanForClient(beats) },
+        // P2 (D02): the serve pins for this session's gradable surfaces.
+        ...(servedSurfaces.length > 0 ? { servedSurfaces } : {}),
         // CC-08: served-content digest + curriculum pin for the completion contract.
         contentVersion: servedContentVersion(beats),
         curriculumVersionId: (row as any).curriculumVersionId ?? null,

@@ -189,6 +189,37 @@ function recallBeat(candidate: RecallCandidate, index: number): StagePlanBeat {
   };
 }
 
+/**
+ * P2 (D02): one serve pin per gradable surface, in the shape
+ * tutor_served_surfaces persists. Only a surface whose SERVER-HELD key names
+ * exactly one correct choice is pin-eligible — anything else stays honestly
+ * unpinned (and therefore unscored by the pinned-submission consumer).
+ */
+export interface ServedSurfaceSpec {
+  surfaceId: string;
+  /** The beat the surface belongs to — the submit's segment binding. */
+  segmentId: string;
+  scoring: { mode: "exact"; correctAnswer: string };
+}
+
+export function servedSurfaceSpecsFrom(beats: unknown[]): ServedSurfaceSpec[] {
+  const out: ServedSurfaceSpec[] = [];
+  for (const raw of beats) {
+    const beat = raw as Partial<StagePlanBeat> | null;
+    const surface = beat?.surface;
+    if (!surface || typeof surface.id !== "string" || typeof beat?.id !== "string") continue;
+    if (!surface.gradingKey || !Array.isArray(surface.choices)) continue;
+    const correct = surface.choices.filter((c) => c && c.correct === true && typeof c.id === "string");
+    if (correct.length !== 1) continue;
+    out.push({
+      surfaceId: surface.id,
+      segmentId: beat.id,
+      scoring: { mode: "exact", correctAnswer: correct[0]!.id },
+    });
+  }
+  return out;
+}
+
 const KEY_FIELDS = new Set(["correct", "correctAnswer", "gradingKey"]);
 
 function stripKeysDeep(value: unknown): unknown {

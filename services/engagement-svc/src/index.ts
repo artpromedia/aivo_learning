@@ -20,6 +20,7 @@ import { registerLessonPlanRoutes } from "./routes/lessonPlans.js";
 import { registerSiblingRoutes } from "./routes/siblings.js";
 import { registerEventRoutes } from "./routes/events.js";
 import { registerInternalReportsRoutes } from "./routes/internal-reports.js";
+import { registerCohortOutcomeRoutes } from "./routes/cohort-outcomes.js";
 import { registerInternalEngagementRoutes } from "./routes/internal-engagement.js";
 import { registerLevelRoutes } from "./routes/levels.js";
 
@@ -58,6 +59,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerSiblingRoutes(app, db);
   registerEventRoutes(app, db);
   registerInternalReportsRoutes(app, db);
+  registerCohortOutcomeRoutes(app, db);
   registerInternalEngagementRoutes(app, db);
   registerLevelRoutes(app, db);
 

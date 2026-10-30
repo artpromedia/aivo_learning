@@ -71,6 +71,7 @@ import { registerOidcProviderRoutes } from "./routes/oidc-provider.js";
 import { registerAvatarRoutes } from "./routes/avatars.js";
 import { registerGovernanceRoutes } from "./routes/governance.js";
 import { registerStaffRoutes } from "./routes/staff.js";
+import { registerStaffV1Routes } from "./routes/staff-v1.js";
 import {
   AVATAR_MAX_BYTES,
   AVATAR_STORAGE_ROOT,
@@ -491,6 +492,7 @@ export async function buildApp() {
   await registerParentRoutes(app);
   await registerRosteringRoutes(app);
   await registerStaffRoutes(app);
+  registerStaffV1Routes(app);
   await registerSsoRoutes(app);
   // Packet A7: org-level SSO management console (/api/org/sso/*). Lives
   // outside the /api/district/* prefix, so each route carries its own

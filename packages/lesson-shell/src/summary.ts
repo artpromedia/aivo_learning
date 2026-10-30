@@ -124,6 +124,10 @@ export function buildSessionSummary(input: BuildSummaryInput): SessionSummary {
     supportsActive: input.renderProfile.supports,
     nextUp: lesson.nextUp,
     homeworkTie: lesson.homeworkTie,
+    // P9 (D03): steps with a RECORDED outcome — real state, never the plan
+    // length. `nextReview` stays absent until a real scheduler exists: a
+    // review date is never inferred from elapsed time.
+    attempted: state.outcomes.length,
     ...(scaffoldsUsed.length > 0 ? { scaffoldsUsed } : {}),
     // RT D1 S3: `scored` is the explicit discriminator between an ungradable
     // session (false — the UI shows the honest "not scored" card) and a

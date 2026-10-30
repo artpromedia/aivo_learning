@@ -25,7 +25,7 @@
  */
 import type { FastifyInstance } from "fastify";
 import { and, eq } from "drizzle-orm";
-import { learners, speechEvalAttempts } from "@aivo/db";
+import { appendAudit, auditEvents, learners, resolveLearnerAccess, speechEvalAttempts } from "@aivo/db";
 import { getAsrProvider } from "../services/asr-provider.js";
 import { isMockMode, isProduction } from "../services/mode.js";
 import { LIVE_SCORING_METHOD } from "../services/scoring-method.js";
@@ -128,6 +128,39 @@ export function registerAttemptsRoute(app: FastifyInstance, db: any | null) {
         .limit(1);
       if (!learner) return reply.code(404).send({ error: "unknown learner" });
 
+      // Caller scope — the learnerId comes from the request body, so the
+      // caller's own authority must cover THAT learner. A service principal
+      // is a transport identity, not authority over any child: its delegated
+      // tenant scope (x-tenant-id, mirrored onto auth.tenantId) must BE the
+      // learner's tenant. A human caller needs an ACTIVE relationship via the
+      // platform's canonical resolver — the same policy family-svc, iep-svc
+      // and tutor-svc enforce.
+      if (auth.role === "service") {
+        const tenantScope = (auth.tenantId ?? "").trim();
+        if (!tenantScope) {
+          return reply.code(403).send({
+            error: "service caller must present its tenant scope (x-tenant-id)",
+            code: "tenant_scope_missing",
+          });
+        }
+        if (learner.tenantId !== tenantScope) {
+          return reply.code(403).send({
+            error: "tenant scope does not cover this learner",
+            code: "tenant_scope_mismatch",
+          });
+        }
+      } else {
+        const access = await resolveLearnerAccess(db, {
+          actorId: auth.sub,
+          actorRole: typeof auth.role === "string" ? auth.role.toLowerCase() : undefined,
+          actorTenantId: auth.tenantId,
+          learnerId: body.learnerId,
+        });
+        if (!access.allow) {
+          return reply.code(403).send({ error: "Forbidden", code: access.reason });
+        }
+      }
+
       // Consent gate — fail closed. No recorded speech_capture consent means
       // no capture is evaluated or stored, whatever the client sent.
       let consented: boolean;
@@ -192,6 +225,36 @@ export function registerAttemptsRoute(app: FastifyInstance, db: any | null) {
           ))
           .limit(1);
         return attemptWire(winner);
+      }
+
+      // Hash-chained audit row for the recorded attempt (attribution only —
+      // transcript/audio content never enters the audit trail). An audit
+      // failure logs and never breaks the learner-facing flow.
+      try {
+        await appendAudit(db, "audit_events", auditEvents, {
+          tenantId: learner.tenantId ?? null,
+          userId: typeof auth.sub === "string" && auth.sub !== "service" ? auth.sub : null,
+          onBehalfOfId: null,
+          eventType: "SPEECH_ATTEMPT_RECORDED",
+          resourceType: "speech_eval_attempt",
+          resourceId: row.id,
+          details: {
+            learnerId: body.learnerId,
+            sessionId: body.sessionId,
+            stepId: body.stepId,
+            targetLang: body.targetLang,
+            status: outcome.status,
+            provider: outcome.provider,
+            callerRole: auth.role ?? null,
+          },
+          ipAddress:
+            (request.headers["x-forwarded-for"] as string | undefined)?.split(",")[0]?.trim() ||
+            request.ip ||
+            null,
+          userAgent: request.headers["user-agent"] ?? null,
+        });
+      } catch (err) {
+        request.log?.warn?.({ err: String(err) }, "speech attempt audit append failed");
       }
       return attemptWire(row);
     },

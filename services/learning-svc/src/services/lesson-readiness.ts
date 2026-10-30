@@ -28,6 +28,7 @@ import {
   type LessonTemplate,
 } from "@aivo/lesson-shell";
 import { resolveGradeTargets } from "./grade-target.js";
+import { probeDeliveryLevel, type PlacementProbeContext } from "./placement-probe.js";
 import { decideNextSkill } from "./skill-sequencer.js";
 import type { NextSkillChoice } from "./skill-sequencer.js";
 import { gradeNumberOf } from "./content-variant-gate.js";
@@ -111,6 +112,14 @@ export interface LessonReadinessInput {
   certifiedAvailable?: boolean | null;
   /** The durable preparation record for (learner, tutor, objective), if any. */
   preparation: PreparationRecord | null;
+  /**
+   * BX02 item 5: the subject's placement-probe context when the alignment's
+   * status map says this subject's band is an enrolled-grade backfill
+   * (insufficient_items / not_measured) — resolved by the caller via
+   * placementProbeFor. When set, /prepare serves the first lesson AS the
+   * placement probe, so the projection must mirror that serve.
+   */
+  placementProbe?: PlacementProbeContext | null;
   now: Date;
 }
 
@@ -206,6 +215,18 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
       ? input.preparation
       : null;
 
+  // BX02 item 5: a probe-eligible subject (band is an enrolled-grade
+  // backfill) is served its first lesson AS a placement probe at the tutor's
+  // nearest entry band — the same probeDeliveryLevel widening /prepare's
+  // grade guard applies. A null probe level (the tutor ships no templates at
+  // all) falls through to the honest inventory verdicts.
+  const probeLevel = input.placementProbe
+    ? probeDeliveryLevel(
+        getTemplatesForTutor(input.tutorSlug).map((t) => t.gradeBand),
+        gradeTarget,
+      )
+    : null;
+
   const reasons: ReadinessV2Reason[] = [];
   let state: ReadinessV2State;
   if (input.entitlement === "not_entitled") {
@@ -217,6 +238,11 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
   } else if (!input.baselineCompleted) {
     state = "unavailable";
     reasons.push("baseline_required");
+  } else if (probeLevel) {
+    // The serve authority would serve a placement probe for this cell right
+    // now, so the hub may not claim anything less than ready (F02: the hub
+    // and the serve can never disagree about the same cell).
+    state = "ready";
   } else if (boundTemplate) {
     state = "ready";
   } else if (inventory === "certified") {
@@ -257,6 +283,9 @@ export function decideLessonReadiness(input: LessonReadinessInput): LessonReadin
         servingCellState: input.servingDecision?.cellState ?? null,
         preparation: preparation
           ? { id: preparation.requestId, status: preparation.status, updatedAt: preparation.updatedAt }
+          : null,
+        placementProbe: input.placementProbe
+          ? { subjectKey: input.placementProbe.subjectKey, reason: input.placementProbe.reason, probeLevel }
           : null,
         objectiveId: objective?.id ?? null,
         state,

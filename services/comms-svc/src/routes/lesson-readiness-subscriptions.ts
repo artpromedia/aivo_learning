@@ -258,8 +258,9 @@ export function registerLessonReadinessSubscriptionRoutes(app: FastifyInstance, 
     const body = (request.body as Record<string, unknown>) ?? {};
     const eventType = typeof body.eventType === "string" ? body.eventType : "";
     if (eventType !== "lesson.readiness_available") {
-      // Not ours; ack so the upstream outbox retires the row.
-      return { ok: true, skipped: true };
+      // Not ours. The HTTP 200 is the ack that retires the upstream outbox
+      // row; the body says honestly that nothing was delivered or stored.
+      return { handled: false, skipped: true, reason: "event_type_not_handled" };
     }
     const payload = (body.payload ?? {}) as Record<string, unknown>;
     const learnerId =
@@ -270,7 +271,11 @@ export function registerLessonReadinessSubscriptionRoutes(app: FastifyInstance, 
     const idempotencyKey =
       (typeof body.idempotencyKey === "string" && body.idempotencyKey) ||
       `lesson-readiness:${learnerId}:${tutorSlug}:${objectiveId ?? ""}`;
-    if (!learnerId || !tutorSlug) return { ok: true, skipped: true };
+    if (!learnerId || !tutorSlug) {
+      // Malformed payload: unprocessable forever, so retrying is pointless —
+      // the 200 retires the row and the body names what was missing.
+      return { handled: false, skipped: true, reason: "payload_missing_learner_or_tutor" };
+    }
 
     try {
       const candidates = await db

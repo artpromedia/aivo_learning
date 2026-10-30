@@ -377,6 +377,20 @@ export const getSessionByIdSchema = {
         startedAt: { type: ["string", "null"], format: "date-time" },
         completedAt: { type: ["string", "null"], format: "date-time" },
         xpEarned: { type: ["integer", "null"] },
+        // P2 (D02): persisted serve pins for the plan's gradable surfaces —
+        // the client joins by REAL surface id and submits pinned. Absent on
+        // sessions served before pin persistence.
+        servedSurfaces: {
+          type: "array",
+          items: {
+            type: "object",
+            required: ["surfaceId", "servedSurfaceId"],
+            properties: {
+              surfaceId: { type: "string" },
+              servedSurfaceId: { type: "string" },
+            },
+          },
+        },
         stagePlan: {
           type: "object",
           additionalProperties: true,

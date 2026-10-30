@@ -830,6 +830,14 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           consentReady,
           certifiedAvailable: null,
           preparation: null,
+          // BX02 item 5: an unmeasured subject's first serve IS the placement
+          // probe, so the projection mirrors /prepare's probe path instead of
+          // claiming unavailable for a cell the serve authority would teach.
+          placementProbe: placementProbeFor(
+            alignment,
+            canonicalSubjectKey(shellDef.subject) ?? shellDef.subject,
+            "lesson",
+          ),
           now,
         } as const;
         // The preparation record is keyed by the projected objective, which
