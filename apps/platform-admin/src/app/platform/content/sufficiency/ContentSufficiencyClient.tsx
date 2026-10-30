@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/primitives";
+import { contentCoverageDimensions } from "@/lib/platform-api/content-lifecycle";
 import {
   CONTENT_KINDS,
   CONTENT_RESPONSE_MODES,
@@ -360,7 +361,7 @@ export function ContentSufficiencyDetailClient({ scopeId, canManage }: { scopeId
             <h3 className="mb-2 font-semibold">{t(`kinds.${kind}`)}</h3>
             <table className="w-full text-left text-xs"><thead><tr><th className="p-2">{t("forecast.skill")}</th><th className="p-2">{t("forecast.eligibleDemand")}</th><th className="p-2">{t("forecast.repeatCapacity")}</th><th className="p-2">{t("forecast.shortageWindow")}</th></tr></thead>
               <tbody>{grouped[kind].map((cell, index) => <tr key={`${cell.skillId}-${cell.language}-${cell.responseMode}-${index}`} className={`border-t ${isFirstShortageCell(cell, selectedForecast.firstShortage) ? "bg-amber-100 font-semibold" : ""}`}>
-                <td className="p-2">{cell.skillId}{isFirstShortageCell(cell, selectedForecast.firstShortage) ? ` | ${t("forecast.firstShortage")}` : ""}</td>
+                <td className="p-2">{contentCoverageDimensions(cell, scope.targetSkills)}{isFirstShortageCell(cell, selectedForecast.firstShortage) ? ` | ${t("forecast.firstShortage")}` : ""}</td>
                 <td className="p-2">{cell.eligible} / {demandForHorizon(cell, horizon)} {isSufficientForHorizon(cell, horizon) ? "OK" : "!"}</td>
                 <td className="p-2">{cell.eligible} x {scope.scenario.maxExposuresPerItem} = {cell.eligible * scope.scenario.maxExposuresPerItem}; {t("forecast.pendingAssumption")}: {cell.pendingSupply}</td>
                 <td className="p-2">{cell.firstInsufficientDay == null ? t("forecast.noShortage") : t("forecast.day", { day: cell.firstInsufficientDay })}</td>

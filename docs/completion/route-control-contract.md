@@ -10,10 +10,10 @@ this contract — drift means an unreviewed surface shipped.
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
 | apps/web | 364 | 277 | 719 |
-| apps/platform-admin | 77 | 15 | 549 |
+| apps/platform-admin | 78 | 15 | 547 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 106 (106 registered) | — | 321 |
-| **Repo** | **456 + 106 screens** | **302** | **1659** |
+| **Repo** | **457 + 106 screens** | **302** | **1657** |
 
 ## apps/web
 
@@ -400,9 +400,9 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/billing/service-cost` | operator | — |
 | `/platform/billing/service-cost/[periodId]` | operator | — |
 | `/platform/collaboration-limits` | operator | getContractCollaborationLimits (bff-service → services/admin-svc)<br>setContractCollaborationLimits (bff-service → services/admin-svc) |
-| `/platform/compliance` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readComplianceSource (server-read → services/admin-svc)<br>readEvidenceSource (server-read → services/admin-svc)<br>runEvidenceBundle (bff-service → services/admin-svc) |
+| `/platform/compliance` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readEvidenceSource (server-read → services/admin-svc)<br>runEvidenceBundle (bff-service → services/admin-svc) |
 | `/platform/config` | operator | — |
-| `/platform/content` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>importContentPack (bff-service → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readContentSource (server-read → services/admin-svc)<br>validateContentPack (bff-service → services/admin-svc) |
+| `/platform/content` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>importContentPack (bff-service → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>validateContentPack (bff-service → services/admin-svc) |
 | `/platform/content/sufficiency` | operator | — |
 | `/platform/content/sufficiency/[scopeId]` | operator | — |
 | `/platform/continuity` | operator | — |
@@ -449,6 +449,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/notifications` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getPlatformNotifications (server-read → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc) |
 | `/platform/pad-waitlist` | operator | dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readPadWaitlistSource (server-read → services/admin-svc)<br>refundPadDeposit (bff-service → services/admin-svc) |
 | `/platform/pilots` | operator | createPilot (bff-service → services/identity-svc)<br>dismissPlatformNotification (bff-service → services/admin-svc)<br>getGeneratedLessonsFlag (server-read → services/admin-svc)<br>getIntegrationsFleet (server-read → services/admin-svc)<br>getNotificationsPage (bff-service → services/admin-svc)<br>getSupportCase (server-read → services/admin-svc)<br>getUsageTrends (server-read → services/admin-svc)<br>markAllPlatformNotificationsRead (bff-service → services/admin-svc)<br>markPlatformNotificationRead (bff-service → services/admin-svc)<br>markPlatformNotificationUnread (bff-service → services/admin-svc)<br>readPilotsSource (server-read → services/billing-svc) |
+| `/platform/privacy/jobs` | operator | — |
 | `/platform/privacy/requests` | operator | — |
 | `/platform/privacy/requests/[id]` | operator | — |
 | `/platform/provision` | operator | createPilot (bff-service → services/identity-svc) |

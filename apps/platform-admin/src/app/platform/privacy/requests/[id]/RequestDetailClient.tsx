@@ -4,20 +4,7 @@ import { useEffect, useState } from "react";
 import { Badge, Card } from "@/components/primitives";
 import { bffGet } from "@/lib/platform-api/client";
 import { statusMeta, type DsarRow } from "../PrivacyRequestsClient";
-
-/**
- * D06/R14 — PrivacyCompletionTimeline + ExportCleanupStatus for one
- * request. The truth rules encoded here:
- *
- *   - "Hard deleted" renders ONLY when the canonical service says the
- *     request is fulfilled AND the recorded evidence shows the export
- *     cleanup completed — a fulfilled status without export-cleanup
- *     evidence renders as "completion evidence incomplete", never as done;
- *   - every owner/step receipt in the timeline renders as recorded, with
- *     holds and failures visible;
- *   - export cleanup shows erased counts and any failed artifact ids from
- *     the evidence — absent evidence is "not recorded", not success.
- */
+import { privacyEvidenceEntries, privacyFulfillmentMessage, PRIVACY_COMPLETION_DEPENDENCY } from "@/lib/platform-api/privacy-execution";
 
 interface DsarEvent {
   id: string;
@@ -79,9 +66,7 @@ export function RequestDetailClient({ requestId }: { requestId: string }) {
   const meta = statusMeta(view.request.status);
   const cleanup = exportCleanup(view);
   const isErasure = view.request.type === "erasure" || view.request.type === "deletion";
-  // "Hard deleted" only when the canonical status is fulfilled AND the
-  // export cleanup evidence confirms completion.
-  const hardDeleted = view.request.status === "fulfilled" && (!isErasure || cleanup.state === "complete");
+  const receipts = privacyEvidenceEntries(view.request.evidence, view.timeline.map((event) => event.detail));
 
   return (
     <div className="space-y-4">
@@ -95,15 +80,19 @@ export function RequestDetailClient({ requestId }: { requestId: string }) {
             <span aria-hidden>{meta.glyph}</span> {meta.label}
           </Badge>
         </div>
-        {isErasure && (
-          <p className="mt-2 text-[12.5px] font-bold text-slate-600">
-            {hardDeleted
-              ? "✓ Hard deleted — every recorded owner completed, including export storage."
-              : view.request.status === "fulfilled"
-                ? "⚠ Marked fulfilled, but export-cleanup evidence is missing or incomplete — not presented as hard-deleted."
-                : "◐ Not hard-deleted yet — deletion is claimed only when every owner (export storage included) confirms."}
-          </p>
-        )}
+        <p className="mt-2 text-[12.5px] font-bold text-slate-600">{privacyFulfillmentMessage(view.request.status, receipts)}</p>
+        <p className="mt-2 text-sm">Dependency: {PRIVACY_COMPLETION_DEPENDENCY}</p>
+      </Card>
+
+      <Card>
+        <h3 className="font-bold">Scoped receipts</h3>
+        {receipts.length === 0 ? <p>No scoped receipt recorded — full fulfillment is unconfirmed.</p> : receipts.map((receipt, index) => (
+          <dl key={index} className="my-3 space-y-1 text-sm">
+            {["scope", "coverage", "externalOwnersPending", "fullDsarConfirmed"].map((key) => (
+              <div key={key}><dt className="font-bold">{key}</dt><dd>{JSON.stringify(receipt[key] ?? (key === "fullDsarConfirmed" ? false : "Not recorded"))}</dd></div>
+            ))}
+          </dl>
+        ))}
       </Card>
 
       {isErasure && (
