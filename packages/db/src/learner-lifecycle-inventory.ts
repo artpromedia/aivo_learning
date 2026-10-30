@@ -581,6 +581,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "learnerThemeUses",
+    "learner_theme_uses",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "learnerMilestones",
     "learner_milestones",
     ["learner_id"],
