@@ -22,7 +22,7 @@ import type {
 } from "@/lib/tutor-stage/beatAdapter";
 import { ScratchPadSurface } from "@/components/learner/scratch-pad/ScratchPadSurface";
 import { useSurfaceSubmission } from "@/lib/tutor-stage/useSurfaceSubmission";
-import { stageResponseArtifact } from "@/lib/tutor-stage/surfaceScoring";
+import { scoringTarget, stageResponseArtifact } from "@/lib/tutor-stage/surfaceScoring";
 import { SurfaceReceiptReview } from "./SurfaceReceiptReview";
 
 export interface TutorSurfaceRendererProps {
@@ -44,11 +44,11 @@ export interface TutorSurfaceRendererProps {
 }
 
 export function TutorSurfaceRenderer({ beat, disabled, onCapture, context }: TutorSurfaceRendererProps) {
-  const scope = context?.lessonSessionId ? { learnerId: context.learnerId, sessionId: context.lessonSessionId, actorId: context.actorId, tenantId: context.tenantId } : undefined;
-  const review = useSurfaceSubmission(beat.isFallback ? undefined : beat.surface.servedSurface, scope, context?.tutorKey);
+  const scope = context ? { learnerId: context.learnerId, sessionId: context.lessonSessionId, actorId: context.actorId, tenantId: context.tenantId } : undefined;
+  const review = useSurfaceSubmission(beat.isFallback ? undefined : scoringTarget(beat.surface.servedSurfaceId, beat.surface.id, beat.surface.scoring?.mode), scope, context?.tutorKey);
   return <>
     <TutorSurfaceInputs beat={beat} disabled={disabled} context={context} onCapture={(response) => { void review.submit(stageResponseArtifact(response)); onCapture(response); }} />
-    <SurfaceReceiptReview key={JSON.stringify([scope, beat.surface.servedSurface])} review={review} />
+    <SurfaceReceiptReview key={JSON.stringify([scope, beat.surface.servedSurfaceId])} review={review} />
   </>;
 }
 

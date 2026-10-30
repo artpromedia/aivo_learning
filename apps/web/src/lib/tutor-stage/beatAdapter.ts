@@ -4,7 +4,7 @@ import type {
   TutorStageSurfaceSpec,
   TutorStageSurfaceType,
 } from "@/lib/contracts/types";
-import { parseServedSurface } from "./surfaceScoring";
+import { parseServedSurfaceId } from "./surfaceScoring";
 
 export type StageSurfaceRenderMode =
   | "choice_grid"
@@ -188,7 +188,7 @@ function extractSurface(beat: TutorStageBeat): {
 
   const surface: TutorStageSurfaceSpec = {
     id: str(surfaceRaw.id) ?? str(beat.surfaceId) ?? `surface-${beat.id}`,
-    servedSurface: parseServedSurface(surfaceRaw.servedSurface),
+    servedSurfaceId: (str(surfaceRaw.id) ?? str(beat.surfaceId)) ? parseServedSurfaceId(surfaceRaw.servedSurfaceId) : undefined,
     type: type ?? "free_text",
     prompt,
     instructions: str(surfaceRaw.instructions) ?? str(interaction.instructions),

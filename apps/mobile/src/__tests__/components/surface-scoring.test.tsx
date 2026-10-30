@@ -4,9 +4,9 @@ import { DomainTaskPanel } from "@mobile/components/lessonShellDomain";
 import type { ClientStep } from "@aivo/lesson-shell";
 
 jest.mock("@mobile/i18n", () => ({ useTranslations: () => (key: string) => key }));
-const binding = { contractVersion: "served-surface.v1" as const, tenantId: "tenant", actorId: "actor", learnerId: "learner", sessionId: "session", stepId: "step", planVersion: 1, contentVersion: "pack@1:digest", surfaceId: "surface", surfaceRevision: "rev-1", scoringMode: "process" as const };
+const servedSurfaceId = "b886a0a0-0000-4000-8000-000000000001";
 const scope = { learnerId: "learner", sessionId: "session", stepId: "step", planVersion: 1, contentVersion: "pack@1:digest" };
-const step = { id: "step", stage: "practice", kind: "speak", prompt: "Respond", servedSurface: binding, domainTask: { schema: "LING-S@v1", payload: { prompt: "Say or type", rubricNote: "server rubric required" } } } as ClientStep;
+const step = { id: "step", stage: "practice", kind: "speak", prompt: "Respond", servedSurfaceId, surfaceId: "surface", domainTask: { schema: "LING-S@v1", payload: { prompt: "Say or type", rubricNote: "server rubric required" } } } as ClientStep;
 const receipt = { surfaceId: "surface", learnerId: "learner", sessionId: "session", tutorKey: "lingua", receiptId: "r1", correct: null, score: 0, feedback: "Confirm reading", misconceptions: [], mode: "process", verdict: "needs_confirmation" };
 const onRespond = jest.fn();
 const fetchMock = jest.fn();
@@ -38,15 +38,16 @@ test("live native domain panel uses canonical scoring, retains work and offers r
   const confirmation = JSON.parse(fetchMock.mock.calls[1][1].body);
   expect(confirmation.originalReceiptId).toBe("r1");
   expect(confirmation.interpretation).toEqual({ text: "corrected reading" });
-  expect(confirmation.servedSurface).toEqual(binding);
+  expect(confirmation.servedSurfaceId).toEqual(servedSurfaceId);
 });
 
-test("cross-learner binding shows unavailable and never scores or awards", async () => {
+test("server refusal of cross-learner pin never scores or awards and retains work", async () => {
+  fetchMock.mockResolvedValueOnce(reply({ error: "forbidden" }, 403));
   render(<DomainTaskPanel step={step} surfaceScope={{ ...scope, learnerId: "other" }} onRespond={onRespond} t={(key) => key} />);
-  expect(screen.getByText("unavailable")).toBeTruthy();
   fireEvent.changeText(screen.getByTestId("lingua-answer"), "retained locally");
   await act(async () => { fireEvent.press(screen.getByText("lingua.check")); });
-  expect(fetchMock).not.toHaveBeenCalled(); expect(onRespond).not.toHaveBeenCalled();
+  expect(screen.getByText("unauthorized")).toBeTruthy();
+  expect(fetchMock).toHaveBeenCalledTimes(1); expect(onRespond).not.toHaveBeenCalled();
   expect(screen.getByTestId("lingua-answer").props.value).toBe("retained locally");
 });
 
@@ -56,7 +57,7 @@ test("late results from an old native step revision cannot appear on a new one",
   const view = render(<DomainTaskPanel step={step} surfaceScope={scope} onRespond={onRespond} t={(key) => key} />);
   fireEvent.changeText(screen.getByTestId("lingua-answer"), "old private work");
   act(() => { fireEvent.press(screen.getByText("lingua.check")); });
-  const revised = { ...step, servedSurface: { ...binding, planVersion: 2, surfaceRevision: "rev2" } };
+  const revised = { ...step, servedSurfaceId: "b886a0a0-0000-4000-8000-000000000002" };
   view.rerender(<DomainTaskPanel step={revised} surfaceScope={{ ...scope, planVersion: 2 }} onRespond={onRespond} t={(key) => key} />);
   await act(async () => { finish(reply(receipt)); });
   expect(screen.queryByText("needs_confirmation")).toBeNull();

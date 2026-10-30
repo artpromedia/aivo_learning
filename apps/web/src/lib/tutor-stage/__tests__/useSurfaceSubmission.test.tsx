@@ -4,32 +4,32 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { useSurfaceSubmission, type SurfaceSubmission } from "../useSurfaceSubmission";
-import type { ServedSurface } from "../surfaceScoring";
+import { scoringTarget, type ServedSurface } from "../surfaceScoring";
 import { SurfaceReceiptReview } from "@/components/learner/SurfaceReceiptReview";
 import messages from "../../../../messages/en.json";
 import { NextIntlClientProvider } from "next-intl";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-const binding: ServedSurface = { contractVersion: "served-surface.v1", tenantId: "tenant", actorId: "actor", learnerId: "learner", sessionId: "session", stepId: "step", planVersion: 1, contentVersion: "pack@1:digest", surfaceId: "surface", surfaceRevision: "rev-1", scoringMode: "process" };
+const binding: ServedSurface = { servedSurfaceId: "b886a0a0-0000-4000-8000-000000000001", tenantId: "tenant", actorId: "actor", learnerId: "learner", sessionId: "session", stepId: "step", planVersion: 1, contentVersion: "pack@1:digest", surfaceId: "surface", scoringMode: "process" };
 const receipt = { surfaceId: "surface", learnerId: "learner", sessionId: "session", tutorKey: "nova", receiptId: "receipt-1", correct: null, score: 0, feedback: "Confirm reading", misconceptions: [], mode: "process", verdict: "needs_confirmation" };
 let root: Root;
 let host: HTMLDivElement;
 let review: SurfaceSubmission;
 const fetchMock = vi.fn();
 const reply = (raw: unknown, status = 200) => new Response(JSON.stringify(raw), { status });
-function Harness({ served = binding, learner = "learner" }: { served?: ServedSurface; learner?: string }) {
-  review = useSurfaceSubmission(served, { learnerId: learner, sessionId: "session", stepId: "step", planVersion: served.planVersion, contentVersion: served.contentVersion });
+function Harness({ served = binding, learner = served.learnerId }: { served?: ServedSurface; learner?: string }) {
+  review = useSurfaceSubmission(scoringTarget(served.servedSurfaceId, served.surfaceId, served.scoringMode), { learnerId: learner, actorId: served.actorId, tenantId: served.tenantId, sessionId: served.sessionId, stepId: served.stepId, planVersion: served.planVersion, contentVersion: served.contentVersion });
   return <NextIntlClientProvider locale="en" messages={{ surfaceScoring: messages.surfaceScoring }} timeZone="UTC"><SurfaceReceiptReview review={review} /></NextIntlClientProvider>;
 }
-async function mount(served = binding, learner = "learner") { await act(async () => { root.render(<Harness served={served} learner={learner} />); }); }
+async function mount(served = binding, learner = served.learnerId) { await act(async () => { root.render(<Harness served={served} learner={learner} />); }); }
 beforeEach(() => {
   host = document.createElement("div"); document.body.appendChild(host); root = createRoot(host);
   fetchMock.mockReset(); vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 
-it("does not score an unbound/cross-learner activity or manufacture a surface ID", async () => {
-  await mount(binding, "other");
+it("does not score an unbound activity or manufacture a surface ID", async () => {
+  await mount({ ...binding, servedSurfaceId: "not-a-uuid" });
   await act(async () => { await review.submit({ answer: "raw answer" }); });
   expect(review.status).toBe("unavailable"); expect(fetchMock).not.toHaveBeenCalled();
   expect(host.textContent).toContain("not available"); expect(host.textContent).not.toContain("raw answer");
@@ -45,21 +45,27 @@ it("locks the exact operation after a lost POST; edits/double-click cannot mint 
   expect(fetchMock).toHaveBeenCalledTimes(1);
   const body = JSON.parse(fetchMock.mock.calls[0][1].body);
   expect(review.artifact?.inkStrokes).toEqual([{ points: [{ x: 1, y: 2 }] }]);
-  fetchMock.mockResolvedValueOnce(reply({ contractVersion: "surface-operation.v1", operationId: body.operationId, servedSurface: binding, status: "pending" }));
+  fetchMock.mockResolvedValueOnce(reply({ contractVersion: "surface-operation.v1", operationId: body.operationId, servedSurfaceId: binding.servedSurfaceId, status: "pending" }));
   await act(async () => { await review.recover(); });
   expect(review.status).toBe("queued"); expect(fetchMock.mock.calls[1][1].method).toBe("GET");
-  fetchMock.mockResolvedValueOnce(reply({ contractVersion: "surface-operation.v1", operationId: body.operationId, servedSurface: binding, status: "confirmed", receipt }));
+  fetchMock.mockResolvedValueOnce(reply({ contractVersion: "surface-operation.v1", operationId: body.operationId, servedSurfaceId: binding.servedSurfaceId, status: "confirmed", receipt }));
   await act(async () => { await review.recover(); });
   expect(review.status).toBe("receipt"); expect(review.receipt?.correct).toBeNull();
   expect(host.textContent).toContain("participation, not a right or wrong answer");
 });
-it("ignores late old plan/tenant/actor responses and clears prior artifacts", async () => {
+it.each([
+  ["actor", { actorId: "a2" }], ["tenant", { tenantId: "t2" }],
+  ["learner", { learnerId: "l2" }], ["session", { sessionId: "s2" }],
+  ["step", { stepId: "step2" }], ["plan", { planVersion: 2 }],
+  ["content", { contentVersion: "v2" }], ["surface", { surfaceId: "surface2" }],
+  ["serve", { servedSurfaceId: "b886a0a0-0000-4000-8000-000000000002" }],
+])("ignores late old %s responses and clears prior artifacts", async (_name, change) => {
   let finish!: (value: Response) => void;
   fetchMock.mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
   await mount();
   let first!: Promise<void>;
   act(() => { first = review.submit({ answer: "private old answer" }); });
-  const changed = { ...binding, tenantId: "t2", actorId: "a2", planVersion: 2, surfaceRevision: "rev-2" };
+  const changed = { ...binding, ...(change as Partial<ServedSurface>) };
   await mount(changed);
   expect(review.status).toBe("idle"); expect(host.textContent).not.toContain("private old answer");
   await act(async () => { finish(reply(receipt)); await first; });

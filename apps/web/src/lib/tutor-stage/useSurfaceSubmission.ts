@@ -1,8 +1,8 @@
 import * as React from "react";
 import { authHeaders } from "@/lib/api/wire/base";
 import {
-  makeConfirmationOperation, makeSurfaceOperation, parseServedSurface,
-  sendSurfaceOperation, surfaceMatchesScope, surfaceScopeKey,
+  makeConfirmationOperation, makeSurfaceOperation, bindScoringTarget,
+  sendSurfaceOperation, surfaceScopeKey,
   type RawSurfaceResponse, type SurfaceOperation, type SurfaceOutcome,
   type SurfaceReceipt, type SurfaceScope,
 } from "./surfaceScoring";
@@ -19,8 +19,7 @@ const newId = () => globalThis.crypto?.randomUUID?.() ?? `surface-${Date.now()}-
 
 /** Per mounted authenticated work surface, memory only. Unknown POSTs are GET-recovered, never replayed. */
 export function useSurfaceSubmission(rawBinding: unknown, scope?: SurfaceScope, tutorKey?: string): SurfaceSubmission {
-  const binding = parseServedSurface(rawBinding);
-  const valid = binding && surfaceMatchesScope(binding, scope) ? binding : undefined;
+  const valid = bindScoringTarget(rawBinding, scope);
   const key = JSON.stringify([valid ? surfaceScopeKey(valid) : null, scope]);
   // The token is compared only in memory, never persisted or put in a cache key.
   const principal = authHeaders().Authorization;

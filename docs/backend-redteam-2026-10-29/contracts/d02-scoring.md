@@ -1,309 +1,201 @@
-# D02 scoring / B05 design handoff
+# D02 scoring / B05 handoff — reconciliation revision 3
 
-Status: frontend consumers implemented; backend dependencies remain open. **All additions below are PROPOSED
-v1, not existing backend functionality.** Claude's final names win. Read against
-`docs/release/2026-10-30-devin-frontend-handoff.md` on
-`claude/fervent-thompson-90mq4f` (inspected 2026-10-30).
+## Binding authority and changes from earlier drafts
 
-## Draft revision 2 change log (not an approved backend contract)
+Claude's `docs/release/2026-10-30-representation-scoring-contract-decisions.md`
+at `14eed1fd6148bd6f51d4633aa431d88b695e8ffb` supersedes earlier drafts.
+Accepted design is NOT evidence of a deployed route or completed D06 journey.
+Draft 1 (`d8e59cf36`) proposed support/receipt/confirmation; draft 2 added actor
+envelope and canonical apply. **Revision 3 removes `served-surface.v1`,
+`surfaceRevision` and wire actor/tenant envelope entirely.** The pin is
+`servedSurfaceId`: UUID of the actual `tutor_served_surfaces` row. Support appends
+the EXISTING lesson-shell event log, NOT a parallel ledger. Canonical apply is
+still a proposal, not approved by 14eed. Earlier draft schemas must not be used.
 
-The earlier draft at `d8e59cf36` was already handed to Claude. This revision
-explicitly adds **required `actorId`** to proposed `served-surface.v1` and all
-embedded examples, plus dependency 4 (canonical receipt-to-learning apply).
-These are changes to an UNAPPROVED v1 design, not changes to a shipped v1 API.
-If Claude has already published a different binding, reconcile/version it before
-enabling this consumer; do not silently fill in a missing actor from learnerId.
-Actor means authenticated operator (including the actual admin under View As),
-learner means the subject. Web passes the verified session/impersonator actor;
-native passes currentUser.userId, separately from active learner selection.
-Existing profile/consent owners remain authoritative; learning owns canonical
-lesson state/apply, tutor owns served scoring provenance. Access supports are
-not automatically hints; instructional assistance must join B05 evidence.
+Ownership: learning-svc owns canonical lesson progress/atomic apply and events;
+tutor-svc owns serve/scoring provenance and receipt lineage; existing profile,
+interest and consent services keep their authority. Actor/tenant are verified
+auth context and local async scope, never learnerId pretending to be actor.
 
-## Implemented authority, not a proposal
+## Existing real contract and accepted additions
 
-`tutor-svc` owns `POST /api/tutor/surface-submit`. Its real response is
-`{surfaceId,learnerId,sessionId,tutorKey,receiptId,correct,score,feedback,
-misconceptions,mode,verdict}`. `verdict` is `confirmed|needs_confirmation`;
-`needs_confirmation` has `correct:null`, participation only. `receiptId:null`
-is UX-only, never progress. This endpoint is currently **not idempotent**;
-never automatically replay an unknown POST. The generated api-client operation
-has no request/response content schema; it cannot validate this runtime wire.
-The existing scratch-pad confirm route confirms recognition, NOT a scoring
-receipt or mastery. B05's support ledger and receipt rescore do not exist yet.
+`POST /api/tutor/surface-submit` returns `{surfaceId,learnerId,sessionId,tutorKey,
+receiptId,correct,score,feedback,misconceptions,mode,verdict}`. Verdict is
+`confirmed|needs_confirmation`; the latter has `correct:null`, participation,
+neither right nor wrong. `receiptId:null` is UX-only, never progress/mastery.
+Existing scratch-pad recognition confirmation is not scoring-receipt authority.
 
-## Design dependency 1: server-side support delivery channel
-
-Owner: **learning-svc** orchestrates the lesson/session/step authority;
-**tutor-svc** owns served surfaces, grading and immutable scoring receipts;
-**ai-svc** generates candidate assistance only, never decides evidence credit.
-Claude owns cross-service schema/storage, routing, permissions and rollout.
-
-PROPOSED `POST /api/learning/lesson-shell/:sessionId/support-deliveries`
-with authenticated session + `Idempotency-Key:<requestId>` and body:
+Accepted additions (implementation being built; inspect actual source before
+claiming live): serving response exposes pin alongside real surface ID. Current
+client projection expects `surface.servedSurfaceId`; actual field placement needs
+confirmation from unpublished serving implementation. Submit top-level
+`servedSurfaceId`, `operationId`, header
+`Idempotency-Key:operationId`. Exact client submit:
 
 ```json
-{"contractVersion":"support-delivery.v1","requestId":"uuid","stepId":"step-2","planVersion":3,"contentVersion":"pack@version:digest","surfaceId":"server-surface","surfaceRevision":"immutable-revision","kind":"hint","inputMode":"aac"}
+{
+  "operationId": "uuid",
+  "learnerId": "learner",
+  "servedSurfaceId": "b886a0a0-0000-4000-8000-000000000001",
+  "sessionId": "actual-session-if-exposed",
+  "segmentId": "actual-step-if-exposed",
+  "surface": { "id": "actual-surface", "scoring": { "mode": "process" } },
+  "response": { "surfaceId": "actual-surface", "answer": "raw work" }
+}
 ```
 
-`kind` is `read_aloud|aac|text_access|translation_access|hint|worked_example|
-answer_reveal|partner_assistance`; client requests an operation, NEVER its
-classification/independence/correctness. Server validates whether translation
-changes the target construct. AAC/text input and read-aloud are **access
-support**, not automatically instructional help. Hints, taught answers,
-worked examples and adult solving assistance are instructional exposure.
-Unknown provenance is `unrecorded`, never independent by default.
+Optional existing tutorKey retained. Raw response allowlist: answer,
+selectedChoiceId, inkStrokes, geometryActions, durationMs, scratchPadSessionId,
+recognitionBand and matching surfaceId. No client correctness, expected answer,
+rubric scores or hintsUsed proof. `{mode}` is parser compatibility only: the
+server-held spec grades. Server preserves original immutable artifact/digest.
 
-Successful response (200):
+No invented session/step/version envelope is required. Pass canonical scope ONLY
+where exposed. UI additionally scopes memory/late-response guards to verified
+actor + tenant + learner + actual session/step/lesson plan/content versions +
+surface ID + serve UUID. Tutor plan versions are not lesson-shell versions.
+Missing/invalid pin is unavailable; never forge it or an actual surface ID from
+beat index/display fallback. Domain projection needs actual surfaceId too.
 
-```json
-{"contractVersion":"support-delivery.v1","requestId":"uuid","deliveryId":"immutable-id","sessionId":"session","stepId":"step-2","planVersion":3,"contentVersion":"pack@version:digest","surfaceId":"server-surface","surfaceRevision":"immutable-revision","classification":"instructional_assistance","exposure":"hint","ledgerVersion":4,"payload":{"text":"server-approved hint"}}
-```
+Exact pin selects exact serve, never latest; cross-tenant/learner/session mismatch
+is refused. Omission preserves backend legacy compatibility, but this consumer
+does not use that weaker fallback. Same key/body replays one receipt; changed
+body is 409 idempotency_conflict. Unique (tenant,learner,operationId) stores hash
+and durable response. Before backend implementation this POST is not idempotent.
 
-Closed classification: `access_support|instructional_assistance|unrecorded`;
-closed exposure: `none|hint|worked_example|answer_reveal|partner_assistance`.
-Actor/operator identity, tenant and learner come from verified auth/relationships,
-NOT body authority. Server binds every delivery to actor, learner, tenant,
-session, step, plan/content revision, served-surface revision and current attempt
-lineage. Persist append-only delivery/exposure **before returning payload**.
-If ledger persistence fails, return 503 without disclosing assistance. A lost
-response may conservatively count exposure; it must never erase exposure.
-GET the same route + `/:requestId` replays the committed delivery for its
-authorized owner; one key + different body => 409 `idempotency_conflict`.
+Accepted recovery path: GET `/api/tutor/surface-submissions/:operationId`.
+Earlier draft query learnerId/sessionId and response below remain a CLIENT
+PROPOSAL until actual source is published:
+`{contractVersion:"surface-operation.v1",operationId,servedSurfaceId,
+status:"pending"|"confirmed"|"failed",receipt?:<submit payload>,code?:string}`.
+Unknown schemas never imply success. Frontend stores exact body/key in memory,
+uses GET-only unknown-write recovery, never a new POST/key. 404 cannot prove a
+write did not commit. No response artifacts in localStorage.
 
-All other hint/answer channels (existing hint ladder, agent say, brain turns,
-another-way/reveal/chat, AI tool deliveries, partner channel) must use this same
-server-side write-before-disclosure boundary, not just the new route. Cross-
-service delivery uses a durable transactional outbox/commit acknowledgement:
-tutor/AI cannot return hint content before learning's ledger commit. No client
-`hintsUsed`, playback flag or assertion can prove absence of assistance.
+## Accepted support delivery: existing lesson event stream
 
-Canonical scoring joins the immutable per-attempt ledger at a bound version.
-Responses may ADD `supportEvidence:{state:independent|supported|insufficient|
-unrecorded,ledgerVersion:number}` only after this server-side join exists.
-No ledger/join outage/unknown channel => non-certifying `unrecorded` or
-`insufficient`, not independent. `needs_confirmation` takes precedence over
-support classifications; confirming recognition cannot promote to mastery.
-Outcome/progress consumers re-read receipt authority; client never awards.
+Owner learning-svc, scoring join tutor-svc. Existing hint_requested/scaffold_applied
+events already feed resolveLessonShellVerdict/server_recorded lesson receipts.
+Append richer events to THIS system, never a second ledger.
 
-## Design dependency 2: served binding and safe receipt operations
+Accepted route design POST
+`/api/learning/lesson-shell/:sessionId/support-deliveries`, no query,
+Idempotency-Key:requestId; body `{contractVersion:"support-delivery.v1",requestId,
+stepId,planVersion,contentVersion,servedSurfaceId,kind,inputMode?}`. Only actual
+lesson versions/scopes. Kinds read_aloud|aac|text_access|translation_access|hint|
+worked_example|answer_reveal|partner_assistance. Server decides classification
+access_support|instructional_assistance|unrecorded and exposure
+none|hint|worked_example|answer_reveal|partner_assistance.
 
-The open/prepare/step/agent-surface projection must carry a server-produced
-`servedSurface` object (optional while rolling out):
+Response proposal: 200 `{contractVersion:"support-delivery.v1",requestId,deliveryId,
+sessionId,stepId,planVersion,contentVersion,servedSurfaceId,classification,exposure,
+ledgerVersion,payload:{text?:string}}`; ledgerVersion is existing event-stream
+version, not a new store. GET same route + /:requestId returns committed delivery.
+Same key/body replays; changed body conflicts. Projection awaits published source.
 
-```json
-{"contractVersion":"served-surface.v1","tenantId":"tenant","actorId":"authenticated-operator","learnerId":"learner","sessionId":"session","stepId":"step-2","planVersion":3,"contentVersion":"pack@version:digest","surfaceId":"server-surface","surfaceRevision":"immutable-revision","scoringMode":"process"}
-```
+Append immutable events BEFORE assistance disclosure; persistence failure -> 503
+without payload. Response loss may over-count, never erase exposure. ALL existing
+hint/chat/reveal/AI/partner delivery channels share write-before-disclosure and
+durable cross-service commit acknowledgement/outbox. Read-aloud/AAC/text access
+are access support, not automatically hints; translation must preserve construct.
+Access barriers are never scored misses. Instructional exposure stays separate.
 
-Record this binding atomically with serving, never derive it from a display ID,
-beat index or client normalizer. Reject stale/cross-tenant/cross-learner/session/
-step/revision submissions. Never select "latest serve wins" for pinned work.
-Do not expose expected answers or rubric scores in the learner projection.
+Only after join exists may scoring add `supportEvidence:{state:independent|
+supported|insufficient|unrecorded,ledgerVersion:number}`. Missing join/unknown
+channel/outage stays non-certifying. needs_confirmation takes precedence; client
+attestation cannot prove independent work. No invented frontend hint channel.
 
-Extend existing POST `/api/tutor/surface-submit`: retain existing fields;
-add `operationId`, `servedSurface` and `surface.revision`, require
-`Idempotency-Key:operationId`; `surface.scoring` contains **only `{mode}`**
-(legacy parser compatibility; grading uses the server-held spec). `response`
-contains raw `answer|selectedChoiceId|inkStrokes|geometryActions`, optional
-`durationMs|scratchPadSessionId|recognitionBand`, and matching `surfaceId`.
-Never accept client `correct`, expected answers or `rubricScores` as authority.
-Preserve raw immutable artifact + digest before recognition/scoring. The original
-artifact/receipt must stay retrievable under retention/access policy.
+## Accepted confirmation interpretation/rescore
 
-PROPOSED `GET /api/tutor/surface-submissions/:operationId?learnerId=&sessionId=`
-returns `{contractVersion:"surface-operation.v1",operationId,servedSurface,
-status:"pending"|"confirmed"|"failed",receipt?:<real submit payload>,code?:string}`.
-Read is scoped to current authenticated principal + tenant/learner/session;
-pending is never success, missing/404/501 never means safe to write anew.
-Successful submit can remain the existing payload; optional `servedSurface`
-echo, when supplied, must match exactly. Receipt lookup needs the full binding.
-Same key/body retries replay one receipt; changed body/key reuse => 409.
-Until this is implemented clients recover unknown writes by GET only, never a
-second POST or a fresh key. No automatic persistence of artifacts to localStorage.
+POST `/api/tutor/scoring-receipts/:receiptId/confirmation`, no query,
+Idempotency-Key:operationId. Client proposal pending source:
+`{contractVersion:"surface-confirmation.v1",operationId,servedSurfaceId,
+originalReceiptId,interpretation:{text:string}}`.
 
-## Design dependency 3: recognition correction / rescore
+Server locates original immutable artifact/digest and ORIGINAL pinned spec.
+Interpretation amendment only, never replacement ink/audio or client correctness.
+Append NEW receipt linked originalReceiptId; original stays immutable. Proposed
+response existing submit payload + originalReceiptId + servedSurfaceId, with
+server-attributed confirmer/role and verdict confirmed. Same operation recovery.
+Support exposure stays intact through normal observation policy: no promotion
+to independent mastery. Policy permits learner self-confirmation or returns 403
+reviewer_required. UI cannot override. Accepted DESIGN, not deployed route.
 
-PROPOSED `POST /api/tutor/scoring-receipts/:receiptId/confirmation` with
-`Idempotency-Key:operationId`:
+## Remaining unapproved proposal: canonical receipt-to-learning apply
 
-```json
-{"contractVersion":"surface-confirmation.v1","operationId":"uuid","servedSurface":{"contractVersion":"served-surface.v1","tenantId":"tenant","actorId":"authenticated-operator","learnerId":"learner","sessionId":"session","stepId":"step-2","planVersion":3,"contentVersion":"pack@version:digest","surfaceId":"server-surface","surfaceRevision":"immutable-revision","scoringMode":"process"},"originalReceiptId":"receipt","interpretation":{"text":"learner confirms or corrects captured reading"}}
-```
+Owner learning-svc with verified tutor receipt boundary. Proposed POST
+`/api/learning/lesson-shell/:sessionId/surface-receipts/:receiptId/apply`, no query,
+Idempotency-Key:operationId; body `{contractVersion:"surface-apply.v1",operationId,
+servedSurfaceId,stepId,planVersion,contentVersion}` with actual lesson scope only.
+No client correct/score/mastery/reward/hint count/replacement artifact.
 
-Server locates original receipt + original raw artifact/digest; this is an
-interpretation amendment, not replacement of ink/audio or submission of a keyed
-answer. Enforce receipt and artifact ownership, retention, revision match,
-recognition confidence and permitted confirmation roles. Re-run server scoring
-against the ORIGINAL pinned spec; append linked receipt, never mutate original.
-Response: existing real submit payload + `originalReceiptId` + full
-`servedSurface`; recovery uses the same operation GET above. Do not trust a
-learner attestation as mastery proof or clear hint exposure. If a role requires
-adult review, return 403 `reviewer_required`; do not locally self-certify.
+Server validates actor/tenant/relationship/versions, resolves immutable receipt,
+artifact/recognition lineage and EXISTING support events, atomically applies
+canonical answer/progress once per receipt lineage even with different keys.
+Same key/body replays, changed body conflicts. Supersession is server-owned.
+Suggested 200 `{contractVersion:"surface-apply.v1",operationId,servedSurfaceId,
+receiptId,status:"applied",answerResponse:<existing AnswerResponse>}` only after
+durable commit; 202 pending has no answerResponse. Proposed GET
+`/api/learning/lesson-shell/:sessionId/surface-receipt-applications/:operationId`
+returns pending/applied/failed, canonical response only after commit; outbox and
+deduplication survive response loss/cross-service failure. Deny receipt_superseded,
+receipt_already_applied or receipt_not_applicable; retain permitted work.
 
-## Design dependency 4: canonical receipt-to-learning apply (NOT live)
+Uncertain/supported/unrecorded work retains classification; only learning policy
+decides retry/advance, never optimistic solved/XP. Frontend does NOT call this
+proposal. Bound domain panels suppress ordinary answer/"got it" duplicate writes
+and explicitly state receipt HAS NOT updated lesson and sync is unavailable.
+Do not enable pins on REQUIRED lesson steps until bridge + engine integration
+exist. Unbound legacy tasks retain canonical answer path. Explicit rollout
+blocker, not a successful complete journey. Work remains editable while mounted.
 
-Owner: **learning-svc**, with a verified **tutor-svc** receipt read/commit boundary.
-PROPOSED `POST /api/learning/lesson-shell/:sessionId/surface-receipts/:receiptId/apply`.
-No query parameters. Header `Idempotency-Key:<operationId>` and exact body:
+## Auth, errors and integration allowlists
 
-```json
-{"contractVersion":"surface-apply.v1","operationId":"uuid","servedSurface":{"contractVersion":"served-surface.v1","tenantId":"tenant","actorId":"authenticated-operator","learnerId":"learner","sessionId":"session","stepId":"step-2","planVersion":3,"contentVersion":"pack@version:digest","surfaceId":"server-surface","surfaceRevision":"immutable-revision","scoringMode":"process"}}
-```
+Reuse session/BFF headers and learner relationship/tenant policy. Actor from web
+verified session (actual impersonator where applicable), native currentUser.userId;
+learnerId is subject. No client grant/internal service header. No learner step-up;
+operator HIGH_RISK action uses existing server policy/403 STEP_UP_REQUIRED.
 
-Resolve the immutable receipt/artifact/recognition lineage and support ledger
-server-to-server. Validate auth actor/relationship/tenant and all pinned revisions
-before atomic canonical answer/progress application. Never accept `correct`, score,
-mastery, reward, hint count or raw replacement response from this request. Apply
-one receipt lineage once; same key/body replays the SAME durable result, changed
-body conflicts. A different key cannot apply the same lineage twice. Receipt
-supersession is a server-owned correction, not a second mastery opportunity.
+401 unauthenticated; 403 forbidden/reviewer_required/STEP_UP_REQUIRED; 409 pin/scope/
+stale-step/plan-version/idempotency conflict; 422 invalid_response/artifact_unavailable;
+404 hidden/unimplemented; 501 unimplemented; 503 support/recognition unavailable.
+Profile: 409 profile_authority_withdrawn retryable:false versus 503
+profile_temporarily_unavailable retryable:true, both workPreserved:true.
+All failures retain permitted raw work, no fabricated green/empty/award fallback.
 
-200 response after durable commit:
-`{contractVersion:"surface-apply.v1",operationId,servedSurface,receiptId,
-status:"applied",answerResponse:<existing canonical lesson-shell AnswerResponse>}`.
-202 pending response has identical identifiers, `status:"pending"`, NO answerResponse.
-GET `/api/learning/lesson-shell/:sessionId/surface-receipt-applications/:operationId`
-(no query) returns the same envelope with `status:"pending"|"applied"|"failed"`;
-failed adds `code`, never a fabricated verdict. Requires the same authorization;
-GET recovery must not re-grade/reapply. Error/step-up/profile/idempotency semantics
-are those below, additionally 409 `receipt_superseded|receipt_already_applied` and
-422 `receipt_not_applicable`. Work remains retained in all refusals.
+Integration owns exact BFF/gateway allowlists: tutor POST /api/tutor/surface-submit;
+GET /api/tutor/surface-submissions/:operationId (learnerId/sessionId query until
+actual source clarifies); POST /api/tutor/scoring-receipts/:receiptId/confirmation;
+forward Idempotency-Key. Support/apply learning routes must not be enabled before
+server contract lands. Individually encode/validate params, no wildcard grants.
 
-`needs_confirmation`/unrecorded support MUST stay participation/uncertainty;
-application cannot make it independent mastery, award success XP or advance an
-unconfirmed target as solved. Access support is not instructional assistance.
-Learning alone decides canonical retry/advance according to server policy and
-the authoritative receipt. An atomic outbox closes cross-service failures; never
-commit lesson progress and then lose its deduplication/receipt link.
+## Source/tests and acceptance
 
-**Frontend status:** not yet consumed because canonical AnswerResponse integration
-requires this agreed server contract and existing lesson engine state transition.
-Bound domain panels deliberately suppress the ordinary answer/"got it" write to
-avoid duplicate grading. They explicitly say the receipt HAS NOT updated the lesson
-and sync is unavailable; no complete/XP/reward propagation. Existing shell exit
-retains work while mounted. Unbound legacy tasks continue their existing canonical
-lesson-shell answer path. Do not enable served binding for required lesson steps
-until this bridge and engine integration land. This is an explicit rollout blocker,
-not a passed end-to-end journey or a success that is stuck advancing.
+Source: apps/web/src/lib/tutor-stage/{surfaceScoring,useSurfaceSubmission}.ts;
+web/native SurfaceReceiptReview.tsx, TutorSurfaceRenderer.tsx, live lesson domain
+panels, web LessonShellClient.tsx, native TutorStage.tsx; shared ClientStep,
+clientStepSchema.ts, TutorStageSurfaceSpec, beatAdapter.ts retain actual pin.
+useBeatRunner.ts stops client grading/help turns from choice/expected-answer
+metadata. Namespace surfaceScoring in source English, no generated catalog edits.
 
-Acceptance: commit/timeout/recovery applies once, including retries under a new key;
-old plan/actor/tenant, wrong receipt/artifact and changed body are denied; uncertain,
-supported and unrecorded receipts preserve B05 classifications in answer/progress;
-receipt lookup outage applies nothing; response-loss recovery returns canonical
-progress without client correctness injection or optimistic XP.
+Tests: web surfaceScoring.test.ts/useSurfaceSubmission.test.tsx and native
+surface-scoring.test.tsx: UUID projection/no envelope, raw allowlist, malformed
+receipts, no duplicate POST/answer, GET recovery, uncertainty/support/null receipt,
+correction 501, profile refusals, preserved work and late actor/tenant/serve guards.
+Transport fixtures are UNIT evidence, never real-service evidence.
 
-## Auth, denials, idempotency and acceptance gates
+Revision 3 local validation: shared lesson-shell build, web lint/typecheck and
+91 focused tests passed; native 21 component tests/typecheck passed. Native has
+no lint script; explicit web-config ESLint inspection is used instead (0 errors,
+2 existing hook warnings). Native component command is `npm run test:components
+-- --runInBand src/__tests__/components/surface-scoring.test.tsx
+src/__tests__/components/d02d03-domain.test.tsx`, NOT the node-unit `npm test`
+runner. No UI/device,
+broad Mobile E2E/CI, deployment or D06 qualification claimed. Full D06 blocked.
 
-Reuse normal session/BFF authentication and learner relationship/tenant scope;
-never accept client grants or service headers. Learner confirmation is permitted
-only by server policy. Adult/operator confirmation requires scoped review
-permission and server-issued step-up when required (403 `STEP_UP_REQUIRED`);
-no privileged retry/UI role override in this learner implementation.
-
-Typed errors: 401 unauthenticated; 403 forbidden/reviewer_required/step-up;
-409 stale_surface_revision|stale_step|plan_version_conflict|idempotency_conflict;
-422 invalid_response|artifact_unavailable; 404 hidden/not implemented; 501 contract
-not implemented; 503 ledger/recognition temporarily unavailable. Profile refusals
-remain exactly `profile_authority_withdrawn` (409, retryable:false) vs
-`profile_temporarily_unavailable` (503, retryable:true), both workPreserved:true.
-Any uncertain response keeps body/key and raw work; no empty/green fallback.
-
-Claude acceptance (real Postgres + cross-service failure injection):
-
-1. Hint ledger insert failure discloses NO hint; timeout after commit recovers
-   same payload/delivery and cannot duplicate ledger. Existing channels covered.
-2. AAC/text/read-aloud access preserves independence when construct-compatible;
-   answer reveal/hint/partner solving downgrades it; unrecorded exposure fails
-   closed. Client hintsUsed:0/correct:true never changes classification.
-3. Same operation/body yields one receipt; changed body yields conflict; lost
-   write is recoverable by GET without duplicate grading/progress.
-4. Cross-tenant/learner/session/step/plan/content/surface-revision spoofing denied;
-   late old results cannot back current evidence.
-5. Uncertain recognition has correct:null and participation only, including
-   unsupported modalities; null receipt never enters outcome/mastery.
-6. Confirm/correct reuses immutable original artifact and pinned scoring spec,
-   appends linked receipt, retains support exposure; no client mastery promotion.
-7. Revocation/retention/required step-up fail closed and retain permitted work;
-   404/501/malformed payload never appears as empty/saved/independent success.
-
-## Integration allowlist request (no wildcard widening)
-
-Web BFF and native gateway: allow authenticated tutor service POST exactly
-`/api/tutor/surface-submit`, GET
-`/api/tutor/surface-submissions/:operationId` (only learnerId/sessionId query),
-POST `/api/tutor/scoring-receipts/:receiptId/confirmation`; forward
-`Idempotency-Key`, no client internal-service headers. learning support-delivery
-POST/GET routes above are a backend design dependency, not yet called by this
-scoring UI. Permission is still checked by each owning service.
-
-The apply bridge additionally needs learning-service POST exactly
-`/api/learning/lesson-shell/:sessionId/surface-receipts/:receiptId/apply` and GET
-`/api/learning/lesson-shell/:sessionId/surface-receipt-applications/:operationId`,
-no query keys. Do not add these before its backend contract is published; the
-scoring consumer does not currently call them. Route params must be individually
-encoded/validated, not blanket `/api/learning/**` or `/api/tutor/**` permissions.
-
-## Frontend implementation / checks
-
-Wired paths:
-
-- `apps/web/src/lib/tutor-stage/surfaceScoring.ts`: strict served binding/raw-field
-  allowlist, actual receipt semantics, no auto-retry POST, typed errors and GET
-  operation recovery. Existing wire auth/base/deadline transport is reused.
-- `apps/web/src/lib/tutor-stage/useSurfaceSubmission.ts`: immutable serialized
-  operation body/key, memory-only artifact snapshot, auth/scope generation guards,
-  single write, receipt-bound correction and GET-only recovery. No localStorage.
-- Web/native `SurfaceReceiptReview.tsx`: receipt, participation/uncertainty,
-  UX-only/null receipt, optional validated support class, correction, retained raw
-  work, queued/unknown/denied/stale/outage/unavailable views. No rewards authority.
-- Web/native `TutorSurfaceRenderer.tsx`; web `DomainSurfaceSlot.tsx`; web/native
-  `lessonShellDomain` panels; web `LessonShellClient.tsx` and native `TutorStage.tsx`.
-  Native's LIVE path is TutorStage -> DomainTaskPanel (standalone renderer is also
-  ready but not its current entry point).
-- Shared `ClientStep` optional projection type, web `clientStepSchema.ts`,
-  `TutorStageSurfaceSpec` and `beatAdapter.ts` retain actual supplied bindings.
-  Server `stepSchema`/projectors/DB remain Claude-owned and unchanged.
-- `useBeatRunner.ts` no longer grades from expected answers/choice metadata or
-  generates a tutor incorrect/help turn from unverified capture. Canonical server
-  completion scoring still owns its existing progress path.
-- Copy namespace `surfaceScoring` in source English catalog; locale generation is
-  intentionally left to integration (no generated catalog edits).
-
-Focused regressions (transport fixtures are UNIT evidence, never real-service evidence):
-
-- `apps/web/src/lib/tutor-stage/__tests__/surfaceScoring.test.ts`: bindings survive
-  normalization/schema, cross-scope rejection, no answer/rubric/correctness leakage,
-  verdict validation, null receipt/support semantics, confirmation lineage, exact
-  POST/GET recovery, typed denials and malformed/old operation refusal.
-- `apps/web/src/lib/tutor-stage/__tests__/useSurfaceSubmission.test.tsx`: real hook
-  and web UI, double tap/unknown-body lock, deep artifact snapshot, GET queued and
-  receipt recovery, late actor/tenant/revision result rejection, correction 501 and
-  profile denial vs outage with retained work.
-- `apps/mobile/src/__tests__/components/surface-scoring.test.tsx`: LIVE native domain
-  panel uses bound submit, retains editable work, receipt-bound correction, no
-  parallel answer/progress write; cross-learner refusal and late revision rejection.
-
-No support delivery UI/channel is invented. Current backend has no served binding
-projection/operation lookup/idempotent receipt correction/apply bridge. Null/absent
-binding is honestly unscored; 404/501/invalid responses never certify success.
-Support classes remain unrecorded without a server ledger. Full D06 remains blocked.
-
-Local validation (Node 24, 2026-10-30):
-
-- Shared `pnpm --filter @aivo/lesson-shell build`: passed (refreshes ignored dist
-  declarations so web sees the optional projection type).
-- Web `pnpm exec tsc --noEmit` and `pnpm run lint`: passed. Focused final ESLint
-  on added client/hook/UI/test files: passed, no errors/warnings.
-- Web `pnpm exec vitest run src/lib/tutor-stage/__tests__
-  src/components/learner/lesson-shell/DomainSurfaceSlot.test.tsx
-  src/components/learner/lesson-shell/domain/index.test.tsx
-  src/components/learner/lesson-shell/domain/redteam-d02.test.tsx`:
-  82 tests passed across 8 files. Existing domain test emits React act warnings.
-- Native `npm run typecheck`: passed. `npm run test:components -- --runInBand
-  src/__tests__/components/surface-scoring.test.tsx
-  src/__tests__/components/d02d03-domain.test.tsx`: 21 tests passed, 2 suites.
-- Native has no lint script/config. Used installed web ESLint with
-  `--config .eslintrc.json --no-ignore` against all 5 changed native TSX/test
-  files: zero errors, two hook-dependency warnings in existing panels/stage.
-- No browser/device E2E, broad CI, production change or real-service
-  qualification was performed. These unit fixtures are not D06 evidence.
+Claude acceptance needs real Postgres/cross-service failure injection: ALL-channel
+write-before-disclosure, existing event join/no parallel ledger, exact pin/auth
+denials, same-key replay/body conflict/response-loss recovery, uncertain correct:null,
+immutable artifact/linked rescore/support preservation, retention/revocation/
+step-up, canonical apply once without client correctness, outage/malformed never
+fabricated success.

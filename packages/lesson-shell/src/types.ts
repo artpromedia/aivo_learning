@@ -454,20 +454,9 @@ export const STEP_SERVER_HELD_COPY_FIELDS = ["feedbackRight", "anotherWay", "hin
 export type StepServerHeldCopyField = (typeof STEP_SERVER_HELD_COPY_FIELDS)[number];
 
 export type ClientStep = Omit<Step, "choices" | "subjects" | "answer" | "masteryDelta" | "scene" | StepServerHeldCopyField> & {
-  /** Proposed client-safe served-surface projection; absent until server-owned binding exists. */
-  servedSurface?: {
-    contractVersion: "served-surface.v1";
-    tenantId: string;
-    actorId: string;
-    learnerId: string;
-    sessionId: string;
-    stepId: string;
-    planVersion: number;
-    contentVersion: string;
-    surfaceId: string;
-    surfaceRevision: string;
-    scoringMode: "exact" | "rubric" | "process" | "hybrid";
-  };
+  /** Exact tutor_served_surfaces row pin, only when supplied by the server. */
+  servedSurfaceId?: string;
+  surfaceId?: string;
   choices?: ClientChoice[];
   subjects?: ClientChoice[];
   scene?: ClientSceneSpec;
