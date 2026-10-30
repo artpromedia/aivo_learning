@@ -104,8 +104,16 @@ describe("tutor readiness contract (FX04 / IX01 item 5)", () => {
     expect(readinessFromTutorsPayload({ tutors: [{ slug: "nova", readiness: "ready" }] })).toEqual([]);
   });
 
-  it("the stub map is the frozen IX01 fixture", () => {
-    expect(TUTOR_READINESS_STUB_MAP).toEqual(FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER.readiness);
+  it("the legacy stub matches the canonical fixture's legacy readiness fields", () => {
+    const legacyFields = Object.fromEntries(
+      Object.entries(FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER.readiness).map(
+        ([slug, { readiness, nextLessonTitle, deliveryBand }]) =>
+          [slug, { readiness, nextLessonTitle, deliveryBand }],
+      ),
+    );
+    expect(TUTOR_READINESS_STUB_MAP).toEqual(legacyFields);
+    expect(readinessFromTutorsPayload({ readiness: TUTOR_READINESS_STUB_MAP }))
+      .toEqual(readinessFromTutorsPayload(FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER));
   });
 
   it("asks the tutors route for this learner and adapts the real payload", async () => {
