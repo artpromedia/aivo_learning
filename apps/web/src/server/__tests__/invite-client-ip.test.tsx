@@ -82,6 +82,23 @@ describe("invitation request attribution", () => {
     expect(await acceptIdentityInvite("https://identity.internal", "t", "p", partial)).toMatchObject({ ok: false });
   });
 
+  it("accepts operator reset-only success without trusting its redirect or creating a session", async () => {
+    const upstream = vi.fn(async () => new Response(JSON.stringify({ reset: true, next: "https://untrusted.example/login" }), { status: 200 }));
+    const result = await acceptIdentityInvite("https://identity.internal", "token", "password", upstream);
+    expect(result).toEqual({ ok: true, reset: true });
+    expect(result).not.toHaveProperty("accessToken");
+    expect(result).not.toHaveProperty("next");
+  });
+
+  it.each([
+    [200, { reset: false }],
+    [410, { reset: true }],
+    [200, { reset: true, accessToken: "partial" }],
+  ])("rejects malformed or denied reset success (%s)", async (status, body) => {
+    const upstream = vi.fn(async () => new Response(JSON.stringify(body), { status }));
+    expect(await acceptIdentityInvite("https://identity.internal", "token", "password", upstream)).toMatchObject({ ok: false });
+  });
+
   // The real (allowlisted) frontend tuples that cross the invite seam; each
   // hits the proxy's segments[2] === "invite" / "accept-invite" injection.
   it.each([

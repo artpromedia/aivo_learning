@@ -24,6 +24,13 @@ const sceneReceipt = { ...receipt, delivery: { ...receipt.delivery, replacementS
 beforeEach(() => { vi.clearAllMocks(); api.readRepresentationOffers.mockResolvedValue(ok(offers)); api.requestRepresentationReceipt.mockResolvedValue(ok(receipt)); api.readRepresentationReceipt.mockResolvedValue(ok(receipt)); api.applyRepresentationReceipt.mockResolvedValue(ok(ack)); });
 
 describe("representation contract", () => {
+  it("retains only scope-matching pending recovery bodies", () => {
+    const pending = { requestId: request.requestId, status: "pending", body: request };
+    expect(parseRepresentationOffers({ ...offers, pending })?.pending).toEqual(pending);
+    for (const changed of [{ requestId: "another" }, { stepId: "another" }, { planVersion: 1 }, { contentVersion: "another" }]) {
+      expect(parseRepresentationOffers({ ...offers, pending: { ...pending, body: { ...request, ...changed } } })).toBeNull();
+    }
+  });
   it("keeps unthemed examples and simplified words as distinct kinds", () => {
     const parsed = parseRepresentationOffers({ ...offers, offers: [{ kind: "plain_example", available: true }, { kind: "simplify_words", available: true }] });
     expect(parsed?.offers.map((item) => item.kind)).toEqual(["plain_example", "simplify_words"]);
@@ -68,6 +75,30 @@ describe("representation contract", () => {
 });
 
 describe("representation session state", () => {
+  it("restores delivered work from offers without issuing a new request", async () => {
+    api.readRepresentationOffers.mockResolvedValue(ok({ ...offers, pending: { requestId: request.requestId, status: "delivered", body: request } }));
+    const replace = vi.fn(() => true);
+    const makeId = vi.fn(() => "new-key");
+    const { result } = renderHook(() => useRepresentations(scope, replace, makeId));
+    await waitFor(() => expect(result.current.representations.status).toBe("uncertain"));
+    await act(async () => { await result.current.requestRepresentation("plain_example"); });
+    expect(api.requestRepresentationReceipt).not.toHaveBeenCalled();
+    await act(async () => { await result.current.retryRepresentation(); });
+    expect(api.readRepresentationReceipt).toHaveBeenCalledWith("session", "request-1");
+    expect(api.requestRepresentationReceipt).not.toHaveBeenCalled();
+    expect(makeId).not.toHaveBeenCalled();
+    expect(result.current.representations.status).toBe("applied");
+  });
+  it("resumes a recovered pending receipt with exactly the server-retained body", async () => {
+    api.readRepresentationOffers.mockResolvedValue(ok({ ...offers, pending: { requestId: request.requestId, status: "pending", body: request } }));
+    api.readRepresentationReceipt.mockResolvedValueOnce(ok({ ...receipt, status: "pending", delivery: undefined }));
+    const { result } = renderHook(() => useRepresentations(scope, vi.fn(() => true), () => "new-key"));
+    await waitFor(() => expect(result.current.representations.status).toBe("uncertain"));
+    await act(async () => { await result.current.retryRepresentation(); });
+    expect(api.requestRepresentationReceipt).toHaveBeenCalledOnce();
+    expect(api.requestRepresentationReceipt).toHaveBeenCalledWith("session", request);
+    expect(result.current.representations.status).toBe("applied");
+  });
   it("never requests a reserved or unoffered kind", async () => {
     api.readRepresentationOffers.mockResolvedValue(ok({ ...offers, offers: [...offers.offers, { kind: "simplify_words", available: true }] }));
     const { result } = renderHook(() => useRepresentations(scope, vi.fn(() => true), () => "request-1"));

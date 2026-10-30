@@ -36,7 +36,8 @@ jest.mock("@/lib/api/wire/timeout", () => ({
   fetchWithDeadline: (...args: unknown[]) => mockTransport(...args),
 }));
 jest.mock("@/lib/api/tutor-readiness", () => ({
-  getTutorReadiness: async () => [],
+  ...jest.requireActual("@/lib/api/tutor-readiness"),
+  getTutorReadiness: async () => ({ status: "ok", rows: [] }),
 }));
 jest.mock("@/lib/api/adaptive-learning", () => ({
   listAdaptiveDomains: async () => ({

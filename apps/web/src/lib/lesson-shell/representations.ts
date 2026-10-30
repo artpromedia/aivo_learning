@@ -112,6 +112,11 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
         if (!stale && parseRepresentationOffers(r.data)) { update({ status: "stale", offers: null }); load(true); return; }
         update({ status: stale ? "stale" : wasApplied ? "applied" : "unavailable", offers: null }); return;
       }
+      if (offers.pending && !stale) {
+        op.current = { scope, offers, body: offers.pending.body };
+        update({ status: "uncertain", offers });
+        return;
+      }
       update({ status: stale ? "stale" : wasApplied ? "applied" : "idle", offers });
     }).catch(() => { if (epoch.current === token && liveKey.current === key) update({ status: stale ? "stale" : wasApplied ? "applied" : "unavailable", offers: null }); });
     load();
@@ -178,6 +183,11 @@ export function useRepresentations(scope: RepresentationScope | null, replace: (
         receipt.contentVersion === pending.body.contentVersion;
       if (!matchingReceipt) { change("stale"); return; }
       if (receipt.status === "pending") {
+        if (recover && polls === 0) {
+          result = await writeWithDeadline(requestRepresentationReceipt(pending.scope.sessionId, pending.body));
+          if (!valid()) return;
+          continue;
+        }
         if (polls >= 20) { change("uncertain"); return; }
         change("pending");
         await new Promise<void>((resolve) => {

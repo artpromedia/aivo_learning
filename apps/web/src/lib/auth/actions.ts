@@ -559,8 +559,8 @@ export async function acceptInviteWithPassword(
     return { error: policyText ?? result.error };
   }
 
-  // Operator activation mints no customer session: send them to the platform door.
-  if ("activated" in result) return redirectToPlatformHandoff();
+  // Operator activation/reset mints no customer session: use the platform door.
+  if ("activated" in result || "reset" in result) return redirectToPlatformHandoff();
   await redirectIfPlatformIdentity(result.rawRole);
   await writeSession({
     userId: result.userId,

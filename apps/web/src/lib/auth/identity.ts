@@ -617,9 +617,14 @@ export interface IdentityAcceptActivated {
   ok: true;
   activated: true;
 }
+export interface IdentityAcceptReset {
+  ok: true;
+  reset: true;
+}
 export type IdentityAcceptResult =
   | IdentityAcceptOk
   | IdentityAcceptActivated
+  | IdentityAcceptReset
   | { ok: false; status: number; error: string; reasons?: string[]; minLength?: number };
 
 export async function acceptIdentityInvite(
@@ -649,12 +654,14 @@ export async function acceptIdentityInvite(
         user?: { id: string; email: string; name?: string; role: string; tenantId: string };
         onboarding?: { learnerId: string; next: string; learnerName?: string };
         activated?: boolean;
+        reset?: boolean;
         error?: string;
         reasons?: string[];
         minLength?: number;
       }
     | null;
   if (res.ok && body?.activated === true && !body.user && !body.accessToken) return { ok: true, activated: true };
+  if (res.ok && body?.reset === true && !body.user && !body.accessToken) return { ok: true, reset: true };
   if (!res.ok || !body?.user || !body.accessToken) {
     return {
       ok: false,

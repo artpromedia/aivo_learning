@@ -186,6 +186,7 @@ async function mount(tutorId = "cadence", sessionUserId: string | null = "actor-
 function q(testId: string): HTMLElement | null {
   return document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
 }
+const ready = (state = "available") => ({ status: "ready", expiresAt: Date.now() + 60000, perTutor: { cadence: { gradeBand: "3", content: { state }, agenticSession: { reason: "private-operator-reason" }, tools: [{ reason: "private-operator-reason" }], session: { state: "allowed" } } } });
 
 beforeEach(() => {
   search = new URLSearchParams();
@@ -233,7 +234,6 @@ describe("effective availability start gate", () => {
     expect(availabilityRead).toHaveBeenLastCalledWith(expect.objectContaining({ sessionUserId: null }));
   });
 
-  const ready = (state = "available") => ({ status: "ready", expiresAt: Date.now() + 60000, perTutor: { cadence: { gradeBand: "3", content: { state }, agenticSession: { reason: "private-operator-reason" }, tools: [{ reason: "private-operator-reason" }], session: { state: "allowed" } } } });
   it("keeps an unavailable start focusable but refuses navigation", async () => {
     const el = await mount();
     const button = el.querySelector<HTMLButtonElement>('[data-cta-kind]')!;
@@ -353,16 +353,20 @@ describe("readiness controls preview entry honestly", () => {
   });
 
   it("prevents a second start activation before navigation", async () => {
+    availabilityRead.mockReturnValue(ready());
+    revalidate.mockResolvedValue({ allowed: true });
     readinessApi.get.mockResolvedValue({
       status: "ok",
       rows: [{ tutorSlug: "cadence", readiness: "ready" }],
     });
     await mount();
-    const start = q(TUTOR_IDS.startCta) as HTMLAnchorElement;
+    const start = q(TUTOR_IDS.startCta) as HTMLButtonElement;
     await act(async () => start.click());
-    expect((q(TUTOR_IDS.startCta) as HTMLAnchorElement).getAttribute("aria-disabled")).toBe("true");
-    await act(async () => (q(TUTOR_IDS.startCta) as HTMLAnchorElement).click());
-    expect(linkNavigation.mock.calls.filter(([href]) => String(href).includes("/learner/stage/"))).toHaveLength(1);
+    expect((q(TUTOR_IDS.startCta) as HTMLButtonElement).getAttribute("aria-disabled")).toBe("true");
+    await act(async () => (q(TUTOR_IDS.startCta) as HTMLButtonElement).click());
+    expect(revalidate).toHaveBeenCalledOnce();
+    expect(push).toHaveBeenCalledOnce();
+    expect(push).toHaveBeenCalledWith("/learner/stage/cadence");
   });
 });
 

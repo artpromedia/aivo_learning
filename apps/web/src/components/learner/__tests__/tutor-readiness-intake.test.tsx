@@ -137,14 +137,8 @@ describe("tutor readiness contract (FX04 / IX01 item 5)", () => {
     expect(effectiveReadiness(rows[1])).toBe("unavailable");
   });
 
-  it("the legacy stub matches the canonical fixture's legacy readiness fields", () => {
-    const legacyFields = Object.fromEntries(
-      Object.entries(FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER.readiness).map(
-        ([slug, { readiness, nextLessonTitle, deliveryBand }]) =>
-          [slug, { readiness, nextLessonTitle, deliveryBand }],
-      ),
-    );
-    expect(TUTOR_READINESS_STUB_MAP).toEqual(legacyFields);
+  it("the stub matches the canonical fixture including authoritative V2 preparation", () => {
+    expect(TUTOR_READINESS_STUB_MAP).toEqual(FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER.readiness);
     expect(readinessFromTutorsPayload({ readiness: TUTOR_READINESS_STUB_MAP }))
       .toEqual(readinessFromTutorsPayload(FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER));
   });
@@ -184,7 +178,7 @@ describe("hub TutorCard readiness (FX04)", () => {
     for (const r of TUTOR_READINESS_STUB) expect(q(`tutors-card-${r.tutorSlug}`)).not.toBeNull();
     expect(q("tutors-card-nova-readiness-ready")?.textContent).toBe("Starts with Put fractions on a number line");
     expect(q("tutors-card-sage-readiness-practice_only")?.textContent).toBe("Practice today");
-    expect(q("tutors-card-pixel-readiness-preparing")?.textContent).toBe("Not ready at your level yet");
+    expect(q("tutors-card-pixel-readiness-preparing")?.textContent).toBe("We're preparing this lesson");
     expect(q("tutors-card-muse-readiness-none")?.textContent).toBe("Not ready at your level yet");
     expect(q("tutors-card-pixel")?.getAttribute("aria-disabled")).toBeNull();
     expect(q("tutors-card-pixel")?.getAttribute("href")).toBe("/learner/stages/pixel");

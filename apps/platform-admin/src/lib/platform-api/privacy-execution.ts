@@ -4,7 +4,7 @@ import { z } from "zod";
 const timestamp = z.string().datetime({ offset: true });
 const policySchema = z.object({
   id: z.string().min(1),
-  version: z.number().int().nonnegative(),
+  version: z.string().min(1),
   manifestHash: z.string().min(1),
   status: z.enum(["draft", "approved", "revoked"]),
   proposedBy: z.string().min(1),

@@ -26,7 +26,7 @@ const id = "10000000-0000-4000-8000-000000000001";
 const tenantId = "20000000-0000-4000-8000-000000000001";
 const policy = {
   id: "policy",
-  version: 1,
+  version: "reviewed-2026.v1",
   manifestHash: "hash",
   status: "approved",
   proposedBy: "author",
@@ -59,6 +59,12 @@ const render = (node: React.ReactNode) =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe("proposed privacy v1 policy and list contracts", () => {
+  it("preserves opaque backend policy versions and rejects numeric or empty versions", () => {
+    expect(adaptPrivacyPolicies(policies).policies[0].version).toBe("reviewed-2026.v1");
+    for (const version of [1, ""]) {
+      expect(() => adaptPrivacyPolicies({ ...policies, policies: [{ ...policy, version }] })).toThrow();
+    }
+  });
   it("accepts empty lists, rejects malformed contracts, and does not infer independent approval", () => {
     expect(
       eligiblePrivacyPolicies(adaptPrivacyPolicies(policies)),
