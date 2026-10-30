@@ -319,6 +319,9 @@
                 "src/server/services/safety/__tests__/p08-revocation-two-replicas.pg.test.ts": 5
               },
               "learning-svc": {
+                "tests/p2-served-surface-projection.test.ts": 1,
+                "tests/p3-engagement-events.test.ts": 2,
+                "tests/p4-representations.test.ts": 3,
                 "tests/n5-learning-lifecycle.test.ts": 3,
                 "src/routes/__tests__/test-helpers.test.ts": 9,
                 "tests/a03-science-cells-entry-check.integration.test.ts": 4,
