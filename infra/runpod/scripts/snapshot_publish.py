@@ -26,7 +26,6 @@ No Pod, no GPU, no serving authorization. Exit 0 on success, 2 on refusal.
 from __future__ import annotations
 
 import argparse
-import hashlib
 import importlib.util
 import json
 import os
@@ -47,7 +46,6 @@ _spec.loader.exec_module(inventory)
 
 PRINCIPAL = "aivo-model-training-rw"
 SOURCE_ROOT = "model-cache/models/huggingface/"
-CHUNK = 8 * 1024 * 1024
 
 
 class PublishRefused(ValueError):
@@ -90,15 +88,8 @@ def source_prefix(snapshot: dict[str, Any]) -> str:
 
 
 def download_verified(s3, bucket: str, key: str, expected: dict[str, Any], dest: Path) -> None:
-    digest = hashlib.sha256()
-    size = 0
-    body = s3.get_object(Bucket=bucket, Key=key)["Body"]
-    with dest.open("wb") as handle:
-        for chunk in iter(lambda: body.read(CHUNK), b""):
-            digest.update(chunk)
-            size += len(chunk)
-            handle.write(chunk)
-    if size != expected["byteSize"] or digest.hexdigest() != expected["sha256"]:
+    digest = inventory.download_sha256(s3, bucket, key, dest)
+    if dest.stat().st_size != expected["byteSize"] or digest != expected["sha256"]:
         raise PublishRefused(f"source-does-not-match-signed-manifest:{key.rsplit('/', 1)[1]}")
 
 
@@ -163,8 +154,10 @@ def publish(
 
 def provider_issue(exc: Exception) -> str:
     """Exception class plus a validated provider error code — never a message."""
-    code = str(getattr(exc, "response", {}).get("Error", {}).get("Code", ""))
-    if re.fullmatch(r"[A-Za-z0-9]{1,64}", code):
+    response = getattr(exc, "response", None)
+    error = response.get("Error") if isinstance(response, dict) else None
+    code = error.get("Code") if isinstance(error, dict) else None
+    if isinstance(code, str) and re.fullmatch(r"[A-Za-z0-9]{1,64}", code):
         return f"{type(exc).__name__}:{code}"
     return type(exc).__name__
 
