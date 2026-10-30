@@ -145,6 +145,19 @@ test("no theme control without a usable learner theme (403, unreadable, none usa
   expect(getInterests).toHaveBeenCalled();
 });
 
+test("server-refetched paused or stopped themes are not locally re-enabled or auto-resubmitted", async () => {
+  getInterests.mockResolvedValue(interests("stopped"));
+  const first = await openReady();
+  expect(screen.queryByTestId("teaching-plan-theme")).toBeNull();
+  expect(actOn).not.toHaveBeenCalled();
+  first.unmount();
+
+  getInterests.mockResolvedValue(interests("paused"));
+  await openReady();
+  expect(screen.queryByTestId("teaching-plan-theme")).toBeNull();
+  expect(actOn).not.toHaveBeenCalled();
+});
+
 test("stop stays a request until family-svc confirms, then says new lessons only and offers undo", async () => {
   getInterests.mockResolvedValue(interests("active"));
   let resolveAct!: (value: unknown) => void;

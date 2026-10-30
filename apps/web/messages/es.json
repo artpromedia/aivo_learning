@@ -32,7 +32,7 @@
       "saveUnconfirmed": "No pudimos confirmar tu punto de regreso. Inténtalo de nuevo."
     },
     "complete": {
-      "activeTimeNote": "Los minutos muestran el tiempo activo de la lección; no incluyen los descansos.",
+      "activeTimeNote": "Los minutos muestran el tiempo transcurrido de la lección; pueden incluir los descansos.",
       "breaksTaken": "Descansos tomados: {count}.",
       "supportedPractice": "Esta práctica se hizo con apoyo.",
       "rewardsHeading": "Recompensas por el esfuerzo",
@@ -30045,5 +30045,33 @@
       "sendToTutor": "Enviarlo a mi tutor",
       "keepWorking": "Seguir trabajando"
     }
+  },
+  "redteamD03Engagement": {
+    "savedWillSync": "Guardado en este dispositivo; se sincronizará",
+    "syncing": "Guardando actividad…",
+    "synced": "Sincronizado",
+    "unavailable": "La sincronización de actividad aún no está disponible; la lección sigue guardada por el propio sistema de lecciones",
+    "failed": "Aún no se pudo sincronizar la actividad. La lección sigue guardada.",
+    "activity": "Basado en actividad",
+    "rewardOnly": "Recuentos solo de recompensas (XP)",
+    "dau": "Alumnos activos diarios",
+    "wau": "Alumnos activos semanales",
+    "mau": "Alumnos activos mensuales",
+    "unknown": "Desconocido",
+    "cohortReturn": "Retorno a 30 días (cohorte completa inscrita)",
+    "learningMinutes": "Minutos de aprendizaje",
+    "attendanceProxy": "Asistencia (indicador indirecto)",
+    "outcomesUnavailable": "Los resultados de abandono e intervención aún no están disponibles",
+    "reportUnavailable": "El informe de participación no está disponible ahora",
+    "elapsedLessonTime": "Tiempo transcurrido de la lección",
+    "attemptedNotReported": "Pasos intentados: aún no se han informado",
+    "attemptedCount": "Pasos intentados: {count}",
+    "supportsNotReported": "Apoyos: no se han informado",
+    "supportsCount": "Apoyos: {count}",
+    "nextReviewNotProvided": "Próxima revisión: aún no se ha indicado",
+    "nextReview": "Próxima revisión: {date}",
+    "reportTitle": "Informe de participación",
+    "enrolledLearners": "Alumnos inscritos: {value}",
+    "outcomesTitle": "Resultados de abandono e intervención"
   }
 }

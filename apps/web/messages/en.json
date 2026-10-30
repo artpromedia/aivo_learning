@@ -57,7 +57,7 @@
       "saveUnconfirmed": "We couldn't confirm your return point. Please try again."
     },
     "complete": {
-      "activeTimeNote": "Minutes show active lesson time; breaks are not included.",
+      "activeTimeNote": "Minutes show elapsed lesson time; breaks may be included.",
       "breaksTaken": "Breaks taken: {count}.",
       "supportedPractice": "This practice was completed with support.",
       "rewardsHeading": "Effort rewards",
@@ -30070,5 +30070,33 @@
       "sendToTutor": "Send it to my tutor",
       "keepWorking": "Keep working"
     }
+  },
+  "redteamD03Engagement": {
+    "savedWillSync": "Saved on this device — will sync",
+    "syncing": "Saving activity…",
+    "synced": "Synced",
+    "unavailable": "Activity sync isn't available yet — your lesson is still saved by the lesson itself",
+    "failed": "Activity couldn't be synced yet. Your lesson is still saved.",
+    "activity": "Activity-based",
+    "rewardOnly": "Reward-only (XP) counts",
+    "dau": "Daily active learners",
+    "wau": "Weekly active learners",
+    "mau": "Monthly active learners",
+    "unknown": "Unknown",
+    "cohortReturn": "30-day return (full enrolled cohort)",
+    "learningMinutes": "Learning minutes",
+    "attendanceProxy": "Attendance (proxy)",
+    "outcomesUnavailable": "Abandonment and intervention outcomes aren't available yet",
+    "reportUnavailable": "Engagement report isn't available right now",
+    "elapsedLessonTime": "Elapsed lesson time",
+    "attemptedNotReported": "Attempted steps: not reported yet",
+    "attemptedCount": "Attempted steps: {count}",
+    "supportsNotReported": "Supports: not reported",
+    "supportsCount": "Supports: {count}",
+    "nextReviewNotProvided": "Next review: not provided yet",
+    "nextReview": "Next review: {date}",
+    "reportTitle": "Engagement report",
+    "enrolledLearners": "Enrolled learners: {value}",
+    "outcomesTitle": "Abandonment and intervention outcomes"
   }
 }

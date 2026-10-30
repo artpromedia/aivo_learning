@@ -9,6 +9,7 @@ import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { EngagementOutcomesPanel } from "@/components/admin/engagement/EngagementOutcomesPanel";
 
 const fmt = (n: number) => n.toLocaleString();
 const KPI_COLOR = ["text-teal-600", "text-amber-600", "text-sky-600"];
@@ -81,6 +82,8 @@ export default function DistrictAnalyticsPage() {
           ))}
         </div>
       )}
+
+      <EngagementOutcomesPanel />
 
       {/* functioning-level cohorts */}
       <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">

@@ -32,7 +32,7 @@
       "saveUnconfirmed": "Dein Rückkehrpunkt konnte nicht bestätigt werden. Bitte versuche es erneut."
     },
     "complete": {
-      "activeTimeNote": "Die Minuten zeigen die aktive Lernzeit; Pausen sind nicht enthalten.",
+      "activeTimeNote": "Die Minuten zeigen die verstrichene Unterrichtszeit; Pausen können enthalten sein.",
       "breaksTaken": "Pausen: {count}.",
       "supportedPractice": "Diese Übung wurde mit Unterstützung gemacht.",
       "rewardsHeading": "Belohnungen für deinen Einsatz",
@@ -30045,5 +30045,33 @@
       "sendToTutor": "An meine Lehrkraft senden",
       "keepWorking": "Weiterarbeiten"
     }
+  },
+  "redteamD03Engagement": {
+    "savedWillSync": "Auf diesem Gerät gespeichert — wird synchronisiert",
+    "syncing": "Aktivität wird gespeichert …",
+    "synced": "Synchronisiert",
+    "unavailable": "Die Aktivitätssynchronisierung ist noch nicht verfügbar — die Lektion bleibt durch das Lektionensystem gespeichert",
+    "failed": "Die Aktivität konnte noch nicht synchronisiert werden. Die Lektion bleibt gespeichert.",
+    "activity": "Aktivitätsbasiert",
+    "rewardOnly": "Nur Belohnungszählungen (XP)",
+    "dau": "Täglich aktive Lernende",
+    "wau": "Wöchentlich aktive Lernende",
+    "mau": "Monatlich aktive Lernende",
+    "unknown": "Unbekannt",
+    "cohortReturn": "Rückkehr nach 30 Tagen (gesamte eingeschriebene Kohorte)",
+    "learningMinutes": "Lernminuten",
+    "attendanceProxy": "Anwesenheit (Näherungswert)",
+    "outcomesUnavailable": "Abbruch- und Interventionsergebnisse sind noch nicht verfügbar",
+    "reportUnavailable": "Der Engagement-Bericht ist derzeit nicht verfügbar",
+    "elapsedLessonTime": "Verstrichene Unterrichtszeit",
+    "attemptedNotReported": "Bearbeitete Schritte: noch nicht angegeben",
+    "attemptedCount": "Bearbeitete Schritte: {count}",
+    "supportsNotReported": "Hilfen: nicht angegeben",
+    "supportsCount": "Hilfen: {count}",
+    "nextReviewNotProvided": "Nächste Wiederholung: noch nicht angegeben",
+    "nextReview": "Nächste Wiederholung: {date}",
+    "reportTitle": "Engagement-Bericht",
+    "enrolledLearners": "Eingeschriebene Lernende: {value}",
+    "outcomesTitle": "Abbruch- und Interventionsergebnisse"
   }
 }

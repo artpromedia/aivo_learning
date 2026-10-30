@@ -32,7 +32,7 @@
       "saveUnconfirmed": "无法确认你的返回位置。请重试。"
     },
     "complete": {
-      "activeTimeNote": "分钟数表示课程中的有效学习时间，不包括休息。",
+      "activeTimeNote": "分钟显示课程已用时间，可能包含休息时间。",
       "breaksTaken": "休息次数：{count}。",
       "supportedPractice": "这次练习是在支持下完成的。",
       "rewardsHeading": "努力奖励",
@@ -30045,5 +30045,33 @@
       "sendToTutor": "发送给我的导师",
       "keepWorking": "继续完成"
     }
+  },
+  "redteamD03Engagement": {
+    "savedWillSync": "已保存在此设备 — 稍后同步",
+    "syncing": "正在保存活动…",
+    "synced": "已同步",
+    "unavailable": "活动同步尚不可用 — 课程系统本身仍会保存课程",
+    "failed": "活动暂时无法同步。课程仍已保存。",
+    "activity": "基于活动",
+    "rewardOnly": "仅奖励（XP）计数",
+    "dau": "日活跃学习者",
+    "wau": "周活跃学习者",
+    "mau": "月活跃学习者",
+    "unknown": "未知",
+    "cohortReturn": "30天回访（全部已注册群体）",
+    "learningMinutes": "学习分钟数",
+    "attendanceProxy": "出勤（代理指标）",
+    "outcomesUnavailable": "暂无法获取中止和干预结果",
+    "reportUnavailable": "目前无法获取参与度报告",
+    "elapsedLessonTime": "课程已用时间",
+    "attemptedNotReported": "尝试的步骤：尚未报告",
+    "attemptedCount": "尝试的步骤：{count}",
+    "supportsNotReported": "支持：尚未报告",
+    "supportsCount": "支持：{count}",
+    "nextReviewNotProvided": "下次复习：尚未提供",
+    "nextReview": "下次复习：{date}",
+    "reportTitle": "参与度报告",
+    "enrolledLearners": "已注册学习者：{value}",
+    "outcomesTitle": "中止和干预结果"
   }
 }

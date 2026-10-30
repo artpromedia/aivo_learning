@@ -32,7 +32,7 @@
       "saveUnconfirmed": "돌아올 위치를 확인하지 못했어요. 다시 시도해 주세요."
     },
     "complete": {
-      "activeTimeNote": "분은 실제 수업 활동 시간이며 휴식 시간은 포함되지 않아요.",
+      "activeTimeNote": "분은 수업 경과 시간을 나타내며 휴식이 포함될 수 있어요.",
       "breaksTaken": "휴식 횟수: {count}회.",
       "supportedPractice": "이번 연습은 지원을 받으며 진행했어요.",
       "rewardsHeading": "노력에 대한 보상",
@@ -30045,5 +30045,33 @@
       "sendToTutor": "튜터에게 보내기",
       "keepWorking": "계속 작업하기"
     }
+  },
+  "redteamD03Engagement": {
+    "savedWillSync": "이 기기에 저장했어요 — 동기화할게요",
+    "syncing": "활동을 저장하고 있어요…",
+    "synced": "동기화됨",
+    "unavailable": "아직 활동을 동기화할 수 없어요 — 수업 자체는 수업 시스템에 저장되어 있어요",
+    "failed": "아직 활동을 동기화하지 못했어요. 수업은 저장되어 있어요.",
+    "activity": "활동 기반",
+    "rewardOnly": "보상만(XP) 집계",
+    "dau": "일간 활성 학습자",
+    "wau": "주간 활성 학습자",
+    "mau": "월간 활성 학습자",
+    "unknown": "알 수 없음",
+    "cohortReturn": "30일 재방문(전체 등록 집단)",
+    "learningMinutes": "학습 시간(분)",
+    "attendanceProxy": "출석(대리 지표)",
+    "outcomesUnavailable": "이탈 및 개입 결과는 아직 제공되지 않아요",
+    "reportUnavailable": "참여 보고서를 지금 사용할 수 없어요",
+    "elapsedLessonTime": "수업 경과 시간",
+    "attemptedNotReported": "시도한 단계: 아직 보고되지 않았어요",
+    "attemptedCount": "시도한 단계: {count}",
+    "supportsNotReported": "지원: 보고되지 않았어요",
+    "supportsCount": "지원: {count}",
+    "nextReviewNotProvided": "다음 복습: 아직 제공되지 않았어요",
+    "nextReview": "다음 복습: {date}",
+    "reportTitle": "참여 보고서",
+    "enrolledLearners": "등록 학습자: {value}",
+    "outcomesTitle": "이탈 및 개입 결과"
   }
 }

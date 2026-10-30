@@ -1,6 +1,6 @@
 import * as React from "react";
 import { getTutorReadiness } from "@/lib/api/tutor-readiness";
-import { View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
+import { AppState, View, Text, Pressable, ActivityIndicator, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Tutor } from "@mobile/shared";
@@ -36,7 +36,8 @@ import { lessonShellPresentation, type LearnerPresentationMode } from "@/compone
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { AccessBarrierNoticeNative, ExpandedExplanationNative, RequiredSupportsStripNative } from "@mobile/components/requiredSupports";
-import { flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
+import { currentDurableAccount, flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
+import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { HomeworkScratchpadSheet } from "@mobile/components/homeworkJourney";
@@ -163,6 +164,7 @@ export function TutorStage() {
   const holidayPlanItemId = intent?.query?.holidayItem || undefined;
   const t = useTranslations("learner.lesson");
   const td03 = useTranslations("redteamD03");
+  const te = useTranslations("redteamD03Engagement");
   const tRoot = useTranslations();
   const learnerId = currentUser?.userId ?? null;
   const sizeClass = useSizeClass();
@@ -263,7 +265,25 @@ export function TutorStage() {
     pendingAttemptStore,
     // P04: the finished lesson's completion intent, durable across a kill.
     completionIntentStore,
+    engagementLifecycleStore: secureKeyValueStore,
+    engagementAccountId: currentDurableAccount() ?? learnerId ?? "",
+    engagementTenantId: currentUser?.tenantId,
   });
+  const engagementStatusKey = {
+    idle: null,
+    queued: "savedWillSync",
+    offline: "savedWillSync",
+    sending: "syncing",
+    confirmed: "synced",
+    unavailable: "unavailable",
+    failed: "failed",
+  }[session.engagement.snapshot.status];
+  React.useEffect(() => {
+    const reportAppState = (state: string) => session.engagement.appState(state === "active" ? "active" : "background");
+    if (AppState.currentState !== "active") reportAppState(AppState.currentState);
+    const subscription = AppState.addEventListener("change", reportAppState);
+    return () => subscription.remove();
+  }, [session.engagement.appState]);
 
   // W2 presentation from the D0 resolution. While a step is ACTIVE the mode
   // is LOCKED for the session (web LessonShellClient parity): recovery from
@@ -1289,6 +1309,11 @@ export function TutorStage() {
           <Text style={s.resumedBannerText}>{t("session.resumedBanner")}</Text>
         </View>
       ) : null}
+      {inLesson && engagementStatusKey ? (
+        <Text style={s.engagementStatus} accessibilityRole="text" accessibilityLiveRegion="polite" testID="lesson-engagement-status">
+          {te(engagementStatusKey)}
+        </Text>
+      ) : null}
       {header}
       {/* D05 §16 progress rows (warm-up / assignment n of m), server values. */}
       <AssignmentProgress progress={session.entryProgress} t={t} />
@@ -1388,6 +1413,7 @@ const s = StyleSheet.create({
   // Honest language state line (D9), the degraded pair, never an error red.
   languageFallback: { backgroundColor: C.stateDegradedBg, borderWidth: 1.5, borderColor: C.stateDegradedFg, borderRadius: RADIUS.md, paddingVertical: 8, paddingHorizontal: 12, marginBottom: 10 },
   languageFallbackText: { fontSize: 12.5, fontWeight: "700", color: C.stateDegradedFg },
+  engagementStatus: { marginHorizontal: 12, marginTop: 6, color: C.muted, fontSize: 12, fontWeight: "600" },
   // Failed save/answer line (session.error.* catalog), honest, translatable.
   sessionErrorLine: { backgroundColor: C.stateRecoveryBg, borderWidth: 1.5, borderColor: C.stateRecoveryFg, borderRadius: RADIUS.md, paddingVertical: 7, paddingHorizontal: 12, marginBottom: 10 },
   sessionErrorText: { fontSize: 12.5, fontWeight: "800", color: C.stateRecoveryFg },

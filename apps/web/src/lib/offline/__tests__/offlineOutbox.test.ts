@@ -48,6 +48,21 @@ describe("OfflineOutbox", () => {
     expect(ops[0].attempts).toBe(0);
   });
 
+  it("replays the exact completion body and idempotency key after restart", async () => {
+    await queueLessonShellCompletion(outbox, "s1", { learnerId: "learner-a", tutorSlug: "nova", mode: "lesson" });
+    const first = fakeFetch(["network-error"]);
+    await outbox.flush({ fetchFn: first.fn, apiBase: API, authHeader: "Bearer first" });
+
+    const restarted = new OfflineOutbox(store);
+    const retry = fakeFetch([200]);
+    await restarted.flush({ fetchFn: retry.fn, apiBase: API, authHeader: "Bearer second" });
+
+    expect(retry.calls[0].init.body).toBe(first.calls[0].init.body);
+    expect((retry.calls[0].init.headers as Record<string, string>)["Idempotency-Key"])
+      .toBe((first.calls[0].init.headers as Record<string, string>)["Idempotency-Key"]);
+    expect(retry.calls[0].init.body).toBe("{}");
+  });
+
   it("de-dupes enqueue by id (idempotent queue)", async () => {
     await queueLessonShellCompletion(outbox, "s1");
     await queueLessonShellCompletion(outbox, "s1");

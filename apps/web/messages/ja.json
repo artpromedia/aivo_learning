@@ -32,7 +32,7 @@
       "saveUnconfirmed": "再開位置を確認できませんでした。もう一度お試しください。"
     },
     "complete": {
-      "activeTimeNote": "分数はレッスン中の学習時間です。休憩時間は含みません。",
+      "activeTimeNote": "分数はレッスンの経過時間を示し、休憩時間が含まれる場合があります。",
       "breaksTaken": "休憩回数：{count} 回。",
       "supportedPractice": "この練習はサポートを受けて行いました。",
       "rewardsHeading": "努力へのごほうび",
@@ -30045,5 +30045,33 @@
       "sendToTutor": "先生に送る",
       "keepWorking": "続けて作業する"
     }
+  },
+  "redteamD03Engagement": {
+    "savedWillSync": "この端末に保存しました — 同期されます",
+    "syncing": "アクティビティを保存しています…",
+    "synced": "同期済み",
+    "unavailable": "アクティビティ同期はまだ利用できません — レッスン自体はレッスンシステムに保存されています",
+    "failed": "アクティビティをまだ同期できません。レッスンは保存されています。",
+    "activity": "アクティビティに基づく",
+    "rewardOnly": "報酬のみ（XP）の件数",
+    "dau": "日間アクティブな学習者",
+    "wau": "週間アクティブな学習者",
+    "mau": "月間アクティブな学習者",
+    "unknown": "不明",
+    "cohortReturn": "30日間の再参加（登録コホート全体）",
+    "learningMinutes": "学習時間（分）",
+    "attendanceProxy": "出席（代理指標）",
+    "outcomesUnavailable": "離脱と介入の結果はまだ利用できません",
+    "reportUnavailable": "エンゲージメントレポートは現在利用できません",
+    "elapsedLessonTime": "レッスン経過時間",
+    "attemptedNotReported": "試行したステップ：まだ報告されていません",
+    "attemptedCount": "試行したステップ：{count}",
+    "supportsNotReported": "サポート：未報告",
+    "supportsCount": "サポート：{count}",
+    "nextReviewNotProvided": "次の復習：まだ提示されていません",
+    "nextReview": "次の復習：{date}",
+    "reportTitle": "エンゲージメントレポート",
+    "enrolledLearners": "登録済み学習者：{value}",
+    "outcomesTitle": "離脱と介入の結果"
   }
 }

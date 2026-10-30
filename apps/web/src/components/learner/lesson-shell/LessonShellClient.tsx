@@ -198,6 +198,7 @@ export function LessonShellClient({
   const t = useTranslations("learner.lesson");
   const tStage = useTranslations("learner.stage");
   const td03 = useTranslations("redteamD03");
+  const te = useTranslations("redteamD03Engagement");
   const router = useRouter();
   const speech = useSpeech();
   // captureConsent mirrors the mic switch (ADR-003 §1: org flag ∧ recorded
@@ -211,7 +212,16 @@ export function LessonShellClient({
     });
     return () => { live = false; };
   }, [tutorSlug, learnerId]);
-  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic });
+  const view = useLessonSession({ learnerId, tutorSlug, mode, speak: speech.speak, captureConsent: realSpeechCapture, holidayPlanItemId, entrySource, assignmentId, assignmentVersion, intakeId, objectiveGraphSkillId: graphSkillId, openTopic, engagementAccountId: scoringActor?.actorId, engagementTenantId: scoringActor?.tenantId });
+  const engagementStatusKey = {
+    idle: null,
+    queued: "savedWillSync",
+    offline: "savedWillSync",
+    sending: "syncing",
+    confirmed: "synced",
+    unavailable: "unavailable",
+    failed: "failed",
+  }[view.engagement.snapshot.status];
 
   // AAC input (WS5): the learner's canonical accessibility prefs
   // (@aivo/accessibility-contract, persisted in assessment-svc) decide whether
@@ -1236,6 +1246,16 @@ export function LessonShellClient({
       <AssignmentProgress progress={view.entryProgress} />
       {offlineBanner}
       {resumedBanner}
+      {view.sessionId && engagementStatusKey && (
+        <p
+          role="status"
+          aria-live="polite"
+          data-testid="lesson-engagement-status"
+          className="mx-auto max-w-[1280px] px-4 pt-2 text-xs font-semibold text-muted-faint lg:px-6"
+        >
+          {te(engagementStatusKey)}
+        </p>
+      )}
 
       <div className="mx-auto max-w-[1280px] px-4 pb-8 pt-3 lg:px-6 lg:pt-5">
         {/* < 1024px: roadmap becomes a horizontal chip stepper under the header. */}

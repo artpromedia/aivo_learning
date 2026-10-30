@@ -58,6 +58,7 @@ export function SessionReview({ tablet }: { tablet?: boolean }) {
   const intent = useRouteIntent("session-review");
   const t = useTranslations("mobile.pages.sessionReview");
   const summaryT = useTranslations("parent.lessonSummary");
+  const engagementT = useTranslations("redteamD03Engagement");
 
   const learnerId = intent?.params.learnerId ?? intent?.learnerContext ?? "";
   const sessionId = intent?.params.sessionId ?? "";
@@ -106,7 +107,7 @@ export function SessionReview({ tablet }: { tablet?: boolean }) {
           // The link named a learner: prove the session is THAT learner's
           // before rendering a word of it.
           if (learnerId && summary.learnerId && summary.learnerId !== learnerId) return notFound;
-          return <SummaryBody summary={summary} t={t} summaryT={summaryT} />;
+          return <SummaryBody summary={summary} t={t} summaryT={summaryT} engagementT={engagementT} />;
         }}
       </DataState>
     </View>
@@ -117,10 +118,12 @@ function SummaryBody({
   summary,
   t,
   summaryT,
+  engagementT,
 }: {
   summary: SessionSummary;
   t: (key: string, vals?: Record<string, string | number>) => string;
   summaryT: (key: string, vals?: Record<string, string | number>) => string;
+  engagementT: (key: string, vals?: Record<string, string | number>) => string;
 }) {
   const estimateFrom = Math.round(summary.masteryFrom);
   const estimateTo = Math.round(summary.masteryTo);
@@ -130,6 +133,27 @@ function SummaryBody({
     : summary.date;
   const meta = [summary.subject, summary.skillCode, dateText].filter(Boolean).join(" · ");
   const confidence = summary.confidence;
+  const proposed = summary as SessionSummary & {
+    attempted?: unknown;
+    nextReview?: unknown;
+    scaffoldsUsed?: unknown;
+  };
+  const scaffolds = Array.isArray(proposed.scaffoldsUsed) &&
+    proposed.scaffoldsUsed.every((item) => item && typeof item.count === "number" && Number.isInteger(item.count) && item.count >= 0)
+    ? proposed.scaffoldsUsed.reduce((total, item) => total + item.count, 0)
+    : null;
+  const supportsCount = typeof summary.hintsUsed === "number" && Number.isInteger(summary.hintsUsed) && summary.hintsUsed >= 0 && scaffolds !== null
+    ? summary.hintsUsed + scaffolds
+    : null;
+  const attempted = typeof proposed.attempted === "number" && Number.isInteger(proposed.attempted) && proposed.attempted >= 0
+    ? proposed.attempted
+    : null;
+  const nextReview = proposed.nextReview && typeof proposed.nextReview === "object"
+    ? proposed.nextReview as { at?: unknown }
+    : null;
+  const nextReviewDate = typeof nextReview?.at === "string" && isIsoDateTime(nextReview.at)
+    ? new Date(nextReview.at).toLocaleDateString()
+    : null;
 
   return (
     <View style={[s.card, shadow(2)]}>
@@ -147,11 +171,25 @@ function SummaryBody({
       </Text>
 
       <View style={s.statRow}>
-        <Stat label={t("statMinutes")} value={String(summary.mins)} />
-        <Stat label={t("statHints")} value={String(summary.hintsUsed)} />
+        <Stat label={engagementT("elapsedLessonTime")} value={String(summary.mins)} />
         <Stat label={t("statBreaks")} value={String(summary.breaks)} />
         <Stat label={t("statStars")} value={String(summary.stars)} />
       </View>
+      <Text style={s.quiet}>
+        {attempted === null
+          ? engagementT("attemptedNotReported")
+          : engagementT("attemptedCount", { count: attempted })}
+      </Text>
+      <Text style={s.quiet}>
+        {supportsCount === null
+          ? engagementT("supportsNotReported")
+          : engagementT("supportsCount", { count: supportsCount })}
+      </Text>
+      <Text style={s.quiet}>
+        {nextReviewDate
+          ? engagementT("nextReview", { date: nextReviewDate })
+          : engagementT("nextReviewNotProvided")}
+      </Text>
 
       <View style={s.estimateHead}>
         <Text style={s.estimateLabel}>{summaryT("inSessionEstimate")}</Text>
@@ -221,6 +259,11 @@ function SummaryBody({
       ) : null}
     </View>
   );
+}
+
+function isIsoDateTime(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+    Number.isFinite(Date.parse(value));
 }
 
 function Stat({ label, value }: { label: string; value: string }) {

@@ -32,7 +32,7 @@
       "saveUnconfirmed": "Nous n’avons pas pu confirmer ton point de reprise. Réessaie."
     },
     "complete": {
-      "activeTimeNote": "Les minutes indiquent le temps actif de la leçon, sans les pauses.",
+      "activeTimeNote": "Les minutes indiquent la durée écoulée de la leçon ; les pauses peuvent être incluses.",
       "breaksTaken": "Pauses prises : {count}.",
       "supportedPractice": "Cet exercice a été réalisé avec de l’aide.",
       "rewardsHeading": "Récompenses pour les efforts",
@@ -30045,5 +30045,33 @@
       "sendToTutor": "L'envoyer à mon tuteur",
       "keepWorking": "Continuer à travailler"
     }
+  },
+  "redteamD03Engagement": {
+    "savedWillSync": "Enregistré sur cet appareil — synchronisation à venir",
+    "syncing": "Enregistrement de l’activité…",
+    "synced": "Synchronisé",
+    "unavailable": "La synchronisation de l’activité n’est pas encore disponible — la leçon reste enregistrée par le système de leçons",
+    "failed": "L’activité n’a pas encore pu être synchronisée. La leçon reste enregistrée.",
+    "activity": "Basé sur l’activité",
+    "rewardOnly": "Comptes de récompenses uniquement (XP)",
+    "dau": "Élèves actifs par jour",
+    "wau": "Élèves actifs par semaine",
+    "mau": "Élèves actifs par mois",
+    "unknown": "Inconnu",
+    "cohortReturn": "Retour à 30 jours (cohorte complète inscrite)",
+    "learningMinutes": "Minutes d’apprentissage",
+    "attendanceProxy": "Présence (indicateur indirect)",
+    "outcomesUnavailable": "Les résultats d’abandon et d’intervention ne sont pas encore disponibles",
+    "reportUnavailable": "Le rapport d’engagement est momentanément indisponible",
+    "elapsedLessonTime": "Durée écoulée de la leçon",
+    "attemptedNotReported": "Étapes tentées : pas encore indiquées",
+    "attemptedCount": "Étapes tentées : {count}",
+    "supportsNotReported": "Aides : non indiquées",
+    "supportsCount": "Aides : {count}",
+    "nextReviewNotProvided": "Prochaine révision : pas encore indiquée",
+    "nextReview": "Prochaine révision : {date}",
+    "reportTitle": "Rapport d’engagement",
+    "enrolledLearners": "Élèves inscrits : {value}",
+    "outcomesTitle": "Résultats d’abandon et d’intervention"
   }
 }

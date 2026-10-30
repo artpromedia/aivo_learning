@@ -52,7 +52,7 @@ const baseSummary = {
 let host: HTMLDivElement | null = null;
 let root: Root | null = null;
 
-function render(summary: SessionSummary) {
+function render(summary: SessionSummary & { attempted?: number; nextReview?: { at: string; reason?: string } }) {
   host = document.createElement("div");
   document.body.appendChild(host);
   root = createRoot(host);
@@ -72,22 +72,38 @@ describe("LessonShellSummaryCard redteam D03 activity facts", () => {
       ...baseSummary,
       scored: true,
       independent: { solo: 0, supported: 3 },
+      attempted: 4,
       scaffoldsUsed: [{ name: "hint", count: 2 }, { name: "worked_example", count: 1 }],
     });
     const facts = host!.querySelector('[data-testid="parent-activity-facts"]');
     expect(facts?.textContent).toContain("What happened");
+    expect(facts?.textContent).toContain("Attempted steps: 4");
+    expect(facts?.textContent).toContain("Supports: 5");
     expect(facts?.textContent).toContain("Practice with support: 3 items");
-    expect(facts?.textContent).toContain("hint × 2 · worked_example × 1");
     expect(facts?.textContent).toContain("Breaks: 1; breaks don't count against progress.");
-    expect(facts?.textContent).toContain("Next review: no date was provided.");
+    expect(facts?.textContent).toContain("Next review: not provided yet");
+    expect(host!.textContent).toContain("Elapsed lesson time");
     expect(facts?.textContent).not.toContain("independent responses");
   });
 
-  it("states when independent evidence was not reported and uses hints as the fallback", () => {
+  it("uses honest missing states when attempted steps, support details, and next review are absent", () => {
     render({ ...baseSummary, completed: false });
     const facts = host!.querySelector('[data-testid="parent-activity-facts"]');
-    expect(facts?.textContent).toContain("The session was started, not finished.");
+    expect(facts?.textContent).toContain("Attempted steps: not reported yet");
     expect(facts?.textContent).toContain("Independent practice wasn't reported.");
-    expect(facts?.textContent).toContain("Hints used: 2");
+    expect(facts?.textContent).toContain("Supports: not reported");
+    expect(facts?.textContent).toContain("Next review: not provided yet");
+  });
+
+  it("renders only a valid proposed next-review timestamp", () => {
+    render({
+      ...baseSummary,
+      attempted: -1,
+      nextReview: { at: "2026-11-03T12:00:00.000Z", reason: "Practice fractions" },
+      scaffoldsUsed: [],
+    });
+    const facts = host!.querySelector('[data-testid="parent-activity-facts"]');
+    expect(facts?.textContent).toContain("Attempted steps: not reported yet");
+    expect(facts?.textContent).toMatch(/Next review: 11\/3\/2026|Next review: 3\/11\/2026/);
   });
 });

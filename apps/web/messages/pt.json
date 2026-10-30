@@ -32,7 +32,7 @@
       "saveUnconfirmed": "Não conseguimos confirmar seu ponto de retorno. Tente novamente."
     },
     "complete": {
-      "activeTimeNote": "Os minutos mostram o tempo ativo da aula; as pausas não estão incluídas.",
+      "activeTimeNote": "Os minutos mostram o tempo decorrido da aula; as pausas podem estar incluídas.",
       "breaksTaken": "Pausas feitas: {count}.",
       "supportedPractice": "Esta prática foi feita com apoio.",
       "rewardsHeading": "Recompensas pelo esforço",
@@ -30045,5 +30045,33 @@
       "sendToTutor": "Enviar para meu tutor",
       "keepWorking": "Continuar trabalhando"
     }
+  },
+  "redteamD03Engagement": {
+    "savedWillSync": "Salvo neste dispositivo — será sincronizado",
+    "syncing": "Salvando atividade…",
+    "synced": "Sincronizado",
+    "unavailable": "A sincronização da atividade ainda não está disponível — a própria lição continua salva",
+    "failed": "Ainda não foi possível sincronizar a atividade. A lição continua salva.",
+    "activity": "Baseado em atividade",
+    "rewardOnly": "Contagens somente de recompensas (XP)",
+    "dau": "Alunos ativos por dia",
+    "wau": "Alunos ativos por semana",
+    "mau": "Alunos ativos por mês",
+    "unknown": "Desconhecido",
+    "cohortReturn": "Retorno em 30 dias (coorte completa inscrita)",
+    "learningMinutes": "Minutos de aprendizagem",
+    "attendanceProxy": "Frequência (indicador aproximado)",
+    "outcomesUnavailable": "Os resultados de abandono e intervenção ainda não estão disponíveis",
+    "reportUnavailable": "O relatório de engajamento não está disponível agora",
+    "elapsedLessonTime": "Tempo decorrido da aula",
+    "attemptedNotReported": "Etapas tentadas: ainda não informadas",
+    "attemptedCount": "Etapas tentadas: {count}",
+    "supportsNotReported": "Apoios: não informados",
+    "supportsCount": "Apoios: {count}",
+    "nextReviewNotProvided": "Próxima revisão: ainda não informada",
+    "nextReview": "Próxima revisão: {date}",
+    "reportTitle": "Relatório de engajamento",
+    "enrolledLearners": "Alunos inscritos: {value}",
+    "outcomesTitle": "Resultados de abandono e intervenção"
   }
 }
