@@ -845,6 +845,12 @@ export const MANUAL_REVIEW: ManualReviewEntry[] = [
     note: "Server-advertised AGENT_SESSION_ROUTE + /<agentSessionId>/plan (tutor-svc routes/learningPlan.ts); agentPlanPath() in lib/api/learner-plan.ts refuses any other shape.",
   },
   {
+    file: "apps/mobile/src/components/TeachingPlanChip.tsx",
+    expr: "readAgentLearningPlan(source.sessionRoute)",
+    covers: ["GET tutor /api/tutor/agent/session/:param/plan"],
+    note: "Native mirror of the web chip: server-advertised AGENT_SESSION_ROUTE + /<agentSessionId>/plan (tutor-svc routes/learningPlan.ts) via the shared @/lib/api/learner-plan (apps/web/src) parser.",
+  },
+  {
     file: "apps/web/src/lib/lesson-shell/useLessonSession.ts",
     expr: "closeAgentSession(agent.sessionRoute)",
     covers: ["POST tutor /api/tutor/agent/session/:param/close"],
