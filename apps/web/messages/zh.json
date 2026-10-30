@@ -52,6 +52,47 @@
       "recovery": "返回学生列表"
     }
   },
+  "redteamD01": {
+    "plan": {
+      "chip": "我今天的计划",
+      "title": "你今天的计划",
+      "close": "关闭",
+      "goalHeading": "今天的目标",
+      "whyHeading": "为什么是这样",
+      "answerHeading": "今天可以这样回答",
+      "updated": "你的计划已更新。你的目标和进度都保留着。",
+      "unavailable": "现在无法加载你的计划。你的课程会继续。",
+      "offline": "你已离线。这是我们最后加载的计划。",
+      "retry": "再试一次",
+      "methods": {
+        "verbal": "说话",
+        "single_word": "一个词",
+        "text": "打字",
+        "selection": "选择",
+        "pointing": "指出",
+        "aac_symbol": "符号",
+        "switch_scan": "开关",
+        "eye_gaze": "用眼睛看",
+        "gesture": "手势",
+        "manipulation": "移动拼块",
+        "drawing": "画画",
+        "partner_assisted": "和伙伴一起"
+      },
+      "theme": {
+        "heading": "关于{label}的例子",
+        "body": "例子是否用这个，由你决定。",
+        "notToday": "今天不要",
+        "stop": "停用这些例子",
+        "pending": "正在保存你的选择…",
+        "pausedSaved": "已保存。关于{label}的例子暂停到明天。",
+        "stoppedSaved": "已保存。新课程不会再用关于{label}的例子。",
+        "restoredSaved": "已保存。关于{label}的例子可以在新课程中回来。",
+        "thisLessonNote": "这节课的步骤已经选好，所以保持不变。你的目标和进度都保留着。",
+        "failed": "没有保存成功，所以什么都没改变。请再试一次。",
+        "undo": "重新使用这些例子"
+      }
+    }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "为每个孩子打造的 AI 自适应学习",

@@ -94,6 +94,7 @@ import {
 } from "@/lib/lesson-shell/readiness";
 import { createAgentDecisionApplier, inProgressRetryDelayMs } from "@/lib/lesson-shell/agentDecisionIdempotency";
 import { answerNotSent, type AnswerNotSent } from "@/lib/lesson-shell/answerOutcome";
+import { clearTeachingPlanSourceForAgent, publishTeachingPlanSource } from "@/lib/lesson-shell/teachingPlan";
 import {
   isStaleTaskBinding,
   newTaskRequestId,
@@ -1447,6 +1448,7 @@ export function useLessonSession(options: {
     const agent = agentRef.current;
     if (!agent) return;
     agentRef.current = null;
+    clearTeachingPlanSourceForAgent(agent.agentSessionId);
     void closeAgentSession(agent.sessionRoute, agent.agentSessionId, { reason }).catch(() => {});
   }, []);
 
@@ -1926,6 +1928,14 @@ export function useLessonSession(options: {
           .then((opened) => {
             if (cancelled || opened.status !== "success" || !opened.data?.sessionId) return;
             agentRef.current = { sessionRoute, agentSessionId: opened.data.sessionId };
+            // RT D01: let the plan surfaces read the server plan for THIS
+            // lesson run (memory-only, keyed by the lesson session id).
+            publishTeachingPlanSource({
+              lessonSessionId: lessonRunId,
+              sessionRoute,
+              agentSessionId: opened.data.sessionId,
+              negotiatedLevel: typeof opened.data.negotiatedLevel === "string" ? opened.data.negotiatedLevel : null,
+            });
             // F06a: the typed brain-profile state from the open response.
             // Only the closed vocabulary lands; anything else stays null
             // (unknown) — never an invented "usable".

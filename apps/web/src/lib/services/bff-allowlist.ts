@@ -756,6 +756,8 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/tutor/agent/memories/:param" },
     { method: "DELETE", pattern: "/api/tutor/agent/memories/:param/:param" },
     { method: "POST", pattern: "/api/tutor/agent/session/:param/close" }, // MANUAL_REVIEW
+    // RT D01: learner plan view (tutor-svc routes/learningPlan.ts learnerPlanView).
+    { method: "GET", pattern: "/api/tutor/agent/session/:param/plan" }, // MANUAL_REVIEW
     { method: "POST", pattern: "/api/tutor/agent/session/:param/turn" }, // MANUAL_REVIEW
     { method: "POST", pattern: "/api/tutor/agent/session/open" }, // MANUAL_REVIEW
     { method: "GET", pattern: "/api/tutor/agent/sessions/:param/actions" },
@@ -835,6 +837,12 @@ export const MANUAL_REVIEW: ManualReviewEntry[] = [
     expr: "sendAgentObservation(entry.agent.sessionRoute)",
     covers: ["POST tutor /api/tutor/agent/session/:param/turn"],
     note: "Server-advertised AGENT_SESSION_ROUTE + /<agentSessionId>/turn (tutor-svc routes/agentSession.ts).",
+  },
+  {
+    file: "apps/web/src/components/learner/lesson-shell/TeachingPlanChip.tsx",
+    expr: "readAgentLearningPlan(source.sessionRoute)",
+    covers: ["GET tutor /api/tutor/agent/session/:param/plan"],
+    note: "Server-advertised AGENT_SESSION_ROUTE + /<agentSessionId>/plan (tutor-svc routes/learningPlan.ts); agentPlanPath() in lib/api/learner-plan.ts refuses any other shape.",
   },
   {
     file: "apps/web/src/lib/lesson-shell/useLessonSession.ts",

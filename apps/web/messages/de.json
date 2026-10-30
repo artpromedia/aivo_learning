@@ -52,6 +52,47 @@
       "recovery": "Zurück zu den Lernenden"
     }
   },
+  "redteamD01": {
+    "plan": {
+      "chip": "Mein Plan heute",
+      "title": "Dein Plan für heute",
+      "close": "Schließen",
+      "goalHeading": "Heutiges Ziel",
+      "whyHeading": "Warum es so aussieht",
+      "answerHeading": "So kannst du heute antworten",
+      "updated": "Dein Plan wurde aktualisiert. Dein Ziel und dein Fortschritt bleiben erhalten.",
+      "unavailable": "Wir konnten deinen Plan gerade nicht laden. Deine Lektion geht weiter.",
+      "offline": "Du bist offline. Das ist der zuletzt geladene Plan.",
+      "retry": "Erneut versuchen",
+      "methods": {
+        "verbal": "Sprechen",
+        "single_word": "Ein Wort",
+        "text": "Tippen",
+        "selection": "Auswählen",
+        "pointing": "Zeigen",
+        "aac_symbol": "Symbole",
+        "switch_scan": "Schalter",
+        "eye_gaze": "Mit den Augen",
+        "gesture": "Gesten",
+        "manipulation": "Teile bewegen",
+        "drawing": "Zeichnen",
+        "partner_assisted": "Mit einer Begleitperson"
+      },
+      "theme": {
+        "heading": "Beispiele über {label}",
+        "body": "Du entscheidest, ob Beispiele das verwenden.",
+        "notToday": "Heute nicht",
+        "stop": "Diese Beispiele beenden",
+        "pending": "Deine Wahl wird gespeichert…",
+        "pausedSaved": "Gespeichert. Beispiele über {label} pausieren bis morgen.",
+        "stoppedSaved": "Gespeichert. Neue Lektionen verwenden keine Beispiele über {label}.",
+        "restoredSaved": "Gespeichert. Beispiele über {label} können in neuen Lektionen wiederkommen.",
+        "thisLessonNote": "Die Schritte dieser Lektion waren schon gewählt und bleiben gleich. Dein Ziel und dein Fortschritt bleiben erhalten.",
+        "failed": "Das wurde nicht gespeichert, also hat sich nichts geändert. Bitte versuche es noch einmal.",
+        "undo": "Diese Beispiele wieder verwenden"
+      }
+    }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "KI-gestütztes adaptives Lernen für jedes Kind",

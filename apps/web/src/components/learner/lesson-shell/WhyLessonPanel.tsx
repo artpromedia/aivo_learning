@@ -37,6 +37,7 @@ import { SourceProvenance } from "@/components/curriculum-truth/SourceProvenance
 import { degradationReasonKey, freshnessBucket } from "@/components/curriculum-truth/states";
 import { FOCUS_RING } from "./identity";
 import { WhyLessonChip, type ObjectiveRole } from "./WhyLessonChip";
+import { TeachingPlanChip } from "./TeachingPlanChip";
 
 const ADAPTATION_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
   language: MessageCircle,
@@ -240,11 +241,30 @@ export function WhyLessonPanelBody({
 }
 
 /**
+ * The lesson header's transparency controls: the curriculum "Why this
+ * lesson?" panel/chip plus (red-team D01) the server teaching plan chip,
+ * which renders nothing unless tutor-svc composed a plan for this run.
+ */
+export function WhyLessonPanel(props: {
+  sessionId: string;
+  learnerId?: string;
+  enabled: boolean;
+  objectiveRole?: ObjectiveRole;
+}) {
+  return (
+    <>
+      <WhyLessonPanelInner {...props} />
+      <TeachingPlanChip sessionId={props.sessionId} />
+    </>
+  );
+}
+
+/**
  * Trigger + panel. When `enabled` is false, or the session read carries no
  * descriptor, renders the legacy WhyLessonChip verbatim (same sessionId /
  * learnerId contract) — never less than before.
  */
-export function WhyLessonPanel({
+function WhyLessonPanelInner({
   sessionId,
   learnerId,
   enabled,

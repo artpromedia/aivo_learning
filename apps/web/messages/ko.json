@@ -52,6 +52,47 @@
       "recovery": "학생 목록으로 돌아가기"
     }
   },
+  "redteamD01": {
+    "plan": {
+      "chip": "오늘의 내 계획",
+      "title": "오늘 너의 계획",
+      "close": "닫기",
+      "goalHeading": "오늘의 목표",
+      "whyHeading": "이렇게 보이는 이유",
+      "answerHeading": "오늘 답할 수 있는 방법",
+      "updated": "계획이 업데이트되었어요. 목표와 진행 상황은 그대로예요.",
+      "unavailable": "지금은 계획을 불러오지 못했어요. 수업은 계속돼요.",
+      "offline": "오프라인 상태예요. 마지막으로 불러온 계획이에요.",
+      "retry": "다시 시도",
+      "methods": {
+        "verbal": "말하기",
+        "single_word": "한 단어",
+        "text": "입력하기",
+        "selection": "고르기",
+        "pointing": "가리키기",
+        "aac_symbol": "기호",
+        "switch_scan": "스위치",
+        "eye_gaze": "눈으로 보기",
+        "gesture": "몸짓",
+        "manipulation": "조각 옮기기",
+        "drawing": "그리기",
+        "partner_assisted": "파트너와 함께"
+      },
+      "theme": {
+        "heading": "{label} 예시",
+        "body": "예시에 이걸 쓸지는 네가 정해요.",
+        "notToday": "오늘은 말고",
+        "stop": "이 예시 그만 쓰기",
+        "pending": "선택을 저장하는 중…",
+        "pausedSaved": "저장했어요. {label} 예시는 내일까지 쉬어요.",
+        "stoppedSaved": "저장했어요. 새 수업에서는 {label} 예시를 쓰지 않아요.",
+        "restoredSaved": "저장했어요. 새 수업에서 {label} 예시가 다시 나올 수 있어요.",
+        "thisLessonNote": "이 수업의 단계는 이미 정해져 있어서 그대로예요. 목표와 진행 상황도 그대로예요.",
+        "failed": "저장되지 않아서 아무것도 바뀌지 않았어요. 다시 해 보세요.",
+        "undo": "이 예시 다시 쓰기"
+      }
+    }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "모든 아이를 위한 AI 적응형 학습",

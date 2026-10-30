@@ -52,6 +52,47 @@
       "recovery": "Volver a estudiantes"
     }
   },
+  "redteamD01": {
+    "plan": {
+      "chip": "Mi plan de hoy",
+      "title": "Tu plan para hoy",
+      "close": "Cerrar",
+      "goalHeading": "Meta de hoy",
+      "whyHeading": "Por qué se ve así",
+      "answerHeading": "Formas de responder hoy",
+      "updated": "Tu plan se actualizó. Se mantienen tu meta y tu progreso.",
+      "unavailable": "No pudimos cargar tu plan ahora. Tu lección sigue.",
+      "offline": "Estás sin conexión. Este es el último plan que cargamos.",
+      "retry": "Intentar de nuevo",
+      "methods": {
+        "verbal": "Hablando",
+        "single_word": "Una palabra",
+        "text": "Escribiendo",
+        "selection": "Eligiendo",
+        "pointing": "Señalando",
+        "aac_symbol": "Símbolos",
+        "switch_scan": "Pulsador",
+        "eye_gaze": "Con la mirada",
+        "gesture": "Gestos",
+        "manipulation": "Moviendo piezas",
+        "drawing": "Dibujando",
+        "partner_assisted": "Con un compañero"
+      },
+      "theme": {
+        "heading": "Ejemplos sobre {label}",
+        "body": "Tú decides si los ejemplos usan esto.",
+        "notToday": "Hoy no",
+        "stop": "Dejar estos ejemplos",
+        "pending": "Guardando tu elección…",
+        "pausedSaved": "Guardado. Los ejemplos sobre {label} quedan en pausa hasta mañana.",
+        "stoppedSaved": "Guardado. Las nuevas lecciones no usarán ejemplos sobre {label}.",
+        "restoredSaved": "Guardado. Los ejemplos sobre {label} pueden volver en nuevas lecciones.",
+        "thisLessonNote": "Los pasos de esta lección ya estaban elegidos, así que siguen iguales. Se mantienen tu meta y tu progreso.",
+        "failed": "No se guardó, así que nada cambió. Inténtalo otra vez.",
+        "undo": "Usar estos ejemplos otra vez"
+      }
+    }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "Aprendizaje adaptativo con IA para cada niño",
