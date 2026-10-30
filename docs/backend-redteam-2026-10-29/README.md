@@ -1,6 +1,6 @@
 # AIVO backend red-team package (29 Oct 2026) — frontend D01–D06
 
-Base: `main` @ `aae80ede113e3b68f5d6745e60b23bdcbab154b9`. Earlier integrated branch: `devin/1793337062-backend-redteam-integrated`. **Current integration branch: `devin/1793364438-redteam-frontend-integration`** — all six frontend streams (D01 `9406d7870`, D02 scoring `3502d6446`, D02 availability `0ab2e4388`, D03 `0fb820354`, D04 `24bc4b272`, D05 `773640ed4`) plus backend source `claude/fervent-thompson-90mq4f` @ `216a0fd08`.
+Base: `main` @ `aae80ede113e3b68f5d6745e60b23bdcbab154b9`. Earlier integrated branch: `devin/1793337062-backend-redteam-integrated`. **Current integration branch: `devin/1793364438-redteam-frontend-integration`** — all six frontend streams (D01 `9406d7870`, D02 scoring `3502d6446`, D02 availability `0ab2e4388`, D03 `a2abe3509`, D04 `24bc4b272`, D05 `773640ed4`) plus backend source `claude/fervent-thompson-90mq4f` @ `216a0fd08`.
 
 Frontend-only implementation. The frontend diff makes no `services/**`, `packages/db/**`, `infra/**`, workflow, lockfile or backend-contract changes. **Backend implementation prompt: [CLAUDE-CODE-HANDOFF.md](CLAUDE-CODE-HANDOFF.md)** (exact REAL vs PROPOSED vs OPEN contracts, priority order, acceptance tests). Per-stream wire contracts: [contracts/](contracts/).
 
@@ -37,14 +37,15 @@ Superseded by [CLAUDE-CODE-HANDOFF.md](CLAUDE-CODE-HANDOFF.md), which reconciles
 
 ## Automated checks on the integrated branch (not journey evidence)
 
-Node 24. All passed:
+Node 24, on `devin/1793364438-redteam-frontend-integration` after the final D03 merge. All passed:
 
-- web: `tsc --noEmit`; `pnpm run lint` (incl. no-fabricated-success); Vitest `src/components/learner src/lib src/components/parent src/i18n` + `bff-allowlist.test.ts` — 354 files / 3556 tests (i18n coverage included)
-- platform-admin: lint, typecheck (app + tests), Vitest 97 files / 812 tests
-- mobile: typecheck; `test:components` 114 suites / 799 tests; `npm test` 1323 tests
-- repo: `scripts/i18n-audit.mjs` 0 findings; `extract-bff-calls.mjs --check` ok (web + admin); `generate-journey-inventory.mjs` 0 findings; `check-route-audit.mjs` 0; `check-ux-parity.mjs` pass; `check-public-claims.mjs` 0 findings; e2e typecheck ok; `git diff --check` clean
+- web: `tsc --noEmit`; `pnpm run lint` (incl. no-fabricated-success); Vitest `src/components/learner src/lib src/components/parent src/components/admin src/i18n` + `bff-allowlist.test.ts` — 385 files / 4008 tests
+- platform-admin: lint, typecheck (app + tests), Vitest 106 files / 954 tests
+- mobile: typecheck; `test:components` 120 suites / 866 tests
+- repo: `scripts/i18n-audit.mjs` 0 findings (matrix regenerated); `check-i18n-call-sites.mjs` 0 defects; `extract-bff-calls.mjs --check` ok (web 680 call sites, admin 205); `generate-journey-inventory.mjs --write` then check 0 findings (journey inventory + route-control contract regenerated); `check-route-audit.mjs` 0; `check-ux-parity.mjs` pass; `check-public-claims.mjs` 0 findings; e2e typecheck ok; `git diff --check` clean
+- D06 probes: `npm run test:redteam-d06` without env — 11 skipped as blocked (no candidate), 0 passed
 
-Local browser testing caught and fixed two real integration defects missed by mocked component tests: the grid omitted identity's `{staff:[...]}` envelope, and last-row lifecycle menus were clipped by table overflow. The final SQL-backed smoke confirmed directory/self guards, reason + authenticator-step-up lifecycle changes, credential reset with honest failed-dispatch messaging, read-only support/policy evidence and Engineering route denials. Configured communications/billing/provider success, learner/native journeys and full D06 remain not-run. Live resize and outside-click propagation were not separately exercised.
+Integration fixes found by the combined run (each stream had run only its own suites): web/native lesson-shell test doubles lacked the D03 `engagement` view; the native offline mock lacked `currentDurableAccount`; two attempt-sync tests selected the new engagement status line; the D03 completion-note test still expected the superseded "active time" copy; the fallback-surface test counted the scoring review's own status region; an `operatorLifecycle.actions.${action}` label resolved against the legacy B07 action union (missing `reset` key). These are test/label fixes; product behaviour is unchanged. Unit/component tests use stubbed transport and are not real-service evidence; no browser, device or deployed-service testing was performed on this branch.
 
 ## Pack learning acceptance matrix (worklist — NOT evidence)
 
