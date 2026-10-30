@@ -109,7 +109,7 @@ beforeEach(() => {
   });
   submitScratchPad.mockResolvedValue({
     status: "success",
-    data: { description: "7 + 2 = 9", recognition: { confidenceBand: "uncertain" } },
+    data: { submitted: true, duplicate: false, artifactId: "artifact-1", description: "7 + 2 = 9", recognition: { confidenceBand: "uncertain" } },
   });
 });
 
@@ -171,11 +171,11 @@ describe("ScratchPadSurface recognition confirmation", () => {
     submitScratchPad
       .mockResolvedValueOnce({
         status: "success",
-        data: { description: "first reading", recognition: { confidenceBand: "uncertain" } },
+        data: { submitted: true, duplicate: false, artifactId: "artifact-1", description: "first reading", recognition: { confidenceBand: "uncertain" } },
       })
       .mockResolvedValueOnce({
         status: "success",
-        data: { description: "updated work", recognition: { confidenceBand: "recognized" } },
+        data: { submitted: true, duplicate: false, artifactId: "artifact-2", description: "updated work", recognition: { confidenceBand: "recognized" } },
       });
     await render();
     await submit();
@@ -214,7 +214,7 @@ describe("ScratchPadSurface recognition confirmation", () => {
     async (confidenceBand) => {
       submitScratchPad.mockResolvedValue({
         status: "success",
-        data: { description: "drawing", recognition: { confidenceBand } },
+        data: { submitted: true, duplicate: false, artifactId: "artifact-1", description: "drawing", recognition: { confidenceBand } },
       });
       await render();
       await submit();
@@ -233,4 +233,90 @@ describe("ScratchPadSurface recognition confirmation", () => {
       });
     },
   );
+
+  it("keeps a failed submission editable and retries the same session and snapshot", async () => {
+    submitScratchPad
+      .mockResolvedValueOnce({ status: "error", error: { code: "offline" } })
+      .mockResolvedValueOnce({
+        status: "success",
+        data: { submitted: true, duplicate: false, artifactId: "artifact-1", description: "saved", recognition: { confidenceBand: "recognized" } },
+      });
+    await render();
+    await submit();
+
+    const alert = container.querySelector('[data-testid="d02-scratch-submit-failed"]');
+    expect(alert?.getAttribute("role")).toBe("alert");
+    expect(alert?.textContent).toContain("redteamD02.scratchPad.submitFailed");
+    expect(onCapture).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-testid="scratchpad-canvas"]')?.getAttribute("data-disabled")).toBe("false");
+
+    const retry = [...alert!.querySelectorAll("button")].find((button) => button.textContent?.includes(".tryAgain"));
+    expect(retry).toBeTruthy();
+    await act(async () => {
+      (retry as HTMLButtonElement).click();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(submitScratchPad).toHaveBeenNthCalledWith(1, "session-1");
+    expect(submitScratchPad).toHaveBeenNthCalledWith(2, "session-1");
+    expect(onCapture).toHaveBeenCalledWith(expect.objectContaining({
+      kind: "scratch_pad",
+      sessionId: "session-1",
+      strokeCount: 0,
+      objectCount: 1,
+      inkStrokes: [],
+    }));
+  });
+
+  it("shows not-checked for a successful submit without recognition and sends no band", async () => {
+    submitScratchPad.mockResolvedValue({
+      status: "success",
+      data: { submitted: true, duplicate: false, artifactId: "artifact-1", description: "unverified description", recognition: null },
+    });
+    await render();
+    await submit();
+
+    const panel = container.querySelector('[data-testid="d02-scratch-not-checked"]');
+    expect(panel?.getAttribute("role")).toBe("group");
+    expect(panel?.textContent).toContain("redteamD02.scratchPad.notChecked");
+    expect(panel?.textContent).not.toContain("unverified description");
+    const send = [...panel!.querySelectorAll("button")].find((button) => button.textContent?.includes(".sendToTutor"));
+    await act(async () => (send as HTMLButtonElement).click());
+
+    const capture = onCapture.mock.calls[0][0] as Extract<StageSurfaceResponse, { kind: "scratch_pad" }>;
+    expect(capture.sessionId).toBe("session-1");
+    expect(capture.description).toBe("unverified description");
+    expect(capture).not.toHaveProperty("recognitionBand");
+  });
+
+  it("treats duplicate submits as saved but not checked", async () => {
+    submitScratchPad.mockResolvedValue({
+      status: "success",
+      data: { submitted: true, duplicate: true, artifactId: "artifact-1" },
+    });
+    await render();
+    await submit();
+
+    expect(container.querySelector('[data-testid="d02-scratch-not-checked"]')?.textContent).toContain(
+      "redteamD02.scratchPad.notChecked",
+    );
+    expect(onCapture).not.toHaveBeenCalled();
+  });
+
+  it("offers a not-saved choice in local mode and sends no session or recognition band", async () => {
+    createScratchPadSession.mockResolvedValue({ status: "error", error: { code: "offline" } });
+    await render();
+    await submit();
+
+    const panel = container.querySelector('[data-testid="d02-scratch-not-saved"]');
+    expect(panel?.textContent).toContain("redteamD02.scratchPad.notSaved");
+    const send = [...panel!.querySelectorAll("button")].find((button) => button.textContent?.includes(".sendToTutor"));
+    await act(async () => (send as HTMLButtonElement).click());
+
+    const capture = onCapture.mock.calls[0][0] as Extract<StageSurfaceResponse, { kind: "scratch_pad" }>;
+    expect(capture).not.toHaveProperty("sessionId");
+    expect(capture).not.toHaveProperty("recognitionBand");
+    expect(submitScratchPad).not.toHaveBeenCalled();
+  });
 });

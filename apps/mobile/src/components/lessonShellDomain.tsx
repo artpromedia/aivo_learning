@@ -147,6 +147,12 @@ export const DOMAIN_SURFACE_REGISTRY: Partial<Record<string, React.ComponentType
 export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => string }) {
   if (!props.step.domainTask) return null;
   const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
+  const taskIdentity = JSON.stringify([
+    props.step.id,
+    props.step.domainTask.schema,
+    props.step.domainTask.itemRef ?? null,
+    props.task?.planVersion ?? null,
+  ]);
   if (
     props.step.domainTask.schema === TS_SCHEMAS.wordProblem ||
     props.step.domainTask.schema === TS_SCHEMAS.sentence ||
@@ -155,7 +161,7 @@ export function DomainTaskPanel(props: DomainTaskCtx & { t: (k: string) => strin
     const Renderer = Surface ?? GenericDomainTask;
     return <Renderer {...props} />;
   }
-  return <DomainSubmitPanel Renderer={Surface ?? GenericDomainTask} {...props} />;
+  return <DomainSubmitPanel key={taskIdentity} Renderer={Surface ?? GenericDomainTask} {...props} />;
 }
 
 type MobileEvidenceTier =
@@ -199,13 +205,29 @@ function DomainSubmitPanel({
     { kind: "idle" | "pending" | "unconfirmed" } | { kind: "verdict"; response: AnswerResponse }
   >({ kind: "idle" });
   const inflight = React.useRef(false);
+  const attemptGeneration = React.useRef(0);
+  const identity = JSON.stringify([
+    props.step.id,
+    props.step.domainTask!.schema,
+    props.step.domainTask!.itemRef ?? null,
+    props.task?.planVersion ?? null,
+  ]);
+  React.useEffect(
+    () => () => {
+      attemptGeneration.current += 1;
+      inflight.current = false;
+    },
+    [identity],
+  );
   const submit = React.useCallback(
     async (value: unknown, opts?: { taskBinding?: TaskBinding }) => {
       if (inflight.current) return;
       inflight.current = true;
+      const attempt = ++attemptGeneration.current;
       setOutcome({ kind: "pending" });
       try {
         const response: unknown = opts ? await props.onRespond(value, opts) : await props.onRespond(value);
+        if (attemptGeneration.current !== attempt) return;
         if (isAnswerNotSent(response)) {
           setOutcome({ kind: "idle" });
         } else if (response === null) {
@@ -216,9 +238,10 @@ function DomainSubmitPanel({
           setOutcome({ kind: "unconfirmed" });
         }
       } catch {
+        if (attemptGeneration.current !== attempt) return;
         setOutcome({ kind: "unconfirmed" });
       } finally {
-        inflight.current = false;
+        if (attemptGeneration.current === attempt) inflight.current = false;
       }
     },
     [props.onRespond],

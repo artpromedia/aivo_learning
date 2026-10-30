@@ -116,9 +116,11 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
  */
 function MobileScratchPad({ learnerId, onBanner }: { learnerId: string; onBanner: (m: string) => void }) {
   const t = useTranslations("mobile.pages.learnerSurfaces");
+  const td02 = useTranslations("redteamD02.scratchPad");
   const errorText = useErrorText();
   const [open, setOpen] = React.useState<ScratchPadCreateResult | null>(null);
-  const [phase, setPhase] = React.useState<"idle" | "opening" | "drawing" | "submitted" | "error">("idle");
+  const [phase, setPhase] = React.useState<"idle" | "opening" | "drawing" | "submitting" | "submitted" | "error">("idle");
+  const [submitFailed, setSubmitFailed] = React.useState(false);
 
   const start = async () => {
     setPhase("opening");
@@ -140,10 +142,24 @@ function MobileScratchPad({ learnerId, onBanner }: { learnerId: string; onBanner
 
   const submit = async () => {
     if (!open) return;
-    const res = await api.submitScratchPad(open.session.id);
-    if (res.status === "success" && res.data) {
-      setPhase("submitted");
-      onBanner(res.data.description ?? t("scratchSaved"));
+    setSubmitFailed(false);
+    setPhase("submitting");
+    try {
+      const res = await api.submitScratchPad(open.session.id);
+      if (res.status === "success" && res.data?.submitted) {
+        setPhase("submitted");
+        onBanner(
+          res.data.recognition?.confidenceBand === "recognized"
+            ? res.data.description ?? t("scratchSaved")
+            : td02("notChecked"),
+        );
+      } else {
+        setPhase("drawing");
+        setSubmitFailed(true);
+      }
+    } catch {
+      setPhase("drawing");
+      setSubmitFailed(true);
     }
   };
 
@@ -158,14 +174,24 @@ function MobileScratchPad({ learnerId, onBanner }: { learnerId: string; onBanner
     return <Text style={s.note}>{t("openingScratchPad")}</Text>;
   }
   return (
-    <ScratchPadCanvasNative
-      sessionId={open.session.id}
-      pageId={open.pageId}
-      template={open.session.template as ScratchPadTemplate}
-      disabled={phase === "submitted"}
-      onAutosave={autosave}
-      onSubmit={() => void submit()}
-    />
+    <View>
+      {submitFailed ? (
+        <View testID="d02-native-scratch-submit-failed" accessibilityRole="alert" accessibilityLiveRegion="assertive">
+          <Text>{td02("submitFailed")}</Text>
+          <Pressable accessibilityRole="button" onPress={() => void submit()}>
+            <Text>{td02("tryAgain")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+      <ScratchPadCanvasNative
+        sessionId={open.session.id}
+        pageId={open.pageId}
+        template={open.session.template as ScratchPadTemplate}
+        disabled={phase === "submitting" || phase === "submitted"}
+        onAutosave={autosave}
+        onSubmit={() => void submit()}
+      />
+    </View>
   );
 }
 

@@ -14,8 +14,8 @@ afterEach(() => {
   r = null;
 });
 
-const step = (schema: string, payload: Record<string, unknown> = {}) =>
-  ({ domainTask: { schema, construct: "c1", scored: true, payload } }) as unknown as Step;
+const step = (schema: string, payload: Record<string, unknown> = {}, id = "s1") =>
+  ({ id, domainTask: { schema, construct: "c1", scored: true, payload } }) as unknown as Step;
 
 const setInput = (el: Element, value: string) => {
   act(() => {
@@ -216,5 +216,34 @@ describe("Redteam D02 domain honesty", () => {
     expect(line?.getAttribute("data-tier")).toBe("supported");
     expect(line?.textContent).toBe("You did this with help.");
     expect(r.container.textContent?.toLowerCase()).not.toContain("mastered");
+  });
+
+  it("clears evidence when the task identity changes after a verdict", async () => {
+    const onRespond = vi.fn().mockResolvedValue({
+      result: "correct",
+      validity: "valid",
+      independence: "supported",
+      countsTowardMastery: false,
+    });
+    r = await renderWithIntl(<DomainTaskPanel step={step("VIG-HLTH@v1", {}, "A")} onRespond={onRespond} />);
+    await click([...r.container.querySelectorAll("button")].at(-1)!);
+    expect(r.container.querySelector('[data-testid="d02-evidence-tier"]')?.getAttribute("data-tier")).toBe("supported");
+    await r.rerender(<DomainTaskPanel step={step("VIG-HLTH@v1", {}, "B")} onRespond={onRespond} />);
+    expect(r.container.querySelector('[data-testid="d02-evidence-tier"]')).toBeNull();
+    expect(r.container.querySelector('[data-testid="d02-submit-unconfirmed"]')).toBeNull();
+  });
+
+  it("drops a late result from the previous task identity", async () => {
+    let resolve: ((value: unknown) => void) | undefined;
+    const onRespond = vi.fn(() => new Promise((done) => { resolve = done; }));
+    r = await renderWithIntl(<DomainTaskPanel step={step("VIG-HLTH@v1", {}, "A")} onRespond={onRespond} />);
+    await click([...r.container.querySelectorAll("button")].at(-1)!);
+    await r.rerender(<DomainTaskPanel step={step("VIG-HLTH@v1", {}, "B")} onRespond={onRespond} />);
+    await act(async () => {
+      resolve?.({ result: "correct", validity: "valid", independence: "independent", countsTowardMastery: true });
+      await Promise.resolve();
+    });
+    expect(r.container.querySelector('[data-testid="d02-evidence-tier"]')).toBeNull();
+    expect(r.container.querySelector('[data-testid="d02-submit-unconfirmed"]')).toBeNull();
   });
 });

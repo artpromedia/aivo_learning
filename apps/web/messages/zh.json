@@ -29974,12 +29974,17 @@
       "excerptUnavailable": "暂无摘录。"
     },
     "scratchPad": {
-      "notSure": "我们不确定是否读对了你的作品。我们读到的是：{description}",
+      "notSure": "我们不确定是否正确读出了你的作品。AIVO的识读结果：{description}",
       "unreadable": "目前还无法读出内容。这不表示答案错误。",
       "yes": "对，就是这样",
       "fix": "让我修改",
       "tryAgain": "再试一次",
-      "sendAsIs": "就这样发送"
+      "sendAsIs": "就这样发送",
+      "submitFailed": "暂时无法保存你的作品。它还在这里，你可以再试一次。",
+      "notChecked": "你的作品已保存。AIVO没有检查它，所以不会标记为正确或错误。",
+      "notSaved": "这份作品只保存在此设备上。它尚未保存或检查。",
+      "sendToTutor": "发送给我的导师",
+      "keepWorking": "继续完成"
     }
   }
 }

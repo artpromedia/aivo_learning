@@ -73,17 +73,31 @@ type DomainSubmitOutcome =
   | { kind: "idle" | "pending" | "unconfirmed" }
   | { kind: "verdict"; response: AnswerResponse };
 
-export function useDomainSubmit(onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => unknown) {
+export function useDomainSubmit(
+  onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => unknown,
+  identity = "",
+) {
   const [outcome, setOutcome] = React.useState<DomainSubmitOutcome>({ kind: "idle" });
   const inflight = React.useRef(false);
+  const attemptGeneration = React.useRef(0);
+
+  React.useEffect(
+    () => () => {
+      attemptGeneration.current += 1;
+      inflight.current = false;
+    },
+    [identity],
+  );
 
   const submit = React.useCallback(
     async (value: unknown, opts?: { taskBinding?: TaskBinding }) => {
       if (inflight.current) return;
       inflight.current = true;
+      const attempt = ++attemptGeneration.current;
       setOutcome({ kind: "pending" });
       try {
         const result: unknown = opts ? await onRespond(value, opts) : await onRespond(value);
+        if (attemptGeneration.current !== attempt) return;
         if (isAnswerNotSent(result)) {
           setOutcome({ kind: "idle" });
         } else if (result === null) {
@@ -94,9 +108,10 @@ export function useDomainSubmit(onRespond: (value: unknown, opts?: { taskBinding
           setOutcome({ kind: "unconfirmed" });
         }
       } catch {
+        if (attemptGeneration.current !== attempt) return;
         setOutcome({ kind: "unconfirmed" });
       } finally {
-        inflight.current = false;
+        if (attemptGeneration.current === attempt) inflight.current = false;
       }
     },
     [onRespond],

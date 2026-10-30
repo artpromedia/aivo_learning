@@ -29974,12 +29974,17 @@
       "excerptUnavailable": "Auszug nicht verfügbar."
     },
     "scratchPad": {
-      "notSure": "Wir sind uns nicht sicher, ob wir deine Arbeit richtig gelesen haben. Wir haben gelesen: {description}",
+      "notSure": "Wir sind uns nicht sicher, ob wir deine Arbeit richtig gelesen haben. AIVOs Lesung: {description}",
       "unreadable": "Das konnten wir noch nicht lesen. Das heißt nicht, dass deine Antwort falsch ist.",
       "yes": "Ja, genau",
       "fix": "Ich möchte es verbessern",
       "tryAgain": "Erneut versuchen",
-      "sendAsIs": "So abschicken"
+      "sendAsIs": "So abschicken",
+      "submitFailed": "Deine Arbeit konnte noch nicht gespeichert werden. Sie ist noch da — du kannst es erneut versuchen.",
+      "notChecked": "Deine Arbeit ist gespeichert. AIVO hat sie nicht geprüft, deshalb wird sie nicht als richtig oder falsch bewertet.",
+      "notSaved": "Diese Arbeit ist nur auf diesem Gerät. Sie wurde weder gespeichert noch geprüft.",
+      "sendToTutor": "An meine Lehrkraft senden",
+      "keepWorking": "Weiterarbeiten"
     }
   }
 }
