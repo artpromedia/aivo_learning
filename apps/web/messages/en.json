@@ -50,6 +50,47 @@
       "recovery": "Return to students"
     }
   },
+  "redteamD01": {
+    "plan": {
+      "chip": "My plan today",
+      "title": "Your plan for today",
+      "close": "Close",
+      "goalHeading": "Today's goal",
+      "whyHeading": "Why it looks like this",
+      "answerHeading": "Ways you can answer today",
+      "updated": "Your plan was updated. Your goal and your progress are kept.",
+      "unavailable": "We couldn't load your plan right now. Your lesson keeps going.",
+      "offline": "You're offline. This is the plan we last loaded.",
+      "retry": "Try again",
+      "methods": {
+        "verbal": "Talking",
+        "single_word": "One word",
+        "text": "Typing",
+        "selection": "Choosing",
+        "pointing": "Pointing",
+        "aac_symbol": "Symbols",
+        "switch_scan": "Switch",
+        "eye_gaze": "Looking (eye gaze)",
+        "gesture": "Gestures",
+        "manipulation": "Moving pieces",
+        "drawing": "Drawing",
+        "partner_assisted": "With a partner"
+      },
+      "theme": {
+        "heading": "Examples about {label}",
+        "body": "You decide if examples use this.",
+        "notToday": "Not today",
+        "stop": "Stop these examples",
+        "pending": "Saving your choice…",
+        "pausedSaved": "Saved. {label} examples are paused until tomorrow.",
+        "stoppedSaved": "Saved. New lessons won't use {label} examples.",
+        "restoredSaved": "Saved. {label} examples can come back in new lessons.",
+        "thisLessonNote": "This lesson's steps were already chosen, so they stay the same. Your goal and your progress are kept.",
+        "failed": "That didn't save, so nothing changed. Please try again.",
+        "undo": "Use these examples again"
+      }
+    }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "AI-powered adaptive learning for every child",

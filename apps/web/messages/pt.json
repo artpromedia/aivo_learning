@@ -52,6 +52,47 @@
       "recovery": "Voltar para alunos"
     }
   },
+  "redteamD01": {
+    "plan": {
+      "chip": "Meu plano de hoje",
+      "title": "Seu plano para hoje",
+      "close": "Fechar",
+      "goalHeading": "Meta de hoje",
+      "whyHeading": "Por que está assim",
+      "answerHeading": "Jeitos de responder hoje",
+      "updated": "Seu plano foi atualizado. Sua meta e seu progresso continuam.",
+      "unavailable": "Não conseguimos carregar seu plano agora. Sua lição continua.",
+      "offline": "Você está sem conexão. Este é o último plano carregado.",
+      "retry": "Tentar de novo",
+      "methods": {
+        "verbal": "Falando",
+        "single_word": "Uma palavra",
+        "text": "Digitando",
+        "selection": "Escolhendo",
+        "pointing": "Apontando",
+        "aac_symbol": "Símbolos",
+        "switch_scan": "Acionador",
+        "eye_gaze": "Com o olhar",
+        "gesture": "Gestos",
+        "manipulation": "Movendo peças",
+        "drawing": "Desenhando",
+        "partner_assisted": "Com um parceiro"
+      },
+      "theme": {
+        "heading": "Exemplos sobre {label}",
+        "body": "Você decide se os exemplos usam isso.",
+        "notToday": "Hoje não",
+        "stop": "Parar estes exemplos",
+        "pending": "Salvando sua escolha…",
+        "pausedSaved": "Salvo. Os exemplos sobre {label} ficam pausados até amanhã.",
+        "stoppedSaved": "Salvo. As novas lições não vão usar exemplos sobre {label}.",
+        "restoredSaved": "Salvo. Os exemplos sobre {label} podem voltar em novas lições.",
+        "thisLessonNote": "Os passos desta lição já estavam escolhidos, então continuam iguais. Sua meta e seu progresso continuam.",
+        "failed": "Não foi salvo, então nada mudou. Tente de novo.",
+        "undo": "Usar estes exemplos de novo"
+      }
+    }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "Aprendizagem adaptativa com IA para cada criança",

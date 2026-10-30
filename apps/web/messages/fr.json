@@ -52,6 +52,47 @@
       "recovery": "Retour aux élèves"
     }
   },
+  "redteamD01": {
+    "plan": {
+      "chip": "Mon plan du jour",
+      "title": "Ton plan pour aujourd'hui",
+      "close": "Fermer",
+      "goalHeading": "Objectif du jour",
+      "whyHeading": "Pourquoi c'est comme ça",
+      "answerHeading": "Façons de répondre aujourd'hui",
+      "updated": "Ton plan a été mis à jour. Ton objectif et tes progrès sont gardés.",
+      "unavailable": "Nous n'avons pas pu charger ton plan pour l'instant. Ta leçon continue.",
+      "offline": "Tu es hors ligne. Voici le dernier plan chargé.",
+      "retry": "Réessayer",
+      "methods": {
+        "verbal": "En parlant",
+        "single_word": "Un mot",
+        "text": "En tapant",
+        "selection": "En choisissant",
+        "pointing": "En montrant du doigt",
+        "aac_symbol": "Symboles",
+        "switch_scan": "Contacteur",
+        "eye_gaze": "Avec les yeux",
+        "gesture": "Gestes",
+        "manipulation": "En déplaçant des pièces",
+        "drawing": "En dessinant",
+        "partner_assisted": "Avec un partenaire"
+      },
+      "theme": {
+        "heading": "Exemples sur {label}",
+        "body": "C'est toi qui décides si les exemples l'utilisent.",
+        "notToday": "Pas aujourd'hui",
+        "stop": "Arrêter ces exemples",
+        "pending": "Enregistrement de ton choix…",
+        "pausedSaved": "Enregistré. Les exemples sur {label} sont en pause jusqu'à demain.",
+        "stoppedSaved": "Enregistré. Les nouvelles leçons n'utiliseront pas d'exemples sur {label}.",
+        "restoredSaved": "Enregistré. Les exemples sur {label} peuvent revenir dans les nouvelles leçons.",
+        "thisLessonNote": "Les étapes de cette leçon étaient déjà choisies, elles restent donc les mêmes. Ton objectif et tes progrès sont gardés.",
+        "failed": "Ça n'a pas été enregistré, donc rien n'a changé. Réessaie, s'il te plaît.",
+        "undo": "Utiliser de nouveau ces exemples"
+      }
+    }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "Apprentissage adaptatif par IA pour chaque enfant",

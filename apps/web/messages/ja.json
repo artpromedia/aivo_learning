@@ -52,6 +52,47 @@
       "recovery": "生徒一覧に戻る"
     }
   },
+  "redteamD01": {
+    "plan": {
+      "chip": "きょうのプラン",
+      "title": "きょうのあなたのプラン",
+      "close": "閉じる",
+      "goalHeading": "きょうの目標",
+      "whyHeading": "この形になっている理由",
+      "answerHeading": "きょうの答え方",
+      "updated": "プランが更新されました。目標と進み具合はそのままです。",
+      "unavailable": "いまプランを読み込めませんでした。レッスンはそのまま続きます。",
+      "offline": "オフラインです。最後に読み込んだプランを表示しています。",
+      "retry": "もう一度",
+      "methods": {
+        "verbal": "話す",
+        "single_word": "ひとこと",
+        "text": "入力する",
+        "selection": "えらぶ",
+        "pointing": "指さす",
+        "aac_symbol": "シンボル",
+        "switch_scan": "スイッチ",
+        "eye_gaze": "目で見る",
+        "gesture": "ジェスチャー",
+        "manipulation": "ピースを動かす",
+        "drawing": "絵をかく",
+        "partner_assisted": "パートナーといっしょに"
+      },
+      "theme": {
+        "heading": "{label}の例",
+        "body": "例にこれを使うかどうかは、あなたが決めます。",
+        "notToday": "きょうはやめる",
+        "stop": "この例をやめる",
+        "pending": "えらんだことを保存しています…",
+        "pausedSaved": "保存しました。{label}の例はあしたまでお休みです。",
+        "stoppedSaved": "保存しました。新しいレッスンでは{label}の例を使いません。",
+        "restoredSaved": "保存しました。新しいレッスンで{label}の例がまた使われることがあります。",
+        "thisLessonNote": "このレッスンのステップはもう決まっているので、そのままです。目標と進み具合もそのままです。",
+        "failed": "保存できなかったので、何も変わっていません。もう一度ためしてください。",
+        "undo": "この例をまた使う"
+      }
+    }
+  },
   "common": {
     "appName": "AIVO Learning",
     "tagline": "すべての子どものための AI アダプティブ学習",
