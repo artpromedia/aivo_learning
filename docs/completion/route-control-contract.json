@@ -19,15 +19,15 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 106,
-        "registered": 106,
+        "screens": 107,
+        "registered": 107,
         "controls": 321
       }
     },
     "repo": {
       "routes": 457,
       "apis": 302,
-      "screens": 106,
+      "screens": 107,
       "controls": 1659
     }
   },
@@ -15794,6 +15794,12 @@
         {
           "screen": "LearnerProjects",
           "file": "apps/mobile/src/screens/LearnerProjects.tsx",
+          "registered": true,
+          "controls": []
+        },
+        {
+          "screen": "LearnerSessionReview",
+          "file": "apps/mobile/src/screens/LearnerSessionReview.tsx",
           "registered": true,
           "controls": []
         },
