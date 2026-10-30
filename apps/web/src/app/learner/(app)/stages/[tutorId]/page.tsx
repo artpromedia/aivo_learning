@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { getCurrentUser } from "@/lib/auth/session";
 import { TutorPreviewClient } from "@/components/learner/TutorPreviewClient";
+import { getLocale } from "next-intl/server";
 
 /**
  * Tutor preview / locked-tutor page — Aivo redesign W1 §7.4/§7.5.
@@ -17,5 +18,5 @@ export default async function TutorPreviewPage({
   if (!user) redirect("/signin");
   const { tutorId } = await params;
   if (tutorId === "homework" || !getTutorShell(tutorId)) notFound();
-  return <TutorPreviewClient learnerId={user.id} tutorId={tutorId} />;
+  return <TutorPreviewClient learnerId={user.id} sessionUserId={user.id} tutorId={tutorId} language={await getLocale()} />;
 }

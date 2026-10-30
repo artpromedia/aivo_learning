@@ -1,4 +1,21 @@
 {
+  "tutorAvailability": {
+    "available": "Bereit zum Lernen",
+    "locked_by_plan": "Bitte einen Erwachsenen um Freischaltung",
+    "quota_exhausted": "Deine Lernzeit für diese Woche ist aufgebraucht",
+    "content_not_qualified": "Die Lektionen für deine Lernstufe werden noch geprüft",
+    "unavailable": "Das konnten wir gerade nicht prüfen",
+    "unknown": "Das konnten wir gerade nicht prüfen",
+    "stale": "Diese Prüfung ist abgelaufen. Prüfen wir erneut",
+    "loading": "Lektionen werden geprüft…",
+    "unauthorized": "Du darfst diese Lektionen nicht prüfen. Melde dich erneut an",
+    "invalid": "Diese Prüfung konnten wir nicht bestätigen",
+    "retry": "Erneut prüfen",
+    "assignedGoal": "Dein zugewiesenes Lernziel bleibt gleich",
+    "practice_only": "Nur zum Üben — keine geprüfte Abdeckung",
+    "not_confirmed": "Wir konnten keine Lektionen für deine Stufe bestätigen",
+    "unsupported_band": "Dieser Tutor unterstützt deine Stufe noch nicht"
+  },
   "_meta": {
     "note": "German (de) catalog. Covers the high-traffic surfaces — common, sign-in, onboarding, and the full learner app (home, stages, stage). Anything untranslated falls back to English via deep-merge in src/i18n/request.ts. Extend incrementally; no code changes needed.",
     "locale": "de",

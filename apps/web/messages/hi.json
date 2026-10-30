@@ -1,4 +1,21 @@
 {
+  "tutorAvailability": {
+    "available": "सीखने के लिए तैयार",
+    "locked_by_plan": "खोलने के लिए किसी बड़े से पूछो",
+    "quota_exhausted": "इस सप्ताह के पाठों का समय पूरा हो गया है",
+    "content_not_qualified": "तुम्हारे स्तर के पाठ अभी जाँचे जा रहे हैं",
+    "unavailable": "अभी हम इसकी जाँच नहीं कर सके",
+    "unknown": "अभी हम इसकी जाँच नहीं कर सके",
+    "stale": "इस जाँच का समय समाप्त हुआ। फिर जाँचते हैं",
+    "loading": "पाठों की जाँच हो रही है…",
+    "unauthorized": "आपको इन पाठों की जाँच की अनुमति नहीं है। फिर से साइन इन करें",
+    "invalid": "हम इस जाँच की पुष्टि नहीं कर सके",
+    "retry": "फिर जाँचो",
+    "assignedGoal": "तुम्हारा दिया गया लक्ष्य वही रहता है",
+    "practice_only": "केवल अभ्यास — जाँचे हुए पाठ्यक्रम की पुष्टि नहीं",
+    "not_confirmed": "हम आपके स्तर के पाठों की पुष्टि नहीं कर सके",
+    "unsupported_band": "यह शिक्षक अभी आपके स्तर के लिए तैयार नहीं है"
+  },
   "_meta": {
     "note": "Hindi (hi) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",
     "locale": "hi",

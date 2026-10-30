@@ -7,6 +7,7 @@
  * (not router.push) clears any cached signed-in RSC payloads.
  */
 import * as React from "react";
+import { clearAvailabilityCache } from "@/lib/api/effective-availability";
 import { useClerk } from "@clerk/nextjs";
 import { useTranslations } from "next-intl";
 import { Loader2 } from "lucide-react";
@@ -21,6 +22,7 @@ export function SignOutScreen() {
   React.useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
+    clearAvailabilityCache();
     purgeLessonShellClientStores();
     void clerk
       .signOut()

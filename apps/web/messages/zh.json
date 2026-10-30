@@ -1,4 +1,21 @@
 {
+  "tutorAvailability": {
+    "available": "可以开始学习了",
+    "locked_by_plan": "请大人帮忙解锁",
+    "quota_exhausted": "本周的课程时间已用完",
+    "content_not_qualified": "适合你水平的课程仍在审核中",
+    "unavailable": "现在无法核实",
+    "unknown": "现在无法核实",
+    "stale": "核实结果已过期，让我们再查一次",
+    "loading": "正在核实课程…",
+    "unauthorized": "你没有查看这些课程的权限，请重新登录",
+    "invalid": "无法验证这次核实结果",
+    "retry": "重新核实",
+    "assignedGoal": "你原来被分配的目标保持不变",
+    "practice_only": "仅供练习，不代表已审核的课程覆盖",
+    "not_confirmed": "无法确认是否有适合你水平的课程",
+    "unsupported_band": "这位导师暂不支持你的水平"
+  },
   "_meta": {
     "note": "Chinese Simplified (zh) — common, sign-in, onboarding, and the learner app. Untranslated keys fall back to English (deep-merge).",
     "locale": "zh",
