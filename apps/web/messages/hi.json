@@ -90,6 +90,31 @@
     }
   },
   "redteamD01": {
+    "representationExplanation": {
+      "title": "प्रस्तुति में बदलाव",
+      "unavailable": "इस सत्र के प्रस्तुति बदलावों की जानकारी अभी उपलब्ध नहीं है।",
+      "empty": "इस सत्र में कोई बदलाव नहीं हुआ।",
+      "reportAsOf": "रिपोर्ट की तारीख",
+      "profileFreshness": "प्रोफ़ाइल की अद्यतन स्थिति",
+      "profileAsOf": "प्रोफ़ाइल की तारीख",
+      "current": "अद्यतन",
+      "stale": "पुरानी",
+      "withdrawn": "वापस ली गई",
+      "missing": "अनुपलब्ध",
+      "unknown": "अज्ञात",
+      "reasons": "कारण",
+      "missingEvidence": "गुम साक्ष्य",
+      "requestedBy": "अनुरोधकर्ता",
+      "learner": "शिक्षार्थी",
+      "adult": "वयस्क",
+      "system": "सिस्टम",
+      "applied": "लागू हुआ",
+      "failed": "विफल",
+      "refused": "अस्वीकृत",
+      "pending": "लंबित",
+      "failureCode": "विफलता कोड",
+      "deliveredAt": "प्रदान करने की तारीख"
+    },
     "representation": {
       "playAudio": "ऑडियो चलाएँ",
       "pauseAudio": "ऑडियो रोकें",

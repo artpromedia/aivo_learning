@@ -90,6 +90,31 @@
     }
   },
   "redteamD01": {
+    "representationExplanation": {
+      "title": "Mudanças de representação",
+      "unavailable": "As mudanças de representação desta sessão ainda não são informadas.",
+      "empty": "Nenhuma mudança nesta sessão.",
+      "reportAsOf": "Relatório em",
+      "profileFreshness": "Atualidade do perfil",
+      "profileAsOf": "Perfil em",
+      "current": "Atual",
+      "stale": "Desatualizado",
+      "withdrawn": "Retirado",
+      "missing": "Ausente",
+      "unknown": "Desconhecido",
+      "reasons": "Motivos",
+      "missingEvidence": "Evidências ausentes",
+      "requestedBy": "Solicitado por",
+      "learner": "Estudante",
+      "adult": "Adulto",
+      "system": "Sistema",
+      "applied": "Aplicado",
+      "failed": "Falhou",
+      "refused": "Recusado",
+      "pending": "Pendente",
+      "failureCode": "Código de falha",
+      "deliveredAt": "Entregue em"
+    },
     "representation": {
       "playAudio": "Reproduzir áudio",
       "pauseAudio": "Pausar áudio",

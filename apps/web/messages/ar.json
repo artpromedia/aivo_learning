@@ -90,6 +90,31 @@
     }
   },
   "redteamD01": {
+    "representationExplanation": {
+      "title": "تغييرات طريقة العرض",
+      "unavailable": "لم يُبلّغ عن تغييرات طريقة العرض لهذه الجلسة بعد.",
+      "empty": "لا تغييرات في هذه الجلسة.",
+      "reportAsOf": "تاريخ التقرير",
+      "profileFreshness": "حداثة الملف",
+      "profileAsOf": "تاريخ الملف",
+      "current": "محدّث",
+      "stale": "قديم",
+      "withdrawn": "مسحوب",
+      "missing": "غير متوفر",
+      "unknown": "غير معروف",
+      "reasons": "الأسباب",
+      "missingEvidence": "الأدلة الناقصة",
+      "requestedBy": "طلبه",
+      "learner": "المتعلم",
+      "adult": "شخص بالغ",
+      "system": "النظام",
+      "applied": "طُبّق",
+      "failed": "فشل",
+      "refused": "رُفض",
+      "pending": "قيد الانتظار",
+      "failureCode": "رمز الفشل",
+      "deliveredAt": "تاريخ التسليم"
+    },
     "representation": {
       "playAudio": "تشغيل الصوت",
       "pauseAudio": "إيقاف الصوت مؤقتًا",

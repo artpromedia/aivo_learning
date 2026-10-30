@@ -35,6 +35,7 @@ import {
   type SubjectProgress,
 } from "@/lib/api/adaptive-learning";
 import { getAdaptationExplanation, type AdaptationExplanation } from "@/lib/api/explanations";
+import { RepresentationExplanationPanel } from "./RepresentationExplanationPanel";
 
 /** Canonical subject key → translation key (labels live in i18n). */
 const SUBJECT_KEY: Record<string, string> = {
@@ -182,25 +183,24 @@ export function AdaptationExplainabilityCard({ learnerId }: { learnerId: string 
   );
 
   // The latest session with a decision gets the contract-shaped receipt.
-  // Quiet on absence: no decision row means no receipt, never a guess.
-  const [receipt, setReceipt] = React.useState<AdaptationExplanation | null>(null);
+  const [receiptState, setReceiptState] = React.useState<{ key: string; receipt: AdaptationExplanation | null } | null>(null);
   const latestSessionId =
     events.status === "success"
       ? (events.data ?? []).find((e) => e.lessonSessionId)?.lessonSessionId ?? null
       : null;
+  const receiptKey = JSON.stringify([learnerId, latestSessionId]);
   React.useEffect(() => {
     let alive = true;
-    setReceipt(null);
     if (learnerId && latestSessionId) {
       void getAdaptationExplanation(learnerId, latestSessionId).then((r) => {
         if (!alive) return;
-        if (r.status === "success" && r.data) setReceipt(r.data);
-      });
+        setReceiptState({ key: receiptKey, receipt: r.status === "success" ? r.data ?? null : null });
+      }).catch(() => { if (alive) setReceiptState({ key: receiptKey, receipt: null }); });
     }
     return () => {
       alive = false;
     };
-  }, [learnerId, latestSessionId]);
+  }, [learnerId, latestSessionId, receiptKey]);
 
   // Quiet surface: nothing while loading and nothing on ANY error.
   if (events.status !== "success" || progress.status !== "success") return null;
@@ -209,7 +209,7 @@ export function AdaptationExplainabilityCard({ learnerId }: { learnerId: string 
   const decisions = (events.data ?? []).filter((e) => e.parentFacingSummary);
 
   // Nothing recorded yet for this learner — the surface stays out of the way.
-  if (subjects.length === 0 && decisions.length === 0) return null;
+  if (subjects.length === 0 && decisions.length === 0 && !latestSessionId) return null;
 
   return (
     <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
@@ -249,6 +249,7 @@ export function AdaptationExplainabilityCard({ learnerId }: { learnerId: string 
           </ul>
         </div>
       )}
+      {latestSessionId && receiptState?.key === receiptKey ? <RepresentationExplanationPanel value={receiptState.receipt?.representations ?? null} /> : null}
     </section>
   );
 }

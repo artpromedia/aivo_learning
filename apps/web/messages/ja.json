@@ -90,6 +90,31 @@
     }
   },
   "redteamD01": {
+    "representationExplanation": {
+      "title": "提示方法の変更",
+      "unavailable": "このセッションの提示方法の変更はまだ報告されていません。",
+      "empty": "このセッションでの変更はありません。",
+      "reportAsOf": "報告時点",
+      "profileFreshness": "プロフィールの更新状況",
+      "profileAsOf": "プロフィールの時点",
+      "current": "最新",
+      "stale": "古い",
+      "withdrawn": "撤回済み",
+      "missing": "未提供",
+      "unknown": "不明",
+      "reasons": "理由",
+      "missingEvidence": "不足している根拠",
+      "requestedBy": "リクエストした人",
+      "learner": "学習者",
+      "adult": "大人",
+      "system": "システム",
+      "applied": "適用済み",
+      "failed": "失敗",
+      "refused": "拒否",
+      "pending": "保留中",
+      "failureCode": "失敗コード",
+      "deliveredAt": "提供日時"
+    },
     "representation": {
       "playAudio": "音声を再生",
       "pauseAudio": "音声を一時停止",

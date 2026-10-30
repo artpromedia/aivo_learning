@@ -18,6 +18,7 @@ import { Loading, ErrorState, EmptyState } from "@mobile/components/StateKit";
 import { Card, Tag } from "@mobile/components/ui";
 import { navIntent } from "@mobile/routeParity";
 import { ObjectivePinSection } from "@mobile/components/objectivePins";
+import { RepresentationExplanationPanel } from "@mobile/components/RepresentationExplanationPanel";
 import {
   confidenceLabelKey,
   freshnessLabelKey,
@@ -39,8 +40,7 @@ import {
  * decision renders the shared AdaptationExplanation contract — the adult
  * explanation with closed-library reason codes, text-label confidence,
  * evidence freshness, uncertainty when recorded, and the pins to the exact
- * persisted revisions. Quiet on absence: no decision row means no receipt,
- * never a guess. Parents get the "this doesn't look right" pathway into the
+ * persisted revisions. Parents get the "this doesn't look right" pathway into the
  * governed correction flow (a review request, never a direct edit).
  */
 
@@ -126,14 +126,9 @@ function EvidenceRow({ row }: { row: MasteryEvidenceRow }) {
 
 /**
  * The latest session's adaptation receipt (AIVO-TR-005 adult register).
- * Renders ONLY from a persisted decision row; while loading, on error, or
- * with no decision it renders nothing — an honest quiet surface, exactly
- * like the web card.
+ * Renders the decision when present and reports representation availability.
  */
 function AdaptationReceiptCard({ learnerId }: { learnerId: string }) {
-  const tr = useTranslations("parent.adaptationExplainability");
-  const { role, navigate } = useApp();
-
   const events = useData<AdaptationExplainabilityEvent[]>(
     () => listAdaptationExplainability(learnerId),
     [learnerId],
@@ -142,21 +137,28 @@ function AdaptationReceiptCard({ learnerId }: { learnerId: string }) {
   const latestSessionId =
     events.status === "success" ? latestExplainabilitySessionId(events.data ?? []) : null;
 
-  const [receipt, setReceipt] = React.useState<AdaptationExplanation | null>(null);
+  const [receiptState, setReceiptState] = React.useState<{ key: string; receipt: AdaptationExplanation | null } | null>(null);
+  const receiptKey = JSON.stringify([learnerId, latestSessionId]);
   React.useEffect(() => {
     let alive = true;
-    setReceipt(null);
     if (learnerId && latestSessionId) {
       void getAdaptationExplanation(learnerId, latestSessionId).then((r) => {
         if (!alive) return;
-        if (r.status === "success" && r.data) setReceipt(r.data);
-      });
+        setReceiptState({ key: receiptKey, receipt: r.status === "success" ? r.data ?? null : null });
+      }).catch(() => { if (alive) setReceiptState({ key: receiptKey, receipt: null }); });
     }
     return () => {
       alive = false;
     };
-  }, [learnerId, latestSessionId]);
+  }, [learnerId, latestSessionId, receiptKey]);
 
+  if (!latestSessionId || receiptState?.key !== receiptKey) return null;
+  return <><AdaptationReceipt learnerId={learnerId} receipt={receiptState.receipt} /><RepresentationExplanationPanel value={receiptState.receipt?.representations ?? null} /></>;
+}
+
+function AdaptationReceipt({ learnerId, receipt }: { learnerId: string; receipt: AdaptationExplanation | null }) {
+  const tr = useTranslations("parent.adaptationExplainability");
+  const { role, navigate } = useApp();
   if (!receipt) return null;
   const confidenceKey = confidenceLabelKey(receipt.confidence);
   const freshnessKey = freshnessLabelKey(receipt.freshness);
@@ -289,7 +291,7 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
           ObjectivePinSection; server enforces curriculum.pin authority. */}
       {role === "teacher" ? <ObjectivePinSection learnerId={learnerId} /> : null}
 
-      {/* Latest adaptation receipt — quiet on absence, never a guess. */}
+      {/* Latest adaptation receipt and representation report. */}
       <AdaptationReceiptCard learnerId={learnerId} />
     </View>
   );
