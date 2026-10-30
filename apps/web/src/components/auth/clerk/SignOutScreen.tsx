@@ -21,7 +21,7 @@ export function SignOutScreen() {
   React.useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
-    purgeLessonShellClientStores();
+    void purgeLessonShellClientStores();
     void clerk
       .signOut()
       .catch(() => {

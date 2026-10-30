@@ -15,6 +15,25 @@ afterEach(() => {
 });
 
 describe("useLessonEngagementLifecycle", () => {
+  it("keeps an empty durable account scope inert", async () => {
+    const store = createMemoryStore();
+    const { result } = renderHook(() => useLessonEngagementLifecycle({
+      ...scope,
+      accountId: "",
+      active: true,
+      online: true,
+      store,
+    }));
+
+    await act(async () => {
+      result.current.meaningfulInteraction("navigation");
+      for (let index = 0; index < 10; index += 1) await Promise.resolve();
+    });
+
+    expect(await store.getItem("aivo.lesson-engagement.outbox.v1.account-a")).toBeNull();
+    expect(result.current.snapshot.status).toBe("idle");
+  });
+
   it("pauses after 90 seconds idle, resumes on input, and never records durations", async () => {
     vi.useFakeTimers();
     const store = createMemoryStore();

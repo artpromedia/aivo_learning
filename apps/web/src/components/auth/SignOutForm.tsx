@@ -6,7 +6,7 @@ import { purgeLessonShellClientStores } from "@/lib/lesson-shell/clientStoreScop
 
 export function SignOutForm({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <form action={signOutAction} className={className} onSubmit={() => purgeLessonShellClientStores()}>
+    <form action={signOutAction} className={className} onSubmit={() => { void purgeLessonShellClientStores(); }}>
       {children}
     </form>
   );

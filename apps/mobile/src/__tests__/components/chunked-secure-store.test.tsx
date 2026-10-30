@@ -4,6 +4,7 @@ import {
   ChunkedValueTooLargeError,
   createChunkedKeyValueStore,
 } from "@mobile/lib/chunkedSecureKeyValueStore";
+import { purgeEngagementOutbox } from "@/lib/lesson-shell/redteamD03/engagementLifecycle";
 
 const scope = { accountId: "account-a", tenantId: "tenant-a", learnerId: "learner-a", sessionId: "session-a" };
 
@@ -14,16 +15,21 @@ function utf8Bytes(value: string): number {
 function limitedStore() {
   const base = createMemoryStore();
   const writes: Array<{ key: string; value: string }> = [];
+  const keys = new Set<string>();
   const store: KeyValueStore = {
     getItem: (key) => base.getItem(key),
     async setItem(key, value) {
       if (utf8Bytes(value) > 2_048) throw new Error("SecureStore value exceeds 2048 bytes");
       writes.push({ key, value });
       await base.setItem(key, value);
+      keys.add(key);
     },
-    removeItem: (key) => base.removeItem(key),
+    async removeItem(key) {
+      await base.removeItem(key);
+      keys.delete(key);
+    },
   };
-  return { base, store, writes };
+  return { base, store, writes, keys };
 }
 
 function success(body: { events: Array<{ clientEventId: string }> }) {
@@ -48,7 +54,7 @@ describe("chunked secure key-value store", () => {
     expect(await chunked.getItem("outbox")).toBe(value);
     const manifest = JSON.parse((await base.getItem("outbox")) ?? "{}") as { gen: number; n: number };
     expect(manifest.n).toBeGreaterThan(1);
-    const chunks = await Promise.all(Array.from({ length: manifest.n }, (_, i) => base.getItem(`outbox.g${manifest.gen}.c${i}`)));
+    const chunks = await Promise.all(Array.from({ length: manifest.n }, (_, i) => base.getItem(`outbox.b${manifest.bank}.c${i}`)));
     expect(chunks.every((chunk) => chunk !== null && utf8Bytes(chunk) <= 1_800)).toBe(true);
     expect(writes.every(({ value: written }) => utf8Bytes(written) <= 2_048)).toBe(true);
   });
@@ -60,9 +66,9 @@ describe("chunked secure key-value store", () => {
 
     await chunked.setItem("unicode", value);
 
-    const manifest = JSON.parse((await base.getItem("unicode")) ?? "{}") as { gen: number; n: number };
+    const manifest = JSON.parse((await base.getItem("unicode")) ?? "{}") as { bank: 0 | 1; n: number };
     for (let index = 0; index < manifest.n; index += 1) {
-      const chunk = (await base.getItem(`unicode.g${manifest.gen}.c${index}`)) ?? "";
+      const chunk = (await base.getItem(`unicode.b${manifest.bank}.c${index}`)) ?? "";
       expect(utf8Bytes(chunk)).toBeLessThanOrEqual(2_048);
       expect(Array.from(chunk).every((point) => {
         const codePoint = point.codePointAt(0)!;
@@ -104,7 +110,7 @@ describe("chunked secure key-value store", () => {
     const store: KeyValueStore = {
       getItem: (key) => base.getItem(key),
       async setItem(key, value) {
-        if (key.includes(".g") && key.includes(".c")) {
+        if (key.includes(".b") && key.includes(".c")) {
           chunkWriteCount += 1;
           if (chunkWriteCount === failOnChunkWrite) throw new Error("interrupted");
         }
@@ -125,10 +131,10 @@ describe("chunked secure key-value store", () => {
     await chunked.setItem("key", nextValue);
     expect(await chunked.getItem("key")).toBe(nextValue);
 
-    const manifest = JSON.parse((await base.getItem("key")) ?? "{}") as { gen: number; n: number };
-    expect(await base.getItem(`key.g1.c0`)).toBeNull();
+    const manifest = JSON.parse((await base.getItem("key")) ?? "{}") as { bank: 0 | 1; n: number };
+    expect(await base.getItem(`key.b1.c0`)).toBeNull();
     for (let index = manifest.n; index < 16; index += 1) {
-      expect(await base.getItem(`key.g${manifest.gen}.c${index}`)).toBeNull();
+      expect(await base.getItem(`key.b${manifest.bank}.c${index}`)).toBeNull();
     }
   });
 
@@ -139,8 +145,8 @@ describe("chunked secure key-value store", () => {
     await outbox.enqueue(scope, { type: "meaningful_interaction", interaction: "navigation" });
     await outbox.flush(scope, async () => { throw new Error("response lost"); });
     const key = engagementOutboxStorageKey(scope.accountId);
-    const manifest = JSON.parse((await base.getItem(key)) ?? "{}") as { gen: number };
-    await base.removeItem(`${key}.g${manifest.gen}.c0`);
+    const manifest = JSON.parse((await base.getItem(key)) ?? "{}") as { bank: 0 | 1 };
+    await base.removeItem(`${key}.b${manifest.bank}.c0`);
     const rawManifest = await base.getItem(key);
     let sends = 0;
     const restarted = new EngagementLifecycleOutbox(createChunkedKeyValueStore(store));
@@ -166,16 +172,119 @@ describe("chunked secure key-value store", () => {
     const { base, store } = limitedStore();
     const chunked = createChunkedKeyValueStore(store);
     await chunked.setItem("remove-me", "🌟".repeat(2_000));
-    const manifest = JSON.parse((await base.getItem("remove-me")) ?? "{}") as { gen: number; n: number };
+    const manifest = JSON.parse((await base.getItem("remove-me")) ?? "{}") as { bank: 0 | 1; n: number };
     await chunked.removeItem("remove-me");
     expect(await base.getItem("remove-me")).toBeNull();
     for (let index = 0; index < manifest.n; index += 1) {
-      expect(await base.getItem(`remove-me.g${manifest.gen}.c${index}`)).toBeNull();
+      expect(await base.getItem(`remove-me.b${manifest.bank}.c${index}`)).toBeNull();
     }
 
     await base.setItem("corrupt", "{bad");
     await chunked.removeItem("corrupt");
     expect(await base.getItem("corrupt")).toBeNull();
+  });
+
+  it("alternates the two banks and only reads the last committed value", async () => {
+    const { base, store } = limitedStore();
+    const chunked = createChunkedKeyValueStore(store);
+    const banks: number[] = [];
+    for (const [index, value] of ["first", "second", "third"].entries()) {
+      await chunked.setItem("alternating", value);
+      const manifest = JSON.parse((await base.getItem("alternating")) ?? "{}") as { bank: 0 | 1 };
+      banks.push(manifest.bank);
+      expect(await chunked.getItem("alternating")).toBe(value);
+      if (index > 0) expect(await base.getItem(`alternating.b${1 - manifest.bank}.c0`)).toBeNull();
+    }
+    expect(banks).toEqual([1, 0, 1]);
+  });
+
+  it("purges chunks left by an interrupted first write", async () => {
+    const { store, keys } = limitedStore();
+    const accountId = "account-first-write";
+    const key = engagementOutboxStorageKey(accountId);
+    let chunkWrites = 0;
+    const failing: KeyValueStore = {
+      getItem: (name) => store.getItem(name),
+      async setItem(name, value) {
+        if (name.startsWith(`${key}.b`) && ++chunkWrites === 3) throw new Error("interrupted");
+        await store.setItem(name, value);
+      },
+      removeItem: (name) => store.removeItem(name),
+    };
+    const chunked = createChunkedKeyValueStore(failing);
+
+    await expect(chunked.setItem(key, "x".repeat(8_000))).rejects.toThrow("interrupted");
+    await purgeEngagementOutbox(chunked, accountId);
+    expect([...keys].filter((name) => name === key || name.startsWith(`${key}.b`))).toEqual([]);
+  });
+
+  it("purges both banks after a later write is interrupted", async () => {
+    const { store, keys } = limitedStore();
+    const accountId = "account-later-write";
+    const key = engagementOutboxStorageKey(accountId);
+    let chunkWrites = 0;
+    let failOn = 0;
+    const failing: KeyValueStore = {
+      getItem: (name) => store.getItem(name),
+      async setItem(name, value) {
+        if (name.startsWith(`${key}.b`)) {
+          chunkWrites += 1;
+          if (chunkWrites === failOn) throw new Error("interrupted");
+        }
+        await store.setItem(name, value);
+      },
+      removeItem: (name) => store.removeItem(name),
+    };
+    const chunked = createChunkedKeyValueStore(failing);
+    await chunked.setItem(key, "a".repeat(4_000));
+    chunkWrites = 0;
+    failOn = 2;
+
+    await expect(chunked.setItem(key, "b".repeat(8_000))).rejects.toThrow("interrupted");
+    expect(await chunked.getItem(key)).toBe("a".repeat(4_000));
+    await purgeEngagementOutbox(chunked, accountId);
+    expect([...keys].filter((name) => name === key || name.startsWith(`${key}.b`))).toEqual([]);
+  });
+
+  it("purges every slot in both banks when the manifest is corrupt", async () => {
+    const { base, store, keys } = limitedStore();
+    const accountId = "account-corrupt-manifest";
+    const key = engagementOutboxStorageKey(accountId);
+    await store.setItem(key, "{bad");
+    await store.setItem(`${key}.b0.c3`, "orphan");
+    await store.setItem(`${key}.b1.c7`, "orphan");
+
+    await purgeEngagementOutbox(createChunkedKeyValueStore(store), accountId);
+
+    expect(await base.getItem(key)).toBeNull();
+    for (const bank of [0, 1]) {
+      for (let index = 0; index < 64; index += 1) {
+        expect(await base.getItem(`${key}.b${bank}.c${index}`)).toBeNull();
+      }
+    }
+    expect([...keys].some((name) => name === key || name.startsWith(`${key}.b`))).toBe(false);
+  });
+
+  it("rejects purge when any manifest or chunk removal fails after attempting every slot", async () => {
+    const { store } = limitedStore();
+    const accountId = "account-remove-failure";
+    const key = engagementOutboxStorageKey(accountId);
+    const removed: string[] = [];
+    const failing: KeyValueStore = {
+      getItem: (name) => store.getItem(name),
+      setItem: (name, value) => store.setItem(name, value),
+      async removeItem(name) {
+        removed.push(name);
+        if (name === `${key}.b1.c3`) throw new Error("secure remove failed");
+        await store.removeItem(name);
+      },
+    };
+
+    await expect(purgeEngagementOutbox(createChunkedKeyValueStore(failing), accountId))
+      .rejects.toBeInstanceOf(AggregateError);
+    expect(removed).toHaveLength(1 + 2 * 64);
+    expect(removed).toContain(`${key}.b0.c63`);
+    expect(removed).toContain(`${key}.b1.c63`);
   });
 
   it("stores 120 events and a frozen 50-event batch without exceeding the secure-value limit", async () => {
@@ -272,5 +381,92 @@ describe("chunked secure key-value store", () => {
       ["run-a", [0]],
       ["run-b", [0]],
     ]);
+  });
+
+  it("purges a chunked enqueue that was already writing when sign-out starts", async () => {
+    const { store, keys } = limitedStore();
+    let releaseChunk!: () => void;
+    let startedChunk!: () => void;
+    const started = new Promise<void>((resolve) => { startedChunk = resolve; });
+    const gate = new Promise<void>((resolve) => { releaseChunk = resolve; });
+    let gateSet = true;
+    const gatedBase: KeyValueStore = {
+      getItem: (key) => store.getItem(key),
+      async setItem(key, value) {
+        if (gateSet && key.includes(".b")) {
+          gateSet = false;
+          startedChunk();
+          await gate;
+        }
+        await store.setItem(key, value);
+      },
+      removeItem: (key) => store.removeItem(key),
+    };
+    const chunked = createChunkedKeyValueStore(gatedBase);
+    const outbox = new EngagementLifecycleOutbox(chunked, { uuid: () => "pending-write" });
+    const enqueue = outbox.enqueue(scope, { type: "meaningful_interaction", interaction: "navigation" });
+    await started;
+    const purge = purgeEngagementOutbox(chunked, scope.accountId);
+    releaseChunk();
+    await Promise.all([enqueue, purge]);
+    expect([...keys].filter((name) => name.startsWith(engagementOutboxStorageKey(scope.accountId)))).toEqual([]);
+  });
+
+  it("blocks late writes after purge, then permits the account when it is active again", async () => {
+    const { store, keys } = limitedStore();
+    const chunked = createChunkedKeyValueStore(store);
+    let active = false;
+    const outbox = new EngagementLifecycleOutbox(chunked, {
+      isAccountActive: () => active,
+      uuid: () => "reactivated",
+    });
+    await purgeEngagementOutbox(chunked, scope.accountId);
+    const refused = await outbox.enqueue(scope, { type: "app_backgrounded" });
+    let sends = 0;
+    const blockedFlush = await outbox.flush(scope, async () => {
+      sends += 1;
+      return success({ events: [] });
+    });
+    expect(refused?.snapshot).toMatchObject({ status: "failed", error: "account" });
+    expect(blockedFlush).toMatchObject({ status: "failed", error: "account" });
+    expect(sends).toBe(0);
+    expect([...keys].some((name) => name.startsWith(engagementOutboxStorageKey(scope.accountId)))).toBe(false);
+
+    const tombstonedOutbox = new EngagementLifecycleOutbox(chunked, { uuid: () => "tombstoned" });
+    const tombstonedEnqueue = await tombstonedOutbox.enqueue(scope, { type: "app_backgrounded" });
+    let tombstonedSends = 0;
+    const tombstonedFlush = await tombstonedOutbox.flush(scope, async () => {
+      tombstonedSends += 1;
+      return success({ events: [] });
+    });
+    expect(tombstonedEnqueue?.snapshot).toMatchObject({ status: "failed", error: "account" });
+    expect(tombstonedFlush).toMatchObject({ status: "failed", error: "account" });
+    expect(tombstonedSends).toBe(0);
+
+    active = true;
+    const accepted = await outbox.enqueue(scope, { type: "app_foregrounded" });
+    expect(accepted?.clientEventId).toBe("reactivated:0");
+    expect(await chunked.getItem(engagementOutboxStorageKey(scope.accountId))).not.toBeNull();
+  });
+
+  it("does not resurrect chunked data when a pending response arrives after purge", async () => {
+    const { store, keys } = limitedStore();
+    const chunked = createChunkedKeyValueStore(store);
+    const outbox = new EngagementLifecycleOutbox(chunked, { uuid: () => "run-a" });
+    await outbox.enqueue(scope, { type: "meaningful_interaction", interaction: "navigation" });
+    let releaseSend!: () => void;
+    let startedSend!: () => void;
+    const started = new Promise<void>((resolve) => { startedSend = resolve; });
+    const gate = new Promise<void>((resolve) => { releaseSend = resolve; });
+    const flushing = outbox.flush(scope, async (_sentScope, _batchId, body) => {
+      startedSend();
+      await gate;
+      return success(body);
+    });
+    await started;
+    await purgeEngagementOutbox(chunked, scope.accountId);
+    releaseSend();
+    await expect(flushing).resolves.toMatchObject({ status: "failed", error: "account" });
+    expect([...keys].some((name) => name.startsWith(engagementOutboxStorageKey(scope.accountId)))).toBe(false);
   });
 });
