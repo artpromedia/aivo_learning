@@ -56,7 +56,10 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 const getLearner = vi.fn();
 const uploadHomework = vi.fn();
 const requestParentUpgrade = vi.fn();
-const listHomework = vi.fn((_learnerId?: string): Promise<{ status: "success"; data: Array<HomeworkAssignment & { version?: number }> }> =>
+type HomeworkListResult =
+  | { status: "success"; data: Array<HomeworkAssignment & { version?: number }> }
+  | { status: "error"; error?: unknown };
+const listHomework = vi.fn((_learnerId?: string): Promise<HomeworkListResult> =>
   Promise.resolve({ status: "success", data: [] }),
 );
 vi.mock("@/lib/api", () => ({
@@ -479,6 +482,76 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
       expectedVersion: 9,
       subject: "science",
     }, expect.any(String));
+  });
+
+  it.each([
+    ["failed", { status: "error" as const, error: { code: "offline" } }],
+    ["missing", { status: "success" as const, data: [] }],
+  ])("shows correction failure and keeps the current assignment when stale reread is %s", async (_label, reread) => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "error",
+      error: { code: "stale_version", details: { currentVersion: 9 } },
+    });
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+    });
+    listHomework.mockResolvedValueOnce(reread as HomeworkListResult);
+    await act(async () => {
+      buttonByText("Science")!.click();
+      await flush();
+    });
+
+    expect(text()).toContain("Couldn't change the subject of this page");
+    expect(text()).not.toContain("This page changed while you were choosing");
+    expect(text()).toContain("Math homework");
+    expect(text()).toContain("Problems I found on your page: 5");
+  });
+
+  it("guards a double upload-review confirm while intake confirmation is pending", async () => {
+    uploadHomework.mockResolvedValue({
+      status: "success",
+      data: { id: "hw-205", subject: "math", status: "READY", detectedSubject: "MATH", problemCount: 5, createdAt: "2026-08-25T00:00:00Z" },
+    });
+    correctAssignment.mockResolvedValue({
+      status: "success",
+      data: {
+        assignmentId: "hw-205",
+        version: 7,
+        subject: "science",
+        tutorSlug: "spark",
+        intakeId: "corrected-intake-2",
+        recognition: {},
+        provenance: {},
+      },
+    });
+    let resolveConfirm: ((value: unknown) => void) | undefined;
+    confirmIntake.mockImplementation(() => new Promise((resolve) => { resolveConfirm = resolve; }));
+    await render();
+    await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
+    await act(async () => {
+      buttonByText("This isn't the right subject")!.click();
+      await flush();
+      buttonByText("Science")!.click();
+      await flush();
+    });
+    const confirm = buttonByText("Looks right, let's start")!;
+    await act(async () => {
+      confirm.click();
+      confirm.click();
+      await flush();
+    });
+    expect(confirmIntake).toHaveBeenCalledTimes(1);
+    expect(confirm.disabled).toBe(true);
+    resolveConfirm?.({ status: "success", data: { intakeId: "corrected-intake-2", status: "confirmed" } });
+    await act(async () => { await flush(); });
+    expect(push).toHaveBeenCalledTimes(1);
   });
 
   it("an unsupported correction shows only the subjects returned by the server", async () => {

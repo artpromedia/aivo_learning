@@ -393,6 +393,7 @@ export function ReviewCheck({
   detecting,
   errorText,
   correctionUnavailable = false,
+  confirming = false,
   supportedSubjects = null,
   onConfirm,
   onRetake,
@@ -406,6 +407,7 @@ export function ReviewCheck({
   /** A failed subject re-run's real error, shown right here. */
   errorText?: string | null;
   correctionUnavailable?: boolean;
+  confirming?: boolean;
   supportedSubjects?: string[] | null;
   onConfirm: () => void;
   onRetake: () => void;
@@ -466,6 +468,8 @@ export function ReviewCheck({
         <button
           type="button"
           onClick={onConfirm}
+          disabled={confirming}
+          aria-busy={confirming || undefined}
           className={`inline-flex items-center rounded-pill px-6 font-heading font-semibold text-white ${FOCUS_RING} focus-visible:ring-[var(--brand-600)]`}
           style={{ ...PRIMARY_CTA_STYLE, minHeight: vars.ctaHeight, fontSize: vars.ctaFont }}
         >

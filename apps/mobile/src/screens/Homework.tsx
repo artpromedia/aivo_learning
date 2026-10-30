@@ -128,12 +128,14 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   const [detecting, setDetecting] = React.useState(false);
   const [detected, setDetected] = React.useState<HomeworkIntakeResult | null>(null);
   const [correcting, setCorrecting] = React.useState(false);
+  const [confirmingUpload, setConfirmingUpload] = React.useState(false);
   const [correctionUnavailable, setCorrectionUnavailable] = React.useState(false);
   const [supportedSubjects, setSupportedSubjects] = React.useState<string[] | null>(null);
   /** The last picked page, retained in memory for an honest retry. */
   const heldRef = React.useRef<{ base64: string; mimeType: string } | null>(null);
   const busyRef = React.useRef(false);
   const correctionBusyRef = React.useRef(false);
+  const confirmUploadBusyRef = React.useRef(false);
   const correctionKeyRef = React.useRef<{ assignmentId: string; subject: string; version: number; key: string } | null>(null);
   const textRef = React.useRef<TextInput>(null);
 
@@ -278,17 +280,26 @@ export function Homework({ tablet }: { tablet?: boolean }) {
         setCorrectionUnavailable(true);
       } else if (result.error?.code === "stale_version") {
         correctionKeyRef.current = null;
-        const refreshed = await api.listHomework(learnerId);
-        const latest = refreshed.status === "success" && refreshed.data
+        let refreshed: Awaited<ReturnType<typeof api.listHomework>> | null = null;
+        try {
+          refreshed = await api.listHomework(learnerId);
+        } catch {
+          refreshed = null;
+        }
+        const latest = refreshed?.status === "success" && refreshed.data
           ? refreshed.data.find((item) => item.id === assignment.id)
           : undefined;
+        if (!latest) {
+          setInlineError(t("reviewCorrectionFailure"));
+          return;
+        }
         setScreen((current) => current.kind === "review" && current.assignment.id === assignment.id
           ? {
               kind: "review",
               assignment: {
                 ...current.assignment,
-                ...(latest ?? {}),
-                version: details.currentVersion ?? (latest as (HomeworkAssignment & { version?: number }) | undefined)?.version ?? version,
+                ...latest,
+                version: details.currentVersion ?? (latest as HomeworkAssignment & { version?: number }).version ?? version,
               },
             }
           : current);
@@ -310,44 +321,59 @@ export function Homework({ tablet }: { tablet?: boolean }) {
   };
 
   const confirmUploadReview = async (assignment: HomeworkAssignment & { correction?: HomeworkCorrection }) => {
-    if (!assignment.correction) {
-      openWorkspace(assignment.id);
-      return;
-    }
-    const correction = assignment.correction;
-    const confirmed = await confirmHomeworkIntake(correction.intakeId);
-    if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
-      setInlineError(errorText(confirmed.error, t("uploadError")));
-      return;
-    }
-    const params = new URLSearchParams({
-      mode: "homework",
-      assignmentId: correction.assignmentId,
-      assignmentVersion: String(correction.version),
-      intakeId: correction.intakeId,
-    });
-    navigate("stage", {
-      intent: navIntent({
-        canonicalPath: `/learner/stage/${encodeURIComponent(correction.tutorSlug)}?${params.toString()}`,
-        role: "learner",
-        screen: "stage",
-        params: {
-          tutorId: correction.tutorSlug,
-          assignmentId: correction.assignmentId,
-          assignmentVersion: String(correction.version),
-          intakeId: correction.intakeId,
-        },
-        query: {
-          mode: "homework",
-          assignmentId: correction.assignmentId,
-          assignmentVersion: String(correction.version),
-          intakeId: correction.intakeId,
-        },
+    if (confirmUploadBusyRef.current) return;
+    confirmUploadBusyRef.current = true;
+    setConfirmingUpload(true);
+    let navigated = false;
+    try {
+      if (!assignment.correction) {
+        openWorkspace(assignment.id);
+        navigated = true;
+        return;
+      }
+      const correction = assignment.correction;
+      const confirmed = await confirmHomeworkIntake(correction.intakeId);
+      if (confirmed.status !== "success" || confirmed.data?.status !== "confirmed") {
+        setInlineError(errorText(confirmed.error, t("uploadError")));
+        return;
+      }
+      const params = new URLSearchParams({
         mode: "homework",
-        parentDestination: "homework",
-      }),
-      stageTutor: correction.tutorSlug,
-    });
+        assignmentId: correction.assignmentId,
+        assignmentVersion: String(correction.version),
+        intakeId: correction.intakeId,
+      });
+      navigate("stage", {
+        intent: navIntent({
+          canonicalPath: `/learner/stage/${encodeURIComponent(correction.tutorSlug)}?${params.toString()}`,
+          role: "learner",
+          screen: "stage",
+          params: {
+            tutorId: correction.tutorSlug,
+            assignmentId: correction.assignmentId,
+            assignmentVersion: String(correction.version),
+            intakeId: correction.intakeId,
+          },
+          query: {
+            mode: "homework",
+            assignmentId: correction.assignmentId,
+            assignmentVersion: String(correction.version),
+            intakeId: correction.intakeId,
+          },
+          mode: "homework",
+          parentDestination: "homework",
+        }),
+        stageTutor: correction.tutorSlug,
+      });
+      navigated = true;
+    } catch {
+      setInlineError(errorText(null, t("uploadError")));
+    } finally {
+      if (!navigated) {
+        confirmUploadBusyRef.current = false;
+        setConfirmingUpload(false);
+      }
+    }
   };
 
   const startShell = async () => {
@@ -473,6 +499,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
             detecting={detecting || correcting}
             errorText={inlineError}
             correctionUnavailable={correctionUnavailable}
+            confirming={confirmingUpload}
             supportedSubjects={supportedSubjects}
             vars={pres.vars}
             subjectLabel={subjectLabel}
@@ -731,7 +758,7 @@ export function Homework({ tablet }: { tablet?: boolean }) {
 /* ------------------------------------------------------------------ */
 
 function ReviewCheck({
-  assignment, showTypedPath, detecting, errorText, correctionUnavailable = false, supportedSubjects = null,
+  assignment, showTypedPath, detecting, errorText, correctionUnavailable = false, confirming = false, supportedSubjects = null,
   vars, subjectLabel, onConfirm, onRetake, onTypeInstead, onPickSubject,
 }: {
   assignment: HomeworkAssignment & { version?: number; tutorSlug?: string; intakeId?: string; correction?: HomeworkCorrection };
@@ -739,6 +766,7 @@ function ReviewCheck({
   detecting: boolean;
   errorText: string | null;
   correctionUnavailable?: boolean;
+  confirming?: boolean;
   supportedSubjects?: string[] | null;
   vars: { radius: number; h2: number; ctaHeight: number; ctaFont: number };
   subjectLabel: (detectedSubject: string | null | undefined) => string;
@@ -780,7 +808,14 @@ function ReviewCheck({
       <Text style={s.reviewCount}>{t("reviewProblems", { count: assignment.problemCount })}</Text>
       <Text style={s.cardBody}>{t("reviewNote")}</Text>
 
-      <Pressable onPress={onConfirm} accessibilityRole="button" testID="homework-review-start" style={[s.primary, shadowPurple(10)]}>
+      <Pressable
+        onPress={onConfirm}
+        disabled={confirming}
+        accessibilityRole="button"
+        accessibilityState={{ disabled: confirming }}
+        testID="homework-review-start"
+        style={[s.primary, shadowPurple(10), confirming && { opacity: 0.6 }]}
+      >
         <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[s.primaryGrad, { minHeight: vars.ctaHeight }]}>
           <Text style={[s.primaryText, { fontSize: vars.ctaFont }]}>{correctionUnavailable ? t("reviewKeepDetected") : t("reviewStart")}</Text>
         </LinearGradient>

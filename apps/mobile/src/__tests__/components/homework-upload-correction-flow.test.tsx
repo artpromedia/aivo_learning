@@ -6,6 +6,7 @@ const mockUpload = jest.fn();
 const mockCorrection = jest.fn();
 const mockConfirm = jest.fn();
 const mockIntake = jest.fn();
+const mockListHomework = jest.fn();
 
 jest.mock("@mobile/AppContext", () => ({
   useApp: () => ({ navigate: mockNavigate }),
@@ -79,7 +80,7 @@ jest.mock("@mobile/components/homeworkJourney", () => ({
 jest.mock("@mobile/shared", () => ({
   api: {
     uploadHomework: (...args: unknown[]) => mockUpload(...args),
-    listHomework: jest.fn(async () => ({ status: "success", data: [] })),
+    listHomework: (...args: unknown[]) => mockListHomework(...args),
     getLearner: jest.fn(async () => ({ status: "success", data: { id: "learner-1" } })),
     listLessonRuns: jest.fn(async () => ({ status: "success", data: [] })),
     getLearnerEngagement: jest.fn(async () => ({ status: "success", data: undefined })),
@@ -119,6 +120,11 @@ const uploadedAssignment = {
 
 afterEach(() => {
   jest.clearAllMocks();
+});
+
+beforeEach(() => {
+  mockListHomework.mockReset();
+  mockListHomework.mockResolvedValue({ status: "success", data: [] });
 });
 
 test("upload review correction uses the correction adapter and preserves the page when unavailable", async () => {
@@ -207,4 +213,61 @@ test("a duplicate upload-review subject tap sends one correction request", async
   expect(mockIntake).not.toHaveBeenCalled();
   resolveCorrection?.({ status: "error", error: { code: "unavailable" } });
   await waitFor(() => expect(screen.getByTestId("homework-correction-unavailable")).toBeTruthy());
+});
+
+test.each([
+  ["failed", { status: "error", error: { code: "offline" } }],
+  ["missing", { status: "success", data: [] }],
+])("a stale correction shows failure and keeps the assignment when reread is %s", async (_label, reread) => {
+  mockUpload.mockResolvedValue({ status: "success", data: uploadedAssignment });
+  mockCorrection.mockResolvedValue({
+    status: "error",
+    error: { code: "stale_version", details: { currentVersion: 9 } },
+  });
+  render(<Homework />);
+
+  fireEvent.press(screen.getByTestId("homework-opt-photo"));
+  await waitFor(() => expect(screen.getByTestId("homework-review")).toBeTruthy());
+  fireEvent.press(screen.getByText("This isn't the right subject"));
+  mockListHomework.mockResolvedValueOnce(reread);
+  fireEvent.press(screen.getByText("Science"));
+
+  await waitFor(() => expect(screen.getByText("Couldn't change the subject of this page.")).toBeTruthy());
+  expect(screen.queryByText("This page changed while you were choosing.")).toBeNull();
+  expect(screen.getByText("Math homework")).toBeTruthy();
+  expect(screen.getByText("Problems I found on your page: 5")).toBeTruthy();
+});
+
+test("a double upload-review confirm confirms once and navigates once", async () => {
+  mockUpload.mockResolvedValue({ status: "success", data: { ...uploadedAssignment, version: 6 } });
+  mockCorrection.mockResolvedValue({
+    status: "success",
+    data: {
+      assignmentId: "hw-205",
+      version: 8,
+      subject: "science",
+      tutorSlug: "spark",
+      intakeId: "corrected-intake-8",
+      recognition: {},
+      provenance: {},
+    },
+  });
+  let resolveConfirm: ((value: unknown) => void) | undefined;
+  mockConfirm.mockImplementation(() => new Promise((resolve) => { resolveConfirm = resolve; }));
+  render(<Homework />);
+
+  fireEvent.press(screen.getByTestId("homework-opt-photo"));
+  await waitFor(() => expect(screen.getByTestId("homework-review")).toBeTruthy());
+  fireEvent.press(screen.getByText("This isn't the right subject"));
+  fireEvent.press(screen.getByText("Science"));
+  await waitFor(() => expect(screen.getByText("Science homework")).toBeTruthy());
+
+  const confirm = screen.getByTestId("homework-review-start");
+  fireEvent.press(confirm);
+  fireEvent.press(confirm);
+  expect(mockConfirm).toHaveBeenCalledTimes(1);
+  expect(confirm.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+  resolveConfirm?.({ status: "success", data: { status: "confirmed" } });
+
+  await waitFor(() => expect(mockNavigate).toHaveBeenCalledTimes(1));
 });
