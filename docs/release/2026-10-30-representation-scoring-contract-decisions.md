@@ -137,7 +137,8 @@ as the drafts describe.
    Migration 0361; contract spelled out in the frontend handoff doc.
 2. Support-delivery route on the lesson-shell event system
    (write-before-disclosure), then the scoring join + `supportEvidence`.
-3. Receipt confirmation/rescore route (linked receipts).
+3. **DONE (on the branch):** receipt confirmation/rescore route (linked
+   receipts, migration 0362; contract in the frontend handoff doc).
 4. Representation offers/request/apply family (D01 v1), delegating
    generation to tutor-svc; theme deliveries recorded to
    `learner_theme_uses`.

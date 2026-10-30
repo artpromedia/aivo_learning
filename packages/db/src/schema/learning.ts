@@ -580,6 +580,16 @@ export const tutorScoringReceipts = pgTable(
     activityId: text("activity_id"),
     contentPackId: text("content_pack_id"),
     contentPackVersion: text("content_pack_version"),
+    /**
+     * Migration 0362 (D02 decisions): the exact serve this verdict ran
+     * against (durable pin for confirmations); and, on a CONFIRMATION
+     * receipt, the original needs_confirmation receipt it amends plus the
+     * attributed human confirmer. The original is never mutated.
+     */
+    servedSurfaceId: uuid("served_surface_id"),
+    confirmsReceiptId: uuid("confirms_receipt_id"),
+    confirmedBy: varchar("confirmed_by", { length: 128 }),
+    confirmedByRole: varchar("confirmed_by_role", { length: 32 }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (t) => [

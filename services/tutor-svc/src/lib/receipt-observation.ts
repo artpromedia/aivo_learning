@@ -269,6 +269,10 @@ export async function resolveReceiptObservation(
       );
     }
     const unverifiedReasons: string[] = [];
+    // D02 decisions, item 3: an adult-confirmed interpretation is recorded
+    // evidence but never satisfies a skill-specific criterion — confirming
+    // recognition cannot promote to mastery.
+    if (receipt.confirmsReceiptId) unverifiedReasons.push("adult_confirmed_interpretation");
     if (!receipt.segmentId) unverifiedReasons.push("legacy_receipt_without_segment");
     if (!activityId) unverifiedReasons.push("receipt_without_activity");
     if (!packId) unverifiedReasons.push("receipt_without_content_version");
