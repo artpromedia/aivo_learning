@@ -748,6 +748,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const res = await authPinLogin(parentId, learnerId, pin);
     if (res.ok) {
       authority.current.beginSession("explicit_pin_sign_in");
+      setDurableAccount(res.user.userId);
       setCurrentUser(res.user); setAuthRole("learner"); resetNav();
       return res;
     }

@@ -37,7 +37,6 @@ import { useLearnerPresentationResolution } from "@mobile/presentationResolution
 import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { AccessBarrierNoticeNative, ExpandedExplanationNative, RequiredSupportsStripNative } from "@mobile/components/requiredSupports";
 import { currentDurableAccount, flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
-import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { chunkedSecureKeyValueStore } from "@mobile/lib/chunkedSecureKeyValueStore";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
@@ -78,6 +77,8 @@ import {
   SupportSheet,
   type LessonSessionChipState,
 } from "@mobile/components/lessonShellW2";
+
+const isDurableEngagementAccountActive = (accountId: string) => currentDurableAccount() === accountId;
 
 /**
  * The learner's language, named in that language ("español", never "es").
@@ -268,7 +269,8 @@ export function TutorStage() {
     completionIntentStore,
     engagementLifecycleStore: chunkedSecureKeyValueStore,
     engagementLifecycleMaxEvents: 120,
-    engagementAccountId: currentDurableAccount() ?? learnerId ?? "",
+    engagementLifecycleIsAccountActive: isDurableEngagementAccountActive,
+    engagementAccountId: currentDurableAccount() ?? "",
     engagementTenantId: currentUser?.tenantId,
   });
   const engagementStatusKey = {

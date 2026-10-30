@@ -67,7 +67,7 @@ export interface LifecycleStatusSnapshot {
   status: LifecycleStatus;
   pendingCount: number;
   droppedCount: number;
-  error?: "contract-invalid" | "storage";
+  error?: "contract-invalid" | "storage" | "account";
 }
 export interface EngagementBatch {
   contractVersion: typeof ENGAGEMENT_CONTRACT_VERSION;
@@ -139,6 +139,60 @@ const storedOutboxSchema = z.object({
 
 const emptyOutbox = (): StoredOutbox => ({ runs: [], droppedCount: 0 });
 const storeLocks = new WeakMap<KeyValueStore, Promise<void>>();
+const storeTombstones = new WeakMap<KeyValueStore, Set<string>>();
+const storeStatuses = new WeakMap<KeyValueStore, Map<string, LifecycleStatusSnapshot>>();
+
+function tombstonesFor(store: KeyValueStore): Set<string> {
+  let tombstones = storeTombstones.get(store);
+  if (!tombstones) {
+    tombstones = new Set();
+    storeTombstones.set(store, tombstones);
+  }
+  return tombstones;
+}
+
+function statusesFor(store: KeyValueStore): Map<string, LifecycleStatusSnapshot> {
+  let statuses = storeStatuses.get(store);
+  if (!statuses) {
+    statuses = new Map();
+    storeStatuses.set(store, statuses);
+  }
+  return statuses;
+}
+
+async function exclusiveForStore<T>(store: KeyValueStore, fn: () => Promise<T>): Promise<T> {
+  const previous = storeLocks.get(store) ?? Promise.resolve();
+  let release!: () => void;
+  const lock = new Promise<void>((resolve) => { release = resolve; });
+  storeLocks.set(store, lock);
+  await previous;
+  try {
+    return await fn();
+  } finally {
+    release();
+    if (storeLocks.get(store) === lock) storeLocks.delete(store);
+  }
+}
+
+export function markEngagementAccountActive(store: KeyValueStore, accountId: string): void {
+  tombstonesFor(store).delete(accountId);
+}
+
+export async function purgeEngagementOutbox(store: KeyValueStore, accountId: string): Promise<void> {
+  tombstonesFor(store).add(accountId);
+  await exclusiveForStore(store, async () => {
+    try {
+      await store.removeItem(engagementOutboxStorageKey(accountId));
+    } finally {
+      const statuses = storeStatuses.get(store);
+      if (statuses) {
+        for (const key of statuses.keys()) {
+          if (key.startsWith(`${accountId}\u0000`)) statuses.delete(key);
+        }
+      }
+    }
+  });
+}
 
 export class EngagementOutboxCorruptError extends Error {
   constructor() {
@@ -151,6 +205,13 @@ export class EngagementOutboxStorageError extends Error {
   constructor() {
     super("Engagement outbox storage is unavailable");
     this.name = "EngagementOutboxStorageError";
+  }
+}
+
+class EngagementAccountInactiveError extends Error {
+  constructor() {
+    super("Engagement outbox account is no longer active");
+    this.name = "EngagementAccountInactiveError";
   }
 }
 
@@ -209,30 +270,53 @@ function transitionKey(type: LifecycleEventType, reason?: EngagementReason): key
 }
 
 export class EngagementLifecycleOutbox {
-  private readonly statusByScope = new Map<string, LifecycleStatusSnapshot>();
+  private readonly statusByScope: Map<string, LifecycleStatusSnapshot>;
   private readonly inFlight = new Set<string>();
 
   constructor(
     private readonly store: KeyValueStore,
-    private readonly options: { now?: () => number; uuid?: () => string; maxEvents?: number } = {},
-  ) {}
+    private readonly options: {
+      now?: () => number;
+      uuid?: () => string;
+      maxEvents?: number;
+      isAccountActive?: (accountId: string) => boolean;
+    } = {},
+  ) {
+    this.statusByScope = statusesFor(store);
+  }
 
   private now(): number {
     return (this.options.now ?? Date.now)();
   }
 
   private async exclusive<T>(fn: () => Promise<T>): Promise<T> {
-    const previous = storeLocks.get(this.store) ?? Promise.resolve();
-    let release!: () => void;
-    const lock = new Promise<void>((resolve) => { release = resolve; });
-    storeLocks.set(this.store, lock);
-    await previous;
+    return exclusiveForStore(this.store, fn);
+  }
+
+  private accountIsActive(accountId: string): boolean {
+    if (!this.options.isAccountActive) return !tombstonesFor(this.store).has(accountId);
     try {
-      return await fn();
-    } finally {
-      release();
-      if (storeLocks.get(this.store) === lock) storeLocks.delete(this.store);
+      const active = this.options.isAccountActive(accountId);
+      if (active) markEngagementAccountActive(this.store, accountId);
+      return active;
+    } catch {
+      return false;
     }
+  }
+
+  private ensureAccountActive(accountId: string): void {
+    if (!this.accountIsActive(accountId)) throw new EngagementAccountInactiveError();
+  }
+
+  private accountFailure(scope: EngagementScope): LifecycleStatusSnapshot {
+    const snapshot: LifecycleStatusSnapshot = {
+      status: "failed",
+      pendingCount: 0,
+      droppedCount: 0,
+      error: "account",
+    };
+    this.statusByScope.set(scopeKey(scope), snapshot);
+    return snapshot;
   }
 
   private async read(accountId: string): Promise<StoredOutbox> {
@@ -246,6 +330,7 @@ export class EngagementLifecycleOutbox {
   }
 
   private async write(accountId: string, value: StoredOutbox): Promise<void> {
+    this.ensureAccountActive(accountId);
     await this.store.setItem(engagementOutboxStorageKey(accountId), JSON.stringify(value));
   }
 
@@ -260,6 +345,9 @@ export class EngagementLifecycleOutbox {
     clientEventId?: string;
   }): Promise<{ clientEventId: string | null; snapshot: LifecycleStatusSnapshot } | null> {
     if (!scope.accountId || !scope.learnerId || !scope.sessionId) return null;
+    if (!this.accountIsActive(scope.accountId)) {
+      return { clientEventId: null, snapshot: this.accountFailure(scope) };
+    }
     const normalized = eventSchema.safeParse({
       clientEventId: input.clientEventId ?? "pending",
       seq: 1,
@@ -275,6 +363,7 @@ export class EngagementLifecycleOutbox {
 
     try {
       return await this.exclusive(async () => {
+      this.ensureAccountActive(scope.accountId);
       const outbox = await this.read(scope.accountId);
       outbox.runs = outbox.runs.filter((candidate) =>
         candidate.events.length > 0 || candidate.batch !== undefined || sameScope(candidate.scope, scope));
@@ -348,7 +437,10 @@ export class EngagementLifecycleOutbox {
       this.statusByScope.set(scopeKey(scope), snapshot);
       return { clientEventId: event.clientEventId, snapshot };
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof EngagementAccountInactiveError) {
+        return { clientEventId: null, snapshot: this.accountFailure(scope) };
+      }
       const snapshot: LifecycleStatusSnapshot = { status: "failed", pendingCount: 0, droppedCount: 0, error: "storage" };
       this.statusByScope.set(scopeKey(scope), snapshot);
       return { clientEventId: null, snapshot };
@@ -391,6 +483,7 @@ export class EngagementLifecycleOutbox {
 
   async flush(scope: EngagementScope, send: EngagementBatchSender): Promise<LifecycleStatusSnapshot> {
     if (!scope.accountId || !scope.learnerId || !scope.sessionId) return { status: "idle", pendingCount: 0, droppedCount: 0 };
+    if (!this.accountIsActive(scope.accountId)) return this.accountFailure(scope);
     const key = scopeKey(scope);
     const flightKey = ownerScopeKey(scope);
     try {
@@ -401,6 +494,7 @@ export class EngagementLifecycleOutbox {
       let sentAny = false;
       while (true) {
         const pending = await this.exclusive(async () => {
+          this.ensureAccountActive(scope.accountId);
           const outbox = await this.read(scope.accountId);
           const run = outbox.runs.find((candidate) =>
             scopedTo(candidate, scope) && (candidate.batch !== undefined || candidate.events.length > 0));
@@ -419,6 +513,7 @@ export class EngagementLifecycleOutbox {
           return { scope: run.scope, batch: run.batch };
         });
         if (!pending) break;
+        if (!this.accountIsActive(scope.accountId)) return this.accountFailure(scope);
         let response: EngagementBatchResponse;
         try {
           response = await send(pending.scope, pending.batch.id, pending.batch.body);
@@ -446,6 +541,7 @@ export class EngagementLifecycleOutbox {
         }
         if (parsed.data.results.some((result) => result.status === "rejected")) outcome = "failed";
         await this.exclusive(async () => {
+          this.ensureAccountActive(scope.accountId);
           const outbox = await this.read(scope.accountId);
           const run = outbox.runs.find((candidate) =>
             sameScope(candidate.scope, pending.scope) && candidate.batch?.id === pending.batch.id);
@@ -459,7 +555,10 @@ export class EngagementLifecycleOutbox {
           await this.write(scope.accountId, outbox);
         });
       }
-      const outbox = await this.exclusive(async () => this.read(scope.accountId));
+      const outbox = await this.exclusive(async () => {
+        this.ensureAccountActive(scope.accountId);
+        return this.read(scope.accountId);
+      });
       const pendingCount = this.snapshotFrom(outbox, scope).pendingCount;
       const snapshot: LifecycleStatusSnapshot = {
         status: !sentAny && outcome === "confirmed"
@@ -471,7 +570,8 @@ export class EngagementLifecycleOutbox {
       };
       this.statusByScope.set(key, snapshot);
       return snapshot;
-    } catch {
+    } catch (error) {
+      if (error instanceof EngagementAccountInactiveError) return this.accountFailure(scope);
       const snapshot = { status: "failed" as const, pendingCount: 0, droppedCount: 0, error: "storage" as const };
       this.statusByScope.set(key, snapshot);
       return snapshot;
@@ -481,9 +581,6 @@ export class EngagementLifecycleOutbox {
   }
 
   async purge(accountId: string): Promise<void> {
-    await this.exclusive(async () => {
-      await this.store.removeItem(engagementOutboxStorageKey(accountId));
-      for (const key of this.statusByScope.keys()) if (key.startsWith(`${accountId}\u0000`)) this.statusByScope.delete(key);
-    });
+    await purgeEngagementOutbox(this.store, accountId);
   }
 }

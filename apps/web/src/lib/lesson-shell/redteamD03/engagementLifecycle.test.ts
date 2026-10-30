@@ -3,6 +3,7 @@ import { createMemoryStore, type KeyValueStore } from "@/lib/offline/storage";
 import {
   EngagementLifecycleOutbox,
   engagementOutboxStorageKey,
+  purgeEngagementOutbox,
   type EngagementScope,
 } from "./engagementLifecycle";
 
@@ -13,12 +14,28 @@ const scope: EngagementScope = {
   sessionId: "session-a",
 };
 
-function makeOutbox(store: ReturnType<typeof createMemoryStore>, prefix = "test") {
+function makeOutbox(
+  store: KeyValueStore,
+  prefix = "test",
+  options: { isAccountActive?: (accountId: string) => boolean } = {},
+) {
   let id = 0;
   return new EngagementLifecycleOutbox(store, {
     uuid: () => `${prefix}-${++id}`,
     now: () => Date.parse("2026-10-29T12:00:00.000Z"),
+    ...options,
   });
+}
+
+function inspectableStore() {
+  const values = new Map<string, string>();
+  let writes = 0;
+  const store: KeyValueStore = {
+    async getItem(key) { return values.get(key) ?? null; },
+    async setItem(key, value) { writes += 1; values.set(key, value); },
+    async removeItem(key) { values.delete(key); },
+  };
+  return { store, values, writes: () => writes };
 }
 
 function trackedStore(seed: Record<string, string> = {}) {
@@ -379,5 +396,102 @@ describe("engagement lifecycle outbox", () => {
     const serialized = JSON.stringify(sentBody);
     expect(serialized).not.toMatch(/duration|activeTime|minutes|answer|emotion/i);
     expect(JSON.parse(serialized).events[0]).toHaveProperty("interaction", "stage_input");
+  });
+
+  it("serializes a pending enqueue before purge and leaves no account key", async () => {
+    const { store, values } = inspectableStore();
+    let releaseSet!: () => void;
+    let startedSet!: () => void;
+    const started = new Promise<void>((resolve) => { startedSet = resolve; });
+    const gate = new Promise<void>((resolve) => { releaseSet = resolve; });
+    let gateSet = true;
+    const gatedStore: KeyValueStore = {
+      getItem: (key) => store.getItem(key),
+      async setItem(key, value) {
+        if (gateSet) {
+          gateSet = false;
+          startedSet();
+          await gate;
+        }
+        await store.setItem(key, value);
+      },
+      removeItem: (key) => store.removeItem(key),
+    };
+    const enqueue = makeOutbox(gatedStore).enqueue(scope, { type: "meaningful_interaction", interaction: "navigation" });
+    await started;
+    const purge = purgeEngagementOutbox(gatedStore, scope.accountId);
+    releaseSet();
+    await Promise.all([enqueue, purge]);
+    expect(values.has(engagementOutboxStorageKey(scope.accountId))).toBe(false);
+  });
+
+  it("blocks late enqueue and flush after predicate and tombstone sign-out", async () => {
+    const inactive = inspectableStore();
+    const guarded = makeOutbox(inactive.store, "inactive", { isAccountActive: () => false });
+    const inactiveEnqueue = await guarded.enqueue(scope, { type: "meaningful_interaction", interaction: "navigation" });
+    let inactiveSends = 0;
+    const inactiveFlush = await guarded.flush(scope, async () => {
+      inactiveSends += 1;
+      return { status: 200, body: null };
+    });
+    expect(inactiveEnqueue?.snapshot).toMatchObject({ status: "failed", error: "account" });
+    expect(inactiveFlush).toMatchObject({ status: "failed", error: "account" });
+    expect(inactive.writes()).toBe(0);
+    expect(inactiveSends).toBe(0);
+
+    const tombstoned = inspectableStore();
+    await purgeEngagementOutbox(tombstoned.store, scope.accountId);
+    const lateOutbox = makeOutbox(tombstoned.store, "late");
+    const lateEnqueue = await lateOutbox.enqueue(scope, { type: "meaningful_interaction", interaction: "navigation" });
+    let tombstoneSends = 0;
+    const lateFlush = await lateOutbox.flush(scope, async () => {
+      tombstoneSends += 1;
+      return { status: 200, body: null };
+    });
+    expect(lateEnqueue?.snapshot).toMatchObject({ status: "failed", error: "account" });
+    expect(lateFlush).toMatchObject({ status: "failed", error: "account" });
+    expect(tombstoned.values.size).toBe(0);
+    expect(tombstoneSends).toBe(0);
+  });
+
+  it("does not resurrect a purged record when an in-flight flush response arrives", async () => {
+    const { store, values } = inspectableStore();
+    const outbox = makeOutbox(store);
+    await outbox.enqueue(scope, { type: "meaningful_interaction", interaction: "navigation" });
+    let releaseSend!: () => void;
+    let startedSend!: () => void;
+    const started = new Promise<void>((resolve) => { startedSend = resolve; });
+    const gate = new Promise<void>((resolve) => { releaseSend = resolve; });
+    const flushing = outbox.flush(scope, async (_sentScope, _batchId, body) => {
+      startedSend();
+      await gate;
+      return {
+        status: 200,
+        body: {
+          contractVersion: "lesson-engagement-events.v1",
+          results: body.events.map((event) => ({ clientEventId: event.clientEventId, status: "recorded" })),
+        },
+      };
+    });
+    await started;
+    await purgeEngagementOutbox(store, scope.accountId);
+    releaseSend();
+    await expect(flushing).resolves.toMatchObject({ status: "failed", error: "account" });
+    expect(values.has(engagementOutboxStorageKey(scope.accountId))).toBe(false);
+  });
+
+  it("allows writes when the same account becomes active again", async () => {
+    const { store, values } = inspectableStore();
+    let active = false;
+    const outbox = makeOutbox(store, "reactivated", { isAccountActive: () => active });
+    expect((await outbox.enqueue(scope, { type: "app_backgrounded" }))?.snapshot.error).toBe("account");
+    await purgeEngagementOutbox(store, scope.accountId);
+    expect(await outbox.snapshot(scope)).toMatchObject({ status: "idle", pendingCount: 0 });
+    expect((await outbox.enqueue(scope, { type: "app_backgrounded" }))?.snapshot.error).toBe("account");
+
+    active = true;
+    const result = await outbox.enqueue(scope, { type: "app_foregrounded" });
+    expect(result?.clientEventId).toBe("reactivated-1:0");
+    expect(values.has(engagementOutboxStorageKey(scope.accountId))).toBe(true);
   });
 });

@@ -11,7 +11,7 @@ import {
 export const IDLE_MS = 90_000;
 export const FLUSH_DEBOUNCE_MS = 3_000;
 
-const browserStore: KeyValueStore = {
+export const browserStore: KeyValueStore = {
   async getItem(key) {
     return typeof window === "undefined" ? null : window.localStorage.getItem(key);
   },
@@ -52,6 +52,7 @@ export interface UseLessonEngagementLifecycleOptions {
   online: boolean;
   store?: KeyValueStore;
   maxEvents?: number;
+  isAccountActive?: (accountId: string) => boolean;
 }
 
 export interface LessonEngagementLifecycle {
@@ -76,10 +77,11 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
     online,
     store,
     maxEvents,
+    isAccountActive,
   } = options;
-  const outbox = React.useMemo(() => store || maxEvents !== undefined
-    ? new EngagementLifecycleOutbox(store ?? browserStore, { maxEvents })
-    : defaultOutbox, [maxEvents, store]);
+  const outbox = React.useMemo(() => store || maxEvents !== undefined || isAccountActive
+    ? new EngagementLifecycleOutbox(store ?? browserStore, { maxEvents, isAccountActive })
+    : defaultOutbox, [isAccountActive, maxEvents, store]);
   const scope = React.useMemo<EngagementScope | null>(() => sessionId && accountId && learnerId
     ? {
         accountId,

@@ -23,7 +23,7 @@ export function SignOutScreen() {
     if (startedRef.current) return;
     startedRef.current = true;
     clearAvailabilityCache();
-    purgeLessonShellClientStores();
+    void purgeLessonShellClientStores();
     void clerk
       .signOut()
       .catch(() => {
