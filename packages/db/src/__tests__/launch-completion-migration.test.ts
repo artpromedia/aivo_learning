@@ -10,6 +10,43 @@ afterAll(async () => {
   await (db as any)?.$client?.end?.();
 });
 test.skipIf(!db)(
+  "0366 down/up restores erasure fences on the integrated subject tables",
+  async () => {
+    const tables = [
+      "homework_artifacts",
+      "learner_theme_uses",
+      "lesson_preparation_requests",
+      "lesson_readiness_subscriptions",
+      "lesson_representation_requests",
+      "speech_eval_attempts",
+      "tutor_surface_operations",
+    ];
+    const up = await readFile(new URL("../../drizzle/0366_integrated_subject_erasure_fences.sql", import.meta.url), "utf8");
+    const down = await readFile(new URL("../../drizzle/down/0366_integrated_subject_erasure_fences.down.sql", import.meta.url), "utf8");
+    await db!.transaction(async (tx) => {
+      const fenced = async () => {
+        const rows = await tx.execute(sql`
+          SELECT c.relname FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid
+          JOIN pg_namespace n ON n.oid=c.relnamespace
+          WHERE n.nspname='public' AND t.tgname='aivo_privacy_erasure_fence'
+            AND t.tgenabled='O' AND NOT t.tgisinternal
+            AND t.tgfoid='public.aivo_check_privacy_fence()'::regprocedure
+            AND c.relname IN (${sql.join(tables.map((name) => sql`${name}`), sql`, `)})
+          ORDER BY c.relname
+        `);
+        return rows.map((row) => row.relname);
+      };
+      assert.deepEqual(await fenced(), tables);
+      await tx.execute(sql.raw(down));
+      assert.deepEqual(await fenced(), []);
+      await tx.execute(sql.raw(up));
+      assert.deepEqual(await fenced(), tables);
+      await tx.execute(sql.raw(up));
+      assert.deepEqual(await fenced(), tables);
+    });
+  },
+);
+test.skipIf(!db)(
   "0353 down/up restores durable operations and erasure fences",
   async () => {
     const up = await readFile(

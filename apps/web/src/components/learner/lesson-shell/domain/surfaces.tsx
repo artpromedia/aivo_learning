@@ -286,7 +286,6 @@ export function ChronoSourceSurface({ step, onRespond }: DomainTaskCtx) {
         <p role="status" data-testid="chrono-src-unavailable" className="text-[13px] font-semibold text-slate-700">
           {td02("chrono.unavailable")}
         </p>
-        <button type="button" className={btn} disabled>{t("check")}</button>
       </div>
     );
   }

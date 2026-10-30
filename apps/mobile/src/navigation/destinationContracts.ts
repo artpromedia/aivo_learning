@@ -262,7 +262,7 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     // the ask-my-grown-up flow when the entitlement read says locked).
     component: "TutorPreview",
     consumes: ["tutorId"],
-    optionalQuery: [],
+    optionalQuery: ["objectiveId", "objectiveVersion", "assignmentId"],
     fragments: [],
     subviews: [],
     evidence: ["useRouteIntent(", "params.tutorId"],

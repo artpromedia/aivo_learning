@@ -35,7 +35,7 @@
     ]
   },
   "surfaceScoring": {
-    "lessonApplyUnavailable": "Ce reçu n’a pas mis à jour ton étape de leçon. La synchronisation de la progression n’est pas encore disponible ; ton travail reste ici. Tu peux partir sans déclarer la leçon terminée.",
+    "lessonApplyUnavailable": "Ce reçu n’a pas mis à jour ton étape de leçon. La synchronisation de la progression n’est pas disponible ; ton travail reste ici. Tu peux partir sans déclarer la leçon terminée.",
     "title": "Revoir le travail capturé",
     "idle": "Ta réponse sera vérifiée par le service de notation, pas sur cet appareil.",
     "pending": "Vérification de ta réponse. Tu peux encore modifier ton travail ici.",

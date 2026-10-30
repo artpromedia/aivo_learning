@@ -2563,6 +2563,13 @@
       "when": 1792526402462,
       "tag": "0365_lesson_representations",
       "breakpoints": true
+    },
+    {
+      "idx": 366,
+      "version": "7",
+      "when": 1792526402463,
+      "tag": "0366_integrated_subject_erasure_fences",
+      "breakpoints": true
     }
   ]
 }

@@ -1134,13 +1134,13 @@ export function AccessClient({
 
       {!v1 ? (
         <Card>
-          <h2 className="font-heading text-[15.5px] font-semibold text-ink">Not available yet</h2>
+          <h2 className="font-heading text-[15.5px] font-semibold text-ink">Actions unavailable</h2>
           <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-slate-600">
             <li>Change role</li>
             <li>Revoke operator sessions</li>
             <li>Invitation revoke/expiry (platform staff still use emailed temporary credentials)</li>
           </ul>
-          <p className="mt-2 text-[12px] text-slate-500">The identity service has no endpoint for these yet.</p>
+          <p className="mt-2 text-[12px] text-slate-500">These actions require the versioned identity API, which this service does not provide.</p>
         </Card>
       ) : null}
 

@@ -35,7 +35,7 @@
     ]
   },
   "surfaceScoring": {
-    "lessonApplyUnavailable": "Este comprovante não atualizou a etapa da sua lição. A sincronização do progresso da lição ainda não está disponível; seu trabalho continua aqui. Você pode sair sem declarar a lição concluída.",
+    "lessonApplyUnavailable": "Este comprovante não atualizou a etapa da sua lição. A sincronização do progresso da lição não está disponível; seu trabalho continua aqui. Você pode sair sem declarar a lição concluída.",
     "title": "Revisar o trabalho capturado",
     "idle": "Sua resposta será verificada pelo serviço de pontuação, não neste dispositivo.",
     "pending": "Verificando sua resposta. Você ainda pode editar seu trabalho aqui.",

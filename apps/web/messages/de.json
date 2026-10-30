@@ -35,7 +35,7 @@
     ]
   },
   "surfaceScoring": {
-    "lessonApplyUnavailable": "Dieser Beleg hat deinen Lektionsschritt nicht aktualisiert. Die Synchronisierung des Lektionsfortschritts ist noch nicht verfügbar; deine Arbeit bleibt hier. Du kannst gehen, ohne die Lektion als abgeschlossen zu melden.",
+    "lessonApplyUnavailable": "Dieser Beleg hat deinen Lektionsschritt nicht aktualisiert. Die Synchronisierung des Lektionsfortschritts ist nicht verfügbar; deine Arbeit bleibt hier. Du kannst gehen, ohne die Lektion als abgeschlossen zu melden.",
     "title": "Erfasste Arbeit prüfen",
     "idle": "Deine Antwort wird vom Bewertungsdienst geprüft, nicht auf diesem Gerät.",
     "pending": "Deine Antwort wird geprüft. Du kannst deine Arbeit hier noch bearbeiten.",

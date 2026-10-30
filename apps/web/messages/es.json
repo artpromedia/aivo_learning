@@ -35,7 +35,7 @@
     ]
   },
   "surfaceScoring": {
-    "lessonApplyUnavailable": "Este comprobante no ha actualizado tu paso de la lección. La sincronización del progreso de la lección aún no está disponible; tu trabajo sigue aquí. Puedes salir sin marcarla como completada.",
+    "lessonApplyUnavailable": "Este comprobante no ha actualizado tu paso de la lección. La sincronización del progreso de la lección no está disponible; tu trabajo sigue aquí. Puedes salir sin marcarla como completada.",
     "title": "Revisar el trabajo capturado",
     "idle": "El servicio de puntuación revisará tu respuesta, no este dispositivo.",
     "pending": "Revisando tu respuesta. Todavía puedes editar tu trabajo aquí.",

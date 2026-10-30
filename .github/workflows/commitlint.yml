@@ -94,6 +94,9 @@ jobs:
             # Git's default revert title ("Revert \"…\"") is not a conventional
             # subject; rewriting the pushed commit would require a force-push.
             "Revert \"fix(ci): converge the tutor-usage signal behind the subject selection\""
+            # Published on the backend-based frontend integration before this
+            # main-only gate could lint it; preserve the component histories.
+            "fix(web,mobile,platform-admin): reconcile frontend with backend 89f0e33a3 handoff"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0
