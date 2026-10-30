@@ -88,11 +88,12 @@ describe("TutorSurfaceRenderer fallback branch", () => {
   it("announces once politely and does not re-announce on re-render", async () => {
     const beat = fallbackBeat();
     await render(beat);
-    const region = container.querySelector('[aria-live="polite"]');
+    // The scoring receipt review owns its own status region (covered by its suites).
+    const region = container.querySelector('[aria-live="polite"]:not([data-testid="surface-receipt-review"] *)');
     expect(region?.textContent).toBe("learner.lesson.unavailable.typedFallbackLine");
     await render(beat); // re-render, same beat
-    expect(container.querySelectorAll('[aria-live="polite"]')).toHaveLength(1);
-    expect(container.querySelector('[aria-live="polite"]')?.textContent).toBe(
+    expect(container.querySelectorAll('[aria-live="polite"]:not([data-testid="surface-receipt-review"] *)')).toHaveLength(1);
+    expect(container.querySelector('[aria-live="polite"]:not([data-testid="surface-receipt-review"] *)')?.textContent).toBe(
       "learner.lesson.unavailable.typedFallbackLine",
     );
     expect(container.querySelector('[aria-live="assertive"]')).toBeNull();
@@ -119,7 +120,7 @@ describe("TutorSurfaceRenderer fallback branch", () => {
     const direct = { ...beat, isFallback: false };
     await render(direct);
     expect(container.textContent).not.toContain("typedFallbackLine");
-    expect(container.querySelector('[aria-live="polite"]')).toBeNull();
+    expect(container.querySelector('[aria-live="polite"]:not([data-testid="surface-receipt-review"] *)')).toBeNull();
     expect(container.querySelector("textarea")).toBeTruthy();
   });
 });

@@ -95,6 +95,7 @@ jest.mock("@mobile/lib/offline", () => ({
   flushOutbox: jest.fn(async () => {}),
   lessonCache: { put: jest.fn(async () => {}) },
   startOutboxAutoFlush: jest.fn(),
+  currentDurableAccount: jest.fn(() => "acct-test"),
 }));
 jest.mock("@/lib/offline/offlineOutbox", () => ({
   queueExplainerEvent: jest.fn(async () => {}),
@@ -134,7 +135,7 @@ jest.mock("@/lib/lesson-shell/useLessonSession", () => ({
   },
   useLessonSession: (options: Record<string, any>) => {
     mockSessionOptions = options;
-    return mockView;
+    return { engagement: { snapshot: { status: "idle", pendingCount: 0, droppedCount: 0 }, appState: jest.fn() }, ...mockView };
   },
 }));
 

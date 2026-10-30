@@ -76,7 +76,9 @@ jest.mock("@mobile/lib/offline", () => ({
   flushOutbox: jest.fn(async () => {}),
   lessonCache: { put: jest.fn(async () => {}) },
   startOutboxAutoFlush: jest.fn(),
+  currentDurableAccount: jest.fn(() => "acct-test"),
 }));
+jest.mock("@mobile/components/RepresentationControls", () => ({ RepresentationControls: () => null }));
 jest.mock("@/lib/offline/offlineOutbox", () => ({
   queueExplainerEvent: jest.fn(async () => {}),
   queueLessonShellCompletion: jest.fn(async () => {}),
@@ -268,6 +270,7 @@ jest.mock("@/lib/lesson-shell/useLessonSession", () => {
     declineAgentBreak: jest.fn(),
     confirmAgentEndEarly: jest.fn(),
     declineAgentEndEarly: jest.fn(),
+    engagement: { snapshot: { status: "idle", pendingCount: 0, droppedCount: 0 }, appState: jest.fn() },
   };
   return {
     prepareResolverErrorAction: () => null,

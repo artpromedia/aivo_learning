@@ -71,7 +71,8 @@ vi.mock("@/lib/lesson-shell/useStageSound", () => ({
 // RENDERER honoring step.presentation, not the hook (covered elsewhere).
 let currentView: Record<string, unknown>;
 vi.mock("@/lib/lesson-shell/useLessonSession", () => ({
-  useLessonSession: () => currentView,
+  // Engagement lifecycle (D03) is covered by its own suites; idle here.
+  useLessonSession: () => ({ engagement: { snapshot: { status: "idle", pendingCount: 0, droppedCount: 0 }, appState: () => {} }, ...currentView }),
 }));
 
 import { LessonShellClient } from "./LessonShellClient";

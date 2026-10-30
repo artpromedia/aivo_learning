@@ -1,10 +1,24 @@
 # AIVO backend red-team package (29 Oct 2026) — frontend D01–D06
 
-Base: `main` @ `aae80ede113e3b68f5d6745e60b23bdcbab154b9`. Integrated branch: `devin/1793337062-backend-redteam-integrated`.
+Base: `main` @ `aae80ede113e3b68f5d6745e60b23bdcbab154b9`. Earlier integrated branch: `devin/1793337062-backend-redteam-integrated`. **Current integration branch: `devin/1793364438-redteam-frontend-integration`** — all six frontend streams (D01 `9406d7870`, D02 scoring `3502d6446`, D02 availability `0ab2e4388`, D03 `0fb820354`, D04 `24bc4b272`, D05 `773640ed4`) plus backend source `claude/fervent-thompson-90mq4f` @ `216a0fd08`.
 
-Frontend-only implementation, stacked on Claude's backend handoff `claude/fervent-thompson-90mq4f` @ `b407dc0c5`. The frontend diff against that branch makes no `services/**`, `packages/db/**`, `infra/**`, workflow or backend-contract changes. See the backend owner's [B00 integration handoff](../release/2026-10-30-b00-integration-base.md). Remaining companion contract names (B00–B10) are requirements, not invented APIs; where one is missing the UI shows an honest unavailable state.
+Frontend-only implementation. The frontend diff makes no `services/**`, `packages/db/**`, `infra/**`, workflow, lockfile or backend-contract changes. **Backend implementation prompt: [CLAUDE-CODE-HANDOFF.md](CLAUDE-CODE-HANDOFF.md)** (exact REAL vs PROPOSED vs OPEN contracts, priority order, acceptance tests). Per-stream wire contracts: [contracts/](contracts/).
 
-**Full D06 staging/native qualification remains blocked/not-run.** A bounded local admin browser smoke against real identity-svc/PostgreSQL passed on `fd147e31c`; it is not release evidence. See [D06](D06.md).
+**Full D06 staging/native qualification remains blocked/not-run.** A runnable real-service probe suite now exists (`e2e/tests/redteam/`), but it has not been run against any candidate (11/11 skipped as blocked on this branch). The older bounded local admin browser smoke applies only to frontend `fd147e31c`; the flows integrated here were not browser-tested. See [D06](D06.md).
+
+## Status on the integration branch (honest three-way split)
+
+"Frontend implemented" = live-wired into the existing app routes/engine with strict runtime validation and focused component/unit tests (stubbed transport). "Backend" = state in backend **source** on `216a0fd08`. "Real-service" = verified against a running candidate through the UI.
+
+| Flow | Frontend implemented | Backend | Real-service |
+| --- | --- | --- | --- |
+| D01 representation requests/apply + adult explanation (web + native) | yes, fail-closed unavailable | **absent** (PROPOSED `representation.v1`, handoff P4) | unverified |
+| D02 tutor availability on hub/entry/Start (web + native) | yes | **real** `GET /api/tutors/:tutorKey/availability`; fail-open bugs reported (handoff R1/P1) | unverified |
+| D02 pinned surface scoring receipts, recovery, adult confirmation (web + native) | yes | **real** submit/recovery/confirmation (0361/0362); **pins not projected into lesson steps** (handoff R3/P2), so the lesson path is unreachable live | unverified (parent ran local SQL-backed backend tests only) |
+| D03 lifecycle outbox, district engagement report, summaries | yes | engagement report **real**; lifecycle events + cohort outcomes **absent** (PROPOSED, handoff P3/P7) | unverified |
+| D04 operator lifecycle v1 (platform-admin) | yes; legacy B07 mode works | v1 **absent** (PROPOSED, handoff P5); B07 basic routes real | unverified (older `fd147e31c` smoke covered B07 only) |
+| D05 privacy/consent/content workflow/release evidence | yes | compliance `evidenceState` + tutor certification/coverage **real**; privacy lists, consent state, content workflow/writes **absent** (handoff P6) | unverified |
+| D06 end-to-end | probe suite + pending matrix | — | **not run** |
 
 ## Coverage summary
 
@@ -19,16 +33,7 @@ Frontend-only implementation, stacked on Claude's backend handoff `claude/ferven
 
 ## Exact backend requests (for the backend owner)
 
-- **B01**: the backend now re-reads stored stop/pause/sensory constraints across legacy planning paths. Still needed: canonical interest inputs into the objective-plan caller, per-field source/version/staleness, theme-delivery/age-band/fatigue inputs and mid-session refresh semantics; typed refusals on the learner plan read (`profile_withdrawn`, `content_unavailable`, `generation_timeout`, `quota`).
-- **B02**: reviewed objective-coverage read (tutor × grade × objective) for the learner hub and content console; CMS author/review task contract; publish proxied through admin with reviewer ≠ publisher; CMS publish → runtime serving version → withdrawal/quarantine linkage.
-- **B03**: learner plan view fields `plannedAdaptations[].{kind,reason}` and interest delivery status (`requested|selected|delivered|rejected|unavailable`); representation-request API (nature / plain / another example) with per-step availability; representation payload (visual, narration, alt description, response activity, revision id) with delivered/failed receipt; engine-applied mid-session swap; adult plan read by lesson-run id with `adultExplanation`, adaptations and freshness.
-- **B04**: effective-availability contract distinguishing `unsupported_response_method`, `provider_unavailable`, `paused_by_operator`, with objective/grade scope; alternate-modality acknowledgement field.
-- **B05**: the backend now returns non-certifying, non-penalizing `verdict: needs_confirmation` with `correct: null` for uncertain ink and refuses that receipt as observation evidence. The served-surface scoring route is not currently called by either learner client; it must not be counted as end-to-end protection. Scratch-pad captures no longer invent correctness or help signals. Still needed: canonical surface/receipt integration, server-owned recognition/rubric authority, support-use ledger, confirmation artifact re-scoring and downstream reward/recommendation propagation.
-- **B06**: canonical support/compliance permission guards are implemented on the backend handoff, including CUSTOMER_CARE support and SECURITY/FINANCE compliance. Deployed positive/denial evidence remains not-run.
-- **B07**: the backend now exposes all nine role policies through `GET /api/admin/staff/assignable-roles`, the full directory, `email_queued` / `email_failed` dispatch states, atomic account/audit and a self-deactivation guard. Still needed: pagination/search/filter; token invitation state/lifecycle; `Idempotency-Key` + receipt for staff create; expected-version on lifecycle routes; role-change endpoint; suspension/session revocation; invitation resend/revoke/expiry; privileged-seat/last-admin lifecycle.
-- **B08**: candidate-bound compliance verification receipts; privacy job list, creation, approved-policy lifecycle and block reason on job GET; full-DSAR ownership/dispositions; correction/decision evidence.
-- **B09 / B00**: stage/candidate evidence read contract (certification, reviewed coverage, device/browser evidence, external decisions) and the agreed staging candidate needed for D06.
-- **B10**: client event types for app background/foreground/visibility; cohort return/abandonment/intervention-outcome metrics API; theme-fatigue / stop-pause signal in the session wire; `SessionSummary` next-review date and attempted-step count; return step in the `break_started` acknowledgement.
+Superseded by [CLAUDE-CODE-HANDOFF.md](CLAUDE-CODE-HANDOFF.md), which reconciles every earlier B01–B10 request with the latest backend source (certification/coverage reads, idempotent surface submit/recovery and adult confirmation are now real) and lists only what remains, in priority order.
 
 ## Automated checks on the integrated branch (not journey evidence)
 

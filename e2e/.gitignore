@@ -31,3 +31,6 @@ learning-loop/output/
 # IX03 journeys lane: stack.json (the running stack's URLs) + stack.log —
 # per-run evidence, uploaded as a CI artifact (e2e.yml ix03-journeys job).
 ix03/output/
+# D06 red-team probe output (playwright.redteam.config.ts) — per-run evidence, never committed.
+redteam-d06-results.json
+test-results-redteam/

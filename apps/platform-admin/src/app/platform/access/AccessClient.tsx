@@ -481,6 +481,7 @@ export function AccessClient({
   roleCols: { key: string; label: string; color: string }[];
 }) {
   const t = useTranslations("operatorLifecycle");
+  const lifecycleActionLabel = (lifecycleAction: LifecycleAction) => t(`actions.${lifecycleAction}`);
   const scope = actorScope ?? selfId;
   const [inviting, setInviting] = useState(false);
   const [restoreInvite, setRestoreInvite] = useState<InviteRecord | null>(null);
@@ -738,7 +739,7 @@ export function AccessClient({
       actorId: selfId,
       idempotencyKey: newIdempotencyKey(),
       createdAt: new Date().toISOString(),
-      label: t("label.lifecycle", { action: t(`actions.${action}`), email: row.email }),
+      label: t("label.lifecycle", { action: lifecycleActionLabel(action), email: row.email }),
       request: {
         kind: "lifecycle",
         targetId: row.id,
@@ -945,7 +946,7 @@ export function AccessClient({
         if (!grantUsable(grant)) return [];
         if (action === "role_change" && (lifecycle.privilegedSeat || roleChangeOptions(row, grant).length === 0)) return [];
         return [{
-          label: t(`actions.${action}`),
+          label: lifecycleActionLabel(action),
           danger: DANGER_ACTIONS.has(action),
           onSelect: () => {
             setReceipt(null);

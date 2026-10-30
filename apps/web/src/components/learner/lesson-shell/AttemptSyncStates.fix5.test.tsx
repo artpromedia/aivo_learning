@@ -503,7 +503,7 @@ describe("fix 5 / F2 — 'change my answer' inside the pre-`pending` window of t
     expect(alerts()).toHaveLength(0);
     expect(text()).not.toContain(LEGACY_ANSWER_LINE);
     // The grid held nothing unverified any more: its coach line is the prompt, not the verdict.
-    const coach = host.querySelector<HTMLElement>('p[role="status"]')!;
+    const coach = host.querySelector<HTMLElement>('p[role="status"]:not([data-testid="lesson-engagement-status"])')!;
     expect(coach.textContent).toBe(codeStep.scene!.prompt);
     expect(coach.textContent).not.toContain(CODE_HINT);
 
