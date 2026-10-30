@@ -2587,10 +2587,9 @@
         "noLessonForGradeTitle": "{tutor} 还没有适合你年级的课程",
         "noLessonForGradeSub": "新课程正在路上。今天先试试别的辅导老师吧。",
         "noLessonForGradeCta": "回到我的辅导老师",
-        "preparingTitle": "{tutor}正在为你的水平准备课程",
-        "preparingSub": "很快就会准备好。我们可以通知你。",
-        "notifyToggle": "准备好时通知我",
-        "notifyOn": "准备好时我们会通知你",
+        "pickAnotherTutorCta": "选择另一位辅导老师",
+        "preparingTitle": "{tutor}目前还没有适合你水平的课程",
+        "preparingSub": "这位辅导老师目前没有适合你水平的课程。选择另一位辅导老师继续学习。",
         "serviceUnavailableTitle": "{tutor} 现在连不上你的课",
         "serviceUnavailableSub": "什么都没变，也什么都没丢——你的帮助和进度都保存着。过一会儿再试试。"
       },

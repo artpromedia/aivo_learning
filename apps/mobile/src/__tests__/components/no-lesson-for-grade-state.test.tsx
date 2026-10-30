@@ -12,7 +12,7 @@ import { LocaleProvider } from "@mobile/i18n";
 
 jest.mock("@mobile/speak", () => ({ speak: jest.fn(), stopSpeaking: jest.fn() }));
 
-function renderCard(reason: string | null, locale?: string) {
+function renderCard(reason: string | null, locale?: string, preparing = false) {
   const card = (
     <SystemStateCard
       state="empty_curriculum"
@@ -20,6 +20,7 @@ function renderCard(reason: string | null, locale?: string) {
       context={reason ? { reason } : null}
       onRetry={jest.fn()}
       onBack={jest.fn()}
+      preparing={preparing}
     />
   );
   return render(locale ? <LocaleProvider initialLocale={locale}>{card}</LocaleProvider> : card);
@@ -39,6 +40,16 @@ describe("mobile no_lesson_for_grade gate card (B23/C2)", () => {
     // generic inactiveCta key were still used.
     expect(screen.getByText("내 튜터 보러 가기")).toBeTruthy();
     expect(screen.queryByText("내 튜터에게 돌아가기")).toBeNull();
+  });
+
+  it("preparing marker shows no-lesson copy and both real tutor-selection paths", () => {
+    renderCard("no_lesson_for_grade", undefined, true);
+    expect(screen.getByText("Sage doesn't have a lesson for your level yet")).toBeTruthy();
+    expect(screen.getByText("This tutor doesn't have a lesson for your level. Pick another tutor to keep learning.")).toBeTruthy();
+    expect(screen.queryByText(/being prepared|ready soon|let you know|tell me when/i)).toBeNull();
+    expect(screen.queryByTestId("lesson-preparing-notify")).toBeNull();
+    expect(screen.getByTestId("lesson-gate-pick-another-tutor")).toBeTruthy();
+    expect(screen.getByText("Back to my tutors")).toBeTruthy();
   });
 
   it("other empty_curriculum reasons keep the generic back label", () => {
