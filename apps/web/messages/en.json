@@ -15,6 +15,33 @@
     ],
     "interpolation": "Use {name}, {count}, {date} ICU placeholders. Pluralize with ICU select/plural."
   },
+  "surfaceScoring": {
+    "lessonApplyUnavailable": "This receipt has not updated your lesson step. Lesson progress sync is not available yet; your work stays here. You can leave without claiming completion.",
+    "title": "Review captured work",
+    "idle": "Your response will be checked by the scoring service, not on this device.",
+    "pending": "Checking your response. You can still edit your work here.",
+    "queued": "Your scoring request is waiting. Check its status without sending it again.",
+    "unknown": "We could not confirm the result. Your captured response is kept here; check the same request, do not send a new one.",
+    "unavailable": "Checked scoring is not available for this activity yet. You can keep working; this is not marked wrong.",
+    "unauthorized": "You do not have access to this scoring action. Your work stays here.",
+    "stale": "This scoring request belongs to an earlier activity version. Your work stays here; ask your tutor to review it.",
+    "failed": "This scoring request could not be completed. Your work stays here.",
+    "profile_withdrawn": "Your learning profile permission was withdrawn. This action is stopped; your work is preserved.",
+    "profile_outage": "Your learning profile is temporarily unavailable. Your work is preserved. You can check this request again later.",
+    "receipt": "A response was received from the scoring service.",
+    "needs_confirmation": "Your work needs a tutor's confirmation. This counts as participation, not a right or wrong answer.",
+    "ux_only": "Feedback only: this response has no progress receipt and cannot count toward mastery.",
+    "participation": "Your response has a receipt. Support evidence is not recorded, so this shows participation only, not independent mastery.",
+    "independent": "The server recorded independent work. This does not by itself mean mastery.",
+    "supported": "The server recorded supported work. Support is part of learning, not a failure.",
+    "insufficient": "The server needs more evidence before judging this work. This is not marked wrong.",
+    "captured": "Original captured response",
+    "ink": "{count, plural, one {# captured ink stroke. Your original drawing stays in the work area.} other {# captured ink strokes. Your original drawing stays in the work area.}}",
+    "interpretation": "What should your captured work say?",
+    "confirmationNote": "Confirm or correct the reading of your original work. Only the server can rescore it; this does not confirm mastery.",
+    "confirm": "Request tutor rescore",
+    "recover": "Check this request"
+  },
   "redteamD03": {
     "break": {
       "noProgressLost": "Taking a break won't undo the work you've completed.",

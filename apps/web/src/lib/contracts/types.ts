@@ -660,6 +660,7 @@ export interface TutorStageChoice {
 }
 export interface TutorStageSurfaceSpec {
   id: string;
+  servedSurface?: import("@/lib/tutor-stage/surfaceScoring").ServedSurface;
   type: TutorStageSurfaceType | "free_text";
   prompt: string;
   instructions?: string;

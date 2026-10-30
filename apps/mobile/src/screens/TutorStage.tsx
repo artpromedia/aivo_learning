@@ -949,6 +949,7 @@ export function TutorStage() {
       <DomainTaskPanel
         key={`domain-${step.id}`}
         step={step}
+        surfaceScope={session.sessionId && learnerId ? { learnerId, actorId: currentUser?.userId, tenantId: currentUser?.tenantId, sessionId: session.sessionId, stepId: step.id, planVersion: session.planVersion ?? undefined, contentVersion: session.contentVersion ?? undefined } : undefined}
         t={tRoot}
         onRespond={(value, o) =>
           session.answer({}, "tap", {
@@ -969,7 +970,7 @@ export function TutorStage() {
       <>
       {domainPanel}
       {/* task-support@v1 §16: the surface IS the activity; "Got it" would record it as not attempted. */}
-      {isTaskSupportSchema(step.domainTask?.schema) ? null : (
+      {isTaskSupportSchema(step.domainTask?.schema) || step.servedSurface ? null : (
       <StepActivity
         key={step.id}
         step={step}

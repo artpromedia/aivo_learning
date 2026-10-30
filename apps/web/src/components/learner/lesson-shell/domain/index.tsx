@@ -18,6 +18,9 @@ import { TS_SCHEMAS } from "@/lib/comprehension-language/contract";
 import type { LessonSessionActions } from "@/lib/lesson-shell/useLessonSession";
 import { SentenceBuilderSurface, TenseTimeSurface, WordProblemSurface } from "./comprehension";
 import { DomainCapabilityNote, DomainEvidenceLine, useDomainSubmit } from "./honesty";
+import { useSurfaceSubmission } from "@/lib/tutor-stage/useSurfaceSubmission";
+import { domainResponseArtifact, type SurfaceScope } from "@/lib/tutor-stage/surfaceScoring";
+import { SurfaceReceiptReview } from "../../SurfaceReceiptReview";
 
 /** task-support@v1 wiring from the session (absent → supports/drafts not offered, answers unbound). */
 export interface TaskSupportCtx {
@@ -29,6 +32,7 @@ export interface TaskSupportCtx {
 
 export interface DomainTaskCtx {
   step: ClientStep;
+  surfaceScope?: SurfaceScope;
   /** Send {schema, value} back — travels as answer.domainResponse. Resolves
    *  with the shared hook's outcome (verdict · null offline · not-sent) for
    *  surfaces that render the server receipt. */
@@ -233,6 +237,7 @@ export function DomainTaskPanel(props: DomainTaskCtx) {
   if (!props.step.domainTask) return null;
   const Surface = DOMAIN_SURFACE_REGISTRY[props.step.domainTask.schema];
   const Renderer = Surface ?? GenericDomainTask;
+  if (props.step.servedSurface) return <ServedDomainTask key={JSON.stringify([props.surfaceScope, props.step.servedSurface])} {...props} Renderer={Renderer} />;
   const taskIdentity = JSON.stringify([
     props.step.id,
     props.step.domainTask.schema,
@@ -247,6 +252,14 @@ export function DomainTaskPanel(props: DomainTaskCtx) {
     return <Renderer {...props} />;
   }
   return <DomainSubmitPanel key={taskIdentity} {...props} Renderer={Renderer} />;
+}
+
+function ServedDomainTask({ Renderer, ...props }: DomainTaskCtx & { Renderer: React.ComponentType<DomainTaskCtx> }) {
+  const review = useSurfaceSubmission(props.step.servedSurface, props.surfaceScope);
+  return <>
+    <Renderer {...props} onRespond={async (value) => { await review.submit(domainResponseArtifact(value)); return null; }} />
+    <SurfaceReceiptReview review={review} lessonApplyUnavailable />
+  </>;
 }
 
 function DomainSubmitPanel({

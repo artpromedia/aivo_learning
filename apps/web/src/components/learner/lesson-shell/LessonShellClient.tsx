@@ -142,6 +142,7 @@ function ShellStateRoot({ uiState, children }: { uiState: LessonShellUiState; ch
 
 export interface LessonShellClientProps {
   learnerId: string;
+  scoringActor?: { actorId: string; tenantId: string };
   tutorSlug: string;
   mode?: "lesson" | "homework";
   /**
@@ -179,6 +180,7 @@ export interface LessonShellClientProps {
 
 export function LessonShellClient({
   learnerId,
+  scoringActor,
   tutorSlug,
   mode = "lesson",
   realSpeechCapture = false,
@@ -1049,6 +1051,7 @@ export function LessonShellClient({
         {step.domainTask ? (
           <DomainTaskPanel
             step={step}
+            surfaceScope={view.sessionId ? { ...scoringActor, learnerId, sessionId: view.sessionId, stepId: step.id, planVersion: view.planVersion ?? undefined, contentVersion: view.contentVersion ?? undefined } : undefined}
             onRespond={(value, o) =>
               view.answer({}, "tap", {
                 domainResponse: { schema: step.domainTask!.schema, value },
@@ -1066,7 +1069,7 @@ export function LessonShellClient({
         ) : null}
         {/* task-support@v1 §16: the surface IS the activity; StepActivity's
             "Got it" would record the task as not attempted. */}
-        {isTaskSupportSchema(step.domainTask?.schema) ? null : (
+        {isTaskSupportSchema(step.domainTask?.schema) || step.servedSurface ? null : (
           <StepActivity
             key={step.id}
             step={step}
@@ -1305,6 +1308,7 @@ export function LessonShellClient({
                 }
                 context={{
                   learnerId,
+                  ...scoringActor,
                   lessonSessionId: view.sessionId ?? undefined,
                   tutorKey: tutorSlug,
                 }}

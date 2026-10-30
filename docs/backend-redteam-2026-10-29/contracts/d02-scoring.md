@@ -1,9 +1,24 @@
 # D02 scoring / B05 design handoff
 
-Status: frontend implementation in progress. **All additions below are PROPOSED
+Status: frontend consumers implemented; backend dependencies remain open. **All additions below are PROPOSED
 v1, not existing backend functionality.** Claude's final names win. Read against
 `docs/release/2026-10-30-devin-frontend-handoff.md` on
 `claude/fervent-thompson-90mq4f` (inspected 2026-10-30).
+
+## Draft revision 2 change log (not an approved backend contract)
+
+The earlier draft at `d8e59cf36` was already handed to Claude. This revision
+explicitly adds **required `actorId`** to proposed `served-surface.v1` and all
+embedded examples, plus dependency 4 (canonical receipt-to-learning apply).
+These are changes to an UNAPPROVED v1 design, not changes to a shipped v1 API.
+If Claude has already published a different binding, reconcile/version it before
+enabling this consumer; do not silently fill in a missing actor from learnerId.
+Actor means authenticated operator (including the actual admin under View As),
+learner means the subject. Web passes the verified session/impersonator actor;
+native passes currentUser.userId, separately from active learner selection.
+Existing profile/consent owners remain authoritative; learning owns canonical
+lesson state/apply, tutor owns served scoring provenance. Access supports are
+not automatically hints; instructional assistance must join B05 evidence.
 
 ## Implemented authority, not a proposal
 
@@ -77,7 +92,7 @@ The open/prepare/step/agent-surface projection must carry a server-produced
 `servedSurface` object (optional while rolling out):
 
 ```json
-{"contractVersion":"served-surface.v1","tenantId":"tenant","learnerId":"learner","sessionId":"session","stepId":"step-2","planVersion":3,"contentVersion":"pack@version:digest","surfaceId":"server-surface","surfaceRevision":"immutable-revision","scoringMode":"process"}
+{"contractVersion":"served-surface.v1","tenantId":"tenant","actorId":"authenticated-operator","learnerId":"learner","sessionId":"session","stepId":"step-2","planVersion":3,"contentVersion":"pack@version:digest","surfaceId":"server-surface","surfaceRevision":"immutable-revision","scoringMode":"process"}
 ```
 
 Record this binding atomically with serving, never derive it from a display ID,
@@ -112,7 +127,7 @@ PROPOSED `POST /api/tutor/scoring-receipts/:receiptId/confirmation` with
 `Idempotency-Key:operationId`:
 
 ```json
-{"contractVersion":"surface-confirmation.v1","operationId":"uuid","servedSurface":{"contractVersion":"served-surface.v1","tenantId":"tenant","learnerId":"learner","sessionId":"session","stepId":"step-2","planVersion":3,"contentVersion":"pack@version:digest","surfaceId":"server-surface","surfaceRevision":"immutable-revision","scoringMode":"process"},"originalReceiptId":"receipt","interpretation":{"text":"learner confirms or corrects captured reading"}}
+{"contractVersion":"surface-confirmation.v1","operationId":"uuid","servedSurface":{"contractVersion":"served-surface.v1","tenantId":"tenant","actorId":"authenticated-operator","learnerId":"learner","sessionId":"session","stepId":"step-2","planVersion":3,"contentVersion":"pack@version:digest","surfaceId":"server-surface","surfaceRevision":"immutable-revision","scoringMode":"process"},"originalReceiptId":"receipt","interpretation":{"text":"learner confirms or corrects captured reading"}}
 ```
 
 Server locates original receipt + original raw artifact/digest; this is an
@@ -124,6 +139,58 @@ Response: existing real submit payload + `originalReceiptId` + full
 `servedSurface`; recovery uses the same operation GET above. Do not trust a
 learner attestation as mastery proof or clear hint exposure. If a role requires
 adult review, return 403 `reviewer_required`; do not locally self-certify.
+
+## Design dependency 4: canonical receipt-to-learning apply (NOT live)
+
+Owner: **learning-svc**, with a verified **tutor-svc** receipt read/commit boundary.
+PROPOSED `POST /api/learning/lesson-shell/:sessionId/surface-receipts/:receiptId/apply`.
+No query parameters. Header `Idempotency-Key:<operationId>` and exact body:
+
+```json
+{"contractVersion":"surface-apply.v1","operationId":"uuid","servedSurface":{"contractVersion":"served-surface.v1","tenantId":"tenant","actorId":"authenticated-operator","learnerId":"learner","sessionId":"session","stepId":"step-2","planVersion":3,"contentVersion":"pack@version:digest","surfaceId":"server-surface","surfaceRevision":"immutable-revision","scoringMode":"process"}}
+```
+
+Resolve the immutable receipt/artifact/recognition lineage and support ledger
+server-to-server. Validate auth actor/relationship/tenant and all pinned revisions
+before atomic canonical answer/progress application. Never accept `correct`, score,
+mastery, reward, hint count or raw replacement response from this request. Apply
+one receipt lineage once; same key/body replays the SAME durable result, changed
+body conflicts. A different key cannot apply the same lineage twice. Receipt
+supersession is a server-owned correction, not a second mastery opportunity.
+
+200 response after durable commit:
+`{contractVersion:"surface-apply.v1",operationId,servedSurface,receiptId,
+status:"applied",answerResponse:<existing canonical lesson-shell AnswerResponse>}`.
+202 pending response has identical identifiers, `status:"pending"`, NO answerResponse.
+GET `/api/learning/lesson-shell/:sessionId/surface-receipt-applications/:operationId`
+(no query) returns the same envelope with `status:"pending"|"applied"|"failed"`;
+failed adds `code`, never a fabricated verdict. Requires the same authorization;
+GET recovery must not re-grade/reapply. Error/step-up/profile/idempotency semantics
+are those below, additionally 409 `receipt_superseded|receipt_already_applied` and
+422 `receipt_not_applicable`. Work remains retained in all refusals.
+
+`needs_confirmation`/unrecorded support MUST stay participation/uncertainty;
+application cannot make it independent mastery, award success XP or advance an
+unconfirmed target as solved. Access support is not instructional assistance.
+Learning alone decides canonical retry/advance according to server policy and
+the authoritative receipt. An atomic outbox closes cross-service failures; never
+commit lesson progress and then lose its deduplication/receipt link.
+
+**Frontend status:** not yet consumed because canonical AnswerResponse integration
+requires this agreed server contract and existing lesson engine state transition.
+Bound domain panels deliberately suppress the ordinary answer/"got it" write to
+avoid duplicate grading. They explicitly say the receipt HAS NOT updated the lesson
+and sync is unavailable; no complete/XP/reward propagation. Existing shell exit
+retains work while mounted. Unbound legacy tasks continue their existing canonical
+lesson-shell answer path. Do not enable served binding for required lesson steps
+until this bridge and engine integration land. This is an explicit rollout blocker,
+not a passed end-to-end journey or a success that is stuck advancing.
+
+Acceptance: commit/timeout/recovery applies once, including retries under a new key;
+old plan/actor/tenant, wrong receipt/artifact and changed body are denied; uncertain,
+supported and unrecorded receipts preserve B05 classifications in answer/progress;
+receipt lookup outage applies nothing; response-loss recovery returns canonical
+progress without client correctness injection or optimistic XP.
 
 ## Auth, denials, idempotency and acceptance gates
 
@@ -169,7 +236,74 @@ POST `/api/tutor/scoring-receipts/:receiptId/confirmation`; forward
 POST/GET routes above are a backend design dependency, not yet called by this
 scoring UI. Permission is still checked by each owning service.
 
+The apply bridge additionally needs learning-service POST exactly
+`/api/learning/lesson-shell/:sessionId/surface-receipts/:receiptId/apply` and GET
+`/api/learning/lesson-shell/:sessionId/surface-receipt-applications/:operationId`,
+no query keys. Do not add these before its backend contract is published; the
+scoring consumer does not currently call them. Route params must be individually
+encoded/validated, not blanket `/api/learning/**` or `/api/tutor/**` permissions.
+
 ## Frontend implementation / checks
 
-To be filled with exact source/tests and remaining unavailable runtime paths
-after implementation. This draft is a design dependency, not service evidence.
+Wired paths:
+
+- `apps/web/src/lib/tutor-stage/surfaceScoring.ts`: strict served binding/raw-field
+  allowlist, actual receipt semantics, no auto-retry POST, typed errors and GET
+  operation recovery. Existing wire auth/base/deadline transport is reused.
+- `apps/web/src/lib/tutor-stage/useSurfaceSubmission.ts`: immutable serialized
+  operation body/key, memory-only artifact snapshot, auth/scope generation guards,
+  single write, receipt-bound correction and GET-only recovery. No localStorage.
+- Web/native `SurfaceReceiptReview.tsx`: receipt, participation/uncertainty,
+  UX-only/null receipt, optional validated support class, correction, retained raw
+  work, queued/unknown/denied/stale/outage/unavailable views. No rewards authority.
+- Web/native `TutorSurfaceRenderer.tsx`; web `DomainSurfaceSlot.tsx`; web/native
+  `lessonShellDomain` panels; web `LessonShellClient.tsx` and native `TutorStage.tsx`.
+  Native's LIVE path is TutorStage -> DomainTaskPanel (standalone renderer is also
+  ready but not its current entry point).
+- Shared `ClientStep` optional projection type, web `clientStepSchema.ts`,
+  `TutorStageSurfaceSpec` and `beatAdapter.ts` retain actual supplied bindings.
+  Server `stepSchema`/projectors/DB remain Claude-owned and unchanged.
+- `useBeatRunner.ts` no longer grades from expected answers/choice metadata or
+  generates a tutor incorrect/help turn from unverified capture. Canonical server
+  completion scoring still owns its existing progress path.
+- Copy namespace `surfaceScoring` in source English catalog; locale generation is
+  intentionally left to integration (no generated catalog edits).
+
+Focused regressions (transport fixtures are UNIT evidence, never real-service evidence):
+
+- `apps/web/src/lib/tutor-stage/__tests__/surfaceScoring.test.ts`: bindings survive
+  normalization/schema, cross-scope rejection, no answer/rubric/correctness leakage,
+  verdict validation, null receipt/support semantics, confirmation lineage, exact
+  POST/GET recovery, typed denials and malformed/old operation refusal.
+- `apps/web/src/lib/tutor-stage/__tests__/useSurfaceSubmission.test.tsx`: real hook
+  and web UI, double tap/unknown-body lock, deep artifact snapshot, GET queued and
+  receipt recovery, late actor/tenant/revision result rejection, correction 501 and
+  profile denial vs outage with retained work.
+- `apps/mobile/src/__tests__/components/surface-scoring.test.tsx`: LIVE native domain
+  panel uses bound submit, retains editable work, receipt-bound correction, no
+  parallel answer/progress write; cross-learner refusal and late revision rejection.
+
+No support delivery UI/channel is invented. Current backend has no served binding
+projection/operation lookup/idempotent receipt correction/apply bridge. Null/absent
+binding is honestly unscored; 404/501/invalid responses never certify success.
+Support classes remain unrecorded without a server ledger. Full D06 remains blocked.
+
+Local validation (Node 24, 2026-10-30):
+
+- Shared `pnpm --filter @aivo/lesson-shell build`: passed (refreshes ignored dist
+  declarations so web sees the optional projection type).
+- Web `pnpm exec tsc --noEmit` and `pnpm run lint`: passed. Focused final ESLint
+  on added client/hook/UI/test files: passed, no errors/warnings.
+- Web `pnpm exec vitest run src/lib/tutor-stage/__tests__
+  src/components/learner/lesson-shell/DomainSurfaceSlot.test.tsx
+  src/components/learner/lesson-shell/domain/index.test.tsx
+  src/components/learner/lesson-shell/domain/redteam-d02.test.tsx`:
+  82 tests passed across 8 files. Existing domain test emits React act warnings.
+- Native `npm run typecheck`: passed. `npm run test:components -- --runInBand
+  src/__tests__/components/surface-scoring.test.tsx
+  src/__tests__/components/d02d03-domain.test.tsx`: 21 tests passed, 2 suites.
+- Native has no lint script/config. Used installed web ESLint with
+  `--config .eslintrc.json --no-ignore` against all 5 changed native TSX/test
+  files: zero errors, two hook-dependency warnings in existing panels/stage.
+- No browser/device E2E, broad CI, production change or real-service
+  qualification was performed. These unit fixtures are not D06 evidence.

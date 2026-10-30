@@ -7,8 +7,24 @@ import type {
   RenderableStageBeat,
   StageSurfaceResponse,
 } from "@/lib/tutor-stage/beatAdapter";
+import { useSurfaceSubmission } from "@/lib/tutor-stage/useSurfaceSubmission";
+import { stageResponseArtifact, type SurfaceScope } from "@/lib/tutor-stage/surfaceScoring";
+import { SurfaceReceiptReview } from "./SurfaceReceiptReview";
 
-export function TutorSurfaceRenderer({
+export function TutorSurfaceRenderer(props: {
+  beat: RenderableStageBeat;
+  disabled?: boolean;
+  onCapture: (response: StageSurfaceResponse) => void;
+  scope?: SurfaceScope;
+}) {
+  const review = useSurfaceSubmission(props.beat.isFallback ? undefined : props.beat.surface.servedSurface, props.scope);
+  return <View>
+    <TutorSurfaceInputs {...props} onCapture={(response) => { void review.submit(stageResponseArtifact(response)); props.onCapture(response); }} />
+    <SurfaceReceiptReview key={JSON.stringify([props.scope, props.beat.surface.servedSurface])} review={review} />
+  </View>;
+}
+
+function TutorSurfaceInputs({
   beat,
   disabled,
   onCapture,

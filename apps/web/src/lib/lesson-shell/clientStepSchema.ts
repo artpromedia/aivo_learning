@@ -1,6 +1,7 @@
 import { sceneBandActivitySchema, sceneSpecSchema } from "@aivo/content-pack";
 import { choiceSchema, stepSchema } from "@aivo/lesson-shell";
 import { z } from "zod";
+import { servedSurfaceSchema } from "@/lib/tutor-stage/surfaceScoring";
 
 const clientAnswer = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("choice"), options: z.array(z.union([z.number(), z.string()])).min(2), question: z.string().optional(), reduced: z.array(z.number().int().nonnegative()).optional() }).strict(),
@@ -37,6 +38,7 @@ const clientScene = sceneSpecSchema.innerType().omit({ win: true, nudge: true, a
 });
 
 export const clientStepSchema = stepSchema.omit({ answer: true, masteryDelta: true, hints: true, anotherWay: true, feedbackRight: true }).extend({
+  servedSurface: servedSurfaceSchema.optional(),
   choices: z.array(choiceSchema.omit({ correct: true }).strict()).optional(),
   subjects: z.array(choiceSchema.omit({ correct: true }).strict()).optional(),
   scene: clientScene.optional(),

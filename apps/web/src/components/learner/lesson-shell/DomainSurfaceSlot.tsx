@@ -44,7 +44,7 @@ export interface DomainSurfaceSlotProps {
   /** Work captured on the surface (wired to the existing LearnerEvent stream). */
   onCapture?: (response: StageSurfaceResponse) => void;
   /** Lesson context for surfaces that persist durable work (scratch pad). */
-  context?: { learnerId: string; lessonSessionId?: string; tutorKey?: string };
+  context?: { learnerId: string; lessonSessionId?: string; tutorKey?: string; actorId?: string; tenantId?: string };
 }
 
 /** Render-error boundary: a surface that throws becomes the truthful

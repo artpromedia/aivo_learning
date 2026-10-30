@@ -13,9 +13,7 @@ import {
 } from "./completionObservation";
 import {
   describeResponse,
-  isCorrectResponse,
   normalizeStageBeats,
-  responseToTurnSignal,
   type RenderableStageBeat,
   type StageSurfaceResponse,
 } from "./beatAdapter";
@@ -309,7 +307,9 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
     async (response: StageSurfaceResponse) => {
       if (!currentBeat || !session || thinking) return;
       setStatus("capture");
-      const correct = isCorrectResponse(currentBeat, response);
+      // Captures are observations, not scoring authority. The separate served
+      // surface receipt UI owns verification; never grade from display metadata.
+      const correct = undefined;
       const context = {
         beatId: currentBeat.id,
         surfaceType: currentBeat.surface.type,
@@ -320,7 +320,6 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
         fallback: currentBeat.isFallback,
       };
       statsRef.current.attempted += 1;
-      if (correct) statsRef.current.correct += 1;
       const capturedAtMs = Date.now();
       capturesRef.current.push({
         beatId: currentBeat.id,
@@ -355,13 +354,9 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
           resetsAt: prev?.resetsAt ?? null,
         }));
       }
-      const signal = responseToTurnSignal(response, correct);
-      if (signal === null) {
-        setTutorReply(null);
-        setStatus("render");
-        return;
-      }
-      await runTutorTurn(signal, context, correct);
+      // "retry"/"incorrect" would turn unverified work into instructional help.
+      setTutorReply(null);
+      setStatus("render");
     },
     [beatIndex, currentBeat, learnerId, runTutorTurn, session, thinking],
   );
