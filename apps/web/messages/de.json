@@ -2479,6 +2479,7 @@
       "completeHomeworkTie": "Verbindung zu den Hausaufgaben",
       "completeBack": "Zurück in meine Welt",
       "completeShow": "Meinem Erwachsenen zeigen 📋",
+      "completeSeeLesson": "Diese Lektion ansehen",
       "completeSaving": "Deine Lektion wird gespeichert…",
       "completeChecked": "✓ Von Aivo geprüft",
       "completeIndependent": "{solo} von {total} ganz allein beantwortet",
@@ -21148,6 +21149,9 @@
         "explainerUnavailable": "Die Vorschau war nicht verfügbar",
         "explainerNote": "Vorschauen sind freiwillig und werden nie bewertet",
         "explainerSkipNote": "Überspringen ist völlig in Ordnung — manche Lernende starten lieber direkt",
+        "notYoursTitle": "Diese Lektion gehört nicht dir",
+        "notYoursBody": "Du kannst nur deine eigenen Lektionen ansehen.",
+        "notFoundLessonTitle": "Diese Lektion wurde nicht gefunden",
         "notFoundTitle": "Diese Sitzung wurde nicht gefunden",
         "notFoundBody": "Sie wurde möglicherweise entfernt, oder der Link ist veraltet."
       },

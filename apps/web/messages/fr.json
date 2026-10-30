@@ -2479,6 +2479,7 @@
       "completeHomeworkTie": "Lien avec les devoirs",
       "completeBack": "Retour à mon monde",
       "completeShow": "Montrer à mon adulte 📋",
+      "completeSeeLesson": "Voir cette leçon",
       "completeSaving": "Enregistrement de ta leçon…",
       "completeChecked": "✓ Vérifié par Aivo",
       "completeIndependent": "{solo} sur {total} réussies tout seul",
@@ -21148,6 +21149,9 @@
         "explainerUnavailable": "L'aperçu n'était pas disponible",
         "explainerNote": "Les aperçus sont facultatifs et jamais notés",
         "explainerSkipNote": "Passer l'aperçu est un choix valable — certains élèves préfèrent se lancer directement",
+        "notYoursTitle": "Cette leçon ne vous appartient pas",
+        "notYoursBody": "Vous ne pouvez consulter que vos propres leçons.",
+        "notFoundLessonTitle": "Nous n'avons pas trouvé cette leçon",
         "notFoundTitle": "Session introuvable",
         "notFoundBody": "Elle a peut-être été supprimée, ou le lien n’est plus à jour."
       },

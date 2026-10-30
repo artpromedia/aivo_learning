@@ -4,7 +4,7 @@
   "totals": {
     "perApp": {
       "web": {
-        "routes": 364,
+        "routes": 365,
         "apis": 277,
         "controls": 719
       },
@@ -25,7 +25,7 @@
       }
     },
     "repo": {
-      "routes": 456,
+      "routes": 457,
       "apis": 302,
       "screens": 106,
       "controls": 1659
@@ -2695,6 +2695,12 @@
               "auditWired": null
             }
           ]
+        },
+        {
+          "route": "/learner/lessons/[sessionId]",
+          "file": "apps/web/src/app/learner/(app)/lessons/[sessionId]/page.tsx",
+          "persona": "learner",
+          "controls": []
         },
         {
           "route": "/learner/path/[tutorId]",

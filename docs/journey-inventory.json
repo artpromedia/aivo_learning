@@ -2,13 +2,13 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 364,
+    "routes": 365,
     "personas": {
       "any_authenticated": 3,
       "caregiver": 17,
       "district_admin": 40,
       "internal": 1,
-      "learner": 29,
+      "learner": 30,
       "org_admin": 9,
       "parent": 80,
       "public": 92,
@@ -24,7 +24,7 @@
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 364,
+        "routes": 365,
         "apis": 277,
         "controls": 719
       },
@@ -45,7 +45,7 @@
       }
     },
     "repo": {
-      "routes": 456,
+      "routes": 457,
       "apis": 302,
       "screens": 106,
       "controls": 1659
@@ -2713,6 +2713,12 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/learner/lessons/[sessionId]",
+      "file": "apps/web/src/app/learner/(app)/lessons/[sessionId]/page.tsx",
+      "persona": "learner",
+      "controls": []
     },
     {
       "route": "/learner/path/[tutorId]",

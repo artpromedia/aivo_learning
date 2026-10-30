@@ -143,7 +143,7 @@ import { SpecialNeeds } from "@mobile/screens/SpecialNeeds";
 import { LearnerSurfaces } from "@mobile/screens/LearnerSurfaces";
 import { ParentSessions } from "@mobile/screens/ParentSessions";
 import { CorrectionNotice } from "@mobile/screens/CorrectionNotice";
-import { SessionReview } from "@mobile/screens/SessionReview";
+import { LearnerSessionReview, SessionReview } from "@mobile/screens/SessionReview";
 import { ParentNotifications } from "@mobile/screens/ParentNotifications";
 import { Resources } from "@mobile/screens/Resources";
 import { ResourceDetail } from "@mobile/screens/ResourceDetail";
@@ -482,6 +482,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     // screen re-checks the summary's learnerId against the link's before it
     // renders · a caregiver link to it resolves wrong-role, not this screen.
     role === "parent" && screen === "session-review" ? <SessionReview tablet={tablet} /> :
+    role === "learner" && screen === "learner-session-review" ? <LearnerSessionReview tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "notifications" ? <ParentNotifications /> :
     role === "parent" && screen === "privacy" ? <Privacy tablet={tablet} /> :
     (role === "parent" || role === "caregiver") && screen === "progress" ? <GuardianProgress /> :

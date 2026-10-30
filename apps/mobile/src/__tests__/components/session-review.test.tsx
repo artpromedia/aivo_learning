@@ -14,7 +14,7 @@
  *   • nothing on a parent-facing surface names a provider or a model.
  */
 import * as React from "react";
-import { render, screen, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 
 const mockGetSummary = jest.fn();
 jest.mock("@/lib/api/lesson-shell", () => ({
@@ -40,7 +40,7 @@ jest.mock("@mobile/AppContext", () => ({
     mockRoute.intent && mockRoute.intent.screen === screenId ? mockRoute.intent : null,
 }));
 
-import { SessionReview } from "@mobile/screens/SessionReview";
+import { LearnerSessionReview, SessionReview } from "@mobile/screens/SessionReview";
 
 const LEARNER_ID = "l-ada";
 
@@ -79,6 +79,14 @@ function intentFor(sessionId: string, learnerId: string = LEARNER_ID) {
     screen: "session-review",
     params: { learnerId, sessionId },
     learnerContext: learnerId,
+  };
+}
+
+function learnerIntentFor(sessionId: string) {
+  return {
+    screen: "learner-session-review",
+    params: { sessionId },
+    learnerContext: null,
   };
 }
 
@@ -179,5 +187,90 @@ describe("SessionReview", () => {
     for (const forbidden of ["OpenAI", "GPT", "Anthropic", "Claude", "Gemini", "Llama", "Mistral", "Bedrock", "Azure", "model:"]) {
       expect(rendered.toLowerCase()).not.toContain(forbidden.toLowerCase());
     }
+  });
+
+  it("renders only safe stats and a scored split on learner review", async () => {
+    mockRoute.intent = learnerIntentFor("s-42");
+    mockGetSummary.mockImplementation(() =>
+      ok({
+        sessionId: "s-42",
+        summary: summaryFixture({ scored: true, independent: { solo: 3, supported: 1 } }),
+        createdAt: "2026-08-01T15:30:00.000Z",
+      }),
+    );
+    render(<LearnerSessionReview />);
+
+    await waitFor(() => expect(screen.getByTestId("learner-session-review-root")).toBeTruthy());
+    expect(screen.getByText("Comparing fractions")).toBeTruthy();
+    expect(screen.getByText("4")).toBeTruthy();
+    expect(screen.getByText("18")).toBeTruthy();
+    expect(screen.getByText("3")).toBeTruthy();
+    expect(screen.getByText("3 of 4 answered on your own")).toBeTruthy();
+    expect(screen.queryByText("41% → 63%")).toBeNull();
+    expect(screen.queryByText("Ada finished “Comparing fractions” with Nova")).toBeNull();
+    expect(screen.getByTestId("learner-session-review-back")).toBeTruthy();
+  });
+
+  it("shows the unscored explanation only for an explicitly unscored learner session", async () => {
+    mockRoute.intent = learnerIntentFor("s-42");
+    mockGetSummary.mockImplementation(() =>
+      ok({
+        sessionId: "s-42",
+        summary: summaryFixture({ scored: false, independent: { solo: 3, supported: 1 } }),
+        createdAt: "2026-08-01T15:30:00.000Z",
+      }),
+    );
+    render(<LearnerSessionReview />);
+
+    await waitFor(() => expect(screen.getByTestId("complete-unscored")).toBeTruthy());
+    expect(screen.getByText("◌ Not scored")).toBeTruthy();
+    expect(screen.getByText("This activity isn't scored, so it doesn't change what you practice next.")).toBeTruthy();
+    expect(screen.queryByText("3 of 4 answered on your own")).toBeNull();
+  });
+
+  it("makes neither scoring claim for legacy learner summaries", async () => {
+    mockRoute.intent = learnerIntentFor("s-42");
+    mockGetSummary.mockImplementation(() =>
+      ok({ sessionId: "s-42", summary: summaryFixture(), createdAt: "2026-08-01T15:30:00.000Z" }),
+    );
+    render(<LearnerSessionReview />);
+
+    await waitFor(() => expect(screen.getByTestId("learner-session-review-root")).toBeTruthy());
+    expect(screen.queryByTestId("complete-unscored")).toBeNull();
+    expect(screen.queryByText(/answered on your own/)).toBeNull();
+  });
+
+  it("shows not-found for a learner session 404 without leaking summary fields", async () => {
+    mockRoute.intent = learnerIntentFor("s-42");
+    mockGetSummary.mockImplementation(() => fail("SVC_404"));
+    render(<LearnerSessionReview />);
+
+    await waitFor(() => expect(screen.getByTestId("recovery-not-found")).toBeTruthy());
+    expect(screen.queryByText("Comparing fractions")).toBeNull();
+  });
+
+  it("shows a not-yours recovery for a learner session 403 without data", async () => {
+    mockRoute.intent = learnerIntentFor("s-42");
+    mockGetSummary.mockImplementation(() => fail("SVC_403"));
+    render(<LearnerSessionReview />);
+
+    await waitFor(() => expect(screen.getByTestId("recovery-forbidden")).toBeTruthy());
+    expect(screen.getByText("This lesson isn't yours")).toBeTruthy();
+    expect(screen.queryByText("Comparing fractions")).toBeNull();
+  });
+
+  it("allows retry after a learner session network failure", async () => {
+    mockRoute.intent = learnerIntentFor("s-42");
+    mockGetSummary.mockImplementationOnce(() => fail("NETWORK"));
+    const view = render(<LearnerSessionReview />);
+
+    await waitFor(() => expect(screen.getByTestId("recovery-upstream-unavailable")).toBeTruthy());
+    mockGetSummary.mockImplementation(() =>
+      ok({ sessionId: "s-42", summary: summaryFixture(), createdAt: "2026-08-01T15:30:00.000Z" }),
+    );
+    fireEvent.press(screen.getByTestId("learner-session-review-retry"));
+    await waitFor(() => expect(screen.getByTestId("learner-session-review-root")).toBeTruthy());
+    expect(mockGetSummary).toHaveBeenCalledWith("s-42");
+    view.unmount();
   });
 });

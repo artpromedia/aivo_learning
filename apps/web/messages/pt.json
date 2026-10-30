@@ -2479,6 +2479,7 @@
       "completeHomeworkTie": "Conexão com o dever",
       "completeBack": "Voltar para o meu mundo",
       "completeShow": "Mostrar para o meu adulto 📋",
+      "completeSeeLesson": "Ver esta aula",
       "completeSaving": "Salvando sua lição…",
       "completeChecked": "✓ Conferido pela Aivo",
       "completeIndependent": "{solo} de {total} respondidas sozinho",
@@ -21148,6 +21149,9 @@
         "explainerUnavailable": "A prévia não estava disponível",
         "explainerNote": "As prévias são opcionais e nunca recebem nota",
         "explainerSkipNote": "Pular é uma escolha válida — alguns alunos preferem começar direto",
+        "notYoursTitle": "Esta aula não é sua",
+        "notYoursBody": "Você só pode revisar suas próprias aulas.",
+        "notFoundLessonTitle": "Não encontramos essa aula",
         "notFoundTitle": "Não encontramos esta sessão",
         "notFoundBody": "Ela pode ter sido removida, ou o link está desatualizado."
       },

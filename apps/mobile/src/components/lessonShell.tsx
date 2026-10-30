@@ -1614,7 +1614,19 @@ export function BreakOverlayCard({ onResume, onExit }: { onResume: () => void; o
 
 /** Completion, rendered ONLY after the server confirmed the completion write
  *  (useLessonSession status "complete" carries the durable SessionSummary). */
-export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSummary; rewards?: LessonRewards | null; onDone: () => void }) {
+export function CompleteCard({
+  summary,
+  rewards,
+  onDone,
+  sessionId,
+  onReview,
+}: {
+  summary: SessionSummary;
+  rewards?: LessonRewards | null;
+  onDone: () => void;
+  sessionId?: string | null;
+  onReview?: () => void;
+}) {
   const t = useTranslations("learner.lesson");
   const tp = useTranslations("learner.progress");
   const conf = summary.confidence;
@@ -1634,6 +1646,12 @@ export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSum
           <Text testID="complete-independent" style={s.completeEvidenceText}>
             {t("completeIndependent", { solo: independent.solo, total: gradedTotal })}
           </Text>
+        </View>
+      ) : null}
+      {summary.scored === false ? (
+        <View testID="complete-unscored" style={s.completeEvidence}>
+          <Text style={s.completeChecked}>{t("completeUnscoredChip")}</Text>
+          <Text style={s.completeEvidenceText}>{t("completeUnscoredBody")}</Text>
         </View>
       ) : null}
       {rewards ? (
@@ -1675,6 +1693,13 @@ export function CompleteCard({ summary, rewards, onDone }: { summary: SessionSum
           <PrimaryCtaLabel label={t("completeBack")} />
         </Pressable>
       </ScanTarget>
+      {sessionId && onReview ? (
+        <ScanTarget onActivate={onReview} label={t("completeSeeLesson")} radius={RADIUS.md}>
+          <Pressable onPress={onReview} accessibilityRole="button" testID="lesson-complete-next" style={s.ghostBtn}>
+            <Text style={s.ghostBtnText}>{t("completeSeeLesson")}</Text>
+          </Pressable>
+        </ScanTarget>
+      ) : null}
     </View>
   );
 }

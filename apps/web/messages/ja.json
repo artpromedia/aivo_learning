@@ -2479,6 +2479,7 @@
       "completeHomeworkTie": "宿題とのつながり",
       "completeBack": "じぶんの世界にもどる",
       "completeShow": "おとなのひとに見せる 📋",
+      "completeSeeLesson": "このレッスンを見る",
       "completeSaving": "レッスンを保存しているよ…",
       "completeChecked": "✓ Aivoがチェックしたよ",
       "completeIndependent": "{total}問中{solo}問をじぶんの力で正解",
@@ -21148,6 +21149,9 @@
         "explainerUnavailable": "プレビューは利用できませんでした",
         "explainerNote": "プレビューは任意で、採点されることはありません",
         "explainerSkipNote": "スキップしても大丈夫 — すぐ始めたい学習者もいます",
+        "notYoursTitle": "このレッスンはあなたのものではありません",
+        "notYoursBody": "自分のレッスンだけを確認できます。",
+        "notFoundLessonTitle": "このレッスンが見つかりませんでした",
         "notFoundTitle": "このセッションが見つかりませんでした",
         "notFoundBody": "削除されたか、リンクが古い可能性があります。"
       },

@@ -2479,6 +2479,7 @@
       "completeHomeworkTie": "Conexión con la tarea",
       "completeBack": "Volver a mi mundo",
       "completeShow": "Enseñar a mi adulto 📋",
+      "completeSeeLesson": "Ver esta lección",
       "completeSaving": "Guardando tu lección…",
       "completeChecked": "✓ Revisado por Aivo",
       "completeIndependent": "{solo} de {total} respondidas por tu cuenta",
@@ -21148,6 +21149,9 @@
         "explainerUnavailable": "El avance no estaba disponible",
         "explainerNote": "Los avances son opcionales y nunca se califican",
         "explainerSkipNote": "Omitirlo está bien — algunos estudiantes prefieren empezar directamente",
+        "notYoursTitle": "Esta lección no es tuya",
+        "notYoursBody": "Solo puedes revisar tus propias lecciones.",
+        "notFoundLessonTitle": "No encontramos esa lección",
         "notFoundTitle": "No encontramos esta sesión",
         "notFoundBody": "Puede que se haya eliminado o que el enlace esté desactualizado."
       },

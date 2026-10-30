@@ -30,6 +30,7 @@ const repo = path.resolve(here, "../../../.."); // apps/mobile/src/__tests__ →
 const read = (rel: string) => readFileSync(path.join(repo, rel), "utf8");
 
 const ROUTE = "learners/[learnerId]/sessions/[sessionId]";
+const LEARNER_ROUTE = "lessons/[sessionId]";
 const src = read("apps/mobile/src/screens/SessionReview.tsx");
 const LOCALES = ["en", "es", "fr", "de", "pt", "zh", "ja", "ko", "ar", "hi"];
 
@@ -47,6 +48,19 @@ test("the destination contract consumes BOTH dynamic params of the route", () =>
   assert.ok(contract!.consumes.includes("learnerId"), "learnerId must be consumed");
   for (const evidence of contract!.evidence) {
     assert.ok(src.includes(evidence), `SessionReview source must contain the evidence "${evidence}"`);
+  }
+});
+
+test("the learner lesson review route consumes its session id", () => {
+  const row = WEB_TO_MOBILE_ROUTE_PARITY.learner[LEARNER_ROUTE];
+  assert.ok(row, `learner/${LEARNER_ROUTE} must carry a literal parity row`);
+  assert.equal(row.mobileScreen, "learner-session-review");
+  assert.equal(row.component, "LearnerSessionReview");
+  const contract = destinationContract("LearnerSessionReview");
+  assert.ok(contract, "LearnerSessionReview must declare a destination contract");
+  assert.deepEqual(contract!.consumes, ["sessionId"]);
+  for (const evidence of contract!.evidence) {
+    assert.ok(src.includes(evidence), `LearnerSessionReview source must contain "${evidence}"`);
   }
 });
 
@@ -71,8 +85,9 @@ test("missing / not-found sessions end on the honest recovery, never a stand-in"
 
 test("App.tsx routes the screen for the role whose parity table declares the route", () => {
   const app = read("apps/mobile/App.tsx");
-  assert.match(app, /import \{ SessionReview \} from "@mobile\/screens\/SessionReview";/);
+  assert.match(app, /import \{ LearnerSessionReview, SessionReview \} from "@mobile\/screens\/SessionReview";/);
   assert.match(app, /role === "parent" && screen === "session-review" \? <SessionReview/);
+  assert.match(app, /role === "learner" && screen === "learner-session-review" \? <LearnerSessionReview/);
   // The route is parent-only in routeParity — no other role table declares it.
   for (const role of ["caregiver", "teacher", "therapist", "learner"] as const) {
     assert.equal(
@@ -85,6 +100,7 @@ test("App.tsx routes the screen for the role whose parity table declares the rou
 
 test("every string on the screen is a catalog key, present in all ten locales", () => {
   const used = new Set([...src.matchAll(/\bt\("([A-Za-z0-9_]+)"/g)].map((m) => m[1]));
+  const lessonKeys = new Set(["completeBack", "completeIndependent", "completeUnscoredChip", "completeUnscoredBody"]);
   // The explainer outcome keys are resolved through a mapper, not a literal
   // t("…") call — assert them explicitly so the mapping can't rot.
   for (const k of [
@@ -96,15 +112,18 @@ test("every string on the screen is a catalog key, present in all ten locales", 
 
   for (const locale of LOCALES) {
     const catalog = JSON.parse(read(`apps/web/messages/${locale}.json`));
-    const block = catalog?.mobile?.pages?.sessionReview;
-    assert.ok(block, `${locale}.json is missing mobile.pages.sessionReview`);
+    const reviewBlock = catalog?.mobile?.pages?.sessionReview;
+    const lessonBlock = catalog?.learner?.lesson;
+    assert.ok(reviewBlock, `${locale}.json is missing mobile.pages.sessionReview`);
+    assert.ok(lessonBlock, `${locale}.json is missing learner.lesson`);
     for (const key of used) {
+      const block = lessonKeys.has(key) ? lessonBlock : reviewBlock;
       assert.equal(
         typeof block[key],
         "string",
-        `${locale}.json: mobile.pages.sessionReview.${key} is missing`,
+        `${locale}.json: ${lessonKeys.has(key) ? "learner.lesson" : "mobile.pages.sessionReview"}.${key} is missing`,
       );
-      assert.ok(block[key].trim().length > 0, `${locale}.json: sessionReview.${key} is empty`);
+      assert.ok(block[key].trim().length > 0, `${locale}.json: ${key} is empty`);
     }
   }
 });
