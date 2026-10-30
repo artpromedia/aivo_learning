@@ -1311,5 +1311,117 @@
     "updated": "Atualizado: {time}",
     "methodology": "Metodologia",
     "retry": "Tentar novamente"
+  },
+  "operatorLifecycle": {
+    "actions": {
+      "role_change": "Alterar função",
+      "suspend": "Suspender",
+      "reactivate": "Reativar",
+      "reset_credential": "Redefinir credencial",
+      "revoke_sessions": "Encerrar todas as sessões",
+      "invite_resend": "Reenviar convite",
+      "invite_revoke": "Revogar convite"
+    },
+    "dialog": {
+      "cancel": "Cancelar",
+      "working": "Processando…",
+      "confirm": "Confirmar",
+      "newRole": "Nova função",
+      "noRoles": "O serviço de identidade não oferece outra função que você possa atribuir a este operador.",
+      "reason": "Motivo",
+      "versionNote": "Só se aplica se este operador não mudou desde que a lista foi carregada.",
+      "reasonRequired": "É necessário um motivo.",
+      "roleRequired": "Escolha outra função."
+    },
+    "outcome": {
+      "verifyAgain": "Verificar novamente",
+      "stepUpCancelled": "Verificação cancelada; nada foi alterado.",
+      "stepUpExpired": "Sua verificação expirou ou foi recusada antes de a alteração ser aplicada. Nada foi alterado. Verifique novamente para enviar a mesma solicitação.",
+      "versionConflict": "Este operador mudou depois que a lista foi carregada, então nada foi alterado. A lista foi atualizada — revise-a e tente novamente.",
+      "keyConflict": "O serviço de identidade tem outra solicitação com esta referência, então nada novo foi aplicado. Contate o suporte com a referência {key}.",
+      "unavailable": "O serviço de identidade ainda não oferece esta ação. Nada foi alterado.",
+      "rejected": "O serviço de identidade recusou a alteração: {message}",
+      "grantExpired": "A permissão para esta ação expirou. A lista foi atualizada — tente novamente."
+    },
+    "denied": {
+      "self": "Você não pode alterar seu próprio acesso.",
+      "last_admin": "Este é o último assento de administrador ativo, então não pode ser alterado.",
+      "privileged_seat": "Assentos privilegiados só mudam pelo processo de assentos privilegiados.",
+      "seat_limit": "Não há assento disponível para esta função.",
+      "forbidden": "O serviço de identidade não permite esta alteração para sua conta.",
+      "invalid_state": "Esta ação não se aplica ao estado atual do operador.",
+      "unknown": "O serviço de identidade bloqueou esta ação sem motivo."
+    },
+    "create": {
+      "title": "Convidar um operador",
+      "body": "Envia um link de convite de uso único. A conta só pode ser usada depois que o operador aceitar.",
+      "name": "Nome completo",
+      "email": "E-mail corporativo",
+      "role": "Função",
+      "submit": "Enviar convite",
+      "emailInvalid": "Informe um e-mail corporativo válido.",
+      "unavailable": "O serviço de identidade não está oferecendo convites de operadores à sua conta agora.",
+      "open": "Convidar operador"
+    },
+    "pending": {
+      "title": "Não foi possível confirmar se esta alteração foi aplicada",
+      "body": "{label}. Verifique o status antes de qualquer outra ação. Reenviar reutiliza exatamente a mesma solicitação, então ela não pode ser aplicada duas vezes.",
+      "notFound": "O serviço de identidade não tem registro desta solicitação. É seguro enviar a mesma solicitação novamente.",
+      "receiptUnavailable": "A consulta de status ainda não está disponível. Reenviar a mesma solicitação é seguro: o serviço a reconhece pela referência.",
+      "stillUnknown": "O status ainda é desconhecido. Verifique novamente em breve.",
+      "check": "Verificar status",
+      "retrySame": "Reenviar a mesma solicitação",
+      "blocking": "Resolva a alteração não confirmada acima antes de iniciar outra."
+    },
+    "invitation": {
+      "persisted": "Convite salvo — nenhuma tentativa de e-mail ainda",
+      "email_queued": "E-mail de convite na fila — ainda não entregue",
+      "email_delivered": "E-mail de convite entregue ao provedor de e-mail",
+      "email_failed": "Falha no e-mail de convite",
+      "accepted": "Convite aceito",
+      "expired": "Convite expirado",
+      "revoked": "Convite revogado",
+      "expires": "Expira em {date}"
+    },
+    "receipt": {
+      "committed": "Salvo pelo serviço de identidade.",
+      "queued": "Aceito e enfileirado pelo serviço de identidade — ainda não aplicado.",
+      "rolledBack": "Não aplicado — o serviço de identidade reverteu a alteração.",
+      "replayed": "O serviço já havia processado esta solicitação; nada foi aplicado duas vezes.",
+      "delivery": {
+        "queued": "E-mail na fila — na fila não significa entregue.",
+        "provider_accepted": "O provedor de e-mail aceitou a mensagem; a entrega na caixa de entrada não foi confirmada.",
+        "delivered": "O serviço de entrega confirmou o envio do e-mail.",
+        "failed": "O e-mail falhou ({reason}). A alteração da conta em si foi salva.",
+        "retry": "Você pode reenviar o convite pela linha do operador.",
+        "unknownReason": "nenhum motivo informado"
+      },
+      "sessions": {
+        "revoked": "Sessões ativas encerradas: {count}.",
+        "queued": "O encerramento das sessões do operador está na fila — ele ainda pode estar conectado.",
+        "failed": "Não foi possível encerrar as sessões — ele ainda pode estar conectado."
+      },
+      "reference": "Referência {operationId}",
+      "dismiss": "Dispensar"
+    },
+    "row": {
+      "privilegedSeat": "Assento privilegiado — só as permissões do serviço de identidade permitem alterações."
+    },
+    "states": {
+      "invited": "Convidado",
+      "active": "Ativo",
+      "suspended": "Suspenso"
+    },
+    "directory": {
+      "queryUnsupported": "O serviço de identidade ainda não pode pesquisar, filtrar nem paginar operadores, então esta visualização ficaria incompleta.",
+      "showAll": "Mostrar a lista completa",
+      "actorMismatch": "O diretório foi preparado para outra conta, então nenhuma ação é oferecida. Recarregue a página.",
+      "malformed": "Não foi possível verificar a resposta do diretório de operadores, então nada é exibido e nenhuma ação é oferecida.",
+      "v1Note": "Pesquisa, filtros e paginação são executados no serviço de identidade. As ações só aparecem quando o serviço as concede à sua conta para esta versão exata do operador."
+    },
+    "label": {
+      "lifecycle": "{action} para {email}",
+      "invite": "Convidar {email} como {role}"
+    }
   }
 }

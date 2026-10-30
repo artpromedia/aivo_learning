@@ -1311,5 +1311,117 @@
     "updated": "업데이트: {time}",
     "methodology": "방법론",
     "retry": "다시 시도"
+  },
+  "operatorLifecycle": {
+    "actions": {
+      "role_change": "역할 변경",
+      "suspend": "일시 중지",
+      "reactivate": "다시 활성화",
+      "reset_credential": "자격 증명 재설정",
+      "revoke_sessions": "모든 곳에서 로그아웃",
+      "invite_resend": "초대 다시 보내기",
+      "invite_revoke": "초대 취소"
+    },
+    "dialog": {
+      "cancel": "취소",
+      "working": "처리 중…",
+      "confirm": "확인",
+      "newRole": "새 역할",
+      "noRoles": "ID 서비스에서 이 운영자에게 할당할 수 있는 다른 역할을 제공하지 않습니다.",
+      "reason": "사유",
+      "versionNote": "목록을 불러온 이후 이 운영자가 변경되지 않은 경우에만 적용됩니다.",
+      "reasonRequired": "사유를 입력해야 합니다.",
+      "roleRequired": "다른 역할을 선택하세요."
+    },
+    "outcome": {
+      "verifyAgain": "다시 인증",
+      "stepUpCancelled": "인증이 취소되었습니다. 아무것도 변경되지 않았습니다.",
+      "stepUpExpired": "변경이 적용되기 전에 인증이 만료되었거나 거부되었습니다. 아무것도 변경되지 않았습니다. 같은 요청을 보내려면 다시 인증하세요.",
+      "versionConflict": "목록을 불러온 뒤 이 운영자가 변경되어 아무것도 변경되지 않았습니다. 목록을 새로 고쳤으니 확인 후 다시 시도하세요.",
+      "keyConflict": "ID 서비스에 이 참조로 다른 요청이 저장되어 있어 새로 적용된 내용이 없습니다. 참조 {key}와 함께 지원팀에 문의하세요.",
+      "unavailable": "ID 서비스에서 아직 이 작업을 제공하지 않습니다. 아무것도 변경되지 않았습니다.",
+      "rejected": "ID 서비스가 변경을 거부했습니다: {message}",
+      "grantExpired": "이 작업에 대한 권한이 만료되었습니다. 목록을 새로 고쳤으니 다시 시도하세요."
+    },
+    "denied": {
+      "self": "자신의 액세스 권한은 변경할 수 없습니다.",
+      "last_admin": "마지막 활성 관리자 좌석이므로 변경할 수 없습니다.",
+      "privileged_seat": "권한 좌석은 권한 좌석 절차를 통해서만 변경됩니다.",
+      "seat_limit": "이 역할에 사용 가능한 좌석이 없습니다.",
+      "forbidden": "ID 서비스에서 귀하의 계정에 이 변경을 허용하지 않습니다.",
+      "invalid_state": "이 작업은 운영자의 현재 상태에 적용되지 않습니다.",
+      "unknown": "ID 서비스가 사유 없이 이 작업을 보류했습니다."
+    },
+    "create": {
+      "title": "운영자 초대",
+      "body": "일회용 초대 링크를 보냅니다. 운영자가 수락하기 전에는 계정을 사용할 수 없습니다.",
+      "name": "이름",
+      "email": "업무용 이메일",
+      "role": "역할",
+      "submit": "초대 보내기",
+      "emailInvalid": "올바른 업무용 이메일을 입력하세요.",
+      "unavailable": "ID 서비스에서 현재 귀하의 계정에 운영자 초대를 제공하지 않습니다.",
+      "open": "운영자 초대"
+    },
+    "pending": {
+      "title": "이 변경이 적용되었는지 확인하지 못했습니다",
+      "body": "{label}. 다른 작업을 하기 전에 상태를 확인하세요. 다시 보내면 똑같은 요청을 재사용하므로 두 번 적용되지 않습니다.",
+      "notFound": "ID 서비스에 이 요청 기록이 없습니다. 같은 요청을 안전하게 다시 보낼 수 있습니다.",
+      "receiptUnavailable": "상태 조회는 아직 사용할 수 없습니다. 같은 요청을 다시 보내도 안전합니다. 서비스가 참조로 이를 식별합니다.",
+      "stillUnknown": "상태를 아직 알 수 없습니다. 잠시 후 다시 확인하세요.",
+      "check": "상태 확인",
+      "retrySame": "같은 요청 다시 보내기",
+      "blocking": "다른 변경을 시작하기 전에 위의 확인되지 않은 변경을 해결하세요."
+    },
+    "invitation": {
+      "persisted": "초대가 저장됨 — 아직 이메일 시도 없음",
+      "email_queued": "초대 이메일 대기 중 — 아직 전달되지 않음",
+      "email_delivered": "초대 이메일이 메일 제공업체에 전달됨",
+      "email_failed": "초대 이메일 실패",
+      "accepted": "초대 수락됨",
+      "expired": "초대 만료됨",
+      "revoked": "초대 취소됨",
+      "expires": "{date} 만료"
+    },
+    "receipt": {
+      "committed": "ID 서비스에서 저장했습니다.",
+      "queued": "ID 서비스가 접수하여 대기열에 넣었습니다 — 아직 적용되지 않았습니다.",
+      "rolledBack": "적용되지 않음 — ID 서비스가 변경을 롤백했습니다.",
+      "replayed": "서비스가 이미 이 요청을 처리했으며, 중복 적용된 것은 없습니다.",
+      "delivery": {
+        "queued": "이메일 대기 중 — 대기는 전달 완료가 아닙니다.",
+        "provider_accepted": "메일 제공업체가 이메일을 수락했으나 받은편지함 전달은 확인되지 않았습니다.",
+        "delivered": "전송 서비스에서 이메일 전달을 확인했습니다.",
+        "failed": "이메일 실패({reason}). 계정 변경 자체는 저장되었습니다.",
+        "retry": "운영자 행에서 초대를 다시 보낼 수 있습니다.",
+        "unknownReason": "사유 없음"
+      },
+      "sessions": {
+        "revoked": "종료된 활성 세션: {count}.",
+        "queued": "운영자 세션 종료가 대기 중입니다 — 아직 로그인되어 있을 수 있습니다.",
+        "failed": "세션을 종료하지 못했습니다 — 아직 로그인되어 있을 수 있습니다."
+      },
+      "reference": "참조 {operationId}",
+      "dismiss": "닫기"
+    },
+    "row": {
+      "privilegedSeat": "권한 좌석 — ID 서비스의 허가가 있어야만 변경할 수 있습니다."
+    },
+    "states": {
+      "invited": "초대됨",
+      "active": "활성",
+      "suspended": "일시 중지됨"
+    },
+    "directory": {
+      "queryUnsupported": "ID 서비스에서 아직 운영자 검색, 필터, 페이지 이동을 지원하지 않아 이 보기는 불완전합니다.",
+      "showAll": "전체 목록 보기",
+      "actorMismatch": "디렉터리가 다른 계정용으로 준비되어 작업을 제공하지 않습니다. 페이지를 새로 고치세요.",
+      "malformed": "운영자 디렉터리 응답을 확인할 수 없어 아무것도 표시하지 않고 작업도 제공하지 않습니다.",
+      "v1Note": "검색, 필터, 페이지 이동은 ID 서비스에서 실행됩니다. 서비스가 귀하의 계정과 이 운영자의 정확한 버전에 대해 허용한 경우에만 작업이 표시됩니다."
+    },
+    "label": {
+      "lifecycle": "{email} 대상 {action}",
+      "invite": "{email}님을 {role}(으)로 초대"
+    }
   }
 }
