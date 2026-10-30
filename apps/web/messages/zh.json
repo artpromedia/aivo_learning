@@ -29868,7 +29868,7 @@
       "sparkObsInference": "你看到的内容和你认为它的含义会分开记录。"
     },
     "sending": "正在发送…",
-    "notSent": "还没有发送。你的作品已保留，请再试一次。",
+    "unconfirmed": "我们已发送，但还没有收到回复，因此暂不计入。你的作答已保留，可以再试一次。",
     "evidence": {
       "participation": "已保存。这次不判断对错。",
       "insufficient_evidence": "从这些内容还无法判断，不会算作答错。",

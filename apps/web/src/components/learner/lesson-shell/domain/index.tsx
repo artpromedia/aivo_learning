@@ -261,9 +261,9 @@ function DomainSubmitPanel({
           {t("sending")}
         </p>
       ) : null}
-      {submission.notSent ? (
-        <p role="status" data-testid="d02-submit-not-sent" className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-semibold text-amber-900">
-          {t("notSent")}
+      {submission.unconfirmed ? (
+        <p role="status" data-testid="d02-submit-unconfirmed" className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-semibold text-amber-900">
+          {t("unconfirmed")}
         </p>
       ) : null}
       <DomainEvidenceLine response={submission.response} />

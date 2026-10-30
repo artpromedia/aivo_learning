@@ -24,7 +24,12 @@ import { useTranslations } from "next-intl";
 import { UnavailableCard } from "@aivo/learner-ui";
 import * as api from "@/lib/api";
 import type { RenderableStageBeat, StageSurfaceResponse } from "@/lib/tutor-stage/beatAdapter";
-import type { ScratchPadCanvasSnapshot, ScratchPadTemplate, ScratchPadMode } from "@aivo/scratch-pad";
+import type {
+  RecognitionConfidenceBand,
+  ScratchPadCanvasSnapshot,
+  ScratchPadTemplate,
+  ScratchPadMode,
+} from "@aivo/scratch-pad";
 import { describeSnapshot } from "@aivo/scratch-pad";
 import { ScratchPadCanvas } from "./ScratchPadCanvas";
 
@@ -46,6 +51,22 @@ interface OpenSession {
   template: ScratchPadTemplate;
 }
 
+type RecognitionConfirmationKind = "needs_confirmation" | "unreadable";
+
+const CONFIRMATION_KIND_BY_BAND: Record<
+  Exclude<RecognitionConfidenceBand, "recognized">,
+  RecognitionConfirmationKind
+> = {
+  uncertain: "needs_confirmation",
+  not_recognized: "unreadable",
+  human_review_recommended: "unreadable",
+};
+
+function confirmationKindForBand(band: string | undefined): RecognitionConfirmationKind | null {
+  if (!band || band === "recognized") return null;
+  return CONFIRMATION_KIND_BY_BAND[band as Exclude<RecognitionConfidenceBand, "recognized">] ?? "unreadable";
+}
+
 function modeFromBeat(beat: RenderableStageBeat): { mode: ScratchPadMode; template: ScratchPadTemplate } {
   const payload = (beat.surface.capture ?? {}) as Record<string, unknown>;
   const mode = typeof payload.scratchPadMode === "string" ? payload.scratchPadMode : "math_scratch";
@@ -65,9 +86,11 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
   const td02 = useTranslations("redteamD02.scratchPad");
   const [session, setSession] = React.useState<OpenSession | null>(null);
   const [status, setStatus] = React.useState<"opening" | "ready" | "local" | "submitted">("opening");
+  const [retrySnapshot, setRetrySnapshot] = React.useState<ScratchPadCanvasSnapshot | null>(null);
   const [recognitionConfirmation, setRecognitionConfirmation] = React.useState<{
-    kind: "needs_confirmation" | "unreadable";
+    kind: RecognitionConfirmationKind;
     capture: StageSurfaceResponse;
+    snapshot: ScratchPadCanvasSnapshot;
     description: string;
   } | null>(null);
   const confirmationRef = React.useRef<HTMLDivElement>(null);
@@ -78,6 +101,44 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
 
   const { mode, template } = modeFromBeat(props.beat);
 
+  const createSession = React.useCallback(async () => {
+    const result = await api.createScratchPadSession(props.learnerId, {
+      mode,
+      template,
+      prompt: props.beat.surface.prompt,
+      lessonId: props.lessonSessionId ?? "",
+      lessonSessionId: props.lessonSessionId ?? "",
+      beatId: props.beat.id,
+      surfaceId: props.beat.surface.id,
+      tutorKey: props.tutorKey,
+      subjectId: props.subjectId,
+    });
+    if (result.status === "success" && result.data) {
+      return {
+        session: {
+          sessionId: result.data.session.id,
+          pageId: result.data.pageId,
+          adaptation: result.data.adaptation ?? {},
+          mode,
+          template: (result.data.session.template as ScratchPadTemplate) ?? template,
+        } satisfies OpenSession,
+      };
+    }
+    return {
+      errorCode: result.error?.code ?? "scratch_pad_session_open_failed",
+    };
+  }, [
+    mode,
+    props.beat.id,
+    props.beat.surface.id,
+    props.beat.surface.prompt,
+    props.learnerId,
+    props.lessonSessionId,
+    props.subjectId,
+    props.tutorKey,
+    template,
+  ]);
+
   React.useEffect(() => {
     if (recognitionConfirmation) confirmationRef.current?.focus();
   }, [recognitionConfirmation]);
@@ -87,37 +148,44 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
     openedFor.current = props.beat.id;
     let cancelled = false;
     (async () => {
-      const result = await api.createScratchPadSession(props.learnerId, {
-        mode,
-        template,
-        prompt: props.beat.surface.prompt,
-        lessonId: props.lessonSessionId ?? "",
-        lessonSessionId: props.lessonSessionId ?? "",
-        beatId: props.beat.id,
-        surfaceId: props.beat.surface.id,
-        tutorKey: props.tutorKey,
-        subjectId: props.subjectId,
-      });
+      const result = await createSession();
       if (cancelled) return;
-      if (result.status === "success" && result.data) {
-        setSession({
-          sessionId: result.data.session.id,
-          pageId: result.data.pageId,
-          adaptation: result.data.adaptation ?? {},
-          mode,
-          template: (result.data.session.template as ScratchPadTemplate) ?? template,
-        });
+      if ("session" in result && result.session) {
+        setSession(result.session);
         setStatus("ready");
       } else {
         // Local-only degradation: canvas still works; capture summarizes.
-        localCause.current = result.error?.code ?? "scratch_pad_session_open_failed";
+        localCause.current = result.errorCode;
         setStatus("local");
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [props.beat.id, props.beat.surface.id, props.beat.surface.prompt, props.learnerId, props.lessonSessionId, props.subjectId, props.tutorKey, mode, template]);
+  }, [props.beat.id, createSession]);
+
+  const returnToCanvas = React.useCallback(
+    async (snapshot: ScratchPadCanvasSnapshot) => {
+      setRecognitionConfirmation(null);
+      setRetrySnapshot(snapshot);
+      setSession(null);
+      setStatus("opening");
+      try {
+        const result = await createSession();
+        if ("session" in result && result.session) {
+          setSession(result.session);
+          setStatus("ready");
+        } else {
+          localCause.current = "scratch_pad_retry_session_open_failed";
+          setStatus("local");
+        }
+      } catch {
+        localCause.current = "scratch_pad_retry_session_open_failed";
+        setStatus("local");
+      }
+    },
+    [createSession],
+  );
 
   const handleAutosave = React.useCallback(
     async (payload: unknown): Promise<boolean> => {
@@ -155,10 +223,12 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
         recognitionBand,
         inkStrokes: snapshot.strokes,
       };
-      if (recognitionBand && recognitionBand !== "recognized") {
+      const confirmationKind = confirmationKindForBand(recognitionBand);
+      if (confirmationKind) {
         setRecognitionConfirmation({
-          kind: recognitionBand === "uncertain" ? "needs_confirmation" : "unreadable",
+          kind: confirmationKind,
           capture,
+          snapshot,
           description,
         });
         return;
@@ -236,10 +306,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
                 <button
                   type="button"
                   className="rounded-full border border-amber-700 px-4 py-2 text-[13px] font-bold text-amber-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
-                  onClick={() => {
-                    setRecognitionConfirmation(null);
-                    setStatus("ready");
-                  }}
+                  onClick={() => void returnToCanvas(recognitionConfirmation.snapshot)}
                 >
                   {td02("fix")}
                 </button>
@@ -249,10 +316,7 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
                 <button
                   type="button"
                   className="rounded-full bg-amber-800 px-4 py-2 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600"
-                  onClick={() => {
-                    setRecognitionConfirmation(null);
-                    setStatus("ready");
-                  }}
+                  onClick={() => void returnToCanvas(recognitionConfirmation.snapshot)}
                 >
                   {td02("tryAgain")}
                 </button>
@@ -278,11 +342,13 @@ export function ScratchPadSurface(props: ScratchPadSurfaceProps) {
         </p>
       ) : (
         <ScratchPadCanvas
+          key={session?.sessionId ?? `local-${props.beat.id}`}
           sessionId={session?.sessionId ?? `local-${props.beat.id}`}
           pageId={session?.pageId ?? "local-page"}
           template={session?.template ?? template}
           adaptation={(session?.adaptation ?? {}) as never}
           disabled={props.disabled || status === "submitted"}
+          initialSnapshot={retrySnapshot ?? undefined}
           onAutosave={handleAutosave}
           onSubmit={(snapshot, stats) => void handleSubmit(snapshot, stats)}
         />

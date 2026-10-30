@@ -196,7 +196,7 @@ function DomainSubmitPanel({
   Renderer: React.ComponentType<DomainTaskCtx & { t: (k: string) => string }>;
 }) {
   const [outcome, setOutcome] = React.useState<
-    { kind: "idle" | "pending" | "not_sent" } | { kind: "verdict"; response: AnswerResponse }
+    { kind: "idle" | "pending" | "unconfirmed" } | { kind: "verdict"; response: AnswerResponse }
   >({ kind: "idle" });
   const inflight = React.useRef(false);
   const submit = React.useCallback(
@@ -206,15 +206,17 @@ function DomainSubmitPanel({
       setOutcome({ kind: "pending" });
       try {
         const response: unknown = opts ? await props.onRespond(value, opts) : await props.onRespond(value);
-        if (response === null || isAnswerNotSent(response)) {
-          setOutcome({ kind: "not_sent" });
+        if (isAnswerNotSent(response)) {
+          setOutcome({ kind: "idle" });
+        } else if (response === null) {
+          setOutcome({ kind: "unconfirmed" });
         } else if (typeof response === "object" && response !== null && "result" in response) {
           setOutcome({ kind: "verdict", response: response as AnswerResponse });
         } else {
-          setOutcome({ kind: "not_sent" });
+          setOutcome({ kind: "unconfirmed" });
         }
       } catch {
-        setOutcome({ kind: "not_sent" });
+        setOutcome({ kind: "unconfirmed" });
       } finally {
         inflight.current = false;
       }
@@ -237,9 +239,9 @@ function DomainSubmitPanel({
           {props.t("redteamD02.sending")}
         </Text>
       ) : null}
-      {outcome.kind === "not_sent" ? (
-        <Text testID="d02-submit-not-sent" accessibilityRole="text" accessibilityLiveRegion="polite" style={s.note}>
-          {props.t("redteamD02.notSent")}
+      {outcome.kind === "unconfirmed" ? (
+        <Text testID="d02-submit-unconfirmed" accessibilityRole="text" accessibilityLiveRegion="polite" style={s.note}>
+          {props.t("redteamD02.unconfirmed")}
         </Text>
       ) : null}
       {tier ? (

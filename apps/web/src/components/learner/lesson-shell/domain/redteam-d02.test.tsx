@@ -4,6 +4,7 @@ import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AnswerResponse, Step } from "@aivo/lesson-shell";
 import { renderWithIntl, type IntlRender } from "@/test/render-with-intl";
+import { answerNotSent } from "@/lib/lesson-shell/answerOutcome";
 import { DomainTaskPanel } from "./index";
 import { evidenceTierForAnswer } from "./honesty";
 
@@ -17,14 +18,18 @@ const step = (schema: string, payload: Record<string, unknown> = {}) =>
   ({ domainTask: { schema, construct: "c1", scored: true, payload } }) as unknown as Step;
 
 const setInput = (el: Element, value: string) => {
-  const input = el as HTMLInputElement;
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
-  input.dispatchEvent(new Event("input", { bubbles: true }));
+  act(() => {
+    const input = el as HTMLInputElement;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
 };
 
 const click = async (el: Element) => {
   await act(async () => {
     (el as HTMLButtonElement).click();
+    await Promise.resolve();
+    await Promise.resolve();
   });
 };
 
@@ -115,7 +120,7 @@ describe("Redteam D02 domain honesty", () => {
     expect(onRespond).toHaveBeenCalledWith({ message: "I need a break" });
   });
 
-  it("disables submission while pending, then preserves input after a null response", async () => {
+  it("shows an unconfirmed outcome after null and preserves input for retry", async () => {
     let resolve: ((value: null) => void) | undefined;
     const onRespond = vi.fn(
       () =>
@@ -134,12 +139,49 @@ describe("Redteam D02 domain honesty", () => {
     expect(send.closest("fieldset")?.disabled).toBe(true);
     expect(onRespond).toHaveBeenCalledWith({ message: "Please help" });
 
-    await act(async () => resolve?.(null));
-    expect(r.container.querySelector('[data-testid="d02-submit-not-sent"]')?.textContent).toBe(
-      "Not sent yet. Your work is kept — try again.",
+    await act(async () => {
+      resolve?.(null);
+      await Promise.resolve();
+    });
+    expect(r.container.querySelector('[data-testid="d02-submit-unconfirmed"]')?.textContent).toBe(
+      "We sent this but haven't heard back yet, so it isn't counted yet. Your work is kept — you can try again.",
     );
     expect(input.value).toBe("Please help");
     expect(send.closest("fieldset")?.disabled).toBe(false);
+
+    await click(send);
+    expect(onRespond).toHaveBeenNthCalledWith(2, { message: "Please help" });
+    expect(input.value).toBe("Please help");
+    await act(async () => resolve?.(null));
+  });
+
+  it("does not show a message when the hook declines a busy submission", async () => {
+    const onRespond = vi.fn().mockResolvedValue(answerNotSent("busy"));
+    r = await renderWithIntl(
+      <DomainTaskPanel step={step("ECHO-COMM@v1", { aacBoard: ["help"] })} onRespond={onRespond} />,
+    );
+    const input = r.container.querySelector('[data-testid="echo-typed-message"]') as HTMLInputElement;
+    setInput(input, "Please help");
+    const send = [...r.container.querySelectorAll("button")].at(-1)!;
+    await click(send);
+    expect(r.container.querySelector('[data-testid="d02-submit-unconfirmed"]')).toBeNull();
+    expect(r.container.querySelector('[data-testid="d02-submit-pending"]')).toBeNull();
+    expect(send.closest("fieldset")?.disabled).toBe(false);
+    expect(input.value).toBe("Please help");
+  });
+
+  it("shows an unconfirmed outcome when sending throws", async () => {
+    const onRespond = vi.fn().mockRejectedValue(new Error("offline"));
+    r = await renderWithIntl(
+      <DomainTaskPanel step={step("ECHO-COMM@v1", { aacBoard: ["help"] })} onRespond={onRespond} />,
+    );
+    const input = r.container.querySelector('[data-testid="echo-typed-message"]') as HTMLInputElement;
+    setInput(input, "Please help");
+    await click([...r.container.querySelectorAll("button")].at(-1)!);
+    expect(r.container.querySelector('[data-testid="d02-submit-unconfirmed"]')?.textContent).toBe(
+      "We sent this but haven't heard back yet, so it isn't counted yet. Your work is kept — you can try again.",
+    );
+    expect(input.value).toBe("Please help");
   });
 
   it.each([

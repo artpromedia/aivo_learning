@@ -29868,7 +29868,7 @@
       "sparkObsInference": "Was du gesehen hast und was du darunter verstehst, bleibt getrennt."
     },
     "sending": "Wird gesendet…",
-    "notSent": "Noch nicht gesendet. Deine Arbeit bleibt erhalten — versuche es erneut.",
+    "unconfirmed": "Wir haben es gesendet, aber noch keine Antwort erhalten; es zählt daher noch nicht. Deine Arbeit bleibt erhalten – du kannst es erneut versuchen.",
     "evidence": {
       "participation": "Gespeichert. Diese Antwort wird nicht als richtig oder falsch bewertet.",
       "insufficient_evidence": "Das konnten wir daraus nicht erkennen. Es zählt nicht als falsch.",

@@ -70,7 +70,7 @@ export function DomainEvidenceLine({ response }: { response: AnswerResponse | nu
 }
 
 type DomainSubmitOutcome =
-  | { kind: "idle" | "pending" | "not_sent" }
+  | { kind: "idle" | "pending" | "unconfirmed" }
   | { kind: "verdict"; response: AnswerResponse };
 
 export function useDomainSubmit(onRespond: (value: unknown, opts?: { taskBinding?: TaskBinding }) => unknown) {
@@ -84,15 +84,17 @@ export function useDomainSubmit(onRespond: (value: unknown, opts?: { taskBinding
       setOutcome({ kind: "pending" });
       try {
         const result: unknown = opts ? await onRespond(value, opts) : await onRespond(value);
-        if (result === null || isAnswerNotSent(result)) {
-          setOutcome({ kind: "not_sent" });
+        if (isAnswerNotSent(result)) {
+          setOutcome({ kind: "idle" });
+        } else if (result === null) {
+          setOutcome({ kind: "unconfirmed" });
         } else if (typeof result === "object" && result !== null && "result" in result) {
           setOutcome({ kind: "verdict", response: result as AnswerResponse });
         } else {
-          setOutcome({ kind: "not_sent" });
+          setOutcome({ kind: "unconfirmed" });
         }
       } catch {
-        setOutcome({ kind: "not_sent" });
+        setOutcome({ kind: "unconfirmed" });
       } finally {
         inflight.current = false;
       }
@@ -103,7 +105,7 @@ export function useDomainSubmit(onRespond: (value: unknown, opts?: { taskBinding
   return {
     submit,
     pending: outcome.kind === "pending",
-    notSent: outcome.kind === "not_sent",
+    unconfirmed: outcome.kind === "unconfirmed",
     response: outcome.kind === "verdict" ? outcome.response : null,
   };
 }

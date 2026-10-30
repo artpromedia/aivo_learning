@@ -32,20 +32,43 @@ vi.mock("@/lib/api", () => ({
 vi.mock("./ScratchPadCanvas", () => ({
   ScratchPadCanvas: ({
     disabled,
+    initialSnapshot,
+    sessionId,
     onSubmit,
   }: {
     disabled?: boolean;
+    initialSnapshot?: { strokes: unknown[]; objects: unknown[] };
+    sessionId: string;
     onSubmit: (snapshot: unknown, stats: { strokeCount: number; objectCount: number; durationMs: number }) => void;
   }) => (
-    <div data-testid="scratchpad-canvas" data-disabled={String(Boolean(disabled))}>
+    <div
+      data-testid="scratchpad-canvas"
+      data-disabled={String(Boolean(disabled))}
+      data-session-id={sessionId}
+      data-initial-snapshot={initialSnapshot ? JSON.stringify(initialSnapshot) : ""}
+    >
       <button
         type="button"
         data-testid="scratchpad-submit"
         disabled={disabled}
         onClick={() =>
           onSubmit(
-            { strokes: [], objects: [] },
-            { strokeCount: 1, objectCount: 0, durationMs: 100 },
+            {
+              strokes: [],
+              objects: [
+                {
+                  id: "work-shape",
+                  kind: "shape",
+                  x: 12,
+                  y: 14,
+                  width: 20,
+                  height: 20,
+                  value: "square",
+                  createdAt: "2026-01-01T00:00:00.000Z",
+                },
+              ],
+            },
+            { strokeCount: 0, objectCount: 1, durationMs: 100 },
           )
         }
       >
@@ -135,38 +158,79 @@ describe("ScratchPadSurface recognition confirmation", () => {
     });
   });
 
-  it("returns to the editable canvas when the learner chooses to fix the reading", async () => {
+  it("opens a fresh session and preserves the canvas snapshot for a corrected retry", async () => {
+    createScratchPadSession
+      .mockResolvedValueOnce({
+        status: "success",
+        data: { session: { id: "session-1", template: "blank" }, pageId: "page-1", adaptation: {} },
+      })
+      .mockResolvedValueOnce({
+        status: "success",
+        data: { session: { id: "session-2", template: "blank" }, pageId: "page-2", adaptation: {} },
+      });
+    submitScratchPad
+      .mockResolvedValueOnce({
+        status: "success",
+        data: { description: "first reading", recognition: { confidenceBand: "uncertain" } },
+      })
+      .mockResolvedValueOnce({
+        status: "success",
+        data: { description: "updated work", recognition: { confidenceBand: "recognized" } },
+      });
     await render();
     await submit();
 
     const fix = [...container.querySelectorAll("button")].find((button) => button.textContent?.includes(".fix"));
     expect(fix).toBeTruthy();
-    await act(async () => (fix as HTMLButtonElement).click());
+    await act(async () => {
+      (fix as HTMLButtonElement).click();
+      await Promise.resolve();
+      await Promise.resolve();
+    });
 
     expect(container.querySelector('[data-testid="d02-recognition-confirm"]')).toBeNull();
     expect(container.querySelector('[data-testid="scratchpad-canvas"]')?.getAttribute("data-disabled")).toBe("false");
-    expect(onCapture).not.toHaveBeenCalled();
-  });
+    expect(createScratchPadSession).toHaveBeenCalledTimes(2);
+    expect(container.querySelector('[data-testid="scratchpad-canvas"]')?.getAttribute("data-session-id")).toBe(
+      "session-2",
+    );
+    const restoredSnapshot = container
+      .querySelector('[data-testid="scratchpad-canvas"]')
+      ?.getAttribute("data-initial-snapshot");
+    expect(restoredSnapshot).toContain('"id":"work-shape"');
+    expect(restoredSnapshot).toContain('"value":"square"');
 
-  it("offers retry or unchanged submission for unreadable recognition", async () => {
-    submitScratchPad.mockResolvedValue({
-      status: "success",
-      data: { description: "drawing", recognition: { confidenceBand: "not_recognized" } },
-    });
-    await render();
     await submit();
-
-    const panel = container.querySelector('[data-testid="d02-recognition-confirm"]');
-    expect(panel?.textContent).toContain("redteamD02.scratchPad.unreadable");
-    expect([...panel!.querySelectorAll("button")].map((button) => button.textContent)).toEqual([
-      "redteamD02.scratchPad.tryAgain",
-      "redteamD02.scratchPad.sendAsIs",
-    ]);
-    const send = [...panel!.querySelectorAll("button")][1];
-    await act(async () => send.click());
-    expect((onCapture.mock.calls[0][0] as StageSurfaceResponse)).toMatchObject({
-      recognitionBand: "not_recognized",
-      description: "drawing",
+    expect(submitScratchPad).toHaveBeenNthCalledWith(1, "session-1");
+    expect(submitScratchPad).toHaveBeenNthCalledWith(2, "session-2");
+    expect(onCapture.mock.calls[0][0]).toMatchObject({
+      sessionId: "session-2",
+      recognitionBand: "recognized",
     });
   });
+
+  it.each(["not_recognized", "human_review_recommended"] as const)(
+    "offers retry or unchanged submission for %s recognition",
+    async (confidenceBand) => {
+      submitScratchPad.mockResolvedValue({
+        status: "success",
+        data: { description: "drawing", recognition: { confidenceBand } },
+      });
+      await render();
+      await submit();
+
+      const panel = container.querySelector('[data-testid="d02-recognition-confirm"]');
+      expect(panel?.textContent).toContain("redteamD02.scratchPad.unreadable");
+      expect([...panel!.querySelectorAll("button")].map((button) => button.textContent)).toEqual([
+        "redteamD02.scratchPad.tryAgain",
+        "redteamD02.scratchPad.sendAsIs",
+      ]);
+      const send = [...panel!.querySelectorAll("button")][1];
+      await act(async () => send.click());
+      expect((onCapture.mock.calls[0][0] as StageSurfaceResponse)).toMatchObject({
+        recognitionBand: confidenceBand,
+        description: "drawing",
+      });
+    },
+  );
 });

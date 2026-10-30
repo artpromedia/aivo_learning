@@ -29866,7 +29866,7 @@
       "sparkObsInference": "What you saw and what you think it means are kept separate."
     },
     "sending": "Sending…",
-    "notSent": "Not sent yet. Your work is kept — try again.",
+    "unconfirmed": "We sent this but haven't heard back yet, so it isn't counted yet. Your work is kept — you can try again.",
     "evidence": {
       "participation": "Saved. This one isn't marked right or wrong.",
       "insufficient_evidence": "We couldn't tell from this. It isn't counted as wrong.",

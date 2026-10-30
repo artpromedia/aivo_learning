@@ -29868,7 +29868,7 @@
       "sparkObsInference": "O que você viu e o que acha que isso significa ficam separados."
     },
     "sending": "Enviando…",
-    "notSent": "Ainda não foi enviado. Seu trabalho está guardado — tente de novo.",
+    "unconfirmed": "Enviamos, mas ainda não recebemos resposta, então isso ainda não foi contado. Seu trabalho está guardado — você pode tentar de novo.",
     "evidence": {
       "participation": "Salvo. Esta resposta não é marcada como certa ou errada.",
       "insufficient_evidence": "Não deu para saber por isso. Não conta como resposta errada.",
