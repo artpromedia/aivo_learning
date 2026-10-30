@@ -105,6 +105,18 @@ do not build UI that pretends it does.
   applies to pinned work; a foreign/stale pin is
   `409 {"code":"stale_surface_revision"}`). Submit responses echo
   `operationId` and `servedSurfaceId`.
+- **Adult confirmation of uncertain work (D02 decisions, item 3 —
+  IMPLEMENTED):** `POST /api/tutor/scoring-receipts/:receiptId/confirmation`
+  with `{operationId, interpretation:{text, rubricScores?}}` (operationId
+  also accepted as `Idempotency-Key`). Adult-only: a learner token or
+  service principal gets `403 {"code":"reviewer_required"}`. Only
+  `needs_confirmation` receipts qualify (`409 not_confirmable` otherwise);
+  one confirmation per receipt (`409 already_confirmed`); replays return the
+  stored payload. The response is submit-payload-shaped plus
+  `originalReceiptId`, with `verdict:"confirmed"` re-scored against the
+  ORIGINAL pinned serve's spec. A legacy receipt without a pin is
+  `422 artifact_unavailable`. Render confirmations as resolved
+  participation — they never become mastery evidence.
 - **Surface submit verdicts (B05):** `POST /api/tutor/surface-submit` →
   `{ surfaceId, learnerId, sessionId, tutorKey, receiptId, correct, score,
   feedback, misconceptions, mode, verdict }` where
