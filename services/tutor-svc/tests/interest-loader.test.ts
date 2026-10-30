@@ -188,11 +188,49 @@ describe("excludeCautionsFromSensoryProfile", () => {
 });
 
 describe("resolveInterestContext", () => {
-  it("honors a caller-supplied profile without reading the database", async () => {
+  it("honors a trusted caller profile but reapplies the stored constraints (B01/BR03)", async () => {
     const body = { learnerId: LEARNER_ID, signals: [] };
-    const resolved = await resolveInterestContext(brokenDb, LEARNER_ID, body, NOW);
+    const resolved = await resolveInterestContext(
+      makeDb({
+        controls: [{ slug: "trains", state: "stopped", pausedUntil: null }],
+        sensory: [{ auditory: "hyper", visual: "typical" }],
+      }),
+      LEARNER_ID,
+      body,
+      { trustBodyProfile: true, now: NOW },
+    );
     assert.equal(resolved.interestProfile, body);
-    assert.equal(resolved.themeOptions, undefined);
+    assert.deepEqual(resolved.themeOptions?.excludeSlugs, ["trains"]);
+    assert.deepEqual(resolved.themeOptions?.excludeCautions, ["loud_audio"]);
+  });
+
+  it("refuses to serve a trusted profile when the stored constraints cannot be read", async () => {
+    const body = { learnerId: LEARNER_ID, signals: [] };
+    const resolved = await resolveInterestContext(brokenDb, LEARNER_ID, body, {
+      trustBodyProfile: true,
+      now: NOW,
+    });
+    assert.deepEqual(resolved, {});
+  });
+
+  it("ignores a caller profile that is not trusted and uses the stored state", async () => {
+    const body = {
+      learnerId: LEARNER_ID,
+      signals: [
+        { slug: "smuggled", source: "self_report" as const, polarity: 1 as const, confidence: 1, observedAt: FRESH },
+      ],
+    };
+    const resolved = await resolveInterestContext(
+      makeDb({
+        signals: [
+          { slug: "space", source: "self_report", polarity: 1, confidence: 1, observedAt: FRESH },
+        ],
+      }),
+      LEARNER_ID,
+      body,
+      { now: NOW },
+    );
+    assert.deepEqual(resolved.interestProfile?.signals.map((s) => s.slug), ["space"]);
   });
 
   it("loads server-side when the body omits a profile", async () => {
@@ -206,7 +244,7 @@ describe("resolveInterestContext", () => {
       }),
       LEARNER_ID,
       undefined,
-      NOW,
+      { now: NOW },
     );
 
     assert.deepEqual(resolved.interestProfile?.signals.map((s) => s.slug), ["space"]);
@@ -215,7 +253,10 @@ describe("resolveInterestContext", () => {
   });
 
   it("returns nothing at all when the read fails", async () => {
-    assert.deepEqual(await resolveInterestContext(brokenDb, LEARNER_ID, undefined, NOW), {});
+    assert.deepEqual(
+      await resolveInterestContext(brokenDb, LEARNER_ID, undefined, { now: NOW }),
+      {},
+    );
   });
 });
 
@@ -254,7 +295,7 @@ function themeTagOf(plan: { activities: Array<{ tags?: string[] }> }): string | 
   return plan.activities[0]?.tags?.find((t) => t.startsWith("themed:"));
 }
 
-async function planWith(db: any) {
+async function planWith(db: any, extraPayload: Record<string, unknown> = {}) {
   const app = Fastify({ logger: false });
   app.addHook("onRequest", async (req) => {
     (req as any).auth = { sub: "service", role: "service", tenantId: "", serviceName: "web-bff" };
@@ -270,6 +311,7 @@ async function planWith(db: any) {
         consentRecordId: "c1",
         contentPack: themablePack("ccss.math.k.cc.a.1"),
         maxActivities: 2,
+        ...extraPayload,
       },
     });
   } finally {
@@ -298,6 +340,19 @@ describe("plan + surface-beats routes load interests server-side", () => {
         signals: [dinoSignal],
         controls: [{ slug: "dinosaurs", state: "stopped", pausedUntil: null }],
       }),
+    );
+    assert.equal(res.statusCode, 200);
+    assert.equal(themeTagOf(res.json()), undefined);
+  });
+
+  it("does not theme from a service-supplied profile with a slug the learner stopped", async () => {
+    // B01/BR03: even a trusted upstream profile cannot override the
+    // learner's stored stop control — the exclusions are reapplied.
+    const res = await planWith(
+      makeDb({
+        controls: [{ slug: "dinosaurs", state: "stopped", pausedUntil: null }],
+      }),
+      { interestProfile: { learnerId: LEARNER_ID, signals: [dinoSignal] } },
     );
     assert.equal(res.statusCode, 200);
     assert.equal(themeTagOf(res.json()), undefined);
