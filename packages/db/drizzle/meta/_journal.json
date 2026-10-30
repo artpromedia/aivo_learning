@@ -2514,6 +2514,13 @@
       "when": 1792526401456,
       "tag": "0358_speech_eval_attempts",
       "breakpoints": true
+    },
+    {
+      "idx": 359,
+      "version": "7",
+      "when": 1792526401457,
+      "tag": "0359_scoring_receipt_verdict",
+      "breakpoints": true
     }
   ]
 }

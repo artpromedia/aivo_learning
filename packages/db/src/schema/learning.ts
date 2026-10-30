@@ -561,6 +561,14 @@ export const tutorScoringReceipts = pgTable(
     /** exact | rubric | process | hybrid — the scoring spec mode that ran. */
     scoringMode: varchar("scoring_mode", { length: 16 }),
     correct: boolean("correct").notNull(),
+    /**
+     * Migration 0359 (B05/BR06): 'confirmed' — the deterministic verdict in
+     * `correct` stands; 'needs_confirmation' — recognition was uncertain, so
+     * `correct` holds the raw deterministic outcome but the receipt is not an
+     * assessment verdict in either direction (never mastery evidence, never a
+     * recorded miss).
+     */
+    verdict: varchar("verdict", { length: 20 }).notNull().default("confirmed"),
     score: real("score"),
     /** sha256 hex over the scored response body — ties verdict to submission. */
     responseDigest: varchar("response_digest", { length: 64 }).notNull(),

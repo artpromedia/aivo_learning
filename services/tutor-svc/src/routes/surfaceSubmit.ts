@@ -183,9 +183,15 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         rubricScores: body.response.rubricScores,
       });
 
-      // Guardrail: a low-confidence recognition band can never flip a
-      // process-scored scratch pad response to incorrect — visible work
-      // stays credited and the band routes to confirmation instead.
+      // B05 (BR06): uncertain recognition is a TYPED state, never a verdict.
+      // The old guardrail coerced result.correct to true here — a caller
+      // that named an uncertain band and supplied ink could mint a
+      // correct=true receipt from an incorrect response. Now the response
+      // and receipt carry verdict="needs_confirmation": the work and
+      // participation are retained (the artifact stays, nothing is marked
+      // wrong because perception failed), but the receipt is not assessment
+      // evidence in either direction until someone confirms it.
+      let verdict: "confirmed" | "needs_confirmation" = "confirmed";
       if (
         body.response.recognitionBand &&
         body.response.recognitionBand !== "recognized" &&
@@ -193,8 +199,9 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         result.correct === false &&
         (body.response.inkStrokes?.length ?? 0) > 0
       ) {
-        result.correct = true;
-        result.feedback = `${result.feedback} (Recognition was uncertain — kept as credit; tutor will confirm.)`.trim();
+        verdict = "needs_confirmation";
+        result.feedback =
+          `${result.feedback} (Recognition was uncertain — your work is saved and your tutor will confirm it.)`.trim();
       }
 
       // F13: persist the verdict as an immutable scoring receipt BEFORE it
@@ -226,6 +233,7 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
             contentPackVersion:
               typeof servedRow?.contentPackVersion === "string" ? servedRow.contentPackVersion : null,
             correct: result.correct,
+            verdict,
             score: typeof result.score === "number" ? result.score : null,
             responseDigest,
           })
@@ -248,6 +256,10 @@ export function registerTutorSurfaceSubmitRoute(app: FastifyInstance, db: any): 
         tutorKey: body.tutorKey ?? null,
         receiptId,
         ...result,
+        verdict,
+        // A needs_confirmation response is neither right nor wrong to the
+        // client — the UI must not render a miss for uncertain perception.
+        ...(verdict === "needs_confirmation" ? { correct: null } : {}),
       });
     },
   );

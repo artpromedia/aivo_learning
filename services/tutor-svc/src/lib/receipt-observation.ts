@@ -163,7 +163,8 @@ export type ReceiptBindingErrorCode =
   | "receipt_content_version_mismatch"
   | "receipt_step_unknown"
   | "receipt_stage_mismatch"
-  | "receipt_bridge_for_target";
+  | "receipt_bridge_for_target"
+  | "receipt_needs_confirmation";
 
 export type ReceiptResolution =
   | { ok: true; observation: SegmentObservationInput }
@@ -255,6 +256,16 @@ export async function resolveReceiptObservation(
       return fail(
         "receipt_content_version_mismatch",
         `receipt scored ${packId}@${packVersion ?? "?"}; the plan pinned ${pinned.packId}@${pinned.version}`,
+      );
+    }
+    // B05 (BR06): a needs_confirmation receipt is not an assessment verdict
+    // in either direction — uncertain perception can neither certify a
+    // correct answer nor record a miss. It backs no observation until an
+    // authorized confirmation re-scores the artifact.
+    if (receipt.verdict === "needs_confirmation") {
+      return fail(
+        "receipt_needs_confirmation",
+        "recognition was uncertain; the receipt awaits confirmation and is not evidence",
       );
     }
     const unverifiedReasons: string[] = [];
