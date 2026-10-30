@@ -13,7 +13,7 @@ export const FLUSH_DEBOUNCE_MS = 3_000;
 
 const browserStore: KeyValueStore = {
   async getItem(key) {
-    try { return typeof window === "undefined" ? null : window.localStorage.getItem(key); } catch { return null; }
+    return typeof window === "undefined" ? null : window.localStorage.getItem(key);
   },
   async setItem(key, value) {
     if (typeof window !== "undefined") window.localStorage.setItem(key, value);
@@ -51,6 +51,7 @@ export interface UseLessonEngagementLifecycleOptions {
   active: boolean;
   online: boolean;
   store?: KeyValueStore;
+  maxEvents?: number;
 }
 
 export interface LessonEngagementLifecycle {
@@ -74,8 +75,11 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
     active,
     online,
     store,
+    maxEvents,
   } = options;
-  const outbox = React.useMemo(() => store ? new EngagementLifecycleOutbox(store) : defaultOutbox, [store]);
+  const outbox = React.useMemo(() => store || maxEvents !== undefined
+    ? new EngagementLifecycleOutbox(store ?? browserStore, { maxEvents })
+    : defaultOutbox, [maxEvents, store]);
   const scope = React.useMemo<EngagementScope | null>(() => sessionId && accountId && learnerId
     ? {
         accountId,
@@ -148,11 +152,13 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
       if (result && generation.current === currentGeneration && activeScopeKey.current === scopeKey) {
         setSnapshot((previous) => ({
           ...result.snapshot,
-          status: !options.online
-            ? "offline"
+          status: result.snapshot.status === "failed"
+            ? "failed"
             : previous.status === "unavailable"
               ? "unavailable"
-              : result.snapshot.status,
+              : !options.online
+                ? "offline"
+                : result.snapshot.status,
         }));
         if (options.online) scheduleFlush();
       }
@@ -170,7 +176,14 @@ export function useLessonEngagementLifecycle(options: UseLessonEngagementLifecyc
       try {
         const next = await outbox.snapshot(scope);
         if (generation.current === currentGeneration && activeScopeKey.current === scopeKey) {
-          setSnapshot({ ...next, status: next.pendingCount ? "offline" : "idle" });
+          setSnapshot((previous) => ({
+            ...next,
+            status: next.status === "failed"
+              ? "failed"
+              : previous.status === "unavailable"
+                ? "unavailable"
+                : next.pendingCount ? "offline" : "idle",
+          }));
         }
       } catch {
         if (generation.current === currentGeneration && activeScopeKey.current === scopeKey) {

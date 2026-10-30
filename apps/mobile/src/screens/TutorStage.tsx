@@ -38,6 +38,7 @@ import { ExplainerCardNative } from "@mobile/components/explainerShell";
 import { AccessBarrierNoticeNative, ExpandedExplanationNative, RequiredSupportsStripNative } from "@mobile/components/requiredSupports";
 import { currentDurableAccount, flushOutbox, lessonCache, outbox, startOutboxAutoFlush } from "@mobile/lib/offline";
 import { secureKeyValueStore } from "@mobile/lib/secureStorage";
+import { chunkedSecureKeyValueStore } from "@mobile/lib/chunkedSecureKeyValueStore";
 import { useProtectedSession } from "@mobile/focus/useProtectedSession";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { HomeworkScratchpadSheet } from "@mobile/components/homeworkJourney";
@@ -265,7 +266,8 @@ export function TutorStage() {
     pendingAttemptStore,
     // P04: the finished lesson's completion intent, durable across a kill.
     completionIntentStore,
-    engagementLifecycleStore: secureKeyValueStore,
+    engagementLifecycleStore: chunkedSecureKeyValueStore,
+    engagementLifecycleMaxEvents: 120,
     engagementAccountId: currentDurableAccount() ?? learnerId ?? "",
     engagementTenantId: currentUser?.tenantId,
   });

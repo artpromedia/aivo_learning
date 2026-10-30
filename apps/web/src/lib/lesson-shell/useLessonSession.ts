@@ -1219,6 +1219,7 @@ export function useLessonSession(options: {
   };
   /** D03 native adapter; browser uses its own localStorage implementation. */
   engagementLifecycleStore?: KeyValueStore;
+  engagementLifecycleMaxEvents?: number;
   engagementAccountId?: string;
   engagementTenantId?: string;
 }): LessonSessionView & LessonSessionActions {
@@ -1242,6 +1243,7 @@ export function useLessonSession(options: {
     connectivity,
     completionIntentStore,
     engagementLifecycleStore,
+    engagementLifecycleMaxEvents,
     engagementAccountId,
     engagementTenantId,
   } = options;
@@ -1719,6 +1721,7 @@ export function useLessonSession(options: {
     active: status === "inStep",
     online,
     store: engagementLifecycleStore,
+    maxEvents: engagementLifecycleMaxEvents,
   });
   const applyRepresentation = React.useCallback((replacement: Step, version: number, scope: RepresentationScope) => {
     const current = lessonRef.current;

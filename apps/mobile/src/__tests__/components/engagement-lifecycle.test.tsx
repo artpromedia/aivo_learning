@@ -3,7 +3,7 @@ import { AppState, type AppStateStatus } from "react-native";
 import { act, render } from "@testing-library/react-native";
 import { createMemoryStore } from "@/lib/offline/storage";
 import { EngagementLifecycleOutbox } from "@/lib/lesson-shell/redteamD03/engagementLifecycle";
-import { useLessonEngagementLifecycle } from "@/lib/lesson-shell/redteamD03/useLessonEngagementLifecycle";
+import { IDLE_MS, useLessonEngagementLifecycle } from "@/lib/lesson-shell/redteamD03/useLessonEngagementLifecycle";
 
 const scope = { accountId: "a", tenantId: "t", learnerId: "l", sessionId: "s" };
 
@@ -37,6 +37,7 @@ describe("mobile shared engagement lifecycle alias", () => {
   });
 
   afterEach(() => {
+    jest.useRealTimers();
     jest.restoreAllMocks();
   });
 
@@ -74,5 +75,21 @@ describe("mobile shared engagement lifecycle alias", () => {
     const next = await restarted.enqueue(scope, { type: "app_foregrounded" });
 
     expect(next?.clientEventId).toBe("run:1");
+  });
+
+  it("does not emit an idle pause while AppState is backgrounded", async () => {
+    jest.useFakeTimers();
+    const store = createMemoryStore();
+    render(<LifecycleHarness store={store} />);
+    await act(async () => {
+      stateListener?.("background");
+      for (let index = 0; index < 20; index += 1) await Promise.resolve();
+    });
+    await act(async () => { await jest.advanceTimersByTimeAsync(IDLE_MS + 1); });
+
+    const raw = await store.getItem("aivo.lesson-engagement.outbox.v1.a");
+    const events = JSON.parse(raw ?? "{}").runs[0].events.map(({ event }: { event: { type: string; reason?: string } }) => event);
+    expect(events.some((event: { type: string; reason?: string }) =>
+      event.type === "engagement_paused" && event.reason === "idle")).toBe(false);
   });
 });
