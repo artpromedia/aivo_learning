@@ -209,6 +209,29 @@ test("authored_only, empty cell: unavailable/no_inventory, never preparing; llm 
   assert.notEqual(llmNoRecord.sage.readiness, "preparing");
 });
 
+test("an unmeasured subject projects the placement-probe serve — never none (BX02 item 5)", { skip: SKIP }, async () => {
+  const fam = await seedFamily("7");
+  const { learners, learnerProfiles } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  // The baseline ran and could not measure coding (the bank has no items):
+  // the band is an enrolled-grade backfill, flagged in the status map — the
+  // exact state /prepare serves a placement probe for.
+  await db.update(learners).set({
+    curriculumAlignment: {
+      grade_band: "7",
+      delivery_level: "7",
+      delivery_levels_status: { coding: "not_measured" },
+    },
+  }).where(eq(learners.id, fam.learnerId));
+  await db.update(learnerProfiles)
+    .set({ baselineCompletedAt: new Date() })
+    .where(eq(learnerProfiles.learnerId, fam.learnerId));
+  const readiness = await tutorsReadiness(fam);
+  assert.equal(readiness.pixel.readinessV2.state, "ready", JSON.stringify(readiness.pixel.readinessV2));
+  assert.notEqual(readiness.pixel.readiness, "none", JSON.stringify(readiness.pixel));
+  assert.deepEqual(readiness.pixel.readinessV2.reasons, [], "a probe-served cell carries no blocking reasons");
+});
+
 test("prepare-request creates the durable record idempotently; only then does the hub say preparing", { skip: SKIP }, async () => {
   const fam = await seedFamily("12");
   process.env.AIVO_LESSON_SCRIPT_MODE = "llm_preferred";

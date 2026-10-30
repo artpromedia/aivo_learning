@@ -28,15 +28,103 @@ export function contractStubsEnabled(): boolean {
   return process.env.NEXT_PUBLIC_AIVO_CONTRACT_STUBS === "1";
 }
 
+/** The typed B01 readiness decision carried next to the legacy projection
+ *  (mirrors @aivo/ui-state-contracts TutorReadinessV2 without importing it
+ *  at runtime — mobile shares this module). */
+export interface TutorReadinessV2Stub {
+  state: "ready" | "practice_only" | "preparing" | "unavailable" | "locked";
+  reasons: string[];
+  entitlement: "entitled" | "not_entitled";
+  inventory: "authored" | "certified" | "generated_eligible" | "none";
+  objective: { id: string; version: string | null; title: string } | null;
+  nextBasis: "learner_evidence" | "fresh_start";
+  preparation: {
+    requestId: string;
+    status: "requested" | "running" | "ready" | "failed" | "outdated";
+    updatedAt: string;
+  } | null;
+  asOf: string;
+  etag: string;
+}
+
 /** IX01 FIXTURE_LESSON_SHELL_TUTORS_FOR_LEARNER.readiness: one tutor per state. */
 export const TUTOR_READINESS_STUB_MAP: Record<
   string,
-  { readiness: TutorReadinessState; nextLessonTitle: string | null; deliveryBand: string | null }
+  {
+    readiness: TutorReadinessState;
+    nextLessonTitle: string | null;
+    deliveryBand: string | null;
+    readinessV2: TutorReadinessV2Stub;
+  }
 > = {
-  nova: { readiness: "ready", nextLessonTitle: "Put fractions on a number line", deliveryBand: "3" },
-  sage: { readiness: "practice_only", nextLessonTitle: "Main idea and details", deliveryBand: "4" },
-  pixel: { readiness: "preparing", nextLessonTitle: "Loops that repeat", deliveryBand: "4" },
-  muse: { readiness: "none", nextLessonTitle: null, deliveryBand: "4" },
+  nova: {
+    readiness: "ready",
+    nextLessonTitle: "Put fractions on a number line",
+    deliveryBand: "3",
+    readinessV2: {
+      state: "ready",
+      reasons: [],
+      entitlement: "entitled",
+      inventory: "authored",
+      objective: { id: "ccss-math.3.NF.A.2", version: null, title: "Put fractions on a number line" },
+      nextBasis: "learner_evidence",
+      preparation: null,
+      asOf: "2026-10-30T12:00:00.000Z",
+      etag: "2f6e1a9b8c0d4e71",
+    },
+  },
+  sage: {
+    readiness: "practice_only",
+    nextLessonTitle: "Main idea and details",
+    deliveryBand: "4",
+    readinessV2: {
+      state: "practice_only",
+      reasons: ["objective_unaligned"],
+      entitlement: "entitled",
+      inventory: "generated_eligible",
+      objective: { id: "ccss-ela.4.RI.2", version: null, title: "Determine the main idea" },
+      nextBasis: "learner_evidence",
+      preparation: null,
+      asOf: "2026-10-30T12:00:00.000Z",
+      etag: "91c3b2a4d5e6f708",
+    },
+  },
+  pixel: {
+    readiness: "preparing",
+    nextLessonTitle: "Loops that repeat",
+    deliveryBand: "4",
+    readinessV2: {
+      state: "preparing",
+      reasons: [],
+      entitlement: "entitled",
+      inventory: "generated_eligible",
+      objective: { id: "csta.1B-AP-10", version: null, title: "Loops that repeat" },
+      nextBasis: "fresh_start",
+      preparation: {
+        requestId: "22222222-2222-4222-8222-222222222222",
+        status: "running",
+        updatedAt: "2026-10-30T11:58:00.000Z",
+      },
+      asOf: "2026-10-30T12:00:00.000Z",
+      etag: "7a8b9c0d1e2f3a4b",
+    },
+  },
+  muse: {
+    readiness: "none",
+    nextLessonTitle: null,
+    deliveryBand: "4",
+    readinessV2: {
+      state: "unavailable",
+      reasons: ["no_inventory"],
+      entitlement: "entitled",
+      inventory: "none",
+      objective: null,
+      nextBasis: "fresh_start",
+      preparation: null,
+      asOf: "2026-10-30T12:00:00.000Z",
+      etag: "c1d2e3f4a5b6c7d8",
+    },
+  },
 };
 
 export function readinessFromTutorsPayload(payload: unknown): TutorReadiness[] {

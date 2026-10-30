@@ -760,6 +760,10 @@
     },
     {
       "table": "homework_assignment_versions"
+    },
+    {
+      "table": "homework_assignments",
+      "where": "status = 'CANCELLED'"
     }
   ],
   "0357_lesson_readiness_subscriptions": [
