@@ -17,6 +17,42 @@
       "hi"
     ]
   },
+  "redteamD03": {
+    "break": {
+      "noProgressLost": "Fazer uma pausa não desfaz o trabalho que você já concluiu.",
+      "returnPoint": "Você pode voltar à etapa {step} de {total}.",
+      "queued": "A pausa será sincronizada quando você voltar a ficar on-line.",
+      "failed": "Ainda não conseguimos confirmar esta pausa."
+    },
+    "breakOffer": {
+      "voluntary": "Fazer uma pausa é sempre uma escolha sua."
+    },
+    "endEarly": {
+      "noShame": "Tudo bem parar por aqui; você pode voltar quando quiser."
+    },
+    "complete": {
+      "activeTimeNote": "Os minutos mostram o tempo ativo da aula; as pausas não estão incluídas.",
+      "breaksTaken": "Pausas feitas: {count}.",
+      "supportedPractice": "Esta prática foi feita com apoio.",
+      "rewardsHeading": "Recompensas pelo esforço",
+      "rewardsNote": "As recompensas reconhecem o esforço, não são uma nota.",
+      "rewardsNotConfirmed": "As recompensas ainda não foram confirmadas."
+    },
+    "parent": {
+      "heading": "O que aconteceu",
+      "attemptedFinished": "A sessão foi concluída.",
+      "attemptedStarted": "A sessão começou, mas não foi concluída.",
+      "independent": "Respostas feitas sem ajuda: {solo} de {total}.",
+      "supportedOnly": "Prática com apoio: {supported} itens.",
+      "unscored": "Nenhuma atividade avaliada foi registrada.",
+      "notReported": "A prática sem ajuda não foi informada.",
+      "supportsUsed": "Apoios usados: {supports}.",
+      "noneRecorded": "nenhum registrado",
+      "hintsUsed": "Dicas usadas: {count}.",
+      "breaks": "Pausas: {count}; elas não reduzem o progresso.",
+      "nextReviewMissing": "Próxima revisão: nenhuma data foi informada."
+    }
+  },
   "d1Routes": {
     "caregiverScope": {
       "activeLearner": "Aluno ativo",

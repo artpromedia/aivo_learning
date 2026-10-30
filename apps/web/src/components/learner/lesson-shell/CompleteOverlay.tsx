@@ -14,6 +14,7 @@ import {
 } from "@/components/learner/recognition/QuietCelebration";
 import { tutorInk } from "./identity";
 import type { LessonRewards } from "@/lib/api/lesson-shell";
+import { independentEvidence, rewardsState } from "@/lib/lesson-shell/redteamD03/engagementRecord";
 
 /**
  * Lesson-complete celebration (state 11): stat tiles, the "how it felt"
@@ -74,6 +75,7 @@ export function CompleteOverlay({
   const t = useTranslations("learner.lesson");
   const tr = useTranslations("learner.recognition");
   const tp = useTranslations("learner.progress");
+  const td03 = useTranslations("redteamD03");
   const { quiet, reduceMotion } = useQuietCelebration({ override: quietCelebration });
   const headingId = React.useId();
 
@@ -88,8 +90,9 @@ export function CompleteOverlay({
   // graded work. Only then does the overlay claim anything was "checked",
   // and only with the server's own numbers. Absent ⇒ the line and the chip
   // simply do not exist; nothing here ever says "mastered".
-  const independent = summary.scored === true ? summary.independent ?? null : null;
-  const gradedTotal = independent ? independent.solo + independent.supported : 0;
+  const evidence = independentEvidence(summary);
+  const independent = evidence.kind === "independent" ? evidence : null;
+  const rewardsConfirmed = rewardsState(rewards) === "confirmed";
 
   return (
     <div className="fixed inset-0 z-[70] overflow-y-auto bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] px-4 py-10">
@@ -113,13 +116,13 @@ export function CompleteOverlay({
         />
         <p className="mt-1 text-center text-sm font-bold text-muted">{summary.lesson}</p>
 
-        {independent && gradedTotal > 0 && (
+        {independent && (
           <div className="mt-3 text-center">
             <span className="inline-flex items-center gap-1.5 rounded-pill bg-emerald-50 px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-wide text-emerald-700">
               {t("completeChecked")}
             </span>
             <p data-testid="complete-independent" className="mt-1.5 text-[13.5px] font-extrabold text-ink">
-              {t("completeIndependent", { solo: independent.solo, total: gradedTotal })}
+              {t("completeIndependent", { solo: independent.solo, total: independent.total })}
             </p>
           </div>
         )}
@@ -151,6 +154,19 @@ export function CompleteOverlay({
             </div>
           ))}
         </div>
+        <p data-testid="complete-active-time-note" className="mt-2 text-center text-[11.5px] font-semibold text-muted">
+          {td03("complete.activeTimeNote")}
+        </p>
+        {summary.breaks > 0 && (
+          <p className="mt-1 text-center text-[12px] font-semibold text-muted">
+            {td03("complete.breaksTaken", { count: summary.breaks })}
+          </p>
+        )}
+        {evidence.kind === "supported_only" && (
+          <p data-testid="complete-supported-practice" className="mt-2 text-center text-[13px] font-bold text-muted">
+            {td03("complete.supportedPractice")}
+          </p>
+        )}
 
         {summary.completed && (
           <p data-testid="complete-review-later" className="mt-4 text-center text-[13px] font-semibold text-muted">
@@ -200,7 +216,11 @@ export function CompleteOverlay({
             (the motion-safe pulse is decoration on a live region, not a
             wait gate). Rendered only for a real pending state. */}
         {probeLearnerId ? <ProbeResultLine learnerId={probeLearnerId} tutor={tutor} /> : null}
-        {rewards && (
+        <div className="mt-4 text-center">
+          <h3 className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{td03("complete.rewardsHeading")}</h3>
+          <p className="mt-1 text-[12px] font-semibold text-muted">{td03("complete.rewardsNote")}</p>
+        </div>
+        {rewardsConfirmed && rewards && (
           <div data-testid="complete-rewards" className="mt-4 rounded-[16px] border border-subtle bg-surface px-4 py-3 text-center">
             <p className="text-[14px] font-extrabold text-ink">
               {tp("xpEarned", { xp: rewards.xpAwarded })} · {tp("levelNow", { level: rewards.level })}
@@ -213,12 +233,12 @@ export function CompleteOverlay({
           </div>
         )}
         {/* IX01: no echo = the durable award is still landing; never a guessed number. */}
-        {!rewards && (
+        {!rewardsConfirmed && (
           <p data-testid="complete-rewards-pending" role="status" className="mt-4 text-center text-[13px] font-semibold text-muted">
-            {tp("xpOnItsWay")}
+            {td03("complete.rewardsNotConfirmed")}
           </p>
         )}
-        {rewards?.levelUp && (
+        {rewardsConfirmed && rewards?.levelUp && (
           <div
             role="status"
             data-testid="complete-level-up"

@@ -77,10 +77,16 @@ describe("EndEarlyDialog", () => {
     expect(dialog.textContent).toContain("Finish for today?");
     // The warm body line — real catalog copy, never blame or pressure.
     expect(dialog.textContent).toContain("everything you did today is safe");
+    expect(dialog.textContent).toContain("It's okay to stop here; you can return when you're ready.");
     const [finish, keep] = buttons();
     expect(finish.textContent).toBe("Finish up");
     expect(keep.textContent).toBe("Keep going");
     for (const b of [finish, keep]) expect(b.className).toContain("min-h-[48px]");
+  });
+
+  it("shows the return point only when one is available", () => {
+    render(<EndEarlyDialog onFinish={() => {}} onKeepGoing={() => {}} returnPoint={{ stepNumber: 3, totalSteps: 8 }} />);
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain("You can return at step 3 of 8.");
   });
 
   it("moves initial focus to Keep going — ending is never the accidental default", () => {

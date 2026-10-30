@@ -17,6 +17,42 @@
       "hi"
     ]
   },
+  "redteamD03": {
+    "break": {
+      "noProgressLost": "Eine Pause macht deine bisherige Arbeit nicht rückgängig.",
+      "returnPoint": "Du kannst bei Schritt {step} von {total} weitermachen.",
+      "queued": "Die Pause wird synchronisiert, sobald du wieder online bist.",
+      "failed": "Wir konnten diese Pause noch nicht bestätigen."
+    },
+    "breakOffer": {
+      "voluntary": "Ob du eine Pause machst, entscheidest immer du."
+    },
+    "endEarly": {
+      "noShame": "Du kannst hier aufhören und zurückkommen, wenn du bereit bist."
+    },
+    "complete": {
+      "activeTimeNote": "Die Minuten zeigen die aktive Lernzeit; Pausen sind nicht enthalten.",
+      "breaksTaken": "Pausen: {count}.",
+      "supportedPractice": "Diese Übung wurde mit Unterstützung gemacht.",
+      "rewardsHeading": "Belohnungen für deinen Einsatz",
+      "rewardsNote": "Belohnungen würdigen den Einsatz, nicht eine Punktzahl.",
+      "rewardsNotConfirmed": "Belohnungen sind noch nicht bestätigt."
+    },
+    "parent": {
+      "heading": "Was passiert ist",
+      "attemptedFinished": "Die Sitzung wurde beendet.",
+      "attemptedStarted": "Die Sitzung wurde begonnen, aber nicht beendet.",
+      "independent": "Selbstständig geübte Antworten: {solo} von {total}.",
+      "supportedOnly": "Übungen mit Unterstützung: {supported}.",
+      "unscored": "Es wurden keine bewerteten Aufgaben erfasst.",
+      "notReported": "Selbstständiges Üben wurde nicht gemeldet.",
+      "supportsUsed": "Genutzte Hilfen: {supports}.",
+      "noneRecorded": "keine erfasst",
+      "hintsUsed": "Hinweise genutzt: {count}.",
+      "breaks": "Pausen: {count}; sie zählen nicht gegen den Fortschritt.",
+      "nextReviewMissing": "Nächste Wiederholung: Es wurde kein Datum angegeben."
+    }
+  },
   "d1Routes": {
     "caregiverScope": {
       "activeLearner": "Aktiver Lernender",

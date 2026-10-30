@@ -17,6 +17,42 @@
       "hi"
     ]
   },
+  "redteamD03": {
+    "break": {
+      "noProgressLost": "थोड़ा विराम लेने से अब तक किया गया काम नहीं मिटता।",
+      "returnPoint": "आप कुल {total} में से चरण {step} से फिर शुरू कर सकते हैं।",
+      "queued": "ऑनलाइन होने पर यह विराम सिंक हो जाएगा।",
+      "failed": "हम अभी इस विराम की पुष्टि नहीं कर पाए।"
+    },
+    "breakOffer": {
+      "voluntary": "विराम लेना हमेशा आपकी पसंद है।"
+    },
+    "endEarly": {
+      "noShame": "यहाँ रुकना ठीक है; तैयार होने पर आप वापस आ सकते हैं।"
+    },
+    "complete": {
+      "activeTimeNote": "मिनट सक्रिय पाठ समय दिखाते हैं; विराम इसमें शामिल नहीं हैं।",
+      "breaksTaken": "लिए गए विराम: {count}।",
+      "supportedPractice": "यह अभ्यास सहायता के साथ किया गया।",
+      "rewardsHeading": "प्रयास के लिए पुरस्कार",
+      "rewardsNote": "पुरस्कार प्रयास के लिए हैं, अंक नहीं।",
+      "rewardsNotConfirmed": "पुरस्कारों की अभी पुष्टि नहीं हुई है।"
+    },
+    "parent": {
+      "heading": "क्या हुआ",
+      "attemptedFinished": "सत्र पूरा हुआ।",
+      "attemptedStarted": "सत्र शुरू हुआ, लेकिन पूरा नहीं हुआ।",
+      "independent": "अपने दम पर उत्तर: {total} में से {solo}।",
+      "supportedOnly": "सहायता के साथ अभ्यास: {supported} प्रश्न।",
+      "unscored": "अंकित किया गया कोई काम दर्ज नहीं हुआ।",
+      "notReported": "स्वतंत्र अभ्यास की जानकारी नहीं दी गई।",
+      "supportsUsed": "उपयोग की गई सहायता: {supports}।",
+      "noneRecorded": "कुछ दर्ज नहीं",
+      "hintsUsed": "उपयोग किए गए संकेत: {count}।",
+      "breaks": "विराम: {count}; इनसे प्रगति कम नहीं होती।",
+      "nextReviewMissing": "अगली समीक्षा: कोई तारीख नहीं दी गई।"
+    }
+  },
   "d1Routes": {
     "caregiverScope": {
       "activeLearner": "सक्रिय शिक्षार्थी",

@@ -17,6 +17,42 @@
       "hi"
     ]
   },
+  "redteamD03": {
+    "break": {
+      "noProgressLost": "休息不会抹去你已经完成的学习。",
+      "returnPoint": "你可以从第 {step} 步（共 {total} 步）继续。",
+      "queued": "恢复联网后，这次休息记录会同步。",
+      "failed": "暂时还无法确认这次休息记录。"
+    },
+    "breakOffer": {
+      "voluntary": "是否休息始终由你决定。"
+    },
+    "endEarly": {
+      "noShame": "现在停下来没关系；准备好时可以再回来。"
+    },
+    "complete": {
+      "activeTimeNote": "分钟数表示课程中的有效学习时间，不包括休息。",
+      "breaksTaken": "休息次数：{count}。",
+      "supportedPractice": "这次练习是在支持下完成的。",
+      "rewardsHeading": "努力奖励",
+      "rewardsNote": "奖励是对努力的肯定，不是分数。",
+      "rewardsNotConfirmed": "奖励尚未得到确认。"
+    },
+    "parent": {
+      "heading": "学习情况",
+      "attemptedFinished": "本次课程已完成。",
+      "attemptedStarted": "本次课程已开始，但尚未完成。",
+      "independent": "独立作答：{total} 项中的 {solo} 项。",
+      "supportedOnly": "在支持下练习：{supported} 项。",
+      "unscored": "没有记录到评分练习。",
+      "notReported": "未报告独立练习情况。",
+      "supportsUsed": "使用的支持：{supports}。",
+      "noneRecorded": "没有记录",
+      "hintsUsed": "使用提示：{count} 次。",
+      "breaks": "休息：{count} 次；休息不影响学习进度。",
+      "nextReviewMissing": "下次复习：未提供日期。"
+    }
+  },
   "d1Routes": {
     "caregiverScope": {
       "activeLearner": "当前学习者",

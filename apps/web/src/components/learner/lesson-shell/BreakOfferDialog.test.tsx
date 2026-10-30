@@ -74,7 +74,9 @@ describe("BreakOfferDialog", () => {
     render(<BreakOfferDialog onAccept={() => {}} onDecline={() => {}} />);
     const dialog = document.querySelector('[role="dialog"]')!;
     expect(dialog.getAttribute("aria-modal")).toBe("true");
+    expect(dialog.getAttribute("aria-describedby")).toBe("break-offer-body");
     expect(dialog.textContent).toContain("Want a quick break?");
+    expect(dialog.textContent).toContain("A break is always your choice.");
     const [yes, keep] = buttons();
     expect(yes.textContent).toBe("Yes, break");
     expect(keep.textContent).toBe("Keep going");
