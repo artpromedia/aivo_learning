@@ -22,6 +22,13 @@ VERIFIED_CAPACITY_CLASS: ContextVar[str] = ContextVar(
     "verified_capacity_class", default="background"
 )
 
+#: SG-3: the routing layer's TASK-derived class for the current request
+#: (taxonomy.capacity_class_for_task, set by the orchestrator around its
+#: plane calls). It refines the role-derived default — homework and
+#: verification on the reasoner stay interactive, generation pipelines
+#: stay background — and it can only ever hold the same closed vocabulary.
+TASK_CAPACITY_CLASS: ContextVar[str | None] = ContextVar("task_capacity_class", default=None)
+
 AUDIENCE = "aivo:model-serving:capacity/v1"
 
 
@@ -50,22 +57,19 @@ def capacity_headers(
 
     bearer = headers.get("authorization", "").removeprefix("Bearer ")
     try:
-        parent = json.loads(base64.urlsafe_b64decode(bearer.split(".")[1] + "===")).get(
-            "sub"
-        )
+        parent = json.loads(base64.urlsafe_b64decode(bearer.split(".")[1] + "===")).get("sub")
     except (ValueError, IndexError, TypeError):
         raise ValueError("capacity_workload_identity_required") from None
     if (
         not tenant_id
         or tenant_id != VERIFIED_CAPACITY_TENANT.get()
         or not parent
-        or (
-            workload_class is not None
-            and workload_class not in {"interactive", "background"}
-        )
+        or (workload_class is not None and workload_class not in {"interactive", "background"})
     ):
         raise ValueError("capacity_verified_context_required")
-    workload_class = workload_class or VERIFIED_CAPACITY_CLASS.get()
+    # Explicit caller choice, else the task-derived class (SG-3: classify
+    # by task, not by pool or role alone), else the verified role default.
+    workload_class = workload_class or TASK_CAPACITY_CLASS.get() or VERIFIED_CAPACITY_CLASS.get()
     issuer = os.environ["AIVO_CAPACITY_CONTEXT_ISSUER"]
     kid = os.environ["AIVO_CAPACITY_CONTEXT_KID"]
     tenant_key = Path(os.environ["AIVO_CAPACITY_TENANT_KEY_FILE"]).read_bytes()
@@ -100,9 +104,7 @@ def capacity_headers(
 
     signing = (
         encode(
-            json.dumps(
-                {"alg": "RS256", "kid": kid, "typ": "JWT"}, separators=(",", ":")
-            ).encode()
+            json.dumps({"alg": "RS256", "kid": kid, "typ": "JWT"}, separators=(",", ":")).encode()
         )
         + b"."
         + encode(canonical_body(claims))
@@ -124,10 +126,7 @@ class VerifiedCapacityContextMiddleware:
         self.app = app
 
     async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
-        if (
-            scope["type"] != "http"
-            or os.environ.get("AIVO_SHARED_CAPACITY", "off").lower() != "on"
-        ):
+        if scope["type"] != "http" or os.environ.get("AIVO_SHARED_CAPACITY", "off").lower() != "on":
             await self.app(scope, receive, send)
             return
         from fastapi import HTTPException
@@ -145,14 +144,10 @@ class VerifiedCapacityContextMiddleware:
             try:
                 claims = await asyncio.to_thread(
                     require_auth,
-                    HTTPAuthorizationCredentials(
-                        scheme="Bearer", credentials=bearer[7:]
-                    ),
+                    HTTPAuthorizationCredentials(scheme="Bearer", credentials=bearer[7:]),
                 )
                 tenant = claims.tenant_id or None
-                work_class = (
-                    "interactive" if claims.role.upper() == "LEARNER" else "background"
-                )
+                work_class = "interactive" if claims.role.upper() == "LEARNER" else "background"
             except HTTPException:
                 pass  # Existing route auth still decides access; shared serving refuses.
         token = VERIFIED_CAPACITY_TENANT.set(tenant)

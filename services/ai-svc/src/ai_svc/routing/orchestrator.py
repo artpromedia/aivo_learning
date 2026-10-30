@@ -32,12 +32,13 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..services.capacity_context import TASK_CAPACITY_CLASS
 from ..services.routing_receipts import emit_routing_receipt
 from ..services.self_hosted_route import try_self_hosted
 from . import flags, metrics
 from .redaction import extract_text
 from .review_queue import enqueue_review
-from .taxonomy import THINKING_TASKS, RoutingDecision, RoutingSignals
+from .taxonomy import THINKING_TASKS, RoutingDecision, RoutingSignals, capacity_class_for_task
 from .templates import PromptFamily, family_for_task
 from .validation import ValidationContext, ValidationReport, validate_output
 
@@ -248,7 +249,42 @@ async def run_routed(
     requested_model: str | None,
     invoke: InvokePlane | None = None,
 ) -> RoutedOutcome:
-    """Execute the decision. Never raises; every outcome is typed."""
+    """Execute the decision. Never raises; every outcome is typed.
+
+    SG-3: shared-capacity work is classified by TASK for every plane call
+    this routed turn makes — a reasoner homework/verification turn is
+    interactive, a generation pipeline is background, whatever the pool —
+    request-locally, through the same contextvar discipline the verified
+    middleware uses."""
+    token = TASK_CAPACITY_CLASS.set(capacity_class_for_task(ctx.signals.task_type))
+    try:
+        return await _run_routed(
+            ctx=ctx,
+            decision=decision,
+            system_prompt=system_prompt,
+            turns=turns,
+            user_prompt=user_prompt,
+            temperature=temperature,
+            tenant_id=tenant_id,
+            requested_model=requested_model,
+            invoke=invoke,
+        )
+    finally:
+        TASK_CAPACITY_CLASS.reset(token)
+
+
+async def _run_routed(
+    *,
+    ctx: RoutingContext,
+    decision: RoutingDecision,
+    system_prompt: str,
+    turns: list[dict[str, Any]],
+    user_prompt: Any = None,
+    temperature: float = 0.2,
+    tenant_id: str | None,
+    requested_model: str | None,
+    invoke: InvokePlane | None = None,
+) -> RoutedOutcome:
     call: InvokePlane = invoke if invoke is not None else try_self_hosted
     family = ctx.signals.task_type and family_for_task(ctx.signals.task_type)
     assert isinstance(family, PromptFamily)

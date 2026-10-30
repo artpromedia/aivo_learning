@@ -141,13 +141,71 @@ async def _post_to_runtime(url: str, body: dict[str, Any], timeout: float) -> tu
             headers=runtime_headers(url, timeout_seconds=timeout),
         )
     if resp.status_code != 200:
-        return resp.status_code, None
+        # A saturation refusal from the runtime balancer (SG-1: no-headroom,
+        # queue-full, no-capacity…) carries a small structured body and a
+        # Retry-After; keep both so the caller gets an HONEST busy envelope
+        # instead of a generic runtime error. Anything else stays None.
+        error_body: Any = None
+        if resp.status_code in (429, 503) and len(resp.content) <= 8192:
+            try:
+                decoded = resp.json()
+            except ValueError:
+                decoded = None
+            if isinstance(decoded, dict):
+                error_body = decoded
+                retry_after = _retry_after_seconds(resp.headers.get("retry-after"))
+                if retry_after is not None:
+                    error_body = {**decoded, "retryAfterSeconds": retry_after}
+        return resp.status_code, error_body
     try:
         return resp.status_code, resp.json()
     except ValueError:
         # A malformed completed HTTP response is a finished runtime failure,
         # not an unconfirmed call that should retain a shared capacity lease.
         return 502, None
+
+
+def _retry_after_seconds(raw: Any) -> float | None:
+    if not isinstance(raw, str) or not raw.strip().isdigit():
+        return None
+    value = float(raw.strip())
+    return min(value, 60.0) if value > 0 else None
+
+
+#: The balancer's bounded saturation refusals (SG-1). "Busy" means ready,
+#: identity-verified capacity exists and its measured headroom is spent —
+#: the honest recovery is a SHORT retry with preserved work, never a wait
+#: through a cold start. "No capacity" means no eligible worker at all.
+_RUNTIME_BUSY_REASONS = frozenset({"no-headroom", "queue-full", "queue-wait"})
+_RUNTIME_NO_CAPACITY_REASONS = frozenset({"no-capacity", "mixed-identity"})
+
+
+def _runtime_saturation_envelope(
+    model_id: str, status_code: int, output: Any
+) -> JSONResponse | None:
+    """The typed busy/unavailable answer for a runtime saturation refusal,
+    with the upstream's own retry hint (bounded) — or None when the failure
+    is not a recognized saturation shape."""
+    if status_code not in (429, 503) or not isinstance(output, dict):
+        return None
+    reason = output.get("reason")
+    retry = output.get("retryAfterSeconds")
+    retry = (
+        float(retry) if isinstance(retry, (int, float)) and not isinstance(retry, bool) else None
+    )
+    if reason in _RUNTIME_BUSY_REASONS:
+        return _unavailable(
+            model_id,
+            [f"runtime-busy:{reason}"],
+            retry_after_seconds=retry if retry is not None else 1.0,
+        )
+    if reason in _RUNTIME_NO_CAPACITY_REASONS:
+        return _unavailable(
+            model_id,
+            [f"runtime-no-capacity:{reason}"],
+            retry_after_seconds=retry if retry is not None else 5.0,
+        )
+    return None
 
 
 async def _client_disconnected(request: Request) -> bool:
@@ -245,12 +303,25 @@ async def _admit(
         if os.environ.get("AIVO_SHARED_CAPACITY", "off").lower() == "on":
             from model_serving_svc.capacity_context import verify_capacity_context
             from model_serving_svc.shared_capacity import acquire_shared_capacity
+
             try:
-                tenant_boundary, work_class = verify_capacity_context(request.headers.get("x-aivo-capacity-context", ""), principal, model_id, body)
+                tenant_boundary, work_class = verify_capacity_context(
+                    request.headers.get("x-aivo-capacity-context", ""), principal, model_id, body
+                )
                 if request.url.path.endswith("/shadow-invoke"):
                     work_class = "background"
-                lease.shared_lease = await acquire_shared_capacity(tenant=tenant_boundary, workload_class=work_class,
-                    wait_seconds=max(0.001, min(limits.max_queue_wait_seconds, limits.total_deadline_seconds - (time.monotonic() - started))), max_runtime_seconds=limits.total_deadline_seconds)
+                lease.shared_lease = await acquire_shared_capacity(
+                    tenant=tenant_boundary,
+                    workload_class=work_class,
+                    wait_seconds=max(
+                        0.001,
+                        min(
+                            limits.max_queue_wait_seconds,
+                            limits.total_deadline_seconds - (time.monotonic() - started),
+                        ),
+                    ),
+                    max_runtime_seconds=limits.total_deadline_seconds,
+                )
             except admission.AdmissionRefused:
                 lease.release(ok=True)
                 raise
@@ -258,7 +329,9 @@ async def _admit(
                 lease.release(ok=True)
                 if not isinstance(exc, Exception):
                     raise
-                raise admission.AdmissionRefused(503, "shared-capacity-context-unavailable", 2.0) from None
+                raise admission.AdmissionRefused(
+                    503, "shared-capacity-context-unavailable", 2.0
+                ) from None
     except admission.AdmissionRefused as exc:
         if not admission.is_overload_status(exc.status):
             # A shape ceiling the controller enforces (tokens, media, schema):
@@ -483,7 +556,9 @@ async def invoke(
             observability.record_admission(model_id, "cancelled")
             return Response(status_code=_CLIENT_CLOSED_REQUEST)
         except httpx.HTTPError as exc:
-            if lease.shared_lease is not None and isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)):
+            if lease.shared_lease is not None and isinstance(
+                exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+            ):
                 # No runtime request was accepted; there is no inference to retain.
                 lease.shared_lease.complete_runtime()
             runtime_failed = True
@@ -496,6 +571,9 @@ async def invoke(
         latency_ms = int((time.monotonic() - started) * 1000)
         if status_code != 200:
             runtime_failed = True
+            saturated = _runtime_saturation_envelope(model_id, status_code, output)
+            if saturated is not None:
+                return saturated
             return _unavailable(model_id, [f"runtime-error:http_{status_code}"])
 
         # Workstream 12C / F07-A — the runtime identity guard, fail closed.
@@ -610,7 +688,13 @@ async def shadow_invoke(
         async def disconnected() -> bool:
             return await _client_disconnected(request)
 
-        served = await _call_runtime(model_id, forward_body, admitted.deadline_at, disconnected, shared_lease=lease.shared_lease)
+        served = await _call_runtime(
+            model_id,
+            forward_body,
+            admitted.deadline_at,
+            disconnected,
+            shared_lease=lease.shared_lease,
+        )
         if served is _GONE:
             observability.record_admission(model_id, "cancelled")
             return Response(status_code=_CLIENT_CLOSED_REQUEST)
@@ -736,7 +820,9 @@ async def _call_runtime(
     except admission.ClientGone:
         return _GONE
     except httpx.HTTPError as exc:
-        if shared_lease is not None and isinstance(exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)):
+        if shared_lease is not None and isinstance(
+            exc, (httpx.ConnectError, httpx.ConnectTimeout, httpx.PoolTimeout)
+        ):
             shared_lease.complete_runtime()
         return None
     except admission.DeadlineExceeded:
@@ -748,4 +834,3 @@ async def _call_runtime(
     if status_code != 200:
         return None
     return output
-
