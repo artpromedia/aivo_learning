@@ -85,12 +85,17 @@ async function loadControls(
       killSwitch: boolean;
       reason: string;
     }>;
-    for (const row of found) {
-      rows.set(row.tutorKey, {
-        paused: row.paused === true,
-        killSwitch: row.killSwitch === true,
-        reason: row.reason ?? "",
-      });
+    // Defensive, matching tutor-lifecycle.ts: a fake/foreign db may answer
+    // this select with a non-array — that is "no control rows", never an
+    // outage. Only a THROWN read means the register is unreadable.
+    if (Array.isArray(found)) {
+      for (const row of found) {
+        rows.set(row.tutorKey, {
+          paused: row.paused === true,
+          killSwitch: row.killSwitch === true,
+          reason: row.reason ?? "",
+        });
+      }
     }
   } catch {
     // A transient read failure must not take down agentic tutoring
