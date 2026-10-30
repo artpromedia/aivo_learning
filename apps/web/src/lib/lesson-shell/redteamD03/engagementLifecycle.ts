@@ -101,7 +101,58 @@ interface StoredOutbox {
   droppedCount: number;
 }
 
+const storedScopeSchema = z.object({
+  accountId: z.string().min(1),
+  tenantId: z.string().optional(),
+  learnerId: z.string().min(1),
+  sessionId: z.string().min(1),
+  stepId: z.string().optional(),
+  planVersion: z.string().nullable().optional(),
+  contentVersion: z.string().nullable().optional(),
+}).strict();
+const storedBatchSchema = z.object({
+  id: z.string().min(1),
+  body: z.object({
+    contractVersion: z.literal(ENGAGEMENT_CONTRACT_VERSION),
+    runId: z.string().min(1),
+    events: z.array(eventSchema).min(1).max(ENGAGEMENT_BATCH_LIMIT),
+  }).strict(),
+}).strict();
+const storedRunSchema = z.object({
+  scope: storedScopeSchema,
+  runId: z.string().min(1),
+  nextSeq: z.number().int().nonnegative(),
+  events: z.array(z.object({ event: eventSchema, queuedAt: z.number() }).strict()),
+  transitions: z.record(z.string(), z.enum(LIFECYCLE_EVENT_TYPES)),
+  batch: storedBatchSchema.optional(),
+}).strict().superRefine((run, ctx) => {
+  if (run.batch && run.batch.body.runId !== run.runId) {
+    ctx.addIssue({ code: "custom", message: "batch_run_id_mismatch" });
+  }
+  const maxSeq = Math.max(-1, ...run.events.map(({ event }) => event.seq), ...(run.batch?.body.events.map((event) => event.seq) ?? []));
+  if (run.nextSeq <= maxSeq) ctx.addIssue({ code: "custom", message: "next_seq_not_monotonic" });
+});
+const storedOutboxSchema = z.object({
+  runs: z.array(storedRunSchema),
+  droppedCount: z.number().int().nonnegative(),
+}).strict();
+
 const emptyOutbox = (): StoredOutbox => ({ runs: [], droppedCount: 0 });
+const storeLocks = new WeakMap<KeyValueStore, Promise<void>>();
+
+export class EngagementOutboxCorruptError extends Error {
+  constructor() {
+    super("Engagement outbox data is corrupt");
+    this.name = "EngagementOutboxCorruptError";
+  }
+}
+
+export class EngagementOutboxStorageError extends Error {
+  constructor() {
+    super("Engagement outbox storage is unavailable");
+    this.name = "EngagementOutboxStorageError";
+  }
+}
 
 export function engagementOutboxStorageKey(accountId: string): string {
   return `${ENGAGEMENT_OUTBOX_KEY}.${encodeURIComponent(accountId)}`;
@@ -135,23 +186,19 @@ function makeUuid(): string {
   });
 }
 
-function readOutbox(raw: string | null): StoredOutbox {
-  if (!raw) return emptyOutbox();
+function readOutbox(raw: string | null, accountId: string): StoredOutbox {
+  if (raw === null) return emptyOutbox();
+  let value: unknown;
   try {
-    const value = JSON.parse(raw) as Partial<StoredOutbox>;
-    if (!Array.isArray(value.runs)) return emptyOutbox();
-    return {
-      runs: value.runs.filter((run): run is StoredRun =>
-        !!run && typeof run === "object" &&
-        typeof run.runId === "string" && typeof run.scope?.sessionId === "string" &&
-        typeof run.scope?.accountId === "string" && typeof run.scope?.learnerId === "string" &&
-        Array.isArray(run.events) && Number.isInteger(run.nextSeq),
-      ),
-      droppedCount: Number.isInteger(value.droppedCount) && (value.droppedCount ?? 0) >= 0 ? value.droppedCount! : 0,
-    };
+    value = JSON.parse(raw) as unknown;
   } catch {
-    return emptyOutbox();
+    throw new EngagementOutboxCorruptError();
   }
+  const parsed = storedOutboxSchema.safeParse(value);
+  if (!parsed.success || parsed.data.runs.some((run) => run.scope.accountId !== accountId)) {
+    throw new EngagementOutboxCorruptError();
+  }
+  return parsed.data;
 }
 
 function transitionKey(type: LifecycleEventType, reason?: EngagementReason): keyof StoredRun["transitions"] | null {
@@ -162,7 +209,6 @@ function transitionKey(type: LifecycleEventType, reason?: EngagementReason): key
 }
 
 export class EngagementLifecycleOutbox {
-  private lock: Promise<void> = Promise.resolve();
   private readonly statusByScope = new Map<string, LifecycleStatusSnapshot>();
   private readonly inFlight = new Set<string>();
 
@@ -176,19 +222,27 @@ export class EngagementLifecycleOutbox {
   }
 
   private async exclusive<T>(fn: () => Promise<T>): Promise<T> {
-    const previous = this.lock;
+    const previous = storeLocks.get(this.store) ?? Promise.resolve();
     let release!: () => void;
-    this.lock = new Promise<void>((resolve) => { release = resolve; });
+    const lock = new Promise<void>((resolve) => { release = resolve; });
+    storeLocks.set(this.store, lock);
     await previous;
     try {
       return await fn();
     } finally {
       release();
+      if (storeLocks.get(this.store) === lock) storeLocks.delete(this.store);
     }
   }
 
   private async read(accountId: string): Promise<StoredOutbox> {
-    return readOutbox(await this.store.getItem(engagementOutboxStorageKey(accountId)));
+    let raw: string | null;
+    try {
+      raw = await this.store.getItem(engagementOutboxStorageKey(accountId));
+    } catch {
+      throw new EngagementOutboxStorageError();
+    }
+    return readOutbox(raw, accountId);
   }
 
   private async write(accountId: string, value: StoredOutbox): Promise<void> {
@@ -204,7 +258,7 @@ export class EngagementLifecycleOutbox {
     reason?: EngagementReason;
     interaction?: EngagementInteraction;
     clientEventId?: string;
-  }): Promise<{ clientEventId: string; snapshot: LifecycleStatusSnapshot } | null> {
+  }): Promise<{ clientEventId: string | null; snapshot: LifecycleStatusSnapshot } | null> {
     if (!scope.accountId || !scope.learnerId || !scope.sessionId) return null;
     const normalized = eventSchema.safeParse({
       clientEventId: input.clientEventId ?? "pending",
@@ -219,21 +273,61 @@ export class EngagementLifecycleOutbox {
     });
     if (!normalized.success) return null;
 
-    return this.exclusive(async () => {
+    try {
+      return await this.exclusive(async () => {
       const outbox = await this.read(scope.accountId);
+      outbox.runs = outbox.runs.filter((candidate) =>
+        candidate.events.length > 0 || candidate.batch !== undefined || sameScope(candidate.scope, scope));
       let run = outbox.runs.find((candidate) => sameScope(candidate.scope, scope));
+      const key = transitionKey(input.type, input.reason);
+      if (run && key && run.transitions[key] === input.type) return null;
+      if (input.clientEventId && (run?.events.some((entry) => entry.event.clientEventId === input.clientEventId) ||
+        run?.batch?.body.events.some((event) => event.clientEventId === input.clientEventId))) {
+        return { clientEventId: input.clientEventId, snapshot: this.snapshotFrom(outbox, scope) };
+      }
+      const pendingIds = new Set(outbox.runs.flatMap((candidate) => [
+        ...candidate.events.map(({ event }) => event.clientEventId),
+        ...(candidate.batch?.body.events.map((event) => event.clientEventId) ?? []),
+      ]));
+      const pendingCount = pendingIds.size;
+      const pinnedIds = new Set(outbox.runs.flatMap((candidate) =>
+        candidate.batch?.body.events.map((event) => event.clientEventId) ?? []));
+      const unbatched = outbox.runs.flatMap((candidate) => candidate.events
+        .filter(({ event }) => !pinnedIds.has(event.clientEventId))
+        .map((queued) => ({ candidate, queued })))
+        .sort((a, b) => a.queued.queuedAt - b.queued.queuedAt);
+      const maxEvents = this.options.maxEvents ?? ENGAGEMENT_OUTBOX_LIMIT;
+      if (pendingCount >= maxEvents && unbatched.length === 0) {
+        outbox.droppedCount += 1;
+        await this.write(scope.accountId, outbox);
+        const snapshot = {
+          ...this.snapshotFrom(outbox, scope),
+          status: this.statusByScope.get(scopeKey(scope))?.status === "unavailable" ? "unavailable" as const : "failed" as const,
+        };
+        this.statusByScope.set(scopeKey(scope), snapshot);
+        return { clientEventId: null, snapshot };
+      }
+      let sizeAfterEvictions = pendingCount;
+      while (sizeAfterEvictions >= maxEvents && unbatched.length > 0) {
+        const oldest = unbatched.shift()!;
+        oldest.candidate.events = oldest.candidate.events.filter((entry) =>
+          entry.event.clientEventId !== oldest.queued.event.clientEventId);
+        outbox.droppedCount += 1;
+        sizeAfterEvictions -= 1;
+      }
+      if (sizeAfterEvictions >= maxEvents) {
+        outbox.droppedCount += 1;
+        await this.write(scope.accountId, outbox);
+        const snapshot = {
+          ...this.snapshotFrom(outbox, scope),
+          status: this.statusByScope.get(scopeKey(scope))?.status === "unavailable" ? "unavailable" as const : "failed" as const,
+        };
+        this.statusByScope.set(scopeKey(scope), snapshot);
+        return { clientEventId: null, snapshot };
+      }
       if (!run) {
         run = { scope: { ...scope }, runId: (this.options.uuid ?? makeUuid)(), nextSeq: 0, events: [], transitions: {} };
         outbox.runs.push(run);
-      }
-      const key = transitionKey(input.type, input.reason);
-      if (key && run.transitions[key] === input.type) {
-        const snapshot = this.snapshotFrom(outbox, scope);
-        return null;
-      }
-      if (input.clientEventId && (run.events.some((entry) => entry.event.clientEventId === input.clientEventId) ||
-        run.batch?.body.events.some((event) => event.clientEventId === input.clientEventId))) {
-        return { clientEventId: input.clientEventId, snapshot: this.snapshotFrom(outbox, scope) };
       }
       const seq = run.nextSeq;
       const event = eventSchema.parse({
@@ -245,14 +339,6 @@ export class EngagementLifecycleOutbox {
       if (key) run.transitions[key] = input.type;
       run.events.push({ event, queuedAt: this.now() });
 
-      const all = outbox.runs.flatMap((entry) => entry.events.map((queued) => ({ entry, queued })))
-        .sort((a, b) => a.queued.queuedAt - b.queued.queuedAt);
-      const maxEvents = this.options.maxEvents ?? ENGAGEMENT_OUTBOX_LIMIT;
-      while (all.length > maxEvents) {
-        const oldest = all.shift()!;
-        oldest.entry.events = oldest.entry.events.filter((queued) => queued.event.clientEventId !== oldest.queued.event.clientEventId);
-        outbox.droppedCount += 1;
-      }
       await this.write(scope.accountId, outbox);
       const rawSnapshot = this.snapshotFrom(outbox, scope);
       const status = this.statusByScope.get(scopeKey(scope))?.status === "unavailable"
@@ -261,42 +347,63 @@ export class EngagementLifecycleOutbox {
       const snapshot = { ...rawSnapshot, status };
       this.statusByScope.set(scopeKey(scope), snapshot);
       return { clientEventId: event.clientEventId, snapshot };
-    });
+      });
+    } catch {
+      const snapshot: LifecycleStatusSnapshot = { status: "failed", pendingCount: 0, droppedCount: 0, error: "storage" };
+      this.statusByScope.set(scopeKey(scope), snapshot);
+      return { clientEventId: null, snapshot };
+    }
   }
 
   private snapshotFrom(outbox: StoredOutbox, scope: EngagementScope): LifecycleStatusSnapshot {
     const pendingCount = outbox.runs
       .filter((run) => scopedTo(run, scope))
-      .reduce((total, run) => total + run.events.length, 0);
+      .reduce((total, run) => total + new Set([
+        ...run.events.map(({ event }) => event.clientEventId),
+        ...(run.batch?.body.events.map((event) => event.clientEventId) ?? []),
+      ]).size, 0);
     return { status: pendingCount ? "queued" : "idle", pendingCount, droppedCount: outbox.droppedCount };
   }
 
   async snapshot(scope: EngagementScope): Promise<LifecycleStatusSnapshot> {
     const fromMemory = this.statusByScope.get(scopeKey(scope));
     if (fromMemory?.status === "sending" || fromMemory?.status === "unavailable" || fromMemory?.status === "failed" || fromMemory?.status === "offline") {
-      const persisted = await this.exclusive(async () => this.read(scope.accountId));
-      return { ...fromMemory, pendingCount: this.snapshotFrom(persisted, scope).pendingCount, droppedCount: persisted.droppedCount };
+      try {
+        const persisted = await this.exclusive(async () => this.read(scope.accountId));
+        return { ...fromMemory, pendingCount: this.snapshotFrom(persisted, scope).pendingCount, droppedCount: persisted.droppedCount };
+      } catch {
+        const failed: LifecycleStatusSnapshot = { status: "failed", pendingCount: 0, droppedCount: 0, error: "storage" };
+        this.statusByScope.set(scopeKey(scope), failed);
+        return failed;
+      }
     }
-    return this.exclusive(async () => {
-      const outbox = await this.read(scope.accountId);
-      return this.snapshotFrom(outbox, scope);
-    });
+    try {
+      return await this.exclusive(async () => {
+        const outbox = await this.read(scope.accountId);
+        return this.snapshotFrom(outbox, scope);
+      });
+    } catch {
+      const failed: LifecycleStatusSnapshot = { status: "failed", pendingCount: 0, droppedCount: 0, error: "storage" };
+      this.statusByScope.set(scopeKey(scope), failed);
+      return failed;
+    }
   }
 
   async flush(scope: EngagementScope, send: EngagementBatchSender): Promise<LifecycleStatusSnapshot> {
     if (!scope.accountId || !scope.learnerId || !scope.sessionId) return { status: "idle", pendingCount: 0, droppedCount: 0 };
     const key = scopeKey(scope);
     const flightKey = ownerScopeKey(scope);
-    if (this.inFlight.has(flightKey)) return this.snapshot(scope);
-    this.inFlight.add(flightKey);
     try {
+      if (this.inFlight.has(flightKey)) return await this.snapshot(scope);
+      this.inFlight.add(flightKey);
       let outcome: LifecycleStatus = "confirmed";
       let contractInvalid = false;
       let sentAny = false;
       while (true) {
         const pending = await this.exclusive(async () => {
           const outbox = await this.read(scope.accountId);
-          const run = outbox.runs.find((candidate) => scopedTo(candidate, scope) && candidate.events.length > 0);
+          const run = outbox.runs.find((candidate) =>
+            scopedTo(candidate, scope) && (candidate.batch !== undefined || candidate.events.length > 0));
           if (!run) return null;
           if (!run.batch) {
             const events = run.events.slice(0, ENGAGEMENT_BATCH_LIMIT).map(({ event }) => event);
@@ -304,6 +411,8 @@ export class EngagementLifecycleOutbox {
               id: (this.options.uuid ?? makeUuid)(),
               body: { contractVersion: ENGAGEMENT_CONTRACT_VERSION, runId: run.runId, events },
             };
+            const batchIds = new Set(events.map((event) => event.clientEventId));
+            run.events = run.events.filter(({ event }) => !batchIds.has(event.clientEventId));
             await this.write(scope.accountId, outbox);
           }
           this.statusByScope.set(key, { status: "sending", pendingCount: this.snapshotFrom(outbox, scope).pendingCount, droppedCount: outbox.droppedCount });
@@ -341,15 +450,12 @@ export class EngagementLifecycleOutbox {
           const run = outbox.runs.find((candidate) =>
             sameScope(candidate.scope, pending.scope) && candidate.batch?.id === pending.batch.id);
           if (!run) return;
-          const results = new Map(parsed.data.results.map((result) => [result.clientEventId, result]));
           const batchIds = new Set(expectedIds);
-          run.events = run.events.filter((entry) => {
-            if (!batchIds.has(entry.event.clientEventId)) return true;
-            const result = results.get(entry.event.clientEventId);
-            if (result?.status === "rejected") outbox.droppedCount += 1;
-            return result?.status !== "recorded" && result?.status !== "duplicate" && result?.status !== "rejected";
-          });
+          run.events = run.events.filter((entry) => !batchIds.has(entry.event.clientEventId));
+          outbox.droppedCount += parsed.data.results.filter((result) => result.status === "rejected").length;
           delete run.batch;
+          outbox.runs = outbox.runs.filter((candidate) =>
+            candidate.events.length > 0 || candidate.batch !== undefined || sameScope(candidate.scope, scope));
           await this.write(scope.accountId, outbox);
         });
       }
@@ -375,7 +481,9 @@ export class EngagementLifecycleOutbox {
   }
 
   async purge(accountId: string): Promise<void> {
-    await this.store.removeItem(engagementOutboxStorageKey(accountId));
-    for (const key of this.statusByScope.keys()) if (key.startsWith(`${accountId}\u0000`)) this.statusByScope.delete(key);
+    await this.exclusive(async () => {
+      await this.store.removeItem(engagementOutboxStorageKey(accountId));
+      for (const key of this.statusByScope.keys()) if (key.startsWith(`${accountId}\u0000`)) this.statusByScope.delete(key);
+    });
   }
 }

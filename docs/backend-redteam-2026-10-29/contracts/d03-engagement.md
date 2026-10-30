@@ -63,6 +63,7 @@ Types: `app_backgrounded`, `app_foregrounded`, `visibility_hidden`, `visibility_
 - Success: HTTP 200 and strict JSON `{contractVersion:"lesson-engagement-events.v1",results:[{clientEventId,status:"recorded"|"duplicate"|"rejected",code?}]}`.
 - Denials: 401 unauthenticated, 403 learner access denied, 404 session not found, 409 `not_a_lesson_shell_session` or `session_closed`, and 422 invalid event (per-event rejection).
 - A missing route (404/405/501) is `unavailable` to clients, not a confirmation. Network/uncertain responses keep the exact persisted body and idempotency key. Only recorded/duplicate results are confirmed; rejected events are removed and counted.
+- At the outbox cap, only the oldest unbatched events may be evicted; if every pending event is frozen in a batch, a new enqueue is refused with `failed` status and `droppedCount` incremented.
 - No step-up is required for the learner write; impersonated and operator principals are refused.
 
 ## Proposed operator cohort outcomes v1 (backend unavailable)
@@ -106,6 +107,8 @@ The allowlist is intentionally unchanged here.
 3. **Optional summary additions:** `SessionSummary.attempted` and `SessionSummary.nextReview` remain optional. Populate `nextReview` only from a real scheduler; do not infer or fabricate a review date.
 4. **BFF allowlist for the integrator:** add `engagement: GET /api/engagement/operator/cohort-outcomes` and `learning: POST /api/learning/lesson-shell/:param/engagement-events` when the proposed routes are enabled.
 5. **Web deployment configuration:** the web-owned district report route requires `INTERNAL_SERVICE_TOKEN` and `ENGAGEMENT_SVC_URL` in the web deployment environment.
+
+Client outbox read-modify-write serialization is limited to in-process instances sharing the same store object; cross-tab browser safety is not proven.
 
 ## Source files and focused tests
 

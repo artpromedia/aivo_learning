@@ -105,6 +105,29 @@ describe("useLessonEngagementLifecycle", () => {
     unmount();
   });
 
+  it("surfaces a corrupt outbox as failed rather than resetting to idle or queued", async () => {
+    const key = "aivo.lesson-engagement.outbox.v1.account-a";
+    const corrupt = "{corrupt";
+    const store = createMemoryStore({ [key]: corrupt });
+    const { result } = renderHook(() => useLessonEngagementLifecycle({
+      ...scope,
+      active: true,
+      online: false,
+      store,
+    }));
+    await act(async () => { for (let index = 0; index < 20; index += 1) await Promise.resolve(); });
+    expect(result.current.snapshot).toMatchObject({ status: "failed", error: "storage", pendingCount: 0 });
+
+    await act(async () => {
+      result.current.meaningfulInteraction("navigation");
+      for (let index = 0; index < 20; index += 1) await Promise.resolve();
+    });
+    expect(result.current.snapshot).toMatchObject({ status: "failed", error: "storage", pendingCount: 0 });
+    await act(async () => { await result.current.flush(); });
+    expect(result.current.snapshot).toMatchObject({ status: "failed", error: "storage", pendingCount: 0 });
+    expect(await store.getItem(key)).toBe(corrupt);
+  });
+
   it("coalesces multiple online enqueues into one debounced flush", async () => {
     vi.useFakeTimers();
     const fetchMock = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
