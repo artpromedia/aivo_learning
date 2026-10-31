@@ -217,6 +217,9 @@ externalSecrets:
   # receive (per-service values file; merged, so `data` stays shared). Every
   # name must exist in `data` or the render fails.
   excludeKeys: []
+  # Credentials only THIS release receives (per-service values file). A
+  # secretKey that is also in `data` fails the render.
+  extraData: []
 
 # Agent certification scorecard mount (ai-svc / tutor-svc only).
 # The deploy pipeline creates a Kubernetes Secret from the SEALED scorecard
