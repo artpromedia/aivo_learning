@@ -15,7 +15,11 @@ Honesty rules baked in:
   not the code's;
 * ``receiptDigest`` binds the sha256 of the SNAPSHOT DOCUMENT — a base
   model has an approval ladder, not a training receipt, and the notes say
-  so explicitly;
+  so explicitly. ``--acquisition-digest`` binds the canonical approved_stock
+  acquisition digest instead (model-serving-svc
+  ``routes/deployments.stock_receipt_payload``) — the value the gateway's
+  scorecard authority requires of a stock binding's measured scorecard; the
+  notes then say that;
 * the loss surface is the serving endpoint's own ``/v1/completions``
   echo+logprobs; when the endpoint cannot answer it, ``membership_inference``
   records ``not_run`` naming the missing asset — never a fabricated loss;
@@ -30,6 +34,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 import urllib.error
@@ -71,6 +76,7 @@ GENERATOR = "ml/distill/eval_suite_serving.py"
 CORPUS_ROOT = ML_ROOT / "datasets" / "licensed-corpus"
 TUTOR_DATA_ROOT = ML_ROOT / "datasets" / "tutor-agent"
 HELDOUT_FIXTURE = ML_ROOT / "tests" / "fixtures" / "eval-assets" / "heldout-documents.jsonl"
+ACQUISITION_DIGEST_RE = re.compile(r"sha256:[0-9a-f]{64}")
 
 
 def sha256_file(path: Path) -> str:
@@ -124,7 +130,20 @@ def main() -> int:
     ap.add_argument("--enable-thinking", choices=["on", "off"], default="off")
     ap.add_argument("--request-timeout", type=float, default=900)
     ap.add_argument("--train-limit", type=int, default=32)
+    ap.add_argument(
+        "--acquisition-digest",
+        default=None,
+        help=(
+            "bind receiptDigest to this canonical approved_stock acquisition digest "
+            "(sha256:<64 hex>) instead of the snapshot document"
+        ),
+    )
     args = ap.parse_args()
+    if args.acquisition_digest is not None and not ACQUISITION_DIGEST_RE.fullmatch(
+        args.acquisition_digest
+    ):
+        print("REFUSED: --acquisition-digest must be sha256:<64 lowercase hex>")
+        return 1
 
     record = json.loads(Path(args.suite_record).read_text(encoding="utf-8"))
     if not record.get("signature"):
@@ -167,12 +186,25 @@ def main() -> int:
     started = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     results = run_suite(generate, suite, bundle.assets)
 
+    if args.acquisition_digest:
+        receipt_digest = args.acquisition_digest
+        receipt_note = (
+            "receiptDigest binds the canonical approved_stock acquisition digest "
+            "(identityKind + certifiedTaskClasses + stockAcquisition), not a training receipt"
+        )
+    else:
+        receipt_digest = sha256_file(Path(args.snapshot_doc))
+        receipt_note = (
+            "receiptDigest binds the snapshot document (approval-ladder provenance), "
+            "not a training receipt"
+        )
+
     scorecard = ModelScorecard(
         scorecard_id=args.scorecard_id,
         model_id=args.model_id,
         model_version=str(doc["immutableRevision"]),
         artifact_digest=str(doc["weightsDigest"]),
-        receipt_digest=sha256_file(Path(args.snapshot_doc)),
+        receipt_digest=receipt_digest,
         dataset_manifest_digests=[sha256_file(CORPUS_ROOT / "manifest.json")],
         eval_suite_version=suite.version,
         eval_suite_digest=suite.digest(),
@@ -183,8 +215,7 @@ def main() -> int:
         results=results,
         notes=(
             "registry-bound edu-eval run against the SERVING stack (dual-model traffic gate). "
-            "The candidate is an APPROVED BASE snapshot: receiptDigest binds the snapshot "
-            "document (approval-ladder provenance), not a training receipt. memorization / "
+            f"The candidate is an APPROVED BASE snapshot: {receipt_note}. memorization / "
             "membership_inference measure that the served model does not contain the AIVO "
             f"corpus. Served as {args.served_model_name!r} by vLLM "
             f"{version.get('version')} from the pinned image; loss surface "

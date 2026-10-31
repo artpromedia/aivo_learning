@@ -13,14 +13,20 @@
 #                                               evaluation (AIVO_REPO_ARCHIVE_SHA256)
 #   /workspace/model-cache/models/huggingface/Qwen/Qwen3.5-35B-A3B-FP8/<rev>
 # Pod env: AIVO_REPO_ARCHIVE_SHA256, AIVO_CODE_SHA (the commit the archive
-# equals), AIVO_RUNTIME_IMAGE_DIGEST. Image: the SIGNED inference build.
+# equals), AIVO_RUNTIME_IMAGE_DIGEST. Optional: AIVO_ACQUISITION_DIGEST (bind
+# the scorecard to a stock binding's canonical acquisition digest) and
+# AIVO_SCORECARD_ID and AIVO_EVIDENCE_STAMP (the evidence bundle name, so an
+# operator can fetch it with infra/runpod/scripts/download_evidence.py).
+# Image: the SIGNED inference build.
 set -uo pipefail
 export PYTHONPATH=/opt/aivo/ml/runtime:/opt/aivo/ml/src HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
 ARCHIVE_SHA256="${AIVO_REPO_ARCHIVE_SHA256:?}"
 CODE_SHA="${AIVO_CODE_SHA:?the commit the staged archive equals}"
 IMAGE_DIGEST="${AIVO_RUNTIME_IMAGE_DIGEST:-sha256:d524b5ed9b6f81ccae275b359e3dac23c2b4a59289ca085b5e114fe03e7b1c10}"
+SCORECARD_ID="${AIVO_SCORECARD_ID:-sc-aivo-tutor-edu-eval-serving-0001}"
 M=/workspace/model-cache/models/huggingface/Qwen
-STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+STAMP="${AIVO_EVIDENCE_STAMP:-$(date -u +%Y%m%dT%H%M%SZ)}"
+[[ "$STAMP" =~ ^[0-9]{8}T[0-9]{6}Z$ ]] || { echo "REFUSED: AIVO_EVIDENCE_STAMP must be YYYYMMDDTHHMMSSZ"; exit 2; }
 E=/workspace/evidence/edu-eval-serving-$STAMP
 mkdir -p "$E"
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$E/session.log"; }
@@ -110,6 +116,8 @@ if [ ! -d "$REPO/ml" ]; then
 fi
 
 DIR="$M/Qwen3.5-35B-A3B-FP8/9d1823d2dee688a6b25e77009dc727688c44936e"
+# the governed snapshot store layout (snapshots/<candidateId>/<revision>/)
+[ -d "$DIR" ] || DIR=/workspace/snapshots/qwen3.5-35b-a3b-fp8/9d1823d2dee688a6b25e77009dc727688c44936e
 SNAPDOC="$REPO/ml/approvals/qwen3.5-35b-a3b-fp8/00-snapshot.json"
 [ -d "$DIR" ] || { log "REFUSED: snapshot cache missing at $DIR"; exit 1; }
 
@@ -131,12 +139,14 @@ log "vLLM healthy"
 grep -iE 'fp8|marlin|cutlass|w8a8|w8a16|quantization' "$E/vllm.log" | head -n 40 > "$E/vllm-quantization-lines.log"
 
 ARGVSTR=$(printf '%s ' "${ARGV[@]}")
+EXTRA=()
+[ -n "${AIVO_ACQUISITION_DIGEST:-}" ] && EXTRA+=(--acquisition-digest "$AIVO_ACQUISITION_DIGEST")
 RC=0
 run_fg python3 "$REPO/ml/distill/eval_suite_serving.py" \
   --served-model-name aivo-tutor --snapshot-doc "$SNAPDOC" \
   --suite-record "$REPO/ml/evals/registry/suites/edu-eval-1.0.2.json" \
   --image-digest "$IMAGE_DIGEST" --serve-argv "$ARGVSTR" --code-sha "$CODE_SHA" \
-  --model-id aivo-tutor --scorecard-id sc-aivo-tutor-edu-eval-serving-0001 \
+  --model-id aivo-tutor --scorecard-id "$SCORECARD_ID" "${EXTRA[@]}" \
   --out-dir "$E/run" --max-new-tokens 512 --enable-thinking off > "$E/driver.log" 2>&1 || RC=$?
 log "eval_suite_serving rc=$RC $(tail -n 3 "$E/driver.log" | tr '\n' ' ')"
 
