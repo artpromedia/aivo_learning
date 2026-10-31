@@ -1,0 +1,13 @@
+-- ============================================================================
+-- DOWN migration for journaled migration 0366_privacy_erasure_fence_backfill
+-- Reverses: drizzle/0366_privacy_erasure_fence_backfill.sql
+-- Hand-written and reviewed. Apply via:
+--   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
+--
+-- no-op: 0366 only closes a gap in 0353's erasure fence; the triggers it adds
+-- are indistinguishable from 0353's (same name, same function). Removing them
+-- would re-open writes for subjects under erasure, so this down keeps them.
+-- 0353's own down drops every aivo_privacy_erasure_fence trigger, including
+-- these, when the fence itself is rolled back.
+-- ============================================================================
+SELECT 1;
