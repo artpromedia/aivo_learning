@@ -49,7 +49,7 @@ envFrom:
 env:
   # Same temporary text fallback as production; key comes from secret imports.
   AIVO_ANTHROPIC_FALLBACK_ENABLED: "true"
-  AIVO_ANTHROPIC_FALLBACK_MODEL: "anthropic/claude-sonnet-4-6"
+  AIVO_ANTHROPIC_FALLBACK_MODEL: "anthropic/claude-opus-5"
   AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS: "5"
   AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS: "30"
   SPEECH_BUDDY_TRANSCRIPT_BUCKET: "aivo-staging-speech-buddy-transcripts"

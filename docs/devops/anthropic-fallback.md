@@ -3,8 +3,9 @@
 The production and staging ai-svc Helm overlays enable a temporary Anthropic
 bridge. Healthy owned inference stays first. Eligible text requests wait at
 most five seconds for owned inference, then make one Anthropic call with a
-30-second deadline and SDK retries disabled. The selected model is
-`anthropic/claude-sonnet-4-6`, using the existing gateway price table.
+30-second deadline and SDK retries disabled. Production uses
+`anthropic/claude-sonnet-4-6` and staging uses `anthropic/claude-opus-5`,
+both priced in the existing gateway price table.
 
 ## Deploy for the investor demonstration
 
