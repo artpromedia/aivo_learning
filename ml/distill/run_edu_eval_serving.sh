@@ -96,10 +96,17 @@ wait_health() {
 log "edu-eval-serving start on image $IMAGE_DIGEST pod ${RUNPOD_POD_ID:-?} code $CODE_SHA"
 nvidia-smi --query-gpu=name,memory.total,compute_cap --format=csv,noheader >> "$E/session.log" 2>&1
 
-# the pool's production execution path is native W8A8 — wrong card, wrong evidence
+# the pool's production execution path is native W8A8 — wrong card, wrong evidence.
+# AIVO_EVAL_ALLOW_AMPERE=1 measures an sm80 serving pool (the A100 serverless
+# endpoints) instead; the card is recorded in the scorecard's runtimeDescriptor.
 CAP=$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader 2>/dev/null | head -n 1 | tr -d ' ')
 case "$CAP" in
   9.*|1[0-9].*) log "hopper gate OK: compute capability $CAP" ;;
+  8.0) if [ "${AIVO_EVAL_ALLOW_AMPERE:-}" = "1" ]; then
+         log "ampere opt-in: compute capability $CAP — evidence is for the sm80 serving pool only"
+       else
+         log "REFUSED: compute capability '$CAP' is not Hopper (sm90+); set AIVO_EVAL_ALLOW_AMPERE=1 for an sm80 pool"; exit 3
+       fi ;;
   *) log "REFUSED: compute capability '${CAP:-unmeasurable}' is not Hopper (sm90+)"; exit 3 ;;
 esac
 if ! pod_control probe >> "$E/session.log" 2>&1; then
