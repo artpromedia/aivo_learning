@@ -126,6 +126,34 @@ owned model; changing the identity cannot waive model-drift verification.
 Passing this configuration check does not prove service reachability,
 workload authorization, or certification quality.
 
+#### Interim Anthropic serving (`AIVO_CERTIFICATION_SERVING=anthropic-interim`)
+
+While owned GPU serving is down, the repository variable
+`AIVO_CERTIFICATION_SERVING=anthropic-interim` certifies on the image's
+runtime Anthropic fallback (the same path staging/production run). The owned
+configuration and gateway are still required and tried first; ai-svc
+additionally gets `AIVO_ANTHROPIC_FALLBACK_*` scoped to the synthetic
+`t_eval` tenant, and a synthetic `third_party_ai` consent is seeded in the
+throwaway postgres. The scorecard and verifier then pin `provider.name:
+anthropic` and `AIVO_CERTIFICATION_INTERIM_MODEL` (default
+`anthropic/claude-opus-5`); every response must still come from that one
+model. The run emits a warning and the summary discloses the mode. Delete the
+variable (default `owned`) once owned serving is restored.
+
+#### Graceful fallback (`AIVO_CERTIFICATION_SERVING=auto`)
+
+`auto` starts the environment exactly like `anthropic-interim` but does not
+pre-decide the serving model. A dedicated smoke step sends one synthetic turn:
+if the owned pin (`AIVO_SELF_HOSTED_DEFAULT_MODEL`) serves it, the release is
+certified on `aivo` exactly as in `owned` mode; if the owned GPUs cannot serve
+(down, cold, or unreachable within the owned timeout) and the disclosed
+fallback answers, the run warns "Owned GPUs not serving" and the scorecard and
+verifier pin `anthropic` and `AIVO_CERTIFICATION_INTERIM_MODEL`. Any other
+model, or no response at all, still fails closed, and the whole suite must
+come from the single model the smoke observed. Because the owned attempt is
+capped at a few seconds, switch the variable to `owned` once GPU serving is
+steadily warm.
+
 ### Private staging access (restricted SSH)
 
 When the services are cluster-private, set repository variables

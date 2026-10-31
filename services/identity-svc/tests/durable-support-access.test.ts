@@ -68,7 +68,39 @@ test(
       })
       .returning();
     const app = Fastify();
-    registerSupportConsentRoutes(app, db);
+    let commitCompleted = false;
+    let responseBeforeCommit = false;
+    let failCommit = false;
+    let releaseCommit!: () => void;
+    let transactionBodyDone!: () => void;
+    const bodyReady = new Promise<void>((resolve) => {
+      transactionBodyDone = resolve;
+    });
+    const commitAllowed = new Promise<void>((resolve) => {
+      releaseCommit = resolve;
+    });
+    registerSupportConsentRoutes(app, {
+      execute: db!.execute.bind(db),
+      async transaction(
+        callback: Parameters<NonNullable<typeof db>["transaction"]>[0],
+      ) {
+        commitCompleted = false;
+        const value = await db!.transaction(async (tx) => {
+          const value = await callback(tx);
+          transactionBodyDone();
+          await commitAllowed;
+          if (failCommit) throw Error("fixture_commit_failure");
+          return value;
+        });
+        commitCompleted = true;
+        return value;
+      },
+    });
+    app.addHook("onSend", async (_request, reply, payload) => {
+      if (reply.statusCode === 201 && !commitCompleted)
+        responseBeforeCommit = true;
+      return payload;
+    });
     const [parentLogin] = await db!
       .insert(sessions)
       .values({
@@ -84,17 +116,27 @@ test(
       role: "PARENT",
     });
     try {
-      const consent = await app.inject({
-        method: "POST",
-        url: "/api/impersonation/consents",
-        headers: { authorization: `Bearer ${parentToken}` },
-        payload: {
-          subjectUserId: child.id,
-          affirmed: true,
-          expiresInSeconds: 3600,
-        },
-      });
+      const consentRequest = app
+        .inject({
+          method: "POST",
+          url: "/api/impersonation/consents",
+          headers: { authorization: `Bearer ${parentToken}` },
+          payload: {
+            subjectUserId: child.id,
+            affirmed: true,
+            expiresInSeconds: 3600,
+          },
+        })
+        .then((response) => response);
+      await bodyReady;
+      releaseCommit();
+      const consent = await consentRequest;
       assert.equal(consent.statusCode, 201, consent.body);
+      assert.equal(
+        responseBeforeCommit,
+        false,
+        "consent response must follow transaction commit",
+      );
       const input = {
         actorId: operator.id,
         subjectId: child.id,
@@ -152,7 +194,54 @@ test(
         sql`SELECT count(*)::int AS n FROM impersonation_sessions WHERE actor_id=${operator.id}::uuid`,
       );
       assert.equal(count[0].n, 1);
+      for (const refusal of [
+        { subjectUserId: operator.id, status: 403, error: "subject_or_current_guardian_required" },
+        { subjectUserId: randomUUID(), status: 404, error: "subject_not_found" },
+      ]) {
+        const response = await app.inject({
+          method: "POST",
+          url: "/api/impersonation/consents",
+          headers: { authorization: `Bearer ${parentToken}` },
+          payload: {
+            subjectUserId: refusal.subjectUserId,
+            affirmed: true,
+            expiresInSeconds: 3600,
+          },
+        });
+        assert.equal(response.statusCode, refusal.status, response.body);
+        assert.equal(response.json().error, refusal.error);
+      }
+      failCommit = true;
+      const failedConsent = await app.inject({
+        method: "POST",
+        url: "/api/impersonation/consents",
+        headers: { authorization: `Bearer ${parentToken}` },
+        payload: {
+          subjectUserId: child.id,
+          affirmed: true,
+          expiresInSeconds: 3600,
+        },
+      });
+      assert.equal(failedConsent.statusCode, 503, failedConsent.body);
+      assert.equal(failedConsent.json().error, "support_consent_unavailable");
+      const consentCount = await db!.execute(
+        sql`SELECT count(*)::int AS n FROM consent_records WHERE parent_id=${parent.id}::uuid AND child_id=${child.id}::uuid AND consent_type='SUPPORT_IMPERSONATION'`,
+      );
+      assert.equal(
+        consentCount[0].n,
+        1,
+        "failed commit must roll back the consent",
+      );
+      const auditCount = await db!.execute(
+        sql`SELECT count(*)::int AS n FROM audit_events WHERE user_id=${parent.id}::uuid AND event_type='support.consent.granted'`,
+      );
+      assert.equal(
+        auditCount[0].n,
+        1,
+        "failed commit must roll back the consent audit",
+      );
     } finally {
+      releaseCommit();
       await app.close();
     }
   },

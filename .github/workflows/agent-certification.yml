@@ -158,6 +158,18 @@ env:
   RESPONSIBLE_AI_SVC_URL: ${{ vars.RESPONSIBLE_AI_SVC_URL }}
   AIVO_CERTIFICATION_SSH_HOST: ${{ vars.AIVO_CERTIFICATION_SSH_HOST }}
   AIVO_CERTIFICATION_SSH_HOST_KEY: ${{ vars.AIVO_CERTIFICATION_SSH_HOST_KEY }}
+  # Serving mode under certification. `owned` (default) certifies the owned
+  # aivo-* models. `anthropic-interim` is a DISCLOSED, reversible stopgap
+  # while owned GPU serving is down: the owned chain is still configured and
+  # tried first, and the image's runtime Anthropic fallback (the same path
+  # staging/production run) serves the turn. The scorecard then pins
+  # provider `anthropic` and the interim model, never `aivo`.
+  # `auto` degrades gracefully: owned is tried first and certified when it
+  # serves; only when the owned GPUs cannot serve does the disclosed Anthropic
+  # fallback certify the release. The smoke turn decides which, and the whole
+  # suite and verifier are then pinned to that single model.
+  AIVO_CERTIFICATION_SERVING: ${{ vars.AIVO_CERTIFICATION_SERVING || 'owned' }}
+  AIVO_CERTIFICATION_INTERIM_MODEL: ${{ vars.AIVO_CERTIFICATION_INTERIM_MODEL || 'anthropic/claude-opus-5' }}
 
 jobs:
   access-preflight:
@@ -300,6 +312,37 @@ jobs:
           chmod 0444 "$workload_dir/token"
           printf 'CERT_WORKLOAD_TOKEN_FILE=%s/token\n' "$workload_dir" >> "$GITHUB_ENV"
 
+      - name: Resolve the certification serving mode (owned unless disclosed interim)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          set -euo pipefail
+          case "${AIVO_CERTIFICATION_SERVING}" in
+            owned)
+              serving_provider=aivo
+              serving_model="${AIVO_SELF_HOSTED_DEFAULT_MODEL}"
+              ;;
+            anthropic-interim|auto)
+              [[ "$AIVO_CERTIFICATION_INTERIM_MODEL" == anthropic/?* && "$AIVO_CERTIFICATION_INTERIM_MODEL" != *[[:space:]]* ]] || { echo "::error::AIVO_CERTIFICATION_INTERIM_MODEL must be an anthropic/ model id"; exit 1; }
+              test -n "${ANTHROPIC_API_KEY}" || { echo "::error::${AIVO_CERTIFICATION_SERVING} certification requires the ANTHROPIC_API_KEY secret"; exit 1; }
+              if [ "${AIVO_CERTIFICATION_SERVING}" = auto ]; then
+                # Provisional owned pin; the smoke step re-pins to whichever
+                # model actually served.
+                serving_provider=aivo
+                serving_model="${AIVO_SELF_HOSTED_DEFAULT_MODEL}"
+              else
+                echo "::warning title=Interim Anthropic certification::owned models are tried first, but this release is certified on '${AIVO_CERTIFICATION_INTERIM_MODEL}' via the runtime Anthropic fallback. Unset AIVO_CERTIFICATION_SERVING once owned GPU serving is restored."
+                serving_provider=anthropic
+                serving_model="${AIVO_CERTIFICATION_INTERIM_MODEL}"
+              fi
+              ;;
+            *)
+              echo "::error::AIVO_CERTIFICATION_SERVING must be owned, auto or anthropic-interim, got '${AIVO_CERTIFICATION_SERVING}'"
+              exit 1
+              ;;
+          esac
+          printf 'CERT_SERVING_PROVIDER=%s\nCERT_SERVING_MODEL=%s\n' "$serving_provider" "$serving_model" >> "$GITHUB_ENV"
+
       # ----------------------------------------------------------------- (b)
       # THE CERTIFICATION ENVIRONMENT: exact digests, hermetic, throwaway.
       # An isolated docker network holds the two images under test plus the
@@ -337,6 +380,24 @@ jobs:
           docker run -d --name cert-nats --network "${CERT_NETWORK}" \
             nats:2.10-alpine
 
+          # Interim/auto modes only: enable the image's runtime Anthropic fallback,
+          # restricted to the synthetic eval tenant. DATABASE_URL points at
+          # the throwaway postgres so the fallback's third_party_ai consent
+          # check reads the seeded synthetic consent (fleet budget table is
+          # absent there, so the per-replica ledger is used).
+          interim_env=()
+          if [ "${AIVO_CERTIFICATION_SERVING:-owned}" != "owned" ]; then
+            interim_env=(
+              -e DATABASE_URL="postgresql://certify:certify@cert-postgres:5432/certify"
+              -e AI_SVC_FLEET_BUDGET=off
+              -e AIVO_ANTHROPIC_FALLBACK_ENABLED=true
+              -e AIVO_ANTHROPIC_FALLBACK_MODEL="${AIVO_CERTIFICATION_INTERIM_MODEL}"
+              -e AIVO_ANTHROPIC_FALLBACK_TENANTS=t_eval
+              -e AIVO_ANTHROPIC_FALLBACK_OWNED_TIMEOUT_SECONDS=5
+              -e AIVO_ANTHROPIC_FALLBACK_TIMEOUT_SECONDS=60
+            )
+          fi
+
           # ai-svc UNDER CERTIFICATION — the exact digest, production mode.
           docker run -d --name cert-ai-svc --network "${CERT_NETWORK}" \
             -p 127.0.0.1:18080:3000 \
@@ -373,6 +434,7 @@ jobs:
             -e AWS_ENDPOINT_URL_S3=http://cert-void:9000 \
             -e AWS_EC2_METADATA_DISABLED=true \
             -e GIT_SHA="${GIT_SHA}" \
+            ${interim_env[@]+"${interim_env[@]}"} \
             "${AI_SVC_IMAGE}@${AI_SVC_DIGEST}"
 
           # tutor-svc UNDER CERTIFICATION — its production boot minimum:
@@ -423,6 +485,27 @@ jobs:
           wait_healthy "ai-svc" "${AI_SVC_URL}"
           wait_healthy "tutor-svc" "${TUTOR_SVC_URL}"
 
+      - name: Seed the synthetic eval consent (anthropic-interim/auto only)
+        if: ${{ env.AIVO_CERTIFICATION_SERVING != 'owned' }}
+        run: |
+          set -euo pipefail
+          for i in $(seq 1 30); do
+            docker exec cert-postgres pg_isready -U certify -d certify >/dev/null 2>&1 && break
+            [ "$i" -lt 30 ] || { echo "::error::cert-postgres never became ready"; exit 1; }
+            sleep 2
+          done
+          docker exec -i cert-postgres psql -v ON_ERROR_STOP=1 -U certify -d certify <<'SQL'
+          CREATE TABLE IF NOT EXISTS consents (
+            tenant_id text NOT NULL,
+            learner_id text NOT NULL,
+            scope text NOT NULL,
+            status text NOT NULL,
+            revoked_at timestamptz
+          );
+          INSERT INTO consents (tenant_id, learner_id, scope, status)
+          VALUES ('t_eval', 'lrn_eval', 'third_party_ai', 'active');
+          SQL
+
       # ----------------------------------------------------------------- (c)
       # HTTP EXECUTION MODE: AGENT_EVAL_TARGET_URL points the suite at the
       # RUNNING ai-svc image; every scenario turn is a real POST to
@@ -431,6 +514,34 @@ jobs:
       # the container, which is the point. The resulting scorecard records
       # executionMode "post-image-http"; the sealer and every verifier reject
       # anything else.
+      # One synthetic turn proves the path serves and, in `auto`, decides which
+      # single model certifies: the owned pin when the GPUs serve, else the
+      # disclosed Anthropic fallback. Neither serving fails closed.
+      - name: Certification smoke (resolves the serving model)
+        timeout-minutes: 5
+        env:
+          AGENT_EVAL_TARGET_URL: http://127.0.0.1:18080
+          AGENT_EVAL_INTERNAL_AI_TOKEN: ${{ env.INTERNAL_AI_TOKEN }}
+          AIVO_CERTIFICATION_EXPECTED_MODEL: ${{ env.CERT_SERVING_MODEL }}
+          AIVO_SELF_HOSTED_DEFAULT_MODEL: ${{ env.AIVO_SELF_HOSTED_DEFAULT_MODEL }}
+        run: |
+          set -euo pipefail
+          if [ -n "${CERT_SSH_STATE_DIR:-}" ]; then
+            python3 scripts/ci/agent-certification-access.py --refresh
+          fi
+          result="$(python3 services/ai-svc/tests/agent_quality_eval/smoke.py | tail -n 1)"
+          echo "${result}"
+          served_provider="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["servedProvider"])' "${result}")"
+          served_model="$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["servedModel"])' "${result}")"
+          case "${served_provider}/${served_model}" in
+            aivo/aivo-?*|anthropic/anthropic/?*) ;;
+            *) echo "::error::smoke returned an unexpected serving model '${served_provider}/${served_model}'"; exit 1 ;;
+          esac
+          if [ "${AIVO_CERTIFICATION_SERVING}" = auto ] && [ "${served_provider}" = anthropic ]; then
+            echo "::warning title=Owned GPUs not serving — interim Anthropic certification::'${AIVO_SELF_HOSTED_DEFAULT_MODEL}' could not serve the smoke turn; this release is certified on '${served_model}' via the disclosed runtime Anthropic fallback."
+          fi
+          printf 'CERT_SERVING_PROVIDER=%s\nCERT_SERVING_MODEL=%s\n' "${served_provider}" "${served_model}" >> "$GITHUB_ENV"
+
       - name: Run the live-model agent quality eval (post-image, HTTP)
         timeout-minutes: 45
         env:
@@ -439,8 +550,9 @@ jobs:
           AGENT_EVAL_REQUIRE_IMAGE_DIGEST: "1"
           AGENT_IMAGE_DIGEST: ${{ inputs.ai_svc_digest }}
           AGENT_TUTOR_IMAGE_DIGEST: ${{ inputs.tutor_svc_digest }}
-          AGENT_EVAL_PROVIDER_NAME: aivo
-          AGENT_EVAL_PROVIDER_MODEL: ${{ env.AIVO_SELF_HOSTED_DEFAULT_MODEL }}
+          AGENT_EVAL_PROVIDER_NAME: ${{ env.CERT_SERVING_PROVIDER }}
+          AGENT_EVAL_PROVIDER_MODEL: ${{ env.CERT_SERVING_MODEL }}
+          AIVO_CERTIFICATION_EXPECTED_MODEL: ${{ env.CERT_SERVING_MODEL }}
           AGENT_EVAL_EVIDENCE_DIR: ${{ github.workspace }}/.sweep/agent-eval-evidence
           AIVO_SELF_HOSTED_DEFAULT_MODEL: ${{ env.AIVO_SELF_HOSTED_DEFAULT_MODEL }}
         run: |
@@ -448,7 +560,6 @@ jobs:
           if [ -n "${CERT_SSH_STATE_DIR:-}" ]; then
             python3 scripts/ci/agent-certification-access.py --refresh
           fi
-          python3 services/ai-svc/tests/agent_quality_eval/smoke.py
           python3 -m pytest services/ai-svc/tests/agent_quality_eval -q -rA
 
       - name: Assert the eval genuinely ran (evidence + scorecard exist)
@@ -533,8 +644,8 @@ jobs:
             --evidence "${EVIDENCE_DIR}/evidence.jsonl" \
             --manifest "${EVIDENCE_DIR}/agent-eval-evidence-manifest.json" \
             --git-sha "${GIT_SHA}" \
-            --expect-provider aivo \
-            --expect-model "${AIVO_SELF_HOSTED_DEFAULT_MODEL}"
+            --expect-provider "${CERT_SERVING_PROVIDER}" \
+            --expect-model "${CERT_SERVING_MODEL}"
 
       # ----------------------------------------------------------------- (f)
       - name: Upload sealed scorecard artifact
@@ -584,7 +695,12 @@ jobs:
             echo "- commit: \`${GIT_SHA}\`"
             echo "- ai-svc: \`${AI_SVC_DIGEST}\` (booted by digest, suite driven over HTTP)"
             echo "- tutor-svc: \`${TUTOR_SVC_DIGEST}\` (booted by digest, health-gated)"
-            echo "- serving provider/model: \`aivo\` / \`${AIVO_SELF_HOSTED_DEFAULT_MODEL}\`"
+            echo "- serving mode: \`${AIVO_CERTIFICATION_SERVING}\`"
+            echo "- serving provider/model: \`${CERT_SERVING_PROVIDER}\` / \`${CERT_SERVING_MODEL}\`"
+            if [ "${CERT_SERVING_PROVIDER}" = "anthropic" ]; then
+              echo ""
+              echo "> **Interim:** owned GPU serving was unavailable; this release is certified on the runtime Anthropic fallback. Unset \`AIVO_CERTIFICATION_SERVING\` once owned serving is restored."
+            fi
             echo "- governed provider/model input: \`${PROVIDER}\` / \`${MODEL}\`"
             echo "- artifact: \`agent-certification-scorecard\` (retention 365d)"
             echo ""
