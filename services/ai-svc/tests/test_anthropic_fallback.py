@@ -400,7 +400,8 @@ def test_invalid_enabled_configuration_fails_closed(name, value):
 
 def test_production_and_staging_values_enable_priced_fallback_without_embedded_key():
     root = Path(__file__).resolve().parents[3]
-    for stage in ("staging", "production"):
+    expected = {"staging": "anthropic/claude-opus-5", "production": MODEL}
+    for stage, model in expected.items():
         values = yaml.safe_load(
             (root / f"infra/helm/aivo-service/values-{stage}-ai-svc.yaml").read_text()
         )
@@ -409,4 +410,4 @@ def test_production_and_staging_values_enable_priced_fallback_without_embedded_k
         config = anthropic_fallback_config(
             gateway.COST_PER_1K_TOKENS, {**env, "ANTHROPIC_API_KEY": "test-secret"}
         )
-        assert config and config.allows("demo") and config.model == MODEL
+        assert config and config.allows("demo") and config.model == model
