@@ -288,12 +288,14 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
 
   // ── 3 ──────────────────────────────────────────────────────────────────
   test("published to the class, this week's objective maps as a proposal that does not steer yet", async () => {
+    // Effective from this ISO week's Monday: pacing starts at the effective
+    // date and skips a window with no school day, so a weekend publish would
+    // otherwise start unit 1 next Monday — outside today and this week's view.
     const { publish, mappings, outbox } = await publishVersionToClassroom(stack, {
       teacherToken: w.teacher.token,
       versionId: w.versionId,
       classroomId: w.classroomId,
-      // A weekend effective date starts pacing next Monday, not this week.
-      effectiveFrom: isoDay(-7),
+      effectiveFrom: isoDay(-((new Date().getUTCDay() + 6) % 7)),
     });
     expect(publish.published).toBe(true);
     expect(publish.pacing?.state, JSON.stringify(publish.pacing)).not.toBe("degraded");
