@@ -155,7 +155,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: probe
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:fff30b90d173a82c09101eb3d73fea4ee7bc111706c367235e81a374a88387cd
           command: [python3, /opt/aivo/conformance/probe.py]
           env:
             - { name: AIVO_NETPOL_IDENTITY, value: aivo-ali-inference }
@@ -200,7 +200,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: probe
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:fff30b90d173a82c09101eb3d73fea4ee7bc111706c367235e81a374a88387cd
           command: [python3, /opt/aivo/conformance/probe.py]
           env:
             - { name: AIVO_NETPOL_IDENTITY, value: aivo-model-cache-sync }
@@ -246,7 +246,7 @@ spec:
         seccompProfile: { type: RuntimeDefault }
       containers:
         - name: probe
-          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:f6034b7486b9e826cefa8a88d3b42e73448dfc0766d809ee8d2513bc82a81445
+          image: ghcr.io/artpromedia/aivo-ali-inference@sha256:fff30b90d173a82c09101eb3d73fea4ee7bc111706c367235e81a374a88387cd
           command: [python3, /opt/aivo/conformance/probe.py]
           env:
             - { name: AIVO_NETPOL_IDENTITY, value: unlabelled }

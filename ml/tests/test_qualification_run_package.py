@@ -262,11 +262,11 @@ def test_pinned_thresholds_scope_and_standing_failures() -> None:
         and "curriculum_grounding=failed" in standing["detail"]
     )
     image = _check(doc, "stock-serving", "image.inference-security")
-    # the pinned image (vLLM 0.31.0 rebuild, scan DB 2026-10-27) is HOLD/stale
+    # the pinned image (vLLM 0.32.0 rebuild, scan DB 2026-10-29) is HOLD/stale
     # from this suite's 2026-09-23 vantage only because that date predates the
     # scan; judged inside the policy window it is PASS with nothing to disposition
     assert "NOT a fresh scan" in image["detail"]
-    within = qrp.build_run_package(REPO, {}, as_of=date(2026, 10, 28), tracks=["stock-serving"])
+    within = qrp.build_run_package(REPO, {}, as_of=date(2026, 10, 30), tracks=["stock-serving"])
     image = _check(within, "stock-serving", "image.inference-security")
     assert image["status"] == "PASS" and "0 High undispositioned" in image["detail"]
     assert "within the 14-day policy" in image["detail"]

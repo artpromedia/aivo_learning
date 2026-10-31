@@ -222,7 +222,7 @@ def test_committed_template_compiles_honestly_without_real_inputs():
         "approval.signatureVerification",
     } <= fields
     # the recorded inference image is security-clear (0 Critical / 0 High on
-    # the vLLM 0.31.0 rebuild): its review is no longer an open input
+    # the vLLM 0.32.0 rebuild): its review is no longer an open input
     assert "image.securityReview" not in fields
     assert all(u["producer"] and u["requiredAction"] for u in target["unresolved"])
     assert (
@@ -231,7 +231,7 @@ def test_committed_template_compiles_honestly_without_real_inputs():
     )
     assert (
         target["image"]["reference"].endswith("@" + target["image"]["digest"])
-        and target["image"]["sourceCommit"] == "8703393511e9732de4815148a78a94384be6f92b"
+        and target["image"]["sourceCommit"] == "267fe0e035898f9d1111c9b0e2bd61c2ea25c68c"
     )
     assert (
         target["model"]["modelId"] == "aivo-tutor"
