@@ -232,12 +232,85 @@ ${health.run}
   assert.doesNotMatch(result.stdout, /unexpected/);
 });
 
-test("scorecard and verifier pin the owned serving model rather than the vendor input", () => {
+test("scorecard and verifier pin the resolved serving model rather than the vendor input", () => {
   const evaluate = step("Run the live-model agent quality eval (post-image, HTTP)");
-  assert.equal(evaluate.env.AGENT_EVAL_PROVIDER_NAME, "aivo");
-  assert.equal(evaluate.env.AGENT_EVAL_PROVIDER_MODEL, "${{ env.AIVO_SELF_HOSTED_DEFAULT_MODEL }}");
+  assert.equal(evaluate.env.AGENT_EVAL_PROVIDER_NAME, "${{ env.CERT_SERVING_PROVIDER }}");
+  assert.equal(evaluate.env.AGENT_EVAL_PROVIDER_MODEL, "${{ env.CERT_SERVING_MODEL }}");
+  assert.equal(evaluate.env.AIVO_CERTIFICATION_EXPECTED_MODEL, "${{ env.CERT_SERVING_MODEL }}");
   const verify = steps.find((entry) => entry.run?.includes("node scripts/ci/verify-agent-scorecard.mjs"));
-  assert.match(verify.run, /--expect-provider aivo/);
-  assert.match(verify.run, /--expect-model "\$\{AIVO_SELF_HOSTED_DEFAULT_MODEL\}"/);
+  assert.match(verify.run, /--expect-provider "\$\{CERT_SERVING_PROVIDER\}"/);
+  assert.match(verify.run, /--expect-model "\$\{CERT_SERVING_MODEL\}"/);
   assert.doesNotMatch(verify.run, /--expect-model "\$\{MODEL\}"/);
+});
+
+const serving = step("Resolve the certification serving mode (owned unless disclosed interim)");
+
+test("serving mode defaults to owned and resolves the owned pin", (t) => {
+  assert.equal(workflow.env.AIVO_CERTIFICATION_SERVING, "${{ vars.AIVO_CERTIFICATION_SERVING || 'owned' }}");
+  assert.ok(steps.indexOf(config) < steps.indexOf(serving));
+  assert.ok(steps.indexOf(serving) < steps.indexOf(start));
+  const f = fixture(t);
+  const result = run(serving.run, { ...f.env, AIVO_CERTIFICATION_SERVING: "owned", ANTHROPIC_API_KEY: "" });
+  assert.equal(result.status, 0, result.stderr);
+  const exported = exportedEnv(f.envFile);
+  assert.equal(exported.CERT_SERVING_PROVIDER, "aivo");
+  assert.equal(exported.CERT_SERVING_MODEL, "aivo-tutor");
+});
+
+test("anthropic-interim is disclosed, needs the key and an anthropic/ model", (t) => {
+  const f = fixture(t);
+  const base = { ...f.env, AIVO_CERTIFICATION_SERVING: "anthropic-interim", AIVO_CERTIFICATION_INTERIM_MODEL: "anthropic/claude-opus-5" };
+  const ok = run(serving.run, { ...base, ANTHROPIC_API_KEY: "k" });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /::warning title=Interim Anthropic certification::/);
+  const exported = exportedEnv(f.envFile);
+  assert.equal(exported.CERT_SERVING_PROVIDER, "anthropic");
+  assert.equal(exported.CERT_SERVING_MODEL, "anthropic/claude-opus-5");
+  assert.notEqual(run(serving.run, { ...base, ANTHROPIC_API_KEY: "" }).status, 0);
+  for (const model of ["gemini/gemini-3", "anthropic/", "aivo-tutor"]) {
+    assert.notEqual(run(serving.run, { ...base, ANTHROPIC_API_KEY: "k", AIVO_CERTIFICATION_INTERIM_MODEL: model }).status, 0, model);
+  }
+  assert.notEqual(run(serving.run, { ...f.env, AIVO_CERTIFICATION_SERVING: "hosted", ANTHROPIC_API_KEY: "k" }).status, 0);
+});
+
+test("anthropic-interim keeps the owned chain and adds only the tenant-scoped fallback", (t) => {
+  const f = fixture(t);
+  assert.equal(run(config.run, f.env).status, 0);
+  const exported = exportedEnv(f.envFile);
+  const startEnv = (mode) => {
+    writeFileSync(f.calls, "");
+    const result = run(start.run, {
+      ...f.env, ...exported,
+      AIVO_CERTIFICATION_SERVING: mode,
+      CERT_SERVING_MODEL: "anthropic/claude-opus-5",
+      CERT_NETWORK: "test-certification",
+      AI_SVC_IMAGE: "test-ai-svc", AI_SVC_DIGEST: `sha256:${"a".repeat(64)}`,
+      TUTOR_SVC_IMAGE: "test-tutor-svc", TUTOR_SVC_DIGEST: `sha256:${"b".repeat(64)}`,
+      GIT_SHA: "c".repeat(40), MODEL: "anthropic/judge-only",
+      ANTHROPIC_API_KEY: "k", OPENAI_API_KEY: "", GEMINI_API_KEY: "",
+    });
+    assert.equal(result.status, 0, result.stderr);
+    const ai = readFileSync(f.calls, "utf8").trim().split("\n").map(JSON.parse).find((args) => args.includes("cert-ai-svc"));
+    assert.equal(ai.at(-1), `test-ai-svc@sha256:${"a".repeat(64)}`);
+    return Object.fromEntries(ai.flatMap((arg, index) => {
+      if (ai[index - 1] !== "-e") return [];
+      const separator = arg.indexOf("=");
+      return [[arg.slice(0, separator), arg.slice(separator + 1)]];
+    }));
+  };
+  const owned = startEnv("owned");
+  assert.equal(owned.AIVO_ANTHROPIC_FALLBACK_ENABLED, undefined);
+  assert.equal(owned.DATABASE_URL, undefined);
+  const interim = startEnv("anthropic-interim");
+  assert.equal(interim.AIVO_ANTHROPIC_FALLBACK_ENABLED, "true");
+  assert.equal(interim.AIVO_ANTHROPIC_FALLBACK_MODEL, "anthropic/claude-opus-5");
+  assert.equal(interim.AIVO_ANTHROPIC_FALLBACK_TENANTS, "t_eval");
+  assert.equal(interim.AI_SVC_FLEET_BUDGET, "off");
+  assert.match(interim.DATABASE_URL, /@cert-postgres:5432\/certify$/);
+  assert.equal(interim.AIVO_SELF_HOSTED_DEFAULT_MODEL, "aivo-tutor");
+  assert.equal(interim.AIVO_SELF_HOSTED_FIRST, "on");
+  assert.equal(interim.AIVO_AGENT_MODELS_DECISION, "aivo-tutor");
+  const seed = step("Seed the synthetic eval consent (anthropic-interim only)");
+  assert.equal(seed.if, "${{ env.AIVO_CERTIFICATION_SERVING == 'anthropic-interim' }}");
+  assert.match(seed.run, /'t_eval', 'lrn_eval', 'third_party_ai', 'active'/);
 });

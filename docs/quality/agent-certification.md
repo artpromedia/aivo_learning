@@ -126,6 +126,20 @@ owned model; changing the identity cannot waive model-drift verification.
 Passing this configuration check does not prove service reachability,
 workload authorization, or certification quality.
 
+#### Interim Anthropic serving (`AIVO_CERTIFICATION_SERVING=anthropic-interim`)
+
+While owned GPU serving is down, the repository variable
+`AIVO_CERTIFICATION_SERVING=anthropic-interim` certifies on the image's
+runtime Anthropic fallback (the same path staging/production run). The owned
+configuration and gateway are still required and tried first; ai-svc
+additionally gets `AIVO_ANTHROPIC_FALLBACK_*` scoped to the synthetic
+`t_eval` tenant, and a synthetic `third_party_ai` consent is seeded in the
+throwaway postgres. The scorecard and verifier then pin `provider.name:
+anthropic` and `AIVO_CERTIFICATION_INTERIM_MODEL` (default
+`anthropic/claude-opus-5`); every response must still come from that one
+model. The run emits a warning and the summary discloses the mode. Delete the
+variable (default `owned`) once owned serving is restored.
+
 ### Private staging access (restricted SSH)
 
 When the services are cluster-private, set repository variables

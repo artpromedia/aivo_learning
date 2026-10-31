@@ -56,6 +56,21 @@ class CertificationSmokeTests(unittest.TestCase):
         with self.assertRaisesRegex(smoke.SmokeRefused, "expected-model-must-be-owned"):
             smoke.run_smoke("anthropic/claude", FakeRunner(["anthropic/claude"]))
 
+    def test_anthropic_interim_requires_the_pinned_anthropic_model(self):
+        model = "anthropic/claude-opus-5"
+        result = smoke.run_smoke(model, FakeRunner([model]), serving="anthropic-interim")
+        self.assertEqual(result["servedModel"], model)
+        self.assertEqual(result["serving"], "anthropic-interim")
+        for models in (["aivo-tutor"], [], [model, model]):
+            with self.subTest(models=models), self.assertRaises(smoke.SmokeRefused):
+                smoke.run_smoke(model, FakeRunner(models), serving="anthropic-interim")
+
+    def test_anthropic_interim_rejects_non_anthropic_and_unknown_modes(self):
+        with self.assertRaisesRegex(smoke.SmokeRefused, "expected-model-must-be-anthropic"):
+            smoke.run_smoke("aivo-tutor", FakeRunner(["aivo-tutor"]), serving="anthropic-interim")
+        with self.assertRaisesRegex(smoke.SmokeRefused, "unknown-certification-serving-mode"):
+            smoke.run_smoke("aivo-tutor", FakeRunner(["aivo-tutor"]), serving="gemini")
+
 
 if __name__ == "__main__":
     unittest.main()

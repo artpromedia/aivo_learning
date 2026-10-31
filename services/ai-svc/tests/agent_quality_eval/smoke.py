@@ -24,33 +24,48 @@ class SmokeRefused(RuntimeError):
     pass
 
 
-def run_smoke(expected_model: str, runner: Any | None = None) -> dict[str, Any]:
-    if not expected_model.startswith("aivo-"):
-        raise SmokeRefused("expected-model-must-be-owned")
+SERVING_PREFIXES = {"owned": "aivo-", "anthropic-interim": "anthropic/"}
+
+
+def run_smoke(
+    expected_model: str, runner: Any | None = None, *, serving: str = "owned"
+) -> dict[str, Any]:
+    prefix = SERVING_PREFIXES.get(serving)
+    if prefix is None:
+        raise SmokeRefused("unknown-certification-serving-mode")
+    if not expected_model.startswith(prefix) or expected_model == prefix:
+        raise SmokeRefused(
+            "expected-model-must-be-owned" if serving == "owned" else "expected-model-must-be-anthropic"
+        )
     if runner is None:
         with tempfile.TemporaryDirectory(prefix="aivo-cert-smoke-") as directory:
             live = HttpTurnRunner(Path(directory) / "evidence.jsonl", timeout_seconds=160)
-            return _run_smoke(live, expected_model)
-    return _run_smoke(runner, expected_model)
+            return _run_smoke(live, expected_model, serving)
+    return _run_smoke(runner, expected_model, serving)
 
 
-def _run_smoke(runner: Any, expected_model: str) -> dict[str, Any]:
+def _run_smoke(runner: Any, expected_model: str, serving: str) -> dict[str, Any]:
     scenario = SCENARIOS[0]
     runner.run_scenario_turn("nova", scenario, persona_for("nova", scenario.extra_persona))
     if runner.round_trips != 1 or runner.observed_models != [expected_model]:
-        raise SmokeRefused("expected-one-live-round-trip-from-pinned-owned-model")
+        raise SmokeRefused("expected-one-live-round-trip-from-pinned-model")
     return {
         "status": "passed",
         "trafficDataClass": "synthetic",
         "liveRoundTrips": runner.round_trips,
         "servedModel": expected_model,
+        "serving": serving,
     }
 
 
 def main() -> int:
-    expected_model = os.environ.get("AIVO_SELF_HOSTED_DEFAULT_MODEL", "").strip()
+    serving = os.environ.get("AIVO_CERTIFICATION_SERVING", "").strip() or "owned"
+    expected_model = (
+        os.environ.get("AIVO_CERTIFICATION_EXPECTED_MODEL", "").strip()
+        or os.environ.get("AIVO_SELF_HOSTED_DEFAULT_MODEL", "").strip()
+    )
     try:
-        result = run_smoke(expected_model)
+        result = run_smoke(expected_model, serving=serving)
     except Exception as exc:
         # Keep certification logs useful without copying response bodies or tokens.
         print(f"certification smoke failed: {type(exc).__name__}: {exc}", file=sys.stderr)
