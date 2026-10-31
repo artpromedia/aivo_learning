@@ -644,6 +644,16 @@ contracts were checked against the provider reference on 2026-10-29:
 [update](https://docs.runpod.io/api-reference/endpoints/PATCH/endpoints/endpointId),
 [read](https://docs.runpod.io/api-reference/endpoints/GET/endpoints/endpointId),
 [billing](https://docs.runpod.io/api-reference/billing/GET/billing/endpoints).
+Observed on 2026-10-31 for load-balancing endpoints: that GET omits the template
+`imageName`, `dataCenterIds` and an empty `workers` list. The controller fills
+them from `GET /templates/{id}`, the network volume's `dataCenterId` (a volume
+endpoint only places workers there) and the GraphQL pod list (`costPerHr`),
+cross-checked against `/v2/{id}/health`; health-counted workers missing from the
+pod list stay unpriced and trigger shutdown.
+
+The artifacts-publish workflow's `gpu_profile` input picks the declared profile
+(`a100-pcie-80gb` or `a100-sxm-80gb`, both admitted by the tutor and reasoner
+pools); choose the one RunPod has in stock in US-KS-2.
 
 `aivo-math` and `aivo-code` are **in the frozen model family** (coordinated
 contracts change under ADR 0023: `packages/aivo-intelligence-contracts`

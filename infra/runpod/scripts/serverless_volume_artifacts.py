@@ -51,7 +51,13 @@ def digest_of(path: Path) -> str:
     return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build(model_id: str, deployment_id: str, image_digest: str, source_sha: str) -> dict[str, Any]:
+def build(
+    model_id: str,
+    deployment_id: str,
+    image_digest: str,
+    source_sha: str,
+    gpu_profile: str = GPU_PROFILE,
+) -> dict[str, Any]:
     candidate, short = MODELS[model_id]
     snapshot_path = ROOT / "ml" / "approvals" / candidate / "00-snapshot.json"
     snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
@@ -66,6 +72,8 @@ def build(model_id: str, deployment_id: str, image_digest: str, source_sha: str)
     if record["image"]["imageDigest"] != image_digest:
         raise ArtifactRefused("image-digest-must-match-committed-supply-chain-record")
     profile = profile_for_model(model_id)
+    if gpu_profile not in profile.gpu_profiles:
+        raise ArtifactRefused("gpu-profile-not-admitted-by-the-model-pool")
     qualification = json.loads(
         (ROOT / f"infra/runpod/serverless/{short}-qualification.json").read_text(encoding="utf-8")
     )
@@ -86,7 +94,7 @@ def build(model_id: str, deployment_id: str, image_digest: str, source_sha: str)
         "snapshotPath": f"snapshots/{candidate}/{revision}",
         "stage": qualification["stage"],
         "pool": qualification["pool"],
-        "gpu": {"profile": GPU_PROFILE, "dataCenterId": DATA_CENTER},
+        "gpu": {"profile": gpu_profile, "dataCenterId": DATA_CENTER},
         "storageBindings": [
             {
                 "purpose": "weights-cache",
@@ -117,13 +125,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--image-digest", required=True)
     parser.add_argument("--source-sha", required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--gpu-profile", default=GPU_PROFILE)
     args = parser.parse_args(argv)
     try:
         if not re.fullmatch(r"sha256:[0-9a-f]{64}", args.image_digest):
             raise ArtifactRefused("image-digest-invalid")
         if not re.fullmatch(r"[0-9a-f]{40}", args.source_sha):
             raise ArtifactRefused("source-sha-invalid")
-        built = build(args.model, args.deployment_id, args.image_digest, args.source_sha)
+        built = build(
+            args.model, args.deployment_id, args.image_digest, args.source_sha, args.gpu_profile
+        )
         out = args.out / args.model.removeprefix("aivo-")
         out.mkdir(parents=True, exist_ok=True)
         target_path = out / "release-target.json"

@@ -23,6 +23,14 @@ on:
         type: string
         required: false
         default: ""
+      gpu_profile:
+        description: "GPU profile the release targets declare (must be admitted by both model pools; pick the one RunPod has in stock in US-KS-2)."
+        type: choice
+        required: false
+        default: a100-pcie-80gb
+        options:
+          - a100-pcie-80gb
+          - a100-sxm-80gb
       publish:
         description: "Upload to the volume bucket (false = build + validate only, artifact preserved)."
         type: boolean
@@ -64,6 +72,7 @@ jobs:
           TUTOR_ID: ${{ inputs.tutor_deployment_id }}
           REASONER_ID: ${{ inputs.reasoner_deployment_id }}
           SOURCE_SHA: ${{ github.sha }}
+          GPU_PROFILE: ${{ inputs.gpu_profile }}
         run: |
           set -euo pipefail
           umask 077
@@ -73,12 +82,14 @@ jobs:
           built=0
           if [ -n "$TUTOR_ID" ]; then
             python infra/runpod/scripts/serverless_volume_artifacts.py --model aivo-tutor \
-              --deployment-id "$TUTOR_ID" --image-digest "$digest" --source-sha "$SOURCE_SHA" --out "$out"
+              --deployment-id "$TUTOR_ID" --image-digest "$digest" --source-sha "$SOURCE_SHA" --out "$out" \
+              --gpu-profile "${GPU_PROFILE:-a100-pcie-80gb}"
             built=$((built + 1))
           fi
           if [ -n "$REASONER_ID" ]; then
             python infra/runpod/scripts/serverless_volume_artifacts.py --model aivo-reasoner \
-              --deployment-id "$REASONER_ID" --image-digest "$digest" --source-sha "$SOURCE_SHA" --out "$out"
+              --deployment-id "$REASONER_ID" --image-digest "$digest" --source-sha "$SOURCE_SHA" --out "$out" \
+              --gpu-profile "${GPU_PROFILE:-a100-pcie-80gb}"
             built=$((built + 1))
           fi
           [ "$built" -gt 0 ] || { echo "::error::no deployment id given; nothing to build"; exit 1; }
