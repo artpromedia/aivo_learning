@@ -70,6 +70,16 @@ Evidence for each run is uploaded as the `migration-cycle-evidence-*`
 artifact (per-system JSON: baseline, window, new migrations, exercised down
 migrations, seeded rows, failures).
 
+### Post-cycle service failures
+
+If the SQL cycle passes but a post-cycle service suite fails, inspect the
+application test failure before dispatching migrations against staging or
+production. For support consent, HTTP 201 must follow the transaction commit
+for both the consent and its audit record; otherwise an immediate session
+creation can incorrectly report `support_consent_required`. The durable
+support-access test holds the commit behind a barrier and forces a rollback
+to verify that no successful response precedes durable consent.
+
 ## The rule for every new migration
 
 - **packages/db drizzle**: ship `drizzle/down/<tag>.down.sql` in the same PR

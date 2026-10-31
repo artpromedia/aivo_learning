@@ -72,15 +72,15 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
       return reply
         .code(400)
         .send({ error: "explicit_bounded_consent_required" });
-    return db
-      .transaction(async (tx: any) => {
+    try {
+      const result = await db.transaction(async (tx: any) => {
         const target = resultRows(
           await tx.execute(
             sql`SELECT u.id,u.role,u.tenant_id,l.parent_id,l.date_of_birth FROM users u LEFT JOIN learners l ON l.user_id=u.id WHERE ${body.subjectUserId ? sql`u.id=${body.subjectUserId}::uuid` : sql`l.id=${body.learnerId}::uuid`} AND u.deactivated_at IS NULL FOR SHARE OF u`,
           ),
         )[0];
         if (!target)
-          return reply.code(404).send({ error: "subject_not_found" });
+          return { statusCode: 404, body: { error: "subject_not_found" } };
         const birth = target.date_of_birth
           ? new Date(target.date_of_birth)
           : null;
@@ -98,9 +98,10 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
           (minor && target.parent_id !== user.id) ||
           (!minor && target.id !== user.id)
         )
-          return reply
-            .code(403)
-            .send({ error: "subject_or_current_guardian_required" });
+          return {
+            statusCode: 403,
+            body: { error: "subject_or_current_guardian_required" },
+          };
         const row = resultRows(
           await tx.execute(
             sql`INSERT INTO consent_records(parent_id,child_id,consent_type,version,expires_at) VALUES(${user.id}::uuid,${target.id}::uuid,'SUPPORT_IMPERSONATION','support-read/v1',now() + (${body.expiresInSeconds!} * interval '1 second')) RETURNING id,expires_at`,
@@ -119,16 +120,24 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
             expiresAt,
           },
         });
-        return reply.code(201).send({
-          id: row.id,
-          subjectUserId: target.id,
-          expiresAt,
-          scope: "read_only",
-        });
-      })
-      .catch(() =>
-        reply.code(503).send({ error: "support_consent_unavailable" }),
+        return {
+          statusCode: 201,
+          body: {
+            id: row.id,
+            subjectUserId: target.id,
+            expiresAt,
+            scope: "read_only",
+          },
+        };
+      });
+      return reply.code(result.statusCode).send(result.body);
+    } catch {
+      request.log.error(
+        { event: "support_consent_grant_failed" },
+        "Support consent grant failed",
       );
+      return reply.code(503).send({ error: "support_consent_unavailable" });
+    }
   });
   // P6 (D05): reviewer-scoped consent evidence for ONE support session —
   // support-consent-state/v1. Authority is the impersonation reviewer
