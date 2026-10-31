@@ -238,3 +238,22 @@ spec:
             cidr: 0.0.0.0/0
             except: [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16]
       ports: [{ protocol: TCP, port: 443 }]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: model-serving-serverless-balancers
+  namespace: aivo-staging
+spec:
+  podSelector:
+    matchLabels: { app.kubernetes.io/name: model-serving-svc }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels: { app.aivo.dev/role: model-runtime }
+            matchExpressions:
+              - key: app
+                operator: In
+                values: [aivo-runtime-balancer-tutor, aivo-runtime-balancer-reasoner]
+      ports: [{ protocol: TCP, port: 9090 }]

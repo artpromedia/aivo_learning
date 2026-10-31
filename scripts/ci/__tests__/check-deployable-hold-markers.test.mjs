@@ -104,7 +104,7 @@ test("every deploy set still carrying a hold refuses the apply; the pinned confo
 
 test("the staging fronts retain the canonical shadow identities, bounded requests and no worker activation", () => {
   const docs = parseYamlDocuments(fs.readFileSync(path.join(ROOT, DEPLOY_SETS["runtime-balancer-staging"][0]), "utf8"));
-  assert.equal(docs.length, 9);
+  assert.equal(docs.length, 10);
   assert.ok(docs.every((d) => d.metadata.namespace === "aivo-staging"));
   const record = JSON.parse(fs.readFileSync(path.join(ROOT, "infra/k8s/model-serving/supply-chain-record.json"), "utf8"));
   for (const model of ["tutor", "reasoner"]) {
@@ -149,6 +149,14 @@ test("the staging fronts retain the canonical shadow identities, bounded request
   assert.deepEqual(policy.ingress[0].from, [{ podSelector: { matchLabels: { "app.kubernetes.io/name": "model-serving-svc" } } }]);
   assert.deepEqual(policy.ingress[0].ports, [{ protocol: "TCP", port: 9090 }]);
   assert.deepEqual(policy.egress[1].ports, [{ protocol: "TCP", port: 443 }]);
+  const gatewayPolicy = docs.find((d) => d.kind === "NetworkPolicy" && d.metadata.name === "model-serving-serverless-balancers").spec;
+  assert.deepEqual(gatewayPolicy.podSelector, { matchLabels: { "app.kubernetes.io/name": "model-serving-svc" } });
+  assert.deepEqual(gatewayPolicy.policyTypes, ["Egress"]);
+  assert.deepEqual(gatewayPolicy.egress[0].ports, [{ protocol: "TCP", port: 9090 }]);
+  assert.deepEqual(gatewayPolicy.egress[0].to[0].podSelector, {
+    matchLabels: { "app.aivo.dev/role": "model-runtime" },
+    matchExpressions: [{ key: "app", operator: "In", values: ["aivo-runtime-balancer-tutor", "aivo-runtime-balancer-reasoner"] }],
+  });
 });
 
 test("the recorded balancer release evidence matches the signed workflow artifact", () => {

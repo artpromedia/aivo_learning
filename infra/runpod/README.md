@@ -649,6 +649,9 @@ endpoint-scoped `AIVO_BALANCER_RUNPOD_API_KEY` and each model's
 the four credentials needed by each front; no secret values are committed.
 Probe `/ping` without waking GPU workers. A Ready balancer is not evidence
 that a model is serving.
+The manifest includes a supplemental gateway egress policy permitting only
+these two same-namespace runtime fronts on port 9090. It does not replace
+the Helm-managed gateway policy or widen unrelated egress.
 
 Keep the gateway kill switches, Anthropic staging fallback and endpoint
 worker limits unchanged during preparation. Before sending synthetic
