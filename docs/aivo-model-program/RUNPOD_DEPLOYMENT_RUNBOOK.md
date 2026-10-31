@@ -146,6 +146,21 @@ object and source revision. Extract only after matching that digest, into
 a new Pod directory; retain the previous tree and qualification evidence.
 An uploaded archive is not Pod qualification or release authorization.
 
+A one-shot measurement Pod (e.g. `ml/distill/run_edu_eval_serving.sh`)
+seals its evidence as `evidence/<name>.tar.gz` plus a `.sha256` sidecar on
+the same volume. Set `AIVO_EVIDENCE_STAMP` on the Pod to fix `<name>`
+(`edu-eval-serving-<stamp>`), then fetch it with the manual
+[evidence download workflow](../../.github/workflows/runpod-evidence-download.yml):
+
+```bash
+gh workflow run runpod-evidence-download.yml --ref main -f bundle_name=edu-eval-serving-<stamp>
+```
+
+The [download helper](../../infra/runpod/scripts/download_evidence.py) reads
+only that pair, refuses a bundle whose bytes do not match the Pod-written
+digest, and publishes it as a private 14-day artifact. Downloading registers,
+binds or promotes nothing.
+
 ### 4b. Supervised inference startup and the real-GPU qualification (C08/C09)
 
 The inference Pod's command is the image CMD — `python3 -m supervisor

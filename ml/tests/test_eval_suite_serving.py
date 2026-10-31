@@ -8,6 +8,7 @@ and write an honest summary. No GPU, no network beyond loopback.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -155,6 +156,10 @@ def test_driver_binds_a_scorecard_against_the_fake_endpoint(tmp_path):
         # runtime provenance is the oci image under test
         assert scorecard["runtimeDescriptor"]["kind"] == "oci-image"
         assert scorecard["runtimeImageDigest"] == "sha256:" + "d5" * 32
+        # without --acquisition-digest the snapshot document stays the bind
+        assert scorecard["receiptDigest"] == "sha256:" + hashlib.sha256(
+            snapshot_doc.read_bytes()
+        ).hexdigest()
         # asset provenance travelled into the scorecard
         assert scorecard["assetDigests"]
     finally:
@@ -262,3 +267,97 @@ def test_driver_keeps_the_results_when_binding_is_refused(tmp_path):
     finally:
         server.shutdown()
         thread.join(timeout=5)
+
+
+def _snapshot_doc(tmp_path):
+    snapshot_doc = tmp_path / "snapshot.json"
+    snapshot_doc.write_text(
+        json.dumps(
+            {
+                "modelRef": "hf:Qwen/Qwen3.5-35B-A3B-FP8",
+                "immutableRevision": "9d1823d2dee688a6b25e77009dc727688c44936e",
+                "snapshotId": "snap-96d162d6e5fee7b0",
+                "weightsDigest": "sha256:" + "ee" * 32,
+                "approvalState": "approved_for_adaptation",
+            }
+        )
+    )
+    return snapshot_doc
+
+
+def _driver_argv(base_url, snapshot_doc, out_dir, *extra):
+    return [
+        sys.executable,
+        str(DRIVER),
+        "--base-url",
+        base_url,
+        "--served-model-name",
+        SERVED,
+        "--snapshot-doc",
+        str(snapshot_doc),
+        "--suite-record",
+        str(SUITE_RECORD),
+        "--image-digest",
+        "sha256:" + "d5" * 32,
+        "--code-sha",
+        "0" * 40,
+        "--scorecard-id",
+        "sc-test-acquisition-0001",
+        "--out-dir",
+        str(out_dir),
+        "--max-new-tokens",
+        "64",
+        "--train-limit",
+        "4",
+        *extra,
+    ]
+
+
+def test_driver_binds_the_stock_acquisition_digest_when_given(tmp_path):
+    """A stock binding's measured scorecard must carry the canonical
+    acquisition digest as receiptDigest (scorecard_authority pins it)."""
+    acquisition = "sha256:" + "4a" * 32
+    server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        out_dir = tmp_path / "run"
+        proc = subprocess.run(
+            _driver_argv(
+                f"http://127.0.0.1:{server.server_address[1]}",
+                _snapshot_doc(tmp_path),
+                out_dir,
+                "--acquisition-digest",
+                acquisition,
+            ),
+            capture_output=True,
+            text=True,
+            timeout=300,
+            check=False,
+        )
+        assert proc.returncode == 0, proc.stdout + proc.stderr
+        scorecard = json.loads((out_dir / "scorecard.json").read_text())
+        assert scorecard["receiptDigest"] == acquisition
+        assert "acquisition digest" in scorecard["notes"]
+        assert "snapshot document" not in scorecard["notes"]
+    finally:
+        server.shutdown()
+        thread.join(timeout=5)
+
+
+def test_driver_refuses_a_malformed_acquisition_digest(tmp_path):
+    proc = subprocess.run(
+        _driver_argv(
+            "http://127.0.0.1:9",
+            _snapshot_doc(tmp_path),
+            tmp_path / "run",
+            "--acquisition-digest",
+            "sha256:NOT-A-DIGEST",
+        ),
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
+    )
+    assert proc.returncode == 1
+    assert "acquisition-digest" in proc.stdout
