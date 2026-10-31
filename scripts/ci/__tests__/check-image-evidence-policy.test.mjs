@@ -210,7 +210,7 @@ test("the real record at HEAD: adopted policy present, default lane green, relea
   const def = evaluateAll({ record, templates, now: NOW, release: false });
   assert.deepEqual(failing(def), [], JSON.stringify(def, null, 1));
   const rel = evaluateAll({ record, templates, now: NOW, release: true });
-  // the inference image is the vLLM 0.31.0 rebuild: 0 Critical / 0 High, so the
+  // the inference image is the vLLM 0.32.0 rebuild: 0 Critical / 0 High, so the
   // release lane has nothing to hold on it and every template pins its digest
   assert.deepEqual(rel.filter((f) => f.image.startsWith("image (")), [], codes(rel).join());
   assert.equal(record.image.securityReview.status, "PASS");
@@ -218,10 +218,14 @@ test("the real record at HEAD: adopted policy present, default lane green, relea
   assert.deepEqual(record.image.securityReview.dispositions, []);
   for (const t of templates.filter((t) => t.imageRepository === record.image.name)) assert.equal(t.imageDigest, record.image.imageDigest);
   // the superseded build's HOLD is history, not erased: its dispositions stay open
-  const [previous] = record.image.securityReviewHistory;
+  const history = record.image.securityReviewHistory;
+  const [previous] = history;
   assert.equal(previous.status, "HOLD");
-  assert.equal(previous.supersededBy, record.image.imageDigest);
   for (const d of previous.dispositions) assert.equal(d.status, "open");
+  // each superseded review names its successor; the newest names the pinned digest
+  history.forEach((h, i) =>
+    assert.equal(h.supersededBy, i + 1 < history.length ? history[i + 1].imageDigest : record.image.imageDigest),
+  );
   // the training image is clean on its own record — it does not inherit anything
   assert.deepEqual(rel.filter((f) => f.image.startsWith("trainingImage")), []);
   // the runtime proxy has attestations but no recorded severity counts: honest, not a pass
