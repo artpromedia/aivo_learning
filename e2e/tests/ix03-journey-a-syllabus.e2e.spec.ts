@@ -292,6 +292,8 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
       teacherToken: w.teacher.token,
       versionId: w.versionId,
       classroomId: w.classroomId,
+      // A weekend effective date starts pacing next Monday, not this week.
+      effectiveFrom: isoDay(-7),
     });
     expect(publish.published).toBe(true);
     expect(publish.pacing?.state, JSON.stringify(publish.pacing)).not.toBe("degraded");
