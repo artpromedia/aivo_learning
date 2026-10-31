@@ -691,8 +691,13 @@ def traffic_binding_issues(row: Mapping[str, Any], *, lane: str = "traffic") -> 
 
     ``lane`` (C11): ``traffic`` (learner traffic — canary/production only) or
     ``internal-eval`` (synthetic evaluation — shadow admitted as well). The
-    lane changes ONLY the stage rule; the signed ceiling and every ledger
-    check are identical on both lanes.
+    lane changes the stage rule and ONE ledger rule: a SHADOW binding whose
+    verified ledger row honestly records ``passed = false`` may still be
+    re-measured on the internal-eval lane. Without that exception the
+    ceiling's own lift condition (a re-measure through this path) could
+    never run for a pool whose only measured scorecard failed. Canary and
+    production still require a passed scorecard on every lane; the signed
+    ceiling and every other ledger check are identical on both lanes.
 
     The ledger checks apply to EVERY identity kind. An approved_stock row
     earns its ledger row from the measured serving scorecard
@@ -746,7 +751,9 @@ def traffic_binding_issues(row: Mapping[str, Any], *, lane: str = "traffic") -> 
         issues.append("scorecard-identity-drift")
     if _strip(row.get("sc_receipt")) != _strip(row.get("receipt_digest")):
         issues.append("scorecard-receipt-digest-drift")
-    if row.get("sc_passed") is not True:
+    if row.get("sc_passed") is not True and not (
+        lane == "internal-eval" and row.get("stage") == "shadow"
+    ):
         issues.append("scorecard-not-passed")
     return issues
 
