@@ -95,6 +95,7 @@ def test_build_is_committed_facts_plus_shadow_id_and_planner_holds(tmp_path, cap
         (["--image-digest", "sha256:" + "a" * 64], "supply-chain-record"),
         (["--image-digest", "ghcr.io/x:latest"], "image-digest-invalid"),
         (["--source-sha", "main"], "source-sha-invalid"),
+        (["--gpu-profile", "l40s-48gb"], "gpu-profile-not-admitted"),
     ],
 )
 def test_build_refuses_without_writing(tmp_path, capsys, args, issue):
@@ -110,6 +111,19 @@ def test_build_refuses_without_writing(tmp_path, capsys, args, issue):
     assert artifacts.main(argv) == 2
     assert issue in json.loads(capsys.readouterr().out)["issues"][0]
     assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("model", sorted(SHADOW))
+def test_build_declares_the_chosen_admitted_gpu_profile(tmp_path, capsys, model):
+    argv = [
+        "--model", model, "--deployment-id", SHADOW[model], "--image-digest", RECORD_DIGEST,
+        "--source-sha", SOURCE, "--out", str(tmp_path), "--gpu-profile", "a100-sxm-80gb",
+    ]  # fmt: skip
+    assert artifacts.main(argv) == 0
+    capsys.readouterr()
+    short = model.removeprefix("aivo-")
+    target = json.loads((tmp_path / short / "release-target.json").read_text())
+    assert target["gpu"] == {"profile": "a100-sxm-80gb", "dataCenterId": "US-KS-2"}
 
 
 class FakeS3:

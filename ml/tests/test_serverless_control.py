@@ -357,14 +357,16 @@ def test_accounting_write_failure_triggers_shutdown(campaign, monkeypatch):
 def test_transport_is_pinned_identified_bounded_and_shutdown_only(monkeypatch):
     monkeypatch.setenv("AIVO_RUNPOD_API_KEY", "synthetic-secret")
     response = Mock(status=200)
-    response.read.return_value = b'{"id":"endpoint"}'
+    observed = {"id": "endpoint", "dataCenterIds": ["US-KS-2"], "workers": []}
+    response.read.return_value = json.dumps(observed).encode()
     opener = Mock()
     opener.open.return_value.__enter__ = Mock(return_value=response)
     opener.open.return_value.__exit__ = Mock(return_value=False)
     build = Mock(return_value=opener)
     monkeypatch.setattr(control, "build_opener", build)
     client = control.ServerlessClient()
-    assert client.endpoint("endpoint") == {"id": "endpoint"}
+    assert client.endpoint("endpoint") == observed
+    assert opener.open.call_count == 1
     request = opener.open.call_args.args[0]
     assert request.method == "GET"
     assert request.full_url == (
@@ -381,6 +383,144 @@ def test_transport_is_pinned_identified_bounded_and_shutdown_only(monkeypatch):
     assert json.loads(request.data) == {"workersMin": 0, "workersMax": 0}
     with pytest.raises(control.ControlRefused):
         client.disable("../other")
+
+
+IMAGE = "ghcr.io/artpromedia/aivo-ali-inference@sha256:" + "a" * 64
+
+
+def sparse_reads(pods=(), health=None, image=IMAGE, data_center="US-KS-2"):
+    """Routes the reads RunPod really answers for a load-balancing endpoint."""
+    routes = {
+        ("GET", control.API_BASE, "/endpoints/endpoint?includeWorkers=true&includeTemplate=true"): {
+            "id": "endpoint",
+            "templateId": "template",
+            "networkVolumeId": "volume",
+            "networkVolumeIds": ["volume"],
+            "template": {"id": "template", "isServerless": True},
+            "workersMin": 0,
+            "workersMax": 1,
+        },
+        ("GET", control.API_BASE, "/templates/template"): {"id": "template", "imageName": image},
+        ("GET", control.API_BASE, "/networkvolumes/volume"): {
+            "id": "volume",
+            "dataCenterId": data_center,
+        },
+        ("POST", control.GRAPHQL_URL, ""): {
+            "data": {
+                "myself": {
+                    "endpoints": [
+                        {"id": "other", "pods": [{"id": "x", "costPerHr": 9}]},
+                        {"id": "endpoint", "pods": list(pods)},
+                    ]
+                }
+            }
+        },
+        ("GET", control.HEALTH_BASE, "/endpoint/health"): {
+            "workers": health
+            or {
+                "idle": 0,
+                "initializing": 0,
+                "ready": 0,
+                "running": 0,
+                "throttled": 0,
+                "unhealthy": 0,
+            }
+        },
+    }
+
+    def request(method, path, body=None, base=control.API_BASE):
+        return copy.deepcopy(routes[(method, base, path)])
+
+    return request
+
+
+def test_sparse_endpoint_read_is_completed_from_authoritative_reads(monkeypatch):
+    client = control.ServerlessClient()
+    monkeypatch.setattr(client, "_request", sparse_reads())
+    actual = client.endpoint("endpoint")
+    assert actual["template"]["imageName"] == IMAGE
+    assert actual["dataCenterIds"] == ["US-KS-2"]
+    assert actual["workers"] == []
+    expected = {
+        "endpointId": "endpoint",
+        "templateId": "template",
+        "gpuTypeId": "NVIDIA A100-SXM4-80GB",
+        "dataCenterId": "US-KS-2",
+        "volumeId": "volume",
+        "image": IMAGE,
+    }
+    actual.update(gpuCount=1, gpuTypeIds=["NVIDIA A100-SXM4-80GB"])
+    assert control.observation_issues(expected, actual) == []
+    monkeypatch.setattr(client, "_request", sparse_reads(image="other", data_center="EU-RO-1"))
+    assert set(
+        control.observation_issues(
+            expected,
+            {**client.endpoint("endpoint"), "gpuCount": 1, "gpuTypeIds": ["NVIDIA A100-SXM4-80GB"]},
+        )
+    ) == {
+        "endpoint-mismatch:image",
+        "endpoint-mismatch:dataCenterIds",
+    }
+
+
+def test_sparse_workers_carry_pod_prices_and_unlisted_workers_stay_unpriced(monkeypatch):
+    client = control.ServerlessClient()
+    running = {
+        "idle": 0,
+        "initializing": 1,
+        "ready": 0,
+        "running": 1,
+        "throttled": 3,
+        "unhealthy": 0,
+    }
+    monkeypatch.setattr(
+        client, "_request", sparse_reads(pods=[{"id": "w1", "costPerHr": 1.79}], health=running)
+    )
+    assert client.endpoint("endpoint")["workers"] == [
+        {"id": "w1", "costPerHr": 1.79},
+        {"id": "unobserved"},
+    ]
+
+
+@pytest.mark.parametrize(
+    "health",
+    [{"idle": -1}, {"running": True}, None],
+)
+def test_sparse_workers_refuse_malformed_health(monkeypatch, health):
+    client = control.ServerlessClient()
+    reads = sparse_reads()
+
+    def request(method, path, body=None, base=control.API_BASE):
+        if base == control.HEALTH_BASE:
+            return {"workers": health}
+        return reads(method, path, body, base)
+
+    monkeypatch.setattr(client, "_request", request)
+    with pytest.raises(control.ProviderUnavailable, match="health-shape"):
+        client.endpoint("endpoint")
+
+
+def test_sparse_workers_refuse_when_endpoint_absent_from_pod_view(monkeypatch):
+    client = control.ServerlessClient()
+    reads = sparse_reads()
+
+    def request(method, path, body=None, base=control.API_BASE):
+        if base == control.GRAPHQL_URL:
+            return {"data": {"myself": {"endpoints": []}}}
+        return reads(method, path, body, base)
+
+    monkeypatch.setattr(client, "_request", request)
+    with pytest.raises(control.ProviderUnavailable, match="workers-shape"):
+        client.endpoint("endpoint")
+
+
+def test_request_origin_is_pinned(monkeypatch):
+    monkeypatch.setenv("AIVO_RUNPOD_API_KEY", "synthetic-secret")
+    opener = Mock()
+    monkeypatch.setattr(control, "build_opener", opener)
+    with pytest.raises(control.ControlRefused, match="origin-not-pinned"):
+        control.ServerlessClient()._request("GET", "/x", base="https://evil.example")
+    opener.assert_not_called()
 
 
 @pytest.mark.parametrize(

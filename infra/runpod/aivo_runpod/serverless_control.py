@@ -30,6 +30,10 @@ STATE_KIND = "aivo.serverless-control-state/1"
 POLL_SECONDS = 10
 STALE_SECONDS = 60
 API_BASE = "https://rest.runpod.io/v1"
+GRAPHQL_URL = "https://api.runpod.io/graphql"
+HEALTH_BASE = "https://api.runpod.ai/v2"
+# Serverless /health worker states that hold (and bill) a GPU; "throttled" waits for one.
+BILLED_WORKER_STATES = ("idle", "initializing", "running", "unhealthy")
 MAX_BYTES = 4 * 1024 * 1024
 MODELS = {"aivo-tutor", "aivo-reasoner"}
 GPU_TYPES = {"NVIDIA A100 80GB PCIe", "NVIDIA A100-SXM4-80GB"}
@@ -164,12 +168,16 @@ class _NoRedirect(HTTPRedirectHandler):
 class ServerlessClient:
     """Fixed-origin, bounded reads plus the ONE shutdown-only PATCH."""
 
-    def _request(self, method: str, path: str, body: bytes | None = None) -> Any:
+    def _request(
+        self, method: str, path: str, body: bytes | None = None, base: str = API_BASE
+    ) -> Any:
         key = os.environ.get("AIVO_RUNPOD_API_KEY", "")
         if not key or any(c.isspace() for c in key):
             raise ProviderUnavailable("provider-key-missing-or-invalid")
-        request = Request(  # noqa: S310 - fixed HTTPS origin; redirects refused
-            API_BASE + path,
+        if base not in (API_BASE, GRAPHQL_URL, HEALTH_BASE):
+            raise ControlRefused("provider-origin-not-pinned")
+        request = Request(  # noqa: S310 - fixed HTTPS origins; redirects refused
+            base + path,
             data=body,
             headers={
                 "Authorization": f"Bearer {key}",
@@ -206,7 +214,62 @@ class ServerlessClient:
         )
         if not isinstance(value, dict) or value.get("id") != endpoint_id:
             raise ProviderUnavailable("provider-endpoint-identity")
+        # The v1 endpoint read omits the template image, the data-center pin and
+        # an empty worker list; fill each from its authoritative read so the
+        # unchanged observation_issues still compares every field.
+        template = value.get("template")
+        template_id = value.get("templateId")
+        if (
+            isinstance(template, dict)
+            and "imageName" not in template
+            and isinstance(template_id, str)
+        ):
+            read = self._request("GET", f"/templates/{self._id(template_id)}")
+            if isinstance(read, dict) and read.get("id") == template_id:
+                value["template"] = {**template, "imageName": read.get("imageName")}
+        volumes = value.get("networkVolumeIds")
+        if volumes is None:
+            volumes = [value.get("networkVolumeId")]
+        # A network-volume endpoint can only place workers in the volume's data center.
+        if (
+            value.get("dataCenterIds") is None
+            and isinstance(volumes, list)
+            and len(volumes) == 1
+            and isinstance(volumes[0], str)
+        ):
+            read = self._request("GET", f"/networkvolumes/{self._id(volumes[0])}")
+            if isinstance(read, dict) and read.get("id") == volumes[0]:
+                value["dataCenterIds"] = [read.get("dataCenterId")]
+        if value.get("workers") is None:
+            value["workers"] = self._workers(endpoint_id)
         return value
+
+    def _workers(self, endpoint_id: str) -> list[dict[str, Any]]:
+        query = b'{"query":"query{ myself { endpoints { id pods { id costPerHr } } } }"}'
+        read = self._request("POST", "", query, base=GRAPHQL_URL)
+        try:
+            endpoints = read["data"]["myself"]["endpoints"]
+            (match,) = [e for e in endpoints if isinstance(e, dict) and e.get("id") == endpoint_id]
+            pods = match["pods"]
+        except (KeyError, TypeError, ValueError):
+            raise ProviderUnavailable("provider-workers-shape") from None
+        if not isinstance(pods, list) or not all(isinstance(p, dict) for p in pods):
+            raise ProviderUnavailable("provider-workers-shape")
+        workers = [{"id": p.get("id"), "costPerHr": p.get("costPerHr")} for p in pods]
+        health = self._request("GET", f"/{self._id(endpoint_id)}/health", base=HEALTH_BASE)
+        counts = health.get("workers") if isinstance(health, dict) else None
+        if not isinstance(counts, dict):
+            raise ProviderUnavailable("provider-health-shape")
+        billed = 0
+        for state in BILLED_WORKER_STATES:
+            count = counts.get(state, 0)
+            if type(count) is not int or count < 0:
+                raise ProviderUnavailable("provider-health-shape")
+            billed += count
+        # Workers the health view counts but the pod list misses are unpriced,
+        # which the controller treats as a shutdown trigger.
+        workers.extend({"id": "unobserved"} for _ in range(billed - len(workers)))
+        return workers
 
     def disable(self, endpoint_id: str) -> None:
         self._request(
