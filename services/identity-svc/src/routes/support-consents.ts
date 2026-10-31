@@ -101,12 +101,12 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
           return reply
             .code(403)
             .send({ error: "subject_or_current_guardian_required" });
-        const expires = new Date(Date.now() + body.expiresInSeconds! * 1000);
         const row = resultRows(
           await tx.execute(
-            sql`INSERT INTO consent_records(parent_id,child_id,consent_type,version,expires_at) VALUES(${user.id}::uuid,${target.id}::uuid,'SUPPORT_IMPERSONATION','support-read/v1',${expires.toISOString()}::timestamptz) RETURNING id,expires_at`,
+            sql`INSERT INTO consent_records(parent_id,child_id,consent_type,version,expires_at) VALUES(${user.id}::uuid,${target.id}::uuid,'SUPPORT_IMPERSONATION','support-read/v1',now() + (${body.expiresInSeconds!} * interval '1 second')) RETURNING id,expires_at`,
           ),
         )[0];
+        const expiresAt = new Date(row.expires_at).toISOString();
         await appendAudit(tx, "audit_events", auditEvents, {
           tenantId: target.tenant_id,
           userId: user.id,
@@ -116,13 +116,13 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
           details: {
             subjectId: target.id,
             policyVersion: "support-read/v1",
-            expiresAt: expires.toISOString(),
+            expiresAt,
           },
         });
         return reply.code(201).send({
           id: row.id,
           subjectUserId: target.id,
-          expiresAt: new Date(row.expires_at).toISOString(),
+          expiresAt,
           scope: "read_only",
         });
       })
