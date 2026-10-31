@@ -134,3 +134,27 @@ def test_the_rehearsal_detects_the_crash_loop_it_fixed(production_env, monkeypat
     assert codes == {"HOSTED-ENDPOINT"}
     with pytest.raises(config_validator.ProductionConfigError):
         config_validator.assert_production_safe(broken, now=now)
+
+
+def rendered_staging_env() -> dict[str, str]:
+    env = _env_block(VALUES / "values-staging.yaml")
+    env.update(_env_block(VALUES / "values-staging-model-serving-svc.yaml"))
+    return {key: value for key, value in env.items() if value != ""}
+
+
+def test_every_staging_runtime_url_is_inside_the_code_half_allowlist(monkeypatch):
+    """Staging carries the same explicit allowlist, so the balancer hosts its
+    runtime URLs name must be listed too — otherwise every self-hosted invoke
+    fails ``egress-policy-denied`` (the validator only warns outside prod)."""
+    env = rendered_staging_env()
+    monkeypatch.setenv("AIVO_MODEL_EGRESS_ALLOWLIST", env["AIVO_MODEL_EGRESS_ALLOWLIST"])
+    runtime = {
+        key: value
+        for key, value in env.items()
+        if re.fullmatch(r"AIVO_MODEL_(?:SHADOW_)?RUNTIME_[A-Z0-9_]+_URL", key)
+    }
+    assert runtime, "staging routes no runtime at all?"
+    for key, url in runtime.items():
+        check_egress(url)  # raises EgressDenied
+        host = urlparse(url).hostname or ""
+        assert host.endswith(".aivo-staging.svc.cluster.local"), (key, host)
