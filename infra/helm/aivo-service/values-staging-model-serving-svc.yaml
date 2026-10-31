@@ -82,11 +82,8 @@ envFrom:
       name: aivo-svc-urls
 
 env:
-  # Route preparation must not activate existing registry bindings. aivo-tutor
-  # is lifted for the agent-certification lane: its shadow binding still
-  # needs a VERIFIED, acquisition-bound scorecard in the ledger before the
-  # gateway serves it (scorecard_authority.traffic_binding_issues).
-  AIVO_MODEL_KILL_SWITCH: "aivo-educore,aivo-reasoner"
+  # Route preparation must not activate existing registry bindings.
+  AIVO_MODEL_KILL_SWITCH: "aivo-educore,aivo-tutor,aivo-reasoner"
   # Code-half mirror of the NetworkPolicy: only the in-plane replicas' proxy
   # hosts are reachable runtime targets. The hosted-provider denylist in
   # egress.py still wins over this list.
