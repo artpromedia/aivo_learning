@@ -2570,6 +2570,13 @@
       "when": 1792526403462,
       "tag": "0366_privacy_erasure_fence_backfill",
       "breakpoints": true
+    },
+    {
+      "idx": 367,
+      "version": "7",
+      "when": 1792526404462,
+      "tag": "0367_model_binding_invariants_reassert_rerun",
+      "breakpoints": true
     }
   ]
 }
