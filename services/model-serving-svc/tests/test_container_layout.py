@@ -172,3 +172,23 @@ def test_dockerignore_emulation_matches_known_cases():
     assert _dockerignore_excludes("ml/evals/coverage/other.json", patterns)
     assert not _dockerignore_excludes("ml/evals/coverage/supported-matrix.json", patterns)
     assert not _dockerignore_excludes("docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json", patterns)
+
+
+def test_the_image_ships_the_eval_suite_registry_where_aivo_ml_looks():
+    """aivo_ml is pip-installed in the image, so suite.py's repo-relative
+    registry lookup (``parents[3]/evals/registry/suites``) lands under
+    /usr/local/lib/pythonX.Y/. Staging refused the tutor's edu-eval/1.0.2
+    scorecard as unknown-eval-suite while nothing was there."""
+    from aivo_ml.evals import suite
+
+    source = Path(suite.__file__).read_text(encoding="utf-8")
+    assert 'Path(__file__).resolve().parents[3] / "evals" / "registry" / "suites"' in source
+    text = DOCKERFILE.read_text(encoding="utf-8")
+    runtime_from = re.findall(r"^FROM python:(\d+\.\d+)\S*\s*$", text, re.M)
+    assert runtime_from, "runtime stage must be a python:X.Y base"
+    installed = PurePosixPath(
+        f"/usr/local/lib/python{runtime_from[-1]}/site-packages/aivo_ml/evals/suite.py"
+    )
+    expected = installed.parents[3] / "evals" / "registry" / "suites"
+    assert f"COPY ml/evals/registry/suites/ {expected}/" in text
+    assert (REPO_ROOT / "ml" / "evals" / "registry" / "suites" / "edu-eval-1.0.2.json").is_file()
