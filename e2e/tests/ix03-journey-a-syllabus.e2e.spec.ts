@@ -315,9 +315,13 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
     expect(mappings.policy.proposedMappingsSteer).toBe(false);
 
     // This week's unit is the coded objective's unit: brain-svc paced it over the classroom calendar.
+    // Pacing starts at the publish date and skips a window with no school day,
+    // so a weekend publish starts the unit on Monday: check the next school day.
     const unit = (mappings.units as any[]).find((u) => (u.objectives as any[]).some((o) => o.id === coded.id));
     expect(unit.pacingStart, JSON.stringify(unit)).toBeTruthy();
-    expect(unit.pacingStart <= isoDay(0) && isoDay(0) <= unit.pacingEnd, `${unit.pacingStart}..${unit.pacingEnd}`).toBe(true);
+    const weekday = new Date().getUTCDay();
+    const schoolDay = isoDay(weekday === 6 ? 2 : weekday === 0 ? 1 : 0);
+    expect(unit.pacingStart <= schoolDay && schoolDay <= unit.pacingEnd, `${unit.pacingStart}..${unit.pacingEnd} ∌ ${schoolDay}`).toBe(true);
 
     // Frozen contract B.7: the live payload's key set == the fixture's.
     const shape = comparableKeyPaths(mappings, FIXTURE_CURRICULUM_VERSION_MAPPINGS);
