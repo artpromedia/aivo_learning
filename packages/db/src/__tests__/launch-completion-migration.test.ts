@@ -23,14 +23,14 @@ test.skipIf(!db)(
     ];
     const up = await readFile(
       new URL(
-        "../../drizzle/0366_integrated_subject_erasure_fences.sql",
+        "../../drizzle/0366_privacy_erasure_fence_backfill.sql",
         import.meta.url,
       ),
       "utf8",
     );
     const down = await readFile(
       new URL(
-        "../../drizzle/down/0366_integrated_subject_erasure_fences.down.sql",
+        "../../drizzle/down/0366_privacy_erasure_fence_backfill.down.sql",
         import.meta.url,
       ),
       "utf8",
@@ -98,5 +98,29 @@ test.skipIf(!db)(
       await tx.execute(sql.raw(up));
       assert.equal(Number((await count())[0].n), before);
     });
+  },
+);
+test.skipIf(!db)(
+  "every subject-keyed table carries the erasure fence",
+  async () => {
+    // Same selection as 0353's fence loop: a table added later without the
+    // trigger silently accepts writes for subjects under erasure.
+    const unfenced = await db!.execute(sql`
+      SELECT DISTINCT c.table_name name
+        FROM information_schema.columns c
+        JOIN information_schema.tables tbl
+          ON tbl.table_schema = c.table_schema AND tbl.table_name = c.table_name AND tbl.table_type = 'BASE TABLE'
+       WHERE c.table_schema = 'public'
+         AND (c.column_name IN ('learner_id','user_id','child_id','subject_id','learner_ids')
+              OR (c.table_name IN ('users','learners') AND c.column_name = 'id'))
+         AND c.table_name NOT IN ('audit_events','admin_audit_log','dsar_events','privacy_execution_jobs','privacy_erasure_fences')
+         AND NOT EXISTS (
+           SELECT 1 FROM pg_trigger g JOIN pg_class r ON r.oid = g.tgrelid JOIN pg_namespace n ON n.oid = r.relnamespace
+            WHERE g.tgname = 'aivo_privacy_erasure_fence' AND n.nspname = c.table_schema AND r.relname = c.table_name)
+       ORDER BY 1`);
+    assert.deepEqual(
+      unfenced.map((r: any) => r.name),
+      [],
+    );
   },
 );

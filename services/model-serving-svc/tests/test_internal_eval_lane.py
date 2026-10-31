@@ -10,7 +10,9 @@ only. The lane closes exactly that gap and nothing more:
     ``trafficDataClass: synthetic`` is served from the model's newest active
     EVALUATION binding (shadow admitted beside canary/production);
   * every ledger check, the signed ceiling, the guardrail pair and the
-    runtime identity guard apply unchanged on that lane;
+    runtime identity guard apply unchanged on that lane — except that a
+    SHADOW binding whose verified ledger row records a failed scorecard may
+    be re-measured there (otherwise a failed pool could never be re-measured);
   * without the scope, or with any other traffic class, ``/invoke`` keeps
     resolving traffic bindings only — a shadow binding is refused
     ``binding-not-traffic-stage`` exactly as before.
@@ -91,6 +93,33 @@ def test_authority_admits_shadow_only_on_the_eval_lane_and_keeps_every_ledger_ch
     assert "binding-lane-unknown:learner" in scorecard_authority.traffic_binding_issues(
         shadow, lane="learner"
     )
+
+
+def test_a_failed_shadow_scorecard_can_be_remeasured_only_on_the_eval_lane():
+    failed = {**_row("shadow"), "sc_passed": False}
+    assert scorecard_authority.traffic_binding_issues(failed, lane="internal-eval") == []
+    assert "scorecard-not-passed" in scorecard_authority.traffic_binding_issues(failed)
+    # every other ledger fact still applies to the failed row on the eval lane
+    for drift, issue in (
+        ({"sc_state": None}, "scorecard-not-in-ledger"),
+        ({"sc_origin": "synthetic"}, "scorecard-ledger-origin-not-real"),
+        ({"sc_artifact": "sha256:" + "b" * 64}, "scorecard-artifact-digest-drift"),
+        ({"sc_receipt": "sha256:" + "2" * 64}, "scorecard-receipt-digest-drift"),
+        ({"receipt_status": "unverified"}, "binding-receipt-unverified"),
+    ):
+        issues = scorecard_authority.traffic_binding_issues(
+            {**failed, **drift}, lane="internal-eval"
+        )
+        assert issue in issues, (drift, issues)
+
+
+def test_a_failed_scorecard_never_serves_above_shadow_on_any_lane():
+    # aivo-educore carries no signed ceiling, so only the pass rule refuses here.
+    for stage in ("canary", "production"):
+        failed = {**_row(stage, model_id="aivo-educore"), "sc_passed": False}
+        for lane in ("traffic", "internal-eval"):
+            issues = scorecard_authority.traffic_binding_issues(failed, lane=lane)
+            assert "scorecard-not-passed" in issues, (stage, lane, issues)
 
 
 def test_the_ceiling_still_caps_the_eval_lane():
