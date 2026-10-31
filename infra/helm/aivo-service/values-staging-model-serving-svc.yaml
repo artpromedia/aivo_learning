@@ -89,7 +89,7 @@ env:
   # egress.py still wins over this list.
   # ADR 0024: the dual-model pool replicas (infra/k8s/model-serving/dual-model-pools.yaml)
   # are reachable runtime targets too — same proxy port, same NetworkPolicy shape.
-  AIVO_MODEL_EGRESS_ALLOWLIST: "aivo-ali-inference-a.aivo-model-serving-staging.svc.cluster.local:9090,aivo-ali-inference-b.aivo-model-serving-staging.svc.cluster.local:9090,aivo-ali-inference-tutor-a.aivo-model-serving-staging.svc.cluster.local:9090,aivo-ali-inference-tutor-b.aivo-model-serving-staging.svc.cluster.local:9090,aivo-ali-inference-reasoner-a.aivo-model-serving-staging.svc.cluster.local:9090,aivo-ali-inference-reasoner-b.aivo-model-serving-staging.svc.cluster.local:9090"
+  AIVO_MODEL_EGRESS_ALLOWLIST: "aivo-ali-inference-a.aivo-model-serving-staging.svc.cluster.local:9090,aivo-ali-inference-b.aivo-model-serving-staging.svc.cluster.local:9090,aivo-ali-inference-tutor-a.aivo-model-serving-staging.svc.cluster.local:9090,aivo-ali-inference-tutor-b.aivo-model-serving-staging.svc.cluster.local:9090,aivo-ali-inference-reasoner-a.aivo-model-serving-staging.svc.cluster.local:9090,aivo-ali-inference-reasoner-b.aivo-model-serving-staging.svc.cluster.local:9090,aivo-runtime-balancer.aivo-staging.svc.cluster.local:9090,aivo-runtime-balancer-tutor.aivo-staging.svc.cluster.local:9090,aivo-runtime-balancer-reasoner.aivo-staging.svc.cluster.local:9090"
   # CC-05 — production authentication posture (workload_identity.py,
   # config_validator.py PROD-AUTH-*). Phase 2 shown: `dual` accepts the legacy
   # static token ONLY until the sunset, then refuses it (static-token-sunset);
@@ -119,8 +119,9 @@ env:
   MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC: ""
   # C09 — per-pool runtime URLs (ADR 0024): ONE balancer per pool
   # (infra/runpod/balancer/k8s-dual-model.yaml) on the plane's proxy port
-  # 9090, in this namespace; egress.py's in-cluster default admits the
-  # .svc.cluster.local host, so no AIVO_MODEL_EGRESS_ALLOWLIST change. The
+  # 9090, in this namespace; each balancer host is listed in
+  # AIVO_MODEL_EGRESS_ALLOWLIST above (an explicit allowlist admits ONLY its own
+  # hosts — egress.py has no in-cluster default once it is set). The
   # balancer serves ONLY replicas whose /healthz names the pool's expected
   # identity; the gateway refuses a response whose digest / version / stage
   # is not the binding's. The hop token AIVO_MODEL_RUNTIME_<ID>_TOKEN (= the
@@ -313,6 +314,17 @@ networkPolicy:
         ports:
           - protocol: TCP
             port: 3000
+      # The in-namespace runtime balancers (infra/runpod/balancer/
+      # k8s-dual-model.yaml) carry app.aivo.dev/role: model-runtime and listen
+      # on the plane's proxy port 9090 — the network half of the balancer
+      # hosts in AIVO_MODEL_EGRESS_ALLOWLIST (same rule as production).
+      - to:
+          - podSelector:
+              matchLabels:
+                app.aivo.dev/role: model-runtime
+        ports:
+          - protocol: TCP
+            port: 9090
   # `helm test model-serving-svc -n aivo-staging --logs` — live allow/deny probe.
   # The pod is labelled as an ALLOWED CLIENT (app.kubernetes.io/name=ai-svc,
   # WITHOUT the instance label, so it never joins the ai-svc Service) and is
