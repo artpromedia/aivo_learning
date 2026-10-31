@@ -490,5 +490,67 @@
       "infra/k8s/model-serving/inference-replicas.yaml (2 runtime-proxy containers)",
       "infra/k8s/model-serving/dual-model-pools.yaml (4 runtime-proxy containers)"
     ]
+  },
+  "runtimeBalancerImage": {
+    "name": "ghcr.io/artpromedia/aivo-runtime-balancer",
+    "dockerfile": "infra/runpod/balancer/Dockerfile",
+    "sourceCommit": "22b4fe916569df9039bb3a7aeb15d761028be278",
+    "imageDigest": "sha256:f181603939ddc8255ab0c424c8989d4d7c8bd87320d9af4b12600fd014200577",
+    "buildTimestamp": "2026-10-30T22:51:52Z",
+    "workflowRun": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/actions/runs/41140607706",
+    "baseImage": {
+      "ref": "python",
+      "tag": "3.12-alpine",
+      "pinnedByDigest": true,
+      "digest": "sha256:5789aa194f757888f41fa3d48e14b6feaa1b57c0af0b56fcb1372d6474d3bff0"
+    },
+    "contractCheck": {
+      "status": "PASS",
+      "evidenceClass": "offline-image-contract-not-production-qualification",
+      "python": "3.12.16",
+      "uid": 10001,
+      "thirdPartyPackages": []
+    },
+    "attestations": {
+      "sbom": {
+        "format": "cyclonedx-json",
+        "digest": "sha256:d623d54ffd5d35077f32a09f535b1c15d1a8e84f36512dc7056867656ed0ca46",
+        "catalogerExclusions": []
+      },
+      "vulnerabilityScan": {
+        "tool": "grype",
+        "digest": "sha256:a93f173eb7a54dca801d81488c459a70cdb10c3fe6b1ab6c5d004aabce94e1a4"
+      },
+      "provenance": {
+        "type": "slsaprovenance (cosign attest)",
+        "digest": "sha256:7392e332ed9a9ad21b326767204851bf5fe37bdacac45688bf241afcacb5f939"
+      },
+      "signature": {
+        "identity": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/.github/workflows/model-runtime-balancer-supply-chain.yml@refs/heads/main",
+        "oidcIssuer": "https://token.actions.githubusercontent.com",
+        "verifiedInRun": true
+      }
+    },
+    "securityReview": {
+      "status": "PASS",
+      "reviewedAt": "2026-10-31",
+      "method": "Mechanical reconciliation of run 41140607706 image-evidence-runtime-balancer against the downloaded SBOM, scan and provenance artifacts: all three SHA-256 hashes match. Zero Critical and High findings; no vulnerability acceptance or model qualification is implied.",
+      "imageDigest": "sha256:f181603939ddc8255ab0c424c8989d4d7c8bd87320d9af4b12600fd014200577",
+      "databaseBuilt": "2026-10-30T06:23:28Z",
+      "scannedAt": "2026-10-30T22:51:42.342731082Z",
+      "observed": {
+        "critical": 0,
+        "high": 0,
+        "medium": 14,
+        "low": 1,
+        "negligible": 1
+      },
+      "unknownSeverity": 0,
+      "dispositions": []
+    },
+    "pinnedBy": [
+      "infra/runpod/balancer/k8s-staging-serverless.yaml"
+    ],
+    "note": "The production balancer templates remain non-pullable and their identities held. This image pin permits only deployment preparation; signed model ceilings, sealed-cache verification, the resident spend controller and real serving measurements remain required before qualification."
   }
 }

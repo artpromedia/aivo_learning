@@ -40,7 +40,7 @@
  * remains in it, including the kinds only a parser sees (malformed image
  * digests, embedded-JSON markers) and first-party images no signed lane has
  * recorded. Sets: model-serving-base, netpol-conformance,
- * training-campaign-job, runtime-balancer. Codes (DEPLOY-SET-HELD):
+ * training-campaign-job, runtime-balancer, runtime-balancer-staging. Codes (DEPLOY-SET-HELD):
  * the placeholderPinIssues vocabulary of check-model-serving-manifests.mjs,
  * plus unrecorded-image-digest / ungoverned-first-party-image.
  *
@@ -135,6 +135,7 @@ export const DEPLOY_SETS = Object.freeze({
   "netpol-conformance": ["infra/k8s/model-serving/conformance/netpol-conformance-job.yaml"],
   "training-campaign-job": ["infra/k8s/training-campaign-job.yaml"],
   "runtime-balancer": ["infra/runpod/balancer/k8s.yaml", "infra/runpod/balancer/k8s-dual-model.yaml"],
+  "runtime-balancer-staging": ["infra/runpod/balancer/k8s-staging-serverless.yaml"],
 });
 
 /** Where each deploy set's APPLY instruction lives and the gate command it
@@ -151,6 +152,7 @@ export const DEPLOY_SET_APPLY_DOCS = Object.freeze({
     "check-deployable-hold-markers.mjs --deployable training-campaign-job",
   ],
   "runtime-balancer": [null, "check-deployable-hold-markers.mjs --deployable runtime-balancer"],
+  "runtime-balancer-staging": [null, "check-deployable-hold-markers.mjs --deployable runtime-balancer-staging"],
 });
 
 /** The deploy set a repository-relative path belongs to (first match). */

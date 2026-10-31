@@ -627,6 +627,39 @@ nonzero `status` exit codes externally, and verify recovery/shutdown on a
 separately authorized bounded drill before trusting this lane for paid evaluation.
 Keep the signed serving ceilings and production holds unchanged.
 
+### Staging balancer preparation
+
+The [staging shadow manifest](balancer/k8s-staging-serverless.yaml) uses the
+verified balancer image from run 41140607706 and one load-balancing endpoint
+per pinned model. Its separate deployment gate does not release the held
+production balancer templates:
+
+```bash
+node scripts/ci/check-deployable-hold-markers.mjs --deployable runtime-balancer-staging
+kubectl apply -f infra/runpod/balancer/k8s-staging-serverless.yaml
+kubectl -n aivo-staging rollout status deployment/aivo-runtime-balancer-tutor
+kubectl -n aivo-staging rollout status deployment/aivo-runtime-balancer-reasoner
+```
+
+Before applying, seed Vault `secret/aivo-staging/model-plane` with the
+endpoint-scoped `AIVO_BALANCER_RUNPOD_API_KEY` and each model's
+`AIVO_BALANCER_UPSTREAM_TOKEN_{TUTOR,REASONER}`,
+`AIVO_BALANCER_INBOUND_TOKEN_{TUTOR,REASONER}` and
+`AIVO_BALANCER_ADMIN_TOKEN_{TUTOR,REASONER}`. ExternalSecrets projects only
+the four credentials needed by each front; no secret values are committed.
+Probe `/ping` without waking GPU workers. A Ready balancer is not evidence
+that a model is serving.
+
+Keep the gateway kill switches, Anthropic staging fallback and endpoint
+worker limits unchanged during preparation. Before sending synthetic
+qualification traffic, verify the signed authorization and sealed cache,
+enroll both endpoints in the resident spend controller, wire the gateway's
+inbound credentials and use the planner's 150-second runtime / 160-second
+total deadline. Do not send learner traffic or use the disabled `/replica/b`
+route in serverless mode. Certification must wait for a real successful
+model invocation and serving measurements; a healthy container or fallback
+response does not satisfy it.
+
 For each real mounted cache, use the existing verifier with the signed weight
 and sealed-manifest digest, not a metadata-only volume read:
 

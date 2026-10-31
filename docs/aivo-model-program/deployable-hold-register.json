@@ -131,7 +131,7 @@
       "what": "aivo-runtime-balancer-identity: AIVO_BALANCER_EXPECTED_MODEL_VERSION / _ARTIFACT_DIGEST / _STAGE of the educore balancer.",
       "blocks": ["servingQualified", "productionAuthorized"],
       "owner": "platform ops + operator with a binding.register identity",
-      "resolution": "The expected identity of the registered, read-back binding. balancer.py refuses these markers at start (expected-identity-placeholder) since 2026-09-22, but no signed image of that code exists (SH-02). Until one does, the Deployment's image is a non-pullable marker (HM-15), so these values can never be served even by an apply that skips the pre-apply gate; every documented apply runs --deployable runtime-balancer first (HOLD-APPLY-UNGATED).",
+      "resolution": "The expected identity of the registered, read-back binding. The signed balancer image from run 41140607706 is recorded, but this production template remains non-pullable (HM-15) until its binding and image pin are released together. Every documented apply runs --deployable runtime-balancer first (HOLD-APPLY-UNGATED). The separate staging shadow manifest does not release production identities.",
       "gates": ["G11"],
       "enforcedBy": ["hold-register-deployable", "non-pullable-image-marker"]
     },
@@ -234,16 +234,13 @@
       "issues": [
         "malformed-image-digest:aivo-runtime-balancer:balancer",
         "malformed-image-digest:aivo-runtime-balancer-tutor:balancer",
-        "malformed-image-digest:aivo-runtime-balancer-reasoner:balancer",
-        "ungoverned-first-party-image:aivo-runtime-balancer:balancer",
-        "ungoverned-first-party-image:aivo-runtime-balancer-tutor:balancer",
-        "ungoverned-first-party-image:aivo-runtime-balancer-reasoner:balancer"
+        "malformed-image-digest:aivo-runtime-balancer-reasoner:balancer"
       ],
       "disposition": "hold",
-      "what": "No signed balancer image exists. All three balancer Deployments pinned ghcr.io/artpromedia/aivo-runtime-balancer:2026-09-04@sha256:dd8a0323…: no workflow builds, scans or signs this image, supply-chain-record.json has no entry for it, and its tag date (2026-09-04) predates every later change to infra/runpod/balancer/balancer.py (d4589150 on 2026-09-19; 3cf5fe5c and 8ba98d07 on 2026-09-22, which added the C09 expected-identity quarantine and the placeholder refusal), so the pinned image cannot enforce them. The P10 review withdrew that pin in favour of the non-pullable marker (HM-15 / HM-16; the parser view is malformed + ungoverned). The infra/runpod/balancer/Dockerfile base (python:3.12-slim) is a mutable tag.",
+      "what": "The production balancer templates retain non-pullable image markers (HM-15 / HM-16). The signed, scanned image sha256:f1816039… from run 41140607706 is now recorded for the separate staging shadow deployment, but that does not release the production templates or their held binding identities.",
       "blocks": ["servingQualified", "productionAuthorized"],
       "owner": "platform ops + supply-chain workflow owner",
-      "resolution": "Build the CURRENT balancer.py through a signed lane (mirror model-runtime-proxy-supply-chain.yml: reviewed base digest, SBOM, grype, keyless cosign + SLSA provenance, in-image contract check), record it in supply-chain-record.json, and pin the emitted digest in both manifests. Never re-pin by hand."
+      "resolution": "Release the production binding identities and recorded image pin in the same reviewed change, then reconcile HM-15 / HM-16 / SH-02. Never restore the withdrawn unsigned dd8a0323 digest. Staging synthetic shadow qualification is not production authorization."
     }
   ]
 }
