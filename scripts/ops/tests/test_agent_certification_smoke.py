@@ -71,6 +71,23 @@ class CertificationSmokeTests(unittest.TestCase):
         with self.assertRaisesRegex(smoke.SmokeRefused, "unknown-certification-serving-mode"):
             smoke.run_smoke("aivo-tutor", FakeRunner(["aivo-tutor"]), serving="gemini")
 
+    def test_auto_certifies_owned_when_it_serves_else_the_disclosed_fallback(self):
+        fallback = "anthropic/claude-opus-5"
+        owned = smoke.run_smoke("aivo-tutor", FakeRunner(["aivo-tutor"]), serving="auto", fallback_model=fallback)
+        self.assertEqual((owned["servedProvider"], owned["servedModel"]), ("aivo", "aivo-tutor"))
+        interim = smoke.run_smoke("aivo-tutor", FakeRunner([fallback]), serving="auto", fallback_model=fallback)
+        self.assertEqual((interim["servedProvider"], interim["servedModel"]), ("anthropic", fallback))
+        self.assertEqual(interim["serving"], "auto")
+        for models in ([], ["gemini/gemini-3"], ["anthropic/other"], ["aivo-tutor", fallback]):
+            with self.subTest(models=models), self.assertRaises(smoke.SmokeRefused):
+                smoke.run_smoke("aivo-tutor", FakeRunner(models), serving="auto", fallback_model=fallback)
+
+    def test_auto_requires_owned_pin_and_anthropic_fallback(self):
+        with self.assertRaisesRegex(smoke.SmokeRefused, "fallback-model-must-be-anthropic"):
+            smoke.run_smoke("aivo-tutor", FakeRunner(["aivo-tutor"]), serving="auto", fallback_model="")
+        with self.assertRaisesRegex(smoke.SmokeRefused, "expected-model-must-be-owned"):
+            smoke.run_smoke("anthropic/x", FakeRunner(["anthropic/x"]), serving="auto", fallback_model="anthropic/x")
+
 
 if __name__ == "__main__":
     unittest.main()

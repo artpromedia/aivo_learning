@@ -282,7 +282,8 @@ test("anthropic-interim keeps the owned chain and adds only the tenant-scoped fa
     const result = run(start.run, {
       ...f.env, ...exported,
       AIVO_CERTIFICATION_SERVING: mode,
-      CERT_SERVING_MODEL: "anthropic/claude-opus-5",
+      CERT_SERVING_MODEL: mode === "anthropic-interim" ? "anthropic/claude-opus-5" : "aivo-tutor",
+      AIVO_CERTIFICATION_INTERIM_MODEL: "anthropic/claude-opus-5",
       CERT_NETWORK: "test-certification",
       AI_SVC_IMAGE: "test-ai-svc", AI_SVC_DIGEST: `sha256:${"a".repeat(64)}`,
       TUTOR_SVC_IMAGE: "test-tutor-svc", TUTOR_SVC_DIGEST: `sha256:${"b".repeat(64)}`,
@@ -310,7 +311,50 @@ test("anthropic-interim keeps the owned chain and adds only the tenant-scoped fa
   assert.equal(interim.AIVO_SELF_HOSTED_DEFAULT_MODEL, "aivo-tutor");
   assert.equal(interim.AIVO_SELF_HOSTED_FIRST, "on");
   assert.equal(interim.AIVO_AGENT_MODELS_DECISION, "aivo-tutor");
-  const seed = step("Seed the synthetic eval consent (anthropic-interim only)");
-  assert.equal(seed.if, "${{ env.AIVO_CERTIFICATION_SERVING == 'anthropic-interim' }}");
+  const auto = startEnv("auto");
+  assert.equal(auto.AIVO_ANTHROPIC_FALLBACK_ENABLED, "true");
+  assert.equal(auto.AIVO_ANTHROPIC_FALLBACK_MODEL, "anthropic/claude-opus-5");
+  assert.equal(auto.AIVO_SELF_HOSTED_DEFAULT_MODEL, "aivo-tutor");
+  const seed = step("Seed the synthetic eval consent (anthropic-interim/auto only)");
+  assert.equal(seed.if, "${{ env.AIVO_CERTIFICATION_SERVING != 'owned' }}");
   assert.match(seed.run, /'t_eval', 'lrn_eval', 'third_party_ai', 'active'/);
+});
+
+test("auto provisionally pins owned, needs the key and an anthropic/ fallback", (t) => {
+  const f = fixture(t);
+  const base = { ...f.env, AIVO_CERTIFICATION_SERVING: "auto", AIVO_CERTIFICATION_INTERIM_MODEL: "anthropic/claude-opus-5" };
+  const ok = run(serving.run, { ...base, ANTHROPIC_API_KEY: "k" });
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.doesNotMatch(ok.stdout, /::warning/);
+  const exported = exportedEnv(f.envFile);
+  assert.equal(exported.CERT_SERVING_PROVIDER, "aivo");
+  assert.equal(exported.CERT_SERVING_MODEL, "aivo-tutor");
+  assert.notEqual(run(serving.run, { ...base, ANTHROPIC_API_KEY: "" }).status, 0);
+  assert.notEqual(run(serving.run, { ...base, ANTHROPIC_API_KEY: "k", AIVO_CERTIFICATION_INTERIM_MODEL: "aivo-tutor" }).status, 0);
+});
+
+test("smoke step re-pins the suite to the model that actually served", (t) => {
+  const smoke = step("Certification smoke (resolves the serving model)");
+  const evaluate = step("Run the live-model agent quality eval (post-image, HTTP)");
+  assert.ok(steps.indexOf(smoke) < steps.indexOf(evaluate));
+  assert.doesNotMatch(evaluate.run, /smoke\.py/);
+  const attempt = (mode, json) => {
+    const f = fixture(t);
+    const result = run(`python3() { if [ "$1" = -c ]; then command python3 "$@"; else echo 'log line'; echo '${json}'; fi; }\n${smoke.run}`, {
+      ...f.env, AIVO_CERTIFICATION_SERVING: mode, CERT_SSH_STATE_DIR: "",
+    });
+    return { result, exported: result.status === 0 ? exportedEnv(f.envFile) : {} };
+  };
+  const owned = attempt("auto", '{"servedModel":"aivo-tutor","servedProvider":"aivo"}');
+  assert.equal(owned.result.status, 0, owned.result.stderr);
+  assert.doesNotMatch(owned.result.stdout, /::warning/);
+  assert.equal(owned.exported.CERT_SERVING_PROVIDER, "aivo");
+  assert.equal(owned.exported.CERT_SERVING_MODEL, "aivo-tutor");
+  const fallback = attempt("auto", '{"servedModel":"anthropic/claude-opus-5","servedProvider":"anthropic"}');
+  assert.equal(fallback.result.status, 0, fallback.result.stderr);
+  assert.match(fallback.result.stdout, /::warning title=Owned GPUs not serving/);
+  assert.equal(fallback.exported.CERT_SERVING_PROVIDER, "anthropic");
+  assert.equal(fallback.exported.CERT_SERVING_MODEL, "anthropic/claude-opus-5");
+  assert.notEqual(attempt("auto", '{"servedModel":"gemini/x","servedProvider":"anthropic"}').result.status, 0);
+  assert.notEqual(attempt("auto", '{"servedModel":"aivo-tutor","servedProvider":"anthropic"}').result.status, 0);
 });
