@@ -133,6 +133,11 @@ env:
   AIVO_MODEL_RUNTIME_AIVO_REASONER_URL: "http://aivo-runtime-balancer-reasoner.aivo-staging.svc.cluster.local:9090"
   AIVO_MODEL_SHADOW_RUNTIME_AIVO_TUTOR_URL: "http://aivo-runtime-balancer-tutor.aivo-staging.svc.cluster.local:9090/replica/b"
   AIVO_MODEL_SHADOW_RUNTIME_AIVO_REASONER_URL: "http://aivo-runtime-balancer-reasoner.aivo-staging.svc.cluster.local:9090/replica/b"
+  # Serverless pools scale from zero: the per-hop runtime timeout matches the
+  # qualification profile (infra/runpod/serverless/tutor-qualification.json
+  # requestTimeoutSeconds) and the gateway's total deadline leaves 10s over it.
+  AIVO_MODEL_RUNTIME_TIMEOUT_SECONDS: "150"
+  AIVO_GATEWAY_TOTAL_DEADLINE_SECONDS: "160"
   # Trust document (issuers + JWKS + grants) mounted from the OPERATOR-GENERATED
   # ConfigMap `model-serving-workload-trust` (trust.json, jwks.json,
   # github-jwks.json — never committed; shape in
@@ -427,3 +432,13 @@ networkPolicy:
                    "status": "FAIL" if failures else "PASS", "failures": failures}
         print(json.dumps(summary, indent=2))
         sys.exit(1 if failures else 0)
+
+# The balancer hop tokens (AIVO_MODEL_RUNTIME_<ID>_TOKEN = each balancer's
+# AIVO_BALANCER_INBOUND_TOKEN, infra/runpod/balancer/k8s-dual-model.yaml) go to
+# this release only, from the same Vault path the balancers read.
+externalSecrets:
+  extraData:
+    - secretKey: AIVO_MODEL_RUNTIME_AIVO_TUTOR_TOKEN
+      remoteRef: { key: aivo-staging/model-plane, property: AIVO_BALANCER_INBOUND_TOKEN_TUTOR }
+    - secretKey: AIVO_MODEL_RUNTIME_AIVO_REASONER_TOKEN
+      remoteRef: { key: aivo-staging/model-plane, property: AIVO_BALANCER_INBOUND_TOKEN_REASONER }
