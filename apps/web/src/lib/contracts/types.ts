@@ -1725,6 +1725,21 @@ export interface PadWaitlistSubmission {
   timestamp: string;
   locale: string;
 }
+/**
+ * B07 — FERPA record export (POST /api/learners/:id/data-rights {action:"export"}).
+ * A success always carries this bundle; an unreadable or missing learner is a
+ * 404 NOT_FOUND error, never `data: null`. Rows are passed through as stored.
+ */
+export interface LearnerRecordExport {
+  learner: { id: ID } & Record<string, unknown>;
+  iep: { profile: Record<string, unknown>; goals: Record<string, unknown>[]; plaafp: Record<string, unknown>[]; services: Record<string, unknown>[] } | null;
+  progress: { series: Record<string, unknown>[]; probes: Record<string, unknown>[]; alignments: Record<string, unknown>[] };
+  brain: { state: Record<string, unknown>[]; traces: Record<string, unknown>[]; profile: Record<string, unknown>[]; interactions: Record<string, unknown>[]; adapters: Record<string, unknown>[] };
+  learn: { efPlans: Record<string, unknown>[]; slpTrials: Record<string, unknown>[]; selCheckins: Record<string, unknown>[]; surfaces: Record<string, unknown>[]; goalProgress: Record<string, unknown>[] };
+  transition: { plans: Record<string, unknown>[]; activities: Record<string, unknown>[]; exitOutcomes: Record<string, unknown>[] };
+  consent: { ledger: unknown };
+  generatedAt: string;
+}
 export interface PadDepositReceipt {
   reservationId: ID;
   /** Human-facing receipt id ("RSV-…"). */

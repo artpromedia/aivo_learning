@@ -59,7 +59,11 @@ export async function GET(req: Request, { params }: { params: Promise<{ assignme
       state: isHomeworkItemState(row.state) ? row.state : "not_seen",
       hintStep: row.hintStep,
       updatedAt: row.updatedAt.toISOString(),
+      revision: row.revision,
     }));
-    return ok({ items });
+    const res = ok({ items });
+    // Learner progress is per-account: never served from a shared cache.
+    res.headers.set("Cache-Control", "no-store");
+    return res;
   });
 }

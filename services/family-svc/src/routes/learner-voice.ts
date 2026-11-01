@@ -189,12 +189,21 @@ async function requireAdultVoiceAccess(
     voiceError(reply, 403, "relationship_required", "learners use their own voice space");
     return null;
   }
-  const decision = await resolveLearnerAccess(db, {
-    actorId: claims.sub,
-    actorRole: String(claims.role).toLowerCase(),
-    actorTenantId: claims.tenantId,
-    learnerId,
-  });
+  let decision: Awaited<ReturnType<typeof resolveLearnerAccess>>;
+  try {
+    decision = await resolveLearnerAccess(db, {
+      actorId: claims.sub,
+      actorRole: String(claims.role).toLowerCase(),
+      actorTenantId: claims.tenantId,
+      learnerId,
+    });
+  } catch (err) {
+    // B07: the access decision could not be made. Say so (typed, retryable)
+    // instead of an untyped 500 that clients render as an empty inbox.
+    request.log?.error({ err: (err as Error)?.message }, "learner-voice access check unavailable");
+    voiceError(reply, 503, "authorization_unavailable", "access could not be checked right now", { retryable: true });
+    return null;
+  }
   if (!decision.allow || !decision.learner) {
     const hidden = decision.reason === "learner_not_found" || decision.reason === "cross_tenant_denied";
     voiceError(reply, hidden ? 404 : 403, hidden ? "learner_not_found" : "relationship_required", hidden ? "learner not found" : "no active relationship with this learner");
@@ -312,6 +321,19 @@ const goalDigest = (g: { statement: unknown; objectiveRefs: string[]; projectId:
 
 export async function registerLearnerVoiceRoutes(app: FastifyInstance) {
   const db = (app as any).db;
+
+  // B07: learner-voice rows (support cards, shares, the adult inbox) are
+  // per-account and per-learner. Mark every voice route private + no-store so
+  // no browser or intermediary cache can serve one account's rows to another.
+  // Registered on the root app, so it is scoped by URL to this module's routes.
+  app.addHook("onRoute", (route) => {
+    if (!route.url.includes("/voice")) return;
+    const noStore = async (_request: FastifyRequest, reply: FastifyReply) => {
+      reply.header("cache-control", "private, no-store");
+    };
+    const existing = route.onRequest;
+    route.onRequest = existing ? [...(Array.isArray(existing) ? existing : [existing]), noStore] : [noStore];
+  });
 
   // ── shared handlers (learner self + adult-assisted) ─────────────────────
 
