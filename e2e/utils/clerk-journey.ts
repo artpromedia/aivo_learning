@@ -211,8 +211,10 @@ export async function reactivateParent(
   api: APIRequestContext,
   input: { email: string; password: string },
 ): Promise<void> {
-  const res = await api.post("/api/bff/identity/api/__test__/seed-parent", {
-    headers: { "content-type": "application/json" },
+  // The BFF only forwards /api/__test__/* when x-fixture-auth clears the web
+  // fixture gate; without it the proxy answers 404 before identity-svc sees it.
+  const res = await api.post(`${IDENTITY_FIXTURES}/seed-parent`, {
+    headers: fixtureHeaders(),
     data: input,
   });
   if (res.status() === 404) throw new Error(FIXTURES_DARK);
