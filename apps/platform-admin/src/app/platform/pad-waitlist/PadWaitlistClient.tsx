@@ -1,13 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Badge, Button, Card } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
-import { ConfirmDialog, outcomeFromResult, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "next-intl";
-import { cursorFetcher } from "@/lib/platform-api/grid";
-import { refundPadDeposit } from "@/lib/platform-api";
+import { adaptPage } from "@/lib/platform-api/grid";
+import { readPadWaitlist } from "@/lib/platform-api/pad-waitlist";
+import { PadRefundDialog, PadStatusChip } from "./PadRefundDialog";
 import type { PadWaitlistRow, PadColorMixEntry } from "@/lib/platform-api/types";
 
 /**
@@ -39,71 +39,37 @@ const fmtDate = (iso: string) => {
     : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
 
-const STATUS_LABEL: Record<PadWaitlistRow["status"], string> = {
-  subscribed: "Subscribed",
-  held: "Held",
-  refunded: "Refunded",
-};
-
-function StatusChip({ status }: { status: PadWaitlistRow["status"] }) {
-  if (status === "held") return <Badge tone="ok">{STATUS_LABEL.held}</Badge>;
-  if (status === "refunded")
-    return (
-      <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-500 ring-1 ring-inset ring-slate-200">
-        {STATUS_LABEL.refunded}
-      </span>
-    );
-  return <Badge tone="neutral">{STATUS_LABEL.subscribed}</Badge>;
-}
-
 /** RFC 4180-style CSV field escaping for the client-side export. */
 const csvEscape = (v: string | number) => {
   const s = String(v);
   return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s;
 };
 
-const PAD_WAITLIST_PATH = "admin/api/admin-svc/pad-waitlist";
-
-// Client-safe mirror of the server getter's row adapter (server.ts
-// getPadWaitlist): same field fallbacks, same status/plan normalisation, no
-// server-only imports.
-const str = (v: unknown, d = ""): string => (v == null ? d : String(v));
-const iso8601 = (v: unknown): string => (typeof v === "string" ? v : v ? String(v) : "");
-
-const adaptPadRow = (wire: unknown): PadWaitlistRow => {
-  const r = wire as Record<string, unknown>;
-  return {
-    id: str(r?.id),
-    maskedEmail: str(r?.maskedEmail, "—"),
-    live: Boolean(r?.live),
-    country: str(r?.country, "—"),
-    relationship: str(r?.relationship, "—"),
-    plan: (r?.plan === "deposit" ? "deposit" : "free") as PadWaitlistRow["plan"],
-    depositCents: Number(r?.depositCents ?? 0),
-    color: str(r?.color),
-    colorName: str(r?.colorName, str(r?.color, "—")),
-    createdAt: iso8601(r?.createdAt),
-    status: (r?.status === "held" || r?.status === "refunded"
-      ? r.status
-      : "subscribed") as PadWaitlistRow["status"],
-    reservationId: r?.reservationId ? str(r.reservationId) : null,
-  };
-};
-
 export function PadWaitlistClient({
   colorMix,
   canManage,
+  operatorId,
 }: {
   colorMix: PadColorMixEntry[];
   canManage: boolean;
+  operatorId: string;
 }) {
-  const t = useTranslations("confirmDialog");
+  const t = useTranslations("padDeposits");
   const router = useRouter();
-  const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
+  const params = useSearchParams();
+  const [selected, setSelected] = useState<string | null>(params?.get("reservation") ?? null);
+  useEffect(() => { setSelected(params?.get("reservation") ?? null); }, [params]);
+  const select = (id: string | null) => {
+    setSelected(id);
+    const url = new URL(window.location.href);
+    if (id) url.searchParams.set("reservation", id);
+    else url.searchParams.delete("reservation");
+    window.history.replaceState(window.history.state, "", url);
+  };
   const [err, setErr] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
 
-  const fetcher = useMemo(() => cursorFetcher(PAD_WAITLIST_PATH, adaptPadRow), []);
+  const fetcher = useMemo(() => async () => adaptPage(await readPadWaitlist(), (row) => row as PadWaitlistRow), []);
 
   const columns: GridColumn<PadWaitlistRow>[] = [
     {
@@ -149,38 +115,14 @@ export function PadWaitlistClient({
       },
     },
     { key: "date", label: "Date", sortable: true, cell: (r) => <span className="text-slate-400">{fmtDate(r.createdAt)}</span> },
-    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <StatusChip status={r.status} /> },
+    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <PadStatusChip state={r.status} /> },
   ];
 
-  // Refund is only offered on LIVE held deposits — fixtures and already-settled
-  // rows never grow a mutation.
   const rowActions = (r: PadWaitlistRow): GridRowAction<PadWaitlistRow>[] =>
-    r.live && r.status === "held" && r.reservationId
-      ? [
-          {
-            label: "Refund deposit", manage: true, danger: true,
-            onSelect: () =>
-              setConfirm({
-                operationKey: `pad.refund:${r.reservationId}`,
-                title: `Refund the ${money(r.depositCents)} deposit for ${r.maskedEmail}?`,
-                body: "Flips the reservation to refunded and releases their place in the deposit queue. The waitlist sign-up itself is kept.",
-                confirmLabel: "Refund deposit", tone: "danger", needReason: true,
-                reasonPlaceholder: "e.g. Ticket SUP-0000 — customer requested refund",
-                onConfirm: async (reason) => {
-                  setErr(null);
-                  const res = await refundPadDeposit(r.reservationId!, reason ?? "");
-                  if (res.status === "success") {
-                    // reloadKey re-fetches the grid page; router.refresh() only
-                    // reaches the server-rendered stat strip + color-mix rail.
-                    setReload((n) => n + 1);
-                    router.refresh();
-                  } else setErr(res.status === "error" && res.error === "NETWORK" ? "Network error — please retry." : `Refund failed (${res.status === "error" ? res.error : "unknown"}).`);
-                  return outcomeFromResult(res, t("failedFallback"), (requestId) => t("supportReference", { requestId }));
-                },
-              }),
-          },
-        ]
-      : [];
+    r.reservationId ? [{
+      label: t("detailTitle"),
+      onSelect: () => select(r.reservationId),
+    }] : [];
 
   // The export reads the list at click time — the component no longer holds the
   // sign-up array (D20). The endpoint returns the full list today; the moment
@@ -189,13 +131,7 @@ export function PadWaitlistClient({
     setErr(null);
     let rows: PadWaitlistRow[];
     try {
-      const res = await fetch(`/api/bff/${PAD_WAITLIST_PATH}`, {
-        headers: { accept: "application/json" },
-        cache: "no-store",
-      });
-      if (!res.ok) throw new Error(`HTTP_${res.status}`);
-      const wire = (await res.json()) as { rows?: unknown[] };
-      rows = (Array.isArray(wire?.rows) ? wire.rows : []).map(adaptPadRow);
+      rows = await readPadWaitlist();
     } catch {
       setErr("Export failed — could not load sign-ups. Please retry.");
       return;
@@ -238,6 +174,7 @@ export function PadWaitlistClient({
           <div className="mb-3 flex justify-end">
             <Button variant="secondary" onClick={exportCsv}>Export CSV</Button>
           </div>
+          <p role="note" className="mb-3 text-sm text-slate-600">{t("filterUnavailable")}</p>
           <AdminDataGrid
             heading="Sign-ups"
             columns={columns}
@@ -245,11 +182,9 @@ export function PadWaitlistClient({
             rowName={(r) => r.maskedEmail}
             canManage={canManage}
             rowActions={rowActions}
+            onRowClick={(row) => { if (row.reservationId) select(row.reservationId); }}
             reloadKey={reload}
-            tabs={[
-              { key: "Deposits", label: "Deposits" },
-              { key: "Free", label: "Free" },
-            ]}
+            queryControls={false}
             emptyTitle="No waitlist sign-ups yet"
             emptyBody="Sign-ups from the public AIVO Pad marketing flow appear here as they land."
           />
@@ -301,7 +236,9 @@ export function PadWaitlistClient({
           </Card>
         </div>
       </div>
-      <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
+      {selected && <PadRefundDialog key={JSON.stringify([operatorId, canManage, selected])}
+        operatorId={operatorId} reservationId={selected} canManage={canManage}
+        onClose={() => select(null)} onChange={() => { setReload((n) => n + 1); router.refresh(); }} />}
     </>
   );
 }

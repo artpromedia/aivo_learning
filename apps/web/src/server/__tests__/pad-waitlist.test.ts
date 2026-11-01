@@ -9,8 +9,10 @@
  *     deposit charges via the sandbox gateway seam and persists a `held`
  *     reservation with the country's gateway;
  *   - reservations feed the parent panel (masked email, own-email scoping)
- *     and the admin view (KPIs, color mix); refunds flip held → refunded
- *     exactly once and never touch someone else's deposit.
+ *     and the admin view (KPIs, color mix); a provider-confirmed refund
+ *     moves held → refunded exactly once and never touches someone else's
+ *     deposit (the B05 failure/concurrency matrix is in
+ *     pad-deposit-refunds.test.ts).
  */
 import { describe, it, expect, beforeAll, afterEach, vi } from "vitest";
 import os from "node:os";
@@ -180,28 +182,44 @@ describe("reservation reads + refunds", () => {
 
     const { getDb } = await import("../db/client");
     const db = await getDb();
-    const { listOwnPadDeposits, refundPadReservation, normalizePadEmail, padWaitlistAdminView } = await import(
+    const { listOwnPadDeposits, normalizePadEmail, padWaitlistAdminView } = await import(
       "../services/marketing/pad-waitlist"
     );
+    const { requestPadDepositRefund } = await import("../services/marketing/pad-deposit-refunds");
+    const parentRefund = (email: string) =>
+      requestPadDepositRefund(db, {
+        reservationId: mine[0].id,
+        actor: { id: "u1", role: "parent" },
+        via: "parent",
+        ownerEmailNorm: normalizePadEmail(email),
+      });
 
     const mine = await listOwnPadDeposits(db, "OWNER@example.com");
     expect(mine.length).toBe(1);
     expect(mine[0].status).toBe("held");
+    expect(mine[0].state).toBe("held");
+    expect(mine[0].refundable).toBe(true);
     expect(mine[0].maskedEmail).toBe("ow•••@example.com");
     expect(mine[0].colorName).toBe("Midnight Navy");
     expect(await listOwnPadDeposits(db, "someone-else@example.com")).toEqual([]);
 
-    // A stranger's email cannot refund it.
-    const denied = await refundPadReservation(db, mine[0].id, { id: "u1", role: "parent" }, normalizePadEmail("stranger@example.com"));
-    expect(denied).toBe("not_found");
+    // A stranger's email cannot refund it, and learns nothing about it.
+    const denied = await parentRefund("stranger@example.com");
+    expect(denied).toEqual({ outcome: "not_found", receipt: null });
 
-    const refunded = await refundPadReservation(db, mine[0].id, { id: "u1", role: "parent" }, normalizePadEmail("owner@example.com"));
-    expect(refunded).toBe("refunded");
-    const twice = await refundPadReservation(db, mine[0].id, { id: "u1", role: "parent" }, normalizePadEmail("owner@example.com"));
-    expect(twice).toBe("not_refundable");
+    // Sandbox gateway: the provider seam confirms synchronously.
+    const refunded = await parentRefund("owner@example.com");
+    expect(refunded.outcome).toBe("refunded");
+    expect(refunded.receipt?.state).toBe("refunded");
+    expect(refunded.receipt?.sandbox).toBe(true);
+    const twice = await parentRefund("owner@example.com");
+    expect(twice.outcome).toBe("not_refundable");
+    expect(twice.receipt?.state).toBe("refunded");
 
     const after = await listOwnPadDeposits(db, "owner@example.com");
     expect(after[0].status).toBe("refunded");
+    expect(after[0].state).toBe("refunded");
+    expect(after[0].refundable).toBe(false);
 
     // Admin view aggregates: this refund is no longer counted as held value.
     const admin = await padWaitlistAdminView(db);

@@ -1,4 +1,6 @@
 /** Platform Admin data contracts (self-contained; no import from apps/web). */
+import type { PadWaitlistRowState } from "@aivo/admin-contracts/pad-deposit";
+export type { PadWaitlistRowState };
 
 // ── Overview read-state contract (command-center spec, Phase 2) ──────────────
 
@@ -224,10 +226,31 @@ export interface PadWaitlistRow {
   color: string;
   colorName: string;
   createdAt: string;
-  /** Free sign-up → "subscribed"; deposit lifecycle → "held" | "refunded". */
-  status: "subscribed" | "held" | "refunded";
+  /**
+   * Canonical deposit state (@aivo/admin-contracts/pad-deposit) or
+   * "subscribed" for a free sign-up. "refunded" only when the provider
+   * confirmed the refund; payment/refund in flight, reconciling, failed,
+   * unverified (pre-B05 rows) and unknown stay distinct.
+   */
+  status: PadWaitlistRowState;
+  /** Whether admin-svc will accept a refund request for this row now. */
+  refundable: boolean;
+  /** The reservation's refund operation, when one exists. */
+  refund: PadWaitlistRefund | null;
   /** pad_reservations id backing the deposit (refund target), if one exists. */
   reservationId: string | null;
+}
+
+/** Summary of a reservation's single refund operation (admin-svc read model). */
+export interface PadWaitlistRefund {
+  /** requested | pending | succeeded | failed | reconciling | unverified */
+  status: string;
+  attempt: number;
+  failureReason: string | null;
+  /** parent | operator | legacy */
+  requestedVia: string | null;
+  requestedAt: string | null;
+  confirmedAt: string | null;
 }
 
 /** Sign-up count per product color variant, for the preference-mix rail. */
@@ -245,6 +268,8 @@ export interface PadWaitlistView {
     depositValueCents: number;
     /** Held deposits as a % of sign-ups (rounded). */
     conversionPct: number;
+    /** Reservations whose refund is waiting on provider truth. */
+    refundsInFlight: number;
   };
   rows: PadWaitlistRow[];
   colorMix: PadColorMixEntry[];

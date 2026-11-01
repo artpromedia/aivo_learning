@@ -54,6 +54,23 @@ async function render(fetcher: (q: GridQueryState) => Promise<GridPage<Row>>) {
 }
 
 describe("AdminDataGrid query ⇄ router search params", () => {
+  it("hides unsupported query and pagination controls on full-list feeds", async () => {
+    container = document.createElement("div"); document.body.appendChild(container); root = createRoot(container);
+    await act(async () => root!.render(
+      <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
+        <AdminDataGrid<Row> heading="Deposits" columns={[{ key: "id", label: "ID", sortable: true, cell: (r) => r.id }]}
+          fetcher={async () => ({ ...EMPTY_PAGE, rows: [{ id: "reservation" }], total: 1 })} rowName={(r) => r.id}
+          queryControls={false} tabs={TABS} />
+      </NextIntlClientProvider>,
+    ));
+    expect(container.textContent).toContain("reservation");
+    expect(container.querySelector('input[type="search"]')).toBeNull();
+    expect(container.querySelector('[role="tablist"]')).toBeNull();
+    expect(container.querySelector('th [type="button"]')).toBeNull();
+    expect(container.querySelector("select")).toBeNull();
+    expect(container.querySelector("[aria-sort]")).toBeNull();
+  });
+
   it("portals row actions outside table overflow and supports keyboard dismissal", async () => {
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -73,6 +90,8 @@ describe("AdminDataGrid query ⇄ router search params", () => {
       );
     });
     const trigger = container.querySelector<HTMLButtonElement>("[aria-haspopup=menu]")!;
+    expect(container.querySelector(".overflow-x-auto")?.classList.contains("relative")).toBe(true);
+    expect(container.querySelector("th .sr-only")?.textContent).toBe(enMessages.adminDataGrid.rowActionsHeading);
     await act(async () => trigger.click());
     const menu = document.querySelector<HTMLElement>("[role=menu]")!;
     expect(menu.parentElement).toBe(document.body);

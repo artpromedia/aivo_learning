@@ -470,6 +470,13 @@
       "when": 1788500000066,
       "tag": "0066_browser_focus_strict_lock",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "7",
+      "when": 1788500000067,
+      "tag": "0067_pad_deposit_refund_operations",
+      "breakpoints": true
     }
   ]
 }

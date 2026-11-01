@@ -31,7 +31,7 @@ import type {
   DeviceEnrollmentView, DeviceEnrollmentMint, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
-  PadWaitlistSubmission, PadDepositReceipt, PadDeposit,
+  PadWaitlistSubmission, PadDepositReceipt, PadDeposit, PadRefundReceipt,
 } from "../contracts/types";
 export { correctHomeworkAssignment } from "./homework-correction";
 export type {
@@ -6708,8 +6708,9 @@ export const createPadDeposit = (input: { waitlistId: ID; amount: number; prefer
   call<PadDepositReceipt>("/api/waitlist/deposit", { method: "POST", body: JSON.stringify(input) });
 export const getMyPadDeposits = () =>
   call<{ deposits: PadDeposit[] }>("/api/waitlist/reservations");
+/** `refunded` is true only when the provider confirmed the refund; otherwise `receipt.state` says what is pending. */
 export const refundPadDeposit = (id: ID) =>
-  call<{ refunded: true }>(`/api/waitlist/reservations/${encodeURIComponent(id)}/refund`, { method: "POST" });
+  call<{ refunded: boolean; receipt: PadRefundReceipt }>(`/api/waitlist/reservations/${encodeURIComponent(id)}/refund`, { method: "POST" });
 
 // ---------- Main Brain role surfaces (design handoff BD-01/BD-02/BD-12) ----------
 // Wire shapes live in ./main-brain (typed contract); the dispatch lives here

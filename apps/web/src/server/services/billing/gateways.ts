@@ -41,9 +41,36 @@ export interface RefundInput {
   currency: string;
   idempotencyKey: string;
 }
+/**
+ * Outcome of one refund call. `unknown` means the provider may or may not have
+ * acted (timeout, connection reset, 5xx): it is NOT a failure and must be
+ * reconciled via `lookupRefund` / a same-key retry before anything is claimed.
+ */
 export interface RefundResult {
-  status: "succeeded" | "pending" | "failed";
+  status: "succeeded" | "pending" | "failed" | "unknown";
   sandbox: boolean;
+  /** Provider refund id (Stripe `re_…`) when the provider returned one. */
+  providerRefundId?: string;
+  /** Machine-readable reason for `failed` / `unknown` (never raw provider text with PII). */
+  failureReason?: string;
+}
+
+export interface RefundLookupInput {
+  gatewayRef: string;
+  /** The idempotency key the refund was requested with (matches refund metadata when present). */
+  idempotencyKey: string;
+}
+/**
+ * Provider truth about refunds for one payment. `not_found` is authoritative
+ * (the provider holds no refund for the payment); `unknown` means the lookup
+ * itself could not complete; `unsupported` means this adapter cannot look
+ * refunds up, so callers must leave the operation reconciling.
+ */
+export interface RefundLookupResult {
+  status: "succeeded" | "pending" | "failed" | "not_found" | "unknown" | "unsupported";
+  sandbox: boolean;
+  providerRefundId?: string;
+  failureReason?: string;
 }
 
 export interface PaymentGateway {
@@ -51,12 +78,15 @@ export interface PaymentGateway {
   charge(input: ChargeInput): Promise<ChargeResult>;
   /**
    * Refund a settled charge (AIVO Pad refundable deposits). Live only for
-   * Stripe (REST refund keyed on the PaymentIntent); Razorpay/M-Pesa ride the
-   * same sandbox seam as their charge paths until live credentials + flows
-   * land. Never claims success it didn't perform: no creds in production →
-   * failed.
+   * Stripe (REST refund keyed on the PaymentIntent); Razorpay/M-Pesa refund
+   * only in the dev sandbox and report `failed: provider_refund_unsupported`
+   * when live credentials are set, because no live refund call exists yet.
+   * Never claims success it didn't perform: no creds in production → failed;
+   * an ambiguous provider error → `unknown`, never `failed` or `succeeded`.
    */
   refund(input: RefundInput): Promise<RefundResult>;
+  /** Provider truth for reconciliation. Read-only: never moves money. */
+  lookupRefund(input: RefundLookupInput): Promise<RefundLookupResult>;
   /** Verify a webhook signature and parse it. Returns null if the signature is invalid. */
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null;
 }
@@ -206,6 +236,60 @@ function parseStripeAttribution(object: Record<string, unknown>): WebhookAttribu
   return { learnerId, tenantId, planId, selectedSubjects };
 }
 
+/** Minimal structural type for the optional `stripe` dependency's refund API. */
+interface StripeRefund {
+  id: string;
+  status: string | null;
+  metadata?: Record<string, string> | null;
+}
+interface StripeRefundClient {
+  refunds: {
+    create(args: Record<string, unknown>, opts: Record<string, unknown>): Promise<StripeRefund>;
+    list(args: Record<string, unknown>): Promise<{ data: StripeRefund[] }>;
+  };
+}
+
+/** Stripe refund.status → our result. `requires_action` waits on the customer, so it is pending. */
+export function mapStripeRefundStatus(status: string | null): Pick<RefundResult, "status" | "failureReason"> {
+  if (status === "succeeded") return { status: "succeeded" };
+  if (status === "failed") return { status: "failed", failureReason: "provider_refund_failed" };
+  if (status === "canceled") return { status: "failed", failureReason: "provider_refund_canceled" };
+  return { status: "pending" };
+}
+
+/**
+ * Classify a thrown Stripe error. Only errors where Stripe definitively refused
+ * the request are `failed`; transport/5xx/rate-limit errors and anything
+ * unrecognised are `unknown` because the refund may have been created.
+ * `charge_already_refunded` is `unknown` too: money DID move, and the lookup
+ * will find the refund to confirm it.
+ */
+export function classifyStripeRefundError(err: unknown): Pick<RefundResult, "status" | "failureReason"> {
+  const e = (err ?? {}) as { type?: string; code?: string };
+  if (e.code === "charge_already_refunded") return { status: "unknown", failureReason: "provider_reports_already_refunded" };
+  if (e.type === "StripeInvalidRequestError" || e.type === "StripeCardError" || e.type === "StripePermissionError" || e.type === "StripeAuthenticationError") {
+    return { status: "failed", failureReason: e.code ? `provider_rejected:${e.code}` : "provider_rejected" };
+  }
+  return { status: "unknown", failureReason: "provider_outcome_unknown" };
+}
+
+/**
+ * Reduce a payment's Stripe refunds to one truth. A full-deposit refund is the
+ * only refund we create, so any succeeded refund settles it; refunds carrying
+ * our key are preferred for the reported id.
+ */
+export function summarizeStripeRefunds(refunds: StripeRefund[], idempotencyKey: string): Omit<RefundLookupResult, "sandbox"> {
+  if (refunds.length === 0) return { status: "not_found" };
+  const ours = refunds.filter((r) => r.metadata?.aivo_refund_key === idempotencyKey);
+  const pool = ours.length > 0 ? ours : refunds;
+  const succeeded = pool.find((r) => r.status === "succeeded") ?? refunds.find((r) => r.status === "succeeded");
+  if (succeeded) return { status: "succeeded", providerRefundId: succeeded.id };
+  const pending = pool.find((r) => r.status === "pending" || r.status === "requires_action");
+  if (pending) return { status: "pending", providerRefundId: pending.id };
+  const failed = pool[0];
+  return { status: "failed", providerRefundId: failed.id, failureReason: `provider_refund_${failed.status ?? "failed"}` };
+}
+
 const optionalImport = new Function("specifier", "return import(specifier);") as (s: string) => Promise<unknown>;
 
 function sandboxRef(name: string): string {
@@ -250,21 +334,44 @@ class StripeGateway implements PaymentGateway {
     const key = process.env.STRIPE_SECRET_KEY;
     if (key) {
       try {
-        const mod = (await optionalImport("stripe")) as { default: new (k: string) => { refunds: { create(args: Record<string, unknown>, opts: Record<string, unknown>): Promise<{ status: string | null }> } } };
+        const mod = (await optionalImport("stripe")) as { default: new (k: string) => StripeRefundClient };
         const client = new mod.default(key);
         const r = await client.refunds.create(
-          { payment_intent: input.gatewayRef, amount: input.amountCents },
+          {
+            payment_intent: input.gatewayRef,
+            amount: input.amountCents,
+            metadata: { aivo_refund_key: input.idempotencyKey },
+          },
           { idempotencyKey: input.idempotencyKey },
         );
-        return { status: r.status === "succeeded" ? "succeeded" : r.status === "failed" ? "failed" : "pending", sandbox: false };
+        return { ...mapStripeRefundStatus(r.status), providerRefundId: r.id, sandbox: false };
       } catch (err) {
-        console.error("[billing] stripe refund failed:", err);
-        if (!sandboxAllowed()) return { status: "failed", sandbox: false };
+        // A configured key never falls back to the sandbox: that would report
+        // a refund nobody performed. Classify the error instead.
+        console.error("[billing] stripe refund failed:", (err as { type?: string; code?: string })?.type, (err as { code?: string })?.code);
+        return { ...classifyStripeRefundError(err), sandbox: false };
       }
     } else if (!sandboxAllowed()) {
-      return { status: "failed", sandbox: false };
+      return { status: "failed", sandbox: false, failureReason: "provider_unconfigured" };
     }
-    return { status: "succeeded", sandbox: true };
+    return { status: "succeeded", sandbox: true, providerRefundId: `sbx_re_${input.idempotencyKey}` };
+  }
+  async lookupRefund(input: RefundLookupInput): Promise<RefundLookupResult> {
+    const key = process.env.STRIPE_SECRET_KEY;
+    if (key) {
+      try {
+        const mod = (await optionalImport("stripe")) as { default: new (k: string) => StripeRefundClient };
+        const client = new mod.default(key);
+        const list = await client.refunds.list({ payment_intent: input.gatewayRef, limit: 100 });
+        return { ...summarizeStripeRefunds(list.data ?? [], input.idempotencyKey), sandbox: false };
+      } catch (err) {
+        console.error("[billing] stripe refund lookup failed:", (err as { type?: string })?.type);
+        return { status: "unknown", sandbox: false, failureReason: "provider_lookup_unavailable" };
+      }
+    }
+    if (!sandboxAllowed()) return { status: "unknown", sandbox: false, failureReason: "provider_unconfigured" };
+    // The sandbox keeps no refund ledger; a same-key sandbox refund is deterministic.
+    return { status: "not_found", sandbox: true };
   }
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null {
     // Stripe sends `Stripe-Signature: t=<ts>,v1=<hex>` (HMAC over `t.body`), not a bare hex HMAC.
@@ -283,12 +390,18 @@ class RazorpayGateway implements PaymentGateway {
     return { status: "pending", gatewayRef: ref, redirectUrl: `https://checkout.razorpay.com/v1/checkout.js#${ref}`, sandbox: !process.env.RAZORPAY_KEY_ID };
   }
   async refund(input: RefundInput): Promise<RefundResult> {
-    void input;
     if (!process.env.RAZORPAY_KEY_ID) {
-      return sandboxAllowed() ? { status: "succeeded", sandbox: true } : { status: "failed", sandbox: false };
+      return sandboxAllowed()
+        ? { status: "succeeded", sandbox: true, providerRefundId: `sbx_rfnd_${input.idempotencyKey}` }
+        : { status: "failed", sandbox: false, failureReason: "provider_unconfigured" };
     }
-    // Live Razorpay refunds ride the same deferred seam as its charge flow.
-    return { status: "pending", sandbox: false };
+    // No live Razorpay refund call exists yet. Reporting `pending` here would
+    // claim a refund was submitted when nothing was sent, so block truthfully.
+    return { status: "failed", sandbox: false, failureReason: "provider_refund_unsupported" };
+  }
+  async lookupRefund(_input: RefundLookupInput): Promise<RefundLookupResult> {
+    if (!process.env.RAZORPAY_KEY_ID && sandboxAllowed()) return { status: "not_found", sandbox: true };
+    return { status: "unsupported", sandbox: false, failureReason: "provider_lookup_unsupported" };
   }
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null {
     return parseWebhook(rawBody, signature, process.env.RAZORPAY_WEBHOOK_SECRET);
@@ -306,12 +419,17 @@ class MpesaGateway implements PaymentGateway {
     return { status: "pending", gatewayRef: ref, sandbox: !process.env.MPESA_CONSUMER_KEY };
   }
   async refund(input: RefundInput): Promise<RefundResult> {
-    void input;
     if (!process.env.MPESA_CONSUMER_KEY) {
-      return sandboxAllowed() ? { status: "succeeded", sandbox: true } : { status: "failed", sandbox: false };
+      return sandboxAllowed()
+        ? { status: "succeeded", sandbox: true, providerRefundId: `sbx_rev_${input.idempotencyKey}` }
+        : { status: "failed", sandbox: false, failureReason: "provider_unconfigured" };
     }
-    // Live Daraja B2C reversals ride the same deferred seam as the STK charge.
-    return { status: "pending", sandbox: false };
+    // No live Daraja reversal call exists yet; block truthfully (see Razorpay).
+    return { status: "failed", sandbox: false, failureReason: "provider_refund_unsupported" };
+  }
+  async lookupRefund(_input: RefundLookupInput): Promise<RefundLookupResult> {
+    if (!process.env.MPESA_CONSUMER_KEY && sandboxAllowed()) return { status: "not_found", sandbox: true };
+    return { status: "unsupported", sandbox: false, failureReason: "provider_lookup_unsupported" };
   }
   verifyWebhook(rawBody: string, signature: string): WebhookEvent | null {
     return parseWebhook(rawBody, signature, process.env.MPESA_WEBHOOK_SECRET);
