@@ -216,3 +216,81 @@ describe("homework item progress — scope (F-15)", () => {
     expect((await postEvent(A1, 0, { learnerId: "hw-lea", event: { type: "opened" } })).status).toBe(401);
   });
 });
+
+describe("B07 — event acknowledgements, replay and revisions", () => {
+  const A2 = "hw-assign-b07";
+  type Ack = { eventId: string | null; revision: number; state: string; replayed: boolean };
+  async function send(itemIndex: number, body: Record<string, unknown>) {
+    const res = await postEvent(A2, itemIndex, { learnerId: "hw-lea", ...body });
+    return { status: res.status, body: await json(res) };
+  }
+
+  it("acknowledges each event with the revision it produced", async () => {
+    currentCookie = asLea;
+    const a = await send(0, { event: { type: "opened" }, clientEventId: "evt-b07-0001" });
+    const b = await send(0, { event: { type: "checked" }, clientEventId: "evt-b07-0002" });
+    expect((a.body.data as { ack: Ack }).ack).toEqual({ eventId: "evt-b07-0001", revision: 1, state: "seen", replayed: false });
+    expect((b.body.data as { ack: Ack }).ack).toEqual({ eventId: "evt-b07-0002", revision: 2, state: "tried", replayed: false });
+    const list = (await json(await getItems(A2, "hw-lea"))).data as { items: Array<ItemWire & { revision: number }> };
+    expect(list.items.find((i) => i.itemIndex === 0)?.revision).toBe(2);
+  });
+
+  it("a retried event id is answered from the ledger and never applied twice", async () => {
+    currentCookie = asLea;
+    await send(1, { event: { type: "marked_done" }, clientEventId: "evt-b07-0101" });
+    // `reopened` is not idempotent: done → tried, and a second apply would give seen.
+    const first = await send(1, { event: { type: "reopened" }, clientEventId: "evt-b07-0102" });
+    const retry = await send(1, { event: { type: "reopened" }, clientEventId: "evt-b07-0102" });
+    expect((first.body.data as { item: ItemWire }).item.state).toBe("tried");
+    expect(retry.status).toBe(200);
+    expect((retry.body.data as { ack: Ack }).ack).toEqual({ eventId: "evt-b07-0102", revision: 2, state: "tried", replayed: true });
+    expect((retry.body.data as { item: ItemWire & { revision: number } }).item).toMatchObject({ state: "tried", revision: 2 });
+  });
+
+  it("an older replay reports its own revision while the row shows newer work", async () => {
+    currentCookie = asLea;
+    await send(2, { event: { type: "opened" }, clientEventId: "evt-b07-0201" });
+    await send(2, { event: { type: "help_opened" }, clientEventId: "evt-b07-0202" });
+    const replay = await send(2, { event: { type: "opened" }, clientEventId: "evt-b07-0201" });
+    const data = replay.body.data as { item: ItemWire & { revision: number }; ack: Ack };
+    expect(data.ack).toMatchObject({ revision: 1, state: "seen", replayed: true });
+    expect(data.item).toMatchObject({ state: "got_help", revision: 2 });
+  });
+
+  it("an event id reused for a different event is a 409, not a silent replay", async () => {
+    currentCookie = asLea;
+    await send(3, { event: { type: "opened" }, clientEventId: "evt-b07-0301" });
+    const reused = await send(4, { event: { type: "opened" }, clientEventId: "evt-b07-0301" });
+    expect(reused.status).toBe(409);
+    expect(reused.body.error?.code).toBe("EVENT_ID_REUSED");
+  });
+
+  it("concurrent events on one item serialize: every event lands, each with its own revision", async () => {
+    currentCookie = asLea;
+    const ids = Array.from({ length: 5 }, (_, i) => `evt-b07-05${String(i).padStart(2, "0")}`);
+    const results = await Promise.all(ids.map((clientEventId) => send(5, { event: { type: "opened" }, clientEventId })));
+    const revisions = results.map((r) => (r.body.data as { ack: Ack }).ack.revision).sort();
+    expect(revisions).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("the same id sent concurrently is applied once", async () => {
+    currentCookie = asLea;
+    const results = await Promise.all([1, 2, 3].map(() => send(6, { event: { type: "opened" }, clientEventId: "evt-b07-0601" })));
+    const acks = results.map((r) => (r.body.data as { ack: Ack }).ack);
+    expect(acks.filter((a) => !a.replayed)).toHaveLength(1);
+    expect(new Set(acks.map((a) => a.revision))).toEqual(new Set([1]));
+    const list = (await json(await getItems(A2, "hw-lea"))).data as { items: Array<ItemWire & { revision: number }> };
+    expect(list.items.find((i) => i.itemIndex === 6)?.revision).toBe(1);
+  });
+
+  it("rejects a malformed event id and still hides other learners", async () => {
+    currentCookie = asLea;
+    expect((await send(7, { event: { type: "opened" }, clientEventId: "bad id!" })).status).toBe(400);
+    currentCookie = asMia;
+    const foreign = await postEvent(A2, 0, { learnerId: "hw-lea", event: { type: "opened" }, clientEventId: "evt-b07-0701" });
+    expect(foreign.status).toBe(404);
+    currentCookie = asLea;
+    const listRes = await getItems(A2, "hw-lea");
+    expect(listRes.headers.get("cache-control")).toBe("no-store");
+  });
+});

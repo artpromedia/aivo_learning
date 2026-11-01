@@ -477,6 +477,13 @@
       "when": 1788500000067,
       "tag": "0067_pad_deposit_refund_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "7",
+      "when": 1788500000068,
+      "tag": "0068_homework_item_event_receipts",
+      "breakpoints": true
     }
   ]
 }

@@ -50,7 +50,7 @@ describe("FERPA export isolation (same tenant)", () => {
   it("learner A's export contains ONLY A's probes — never B's", async () => {
     const bundle = await exportLearnerData(db, admin, "iso-a");
     expect(bundle).toBeTruthy();
-    const progress = bundle!.progress as { series: Array<{ id: string }>; probes: Array<{ seriesId: string }> };
+    const progress = bundle!.progress as unknown as { series: Array<{ id: string }>; probes: Array<{ seriesId: string }> };
     expect(progress.series.map((r) => r.id)).toEqual(["iso-series-a"]);
     expect(progress.probes.length).toBe(3);
     expect(new Set(progress.probes.map((p) => p.seriesId))).toEqual(new Set(["iso-series-a"]));

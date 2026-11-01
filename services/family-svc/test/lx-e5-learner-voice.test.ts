@@ -517,3 +517,58 @@ test("flag off: new voice work is refused; reads and revocation keep working", {
     process.env.AIVO_FEATURE_LEARNER_VOICE = previous;
   }
 });
+
+// ── B07: cache safety and typed unavailability on the adult inbox ─────────
+
+test("B07: voice routes are private + no-store, including errors", { skip: SKIP }, async () => {
+  const { app, db } = await bootstrap();
+  const w = await seedWorld(db);
+  const inbox = await app.inject({
+    method: "GET",
+    url: `/api/family/learners/${w.learner.id}/voice/shared`,
+    headers: { authorization: `Bearer ${w.parent.jwt}` },
+  });
+  assert.equal(inbox.statusCode, 200);
+  assert.equal(inbox.headers["cache-control"], "private, no-store");
+  const denied = await app.inject({
+    method: "GET",
+    url: `/api/family/learners/${w.learner.id}/voice/shared`,
+    headers: { authorization: `Bearer ${w.stranger.jwt}` },
+  });
+  assert.equal(denied.statusCode, 403);
+  assert.equal(denied.headers["cache-control"], "private, no-store");
+  const learnerSelf = await app.inject({
+    method: "GET",
+    url: "/api/family/learner/voice",
+    headers: { authorization: `Bearer ${w.learner.jwt}` },
+  });
+  assert.equal(learnerSelf.headers["cache-control"], "private, no-store");
+});
+
+test("B07: an access check that cannot run is a typed, retryable 503 — not an empty inbox or a bare 500", { skip: SKIP }, async () => {
+  const { db } = await bootstrap();
+  const w = await seedWorld(db);
+  const Fastify = (await import("fastify")).default;
+  const { registerLearnerVoiceRoutes } = await import("../src/routes/learner-voice.js");
+  // Every query on this handle fails, as during a database outage.
+  const broken = new Proxy({}, { get: () => () => { throw new Error("db unavailable"); } });
+  const app = Fastify({ logger: false });
+  (app as any).db = broken;
+  await registerLearnerVoiceRoutes(app);
+  await app.ready();
+  try {
+    const res = await app.inject({
+      method: "GET",
+      url: `/api/family/learners/${w.learner.id}/voice/shared`,
+      headers: { authorization: `Bearer ${w.parent.jwt}` },
+    });
+    assert.equal(res.statusCode, 503);
+    assert.deepEqual(res.json().error, {
+      code: "authorization_unavailable",
+      message: "access could not be checked right now",
+      retryable: true,
+    });
+  } finally {
+    await app.close();
+  }
+});

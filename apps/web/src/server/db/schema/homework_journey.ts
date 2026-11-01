@@ -14,7 +14,7 @@
  * raised); a row exists only after a real event — a missing row IS
  * "not_seen" and is never materialized on read.
  */
-import { pgTable, text, integer, uniqueIndex } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, uniqueIndex, timestamp } from "drizzle-orm/pg-core";
 import { pk, tenantCol, createdAt, updatedAt } from "./_shared";
 
 export const webHomeworkItemProgress = pgTable(
@@ -30,6 +30,8 @@ export const webHomeworkItemProgress = pgTable(
     state: text("state").notNull().default("not_seen"),
     /** Highest help-ladder step really shown (0 = none). Never lowered. */
     hintStep: integer("hint_step").notNull().default(0),
+    /** B07: number of events applied to this row; the client's acknowledgement watermark. */
+    revision: integer("revision").notNull().default(0),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -40,3 +42,27 @@ export const webHomeworkItemProgress = pgTable(
 );
 
 export type WebHomeworkItemProgress = typeof webHomeworkItemProgress.$inferSelect;
+
+/**
+ * B07 — one row per acknowledged client event id. A retried event is answered
+ * from here (`replayed: true`) and never reapplied to the item row.
+ */
+export const webHomeworkItemEvents = pgTable(
+  "web_homework_item_events",
+  {
+    id: pk(),
+    tenantId: tenantCol(),
+    learnerId: text("learner_id").notNull(),
+    assignmentId: text("assignment_id").notNull(),
+    itemIndex: integer("item_index").notNull(),
+    clientEventId: text("client_event_id").notNull(),
+    eventType: text("event_type").notNull(),
+    hintStep: integer("hint_step"),
+    resultingState: text("resulting_state").notNull(),
+    resultingRevision: integer("resulting_revision").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("web_homework_item_events_client_uq").on(t.tenantId, t.learnerId, t.clientEventId)],
+);
+
+export type WebHomeworkItemEvent = typeof webHomeworkItemEvents.$inferSelect;

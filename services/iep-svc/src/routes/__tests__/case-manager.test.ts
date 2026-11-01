@@ -42,7 +42,7 @@ describe("case-manager bootstrap (team.bootstrap_case_manager)", () => {
     expect(body.membership.state).toBe("active");
     expect(body.membership.effectiveAt).toBeTruthy();
     expect(body.receipt.authorityBasis).toBe("school_admin");
-    expect(body.receipt.policyVersion).toBe("2026.09.1");
+    expect(body.receipt.policyVersion).toBe("2026.11.1");
 
     // Idempotent: naming the current holder again is a 200 with the SAME row.
     const again = await app.inject({

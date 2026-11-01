@@ -93,6 +93,26 @@ export interface HomeworkItemProgress {
   /** Highest help-ladder step really shown for this item (0 = none). */
   hintStep: number;
   updatedAt: string;
+  /**
+   * Number of events the server has applied to this item (B07). Absent from
+   * servers that predate it. A client compares it with the revision in each
+   * event acknowledgement to know which of its events the row reflects.
+   */
+  revision?: number;
+}
+
+/**
+ * Server acknowledgement for one item event (B07). `eventId` echoes the
+ * client event id (null when the client sent none, in which case a retry is
+ * NOT deduplicated). `revision` is the row revision this event produced;
+ * `replayed` is true when the id had already been applied and this response
+ * is the recorded result, not a second application.
+ */
+export interface HomeworkItemEventAck {
+  eventId: string | null;
+  revision: number;
+  state: HomeworkItemState;
+  replayed: boolean;
 }
 
 // ---------------------------------------------------------------------------

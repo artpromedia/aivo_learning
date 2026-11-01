@@ -31,7 +31,7 @@ import type {
   DeviceEnrollmentView, DeviceEnrollmentMint, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
   AuditEntry, LearnerProgress, IntegrationsData, TrustSafetyData, ContentStudioData,
-  PadWaitlistSubmission, PadDepositReceipt, PadDeposit, PadRefundReceipt,
+  PadWaitlistSubmission, PadDepositReceipt, PadDeposit, PadRefundReceipt, LearnerRecordExport,
 } from "../contracts/types";
 export { correctHomeworkAssignment } from "./homework-correction";
 export type {
@@ -1085,12 +1085,14 @@ export const listHomeworkItemProgress = async (learnerId: ID, assignmentId: ID):
 /** Record one REAL per-item event — the SERVER applies the shared nextItemState reducer over the
  * stored row (the client can never write a state); hintStep, when given, only ever raises the
  * stored ladder height. Returns the updated row. Learner-self only. */
+/** B07: pass a stable `clientEventId` per event (reuse it on retry) so a retried or flushed event is
+ * acknowledged from the server ledger instead of applied twice; the returned row carries `revision`. */
 export const sendHomeworkItemEvent = async (
-  learnerId: ID, assignmentId: ID, itemIndex: number, event: HomeworkItemEvent, hintStep?: number,
+  learnerId: ID, assignmentId: ID, itemIndex: number, event: HomeworkItemEvent, hintStep?: number, clientEventId?: string,
 ): Promise<Result<HomeworkItemProgress>> => {
   const res = await call<{ item: HomeworkItemProgress }>(
     `/api/homework/assignments/${encodeURIComponent(assignmentId)}/items/${encodeURIComponent(String(itemIndex))}/events`,
-    { method: "POST", body: JSON.stringify({ learnerId, event, ...(hintStep !== undefined ? { hintStep } : {}) }) });
+    { method: "POST", body: JSON.stringify({ learnerId, event, ...(hintStep !== undefined ? { hintStep } : {}), ...(clientEventId ? { clientEventId } : {}) }) });
   if (res.status !== "success") return { status: "error", error: res.error };
   const item = res.data?.item;
   if (!item) return { status: "error", error: { code: "BAD_ENVELOPE", message: "Unexpected response", ref: "AIVO-ENV" } };
@@ -6499,8 +6501,9 @@ export const getConsentStatus = (learnerId: ID) =>
 export const revokeConsent = (learnerId: ID) =>
   call<{ revoked: boolean }>(`/api/compliance/consent`, { method: "POST", body: JSON.stringify({ action: "revoke", learnerId }) });
 /** FERPA data-subject rights: export / correct / erase a learner's education record. */
+/** 404 NOT_FOUND when the learner is missing or not readable by the caller (same answer for both). */
 export const exportLearnerData = (learnerId: ID) =>
-  call<unknown>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "export" }) });
+  call<LearnerRecordExport>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "export" }) });
 export const eraseLearnerData = (learnerId: ID) =>
   call<{ erased: boolean; tables: number; pending?: string[] }>(`/api/learners/${encodeURIComponent(learnerId)}/data-rights`, { method: "POST", body: JSON.stringify({ action: "erase" }) });
 

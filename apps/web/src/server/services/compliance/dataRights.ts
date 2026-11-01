@@ -4,6 +4,7 @@
  * and written to the tamper-evident audit chain. Erasure cascades across every learner-scoped table.
  */
 import { and, eq, inArray } from "drizzle-orm";
+import { z } from "zod";
 import type { Db } from "../../db/client";
 import * as s from "../../db/schema";
 import type { Actor } from "../../core/rbac";
@@ -26,8 +27,41 @@ async function logRequest(
   });
 }
 
-/** Full FERPA export of a learner's education record (scoped + audited). */
-export async function exportLearnerData(db: Db, actor: Actor, learnerId: string): Promise<{ learner: unknown; iep: unknown; progress: unknown; brain: unknown; learn: unknown; transition: unknown; consent: unknown; generatedAt: string } | null> {
+/**
+ * B07 — the synchronous FERPA record-export DTO. Validated before the export
+ * is logged or returned: a bundle that does not describe the requested
+ * learner, or is missing a section, is an internal error and is never handed
+ * to the caller as a successful export.
+ */
+const rows = z.array(z.record(z.unknown()));
+export const LearnerRecordExportSchema = z.object({
+  learner: z.object({ id: z.string().min(1) }).passthrough(),
+  iep: z
+    .object({ profile: z.record(z.unknown()), goals: rows, plaafp: rows, services: rows })
+    .nullable(),
+  progress: z.object({ series: rows, probes: rows, alignments: rows }),
+  brain: z.object({ state: rows, traces: rows, profile: rows, interactions: rows, adapters: rows }),
+  learn: z.object({ efPlans: rows, slpTrials: rows, selCheckins: rows, surfaces: rows, goalProgress: rows }),
+  transition: z.object({ plans: rows, activities: rows, exitOutcomes: rows }),
+  consent: z.object({ ledger: z.unknown() }),
+  generatedAt: z.string().datetime(),
+});
+export type LearnerRecordExportBundle = z.infer<typeof LearnerRecordExportSchema>;
+
+/** Thrown when the assembled export fails its own DTO contract. Carries no payload. */
+export class LearnerExportInvalidError extends Error {
+  constructor(readonly issues: string[]) {
+    super("learner_export_invalid");
+  }
+}
+
+/**
+ * Full FERPA export of a learner's education record (scoped + audited).
+ * Returns null when the learner does not exist OR the actor may not read it;
+ * callers must answer both the same way (enumeration-safe NOT_FOUND), never
+ * as a successful empty export.
+ */
+export async function exportLearnerData(db: Db, actor: Actor, learnerId: string): Promise<LearnerRecordExportBundle | null> {
   if (!(await assertCanReadLearner(db, actor, learnerId))) return null;
   const tid = actor.tenantId;
   const [learner] = await db.select().from(s.learners).where(and(eq(s.learners.tenantId, tid), eq(s.learners.id, learnerId)));
@@ -79,9 +113,15 @@ export async function exportLearnerData(db: Db, actor: Actor, learnerId: string)
     consent: { ledger: await getConsentLedger(db, tid, learnerId) },
     generatedAt: new Date().toISOString(),
   };
+  const checked = LearnerRecordExportSchema.safeParse(bundle);
+  if (!checked.success || checked.data.learner.id !== learnerId) {
+    // Paths only — never values: the bundle is the child's education record.
+    const issues = checked.success ? ["learner.id mismatch"] : checked.error.issues.map((i) => i.path.join(".") || "(root)");
+    throw new LearnerExportInvalidError(issues);
+  }
   await logRequest(db, actor, learnerId, "export", "FERPA full-record export");
   await appendAudit(db, { tenantId: tid, actorId: actor.id, actorRole: actor.role, action: "ferpa_export", resource: "data_rights/export", subjectId: learnerId });
-  return bundle;
+  return checked.data;
 }
 
 const CORRECTABLE = new Set(["firstName", "lastName", "grade", "caseManager"]);

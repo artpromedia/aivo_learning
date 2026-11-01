@@ -36,3 +36,27 @@ export function resolveTeamAuthorityBasis(
 export function guardianAuthorityBasis(): string {
   return "verified guardian relationship";
 }
+
+/**
+ * Version states a NEW signature may bind to. A superseded, historical or
+ * voided version is a closed record: signing it would attach agreement to a
+ * plan nobody is being asked to agree to any more.
+ */
+export const SIGNABLE_VERSION_STATES = ["draft", "active"] as const;
+
+export function versionNotSignableReason(state: string): string | null {
+  return (SIGNABLE_VERSION_STATES as readonly string[]).includes(state) ? null : `version_${state}`;
+}
+
+/**
+ * Who in the family holds the signing decision right now (34 C.F.R. §300.520):
+ * the guardian until rights transfer at the age of majority, the eligible
+ * student after. Mirrors `canDecideConsent`.
+ */
+export function familySigningRelationship(
+  relationships: readonly string[],
+  rightsTransferred: boolean,
+): "guardian" | "self" | null {
+  if (rightsTransferred) return relationships.includes("self") ? "self" : null;
+  return relationships.includes("guardian") ? "guardian" : null;
+}

@@ -25,6 +25,7 @@ import { registerMeetingsRoutes } from "./routes/meetings.js";
 import { registerNoticesRoutes } from "./routes/notices.js";
 import { registerConsentsRoutes } from "./routes/consents.js";
 import { registerSignaturesRoutes } from "./routes/signatures.js";
+import { registerFamilyRequestRoutes } from "./routes/family-requests.js";
 import { registerRecommendationsRoutes } from "./routes/recommendations.js";
 import { registerEvidenceRoutes } from "./routes/evidence.js";
 import { registerAgentRoutes } from "./routes/agent.js";
@@ -105,6 +106,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerNoticesRoutes(app, db);
   registerConsentsRoutes(app, db);
   registerSignaturesRoutes(app, db);
+  registerFamilyRequestRoutes(app, db);
   registerRecommendationsRoutes(app, db);
   registerEvidenceRoutes(app, db);
   registerAgentRoutes(app, db);

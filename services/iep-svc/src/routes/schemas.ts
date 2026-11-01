@@ -1280,6 +1280,15 @@ export const getIepVersionSignatureStatusSchema = {
   response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
 } as const;
 
+export const getIepVersionFamilySignatureStatusSchema = {
+  tags: ["Signatures"],
+  operationId: "getIepVersionFamilySignatureStatus",
+  summary: "Guardian/eligible-student signing projection: the version hash and the caller's own signing facts only (B06)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse },
+} as const;
+
 /* ---------------------------- Recommendations ------------------------------- */
 
 export const createIepRecommendationSchema = {
