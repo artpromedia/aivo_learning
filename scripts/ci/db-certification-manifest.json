@@ -583,6 +583,14 @@
           "minCases": 7
         },
         {
+          "file": "src/routes/__tests__/b06-family-requests.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "src/routes/__tests__/b06-family-signature-status.test.ts",
+          "minCases": 4
+        },
+        {
           "file": "src/routes/__tests__/c06-probe-replay-identity.test.ts",
           "minCases": 6
         },
