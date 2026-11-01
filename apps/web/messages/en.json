@@ -3172,14 +3172,34 @@
           "held": "Held",
           "refunded": "Refunded",
           "pending": "Pending",
-          "canceled": "Canceled"
+          "canceled": "Canceled",
+          "paymentPending": "Payment processing",
+          "refundPending": "Refund pending",
+          "refundReconciling": "Confirming refund",
+          "refundFailed": "Refund declined",
+          "refundUnverified": "Refund being verified",
+          "unknown": "Status unavailable"
         },
         "refund": "Refund",
         "confirmTitle": "Refund this deposit?",
         "confirmBody": "The {amount} deposit ({code}) goes back to the original payment method and the reservation is released.",
         "confirmCancel": "Keep deposit",
         "confirmYes": "Refund deposit",
-        "refunded": "Deposit refunded — the money is on its way back to your payment method."
+        "refunded": "Deposit refunded — the money is on its way back to your payment method.",
+        "detail": {
+          "paymentPending": "Your payment provider hasn't confirmed this deposit yet.",
+          "refundPending": "Refund requested. It shows as refunded once your payment provider confirms it.",
+          "refundReconciling": "We're confirming this refund with your payment provider. It won't be sent twice.",
+          "refundFailed": "Your payment provider declined the last refund attempt. Your deposit is still held, and you can try again.",
+          "refundUnverified": "This deposit was marked refunded before we recorded payment-provider confirmations. We're checking it with the provider.",
+          "unknown": "We can't show this deposit's status right now. Contact support if this continues."
+        },
+        "retryRefund": "Try refund again",
+        "refundRequested": "Refund requested. We'll show it as refunded once your payment provider confirms it.",
+        "refundDeclined": "Your payment provider declined the refund. Your deposit is still held.",
+        "refundNeedsSupport": "We can't refund this deposit automatically. Please contact support.",
+        "refundStale": "This deposit changed since the page loaded. We've refreshed it.",
+        "refundUncertain": "We couldn't confirm whether your refund request went through. We've refreshed your deposits; check the status before trying again."
       }
     },
     "recommendations": {

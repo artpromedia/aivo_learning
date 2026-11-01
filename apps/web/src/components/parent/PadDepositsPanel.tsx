@@ -13,13 +13,16 @@ import { ErrorState } from "@/components/states/ErrorState";
 import { Button } from "@/components/primitives/Button";
 import { Modal } from "@/components/primitives/Modal";
 import { useToast } from "@/components/primitives/Toast";
+import { padRefundAnswer, padStatePresentation, type PadTone } from "./padDepositPresentation";
 
 /**
  * AIVO Pad reservation deposits (parent billing tab) — the signed-in
  * guardian's refundable deposits from the public /aivo-pad reserve page.
  * The read is session-scoped to the caller's own email (empty is the common
- * case), and the refund goes through the real gateway refund endpoint —
- * confirm-gated, then reload + toast on a confirmed success only.
+ * case). Rows render the canonical deposit `state` (B05/D06) with an
+ * explanation for every unsettled or uncertain state; the refund is
+ * confirm-gated and its answer is reported as confirmed, requested, declined
+ * or uncertain, followed by a re-read.
  */
 
 /** Prototype swatches for the AIVO Pad colorways (DeviceBilling.dc.html). */
@@ -31,34 +34,11 @@ const SWATCH: Record<string, string> = {
   "orchid-purple": "#8250B4",
 };
 
-type StatusKey = "held" | "refunded" | "pending" | "canceled";
-
-const STATUS_TONE: Record<StatusKey, string> = {
-  held: "bg-emerald-50 text-emerald-600",
-  refunded: "bg-slate-100 text-slate-600",
-  pending: "bg-amber-50 text-amber-700",
-  canceled: "bg-rose-50 text-rose-600",
-};
-
-/**
- * Canonical deposit state → the panel's existing labels. "refunded" is shown
- * only for a provider-confirmed refund; every unsettled or uncertain state
- * (payment or refund in flight, reconciling, unverified, unknown) reads as
- * pending, never as refunded or held. A failed refund leaves the money held,
- * so it shows held with the refund action still offered.
- * D06 owns distinct copy for refund_failed / refund_reconciling /
- * refund_unverified / unknown.
- */
-const STATUS_KEY: Record<PadDeposit["state"], StatusKey> = {
-  payment_pending: "pending",
-  held: "held",
-  canceled: "canceled",
-  refund_pending: "pending",
-  refund_reconciling: "pending",
-  refund_failed: "held",
-  refunded: "refunded",
-  refund_unverified: "pending",
-  unknown: "pending",
+const TONE_CLASS: Record<PadTone, string> = {
+  ok: "bg-emerald-50 text-emerald-600",
+  muted: "bg-slate-100 text-slate-600",
+  warn: "bg-amber-50 text-amber-700",
+  danger: "bg-rose-50 text-rose-600",
 };
 
 const fmtAmount = (cents: number) =>
@@ -81,16 +61,13 @@ export function PadDepositsPanel() {
     setBusy(true);
     try {
       const r = await api.refundPadDeposit(confirming.id);
-      if (r.status === "success") {
-        // Only a provider-confirmed refund earns the "refunded" message; a
-        // request still waiting on the provider reads as pending.
-        if (r.data?.refunded) toast(t("refunded"), { tone: "success" });
-        else toast(t("status.pending"));
-        setConfirming(null);
-        deposits.reload();
-      } else {
-        toast(errorText(r.error, tc("states.errorToast")), { tone: "error" });
-      }
+      // Only a provider-confirmed refund says "refunded"; a pending request,
+      // a decline and an uncertain outcome each say what is actually known,
+      // and the list is always re-read so the row shows the server's state.
+      const answer = padRefundAnswer(r);
+      toast(t(answer.message), { tone: answer.tone });
+      setConfirming(null);
+      if (answer.reload) deposits.reload();
     } finally {
       setBusy(false);
     }
@@ -132,13 +109,18 @@ export function PadDepositsPanel() {
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[13.5px] font-bold text-ink">{d.maskedEmail}</div>
                 <div className="text-xs text-muted-faint">{d.colorName} · {fmtDate(d.createdAt)} · {d.gateway}</div>
+                {padStatePresentation(d.state).detail && (
+                  <div className="mt-0.5 text-xs text-muted">{t(`detail.${padStatePresentation(d.state).detail}`)}</div>
+                )}
               </div>
               <span className="font-heading text-[15px] font-bold text-ink">{fmtAmount(d.amountCents)}</span>
-              <span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[STATUS_KEY[d.state] ?? "pending"])}>
-                {t(`status.${STATUS_KEY[d.state] ?? "pending"}`)}
+              <span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", TONE_CLASS[padStatePresentation(d.state).tone])}>
+                {t(`status.${padStatePresentation(d.state).label}`)}
               </span>
               {d.refundable && (
-                <Button variant="ghost" size="sm" onClick={() => setConfirming(d)}>{t("refund")}</Button>
+                <Button variant="ghost" size="sm" onClick={() => setConfirming(d)}>
+                  {d.state === "refund_failed" ? t("retryRefund") : t("refund")}
+                </Button>
               )}
             </div>
           ))}

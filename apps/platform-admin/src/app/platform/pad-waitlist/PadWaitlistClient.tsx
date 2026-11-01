@@ -8,7 +8,7 @@ import { ConfirmDialog, outcomeFromResult, type ConfirmConfig } from "@/componen
 import { useTranslations } from "next-intl";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { reconcilePadDeposit, refundPadDeposit } from "@/lib/platform-api";
-import { padRefund, padRowState } from "@/lib/platform-api/pad-waitlist";
+import { padActionOutcome, padRefund, padRefundDetail, padRowState } from "@/lib/platform-api/pad-waitlist";
 import { PAD_DEPOSIT_STATE_LABEL } from "@aivo/admin-contracts/pad-deposit";
 import type { PadWaitlistRow, PadColorMixEntry } from "@/lib/platform-api/types";
 
@@ -106,7 +106,21 @@ export function PadWaitlistClient({
   const router = useRouter();
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [reload, setReload] = useState(0);
+
+  /** Every refund/check outcome re-reads the grid and the server-rendered strip. */
+  const settle = (outcome: ReturnType<typeof padActionOutcome>) => {
+    if (outcome.tone === "error") {
+      setErr(outcome.text);
+      setNotice(null);
+    } else {
+      setNotice(outcome.text);
+      setErr(null);
+    }
+    setReload((n) => n + 1);
+    router.refresh();
+  };
 
   const fetcher = useMemo(() => cursorFetcher(PAD_WAITLIST_PATH, adaptPadRow), []);
 
@@ -154,7 +168,18 @@ export function PadWaitlistClient({
       },
     },
     { key: "date", label: "Date", sortable: true, cell: (r) => <span className="text-slate-400">{fmtDate(r.createdAt)}</span> },
-    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <StatusChip status={r.status} /> },
+    {
+      key: "status", label: "Status", sortable: true, cardRole: "badge",
+      cell: (r) => {
+        const detail = padRefundDetail(r.refund);
+        return (
+          <div className="min-w-0">
+            <StatusChip status={r.status} />
+            {detail ? <div className="mt-0.5 truncate text-[11.5px] text-slate-400">{detail}</div> : null}
+          </div>
+        );
+      },
+    },
   ];
 
   // Refund is only offered on LIVE deposits admin-svc says are refundable
@@ -174,10 +199,7 @@ export function PadWaitlistClient({
                 onConfirm: async (reason) => {
                   setErr(null);
                   const res = await reconcilePadDeposit(r.reservationId!, reason ?? "");
-                  if (res.status === "success") {
-                    setReload((n) => n + 1);
-                    router.refresh();
-                  } else setErr(res.status === "error" && res.error === "NETWORK" ? "Network error — please retry." : `Status check failed (${res.status === "error" ? res.error : "unknown"}).`);
+                  settle(padActionOutcome("reconcile", res));
                   return outcomeFromResult(res, t("failedFallback"), (requestId) => t("supportReference", { requestId }));
                 },
               }),
@@ -186,7 +208,7 @@ export function PadWaitlistClient({
       : r.live && r.refundable && r.reservationId
       ? [
           {
-            label: "Refund deposit", manage: true, danger: true,
+            label: r.status === "refund_failed" ? "Retry refund" : "Refund deposit", manage: true, danger: true,
             onSelect: () =>
               setConfirm({
                 operationKey: `pad.refund:${r.reservationId}`,
@@ -197,12 +219,9 @@ export function PadWaitlistClient({
                 onConfirm: async (reason) => {
                   setErr(null);
                   const res = await refundPadDeposit(r.reservationId!, reason ?? "");
-                  if (res.status === "success") {
-                    // reloadKey re-fetches the grid page; router.refresh() only
-                    // reaches the server-rendered stat strip + color-mix rail.
-                    setReload((n) => n + 1);
-                    router.refresh();
-                  } else setErr(res.status === "error" && res.error === "NETWORK" ? "Network error — please retry." : `Refund failed (${res.status === "error" ? res.error : "unknown"}).`);
+                  // 200 refunded, 202 pending/reconciling, 502 declined, 504 unknown:
+                  // each says what is actually known and re-reads the row.
+                  settle(padActionOutcome("refund", res));
                   return outcomeFromResult(res, t("failedFallback"), (requestId) => t("supportReference", { requestId }));
                 },
               }),
@@ -228,7 +247,7 @@ export function PadWaitlistClient({
       setErr("Export failed — could not load sign-ups. Please retry.");
       return;
     }
-    const header = ["member", "country", "relationship", "plan", "deposit_usd", "color", "status", "created_at"];
+    const header = ["member", "country", "relationship", "plan", "deposit_usd", "color", "status", "refund_detail", "created_at"];
     const csv = [
       header.join(","),
       ...rows.map((r) =>
@@ -240,6 +259,7 @@ export function PadWaitlistClient({
           (r.depositCents / 100).toFixed(2),
           variantOf(r.color)?.name ?? r.colorName,
           r.status,
+          padRefundDetail(r.refund) ?? "",
           r.createdAt,
         ]
           .map(csvEscape)
@@ -259,7 +279,10 @@ export function PadWaitlistClient({
   return (
     <>
       {err ? (
-        <div className="mb-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div>
+        <div role="alert" className="mb-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div>
+      ) : null}
+      {notice ? (
+        <div role="status" className="mb-3 rounded-xl bg-sky-50 px-3 py-2 text-[13px] font-semibold text-sky-700">{notice}</div>
       ) : null}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2">

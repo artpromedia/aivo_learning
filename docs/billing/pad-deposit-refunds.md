@@ -1,6 +1,6 @@
 # AIVO Pad deposit refunds: server contract and D06 handoff (B05)
 
-Status: implemented on the server. The frontend copy and state polish belong to Devin task D06.
+Status: server contract (B05) and frontend states and flows (D06) are implemented.
 
 ## Canonical deposit state
 
@@ -70,27 +70,45 @@ Replay rules:
 
 `GET /api/admin-svc/pad-waitlist` returns rows where `status` is the canonical state or `subscribed`, plus `refundable` and `refund` (status, attempt, failureReason, requestedVia, requestedAt, confirmedAt). `kpis` now includes `refundsInFlight`.
 
-## Done in this change (minimal, to keep the UIs truthful)
+## D06: implemented
 
-Parent panel (`apps/web/src/components/parent/PadDepositsPanel.tsx`):
+Parent panel (`apps/web/src/components/parent/PadDepositsPanel.tsx`, presentation in `padDepositPresentation.ts`):
 
-- It now renders from `state` and `refundable`.
-- The success toast appears only when `refunded === true`; otherwise it shows "Pending".
-- New states map onto the existing four labels: in-flight, unverified and unknown show as Pending, and refund_failed shows as Held with the refund action.
+- Every canonical state has its own label, and each unsettled or uncertain state has an explanation line. Labels: Payment processing, Held, Canceled, Refund pending, Confirming refund, Refund declined, Refunded, Refund being verified, Status unavailable.
+- "Refunded" appears only for a provider-confirmed refund.
+- The refund button follows `refundable`. After a declined refund it reads "Try refund again".
+- Refund answers are reported as what is known, and the list is re-read after every answer:
 
-Platform console (`PadWaitlistClient.tsx`):
+| Answer | Message |
+|---|---|
+| 200 | Refunded |
+| 202 | Requested; shows as refunded once the provider confirms |
+| 502 `REFUND_FAILED` | Declined; the deposit is still held |
+| 409 `PAYMENT_REFERENCE_MISSING` | Contact support |
+| 409 `NOT_REFUNDABLE`, 404 | The deposit changed; refreshed |
+| Network error, timeout, other 5xx | Couldn't confirm; check the status before trying again |
 
-- Chips use the canonical labels.
-- The refund action is gated on `refundable`.
-- In-flight rows offer "Check refund status".
-- The confirm copy no longer says the deposit is refunded immediately.
+- The new copy is in `messages/en.json` only. Other locales fall back to English at runtime until the i18n pipeline (`i18n:mt` or Crowdin) backfills them.
 
-## D06 work remaining (Devin)
+Platform console (`apps/platform-admin/src/app/platform/pad-waitlist/`, outcome logic in `src/lib/platform-api/pad-waitlist.ts`):
 
-1. Parent panel: add distinct, translated copy for `refund_failed`, `refund_pending`, `refund_reconciling`, `refund_unverified` and `unknown` in all locales, and stop folding them into the existing four labels.
-2. Parent refund flow: on 202, show a pending-confirmation message, not "refunded". On a network error or 5xx, re-read before offering retry. On 502, keep the deposit held and say the provider refused.
-3. Platform console: show `refund.failureReason`, the attempt and `requestedVia`. Show the `refundsInFlight` KPI. Handle 504 `reread` by reloading the row, not by offering another refund.
-4. Browser tests for each state chip and the 200, 202, 502 and 504 flows. Native: none (no native deposit surface exists).
+- Status chips use the canonical labels. Under each chip, the row shows the refund attempt, the channel (parent, operator or legacy) and the failure reason.
+- The refund action is gated on `refundable`. A declined refund offers "Retry refund"; in-flight rows offer "Check refund status".
+- Every outcome reloads the grid and the stat strip:
+
+| Answer | Shown as |
+|---|---|
+| 200 | Confirmed |
+| 202 | Waiting on the provider |
+| 502 | Declined; still held |
+| 504 or network error | Couldn't confirm; re-read before trying again |
+| 503 | Not configured; nothing was sent |
+| 409 | Changed, or no payment reference |
+
+- The "Deposits held" card shows the number of refunds waiting on the provider and turns amber while any are in flight.
+- The CSV export adds a `refund_detail` column.
+
+Not done: browser end-to-end runs for these flows. There is no native deposit surface.
 
 ## Evidence
 
@@ -103,5 +121,7 @@ Every result below is local contract evidence. None of it was produced against a
 | `apps/web/src/server/__tests__/pad-waitlist.test.ts` | 9 | Existing suite, updated |
 | `services/admin-svc/tests/pad-deposit-refund.test.ts` | 6 | Real Postgres 16, with the web migrations applied |
 | `packages/admin-contracts/src/pad-deposit.test.ts` | 6 | Pure contract tests |
+| `apps/web/src/components/parent/PadDepositsPanel.test.tsx` | 5 | jsdom render with the real English catalog |
+| `apps/platform-admin/src/lib/platform-api/__tests__/pad-waitlist.test.ts` | 6 | DTO normalisation and outcome copy |
 
 A Stripe sandbox run, and the historical audit against production data, are still to do.
