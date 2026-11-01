@@ -121,8 +121,47 @@ done <<'FORWARDS'
 model model-serving-svc 39080
 responsible-ai responsible-ai-svc 39081
 FORWARDS
+# kubectl port-forward binds one pod; when a staging rollout replaces it the
+# process usually keeps running with a dead stream, so Restart=always never
+# fires and certification fails "private service health". Probe each loopback
+# forward every minute and restart only the one whose /health stops answering.
+cat > /usr/local/sbin/aivo-certification-forward-watchdog <<'EOF'
+#!/usr/bin/env bash
+set -u
+while read -r name port; do
+  if ! curl --noproxy '*' --fail --silent --max-time 8 -o /dev/null "http://127.0.0.1:${port}/health"; then
+    echo "forward ${name} (127.0.0.1:${port}) unhealthy; restarting"
+    systemctl restart "aivo-certification-${name}.service"
+  fi
+done <<'FORWARDS'
+model 39080
+responsible-ai 39081
+FORWARDS
+EOF
+chmod 0755 /usr/local/sbin/aivo-certification-forward-watchdog
+cat > /etc/systemd/system/aivo-certification-forward-watchdog.service <<'EOF'
+[Unit]
+Description=Restart stale AIVO certification loopback forwards
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/aivo-certification-forward-watchdog
+EOF
+cat > /etc/systemd/system/aivo-certification-forward-watchdog.timer <<'EOF'
+[Unit]
+Description=Probe AIVO certification loopback forwards every minute
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=1min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target
+EOF
 systemctl daemon-reload
 systemctl enable --now aivo-certification-model.service aivo-certification-responsible-ai.service
+systemctl enable --now aivo-certification-forward-watchdog.timer
 systemctl reload ssh
 trap - ERR
 echo "Restricted staging SSH access installed; independently verify forced-command and forwarding limits."

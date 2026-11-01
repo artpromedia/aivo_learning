@@ -23,6 +23,9 @@ async function seed() {
 
 test("canonical recovery origin never reads a caller origin and requires production HTTPS", () => {
   assert.equal(canonicalWebOrigin({ NODE_ENV: "production", WEB_APP_URL: "https://app.example.test" }), "https://app.example.test");
+  assert.equal(canonicalWebOrigin({ NODE_ENV: "production", APP_URL: "https://app.example.test" }), "https://app.example.test");
+  assert.equal(canonicalWebOrigin({ NODE_ENV: "production", WEB_APP_URL: "https://web.example.test", APP_URL: "https://app.example.test" }), "https://web.example.test");
+  assert.throws(() => canonicalWebOrigin({ NODE_ENV: "production", APP_URL: "http://app.example.test" }));
   for (const value of [undefined, "http://evil.test", "https://user:pass@host.test", "https://host.test/path", "https://host.test/#x"]) {
     assert.throws(() => canonicalWebOrigin({ NODE_ENV: "production", WEB_APP_URL: value }));
   }
