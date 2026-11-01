@@ -207,6 +207,14 @@ export async function startPublicEnquiryStack(): Promise<PublicEnquiryStack> {
         ["node_modules/next/dist/bin/next", "dev", "--hostname", "127.0.0.1", "--port", String(port)],
         nextEnv, `${url}${ready}`));
     }
+    // Compile the lazy dev handler without writing a lead or spending the form's real deadline.
+    const enquiryReady = await fetch(`${webUrl}/api/marketing/enquiry`, {
+      method: "GET",
+      signal: AbortSignal.timeout(120_000),
+    });
+    if (enquiryReady.status !== 405) {
+      throw new Error(`Public enquiry BFF readiness expected GET 405, received ${enquiryReady.status}`);
+    }
     return {
       webUrl, platformUrl, adminUrl, crmSecret, internalSecret, deliveries,
       logs: () => processes.map((p) => p.output()).join("\n"),
