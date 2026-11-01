@@ -386,7 +386,27 @@ def for_agent_turn(
     roundtrip: int,
     tool_count: int,
     is_synthetic: bool = False,
+    allowed_actions: list[str] | None = None,
+    allowed_tools: list[str] | None = None,
 ) -> RoutingContext:
+    from ..agent.actions import ACTION_KINDS, ReplyValidationError, parse_agent_reply
+
+    def validate_reply(text: str) -> tuple[Any, list[str]]:
+        try:
+            parsed = parse_agent_reply(
+                text,
+                allowed_actions=list(ACTION_KINDS) if allowed_actions is None else allowed_actions,
+                allowed_tools=[] if allowed_tools is None else allowed_tools,
+            )
+        except ReplyValidationError as exc:
+            return None, [exc.detail]
+        # The model's rationale is audit metadata, not learner content.
+        # Screening the raw envelope falsely treats "high miss streak" as
+        # substance abuse and safety redirects as unsafe instructions. Keep
+        # every action field and tool argument in the screened view; the
+        # agent loop parses the original reply and retains its rationale.
+        return parsed.model_dump(exclude={"rationale"}, exclude_none=True), []
+
     task = {
         "decision": "tutor_conversation",
         "teach": "lesson_delivery",
@@ -404,17 +424,13 @@ def for_agent_turn(
         tool_use=tool_count > 0 or roundtrip > 0,
         structured_output=True,
     )
-    # The agent loop owns its own reply contract (agent/actions.py); the
-    # pipeline validates the learner-visible text, not the action envelope.
+    # Use the agent's strict contract before the pipeline extracts content.
     return RoutingContext(
         signals=signals,
         delivery_level=delivery_level,
         learner_ref=learner_id,
         session_id=session_id,
-        response_validator=lambda text: (
-            text if text.strip() else None,
-            [] if text.strip() else ["empty"],
-        ),
+        response_validator=validate_reply,
         response_schema={"type": "object"},
         use_family_contract=False,
         is_synthetic=is_synthetic,
@@ -446,3 +462,4 @@ def for_brain(
         response_schema=None,
         use_family_contract=False,
     )
+

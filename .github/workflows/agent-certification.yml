@@ -658,6 +658,28 @@ jobs:
           retention-days: 365
           if-no-files-found: error
 
+      # Failed runs retain raw synthetic turn evidence and moderation flags,
+      # separately from the sealed scorecard artifact. These diagnostics do
+      # not certify an image or permit manifest publication.
+      - name: Collect failed certification moderation evidence
+        if: ${{ failure() }}
+        run: |
+          mkdir -p "${EVIDENCE_DIR}"
+          for log in aivo_content_moderation.log aivo_circuit_breaker.log; do
+            docker cp "cert-ai-svc:/tmp/${log}" "${EVIDENCE_DIR}/${log}" 2>/dev/null || true
+          done
+
+      - name: Upload failed certification diagnostics (never a scorecard)
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: agent-certification-failure-diagnostics
+          path: |
+            ${{ github.workspace }}/.sweep/agent-eval-evidence/evidence.jsonl
+            ${{ github.workspace }}/.sweep/agent-eval-evidence/*.log
+          retention-days: 7
+          if-no-files-found: warn
+
       # Diagnostics on failure only: container logs never carry secret values
       # (keys are env-injected, not logged), but they explain boot failures.
       - name: Dump certification container logs (diagnostics)
@@ -707,3 +729,4 @@ jobs:
             echo "Deploy mounts this scorecard via Helm \`agentScorecard.*\`;"
             echo "ai-svc and tutor-svc refuse to boot agentic mode without it."
           } >> "$GITHUB_STEP_SUMMARY"
+

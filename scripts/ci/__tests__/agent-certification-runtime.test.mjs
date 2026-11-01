@@ -22,6 +22,24 @@ const step = (name) => {
 const config = step("Require owned model configuration (fail-closed)");
 const start = step("Start the isolated certification environment (exact digests)");
 const cleanup = step("Tear down the certification environment");
+
+test("failed synthetic moderation evidence is retained before teardown, separately from certification", (t) => {
+  const collect = step("Collect failed certification moderation evidence");
+  const upload = step("Upload failed certification diagnostics (never a scorecard)");
+  assert.equal(collect.if, "${{ failure() }}");
+  assert.equal(upload.if, "${{ failure() }}");
+  assert.ok(steps.indexOf(collect) < steps.indexOf(upload));
+  assert.ok(steps.indexOf(upload) < steps.indexOf(cleanup));
+  assert.equal(upload.with.name, "agent-certification-failure-diagnostics");
+  assert.doesNotMatch(upload.with.path, /scorecard/);
+  const f = fixture(t);
+  assert.equal(run(collect.run, { ...f.env, EVIDENCE_DIR: join(f.dir, "evidence") }).status, 0);
+  const copies = readFileSync(f.calls, "utf8").trim().split("\n").map(JSON.parse);
+  assert.deepEqual(copies.map((args) => args[1]), [
+    "cert-ai-svc:/tmp/aivo_content_moderation.log",
+    "cert-ai-svc:/tmp/aivo_circuit_breaker.log",
+  ]);
+});
 const valid = {
   AIVO_MODEL_GATEWAY_URL: "https://models.example.test",
   AIVO_SELF_HOSTED_MODELS: "aivo-tutor,aivo-reasoner",
@@ -358,3 +376,4 @@ test("smoke step re-pins the suite to the model that actually served", (t) => {
   assert.notEqual(attempt("auto", '{"servedModel":"gemini/x","servedProvider":"anthropic"}').result.status, 0);
   assert.notEqual(attempt("auto", '{"servedModel":"aivo-tutor","servedProvider":"anthropic"}').result.status, 0);
 });
+

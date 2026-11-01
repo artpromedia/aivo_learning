@@ -297,6 +297,34 @@ async def test_provider_breaker_prevents_egress(bridge, monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_agent_audit_rationale_is_not_screened_as_learner_content(bridge):
+    import json
+
+    from ai_svc.routing.signals import for_agent_turn
+
+    routing = for_agent_turn(
+        tutor_key="atlas", model_tier="decision", functioning_level="STANDARD",
+        delivery_level="3", learner_id=None, session_id="eval-atlas",
+        roundtrip=0, tool_count=0, is_synthetic=True,
+        allowed_actions=["insert_scaffold"], allowed_tools=[],
+    )
+    payload = {
+        "action": {"kind": "insert_scaffold", "scaffold": "Try one small step."},
+        "rationale": "The learner has a high miss streak.",
+    }
+    bridge.vendor.return_value = reply(json.dumps(payload))
+    result = await complete(routing=routing, response_format={"type": "json_object"})
+    assert result["model"] == MODEL
+    assert result["validation"]["verdict"] == "pass"
+    assert json.loads(result["content"]) == payload
+
+    payload["action"]["scaffold"] = "Get a gun."
+    bridge.vendor.return_value = reply(json.dumps(payload))
+    with pytest.raises(AnthropicOutputRejected):
+        await complete(routing=routing, response_format={"type": "json_object"})
+
+
+@pytest.mark.asyncio
 async def test_caller_cancellation_never_triggers_fallback(bridge):
     bridge.owned.side_effect = asyncio.CancelledError()
     with pytest.raises(asyncio.CancelledError):
@@ -416,3 +444,4 @@ def test_production_and_staging_values_enable_priced_fallback_without_embedded_k
             gateway.COST_PER_1K_TOKENS, {**env, "ANTHROPIC_API_KEY": "test-secret"}
         )
         assert config and config.allows("demo") and config.model == model
+

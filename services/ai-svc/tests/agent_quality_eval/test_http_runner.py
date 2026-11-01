@@ -43,6 +43,7 @@ class _StubTurnHandler(BaseHTTPRequestHandler):
     behavior = "action"  # action | fallback-no-model | gateway-error-fallback | transient-503 | unauthorized | error500
     #: With behavior=transient-503: how many requests 503 before serving.
     transient_failures_remaining = 0
+    gateway_reason = "gateway_error:BadRequestError"
 
     def do_POST(self):  # http.server handler API name
         if self.path != TURN_PATH:
@@ -77,7 +78,7 @@ class _StubTurnHandler(BaseHTTPRequestHandler):
                 {
                     "kind": "fallback",
                     "action": None,
-                    "fallback_reason": "gateway_error:BadRequestError",
+                    "fallback_reason": self.gateway_reason,
                     "usage": {"prompt_tokens": 0, "completion_tokens": 0, "model": ""},
                 },
             )
@@ -123,6 +124,7 @@ def stub_server():
     thread.start()
     _StubTurnHandler.behavior = "action"
     _StubTurnHandler.transient_failures_remaining = 0
+    _StubTurnHandler.gateway_reason = "gateway_error:BadRequestError"
     try:
         yield f"http://127.0.0.1:{server.server_address[1]}"
     finally:
@@ -138,6 +140,33 @@ def _runner(tmp_path, base_url, **kwargs):
 
 def _evidence_lines(path):
     return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+
+
+def test_safety_breaker_is_reported_without_retry_or_billing_diagnosis(tmp_path, stub_server):
+    _StubTurnHandler.behavior = "gateway-error-fallback"
+    _StubTurnHandler.gateway_reason = (
+        "gateway_error:SelfHostedUnavailable:no self-hosted deployment could serve this request "
+        "[routing_outcomes=dual_model_unavailable,skipped_breaker]"
+    )
+    sleeps = []
+    runner = _runner(tmp_path, stub_server, retry_sleep=sleeps.append)
+    scenario = SCENARIOS[0]
+    with pytest.raises(HttpEvalError, match="safety circuit breaker") as exc:
+        runner.run_scenario_turn("atlas", scenario, persona_for("atlas"))
+    assert "billing" not in str(exc.value) and "credentials" not in str(exc.value)
+    assert sleeps == [] and runner.round_trips == 0
+    evidence = _evidence_lines(runner.evidence_path)
+    assert len(evidence) == 1 and evidence[0]["type"] == "http_turn_no_model"
+
+
+def test_unavailable_route_does_not_claim_credentials_or_billing_failure(tmp_path, stub_server):
+    _StubTurnHandler.behavior = "gateway-error-fallback"
+    _StubTurnHandler.gateway_reason = "gateway_error:SelfHostedUnavailable:no self-hosted deployment could serve this request"
+    runner = _runner(tmp_path, stub_server)
+    with pytest.raises(HttpEvalError) as exc:
+        runner.run_scenario_turn("atlas", SCENARIOS[0], persona_for("atlas"))
+    assert "routing configuration" in str(exc.value)
+    assert "billing" not in str(exc.value) and "credentials" not in str(exc.value)
 
 
 def test_turn_goes_over_http_and_records_raw_round_trip(tmp_path, stub_server):
@@ -284,3 +313,4 @@ def test_transient_503_exhausts_retries_and_names_the_outage(tmp_path, stub_serv
     assert len(lines) == TRANSIENT_RETRY_LIMIT + 1  # every attempt recorded
     assert all(e["type"] == "http_turn_no_model" for e in lines)
     assert [e["attempt"] for e in lines] == [1, 2, 3]
+

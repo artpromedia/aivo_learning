@@ -296,21 +296,29 @@ class HttpTurnRunner:
                 }
             )
             if fallback_reason.startswith("gateway_error:"):
+                if "skipped_breaker" in fallback_reason:
+                    raise HttpEvalError(
+                        f"model gateway failed for tutor={tutor_key} "
+                        f"scenario={scenario.id}: {fallback_reason} — "
+                        "a safety circuit breaker disabled a model; inspect "
+                        "moderation and validation evidence before retrying"
+                    )
                 # Provider-capacity faults (503-class) are retryable; the
                 # wrapper owns the bounded backoff and the final fail-closed.
                 if any(marker in fallback_reason for marker in TRANSIENT_GATEWAY_MARKERS):
                     raise _TransientProviderUnavailable(fallback_reason)
-                # Everything else a gateway rejection can mean — billing,
-                # credentials, quota, malformed request — is a fatal
-                # configuration failure. Fail closed immediately so the
-                # operator sees a clear error instead of "no round-trips".
+                # Unavailability can also mean no eligible route, missing
+                # consent, or an input-transfer refusal. Do not infer a
+                # credentials/billing fault from a generic gateway failure.
                 raise HttpEvalError(
                     f"model gateway failed for tutor={tutor_key} "
                     f"scenario={scenario.id}: {fallback_reason} — "
-                    "provider is not accessible; check API credentials and billing"
+                    "certification cannot proceed; inspect the recorded "
+                    "gateway cause and routing configuration"
                 )
 
         action = result.get("action") if result.get("kind") == "action" else None
         chosen = action.get("kind") if isinstance(action, dict) else None
         ok, verdict = verdict_for(scenario, chosen)
         return {"scenario": scenario.id, "chosen": chosen, "ok": ok, "verdict": verdict}
+

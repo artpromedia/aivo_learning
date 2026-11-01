@@ -219,6 +219,8 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
         roundtrip=req.roundtrip,
         tool_count=len(req.allowed_tools),
         is_synthetic=(req.traffic_data_class or "").strip().lower() == "synthetic",
+        allowed_actions=req.allowed_actions,
+        allowed_tools=allowed_tool_names,
     )
 
     validation_feedback: str | None = None
@@ -404,3 +406,4 @@ def _trace(
             ensure_ascii=False,
         )
     )
+
