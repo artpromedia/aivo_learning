@@ -325,6 +325,41 @@ async def test_agent_audit_rationale_is_not_screened_as_learner_content(bridge):
 
 
 @pytest.mark.asyncio
+async def test_contract_rejection_feedback_names_the_rule_without_echoing_output(bridge):
+    import json
+
+    from ai_svc.routing.signals import for_agent_turn
+
+    routing = for_agent_turn(
+        tutor_key="vigor",
+        model_tier="decision",
+        functioning_level="STANDARD",
+        delivery_level="3",
+        learner_id=None,
+        session_id="eval-vigor",
+        roundtrip=0,
+        tool_count=0,
+        is_synthetic=True,
+        allowed_actions=["remediate"],
+        allowed_tools=[],
+    )
+    marker = "UNIQUE-REJECTED-TEXT "
+    payload = {
+        "action": {"kind": "remediate", "focus": "Seated star reaches."},
+        "rationale": marker * 40,
+    }
+    bridge.vendor.return_value = reply(json.dumps(payload))
+    with pytest.raises(AnthropicOutputRejected) as exc:
+        await complete(routing=routing, response_format={"type": "json_object"})
+    assert exc.value.retryable is True
+    assert "rationale" in exc.value.feedback
+    assert "500 characters" in exc.value.feedback
+    assert "UNIQUE-REJECTED-TEXT" not in exc.value.feedback
+    assert exc.value.feedback not in str(exc.value.envelope())
+    assert "UNIQUE-REJECTED-TEXT" not in str(exc.value)
+
+
+@pytest.mark.asyncio
 async def test_caller_cancellation_never_triggers_fallback(bridge):
     bridge.owned.side_effect = asyncio.CancelledError()
     with pytest.raises(asyncio.CancelledError):

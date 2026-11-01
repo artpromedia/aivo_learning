@@ -121,9 +121,13 @@ class AnthropicOutputRejected(AnthropicFallbackUnavailable):
         prompt_tokens: int,
         completion_tokens: int,
         retryable: bool,
+        feedback: str = "",
     ):
         super().__init__(attempted=attempted)
         self.model = model
         self.prompt_tokens = prompt_tokens
         self.completion_tokens = completion_tokens
         self.retryable = retryable
+        # Code-owned rejection reasons for the corrective retry prompt. Never
+        # part of str()/envelope(), so it never reaches logs or responses.
+        self.feedback = feedback

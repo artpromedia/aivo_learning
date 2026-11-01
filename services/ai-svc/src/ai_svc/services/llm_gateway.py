@@ -4,6 +4,7 @@ import logging
 import math
 import os
 import re
+from typing import Any
 
 import litellm
 
@@ -1057,6 +1058,32 @@ async def generate_completion(
     )
 
 
+def _rejection_feedback(
+    report: Any, ctx: Any, content: str, schema_ok: bool, finish_reason: str | None
+) -> str:
+    """Code-owned reasons a provider reply was withheld, for the retry prompt.
+
+    Stage names/codes and reply-contract field errors only; the rejected
+    content itself is never echoed back.
+    """
+    reasons: list[str] = []
+    for stage in report.failures:
+        if stage.stage == "schema" and ctx.response_validator is not None:
+            try:
+                _, errors = ctx.response_validator(content)
+            except Exception:  # feedback is best-effort; the reply stays withheld
+                errors = []
+            if errors:
+                reasons.append("reply contract: " + "; ".join(str(e) for e in errors))
+                continue
+        reasons.append(f"{stage.stage}: {stage.code}")
+    if not schema_ok:
+        reasons.append("reply was not valid JSON for the requested format")
+    if finish_reason == "length":
+        reasons.append("reply was cut off at the token limit; keep it shorter")
+    return " | ".join(reasons)[:800]
+
+
 async def _anthropic_fallback_completion(
     *,
     config: AnthropicFallbackConfig,
@@ -1229,6 +1256,7 @@ async def _anthropic_fallback_completion(
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             retryable=finish_reason not in {"refusal", "content_filter"},
+            feedback=_rejection_feedback(report, ctx, content, schema_ok, finish_reason),
         )
     return {
         "content": content,

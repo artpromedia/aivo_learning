@@ -85,6 +85,21 @@ def test_parse_rejects_disallowed_kind_unknown_tool_and_ambiguity():
         )
 
 
+def test_parse_contract_errors_name_fields_without_echoing_output():
+    secret = "UNIQUE-MODEL-TEXT "
+    with pytest.raises(ReplyValidationError) as exc:
+        parse_agent_reply(
+            '{"action": {"kind": "remediate", "focus": "ok focus"}, "rationale": "'
+            + secret * 40
+            + '"}',
+            allowed_actions=["remediate"],
+            allowed_tools=[],
+        )
+    assert "rationale" in exc.value.detail
+    assert "500 characters" in exc.value.detail
+    assert "UNIQUE-MODEL-TEXT" not in exc.value.detail
+
+
 def test_parse_never_lets_garbage_escape():
     rng = random.Random(42)
     for _ in range(25):
@@ -166,6 +181,7 @@ def test_anthropic_rejected_output_retries_once_with_feedback_and_accounts_usage
                 prompt_tokens=50,
                 completion_tokens=10,
                 retryable=True,
+                feedback="reply contract: action.rationale: String should have at most 500 characters",
             )
         return {
             "content": '{"action": {"kind": "remediate", "focus": "regroup tens"}, "rationale": "try again"}',
@@ -180,6 +196,7 @@ def test_anthropic_rejected_output_retries_once_with_feedback_and_accounts_usage
     assert len(calls) == 2
     assert "REJECTED" in calls[1]
     assert "safe-redirection policy" in calls[1]
+    assert "Rejection reasons: reply contract: action.rationale" in calls[1]
     assert result.usage.prompt_tokens == 120
     assert result.usage.completion_tokens == 30
     assert result.usage.model == "anthropic/claude-opus-5"

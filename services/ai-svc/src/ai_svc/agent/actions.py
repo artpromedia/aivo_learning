@@ -125,6 +125,15 @@ class ReplyValidationError(ValueError):
 _FENCE_RE = re.compile(r"```(?:json)?\s*([\s\S]*?)```")
 
 
+def _summarize_validation_error(exc: ValidationError, limit: int = 600) -> str:
+    # Field paths and rule messages only: never echo the rejected model text.
+    parts = [
+        f"{'.'.join(str(p) for p in err['loc']) or 'reply'}: {err['msg']}"
+        for err in exc.errors(include_url=False, include_input=False, include_context=False)
+    ]
+    return "; ".join(parts)[:limit]
+
+
 def _extract_json_object(text: str) -> str:
     candidate = text.strip()
     fenced = _FENCE_RE.search(candidate)
@@ -163,7 +172,9 @@ def parse_agent_reply(
         try:
             parsed = _ToolReply.model_validate(payload)
         except ValidationError as exc:
-            raise ReplyValidationError(f"tool_calls failed validation: {exc}") from exc
+            raise ReplyValidationError(
+                f"tool_calls failed validation: {_summarize_validation_error(exc)}"
+            ) from exc
         unknown = [c.name for c in parsed.tool_calls if c.name not in allowed_tools]
         if unknown:
             raise ReplyValidationError(
@@ -174,7 +185,9 @@ def parse_agent_reply(
     try:
         parsed_action = _ActionReply.model_validate(payload)
     except ValidationError as exc:
-        raise ReplyValidationError(f"action failed validation: {exc}") from exc
+        raise ReplyValidationError(
+            f"action failed validation: {_summarize_validation_error(exc)}"
+        ) from exc
     if parsed_action.action.kind not in allowed_actions:
         raise ReplyValidationError(
             f'action kind "{parsed_action.action.kind}" is not allowed here; '

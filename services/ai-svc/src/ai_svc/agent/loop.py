@@ -267,6 +267,8 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
                     "safe-redirection policy and return one valid JSON action "
                     "matching the required schema."
                 )
+                if exc.feedback:
+                    validation_feedback += f" Rejection reasons: {exc.feedback}"
                 logger.info(
                     "agent_provider_output_rejected tutor=%s attempt=%s",
                     req.tutor_key,
