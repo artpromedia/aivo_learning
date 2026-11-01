@@ -1,191 +1,246 @@
 // @vitest-environment jsdom
-/**
- * D06 — parent AIVO Pad deposits panel renders the canonical server state.
- *   • every state has its own label; only a provider-confirmed refund reads
- *     "Refunded", and unsettled/uncertain states carry an explanation;
- *   • the refund action follows `refundable` (held, or held after a declined
- *     refund, labelled "Try refund again");
- *   • a 202 answer says "requested", a 502 says "declined", a network failure
- *     says "couldn't confirm", and each re-reads the list.
- */
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-
-import { describe, it, expect, afterEach, vi } from "vitest";
-import * as React from "react";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-
-vi.mock("next/link", () => ({
-  default: ({ href, children, ...rest }: { href: string; children: React.ReactNode }) => (
-    <a href={href} {...rest}>{children}</a>
-  ),
-}));
-
-import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
-import en from "../../../messages/en.json";
-import { ToastProvider } from "@/components/primitives/Toast";
+import { NextIntlClientProvider } from "next-intl";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  PAD_DEPOSIT_STATES,
+  type PadRefundReceipt,
+} from "@aivo/admin-contracts/pad-deposit";
+import type { PadDeposit, Result } from "@/lib/contracts/types";
+import messages from "../../../messages/en.json";
 import { PadDepositsPanel } from "./PadDepositsPanel";
-import { padRefundAnswer, padStatePresentation, PAD_STATE_PRESENTATION } from "./padDepositPresentation";
-import { PAD_DEPOSIT_STATES } from "@aivo/admin-contracts/pad-deposit";
+import styles from "./PadDepositsPanel.module.css";
 
-const deposit = (id: string, state: string, refundable = false) => ({
-  id,
-  code: `RSV-${id}`,
-  maskedEmail: "ow•••@example.com",
+const { get, refund, toast } = vi.hoisted(() => ({
+  get: vi.fn(),
+  refund: vi.fn(),
+  toast: vi.fn(),
+}));
+vi.mock("@/lib/api", () => ({
+  getMyPadDeposits: get,
+  refundPadDeposit: refund,
+}));
+vi.mock("@/components/primitives/Toast", () => ({
+  useToast: () => ({ toast }),
+}));
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
+
+const deposit = (state: PadDeposit["state"] = "held"): PadDeposit => ({
+  id: "reservation-a",
+  code: "RSV-A",
+  maskedEmail: "a•••@example.com",
   color: "aivo-violet",
   colorName: "AIVO Violet",
-  amountCents: 10000,
+  amountCents: 7500,
   currency: "USD",
   gateway: "stripe",
   status: "held",
   state,
-  refundable,
+  refundable: state === "held" || state === "refund_failed",
   refund: null,
-  createdAt: "2026-10-01T00:00:00.000Z",
+  createdAt: "2026-10-31T00:00:00Z",
 });
-
-let container: HTMLDivElement | null = null;
-let root: Root | null = null;
-afterEach(() => {
-  if (root) act(() => root!.unmount());
-  container?.remove();
-  root = null;
-  container = null;
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
+const success = (
+  ...deposits: PadDeposit[]
+): Result<{ deposits: PadDeposit[] }> => ({
+  status: "success",
+  data: { deposits },
 });
-
-type RefundReply = { ok: boolean; status: number; body: unknown } | "network";
-
-async function renderPanel(deposits: unknown[], refundReply?: RefundReply) {
-  const calls: string[] = [];
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async (input: unknown, init?: RequestInit) => {
-      const url = String(input);
-      calls.push(`${init?.method ?? "GET"} ${url}`);
-      if (url.endsWith("/api/waitlist/reservations")) {
-        return { ok: true, status: 200, json: async () => ({ status: "success", data: { deposits } }) } as unknown as Response;
-      }
-      if (url.includes("/refund")) {
-        if (!refundReply || refundReply === "network") throw new TypeError("Failed to fetch");
-        return { ok: refundReply.ok, status: refundReply.status, json: async () => refundReply.body } as unknown as Response;
-      }
-      throw new Error(`unexpected fetch ${url}`);
-    }),
-  );
-  container = document.createElement("div");
-  document.body.appendChild(container);
-  root = createRoot(container);
-  await act(async () => {
-    root!.render(
-      <NextIntlClientProvider locale="en" messages={en as unknown as AbstractIntlMessages}>
-        <ToastProvider>
-          <PadDepositsPanel />
-        </ToastProvider>
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>((r) => {
+    resolve = r;
+  });
+  return { promise, resolve };
+};
+const receipt: PadRefundReceipt = {
+  reservationId: "reservation-a",
+  refundId: "refund-a",
+  state: "refunded",
+  operationStatus: "succeeded",
+  attempt: 1,
+  amountCents: 7500,
+  currency: "USD",
+  providerRefundId: "re_a",
+  failureReason: null,
+  sandbox: true,
+  requestedAt: "2026-10-31T00:00:00Z",
+  confirmedAt: "2026-10-31T00:01:00Z",
+};
+let root: Root;
+let host: HTMLDivElement;
+async function render(actor = "actor-a") {
+  await act(async () =>
+    root.render(
+      <NextIntlClientProvider
+        locale="en"
+        timeZone="UTC"
+        messages={{
+          parent: {
+            settings: { padDeposits: messages.parent.settings.padDeposits },
+          },
+          common: { actions: messages.common.actions },
+        }}
+      >
+        <PadDepositsPanel actorId={actor} tenantId="family" />
       </NextIntlClientProvider>,
+    ),
+  );
+}
+async function click(text: string) {
+  const scope = document.querySelector('[role="dialog"]') ?? document;
+  const button = Array.from(scope.querySelectorAll("button")).find(
+    (b) => b.textContent === text,
+  );
+  expect(button, text).toBeDefined();
+  await act(async () => button!.click());
+}
+beforeEach(() => {
+  vi.resetAllMocks();
+  host = document.createElement("div");
+  document.body.append(host);
+  root = createRoot(host);
+  get.mockResolvedValue(success(deposit()));
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+  host.remove();
+});
+
+describe("Pad deposit refund truth", () => {
+  it.each(PAD_DEPOSIT_STATES)("keeps %s distinct", async (state) => {
+    get.mockResolvedValue(success(deposit(state)));
+    await render();
+    expect(
+      host.querySelector("article")?.getAttribute("data-deposit-state"),
+    ).toBe(state);
+    expect(host.textContent).toContain(
+      messages.parent.settings.padDeposits.status[state],
+    );
+    expect(host.textContent?.includes("Request refund")).toBe(
+      state === "held" || state === "refund_failed",
     );
   });
-  await act(async () => {
-    await new Promise((r) => setTimeout(r, 0));
+  it("does not mistake an unreadable or malformed list for empty", async () => {
+    get.mockResolvedValue({ status: "success", data: null });
+    await render();
+    expect(host.textContent).toContain("Deposit status unavailable");
+    expect(host.textContent).not.toContain("No deposits yet");
   });
-  return calls;
-}
-
-const text = () => document.body.textContent ?? "";
-const pd = (en as unknown as { parent: { settings: { padDeposits: Record<string, any> } } }).parent.settings.padDeposits;
-
-async function clickButton(label: string) {
-  const btn = [...document.querySelectorAll("button")].find((b) => b.textContent?.trim() === label);
-  expect(btn, `button ${label}`).toBeTruthy();
-  await act(async () => {
-    btn!.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-  });
-}
-
-describe("padDepositPresentation", () => {
-  it("covers every canonical state with an English label", () => {
-    for (const state of PAD_DEPOSIT_STATES) {
-      const p = PAD_STATE_PRESENTATION[state];
-      expect(pd.status[p.label], state).toBeTruthy();
-      if (p.detail) expect(pd.detail[p.detail], state).toBeTruthy();
-    }
-    expect(padStatePresentation("something-new").label).toBe("unknown");
-  });
-
-  it("maps refund answers without ever inventing a refund", () => {
-    expect(padRefundAnswer({ status: "success", data: { refunded: true } }).message).toBe("refunded");
-    expect(padRefundAnswer({ status: "success", data: { refunded: false } }).message).toBe("refundRequested");
-    expect(padRefundAnswer({ status: "error", error: { code: "REFUND_FAILED" } }).message).toBe("refundDeclined");
-    expect(padRefundAnswer({ status: "error", error: { code: "PAYMENT_REFERENCE_MISSING" } }).message).toBe("refundNeedsSupport");
-    expect(padRefundAnswer({ status: "error", error: { code: "NOT_REFUNDABLE" } }).message).toBe("refundStale");
-    expect(padRefundAnswer({ status: "error", error: { code: "NETWORK" } }).message).toBe("refundUncertain");
-    expect(padRefundAnswer({ status: "error", error: { code: "INTERNAL" } }).message).toBe("refundUncertain");
-  });
-});
-
-describe("PadDepositsPanel", () => {
-  it("renders each state distinctly and offers refunds only where the server allows", async () => {
-    await renderPanel([
-      deposit("a", "held", true),
-      deposit("b", "refund_pending"),
-      deposit("c", "refund_reconciling"),
-      deposit("d", "refund_failed", true),
-      deposit("e", "refunded"),
-      deposit("f", "refund_unverified"),
-      deposit("g", "mystery"),
-    ]);
-    for (const label of ["Held", "Refund pending", "Confirming refund", "Refund declined", "Refunded", "Refund being verified", "Status unavailable"]) {
-      expect(text()).toContain(label);
-    }
-    expect(text()).toContain(pd.detail.refundFailed);
-    expect(text()).toContain(pd.detail.refundUnverified);
-    // Exactly one "Refunded" chip: the provider-confirmed one.
-    const chips = [...document.querySelectorAll("span")].filter((s) => s.textContent === "Refunded");
-    expect(chips).toHaveLength(1);
-    const buttons = [...document.querySelectorAll("button")].map((b) => b.textContent?.trim());
-    expect(buttons.filter((b) => b === "Refund")).toHaveLength(1);
-    expect(buttons.filter((b) => b === "Try refund again")).toHaveLength(1);
-  });
-
-  it("a 202 answer says the refund was requested, not refunded, and re-reads", async () => {
-    const calls = await renderPanel([deposit("a", "held", true)], {
-      ok: true,
-      status: 202,
-      body: { status: "success", data: { refunded: false, receipt: { state: "refund_pending" } } },
+  it("waits for readback after refusal and retries the same reservation", async () => {
+    const readback = deferred<Result<{ deposits: PadDeposit[] }>>();
+    get
+      .mockResolvedValueOnce(success(deposit()))
+      .mockReturnValueOnce(readback.promise)
+      .mockResolvedValue(success(deposit("refund_failed")));
+    refund.mockResolvedValue({
+      status: "error",
+      error: { code: "REFUND_FAILED" },
     });
-    await clickButton("Refund");
-    await clickButton(pd.confirmYes);
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 0));
-    });
-    expect(text()).toContain(pd.refundRequested);
-    expect(text()).not.toContain(pd.refunded);
-    expect(calls.filter((c) => c.endsWith("/api/waitlist/reservations")).length).toBe(2);
+    await render();
+    await click("Request refund");
+    await click("Request refund");
+    expect(refund).toHaveBeenCalledTimes(1);
+    expect(document.body.textContent).toContain("provider refused");
+    await click("Checking…");
+    expect(refund).toHaveBeenCalledTimes(1);
+    await act(async () => readback.resolve(success(deposit("refund_failed"))));
+    await click("Request refund");
+    expect(refund.mock.calls).toEqual([["reservation-a"], ["reservation-a"]]);
+    expect(toast).not.toHaveBeenCalled();
   });
-
-  it("a provider decline and a lost response are reported as what they are", async () => {
-    await renderPanel([deposit("a", "held", true)], {
-      ok: false,
-      status: 502,
-      body: { status: "error", error: { code: "REFUND_FAILED", message: "declined", ref: "AIVO-502-REFUND_FAILED" } },
+  it("does not offer another refund when uncertain readback fails", async () => {
+    get
+      .mockResolvedValueOnce(success(deposit()))
+      .mockResolvedValue({ status: "error" });
+    refund.mockRejectedValue(new Error("timeout"));
+    await render();
+    await click("Request refund");
+    await click("Request refund");
+    const button = Array.from(document.querySelectorAll("button")).find(
+      (b) => b.textContent === "Request refund",
+    )!;
+    expect(button.disabled).toBe(true);
+    expect(toast).not.toHaveBeenCalled();
+  });
+  it("announces success only for a matching provider-confirmed receipt", async () => {
+    refund.mockResolvedValue({
+      status: "success",
+      data: { refunded: true, receipt },
     });
-    await clickButton("Refund");
-    await clickButton(pd.confirmYes);
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 0));
+    get
+      .mockResolvedValueOnce(success(deposit()))
+      .mockResolvedValue(success(deposit("refunded")));
+    await render();
+    await click("Request refund");
+    await click("Request refund");
+    expect(toast).toHaveBeenCalledWith(
+      messages.parent.settings.padDeposits.refunded,
+      { tone: "success" },
+    );
+    expect(
+      host.querySelector("article")?.getAttribute("data-deposit-state"),
+    ).toBe("refunded");
+  });
+  it("keeps a 202 pending and never announces a refund", async () => {
+    refund.mockResolvedValue({
+      status: "success",
+      data: {
+        refunded: false,
+        receipt: {
+          ...receipt,
+          state: "refund_pending",
+          operationStatus: "pending",
+        },
+      },
     });
-    expect(text()).toContain(pd.refundDeclined);
-    act(() => root!.unmount());
-    root = null;
-    container?.remove();
-
-    await renderPanel([deposit("a", "held", true)], "network");
-    await clickButton("Refund");
-    await clickButton(pd.confirmYes);
-    await act(async () => {
-      await new Promise((r) => setTimeout(r, 0));
-    });
-    expect(text()).toContain(pd.refundUncertain);
+    get
+      .mockResolvedValueOnce(success(deposit()))
+      .mockResolvedValue(success(deposit("refund_pending")));
+    await render();
+    await click("Request refund");
+    await click("Request refund");
+    expect(host.textContent).toContain(
+      "Provider confirmation is still pending",
+    );
+    expect(toast).not.toHaveBeenCalled();
+  });
+  it("keeps token-based focus styling on panel and portal actions", async () => {
+    await render();
+    expect(
+      host.querySelector("section")?.classList.contains(styles.controls),
+    ).toBe(true);
+    await click("Request refund");
+    expect(
+      document
+        .querySelector('[role="dialog"]')
+        ?.classList.contains(styles.controls),
+    ).toBe(true);
+  });
+  it("rejects late GETs after an account switch", async () => {
+    const old = deferred<Result<{ deposits: PadDeposit[] }>>();
+    get.mockReturnValueOnce(old.promise).mockResolvedValue(success());
+    await render();
+    await render("actor-b");
+    await act(async () => old.resolve(success(deposit())));
+    expect(host.textContent).toContain("No deposits yet");
+    expect(host.textContent).not.toContain("RSV-A");
+  });
+  it("rejects a late refund receipt after an account switch", async () => {
+    const old = deferred<unknown>();
+    refund.mockReturnValue(old.promise);
+    await render();
+    await click("Request refund");
+    await click("Request refund");
+    get.mockResolvedValue(success());
+    await render("actor-b");
+    await act(async () =>
+      old.resolve({ status: "success", data: { refunded: true, receipt } }),
+    );
+    expect(toast).not.toHaveBeenCalled();
+    expect(host.textContent).not.toContain("RSV-A");
   });
 });

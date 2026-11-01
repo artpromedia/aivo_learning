@@ -5,7 +5,7 @@ import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { serviceBaseUrl } from "./service-registry";
 import { modelServingAuthorization } from "./model-serving-identity";
 import { PILOT_FIXTURES } from "./pilot-fixtures";
-import { padRefund, padRowState } from "./pad-waitlist";
+import { adaptPadRow } from "./pad-waitlist";
 import { adaptOperator, parseAssignableRolesResponse, type AssignableRoles } from "./operator-access";
 import { SESSION } from "@/lib/env";
 import type {
@@ -15,7 +15,7 @@ import type {
   SessionRow, ApiKeyRow, WebhookRow, IntegrationRow, FleetProviderRow, NotificationPref, EmailEventRow, EmailOutboxSummary,
   CurriculumMappingRow, SeatRow, PlatformMetrics, UsageTrends, PilotStatusRow,
   CouponRow, CouponAnalytics, SupportTicketDetail, SupportTicketComment,
-  PadWaitlistView, PadWaitlistRow, OverviewSourceResult, EvidenceBundleRow,
+  PadWaitlistView, OverviewSourceResult, EvidenceBundleRow,
 } from "./types";
 import type { PlatformNotification, PlatformNotificationFeed } from "@/components/shell/NotificationsMenu";
 
@@ -578,22 +578,7 @@ const adaptPadView = (w: any): PadWaitlistView => {
       conversionPct: num(w.kpis?.conversionPct),
       refundsInFlight: num(w.kpis?.refundsInFlight),
     },
-    rows: A(w, "rows").map((r: any) => ({
-      id: str(r.id),
-      maskedEmail: str(r.maskedEmail, "—"),
-      live: Boolean(r.live),
-      country: str(r.country, "—"),
-      relationship: str(r.relationship, "—"),
-      plan: (r.plan === "deposit" ? "deposit" : "free") as PadWaitlistRow["plan"],
-      depositCents: num(r.depositCents),
-      color: str(r.color),
-      colorName: str(r.colorName, str(r.color, "—")),
-      createdAt: iso(r.createdAt),
-      status: padRowState(r.status),
-      refundable: r.refundable === true,
-      refund: padRefund(r.refund),
-      reservationId: r.reservationId ? str(r.reservationId) : null,
-    })),
+    rows: A(w, "rows").map(adaptPadRow),
     colorMix: A(w, "colorMix").map((c: any) => ({
       color: str(c.color),
       name: str(c.name, str(c.color, "—")),

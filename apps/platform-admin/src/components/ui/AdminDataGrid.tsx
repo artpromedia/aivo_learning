@@ -76,6 +76,7 @@ export function AdminDataGrid<Row extends { id: string }>({
   emptyBody,
   defaultDensity = "dense",
   reloadKey,
+  queryControls = true,
 }: {
   heading: string;
   columns: GridColumn<Row>[];
@@ -98,6 +99,8 @@ export function AdminDataGrid<Row extends { id: string }>({
   defaultDensity?: GridDensity;
   /** Change to re-fetch the current page (e.g. after a mutation succeeds). */
   reloadKey?: unknown;
+  /** False for full-list endpoints without server query/pagination support. */
+  queryControls?: boolean;
 }) {
   const t = useTranslations("adminDataGrid");
   const locale = useLocale();
@@ -201,15 +204,15 @@ export function AdminDataGrid<Row extends { id: string }>({
         ) : null}
 
         <div className="ms-auto flex items-center gap-1.5">
-          <label className="sr-only" htmlFor={`grid-search-${heading}`}>{t("searchLabel", { heading })}</label>
+          {queryControls && <><label className="sr-only" htmlFor={`grid-search-${heading}`}>{t("searchLabel", { heading })}</label>
           <input
             id={`grid-search-${heading}`}
             value={query.search}
             onChange={(e) => change({ search: e.target.value })}
             placeholder={t("searchPlaceholder", { heading: heading.toLowerCase() })}
             className="h-[30px] w-[190px] rounded-lg border border-plane-200 px-2.5 text-[12.5px] text-ink outline-none placeholder:text-slate-400 focus:border-aivo-primary-light"
-          />
-          {savedViews?.length ? (
+          /></>}
+          {queryControls && savedViews?.length ? (
             <select
               aria-label={t("savedView")}
               className="h-[30px] rounded-lg border border-plane-200 bg-white px-2 text-[11.5px] font-bold text-slate-600"
@@ -234,7 +237,7 @@ export function AdminDataGrid<Row extends { id: string }>({
       </div>
 
       {/* ── active filter chips ── */}
-      {query.filters.length > 0 ? (
+      {queryControls && query.filters.length > 0 ? (
         <div className="flex flex-wrap items-center gap-1.5 px-5 pb-2.5">
           {query.filters.map((filter, i) => (
             <button
@@ -288,7 +291,7 @@ export function AdminDataGrid<Row extends { id: string }>({
       ) : null}
 
       {/* ── tabs = named server filters ── */}
-      {tabs?.length ? (
+      {queryControls && tabs?.length ? (
         <div className="flex items-center gap-1 border-b border-plane-100 px-5" role="tablist">
           {[{ key: "", label: t("all") }, ...tabs].map((tab) => {
             const on = tab.key === query.tab;
@@ -361,24 +364,24 @@ export function AdminDataGrid<Row extends { id: string }>({
       ) : (
         <>
           {/* desktop table */}
-          <div className={cn("hidden overflow-x-auto md:block", status === "loading" && "opacity-60")}>
+          <div className={cn("relative hidden overflow-x-auto md:block", status === "loading" && "opacity-60")}>
             <table className="w-full border-collapse text-[13px]">
               <thead>
                 <tr className="border-b border-plane-100 bg-plane-50">
                   {selectable ? <th scope="col" className="w-10 py-[11px] ps-5"><span className="sr-only">{t("select")}</span></th> : null}
                   {columns.map((c) => {
-                    const sorted = query.sort?.columnKey === c.key ? query.sort.dir : null;
+                    const sorted = queryControls && query.sort?.columnKey === c.key ? query.sort.dir : null;
                     return (
                       <th
                         key={c.key}
                         scope="col"
-                        aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : c.sortable ? "none" : undefined}
+                        aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : queryControls && c.sortable ? "none" : undefined}
                         className={cn(
                           "px-4 py-[11px] text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-slate-400",
                           c.align === "right" ? "text-end" : "text-start",
                         )}
                       >
-                        {c.sortable ? (
+                        {queryControls && c.sortable ? (
                           <button
                             type="button"
                             onClick={() => toggleSort(c.key)}
@@ -571,7 +574,7 @@ export function AdminDataGrid<Row extends { id: string }>({
       ) : null}
 
       {/* ── footer: server-cursor pagination ── */}
-      {rows.length > 0 ? (
+      {queryControls && rows.length > 0 ? (
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-plane-100 px-5 py-3">
           <span className="text-[12.5px] font-semibold text-slate-400">
             {page ? t("range", {

@@ -80,7 +80,7 @@ function fullBag(): SourceBag {
       last30Days: [{ day: "2026-08-01", succeeded: 12, failed: 1 }],
     }, "billing-svc · coupon ledger"),
     padWaitlist: ok({
-      kpis: { signups: 6, depositsHeld: 2, depositValueCents: 17500, conversionPct: 33 },
+      kpis: { signups: 6, depositsHeld: 2, depositValueCents: 17500, conversionPct: 33, refundsInFlight: 0 },
       rows: [], colorMix: [],
     }, "admin-svc · pad waitlist"),
     curriculum: ok([{ id: "us-ca", name: "Riverside USD", country: "US", region: "CA", state: "CA", zipCodes: [], frameworkCode: "US-CCSS", frameworkName: "Common Core" }], "admin-svc · curriculum jurisdictions"),

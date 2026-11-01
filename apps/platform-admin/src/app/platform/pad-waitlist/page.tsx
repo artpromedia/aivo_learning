@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readPadWaitlistSource } from "@/lib/platform-api/server";
 import { PadWaitlistClient } from "./PadWaitlistClient";
+import { getTranslations } from "next-intl/server";
 
 /**
  * AIVO Pad waitlist console. Hardware waitlist sign-ups captured by the public
@@ -14,9 +15,9 @@ import { PadWaitlistClient } from "./PadWaitlistClient";
 export default async function PadWaitlistPage() {
   const session = await requireConsole("padwaitlist");
   const canManage = mayManage(session, "padwaitlist");
-  // The stat strip + color-mix rail read the CURRENT summary server-side; the
-  // sign-up list itself is fetched by the grid through the cursor endpoint one
-  // page at a time, so the full list never crosses to the browser (D20).
+  const t = await getTranslations("padDeposits");
+  // Summary reads on the server; the browser reads the full B05 list. Query
+  // controls stay unavailable until this endpoint supports server pagination.
   const src = await readPadWaitlistSource();
   const view = src.data ?? { kpis: { signups: 0, depositsHeld: 0, depositValueCents: 0, conversionPct: 0, refundsInFlight: 0 }, rows: [], colorMix: [] };
   const v = (s: string) => (src.data == null ? null : s);
@@ -35,6 +36,11 @@ export default async function PadWaitlistPage() {
         provenance={src}
         items={[
           {
+            label: t("refundsInFlight"),
+            value: v(kpis.refundsInFlight.toLocaleString()),
+            foot: t("pendingConfirmation"),
+          },
+          {
             label: "Waitlist sign-ups",
             value: v(kpis.signups.toLocaleString()),
             foot: `${liveSignups.toLocaleString()} live from the site`,
@@ -42,13 +48,8 @@ export default async function PadWaitlistPage() {
           {
             label: "Deposits held",
             value: v(kpis.depositsHeld.toLocaleString()),
-            // Refunds waiting on the provider are neither held nor refunded;
-            // surface them here rather than letting them vanish from both.
-            foot:
-              kpis.refundsInFlight > 0
-                ? `${kpis.refundsInFlight.toLocaleString()} refund${kpis.refundsInFlight === 1 ? "" : "s"} waiting on the provider`
-                : "refundable reservations",
-            tone: kpis.refundsInFlight > 0 ? "warn" : "ok",
+            foot: "refundable reservations",
+            tone: "ok",
           },
           {
             label: "Deposit value",
@@ -62,7 +63,7 @@ export default async function PadWaitlistPage() {
           },
         ]}
       />
-      <PadWaitlistClient colorMix={view.colorMix} canManage={canManage} />
+      <PadWaitlistClient key={JSON.stringify([session.operatorId, canManage])} operatorId={session.operatorId} colorMix={view.colorMix} canManage={canManage} />
     </>
   );
 }

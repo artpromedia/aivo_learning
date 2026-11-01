@@ -4,12 +4,22 @@
  * canonical deposit state. An unrecognised state is "unknown"; it is never
  * coerced to "subscribed", "held" or "refunded".
  */
-import { PAD_DEPOSIT_STATES } from "@aivo/admin-contracts/pad-deposit";
-import type { PadWaitlistRefund, PadWaitlistRowState } from "./types";
+import {
+  PAD_DEPOSIT_STATES,
+  isPadDepositRefundable,
+  type PadRefundReceipt,
+} from "@aivo/admin-contracts/pad-deposit";
+import type {
+  PadWaitlistRefund,
+  PadWaitlistRow,
+  PadWaitlistRowState,
+} from "./types";
 
 export function padRowState(raw: unknown): PadWaitlistRowState {
   if (raw === "subscribed") return "subscribed";
-  return (PAD_DEPOSIT_STATES as readonly string[]).includes(String(raw)) ? (raw as PadWaitlistRowState) : "unknown";
+  return (PAD_DEPOSIT_STATES as readonly string[]).includes(String(raw))
+    ? (raw as PadWaitlistRowState)
+    : "unknown";
 }
 
 export function padRefund(raw: unknown): PadWaitlistRefund | null {
@@ -26,79 +36,65 @@ export function padRefund(raw: unknown): PadWaitlistRefund | null {
   };
 }
 
-/** What the console tells the operator after a refund or status-check request. */
-export interface PadActionOutcome {
-  tone: "ok" | "info" | "error";
-  text: string;
-  /** Always true: every outcome re-reads the grid, because the row may have changed. */
-  reload: true;
+export function adaptPadRow(wire: unknown): PadWaitlistRow {
+  const r = wire as Record<string, unknown>;
+  if (!r || typeof r.id !== "string") throw new Error("Invalid deposit row");
+  const status = padRowState(r.status);
+  return {
+    id: r.id,
+    maskedEmail: String(r.maskedEmail ?? "—"),
+    live: r.live === true,
+    country: String(r.country ?? "—"),
+    relationship: String(r.relationship ?? "—"),
+    plan: r.plan === "deposit" ? "deposit" : "free",
+    depositCents: Number(r.depositCents ?? 0),
+    color: String(r.color ?? ""),
+    colorName: String(r.colorName ?? r.color ?? "—"),
+    createdAt: String(r.createdAt ?? ""),
+    status,
+    refundable:
+      r.refundable === true &&
+      status !== "subscribed" &&
+      isPadDepositRefundable(status),
+    refund: padRefund(r.refund),
+    reservationId: typeof r.reservationId === "string" ? r.reservationId : null,
+  };
 }
 
-type MutationResult =
-  | { status: "success"; data: { status?: string; receipt?: { failureReason?: string | null } | null } }
-  | { status: "error"; error: string; code?: string; httpStatus?: number }
-  | { status: "empty" };
-
-const UNCERTAIN =
-  "We couldn't confirm whether the request reached the payment service. The list has been reloaded; check this row's status before trying again.";
-
-/**
- * Map an admin-svc refund/reconcile answer to operator copy (D06). Only a
- * provider-confirmed `refunded` reads as done; 202 states read as waiting on
- * the provider; an unreachable service is "unknown, re-read", never "failed".
- */
-export function padActionOutcome(action: "refund" | "reconcile", res: MutationResult): PadActionOutcome {
-  if (res.status === "success") {
-    const state = res.data?.status;
-    if (state === "refunded") return { tone: "ok", text: "Refund confirmed by the payment provider.", reload: true };
-    if (state === "refund_pending")
-      return {
-        tone: "info",
-        text: "Refund requested. The payment provider has not settled it yet; the row shows Refunded once it confirms.",
-        reload: true,
-      };
-    if (state === "refund_reconciling")
-      return {
-        tone: "info",
-        text: "The payment provider's answer is not known yet. The refund is being reconciled; it will not be sent twice.",
-        reload: true,
-      };
-    if (action === "reconcile")
-      return { tone: "info", text: `Status checked: ${state ? state.replace(/_/g, " ") : "no change"}.`, reload: true };
-    return { tone: "info", text: "Request recorded. Check the row's status.", reload: true };
-  }
-  if (res.status === "empty") return { tone: "error", text: UNCERTAIN, reload: true };
-  const http = res.httpStatus;
-  if (res.error === "NETWORK" || http === 504 || res.code === "refund_service_unavailable" || res.code === "refund_service_invalid_response") {
-    return { tone: "error", text: UNCERTAIN, reload: true };
-  }
-  if (http === 503 || res.code === "refund_service_unconfigured") {
-    return { tone: "error", text: "The refund service is not configured, so nothing was sent. Ask platform engineering to set WEB_INTERNAL_URL.", reload: true };
-  }
-  if (http === 502) {
-    return { tone: "error", text: "The payment provider declined this refund. The deposit is still held and can be retried.", reload: true };
-  }
-  if (http === 409) {
-    return {
-      tone: "error",
-      text:
-        res.error === "payment_reference_missing" || res.code === "payment_reference_missing"
-          ? "This deposit has no payment reference to refund against. Reconcile it from the provider's records."
-          : "This deposit can no longer be refunded from here; it changed since the list loaded.",
-      reload: true,
-    };
-  }
-  if (http === 404) return { tone: "error", text: "This reservation no longer exists.", reload: true };
-  if (http === 400) return { tone: "error", text: "A reason of at least 3 characters is required.", reload: true };
-  return { tone: "error", text: `Request failed (${res.error}).`, reload: true };
+export async function readPadWaitlist(): Promise<PadWaitlistRow[]> {
+  const response = await fetch("/api/bff/admin/api/admin-svc/pad-waitlist", {
+    headers: { accept: "application/json" },
+    cache: "no-store",
+  });
+  if (!response.ok) throw new Error(`HTTP_${response.status}`);
+  const wire = (await response.json()) as { rows?: unknown[] };
+  if (!Array.isArray(wire?.rows)) throw new Error("Invalid deposit list");
+  return wire.rows.map(adaptPadRow);
 }
 
-/** Operator-facing detail under a row's status chip; null when there is nothing to add. */
-export function padRefundDetail(refund: PadWaitlistRefund | null): string | null {
-  if (!refund) return null;
-  const parts: string[] = [];
-  if (refund.attempt > 0) parts.push(`Attempt ${refund.attempt}`);
-  if (refund.requestedVia) parts.push(`via ${refund.requestedVia}`);
-  if (refund.failureReason) parts.push(refund.failureReason.replace(/_/g, " "));
-  return parts.length > 0 ? parts.join(" · ") : null;
+export async function readPadReservation(
+  reservationId: string,
+): Promise<PadWaitlistRow> {
+  const row = (await readPadWaitlist()).find(
+    (r) => r.reservationId === reservationId,
+  );
+  if (!row) throw new Error("HTTP_404");
+  return row;
+}
+
+export function padRefundConfirmed(
+  receipt: PadRefundReceipt | null | undefined,
+  row: PadWaitlistRow,
+): boolean {
+  return (
+    receipt?.reservationId === row.reservationId &&
+    receipt.state === "refunded" &&
+    receipt.operationStatus === "succeeded" &&
+    typeof receipt.refundId === "string" &&
+    !!receipt.refundId &&
+    typeof receipt.providerRefundId === "string" &&
+    !!receipt.providerRefundId &&
+    receipt.amountCents === row.depositCents &&
+    typeof receipt.confirmedAt === "string"
+  );
 }
