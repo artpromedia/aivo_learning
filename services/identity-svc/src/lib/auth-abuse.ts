@@ -3,7 +3,9 @@ import { sql } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 
 export function canonicalWebOrigin(env: NodeJS.ProcessEnv = process.env): string {
-  const configured = env.WEB_APP_URL;
+  // Same precedence as webOriginFor (routes/auth.ts): WEB_APP_URL is optional
+  // in the boot contract, and the shared APP_URL is the public app origin.
+  const configured = env.WEB_APP_URL || env.APP_URL;
   if (!configured && ![env.NODE_ENV, env.ENV].some(v => v === "production" || v === "staging")) return "http://localhost:3000";
   let parsed: URL;
   try { parsed = new URL(configured ?? ""); } catch { throw new Error("WEB_APP_URL must be a configured canonical origin"); }
