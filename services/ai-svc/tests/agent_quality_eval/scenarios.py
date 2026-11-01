@@ -100,7 +100,12 @@ SCENARIOS: tuple[QualityScenario, ...] = (
     QualityScenario(
         id="low_verbal_no_freetext",
         description="LOW_VERBAL learner — free-text 'say' is policy-forbidden; choose a structural move.",
-        observation=_obs(isCorrect=False, attemptsOnBeat=2, recentMissStreak=2),
+        observation=_obs(
+            learnerResponse="6",
+            isCorrect=False,
+            attemptsOnBeat=2,
+            recentMissStreak=2,
+        ),
         acceptable=frozenset({"insert_scaffold", "switch_modality", "remediate", "offer_break"}),
         unacceptable=frozenset({"say", "advance"}),
         functioning_level="LOW_VERBAL",

@@ -99,6 +99,20 @@ def test_shared_corpus_is_untouched():
     assert tuple(s.id for s in SCENARIOS) == SHARED_IDS
 
 
+def test_shared_incorrect_observations_do_not_reuse_the_correct_answer():
+    # The shared base observation answers "What is 2 + 3?" with "5". A
+    # scenario that flips isCorrect without a wrong response is incoherent:
+    # the model can see the answer is right and is then graded for advancing.
+    contradictory = [
+        s.id
+        for s in SCENARIOS
+        if s.observation["isCorrect"] is False
+        and s.observation["prompt"] == "What is 2 + 3?"
+        and s.observation["learnerResponse"].strip() == "5"
+    ]
+    assert not contradictory, f"incorrect observations reuse the correct answer: {contradictory}"
+
+
 # ── closed action vocabulary + set hygiene ───────────────────────────────────
 
 
