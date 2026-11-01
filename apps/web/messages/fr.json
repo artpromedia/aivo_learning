@@ -35,7 +35,7 @@
     ]
   },
   "surfaceScoring": {
-    "lessonApplyUnavailable": "Ce reçu n’a pas mis à jour ton étape de leçon. La synchronisation de la progression n’est pas encore disponible ; ton travail reste ici. Tu peux partir sans déclarer la leçon terminée.",
+    "lessonApplyUnavailable": "Ce reçu n’a pas mis à jour ton étape de leçon. La synchronisation de la progression n’est pas disponible ; ton travail reste ici. Tu peux partir sans déclarer la leçon terminée.",
     "title": "Revoir le travail capturé",
     "idle": "Ta réponse sera vérifiée par le service de notation, pas sur cet appareil.",
     "pending": "Vérification de ta réponse. Tu peux encore modifier ton travail ici.",
@@ -128,9 +128,9 @@
     "iepInput": {
       "expired": "Cette demande a expiré.",
       "learner": "Élève : {learner}",
-      "prompt": "Partagez vos observations pour le PEI de cet élève.",
+      "prompt": "Partagez vos observations pour le PEI (IEP) de cet élève.",
       "savedNotComplete": "Votre contribution a été enregistrée, mais nous n’avons pas encore pu terminer cette demande. Elle reste dans vos tâches.",
-      "title": "Contribuer au PEI",
+      "title": "Contribuer au PEI (IEP)",
       "checkStatus": "Vérifier l’état",
       "withdrawn": "Cette demande a été retirée.",
       "accessDenied": "Vous n’avez pas accès à cette demande",
@@ -8716,7 +8716,7 @@
         "tutors": "Des guides par matière adaptés à chaque élève",
         "teams": "Partager les progrès avec enseignants et thérapeutes",
         "insights": "Des bilans pour guider les adultes",
-        "iepSupport": "Pratique et suivi alignés sur les objectifs du PEI",
+        "iepSupport": "Pratique et suivi alignés sur les objectifs du PEI (IEP)",
         "focus": "Option d’aide à l’attention et au rythme",
         "aivoPad": "Une tablette d’apprentissage conçue pour Aivo",
         "whyAivo": "Ce qui distingue Aivo"
@@ -30055,7 +30055,7 @@
         "STANDARD": "Travaille avec les aides habituelles de la classe",
         "SUPPORTED": "A besoin d'un peu plus de soutien",
         "LOW_VERBAL": "Utilise peu de mots pour communiquer",
-        "NON_VERBAL": "Communique sans la parole (CAA, signes, gestes)",
+        "NON_VERBAL": "Communique sans la parole (CAA/AAC, signes, gestes)",
         "PRE_SYMBOLIC": "Communication émergente (sons, expressions, toucher)"
       },
       "sensoryLabel": "Sensibilités sensorielles",

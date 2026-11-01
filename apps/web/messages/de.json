@@ -35,7 +35,7 @@
     ]
   },
   "surfaceScoring": {
-    "lessonApplyUnavailable": "Dieser Beleg hat deinen Lektionsschritt nicht aktualisiert. Die Synchronisierung des Lektionsfortschritts ist noch nicht verfügbar; deine Arbeit bleibt hier. Du kannst gehen, ohne die Lektion als abgeschlossen zu melden.",
+    "lessonApplyUnavailable": "Dieser Beleg hat deinen Lektionsschritt nicht aktualisiert. Die Synchronisierung des Lektionsfortschritts ist nicht verfügbar; deine Arbeit bleibt hier. Du kannst gehen, ohne die Lektion als abgeschlossen zu melden.",
     "title": "Erfasste Arbeit prüfen",
     "idle": "Deine Antwort wird vom Bewertungsdienst geprüft, nicht auf diesem Gerät.",
     "pending": "Deine Antwort wird geprüft. Du kannst deine Arbeit hier noch bearbeiten.",
@@ -30055,7 +30055,7 @@
         "STANDARD": "Arbeitet mit üblicher Unterstützung im Unterricht",
         "SUPPORTED": "Braucht etwas zusätzliche Unterstützung",
         "LOW_VERBAL": "Kommuniziert mit wenigen Wörtern",
-        "NON_VERBAL": "Kommuniziert ohne Lautsprache (UK, Gebärden, Gesten)",
+        "NON_VERBAL": "Kommuniziert ohne Lautsprache (UK/AAC, Gebärden, Gesten)",
         "PRE_SYMBOLIC": "Frühe Kommunikation (Laute, Mimik, Berührung)"
       },
       "sensoryLabel": "Sensorische Empfindlichkeiten",

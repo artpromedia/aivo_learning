@@ -388,11 +388,39 @@ jobs:
             scripts/e2e/__tests__/staging-release-verify.test.mjs \
             scripts/ci/__tests__/mobile-e2e-verdict.test.mjs
 
-  verify-test:
+  verify-web-test:
     runs-on: ubuntu-latest
-    # CI #2780 (2026-09-22): all 142 turbo tasks passed after 52m28s, but
-    # setup pushed the job past 55 min before coverage and i18n could run.
-    # Budget for the measured cold path plus those required checks and cache save.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: "10.26.1"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install (clean, lockfile-pinned)
+        run: pnpm install --frozen-lockfile
+
+      - name: Full web unit suite — shard ${{ matrix.shard }}/4
+        run: pnpm turbo test --filter=@aivo/web --log-order=stream -- --shard=${{ matrix.shard }}/4
+
+  verify-test:
+    # This required check cannot succeed unless every web shard succeeds.
+    needs: verify-web-test
+    runs-on: ubuntu-latest
+    # Run the remaining workspace suites without competing with the web suite's
+    # PGlite workers. Coverage and i18n remain mandatory in this same gate.
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -420,10 +448,10 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Test (vitest — unit, contract, e2e, route)
-        run: pnpm turbo test
+        run: pnpm turbo test --filter='!@aivo/web'
 
-      # MEASURED unit-coverage gate (ratchet). `pnpm turbo test` above runs the
-      # full suite with NO coverage threshold (it passes at 0% coverage). This
+      # MEASURED unit-coverage gate (ratchet). The unit suites above run with
+      # NO coverage threshold (they pass at 0% coverage). This
       # step additionally runs the coverage-enabled vitest for the GATED packages
       # and fails the build if coverage regresses below a measured floor pinned in
       # each package's vitest.config.ts. Floors are real numbers measured on

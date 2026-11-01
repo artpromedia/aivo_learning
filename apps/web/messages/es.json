@@ -35,7 +35,7 @@
     ]
   },
   "surfaceScoring": {
-    "lessonApplyUnavailable": "Este comprobante no ha actualizado tu paso de la lección. La sincronización del progreso de la lección aún no está disponible; tu trabajo sigue aquí. Puedes salir sin marcarla como completada.",
+    "lessonApplyUnavailable": "Este comprobante no ha actualizado tu paso de la lección. La sincronización del progreso de la lección no está disponible; tu trabajo sigue aquí. Puedes salir sin marcarla como completada.",
     "title": "Revisar el trabajo capturado",
     "idle": "El servicio de puntuación revisará tu respuesta, no este dispositivo.",
     "pending": "Revisando tu respuesta. Todavía puedes editar tu trabajo aquí.",
@@ -30055,7 +30055,7 @@
         "STANDARD": "Trabaja con los apoyos habituales del aula",
         "SUPPORTED": "Necesita algo de apoyo adicional",
         "LOW_VERBAL": "Usa pocas palabras para comunicarse",
-        "NON_VERBAL": "Se comunica sin habla (CAA, señas, gestos)",
+        "NON_VERBAL": "Se comunica sin habla (CAA/AAC, señas, gestos)",
         "PRE_SYMBOLIC": "Comunicador inicial (sonidos, expresiones, tacto)"
       },
       "sensoryLabel": "Sensibilidades sensoriales",
