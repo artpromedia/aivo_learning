@@ -53,7 +53,9 @@ manifestVersion: 1
 # (the visitor is anonymous; the suite mints its own platform principal), so
 # fixtureRevision is untouched. cross-tenant-denial and
 # messages-notification-destinations record their P11 real-service lanes.
-revision: r2026-09-24.1
+# r2026-11-01.1: public enquiry browser debt closed by the cross-app,
+# real-service Playwright lane in ci.yml real-service-journeys.
+revision: r2026-11-01.1
 # Must match e2e/fixtures/required-state.yaml `revision` (the closure
 # aggregator rejects evidence produced against any other fixture revision).
 # r2026-08-28.1: the fixture contract gained its machine-readable `canonical:`
@@ -1016,12 +1018,16 @@ journeys:
       offlineOrServerError: an unreachable intake answers an honest unavailable (the form keeps the draft and shows the email fallback); a CRM outage leaves the lead in the queue with its failed or dead-letter handoff state
     backCancelBehavior: back from a lead returns to the filtered platform lead queue
     requiredAuditEvent: null
-    requiredTestIds: []
+    requiredTestIds:
+      - intake-form
+      - intake-received
+      - intake-reference
+      - leads-inbox
+      - lead-row
+      - lead-reference
+      - lead-handoff
     evidence:
-      webPlaywrightSpec:
-        debt: "no Playwright spec drives the public enquiry form through to the platform-admin lead queue in a browser; the chain itself runs as one real-service vitest run in ci.yml real-service-journeys"
-        expires: "2026-10-31"
-        owner: e2e-platform
+      webPlaywrightSpec: e2e/tests/public-enquiry-platform-lead.e2e.spec.ts
 
   # Release certification for the 2026-08 district outage class: the 14-step
   # district-admin journey (sign-in → real org identity → 7-day period →

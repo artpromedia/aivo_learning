@@ -17,6 +17,8 @@ const serverBuild = process.env.NEXT_BUILD_TARGET === "server";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  distDir: process.env.NEXT_DIST_DIR || ".next",
+  typescript: { tsconfigPath: process.env.NEXT_TSCONFIG_PATH || "tsconfig.json" },
   // Emit a self-contained server bundle (.next/standalone) so the container/server deploy ships
   // just that + static assets instead of the whole monorepo + node_modules. The k6 workflow uses
   // `next start` directly and opts out of the unused tracing copy with NEXT_BUILD_TARGET=server.

@@ -1152,6 +1152,7 @@ jobs:
         db-certification-assessment,
         db-certification,
         model-program-integration,
+        real-service-journeys,
       ]
     if: ${{ always() }}
     runs-on: ubuntu-latest
@@ -1172,7 +1173,7 @@ jobs:
             fail=1
           done < <(printf '%s' "${RESULTS}" | jq -r 'to_entries[] | "\(.key)\t\(.value.result)"')
           [ "${fail}" -eq 0 ] || exit 1
-          echo "verify-static, verify-test, verify-build, the real-Postgres family + IEP + web + learning + integration + assessment certification (db-certification-family, db-certification-iep, db-certification-web, db-certification-learning, db-certification-integration, db-certification-assessment, db-certification) and model-program-integration all passed." >> "$GITHUB_STEP_SUMMARY"
+          echo "verify-static, verify-test, verify-build, the real-Postgres certification legs, model-program-integration and real-service-journeys all passed." >> "$GITHUB_STEP_SUMMARY"
 
   # Explainer render worker image (Profile Visibility & Recap pack §8): the
   # isolated FFmpeg process is built from docker/Dockerfile.explainer-render-worker
@@ -2084,7 +2085,7 @@ jobs:
   # ---------------------------------------------------------------------------
   real-service-journeys:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     services:
       postgres:
         image: postgres:16-alpine
@@ -2156,6 +2157,29 @@ jobs:
           pnpm exec vitest run src/app/api/marketing/enquiry/__tests__/c12-probe-live-intake.test.ts
           --maxWorkers=1 --minWorkers=1 --reporter=verbose --reporter=json
           --outputFile.json="${RUNNER_TEMP}/journeys/public-enquiry-to-lead.report.json"
+
+      - name: Install the standalone browser harness
+        working-directory: e2e
+        run: npm install --no-package-lock --no-audit --no-fund
+
+      - name: Install Chromium for the public enquiry browser journey
+        working-directory: e2e
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Public enquiry form → platform lead queue (real browsers and services; no skips)
+        working-directory: e2e
+        env:
+          E2E_PUBLIC_ENQUIRY_DATABASE_URL: ${{ env.DATABASE_URL }}
+          JOURNEY_RESULTS_FILE: ${{ runner.temp }}/journeys/public-enquiry-browser.report.json
+          PLAYWRIGHT_OUTPUT_DIR: ${{ runner.temp }}/journeys/public-enquiry-browser-traces
+        run: |
+          set +e
+          pnpm run test:public-enquiry
+          runner_exit=$?
+          set -e
+          node ../scripts/ci/assert-journeys-ran.mjs "${JOURNEY_RESULTS_FILE}" \
+            --min 2 --runner-exit "${runner_exit}" \
+            --summary-out "${RUNNER_TEMP}/journeys/public-enquiry-browser.summary.json"
 
       - name: Execution records for the P11 certificate (no skip, no failure, case floors)
         env:

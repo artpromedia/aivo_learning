@@ -29,6 +29,7 @@ const nextConfig = {
   // give it its own build dir so two `next dev` processes never share .next.
   // Unset everywhere else, so builds and the primary dev server are unchanged.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  typescript: { tsconfigPath: process.env.NEXT_TSCONFIG_PATH || "tsconfig.json" },
   // Monorepo: trace from the repo root so workspace files the tracer needs are copied in.
   outputFileTracingRoot: path.join(__dirname, "../../"),
   // Never leak the framework/version fingerprint from an internal control plane.

@@ -99,6 +99,35 @@ build Playwright wants may not be the one on disk and every browser project dies
 E2E_CHROMIUM_PATH=/opt/pw-browsers/chromium npx playwright test --project=ui-chromium
 ```
 
+### Public enquiry → platform lead — real cross-app browser journey
+
+`npm run test:public-enquiry` runs the public discovery and partner forms in
+`apps/web`, then opens the receipt-matching lead in the real `apps/platform-admin`
+queue. Its dedicated config boots both Next servers and the deployable
+`comms-svc`/`admin-svc` entrypoints against a **migrated, disposable local
+Postgres database**. A local CRM receiver records the real handoff; the suite
+verifies its signature. No intake response, lead queue or backend is substituted
+with fixtures. The operator session uses the existing signed platform-session
+harness; login and Cloudflare Access are not claimed as evidence by this lane.
+
+```bash
+# After installing the root workspace, installing e2e dependencies and Chromium:
+E2E_PUBLIC_ENQUIRY_DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/aivo_journeys \
+npm run test:public-enquiry
+```
+
+The suite fails rather than skips without its database. It checks both enquiry
+kinds, the same-key browser retry after a lost response, edited-replay conflict,
+exactly one canonical lead and signed CRM delivery per reference, customer-session
+refusal, and draft preservation with an email fallback during intake outage.
+Test-owned processes, PGlite storage, isolated Next build directories and copied
+TypeScript configs are cleaned up without modifying the apps' checked-in configs.
+The platform database must be disposable because the real schedulers run against
+it. The suite is excluded from the default API project and runs in the blocking
+`ci.yml` `real-service-journeys` job, whose report assertion requires two executed,
+passing tests and no skips. Reports and failure traces are included in
+`real-service-journey-records`.
+
 ### Staging invitation fixtures
 
 The collaboration invitation fixture is leased through the staging fixture controller; no

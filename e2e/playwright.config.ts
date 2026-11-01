@@ -101,6 +101,7 @@ export default defineConfig({
         /tests[\\/]fullstack[\\/]/,
         // D06 red-team real-service probes: own config (playwright.redteam.config.ts).
         /tests[\\/]redteam[\\/]/,
+        /public-enquiry-platform-lead\.e2e\.spec\.ts$/,
         /iep-canonical\.e2e\.spec\.ts/,
       ],
     },
