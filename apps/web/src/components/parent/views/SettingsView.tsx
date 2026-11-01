@@ -81,7 +81,7 @@ export function SettingsView({ user, tenantId, initialTab }: { user: User; tenan
         {tab === "account" && <AccountTab user={user} name={name} goTab={setTab} />}
         {tab === "notifications" && <NotificationsTab user={user} />}
         {tab === "privacy" && <PrivacyTab />}
-        {tab === "billing" && <BillingTab tenantId={tenantId} name={name} learnerId={activeLearner?.id} />}
+        {tab === "billing" && <BillingTab key={JSON.stringify([user.id, tenantId])} actorId={user.id} tenantId={tenantId} name={name} learnerId={activeLearner?.id} />}
         {tab === "team" && <TeamTab learnerId={activeLearner?.id ?? ""} name={name} />}
         {tab === "security" && <SecurityTab />}
       </div>
@@ -757,7 +757,7 @@ function PrivacyTab() {
 /* ============================== BILLING =============================== */
 type BillingView = "overview" | "manage" | "invoices" | "cancel";
 
-function BillingTab({ tenantId, name, learnerId }: { tenantId: string; name: string; learnerId?: string }) {
+function BillingTab({ actorId, tenantId, name, learnerId }: { actorId: string; tenantId: string; name: string; learnerId?: string }) {
   const tc = useTranslations("common");
   const billing = useResult(() => api.getBilling(tenantId), [tenantId]);
   // Resolve the subscription's plan id against the real plan catalog for the
@@ -802,7 +802,7 @@ function BillingTab({ tenantId, name, learnerId }: { tenantId: string; name: str
           {/* AIVO Focus add-on — per-learner, separate from the plan card
               above; purchase/cancel never touches the base plan. */}
           {learnerId && <FocusAddonCard learnerId={learnerId} tenantId={tenantId} />}
-          <PadDepositsPanel />
+          <PadDepositsPanel actorId={actorId} tenantId={tenantId} />
         </>
       )}
       {view === "manage" && (
