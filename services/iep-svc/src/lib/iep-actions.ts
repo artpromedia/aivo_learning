@@ -61,7 +61,7 @@ import {
 import { emitIepAudit } from "./audit.js";
 
 /** Bump when the matrix below changes meaning; stamped on every decision + audit row. */
-export const IEP_ACTION_POLICY_VERSION = "2026.09.1" as const;
+export const IEP_ACTION_POLICY_VERSION = "2026.11.1" as const;
 
 export const IEP_ACTIONS = [
   // Oversight / reads
@@ -86,6 +86,8 @@ export const IEP_ACTIONS = [
   "consent.decide",
   "signature.sign",
   "notice.issue",
+  "family_request.read",
+  "family_request.respond",
   "recommendation.propose",
   "recommendation.decide",
   // Implementation loop
@@ -193,6 +195,11 @@ export const IEP_ACTION_POLICY: Readonly<Record<IepAction, ActionSpec>> = {
   // `lib/signatures.ts` after this coarse gate admits family + named team.
   "signature.sign": { scope: "learner", relationships: ["guardian", "self", "case_manager", "team_member", "service_provider"], humanActor: true, mutation: true },
   "notice.issue": { scope: "learner", relationships: ["case_manager"], namedCapabilities: ["canApprove"], humanActor: true, mutation: true },
+  // B06 — family requests: the school side reads, acknowledges and answers
+  // what a family filed. Never a legal mutation (a request changes nothing on
+  // the record), and never reachable by family relationships or bare roles.
+  "family_request.read": { scope: "learner", relationships: ["case_manager", "sped_lead", "school_admin"], mutation: false },
+  "family_request.respond": { scope: "learner", relationships: ["case_manager", "sped_lead", "school_admin"], humanActor: true, mutation: true },
   "recommendation.propose": { scope: "learner", relationships: ["case_manager", "team_member"], mutation: true },
   "recommendation.decide": { scope: "learner", relationships: ["case_manager"], namedCapabilities: ["canApprove"], humanActor: true, mutation: true },
 

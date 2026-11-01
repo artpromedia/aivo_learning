@@ -48,7 +48,16 @@ export type IepLocalEventName =
   | "iep.responsibility.superseded"
   | "iep.blocker.raised"
   | "iep.blocker.responded"
-  | "iep.access.superseded";
+  | "iep.access.superseded"
+  // B06 family requests — ids/enums only, never the family's words.
+  | "iep.family_request.submitted"
+  | "iep.family_request.amended"
+  | "iep.family_request.acknowledged"
+  | "iep.family_request.review_started"
+  | "iep.family_request.family_reply"
+  | "iep.family_request.staff_response"
+  | "iep.family_request.withdrawn"
+  | "iep.family_request.closed";
 
 export interface EnqueueOutboxInput {
   eventType: EventName | IepLocalEventName;

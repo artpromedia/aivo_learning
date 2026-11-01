@@ -794,5 +794,13 @@
     {
       "table": "lesson_representation_requests"
     }
+  ],
+  "0368_sped_family_requests": [
+    {
+      "table": "sped_family_request_events"
+    },
+    {
+      "table": "sped_family_requests"
+    }
   ]
 }

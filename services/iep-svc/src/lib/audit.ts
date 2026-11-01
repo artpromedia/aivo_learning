@@ -77,6 +77,9 @@ export type IepAuditEventType =
   | "IEP_SIGNATURE_CREATED"
   | "IEP_SIGNATURE_REJECTED"
   | "IEP_SIGNATURES_VOIDED"
+  // B06 — family requests (ids/enums in details, never the family's words)
+  | "IEP_FAMILY_REQUEST_CREATED"
+  | "IEP_FAMILY_REQUEST_TRANSITIONED"
   // Wave 2 — Recommendations / decisions / apply saga
   | "IEP_RECOMMENDATION_CREATED"
   | "IEP_RECOMMENDATION_DECIDED"

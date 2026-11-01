@@ -160,7 +160,7 @@ const LEGAL_WRITES: IepAction[] = [
 describe("IEP action policy — matrix invariants", () => {
   it("every action has a spec and the version is stamped", () => {
     for (const a of IEP_ACTIONS) expect(IEP_ACTION_POLICY[a]).toBeDefined();
-    expect(IEP_ACTION_POLICY_VERSION).toBe("2026.09.1");
+    expect(IEP_ACTION_POLICY_VERSION).toBe("2026.11.1");
   });
 
   it("no learner-scoped MUTATION grants district_admin or platform_support by role", () => {

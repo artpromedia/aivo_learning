@@ -7,6 +7,13 @@
  * the exact signing role, or the verified guardian relationship for a
  * `parent_guardian` signer — never from a bare role claim. `ip`/`user-agent`
  * are stored ONLY as sha256 hashes.
+ *
+ * B06: a guardian signs as `parent_guardian` only while the learner's rights
+ * have NOT transferred at the age of majority (after transfer the eligible
+ * student decides), and nobody signs a superseded, historical or voided
+ * version. Families read what they are signing through
+ * `GET /versions/:id/family-signature-status`, authorized by the same
+ * decision right — the staff status read stays staff-only.
  */
 import { and, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
@@ -19,8 +26,21 @@ import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
 import { hashOrNull } from "../lib/signatures.js";
-import { guardianAuthorityBasis, resolveTeamAuthorityBasis, versionHashMismatch } from "../domain/signatures.js";
-import { createIepSignatureSchema, getIepVersionSignatureStatusSchema, listIepVersionSignaturesSchema } from "./schemas.js";
+import { resolveIepLearnerAccess } from "../lib/authz.js";
+import { resolveConsentDecisionAuthority } from "../lib/consent-binding.js";
+import {
+  familySigningRelationship,
+  guardianAuthorityBasis,
+  resolveTeamAuthorityBasis,
+  versionHashMismatch,
+  versionNotSignableReason,
+} from "../domain/signatures.js";
+import {
+  createIepSignatureSchema,
+  getIepVersionFamilySignatureStatusSchema,
+  getIepVersionSignatureStatusSchema,
+  listIepVersionSignaturesSchema,
+} from "./schemas.js";
 
 export function registerSignaturesRoutes(app: FastifyInstance, db: Database): void {
   app.post(
@@ -54,6 +74,12 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
       const access = await authorizeIepAction(req, reply, db, "signature.sign", { learnerId: version.learnerId, planId: version.planId });
       if (!access) return;
 
+      const notSignable = versionNotSignableReason(version.state);
+      if (notSignable) {
+        await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: notSignable } });
+        return reply.status(409).send({ error: "This version is no longer open for signature.", code: "version_not_signable", versionState: version.state });
+      }
+
       if (versionHashMismatch(body.versionHash, version.contentHash)) {
         await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: "version_hash_mismatch" } });
         return reply.status(409).send({ error: "The version's content has changed since it was presented for signature.", code: "version_hash_mismatch" });
@@ -61,7 +87,12 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
 
       let authorityBasis: string | null = null;
       if (isGuardianSigner) {
-        if (access.relationships.includes("guardian")) authorityBasis = guardianAuthorityBasis();
+        // Re-checked at signing time: after an age-of-majority rights
+        // transfer the guardian relationship no longer carries the decision.
+        const { rightsTransferred } = await resolveConsentDecisionAuthority(db, version);
+        if (familySigningRelationship(access.relationships, rightsTransferred) === "guardian") {
+          authorityBasis = guardianAuthorityBasis();
+        }
       } else {
         const memberships = await db
           .select({ role: spedTeamMemberships.role, relationshipBasis: spedTeamMemberships.relationshipBasis })
@@ -165,6 +196,86 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
         required,
         complete: required.every((r) => r.signed),
         collectedCount: signatures.length,
+      });
+    },
+  );
+
+  /**
+   * B06 — the family's signing projection. Admits exactly the person who
+   * holds the family decision right on this learner (guardian before an
+   * age-of-majority transfer, the eligible student after), re-resolved on
+   * every read. Returns the exact content hash a signature must present, the
+   * role the caller signs as, whether the version is open for signature, and
+   * the caller's OWN signatures — never other signers, team roster or
+   * staff-only metadata. Missing version → 404; no decision right → 403
+   * IEP_CAPABILITY_REQUIRED (same body as every IEP denial).
+   */
+  app.get(
+    "/api/iep/versions/:versionId/family-signature-status",
+    { schema: getIepVersionFamilySignatureStatusSchema, preHandler: authenticate },
+    async (req, reply) => {
+      const claims = req.auth!;
+      const { versionId } = req.params as { versionId: string };
+      reply.header("cache-control", "private, no-store");
+      const [version] = await db.select().from(spedIepVersions).where(and(eq(spedIepVersions.id, versionId), eq(spedIepVersions.tenantId, claims.tenantId ?? "")));
+      if (!version) return reply.status(404).send({ error: "Not found" });
+
+      const decision = await resolveIepLearnerAccess(db, claims, version.learnerId);
+      const { rightsTransferred } = await resolveConsentDecisionAuthority(db, version);
+      const relationship = decision.allow ? familySigningRelationship(decision.relationships, rightsTransferred) : null;
+      if (!relationship) {
+        await emitIepAudit({
+          db,
+          request: req,
+          eventType: "IEP_ACCESS_DENIED",
+          tenantId: claims.tenantId ?? null,
+          learnerId: version.learnerId,
+          details: { action: "signature.family_status", reason: decision.allow ? (rightsTransferred ? "rights_transferred" : "not_family_decision_holder") : decision.reason },
+        });
+        return reply.status(403).send({ error: "You do not have access to this IEP action.", code: "IEP_CAPABILITY_REQUIRED" });
+      }
+
+      // The role the caller signs as: the guardian line, or the eligible
+      // student's own ACTIVE membership (the sign route requires one).
+      const myMemberships = await db
+        .select({ role: spedTeamMemberships.role, signatureRequired: spedTeamMemberships.signatureRequired })
+        .from(spedTeamMemberships)
+        .where(and(eq(spedTeamMemberships.planId, version.planId), eq(spedTeamMemberships.personId, claims.sub), eq(spedTeamMemberships.state, "active")));
+      const signerRole =
+        relationship === "guardian"
+          ? "parent_guardian"
+          : (myMemberships.find((m) => m.role === "eligible_student")?.role ?? null);
+      const notSignable = versionNotSignableReason(version.state);
+
+      const mine = await db
+        .select({
+          id: spedSignatures.id,
+          signerRole: spedSignatures.signerRole,
+          intent: spedSignatures.intent,
+          signatureKind: spedSignatures.signatureKind,
+          consentEstablishing: spedSignatures.consentEstablishing,
+          signedAt: spedSignatures.signedAt,
+          validity: spedSignatures.validity,
+          versionHash: spedSignatures.versionHash,
+        })
+        .from(spedSignatures)
+        .where(and(eq(spedSignatures.versionId, versionId), eq(spedSignatures.signerPersonId, claims.sub)));
+      const valid = mine.filter((s) => s.validity === "valid");
+
+      return reply.send({
+        versionId,
+        versionNumber: version.versionNumber,
+        versionState: version.state,
+        /** The exact hash a new signature must present as `versionHash`. */
+        contentHash: version.contentHash,
+        relationship,
+        signerRole,
+        signatureRequired: relationship === "guardian" ? true : myMemberships.some((m) => m.role === signerRole && m.signatureRequired),
+        signable: !notSignable && signerRole !== null && valid.length === 0,
+        notSignableReason: notSignable ?? (signerRole === null ? "no_signing_role" : valid.length > 0 ? "already_signed" : null),
+        signed: valid.length > 0,
+        mySignatures: mine.map((s) => ({ ...s, signedAt: s.signedAt instanceof Date ? s.signedAt.toISOString() : s.signedAt })),
+        asOf: new Date().toISOString(),
       });
     },
   );
