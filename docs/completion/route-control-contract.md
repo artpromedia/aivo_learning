@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 365 | 278 | 719 |
+| apps/web | 365 | 278 | 718 |
 | apps/platform-admin | 80 | 15 | 670 |
 | apps/help-center | 15 | 10 | 70 |
 | apps/mobile | 107 (107 registered) | — | 321 |
-| **Repo** | **460 + 107 screens** | **303** | **1780** |
+| **Repo** | **460 + 107 screens** | **303** | **1779** |
 
 ## apps/web
 
@@ -271,7 +271,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/parent/resources/[slug]` | parent | — |
 | `/parent/sessions` | parent | listLearnersForParent (service → services/family-svc)<br>listLessonRuns (service → services/family-svc)<br>listSessions (service → services/family-svc) |
 | `/parent/settings` | parent | cancelAccountDeletionRequest (next-local → web-bff)<br>cancelSubscription (service → services/billing-svc)<br>changePassword (service → services/identity-svc)<br>changePlan (service → services/billing-svc)<br>confirmTwoFactor (service → services/identity-svc)<br>connectAccount (service → services/identity-svc)<br>disconnectAccount (service → services/identity-svc)<br>exportLearnerData (next-local → web-bff)<br>getAccountDeletionRequest (next-local → web-bff)<br>getBilling (service → services/billing-svc)<br>getFocusEntitlement (next-local → web-bff)<br>getMyPadDeposits (next-local → web-bff)<br>getNotificationPreferences (service → services/comms-svc)<br>inviteGuardian (service → services/family-svc)<br>listAccountLinks (service → services/identity-svc)<br>listAccountSessions (service → services/identity-svc)<br>listInvoices (service → services/billing-svc)<br>listLearnersForParent (service → services/family-svc)<br>listPlans (service → services/billing-svc)<br>listTeamMembers (service → services/family-svc)<br>openBillingPortal (service → services/billing-svc)<br>reactivateSubscription (service → services/billing-svc)<br>refundPadDeposit (next-local → web-bff)<br>requestAccountDeletion (next-local → web-bff)<br>setupTwoFactor (service → services/identity-svc)<br>signOutAllSessions (service → services/identity-svc)<br>signOutSession (service → services/identity-svc)<br>startFocusAddonCheckout (service → services/billing-svc)<br>updateNotificationPreferences (service → services/comms-svc)<br>updateProfile (service → services/identity-svc) |
-| `/parent/support-requests` | parent | listLearnersForParent (service → services/family-svc) |
+| `/parent/support-requests` | parent | — |
 | `/parent/team` | parent | getBaselineReadiness (service → services/assessment-svc)<br>listLearnersForParent (service → services/family-svc)<br>listTeamMembers (service → services/family-svc) |
 | `/partners` | public | — |
 | `/partners/enquiry` | public | submitEnquiry (next-local → web-bff) |

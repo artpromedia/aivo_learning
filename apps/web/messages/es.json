@@ -21440,6 +21440,13 @@
         "allLearners": "Todos los estudiantes"
       },
       "webHandoff": {
+        "sharing": "Abriendo opciones para compartir…",
+        "launchFailed": "Navegador no disponible. Reintenta o usa el enlace autorizado de abajo.",
+        "retry": "Reintentar navegador",
+        "opening": "Abriendo navegador…",
+        "opened": "Apertura del navegador aceptada. Vuelve al terminar. Esto no confirma ninguna acción en la web.",
+        "shareLink": "Compartir enlace",
+        "shareFailed": "No se pudo compartir. Selecciona el enlace para copiarlo o reintenta el navegador.",
         "title": "Continuar en la web",
         "body": "Esto se abrirá en tu navegador. Vuelve a la aplicación cuando termines.",
         "learner": "Estudiante: {learner}",
@@ -29118,6 +29125,18 @@
       "title": "Mi portafolio"
     },
     "supportRequests": {
+      "loading": "Cargando solicitudes…",
+      "refresh": "Actualizar",
+      "rosterUnavailable": "Lista de estudiantes no disponible. Reintenta antes de consultar solicitudes.",
+      "denied": "Acceso no disponible o finalizado. Actualiza o elige un estudiante autorizado.",
+      "learnerUnavailable": "Solicitudes de {learner} no disponibles. Reintenta.",
+      "learnerDenied": "Acceso a solicitudes de {learner} no disponible o finalizado.",
+      "partial": "No se pudieron consultar algunas solicitudes. Esta bandeja está incompleta.",
+      "stale": "Información anterior. Actualiza antes de confirmar recepción.",
+      "unavailable": "Solicitudes no disponibles. Comprueba la conexión y reintenta.",
+      "selectLearner": "Elige un estudiante para ver sus solicitudes.",
+      "ackPending": "Confirmando recepción…",
+      "ackFailed": "Recepción sin confirmar. Actualiza para comprobar o reintenta la misma solicitud.",
       "title": "Solicitudes de apoyo",
       "description": "Confirma lo que has visto. La nota es opcional.",
       "empty": "No hay solicitudes de apoyo para revisar ahora.",

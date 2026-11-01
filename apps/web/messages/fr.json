@@ -21440,6 +21440,13 @@
         "allLearners": "Tous les apprenants"
       },
       "webHandoff": {
+        "sharing": "Ouverture des options de partage…",
+        "launchFailed": "Navigateur indisponible. Réessayez ou utilisez le lien autorisé ci-dessous.",
+        "retry": "Réessayer le navigateur",
+        "opening": "Ouverture du navigateur…",
+        "opened": "Lancement du navigateur accepté. Revenez après utilisation. Aucune action sur le site n’est confirmée.",
+        "shareLink": "Partager le lien",
+        "shareFailed": "Partage impossible. Sélectionnez le lien pour le copier ou réessayez le navigateur.",
         "title": "Continuer sur le web",
         "body": "Cette page s'ouvrira dans votre navigateur. Revenez dans l'application quand vous avez terminé.",
         "learner": "Apprenant : {learner}",
@@ -29118,6 +29125,18 @@
       "title": "Mon portfolio"
     },
     "supportRequests": {
+      "loading": "Chargement des demandes…",
+      "refresh": "Actualiser",
+      "rosterUnavailable": "Liste des élèves indisponible. Réessayez avant de consulter les demandes.",
+      "denied": "Accès indisponible ou terminé. Actualisez ou choisissez un élève autorisé.",
+      "learnerUnavailable": "Demandes de {learner} indisponibles. Réessayez.",
+      "learnerDenied": "Accès aux demandes de {learner} indisponible ou terminé.",
+      "partial": "Certaines demandes n’ont pas pu être vérifiées. Cette boîte est incomplète.",
+      "stale": "Informations précédentes. Actualisez avant d’accuser réception.",
+      "unavailable": "Demandes indisponibles. Vérifiez la connexion et réessayez.",
+      "selectLearner": "Choisissez un élève pour voir ses demandes.",
+      "ackPending": "Confirmation en cours…",
+      "ackFailed": "Réception non confirmée. Actualisez pour vérifier ou réessayez la même demande.",
       "title": "Demandes de soutien",
       "description": "Confirme ce que tu as vu. La note est facultative.",
       "empty": "Aucune demande de soutien à examiner pour le moment.",

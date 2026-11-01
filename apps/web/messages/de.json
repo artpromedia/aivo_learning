@@ -21440,6 +21440,13 @@
         "allLearners": "Alle Lernenden"
       },
       "webHandoff": {
+        "sharing": "Freigabeoptionen werden geöffnet…",
+        "launchFailed": "Browser nicht verfügbar. Erneut versuchen oder freigegebenen Link unten nutzen.",
+        "retry": "Browser erneut öffnen",
+        "opening": "Browser wird geöffnet…",
+        "opened": "Browserstart angenommen. Danach hierher zurückkehren. Keine Website-Aktion wird hierdurch bestätigt.",
+        "shareLink": "Link teilen",
+        "shareFailed": "Teilen fehlgeschlagen. Link zum Kopieren markieren oder Browser erneut öffnen.",
         "title": "Im Web fortfahren",
         "body": "Dies wird im Browser geöffnet. Kehre danach zur App zurück.",
         "learner": "Lernender: {learner}",
@@ -29118,6 +29125,18 @@
       "title": "Mein Portfolio"
     },
     "supportRequests": {
+      "loading": "Anfragen werden geladen…",
+      "refresh": "Aktualisieren",
+      "rosterUnavailable": "Lernendenliste nicht verfügbar. Vor dem Prüfen der Anfragen erneut versuchen.",
+      "denied": "Zugriff nicht verfügbar oder beendet. Aktualisieren oder berechtigte Person wählen.",
+      "learnerUnavailable": "Anfragen für {learner} nicht verfügbar. Erneut versuchen.",
+      "learnerDenied": "Zugriff auf Anfragen für {learner} nicht verfügbar oder beendet.",
+      "partial": "Einige Anfragen konnten nicht geprüft werden. Dieser Posteingang ist unvollständig.",
+      "stale": "Zuvor geladene Informationen. Vor der Bestätigung aktualisieren.",
+      "unavailable": "Anfragen nicht verfügbar. Verbindung prüfen und erneut versuchen.",
+      "selectLearner": "Eine lernende Person auswählen, um deren Anfragen zu sehen.",
+      "ackPending": "Empfang wird bestätigt…",
+      "ackFailed": "Empfang unbestätigt. Zur Prüfung aktualisieren oder dieselbe Anfrage erneut versuchen.",
       "title": "Unterstützungsanfragen",
       "description": "Bestätige, was du gesehen hast. Eine Notiz ist optional.",
       "empty": "Zurzeit gibt es keine Unterstützungsanfragen.",

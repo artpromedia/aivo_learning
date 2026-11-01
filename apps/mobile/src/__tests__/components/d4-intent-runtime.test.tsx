@@ -190,14 +190,14 @@ describe("D4 mounted intent consumers", () => {
     expect(screen.getByText('mobile.pages.webHandoff.learner {"learner":"learner-a"}')).toBeTruthy();
     const openButton = screen.getByRole("button", { name: "mobile.pages.webHandoff.open" });
     expect(openButton.props.accessibilityState?.disabled).not.toBe(true);
-    fireEvent.press(openButton);
+    await act(async () => fireEvent.press(openButton));
     expect(openURL).toHaveBeenCalledWith(
       "https://aivolearning.com/teacher/review-queue?learner=learner-a&pendingOnly=1",
     );
     openURL.mockRestore();
   });
 
-  it("marks a pending-only notice when a decision filter arrives in the route intent query", () => {
+  it("marks a pending-only notice when a decision filter arrives in the route intent query", async () => {
     route.current = {
       screen: "web-handoff",
       canonicalPath: "/teacher/review-queue",
@@ -207,7 +207,7 @@ describe("D4 mounted intent consumers", () => {
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined as never);
     render(<WebHandoff />);
 
-    fireEvent.press(screen.getByRole("button", { name: "mobile.pages.webHandoff.open" }));
+    await act(async () => fireEvent.press(screen.getByRole("button", { name: "mobile.pages.webHandoff.open" })));
     expect(openURL).toHaveBeenCalledWith(
       "https://aivolearning.com/teacher/review-queue?pendingOnly=1",
     );

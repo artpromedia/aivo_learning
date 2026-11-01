@@ -11,5 +11,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["tests/**/*.ts", "utils/**/*.ts", "iep-canonical/*.ts", "fullstack/**/*.ts", "global-setup.ts", "playwright.config.ts", "playwright.*.config.ts"]
+  "include": ["tests/**/*.ts", "utils/**/*.ts", "iep-canonical/*.ts", "fullstack/**/*.ts", "d10-support/*.ts", "global-setup.ts", "playwright.config.ts", "playwright.*.config.ts"]
 }

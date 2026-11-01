@@ -826,7 +826,7 @@ describe("reflection and portfolio sharing", () => {
       data: { shares: [share] },
     });
     lxMocks.acknowledgeLearnerVoiceShare.mockResolvedValue({ status: "success", data: { share: { ...share, ackStatus: "acknowledged" } } });
-    render(<AdultSupportRequests learners={[{ id: "learner-1", name: "Sam" }]} />);
+    render(<AdultSupportRequests actorId="parent-1" learners={[{ id: "learner-1", name: "Sam" }]} />);
     await settle();
 
     expect(container!.textContent).toContain("Written with help from a grown-up");
