@@ -687,7 +687,7 @@
       "workspace": "@aivo/shop",
       "dockerfile": "apps/shop/Dockerfile",
       "port": 3300,
-      "health": "/api/health",
+      "health": "/api/health/",
       "deploy": "kustomize-web",
       "overlayBase": "infra/k8s/web/overlays",
       "kustomizeImageName": "aivo/web-shop",

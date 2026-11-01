@@ -51,11 +51,11 @@ spec:
                   key: url
                   optional: true
           readinessProbe:
-            httpGet: { path: /api/health, port: http }
+            httpGet: { path: /api/health/, port: http }
             initialDelaySeconds: 5
             periodSeconds: 10
           livenessProbe:
-            httpGet: { path: /api/health, port: http }
+            httpGet: { path: /api/health/, port: http }
             initialDelaySeconds: 15
             periodSeconds: 20
           securityContext:
