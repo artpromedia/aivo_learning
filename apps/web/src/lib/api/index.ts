@@ -458,7 +458,19 @@ export const revalidateContent = async (
 // Parent-scoped: only returns learners the parent guards (no cross-parent leakage).
 // Flipped → family-svc: the parent's own learners (real names + grade bands). Falls back to
 // fixtures when FAMILY_SVC_URL is unset (BFF 503) or on SSR.
-export const listLearnersForParent = async (parentId: ID) => {
+export const listLearnersForParent = async (parentId: ID, options?: { authoritative?: boolean }) => {
+  // Support inboxes must not mistake the legacy local roster fallback for a verified empty roster.
+  if (options?.authoritative) return viaService<ParentDashboardWire, Learner[]>(
+    "family", `/api/family/activity-feed/${encodeURIComponent(parentId)}`,
+    (wire) => {
+      if (!Array.isArray(wire?.learners) || wire.learners.some((learner) =>
+        !learner || typeof learner.id !== "string" || typeof learner.name !== "string")) {
+        throw new Error("Invalid learner roster");
+      }
+      return adaptLearners(wire, parentId);
+    },
+    async () => ({ status: "error", error: { code: "SERVICE_UNREACHABLE", message: "Learner roster unavailable" } }),
+  );
   const local = await call<Learner[]>("/api/parent/learners");
   if (local.status === "success") return local;
   return viaService<ParentDashboardWire, Learner[]>(

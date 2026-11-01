@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, Linking, StyleSheet } from "react-native";
-import { useApp, useRouteIntent } from "@mobile/AppContext";
+import { Text, Pressable, Linking, Share, StyleSheet, ScrollView } from "react-native";
+import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
 
@@ -28,8 +28,21 @@ function validReviewQueuePath(path: string): boolean {
 }
 
 export function WebHandoff() {
+  const { currentUser, role, intent } = useApp();
+  return <Handoff key={JSON.stringify([currentUser?.userId, role, intent])} />;
+}
+
+function Handoff() {
   const { intent, goBack, canGoBack, navigate } = useApp();
   const t = useTranslations("mobile.pages.webHandoff");
+  const [launch, setLaunch] = React.useState<"idle" | "opening" | "failed" | "opened" | "shareFailed">("idle");
+  const [sharing, setSharing] = React.useState(false);
+  const busy = React.useRef(false);
+  const mounted = React.useRef(true);
+  React.useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const quizId = intent?.params.quizId ?? intent?.params.id;
   const submissionId = intent?.params.submissionId;
   const requestId = intent?.params.requestId;
@@ -47,7 +60,8 @@ export function WebHandoff() {
     intent?.query.filter !== undefined ||
     intent?.query.status !== undefined ||
     intent?.query.pendingOnly === "1";
-  const invalidReviewQueueParams = [...reviewQueueSource.keys()]
+  const invalidReviewQueueParams = (reviewQueueSourcePath !== undefined &&
+    (reviewQueueSourcePath.split("?")[0] !== "/teacher/review-queue" || reviewQueueSourcePath.includes("#"))) || [...reviewQueueSource.keys()]
     .some((key) => !["learner", "filter", "status", "pendingOnly"].includes(key)) ||
     (reviewQueueSource.has("pendingOnly") && reviewQueueSource.get("pendingOnly") !== "1");
   const reviewQueueQuery = new URLSearchParams();
@@ -65,26 +79,57 @@ export function WebHandoff() {
     intent?.canonicalPath === "/teacher/review-queue" ? reviewQueuePath : intent?.canonicalPath
   ) ?? exactPath;
   const learnerId = intent?.params.learnerId ?? intent?.query.learner ?? intent?.learnerContext;
-  const allowed = WEB_ROUTE_ALLOWLIST.some((pattern) => pattern.test(path)) &&
+  const allowedPath = WEB_ROUTE_ALLOWLIST.some((pattern) => pattern.test(path)) &&
     (!path.startsWith("/teacher/review-queue") || (validReviewQueuePath(path) && !invalidReviewQueueParams));
+  let destination: string | null = null;
+  try {
+    const origin = new URL(webOrigin());
+    const url = new URL(path, origin);
+    if (allowedPath && origin.protocol === "https:" && !origin.username && !origin.password &&
+      origin.pathname === "/" && !origin.search && !origin.hash && url.origin === origin.origin &&
+      `${url.pathname}${url.search}` === path && !url.hash) destination = url.href;
+  } catch { /* Invalid deployment origin or path: keep the handoff closed. */ }
+  const allowed = destination !== null;
   const back = () => canGoBack ? goBack() : navigate("home", { mode: "reset" });
-  const open = () => {
-    if (allowed) void Linking.openURL(`${webOrigin()}${path}`).catch(() => {});
+  const open = async () => {
+    if (!destination || busy.current) return;
+    busy.current = true;
+    setLaunch("opening");
+    try {
+      await Linking.openURL(destination);
+      if (mounted.current) setLaunch("opened");
+    } catch {
+      if (mounted.current) setLaunch("failed");
+    } finally { busy.current = false; }
+  };
+  const shareLink = async () => {
+    if (!destination || busy.current) return;
+    busy.current = true;
+    setSharing(true);
+    try { await Share.share({ message: destination }); }
+    catch { if (mounted.current) setLaunch("shareFailed"); }
+    finally { busy.current = false; if (mounted.current) setSharing(false); }
   };
 
   return (
-    <View style={styles.root} testID="web-handoff">
+    <ScrollView contentContainerStyle={styles.root} testID="web-handoff">
       <Text style={styles.title}>{t("title")}</Text>
       <Text style={styles.body}>{t("body")}</Text>
       {learnerId ? <Text style={styles.learner}>{t("learner", { learner: learnerId })}</Text> : null}
       {!allowed ? <Text accessibilityRole="alert" style={styles.error}>{t("unavailable")}</Text> : null}
-      <Pressable accessibilityRole="button" disabled={!allowed} onPress={open} style={[styles.primary, !allowed && styles.disabled]}>
-        <Text style={styles.primaryText}>{t("open")}</Text>
+      {launch === "failed" || launch === "shareFailed" ? <>
+        <Text accessibilityRole="alert" style={styles.error}>{t(launch === "shareFailed" ? "shareFailed" : "launchFailed")}</Text>
+        <Text selectable style={styles.body}>{destination}</Text>
+        <Pressable accessibilityRole="button" accessibilityState={{ disabled: sharing, busy: sharing }} disabled={sharing} onPress={() => void shareLink()} style={[styles.cancel, sharing && styles.disabled]}><Text style={styles.cancelText}>{t(sharing ? "sharing" : "shareLink")}</Text></Pressable>
+      </> : null}
+      {launch === "opened" ? <Text accessibilityLiveRegion="polite" style={styles.body}>{t("opened")}</Text> : null}
+      <Pressable accessibilityRole="button" accessibilityState={{ disabled: !allowed || launch === "opening" || sharing, busy: launch === "opening" }} disabled={!allowed || launch === "opening" || sharing} onPress={() => void open()} style={[styles.primary, (!allowed || launch === "opening" || sharing) && styles.disabled]}>
+        <Text style={styles.primaryText}>{t(launch === "opening" ? "opening" : launch === "failed" || launch === "shareFailed" ? "retry" : "open")}</Text>
       </Pressable>
       <Pressable accessibilityRole="button" onPress={back} style={styles.cancel}>
         <Text style={styles.cancelText}>{t("cancel")}</Text>
       </Pressable>
-    </View>
+    </ScrollView>
   );
 }
 

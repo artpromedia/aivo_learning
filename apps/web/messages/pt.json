@@ -21440,6 +21440,13 @@
         "allLearners": "Todos os alunos"
       },
       "webHandoff": {
+        "sharing": "Abrindo opções de compartilhamento…",
+        "launchFailed": "Navegador indisponível. Tente novamente ou use o link autorizado abaixo.",
+        "retry": "Tentar navegador novamente",
+        "opening": "Abrindo navegador…",
+        "opened": "Abertura do navegador aceita. Volte ao terminar. Isso não confirma nenhuma ação no site.",
+        "shareLink": "Compartilhar link",
+        "shareFailed": "Não foi possível compartilhar. Selecione o link para copiar ou tente o navegador novamente.",
         "title": "Continuar na web",
         "body": "Isto será aberto no navegador. Volte ao aplicativo quando terminar.",
         "learner": "Aluno: {learner}",
@@ -29118,6 +29125,18 @@
       "title": "Meu portfólio"
     },
     "supportRequests": {
+      "loading": "Carregando solicitações…",
+      "refresh": "Atualizar",
+      "rosterUnavailable": "Lista de estudantes indisponível. Tente novamente antes de consultar solicitações.",
+      "denied": "Acesso indisponível ou encerrado. Atualize ou escolha um estudante autorizado.",
+      "learnerUnavailable": "Solicitações de {learner} indisponíveis. Tente novamente.",
+      "learnerDenied": "Acesso às solicitações de {learner} indisponível ou encerrado.",
+      "partial": "Algumas solicitações não foram verificadas. Esta caixa está incompleta.",
+      "stale": "Informações anteriores. Atualize antes de confirmar o recebimento.",
+      "unavailable": "Solicitações indisponíveis. Verifique a conexão e tente novamente.",
+      "selectLearner": "Escolha um estudante para ver suas solicitações.",
+      "ackPending": "Confirmando recebimento…",
+      "ackFailed": "Recebimento não confirmado. Atualize para verificar ou tente a mesma solicitação novamente.",
       "title": "Pedidos de apoio",
       "description": "Confirme o que você viu. A observação é opcional.",
       "empty": "Não há pedidos de apoio para revisar agora.",

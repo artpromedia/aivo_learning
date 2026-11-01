@@ -22389,6 +22389,13 @@
         "allLearners": "All learners"
       },
       "webHandoff": {
+        "sharing": "Opening share options…",
+        "launchFailed": "Browser unavailable. Retry or use the approved link below.",
+        "retry": "Try browser again",
+        "opening": "Opening browser…",
+        "opened": "Browser launch accepted. Return here when finished. This does not confirm any website action.",
+        "shareLink": "Share link",
+        "shareFailed": "Couldn’t share. Select the link to copy, or try the browser again.",
         "title": "Continue on the web",
         "body": "This opens in your browser. Come back to the app when you're done.",
         "learner": "Learner: {learner}",
@@ -29116,6 +29123,18 @@
       "title": "My portfolio"
     },
     "supportRequests": {
+      "loading": "Loading support requests…",
+      "refresh": "Refresh",
+      "rosterUnavailable": "Learner list unavailable. Retry before checking requests.",
+      "denied": "Access unavailable or ended. Refresh or select a permitted learner.",
+      "learnerUnavailable": "Requests for {learner} are unavailable. Retry.",
+      "learnerDenied": "Access to requests for {learner} is unavailable or ended.",
+      "partial": "Some requests could not be checked. This inbox is incomplete.",
+      "stale": "Previously loaded information. Refresh before acknowledging.",
+      "unavailable": "Requests unavailable. Check your connection and retry.",
+      "selectLearner": "Choose a learner to view their support requests.",
+      "ackPending": "Acknowledging…",
+      "ackFailed": "Acknowledgement unconfirmed. Refresh to check, or retry the same request.",
       "title": "Support requests",
       "description": "Acknowledge what you’ve seen. Your note is optional.",
       "empty": "No support requests to review right now.",

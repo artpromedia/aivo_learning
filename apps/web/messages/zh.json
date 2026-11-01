@@ -21440,6 +21440,13 @@
         "allLearners": "所有学习者"
       },
       "webHandoff": {
+        "sharing": "正在打开分享选项…",
+        "launchFailed": "浏览器不可用。请重试或使用下方已批准的链接。",
+        "retry": "重试打开浏览器",
+        "opening": "正在打开浏览器…",
+        "opened": "已接受浏览器启动请求。完成后请返回。此处不确认任何网站操作。",
+        "shareLink": "分享链接",
+        "shareFailed": "无法分享。请选择链接进行复制，或重试浏览器。",
         "title": "在网页上继续",
         "body": "将在浏览器中打开。完成后请返回应用。",
         "learner": "学习者：{learner}",
@@ -29118,6 +29125,18 @@
       "title": "我的作品集"
     },
     "supportRequests": {
+      "loading": "正在加载请求…",
+      "refresh": "刷新",
+      "rosterUnavailable": "学习者列表不可用。请重试后再查看请求。",
+      "denied": "访问不可用或已终止。请刷新或选择有权限的学习者。",
+      "learnerUnavailable": "{learner}的请求不可用。请重试。",
+      "learnerDenied": "无法访问{learner}的请求，或权限已终止。",
+      "partial": "部分请求未能核实。此收件箱并不完整。",
+      "stale": "这是之前加载的信息。请刷新后再确认已阅。",
+      "unavailable": "请求不可用。请检查连接并重试。",
+      "selectLearner": "请选择学习者以查看其请求。",
+      "ackPending": "正在确认已阅…",
+      "ackFailed": "尚未确认已阅。请刷新查看，或重试同一请求。",
       "title": "支持请求",
       "description": "确认你看到的情况。备注为可选。",
       "empty": "目前没有需要查看的支持请求。",

@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 /** Files Playwright itself loads: specs, configs, global setup, and the helpers they import. */
-const PLAYWRIGHT_EXECUTED = ["tests", "utils", "fullstack", "global-setup.ts", "playwright.config.ts"];
+const PLAYWRIGHT_EXECUTED = ["tests", "utils", "fullstack", "d10-support", "global-setup.ts", "playwright.config.ts"];
 /** tsx-run ESM entrypoints, spawned as child processes — never loaded by Playwright. */
 const TSX_LAUNCHERS = new Set(["utils/baseline-stack/launcher.ts", "utils/lms-stack/launcher.ts", "utils/ix03-stack/launcher.ts", "fullstack/launcher.ts", "iep-canonical/launcher.ts"]);
 
