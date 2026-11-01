@@ -108,3 +108,22 @@ class AnthropicFallbackUnavailable(SelfHostedUnavailable):
             "retryable": True,
             "details": {"taskType": self.task_type, "attempted": self.attempted},
         }
+
+
+class AnthropicOutputRejected(AnthropicFallbackUnavailable):
+    """A provider response failed validation and must not be served."""
+
+    def __init__(
+        self,
+        *,
+        attempted: list[dict],
+        model: str,
+        prompt_tokens: int,
+        completion_tokens: int,
+        retryable: bool,
+    ):
+        super().__init__(attempted=attempted)
+        self.model = model
+        self.prompt_tokens = prompt_tokens
+        self.completion_tokens = completion_tokens
+        self.retryable = retryable

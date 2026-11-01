@@ -9,6 +9,7 @@ import litellm
 
 from ..routing.errors import (
     AnthropicFallbackUnavailable,
+    AnthropicOutputRejected,
     HighImpactReviewQueued,
     SelfHostedUnavailable,
 )
@@ -1196,10 +1197,11 @@ async def _anthropic_fallback_completion(
                 jsonschema.validate(parsed, response_format["json_schema"]["schema"])
         except (ValueError, KeyError, jsonschema.ValidationError, jsonschema.SchemaError):
             schema_ok = False
+    finish_reason = response.choices[0].finish_reason
     served = (
         report.verdict == "pass"
         and schema_ok
-        and response.choices[0].finish_reason not in {"length", "refusal", "content_filter"}
+        and finish_reason not in {"length", "refusal", "content_filter"}
     )
     route = [
         *attempted,
@@ -1221,7 +1223,13 @@ async def _anthropic_fallback_completion(
         validation=report.receipt_view(),
     )
     if not served:
-        raise AnthropicFallbackUnavailable(attempted=route)
+        raise AnthropicOutputRejected(
+            attempted=route,
+            model=config.model,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            retryable=finish_reason not in {"refusal", "content_filter"},
+        )
     return {
         "content": content,
         "model": config.model,

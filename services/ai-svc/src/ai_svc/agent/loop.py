@@ -40,7 +40,7 @@ from ai_svc.agent.tiering import (
     tier_chain,
 )
 from ai_svc.prompts.versions import prompt_version
-from ai_svc.routing.errors import SelfHostedUnavailable
+from ai_svc.routing.errors import AnthropicOutputRejected, SelfHostedUnavailable
 from ai_svc.services.gateway_error import gateway_error_reason
 
 logger = logging.getLogger("ai-svc.tutor-agent")
@@ -252,6 +252,27 @@ async def run_turn(req: AgentTurnRequest) -> TurnResult:
                 response_format={"type": "json_object"},
                 routing=routing,
             )
+        except AnthropicOutputRejected as exc:
+            usage = TurnUsage(
+                prompt_tokens=usage.prompt_tokens + exc.prompt_tokens,
+                completion_tokens=usage.completion_tokens + exc.completion_tokens,
+                model=exc.model,
+            )
+            if attempt < 2 and exc.retryable:
+                validation_feedback = (
+                    "The prior response failed safety or output validation. "
+                    "Do not repeat or elaborate on unsafe content. Follow the "
+                    "safe-redirection policy and return one valid JSON action "
+                    "matching the required schema."
+                )
+                logger.info(
+                    "agent_provider_output_rejected tutor=%s attempt=%s",
+                    req.tutor_key,
+                    attempt,
+                )
+                continue
+            reason = "validation_retries_exhausted" if exc.retryable else "provider_output_rejected"
+            return _fallback(req, reason, usage)
         except Exception as exc:  # budget cap, every-model-failed, …
             logger.warning(
                 "agent_generation_failed tutor=%s session=%s reason=%s",

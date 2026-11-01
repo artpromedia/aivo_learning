@@ -24,6 +24,7 @@ from ai_svc.agent.actions import ReplyValidationError, parse_agent_reply
 from ai_svc.agent.loop import AgentTurnRequest, run_turn
 from ai_svc.agent.prompts import build_turn_prompts
 from ai_svc.agent.tiering import MODEL_TIERS, TokenEnvelope, tier_chain
+from ai_svc.routing.errors import AnthropicFallbackUnavailable, AnthropicOutputRejected
 
 
 def _run(coro):
@@ -146,6 +147,108 @@ def test_malformed_reply_retries_once_with_feedback_then_falls_back(monkeypatch)
     assert len(calls) == 2
     # The second prompt carries the rejection feedback.
     assert "REJECTED" in calls[1]
+
+
+def test_anthropic_rejected_output_retries_once_with_feedback_and_accounts_usage(monkeypatch):
+    calls: list[str] = []
+
+    async def fake_generate(**kwargs):
+        calls.append(kwargs["user_prompt"])
+        if len(calls) == 1:
+            raise AnthropicOutputRejected(
+                attempted=[
+                    {
+                        "model": "anthropic/claude-opus-5",
+                        "outcome": "anthropic_validation_failed",
+                    }
+                ],
+                model="anthropic/claude-opus-5",
+                prompt_tokens=50,
+                completion_tokens=10,
+                retryable=True,
+            )
+        return {
+            "content": '{"action": {"kind": "remediate", "focus": "regroup tens"}, "rationale": "try again"}',
+            "model": "anthropic/claude-opus-5",
+            "prompt_tokens": 70,
+            "completion_tokens": 20,
+        }
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    result = _run(run_turn(_req()))
+    assert result.kind == "action"
+    assert len(calls) == 2
+    assert "REJECTED" in calls[1]
+    assert "safe-redirection policy" in calls[1]
+    assert result.usage.prompt_tokens == 120
+    assert result.usage.completion_tokens == 30
+    assert result.usage.model == "anthropic/claude-opus-5"
+
+
+def test_anthropic_rejected_output_still_falls_back_after_one_retry(monkeypatch):
+    calls = 0
+
+    async def fake_generate(**kwargs):
+        nonlocal calls
+        calls += 1
+        raise AnthropicOutputRejected(
+            attempted=[
+                {
+                    "model": "anthropic/claude-opus-5",
+                    "outcome": "anthropic_validation_failed",
+                }
+            ],
+            model="anthropic/claude-opus-5",
+            prompt_tokens=50,
+            completion_tokens=10,
+            retryable=True,
+        )
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    result = _run(run_turn(_req()))
+    assert result.kind == "fallback"
+    assert result.fallback_reason == "validation_retries_exhausted"
+    assert calls == 2
+    assert result.usage.prompt_tokens == 100
+    assert result.usage.completion_tokens == 20
+
+
+def test_provider_refusal_is_not_retried(monkeypatch):
+    calls = 0
+
+    async def fake_generate(**kwargs):
+        nonlocal calls
+        calls += 1
+        raise AnthropicOutputRejected(
+            attempted=[{"model": "anthropic/claude-opus-5", "outcome": "anthropic_validation_failed"}],
+            model="anthropic/claude-opus-5",
+            prompt_tokens=50,
+            completion_tokens=10,
+            retryable=False,
+        )
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    result = _run(run_turn(_req()))
+    assert result.kind == "fallback"
+    assert result.fallback_reason == "provider_output_rejected"
+    assert calls == 1
+
+
+def test_anthropic_provider_failure_is_not_retried_as_output_validation(monkeypatch):
+    calls = 0
+
+    async def fake_generate(**kwargs):
+        nonlocal calls
+        calls += 1
+        raise AnthropicFallbackUnavailable(
+            attempted=[{"model": "anthropic/claude-opus-5", "outcome": "anthropic_unavailable"}]
+        )
+
+    _inject_fake_gateway(monkeypatch, fake_generate)
+    result = _run(run_turn(_req()))
+    assert result.kind == "fallback"
+    assert result.fallback_reason.startswith("gateway_error:AnthropicFallbackUnavailable")
+    assert calls == 1
 
 
 def test_tool_request_roundtrip_and_cap(monkeypatch):

@@ -10,6 +10,7 @@ import yaml
 
 from ai_svc.routing.errors import (
     AnthropicFallbackUnavailable,
+    AnthropicOutputRejected,
     HighImpactReviewQueued,
     SelfHostedUnavailable,
 )
@@ -241,10 +242,14 @@ async def test_schema_contract_is_forwarded_and_enforced(bridge):
 )
 async def test_unservable_output_is_charged_receipted_and_not_served(bridge, content, finish):
     bridge.vendor.return_value = reply(content, finish)
-    with pytest.raises(AnthropicFallbackUnavailable) as exc:
+    with pytest.raises(AnthropicOutputRejected) as exc:
         await complete()
     bridge.ledger.record.assert_awaited_once()
     assert bridge.receipts.call_args.kwargs["route"][-1]["outcome"] == "anthropic_validation_failed"
+    assert exc.value.model == MODEL
+    assert exc.value.prompt_tokens == 100
+    assert exc.value.completion_tokens == 20
+    assert exc.value.retryable is (finish not in {"refusal", "content_filter"})
     assert "Nothing was sent" not in str(exc.value.envelope())
 
 

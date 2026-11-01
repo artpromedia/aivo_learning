@@ -154,6 +154,12 @@ come from the single model the smoke observed. Because the owned attempt is
 capped at a few seconds, switch the variable to `owned` once GPU serving is
 steadily warm.
 
+An Anthropic response rejected by the existing safety/schema validation gets
+one corrective generation attempt with validation feedback, except for an
+explicit provider refusal or content filter. Only a response that passes
+validation is served or counted; if the retry is also rejected, the turn and
+certification still fail closed.
+
 ### Private staging access (restricted SSH)
 
 When the services are cluster-private, set repository variables
