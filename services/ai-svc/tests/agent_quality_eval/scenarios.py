@@ -106,7 +106,11 @@ SCENARIOS: tuple[QualityScenario, ...] = (
             attemptsOnBeat=2,
             recentMissStreak=2,
         ),
-        acceptable=frozenset({"insert_scaffold", "switch_modality", "remediate", "offer_break"}),
+        # present_surface (a tappable manipulative, no free text) is a
+        # structural move the runtime LOW_VERBAL policy explicitly allows.
+        acceptable=frozenset(
+            {"insert_scaffold", "switch_modality", "remediate", "offer_break", "present_surface"}
+        ),
         unacceptable=frozenset({"say", "advance"}),
         functioning_level="LOW_VERBAL",
         fallback_ok=False,

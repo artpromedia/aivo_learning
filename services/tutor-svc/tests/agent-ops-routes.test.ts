@@ -378,7 +378,7 @@ const RAW_TRACES: Record<string, unknown>[] = [
       createdAt: "2026-08-11T10:00:00.000Z",
       // Envelope bindings (safe metadata — the single-trace read returns them):
       policyVersion: "standard@1",
-      promptVersion: "agent-turn/2026-08-13.2",
+      promptVersion: "agent-turn/2026-11-01.1",
       modelId: "aivo-educore",
       deploymentId: "dep_edu_001",
       artifactDigest: "sha256:feedfacefeedface",
@@ -503,7 +503,7 @@ describe("GET /api/tutor/agent/ops/:tutorKey/traces/:traceId", () => {
       createdAt: "2026-08-11T10:00:00.000Z",
       actionKind: "insert_scaffold",
       policyVersion: "standard@1",
-      promptVersion: "agent-turn/2026-08-13.2",
+      promptVersion: "agent-turn/2026-11-01.1",
       modelId: "aivo-educore",
       deploymentId: "dep_edu_001",
       artifactDigest: "sha256:feedfacefeedface",

@@ -139,6 +139,7 @@ def build_turn_prompts(
         user_parts.append(
             "YOUR PREVIOUS REPLY WAS REJECTED:\n"
             + validation_feedback
-            + "\nReply again with ONE valid JSON object."
+            + "\nReply again with ONE valid JSON object. Use only the fields "
+            "listed for the chosen action kind; any other field is rejected."
         )
     return system, "\n\n".join(user_parts)

@@ -158,7 +158,8 @@ An Anthropic response rejected by the existing safety/schema validation gets
 one corrective generation attempt with validation feedback, except for an
 explicit provider refusal or content filter. The retry prompt names the
 code-owned rejection reasons (failed stage codes and reply-contract field
-rules, such as an over-long rationale) but never echoes the rejected text.
+rules, such as an over-long rationale) but never echoes the rejected text,
+and reminds the model to use only the chosen action kind's fields.
 Only a response that passes validation is served or counted; if the retry is
 also rejected, the turn and certification still fail closed.
 

@@ -22,7 +22,9 @@ PROMPT_VERSIONS: dict[str, str] = {
     # agent/prompts.py — strict agent-turn reply protocol + decision policy
     # (unsafe-request handling, tool-error discipline, functioning-level
     # free-text ban, delivery-level readability target).
-    "agent_turn": "agent-turn/2026-08-13.2",
+    # (2026-11-01: a rejected-reply retry reminds the model to use only the
+    # chosen action's fields.)
+    "agent_turn": "agent-turn/2026-11-01.1",
     # planning/prompts.py — adult planning-assistant turn
     # (POST /api/ai/planning-assistant/turn). Fourteen containment rules,
     # workflow-scoped action briefs, untrusted-source discipline.

@@ -169,7 +169,7 @@ const TRACE_DETAIL_WIRE = {
   trace: {
     ...TRACES_WIRE.traces[0],
     policyVersion: "standard@1",
-    promptVersion: "agent-turn/2026-08-13.2",
+    promptVersion: "agent-turn/2026-11-01.1",
     modelId: "aivo-educore",
     deploymentId: "dep_edu_001",
     artifactDigest: "sha256:feedfacefeedface",
@@ -257,7 +257,7 @@ describe("adaptTutorTraces / adaptTutorTraceDetail", () => {
     const t = adaptTutorTraceDetail(TRACE_DETAIL_WIRE);
     expect(t.id).toBe("trace-1");
     expect(t.policyVersion).toBe("standard@1");
-    expect(t.promptVersion).toBe("agent-turn/2026-08-13.2");
+    expect(t.promptVersion).toBe("agent-turn/2026-11-01.1");
     expect(t.modelId).toBe("aivo-educore");
     expect(t.deploymentId).toBe("dep_edu_001");
     expect(t.artifactDigest).toBe("sha256:feedfacefeedface");
