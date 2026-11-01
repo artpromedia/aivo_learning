@@ -47,14 +47,33 @@ for (const [environment, origin] of [
     assert.equal(container.startupProbe.httpGet.path, "/health");
   });
 
-  test(`${environment} identity boot contract rejects an omitted web origin`, () => {
+  test(`${environment} identity boot retains APP_URL fallback and WEB_APP_URL precedence`, () => {
+    const env = {
+      NODE_ENV: environment,
+      DATABASE_URL: "postgresql://localhost/identity_origin_test",
+      COMMS_SVC_URL: "http://comms-svc:3000",
+      APP_URL: origin,
+    };
+    for (const WEB_APP_URL of [undefined, ""]) {
+      const fallback = { ...env, WEB_APP_URL };
+      assertBootEnv(bootEnvContract, { env: fallback });
+      assert.equal(canonicalWebOrigin(fallback), origin);
+    }
+    const override = { ...env, WEB_APP_URL: "https://override.example.test" };
+    assertBootEnv(bootEnvContract, { env: override });
+    assert.equal(canonicalWebOrigin(override), override.WEB_APP_URL);
+  });
+
+  test(`${environment} identity boot rejects missing both origin settings`, () => {
     const env = {
       NODE_ENV: environment,
       DATABASE_URL: "postgresql://localhost/identity_origin_test",
       COMMS_SVC_URL: "http://comms-svc:3000",
     };
-    assert.throws(() => assertBootEnv(bootEnvContract, { env }), /WEB_APP_URL is required/);
-    assert.throws(() => canonicalWebOrigin(env), /configured canonical origin/);
+    assert.throws(() => {
+      assertBootEnv(bootEnvContract, { env });
+      canonicalWebOrigin(env);
+    }, /configured canonical origin/);
   });
 
   test(`${environment} recovery origin still rejects unsafe configuration`, () => {
@@ -67,6 +86,8 @@ for (const [environment, origin] of [
       "not-a-url",
     ]) {
       assert.throws(() => canonicalWebOrigin({ NODE_ENV: environment, WEB_APP_URL: value }));
+      assert.throws(() => canonicalWebOrigin({ NODE_ENV: environment, APP_URL: value }));
+      assert.throws(() => canonicalWebOrigin({ NODE_ENV: environment, WEB_APP_URL: value, APP_URL: origin }));
     }
   });
 }

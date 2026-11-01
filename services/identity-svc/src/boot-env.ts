@@ -14,8 +14,8 @@ import type { BootEnvContract } from "@aivo/security";
  * shared secret is resolvable under EITHER name (@aivo/security
  * internal-service-token), which a single-var contract cannot express;
  * senders fail closed (empty header → comms 401 → durable outbox row).
- * WEB_APP_URL is required in production/staging: the auth-abuse guard and
- * recovery links require a configured canonical HTTPS origin.
+ * WEB_APP_URL optionally overrides APP_URL. canonicalWebOrigin owns their
+ * combined requiredness and canonical HTTPS validation in production/staging.
  *
  * Also intentionally absent: AUTH_PROVIDER and the CLERK_* family (ADR 0022 —
  * CLERK_SECRET_KEY, CLERK_JWT_KEY, CLERK_ISSUER, CLERK_AUTHORIZED_PARTIES,
@@ -34,6 +34,6 @@ export const bootEnvContract: BootEnvContract = {
   vars: [
     { name: "DATABASE_URL", kind: "postgres-url" },
     { name: "COMMS_SVC_URL", kind: "url" },
-    { name: "WEB_APP_URL", kind: "url" },
+    { name: "WEB_APP_URL", kind: "url", required: false },
   ],
 };
