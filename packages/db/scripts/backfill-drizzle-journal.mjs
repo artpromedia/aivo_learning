@@ -199,8 +199,11 @@ function stripSqlNoise(sql) {
 
 const ID = String.raw`(?:"(?:[^"]+)"|[A-Za-z_][A-Za-z0-9_$]*)`;
 const unq = (s) => (s?.startsWith('"') ? s.slice(1, -1) : s);
-// captures optional schema + name from a (schema-)qualified identifier
-const QNAME = String.raw`(?:("[^"]+"|[A-Za-z_][A-Za-z0-9_$]*)\s*\.\s*)?("[^"]+"|[A-Za-z_][A-Za-z0-9_$]*)`;
+// captures optional schema + name from a (schema-)qualified identifier. The
+// trailing lookahead rejects a schema followed by a non-identifier — e.g. the
+// dynamic `ON public.%I` inside a DO block's format() — so it is never misread
+// as an object named "public" (an unsatisfiable probe that wedges heal).
+const QNAME = String.raw`(?:("[^"]+"|[A-Za-z_][A-Za-z0-9_$]*)\s*\.\s*)?("[^"]+"|[A-Za-z_][A-Za-z0-9_$]*)(?![A-Za-z0-9_$"]|\s*\.)`;
 
 function indexReplacementUnits(units) {
   const dropped = new Map();
