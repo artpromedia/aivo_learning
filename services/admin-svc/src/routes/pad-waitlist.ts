@@ -1,24 +1,42 @@
 /**
- * AIVO Pad waitlist — platform console read model + deposit refunds.
+ * AIVO Pad waitlist — platform console read model + operator deposit refunds.
  *
- * The hardware waitlist tables (`pad_waitlist_signups`, `pad_reservations`)
- * are OWNED by the web BFF's migrations (apps/web 0043_pad_waitlist) and live
- * in the shared platform Postgres; admin-svc reads them via raw SQL on its
- * existing db handle and NEVER writes the intake side. A `to_regclass`
- * existence check keeps dev environments without the migration working — the
- * console then renders an empty view instead of a Postgres error.
+ * The hardware waitlist tables (`pad_waitlist_signups`, `pad_reservations`,
+ * `pad_deposit_refunds`) are OWNED by the web BFF's migrations (apps/web 0043,
+ * 0067) and live in the shared platform Postgres. admin-svc READS them via raw
+ * SQL on its existing db handle and never writes them: a `to_regclass` check
+ * keeps dev environments without the migrations working (empty view).
  *
- *   GET  /api/admin-svc/pad-waitlist                        — KPIs + sign-up
- *        rows (joined with each sign-up's latest reservation) + color mix.
- *        billing:read. Emails are masked HERE (us•••@domain) — a raw address
- *        never leaves this service; rows read from the DB are `live: true`.
- *   POST /api/admin-svc/pad-waitlist/reservations/:id/refund — atomically flip
- *        a HELD reservation to refunded (body { reason?: string }).
- *        billing:manage; hash-chained into admin_audit_log with the reason.
+ *   GET  /api/admin-svc/pad-waitlist                           — KPIs + sign-up
+ *        rows (joined with each sign-up's latest reservation and its refund
+ *        operation) + color mix. billing:read. Emails are masked HERE.
+ *        Row `status` is the canonical deposit state from
+ *        @aivo/admin-contracts/pad-deposit (or "subscribed" for a free
+ *        sign-up): canceled, pending, in-flight, unverified and unknown
+ *        reservations are never coerced to "subscribed" or "refunded".
+ *   POST /api/admin-svc/pad-waitlist/reservations/:id/refund    — operator
+ *        refund. billing:manage + a reason (3–500 chars). admin-svc does NOT
+ *        move money or set status: it forwards to the web BFF's one refund
+ *        operation (`POST /api/internal/pad-deposits/:id/refund`, canonical
+ *        internal service contract), the same operation and refund identity
+ *        the parent self-service route uses. The response is that operation's
+ *        receipt; `status: "refunded"` only when the provider confirmed it.
+ *   POST /api/admin-svc/pad-waitlist/reservations/:id/reconcile — billing:manage;
+ *        resolve an in-flight refund against provider truth (never re-sends
+ *        under a new provider key).
+ *
+ * Both mutations are hash-chained into admin_audit_log: the request (with the
+ * reason) and, separately, the operation outcome.
  */
 import { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
-import { Permission } from "@aivo/security";
+import { Permission, internalServiceHeaders } from "@aivo/security";
+import {
+  derivePadDepositState,
+  isPadDepositRefundable,
+  type PadRefundReceipt,
+  type PadWaitlistRowState,
+} from "@aivo/admin-contracts/pad-deposit";
 import { requirePermission, type AdminJwtPayload } from "../lib/permissions.js";
 import { logAuditEvent } from "./audit.js";
 
@@ -44,23 +62,87 @@ const rowsOf = (r: unknown): Array<Record<string, any>> =>
     ? (r as Array<Record<string, any>>)
     : ((r as { rows?: Array<Record<string, any>> })?.rows ?? []);
 
-/** True when BOTH pad tables exist (they migrate together in apps/web 0043). */
-async function padTablesExist(db: any): Promise<boolean> {
+/** Which pad tables exist (0043 creates the first two together; 0067 adds refunds). */
+async function padTables(db: any): Promise<{ core: boolean; refunds: boolean }> {
   const result = await db.execute(sql`
     SELECT to_regclass('public.pad_waitlist_signups') AS signups,
-           to_regclass('public.pad_reservations') AS reservations
+           to_regclass('public.pad_reservations') AS reservations,
+           to_regclass('public.pad_deposit_refunds') AS refunds
   `);
   const row = rowsOf(result)[0];
-  return Boolean(row?.signups && row?.reservations);
+  return { core: Boolean(row?.signups && row?.reservations), refunds: Boolean(row?.refunds) };
 }
 
+/* ---------------------------------------------------------------- web transport */
+
+/** Result of forwarding an operator action to the web BFF's refund operation. */
+export type PadWebResult =
+  | { ok: true; status: number; outcome: string; receipt: PadRefundReceipt | null }
+  | { ok: false; error: "refund_service_unconfigured" | "refund_service_unavailable" | "refund_service_invalid_response"; status: number | null };
+
+export type PadWebTransport = (
+  action: "refund" | "reconcile",
+  reservationId: string,
+  body: { actorId: string; actorRole: string; reason: string },
+  correlationId: string,
+) => Promise<PadWebResult>;
+
+function webInternalUrl(): string | null {
+  const v = process.env.WEB_INTERNAL_URL;
+  if (v) return v;
+  // Fail closed in production: no guessed host for a money-moving call.
+  return process.env.NODE_ENV === "production" ? null : "http://localhost:3000";
+}
+
+/**
+ * Default transport: one POST with the canonical internal headers. No
+ * automatic retry: the web operation is idempotent per reservation, but a
+ * timeout is an UNCERTAIN outcome the operator must re-read, not retry blind.
+ */
+export const defaultPadWebTransport: PadWebTransport = async (action, reservationId, body, correlationId) => {
+  const base = webInternalUrl();
+  if (!base) return { ok: false, error: "refund_service_unconfigured", status: null };
+  const url = new URL(`/api/internal/pad-deposits/${encodeURIComponent(reservationId)}/${action}`, base);
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      method: "POST",
+      headers: internalServiceHeaders({
+        serviceName: "admin-svc",
+        audience: "web-bff",
+        correlationId,
+        idempotencyKey: `pad-${action}:${reservationId}`,
+      }),
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    });
+  } catch {
+    return { ok: false, error: "refund_service_unavailable", status: null };
+  }
+  let json: any;
+  try {
+    json = await res.json();
+  } catch {
+    return { ok: false, error: "refund_service_invalid_response", status: res.status };
+  }
+  if (!json || typeof json.outcome !== "string") {
+    return { ok: false, error: "refund_service_invalid_response", status: res.status };
+  }
+  return { ok: true, status: res.status, outcome: json.outcome, receipt: (json.receipt ?? null) as PadRefundReceipt | null };
+};
+
 const EMPTY_VIEW = {
-  kpis: { signups: 0, depositsHeld: 0, depositValueCents: 0, conversionPct: 0 },
+  kpis: { signups: 0, depositsHeld: 0, depositValueCents: 0, conversionPct: 0, refundsInFlight: 0 },
   rows: [] as unknown[],
   colorMix: [] as unknown[],
 };
 
-export function registerPadWaitlistRoutes(app: FastifyInstance, db: any): void {
+export function registerPadWaitlistRoutes(
+  app: FastifyInstance,
+  db: any,
+  opts: { webTransport?: PadWebTransport } = {},
+): void {
+  const webTransport = opts.webTransport ?? defaultPadWebTransport;
   app.get(
     "/api/admin-svc/pad-waitlist",
     {
@@ -68,7 +150,8 @@ export function registerPadWaitlistRoutes(app: FastifyInstance, db: any): void {
       preHandler: (req, reply) => requirePermission(req, reply, Permission.BillingRead),
     },
     async () => {
-      if (!(await padTablesExist(db))) return EMPTY_VIEW;
+      const tables = await padTables(db);
+      if (!tables.core) return EMPTY_VIEW;
 
       const kpiResult = await db.execute(sql`
         SELECT
@@ -81,16 +164,32 @@ export function registerPadWaitlistRoutes(app: FastifyInstance, db: any): void {
       const signups = Number(kpi.signups ?? 0);
       const depositsHeld = Number(kpi.deposits_held ?? 0);
       const depositValueCents = Number(kpi.deposit_value_cents ?? 0);
+      const refundsInFlight = Number(
+        rowsOf(
+          await db.execute(sql`SELECT count(*)::int AS n FROM pad_reservations WHERE status = 'refund_pending'`),
+        )[0]?.n ?? 0,
+      );
 
       // Each sign-up joined with its LATEST reservation. Reservations link back
       // by signup_id when the deposit flow followed a sign-up, else by the
       // normalized email (a deposit taken before/without the waitlist form).
+      // The refund operation (0067) is joined only when its table exists, so
+      // a database that has not run 0067 still renders (with no refund data).
+      const refundJoin = tables.refunds
+        ? sql`LEFT JOIN pad_deposit_refunds pdr ON pdr.reservation_id = r.id`
+        : sql``;
+      const refundCols = tables.refunds
+        ? sql`, pdr.status AS refund_status, pdr.attempt_count AS refund_attempt,
+             pdr.failure_reason AS refund_failure_reason, pdr.requested_at AS refund_requested_at,
+             pdr.confirmed_at AS refund_confirmed_at, pdr.requested_via AS refund_requested_via`
+        : sql``;
       const rowResult = await db.execute(sql`
         SELECT s.id, s.email, s.country, s.relationship, s.plan,
                s.preferred_color, s.created_at,
                r.id AS reservation_id, r.status AS reservation_status,
                r.amount_cents, r.color AS reservation_color,
                r.color_name AS reservation_color_name
+               ${refundCols}
         FROM pad_waitlist_signups s
         LEFT JOIN LATERAL (
           SELECT pr.id, pr.status, pr.amount_cents, pr.color, pr.color_name
@@ -100,16 +199,21 @@ export function registerPadWaitlistRoutes(app: FastifyInstance, db: any): void {
           ORDER BY pr.created_at DESC
           LIMIT 1
         ) r ON TRUE
+        ${refundJoin}
         ORDER BY s.created_at DESC
         LIMIT 1000
       `);
 
+      const iso = (v: unknown): string | null =>
+        v instanceof Date ? v.toISOString() : v ? String(v) : null;
       const rows = rowsOf(rowResult).map((r) => {
-        const reservationStatus = r.reservation_status ? String(r.reservation_status) : null;
-        const hasDeposit =
-          reservationStatus === "held" ||
-          reservationStatus === "refunded" ||
-          String(r.plan ?? "") === "deposit";
+        const reservationId = r.reservation_id ? String(r.reservation_id) : null;
+        const refundStatus = r.refund_status ? String(r.refund_status) : null;
+        const state = reservationId
+          ? derivePadDepositState(r.reservation_status ? String(r.reservation_status) : null, refundStatus)
+          : null;
+        const status: PadWaitlistRowState = state ?? "subscribed";
+        const hasDeposit = reservationId !== null || String(r.plan ?? "") === "deposit";
         const color = String(r.preferred_color || r.reservation_color || "");
         return {
           id: String(r.id),
@@ -119,18 +223,24 @@ export function registerPadWaitlistRoutes(app: FastifyInstance, db: any): void {
           country: String(r.country ?? ""),
           relationship: String(r.relationship ?? ""),
           plan: hasDeposit ? "deposit" : "free",
-          depositCents: hasDeposit ? Number(r.amount_cents ?? 0) : 0,
+          depositCents: reservationId ? Number(r.amount_cents ?? 0) : 0,
           color,
           colorName:
             PAD_VARIANT_NAMES[color] ?? String(r.reservation_color_name || color || "—"),
           createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at ?? ""),
-          status:
-            reservationStatus === "held"
-              ? "held"
-              : reservationStatus === "refunded"
-                ? "refunded"
-                : "subscribed",
-          reservationId: r.reservation_id ? String(r.reservation_id) : null,
+          status,
+          refundable: state ? isPadDepositRefundable(state) : false,
+          refund: refundStatus
+            ? {
+                status: refundStatus,
+                attempt: Number(r.refund_attempt ?? 0),
+                failureReason: r.refund_failure_reason ? String(r.refund_failure_reason) : null,
+                requestedVia: r.refund_requested_via ? String(r.refund_requested_via) : null,
+                requestedAt: iso(r.refund_requested_at),
+                confirmedAt: iso(r.refund_confirmed_at),
+              }
+            : null,
+          reservationId,
         };
       });
 
@@ -152,6 +262,7 @@ export function registerPadWaitlistRoutes(app: FastifyInstance, db: any): void {
           depositsHeld,
           depositValueCents,
           conversionPct: signups > 0 ? Math.round((depositsHeld / signups) * 100) : 0,
+          refundsInFlight,
         },
         rows,
         colorMix,
@@ -159,58 +270,114 @@ export function registerPadWaitlistRoutes(app: FastifyInstance, db: any): void {
     },
   );
 
+  const forward = async (
+    action: "refund" | "reconcile",
+    req: any,
+    reply: any,
+  ) => {
+    const tables = await padTables(db);
+    if (!tables.core) return reply.code(404).send({ error: "reservation_not_found" });
+    const id = String(req.params.id ?? "");
+    const reason = String(req.body?.reason ?? "").trim();
+    if (action === "refund" && (reason.length < 3 || reason.length > 500)) {
+      return reply.code(400).send({ error: "reason_required" });
+    }
+    if (reason.length > 500) return reply.code(400).send({ error: "reason_too_long" });
+
+    const me = (req as typeof req & { user?: AdminJwtPayload }).user;
+    const actor = {
+      actorId: me?.sub ?? "unknown",
+      actorEmail: me?.email ?? "",
+      actorRole: String(me?.role ?? "UNKNOWN"),
+    };
+    const ipAddress = (req.headers["x-forwarded-for"] as string) || req.ip;
+    const userAgent = req.headers["user-agent"] as string;
+
+    // The request itself is audited before anything is forwarded, so an
+    // operator action is on record even if the downstream call never returns.
+    await logAuditEvent(db, {
+      action: action === "refund" ? "pad.deposit_refund_requested" : "pad.deposit_refund_reconcile_requested",
+      ...actor,
+      resourceType: "pad_reservation",
+      resourceId: id,
+      details: { reason: reason || null },
+      ipAddress,
+      userAgent,
+    });
+
+    const result = await webTransport(
+      action,
+      id,
+      { actorId: actor.actorId, actorRole: actor.actorRole, reason },
+      String(req.id ?? ""),
+    );
+    if (!result.ok) {
+      await logAuditEvent(db, {
+        action: "pad.deposit_refund_forward_failed",
+        ...actor,
+        resourceType: "pad_reservation",
+        resourceId: id,
+        details: { operation: action, error: result.error, httpStatus: result.status },
+        ipAddress,
+        userAgent,
+      });
+      // Unavailable/invalid: the refund MAY have been requested. Say so, and
+      // tell the operator to re-read rather than retry blind.
+      const code = result.error === "refund_service_unconfigured" ? 503 : 504;
+      return reply.code(code).send({ error: result.error, status: "unknown", reread: true });
+    }
+
+    const receipt = result.receipt;
+    const state = receipt?.state ?? null;
+    await logAuditEvent(db, {
+      // `pad.deposit_refunded` keeps its name but is now written only when the
+      // provider confirmed the refund.
+      action: state === "refunded" ? "pad.deposit_refunded" : "pad.deposit_refund_outcome",
+      ...actor,
+      resourceType: "pad_reservation",
+      resourceId: id,
+      details: {
+        operation: action,
+        outcome: result.outcome,
+        state,
+        refundId: receipt?.refundId ?? null,
+        attempt: receipt?.attempt ?? null,
+        amountCents: receipt?.amountCents ?? null,
+        currency: receipt?.currency ?? null,
+        providerRefundId: receipt?.providerRefundId ?? null,
+        failureReason: receipt?.failureReason ?? null,
+      },
+      ipAddress,
+      userAgent,
+    });
+
+    if (result.outcome === "not_found") return reply.code(404).send({ error: "reservation_not_found" });
+    if (result.outcome === "invalid_request") return reply.code(400).send({ error: "invalid_request" });
+    return reply.code(result.status).send({
+      ok: result.outcome === "refunded",
+      id,
+      outcome: result.outcome,
+      // Canonical state: "refunded" only on provider confirmation.
+      status: state ?? "unknown",
+      receipt,
+    });
+  };
+
   app.post<{ Params: { id: string }; Body: { reason?: string } }>(
     "/api/admin-svc/pad-waitlist/reservations/:id/refund",
     {
       schema: { tags: ["pad-waitlist"], security: [{ bearerAuth: [] }] },
       preHandler: (req, reply) => requirePermission(req, reply, Permission.BillingManage),
     },
-    async (req, reply) => {
-      if (!(await padTablesExist(db))) {
-        return reply.code(404).send({ error: "reservation_not_found" });
-      }
-      const { id } = req.params;
-      const reason = String(req.body?.reason ?? "").trim();
+    async (req, reply) => forward("refund", req, reply),
+  );
 
-      // Atomic flip: the status predicate guarantees only a HELD deposit can be
-      // refunded, so concurrent refunds / a canceled row can never double-flip.
-      const updated = rowsOf(
-        await db.execute(sql`
-          UPDATE pad_reservations
-          SET status = 'refunded', refunded_at = now(), updated_at = now()
-          WHERE id = ${id} AND status = 'held'
-          RETURNING id, email, amount_cents, currency
-        `),
-      )[0];
-
-      if (!updated) {
-        const existing = rowsOf(
-          await db.execute(sql`SELECT status FROM pad_reservations WHERE id = ${id} LIMIT 1`),
-        )[0];
-        if (!existing) return reply.code(404).send({ error: "reservation_not_found" });
-        return reply.code(409).send({ error: "not_held", status: String(existing.status) });
-      }
-
-      const me = (req as typeof req & { user?: AdminJwtPayload }).user;
-      await logAuditEvent(db, {
-        action: "pad.deposit_refunded",
-        actorId: me?.sub ?? "unknown",
-        actorEmail: me?.email ?? "",
-        actorRole: String(me?.role ?? "UNKNOWN"),
-        resourceType: "pad_reservation",
-        resourceId: id,
-        details: {
-          reason: reason || null,
-          amountCents: Number(updated.amount_cents ?? 0),
-          currency: String(updated.currency ?? "USD"),
-          // Masked even in the audit trail — the raw address stays in the store.
-          email: maskPadEmail(String(updated.email ?? "")),
-        },
-        ipAddress: (req.headers["x-forwarded-for"] as string) || req.ip,
-        userAgent: req.headers["user-agent"] as string,
-      });
-
-      return { ok: true, id, status: "refunded" };
+  app.post<{ Params: { id: string }; Body: { reason?: string } }>(
+    "/api/admin-svc/pad-waitlist/reservations/:id/reconcile",
+    {
+      schema: { tags: ["pad-waitlist"], security: [{ bearerAuth: [] }] },
+      preHandler: (req, reply) => requirePermission(req, reply, Permission.BillingManage),
     },
+    async (req, reply) => forward("reconcile", req, reply),
   );
 }

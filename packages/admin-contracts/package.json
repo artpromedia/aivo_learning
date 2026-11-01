@@ -62,6 +62,10 @@
     "./record-links": {
       "types": "./dist/record-links.d.ts",
       "import": "./dist/record-links.js"
+    },
+    "./pad-deposit": {
+      "types": "./dist/pad-deposit.d.ts",
+      "import": "./dist/pad-deposit.js"
     }
   },
   "scripts": {

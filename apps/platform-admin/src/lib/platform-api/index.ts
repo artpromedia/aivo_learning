@@ -1,4 +1,5 @@
 import { bffGet, bffMutate } from "./client";
+import type { PadRefundReceipt, PadWaitlistRowState } from "@aivo/admin-contracts/pad-deposit";
 import type {
   Result, LearnerProfile, ContractCollaborationLimits, WebhookRow,
   SupportTicketRow, SupportTicketDetail, SupportTicketComment,
@@ -197,13 +198,28 @@ export const getCouponRedemptions = (code: string) =>
   );
 
 // --- AIVO Pad waitlist --------------------------------------------------------
-// Flips a HELD reservation deposit to refunded. admin-svc re-authorizes
-// (billing:manage) and hash-chains the audit event with the captured reason;
-// the row's status/refunded_at update is atomic (only a held row can flip).
+// Requests a deposit refund. admin-svc re-authorizes (billing:manage), audits
+// the reason, and forwards to the web BFF's single provider-aware refund
+// operation. `status` is the canonical deposit state: "refunded" only when the
+// provider confirmed; 202 + "refund_pending"/"refund_reconciling" otherwise.
+export interface PadRefundMutation {
+  ok?: boolean;
+  id?: string;
+  outcome?: string;
+  status?: PadWaitlistRowState;
+  receipt?: PadRefundReceipt | null;
+}
 export const refundPadDeposit = (reservationId: string, reason: string) =>
-  bffMutate<{ ok?: boolean; id?: string; status?: string }>(
+  bffMutate<PadRefundMutation>(
     "POST",
     `admin/api/admin-svc/pad-waitlist/reservations/${encodeURIComponent(reservationId)}/refund`,
+    { reason },
+  );
+/** Resolve an in-flight refund against provider truth (never re-sends under a new key). */
+export const reconcilePadDeposit = (reservationId: string, reason = "") =>
+  bffMutate<PadRefundMutation>(
+    "POST",
+    `admin/api/admin-svc/pad-waitlist/reservations/${encodeURIComponent(reservationId)}/reconcile`,
     { reason },
   );
 

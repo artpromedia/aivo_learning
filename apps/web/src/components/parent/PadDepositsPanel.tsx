@@ -31,19 +31,34 @@ const SWATCH: Record<string, string> = {
   "orchid-purple": "#8250B4",
 };
 
-const STATUS_TONE: Record<PadDeposit["status"], string> = {
+type StatusKey = "held" | "refunded" | "pending" | "canceled";
+
+const STATUS_TONE: Record<StatusKey, string> = {
   held: "bg-emerald-50 text-emerald-600",
   refunded: "bg-slate-100 text-slate-600",
-  created: "bg-amber-50 text-amber-700",
+  pending: "bg-amber-50 text-amber-700",
   canceled: "bg-rose-50 text-rose-600",
 };
 
-/** "created" reads as a pending charge to the parent. */
-const STATUS_KEY: Record<PadDeposit["status"], "held" | "refunded" | "pending" | "canceled"> = {
+/**
+ * Canonical deposit state → the panel's existing labels. "refunded" is shown
+ * only for a provider-confirmed refund; every unsettled or uncertain state
+ * (payment or refund in flight, reconciling, unverified, unknown) reads as
+ * pending, never as refunded or held. A failed refund leaves the money held,
+ * so it shows held with the refund action still offered.
+ * D06 owns distinct copy for refund_failed / refund_reconciling /
+ * refund_unverified / unknown.
+ */
+const STATUS_KEY: Record<PadDeposit["state"], StatusKey> = {
+  payment_pending: "pending",
   held: "held",
-  refunded: "refunded",
-  created: "pending",
   canceled: "canceled",
+  refund_pending: "pending",
+  refund_reconciling: "pending",
+  refund_failed: "held",
+  refunded: "refunded",
+  refund_unverified: "pending",
+  unknown: "pending",
 };
 
 const fmtAmount = (cents: number) =>
@@ -67,7 +82,10 @@ export function PadDepositsPanel() {
     try {
       const r = await api.refundPadDeposit(confirming.id);
       if (r.status === "success") {
-        toast(t("refunded"), { tone: "success" });
+        // Only a provider-confirmed refund earns the "refunded" message; a
+        // request still waiting on the provider reads as pending.
+        if (r.data?.refunded) toast(t("refunded"), { tone: "success" });
+        else toast(t("status.pending"));
         setConfirming(null);
         deposits.reload();
       } else {
@@ -116,10 +134,10 @@ export function PadDepositsPanel() {
                 <div className="text-xs text-muted-faint">{d.colorName} · {fmtDate(d.createdAt)} · {d.gateway}</div>
               </div>
               <span className="font-heading text-[15px] font-bold text-ink">{fmtAmount(d.amountCents)}</span>
-              <span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[d.status])}>
-                {t(`status.${STATUS_KEY[d.status]}`)}
+              <span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[STATUS_KEY[d.state] ?? "pending"])}>
+                {t(`status.${STATUS_KEY[d.state] ?? "pending"}`)}
               </span>
-              {d.status === "held" && (
+              {d.refundable && (
                 <Button variant="ghost" size="sm" onClick={() => setConfirming(d)}>{t("refund")}</Button>
               )}
             </div>

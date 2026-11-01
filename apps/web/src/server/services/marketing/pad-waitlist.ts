@@ -6,9 +6,12 @@
  * plan charges a refundable amount (≥ minDeposit) through the country-aware
  * S6 gateway adapters (Stripe / Razorpay / M-Pesa — sandbox seam in dev, real
  * PSP calls when credentials are configured). Reservation lifecycle:
- *   created → held      (immediate for synchronous charges; via webhook for
- *                        redirect/STK gateways)
- *   held    → refunded  (refund endpoint — owner or billing admin)
+ *   created → held            (immediate for synchronous charges; via webhook
+ *                              for redirect/STK gateways)
+ *   held    → refund_pending  (refund requested: parent or platform operator,
+ *                              one operation in ./pad-deposit-refunds.ts)
+ *   refund_pending → refunded (provider-confirmed only) | held (provider
+ *                              definitively refused; the failure stays visible)
  *
  * Rows are scoped to the public content tenant (same scoping as the marketing
  * blog): these are pre-sale marketing records, not tenant learner data. No
@@ -36,6 +39,12 @@ import {
   type PadRelationship,
 } from "@/lib/aivo-pad";
 import type { PadDeposit } from "@/lib/contracts/types";
+import {
+  derivePadDepositState,
+  isPadDepositRefundable,
+  type PadWaitlistRowState,
+} from "@aivo/admin-contracts/pad-deposit";
+import { buildPadRefundReceipt, refundsByReservation } from "./pad-deposit-refunds";
 
 export const PAD_PRODUCT_ID = "aivo-pad";
 
@@ -275,14 +284,18 @@ export async function handlePadDepositWebhook(
     .limit(1);
   const reservation = rows[0];
   if (!reservation) return { ok: true };
-  if (reservation.status === "held" || reservation.status === "refunded" || reservation.status === "canceled") {
-    return { ok: true, reservationId: reservation.id };
-  }
+  // Payment events only settle a reservation still awaiting payment. Anything
+  // later in the lifecycle (held, refund_pending, refunded, canceled) is
+  // terminal for payment webhooks: a late or replayed payment_intent.canceled
+  // must never overwrite a refund in flight.
+  if (reservation.status !== "created") return { ok: true, reservationId: reservation.id };
 
-  await db
+  const moved = await db
     .update(s.padReservations)
     .set({ status: event.status === "succeeded" ? "held" : "canceled", updatedAt: new Date() })
-    .where(eq(s.padReservations.id, reservation.id));
+    .where(and(eq(s.padReservations.id, reservation.id), eq(s.padReservations.status, "created")))
+    .returning({ id: s.padReservations.id });
+  if (moved.length === 0) return { ok: true, reservationId: reservation.id };
   await appendAudit(db, {
     tenantId: reservation.tenantId,
     actorId: "psp-webhook",
@@ -294,80 +307,17 @@ export async function handlePadDepositWebhook(
   return { ok: true, reservationId: reservation.id };
 }
 
-export type PadRefundOutcome = "refunded" | "not_found" | "not_refundable" | "refund_failed";
-
-/**
- * Refund a held deposit: execute the PSP refund through the gateway adapter
- * (sandbox seam in dev; live Stripe REST refund keyed on the PaymentIntent),
- * then flip the row held → refunded. A failed PSP refund never flips the row —
- * the money must actually move (or be honestly sandboxed) before we claim it
- * did. `ownerEmailNorm` scopes self-service refunds to the depositor's own
- * reservations; admin callers pass null.
+/*
+ * Refunds live in ./pad-deposit-refunds.ts (B05): one provider-aware
+ * operation shared by the parent route and the platform operator path.
  */
-export async function refundPadReservation(
-  db: Db,
-  reservationId: string,
-  actor: { id: string; role: string },
-  ownerEmailNorm: string | null,
-): Promise<PadRefundOutcome> {
-  const tenantId = publicContentTenantId();
-  const rows = await db
-    .select()
-    .from(s.padReservations)
-    .where(and(eq(s.padReservations.tenantId, tenantId), eq(s.padReservations.id, reservationId)))
-    .limit(1);
-  const reservation = rows[0];
-  if (!reservation) return "not_found";
-  if (ownerEmailNorm !== null && reservation.emailNorm !== ownerEmailNorm) return "not_found";
-  if (reservation.status !== "held") return "not_refundable";
-
-  const gateway = gatewayByName(reservation.gateway);
-  const psp = gateway
-    ? await gateway.refund({
-        gatewayRef: reservation.gatewayRef,
-        amountCents: reservation.amountCents,
-        currency: reservation.currency,
-        idempotencyKey: `pad-refund:${reservation.code}`,
-      })
-    : { status: "failed" as const, sandbox: false };
-  if (psp.status === "failed") {
-    await appendAudit(db, {
-      tenantId,
-      actorId: actor.id,
-      actorRole: actor.role,
-      action: "pad_deposit_refund_failed",
-      resource: `pad-reservation:${reservation.id}`,
-      details: { code: reservation.code, amountCents: reservation.amountCents, gateway: reservation.gateway },
-    });
-    return "refund_failed";
-  }
-
-  await db
-    .update(s.padReservations)
-    .set({ status: "refunded", refundedAt: new Date(), updatedAt: new Date() })
-    .where(eq(s.padReservations.id, reservation.id));
-  await appendAudit(db, {
-    tenantId,
-    actorId: actor.id,
-    actorRole: actor.role,
-    action: "pad_deposit_refund",
-    resource: `pad-reservation:${reservation.id}`,
-    details: {
-      code: reservation.code,
-      amountCents: reservation.amountCents,
-      gateway: reservation.gateway,
-      pspStatus: psp.status,
-      sandbox: psp.sandbox,
-    },
-  });
-  return "refunded";
-}
 
 /* ---------------- reads ---------------- */
 
 export type PadDepositView = PadDeposit;
 
-function depositView(row: s.PadReservationRow): PadDepositView {
+function depositView(row: s.PadReservationRow, refund: s.PadDepositRefundRow | null): PadDepositView {
+  const receipt = buildPadRefundReceipt(row, refund);
   return {
     id: row.id,
     code: row.code,
@@ -377,7 +327,10 @@ function depositView(row: s.PadReservationRow): PadDepositView {
     amountCents: row.amountCents,
     currency: row.currency,
     gateway: row.gateway,
-    status: row.status as PadDepositView["status"],
+    status: row.status,
+    state: receipt.state,
+    refundable: isPadDepositRefundable(receipt.state),
+    refund: refund ? receipt : null,
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -395,7 +348,8 @@ export async function listOwnPadDeposits(db: Db, email: string): Promise<PadDepo
       ),
     )
     .orderBy(desc(s.padReservations.createdAt));
-  return rows.map(depositView);
+  const refunds = await refundsByReservation(db, rows.map((r) => r.id));
+  return rows.map((r) => depositView(r, refunds.get(r.id) ?? null));
 }
 
 export interface PadWaitlistAdminView {
@@ -416,7 +370,7 @@ export interface PadWaitlistAdminView {
     color: string;
     colorName: string;
     createdAt: string;
-    status: "subscribed" | "held" | "refunded" | "canceled" | "pending";
+    status: PadWaitlistRowState;
     reservationId: string | null;
     refundable: boolean;
   }>;
@@ -445,18 +399,12 @@ export async function padWaitlistAdminView(db: Db): Promise<PadWaitlistAdminView
     if (!byEmail.has(r.emailNorm)) byEmail.set(r.emailNorm, r);
   }
 
+  const refunds = await refundsByReservation(db, reservations.map((r) => r.id));
   const rows = signups.map((sg) => {
     const res = bySignup.get(sg.id) ?? byEmail.get(sg.emailNorm) ?? null;
     const variant = padVariantById(sg.preferredColor);
-    const status: PadWaitlistAdminView["rows"][number]["status"] = !res
-      ? "subscribed"
-      : res.status === "held"
-        ? "held"
-        : res.status === "refunded"
-          ? "refunded"
-          : res.status === "canceled"
-            ? "canceled"
-            : "pending";
+    const state = res ? derivePadDepositState(res.status, refunds.get(res.id)?.status ?? null) : null;
+    const status: PadWaitlistRowState = state ?? "subscribed";
     return {
       id: sg.id,
       maskedEmail: maskPadEmail(sg.email),
@@ -469,7 +417,7 @@ export async function padWaitlistAdminView(db: Db): Promise<PadWaitlistAdminView
       createdAt: sg.createdAt.toISOString(),
       status,
       reservationId: res?.id ?? null,
-      refundable: res?.status === "held",
+      refundable: state ? isPadDepositRefundable(state) : false,
     };
   });
 

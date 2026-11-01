@@ -11,6 +11,8 @@ import type {
   PurchaseOrigin,
   SubscriptionLifecycleStatus,
 } from "@aivo/billing-entitlements";
+import type { PadDepositState, PadRefundReceipt } from "@aivo/admin-contracts/pad-deposit";
+export type { PadDepositState, PadRefundReceipt };
 
 // ---------- shared ----------
 export type ID = string;
@@ -1743,6 +1745,20 @@ export interface PadDeposit {
   amountCents: number;
   currency: string;
   gateway: string;
-  status: "created" | "held" | "refunded" | "canceled";
+  /**
+   * Raw persisted reservation status (created | held | canceled |
+   * refund_pending | refunded). Render `state`, not this.
+   */
+  status: string;
+  /**
+   * Canonical deposit state (@aivo/admin-contracts/pad-deposit). `refunded`
+   * only when the provider confirmed the refund; uncertainty stays visible as
+   * refund_pending / refund_reconciling / refund_unverified / unknown.
+   */
+  state: PadDepositState;
+  /** Whether a refund request is currently accepted for this deposit. */
+  refundable: boolean;
+  /** The deposit's refund operation, when one exists. */
+  refund: PadRefundReceipt | null;
   createdAt: string;
 }

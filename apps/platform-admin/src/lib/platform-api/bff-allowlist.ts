@@ -93,6 +93,7 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "POST", pattern: "/api/admin-svc/notifications/read-all" },
     { method: "POST", pattern: "/api/admin-svc/orders/:param/fulfillment/retry" },
     { method: "GET", pattern: "/api/admin-svc/pad-waitlist" },
+    { method: "POST", pattern: "/api/admin-svc/pad-waitlist/reservations/:param/reconcile" },
     { method: "POST", pattern: "/api/admin-svc/pad-waitlist/reservations/:param/refund" },
     { method: "GET", pattern: "/api/admin-svc/platform-config" },
     { method: "POST", pattern: "/api/admin-svc/platform-config/:param/apply" },

@@ -7,7 +7,9 @@ import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components
 import { ConfirmDialog, outcomeFromResult, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { useTranslations } from "next-intl";
 import { cursorFetcher } from "@/lib/platform-api/grid";
-import { refundPadDeposit } from "@/lib/platform-api";
+import { reconcilePadDeposit, refundPadDeposit } from "@/lib/platform-api";
+import { padRefund, padRowState } from "@/lib/platform-api/pad-waitlist";
+import { PAD_DEPOSIT_STATE_LABEL } from "@aivo/admin-contracts/pad-deposit";
 import type { PadWaitlistRow, PadColorMixEntry } from "@/lib/platform-api/types";
 
 /**
@@ -39,21 +41,24 @@ const fmtDate = (iso: string) => {
     : d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 };
 
-const STATUS_LABEL: Record<PadWaitlistRow["status"], string> = {
-  subscribed: "Subscribed",
-  held: "Held",
-  refunded: "Refunded",
-};
-
+/**
+ * Canonical deposit states (B05). Refunded is only ever a provider-confirmed
+ * refund; in-flight, failed, unverified and unknown each keep their own chip.
+ */
 function StatusChip({ status }: { status: PadWaitlistRow["status"] }) {
-  if (status === "held") return <Badge tone="ok">{STATUS_LABEL.held}</Badge>;
+  const label = PAD_DEPOSIT_STATE_LABEL[status] ?? PAD_DEPOSIT_STATE_LABEL.unknown;
+  if (status === "held") return <Badge tone="ok">{label}</Badge>;
   if (status === "refunded")
     return (
       <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-500 ring-1 ring-inset ring-slate-200">
-        {STATUS_LABEL.refunded}
+        {label}
       </span>
     );
-  return <Badge tone="neutral">{STATUS_LABEL.subscribed}</Badge>;
+  if (status === "refund_failed" || status === "refund_unverified" || status === "unknown")
+    return <Badge tone="danger">{label}</Badge>;
+  if (status === "payment_pending" || status === "refund_pending" || status === "refund_reconciling")
+    return <Badge tone="warn">{label}</Badge>;
+  return <Badge tone="neutral">{label}</Badge>;
 }
 
 /** RFC 4180-style CSV field escaping for the client-side export. */
@@ -83,9 +88,9 @@ const adaptPadRow = (wire: unknown): PadWaitlistRow => {
     color: str(r?.color),
     colorName: str(r?.colorName, str(r?.color, "—")),
     createdAt: iso8601(r?.createdAt),
-    status: (r?.status === "held" || r?.status === "refunded"
-      ? r.status
-      : "subscribed") as PadWaitlistRow["status"],
+    status: padRowState(r?.status),
+    refundable: r?.refundable === true,
+    refund: padRefund(r?.refund),
     reservationId: r?.reservationId ? str(r.reservationId) : null,
   };
 };
@@ -152,10 +157,33 @@ export function PadWaitlistClient({
     { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <StatusChip status={r.status} /> },
   ];
 
-  // Refund is only offered on LIVE held deposits — fixtures and already-settled
-  // rows never grow a mutation.
+  // Refund is only offered on LIVE deposits admin-svc says are refundable
+  // (held, or held after a failed refund attempt); a refund waiting on the
+  // provider offers reconciliation instead. Fixtures never grow a mutation.
   const rowActions = (r: PadWaitlistRow): GridRowAction<PadWaitlistRow>[] =>
-    r.live && r.status === "held" && r.reservationId
+    r.live && r.reservationId && (r.status === "refund_pending" || r.status === "refund_reconciling")
+      ? [
+          {
+            label: "Check refund status", manage: true,
+            onSelect: () =>
+              setConfirm({
+                operationKey: `pad.reconcile:${r.reservationId}`,
+                title: `Check the refund for ${r.maskedEmail} with the payment provider?`,
+                body: "Reads the provider's record for this refund and records it. It never sends a second refund.",
+                confirmLabel: "Check status", tone: "neutral", needReason: false,
+                onConfirm: async (reason) => {
+                  setErr(null);
+                  const res = await reconcilePadDeposit(r.reservationId!, reason ?? "");
+                  if (res.status === "success") {
+                    setReload((n) => n + 1);
+                    router.refresh();
+                  } else setErr(res.status === "error" && res.error === "NETWORK" ? "Network error — please retry." : `Status check failed (${res.status === "error" ? res.error : "unknown"}).`);
+                  return outcomeFromResult(res, t("failedFallback"), (requestId) => t("supportReference", { requestId }));
+                },
+              }),
+          },
+        ]
+      : r.live && r.refundable && r.reservationId
       ? [
           {
             label: "Refund deposit", manage: true, danger: true,
@@ -163,7 +191,7 @@ export function PadWaitlistClient({
               setConfirm({
                 operationKey: `pad.refund:${r.reservationId}`,
                 title: `Refund the ${money(r.depositCents)} deposit for ${r.maskedEmail}?`,
-                body: "Flips the reservation to refunded and releases their place in the deposit queue. The waitlist sign-up itself is kept.",
+                body: "Asks the payment provider to refund the deposit. The row shows Refunded only after the provider confirms; until then it shows Refund pending. The waitlist sign-up itself is kept.",
                 confirmLabel: "Refund deposit", tone: "danger", needReason: true,
                 reasonPlaceholder: "e.g. Ticket SUP-0000 — customer requested refund",
                 onConfirm: async (reason) => {

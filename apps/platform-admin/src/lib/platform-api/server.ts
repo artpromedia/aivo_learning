@@ -5,6 +5,7 @@ import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { serviceBaseUrl } from "./service-registry";
 import { modelServingAuthorization } from "./model-serving-identity";
 import { PILOT_FIXTURES } from "./pilot-fixtures";
+import { padRefund, padRowState } from "./pad-waitlist";
 import { adaptOperator, parseAssignableRolesResponse, type AssignableRoles } from "./operator-access";
 import { SESSION } from "@/lib/env";
 import type {
@@ -556,7 +557,7 @@ export const getBillingRows = (): Promise<BillingRow[]> =>
 // The unreadable snapshot: zeroed KPIs + empty lists, so a failed backend read
 // renders as "no data" rather than invented sign-ups/deposits.
 const PAD_EMPTY_VIEW: PadWaitlistView = {
-  kpis: { signups: 0, depositsHeld: 0, depositValueCents: 0, conversionPct: 0 },
+  kpis: { signups: 0, depositsHeld: 0, depositValueCents: 0, conversionPct: 0, refundsInFlight: 0 },
   rows: [],
   colorMix: [],
 };
@@ -575,6 +576,7 @@ const adaptPadView = (w: any): PadWaitlistView => {
       depositsHeld: num(w.kpis?.depositsHeld),
       depositValueCents: num(w.kpis?.depositValueCents),
       conversionPct: num(w.kpis?.conversionPct),
+      refundsInFlight: num(w.kpis?.refundsInFlight),
     },
     rows: A(w, "rows").map((r: any) => ({
       id: str(r.id),
@@ -587,7 +589,9 @@ const adaptPadView = (w: any): PadWaitlistView => {
       color: str(r.color),
       colorName: str(r.colorName, str(r.color, "—")),
       createdAt: iso(r.createdAt),
-      status: (["held", "refunded"].includes(r.status) ? r.status : "subscribed") as PadWaitlistRow["status"],
+      status: padRowState(r.status),
+      refundable: r.refundable === true,
+      refund: padRefund(r.refund),
       reservationId: r.reservationId ? str(r.reservationId) : null,
     })),
     colorMix: A(w, "colorMix").map((c: any) => ({
@@ -602,14 +606,14 @@ export const getPadWaitlist = (): Promise<PadWaitlistView> =>
   read<PadWaitlistView>("admin", "/api/admin-svc/pad-waitlist",
     adaptPadView,
     () => ({
-      kpis: { signups: 6, depositsHeld: 2, depositValueCents: 17500, conversionPct: 33 },
+      kpis: { signups: 6, depositsHeld: 2, depositValueCents: 17500, conversionPct: 33, refundsInFlight: 0 },
       rows: [
-        { id: "pw_001", maskedEmail: "sa•••@gmail.com", live: false, country: "US", relationship: "Parent", plan: "deposit", depositCents: 10000, color: "aivo-violet", colorName: "AIVO Violet", createdAt: "2026-07-18T09:20:00Z", status: "held", reservationId: "pr_001" },
-        { id: "pw_002", maskedEmail: "do•••@school.ng", live: false, country: "NG", relationship: "Educator", plan: "free", depositCents: 0, color: "aivo-aqua", colorName: "AIVO Aqua", createdAt: "2026-07-18T14:05:00Z", status: "subscribed", reservationId: null },
-        { id: "pw_003", maskedEmail: "pn•••@gmail.com", live: false, country: "IN", relationship: "Parent", plan: "deposit", depositCents: 7500, color: "orchid-purple", colorName: "Orchid Purple", createdAt: "2026-07-19T11:40:00Z", status: "held", reservationId: "pr_003" },
-        { id: "pw_004", maskedEmail: "jw•••@therapy.ie", live: false, country: "IE", relationship: "Therapist", plan: "free", depositCents: 0, color: "lavender-teal", colorName: "Lavender + Teal", createdAt: "2026-07-20T10:15:00Z", status: "subscribed", reservationId: null },
-        { id: "pw_005", maskedEmail: "mo•••@district.ke", live: false, country: "KE", relationship: "School admin", plan: "deposit", depositCents: 15000, color: "midnight-navy", colorName: "Midnight Navy", createdAt: "2026-07-21T08:30:00Z", status: "refunded", reservationId: "pr_005" },
-        { id: "pw_006", maskedEmail: "lt•••@gmail.com", live: false, country: "US", relationship: "Parent", plan: "free", depositCents: 0, color: "aivo-aqua", colorName: "AIVO Aqua", createdAt: "2026-07-21T16:50:00Z", status: "subscribed", reservationId: null },
+        { id: "pw_001", maskedEmail: "sa•••@gmail.com", live: false, country: "US", relationship: "Parent", plan: "deposit", depositCents: 10000, color: "aivo-violet", colorName: "AIVO Violet", createdAt: "2026-07-18T09:20:00Z", status: "held", refundable: true, refund: null, reservationId: "pr_001" },
+        { id: "pw_002", maskedEmail: "do•••@school.ng", live: false, country: "NG", relationship: "Educator", plan: "free", depositCents: 0, color: "aivo-aqua", colorName: "AIVO Aqua", createdAt: "2026-07-18T14:05:00Z", status: "subscribed", refundable: false, refund: null, reservationId: null },
+        { id: "pw_003", maskedEmail: "pn•••@gmail.com", live: false, country: "IN", relationship: "Parent", plan: "deposit", depositCents: 7500, color: "orchid-purple", colorName: "Orchid Purple", createdAt: "2026-07-19T11:40:00Z", status: "held", refundable: true, refund: null, reservationId: "pr_003" },
+        { id: "pw_004", maskedEmail: "jw•••@therapy.ie", live: false, country: "IE", relationship: "Therapist", plan: "free", depositCents: 0, color: "lavender-teal", colorName: "Lavender + Teal", createdAt: "2026-07-20T10:15:00Z", status: "subscribed", refundable: false, refund: null, reservationId: null },
+        { id: "pw_005", maskedEmail: "mo•••@district.ke", live: false, country: "KE", relationship: "School admin", plan: "deposit", depositCents: 15000, color: "midnight-navy", colorName: "Midnight Navy", createdAt: "2026-07-21T08:30:00Z", status: "refund_unverified", refundable: false, refund: { status: "unverified", attempt: 0, failureReason: null, requestedVia: "legacy", requestedAt: "2026-07-22T10:00:00Z", confirmedAt: null }, reservationId: "pr_005" },
+        { id: "pw_006", maskedEmail: "lt•••@gmail.com", live: false, country: "US", relationship: "Parent", plan: "free", depositCents: 0, color: "aivo-aqua", colorName: "AIVO Aqua", createdAt: "2026-07-21T16:50:00Z", status: "subscribed", refundable: false, refund: null, reservationId: null },
       ],
       colorMix: [
         { color: "aivo-violet", name: "AIVO Violet", count: 1 },

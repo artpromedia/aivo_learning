@@ -17,6 +17,7 @@ import { registerFocusAddonConsumer } from "./services/billing/focusAddons";
 import { registerFocusAddonEventPoller } from "./services/billing/focusAddonProjector";
 import { registerLearnerPlanConsumer } from "./services/billing/learnerPlans";
 import { registerConsentGovernanceForwarder } from "./services/compliance/consentForwarding";
+import { registerPadRefundReconciler } from "./services/marketing/pad-refund-reconciler";
 import { setTransport, bridgeFromTransport, drainEventOutbox, getActiveTransport } from "./events/bus";
 import { recoverRetryableClaims, reconcileUnclaimedEvents } from "./events/durable";
 import {
@@ -56,6 +57,9 @@ export function bootstrapSubscribers(): void {
   registerFocusAddonEventPoller(async () => (await import("./db/client")).getDb());
   registerLearnerPlanConsumer();
   registerConsentGovernanceForwarder();
+  // B05: resolve AIVO Pad deposit refunds still waiting on provider truth
+  // (leased per operation; PAD_REFUND_RECONCILER=off disables).
+  registerPadRefundReconciler(async () => (await import("./db/client")).getDb());
   flags.registered = true;
 }
 

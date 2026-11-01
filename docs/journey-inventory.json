@@ -25,13 +25,13 @@
     "perApp": {
       "web": {
         "routes": 365,
-        "apis": 278,
+        "apis": 280,
         "controls": 719
       },
       "platform-admin": {
         "routes": 80,
         "apis": 15,
-        "controls": 670
+        "controls": 671
       },
       "help-center": {
         "routes": 15,
@@ -46,9 +46,9 @@
     },
     "repo": {
       "routes": 460,
-      "apis": 303,
+      "apis": 305,
       "screens": 107,
-      "controls": 1780
+      "controls": 1781
     }
   },
   "routes": [
@@ -11849,6 +11849,14 @@
             "wire": "server-read",
             "method": "GET",
             "path": "/api/admin-svc/pad-waitlist",
+            "store": "services/admin-svc"
+          },
+          {
+            "name": "reconcilePadDeposit",
+            "kind": "mutation",
+            "wire": "bff-service",
+            "method": "POST",
+            "path": "admin/api/admin-svc/pad-waitlist/reservations/*/reconcile",
             "store": "services/admin-svc"
           },
           {
