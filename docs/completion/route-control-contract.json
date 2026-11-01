@@ -6,7 +6,7 @@
       "web": {
         "routes": 365,
         "apis": 278,
-        "controls": 719
+        "controls": 718
       },
       "platform-admin": {
         "routes": 80,
@@ -28,7 +28,7 @@
       "routes": 460,
       "apis": 303,
       "screens": 107,
-      "controls": 1780
+      "controls": 1779
     }
   },
   "apps": {
@@ -3483,7 +3483,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -3762,7 +3762,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -3837,7 +3837,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -3879,7 +3879,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -3990,7 +3990,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -4011,7 +4011,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             }
           ]
@@ -4025,7 +4025,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             }
           ]
@@ -4095,7 +4095,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -4228,7 +4228,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -4270,7 +4270,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -5191,7 +5191,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -5219,7 +5219,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -5268,7 +5268,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             }
           ]
@@ -5302,7 +5302,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -5365,7 +5365,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             }
           ]
@@ -5393,7 +5393,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             }
           ]
@@ -5421,7 +5421,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -5533,7 +5533,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -5574,7 +5574,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -5721,7 +5721,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -5814,15 +5814,7 @@
           "route": "/parent/support-requests",
           "file": "apps/web/src/app/parent/support-requests/page.tsx",
           "persona": "parent",
-          "controls": [
-            {
-              "name": "listLearnersForParent",
-              "wire": "service",
-              "store": "services/family-svc",
-              "path": "/api/parent/learners",
-              "auditWired": null
-            }
-          ]
+          "controls": []
         },
         {
           "route": "/parent/team",
@@ -5840,7 +5832,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners",
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}",
               "auditWired": null
             },
             {
@@ -15946,7 +15938,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners"
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}"
             },
             {
               "name": "listPlans",
@@ -17229,7 +17221,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners"
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}"
             },
             {
               "name": "listRecommendations",
@@ -17290,7 +17282,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners"
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}"
             },
             {
               "name": "recordIepDecision",
@@ -17572,7 +17564,7 @@
               "name": "listLearnersForParent",
               "wire": "service",
               "store": "services/family-svc",
-              "path": "/api/parent/learners"
+              "path": "/api/family/activity-feed/${encodeURIComponent(parentId)}"
             },
             {
               "name": "revokeConsent",
