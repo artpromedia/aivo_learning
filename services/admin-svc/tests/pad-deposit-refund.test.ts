@@ -140,7 +140,7 @@ test("a pending provider outcome is reported as pending, and admin-svc never wri
       method: "POST",
       url: `/api/admin-svc/pad-waitlist/reservations/${id}/refund`,
       headers: { authorization: admin },
-      payload: { reason: "SUP-77 customer cancelled" },
+      payload: { reason: "SUP-77 customer cancelled", actorId: "spoofed-operator", actorRole: "SUPER_ADMIN" },
     });
     assert.equal(res.statusCode, 202);
     const body = res.json();

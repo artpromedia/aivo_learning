@@ -452,6 +452,28 @@ describe("POST /api/internal/pad-deposits/:id/refund", () => {
     const missing = await POST(call("nope", adminSvc, body), params("nope"));
     expect(missing.status).toBe(404);
   });
+
+  it("keeps reconciliation behind the same service-token, caller and audience guard", async () => {
+    const r = await seedReservation({ gatewayRef: "sbx_stripe_reconcile_auth" });
+    const { POST } = await import("../../app/api/internal/pad-deposits/[id]/reconcile/route");
+    const body = { actorId: "ops-1", actorRole: "platform_admin" };
+    const rejected: Array<Record<string, string>> = [
+      {},
+      { ...adminSvc, "x-service-token": "wrong" },
+      { ...adminSvc, "x-internal-service": "web-bff" },
+      { ...adminSvc, "x-aivo-audience": "billing-svc" },
+      { "x-service-token": adminSvc["x-service-token"], "x-internal-service": "admin-svc" },
+    ];
+    for (const headers of rejected) {
+      const res = await POST(call(r.id, headers, body), params(r.id));
+      expect(res.status).toBe(404);
+    }
+    expect(await reservationStatus(r.id)).toBe("held");
+    const res = await POST(call(r.id, adminSvc, body), params(r.id));
+    expect(res.status).toBe(200);
+    expect((await res.json()).outcome).toBe("not_in_flight");
+    expect(await reservationStatus(r.id)).toBe("held");
+  });
 });
 
 /* ------------------------------------------------------------ historical audit */

@@ -99,7 +99,7 @@ Every result below is local contract evidence. None of it was produced against a
 
 | Suite                                                       | Tests | Backing                                           |
 | ----------------------------------------------------------- | ----- | ------------------------------------------------- |
-| `apps/web/src/server/__tests__/pad-deposit-refunds.test.ts` | 20    | PGlite with a fake provider ledger                |
+| `apps/web/src/server/__tests__/pad-deposit-refunds.test.ts` | 21    | PGlite with a fake provider ledger                |
 | `apps/web/src/server/__tests__/pad-refund-gateway.test.ts`  | 5     | Stripe error and status classification            |
 | `apps/web/src/server/__tests__/pad-waitlist.test.ts`        | 9     | Existing suite, updated                           |
 | `services/admin-svc/tests/pad-deposit-refund.test.ts`       | 6     | Real Postgres 16, with the web migrations applied |

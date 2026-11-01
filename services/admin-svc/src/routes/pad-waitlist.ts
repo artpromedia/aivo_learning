@@ -83,7 +83,7 @@ export type PadWebResult =
 export type PadWebTransport = (
   action: "refund" | "reconcile",
   reservationId: string,
-  body: { actorId: string; actorRole: string; reason: string },
+  operator: { actorId: string; actorRole: string; reason: string },
   correlationId: string,
 ) => Promise<PadWebResult>;
 
@@ -99,7 +99,7 @@ function webInternalUrl(): string | null {
  * automatic retry: the web operation is idempotent per reservation, but a
  * timeout is an UNCERTAIN outcome the operator must re-read, not retry blind.
  */
-export const defaultPadWebTransport: PadWebTransport = async (action, reservationId, body, correlationId) => {
+export const defaultPadWebTransport: PadWebTransport = async (action, reservationId, operator, correlationId) => {
   const base = webInternalUrl();
   if (!base) return { ok: false, error: "refund_service_unconfigured", status: null };
   const url = new URL(`/api/internal/pad-deposits/${encodeURIComponent(reservationId)}/${action}`, base);
@@ -113,7 +113,7 @@ export const defaultPadWebTransport: PadWebTransport = async (action, reservatio
         correlationId,
         idempotencyKey: `pad-${action}:${reservationId}`,
       }),
-      body: JSON.stringify(body),
+      body: JSON.stringify(operator),
       signal: AbortSignal.timeout(20_000),
     });
   } catch {
@@ -369,7 +369,9 @@ export function registerPadWaitlistRoutes(
       schema: { tags: ["pad-waitlist"], security: [{ bearerAuth: [] }] },
       preHandler: (req, reply) => requirePermission(req, reply, Permission.BillingManage),
     },
-    async (req, reply) => forward("refund", req, reply),
+    async (req, reply) => {
+      return forward("refund", req, reply);
+    },
   );
 
   app.post<{ Params: { id: string }; Body: { reason?: string } }>(
@@ -378,6 +380,8 @@ export function registerPadWaitlistRoutes(
       schema: { tags: ["pad-waitlist"], security: [{ bearerAuth: [] }] },
       preHandler: (req, reply) => requirePermission(req, reply, Permission.BillingManage),
     },
-    async (req, reply) => forward("reconcile", req, reply),
+    async (req, reply) => {
+      return forward("reconcile", req, reply);
+    },
   );
 }

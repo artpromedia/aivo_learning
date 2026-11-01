@@ -17,7 +17,7 @@ import type { PadRefundActor } from "./pad-deposit-refunds";
 export const PAD_INTERNAL_AUDIENCE = "web-bff";
 const ALLOWED_CALLERS = new Set(["admin-svc"]);
 
-export function padInternalCaller(request: Request): { ok: true; serviceName: string } | { ok: false } {
+export function requireInternalToken(request: Request): { ok: true; serviceName: string } | { ok: false } {
   const headers: Record<string, string> = {};
   request.headers.forEach((v, k) => {
     headers[k.toLowerCase()] = v;

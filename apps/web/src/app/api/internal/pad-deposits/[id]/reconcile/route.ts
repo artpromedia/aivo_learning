@@ -4,7 +4,7 @@ import { reconcilePadDepositRefund } from "@/server/services/marketing/pad-depos
 import {
   hidden,
   internalJson,
-  padInternalCaller,
+  requireInternalToken,
   parseOperatorBody,
 } from "@/server/services/marketing/pad-deposit-internal";
 
@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
  * new provider key. Body { actorId, actorRole, reason? }.
  */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!padInternalCaller(request).ok) return hidden();
+  if (!requireInternalToken(request).ok) return hidden();
   const parsed = await parseOperatorBody(request, { requireReason: false });
   if (!parsed.ok) {
     return NextResponse.json({ outcome: "invalid_request", error: parsed.error }, { status: 400, headers: { "Cache-Control": "no-store" } });
