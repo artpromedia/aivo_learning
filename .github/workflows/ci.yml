@@ -185,6 +185,9 @@ jobs:
       - name: admin-svc render gate self-test
         run: node --test scripts/ci/__tests__/check-admin-svc-helm-render.test.mjs
 
+      - name: identity-svc canonical-origin render and boot contract
+        run: pnpm --filter @aivo/identity-svc exec tsx --test tests/web-origin-deployment.test.ts
+
       # IX03: ai-svc and tutor-svc pods must mount aivo-enterprise-flags
       # non-optionally in production AND staging, with
       # AIVO_FEATURE_RESPONSIBLE_AI_GUARDRAILS a valid enabled boolean. Both

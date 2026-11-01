@@ -10,6 +10,9 @@
 # Liveness and startup stay on /health (deep-merged from values.yaml): a
 # missing migration must stall the rollout, never crash-loop the pods that
 # are still serving legacy sign-in.
+env:
+  WEB_APP_URL: "https://app.aivolearning.com"
+
 readinessProbe:
   httpGet:
     path: /ready
