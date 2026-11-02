@@ -94,7 +94,7 @@ export const getAdminSvcAuditLogVerifySchema = {
   tags: ["Admin"],
   operationId: "getAdminSvcAuditLogVerify",
   summary: "GET /api/admin-svc/audit-log/verify",
-  response: { 200: passthroughObject },
+  response: { 200: passthroughObject, 503: passthroughObject },
 } as const;
 
 export const getAdminSvcAuditLogSchema = {
@@ -143,6 +143,20 @@ export const getAdminSvcComplianceControlsSchema = {
   tags: ["Admin"],
   operationId: "getAdminSvcComplianceControls",
   summary: "GET /api/admin-svc/compliance/controls",
+  response: { 200: passthroughObject },
+} as const;
+
+export const getAdminSvcComplianceVendorRiskSchema = {
+  tags: ["Admin"],
+  operationId: "getAdminSvcComplianceVendorRisk",
+  summary: "GET /api/admin-svc/compliance/vendor-risk",
+  response: { 200: passthroughObject },
+} as const;
+
+export const getAdminSvcComplianceVulnerabilitiesSchema = {
+  tags: ["Admin"],
+  operationId: "getAdminSvcComplianceVulnerabilities",
+  summary: "GET /api/admin-svc/compliance/vulnerabilities",
   response: { 200: passthroughObject },
 } as const;
 
