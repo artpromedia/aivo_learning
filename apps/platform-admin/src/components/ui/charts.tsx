@@ -1,5 +1,6 @@
 import { linePath, areaPath, donutArcs, bars, clampPct, niceCeil } from "@/lib/charts/geometry";
 import { useLocale } from "next-intl";
+import type { ReactNode } from "react";
 import {
   categoryPresentation,
   formatAxisTicks,
@@ -85,22 +86,28 @@ export function ChartDataTable({
   columns,
   rows,
   emptyLabel = "—",
+  disclosureLabel = "View as table",
+  headerTextClassName = "text-[10.5px]",
+  open,
 }: {
   caption: string;
   columns: string[];
-  rows: (string | number)[][];
+  rows: ReactNode[][];
   emptyLabel?: string;
+  disclosureLabel?: string;
+  headerTextClassName?: string;
+  open?: boolean;
 }) {
   return (
-    <details className="mt-2">
+    <details className="mt-2" open={open}>
       <summary className="cursor-pointer text-[12px] font-extrabold text-aivo-primary-dark underline decoration-dotted underline-offset-[3px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary">
-        View as table
+        {disclosureLabel}
       </summary>
       <div className="mt-2 max-h-56 overflow-y-auto rounded-xl border border-plane-100">
         <table className="w-full text-[12.5px]">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-plane-100 bg-plane-50 text-left text-[10.5px] uppercase tracking-[0.06em] text-slate-400">
+            <tr className={`border-b border-plane-100 bg-plane-50 text-left ${headerTextClassName} uppercase tracking-[0.06em] text-slate-400`}>
               {columns.map((c) => (
                 <th key={c} scope="col" className="px-3 py-2 font-extrabold">{c}</th>
               ))}

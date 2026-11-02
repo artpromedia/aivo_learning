@@ -222,6 +222,8 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "GET", pattern: "/dsar/:param" },
   ],
   identity: [
+    { method: "GET", pattern: "/api/impersonation/consent-revocations" },
+    { method: "GET", pattern: "/api/impersonation/sessions/:param/consent" },
     { method: "POST", pattern: "/api/admin/pilots" },
     { method: "GET", pattern: "/api/admin/staff" },
     { method: "GET", pattern: "/api/admin/staff/assignable-roles" },
@@ -250,6 +252,8 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "POST", pattern: "/api/platform/curriculum-sync/versions/:param/:param" },
   ],
   integration: [
+    { method: "GET", pattern: "/api/platform/integrations/tenants/:param" },
+    { method: "GET", pattern: "/api/platform/integrations/providers/:param/tenants" },
     { method: "GET", pattern: "/api/platform/providers" },
     { method: "POST", pattern: "/api/platform/providers" },
     { method: "GET", pattern: "/api/platform/providers/:param" },
@@ -274,6 +278,7 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "POST", pattern: "/api/learning/corrections/jobs/:param/run" },
   ],
   status: [
+    { method: "GET", pattern: "/api/statuspage/preview" },
     { method: "PATCH", pattern: "/api/statuspage/components/:param" },
     { method: "POST", pattern: "/api/statuspage/incidents" },
     { method: "PATCH", pattern: "/api/statuspage/incidents/:param" },
@@ -281,6 +286,8 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "POST", pattern: "/api/statuspage/maintenances" },
   ],
   tutor: [
+    { method: "GET", pattern: "/api/tutor/agent/ops/:param/outcomes" },
+    { method: "GET", pattern: "/api/tutor/agent/ops/:param/audit" },
     { method: "POST", pattern: "/api/tutor/agent/ops/:param/:param" },
     { method: "POST", pattern: "/api/tutor/agent/ops/:param/incidents" },
     { method: "POST", pattern: "/api/tutor/agent/ops/:param/incidents/:param/resolve" },

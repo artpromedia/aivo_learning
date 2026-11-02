@@ -8,6 +8,7 @@
  */
 import { bffGet, bffMutate } from "@/lib/platform-api/client";
 import type { Result } from "@/lib/platform-api/types";
+import { withMutationReceipt } from "@/lib/platform-api/mutation-receipt";
 
 export type ProviderLifecycle =
   | "DRAFT"
@@ -60,12 +61,15 @@ export const getProvider = (id: string): Promise<Result<{ provider: ProviderRow;
     (w: any) => ({ provider: w?.provider, receipts: w?.receipts ?? [] }),
   );
 
-export const createProvider = (input: {
+export const createProvider = async (input: {
   canonicalId: string;
   displayName: string;
   adapterFamily: string;
   authType?: string;
-}) => bffMutate<{ provider: ProviderRow }>("POST", "integration/api/platform/providers", input);
+  reason?: string;
+  reference?: string;
+}, stepUpToken?: string, idempotencyKey?: string) =>
+  withMutationReceipt(await bffMutate<{ provider: ProviderRow; receipt?: unknown }>("POST", "integration/api/platform/providers", input, stepUpToken, { idempotencyKey }));
 
 export const patchProvider = (id: string, patch: Record<string, unknown> & { version: number }) =>
   bffMutate<{ provider: ProviderRow }>("PATCH", `integration/api/platform/providers/${encodeURIComponent(id)}`, patch);
@@ -76,11 +80,14 @@ export const testProvider = (id: string) =>
     `integration/api/platform/providers/${encodeURIComponent(id)}/test`,
   );
 
-export const publishProvider = (id: string) =>
-  bffMutate<{ provider: ProviderRow; affectedConnections: number; scopeDelta: { added: string[]; removed: string[] } }>(
+export const publishProvider = async (id: string, stepUpToken?: string, idempotencyKey?: string, input?: { reason?: string; reference?: string }) =>
+  withMutationReceipt(await bffMutate<{ provider: ProviderRow; receipt?: unknown; affectedConnections: number; scopeDelta: { added: string[]; removed: string[] } }>(
     "POST",
     `integration/api/platform/providers/${encodeURIComponent(id)}/publish`,
-  );
+    input,
+    stepUpToken,
+    { idempotencyKey },
+  ));
 
 export const transitionProvider = (id: string, action: "pause" | "resume" | "retire") =>
   bffMutate<{ provider: ProviderRow; affectedConnections: number }>(

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useState } from "react";
 import {
   BadgeCheck, CircleAlert, Clock3, Copy, FileClock, Link2, RotateCcw, Siren, UserCog,
@@ -8,6 +10,22 @@ import type { AdminStateId } from "@aivo/state-contract";
 import type { OperationReceipt as Receipt, ReceiptDiffEntry } from "@aivo/admin-contracts/receipt";
 import { COPY } from "@/copy";
 import { cn } from "@/lib/cn";
+import type { MutationReceipt } from "@/lib/platform-api/mutation-receipt";
+
+export function MutationReceiptPanel({ receipt }: { receipt: MutationReceipt | null }) {
+  const t = useTranslations("mutationReceipts");
+  return <section aria-label={t("title")} aria-live="polite" className="rounded-xl border border-plane-200 bg-white p-4 text-sm">
+    <h2 className="mb-3 font-bold">{t("title")}</h2>
+    {receipt ? <dl className="space-y-2">
+      <Row label={t("operationId")}>{receipt.operationId}</Row>
+      <Row label={t("actor")}>{receipt.actor.displayName ?? t("actorUnknown")}</Row>
+      {receipt.impersonator ? <Row label={t("actingOperator")}>{receipt.impersonator.displayName ?? t("actorUnknown")}</Row> : null}
+      <Row label={t("audit")}>{t(`auditStates.${receipt.auditStatus ?? "unknown"}`)}</Row>
+      <Row label={t("delivery")}>{t(`deliveryStates.${receipt.deliveryStatus ?? "unknown"}`)}</Row>
+    </dl> : <p role="status">{t("unavailable")}</p>}
+    {receipt?.receiptPath ? <a href={receipt.receiptPath} className="mt-3 inline-flex min-h-6 items-center font-bold text-action underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-action">{t("open")}</a> : null}
+  </section>;
+}
 
 /**
  * OperationReceipt (admin design doc 10, gap K; board 1g).

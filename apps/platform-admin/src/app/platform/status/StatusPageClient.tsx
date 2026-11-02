@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CrossServiceRead } from "@/components/platform-admin-b/CrossServiceRead";
 import { useRouter } from "next/navigation";
 import { Badge, Button, Card } from "@/components/primitives";
 import {
@@ -86,6 +87,7 @@ export function StatusPageClient({
 
   return (
     <div className="space-y-6">
+      <CrossServiceRead kind="preview" />
       {error ? (
         <Card className="border-red-200 bg-red-50">
           <p className="text-[13px] font-semibold text-red-800">

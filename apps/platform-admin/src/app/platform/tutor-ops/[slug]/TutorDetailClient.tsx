@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { CrossServiceRead } from "@/components/platform-admin-b/CrossServiceRead";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MonoCode } from "@/components/intel/IntelChrome";
@@ -111,6 +113,7 @@ export function TutorDetailClient({
   operatorName: string;
   operatorEmail: string;
 }) {
+  const common = useTranslations("platformB.common");
   const [tab, setTab] = useState<Tab>("Profile & policy");
   const [row, setRow] = useState<TutorOpsRow>(initialRow);
   const [incidents, setIncidents] = useState<TutorOpsIncident[] | null>(initialIncidents);
@@ -264,7 +267,7 @@ export function TutorDetailClient({
     <>
       <Link
         href="/platform/tutor-ops"
-        className="mb-3 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-slate-400 hover:text-slate-600"
+        className="mb-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-600"
       >
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> All tutors
       </Link>
@@ -274,7 +277,7 @@ export function TutorDetailClient({
         <ReadinessChip state={lifecycle.stage} />
         <ControlChip control={row.control} />
         <GateChip gate={row.gate} />
-        <span className="text-[11.5px] font-semibold text-slate-400">
+        <span className="text-xs font-semibold text-slate-500">
           {lifecycle.rolloutPercent}% rollout · {lifecycle.persisted ? "persisted lifecycle row" : "registry default (no persisted row)"}
           {lifecycle.recertRequired ? " · RECERT HOLD" : ""} ·{" "}
           <MonoCode>{readinessProvenance.source}</MonoCode> read {readinessProvenance.readAt}
@@ -285,7 +288,7 @@ export function TutorDetailClient({
         <div
           role="status"
           className={cn(
-            "mb-4 rounded-2xl border px-4 py-3 text-[12.5px] font-semibold",
+            "mb-4 rounded-xl border px-4 py-3 text-xs font-semibold",
             receiptError ? "border-red-200 bg-red-50 text-red-800" : "border-plane-200 bg-white text-slate-600",
           )}
         >
@@ -301,8 +304,8 @@ export function TutorDetailClient({
             onClick={() => setTab(t)}
             aria-pressed={tab === t}
             className={cn(
-              "rounded-full px-3.5 py-1.5 text-[12.5px] font-bold transition",
-              tab === t ? "bg-aivo-primary/10 text-aivo-primary" : "text-slate-400 hover:text-slate-600",
+              "rounded-md px-3.5 py-1.5 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
+              tab === t ? "bg-aivo-primary/10 text-aivo-primary" : "text-slate-500 hover:text-slate-600",
             )}
           >
             {t}
@@ -312,8 +315,8 @@ export function TutorDetailClient({
 
       {tab === "Profile & policy" ? (
         <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">
               Versioned identity (readiness row)
             </h3>
             <div className="mt-2">
@@ -332,20 +335,20 @@ export function TutorDetailClient({
                 ]}
               />
             </div>
-            <p className="mt-3 text-[11.5px] font-semibold leading-snug text-slate-400">
+            <p className="mt-3 text-xs font-semibold leading-snug text-slate-500">
               The per-level action policy and memory policy documents are enforced inside tutor-svc;
               the ops API exposes their version pins only — the console does not restate documents it
               cannot read.
             </p>
           </div>
 
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">
               Domain toolset ({row.domainTools.length})
             </h3>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {row.domainTools.length === 0 ? (
-                <span className="text-[12.5px] font-semibold text-slate-400">
+                <span className="text-xs font-semibold text-slate-500">
                   No domain tools declared (core read belt only).
                 </span>
               ) : (
@@ -357,7 +360,7 @@ export function TutorDetailClient({
               )}
             </div>
 
-            <h3 className="mt-5 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+            <h3 className="mt-5 text-xs font-extrabold text-slate-500">
               Training dataset manifests ({row.trainingDatasetManifestIds.length})
             </h3>
             <div className="mt-2 flex flex-wrap gap-1.5">
@@ -368,7 +371,7 @@ export function TutorDetailClient({
               ))}
             </div>
 
-            <h3 className="mt-5 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+            <h3 className="mt-5 text-xs font-extrabold text-slate-500">
               Reason codes ({row.reasonCodes.length}) — the load-bearing caveats
             </h3>
             <ul className="mt-2 space-y-1">
@@ -384,8 +387,8 @@ export function TutorDetailClient({
 
       {tab === "Rollout" ? (
         <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">
               Persisted lifecycle — what the runtime consumes at session open
             </h3>
             <div className="mt-2">
@@ -418,28 +421,26 @@ export function TutorDetailClient({
                 ]}
               />
             </div>
-            <p className="mt-3 text-[11.5px] font-semibold leading-snug text-slate-400">
+            <p className="mt-3 text-xs font-semibold leading-snug text-slate-500">
               Admission is deterministic: stable learner-hash mod 100 &lt; rollout percent, enforced by
               tutor-svc at session open. Canary cohort exclusions are future policy — nothing enforces
-              them yet and nothing here claims to. A stage TIMELINE would need an audit read endpoint
-              tutor-svc does not expose; this panel shows the current row rather than an invented
-              history.
+              them yet and nothing here claims to.
             </p>
           </div>
 
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">
               Spec-5 name ↔ persisted contract stage
             </h3>
             <ul className="mt-2 space-y-1.5">
               {SPEC5_STAGE_LEGEND.map((e) => (
-                <li key={e.spec} className="text-[12px] font-semibold text-slate-500">
+                <li key={e.spec} className="text-xs font-semibold text-slate-500">
                   <MonoCode>{e.spec}</MonoCode> → <MonoCode className="text-slate-700">{e.contract}</MonoCode>
-                  {e.note ? <span className="text-slate-400"> · {e.note}</span> : null}
+                  {e.note ? <span className="text-slate-500"> · {e.note}</span> : null}
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[11.5px] font-semibold leading-snug text-slate-400">
+            <p className="mt-3 text-xs font-semibold leading-snug text-slate-500">
               The store persists the frozen contract vocabulary (TUTOR_AGENT_READINESS_STATES); the
               design&apos;s 11 display names map onto it here — the contract is never renamed.
             </p>
@@ -448,25 +449,30 @@ export function TutorDetailClient({
       ) : null}
 
       {tab === "Decision traces" ? (
-        <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+        <section className="rounded-lg border border-plane-200 bg-white shadow-sm">
           {traces == null ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-freshness-unavailable">
+            <div className="px-5 py-10 text-center text-sm font-semibold text-freshness-unavailable">
               Decision traces could not be read
               {tracesReasonCode ? (
-                <MonoCode className="ml-1.5 text-red-600">{tracesReasonCode.toUpperCase()}</MonoCode>
+                <MonoCode className="ml-1.5 text-red-700">{tracesReasonCode.toUpperCase()}</MonoCode>
               ) : null}
               . This is not an empty timeline.
             </div>
           ) : traces.length === 0 ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400">
+            <div className="px-5 py-10 text-center text-sm font-semibold text-slate-500">
               No decision traces recorded for {row.name} — a truthful zero
               {tracesState === "empty" ? "" : ` (read state: ${tracesState})`}.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] text-left text-[13px]">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={common("tableRegion")}
+              className="overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            >
+              <table className="w-full min-w-[860px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-plane-100 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
+                  <tr className="border-b border-plane-100 text-xs font-extrabold text-slate-500">
                     <th className="py-2.5 pl-5 pr-3">Trace</th>
                     <th className="py-2.5 pr-3">Seq</th>
                     <th className="py-2.5 pr-3">Decision</th>
@@ -483,7 +489,7 @@ export function TutorDetailClient({
                       <td className="py-2.5 pl-5 pr-3">
                         <Link
                           href={`/platform/tutor-ops/${row.tutorKey}/traces/${encodeURIComponent(t.id)}`}
-                          className="font-mono text-[11.5px] font-bold text-aivo-primary hover:underline"
+                          className="font-mono text-xs font-bold text-aivo-primary hover:underline"
                         >
                           {t.id.slice(0, 8)}…
                         </Link>
@@ -508,7 +514,7 @@ export function TutorDetailClient({
                         )}
                       </td>
                       <td className="py-2.5 pr-3 tabular-nums font-semibold text-slate-600">{t.latencyMs} ms</td>
-                      <td className="py-2.5 pr-5 text-[12px] font-semibold text-slate-500">
+                      <td className="py-2.5 pr-5 text-xs font-semibold text-slate-500">
                         {t.createdAt.slice(0, 19).replace("T", " ")}
                       </td>
                     </tr>
@@ -517,7 +523,7 @@ export function TutorDetailClient({
               </table>
             </div>
           )}
-          <div className="border-t border-plane-100 px-5 py-3 text-[11.5px] font-semibold text-slate-400">
+          <div className="border-t border-plane-100 px-5 py-3 text-xs font-semibold text-slate-500">
             Sanitised by tutor-svc: rationale, action payloads, and observation digests never leave the
             service — only action kinds (policy vocabulary) and version/serving metadata.
           </div>
@@ -525,9 +531,9 @@ export function TutorDetailClient({
       ) : null}
 
       {tab === "Incidents" ? (
-        <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+        <section className="rounded-lg border border-plane-200 bg-white shadow-sm">
           <div className="flex items-center justify-between px-5 pt-4">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+            <h3 className="text-xs font-extrabold text-slate-500">
               Incidents — tutor_agent_incidents (real rows, newest first)
             </h3>
             {canManage ? (
@@ -537,12 +543,12 @@ export function TutorDetailClient({
             ) : null}
           </div>
           {incidents == null ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-freshness-unavailable">
+            <div className="px-5 py-10 text-center text-sm font-semibold text-freshness-unavailable">
               Incidents could not be read{incidentsState ? ` (${incidentsState})` : ""}. This is not an
               empty list.
             </div>
           ) : incidents.length === 0 ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400">
+            <div className="px-5 py-10 text-center text-sm font-semibold text-slate-500">
               No incidents recorded for {row.name} — a truthful zero.
             </div>
           ) : (
@@ -553,7 +559,7 @@ export function TutorDetailClient({
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={cn(
-                          "rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.05em]",
+                          "rounded-md px-2 py-0.5 text-xs font-extrabold",
                           inc.status === "open"
                             ? "bg-red-50 text-red-700 border border-red-200"
                             : "bg-emerald-50 text-emerald-700 border border-emerald-200",
@@ -563,8 +569,8 @@ export function TutorDetailClient({
                       </span>
                       <span className="font-bold text-ink">{inc.title}</span>
                     </div>
-                    <div className="mt-1 text-[12px] font-semibold text-slate-500">{inc.reason}</div>
-                    <div className="mt-0.5 text-[11px] font-semibold text-slate-400">
+                    <div className="mt-1 text-xs font-semibold text-slate-500">{inc.reason}</div>
+                    <div className="mt-0.5 text-xs font-semibold text-slate-500">
                       opened by <MonoCode>{inc.openedBy}</MonoCode> at {inc.openedAt}
                       {inc.resolvedAt ? (
                         <>
@@ -584,7 +590,7 @@ export function TutorDetailClient({
               ))}
             </ul>
           )}
-          <div className="border-t border-plane-100 px-5 py-3 text-[11.5px] font-semibold text-slate-400">
+          <div className="border-t border-plane-100 px-5 py-3 text-xs font-semibold text-slate-500">
             Incidents never gate serving by themselves — they are the record operators read next to the
             switches that do. Every open/resolve lands on tutor-svc&apos;s audit chain with the actor and
             reason (≥ {CONTROL_REASON_MIN_CHARS} chars).
@@ -593,14 +599,14 @@ export function TutorDetailClient({
       ) : null}
 
       {tab === "Tools" ? (
-        <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+        <section className="rounded-lg border border-plane-200 bg-white shadow-sm">
           <div className="px-5 pt-4">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+            <h3 className="text-xs font-extrabold text-slate-500">
               Per-tool kill switches — tutor_agent_tool_controls (consumed by the tool dispatch)
             </h3>
           </div>
           {row.tools.length === 0 ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400">
+            <div className="px-5 py-10 text-center text-sm font-semibold text-slate-500">
               {row.name} declares no domain tools — there is nothing to switch here.
             </div>
           ) : (
@@ -611,7 +617,7 @@ export function TutorDetailClient({
                     <MonoCode className="font-bold">{tool.toolId}</MonoCode>
                     <span
                       className={cn(
-                        "ml-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.05em]",
+                        "ml-2 rounded-md px-2 py-0.5 text-xs font-extrabold",
                         tool.disabled
                           ? "border border-red-200 bg-red-50 text-red-700"
                           : "border border-emerald-200 bg-emerald-50 text-emerald-700",
@@ -620,7 +626,7 @@ export function TutorDetailClient({
                       {tool.disabled ? "disabled" : "armed"}
                     </span>
                     {tool.disabled ? (
-                      <div className="mt-1 text-[11.5px] font-semibold text-slate-400">
+                      <div className="mt-1 text-xs font-semibold text-slate-500">
                         {tool.reason ? <>reason: {tool.reason} · </> : null}
                         by <MonoCode>{tool.updatedBy ?? "unknown"}</MonoCode>
                         {tool.updatedAt ? <> at {tool.updatedAt}</> : null}
@@ -645,7 +651,7 @@ export function TutorDetailClient({
               ))}
             </ul>
           )}
-          <div className="border-t border-plane-100 px-5 py-3 text-[11.5px] font-semibold text-slate-400">
+          <div className="border-t border-plane-100 px-5 py-3 text-xs font-semibold text-slate-500">
             A disabled tool is skipped by the orchestrator exactly as if it had errored: the model sees
             the refusal and continues with the deterministic alternate activity — no fabricated tool
             result. Per-tool FAILURE rates are not shown because decision traces do not record per-tool
@@ -655,22 +661,13 @@ export function TutorDetailClient({
       ) : null}
 
       {tab === "Outcomes" ? (
-        <section className="rounded-[20px] border border-dashed border-plane-200 bg-plane-50/50 px-5 py-8 text-center">
-          <p className="text-[13.5px] font-semibold text-slate-500">
-            Outcome aggregates not yet exposed by tutor-svc.
-          </p>
-          <p className="mt-1 text-[12px] font-semibold text-slate-400">
-            The ops API serves 7-day decision-trace aggregates on the matrix (turns, fallback rate,
-            invalid-action rate, latency incl. p95); per-tutor learning-outcome aggregates have no read
-            endpoint yet, so this tab shows nothing rather than something invented.
-          </p>
-        </section>
+        <CrossServiceRead kind="outcomes" id={row.tutorKey} />
       ) : null}
 
       {tab === "Controls & audit" ? (
         <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">
               Current control state
             </h3>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -712,7 +709,7 @@ export function TutorDetailClient({
                     <DetailAction danger label="Kill (hard withdrawal)…" onClick={() => setConfirm({ action: "kill" })} />
                   )}
                 </div>
-                <h4 className="mt-5 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+                <h4 className="mt-5 text-xs font-extrabold text-slate-500">
                   Stage &amp; rollout actions — enablement enforced server-side from stage{" "}
                   <MonoCode>{lifecycle.stage}</MonoCode>
                 </h4>
@@ -724,7 +721,7 @@ export function TutorDetailClient({
                       <span
                         key={action}
                         title={`Blocked: ${blocked}`}
-                        className="cursor-not-allowed rounded-xl border border-plane-100 px-3 py-1.5 text-[12.5px] font-extrabold text-slate-300"
+                        className="cursor-not-allowed rounded-xl border border-plane-100 px-3 py-1.5 text-xs font-extrabold text-slate-500"
                       >
                         {spec.label}
                       </span>
@@ -752,7 +749,7 @@ export function TutorDetailClient({
                     />
                   )}
                 </div>
-                <p className="mt-3 text-[11.5px] font-semibold leading-snug text-slate-400">
+                <p className="mt-3 text-xs font-semibold leading-snug text-slate-500">
                   Dimmed actions name their blocking rule on hover — the same enablement map tutor-svc
                   enforces (a dimmed button is a rule, not a missing feature). Kill/restore, stage and
                   tool actions are step-up guarded; rollback_model / retire_adapter stay absent because
@@ -760,24 +757,19 @@ export function TutorDetailClient({
                 </p>
               </>
             ) : (
-              <p className="mt-4 text-[11.5px] font-semibold text-slate-400">
+              <p className="mt-4 text-xs font-semibold text-slate-500">
                 Read-only seat — controls require a manage seat (Platform Super Admin, Security &amp;
                 Trust), and tutor-svc re-authorizes every call.
               </p>
             )}
           </div>
 
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">
               Audit trail
             </h3>
-            <p className="mt-2 text-[12.5px] font-semibold leading-relaxed text-slate-500">
-              Every mutation here lands a hash-chained audit event in tutor-svc (switch flips, stage
-              changes, tool kills, incidents, recert holds) with the operator, reason, and resulting
-              state. No ops read endpoint exposes those rows yet — this panel links nothing rather than
-              rendering an invented timeline.
-            </p>
-            <p className="mt-2 text-[12.5px] font-semibold leading-relaxed text-slate-500">
+            <CrossServiceRead kind="audit" id={row.tutorKey} />
+            <p className="mt-2 text-xs font-semibold leading-relaxed text-slate-500">
               The rows themselves (control, lifecycle, tools, incidents) are the current, real records —
               read live from tutor-svc on this page.
             </p>
@@ -834,7 +826,7 @@ function IncidentDialog({
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="w-[min(560px,100%)] rounded-3xl bg-white p-6 shadow-2xl"
+        className="w-[min(560px,100%)] rounded-xl bg-white p-6"
         onClick={(e) => e.stopPropagation()}
         role="alertdialog"
         aria-modal="true"
@@ -844,7 +836,7 @@ function IncidentDialog({
         <h2 className="font-heading text-lg font-semibold text-ink">
           {isOpen ? `Mark an incident for ${tutorName}` : `Resolve “${dialog.kind === "resolve" ? dialog.incident.title : ""}”?`}
         </h2>
-        <p className="mt-1 text-[12.5px] font-semibold text-slate-500">
+        <p className="mt-1 text-xs font-semibold text-slate-500">
           {isOpen
             ? "Incidents never gate serving by themselves — pair with pause/kill/tool switches as needed. The record lands in tutor_agent_incidents and on the audit chain."
             : "Resolution lands on the audit chain with your actor id and reason; the row keeps its opening reason — history is not overwritten."}
@@ -855,7 +847,7 @@ function IncidentDialog({
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
+              className="w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               placeholder="e.g. Fractions regressions in canary"
             />
           </label>
@@ -868,7 +860,7 @@ function IncidentDialog({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             rows={3}
-            className="w-full resize-y rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
+            className="w-full resize-y rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
         </label>
         <div className="mt-4 flex justify-end gap-2.5">
@@ -903,7 +895,7 @@ function DetailAction({ label, onClick, danger }: { label: string; onClick: () =
       type="button"
       onClick={onClick}
       className={cn(
-        "rounded-xl border px-3 py-1.5 text-[12.5px] font-extrabold transition",
+        "rounded-xl border px-3 py-1.5 text-xs font-extrabold transition",
         danger ? "border-red-200 text-red-700 hover:bg-red-50" : "border-plane-200 text-slate-600 hover:bg-plane-50",
       )}
     >

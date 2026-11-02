@@ -1,4 +1,4 @@
-import { requireConsole } from "@/lib/auth/console";
+import { requireConsole, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ProviderEditor } from "./ProviderEditor";
 
@@ -8,7 +8,7 @@ export default async function PlatformProviderDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
-  await requireConsole("integrations");
+  const session = await requireConsole("integrations");
   const { id } = await params;
   return (
     <>
@@ -16,7 +16,7 @@ export default async function PlatformProviderDetailPage({
         title="Provider"
         subtitle="Edit, test, publish — published versions are immutable; every save is version-checked."
       />
-      <ProviderEditor providerId={id} />
+      <ProviderEditor providerId={id} operator={operatorOf(session)} />
     </>
   );
 }

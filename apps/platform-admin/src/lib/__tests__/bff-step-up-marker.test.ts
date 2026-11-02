@@ -27,7 +27,7 @@ describe("bffMutate step-up marker normalization", () => {
 
   it("401 with error-only marker (feature flags / config / suspend / seat-limit shape)", async () => {
     mockFetchOnce(401, { error: "step_up_required", scope: "config:update" });
-    expect(await bffMutate("PATCH", "admin/x", {})).toEqual({ status: "error", error: "step_up_required", httpStatus: 401 });
+    expect(await bffMutate("PATCH", "admin/x", {})).toEqual({ status: "error", error: "step_up_required", httpStatus: 401, scope: "config:update" });
   });
 
   it("401 with code-only marker, legacy uppercase", async () => {
@@ -37,7 +37,7 @@ describe("bffMutate step-up marker normalization", () => {
 
   it("403 invalid/expired-token refusal (evidence shape) still opens the dialog", async () => {
     mockFetchOnce(403, { error: "step_up_required", code: "step_up_required", scope: "data:export", reason: "expired" });
-    expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "step_up_required", httpStatus: 403 });
+    expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "step_up_required", httpStatus: 403, scope: "data:export" });
   });
 
   it("403 whose human error text drifts keeps working via code", async () => {
@@ -48,6 +48,18 @@ describe("bffMutate step-up marker normalization", () => {
   it("a plain 401 without the marker stays an opaque HTTP_401", async () => {
     mockFetchOnce(401, { error: "invalid_token" });
     expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "HTTP_401", httpStatus: 401 });
+  });
+
+  it("retains registered operation and scope hints without overriding the call site", async () => {
+    mockFetchOnce(401, { error: "step_up_required", code: "other", operation: "integration.provider.create", scope: "config:update" });
+    expect(await bffMutate("POST", "admin/x", {})).toMatchObject({
+      error: "step_up_required", operation: "integration.provider.create", scope: "config:update",
+    });
+  });
+
+  it("preserves the existing SESSION_EXPIRED handling instead of requesting elevation", async () => {
+    mockFetchOnce(401, { error: "session_expired", code: "SESSION_EXPIRED" });
+    expect(await bffMutate("POST", "admin/x", {})).toEqual({ status: "error", error: "SESSION_EXPIRED", httpStatus: 401 });
   });
 
   it("a plain 403 without the marker surfaces the backend's real reason", async () => {

@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
+import messages from "../../../../messages/en.json";
 vi.mock("server-only", () => ({}));
 import { SupportViewState, SupportSessionFacts } from "@/app/platform/impersonation/support-view-state/SupportViewState";
 import { PolicyDependencies, PolicyApproval } from "@/app/platform/compliance/PolicyDependencies";
@@ -7,6 +10,9 @@ import { d05MayView } from "../d05-console-links";
 import type { PlatformSessionView } from "@/lib/auth/console";
 import { Permission } from "@aivo/security/permissions";
 const readAt = "2026-10-01T12:00:00Z";
+const renderSupport = (node: ReactNode) => renderToStaticMarkup(
+  <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>{node}</NextIntlClientProvider>,
+);
 const view = (role: PlatformSessionView["role"], permissions: string[]): PlatformSessionView => ({
   role, permissions, operatorId: "o", name: "Operator", email: "o@example.com", wireRole: "SUPPORT", stepUpUntil: 0, mfaVerified: true,
 });
@@ -20,26 +26,26 @@ describe("D05 visibility and read-only rendering", () => {
     expect(d05MayView(view("security", [Permission.AuditRead]), "audit")).toBe(true);
   });
   it("never renders impersonation/end/start controls or unauthorized audit links", () => {
-    const html = renderToStaticMarkup(<SupportViewState active={{ state: "permission_limited", data: null, readAt }} history={{ state: "unavailable", data: null, readAt }} canAudit={false} />);
+    const html = renderSupport(<SupportViewState active={{ state: "permission_limited", data: null, readAt }} history={{ state: "unavailable", data: null, readAt }} canAudit={false} />);
     expect(html).toContain("Permission-limited");
     expect(html).toContain("Unavailable");
-    expect(html).toContain("server-scoped");
+    expect(html).toContain(messages.platformB.supportViewState.subtitle);
     expect(html).not.toContain("no active session");
     expect(html).not.toContain('href="/platform/audit"');
     expect(html).toContain('href="/platform/impersonation"');
     expect(html).not.toMatch(/<button|<form|impersonation\/start|sessions\/.*\/end/);
   });
   it("renders real empty reads separately and authorized audit navigation", () => {
-    const html = renderToStaticMarkup(<SupportViewState active={{ state: "ok", data: null, readAt }} history={{ state: "ok", data: [], readAt }} canAudit />);
+    const html = renderSupport(<SupportViewState active={{ state: "ok", data: null, readAt }} history={{ state: "ok", data: [], readAt }} canAudit />);
     expect(html).toContain("Server returned no active session for this caller");
     expect(html).toContain("No sessions returned");
     expect(html).toContain('href="/platform/audit"');
   });
   it("shows expiration, all fields, consent uncertainty and wire write warning", () => {
-    const html = renderToStaticMarkup(<SupportSessionFacts now={Date.parse(readAt)} session={{
+    const html = renderSupport(<SupportSessionFacts now={Date.parse(readAt)} session={{
       id: "s", actorId: "actor", subjectId: "subject", tenantId: "tenant", startedAt: "2026-10-01T11:00:00Z", endsAt: readAt, reason: "help", justificationTicketId: "ticket", consentId: "consent", consentBasis: "basis", allowWrites: true,
     }} />);
-    for (const text of ["expired-unrecorded", "server did not record end", "actor", "subject", "tenant", "ticket", "basis", "Unknown — not readable by operators", "not current validity", "wire allowWrites is true", "read-only"]) expect(html).toContain(text);
+    for (const text of ["expired-unrecorded", "server did not record an end", "actor", "subject", "tenant", "ticket", "basis", "Unknown — not readable by operators", "not current validity", "wire allowWrites is true", "read-only"]) expect(html).toContain(text);
   });
   it("draft never renders approved; active requires independent approval evidence", () => {
     const render = (status: string, extra = {}) => renderToStaticMarkup(<PolicyApproval policy={{ version: "v", status, ...extra }} />);
