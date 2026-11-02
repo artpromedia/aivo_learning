@@ -4,7 +4,7 @@
  *   POST /api/impersonation/start   { subject_user_id, reason, ttl_seconds, allow_writes, ... }
  *   POST /api/impersonation/stop
  *   GET  /api/impersonation/active
- *   GET  /api/impersonation/history?adminId=
+ *   GET  /api/impersonation/history?adminId=&cursor=&limit=
  *
  * /start validates the RBAC matrix and consent rules, requires step-up MFA,
  * then issues a NEW signed JWT carrying the impersonation claims (act/sub/imp/
@@ -31,9 +31,45 @@ import {
 } from "../lib/impersonation.js";
 import {
   getImpersonationStore,
+  pageSessionsInMemory,
+  type HistoryPage,
+  type HistoryPageQuery,
   type ImpersonationSession,
   type ImpersonationStore,
 } from "../lib/impersonation-store.js";
+
+/** History page cap; also the default (the legacy unpaged cap). */
+export const HISTORY_MAX_LIMIT = 200;
+
+interface HistoryCursor {
+  startedAt: string;
+  id: string;
+  snapshotAt: string;
+}
+
+const isIso = (v: unknown): v is string =>
+  typeof v === "string" && v.length <= 40 && !Number.isNaN(new Date(v).getTime());
+
+export function encodeHistoryCursor(c: HistoryCursor): string {
+  return Buffer.from(JSON.stringify({ t: c.startedAt, i: c.id, s: c.snapshotAt }), "utf8").toString("base64url");
+}
+
+export function decodeHistoryCursor(raw: string): HistoryCursor | null {
+  if (typeof raw !== "string" || raw.length === 0 || raw.length > 512) return null;
+  try {
+    const v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8"));
+    if (!v || !isIso(v.t) || !isIso(v.s) || typeof v.i !== "string" || !/^[A-Za-z0-9_-]{1,100}$/.test(v.i)) {
+      return null;
+    }
+    return {
+      startedAt: new Date(v.t).toISOString(),
+      id: v.i,
+      snapshotAt: new Date(v.s).toISOString(),
+    };
+  } catch {
+    return null;
+  }
+}
 
 // Customer-side impersonation stays role-gated to org admins; the PLATFORM
 // path is decided by the canonical capability policy (impersonation.start:
@@ -377,21 +413,96 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
     return { active: active ?? null };
   });
 
-  app.get<{ Querystring: { adminId?: string } }>(
+  // C6 (impersonation history): snapshot-pinned keyset pages + a snapshot
+  // total. Additive over the legacy `{ sessions }` body: `items` mirrors
+  // `sessions` (the console grid reads rows|items|data), plus nextCursor,
+  // total, totalAsOf and readAt. Without `limit`/`size` the page size is
+  // 200, the legacy cap, so an old caller sees the same first page.
+  // Platform reviewers read across tenants, so each of their reads is
+  // audited BEFORE the body is returned; an audit failure refuses the read.
+  app.get<{ Querystring: { adminId?: string; cursor?: string; limit?: string; size?: string } }>(
     "/api/impersonation/history",
     async (req, reply) => {
       const claims = await readActor(req);
-      if (!claims) return reply.code(401).send({ error: "Authentication required" });
+      if (!claims) {
+        return reply.code(401).send({ error: "Authentication required", code: "authentication_required" });
+      }
+      const rawLimit = req.query.limit ?? req.query.size;
+      let limit = HISTORY_MAX_LIMIT;
+      if (rawLimit !== undefined) {
+        const n = Number(rawLimit);
+        if (!Number.isInteger(n) || n < 1 || n > HISTORY_MAX_LIMIT) {
+          return reply.code(422).send({ error: "invalid_limit", code: "invalid_limit" });
+        }
+        limit = n;
+      }
+      let cursor: HistoryCursor | null = null;
+      if (req.query.cursor !== undefined) {
+        cursor = decodeHistoryCursor(req.query.cursor);
+        if (!cursor) return reply.code(422).send({ error: "invalid_cursor", code: "invalid_cursor" });
+      }
       // Platform reviewers (impersonation capability) see all; others see
       // only their own history.
       const platformReviewer = hasPlatformCapability(claims, "impersonation.start");
-      if (platformReviewer && req.query.adminId) {
-        return { sessions: await store.historyForActor(req.query.adminId) };
+      const actorFilter = platformReviewer
+        ? (typeof req.query.adminId === "string" && req.query.adminId.length > 0 ? req.query.adminId : undefined)
+        : claims.sub;
+      const readAt = new Date(now()).toISOString();
+      const snapshotAt = cursor?.snapshotAt ?? readAt;
+      let page: HistoryPage;
+      try {
+        const query: HistoryPageQuery = {
+          actorId: actorFilter,
+          limit,
+          snapshotAt,
+          after: cursor ? { startedAt: cursor.startedAt, id: cursor.id } : undefined,
+        };
+        page = store.historyPage
+          ? await store.historyPage(query)
+          : pageSessionsInMemory(
+              await (actorFilter === undefined ? store.all() : store.historyForActor(actorFilter)),
+              query,
+            );
+      } catch {
+        req.log?.error?.({ event: "impersonation_history_unavailable" }, "impersonation history read failed");
+        return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
       }
       if (platformReviewer) {
-        return { sessions: await store.all() };
+        try {
+          await deps.audit({
+            action: "auth.impersonation.history_read",
+            actorId: claims.sub,
+            subjectId: actorFilter ?? "all_actors",
+            ip: clientIp(req),
+            ua: userAgent(req),
+            details: {
+              actorFilter: actorFilter ?? null,
+              returned: page.sessions.length,
+              total: page.total,
+              snapshotAt,
+              page: cursor ? "continuation" : "first",
+            },
+          });
+        } catch {
+          req.log?.error?.({ event: "impersonation_history_audit_failed" }, "history read refused: audit unavailable");
+          return reply.code(503).send({
+            error: "temporarily_unavailable",
+            code: "temporarily_unavailable",
+            reason: "audit_unavailable",
+            retryable: true,
+          });
+        }
       }
-      return { sessions: await store.historyForActor(claims.sub) };
+      const last = page.sessions[page.sessions.length - 1];
+      return {
+        sessions: page.sessions,
+        items: page.sessions,
+        nextCursor:
+          page.hasMore && last ? encodeHistoryCursor({ startedAt: last.startedAt, id: last.id, snapshotAt }) : null,
+        total: page.total,
+        totalAsOf: snapshotAt,
+        readAt,
+      };
     },
   );
 }
