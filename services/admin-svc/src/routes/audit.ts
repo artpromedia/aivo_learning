@@ -1,16 +1,25 @@
 import { FastifyInstance } from "fastify";
-import { adminAuditLog, districtActivityLog, appendAudit } from "@aivo/db";
+import {
+  adminAuditLog,
+  districtActivityLog,
+  appendAudit,
+  operationReceipts,
+  getAdminOperationReceipt,
+  deliveryStateForOperations,
+} from "@aivo/db";
 import { Permission } from "@aivo/security";
 import { createReadDedupe } from "@aivo/audit-client";
-import { eq, desc, asc, sql, and, gte, gt, lt, lte, or, count, ilike } from "drizzle-orm";
+import { eq, desc, asc, sql, and, gte, gt, lt, lte, or, count, ilike, getTableColumns } from "drizzle-orm";
 import { startCsv, EXPORT_ROW_CAP } from "../lib/csv.js";
 import {
   getAdminSvcAuditLogExportSchema,
   getAdminSvcAuditLogSchema,
+  getAdminSvcAuditLogReceiptSchema,
   getAdminSvcActivitySchema,
   postAdminSvcAuditLogReadEventsSchema,
 } from "./schemas.js";
 import { requirePermission } from "../lib/permissions.js";
+import { UUID_RE as CONSOLE_UUID_RE, sendInvalid, sendUnavailable } from "../lib/console-reads.js";
 
 export async function logAuditEvent(
   db: any,
@@ -64,6 +73,54 @@ export function decodeCursor<T extends Record<string, unknown>>(raw: unknown): T
   }
 }
 
+// ── Addendum C6: audit outcome + receipt link ──────────────────────────────
+// `outcome` is derived in SQL so the `result` filter and `total` agree with
+// the rows. Precedence: the linked operation receipt's `result` (the
+// server-issued OperationReceipt) → an explicit `details.outcome` /
+// `details.result` the writer recorded → an action name that records a
+// failure/denial/refusal → otherwise `success` ("recorded": the row
+// records an action that happened). `outcomeSource` names which rule fired.
+export const AUDIT_OUTCOMES = ["success", "failure", "partial"] as const;
+export type AuditOutcome = (typeof AUDIT_OUTCOMES)[number];
+
+// Fully qualified: drizzle renders a bare "id" in a SELECT list, which
+// inside the subquery would bind to operation_receipts.id.
+const AUDIT_ID_QUALIFIED = sql.raw(`"admin_audit_log"."id"`);
+const receiptOperationIdSql = sql<string | null>`(select r.operation_id from operation_receipts r where r.audit_ref = ${AUDIT_ID_QUALIFIED}::text order by r.created_at asc limit 1)`;
+const receiptResultSql = sql<string | null>`(select r.receipt->>'result' from operation_receipts r where r.audit_ref = ${AUDIT_ID_QUALIFIED}::text order by r.created_at asc limit 1)`;
+const detailsOutcomeSql = sql`lower(coalesce(${adminAuditLog.details}->>'outcome', ${adminAuditLog.details}->>'result', ''))`;
+const FAILURE_ACTION_RE = "(fail|denied|refused)";
+
+const auditOutcomeSql = sql<AuditOutcome>`(case
+  when ${receiptResultSql} = 'ok' then 'success'
+  when ${receiptResultSql} = 'partial' then 'partial'
+  when ${receiptResultSql} in ('blocked', 'error') then 'failure'
+  when ${detailsOutcomeSql} in ('ok', 'success', 'succeeded') then 'success'
+  when ${detailsOutcomeSql} = 'partial' then 'partial'
+  when ${detailsOutcomeSql} in ('failure', 'failed', 'error', 'denied', 'refused', 'blocked') then 'failure'
+  when ${adminAuditLog.action} ~* ${FAILURE_ACTION_RE} then 'failure'
+  else 'success' end)`;
+
+const auditOutcomeSourceSql = sql<"receipt" | "details" | "action" | "recorded">`(case
+  when ${receiptResultSql} in ('ok', 'partial', 'blocked', 'error') then 'receipt'
+  when ${detailsOutcomeSql} in ('ok', 'success', 'succeeded', 'partial', 'failure', 'failed', 'error', 'denied', 'refused', 'blocked') then 'details'
+  when ${adminAuditLog.action} ~* ${FAILURE_ACTION_RE} then 'action'
+  else 'recorded' end)`;
+
+function toAuditRow(e: any) {
+  const { receiptOperationId, receiptResult, ...row } = e;
+  return {
+    ...row,
+    receipt: receiptOperationId
+      ? {
+          operationId: receiptOperationId,
+          result: receiptResult ?? null,
+          href: `/api/admin-svc/audit-log/receipts/${encodeURIComponent(receiptOperationId)}`,
+        }
+      : null,
+  };
+}
+
 export function registerAuditRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/audit-log",
@@ -71,11 +128,16 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
       schema: getAdminSvcAuditLogSchema,
       preHandler: (req, reply) => requirePermission(req, reply, Permission.AuditRead),
     },
-    async (request) => {
+    async (request, reply) => {
       // AdminDataGrid envelope (packet A3), keyset on `seq` — the audit table
       // is append-only and unbounded, so page position must not be an OFFSET
       // scan. `q`/`size` are the grid's names; `search`/`pageSize` kept for
       // pre-envelope callers.
+      //
+      // Addendum C6 (additive): `tenantId` and `result` filters; every row
+      // carries `outcome` + `outcomeSource`, and `receipt` (the linked
+      // operation_receipts row, or null); the envelope adds `readAt` and
+      // echoes `filters`. A store failure is 503, never an empty page.
       const {
         action,
         actorId,
@@ -89,10 +151,19 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
         search,
         sort,
         cursor: cursorRaw,
+        tenantId,
+        result,
       } = request.query as any;
 
       const size = Math.max(1, Math.min(100, Number(sizeStr ?? pageSize ?? 50) || 50));
       const needle = q ?? search;
+
+      if (tenantId !== undefined && tenantId !== "" && !CONSOLE_UUID_RE.test(String(tenantId))) {
+        return sendInvalid(reply, "invalid_tenant_id");
+      }
+      if (result !== undefined && result !== "" && !AUDIT_OUTCOMES.includes(String(result) as AuditOutcome)) {
+        return sendInvalid(reply, "invalid_result", { allowed: AUDIT_OUTCOMES });
+      }
 
       const conditions: any[] = [];
       if (action) conditions.push(eq(adminAuditLog.action, action));
@@ -101,6 +172,8 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
       if (resourceId) conditions.push(eq(adminAuditLog.resourceId, resourceId));
       if (from) conditions.push(gte(adminAuditLog.createdAt, new Date(from)));
       if (to) conditions.push(lte(adminAuditLog.createdAt, new Date(to)));
+      if (tenantId) conditions.push(eq(adminAuditLog.tenantId, String(tenantId)));
+      if (result) conditions.push(sql`${auditOutcomeSql} = ${String(result)}`);
       if (needle) {
         conditions.push(
           or(
@@ -119,62 +192,141 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
       const ascending =
         sort === "createdAt:asc" || sort === "at:asc" || sort === "occurredAt:asc";
 
-      const [totalResult] = await db.select({ count: count() }).from(adminAuditLog).where(where);
-      const total = Number(totalResult.count);
-
       const cur = decodeCursor<{ seq?: number; dir?: string }>(cursorRaw);
       const cursorSeq = cur && Number.isFinite(Number(cur.seq)) ? Number(cur.seq) : null;
       const dirPrev = cur?.dir === "prev";
-      const keyConds = [...conditions];
-      if (cursorSeq !== null) {
-        // "next" continues past the cursor in display order; "prev" walks back.
-        const forward = ascending ? !dirPrev : dirPrev;
-        keyConds.push(
-          forward ? gt(adminAuditLog.seq, cursorSeq) : lt(adminAuditLog.seq, cursorSeq),
-        );
-      }
-      // A prev page is fetched in reverse display order (the `size` rows
-      // NEAREST the cursor), then flipped back.
-      const fetchAsc = dirPrev ? !ascending : ascending;
-      let entries = await db
-        .select()
-        .from(adminAuditLog)
-        .where(whereOf(keyConds))
-        .orderBy(fetchAsc ? asc(adminAuditLog.seq) : desc(adminAuditLog.seq))
-        .limit(size);
-      if (dirPrev) entries = [...entries].reverse();
 
-      // 1-based index of the first row (grid's "51–100 of …"): rows before it
-      // in display order, counted against the SAME filters.
-      let offset = 1;
-      if (entries.length > 0 && cursorSeq !== null) {
-        const first = entries[0];
-        const beforeCond = ascending
-          ? lt(adminAuditLog.seq, first.seq)
-          : gt(adminAuditLog.seq, first.seq);
-        const [beforeResult] = await db
-          .select({ count: count() })
+      try {
+        const [totalResult] = await db.select({ count: count() }).from(adminAuditLog).where(where);
+        const total = Number(totalResult.count);
+
+        const keyConds = [...conditions];
+        if (cursorSeq !== null) {
+          // "next" continues past the cursor in display order; "prev" walks back.
+          const forward = ascending ? !dirPrev : dirPrev;
+          keyConds.push(
+            forward ? gt(adminAuditLog.seq, cursorSeq) : lt(adminAuditLog.seq, cursorSeq),
+          );
+        }
+        // A prev page is fetched in reverse display order (the `size` rows
+        // NEAREST the cursor), then flipped back.
+        const fetchAsc = dirPrev ? !ascending : ascending;
+        let entries = await db
+          .select({
+            ...getTableColumns(adminAuditLog),
+            outcome: auditOutcomeSql,
+            outcomeSource: auditOutcomeSourceSql,
+            receiptOperationId: receiptOperationIdSql,
+            receiptResult: receiptResultSql,
+          })
           .from(adminAuditLog)
-          .where(whereOf([...conditions, beforeCond]));
-        offset = Number(beforeResult.count) + 1;
-      }
+          .where(whereOf(keyConds))
+          .orderBy(fetchAsc ? asc(adminAuditLog.seq) : desc(adminAuditLog.seq))
+          .limit(size);
+        if (dirPrev) entries = [...entries].reverse();
 
-      const hasNext = entries.length > 0 && offset - 1 + entries.length < total;
-      return {
-        rows: entries,
-        nextCursor: hasNext
-          ? encodeCursor({ seq: entries[entries.length - 1].seq, dir: "next" })
-          : null,
-        prevCursor:
-          entries.length > 0 && offset > 1
-            ? encodeCursor({ seq: entries[0].seq, dir: "prev" })
+        // 1-based index of the first row (grid's "51–100 of …"): rows before it
+        // in display order, counted against the SAME filters.
+        let offset = 1;
+        if (entries.length > 0 && cursorSeq !== null) {
+          const first = entries[0];
+          const beforeCond = ascending
+            ? lt(adminAuditLog.seq, first.seq)
+            : gt(adminAuditLog.seq, first.seq);
+          const [beforeResult] = await db
+            .select({ count: count() })
+            .from(adminAuditLog)
+            .where(whereOf([...conditions, beforeCond]));
+          offset = Number(beforeResult.count) + 1;
+        }
+
+        const hasNext = entries.length > 0 && offset - 1 + entries.length < total;
+        const readAt = new Date().toISOString();
+        return {
+          rows: entries.map(toAuditRow),
+          nextCursor: hasNext
+            ? encodeCursor({ seq: entries[entries.length - 1].seq, dir: "next" })
             : null,
-        total,
-        offset,
-        hiddenColumns: [],
-        missingSources: [],
-        asOf: new Date().toISOString(),
-      };
+          prevCursor:
+            entries.length > 0 && offset > 1
+              ? encodeCursor({ seq: entries[0].seq, dir: "prev" })
+              : null,
+          total,
+          offset,
+          hiddenColumns: [],
+          missingSources: [],
+          asOf: readAt,
+          readAt,
+          filters: {
+            tenantId: tenantId ? String(tenantId) : null,
+            result: result ? String(result) : null,
+          },
+        };
+      } catch (err) {
+        request.log?.error({ err: (err as Error)?.message }, "audit-log read failed");
+        return sendUnavailable(reply);
+      }
+    },
+  );
+
+  // Addendum C6 — the receipt behind an audit event, at platform scope.
+  // The audit log already discloses cross-tenant audit rows to audit:read;
+  // this is the same authority reading the operation_receipts row that a
+  // row's `receipt.href` names. Unknown id → typed 404; store down → 503.
+  app.get(
+    "/api/admin-svc/audit-log/receipts/:operationId",
+    {
+      schema: getAdminSvcAuditLogReceiptSchema,
+      preHandler: (req, reply) => requirePermission(req, reply, Permission.AuditRead),
+    },
+    async (request, reply) => {
+      const { operationId } = request.params as { operationId: string };
+      if (!operationId || operationId.length > 128) {
+        return reply.code(404).send({ error: "not_found", code: "receipt_not_found" });
+      }
+      try {
+        const [row] = await db
+          .select()
+          .from(operationReceipts)
+          .where(eq(operationReceipts.operationId, operationId))
+          .limit(1);
+        if (!row) return reply.code(404).send({ error: "not_found", code: "receipt_not_found" });
+        let receipt = row.receipt;
+        let deliveryStatus = row.deliveryStatus;
+        let retryable = row.retryable;
+        if (row.tenantId) {
+          // Tenant-owned receipts go through the canonical read so delivery
+          // truth is recomputed live from the outbox.
+          const live = await getAdminOperationReceipt(db, {
+            tenantId: row.tenantId,
+            operationId,
+          });
+          if (live) {
+            receipt = live.receipt;
+            deliveryStatus = live.deliveryStatus;
+            retryable = live.retryable;
+          }
+        } else {
+          const live = (await deliveryStateForOperations(db, [operationId])).get(operationId);
+          if (live && live.status !== "none") deliveryStatus = live.status;
+        }
+        return {
+          operationId: row.operationId,
+          tenantId: row.tenantId ?? null,
+          actionKey: row.actionKey,
+          auditRef: row.auditRef ?? null,
+          auditStatus: row.auditStatus,
+          persistenceStatus: row.persistenceStatus,
+          deliveryStatus,
+          retryable,
+          createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : row.createdAt,
+          receipt,
+          readAt: new Date().toISOString(),
+        };
+      } catch (err) {
+        request.log?.error({ err: (err as Error)?.message }, "audit receipt read failed");
+        return sendUnavailable(reply);
+      }
     },
   );
 

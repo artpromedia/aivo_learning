@@ -105,6 +105,19 @@ export const getAdminSvcAuditLogSchema = {
   response: { 200: passthroughObject },
 } as const;
 
+export const getAdminSvcAuditLogReceiptSchema = {
+  tags: ["Admin"],
+  operationId: "getAdminSvcAuditLogReceipt",
+  summary: "GET /api/admin-svc/audit-log/receipts/:operationId",
+  params: {
+    type: "object",
+    required: ["operationId"],
+    additionalProperties: true,
+    properties: { operationId: { type: "string" } },
+  },
+  response: { 200: passthroughObject, 404: passthroughObject, 503: passthroughObject },
+} as const;
+
 export const getAdminSvcAuditLogExportSchema = {
   ...getAdminSvcAuditLogSchema,
   operationId: "getAdminSvcAuditLogExport",
