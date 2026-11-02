@@ -12520,7 +12520,11 @@ export interface operations {
     };
     getAdminSvcAuditLogVerify: {
         parameters: {
-            query?: never;
+            query?: {
+                table?: string;
+                fromSeq?: string;
+                toSeq?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -12529,6 +12533,17 @@ export interface operations {
         responses: {
             /** @description Default Response */
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Default Response */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

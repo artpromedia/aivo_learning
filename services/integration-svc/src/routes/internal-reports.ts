@@ -5,8 +5,11 @@
  *   { tenantId, sisLastSyncAt, sisStatus }
  *
  * SIS facts from integration-svc's own tables (enterprise_sis_connections /
- * enterprise_sis_import_jobs are keyed by districtId, which is the owning
- * tenant's id in this platform's tenants→schools hierarchy):
+ * enterprise_sis_import_jobs are keyed by districtId). Import jobs are
+ * written with districtId = the tenant id (services/sis-import-job.ts).
+ * A connection's district_id has no foreign key, so (Round 2 D1) it counts
+ * for the tenant when it IS the tenant id or is one of the tenant's
+ * tenant-svc districts (tenant_service_districts.id):
  *   - sisLastSyncAt → latest completedAt of a succeeded import job, or null
  *                     when the tenant has never completed a sync (real
  *                     "never synced", distinct from source-unavailable).
@@ -19,8 +22,10 @@
  * Auth: INTERNAL_SERVICE_TOKEN bearer only; 503 fail-closed when unset.
  */
 import type { FastifyInstance } from "fastify";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, or, sql } from "drizzle-orm";
 import { enterpriseSisConnections, enterpriseSisImportJobs } from "@aivo/db";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function requireServiceToken(req: any, reply: any) {
   const expected = process.env.INTERNAL_SERVICE_TOKEN;
@@ -47,7 +52,14 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
       const connections: { status: string }[] = await db
         .select({ status: enterpriseSisConnections.status })
         .from(enterpriseSisConnections)
-        .where(eq(enterpriseSisConnections.districtId, tenantId));
+        .where(
+          UUID_RE.test(tenantId)
+            ? or(
+                eq(enterpriseSisConnections.districtId, tenantId),
+                sql`${enterpriseSisConnections.districtId} IN (SELECT id FROM tenant_service_districts WHERE tenant_id = ${tenantId}::uuid)`,
+              )
+            : eq(enterpriseSisConnections.districtId, tenantId),
+        );
 
       if (connections.length === 0) {
         return reply.send({ tenantId, sisLastSyncAt: null, sisStatus: "not_connected" });

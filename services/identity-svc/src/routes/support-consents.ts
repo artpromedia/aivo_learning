@@ -458,23 +458,45 @@ export function registerSupportConsentRoutes(app: FastifyInstance, db: any) {
         return reply.code(404).send({ error: "consent_not_found" });
       return db
         .transaction(async (tx: any) => {
+          // Round 2 D1: the revocation event is recorded only when this call
+          // actually revokes. The row is locked first, so two concurrent
+          // revokes serialize and exactly one of them sees revoked_at NULL.
+          // A repeated revoke stays an idempotent success with no new event.
           const row = resultRows(
             await tx.execute(
-              sql`UPDATE consent_records SET revoked_at=COALESCE(revoked_at,now()) WHERE id=${request.params.id}::uuid AND parent_id=${user.id}::uuid AND consent_type='SUPPORT_IMPERSONATION' RETURNING child_id`,
+              sql`SELECT child_id, revoked_at FROM consent_records WHERE id=${request.params.id}::uuid AND parent_id=${user.id}::uuid AND consent_type='SUPPORT_IMPERSONATION' FOR UPDATE`,
             ),
           )[0];
           if (!row) return reply.code(404).send({ error: "consent_not_found" });
+          const alreadyRevoked = row.revoked_at != null;
+          let revokedAt: unknown = row.revoked_at;
+          if (!alreadyRevoked) {
+            revokedAt = resultRows(
+              await tx.execute(
+                sql`UPDATE consent_records SET revoked_at=now() WHERE id=${request.params.id}::uuid RETURNING revoked_at`,
+              ),
+            )[0]?.revoked_at;
+          }
+          // Ending sessions is idempotent (COALESCE) and runs either way.
           await tx.execute(
             sql`UPDATE impersonation_sessions SET ended_at=COALESCE(ended_at,now()) WHERE consent_id=${request.params.id}::uuid`,
           );
-          await appendAudit(tx, "audit_events", auditEvents, {
-            userId: user.id,
-            eventType: "support.consent.revoked",
-            resourceType: "consent_record",
-            resourceId: request.params.id,
-            details: { subjectId: row.child_id },
-          });
-          return { revoked: true, id: request.params.id };
+          if (!alreadyRevoked) {
+            await appendAudit(tx, "audit_events", auditEvents, {
+              userId: user.id,
+              eventType: "support.consent.revoked",
+              resourceType: "consent_record",
+              resourceId: request.params.id,
+              details: { subjectId: row.child_id },
+            });
+          }
+          return {
+            revoked: true,
+            id: request.params.id,
+            // Additive: whether an earlier call had already revoked it, and when.
+            alreadyRevoked,
+            revokedAt: revokedAt == null ? null : new Date(revokedAt as string).toISOString(),
+          };
         })
         .catch(() =>
           reply.code(503).send({ error: "support_consent_unavailable" }),

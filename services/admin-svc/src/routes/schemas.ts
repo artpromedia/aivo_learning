@@ -94,7 +94,18 @@ export const getAdminSvcAuditLogVerifySchema = {
   tags: ["Admin"],
   operationId: "getAdminSvcAuditLogVerify",
   summary: "GET /api/admin-svc/audit-log/verify",
-  response: { 200: passthroughObject, 503: passthroughObject },
+  // Round 2 D1: bounded verification over an explicit seq range. Values
+  // are validated in the handler (typed 422s).
+  querystring: {
+    type: "object",
+    additionalProperties: true,
+    properties: {
+      table: { type: "string" },
+      fromSeq: { type: "string" },
+      toSeq: { type: "string" },
+    },
+  },
+  response: { 200: passthroughObject, 422: passthroughObject, 503: passthroughObject },
 } as const;
 
 export const getAdminSvcAuditLogSchema = {

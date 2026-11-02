@@ -16,6 +16,7 @@
  * identity-svc `db` decorator.
  */
 import { SupportAccessError } from "../lib/durable-impersonation.js";
+import { maskIp, uaFamily } from "../lib/client-masking.js";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { signJWT, verifyJWT, type JWTPayload } from "@aivo/security";
 import {
@@ -40,6 +41,8 @@ import {
 
 /** History page cap; also the default (the legacy unpaged cap). */
 export const HISTORY_MAX_LIMIT = 200;
+/** Round 2 D1: how history rows' `ip` / `ua` are coarsened (additive body field). */
+export const CLIENT_MASKING = { ip: "network_prefix_v4_24_v6_48", ua: "client_family" } as const;
 
 interface HistoryCursor {
   startedAt: string;
@@ -494,9 +497,16 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
         }
       }
       const last = page.sessions[page.sessions.length - 1];
+      // Round 2 D1: no raw client IP or user agent leaves this list read.
+      // `ip` is the /24 (IPv4) or /48 (IPv6) network and `ua` the client
+      // family ("Chrome on macOS"); same keys, same types. The raw values
+      // stay on the session row and in the hash-chained audit events, read
+      // under audit.read when an investigation needs them.
+      const sessions = page.sessions.map((s) => ({ ...s, ip: maskIp(s.ip), ua: uaFamily(s.ua) }));
       return {
-        sessions: page.sessions,
-        items: page.sessions,
+        sessions,
+        items: sessions,
+        clientMasking: CLIENT_MASKING,
         nextCursor:
           page.hasMore && last ? encodeHistoryCursor({ startedAt: last.startedAt, id: last.id, snapshotAt }) : null,
         total: page.total,
