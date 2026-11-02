@@ -69,6 +69,13 @@ test("audit log: typed 403 and fail-closed 503 (no db needed)", async () => {
     });
     assert.equal(badResult.statusCode, 422);
     assert.equal(badResult.json().code, "invalid_result");
+    const badFrom = await app.inject({
+      method: "GET",
+      url: "/api/admin-svc/audit-log?from=yesterday",
+      headers: await bearer(PLATFORM),
+    });
+    assert.equal(badFrom.statusCode, 422);
+    assert.equal(badFrom.json().code, "invalid_from");
   } finally {
     await app.close();
   }

@@ -19,7 +19,7 @@ import {
   postAdminSvcAuditLogReadEventsSchema,
 } from "./schemas.js";
 import { requirePermission } from "../lib/permissions.js";
-import { UUID_RE as CONSOLE_UUID_RE, sendInvalid, sendUnavailable } from "../lib/console-reads.js";
+import { UUID_RE as CONSOLE_UUID_RE, parseIso, sendInvalid, sendUnavailable } from "../lib/console-reads.js";
 
 export async function logAuditEvent(
   db: any,
@@ -164,6 +164,9 @@ export function registerAuditRoutes(app: FastifyInstance, db: any) {
       if (result !== undefined && result !== "" && !AUDIT_OUTCOMES.includes(String(result) as AuditOutcome)) {
         return sendInvalid(reply, "invalid_result", { allowed: AUDIT_OUTCOMES });
       }
+      // A malformed date is the caller's error (422), not a store outage.
+      if (from && !parseIso(String(from))) return sendInvalid(reply, "invalid_from");
+      if (to && !parseIso(String(to))) return sendInvalid(reply, "invalid_to");
 
       const conditions: any[] = [];
       if (action) conditions.push(eq(adminAuditLog.action, action));
