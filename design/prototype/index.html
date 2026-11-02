@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en" data-workspace-theme="warm">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aivo redesign prototype — before / after (Gate 1)</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="proto.css"></head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+ <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></symbol>
+ <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+ <symbol id="i-msg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></symbol>
+ <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+ <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a1.7 1.7 0 0 0-1.6-1H1a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 3 9a1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 3.6V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 9h.1a2 2 0 1 1 0 4H21a1.7 1.7 0 0 0-1.6 2z"/></symbol>
+ <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+ <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/></symbol>
+ <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="M4 4h6a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6a3 3 0 0 0-1 .2"/><path d="M20 4v14h-7"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+ <symbol id="i-bot" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="4"/><path d="M12 4v4M9 14h.01M15 14h.01"/></symbol>
+</svg>
+<div class="doc">
+<header>
+ <h1>Aivo redesign prototype — before / after</h1>
+ <p class="lead">Gate 1 proposal. "Before" = screenshots captured from staging (marketing) and local fixtures (role apps) on <span class="mono">main@9bf2850a</span>. "After" = static HTML built only on the generated <span class="mono">packages/design-tokens/src/generated/tokens.css</span> (warm theme) + the proposed type ramp. All names and data are fictional/synthetic; numbers in mocks are layout placeholders, not product data.</p>
+ <nav class="toc" aria-label="Views">
+  <a href="#v1">1 Marketing hero + nav</a><a href="#v2">2 Pricing</a><a href="#v3">3 Signup + onboarding</a><a href="#v4">4 Learner today</a><a href="#v5">5 Parent home</a><a href="#v6">6 Teacher home</a><a href="#v7">7 District admin</a><a href="#v8">8 Platform-admin table</a><a href="#v9">9 Mobile parent</a><a href="#v10">10 Mobile learner</a>
+ </nav>
+</header>
+
+<section class="v" id="v1"><h2>1 · Marketing home — hero and navigation</h2>
+<p class="why">F20 header 10+ items → 6; F16 consent bar compact; F03 "Aivo"; F01 hero is static server HTML (no client JS) so the H1 paints first; buyer path visible on the first screen.</p>
+<div class="pair"><figure class="before"><figcaption>Before · staging 1440 + 375</figcaption><img src="../../audit/screens/staging/stg-home-1440-fold.png" alt="Before: staging home 1440"><img src="../../audit/screens/staging/stg-home-375-fold.png" alt="Before: staging home 375" style="max-width:260px"></figure>
+<figure class="after"><figcaption>After · 1440</figcaption><div class="frame">
+ <div class="topnav"><img class="logo-img" src="assets/aivo-logo-purple.png" alt="Aivo Learning" style="height:30px;width:auto;display:block"><nav><a>Families</a><a>Schools &amp; districts</a><a>Pricing</a><a>Trust</a></nav><span class="sp"></span><a class="btn btn-t btn-sm">Log in</a><a class="btn btn-p btn-sm">Start free</a></div>
+ <div style="padding:56px 40px 40px;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center">
+  <div class="stack"><span class="badge">Adaptive learning for K-12 · neurodiverse-ready</span>
+   <h1 class="h-display" style="font-size:48px">Lessons that adapt to how your child learns.</h1>
+   <p class="lead">A free assessment builds a learning profile you review first. Then every lesson adapts — and parents, teachers and therapists see the same plan.</p>
+   <div class="row"><a class="btn btn-p btn-lg">Start my child's free assessment</a><a class="btn btn-s btn-lg">For schools: book a call</a></div>
+   <p class="sm">Free plan, no card. Paid plans from $39.99/learner/mo with a 14-day trial. <a href="#v2">See pricing</a></p></div>
+  <div class="card" style="padding:16px"><p class="xs" style="margin:0 0 8px">Product capture · fictional learner</p>
+   <div class="card" style="background:var(--p-card)"><div class="row"><div class="tutor"><svg class="ico" style="color:var(--p-brand)"><use href="#i-bot"/></svg></div><div><div class="h3" style="font-size:18px">Next step with Nova</div><div class="sm">Math · about 8 min</div></div><span class="sp"></span><span class="btn btn-p btn-sm">Start</span></div></div>
+   <div class="card" style="margin-top:8px"><div class="sm">Why this next?</div><div>Fractions on a number line — Liam got 3 of 4 with visual models yesterday.</div></div></div>
+ </div>
+ <div class="consent"><span class="sp">Essential cookies only until you choose. No tracking of learners.</span><a class="btn btn-s btn-sm">Essential only</a><a class="btn btn-s btn-sm">Allow analytics</a><a class="btn btn-t btn-sm">Settings</a></div>
+</div></figure></div></section>
+
+<section class="v" id="v2"><h2>2 · Pricing</h2>
+<p class="why">F21 audience toggle; F03 "Aivo Free/Pro/Premium"; F07 forest primary, no purple pill/borders; Free vs trial stated once, consistently (H8).</p>
+<div class="pair"><figure class="before"><figcaption>Before · staging 1440</figcaption><img src="../../audit/screens/staging/stg-pricing-1440-fold.png" alt="Before: pricing"></figure>
+<figure class="after"><figcaption>After · 1440</figcaption><div class="frame" style="padding:40px">
+ <div style="text-align:center" class="stack"><h1 class="h1">Plans for families and schools</h1>
+  <div class="row" style="justify-content:center" role="tablist" aria-label="Audience"><span class="btn btn-p btn-sm" role="tab" aria-selected="true">Families</span><span class="btn btn-s btn-sm" role="tab" aria-selected="false">Schools &amp; districts</span></div>
+  <p class="sm">Free is a plan, not a trial — it never expires and needs no card. Paid plans start with a 14-day trial, no card.</p></div>
+ <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px">
+  <div class="card stack"><div class="h3">Aivo Free</div><div class="h1">$0</div><a class="btn btn-s">Start free</a><div class="sm"><svg class="ico" style="vertical-align:-5px"><use href="#i-check"/></svg> 3 core subjects</div></div>
+  <div class="card stack" style="border-color:var(--p-act);border-width:2px"><div class="row"><div class="h3">Aivo Pro</div><span class="badge">Most chosen</span></div><div class="h1">$39.99<span class="sm"> /learner/mo</span></div><a class="btn btn-p">Start 14-day trial</a><div class="sm"><svg class="ico" style="vertical-align:-5px"><use href="#i-check"/></svg> 3 core subjects + 2 you choose</div></div>
+  <div class="card stack"><div class="h3">Aivo Premium</div><div class="h1">$59.99<span class="sm"> /learner/mo</span></div><a class="btn btn-s">Start 14-day trial</a><div class="sm"><svg class="ico" style="vertical-align:-5px"><use href="#i-check"/></svg> Every subject, all tutors</div></div>
+ </div><p class="note">Plan contents are rendered from the one plan matrix that also drives get-started and the FAQ (H8).</p>
+</div></figure></div></section>
+
+<section class="v" id="v3"><h2>3 · Signup and onboarding</h2>
+<p class="why">F19 email-first; org SSO + legacy migration behind "Other ways"; F04 claim removed (Trust Center link instead); F15 <span class="mono">/onboarding</span> index → setup; progress shown.</p>
+<div class="pair"><figure class="before"><figcaption>Before · staging signup 375 · local onboarding 375</figcaption><img src="../../audit/screens/staging/stg-signup-375-fold.png" alt="Before: signup" style="max-width:300px;display:inline-block"> <img src="../../audit/screens/local2/loc2-onb-setup-375-fold.png" alt="Before: onboarding setup" style="max-width:300px;display:inline-block"></figure>
+<figure class="after"><figcaption>After · 375 (two steps)</figcaption><div class="row" style="align-items:start">
+ <div class="frame phone" style="width:300px;padding:24px" ><img class="logo-img" src="assets/aivo-logo-purple.png" alt="Aivo Learning" style="height:30px;width:auto;display:block"><div class="stack" style="margin-top:20px"><h1 class="h2">Create your family account</h1><label class="sm" for="em">Email</label><input id="em" style="width:100%;min-height:44px;border:1px solid var(--p-b);border-radius:var(--p-r-sm);padding:0 12px;font:inherit" value="parent@example.com"><a class="btn btn-p" style="width:100%">Continue</a>
+  <div class="row" style="justify-content:center"><span class="btn btn-s btn-sm">Google</span><span class="btn btn-s btn-sm">Apple</span><span class="btn btn-s btn-sm">Microsoft</span></div><a class="btn btn-t btn-sm">Other ways to sign in (school, phone, older account)</a><p class="xs">How we protect your family's data: <a href="#">Trust Center</a></p></div></div>
+ <div class="frame phone" style="width:300px;padding:24px"><div class="xs">Step 2 of 4 · about 5 minutes</div><div style="height:6px;background:var(--p-wash);border-radius:3px;margin:8px 0 20px"><div style="width:50%;height:6px;background:var(--p-act);border-radius:3px"></div></div><div class="stack"><h1 class="h2">Tell us about your child</h1><p class="sm">A few questions. You can pause any time.</p><label class="sm">First name or nickname</label><input style="width:100%;min-height:44px;border:1px solid var(--p-b);border-radius:var(--p-r-sm);padding:0 12px;font:inherit" value="Liam"><label class="sm">Grade</label><input style="width:100%;min-height:44px;border:1px solid var(--p-b);border-radius:var(--p-r-sm);padding:0 12px;font:inherit" value="Grade 3"><a class="btn btn-p" style="width:100%">Continue</a></div></div>
+</div></figure></div></section>
+
+<section class="v" id="v4"><h2>4 · Learner today</h2>
+<p class="why">F08 one primary action; other choices demoted; F24 rail only (no hamburger + rail); F10 SVG icons, no emoji; learner density (56 px targets, 18 px body); "Aivo".</p>
+<div class="pair"><figure class="before"><figcaption>Before · local 1440</figcaption><img src="../../audit/screens/local/loc-learner-home-1440-fold.png" alt="Before: learner today"></figure>
+<figure class="after"><figcaption>After · 1440</figcaption><div class="frame learner"><div class="shell" style="grid-template-columns:96px 1fr">
+ <div class="side" style="text-align:center"><img class="logo-img" src="assets/aivo-logo-purple.png" alt="Aivo Learning" style="height:22px;width:auto;display:block;margin:0 auto"><a class="on" style="flex-direction:column;margin-top:16px"><svg class="ico"><use href="#i-home"/></svg>Home</a><a style="flex-direction:column"><svg class="ico"><use href="#i-book"/></svg>Learn</a><a style="flex-direction:column"><svg class="ico"><use href="#i-file"/></svg>My work</a><a style="flex-direction:column"><svg class="ico"><use href="#i-star"/></svg>Rewards</a></div>
+ <div class="main stack"><h1 class="h1">Hi, Liam</h1><p class="sm" style="font-size:16px">About 18 minutes today · <a href="#">How Aivo made this plan</a></p>
+  <div class="card" style="padding:28px;border-width:2px;border-color:var(--p-act)"><div class="row"><div class="tutor" style="width:72px;height:72px"><svg style="width:36px;height:36px;color:var(--p-brand)"><use href="#i-bot"/></svg></div><div><div class="xs">Your next step</div><div class="h2">Fractions with Nova</div><div class="sm" style="font-size:16px">Math · about 8 minutes</div></div><span class="sp"></span><a class="btn btn-p">Start</a></div></div>
+  <div class="h3" style="margin-top:24px">Or choose</div>
+  <div class="row"><a class="btn btn-s">Reading with Sage · 8 min</a><a class="btn btn-s">Quiet break · 2 min</a><a class="btn btn-s"><svg class="ico"><use href="#i-search"/></svg>Find a topic</a></div>
+ </div></div></div></figure></div></section>
+
+<section class="v" id="v5"><h2>5 · Parent home</h2>
+<p class="why">F14 one logo, no promo card, 6 nav items; F09 greeting from <span class="mono">displayNameFor()</span> (never an id or "there"); F10 icons; single primary from the setup checklist; right rail states are honest ("appears after first lessons").</p>
+<div class="pair"><figure class="before"><figcaption>Before · local 1440</figcaption><img src="../../audit/screens/local/loc-parent-home-1440-fold.png" alt="Before: parent home"></figure>
+<figure class="after"><figcaption>After · 1440</figcaption><div class="frame"><div class="shell">
+ <div class="side"><img class="logo-img" src="assets/aivo-logo-purple.png" alt="Aivo Learning" style="height:30px;width:auto;display:block"><div class="grp">Liam</div><a class="on"><svg class="ico"><use href="#i-home"/></svg>Home</a><a><svg class="ico"><use href="#i-chart"/></svg>Progress</a><a><svg class="ico"><use href="#i-file"/></svg>Living IEP</a><a><svg class="ico"><use href="#i-msg"/></svg>Messages</a><a><svg class="ico"><use href="#i-cal"/></svg>Calendar</a><a><svg class="ico"><use href="#i-gear"/></svg>More</a></div>
+ <div class="main"><div class="row"><div><div class="xs">Monday, November 2</div><h1 class="h1">Good morning, Sarah</h1></div><span class="sp"></span><span class="btn btn-s btn-sm">Liam · Grade 3 ▾</span></div>
+  <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:16px;margin-top:20px">
+   <div class="card stack"><div class="h3">Liam is almost ready</div><p class="sm">2 of 4 steps done. Lessons start adapting after your assessment.</p>
+    <div class="row sm"><svg class="ico" style="color:var(--status-ok-fg)"><use href="#i-check"/></svg>Family account <svg class="ico" style="color:var(--status-ok-fg)"><use href="#i-check"/></svg>Added Liam</div>
+    <div class="card row" style="border-color:var(--p-act)"><div><b>Finish your parent assessment</b><div class="sm">About 6 minutes</div></div><span class="sp"></span><a class="btn btn-p">Finish assessment</a></div>
+    <div class="row sm">Next: first lesson · <a href="#">Invite care team (optional)</a></div></div>
+   <div class="stack"><div class="card"><b>What happens next</b><p class="sm">After the baseline, Aivo builds Liam's starting profile. You review it first.</p></div><div class="card sm"><svg class="ico" style="vertical-align:-5px"><use href="#i-chart"/></svg> Progress story appears after Liam's first lessons.</div></div>
+  </div></div></div></div></figure></div></section>
+
+<section class="v" id="v6"><h2>6 · Teacher home</h2>
+<p class="why">F09 name; F14 title once (role in account menu), 6 nav groups; one primary from today's queue; data-unavailable state stays honest and specific.</p>
+<div class="pair"><figure class="before"><figcaption>Before · local 1440</figcaption><img src="../../audit/screens/local/loc-teacher-home-1440-fold.png" alt="Before: teacher home"></figure>
+<figure class="after"><figcaption>After · 1440 (populated, synthetic)</figcaption><div class="frame"><div class="shell">
+ <div class="side"><img class="logo-img" src="assets/aivo-logo-purple.png" alt="Aivo Learning" style="height:30px;width:auto;display:block"><div class="grp">Teaching</div><a class="on"><svg class="ico"><use href="#i-home"/></svg>Home</a><a><svg class="ico"><use href="#i-users"/></svg>Students</a><a><svg class="ico"><use href="#i-check"/></svg>Review queue</a><a><svg class="ico"><use href="#i-cal"/></svg>Calendar</a><a><svg class="ico"><use href="#i-file"/></svg>IEP</a><a><svg class="ico"><use href="#i-gear"/></svg>More</a></div>
+ <div class="main stack"><div class="xs">Monday, November 2</div><h1 class="h1">Good morning, Ms. Alvarez</h1>
+  <div class="card row" style="border-color:var(--p-act);border-width:2px"><div><div class="xs">Next up</div><div class="h3">Review 4 submissions — Grade 3 Math</div><div class="sm">Oldest waiting since Friday</div></div><span class="sp"></span><a class="btn btn-p">Start review</a></div>
+  <table class="g"><thead><tr><th>Today</th><th>Class</th><th>Status</th></tr></thead><tbody><tr><td>IEP goal check — fictional learner A.</td><td>Room 12</td><td><span class="badge warn">Due today</span></td></tr><tr><td>Small-group reading</td><td>Room 12</td><td><span class="badge">10:30</span></td></tr><tr><td>Roster sync</td><td>All</td><td><span class="badge ok">Current · 08:02</span></td></tr></tbody></table>
+ </div></div></div></figure></div></section>
+
+<section class="v" id="v7"><h2>7 · District admin home</h2>
+<p class="why">F05 evidence dashboard moved to platform-admin; F17 one page-state banner, KPIs carry their own state, no positive "nothing due" during an outage; one primary from the attention queue; nav 25 → 7 groups.</p>
+<div class="pair"><figure class="before"><figcaption>Before · local 1440 (data outage)</figcaption><img src="../../audit/screens/local/loc-district-admin-1440-fold.png" alt="Before: district admin"></figure>
+<figure class="after"><figcaption>After · 1440 (same outage)</figcaption><div class="frame"><div class="shell">
+ <div class="side"><img class="logo-img" src="assets/aivo-logo-purple.png" alt="Aivo Learning" style="height:30px;width:auto;display:block"><div class="grp">Fictional USD</div><a class="on"><svg class="ico"><use href="#i-home"/></svg>Overview</a><a><svg class="ico"><use href="#i-users"/></svg>Schools &amp; people</a><a><svg class="ico"><use href="#i-book"/></svg>Learning</a><a><svg class="ico"><use href="#i-shield"/></svg>Compliance</a><a><svg class="ico"><use href="#i-chart"/></svg>Data &amp; operations</a><a><svg class="ico"><use href="#i-gear"/></svg>Settings</a></div>
+ <div class="main stack"><div class="row"><h1 class="h1">Overview</h1><span class="sp"></span><a class="btn btn-s btn-sm">Reports</a><a class="btn btn-p">Finish roster setup</a></div>
+  <div class="card row" style="background:var(--status-warn-bg);border-color:var(--status-warn-bg)"><div><b>Some district data is unavailable</b><div class="sm">Learner and school counts are paused. Settings and rosters are unaffected. Reference AIVO-25697ECE.</div></div><span class="sp"></span><a class="btn btn-s btn-sm">Details</a></div>
+  <div class="kpis"><div class="card kpi"><div class="xs">Enrolled learners</div><div class="v">—</div><span class="badge warn">Unavailable</span></div><div class="card kpi"><div class="xs">Active schools</div><div class="v">—</div><span class="badge warn">Unavailable</span></div><div class="card kpi"><div class="xs">Seat use</div><div class="v">—</div><span class="badge warn">Unavailable</span></div><div class="card kpi"><div class="xs">IEP reviews due (30 days)</div><div class="v">0</div><span class="xs">IEP service · read 12:21</span></div></div>
+ </div></div></div></figure></div></section>
+
+<section class="v" id="v8"><h2>8 · Platform-admin data table (tenants)</h2>
+<p class="why">F13 left rail instead of 11+ clipped tabs; F11 labels at 12 px / fg-3 (≥ 4.5:1); F12 KPIs and list share one read state; env chip from runtime ("Local fixtures"); operator density 40 px rows.</p>
+<div class="pair"><figure class="before"><figcaption>Before · PA fixtures 1440</figcaption><img src="../../audit/screens/platform-admin/pa-tenants-1440-fold.png" alt="Before: PA tenants"></figure>
+<figure class="after"><figcaption>After · 1440 (theme: operator)</figcaption><div class="frame theme-cool"><div class="shell" style="grid-template-columns:220px 1fr">
+ <div class="side"><img class="logo-img" src="assets/aivo-logo-purple.png" alt="Aivo Learning" style="height:30px;width:auto;display:block"> <span class="badge warn">Local fixtures</span><div class="grp">Customers</div><a class="on">Tenants &amp; districts</a><a>Provision</a><a>Pilots</a><a>Sales inbox</a><a>Seat enforcement</a><a>Billing</a><a>Subscriptions</a><div class="grp">Operations</div><a>Support</a><a>Feature flags</a></div>
+ <div class="main stack"><div class="row"><h1 class="h2">Tenants &amp; districts</h1><span class="sp"></span><span class="btn btn-s btn-sm"><svg class="ico"><use href="#i-search"/></svg>Search ⌘K</span><a class="btn btn-p btn-sm">New tenant</a></div>
+  <div class="row xs">Source: admin-svc · tenants · read 00:17 UTC <span class="badge ok">Live</span></div>
+  <div class="row"><span class="btn btn-s btn-sm" aria-pressed="true">All 3</span><span class="btn btn-t btn-sm">Active 1</span><span class="btn btn-t btn-sm">Trial 1</span><span class="btn btn-t btn-sm">Suspended 1</span></div>
+  <table class="g"><thead><tr><th>Tenant</th><th>Type</th><th>Status</th><th>Seats</th><th>Owner</th><th>Updated</th></tr></thead><tbody>
+   <tr><td><b>Fictional USD 1</b> <span class="mono xs">ten_8f2a</span></td><td>District</td><td><span class="badge ok">Active</span></td><td>—</td><td>pat@example.com</td><td>2 h ago</td></tr>
+   <tr><td><b>Sample Charter Academy</b> <span class="mono xs">ten_19cd</span></td><td>School</td><td><span class="badge">Trial · 9 days left</span></td><td>—</td><td>lee@example.com</td><td>1 d ago</td></tr>
+   <tr><td><b>Demo Learning Co-op</b> <span class="mono xs">ten_77b0</span></td><td>Nonprofit</td><td><span class="badge bad">Suspended</span></td><td>—</td><td>kim@example.com</td><td>6 d ago</td></tr></tbody></table>
+  <p class="note">If the list read fails, the counts above it switch to "—" with the same failure state; never "Live" counts beside a failed list.</p>
+ </div></div></div></figure></div></section>
+
+<section class="v" id="v9"><h2>9 · Mobile parent home</h2>
+<p class="why">Same IA and components as web (nav-registry phone tabs ≤ 5); F18 no false "reset" banner; F19 identity before role; F09 name. Before = web shell at phone width + Expo web sign-in (native signed-in capture needs staging test accounts).</p>
+<div class="pair"><figure class="before"><figcaption>Before · web 375 · Expo web 320</figcaption><img src="../../audit/screens/local/loc-parent-home-375-fold.png" alt="Before: parent home 375" style="max-width:260px;display:inline-block"> <img src="../../audit/screens/mobile/mob-root-320-fold.png" alt="Before: mobile sign-in" style="max-width:240px;display:inline-block"></figure>
+<figure class="after"><figcaption>After · 390</figcaption><div class="frame phone"><div style="padding:16px 20px" class="stack"><div class="row"><img class="logo-img" src="assets/aivo-logo-purple.png" alt="Aivo Learning" style="height:22px;width:auto;display:block"><span class="sp"></span><span class="btn btn-s btn-sm">Liam ▾</span></div>
+ <h1 class="h2">Good morning, Sarah</h1>
+ <div class="card stack"><div class="h3" style="font-size:18px">Liam is almost ready</div><div class="sm">2 of 4 steps done</div><a class="btn btn-p" style="width:100%">Finish assessment</a></div>
+ <div class="card sm">Progress story appears after Liam's first lessons.</div><div class="card sm">Messages from Liam's care team appear here.</div></div>
+ <div class="tabbar"><span class="on"><svg class="ico"><use href="#i-home"/></svg>Home</span><span><svg class="ico"><use href="#i-chart"/></svg>Progress</span><span><svg class="ico"><use href="#i-file"/></svg>IEP</span><span><svg class="ico"><use href="#i-msg"/></svg>Messages</span><span><svg class="ico"><use href="#i-gear"/></svg>More</span></div></div></figure></div></section>
+
+<section class="v" id="v10"><h2>10 · Mobile learner home</h2>
+<p class="why">One big Start; break always one tap; 56 px targets; low-stimulation = same layout, muted surfaces, no motion. Before = web learner at 375 (native signed-in capture needs test accounts).</p>
+<div class="pair"><figure class="before"><figcaption>Before · web 375</figcaption><img src="../../audit/screens/local/loc-learner-home-375-fold.png" alt="Before: learner 375" style="max-width:300px"></figure>
+<figure class="after"><figcaption>After · 390 (standard and low-stimulation)</figcaption><div class="row" style="align-items:start">
+ <div class="frame phone learner" style="width:290px"><div style="padding:20px" class="stack"><img class="logo-img" src="assets/aivo-logo-purple.png" alt="Aivo Learning" style="height:22px;width:auto;display:block;margin-bottom:10px"><h1 class="h2">Hi, Liam</h1><div class="sm">About 18 minutes today</div>
+  <div class="card stack" style="border:2px solid var(--p-act);text-align:center"><div class="tutor" style="margin:0 auto;width:72px;height:72px"><svg style="width:36px;height:36px;color:var(--p-brand)"><use href="#i-bot"/></svg></div><div class="h3">Fractions with Nova</div><div class="sm">about 8 min</div><a class="btn btn-p" style="width:100%">Start</a></div>
+  <a class="btn btn-s" style="width:100%">Take a break</a><a class="btn btn-t">Choose something else</a></div>
+  <div class="tabbar"><span class="on"><svg class="ico"><use href="#i-home"/></svg>Home</span><span><svg class="ico"><use href="#i-book"/></svg>Learn</span><span><svg class="ico"><use href="#i-file"/></svg>My work</span><span><svg class="ico"><use href="#i-star"/></svg>Rewards</span></div></div>
+ <div class="frame phone learner" data-lowstim="on" style="width:290px;background:var(--lowstim-bg, #F6F6F2)"><div style="padding:20px" class="stack"><img class="logo-img" src="assets/aivo-logo-purple.png" alt="Aivo Learning" style="height:22px;width:auto;display:block;margin-bottom:10px"><h1 class="h2">Hi, Liam</h1>
+  <div class="card stack" style="text-align:center;box-shadow:none"><div class="h3">Fractions</div><div class="sm">about 8 min</div><a class="btn btn-p" style="width:100%">Start</a></div><a class="btn btn-s" style="width:100%">Take a break</a></div>
+  <div class="tabbar"><span class="on">Home</span><span>Learn</span><span>My work</span></div></div>
+</div></figure></div></section>
+<p class="xs">Prototype only. Not product code; lives outside <span class="mono">apps/</span>. Regenerate <span class="mono">tokens.css</span> by copying <span class="mono">packages/design-tokens/src/generated/tokens.css</span>.</p>
+</div></body></html>
