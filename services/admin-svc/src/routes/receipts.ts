@@ -1,6 +1,10 @@
 /**
  * Contract C-8 — durable operation receipts (admin-estate Prompt 4).
  *
+ * GET  /admin/receipts                     — redesign B2: keyset-paged index
+ *                                            of the tenant's receipts (school
+ *                                            roles: their campus only), live
+ *                                            delivery truth per page.
  * GET  /admin/receipts/:operationId        — the receipt, tenant-pinned,
  *                                            with delivery truth recomputed
  *                                            LIVE from the outbox on every
@@ -21,10 +25,47 @@
  * (persistenceStatus, deliveryStatus, warnings, retryable).
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { getAdminOperationReceipt, retryOperationDelivery, writeAdminAudit } from "@aivo/db";
+import {
+  RECEIPT_LIST_STATUSES,
+  SCHOOL_SCOPED_ADMIN_ROLES,
+  getAdminOperationReceipt,
+  listAdminOperationReceipts,
+  resolveSchoolAccessContext,
+  retryOperationDelivery,
+  writeAdminAudit,
+  type ReceiptListStatus,
+} from "@aivo/db";
 import { operationActors } from "../lib/operations.js";
 import type { SchoolScopeActorClaims } from "../lib/school-scope.js";
-import { getAdminReceiptSchema, postAdminReceiptRetrySchema } from "./schemas.js";
+import { getAdminReceiptSchema, listAdminReceiptsSchema, postAdminReceiptRetrySchema } from "./schemas.js";
+
+const LIST_DEFAULT_LIMIT = 25;
+const LIST_MAX_LIMIT = 100;
+
+function invalid(reply: FastifyReply, code: string, extra: Record<string, unknown> = {}) {
+  return reply.code(422).send({ error: "validation", code, ...extra });
+}
+
+function parseIso(raw: string | undefined): Date | null | "invalid" {
+  if (raw === undefined || raw === "") return null;
+  const d = new Date(raw);
+  return Number.isNaN(d.getTime()) ? "invalid" : d;
+}
+
+function encodeListCursor(last: { createdAt: Date; operationId: string }): string {
+  return Buffer.from(JSON.stringify({ t: last.createdAt.toISOString(), id: last.operationId }), "utf8").toString("base64url");
+}
+
+function decodeListCursor(raw: string): { createdAt: Date; operationId: string } | null {
+  try {
+    const v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as { t?: unknown; id?: unknown };
+    if (typeof v.t !== "string" || typeof v.id !== "string" || !v.id) return null;
+    const at = new Date(v.t);
+    return Number.isNaN(at.getTime()) ? null : { createdAt: at, operationId: v.id };
+  } catch {
+    return null;
+  }
+}
 
 /** Receipts are an ADMIN surface: staff roles never read other people's
  *  operation records. PLATFORM_ADMIN is absent by design — operators come
@@ -39,17 +80,116 @@ function requireReceiptActor(req: FastifyRequest, reply: FastifyReply): ReceiptA
   // The enterprise namespace guard verified the JWT and stashed the payload.
   const payload = (req as FastifyRequest & { user?: ReceiptActor }).user;
   if (!payload?.sub || !RECEIPT_ROLES.has(payload.role)) {
-    reply.code(403).send({ error: "receipt_access_forbidden" });
+    reply.code(403).send({ error: "receipt_access_forbidden", code: "receipt_access_forbidden" });
     return null;
   }
   if (!payload.tenantId) {
-    reply.code(403).send({ error: "tenant_claim_required" });
+    reply.code(403).send({ error: "tenant_claim_required", code: "tenant_claim_required" });
     return null;
   }
   return payload;
 }
 
 export function registerReceiptRoutes(app: FastifyInstance, db: unknown): void {
+  /**
+   * Redesign B2 — receipt index. Tenant from the verified session, never
+   * the query. District roles see the district (optionally narrowed with
+   * ?schoolId=); SCHOOL_ADMIN / SPED_LEAD see only the campus the shared
+   * resolver proves they are assigned to (the token's primary school, or
+   * ?schoolId= when they hold several). In a single-campus tenant the
+   * tenant IS the campus, so its whole receipt set is in scope.
+   *
+   * `status` is the receipt result (ok|partial|blocked|error); delivery
+   * truth is the separate `deliveryStatus` — "ok" with deliveryStatus
+   * "queued" is committed-but-undelivered, never success.
+   */
+  app.get<{
+    Querystring: {
+      cursor?: string;
+      limit?: string;
+      status?: string;
+      kind?: string;
+      actorId?: string;
+      from?: string;
+      to?: string;
+      schoolId?: string;
+    };
+  }>("/admin/receipts", { schema: listAdminReceiptsSchema }, async (req, reply) => {
+    const actor = requireReceiptActor(req, reply);
+    if (!actor) return;
+    if (!db) {
+      return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+    }
+    const q = req.query ?? {};
+
+    let limit = LIST_DEFAULT_LIMIT;
+    if (q.limit !== undefined && q.limit !== "") {
+      const n = Number(q.limit);
+      if (!Number.isInteger(n) || n < 1 || n > LIST_MAX_LIMIT) return invalid(reply, "invalid_limit", { max: LIST_MAX_LIMIT });
+      limit = n;
+    }
+    let after: { createdAt: Date; operationId: string } | null = null;
+    if (q.cursor) {
+      after = decodeListCursor(q.cursor);
+      if (!after) return invalid(reply, "invalid_cursor");
+    }
+    let status: ReceiptListStatus | null = null;
+    if (q.status) {
+      if (!(RECEIPT_LIST_STATUSES as readonly string[]).includes(q.status)) {
+        return invalid(reply, "invalid_status", { allowed: RECEIPT_LIST_STATUSES });
+      }
+      status = q.status as ReceiptListStatus;
+    }
+    for (const field of ["kind", "actorId"] as const) {
+      const v = q[field];
+      if (v !== undefined && (v.length === 0 || v.length > 128)) return invalid(reply, `invalid_${field}`);
+    }
+    const from = parseIso(q.from);
+    const to = parseIso(q.to);
+    if (from === "invalid") return invalid(reply, "invalid_from");
+    if (to === "invalid") return invalid(reply, "invalid_to");
+    if (from && to && from >= to) return invalid(reply, "invalid_range");
+
+    // Campus scope through the ONE shared resolver.
+    const schoolScoped = (SCHOOL_SCOPED_ADMIN_ROLES as readonly string[]).includes(actor.role);
+    let campusKeys: string[] | null = null;
+    if (schoolScoped || q.schoolId) {
+      let resolution;
+      try {
+        resolution = await resolveSchoolAccessContext(db, actor, q.schoolId ?? null);
+      } catch {
+        return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+      }
+      if (!resolution.ok) {
+        return reply.code(resolution.status).send({ error: resolution.code, code: resolution.code, message: resolution.message });
+      }
+      campusKeys = resolution.ctx.singleCampusTenant ? null : resolution.ctx.campusKeys;
+    }
+
+    try {
+      const page = await listAdminOperationReceipts(db as never, {
+        tenantId: actor.tenantId!,
+        campusKeys,
+        limit,
+        after,
+        status,
+        kind: q.kind ?? null,
+        actorId: q.actorId ?? null,
+        from,
+        to,
+      });
+      reply.header("cache-control", "no-store");
+      return {
+        items: page.items,
+        nextCursor: page.hasMore && page.last ? encodeListCursor(page.last) : null,
+        readAt: new Date().toISOString(),
+      };
+    } catch (err) {
+      req.log?.error({ err: (err as Error)?.message }, "receipt list read failed");
+      return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+    }
+  });
+
   app.get<{ Params: { operationId: string } }>(
     "/admin/receipts/:operationId",
     { schema: getAdminReceiptSchema },

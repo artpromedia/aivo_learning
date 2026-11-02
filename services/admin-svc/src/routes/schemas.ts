@@ -798,6 +798,34 @@ export const getAdminReceiptSchema = {
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse, 503: errorResponse },
 } as const;
 
+export const listAdminReceiptsSchema = {
+  tags: ["Receipts"],
+  operationId: "listAdminReceipts",
+  summary: "GET /admin/receipts",
+  querystring: {
+    type: "object",
+    additionalProperties: false,
+    properties: {
+      cursor: { type: "string" },
+      limit: { type: "string" },
+      status: { type: "string" },
+      kind: { type: "string" },
+      actorId: { type: "string" },
+      from: { type: "string" },
+      to: { type: "string" },
+      schoolId: { type: "string" },
+    },
+  },
+  response: {
+    200: passthroughObject,
+    400: errorResponse,
+    401: errorResponse,
+    403: errorResponse,
+    422: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
 export const postAdminReceiptRetrySchema = {
   tags: ["Receipts"],
   operationId: "postAdminReceiptRetry",

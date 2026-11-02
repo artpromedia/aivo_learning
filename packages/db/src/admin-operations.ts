@@ -44,6 +44,7 @@ import { adminAuditLog } from "./schema/admin.js";
 import { adaptiveEventOutbox } from "./schema/main-brain.js";
 import { idempotencyKeys } from "./schema/idempotency.js";
 import { operationReceipts } from "./schema/operation-receipts.js";
+import { users } from "./schema/users.js";
 
 /** Structural slice so both Database and a transaction handle qualify. */
 export interface AdminOpsDbLike {
@@ -696,4 +697,208 @@ export async function retryOperationDelivery(
     })
     .where(eq(operationReceipts.operationId, params.operationId));
   return { found: true, retried: requeued.length, status: live.status };
+}
+
+// ---------------------------------------------------------------------------
+// Receipt index (redesign B2 — GET /admin/receipts)
+// ---------------------------------------------------------------------------
+
+/** ReceiptResult values a list may filter on. */
+export const RECEIPT_LIST_STATUSES = ["ok", "partial", "blocked", "error"] as const;
+export type ReceiptListStatus = (typeof RECEIPT_LIST_STATUSES)[number];
+
+export interface ListAdminOperationReceiptsParams {
+  tenantId: string;
+  /** Campus keys (canonical id + legacy alias) to restrict to; null = whole tenant. */
+  campusKeys: readonly string[] | null;
+  limit: number;
+  /** Keyset position: the last row of the previous page. */
+  after?: { createdAt: Date; operationId: string } | null;
+  status?: ReceiptListStatus | null;
+  kind?: string | null;
+  actorId?: string | null;
+  from?: Date | null;
+  to?: Date | null;
+}
+
+export interface AdminOperationReceiptListItem {
+  operationId: string;
+  kind: string;
+  status: string;
+  actor: { id: string; displayName: string | null };
+  impersonator: { id: string; displayName: string | null } | null;
+  scope: { schoolId?: string };
+  createdAt: string;
+  completedAt: string | null;
+  retryable: boolean;
+  deliveryStatus: OperationDeliveryStatus;
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * A label that is a person's name or email, never an opaque id. The stored
+ * receipt actor name falls back to the id at write time (receiptActor), so
+ * it is only usable when it differs from the id and is not id-shaped.
+ */
+function nonIdLabel(candidate: unknown, id: string): string | null {
+  if (typeof candidate !== "string") return null;
+  const v = candidate.trim();
+  if (!v || v === id || UUID_RE.test(v)) return null;
+  return v;
+}
+
+/**
+ * Tenant-pinned (optionally campus-narrowed) keyset page of operation
+ * receipts, newest first, with delivery truth recomputed LIVE from the
+ * outbox for the page (same rule as the single read) and actor display
+ * names resolved from `users` — never an id.
+ *
+ * Returns `limit + 1` probing internally; `hasMore` says whether a next page
+ * exists. `completedAt` is set only when the operation is finished:
+ * no deliveries → its commit time; all delivered → the last delivery time;
+ * queued/delivering/partial/failed → null.
+ */
+export async function listAdminOperationReceipts(
+  dbLike: AdminOpsDbLike,
+  params: ListAdminOperationReceiptsParams,
+): Promise<{ items: AdminOperationReceiptListItem[]; hasMore: boolean; last: { createdAt: Date; operationId: string } | null }> {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const db = dbLike as any;
+  const where = [eq(operationReceipts.tenantId, params.tenantId)];
+  if (params.campusKeys) {
+    if (params.campusKeys.length === 0) return { items: [], hasMore: false, last: null };
+    where.push(inArray(operationReceipts.schoolId, [...params.campusKeys]));
+  }
+  if (params.status) where.push(sql`${operationReceipts.receipt}->>'result' = ${params.status}`);
+  if (params.kind) where.push(eq(operationReceipts.actionKey, params.kind));
+  if (params.actorId) where.push(eq(operationReceipts.actorId, params.actorId));
+  // created_at is `timestamp` (no zone) holding UTC wall time; compare in
+  // UTC, and at MILLISECOND precision so a JS-Date cursor (ms) can neither
+  // skip nor repeat rows whose stored value carries microseconds.
+  const utc = (d: Date) => sql`(${d.toISOString()}::timestamptz AT TIME ZONE 'UTC')`;
+  const createdMs = sql`date_trunc('milliseconds', ${operationReceipts.createdAt})`;
+  if (params.from) where.push(sql`${operationReceipts.createdAt} >= ${utc(params.from)}`);
+  if (params.to) where.push(sql`${operationReceipts.createdAt} < ${utc(params.to)}`);
+  if (params.after) {
+    const at = utc(params.after.createdAt);
+    where.push(
+      sql`(${createdMs} < ${at} OR (${createdMs} = ${at} AND ${operationReceipts.operationId} < ${params.after.operationId}))`,
+    );
+  }
+
+  const rows = (await db
+    .select({
+      operationId: operationReceipts.operationId,
+      actionKey: operationReceipts.actionKey,
+      actorId: operationReceipts.actorId,
+      impersonatorId: operationReceipts.impersonatorId,
+      schoolId: operationReceipts.schoolId,
+      receipt: operationReceipts.receipt,
+      deliveryStatus: operationReceipts.deliveryStatus,
+      retryable: operationReceipts.retryable,
+      createdAt: operationReceipts.createdAt,
+    })
+    .from(operationReceipts)
+    .where(and(...where))
+    .orderBy(sql`${createdMs} DESC`, sql`${operationReceipts.operationId} DESC`)
+    .limit(params.limit + 1)) as Array<{
+    operationId: string;
+    actionKey: string;
+    actorId: string;
+    impersonatorId: string | null;
+    schoolId: string | null;
+    receipt: OperationReceipt | null;
+    deliveryStatus: string;
+    retryable: boolean;
+    createdAt: Date;
+  }>;
+
+  const hasMore = rows.length > params.limit;
+  const page = hasMore ? rows.slice(0, params.limit) : rows;
+  if (page.length === 0) return { items: [], hasMore: false, last: null };
+
+  const ids = page.map((r) => r.operationId);
+  const live = await deliveryStateForOperations(dbLike, ids);
+
+  // Last delivery time per fully-delivered operation (completedAt).
+  const deliveredIds = ids.filter((id) => live.get(id)?.status === "delivered");
+  const lastDelivered = new Map<string, Date>();
+  if (deliveredIds.length > 0) {
+    const times = (await db
+      .select({
+        aggregateId: adaptiveEventOutbox.aggregateId,
+        at: sql<Date | string | null>`max(${adaptiveEventOutbox.deliveredAt})`,
+      })
+      .from(adaptiveEventOutbox)
+      .where(
+        and(
+          eq(adaptiveEventOutbox.aggregateType, ADMIN_OPERATION_AGGREGATE),
+          inArray(adaptiveEventOutbox.aggregateId, deliveredIds),
+        ),
+      )
+      .groupBy(adaptiveEventOutbox.aggregateId)) as Array<{ aggregateId: string | null; at: Date | string | null }>;
+    for (const t of times) {
+      if (t.aggregateId && t.at) lastDelivered.set(t.aggregateId, new Date(t.at));
+    }
+  }
+
+  // Display names: users.name for uuid-shaped principals, then the stored
+  // receipt label when it is a real label; otherwise null (never the id).
+  const personIds = new Set<string>();
+  for (const r of page) {
+    if (UUID_RE.test(r.actorId)) personIds.add(r.actorId);
+    if (r.impersonatorId && UUID_RE.test(r.impersonatorId)) personIds.add(r.impersonatorId);
+  }
+  const names = new Map<string, string>();
+  if (personIds.size > 0) {
+    const userRows = (await db
+      .select({ id: users.id, name: users.name, email: users.email })
+      .from(users)
+      .where(inArray(users.id, [...personIds]))) as Array<{ id: string; name: string | null; email: string | null }>;
+    for (const u of userRows) {
+      const label = nonIdLabel(u.name, u.id) ?? nonIdLabel(u.email, u.id);
+      if (label) names.set(u.id, label);
+    }
+  }
+
+  const items = page.map((r): AdminOperationReceiptListItem => {
+    const stored = (r.receipt ?? {}) as Partial<OperationReceipt>;
+    const liveState = live.get(r.operationId)!;
+    const hasDeliveries = liveState.status !== "none";
+    const deliveryStatus = hasDeliveries ? liveState.status : (r.deliveryStatus as OperationDeliveryStatus);
+    const retryable = hasDeliveries ? liveState.counts.dead > 0 : r.retryable;
+    let completedAt: string | null = null;
+    if (deliveryStatus === "none") completedAt = new Date(r.createdAt).toISOString();
+    else if (deliveryStatus === "delivered") {
+      const at = lastDelivered.get(r.operationId);
+      completedAt = at ? at.toISOString() : null;
+    }
+    const actorName =
+      names.get(r.actorId) ?? nonIdLabel(stored.actor?.name, r.actorId);
+    const impersonator = r.impersonatorId
+      ? {
+          id: r.impersonatorId,
+          displayName:
+            names.get(r.impersonatorId) ?? nonIdLabel(stored.impersonator?.name, r.impersonatorId),
+        }
+      : null;
+    return {
+      operationId: r.operationId,
+      kind: r.actionKey,
+      // `result` is a required receipt field; "unknown" only marks a
+      // malformed legacy row rather than inventing a success.
+      status: typeof stored.result === "string" ? stored.result : "unknown",
+      actor: { id: r.actorId, displayName: actorName },
+      impersonator,
+      scope: r.schoolId ? { schoolId: r.schoolId } : {},
+      createdAt: new Date(r.createdAt).toISOString(),
+      completedAt,
+      retryable,
+      deliveryStatus,
+    };
+  });
+
+  const tail = page[page.length - 1];
+  return { items, hasMore, last: { createdAt: new Date(tail.createdAt), operationId: tail.operationId } };
 }
