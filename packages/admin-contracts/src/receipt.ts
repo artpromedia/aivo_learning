@@ -80,6 +80,80 @@ export interface OperationReceipt {
   breakGlass: boolean;
 }
 
+/**
+ * The compact receipt a MUTATION RESPONSE carries (redesign addendum C2):
+ * `{ operationId, actor:{id,displayName}, at, result, auditStatus, auditRef }`
+ * plus the attribution and address fields a client needs to render it.
+ *
+ * `displayName` is a person's name, else their email, else null — NEVER an
+ * id (the stored OperationReceipt's `actor.name` falls back to the id at
+ * write time, which is why this projection exists). `receiptPath` is where
+ * the durable record can be re-read, or null when no durable record exists.
+ */
+export interface OperationReceiptWire {
+  operationId: string;
+  actionKey: string;
+  actor: { id: string; displayName: string | null };
+  impersonator: { id: string; displayName: string | null } | null;
+  at: string;
+  result: ReceiptResult;
+  auditStatus: AuditStatus;
+  auditRef: string | null;
+  reason: string | null;
+  reference: string | null;
+  receiptPath: string | null;
+}
+
+const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * A label usable as a display name: non-empty, not the id itself and not
+ * uuid-shaped. Returns null otherwise — callers never fall back to an id.
+ */
+export function displayLabel(candidate: unknown, id: string): string | null {
+  if (typeof candidate !== "string") return null;
+  const v = candidate.trim();
+  if (!v || v === id || UUID_SHAPE.test(v)) return null;
+  return v;
+}
+
+/** Project a stored OperationReceipt onto the wire receipt. */
+export function toOperationReceiptWire(
+  receipt: OperationReceipt,
+  opts: {
+    /** Resolved display name (users.name → email); null when unknown. */
+    actorDisplayName: string | null;
+    impersonatorDisplayName?: string | null;
+    receiptPath: string | null;
+  },
+): OperationReceiptWire {
+  return {
+    operationId: receipt.operationId,
+    actionKey: receipt.actionKey,
+    actor: {
+      id: receipt.actor.id,
+      displayName:
+        displayLabel(opts.actorDisplayName, receipt.actor.id) ??
+        displayLabel(receipt.actor.name, receipt.actor.id),
+    },
+    impersonator: receipt.impersonator
+      ? {
+          id: receipt.impersonator.id,
+          displayName:
+            displayLabel(opts.impersonatorDisplayName, receipt.impersonator.id) ??
+            displayLabel(receipt.impersonator.name, receipt.impersonator.id),
+        }
+      : null,
+    at: receipt.at,
+    result: receipt.result,
+    auditStatus: receipt.auditStatus,
+    auditRef: receipt.auditRef,
+    reason: receipt.reason,
+    reference: receipt.reference,
+    receiptPath: opts.receiptPath,
+  };
+}
+
 /** Fields every receipt must carry regardless of operation. */
 export const RECEIPT_REQUIRED_FIELDS = [
   "operationId", "actionKey", "actionLabel", "resource", "scope", "actor",

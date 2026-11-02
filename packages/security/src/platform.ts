@@ -118,6 +118,21 @@ export const HIGH_RISK_OPERATIONS = {
   // Never reuse dsar.erase or compliance export as a content privilege.
   "content.publish": { permission: Permission.ContentManage, scope: "content:publish" },
   "jobs.destructive": { permission: Permission.JobsManage, scope: "config:update" },
+  // Redesign addendum C3 (WS1). Enterprise-contract collaboration limits
+  // (admin-svc PUT /api/admin-svc/enterprise-contracts/:contractId/
+  // collaboration-limits) decide how many parents, caregivers, teachers and
+  // therapists may join every learner's care team on a contract — a
+  // platform-wide privacy boundary, not a billing toggle — so billing.manage
+  // alone no longer suffices. Reuses `config:update` (a new StepUpScope
+  // would need identity-svc's initiate/verify tables extended first).
+  "contract.collaboration_limits.write": { permission: Permission.BillingManage, scope: "config:update" },
+  // Platform LMS provider registry (integration-svc POST
+  // /api/platform/providers and /api/platform/providers/:id/publish).
+  // Creating a definition and publishing it as the fleet-wide authority each
+  // need a fresh grant; publish rolls a snapshot out to every tenant's
+  // connections on that canonical id.
+  "integration.provider.create": { permission: Permission.IntegrationsManage, scope: "config:update" },
+  "integration.provider.publish": { permission: Permission.IntegrationsManage, scope: "config:update" },
   "brain.reset": { permission: Permission.BrainManage, scope: "brain:reset" },
   // AIVO Focus platform ops (Phase 19). Cross-tenant remote release rides the
   // SAME evidence-gated focus_release_commands rail as parent/district
