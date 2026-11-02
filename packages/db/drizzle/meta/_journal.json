@@ -2619,6 +2619,20 @@
       "when": 1792526404474,
       "tag": "0373_privacy_erasure_fence_backfill_family_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 387,
+      "version": "7",
+      "when": 1792526404475,
+      "tag": "0387_web_handoffs",
+      "breakpoints": true
+    },
+    {
+      "idx": 388,
+      "version": "7",
+      "when": 1792526404476,
+      "tag": "0388_role_report_exports",
+      "breakpoints": true
     }
   ]
 }

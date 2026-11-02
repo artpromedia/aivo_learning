@@ -837,5 +837,28 @@
     {
       "table": "sped_family_requests"
     }
+  ],
+  "0387_web_handoffs": [
+    {
+      "table": "web_handoffs"
+    }
+  ],
+  "0388_role_report_exports": [
+    {
+      "table": "report_runs",
+      "columns": [
+        "id",
+        "requested_by_role",
+        "learner_id",
+        "operation_id",
+        "error_class",
+        "artifact_expires_at",
+        "download_token_hash",
+        "download_expires_at",
+        "download_count",
+        "last_downloaded_at"
+      ],
+      "where": "requested_by_role IS NOT NULL"
+    }
   ]
 }
