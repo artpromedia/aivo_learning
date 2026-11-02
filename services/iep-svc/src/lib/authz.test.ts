@@ -156,6 +156,40 @@ describe("resolveIepLearnerAccess", () => {
     expect(decision.relationship).toBe("service_provider");
   });
 
+  it("round 2 / R: a learner released from the district grants no school team or provider authority; the guardian keeps access", async () => {
+    const released = {
+      id: LEARNER_ID,
+      tenantId: TENANT_ID,
+      schoolId: null,
+      districtId: null,
+      parentId: ACTOR_ID,
+      userId: "u",
+      districtReleasedAt: "2026-11-02T12:00:00.000Z",
+    };
+    const staff = await resolveIepLearnerAccess(
+      fakeDb({ teamMemberships: [{ role: "case_manager", planId: "plan-1" }], servicePrescriptions: [{ id: "svc-1" }] }),
+      { sub: ACTOR_ID, tenantId: TENANT_ID, role: "THERAPIST" },
+      LEARNER_ID,
+      {
+        resolveLearnerAccess: async () =>
+          ({ allow: false, relationships: [], reason: "no_active_relationship", learner: released }) as never,
+      },
+    );
+    expect(staff.allow).toBe(false);
+    expect(staff.reason).toBe("no_active_relationship");
+    const parent = await resolveIepLearnerAccess(
+      fakeDb({ forbidQueries: true }),
+      { sub: ACTOR_ID, tenantId: TENANT_ID, role: "PARENT" },
+      LEARNER_ID,
+      {
+        resolveLearnerAccess: async () =>
+          ({ allow: true, relationship: "guardian", relationships: ["guardian"], reason: "granted", learner: released }) as never,
+      },
+    );
+    expect(parent.allow).toBe(true);
+    expect(parent.relationship).toBe("guardian");
+  });
+
   it("denies with no_active_relationship when nothing matches", async () => {
     const claims: AuthClaims = { sub: ACTOR_ID, tenantId: TENANT_ID, role: "TEACHER" };
     const decision = await resolveIepLearnerAccess(fakeDb(), claims, LEARNER_ID, {

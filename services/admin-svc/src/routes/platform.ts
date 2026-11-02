@@ -2187,7 +2187,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   // Cross-tenant seat utilization for B2B (seat-licensed) tenants. `used` is the
   // LIVE learner count — the same metric learner-create enforcement uses
   // (identity-svc caps creation at tenants.seat_limit) — so the console and the
-  // gate never disagree. Pool figures (allocated/total) are surfaced when a
+  // gate never disagree; a learner released from the district (round 2 / R,
+  // learners.district_released_at) holds no seat in either. Pool figures (allocated/total) are surfaced when a
   // seat_pool exists. Platform-namespace + tenant:read.
   app.get(
     "/api/admin-svc/seats",
@@ -2195,7 +2196,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     async () => {
       const rows = await db.execute(sql`
         SELECT t.id, t.name, t.type, t.licensing_tier, t.seat_limit,
-               (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id) AS used,
+               (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id AND l.district_released_at IS NULL) AS used,
                sp.total AS pool_total, sp.allocated AS pool_allocated, sp.used AS pool_used
         FROM tenants t
         LEFT JOIN seat_pools sp ON sp.tenant_id = t.id
