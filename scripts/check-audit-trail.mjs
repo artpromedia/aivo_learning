@@ -205,6 +205,13 @@ const ALLOW_ROUTE_SUBSTRINGS = [
   // Internal cron trigger (x-internal-key) that fans out IEP reminders — no
   // single per-actor action; the notifications it sends are the side effect.
   "/api/iep/internal/run-review-reminders",
+  // RT-08 sales-order tenant creation (service-to-service from admin-svc's
+  // fulfillment worker). recordDistrictCreated (identity-svc
+  // lib/district-onboarding.ts) appends the district.created audit row,
+  // attributed to the operator who requested fulfillment, in the SAME
+  // transaction as the tenant insert, exactly as POST /api/admin/create-district
+  // does. The helper lives in another file, which this scanner cannot follow.
+  "/api/admin/internal/sales/tenants",
   // Read receipts / notification mark-read — low-value transient UI state.
   "/api/comms/threads/:threadId/read",
   "/api/comms/in-app-notifications/mark-read",
@@ -443,10 +450,11 @@ function extractFastifyRoutes(text) {
       ? text.slice(handlerBounds.bodyOpen + 1, handlerBounds.bodyClose)
       : "";
     if (!handlerSlice) {
-      // Bare named-handler registration — `app.post(path, handleAutosave)`.
-      // Resolve the identifier to its same-file definition so delegation to
-      // a named handler is analyzed exactly like an inline handler.
-      const bare = /,\s*([A-Za-z_$][\w$]*)\s*$/.exec(argSlice);
+      // Bare named-handler registration — `app.post(path, handleAutosave)`,
+      // with or without a trailing comma after the handler. Resolve the
+      // identifier to its same-file definition so delegation to a named
+      // handler is analyzed exactly like an inline handler.
+      const bare = /,\s*([A-Za-z_$][\w$]*)\s*,?\s*$/.exec(argSlice);
       if (bare) handlerSlice = sliceNamedFunctionBody(text, bare[1]);
     }
     out.push({

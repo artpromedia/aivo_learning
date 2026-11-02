@@ -967,6 +967,11 @@ const ENTITLEMENT_CALL_RES = [
   /\bALL_TUTOR_SKUS\b/,
   /\bALL_TUTOR_KEYS\b/,
   /\bALL_PLAN_IDS\b/,
+  // Seat list rates (packages/billing-entitlements/src/seat-rates.ts): the one
+  // per-seat price table shared by billing-svc's MRR/ARR rollups and the RT-08
+  // sales pricing. Reading it is reading the catalog, like PLAN_CATALOG.
+  /\bSEAT_LIST_RATE_CENTS\b/,
+  /\benterpriseSeatListRateCents\s*\(/,
 ];
 
 function checkEntitlementGating(file, text) {
