@@ -1562,6 +1562,9 @@ importers:
       '@aivo/audit-client':
         specifier: workspace:*
         version: link:../../packages/audit-client
+      '@aivo/billing-entitlements':
+        specifier: workspace:*
+        version: link:../../packages/billing-entitlements
       '@aivo/content-pack':
         specifier: workspace:*
         version: link:../../packages/content-pack
