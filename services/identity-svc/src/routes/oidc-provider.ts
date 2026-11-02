@@ -28,6 +28,7 @@ import { createHash, randomBytes } from "node:crypto";
 import * as jose from "jose";
 import { oidcSigningKeys, users, auditEvents, appendAudit } from "@aivo/db";
 import { OidcStore } from "../services/oidc-store.js";
+import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
 
 const AUTH_CODE_TTL_MS = 60_000;
 const ACCESS_TOKEN_TTL_MS = 3600_000;
@@ -176,6 +177,12 @@ export async function registerOidcProviderRoutes(app: FastifyInstance) {
       }
       const [user] = await db.select().from(users).where(eq(users.id, rec.userId)).limit(1);
       if (!user) return reply.code(400).send({ error: "invalid_grant" });
+      // Round 2 suspension enforcement (shared decision): no id/access/refresh
+      // token for a suspended workspace's user.
+      const tenantAccess = await decideTenantSessionAccess(db, user);
+      if (!tenantAccess.allowed) {
+        return reply.code(tenantAccess.status).send(tenantSessionRefusalBody());
+      }
       const idToken = await new jose.SignJWT({
         email: user.email,
         email_verified: !!user.emailVerified,
@@ -226,6 +233,20 @@ export async function registerOidcProviderRoutes(app: FastifyInstance) {
     if (grantType === "refresh_token") {
       const rec = await store.getRefreshToken(body.refresh_token || "");
       if (!rec) return reply.code(400).send({ error: "invalid_grant" });
+      // Round 2 suspension enforcement (shared decision): a grant issued
+      // before the suspension is not renewed. The refresh grant is kept
+      // (suspension is reversible).
+      const [refreshUser] = await db
+        .select({ id: users.id, role: users.role, tenantId: users.tenantId })
+        .from(users)
+        .where(eq(users.id, rec.userId))
+        .limit(1);
+      if (refreshUser) {
+        const tenantAccess = await decideTenantSessionAccess(db, refreshUser);
+        if (!tenantAccess.allowed) {
+          return reply.code(tenantAccess.status).send(tenantSessionRefusalBody());
+        }
+      }
       const accessToken = randomBytes(32).toString("base64url");
       await store.saveAccessToken(
         accessToken,

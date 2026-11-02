@@ -108,6 +108,15 @@ export interface ImpersonationDeps {
   resolveTenantSettings: (tenantId: string) => Promise<TenantImpersonationSettings>;
   /** Emit an audit event. */
   audit: (event: ImpersonationAuditEvent) => void | Promise<void>;
+  /**
+   * Round 2 suspension enforcement: may a session be minted AS this subject
+   * in its tenant? The production wiring answers with the shared
+   * `decideTenantSessionAccess`; a refusal carries the typed code. Absent
+   * (DB-less unit wiring) ⇒ not gated.
+   */
+  resolveTenantAccess?: (
+    subject: Subject,
+  ) => Promise<{ allowed: true } | { allowed: false; status: number; code: string }>;
   /** Test clock. */
   now?: () => number;
   /**
@@ -256,6 +265,27 @@ export function registerImpersonationRoutes(app: FastifyInstance, deps: Imperson
       return reply
         .code(403)
         .send({ error: "Consent requirements not met", code: consentResult.reason });
+    }
+
+    // 2b) Tenant suspension (shared decision): the token acts AS the subject
+    //     in the subject's tenant, so a suspended workspace refuses it like
+    //     the subject's own sign-in. Checked after RBAC and consent so an
+    //     unauthorized actor learns nothing about the tenant's status.
+    if (deps.resolveTenantAccess) {
+      const tenantAccess = await deps.resolveTenantAccess(subject);
+      if (!tenantAccess.allowed) {
+        await deps.audit({
+          action: "auth.impersonation.refused",
+          actorId: actor.userId,
+          subjectId: subject.userId,
+          reason: body.reason,
+          justificationTicketId: body.justification_ticket_id ?? null,
+          ip: clientIp(req),
+          ua: userAgent(req),
+          details: { code: tenantAccess.code },
+        });
+        return reply.code(tenantAccess.status).send({ error: tenantAccess.code });
+      }
     }
 
     // 3) Clamp TTL and mint the impersonation token.

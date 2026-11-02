@@ -25,7 +25,8 @@
  * learner is refused by the shared resolver).
  */
 import { and, eq, inArray, or, sql } from "drizzle-orm";
-import { learnerParents, learners, users } from "@aivo/db";
+import { learnerParents, learners, tenants, users } from "@aivo/db";
+import { isPlatformRole } from "@aivo/security";
 
 const GUARDIAN_SEAT_STATUSES = ["ACCEPTED", "ACTIVE"];
 
@@ -88,4 +89,97 @@ export async function releasedFamilyExemption(db: any, user: ReleasedFamilyUser)
     );
   const total = Number(row?.total ?? 0);
   return total > 0 && Number(row?.released ?? 0) === total;
+}
+
+// ---------------------------------------------------------------------------
+// Round 2 / suspension enforcement: the ONE tenant-session decision.
+//
+// Every identity-svc door that mints or renews a session asks this function
+// and answers the same way: password login (with and without MFA), the MFA
+// final mint, refresh, learner PIN (public and internal), Google, SAML and
+// OIDC SSO, the OIDC provider token grants, the Clerk exchange and Clerk
+// invite acceptance, invite acceptance, join-organization, workspace switch,
+// impersonation, the LMS launch JIT link and step-up context. See
+// docs/redesign/round2/r2-suspension-enforcement.md.
+// ---------------------------------------------------------------------------
+
+/** The typed refusal code every door sends with 403. */
+export const TENANT_SUSPENDED = "tenant_suspended" as const;
+
+export interface TenantSessionSubject {
+  /** The account. Null for an account that does not exist yet (JIT, invite). */
+  id: string | null | undefined;
+  role: string | null | undefined;
+  /** The account's HOME tenant. */
+  tenantId: string | null | undefined;
+}
+
+export type TenantSessionDecision =
+  | { allowed: true; basis: "no_tenant" | "platform_staff" | "active" | "released_family" }
+  | {
+      allowed: false;
+      status: 403;
+      code: typeof TENANT_SUSPENDED;
+      /** The stored status, or "missing" for a vanished row. For logs and audit only. */
+      tenantStatus: string;
+    };
+
+/**
+ * May a session for `subject` be minted or renewed in `actingTenantId`
+ * (default: the subject's home tenant)?
+ *
+ *   - no acting tenant → allowed;
+ *   - platform staff acting in their own home tenant → allowed. Platform
+ *     staff are not tenant members. Acting in a CUSTOMER tenant (a
+ *     workspace switch) is gated like anyone else;
+ *   - acting tenant active (or a legacy NULL status) → allowed;
+ *   - acting tenant `suspended`, acting in the subject's home tenant, and
+ *     `releasedFamilyExemption` holds → allowed ("released_family");
+ *   - anything else (suspended, any other non-active status, a vanished
+ *     tenant row) → refused, 403 `tenant_suspended`.
+ *
+ * `lock: true` takes FOR UPDATE on the tenant row, for finalization
+ * transactions that must serialize against a concurrent suspension.
+ */
+export async function decideTenantSessionAccess(
+  db: any,
+  subject: TenantSessionSubject,
+  opts: { actingTenantId?: string | null; lock?: boolean } = {},
+): Promise<TenantSessionDecision> {
+  const homeTenantId = subject.tenantId || null;
+  const actingTenantId =
+    opts.actingTenantId === undefined ? homeTenantId : opts.actingTenantId || null;
+  if (!actingTenantId) return { allowed: true, basis: "no_tenant" };
+  const actingInHome = homeTenantId !== null && actingTenantId === homeTenantId;
+  if (actingInHome && isPlatformRole(String(subject.role ?? ""))) {
+    return { allowed: true, basis: "platform_staff" };
+  }
+
+  const tenantQuery = db
+    .select({ status: tenants.status })
+    .from(tenants)
+    .where(eq(tenants.id, actingTenantId))
+    .limit(1);
+  const [t] = await (opts.lock ? tenantQuery.for("update") : tenantQuery);
+  if (t && (!t.status || t.status === "active")) return { allowed: true, basis: "active" };
+
+  if (
+    t?.status === "suspended" &&
+    actingInHome &&
+    subject.id &&
+    (await releasedFamilyExemption(db, { id: subject.id, role: subject.role, tenantId: homeTenantId }))
+  ) {
+    return { allowed: true, basis: "released_family" };
+  }
+  return {
+    allowed: false,
+    status: 403,
+    code: TENANT_SUSPENDED,
+    tenantStatus: t ? String(t.status) : "missing",
+  };
+}
+
+/** The refusal body, identical on every door. The Clerk doors add their `ref`. */
+export function tenantSessionRefusalBody(): { error: typeof TENANT_SUSPENDED } {
+  return { error: TENANT_SUSPENDED };
 }
