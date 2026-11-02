@@ -2,6 +2,9 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Actor } from "../core/rbac";
 import type { Db } from "../db/client";
 import { createTestDb } from "../db/client";
+import { and, eq } from "drizzle-orm";
+import { auditEvents } from "../db/schema";
+import { verifyAuditChain } from "../core/audit";
 import { createHandoff, readHandoff, completeHandoff } from "../services/handoffs";
 import { POST as create } from "../../app/api/handoffs/route";
 import { GET as get } from "../../app/api/handoffs/[id]/route";
@@ -16,6 +19,7 @@ const request = (body?: unknown) => new Request("https://example.test/api/handof
 const context = (id: string) => ({ params: Promise.resolve({ id }) });
 beforeAll(async () => { db = await createTestDb(); });
 beforeEach(() => { actor = { ...owner }; vi.restoreAllMocks(); });
+const auditsFor = (id: string) => db.select().from(auditEvents).where(and(eq(auditEvents.tenantId, owner.tenantId), eq(auditEvents.subjectId, id)));
 
 describe("web handoffs service and session routes", () => {
   it("creates a pending receipt with a server UUID and a 30 minute expiry, ignoring body identity", async () => {
@@ -78,6 +82,22 @@ describe("web handoffs service and session routes", () => {
     const read = await get(request(), context(handoff.id));
     expect(read.headers.get("cache-control")).toBe("no-store");
     expect((await read.json()).data.handoff).toMatchObject({ status: "expired", completedAt: null });
+  });
+  it("audits issuance and the first completion only, without the destination query", async () => {
+    const response = await create(request({ destination: "/teacher/access?learner=l-9" }));
+    const { data: { handoff } } = await response.json();
+    expect(await auditsFor(handoff.id)).toEqual([expect.objectContaining({ action: "issue_web_handoff", resource: "web/handoff", actorId: owner.id, actorRole: "teacher", details: { destinationPath: "/teacher/access" } })]);
+    await complete(request(), context(handoff.id));
+    await complete(request(), context(handoff.id));
+    expect((await auditsFor(handoff.id)).map((row) => row.action).sort()).toEqual(["complete_web_handoff", "issue_web_handoff"]);
+    expect((await verifyAuditChain(db, owner.tenantId)).ok).toBe(true);
+  });
+  it("writes no audit event for an expired or foreign completion", async () => {
+    const handoff = (await createHandoff(owner, "/teacher/access", db, new Date(Date.now() - 31 * 60 * 1000)))!;
+    expect((await complete(request(), context(handoff.id))).status).toBe(409);
+    actor = { ...owner, id: "teacher-2" };
+    expect((await complete(request(), context(handoff.id))).status).toBe(404);
+    expect((await auditsFor(handoff.id)).map((row) => row.action)).toEqual(["issue_web_handoff"]);
   });
   it("uses the therapist layout's signed-in role too", async () => {
     actor = { ...owner, id: "therapist-1", role: "therapist" };
