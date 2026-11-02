@@ -1188,6 +1188,24 @@ export const getTeacherAttentionCountSchema = {
   response: { 200: teacherAttentionCountResponse, 401: errorResponse },
 } as const;
 
+export const getTeacherTodaySchema = {
+  tags: ["Family"],
+  operationId: "getTeacherToday",
+  summary: "GET /api/family/teacher/today",
+  querystring: {
+    type: "object",
+    additionalProperties: false,
+    properties: { limit: { type: "string" } },
+  },
+  response: {
+    200: passthroughObject,
+    401: errorResponse,
+    403: errorResponse,
+    422: errorResponse,
+    503: errorResponse,
+  },
+} as const;
+
 export const getTherapistNotesDueCountSchema = {
   tags: ["Family"],
   operationId: "getTherapistNotesDueCount",

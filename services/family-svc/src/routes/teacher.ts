@@ -37,7 +37,13 @@ import {
   type RosterFacts,
   type RosterLearnerFacts,
 } from "../lib/teacher-roster.js";
-import { getTeacherAttentionCountSchema, getTeacherSyllabusSchema, postTeacherSyllabusSchema } from "./schemas.js";
+import { getTeacherAttentionCountSchema, getTeacherSyllabusSchema, getTeacherTodaySchema, postTeacherSyllabusSchema } from "./schemas.js";
+import {
+  TODAY_MAX_LIMIT,
+  TodayUnavailableError,
+  buildTodayQueue,
+  type TodayRole,
+} from "../lib/teacher-today.js";
 
 /**
  * A mastery BAND, only where there is a measurement to band.
@@ -289,6 +295,47 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
       // publishing a number that is quietly wrong.
       partial: facts.truncated,
     };
+  });
+
+  /**
+   * Redesign B3 — the ranked "today" queue behind the teacher home's ONE
+   * primary action (lib/teacher-today.ts holds the ranking rule). Teacher
+   * and therapist sessions only; scope is their own caseload. Any source
+   * that cannot be read fails the whole read with 503 — the client then
+   * shows "Open students", never "nothing to do".
+   */
+  app.get("/api/family/teacher/today", { schema: getTeacherTodaySchema }, async (request, reply) => {
+    const claims = await authenticateRequest(request, reply);
+    if (!claims) return;
+    reply.header("cache-control", "private, no-store");
+    const claimRole = String(claims.role ?? "").toUpperCase();
+    const role: TodayRole | null = claimRole === "TEACHER" ? "teacher" : claimRole === "THERAPIST" ? "therapist" : null;
+    if (!role || !isUuid(claims.sub) || !isUuid(claims.tenantId)) {
+      return reply.code(403).send({ error: "forbidden", code: "teacher_today.role_forbidden" });
+    }
+    const rawLimit = (request.query as { limit?: string } | undefined)?.limit;
+    let limit: number | undefined;
+    if (rawLimit !== undefined && rawLimit !== "") {
+      const n = Number(rawLimit);
+      if (!Number.isInteger(n) || n < 1 || n > TODAY_MAX_LIMIT) {
+        return reply.code(422).send({ error: "validation", code: "invalid_limit", max: TODAY_MAX_LIMIT });
+      }
+      limit = n;
+    }
+    try {
+      return await buildTodayQueue({ db, role, viewerUserId: claims.sub, tenantId: claims.tenantId, limit });
+    } catch (err) {
+      if (err instanceof TodayUnavailableError) {
+        request.log?.warn({ source: err.source }, "teacher today source unavailable");
+        return reply.code(503).send({
+          error: "temporarily_unavailable",
+          code: "temporarily_unavailable",
+          source: err.source,
+          retryable: true,
+        });
+      }
+      throw err;
+    }
   });
 
   // Teacher reports KPIs + list (getTeacherReportKpis / listTeacherReports), from the roster.
