@@ -2,6 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Actor } from "../core/rbac";
 import type { Db } from "../db/client";
 import { createTestDb } from "../db/client";
+import { auditEvents } from "../db/schema";
+import { and, eq } from "drizzle-orm";
 import { createHandoff, readHandoff, completeHandoff } from "../services/handoffs";
 import { POST as create } from "../../app/api/handoffs/route";
 import { GET as get } from "../../app/api/handoffs/[id]/route";
@@ -90,6 +92,18 @@ describe("web handoffs service and session routes", () => {
     expect((await complete(request(), context("unknown"))).status).toBe(401);
     actor = { ...owner, role: "parent" };
     expect((await create(request())).status).toBe(403);
+  });
+  it("audits the issue and the first completion only, without the destination's query", async () => {
+    const handoff = (await createHandoff(owner, "/teacher/access?learner=secret-learner", db))!;
+    await completeHandoff(owner, handoff.id, db);
+    await completeHandoff(owner, handoff.id, db);
+    const rows = await db.select().from(auditEvents)
+      .where(and(eq(auditEvents.tenantId, owner.tenantId), eq(auditEvents.subjectId, handoff.id)));
+    expect(rows.map((r) => r.action).sort()).toEqual(["handoff.completed", "handoff.issued"]);
+    for (const row of rows) {
+      expect(row).toMatchObject({ actorId: owner.id, actorRole: "teacher", resource: `handoffs/${handoff.id}` });
+      expect(row.details).toEqual({ destination: "/teacher/access" });
+    }
   });
   it("returns unavailable on database failure", async () => {
     vi.spyOn(db, "select").mockImplementationOnce(() => { throw new Error("offline"); });
