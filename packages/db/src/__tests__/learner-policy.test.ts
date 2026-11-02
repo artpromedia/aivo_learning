@@ -13,6 +13,7 @@ import { describe, expect, it } from "vitest";
 import * as dbRoot from "../index.js";
 import {
   CLINICAL_PROFILE_READ,
+  INTAKE_ASSESSMENT_READ,
   PROGRESS_READ,
   THERAPY_SUMMARY_READ,
   decideFromGrants,
@@ -110,5 +111,62 @@ describe("decideFromGrants (tier decision over one learner's grant entries)", ()
     const caseload = entry({ relationship: "district_therapist", via: "caseload" });
     expect(decideFromGrants([caseload], PROGRESS_READ)).toBe(true);
     expect(decideFromGrants([caseload], CLINICAL_PROFILE_READ)).toBe(true);
+  });
+});
+
+describe("INTAKE_ASSESSMENT_READ (decision 3, workstream G)", () => {
+  it("is exported from the package root as the same object", () => {
+    expect(dbRoot.INTAKE_ASSESSMENT_READ).toBe(INTAKE_ASSESSMENT_READ);
+  });
+
+  it("maps to the assessments keys, requires the clinical category and excludes teachers", () => {
+    expect([...INTAKE_ASSESSMENT_READ.actions]).toEqual(["caregiver.assessments.view", "therapist.assessments.view"]);
+    expect([...(INTAKE_ASSESSMENT_READ.sensitiveCategories ?? [])]).toEqual(["clinical"]);
+    expect(INTAKE_ASSESSMENT_READ.allowTeacher).toBe(false);
+  });
+
+  it("admits a caregiver grant only when it carries the assessments key AND the clinical category", () => {
+    // Full-support style: the assessments key plus a clinical permission's category.
+    expect(
+      decideFromGrants(
+        [
+          entry({
+            permissions: ["caregiver.assessments.view", "caregiver.support_plan.view"],
+            sensitiveCategories: ["clinical"],
+          }),
+        ],
+        INTAKE_ASSESSMENT_READ,
+      ),
+    ).toBe(true);
+    // View-only / academic-only: the key without the clinical category.
+    expect(decideFromGrants([entry({ permissions: ["caregiver.assessments.view"] })], INTAKE_ASSESSMENT_READ)).toBe(
+      false,
+    );
+    // Clinical scope without the assessments key: no candidate.
+    expect(
+      decideFromGrants(
+        [entry({ permissions: ["caregiver.support_plan.view"], sensitiveCategories: ["clinical"] })],
+        INTAKE_ASSESSMENT_READ,
+      ),
+    ).toBe(false);
+    // A suspended grant carrying every key fails closed.
+    expect(
+      decideFromGrants(
+        [
+          entry({
+            status: "SUSPENDED",
+            permissions: ["caregiver.assessments.view", "caregiver.support_plan.view"],
+            sensitiveCategories: ["clinical"],
+          }),
+        ],
+        INTAKE_ASSESSMENT_READ,
+      ),
+    ).toBe(false);
+  });
+
+  it("never admits a teacher relationship on its own", () => {
+    expect(
+      decideFromGrants([entry({ relationship: "parent_invited_teacher", via: "legacy" })], INTAKE_ASSESSMENT_READ),
+    ).toBe(false);
   });
 });
