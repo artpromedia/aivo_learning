@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { AlertTriangle, ShieldAlert } from "lucide-react";
 import { Button } from "@/components/primitives";
 import { cn } from "@/lib/cn";
@@ -41,6 +42,7 @@ export function IntelConfirmDialog({
   config: IntelConfirmConfig | null;
   onClose: () => void;
 }) {
+  const t = useTranslations("platformB.intel.confirmDialog");
   const [reason, setReason] = useState("");
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
@@ -88,17 +90,17 @@ export function IntelConfirmDialog({
           <div className="min-w-0">
             <h2 className="font-heading text-lg font-semibold text-ink">{config.title}</h2>
             {config.body ? (
-              <p className="mt-1 text-[13px] leading-snug text-slate-500">{config.body}</p>
+              <p className="mt-1 text-sm leading-snug text-slate-500">{config.body}</p>
             ) : null}
           </div>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-red-200 bg-red-50 p-4">
-            <div className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-red-700">
-              What this does
+            <div className="text-xs font-extrabold text-red-700">
+              {t("whatThisDoes")}
             </div>
-            <ul className="mt-2 space-y-1.5 text-[12.5px] font-semibold leading-snug text-red-800">
+            <ul className="mt-2 space-y-1.5 text-xs font-semibold leading-snug text-red-800">
               {config.impact.map((line) => (
                 <li key={line} className="flex gap-1.5">
                   <span aria-hidden>•</span>
@@ -108,10 +110,10 @@ export function IntelConfirmDialog({
             </ul>
           </div>
           <div className="rounded-2xl border border-plane-200 bg-plane-50 p-4">
-            <div className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-500">
-              How to undo it
+            <div className="text-xs font-extrabold text-slate-500">
+              {t("howToUndo")}
             </div>
-            <ul className="mt-2 space-y-1.5 text-[12.5px] font-semibold leading-snug text-slate-600">
+            <ul className="mt-2 space-y-1.5 text-xs font-semibold leading-snug text-slate-600">
               {config.recovery.map((line) => (
                 <li key={line} className="flex gap-1.5">
                   <span aria-hidden>•</span>
@@ -126,10 +128,10 @@ export function IntelConfirmDialog({
           <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {config.affected.map((a) => (
               <div key={a.label} className="rounded-xl border border-plane-100 bg-white px-3 py-2">
-                <div className="text-[10px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
+                <div className="text-xs font-extrabold text-slate-500">
                   {a.label}
                 </div>
-                <div className="font-heading text-[17px] font-semibold tabular-nums text-ink">{a.value}</div>
+                <div className="font-heading text-lg font-semibold tabular-nums text-ink">{a.value}</div>
               </div>
             ))}
           </div>
@@ -137,47 +139,49 @@ export function IntelConfirmDialog({
 
         <label className="mt-4 block">
           <span className="mb-1.5 block text-xs font-bold text-slate-600">
-            Reason (required — recorded in the audit log)
+            {t("reasonLabel")}
           </span>
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             rows={3}
-            placeholder={config.reasonPlaceholder ?? "e.g. INC-0000 — authority notice received"}
-            className="w-full resize-y rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
+            placeholder={config.reasonPlaceholder ?? t("reasonPlaceholder")}
+            className="w-full resize-y rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
           />
         </label>
 
         {config.typedKeyword ? (
           <label className="mt-3 block">
             <span className="mb-1.5 block text-xs font-bold text-slate-600">
-              Type <code className="font-mono font-extrabold text-red-700">{config.typedKeyword}</code> to
-              confirm
+              {t.rich("typeToConfirm", {
+                keyword: config.typedKeyword,
+                code: (chunks) => <code className="font-mono font-extrabold text-red-700">{chunks}</code>,
+              })}
             </span>
             <input
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
               autoComplete="off"
               spellCheck={false}
-              className="w-full rounded-xl border border-plane-200 px-3.5 py-2.5 font-mono text-[13.5px] font-bold text-red-700 outline-none focus:border-red-300 focus:ring-[3px] focus:ring-red-200"
+              className="w-full rounded-xl border border-plane-200 px-3.5 py-2.5 font-mono text-sm font-bold text-red-700 outline-none focus:border-red-300 focus:ring-[3px] focus:ring-red-200"
             />
           </label>
         ) : null}
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-2.5">
-          <span className="text-[11.5px] font-semibold text-slate-400">
-            Roles that may perform this: {config.rolesCaption}
+          <span className="text-xs font-semibold text-slate-500">
+            {t("rolesCaption", { roles: config.rolesCaption })}
           </span>
           <div className="flex gap-2.5">
             <Button variant="ghost" onClick={onClose}>
-              Cancel
+              {t("cancel")}
             </Button>
             <Button
               variant={danger ? "danger" : "primary"}
               disabled={!reasonOk || !typedOk || busy}
               onClick={confirm}
             >
-              {busy ? "Working…" : config.confirmLabel}
+              {busy ? t("working") : config.confirmLabel}
             </Button>
           </div>
         </div>

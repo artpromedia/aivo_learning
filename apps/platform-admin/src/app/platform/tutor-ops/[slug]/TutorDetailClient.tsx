@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { MonoCode } from "@/components/intel/IntelChrome";
@@ -53,13 +54,13 @@ import { DialogTrap } from "@aivo/overlay-kit";
  */
 
 const TABS = [
-  "Profile & policy",
-  "Rollout",
-  "Decision traces",
-  "Incidents",
-  "Tools",
-  "Outcomes",
-  "Controls & audit",
+  "profile",
+  "rollout",
+  "traces",
+  "incidents",
+  "tools",
+  "outcomes",
+  "controls",
 ] as const;
 type Tab = (typeof TABS)[number];
 
@@ -111,7 +112,10 @@ export function TutorDetailClient({
   operatorName: string;
   operatorEmail: string;
 }) {
-  const [tab, setTab] = useState<Tab>("Profile & policy");
+  const d = useTranslations("platformB.tutorOps.detail");
+  const ops = useTranslations("platformB.tutorOps");
+  const common = useTranslations("platformB.common");
+  const [tab, setTab] = useState<Tab>("profile");
   const [row, setRow] = useState<TutorOpsRow>(initialRow);
   const [incidents, setIncidents] = useState<TutorOpsIncident[] | null>(initialIncidents);
   const [confirm, setConfirm] = useState<ConfirmTarget | null>(null);
@@ -127,6 +131,12 @@ export function TutorDetailClient({
     email: operatorEmail,
     initials: initialsOf(operatorName),
   });
+
+  function actionLabel(action: TutorGuardedAction): string {
+    if (action === "mark_incident") return d("markIncident");
+    if (action === "resolve_incident") return d("resolveIncident");
+    return ops(`actions.${action}`);
+  }
 
   const base = `tutor/api/tutor/agent/ops/${encodeURIComponent(row.tutorKey)}`;
 
@@ -204,20 +214,20 @@ export function TutorDetailClient({
         const r = res.data.receipt;
         setReceipt(
           r
-            ? `${target.action}${target.toolId ? ` (${target.toolId})` : ""} landed — server receipt: event ${r.event} · actor ${r.actor} · at ${r.at}`
-            : `${target.action} landed — echoed by tutor-svc (no receipt block in this response)`,
+            ? d("landedReceipt", { action: `${actionLabel(target.action)}${target.toolId ? ` (${target.toolId})` : ""}`, event: r.event ?? ops("unknown"), actor: r.actor ?? ops("unknown"), at: r.at ?? ops("unknown") })
+            : d("landedNoReceipt", { action: actionLabel(target.action) }),
         );
       } else if (!(res.status === "error" && res.error === "step_up_required")) {
         setReceiptError(true);
         setReceipt(
-          `FAILED — ${target.action}: ${res.status === "error" ? res.error : "write did not land"}. No state changed.`,
+          d("failed", { action: actionLabel(target.action), error: res.status === "error" ? res.error : d("writeDidNotLand") }),
         );
       }
       return res;
     };
     const operation = stepUpOperationKeyFor(target.action);
     if (operation) {
-      await stepUp.run(operation, `${target.action}${target.toolId ? ` (${target.toolId})` : ""}`, mutate);
+      await stepUp.run(operation, `${actionLabel(target.action)}${target.toolId ? ` (${target.toolId})` : ""}`, mutate);
     } else {
       await mutate();
     }
@@ -247,13 +257,13 @@ export function TutorDetailClient({
       const r = res.data.receipt;
       setReceipt(
         r
-          ? `${dialog.kind === "open" ? "mark_incident" : "resolve_incident"} landed — server receipt: event ${r.event} · actor ${r.actor} · at ${r.at}`
-          : "incident write landed — echoed by tutor-svc",
+          ? d("landedReceipt", { action: actionLabel(dialog.kind === "open" ? "mark_incident" : "resolve_incident"), event: r.event ?? ops("unknown"), actor: r.actor ?? ops("unknown"), at: r.at ?? ops("unknown") })
+          : d("incidentLanded"),
       );
     } else {
       setReceiptError(true);
       setReceipt(
-        `FAILED — incident ${dialog.kind}: ${res.status === "error" ? res.error : "write did not land"}. No state changed.`,
+        d("failed", { action: actionLabel(dialog.kind === "open" ? "mark_incident" : "resolve_incident"), error: res.status === "error" ? res.error : d("writeDidNotLand") }),
       );
     }
   }
@@ -264,9 +274,9 @@ export function TutorDetailClient({
     <>
       <Link
         href="/platform/tutor-ops"
-        className="mb-3 inline-flex items-center gap-1.5 text-[12.5px] font-bold text-slate-400 hover:text-slate-600"
+        className="mb-3 inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-slate-600"
       >
-        <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> All tutors
+        <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> {d("allTutors")}
       </Link>
 
       {/* Standing state strip: icon+word chips for the row's real states. */}
@@ -274,10 +284,10 @@ export function TutorDetailClient({
         <ReadinessChip state={lifecycle.stage} />
         <ControlChip control={row.control} />
         <GateChip gate={row.gate} />
-        <span className="text-[11.5px] font-semibold text-slate-400">
-          {lifecycle.rolloutPercent}% rollout · {lifecycle.persisted ? "persisted lifecycle row" : "registry default (no persisted row)"}
-          {lifecycle.recertRequired ? " · RECERT HOLD" : ""} ·{" "}
-          <MonoCode>{readinessProvenance.source}</MonoCode> read {readinessProvenance.readAt}
+        <span className="text-xs font-semibold text-slate-500">
+          {ops("rollout", { percent: lifecycle.rolloutPercent })} · {lifecycle.persisted ? d("persistedRow") : d("registryFallback")}
+          {lifecycle.recertRequired ? ` · ${ops("recertHold")}` : ""} ·{" "}
+          <MonoCode>{readinessProvenance.source}</MonoCode> {d("readAt", { at: readinessProvenance.readAt })}
         </span>
       </div>
 
@@ -285,11 +295,11 @@ export function TutorDetailClient({
         <div
           role="status"
           className={cn(
-            "mb-4 rounded-2xl border px-4 py-3 text-[12.5px] font-semibold",
+            "mb-4 rounded-xl border px-4 py-3 text-xs font-semibold",
             receiptError ? "border-red-200 bg-red-50 text-red-800" : "border-plane-200 bg-white text-slate-600",
           )}
         >
-          {receiptError ? receipt : <>Receipt: {receipt}</>}
+          {receiptError ? receipt : <>{d("receipt", { receipt })}</>}
         </div>
       ) : null}
 
@@ -301,53 +311,45 @@ export function TutorDetailClient({
             onClick={() => setTab(t)}
             aria-pressed={tab === t}
             className={cn(
-              "rounded-full px-3.5 py-1.5 text-[12.5px] font-bold transition",
-              tab === t ? "bg-aivo-primary/10 text-aivo-primary" : "text-slate-400 hover:text-slate-600",
+              "rounded-md px-3.5 py-1.5 text-xs font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
+              tab === t ? "bg-aivo-primary/10 text-aivo-primary" : "text-slate-500 hover:text-slate-600",
             )}
           >
-            {t}
+            {t === "tools" ? ops("columns.tools") : d(`tab${TABS.indexOf(t)}`)}
           </button>
         ))}
       </div>
 
-      {tab === "Profile & policy" ? (
+      {tab === "profile" ? (
         <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Versioned identity (readiness row)
-            </h3>
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">{d("versionedIdentityReadinessRow")}</h3>
             <div className="mt-2">
               <FieldList
                 rows={[
-                  { k: "Profile version", v: <MonoCode>{row.profileVersion}</MonoCode> },
-                  { k: "Persona version", v: <MonoCode>{row.personaVersion}</MonoCode> },
-                  { k: "Action policy", v: <MonoCode>{row.actionPolicyVersion}</MonoCode> },
-                  { k: "Toolset version", v: <MonoCode>{row.toolsetVersion}</MonoCode> },
-                  { k: "Model family binding", v: <MonoCode>{row.modelFamilyBinding}</MonoCode> },
-                  { k: "Registry readiness", v: <MonoCode>{row.readinessState}</MonoCode> },
+                  { k: d("profileVersion"), v: <MonoCode>{row.profileVersion}</MonoCode> },
+                  { k: d("personaVersion"), v: <MonoCode>{row.personaVersion}</MonoCode> },
+                  { k: d("actionPolicy"), v: <MonoCode>{row.actionPolicyVersion}</MonoCode> },
+                  { k: d("toolsetVersion"), v: <MonoCode>{row.toolsetVersion}</MonoCode> },
+                  { k: d("modelFamilyBinding"), v: <MonoCode>{row.modelFamilyBinding}</MonoCode> },
+                  { k: d("registryReadiness"), v: <MonoCode>{row.readinessState}</MonoCode> },
                   {
-                    k: "Memory policy",
-                    v: <NotInstrumented label="Memory policy contents are not exposed by tutor-svc's ops readiness row yet" />,
+                    k: d("memoryPolicy"),
+                    v: <NotInstrumented label={d("memoryPolicyContentsAreNotExposedByTutorSvc")} />,
                   },
                 ]}
               />
             </div>
-            <p className="mt-3 text-[11.5px] font-semibold leading-snug text-slate-400">
-              The per-level action policy and memory policy documents are enforced inside tutor-svc;
-              the ops API exposes their version pins only — the console does not restate documents it
-              cannot read.
-            </p>
+            <p className="mt-3 text-xs font-semibold leading-snug text-slate-500">{d("thePerLevelActionPolicyAndMemoryPolicyDocuments")}</p>
           </div>
 
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Domain toolset ({row.domainTools.length})
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">
+              {d("domainToolCount", { count: row.domainTools.length })}
             </h3>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {row.domainTools.length === 0 ? (
-                <span className="text-[12.5px] font-semibold text-slate-400">
-                  No domain tools declared (core read belt only).
-                </span>
+                <span className="text-xs font-semibold text-slate-500">{d("noDomainToolsDeclaredCoreReadBeltOnly")}</span>
               ) : (
                 row.domainTools.map((tool) => (
                   <MonoCode key={tool} className="rounded-md bg-plane-100 px-1.5 py-0.5">
@@ -357,8 +359,8 @@ export function TutorDetailClient({
               )}
             </div>
 
-            <h3 className="mt-5 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Training dataset manifests ({row.trainingDatasetManifestIds.length})
+            <h3 className="mt-5 text-xs font-extrabold text-slate-500">
+              {d("manifestCount", { count: row.trainingDatasetManifestIds.length })}
             </h3>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {row.trainingDatasetManifestIds.map((id) => (
@@ -368,8 +370,8 @@ export function TutorDetailClient({
               ))}
             </div>
 
-            <h3 className="mt-5 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Reason codes ({row.reasonCodes.length}) — the load-bearing caveats
+            <h3 className="mt-5 text-xs font-extrabold text-slate-500">
+              {d("reasonCodeCount", { count: row.reasonCodes.length })}
             </h3>
             <ul className="mt-2 space-y-1">
               {row.reasonCodes.map((code) => (
@@ -382,99 +384,91 @@ export function TutorDetailClient({
         </section>
       ) : null}
 
-      {tab === "Rollout" ? (
+      {tab === "rollout" ? (
         <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Persisted lifecycle — what the runtime consumes at session open
-            </h3>
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">{d("persistedLifecycleWhatTheRuntimeConsumesAtSessionOpen")}</h3>
             <div className="mt-2">
               <FieldList
                 rows={[
-                  { k: "Stage (contract vocabulary)", v: <ReadinessChip state={lifecycle.stage} /> },
-                  { k: "Rollout percent", v: <span className="tabular-nums font-bold">{lifecycle.rolloutPercent}%</span> },
+                  { k: d("stageContractVocabulary"), v: <ReadinessChip state={lifecycle.stage} /> },
+                  { k: d("rolloutPercent"), v: <span className="tabular-nums font-bold">{lifecycle.rolloutPercent}%</span> },
                   {
-                    k: "Source",
-                    v: lifecycle.persisted ? "persisted operator row (tutor_agent_lifecycle)" : "registry default — no persisted row exists",
+                    k: d("source"),
+                    v: lifecycle.persisted ? d("operatorRow") : d("noPersistedRow"),
                   },
                   {
-                    k: "Recert hold",
-                    v: lifecycle.recertRequired ? "SET — stage advances blocked until a second approver clears it" : "not set",
+                    k: d("recertHold"),
+                    v: lifecycle.recertRequired ? d("holdSet") : d("holdNotSet"),
                   },
                   {
-                    k: "Last operator reason",
-                    v: lifecycle.persisted && lifecycle.reason ? lifecycle.reason : <NotInstrumented label="No persisted lifecycle row — no operator decision exists to show" />,
+                    k: d("lastOperatorReason"),
+                    v: lifecycle.persisted && lifecycle.reason ? lifecycle.reason : <NotInstrumented label={d("noPersistedLifecycleRowNoOperatorDecisionExistsTo")} />,
                   },
                   {
-                    k: "Updated by / at",
+                    k: d("updatedByAt"),
                     v: lifecycle.persisted ? (
                       <span>
-                        <MonoCode>{lifecycle.updatedBy ?? "unknown"}</MonoCode> · {lifecycle.updatedAt ?? "unknown"}
+                        <MonoCode>{lifecycle.updatedBy ?? ops("unknown")}</MonoCode> · {lifecycle.updatedAt ?? ops("unknown")}
                       </span>
                     ) : (
-                      <NotInstrumented label="No persisted lifecycle row" />
+                      <NotInstrumented label={d("noPersistedLifecycleRow")} />
                     ),
                   },
                 ]}
               />
             </div>
-            <p className="mt-3 text-[11.5px] font-semibold leading-snug text-slate-400">
-              Admission is deterministic: stable learner-hash mod 100 &lt; rollout percent, enforced by
-              tutor-svc at session open. Canary cohort exclusions are future policy — nothing enforces
-              them yet and nothing here claims to. A stage TIMELINE would need an audit read endpoint
-              tutor-svc does not expose; this panel shows the current row rather than an invented
-              history.
-            </p>
+            <p className="mt-3 text-xs font-semibold leading-snug text-slate-500">{d("admissionIsDeterministicStableLearnerHashMod100Rollout")}</p>
           </div>
 
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Spec-5 name ↔ persisted contract stage
-            </h3>
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">{d("spec5NamePersistedContractStage")}</h3>
             <ul className="mt-2 space-y-1.5">
               {SPEC5_STAGE_LEGEND.map((e) => (
-                <li key={e.spec} className="text-[12px] font-semibold text-slate-500">
+                <li key={e.spec} className="text-xs font-semibold text-slate-500">
                   <MonoCode>{e.spec}</MonoCode> → <MonoCode className="text-slate-700">{e.contract}</MonoCode>
-                  {e.note ? <span className="text-slate-400"> · {e.note}</span> : null}
+                  {e.descKey ? <span className="text-slate-500"> · {ops(e.descKey)}</span> : null}
                 </li>
               ))}
             </ul>
-            <p className="mt-3 text-[11.5px] font-semibold leading-snug text-slate-400">
-              The store persists the frozen contract vocabulary (TUTOR_AGENT_READINESS_STATES); the
-              design&apos;s 11 display names map onto it here — the contract is never renamed.
-            </p>
+            <p className="mt-3 text-xs font-semibold leading-snug text-slate-500">{d("theStorePersistsTheFrozenContractVocabularyTUTORAGENT")}</p>
           </div>
         </section>
       ) : null}
 
-      {tab === "Decision traces" ? (
-        <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+      {tab === "traces" ? (
+        <section className="rounded-lg border border-plane-200 bg-white shadow-sm">
           {traces == null ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-freshness-unavailable">
-              Decision traces could not be read
+            <div className="px-5 py-10 text-center text-sm font-semibold text-freshness-unavailable">
+              {d("tracesUnavailable")}
               {tracesReasonCode ? (
-                <MonoCode className="ml-1.5 text-red-600">{tracesReasonCode.toUpperCase()}</MonoCode>
+                <MonoCode className="ml-1.5 text-red-700">{tracesReasonCode.toUpperCase()}</MonoCode>
               ) : null}
-              . This is not an empty timeline.
+              {d("notEmptyTimeline")}
             </div>
           ) : traces.length === 0 ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400">
-              No decision traces recorded for {row.name} — a truthful zero
-              {tracesState === "empty" ? "" : ` (read state: ${tracesState})`}.
+            <div className="px-5 py-10 text-center text-sm font-semibold text-slate-500">
+              {d("noTraces", { name: row.name })}
+              {tracesState === "empty" ? "" : d("readState", { state: tracesState })}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] text-left text-[13px]">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={common("tableRegion")}
+              className="overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            >
+              <table className="w-full min-w-[860px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-plane-100 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-                    <th className="py-2.5 pl-5 pr-3">Trace</th>
-                    <th className="py-2.5 pr-3">Seq</th>
-                    <th className="py-2.5 pr-3">Decision</th>
-                    <th className="py-2.5 pr-3">Action kind</th>
-                    <th className="py-2.5 pr-3">Rung</th>
-                    <th className="py-2.5 pr-3">Serving mode</th>
-                    <th className="py-2.5 pr-3">Latency</th>
-                    <th className="py-2.5 pr-5">At</th>
+                  <tr className="border-b border-plane-100 text-xs font-extrabold text-slate-500">
+                    <th className="py-2.5 pl-5 pr-3">{d("trace")}</th>
+                    <th className="py-2.5 pr-3">{d("seq")}</th>
+                    <th className="py-2.5 pr-3">{d("decision")}</th>
+                    <th className="py-2.5 pr-3">{d("actionKind")}</th>
+                    <th className="py-2.5 pr-3">{d("rung")}</th>
+                    <th className="py-2.5 pr-3">{d("servingMode")}</th>
+                    <th className="py-2.5 pr-3">{d("latency")}</th>
+                    <th className="py-2.5 pr-5">{ops("at")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -483,7 +477,7 @@ export function TutorDetailClient({
                       <td className="py-2.5 pl-5 pr-3">
                         <Link
                           href={`/platform/tutor-ops/${row.tutorKey}/traces/${encodeURIComponent(t.id)}`}
-                          className="font-mono text-[11.5px] font-bold text-aivo-primary hover:underline"
+                          className="font-mono text-xs font-bold text-aivo-primary hover:underline"
                         >
                           {t.id.slice(0, 8)}…
                         </Link>
@@ -496,7 +490,7 @@ export function TutorDetailClient({
                         {t.actionKind ? (
                           <MonoCode>{t.actionKind}</MonoCode>
                         ) : (
-                          <NotInstrumented label="No validated action on this turn (fallback/rejected) — an honest null, not a gap" />
+                          <NotInstrumented label={d("noValidatedActionOnThisTurnFallbackRejectedAn")} />
                         )}
                       </td>
                       <td className="py-2.5 pr-3 font-semibold text-slate-600">{t.rung}</td>
@@ -504,11 +498,11 @@ export function TutorDetailClient({
                         {t.servingMode ? (
                           <MonoCode>{t.servingMode}</MonoCode>
                         ) : (
-                          <NotInstrumented label="Serving mode not recorded (pre-program trace row)" />
+                          <NotInstrumented label={d("servingModeNotRecordedPreProgramTraceRow")} />
                         )}
                       </td>
-                      <td className="py-2.5 pr-3 tabular-nums font-semibold text-slate-600">{t.latencyMs} ms</td>
-                      <td className="py-2.5 pr-5 text-[12px] font-semibold text-slate-500">
+                      <td className="py-2.5 pr-3 tabular-nums font-semibold text-slate-600">{d("latencyMs", { milliseconds: t.latencyMs })}</td>
+                      <td className="py-2.5 pr-5 text-xs font-semibold text-slate-500">
                         {t.createdAt.slice(0, 19).replace("T", " ")}
                       </td>
                     </tr>
@@ -517,33 +511,25 @@ export function TutorDetailClient({
               </table>
             </div>
           )}
-          <div className="border-t border-plane-100 px-5 py-3 text-[11.5px] font-semibold text-slate-400">
-            Sanitised by tutor-svc: rationale, action payloads, and observation digests never leave the
-            service — only action kinds (policy vocabulary) and version/serving metadata.
-          </div>
+          <div className="border-t border-plane-100 px-5 py-3 text-xs font-semibold text-slate-500">{d("sanitisedByTutorSvcRationaleActionPayloadsAndObservation")}</div>
         </section>
       ) : null}
 
-      {tab === "Incidents" ? (
-        <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+      {tab === "incidents" ? (
+        <section className="rounded-lg border border-plane-200 bg-white shadow-sm">
           <div className="flex items-center justify-between px-5 pt-4">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Incidents — tutor_agent_incidents (real rows, newest first)
-            </h3>
+            <h3 className="text-xs font-extrabold text-slate-500">{d("incidentsTutorAgentIncidentsRealRowsNewestFirst")}</h3>
             {canManage ? (
-              <Button variant="primary" onClick={() => setIncidentDialog({ kind: "open" })}>
-                Mark incident…
-              </Button>
+              <Button variant="primary" onClick={() => setIncidentDialog({ kind: "open" })}>{d("markIncidentEllipsis")}</Button>
             ) : null}
           </div>
           {incidents == null ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-freshness-unavailable">
-              Incidents could not be read{incidentsState ? ` (${incidentsState})` : ""}. This is not an
-              empty list.
+            <div className="px-5 py-10 text-center text-sm font-semibold text-freshness-unavailable">
+              {d("incidentsUnavailable", { state: incidentsState ? ` (${incidentsState})` : "" })}
             </div>
           ) : incidents.length === 0 ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400">
-              No incidents recorded for {row.name} — a truthful zero.
+            <div className="px-5 py-10 text-center text-sm font-semibold text-slate-500">
+              {d("noIncidents", { name: row.name })}
             </div>
           ) : (
             <ul className="mt-3 divide-y divide-plane-50">
@@ -553,55 +539,49 @@ export function TutorDetailClient({
                     <div className="flex flex-wrap items-center gap-2">
                       <span
                         className={cn(
-                          "rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.05em]",
+                          "rounded-md px-2 py-0.5 text-xs font-extrabold",
                           inc.status === "open"
                             ? "bg-red-50 text-red-700 border border-red-200"
                             : "bg-emerald-50 text-emerald-700 border border-emerald-200",
                         )}
                       >
-                        {inc.status}
+                        {inc.status === "open" || inc.status === "resolved" ? d(`incidentStatus.${inc.status}`) : inc.status}
                       </span>
                       <span className="font-bold text-ink">{inc.title}</span>
                     </div>
-                    <div className="mt-1 text-[12px] font-semibold text-slate-500">{inc.reason}</div>
-                    <div className="mt-0.5 text-[11px] font-semibold text-slate-400">
-                      opened by <MonoCode>{inc.openedBy}</MonoCode> at {inc.openedAt}
+                    <div className="mt-1 text-xs font-semibold text-slate-500">{inc.reason}</div>
+                    <div className="mt-0.5 text-xs font-semibold text-slate-500">
+                      {d("openedBy", { actor: inc.openedBy, at: inc.openedAt })}
                       {inc.resolvedAt ? (
                         <>
                           {" "}
-                          · resolved by <MonoCode>{inc.resolvedBy ?? "unknown"}</MonoCode> at {inc.resolvedAt}
+                          · {d("resolvedBy", { actor: inc.resolvedBy ?? ops("unknown"), at: inc.resolvedAt })}
                         </>
                       ) : null}
-                      {inc.traceIds.length > 0 ? <> · {inc.traceIds.length} pinned trace(s)</> : null}
+                      {inc.traceIds.length > 0 ? <> · {d("pinnedTraces", { count: inc.traceIds.length })}</> : null}
                     </div>
                   </div>
                   {canManage && inc.status === "open" ? (
-                    <Button variant="ghost" onClick={() => setIncidentDialog({ kind: "resolve", incident: inc })}>
-                      Resolve…
-                    </Button>
+                    <Button variant="ghost" onClick={() => setIncidentDialog({ kind: "resolve", incident: inc })}>{d("resolve")}</Button>
                   ) : null}
                 </li>
               ))}
             </ul>
           )}
-          <div className="border-t border-plane-100 px-5 py-3 text-[11.5px] font-semibold text-slate-400">
-            Incidents never gate serving by themselves — they are the record operators read next to the
-            switches that do. Every open/resolve lands on tutor-svc&apos;s audit chain with the actor and
-            reason (≥ {CONTROL_REASON_MIN_CHARS} chars).
+          <div className="border-t border-plane-100 px-5 py-3 text-xs font-semibold text-slate-500">
+            {d("incidentNote", { min: CONTROL_REASON_MIN_CHARS })}
           </div>
         </section>
       ) : null}
 
-      {tab === "Tools" ? (
-        <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+      {tab === "tools" ? (
+        <section className="rounded-lg border border-plane-200 bg-white shadow-sm">
           <div className="px-5 pt-4">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Per-tool kill switches — tutor_agent_tool_controls (consumed by the tool dispatch)
-            </h3>
+            <h3 className="text-xs font-extrabold text-slate-500">{d("perToolKillSwitchesTutorAgentToolControlsConsumed")}</h3>
           </div>
           {row.tools.length === 0 ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400">
-              {row.name} declares no domain tools — there is nothing to switch here.
+            <div className="px-5 py-10 text-center text-sm font-semibold text-slate-500">
+              {d("noTools", { name: row.name })}
             </div>
           ) : (
             <ul className="mt-3 divide-y divide-plane-50">
@@ -611,32 +591,32 @@ export function TutorDetailClient({
                     <MonoCode className="font-bold">{tool.toolId}</MonoCode>
                     <span
                       className={cn(
-                        "ml-2 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-[0.05em]",
+                        "ml-2 rounded-md px-2 py-0.5 text-xs font-extrabold",
                         tool.disabled
                           ? "border border-red-200 bg-red-50 text-red-700"
                           : "border border-emerald-200 bg-emerald-50 text-emerald-700",
                       )}
                     >
-                      {tool.disabled ? "disabled" : "armed"}
+                      {tool.disabled ? d("toolDisabled") : d("toolArmed")}
                     </span>
                     {tool.disabled ? (
-                      <div className="mt-1 text-[11.5px] font-semibold text-slate-400">
-                        {tool.reason ? <>reason: {tool.reason} · </> : null}
-                        by <MonoCode>{tool.updatedBy ?? "unknown"}</MonoCode>
-                        {tool.updatedAt ? <> at {tool.updatedAt}</> : null}
+                      <div className="mt-1 text-xs font-semibold text-slate-500">
+                        {tool.reason ? <>{d("toolReason", { reason: tool.reason })} · </> : null}
+                        {ops("by", { actor: tool.updatedBy ?? ops("unknown") })}
+                        {tool.updatedAt ? <>{d("updatedAt", { at: tool.updatedAt })}</> : null}
                       </div>
                     ) : null}
                   </div>
                   {canManage ? (
                     tool.disabled ? (
                       <DetailAction
-                        label="Enable…"
+                        label={d("enable")}
                         onClick={() => setConfirm({ action: "enable_tool", toolId: tool.toolId })}
                       />
                     ) : (
                       <DetailAction
                         danger
-                        label="Disable…"
+                        label={d("disable")}
                         onClick={() => setConfirm({ action: "disable_tool", toolId: tool.toolId })}
                       />
                     )
@@ -645,34 +625,21 @@ export function TutorDetailClient({
               ))}
             </ul>
           )}
-          <div className="border-t border-plane-100 px-5 py-3 text-[11.5px] font-semibold text-slate-400">
-            A disabled tool is skipped by the orchestrator exactly as if it had errored: the model sees
-            the refusal and continues with the deterministic alternate activity — no fabricated tool
-            result. Per-tool FAILURE rates are not shown because decision traces do not record per-tool
-            results — that column stays honestly absent rather than invented.
-          </div>
+          <div className="border-t border-plane-100 px-5 py-3 text-xs font-semibold text-slate-500">{d("aDisabledToolIsSkippedByTheOrchestratorExactly")}</div>
         </section>
       ) : null}
 
-      {tab === "Outcomes" ? (
-        <section className="rounded-[20px] border border-dashed border-plane-200 bg-plane-50/50 px-5 py-8 text-center">
-          <p className="text-[13.5px] font-semibold text-slate-500">
-            Outcome aggregates not yet exposed by tutor-svc.
-          </p>
-          <p className="mt-1 text-[12px] font-semibold text-slate-400">
-            The ops API serves 7-day decision-trace aggregates on the matrix (turns, fallback rate,
-            invalid-action rate, latency incl. p95); per-tutor learning-outcome aggregates have no read
-            endpoint yet, so this tab shows nothing rather than something invented.
-          </p>
+      {tab === "outcomes" ? (
+        <section className="rounded-lg border border-dashed border-plane-200 bg-plane-50/50 px-5 py-8 text-center">
+          <p className="text-sm font-semibold text-slate-500">{d("outcomeAggregatesNotYetExposedByTutorSvc")}</p>
+          <p className="mt-1 text-xs font-semibold text-slate-500">{d("theOpsAPIServes7DayDecisionTraceAggregates")}</p>
         </section>
       ) : null}
 
-      {tab === "Controls & audit" ? (
+      {tab === "controls" ? (
         <section className="grid gap-4 lg:grid-cols-2">
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Current control state
-            </h3>
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">{d("currentControlState")}</h3>
             <div className="mt-2.5 flex flex-wrap items-center gap-2">
               <ControlChip control={row.control} />
               <GateChip gate={row.gate} />
@@ -680,21 +647,21 @@ export function TutorDetailClient({
             <div className="mt-3">
               <FieldList
                 rows={[
-                  { k: "Paused", v: row.control.paused ? "yes" : "no" },
-                  { k: "Kill switch", v: row.control.killSwitch ? "engaged" : "off" },
+                  { k: d("paused"), v: row.control.paused ? d("yes") : d("no") },
+                  { k: d("killSwitch"), v: row.control.killSwitch ? d("engaged") : d("off") },
                   {
-                    k: "Last operator reason",
-                    v: row.control.reason ? row.control.reason : <NotInstrumented label="No control row exists yet — this tutor has never been paused or killed" />,
+                    k: d("lastOperatorReason"),
+                    v: row.control.reason ? row.control.reason : <NotInstrumented label={d("noControlRowExistsYetThisTutorHasNever")} />,
                   },
                   {
-                    k: "Updated by",
-                    v: row.control.updatedBy ? <MonoCode>{row.control.updatedBy}</MonoCode> : <NotInstrumented label="No control row exists yet" />,
+                    k: d("updatedBy"),
+                    v: row.control.updatedBy ? <MonoCode>{row.control.updatedBy}</MonoCode> : <NotInstrumented label={d("noControlRowExistsYet")} />,
                   },
                   {
-                    k: "Updated at",
-                    v: row.control.updatedAt ?? <NotInstrumented label="No control row exists yet" />,
+                    k: d("updatedAtLabel"),
+                    v: row.control.updatedAt ?? <NotInstrumented label={d("noControlRowExistsYet")} />,
                   },
-                  { k: "Gate reason", v: <MonoCode>{row.gate.reasonCode}</MonoCode> },
+                  { k: d("gateReason"), v: <MonoCode>{row.gate.reasonCode}</MonoCode> },
                 ]}
               />
             </div>
@@ -702,37 +669,38 @@ export function TutorDetailClient({
               <>
                 <div className="mt-4 flex flex-wrap gap-2">
                   {row.control.paused ? (
-                    <DetailAction label="Resume…" onClick={() => setConfirm({ action: "resume" })} />
+                    <DetailAction label={d("resume")} onClick={() => setConfirm({ action: "resume" })} />
                   ) : (
-                    <DetailAction label="Pause…" onClick={() => setConfirm({ action: "pause" })} />
+                    <DetailAction label={d("pause")} onClick={() => setConfirm({ action: "pause" })} />
                   )}
                   {row.control.killSwitch ? (
-                    <DetailAction danger label="Restore (lift kill switch)…" onClick={() => setConfirm({ action: "restore" })} />
+                    <DetailAction danger label={d("restoreLiftKillSwitch")} onClick={() => setConfirm({ action: "restore" })} />
                   ) : (
-                    <DetailAction danger label="Kill (hard withdrawal)…" onClick={() => setConfirm({ action: "kill" })} />
+                    <DetailAction danger label={d("killHardWithdrawal")} onClick={() => setConfirm({ action: "kill" })} />
                   )}
                 </div>
-                <h4 className="mt-5 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-                  Stage &amp; rollout actions — enablement enforced server-side from stage{" "}
+                <h4 className="mt-5 text-xs font-extrabold text-slate-500">
+                  {d("stageActions")}{" "}
                   <MonoCode>{lifecycle.stage}</MonoCode>
                 </h4>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {(Object.keys(STAGE_ACTION_ENABLEMENT) as TutorStageAction[]).map((action) => {
-                    const blocked = stageActionBlockReason(action, lifecycle);
+                    const blockMessage = stageActionBlockReason(action, lifecycle);
+                    const blocked = blockMessage ? ops(blockMessage.key, blockMessage.values) : null;
                     const spec = STAGE_ACTION_ENABLEMENT[action];
                     return blocked ? (
                       <span
                         key={action}
-                        title={`Blocked: ${blocked}`}
-                        className="cursor-not-allowed rounded-xl border border-plane-100 px-3 py-1.5 text-[12.5px] font-extrabold text-slate-300"
+                        title={d("blocked", { reason: blocked })}
+                        className="cursor-not-allowed rounded-xl border border-plane-100 px-3 py-1.5 text-xs font-extrabold text-slate-500"
                       >
-                        {spec.label}
+                        {ops(spec.labelKey)}
                       </span>
                     ) : (
                       <DetailAction
                         key={action}
                         danger={action !== "lower_traffic"}
-                        label={`${spec.label}…`}
+                        label={`${ops(spec.labelKey)}…`}
                         onClick={() => setConfirm({ action })}
                       />
                     );
@@ -742,45 +710,27 @@ export function TutorDetailClient({
                   {lifecycle.recertRequired ? (
                     <DetailAction
                       danger
-                      label="Clear recert hold (second approver)…"
+                      label={d("clearRecertHoldSecondApprover")}
                       onClick={() => setConfirm({ action: "clear_recert" })}
                     />
                   ) : (
                     <DetailAction
-                      label="Require recertification…"
+                      label={d("requireRecertification")}
                       onClick={() => setConfirm({ action: "require_recert" })}
                     />
                   )}
                 </div>
-                <p className="mt-3 text-[11.5px] font-semibold leading-snug text-slate-400">
-                  Dimmed actions name their blocking rule on hover — the same enablement map tutor-svc
-                  enforces (a dimmed button is a rule, not a missing feature). Kill/restore, stage and
-                  tool actions are step-up guarded; rollback_model / retire_adapter stay absent because
-                  no per-tutor model artifact is served yet.
-                </p>
+                <p className="mt-3 text-xs font-semibold leading-snug text-slate-500">{d("dimmedActionsNameTheirBlockingRuleOnHoverThe")}</p>
               </>
             ) : (
-              <p className="mt-4 text-[11.5px] font-semibold text-slate-400">
-                Read-only seat — controls require a manage seat (Platform Super Admin, Security &amp;
-                Trust), and tutor-svc re-authorizes every call.
-              </p>
+              <p className="mt-4 text-xs font-semibold text-slate-500">{d("readOnlySeatControlsRequireAManageSeatPlatform")}</p>
             )}
           </div>
 
-          <div className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-            <h3 className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Audit trail
-            </h3>
-            <p className="mt-2 text-[12.5px] font-semibold leading-relaxed text-slate-500">
-              Every mutation here lands a hash-chained audit event in tutor-svc (switch flips, stage
-              changes, tool kills, incidents, recert holds) with the operator, reason, and resulting
-              state. No ops read endpoint exposes those rows yet — this panel links nothing rather than
-              rendering an invented timeline.
-            </p>
-            <p className="mt-2 text-[12.5px] font-semibold leading-relaxed text-slate-500">
-              The rows themselves (control, lifecycle, tools, incidents) are the current, real records —
-              read live from tutor-svc on this page.
-            </p>
+          <div className="rounded-lg border border-plane-200 bg-white p-5 shadow-sm">
+            <h3 className="text-xs font-extrabold text-slate-500">{d("auditTrail")}</h3>
+            <p className="mt-2 text-xs font-semibold leading-relaxed text-slate-500">{d("everyMutationHereLandsAHashChainedAuditEvent")}</p>
+            <p className="mt-2 text-xs font-semibold leading-relaxed text-slate-500">{d("theRowsThemselvesControlLifecycleToolsIncidentsAreThe")}</p>
           </div>
         </section>
       ) : null}
@@ -824,6 +774,9 @@ function IncidentDialog({
   onConfirm: (fields: { title?: string; reason: string }) => Promise<void>;
   onClose: () => void;
 }) {
+  const d = useTranslations("platformB.tutorOps.detail");
+  const ops = useTranslations("platformB.tutorOps");
+  const common = useTranslations("platformB.common");
   const [title, setTitle] = useState("");
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
@@ -834,47 +787,45 @@ function IncidentDialog({
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onClose}>
       <div
-        className="w-[min(560px,100%)] rounded-3xl bg-white p-6 shadow-2xl"
+        className="w-[min(560px,100%)] rounded-xl bg-white p-6"
         onClick={(e) => e.stopPropagation()}
         role="alertdialog"
         aria-modal="true"
-        aria-label={isOpen ? `Mark incident for ${tutorName}` : "Resolve incident"}
+        aria-label={isOpen ? d("markIncidentFor", { name: tutorName }) : d("resolveIncident")}
       >
         <DialogTrap onClose={onClose} />
         <h2 className="font-heading text-lg font-semibold text-ink">
-          {isOpen ? `Mark an incident for ${tutorName}` : `Resolve “${dialog.kind === "resolve" ? dialog.incident.title : ""}”?`}
+          {isOpen ? d("markAnIncidentFor", { name: tutorName }) : d("resolveTitle", { title: dialog.kind === "resolve" ? dialog.incident.title : "" })}
         </h2>
-        <p className="mt-1 text-[12.5px] font-semibold text-slate-500">
+        <p className="mt-1 text-xs font-semibold text-slate-500">
           {isOpen
-            ? "Incidents never gate serving by themselves — pair with pause/kill/tool switches as needed. The record lands in tutor_agent_incidents and on the audit chain."
-            : "Resolution lands on the audit chain with your actor id and reason; the row keeps its opening reason — history is not overwritten."}
+            ? d("incidentOpenNote")
+            : d("incidentResolveNote")}
         </p>
         {isOpen ? (
           <label className="mt-4 block">
-            <span className="mb-1.5 block text-xs font-bold text-slate-600">Title (≥ 3 characters)</span>
+            <span className="mb-1.5 block text-xs font-bold text-slate-600">{d("title3Characters")}</span>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
-              placeholder="e.g. Fractions regressions in canary"
+              className="w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+              placeholder={d("eGFractionsRegressionsInCanary")}
             />
           </label>
         ) : null}
         <label className="mt-3 block">
           <span className="mb-1.5 block text-xs font-bold text-slate-600">
-            Reason (required, at least {CONTROL_REASON_MIN_CHARS} characters — recorded on the audit event)
+            {d("incidentReason", { min: CONTROL_REASON_MIN_CHARS })}
           </span>
           <textarea
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             rows={3}
-            className="w-full resize-y rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
+            className="w-full resize-y rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
         </label>
         <div className="mt-4 flex justify-end gap-2.5">
-          <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+          <Button variant="ghost" onClick={onClose}>{common("cancel")}</Button>
           <Button
             variant="primary"
             disabled={!titleOk || !reasonOk || busy}
@@ -889,7 +840,7 @@ function IncidentDialog({
               }
             }}
           >
-            {busy ? "Working…" : isOpen ? "Mark incident" : "Resolve incident"}
+            {busy ? d("working") : isOpen ? d("markIncident") : d("resolveIncident")}
           </Button>
         </div>
       </div>
@@ -903,7 +854,7 @@ function DetailAction({ label, onClick, danger }: { label: string; onClick: () =
       type="button"
       onClick={onClick}
       className={cn(
-        "rounded-xl border px-3 py-1.5 text-[12.5px] font-extrabold transition",
+        "rounded-xl border px-3 py-1.5 text-xs font-extrabold transition",
         danger ? "border-red-200 text-red-700 hover:bg-red-50" : "border-plane-200 text-slate-600 hover:bg-plane-50",
       )}
     >

@@ -2,6 +2,8 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextIntlClientProvider } from "next-intl";
+import messages from "../../../../../../messages/en.json";
 import { ContainmentForm } from "../ContainmentForm";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -25,14 +27,14 @@ describe("ContainmentForm", () => {
     const onSubmit = vi.fn();
     await act(async () => {
       root.render(
-        <ContainmentForm
+        <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}><ContainmentForm
           savedWorkPolicy="keep_saved_work"
           onSavedWorkPolicyChange={vi.fn()}
           replacementRef="{ invalid"
           onReplacementRefChange={vi.fn()}
           busy={false}
           onSubmit={onSubmit}
-        />,
+        /></NextIntlClientProvider>,
       );
     });
 

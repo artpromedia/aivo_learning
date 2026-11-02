@@ -13,7 +13,8 @@ export function CoverageEvidence({
   source: TutorEvidenceRead<TutorCoverage>;
   retryHref?: string;
 }) {
-  const t = useTranslations("d05Operations.tutorEvidence");
+  const t = useTranslations("platformB.compliance.tutorEvidence");
+  const wire = useTranslations("platformB.complianceWork.tutorWire");
   const missing = source.data?.cells.filter((cell) =>
     ["unresolvable", "starter_only"].includes(cell.resolution),
   );
@@ -27,8 +28,8 @@ export function CoverageEvidence({
       {source.data ? (
         <>
           <p>
-            {source.data.generatedAt} · includesCmsCatalog:{" "}
-            {String(source.data.includesCmsCatalog)}
+            {source.data.generatedAt} · {wire("includesCmsCatalog")}:{" "}
+            {source.data.includesCmsCatalog ? wire("yes") : wire("no")}
           </p>
           {!source.data.includesCmsCatalog ? (
             <p role="alert">{t("seedsOnly")}</p>
@@ -47,7 +48,8 @@ export function CoverageEvidence({
                     className="text-aivo-primary underline"
                   >
                     {cell.tutorKey} · {cell.subject} · {cell.gradeBand} ·{" "}
-                    {cell.declared} · {cell.resolution}
+                  {wire.has(`declared.${cell.declared}`) ? wire(`declared.${cell.declared}`) : wire("unknown")} ·{" "}
+                  {wire.has(`resolutions.${cell.resolution}`) ? wire(`resolutions.${cell.resolution}`) : wire("unknown")}
                   </Link>
                   <span className="block break-words">
                     {JSON.stringify(cell.candidateSources)}
@@ -88,7 +90,8 @@ export function TutorReleaseEvidence({
   certification: TutorEvidenceRead<TutorCertification>;
   coverage: TutorEvidenceRead<TutorCoverage>;
 }) {
-  const t = useTranslations("d05Operations.tutorEvidence");
+  const t = useTranslations("platformB.compliance.tutorEvidence");
+  const wire = useTranslations("platformB.complianceWork.tutorWire");
   return (
     <section
       aria-label={t("title")}
@@ -103,7 +106,12 @@ export function TutorReleaseEvidence({
       {certification.data ? (
         <>
           <p role="status">
-            {t("state")}: <strong>{certification.data.state}</strong>
+            {t("state")}: <strong>{certification.data.state}</strong>{" "}
+            {wire.has(`certificationStates.${certification.data.state}`) ? (
+              <span>
+                ({wire(`certificationStates.${certification.data.state}`)})
+              </span>
+            ) : null}
           </p>
           <p className="break-words">
             {t("reason")}: {certification.data.gate.reason}

@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup as rawRender } from "react-dom/server";
-import { NextIntlClientProvider } from "next-intl";
+import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
 import messages from "../../../../messages/en.json";
+import { clientMessages } from "@/i18n/messages";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 import { ContentActionLoop } from "@/app/platform/content/ContentActionLoop";
 import { ContentPackFacts } from "@/app/platform/content/ContentPackFacts";
@@ -26,7 +27,7 @@ const provenance = {
 };
 const renderToStaticMarkup = (node: React.ReactNode) =>
   rawRender(
-    <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={clientMessages(messages) as AbstractIntlMessages} onError={error => { throw error; }}>
       {node}
     </NextIntlClientProvider>,
   );

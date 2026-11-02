@@ -77,7 +77,7 @@ const NO_FILTERS: Filters = { type: "all", mine: false, attention: false };
 
 type ListState =
   | { status: "loading" }
-  | { status: "ready"; leads: LeadRow[]; total: number }
+  | { status: "ready"; leads: LeadRow[]; total: number | null }
   | { status: "sessionExpired" }
   | { status: "unauthorized" }
   | { status: "unavailable"; reason: string };
@@ -137,8 +137,8 @@ const STATUS_TONE: Record<LeadRow["status"], "neutral" | "ok" | "warn" | "danger
 };
 
 const FIELD =
-  "min-h-[44px] rounded-xl border border-plane-200 bg-white px-3 text-[13px] font-semibold text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20 disabled:cursor-not-allowed disabled:opacity-50";
-const ACTION = "min-h-[44px] px-3.5 text-[12.5px]";
+  "min-h-[44px] rounded-xl border border-plane-200 bg-white px-3 text-sm font-semibold text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20 disabled:cursor-not-allowed disabled:opacity-50";
+const ACTION = "min-h-[44px] px-3.5 text-xs";
 
 /** Merge two pages newest-first without duplicates (used for the two-state attention read). */
 function mergeNewestFirst(a: LeadRow[], b: LeadRow[]): LeadRow[] {
@@ -159,6 +159,7 @@ export function LeadsInboxClient({
   showDiagnostics: boolean;
 }) {
   const t = useTranslations("leads");
+  const common = useTranslations("platformB.common");
   const format = useFormatter();
   const [filters, setFilters] = useState<Filters>(NO_FILTERS);
   const [list, setList] = useState<ListState>({ status: "loading" });
@@ -209,7 +210,9 @@ export function LeadsInboxClient({
       }
       const pages = results.flatMap((r) => (r.status === "success" ? [r.data] : []));
       const leads = pages.length > 1 ? mergeNewestFirst(pages[0]!.leads, pages[1]!.leads) : (pages[0]?.leads ?? []);
-      const total = pages.reduce((n, p) => n + p.total, 0);
+      const total = pages.every((page) => page.total != null)
+        ? pages.reduce((n, p) => n + (p.total ?? 0), 0)
+        : null;
       setList({ status: "ready", leads, total });
     },
     [],
@@ -395,7 +398,7 @@ export function LeadsInboxClient({
           className="flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3"
         >
           <AlertTriangle className="h-4 w-4 shrink-0 text-red-700" aria-hidden />
-          <p className="min-w-0 flex-1 text-[13px] font-bold text-red-800">
+          <p className="min-w-0 flex-1 text-sm font-bold text-red-800">
             {t("states.attention", { count: summary.summary.needsAttention })}
           </p>
           {!filters.attention ? (
@@ -406,19 +409,19 @@ export function LeadsInboxClient({
         </div>
       ) : null}
       {showSummary && summary.status === "unavailable" ? (
-        <p role="status" data-testid="leads-summary-unavailable" className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] font-semibold text-amber-900">
+        <p role="status" data-testid="leads-summary-unavailable" className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-900">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           {t("states.attentionUnknown")}
         </p>
       ) : null}
       {showSummary && summary.status === "ready" && !summary.summary.crmConfigured ? (
-        <p role="status" data-testid="leads-crm-off" className="flex items-start gap-2 rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-[12.5px] font-semibold text-slate-600">
+        <p role="status" data-testid="leads-crm-off" className="flex items-start gap-2 rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-xs font-semibold text-slate-600">
           <PlugZap className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           {t("states.crmOff")}
         </p>
       ) : null}
       {!canManage ? (
-        <p role="status" className="flex items-start gap-2 text-[12.5px] font-semibold text-slate-500">
+        <p role="status" className="flex items-start gap-2 text-xs font-semibold text-slate-500">
           <Lock className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           {t("states.readOnly")}
         </p>
@@ -434,7 +437,7 @@ export function LeadsInboxClient({
             data-testid={`leads-filter-${c.key}`}
             onClick={c.on}
             className={cn(
-              "min-h-[44px] rounded-full border px-4 text-[12.5px] font-bold transition",
+              "min-h-[44px] rounded-full border px-4 text-xs font-bold transition",
               c.active ? "border-aivo-primary bg-aivo-primary/10 text-aivo-primary" : "border-plane-200 bg-white text-slate-600 hover:bg-plane-50",
             )}
           >
@@ -446,14 +449,18 @@ export function LeadsInboxClient({
             type="button"
             data-testid="leads-filter-clear"
             onClick={() => setFilters(NO_FILTERS)}
-            className="min-h-[44px] px-2 text-[12.5px] font-bold text-slate-500 underline-offset-2 hover:underline"
+            className="min-h-[44px] px-2 text-xs font-bold text-slate-500 underline-offset-2 hover:underline"
           >
             {t("filters.clear")}
           </button>
         ) : null}
-        {list.status === "ready" ? (
-          <span className="ml-auto text-[12px] font-semibold text-slate-400" data-testid="leads-count">
-            {t("count", { count: list.total })}
+        {list.status === "ready" || list.status === "unavailable" ? (
+          <span className="ml-auto text-xs font-semibold text-slate-500" data-testid="leads-count">
+            {list.status === "unavailable"
+              ? common("unavailable")
+              : list.total == null
+                ? common("unavailable")
+                : t("count", { count: list.total })}
           </span>
         ) : null}
       </div>
@@ -463,15 +470,15 @@ export function LeadsInboxClient({
           two-state attention read the merged rows versus the summed totals).
           The count line above names the whole queue; this line names what is
           actually visible — never a total presented as if it were all here. */}
-      {list.status === "ready" && list.leads.length > 0 && list.leads.length < list.total ? (
-        <p role="status" data-testid="leads-more" className="flex items-start gap-2 rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-[12.5px] font-semibold text-slate-600">
+      {list.status === "ready" && list.total != null && list.leads.length > 0 && list.leads.length < list.total ? (
+        <p role="status" data-testid="leads-more" className="flex items-start gap-2 rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-xs font-semibold text-slate-600">
           <Inbox className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
           {t("states.showing", { shown: list.leads.length, total: list.total })}
         </p>
       ) : null}
 
       {list.status === "loading" ? (
-        <p role="status" data-testid="leads-loading" className="flex items-center gap-2 rounded-2xl border border-plane-200 bg-white p-6 text-[13px] font-semibold text-slate-500">
+        <p role="status" data-testid="leads-loading" className="flex items-center gap-2 rounded-2xl border border-plane-200 bg-white p-6 text-sm font-semibold text-slate-500">
           <Clock3 className="h-4 w-4 shrink-0" aria-hidden />
           {t("states.loading")}
         </p>
@@ -482,32 +489,32 @@ export function LeadsInboxClient({
       {list.status === "unauthorized" ? (
         <div role="alert" data-testid="leads-unauthorized" className="flex flex-col items-center gap-2 rounded-2xl border border-red-200 bg-red-50 p-8 text-center">
           <ShieldAlert className="h-6 w-6 text-red-700" aria-hidden />
-          <p className="text-[14.5px] font-extrabold text-red-800">{t("states.unauthorizedTitle")}</p>
-          <p className="max-w-md text-[13px] text-red-800/80">{t("states.unauthorizedBody")}</p>
+          <p className="text-sm font-extrabold text-red-800">{t("states.unauthorizedTitle")}</p>
+          <p className="max-w-md text-sm text-red-800/80">{t("states.unauthorizedBody")}</p>
         </div>
       ) : null}
 
       {list.status === "unavailable" ? (
         <div role="alert" data-testid="leads-unavailable" className="flex flex-col items-center gap-3 rounded-2xl border border-amber-300 bg-amber-50 p-8 text-center">
           <AlertTriangle className="h-6 w-6 text-amber-800" aria-hidden />
-          <p className="text-[14.5px] font-extrabold text-amber-900">{t("states.unavailableTitle")}</p>
-          <p className="max-w-md text-[13px] text-amber-900/80">{t("states.unavailableBody")}</p>
+          <p className="text-sm font-extrabold text-amber-900">{t("states.unavailableTitle")}</p>
+          <p className="max-w-md text-sm text-amber-900/80">{t("states.unavailableBody")}</p>
           <button
             ref={retryRef}
             type="button"
             data-testid="leads-retry"
             onClick={() => void refreshAll()}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-400 bg-white px-4 text-[13px] font-bold text-amber-900 hover:bg-amber-100 focus:outline-none focus:ring-[3px] focus:ring-aivo-primary/30"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-amber-400 bg-white px-4 text-sm font-bold text-amber-900 hover:bg-amber-100 focus:outline-none focus:ring-[3px] focus:ring-aivo-primary/30"
           >
             <RefreshCw className="h-4 w-4" aria-hidden />
             {t("states.retry")}
           </button>
           {showDiagnostics ? (
             <details className="text-left">
-              <summary className="cursor-pointer text-[11.5px] font-extrabold uppercase tracking-[0.05em] text-amber-900/60">
+              <summary className="cursor-pointer text-xs font-extrabold text-amber-900">
                 {t("technicalDetails")}
               </summary>
-              <p className="mt-1 font-mono text-[12px] text-amber-900/70">{list.reason}</p>
+              <p className="mt-1 font-mono text-xs text-amber-900">{list.reason}</p>
             </details>
           ) : null}
         </div>
@@ -515,9 +522,9 @@ export function LeadsInboxClient({
 
       {list.status === "ready" && list.leads.length === 0 ? (
         <div role="status" data-testid={filtersActive ? "leads-no-match" : "leads-empty"} className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-plane-300 bg-white p-8 text-center">
-          <Inbox className="h-6 w-6 text-slate-400" aria-hidden />
-          <p className="text-[14.5px] font-extrabold text-ink">{filtersActive ? t("states.noMatchTitle") : t("states.emptyTitle")}</p>
-          <p className="max-w-md text-[13px] text-slate-500">{filtersActive ? t("states.noMatchBody") : t("states.emptyBody")}</p>
+          <Inbox className="h-6 w-6 text-slate-500" aria-hidden />
+          <p className="text-sm font-extrabold text-ink">{filtersActive ? t("states.noMatchTitle") : t("states.emptyTitle")}</p>
+          <p className="max-w-md text-sm text-slate-500">{filtersActive ? t("states.noMatchBody") : t("states.emptyBody")}</p>
           {filtersActive ? (
             <Button variant="secondary" className={ACTION} onClick={() => setFilters(NO_FILTERS)}>
               {t("filters.clear")}
@@ -562,11 +569,11 @@ export function LeadsInboxClient({
                         <TypeIcon className="mr-1 h-3 w-3" aria-hidden />
                         {typeWord}
                       </Badge>
-                      <span className="break-words text-[14px] font-extrabold text-ink" data-testid="lead-name">{lead.name}</span>
+                      <span className="break-words text-sm font-extrabold text-ink" data-testid="lead-name">{lead.name}</span>
                     </div>
-                    {lead.company ? <p className="mt-0.5 break-words text-[12.5px] font-semibold text-slate-500">{lead.company}</p> : null}
-                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-slate-500">
-                      <span className="font-mono text-[12px] text-ink" data-testid="lead-reference">
+                    {lead.company ? <p className="mt-0.5 break-words text-xs font-semibold text-slate-500">{lead.company}</p> : null}
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500">
+                      <span className="font-mono text-xs text-ink" data-testid="lead-reference">
                         {lead.reference ?? t("noReference")}
                       </span>
                       {lead.createdAt ? <span>{t("columns.received")} {when(lead.createdAt)}</span> : null}
@@ -575,19 +582,19 @@ export function LeadsInboxClient({
 
                   {/* Owner + lifecycle */}
                   <div className="min-w-0 flex flex-col gap-1.5">
-                    <p className="text-[12px] font-semibold text-slate-500">
-                      <span className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">{t("columns.owner")}</span>{" "}
+                    <p className="text-xs font-semibold text-slate-500">
+                      <span className="text-xs font-extrabold text-slate-500">{t("columns.owner")}</span>{" "}
                       <span className="break-all text-ink" data-testid="lead-owner">
                         {mine ? t("owner.you") : (lead.ownerEmail ?? lead.ownerId ?? t("owner.unassigned"))}
                       </span>
                     </p>
                     <p className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">{t("columns.lifecycle")}</span>
+                      <span className="text-xs font-extrabold text-slate-500">{t("columns.lifecycle")}</span>
                       <Badge tone={STATUS_TONE[lead.status]}>
                         <span data-testid="lead-status">{stageWord}</span>
                       </Badge>
                       {isFinalStage ? (
-                        <span className="text-[11.5px] font-semibold text-slate-400">{t("lifecycle.final")}</span>
+                        <span className="text-xs font-semibold text-slate-500">{t("lifecycle.final")}</span>
                       ) : null}
                     </p>
                   </div>
@@ -595,13 +602,13 @@ export function LeadsInboxClient({
                   {/* Handoff */}
                   <div className="min-w-0 flex flex-col gap-1">
                     <p className="flex flex-wrap items-center gap-2">
-                      <span className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">{t("columns.handoff")}</span>
+                      <span className="text-xs font-extrabold text-slate-500">{t("columns.handoff")}</span>
                       <Badge tone={HANDOFF_TONE[lead.handoffStatus]}>
                         <HandoffIcon className="mr-1 h-3 w-3" aria-hidden />
                         <span data-testid="lead-handoff">{handoffWord}</span>
                       </Badge>
                     </p>
-                    <p className="text-[11.5px] font-semibold text-slate-500">
+                    <p className="text-xs font-semibold text-slate-500">
                       {lead.handoffStatus === "delivered" && lead.handoffDeliveredAt
                         ? t("handoff.deliveredAt", { when: when(lead.handoffDeliveredAt) })
                         : lead.handoffAttempts > 0
@@ -610,10 +617,10 @@ export function LeadsInboxClient({
                     </p>
                     {showDiagnostics && lead.handoffLastError ? (
                       <details data-testid="lead-diagnostics">
-                        <summary className="cursor-pointer text-[10.5px] font-extrabold uppercase tracking-[0.05em] text-slate-400">
+                        <summary className="cursor-pointer text-xs font-extrabold text-slate-500">
                           {t("technicalDetails")}
                         </summary>
-                        <p className="mt-1 break-all font-mono text-[11.5px] text-slate-500">{lead.handoffLastError}</p>
+                        <p className="mt-1 break-all font-mono text-xs text-slate-500">{lead.handoffLastError}</p>
                       </details>
                     ) : null}
                   </div>
@@ -628,7 +635,7 @@ export function LeadsInboxClient({
                     ) : null}
                     {nextSteps.length > 0 ? (
                       <div className="flex flex-wrap items-center gap-2">
-                        <label htmlFor={`lead-move-${lead.id}`} className="text-[12px] font-bold text-slate-600">
+                        <label htmlFor={`lead-move-${lead.id}`} className="text-xs font-bold text-slate-600">
                           {t("lifecycle.moveTo")}
                         </label>
                         <select
@@ -680,7 +687,7 @@ export function LeadsInboxClient({
                     data-testid="lead-notice"
                     data-tone={rowNotice.tone}
                     className={cn(
-                      "mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-[12.5px] font-semibold outline-none focus:ring-[3px] focus:ring-aivo-primary/30",
+                      "mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-xs font-semibold outline-none focus:ring-[3px] focus:ring-aivo-primary/30",
                       rowNotice.tone === "error" ? "bg-red-50 text-red-800" : "bg-sky-50 text-sky-800",
                     )}
                   >
@@ -698,7 +705,7 @@ export function LeadsInboxClient({
         </ul>
       ) : null}
 
-      <p className="text-[11.5px] font-semibold text-slate-400">{t("footer")}</p>
+      <p className="text-xs font-semibold text-slate-500">{t("footer")}</p>
     </div>
   );
 }
@@ -718,13 +725,13 @@ function SessionEndedCard({
   return (
     <div role="alert" data-testid="leads-session-expired" className="flex flex-col items-center gap-3 rounded-2xl border border-violet-200 bg-violet-50 p-8 text-center">
       <KeyRound className="h-6 w-6 text-aivo-primary" aria-hidden />
-      <p className="text-[14.5px] font-extrabold text-ink">{t("states.sessionExpiredTitle")}</p>
-      <p className="max-w-md text-[13px] text-slate-600">{t("states.sessionExpiredBody")}</p>
+      <p className="text-sm font-extrabold text-ink">{t("states.sessionExpiredTitle")}</p>
+      <p className="max-w-md text-sm text-slate-600">{t("states.sessionExpiredBody")}</p>
       <a
         ref={signInRef}
         href={SIGN_IN_AGAIN_HREF}
         data-testid="leads-sign-in-again"
-        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-aivo-primary bg-white px-4 text-[13px] font-bold text-aivo-primary hover:bg-violet-100 focus:outline-none focus:ring-[3px] focus:ring-aivo-primary/30"
+        className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-aivo-primary bg-white px-4 text-sm font-bold text-aivo-primary hover:bg-violet-100 focus:outline-none focus:ring-[3px] focus:ring-aivo-primary/30"
       >
         <KeyRound className="h-4 w-4" aria-hidden />
         {t("states.signInAgain")}

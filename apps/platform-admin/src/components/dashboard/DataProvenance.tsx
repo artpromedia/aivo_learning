@@ -30,7 +30,7 @@ export function DataProvenance({
         <FreshnessBadge freshness={freshnessOf(state)} asOf={sourceAsOf ? utcTime(sourceAsOf) : undefined} />
         <SourceLine source={source} updated={t("readFromSource", { time: `${utcTime(readAt)} ${t("utc")}` })} methodology={methodology} />
         {sourceAsOf ? (
-          <span className="text-[10.5px] font-semibold text-slate-500">{t("source", { source: `${utcTime(sourceAsOf)} ${t("utc")}` })}</span>
+          <span className="text-xs font-semibold text-slate-500">{t("source", { source: `${utcTime(sourceAsOf)} ${t("utc")}` })}</span>
         ) : null}
       </div>
     </div>

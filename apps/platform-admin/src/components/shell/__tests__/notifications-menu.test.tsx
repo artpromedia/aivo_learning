@@ -55,6 +55,7 @@ describe("NotificationsMenu bell", () => {
     );
     expect(html).toContain('aria-label="Notifications, 120 unread"');
     expect(html).toContain(">99+<");
+    expect(html).toContain("bg-[var(--danger-strong)]");
     expect(html).toContain('aria-haspopup');
     expect(html).toContain('aria-expanded="false"');
   });
@@ -80,9 +81,9 @@ describe("NotificationsPageClient states", () => {
     // Tone word + unread state ride the accessible name (never color-only).
     expect(html).toContain("Critical, unread — Security incident — inc_1");
     // Explicit controls with accessible names; no clickable divs.
-    expect(html).toContain('aria-label="Mark read — Security incident — inc_1"');
-    expect(html).toContain('aria-label="Mark unread — Security incident — inc_2"');
-    expect(html).toContain('aria-label="Dismiss — Security incident — inc_1"');
+    expect(html).toContain('aria-label="Mark notification as read"');
+    expect(html).toContain('aria-label="Mark notification as unread"');
+    expect(html).toContain('aria-label="Dismiss notification"');
     expect(html).not.toMatch(/<div[^>]*onClick/i);
   });
 

@@ -117,6 +117,14 @@ export async function getCurriculumOpsFeed(): Promise<CurriculumOpsFeed> {
   }
 
   try {
+    const validCount = (value: unknown) => typeof value === "number" && Number.isFinite(value) && value >= 0;
+    if (!wire?.jobs?.byStatus || typeof wire.jobs.byStatus !== "object" || Array.isArray(wire.jobs.byStatus) ||
+        !wire?.versions?.byStatus || typeof wire.versions.byStatus !== "object" || Array.isArray(wire.versions.byStatus) ||
+        ![wire.jobs.problems, wire.assignments, wire.staleSources, wire.lowConfidenceVersions].every(Array.isArray) ||
+        ![...Object.values(wire.jobs.byStatus), ...Object.values(wire.versions.byStatus)].every(validCount) ||
+        !wire.assignments.every((row: any) => validCount(row?.count)) ||
+        !wire.jobs.problems.every((row: any) => row && typeof row.id === "string" && validCount(row.attempts) && validCount(row.maxAttempts)) ||
+        !wire.lowConfidenceVersions.every((row: any) => validCount(row?.units))) return EMPTY;
     return {
       ok: true,
       jobs: {
@@ -136,8 +144,8 @@ export async function getCurriculumOpsFeed(): Promise<CurriculumOpsFeed> {
       },
       versions: { byStatus: counts(wire?.versions?.byStatus) },
       assignments: (Array.isArray(wire?.assignments) ? wire.assignments : []).map((r: any) => ({
-        scopeType: str(r.scopeType, "—"),
-        status: str(r.status, "—"),
+        scopeType: str(r.scopeType),
+        status: str(r.status),
         count: num(r.count),
       })),
       coverage: {
@@ -148,8 +156,8 @@ export async function getCurriculumOpsFeed(): Promise<CurriculumOpsFeed> {
       staleSources: (Array.isArray(wire?.staleSources) ? wire.staleSources : []).map((r: any) => ({
         id: str(r.id),
         tenantId: strOrNull(r.tenantId),
-        authorityType: str(r.authorityType, "—"),
-        authorityName: str(r.authorityName, "—"),
+        authorityType: str(r.authorityType),
+        authorityName: str(r.authorityName),
         verificationStatus: str(r.verificationStatus, "unverified"),
         updatedAt: strOrNull(r.updatedAt),
       })),
@@ -159,9 +167,9 @@ export async function getCurriculumOpsFeed(): Promise<CurriculumOpsFeed> {
       ).map((r: any) => ({
         versionId: str(r.versionId),
         tenantId: strOrNull(r.tenantId),
-        title: str(r.title, "—"),
-        subject: str(r.subject, "—"),
-        status: str(r.status, "—"),
+        title: str(r.title),
+        subject: str(r.subject),
+        status: str(r.status),
         minConfidence: numOrNull(r.minConfidence),
         avgConfidence: numOrNull(r.avgConfidence),
         units: num(r.units),

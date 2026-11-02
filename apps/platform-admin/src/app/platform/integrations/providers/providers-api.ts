@@ -30,6 +30,7 @@ export interface ProviderRow {
   requiredScopes: string[];
   approvedOrigins: string[];
   secretRefs: string[];
+  secretRefsPresent?: boolean;
   availability: { mode: "all" | "selected"; tenantIds: string[] };
   lifecycle: ProviderLifecycle;
   version: number;
@@ -49,15 +50,26 @@ export interface TestReceipt {
 export const listProviders = (): Promise<Result<ProviderRow[]>> =>
   bffGet<ProviderRow[]>(
     "integration/api/platform/providers",
-    () => [],
-    (w: any) => w?.providers ?? [],
+    () => null,
+    (w: any) => (w?.providers ?? []).map((provider: ProviderRow) => ({
+      ...provider,
+      secretRefsPresent: Array.isArray(provider.secretRefs) && provider.secretRefs.length > 0,
+      secretRefs: [],
+    })),
   );
 
 export const getProvider = (id: string): Promise<Result<{ provider: ProviderRow; receipts: TestReceipt[] }>> =>
   bffGet(
     `integration/api/platform/providers/${encodeURIComponent(id)}`,
     () => ({ provider: null as never, receipts: [] }),
-    (w: any) => ({ provider: w?.provider, receipts: w?.receipts ?? [] }),
+    (w: any) => ({
+      provider: w?.provider && {
+        ...w.provider,
+        secretRefsPresent: Array.isArray(w.provider.secretRefs) && w.provider.secretRefs.length > 0,
+        secretRefs: [],
+      },
+      receipts: w?.receipts ?? [],
+    }),
   );
 
 export const createProvider = (input: {
@@ -88,12 +100,12 @@ export const transitionProvider = (id: string, action: "pause" | "resume" | "ret
     `integration/api/platform/providers/${encodeURIComponent(id)}/${action}`,
   );
 
-export const LIFECYCLE_META: Record<ProviderLifecycle, { glyph: string; label: string; tone: "ok" | "neutral" | "danger" }> = {
-  DRAFT: { glyph: "○", label: "Draft", tone: "neutral" },
-  NEEDS_CONFIGURATION: { glyph: "◐", label: "Needs configuration", tone: "neutral" },
-  TEST_FAILED: { glyph: "⚠", label: "Test failed", tone: "danger" },
-  VALIDATED: { glyph: "●", label: "Validated", tone: "ok" },
-  PUBLISHED: { glyph: "✓", label: "Published", tone: "ok" },
-  PAUSED: { glyph: "◐", label: "Paused", tone: "neutral" },
-  RETIRED: { glyph: "○", label: "Retired", tone: "neutral" },
+export const LIFECYCLE_META: Record<ProviderLifecycle, { label: string; tone: "ok" | "neutral" | "danger" }> = {
+  DRAFT: { label: "draft", tone: "neutral" },
+  NEEDS_CONFIGURATION: { label: "needsConfiguration", tone: "neutral" },
+  TEST_FAILED: { label: "testFailed", tone: "danger" },
+  VALIDATED: { label: "validated", tone: "ok" },
+  PUBLISHED: { label: "published", tone: "ok" },
+  PAUSED: { label: "paused", tone: "neutral" },
+  RETIRED: { label: "retired", tone: "neutral" },
 };

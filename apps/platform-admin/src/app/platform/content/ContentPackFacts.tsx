@@ -1,36 +1,36 @@
 import { Badge } from "@/components/primitives";
 import Link from "next/link";
 import {
-  CONTENT_QUALIFICATION_NOTICE,
   type ContentPackFacts as PackFacts,
 } from "@/lib/platform-api/content-lifecycle";
 import { useTranslations } from "next-intl";
 
 export function ContentPackFacts({ pack }: { pack: PackFacts }) {
+  const copy = useTranslations("paA.content");
   const t = useTranslations("d05Operations");
   return (
-    <li className="space-y-2 rounded-card border border-ws-border bg-ws-surface p-4 text-sm">
+    <li className="space-y-2 rounded-xl border border-ws-border bg-ws-surface p-4 text-sm">
       <h3 className="font-bold text-ink">
         <Link
           className="underline"
-          href={`/platform/content/${encodeURIComponent(pack.id)}`}
+          href={`/platform/content/${String(encodeURIComponent(pack.id))}`}
         >
           {pack.title}
         </Link>
       </h3>
       <p>
-        ID: {pack.id} · Version: {pack.version}
+        {" "}{copy("iD2")}{" "}{pack.id} {" "}{copy("version2")}{" "}{pack.version}
       </p>
       <p>
-        Subject: {pack.subject} · Grade band: {pack.gradeBand}
+        {" "}{copy("subject2")}{" "}{pack.subject} {" "}{copy("gradeBand2")}{" "}{pack.gradeBand}
       </p>
-      <Badge tone="neutral">Lifecycle: {pack.lifecycle}</Badge>
-      <p>Validation: {pack.validation}</p>
-      <p>Review: {pack.review}</p>
-      <p>Origin: {pack.origin}</p>
+      <Badge tone="neutral">{copy("lifecycle2")}{" "}{copy(`lifecycles.${pack.lifecycle}`)}</Badge>
+      <p>{pack.validationOk == null ? copy("validationMissing") : copy("validationSummary", { ok: String(pack.validationOk), count: pack.validationIssueCount ?? copy("notRecorded"), ranAt: pack.validationRanAt ?? copy("notRecorded") })}</p>
+      <p>{copy("review2")}{" "}{pack.reviewDeclared ? copy("packDeclaredReviewNotAnIndependentApproval") : copy("noReviewRecordedInListResponseEmbedded")}</p>
+      <p>{copy("originOriginNotExposedSeededVsCMS")}</p>
       <p>{t("contentLoopServing")}</p>
-      <p>Qualified: {CONTENT_QUALIFICATION_NOTICE}</p>
-      <p>Updated: {pack.updatedAt}</p>
+      <p>{copy("qualifiedNoQualificationEvidenceSourceB02B09")}</p>
+      <p>{copy("updated2")}{" "}{pack.updatedAt}</p>
     </li>
   );
 }

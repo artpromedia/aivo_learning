@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import {
   Eye, Lock, RefreshCw, ShieldAlert, ShieldOff, TriangleAlert, Siren, UserCog,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { AdminStateId } from "@aivo/state-contract";
-import { COPY } from "@/copy";
 import { cn } from "@/lib/cn";
 
 /**
@@ -35,21 +35,22 @@ export function ReadOnlyNotice({
   manageCould?: readonly string[];
   className?: string;
 }) {
+  const t = useTranslations("platformB.permissionStates");
   return (
     <div
       data-state-id={"perm.readOnly" satisfies AdminStateId}
       className={cn("rounded-xl border border-perm-readonly-fg/20 bg-perm-readonly-bg px-4 py-3", className)}
     >
-      <div className="flex items-center gap-2 text-[12.5px] font-bold text-perm-readonly-fg">
+      <div className="flex items-center gap-2 text-xs font-bold text-perm-readonly-fg">
         <Eye className="h-4 w-4 shrink-0" aria-hidden />
-        {COPY.permission.readOnlyBody(grantor, grantedOn)}
+        {t("readOnlyBody", { grantor, grantedOn })}
       </div>
       {manageCould?.length ? (
         <details className="mt-1.5">
-          <summary className="cursor-pointer text-[11.5px] font-extrabold text-perm-readonly-fg underline-offset-2 hover:underline">
-            {COPY.permission.readOnlyDisclosure}
+          <summary className="cursor-pointer text-xs font-extrabold text-perm-readonly-fg underline-offset-2 hover:underline">
+            {t("readOnlyDisclosure")}
           </summary>
-          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[12px] text-slate-600">
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-slate-600">
             {manageCould.map((item) => <li key={item}>{item}</li>)}
           </ul>
         </details>
@@ -60,14 +61,15 @@ export function ReadOnlyNotice({
 
 /** `perm.narrowed` — sidebar/section chip for an explicitly narrowed grant. */
 export function NarrowedAccessChip({ subtractedCount }: { subtractedCount: number }) {
+  const t = useTranslations("platformB.permissionStates");
   return (
     <span
       data-state-id={"perm.narrowed" satisfies AdminStateId}
-      title={COPY.permission.narrowedBody(subtractedCount)}
-      className="inline-flex items-center gap-1 rounded-full border border-perm-narrowed-fg/25 bg-perm-narrowed-bg px-2 py-0.5 text-[10.5px] font-extrabold text-perm-narrowed-fg"
+      title={t("narrowedBody", { count: subtractedCount })}
+      className="inline-flex items-center gap-1 rounded-full border border-perm-narrowed-fg/25 bg-perm-narrowed-bg px-2 py-0.5 text-xs font-extrabold text-perm-narrowed-fg"
     >
       <Lock className="h-3 w-3" aria-hidden />
-      {COPY.permission.narrowedChip}
+      {t("narrowedChip")}
     </span>
   );
 }
@@ -88,26 +90,27 @@ export function AccessRevoked({
   onRequestRenewal?: () => void;
   className?: string;
 }) {
+  const t = useTranslations("platformB.permissionStates");
   return (
     <div
       role="alert"
       data-state-id={(expired ? "grant.expired" : "grant.revoked") satisfies AdminStateId}
-      className={cn("flex flex-col items-center gap-3 rounded-2xl border border-plane-200 bg-white p-10 text-center", className)}
+      className={cn("flex flex-col items-center gap-3 rounded-xl border border-plane-200 bg-white p-10 text-center", className)}
     >
       <ShieldOff className="h-7 w-7 text-perm-denied-fg" aria-hidden />
-      <p className="text-[14.5px] font-extrabold text-ink">
-        {expired ? COPY.permission.expiredTitle : COPY.permission.revokedTitle}
+      <p className="text-sm font-extrabold text-ink">
+        {expired ? t("expiredTitle") : t("revokedTitle")}
       </p>
-      <p className="max-w-md text-[13px] text-slate-500">
-        {expired && expiredOn ? COPY.permission.expiredBody(expiredOn) : COPY.permission.revokedBody}
+      <p className="max-w-md text-sm text-slate-500">
+        {expired && expiredOn ? t("expiredBody", { expiredOn }) : t("revokedBody")}
       </p>
       {onRequestRenewal ? (
         <button
           type="button"
           onClick={onRequestRenewal}
-          className="rounded-full bg-aivo-primary px-4 py-2 text-[12.5px] font-bold text-white shadow-purple hover:bg-aivo-primary-dark"
+          className="rounded-md bg-aivo-primary px-4 py-2 text-xs font-bold text-white hover:bg-aivo-primary-dark"
         >
-          {COPY.permission.revokedAction}
+          {t("revokedAction")}
         </button>
       ) : null}
     </div>
@@ -119,6 +122,7 @@ export function AccessRevoked({
  * offered. Inline banner + the host disables controls; never just a toast.
  */
 export function PermissionChangedBanner({ className }: { className?: string }) {
+  const t = useTranslations("platformB.permissionStates");
   return (
     <div
       role="alert"
@@ -130,16 +134,16 @@ export function PermissionChangedBanner({ className }: { className?: string }) {
     >
       <TriangleAlert className="h-4 w-4 shrink-0 text-perm-readonly-fg" aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-extrabold text-perm-readonly-fg">{COPY.permission.changedTitle}</p>
-        <p className="text-[12px] text-slate-600">{COPY.permission.changedBody}</p>
+        <p className="text-sm font-extrabold text-perm-readonly-fg">{t("changedTitle")}</p>
+        <p className="text-xs text-slate-600">{t("changedBody")}</p>
       </div>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="inline-flex items-center gap-1.5 rounded-full border border-perm-readonly-fg/30 bg-white px-3 py-1.5 text-[12px] font-extrabold text-perm-readonly-fg hover:bg-white/70"
+        className="inline-flex items-center gap-1.5 rounded-full border border-perm-readonly-fg/30 bg-white px-3 py-1.5 text-xs font-extrabold text-perm-readonly-fg hover:bg-white/70"
       >
         <RefreshCw className="h-3.5 w-3.5" aria-hidden />
-        {COPY.permission.changedAction}
+        {t("changedAction")}
       </button>
     </div>
   );
@@ -161,22 +165,23 @@ export function WrongEnvironmentPanel({
   current: string;
   className?: string;
 }) {
+  const t = useTranslations("platformB.permissionStates");
   return (
     <div
       role="alert"
       data-state-id={"env.wrong" satisfies AdminStateId}
-      className={cn("rounded-2xl border border-plane-200 bg-white p-6", className)}
+      className={cn("rounded-xl border border-plane-200 bg-white p-6", className)}
     >
       <div className="flex items-start gap-3">
         <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-freshness-stale" aria-hidden />
         <div>
-          <p className="text-[14px] font-extrabold text-ink">{COPY.env.wrongEnvironmentTitle}</p>
-          <p className="mt-1 max-w-lg text-[13px] text-slate-600">
-            {COPY.env.wrongEnvironmentBody(operation, required, current)}
+          <p className="text-sm font-extrabold text-ink">{t("wrongEnvironmentTitle")}</p>
+          <p className="mt-1 max-w-lg text-sm text-slate-600">
+            {t("wrongEnvironmentBody", { operation, required, current })}
           </p>
           <div className="mt-2.5 flex items-center gap-1.5">
             <EnvChip env={current} active />
-            <span className="text-[12px] text-slate-400">→</span>
+            <span className="text-xs text-slate-500">→</span>
             <EnvChip env={required} />
           </div>
         </div>
@@ -186,17 +191,23 @@ export function WrongEnvironmentPanel({
 }
 
 function EnvChip({ env, active }: { env: string; active?: boolean }) {
+  const t = useTranslations("platformB.permissionStates");
+  const labels: Record<string, string> = {
+    production: t("environments.production"),
+    staging: t("environments.staging"),
+    sandbox: t("environments.sandbox"),
+  };
   const dot =
     env.toLowerCase() === "production" ? "bg-env-production"
     : env.toLowerCase() === "staging" ? "bg-env-staging"
     : "bg-env-sandbox";
   return (
     <span className={cn(
-      "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold",
-      active ? "border-plane-300 bg-plane-50 text-slate-600" : "border-plane-200 text-slate-400",
+      "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-extrabold",
+      active ? "border-plane-300 bg-plane-50 text-slate-600" : "border-plane-200 text-slate-500",
     )}>
       <span className={cn("h-1.5 w-1.5 rounded-full", dot)} aria-hidden />
-      {env}
+      {labels[env.toLowerCase()] ?? t("unknown")}
     </span>
   );
 }
@@ -206,15 +217,16 @@ function EnvChip({ env, active }: { env: string; active?: boolean }) {
  * receipt produced under it is tagged; the band never collapses at any width.
  */
 export function BreakGlassBand({ expiresAt, incidentRef }: { expiresAt: string; incidentRef: string }) {
+  const t = useTranslations("platformB.permissionStates");
   return (
     <div
       role="alert"
       data-state-id={"breakGlass" satisfies AdminStateId}
-      className="flex items-center gap-2 bg-perm-breakglass-bg px-[18px] py-1.5 text-[12px] font-extrabold tracking-[0.02em] text-perm-breakglass-fg"
+      className="flex items-center gap-2 bg-perm-breakglass-bg px-[18px] py-1.5 text-xs font-extrabold tracking-[0.02em] text-perm-breakglass-fg"
     >
       <Siren className="h-3.5 w-3.5 shrink-0" aria-hidden />
-      {COPY.banner.breakGlass(expiresAt, incidentRef)}
-      <span className="ml-auto hidden font-semibold opacity-80 sm:inline">{COPY.banner.breakGlassNote}</span>
+      {t("breakGlassBand", { expiresAt, incidentRef })}
+      <span className="ml-auto hidden font-semibold opacity-80 sm:inline">{t("breakGlassNote")}</span>
     </div>
   );
 }
@@ -234,20 +246,21 @@ export function ImpersonationBand({
   endsAt: string;
   onEnd: () => void;
 }) {
+  const t = useTranslations("platformB.permissionStates");
   return (
     <div
       role="alert"
       data-state-id={"impersonating" satisfies AdminStateId}
-      className="flex items-center gap-2 bg-perm-impersonation-fg px-[18px] py-1.5 text-[12px] font-extrabold tracking-[0.02em] text-white"
+      className="flex items-center gap-2 bg-perm-impersonation-fg px-[18px] py-1.5 text-xs font-extrabold tracking-[0.02em] text-white"
     >
       <UserCog className="h-3.5 w-3.5 shrink-0" aria-hidden />
-      {COPY.impersonation.band(name, org, endsAt)}
+      {t("impersonationBand", { name, organization: org, endsAt })}
       <button
         type="button"
         onClick={onEnd}
-        className="ml-auto rounded-full border border-white/40 bg-white/10 px-2.5 py-0.5 text-[11px] font-extrabold hover:bg-white/20"
+        className="ml-auto rounded-full border border-white/40 bg-white/10 px-2.5 py-0.5 text-xs font-extrabold hover:bg-white/20"
       >
-        {COPY.impersonation.end}
+        {t("endSession")}
       </button>
     </div>
   );

@@ -1,8 +1,11 @@
+import { getTranslations } from "next-intl/server";
+import { UnavailablePanel } from "@/components/platform-admin-a/UnavailablePanel";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readEmailsSource } from "@/lib/platform-api/server";
 import { emailStatusTotal, type EmailEventRow } from "@/lib/platform-api/types";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { EmailsClient } from "./EmailsClient";
 
 const FAILED: EmailEventRow["status"][] = ["failed", "dead_letter", "bounced", "complained"];
@@ -15,6 +18,7 @@ const PENDING: EmailEventRow["status"][] = ["pending", "sending"];
  * Resend is gated by platform-admin + step-up server-side and audited.
  */
 export default async function EmailsPage() {
+  const t = await getTranslations("platformB.emails");
   const session = await requireConsole("emails");
   const canManage = mayManage(session, "emails");
   // The stat strip reads the whole-outbox status totals server-side; the list
@@ -31,20 +35,22 @@ export default async function EmailsPage() {
   return (
     <>
       <PageHeader
-        title="Email delivery"
-        subtitle="Transactional email outbox (comms-svc) — delivery status, failures, and resend."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        sourceId={SOURCE_IDS.emailOutbox}
         provenance={src}
         items={[
-          { label: "Total", value: v(summary.total) },
-          { label: "Sent", value: v(sent), tone: "ok" },
-          { label: "Failed", value: v(failed), tone: failed > 0 ? "danger" : "neutral" },
-          { label: "Pending", value: v(pending), tone: pending > 0 ? "warn" : "neutral" },
+          { label: t("total"), value: v(summary.total) },
+          { label: t("sent"), value: v(sent), tone: "ok" },
+          { label: t("failed"), value: v(failed), tone: failed > 0 ? "danger" : "neutral" },
+          { label: t("pending"), value: v(pending), tone: pending > 0 ? "warn" : "neutral" },
         ]}
       />
       <EmailsClient canManage={canManage} operator={operatorOf(session)} />
+      <UnavailablePanel title={t("gapTitle")} reason={t("gapBody")} />
     </>
   );
 }

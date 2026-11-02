@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { readRecordParam, readReturnParam } from "@aivo/admin-contracts/record-links";
+import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readSupportSource } from "@/lib/platform-api/server";
 import { SupportClient } from "./SupportClient";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 
 /**
  * /platform/support — support case console. Server page (auth + fetch) →
@@ -21,6 +23,7 @@ export default async function SupportPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const tb = await getTranslations("platformB.support");
   const session = await requireConsole("support");
   const params = await searchParams;
   const initialCaseId = readRecordParam(params);
@@ -40,24 +43,25 @@ export default async function SupportPage({
   return (
     <>
       <PageHeader
-        title="Platform support"
-        subtitle="Cross-tenant support tooling and escalation."
+        title={tb("title")}
+        subtitle={tb("subtitle")}
         actions={canManage ? null : <ReadOnlyPill />}
       />
       {returnHref ? (
         <div className="mb-3">
-          <Link href={returnHref} className="text-sm font-semibold text-aivo-primary-dark underline-offset-2 hover:underline">
-            Back to dashboard
+          <Link href={returnHref} className="text-sm font-semibold text-action underline-offset-2 hover:underline">
+            {tb("back")}
           </Link>
         </div>
       ) : null}
       <StatStrip
+        sourceId={SOURCE_IDS.supportTickets}
         provenance={src}
         items={[
-          { label: "Open", value: v(open), foot: "across the platform" },
-          { label: "Escalated", value: v(escalated), tone: "danger" },
-          { label: "Urgent", value: v(urgent), tone: "danger" },
-          { label: "Closed", value: v(closed), tone: "ok" },
+          { label: tb("open"), value: v(open), foot: tb("openFoot") },
+          { label: tb("escalated"), value: v(escalated), tone: "danger" },
+          { label: tb("urgent"), value: v(urgent), tone: "danger" },
+          { label: tb("closed"), value: v(closed), tone: "ok" },
         ]}
       />
       <SupportClient

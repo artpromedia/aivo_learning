@@ -34,8 +34,8 @@ function load(locale: string): Flat {
 
 /** Whole values that may legitimately equal English in SOME locale. */
 const IDENTICAL_ALLOWED = new Set<string>([
-  // Compliance certification names — proper nouns, never translated.
-  "SOC 2 · FERPA · COPPA",
+  // Logo alt text — the product's registered name, identical in every locale.
+  "Aivo Learning",
   // Example address in the email field placeholder — machine-shaped, locale-invariant.
   "you@aivolearning.com",
   // "Webhooks": the industry term. German capitalizes nouns, so de's correct
@@ -67,6 +67,9 @@ const IDENTICAL_ALLOWED = new Set<string>([
   "Surface",
   "Locale",
   "Source",
+  // Spanish “No” is the standard negative label and is orthographically
+  // identical to English in the shared availability and tutor-evidence keys.
+  "No",
 ]);
 
 /** ICU argument names, brace-depth aware (plural/select branch text is literal). */

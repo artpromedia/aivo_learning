@@ -12,7 +12,7 @@ import type { IntelConfirmConfig } from "@/components/intel/IntelConfirmDialog";
 import type { CampaignDetailRow, OperatorNextAction } from "@/lib/platform-api/operator-status";
 import type { Result } from "@/lib/platform-api/types";
 import type { ConfirmOutcome } from "@/components/ui/ConfirmDialog";
-import { canIntel, requiresCaption, type IntelCapability, type IntelRole } from "@/lib/rbac/intel";
+import { canIntel, requiresCaption, type IntelCapability, type IntelRole, type IntelRoleTranslator } from "@/lib/rbac/intel";
 import { CommandBlock } from "./IdentityPanel";
 import {
   CONSOLE_TRANSITIONS,
@@ -28,6 +28,8 @@ import {
   type OperatorCliStep,
 } from "./tokens";
 import { cn } from "@/lib/cn";
+import { useTranslations } from "next-intl";
+import { wireValueLabel } from "@/i18n/wire-value-label";
 
 /**
  * Execution actions (D01) — plan / review / execute, cancel, retry, drain,
@@ -107,6 +109,20 @@ export interface ExecutionAction {
   note: string | null;
   /** Service capability named by the DTO (diagnostic). */
   serviceCapability: string | null;
+  /** Localized confirm/dispatch copy, resolved when the model is derived. */
+  copy?: ExecutionActionCopy;
+}
+
+export interface ExecutionActionCopy {
+  title: string;
+  body: string;
+  impact: string[];
+  recovery: string[];
+  affected: { label: string; value: string }[];
+  reasonPlaceholder: string;
+  rolesCaption: string;
+  notSent: string;
+  verificationCancelled: string;
 }
 
 export interface ExecutionActionContext {
@@ -130,21 +146,29 @@ function verbForTransition(toStatus: string, fromStatus: string): ExecutionVerb 
   return "promote";
 }
 
-const VERB_LABEL: Record<ExecutionVerb, string> = {
-  approve: "Approve campaign",
-  reject: "Reject candidate",
-  qualify: "Qualify candidate",
-  queue: "Queue for a runner",
-  retry: "Retry (re-queue after failure)",
-  cancel: "Cancel campaign",
-  rollback: "Roll back stage",
-  promote: "Promote stage",
-  evaluate: "Start evaluation",
-  "register-binding": "Register binding",
-  observe: "Re-read the document",
-  cli: "Operator CLI",
-  human: "Human decision",
+const VERB_LABEL_KEY: Record<ExecutionVerb, string> = {
+  approve: "approve",
+  reject: "reject",
+  qualify: "qualify",
+  queue: "queue",
+  retry: "retry",
+  cancel: "cancel",
+  rollback: "rollback",
+  promote: "promote",
+  evaluate: "evaluate",
+  "register-binding": "registerBinding",
+  observe: "observe",
+  cli: "cli",
+  human: "human",
 };
+
+/** Translator over `platformB.intelRoles` (the seat translator the island
+ *  already passes); the action model's copy lives under its `execution.*`. */
+export type ExecutionTranslator = (key: string, values?: Record<string, string | number>) => string;
+const echoTranslator: ExecutionTranslator = (key) => key;
+const asExecutionTranslator = (translate?: IntelRoleTranslator): ExecutionTranslator =>
+  (translate as unknown as ExecutionTranslator | undefined) ?? echoTranslator;
+const verbLabel = (tx: ExecutionTranslator, verb: ExecutionVerb) => tx(`execution.verbs.${VERB_LABEL_KEY[verb]}`);
 
 const RELEASE_STEP_FOR_TRANSITION: Readonly<Record<string, OperatorCliStep>> = {
   registered: "register",
@@ -173,7 +197,13 @@ function typedKeywordFor(verb: ExecutionVerb): string | null {
   return null;
 }
 
-function fromDtoAction(a: OperatorNextAction, detail: CampaignDetailRow, ctx: ExecutionActionContext): ExecutionAction {
+function fromDtoAction(
+  a: OperatorNextAction,
+  detail: CampaignDetailRow,
+  ctx: ExecutionActionContext,
+  translateRole?: IntelRoleTranslator,
+): ExecutionAction {
+  const tx = asExecutionTranslator(translateRole);
   const base: ExecutionAction = {
     id: `dto:${a.action}`,
     verb: "cli",
@@ -192,7 +222,7 @@ function fromDtoAction(a: OperatorNextAction, detail: CampaignDetailRow, ctx: Ex
   };
 
   if (a.kind === "cli") {
-    return { ...base, mode: "cli", note: "Runs on the operator host or ON the Pod — never proxied by this console." };
+    return { ...base, mode: "cli", note: tx("execution.notes.cli") };
   }
   if (a.kind === "human") {
     const svc = serviceCapabilityName(a.capability);
@@ -202,8 +232,8 @@ function fromDtoAction(a: OperatorNextAction, detail: CampaignDetailRow, ctx: Ex
       verb: "human",
       mode: "human",
       capability: cap,
-      requires: cap ? requiresCaption(cap) : null,
-      note: "A human decision recorded outside this page; this console never signs as a reviewer.",
+      requires: cap ? requiresCaption(cap, translateRole) : null,
+      note: tx("execution.notes.human"),
     };
   }
 
@@ -212,11 +242,11 @@ function fromDtoAction(a: OperatorNextAction, detail: CampaignDetailRow, ctx: Ex
     const toStatus = a.operation.slice(TRANSITION_PREFIX.length);
     const verb = verbForTransition(toStatus, detail.status);
     const rule = CONSOLE_TRANSITIONS[toStatus];
-    const label = VERB_LABEL[verb] + (verb === "promote" || verb === "rollback" ? ` → ${toStatus}` : "");
+    const label = verb === "promote" || verb === "rollback" ? `${verbLabel(tx, verb)} → ${toStatus}` : verbLabel(tx, verb);
     if (!rule || toStatus === "qualified") {
       const step = RELEASE_STEP_FOR_TRANSITION[toStatus];
       // The service catalogue step-up-gates the ladder promotions (human-only, model_program.approve).
-      const stepUpNote = ["registered", "shadow", "production"].includes(toStatus) ? " + step-up" : "";
+      const stepUpNote = ["registered", "shadow", "production"].includes(toStatus) ? tx("execution.notes.stepUpSuffix") : "";
       return {
         ...base,
         id: `dto:${a.action}`,
@@ -225,8 +255,13 @@ function fromDtoAction(a: OperatorNextAction, detail: CampaignDetailRow, ctx: Ex
         mode: "release",
         command: a.command,
         note: !rule
-          ? `Not a console operation: the BFF allowlist refuses \`toStatus: ${toStatus}\` (404 OPERATION_NOT_ALLOWED); the release process records this transition (${a.capability ?? "capability unknown"}${stepUpNote}).${step ? ` Operator CLI step: ${step}.` : ""}`
-          : "Qualification needs the scorecard document in the request body; this console has no scorecard input. The operator CLI `evaluate` step produces the scorecard and the release process records the decision (model_program.qualify + step-up).",
+          ? tx("execution.notes.releaseNotAllowed", {
+              status: toStatus,
+              capability: a.capability ?? tx("execution.notes.capabilityUnknown"),
+              stepUp: stepUpNote,
+              cliStep: step ? tx("execution.notes.cliStep", { step }) : "",
+            })
+          : tx("execution.notes.qualify"),
       };
     }
     if (a.allowed === false) {
@@ -235,7 +270,7 @@ function fromDtoAction(a: OperatorNextAction, detail: CampaignDetailRow, ctx: Ex
         verb,
         label,
         mode: "refused",
-        note: `The producer says the route would refuse this edge now${a.reason ? "" : " (a visible prerequisite fails)"}.`,
+        note: a.reason ? tx("execution.notes.refused") : tx("execution.notes.refusedPrerequisite"),
       };
     }
     const cap = MODEL_PROGRAM_TO_INTEL_CAPABILITY[rule.capability];
@@ -248,7 +283,7 @@ function fromDtoAction(a: OperatorNextAction, detail: CampaignDetailRow, ctx: Ex
       label,
       mode: allowed ? "console" : "denied",
       capability: cap,
-      requires: cap ? requiresCaption(cap) : null,
+      requires: cap ? requiresCaption(cap, translateRole) : null,
       stepUp,
       transition: {
         toStatus,
@@ -258,13 +293,13 @@ function fromDtoAction(a: OperatorNextAction, detail: CampaignDetailRow, ctx: Ex
       },
       note: allowed
         ? stepUp
-          ? "A dated human decision: a fresh step-up grant is required and bound into the delegation."
+          ? tx("execution.notes.stepUp")
           : demotion
-            ? "Demotion of the campaign stage (reason required). The deployment binding itself is rolled back by the operator CLI `rollback` step."
+            ? tx("execution.notes.demotion")
             : null
         : ctx.canManage
-          ? "Your intel seat may not take this decision; the BFF would refuse it (403 capability_denied)."
-          : "Read-only access to this console: no mutation is offered.",
+          ? tx("execution.notes.seatDenied")
+          : tx("execution.notes.readOnly"),
     };
   }
 
@@ -273,17 +308,22 @@ function fromDtoAction(a: OperatorNextAction, detail: CampaignDetailRow, ctx: Ex
     return {
       ...base,
       verb: a.capability === "model-serving:rollback" ? "rollback" : a.capability === "model-serving:promote" ? "promote" : "register-binding",
-      label: `${VERB_LABEL[a.capability === "model-serving:rollback" ? "rollback" : a.capability === "model-serving:promote" ? "promote" : "register-binding"]} (${a.action})`,
+      label: tx("execution.labels.withAction", { label: verbLabel(tx, a.capability === "model-serving:rollback" ? "rollback" : a.capability === "model-serving:promote" ? "promote" : "register-binding"), action: a.action }),
       mode: "cli",
       command: operatorCliCommand(step),
       runbook: OPERATOR_RUNBOOK,
-      note: `Workload scope ${a.capability} is never proxied by this console (C02). ${OPERATOR_CLI_NOTES[step]} Underlying registry call: ${a.command ?? "see runbook"}${a.runbook ? ` (${a.runbook})` : ""}.`,
+      note: tx(a.runbook ? "execution.notes.workloadWithRunbook" : "execution.notes.workload", {
+        capability: a.capability ?? "",
+        cliNote: OPERATOR_CLI_NOTES[step],
+        command: a.command ?? tx("execution.notes.seeRunbook"),
+        runbook: a.runbook ?? "",
+      }),
     };
   }
   if (a.action === "observe" || a.capability === "model_program.read") {
-    return { ...base, verb: "observe", label: VERB_LABEL.observe, mode: "read", note: "Re-reads campaign-detail/1 from model-serving-svc." };
+    return { ...base, verb: "observe", label: verbLabel(tx, "observe"), mode: "read", note: tx("execution.notes.observe") };
   }
-  return { ...base, mode: "release", note: `API operation ${a.capability ?? "unknown"} is not a console operation; see the runbook.` };
+  return { ...base, mode: "release", note: tx("execution.notes.apiNotConsole", { capability: a.capability ?? tx("execution.notes.unknown") }) };
 }
 
 /** Runbook entries relevant to the campaign's phase (exact CLI commands). */
@@ -300,12 +340,12 @@ export function runbookEntriesFor(detail: CampaignDetailRow): OperatorCliStep[] 
   return ["status"];
 }
 
-function fromRunbook(step: OperatorCliStep): ExecutionAction {
+function fromRunbook(step: OperatorCliStep, tx: ExecutionTranslator): ExecutionAction {
   const verb: ExecutionVerb = step === "rollback" ? "rollback" : step === "cancel" ? "cancel" : "cli";
   return {
     id: `runbook:${step}`,
     verb,
-    label: `${step} (operator CLI)`,
+    label: tx("execution.labels.runbookStep", { step }),
     mode: "cli",
     source: "runbook",
     capability: null,
@@ -320,10 +360,16 @@ function fromRunbook(step: OperatorCliStep): ExecutionAction {
   };
 }
 
-export function deriveExecutionActions(detail: CampaignDetailRow, ctx: ExecutionActionContext): ExecutionAction[] {
-  const fromDto = detail.nextActions.map((a) => fromDtoAction(a, detail, ctx));
-  const fromBook = runbookEntriesFor(detail).map(fromRunbook);
-  return [...fromDto, ...fromBook];
+export function deriveExecutionActions(
+  detail: CampaignDetailRow,
+  ctx: ExecutionActionContext,
+  translateRole?: IntelRoleTranslator,
+  statusLabel?: (status: string) => string,
+): ExecutionAction[] {
+  const tx = asExecutionTranslator(translateRole);
+  const fromDto = detail.nextActions.map((a) => fromDtoAction(a, detail, ctx, translateRole));
+  const fromBook = runbookEntriesFor(detail).map((step) => fromRunbook(step, tx));
+  return [...fromDto, ...fromBook].map((action) => ({ ...action, copy: actionCopyFor(action, detail, tx, statusLabel) }));
 }
 
 // ---------------------------------------------------------------------------
@@ -379,27 +425,32 @@ export const IDLE_OUTCOME: ExecutionOutcome = {
   receipt: null,
 };
 
-export const OUTCOME_COPY: Record<ExecutionOutcomeKind, { title: string; tone: IntelTone; body: string }> = {
-  idle: { title: "No operation in flight", tone: "neutral", body: "" },
-  pending: { title: "Pending", tone: "info", body: "Waiting for the BFF / model-serving-svc. Do not retry until this resolves — a transition is not idempotent across a state change." },
-  success: { title: "Recorded", tone: "ok", body: "The service recorded the transition. The page re-reads campaign-detail/1; nothing here is optimistic." },
-  step_up_required: { title: "Step-up required", tone: "warn", body: "A fresh step-up grant is required for this dated decision. Complete the step-up dialog; the operation is retried with the exact single-use grant." },
-  session_expired: { title: "Session expired", tone: "danger", body: "The console session can no longer be re-minted. Sign in again; nothing was sent upstream." },
-  forbidden: { title: "Refused: permission", tone: "danger", body: "The BFF or the service refused this actor (403). Separation of duties and the role matrix are enforced server-side; the page cannot widen them." },
-  not_console_operation: { title: "Not a console operation", tone: "neutral", body: "The BFF allowlist refuses this path (404 OPERATION_NOT_ALLOWED). The release process or the operator CLI records it — see the entries below." },
-  changed_plan: { title: "Changed plan (409)", tone: "warn", body: "The campaign is no longer in the state this page was rendered from; the edge is not allowed from the current state. Re-read before deciding again." },
-  stale_evidence: { title: "Stale evidence (409)", tone: "warn", body: "The evidence bound to the decision no longer matches the campaign (scorecard / digest). A newer evaluation is required; nothing is re-signed." },
-  prerequisite_missing: { title: "Prerequisite missing (409)", tone: "warn", body: "A registry prerequisite is absent (a deployment binding at the target stage). Register it through the operator CLI, then re-read." },
-  validation: { title: "Request rejected (422)", tone: "warn", body: "The service refused the request body — a required reason or field is missing. Fix the input and retry." },
-  conflict: { title: "Conflict (409)", tone: "warn", body: "The service refused the transition for a reason listed below. Re-read the campaign before retrying." },
-  lost_response: { title: "Lost response", tone: "danger", body: "No answer arrived from the service (network / gateway timeout). The request MAY have landed: re-read the campaign before retrying; a re-issued transition against a changed state is refused (409), never doubled." },
-  interrupted_worker: { title: "Interrupted worker", tone: "warn", body: "The runner holding this campaign was interrupted or its lease is held elsewhere. Resume through the operator CLI; the last verified checkpoint is the restart point." },
-  partial_upload: { title: "Partial upload", tone: "warn", body: "The candidate upload did not complete; a partial upload is not a candidate. The runner finishes the idempotent upload on resume." },
-  cost_limit: { title: "Cost limit", tone: "danger", body: "The budget ledger refused a further reservation at the cap. Nothing here raises a cap; a new approved budget is a human decision recorded in the plan." },
-  revoked_artifact: { title: "Revoked artifact", tone: "danger", body: "A source, manifest or receipt this campaign depends on was revoked. The candidate cannot proceed; a fresh campaign over eligible sources is the only path." },
-  runtime_unavailable: { title: "Runtime unavailable (503)", tone: "danger", body: "The delegation signer, the service or its registry is unavailable. Nothing was recorded. Retry when the runtime reports healthy; the CLI `status` step shows the same condition." },
-  unknown: { title: "Unrecognized response", tone: "danger", body: "The response did not match any known contract. Re-read the campaign; do not assume the operation landed." },
+/** Tone per outcome; the title/body copy lives under
+ *  `platformB.intelExecution.actions.outcomes.<kind>` (see `outcomeTitleKey`). */
+export const OUTCOME_COPY: Record<ExecutionOutcomeKind, { tone: IntelTone }> = {
+  idle: { tone: "neutral" },
+  pending: { tone: "info" },
+  success: { tone: "ok" },
+  step_up_required: { tone: "warn" },
+  session_expired: { tone: "danger" },
+  forbidden: { tone: "danger" },
+  not_console_operation: { tone: "neutral" },
+  changed_plan: { tone: "warn" },
+  stale_evidence: { tone: "warn" },
+  prerequisite_missing: { tone: "warn" },
+  validation: { tone: "warn" },
+  conflict: { tone: "warn" },
+  lost_response: { tone: "danger" },
+  interrupted_worker: { tone: "warn" },
+  partial_upload: { tone: "warn" },
+  cost_limit: { tone: "danger" },
+  revoked_artifact: { tone: "danger" },
+  runtime_unavailable: { tone: "danger" },
+  unknown: { tone: "danger" },
 };
+
+export const outcomeTitleKey = (kind: ExecutionOutcomeKind) => `actions.outcomes.${kind}.title` as const;
+export const outcomeBodyKey = (kind: ExecutionOutcomeKind) => `actions.outcomes.${kind}.body` as const;
 
 type Json = Record<string, unknown>;
 const isObj = (v: unknown): v is Json => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -471,7 +522,7 @@ export function classifyExecutionResponse(status: number | null, body: unknown, 
   });
 
   if (transportError) return finish("lost_response", `transport: ${transportError}`);
-  if (status == null) return finish("unknown", "no status");
+  if (status == null) return finish("unknown", "no_status");
   if (marker === "step_up_required") return finish("step_up_required", "step_up_required");
   if (marker === "session_expired") return finish("session_expired", "session_expired");
   if (status >= 200 && status < 300) {
@@ -483,7 +534,7 @@ export function classifyExecutionResponse(status: number | null, body: unknown, 
   if (status === 403) return finish("forbidden", reason ?? marker ?? "forbidden");
   if (status === 404) {
     if (marker === "operation_not_allowed") return finish("not_console_operation", typeof j.detail === "string" ? j.detail : "OPERATION_NOT_ALLOWED");
-    return finish("changed_plan", "the campaign no longer exists at this id");
+    return finish("changed_plan", "campaign_not_found");
   }
   if (status === 409 || status === 422) {
     for (const issue of issues) {
@@ -541,7 +592,7 @@ export async function runExecutionAction(opts: {
       ...IDLE_OUTCOME,
       kind: "not_console_operation",
       actionId: action.id,
-      message: `${action.label} is ${action.mode}; nothing was sent`,
+      message: action.copy?.notSent ?? `${action.label}: ${action.mode}`,
       next: NEXT_FOR.not_console_operation,
     });
     return;
@@ -560,11 +611,77 @@ export async function runExecutionAction(opts: {
       onOutcome({
         ...IDLE_OUTCOME,
         actionId: action.id,
-        message: "Verification was cancelled — nothing was changed",
+        message: action.copy?.verificationCancelled ?? "",
       });
     }
   }
   else await fn();
+}
+
+const IMPACT_KEYS: Record<ExecutionVerb, string[]> = {
+  approve: ["approve1", "approve2", "approve3"],
+  reject: ["reject1", "reject2"],
+  qualify: ["qualify1"],
+  queue: ["queue1", "queue2"],
+  retry: ["retry1", "retry2"],
+  cancel: ["cancel1", "cancel2"],
+  rollback: ["rollback1", "rollback2"],
+  promote: ["promote1"],
+  evaluate: ["notConsole"],
+  "register-binding": ["notConsole"],
+  observe: ["observe1"],
+  cli: ["notConsole"],
+  human: ["notConsole"],
+};
+
+const RECOVERY_KEYS: Record<ExecutionVerb, string[] | null> = {
+  approve: ["approve1", "approve2"],
+  reject: ["reject1"],
+  qualify: null,
+  queue: ["queue1"],
+  retry: ["retry1"],
+  cancel: ["cancel1"],
+  rollback: ["rollback1"],
+  promote: ["promote1"],
+  evaluate: null,
+  "register-binding": null,
+  observe: null,
+  cli: null,
+  human: null,
+};
+
+/** Localized confirm + dispatch copy for one action (resolved at derive time). */
+function actionCopyFor(
+  action: ExecutionAction,
+  detail: CampaignDetailRow,
+  tx: ExecutionTranslator,
+  statusLabel?: (status: string) => string,
+): ExecutionActionCopy {
+  const t = action.transition;
+  const name = detail.name ?? detail.id;
+  const values = {
+    attempt: detail.attempt,
+    maxAttempts: detail.maxAttempts || "?",
+    from: detail.status,
+    to: t?.toStatus ?? "?",
+  };
+  const recovery = RECOVERY_KEYS[action.verb];
+  return {
+    title: tx("execution.confirm.title", { label: action.label, name }),
+    body: tx("execution.confirm.body", { id: detail.id, status: statusLabel?.(detail.status) ?? tx("execution.notes.unknown"), observed: detail.observedAt ?? tx("execution.notes.unknown") }),
+    impact: IMPACT_KEYS[action.verb].map((key) => tx(`execution.confirm.impact.${key}`, values)),
+    recovery: recovery ? recovery.map((key) => tx(`execution.confirm.recovery.${key}`, values)) : ["—"],
+    affected: [
+      { label: tx("execution.confirm.affected.attempt"), value: `${detail.attempt} / ${detail.maxAttempts || "?"}` },
+      { label: tx("execution.confirm.affected.candidate"), value: detail.candidateState },
+      { label: tx("execution.confirm.affected.qualification"), value: detail.qualificationState },
+      { label: tx("execution.confirm.affected.stepUp"), value: action.stepUp ? tx("execution.confirm.affected.required") : tx("execution.confirm.affected.notRequired") },
+    ],
+    reasonPlaceholder: t?.reasonRequired ? tx("execution.confirm.reasonRequired") : tx("execution.confirm.reasonAudit"),
+    rolesCaption: action.requires ?? tx("roles.platform-admin"),
+    notSent: tx("execution.dispatch.notSent", { label: action.label, mode: action.mode }),
+    verificationCancelled: tx("execution.dispatch.verificationCancelled"),
+  };
 }
 
 /** The blast-radius confirm for a console action (IntelConfirmDialog contract). */
@@ -572,64 +689,19 @@ export function confirmConfigFor(
   action: ExecutionAction,
   detail: CampaignDetailRow,
   onConfirm: (reason: string) => void | Promise<void>,
+  translateRole?: IntelRoleTranslator,
 ): IntelConfirmConfig {
-  const t = action.transition;
-  const name = detail.name ?? detail.id;
-  const impact: Record<ExecutionVerb, string[]> = {
-    approve: [
-      "Records the dated approval on the campaign (draft → approved); the approver must differ from the author.",
-      "Admits the campaign to the queue; a runner may then claim it and the operator CLI `train` step may reserve budget and provision a Pod.",
-      "Bound to your step-up grant and the request digest — never to a pasted token.",
-    ],
-    reject: ["Records the rejection with your reason (evaluating → rejected). Terminal for this candidate.", "The artifact never becomes qualified by retry."],
-    qualify: ["Not offered from this console (scorecard document required)."],
-    queue: ["Clears any stale claim and offers the campaign to a runner.", "No GPU is allocated by this decision; the operator CLI `train` step provisions under the budget ledger."],
-    retry: [
-      "Re-queues the FAILED attempt: clears the stale claim so a fresh runner can take it.",
-      `Attempt ${detail.attempt} of ${detail.maxAttempts || "?"} — max_attempts is enforced by the service; a failed evaluation is never re-queued.`,
-    ],
-    cancel: ["Stops the campaign state machine (reason required).", "The training Pod is stopped by the operator CLI `cancel` step; the runner suspends on its last verified checkpoint."],
-    rollback: [
-      `Demotes the campaign stage (${detail.status} → ${t?.toStatus ?? "?"}) with your reason.`,
-      "Does NOT move the deployment binding: the registry rollback is the operator CLI `rollback` step (qualified target or the fail-closed path).",
-    ],
-    promote: [`Moves the campaign stage to ${t?.toStatus ?? "?"} — requires a binding at that stage; the service refuses without one (409).`],
-    evaluate: ["Not a console operation."],
-    "register-binding": ["Not a console operation."],
-    observe: ["Re-reads the document."],
-    cli: ["Not a console operation."],
-    human: ["Not a console operation."],
-  };
-  const recovery: Record<ExecutionVerb, string[]> = {
-    approve: ["Cancel the campaign (reason required) before a runner claims it.", "Every decision is an append-only event in training_campaign_events."],
-    reject: ["A fresh campaign over the same inputs is a new decision; this one stays on the record."],
-    qualify: ["—"],
-    queue: ["Cancel before a runner claims it."],
-    retry: ["Cancel before a runner claims it; the checkpoint stays recorded."],
-    cancel: ["Terminal: a new campaign is the only path forward."],
-    rollback: ["Promotion again requires a binding at the higher stage and the applicable human decision."],
-    promote: ["Demote with a reason (canary → staging, production → canary)."],
-    evaluate: ["—"],
-    "register-binding": ["—"],
-    observe: ["—"],
-    cli: ["—"],
-    human: ["—"],
-  };
+  const copy = action.copy ?? actionCopyFor(action, detail, asExecutionTranslator(translateRole));
   return {
-    title: `${action.label} — ${name}?`,
-    body: `${detail.id} · status ${detail.status} · observed ${detail.observedAt ?? "unknown"}. Your reason is recorded in the audit event.`,
+    title: copy.title,
+    body: copy.body,
     tone: action.verb === "cancel" || action.verb === "reject" || action.verb === "rollback" ? "danger" : "warn",
-    impact: impact[action.verb],
-    recovery: recovery[action.verb],
-    affected: [
-      { label: "Attempt", value: `${detail.attempt} / ${detail.maxAttempts || "?"}` },
-      { label: "Candidate", value: detail.candidateState },
-      { label: "Qualification", value: detail.qualificationState },
-      { label: "Step-up", value: action.stepUp ? "required" : "not required" },
-    ],
-    typedKeyword: t?.typedKeyword ?? undefined,
-    reasonPlaceholder: t?.reasonRequired ? "Required by the service for this edge — recorded verbatim" : "Recorded in the audit event",
-    rolesCaption: action.requires ?? "Platform Admin",
+    impact: copy.impact,
+    recovery: copy.recovery,
+    affected: copy.affected,
+    typedKeyword: action.transition?.typedKeyword ?? undefined,
+    reasonPlaceholder: copy.reasonPlaceholder,
+    rolesCaption: copy.rolesCaption,
     confirmLabel: action.label,
     onConfirm,
   };
@@ -682,6 +754,8 @@ export function ExecutionActions({
   const release = actions.filter((a) => a.mode === "release");
   const cli = actions.filter((a) => a.mode === "cli");
   const human = actions.filter((a) => a.mode === "human");
+  const t = useTranslations("platformB.intelExecution");
+  const common = useTranslations("platformB.common");
   const copy = OUTCOME_COPY[outcome.kind];
   const wired = !preview && typeof onRequest === "function";
   const lastAction = outcome.actionId ? actions.find((a) => a.id === outcome.actionId) : undefined;
@@ -692,18 +766,18 @@ export function ExecutionActions({
       aria-labelledby="execution-actions-heading"
       data-execution-panel="actions"
       data-execution-preview={preview ? "true" : "false"}
-      className="min-w-0 rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm"
+      className="min-w-0 rounded-lg border border-plane-200 bg-white p-5 "
     >
       <header className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 id="execution-actions-heading" className="font-heading text-[15px] font-semibold text-ink">
-            Actions
+          <h2 id="execution-actions-heading" className="font-heading text-base font-semibold text-ink">
+            {t("actions.title")}
           </h2>
-          <p className="mt-0.5 text-[12px] font-semibold text-slate-400">
-            Only operations the backend exposes and your seat may perform are offered. CLI-only steps show the exact command; nothing here is a disabled lever.
+          <p className="mt-0.5 text-xs font-semibold text-slate-500">
+            {t("actions.intro")}
           </p>
         </div>
-        {preview ? <IntelBadge tone="warn">State Gallery preview · not wired</IntelBadge> : null}
+        {preview ? <IntelBadge tone="warn">{t("actions.previewBadge")}</IntelBadge> : null}
       </header>
 
       {/* Outcome — aria-live so screen readers hear state changes. */}
@@ -718,14 +792,14 @@ export function ExecutionActions({
         )}
       >
         <div className="flex flex-wrap items-center gap-2">
-          <IntelBadge tone={copy.tone}>{copy.title}</IntelBadge>
-          {lastAction ? <span className="text-[12px] font-bold text-ink">{lastAction.label}</span> : null}
+          <IntelBadge tone={copy.tone}>{t(outcomeTitleKey(outcome.kind))}</IntelBadge>
+          {lastAction ? <span className="text-xs font-bold text-ink">{lastAction.label}</span> : null}
           {outcome.httpStatus != null ? <MonoCode>HTTP {outcome.httpStatus}</MonoCode> : null}
           {outcome.code ? <MonoCode>{outcome.code}</MonoCode> : null}
         </div>
         {outcome.kind !== "idle" ? (
-          <p className="mt-1 text-[12.5px] font-semibold text-slate-600">
-            {copy.body}
+          <p className="mt-1 text-xs font-semibold text-slate-600">
+            {t(outcomeBodyKey(outcome.kind))}
             {outcome.message ? (
               <>
                 {" "}
@@ -734,10 +808,10 @@ export function ExecutionActions({
             ) : null}
           </p>
         ) : (
-          <p className="mt-1 text-[12px] font-semibold text-slate-400">Pending / error / retry states render here; the page never assumes an operation landed.</p>
+          <p className="mt-1 text-xs font-semibold text-slate-500">{t("actions.idleHint")}</p>
         )}
         {outcome.issues.length ? (
-          <ul className="mt-1 flex flex-wrap gap-1.5" aria-label="Service issues">
+          <ul className="mt-1 flex flex-wrap gap-1.5" aria-label={t("actions.serviceIssues")}>
             {outcome.issues.map((i) => (
               <li key={i}>
                 <MonoCode className="text-amber-800">{i}</MonoCode>
@@ -746,24 +820,24 @@ export function ExecutionActions({
           </ul>
         ) : null}
         {outcome.kind !== "idle" && outcome.kind !== "pending" ? (
-          <div className="mt-2 flex flex-wrap items-center gap-2 text-[11.5px] font-semibold text-slate-500">
+          <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-semibold text-slate-500">
             <span>
-              Next: <b>{outcome.next.replace(/-/g, " ")}</b>
-              {outcome.retryable ? " · retryable" : " · not retryable without a re-read"}
+              {t("actions.nextLabel")} <b>{t(`actions.next.${outcome.next}`)}</b>
+              {outcome.retryable ? t("actions.retryable") : t("actions.notRetryable")}
             </span>
             {wired && outcome.retryable && lastAction && onRequest ? (
-              <Button variant="secondary" className="!px-3 !py-1 text-[12px]" onClick={() => onRequest(lastAction)}>
-                Retry {lastAction.label}
+              <Button variant="secondary" className="!px-3 !py-1 text-xs" onClick={() => onRequest(lastAction)}>
+                {t("actions.retry", { label: lastAction.label })}
               </Button>
             ) : null}
             {wired && onReread && (outcome.next === "reread" || outcome.next === "cli" || outcome.next === "none") ? (
-              <Button variant="ghost" className="!px-3 !py-1 text-[12px]" onClick={onReread}>
-                Re-read campaign
+              <Button variant="ghost" className="!px-3 !py-1 text-xs" onClick={onReread}>
+                {t("actions.reread")}
               </Button>
             ) : null}
             {outcome.kind === "step_up_required" && lastAction && !lastAction.stepUp ? (
               <span className="text-red-700">
-                No registered step-up operation exists for this transition (the BFF should not have demanded one) — fail closed; report to platform ops.
+                {t("actions.noStepUpOperation")}
               </span>
             ) : null}
           </div>
@@ -771,37 +845,37 @@ export function ExecutionActions({
       </div>
 
       {/* Console decisions */}
-      <h3 className="mt-4 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Console decisions</h3>
+      <h3 className="mt-4 text-xs font-extrabold text-slate-500">{t("actions.consoleDecisions")}</h3>
       {console_.length === 0 && denied.length === 0 && refused.length === 0 ? (
-        <p className="mt-1.5 text-[12.5px] font-semibold text-slate-400">No console transition is available from status {detail.status}.</p>
+        <p className="mt-1.5 text-xs font-semibold text-slate-500">{t("actions.noTransition", { status: wireValueLabel(detail.status, (key) => common(key as never), "unknown") })}</p>
       ) : (
-        <ul className="mt-1.5 space-y-2" aria-label="Console decisions">
+        <ul className="mt-1.5 space-y-2" aria-label={t("actions.consoleDecisions")}>
           {console_.map((a) => (
             <li key={a.id} data-execution-action={a.id} data-action-mode="console" className="flex flex-wrap items-center gap-2">
               {wired ? (
-                <Button variant={VERB_VARIANT[a.verb] ?? "secondary"} className="!px-3 !py-1.5 text-[12.5px]" onClick={() => onRequest!(a)} aria-label={a.label}>
+                <Button variant={VERB_VARIANT[a.verb] ?? "secondary"} className="!px-3 !py-1.5 text-xs" onClick={() => onRequest!(a)} aria-label={a.label}>
                   {a.label}
                 </Button>
               ) : (
                 <IntelBadge tone={MODE_TONE.console}>{a.label}</IntelBadge>
               )}
-              {a.stepUp ? <IntelBadge tone="warn" title={`Registered step-up operation ${a.stepUp}`}>step-up · {a.stepUp}</IntelBadge> : null}
-              {a.transition?.typedKeyword ? <MonoCode title="Typed confirmation keyword">type {a.transition.typedKeyword}</MonoCode> : null}
-              {a.note ? <span className="text-[11.5px] font-semibold text-slate-400">{a.note}</span> : null}
+              {a.stepUp ? <IntelBadge tone="warn" title={t("actions.stepUpTitle", { operation: a.stepUp })}>{t("actions.stepUpBadge", { operation: a.stepUp })}</IntelBadge> : null}
+              {a.transition?.typedKeyword ? <MonoCode title={t("actions.typedKeywordTitle")}>{t("actions.typedKeyword", { keyword: a.transition.typedKeyword })}</MonoCode> : null}
+              {a.note ? <span className="text-xs font-semibold text-slate-500">{a.note}</span> : null}
             </li>
           ))}
           {denied.map((a) => (
-            <li key={a.id} data-execution-action={a.id} data-action-mode="denied" className="text-[12.5px] font-semibold text-slate-500">
-              <IntelBadge tone={MODE_TONE.denied}>{a.label} · not available to your seat</IntelBadge>
-              <span className="ml-2 text-[11.5px] text-slate-400">
-                {a.requires ?? "Requires: Platform Admin"}. {a.note}
+            <li key={a.id} data-execution-action={a.id} data-action-mode="denied" className="text-xs font-semibold text-slate-500">
+              <IntelBadge tone={MODE_TONE.denied}>{t("actions.deniedBadge", { label: a.label })}</IntelBadge>
+              <span className="ml-2 text-xs text-slate-500">
+                {a.requires ?? t("actions.requiresDefault")}. {a.note}
               </span>
             </li>
           ))}
           {refused.map((a) => (
-            <li key={a.id} data-execution-action={a.id} data-action-mode="refused" className="text-[12.5px] font-semibold text-slate-500">
-              <IntelBadge tone={MODE_TONE.refused}>{a.label} · refused now</IntelBadge>
-              <span className="ml-2 text-[11.5px] text-slate-400">
+            <li key={a.id} data-execution-action={a.id} data-action-mode="refused" className="text-xs font-semibold text-slate-500">
+              <IntelBadge tone={MODE_TONE.refused}>{t("actions.refusedBadge", { label: a.label })}</IntelBadge>
+              <span className="ml-2 text-xs text-slate-500">
                 {a.reason ?? a.note}
                 {a.command ? (
                   <>
@@ -818,14 +892,14 @@ export function ExecutionActions({
       {/* Release-process entries */}
       {release.length ? (
         <>
-          <h3 className="mt-4 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Release process (not console operations)</h3>
-          <ul className="mt-1.5 space-y-2" aria-label="Release-process entries">
+          <h3 className="mt-4 text-xs font-extrabold text-slate-500">{t("actions.releaseHeading")}</h3>
+          <ul className="mt-1.5 space-y-2" aria-label={t("actions.releaseEntries")}>
             {release.map((a) => (
-              <li key={a.id} data-execution-action={a.id} data-action-mode="release" className="text-[12.5px] font-semibold text-slate-600">
+              <li key={a.id} data-execution-action={a.id} data-action-mode="release" className="text-xs font-semibold text-slate-600">
                 <IntelBadge tone={MODE_TONE.release}>{a.label}</IntelBadge>
                 {a.serviceCapability ? <MonoCode className="ml-1.5">{a.serviceCapability}</MonoCode> : null}
-                {a.note ? <p className="mt-0.5 text-[11.5px] text-slate-400">{a.note}</p> : null}
-                {a.command ? <CommandBlock command={a.command} runbook={a.runbook} label={`${a.label} entry`} /> : null}
+                {a.note ? <p className="mt-0.5 text-xs text-slate-500">{a.note}</p> : null}
+                {a.command ? <CommandBlock command={a.command} runbook={a.runbook} label={t("actions.entryLabel", { label: a.label })} /> : null}
               </li>
             ))}
           </ul>
@@ -833,14 +907,14 @@ export function ExecutionActions({
       ) : null}
 
       {/* CLI-only entries */}
-      <h3 className="mt-4 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Operator CLI (exact commands — never proxied here)</h3>
-      <ul className="mt-1.5 space-y-2" aria-label="Operator CLI entries">
+      <h3 className="mt-4 text-xs font-extrabold text-slate-500">{t("actions.cliHeading")}</h3>
+      <ul className="mt-1.5 space-y-2" aria-label={t("actions.cliEntries")}>
         {cli.map((a) => (
-          <li key={a.id} data-execution-action={a.id} data-action-mode="cli" className="text-[12.5px] font-semibold text-slate-600">
+          <li key={a.id} data-execution-action={a.id} data-action-mode="cli" className="text-xs font-semibold text-slate-600">
             <span className="font-bold text-ink">{a.label}</span>
-            {a.reason ? <span className="ml-1 text-slate-400">— {a.reason}</span> : null}
-            {a.note ? <p className="mt-0.5 text-[11.5px] text-slate-400">{a.note}</p> : null}
-            {a.command ? <CommandBlock command={a.command} runbook={a.runbook} label={`${a.label} command`} /> : null}
+            {a.reason ? <span className="ml-1 text-slate-500">— {a.reason}</span> : null}
+            {a.note ? <p className="mt-0.5 text-xs text-slate-500">{a.note}</p> : null}
+            {a.command ? <CommandBlock command={a.command} runbook={a.runbook} label={t("actions.commandLabel", { label: a.label })} /> : null}
           </li>
         ))}
       </ul>
@@ -848,18 +922,18 @@ export function ExecutionActions({
       {/* Human decisions */}
       {human.length ? (
         <>
-          <h3 className="mt-4 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Human decisions (never signed by this console)</h3>
-          <ul className="mt-1.5 space-y-1.5" aria-label="Human decisions">
+          <h3 className="mt-4 text-xs font-extrabold text-slate-500">{t("actions.humanHeading")}</h3>
+          <ul className="mt-1.5 space-y-1.5" aria-label={t("actions.humanEntries")}>
             {human.map((a) => (
-              <li key={a.id} data-execution-action={a.id} data-action-mode="human" className="text-[12.5px] font-semibold text-slate-600">
+              <li key={a.id} data-execution-action={a.id} data-action-mode="human" className="text-xs font-semibold text-slate-600">
                 <IntelBadge tone={MODE_TONE.human}>{a.label}</IntelBadge>
-                <span className="ml-2 text-[11.5px] text-slate-400">
-                  {a.requires ?? (a.serviceCapability ? `capability ${a.serviceCapability}` : "")}
+                <span className="ml-2 text-xs text-slate-500">
+                  {a.requires ?? (a.serviceCapability ? t("actions.capability", { capability: a.serviceCapability }) : "")}
                   {a.reason ? ` — ${a.reason}` : ""}
                   {a.runbook ? (
                     <>
                       {" "}
-                      · runbook <MonoCode>{a.runbook}</MonoCode>
+                      · {t("actions.runbook")} <MonoCode>{a.runbook}</MonoCode>
                     </>
                   ) : null}
                 </span>
@@ -869,10 +943,8 @@ export function ExecutionActions({
         </>
       ) : null}
 
-      <p className="mt-4 border-t border-plane-100 pt-2 text-[11px] font-semibold text-slate-400">
-        Secrets are named, never displayed or pasted: the CLI resolves them from the existing secret system by NAME. Console decisions travel as a
-        signed human delegation minted by the BFF for exactly one operation (C02); the kill switch, promote and rollback stay on the workload
-        surface.
+      <p className="mt-4 border-t border-plane-100 pt-2 text-xs font-semibold text-slate-500">
+        {t("actions.footer")}
       </p>
     </section>
   );

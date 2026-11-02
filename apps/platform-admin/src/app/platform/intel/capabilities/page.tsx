@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -25,25 +26,26 @@ export default async function CapabilityMatrixPage() {
   const registry = await readCapabilityRegistry();
   const rows = registry.data;
 
+  const tp = await getTranslations("platformB.intelPages.capabilities");
   const countBy = (state: string): number => rows?.filter((r) => r.state === state).length ?? 0;
 
   return (
     <>
       <PageHeader
-        title="Capability Matrix"
-        subtitle="Verified adaptive capabilities per surface, tutor/subject, grade band, locale, modality and worker — states come from signed verification receipts, never from a route existing."
+        title={tp("title")}
+        subtitle={tp("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[
-          { label: "Capability rows", value: rows == null ? null : String(rows.length) },
+          { label: tp("stats.rows"), value: rows == null ? null : String(rows.length) },
           {
-            label: "Live (verified)",
+            label: tp("stats.live"),
             value: rows == null ? null : String(countBy("live")),
             tone: "ok",
           },
           {
-            label: "Degraded / partial / stale",
+            label: tp("stats.degraded"),
             value:
               rows == null
                 ? null
@@ -51,7 +53,7 @@ export default async function CapabilityMatrixPage() {
             tone: countBy("degraded") + countBy("partial") + countBy("stale") > 0 ? "warn" : "ok",
           },
           {
-            label: "Not run / unavailable",
+            label: tp("stats.notRun"),
             value: rows == null ? null : String(countBy("not-run") + countBy("unavailable")),
             tone: countBy("unavailable") > 0 ? "danger" : "neutral",
           },

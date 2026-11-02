@@ -14,11 +14,20 @@ export function ConsentFacts({
   read: D05Read<SupportConsent>;
 }) {
   const t = useTranslations("d05Operations");
+  const platformT = useTranslations("platformB.common");
   const result = classifySupportConsent(session, read);
+  const noCurrentConsent =
+    read.state === "ok" && read.data.consent === null && !session.consentId && !result.mismatch;
   return (
     <section className="my-3 space-y-2 break-words">
       <h4>{t("consentTitle")}</h4>
-      <p role="status">{t(`consentStates.${result.state}`)}</p>
+      <p role="status">
+        {noCurrentConsent
+          ? platformT("noConsent")
+          : result.state === "unknown" || result.state === "unavailable"
+            ? platformT("consentUnknown")
+            : t(`consentStates.${result.state}`)}
+      </p>
       {result.mismatch ? <p role="alert">{t("consentMismatch")}</p> : null}
       {read.state === "ok" ? (
         <>

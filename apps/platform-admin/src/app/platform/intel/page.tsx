@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -31,6 +32,7 @@ import type { OverviewSourceResult } from "@/lib/platform-api/types";
 export default async function IntelOverviewPage() {
   const view = await requireConsole("intel-overview");
   const canManage = mayManage(view, "intel-overview");
+  const t = await getTranslations("platformB.intelPages.overview");
 
   const [sources, runs, review, coverage, licenses, stale, datasets, campaigns, baseModels, deployments] =
     await Promise.all([
@@ -71,52 +73,51 @@ export default async function IntelOverviewPage() {
   const failingCount = stale.data?.stale.filter((s) => s.failing).length ?? null;
   const syncPosture: { state: string; tone: IntelTone; note: string } =
     failingCount == null
-      ? { state: "No live read", tone: "neutral", note: "Staleness feed unavailable — posture unknown, not green." }
+      ? { state: t("posture.noLiveRead"), tone: "neutral", note: t("posture.syncUnavailable") }
       : failingCount > 0
-        ? { state: "Attention", tone: "warn", note: `${failingCount} source${failingCount === 1 ? "" : "s"} failing sync.` }
-        : { state: "Steady", tone: "ok", note: "All connectors inside their cadence SLAs." };
+        ? { state: t("posture.attention"), tone: "warn", note: t("posture.syncFailing", { count: failingCount }) }
+        : { state: t("posture.steady"), tone: "ok", note: t("posture.syncSteady") };
   const prodBindings = deployments.data?.filter((d) => d.active && d.stage === "production").length ?? null;
   const modelPosture: { state: string; tone: IntelTone; note: string } =
     prodBindings == null
-      ? { state: "No live read", tone: "neutral", note: "Deployment registry unavailable — posture unknown." }
+      ? { state: t("posture.noLiveRead"), tone: "neutral", note: t("posture.modelsUnavailable") }
       : prodBindings === 0
-        ? { state: "Hosted fallback", tone: "warn", note: "No self-hosted production binding — hosted providers serve." }
-        : { state: "Serving", tone: "ok", note: `${prodBindings} production binding${prodBindings === 1 ? "" : "s"} active.` };
+        ? { state: t("posture.hostedFallback"), tone: "warn", note: t("posture.modelsHosted") }
+        : { state: t("posture.serving"), tone: "ok", note: t("posture.modelsServing", { count: prodBindings }) };
 
   return (
     <>
       <PageHeader
-        title="Intelligence Operations"
-        subtitle="Operational control over the content-and-model pipeline: source sync, human review, publication, rights, training data, campaigns, evaluations, deployments, adaptive policy."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
 
-      <section className="mb-5 rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-        <h2 className="font-heading text-sm font-semibold text-ink">Release posture</h2>
-        <p className="mt-0.5 text-[12px] font-semibold text-slate-400">
-          Five independent planes — one plane may hold while others go. Never collapsed into a
-          single light.
+      <section className="mb-5 rounded-lg border border-plane-200 bg-white p-5 ">
+        <h2 className="font-heading text-sm font-semibold text-ink">{t("posture.heading")}</h2>
+        <p className="mt-0.5 text-xs font-semibold text-slate-500">
+          {t("posture.intro")}
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <PostureTile
-            label="Adaptive runtime"
-            state="No live read"
+            label={t("posture.adaptiveRuntime")}
+            state={t("posture.noLiveRead")}
             tone="neutral"
-            note="No runtime posture feed is served yet — posture is unknown here, not green."
+            note={t("posture.adaptiveRuntimeNote")}
           />
-          <PostureTile label="Curriculum sync" state={syncPosture.state} tone={syncPosture.tone} note={syncPosture.note} />
-          <PostureTile label="Self-hosted models" state={modelPosture.state} tone={modelPosture.tone} note={modelPosture.note} />
+          <PostureTile label={t("posture.curriculumSync")} state={syncPosture.state} tone={syncPosture.tone} note={syncPosture.note} />
+          <PostureTile label={t("posture.selfHostedModels")} state={modelPosture.state} tone={modelPosture.tone} note={modelPosture.note} />
           <PostureTile
-            label="Client integration"
-            state="No live read"
+            label={t("posture.clientIntegration")}
+            state={t("posture.noLiveRead")}
             tone="neutral"
-            note="Client-parity posture has no serving feed yet — see the release evidence docs."
+            note={t("posture.clientIntegrationNote")}
           />
           <PostureTile
-            label="Operations"
-            state="No live read"
+            label={t("posture.operations")}
+            state={t("posture.noLiveRead")}
             tone="neutral"
-            note="Ops posture is read from CI + system health, not served here yet."
+            note={t("posture.operationsNote")}
           />
         </div>
       </section>
@@ -124,47 +125,43 @@ export default async function IntelOverviewPage() {
       {/* Adaptive Intelligence Operations consoles (IA doc 01) — reference
           surfaces without an overview metric of their own, linked here so
           they are reachable from the intel estate, not URL-only. */}
-      <section className="mb-5 rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
-        <h2 className="font-heading text-sm font-semibold text-ink">Adaptive intelligence consoles</h2>
-        <p className="mt-0.5 text-[12px] font-semibold text-slate-400">
-          Read-only adaptive-runtime references: verified capability states, Today-Plan / retention
-          operational health, and the Day-One state vocabulary.
+      <section className="mb-5 rounded-lg border border-plane-200 bg-white p-5 ">
+        <h2 className="font-heading text-sm font-semibold text-ink">{t("consoles.heading")}</h2>
+        <p className="mt-0.5 text-xs font-semibold text-slate-500">
+          {t("consoles.intro")}
         </p>
         <div className="mt-3 grid gap-3 sm:grid-cols-3">
           <Link
             href="/platform/intel/capabilities"
-            className="group block rounded-[16px] border border-plane-200 bg-white p-4 transition hover:border-plane-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+            className="group block rounded-lg border border-plane-200 bg-white p-4 transition hover:border-plane-300  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
           >
-            <span className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Capability Matrix
+            <span className="text-xs font-extrabold text-slate-500">
+              {t("consoles.capabilities")}
             </span>
-            <p className="mt-1 text-[12px] font-semibold text-slate-500">
-              Verified adaptive capabilities per surface, subject, grade band, locale and modality —
-              states come from signed verification receipts.
+            <p className="mt-1 text-xs font-semibold text-slate-500">
+              {t("consoles.capabilitiesNote")}
             </p>
           </Link>
           <Link
             href="/platform/intel/adaptive-health"
-            className="group block rounded-[16px] border border-plane-200 bg-white p-4 transition hover:border-plane-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+            className="group block rounded-lg border border-plane-200 bg-white p-4 transition hover:border-plane-300  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
           >
-            <span className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              Today Plan &amp; Retention health
+            <span className="text-xs font-extrabold text-slate-500">
+              {t("consoles.adaptiveHealth")}
             </span>
-            <p className="mt-1 text-[12px] font-semibold text-slate-500">
-              Operational health of the Today-Plan composer and retention scheduler — unknown renders
-              as unknown, never fabricated.
+            <p className="mt-1 text-xs font-semibold text-slate-500">
+              {t("consoles.adaptiveHealthNote")}
             </p>
           </Link>
           <Link
             href="/platform/intel/state-gallery"
-            className="group block rounded-[16px] border border-plane-200 bg-white p-4 transition hover:border-plane-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+            className="group block rounded-lg border border-plane-200 bg-white p-4 transition hover:border-plane-300  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
           >
-            <span className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-              State Gallery
+            <span className="text-xs font-extrabold text-slate-500">
+              {t("consoles.stateGallery")}
             </span>
-            <p className="mt-1 text-[12px] font-semibold text-slate-500">
-              The complete Day-One state vocabulary — a design-system reference, not a runtime status
-              board.
+            <p className="mt-1 text-xs font-semibold text-slate-500">
+              {t("consoles.stateGalleryNote")}
             </p>
           </Link>
         </div>
@@ -172,38 +169,38 @@ export default async function IntelOverviewPage() {
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <HealthCard
-          label="Source health"
+          label={t("cards.sourceHealth")}
           href="/platform/intel/sources"
           read={sources}
           value={(rows) => `${rows.filter((r) => r.state === "healthy").length} / ${rows.length}`}
           foot={(rows) => {
             const bad = rows.length - rows.filter((r) => r.state === "healthy").length;
-            return bad > 0 ? `${bad} source${bad === 1 ? "" : "s"} need attention` : "all sources healthy";
+            return bad > 0 ? t("cards.sourcesNeedAttention", { count: bad }) : t("cards.allSourcesHealthy");
           }}
           tone={(rows) => (rows.some((r) => r.state === "sync_failing" || r.state === "revoked") ? "danger" : rows.every((r) => r.state === "healthy") ? "ok" : "warn")}
         />
         <HealthCard
-          label="Sync queue"
+          label={t("cards.syncQueue")}
           href="/platform/intel/sync"
           read={runs}
           value={(rs) => String(rs.filter((r) => r.status === "pending" || r.status === "running").length)}
           foot={(rs) => {
             const dead = rs.filter((r) => r.status === "dead_letter").length;
             const failed = rs.filter((r) => r.status === "failed").length;
-            return `${failed} failed · ${dead} dead letter`;
+            return t("cards.syncFoot", { failed, dead });
           }}
           tone={(rs) => (rs.some((r) => r.status === "dead_letter") ? "danger" : rs.some((r) => r.status === "failed") ? "warn" : "ok")}
         />
         <HealthCard
-          label="Review backlog"
+          label={t("cards.reviewBacklog")}
           href="/platform/intel/review"
           read={review}
           value={(q) => String(q.length)}
-          foot={() => "synced drafts awaiting human review"}
+          foot={() => t("cards.reviewFoot")}
           tone={(q) => (q.length > 5 ? "warn" : q.length > 0 ? "info" : "ok")}
         />
         <HealthCard
-          label="Coverage"
+          label={t("cards.coverage")}
           // The dedicated coverage console does not exist yet; the card's
           // jurisdiction figures come from the connector read, and Sources
           // is where those connectors are managed — a real destination,
@@ -211,78 +208,78 @@ export default async function IntelOverviewPage() {
           href="/platform/intel/sources"
           read={coverage}
           value={(rows) => String(new Set(rows.map((r) => r.jurisdiction)).size)}
-          foot={(rows) => `${rows.length} connector${rows.length === 1 ? "" : "s"} across jurisdictions`}
+          foot={(rows) => t("cards.coverageFoot", { count: rows.length })}
           tone="info"
         />
         <HealthCard
-          label="License risk"
+          label={t("cards.licenseRisk")}
           href="/platform/intel/licenses"
           read={licenses}
           value={(d) => String(d.needsAttention.length)}
-          foot={(d) => `${d.current.length} current grants`}
+          foot={(d) => t("cards.licenseFoot", { count: d.current.length })}
           tone={(d) => (d.needsAttention.some((l) => l.state === "expired") ? "danger" : d.needsAttention.length > 0 ? "warn" : "ok")}
         />
         <HealthCard
-          label="Dataset readiness"
+          label={t("cards.datasetReadiness")}
           href="/platform/intel/datasets"
           read={datasets}
           value={(ds) => `${ds.filter((d) => d.status === "approved").length} / ${ds.length}`}
           foot={(ds) => {
             const blocked = ds.filter((d) => d.blockedReason || d.status === "blocked").length;
-            return blocked > 0 ? `${blocked} blocked on rights` : "no rights blocks";
+            return blocked > 0 ? t("cards.datasetBlocked", { count: blocked }) : t("cards.datasetNoBlocks");
           }}
           tone={(ds) => (ds.some((d) => d.blockedReason || d.status === "blocked") ? "danger" : "ok")}
         />
         <HealthCard
-          label="Training campaigns"
+          label={t("cards.trainingCampaigns")}
           href="/platform/intel/campaigns"
           read={campaigns}
           value={(cs) => String(cs.filter((c) => c.status === "running").length)}
           foot={(cs) => {
             const failed = cs.filter((c) => c.status === "failed").length;
-            return `${cs.length} total · ${failed} failed`;
+            return t("cards.campaignsFoot", { total: cs.length, failed });
           }}
           tone={(cs) => (cs.some((c) => c.status === "failed") ? "warn" : "info")}
         />
         <HealthCard
-          label="Qualified artifacts"
+          label={t("cards.qualifiedArtifacts")}
           href="/platform/intel/evals"
           read={baseModels}
           value={(ms) => String(ms.filter((m) => (m.decision ?? "").toLowerCase().includes("approv")).length)}
-          foot={(ms) => `${ms.length} in the registry`}
+          foot={(ms) => t("cards.artifactsFoot", { count: ms.length })}
           tone="violet"
         />
         <HealthCard
-          label="Active deployments"
+          label={t("cards.activeDeployments")}
           href="/platform/intel/deployments"
           read={deployments}
           value={(ds) => String(ds.filter((d) => d.active).length)}
           foot={(ds) => {
             const canary = ds.filter((d) => d.active && d.stage === "canary").length;
-            return `${canary} canary`;
+            return t("cards.deploymentsFoot", { count: canary });
           }}
           tone="info"
         />
         <HealthCard
-          label="Hosted fallback %"
+          label={t("cards.hostedFallback")}
           href="/platform/intel/deployments"
           read={fallbackPct}
           value={(v) => `${v}%`}
           tone="neutral"
         />
         <HealthCard
-          label="Adaptive policy ranker"
+          label={t("cards.policyRanker")}
           href="/platform/intel/policy"
           read={policy}
           value={(v) => v}
           tone="violet"
         />
         <HealthCard
-          label="Critical alerts"
+          label={t("cards.criticalAlerts")}
           href="/platform/intel/alerts"
           read={alertsRead}
           value={(as) => String(as.filter((a) => a.severity === "critical").length)}
-          foot={(as) => `${as.length} open conditions`}
+          foot={(as) => t("cards.alertsFoot", { count: as.length })}
           tone={(as) => (as.some((a) => a.severity === "critical") ? "danger" : as.length > 0 ? "warn" : "ok")}
         />
       </div>

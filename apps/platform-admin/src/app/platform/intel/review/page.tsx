@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -23,29 +24,30 @@ export default async function IntelReviewPage() {
     ? Math.max(...rows.map((r) => (r.createdAt ? Date.now() - new Date(r.createdAt).getTime() : 0)))
     : 0;
   const oldestDays = Math.floor(oldest / 86_400_000);
+  const t = await getTranslations("platformB.intelPages.review");
 
   return (
     <>
       <PageHeader
-        title="Curriculum Review"
-        subtitle="Semantic diffs from source sync, waiting on a dated human decision. Accepting a diff never publishes anything — approval and publication are separate gates."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[
-          { label: "Waiting", value: queue.data == null ? null : String(rows.length), tone: rows.length > 0 ? "info" : "ok" },
+          { label: t("stats.waiting"), value: queue.data == null ? null : String(rows.length), tone: rows.length > 0 ? "info" : "ok" },
           {
-            label: "Oldest",
-            value: queue.data == null ? null : rows.length === 0 ? "—" : `${oldestDays}d`,
+            label: t("stats.oldest"),
+            value: queue.data == null ? null : rows.length === 0 ? "—" : t("days", { n: oldestDays }),
             tone: oldestDays > 7 ? "warn" : "neutral",
           },
           {
-            label: "Content changes",
+            label: t("stats.contentChanges"),
             value: queue.data == null ? null : String(rows.filter((r) => r.added + r.removed + r.changed > 0).length),
             tone: "neutral",
           },
           {
-            label: "Sources represented",
+            label: t("stats.sources"),
             value: queue.data == null ? null : String(new Set(rows.map((r) => r.connectorId)).size),
             tone: "neutral",
           },
@@ -53,20 +55,20 @@ export default async function IntelReviewPage() {
         provenance={{ state: queue.state, source: queue.source, readAt: queue.readAt }}
       />
 
-      <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+      <section className="rounded-lg border border-plane-200 bg-white ">
         {rows.length === 0 ? (
           <div className="px-5 py-10 text-center">
             {queue.state === "empty" ? (
-              <p className="text-[13.5px] font-semibold text-slate-400">
-                The review queue is clear — no synced drafts are waiting on a decision.
+              <p className="text-sm font-semibold text-slate-500">
+                {t("queueClear")}
               </p>
             ) : (
-              <p className="text-[13.5px] font-semibold text-freshness-unavailable">
-                The review queue could not be read
+              <p className="text-sm font-semibold text-freshness-unavailable">
+                {t("queueUnavailable")}
                 {queue.reasonCode ? (
-                  <MonoCode className="ml-1.5 text-red-600">{queue.reasonCode.toUpperCase()}</MonoCode>
+                  <MonoCode className="ml-1.5 text-red-700">{queue.reasonCode.toUpperCase()}</MonoCode>
                 ) : null}
-                . This is not an empty queue.
+                {t("notEmpty")}
               </p>
             )}
           </div>
@@ -77,72 +79,72 @@ export default async function IntelReviewPage() {
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold text-ink">
-                      {nameByConnector.get(c.connectorId) ?? c.candidateTitle ?? "Synced draft"}
+                      {nameByConnector.get(c.connectorId) ?? c.candidateTitle ?? t("syncedDraft")}
                     </span>
                     {c.candidateSubject ? <IntelBadge tone="neutral">{c.candidateSubject}</IntelBadge> : null}
                     <MonoCode>
-                      {c.baselineVersionId ? `${c.baselineVersionId.slice(0, 8)} → ` : "new → "}
+                      {c.baselineVersionId ? `${c.baselineVersionId.slice(0, 8)} → ` : t("newArrow")}
                       {c.candidateVersionId.slice(0, 8)}
                       {c.candidateVersionNumber != null ? ` (v${c.candidateVersionNumber})` : ""}
                     </MonoCode>
                   </div>
                   <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                    <IntelBadge tone="ok">+{c.added} added</IntelBadge>
-                    <IntelBadge tone="danger">−{c.removed} removed</IntelBadge>
-                    <IntelBadge tone="warn">~{c.changed} changed</IntelBadge>
+                    <IntelBadge tone="ok">{t("added", { n: c.added })}</IntelBadge>
+                    <IntelBadge tone="danger">{t("removed", { n: c.removed })}</IntelBadge>
+                    <IntelBadge tone="warn">{t("changed", { n: c.changed })}</IntelBadge>
                     {c.aiConfidence != null ? (
-                      <span className="text-[11.5px] font-semibold text-slate-400">
-                        AI mapping confidence avg {(c.aiConfidence * 100).toFixed(0)}%
+                      <span className="text-xs font-semibold text-slate-500">
+                        {t("aiConfidence", { pct: (c.aiConfidence * 100).toFixed(0) })}
                       </span>
                     ) : null}
                     {c.runId ? (
-                      <MonoCode className="text-slate-300">run {c.runId.slice(0, 8)}</MonoCode>
+                      <MonoCode className="text-slate-500">{t("run", { id: c.runId.slice(0, 8) })}</MonoCode>
                     ) : null}
                     {c.createdAt ? (
-                      <span className="text-[11.5px] font-semibold text-slate-400">
-                        waiting {Math.max(0, Math.floor((Date.now() - new Date(c.createdAt).getTime()) / 86_400_000))}d
+                      <span className="text-xs font-semibold text-slate-500">
+                        {t("waitingDays", { n: Math.max(0, Math.floor((Date.now() - new Date(c.createdAt).getTime()) / 86_400_000)) })}
                       </span>
                     ) : null}
                   </div>
                 </div>
                 <Link
                   href={`/platform/intel/review/${c.diffId}`}
-                  className="inline-flex items-center justify-center rounded-xl bg-aivo-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-aivo-primary-dark hover:shadow-purple"
+                  className="inline-flex items-center justify-center rounded-xl bg-aivo-primary px-4 py-2 text-sm font-semibold text-white  transition hover:bg-aivo-primary-dark hover:shadow-purple"
                 >
-                  Review diff
+                  {t("reviewDiff")}
                 </Link>
               </li>
             ))}
           </ul>
         )}
         <ConsoleFooter>
-          <span>{rows.length} candidates · server queue, oldest first</span>
-          <span>Review decisions: Platform Admin, Curriculum Ops Manager, Curriculum Reviewer</span>
+          <span>{t("footerQueue", { n: rows.length })}</span>
+          <span>{t("footerRoles")}</span>
         </ConsoleFooter>
       </section>
 
       {/* Rights-decision queue: training-source cards waiting on an authorized
           reviewer (CC-11). A separate gate from curriculum review — a card is
           decided by a signed two-person event through the governed API. */}
-      <section className="mt-6 rounded-[20px] border border-plane-200 bg-white shadow-sm">
+      <section className="mt-6 rounded-lg border border-plane-200 bg-white ">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-plane-100 px-5 py-3">
           <div>
-            <h2 className="font-heading text-[16px] font-semibold text-ink">Rights decisions waiting</h2>
-            <p className="text-[12px] font-semibold text-slate-400">
-              Training-source cards awaiting a first or second authorized rights decision. Automation only suggested.
+            <h2 className="font-heading text-base font-semibold text-ink">{t("rights.heading")}</h2>
+            <p className="text-xs font-semibold text-slate-500">
+              {t("rights.intro")}
             </p>
           </div>
-          <MonoCode title={cards.source}>{cards.state} · read {cards.readAt.slice(11, 19)} UTC</MonoCode>
+          <MonoCode title={cards.source}>{t("rights.readAt", { state: cards.state, at: cards.readAt.slice(11, 19) })}</MonoCode>
         </div>
         {cardQueue == null ? (
-          <p className="px-5 py-8 text-center text-[13.5px] font-semibold text-freshness-unavailable">
-            The source-card registry could not be read
-            {cards.reasonCode ? <MonoCode className="ml-1.5 text-red-600">{cards.reasonCode.toUpperCase()}</MonoCode> : null}
-            . This is not an empty queue.
+          <p className="px-5 py-8 text-center text-sm font-semibold text-freshness-unavailable">
+            {t("rights.unavailable")}
+            {cards.reasonCode ? <MonoCode className="ml-1.5 text-red-700">{cards.reasonCode.toUpperCase()}</MonoCode> : null}
+            {t("notEmpty")}
           </p>
         ) : cardQueue.length === 0 ? (
-          <p className="px-5 py-8 text-center text-[13.5px] font-semibold text-slate-400">
-            No source cards are waiting on a rights decision.
+          <p className="px-5 py-8 text-center text-sm font-semibold text-slate-500">
+            {t("rights.empty")}
           </p>
         ) : (
           <ul className="divide-y divide-plane-50">
@@ -154,34 +156,34 @@ export default async function IntelReviewPage() {
                     <MonoCode>{c.sourceId} · {c.version}</MonoCode>
                     <IntelBadge tone="neutral">{c.level.replace(/_/g, " ")}</IntelBadge>
                     <IntelBadge tone={c.state === "pending_second_approval" ? "warn" : "info"}>
-                      {c.state === "pending_second_approval" ? "needs second approval" : "needs first decision"}
+                      {c.state === "pending_second_approval" ? t("rights.needsSecond") : t("rights.needsFirst")}
                     </IntelBadge>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11.5px] font-semibold text-slate-400">
-                    <span>suggested</span>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-500">
+                    <span>{t("rights.suggested")}</span>
                     <IntelBadge tone={c.suggestedClassification === "TRAINING_CANDIDATE" ? "ok" : c.suggestedClassification === "REJECTED" ? "danger" : "warn"}>
-                      {c.suggestedClassification ?? "none"}
+                      {c.suggestedClassification ?? t("rights.none")}
                     </IntelBadge>
-                    <span>· licence <MonoCode>{c.licenceIdentifier ?? "—"}</MonoCode></span>
-                    <span>· training {c.modelTraining ?? "—"} · commercial {c.commercialUse ?? "—"}</span>
+                    <span>· {t("rights.licence")} <MonoCode>{c.licenceIdentifier ?? "—"}</MonoCode></span>
+                    <span>· {t("rights.trainingCommercial", { training: c.modelTraining ?? "—", commercial: c.commercialUse ?? "—" })}</span>
                     {c.automationIssues.length > 0 ? <span>· {c.automationIssues.join(", ")}</span> : null}
-                    {c.discoveredBy ? <span>· discovered by {c.discoveredBy}</span> : null}
-                    {c.importedAt ? <span>· imported {c.importedAt.slice(0, 10)}</span> : null}
+                    {c.discoveredBy ? <span>· {t("rights.discoveredBy", { who: c.discoveredBy })}</span> : null}
+                    {c.importedAt ? <span>· {t("rights.imported", { at: c.importedAt.slice(0, 10) })}</span> : null}
                   </div>
                 </div>
                 <Link
                   href="/platform/intel/licenses"
                   className="inline-flex items-center justify-center rounded-xl border border-plane-200 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-plane-50"
                 >
-                  View rights inventory
+                  {t("rights.viewInventory")}
                 </Link>
               </li>
             ))}
           </ul>
         )}
         <ConsoleFooter>
-          <span>{cardQueue?.length ?? "—"} cards waiting · decisions are signed events through the governed registry API</span>
-          <span>Rights decisions: Platform Admin, Legal/Compliance only</span>
+          <span>{t("rights.footerQueue", { n: cardQueue?.length ?? "—" })}</span>
+          <span>{t("rights.footerRoles")}</span>
         </ConsoleFooter>
       </section>
     </>

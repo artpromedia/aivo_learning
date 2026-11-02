@@ -1,19 +1,16 @@
+import { getTranslations } from "next-intl/server";
+import { UnavailablePanel } from "@/components/platform-admin-a/UnavailablePanel";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readAiCostsSource, readSafetyIncidentsSource } from "@/lib/platform-api/server";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { AiGovernanceClient } from "./AiGovernanceClient";
 
-/**
- * /platform/ai-governance — two server-cursor grids: per-tenant AI spend/
- * budgets and AI safety incidents. Governance view; mutations (budget caps) are
- * out of scope of this read surface.
- */
+/** Read-only tenant costs and the first moderation page use independent sources. */
 export default async function AiGovernancePage() {
+  const t = await getTranslations("platformB.aiGovernance");
   await requireConsole("ai-governance");
-  // The stat strip reads the CURRENT summaries server-side; the lists
-  // themselves are fetched by the grids through the cursor endpoints one page
-  // at a time, so neither dataset crosses to the browser in full (D20).
   const [costsSrc, incidentsSrc] = await Promise.all([readAiCostsSource(), readSafetyIncidentsSource()]);
   const costs = costsSrc.data ?? [];
   const incidents = incidentsSrc.data ?? [];
@@ -22,22 +19,30 @@ export default async function AiGovernancePage() {
 
   const spend = costs.reduce((a, c) => a + c.costUsd24h, 0);
   const overCap = costs.filter((c) => c.exceeded).length;
-  const open = incidents.filter((i) => i.status !== "resolved").length;
-  const high = incidents.filter((i) => i.severity === "high" || i.severity === "critical").length;
+  const open = incidents.filter((i) => i.status === "open").length;
+  const reviewing = incidents.filter((i) => i.status === "reviewing").length;
 
   return (
     <>
-      <PageHeader title="AI governance" subtitle="Per-tenant AI spend, budgets, and safety incidents." actions={<ReadOnlyPill />} />
+      <PageHeader title={t("title")} subtitle={t("subtitle")} actions={<ReadOnlyPill />} />
       <StatStrip
+        sourceId={SOURCE_IDS.aiCosts}
         provenance={costsSrc}
         items={[
-          { label: "AI spend (24h)", value: vc(`$${spend.toFixed(2)}`), tone: "info" },
-          { label: "Over budget", value: vc(String(overCap)), tone: overCap ? "danger" : "ok" },
-          { label: "Open safety", value: vi(String(open)), tone: open ? "warn" : "ok" },
-          { label: "High severity", value: vi(String(high)), tone: high ? "danger" : "ok" },
+          { label: t("spend"), value: vc(`$${spend.toFixed(2)}`), tone: "info" },
+          { label: t("overBudget"), value: costs.every((c) => c.budgetAvailable === true) ? vc(String(overCap)) : null, tone: overCap ? "danger" : "ok" },
+        ]}
+      />
+      <StatStrip sourceId={SOURCE_IDS.moderation} provenance={incidentsSrc} items={[
+          { label: t("openSafety"), value: vi(String(open)), tone: open ? "warn" : "ok" },
+          { label: t("reviewing"), value: vi(String(reviewing)), tone: reviewing ? "warn" : "ok" },
         ]}
       />
       <AiGovernanceClient />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <UnavailablePanel title={t("chartTitle")} reason={t("chartBody")} />
+        <UnavailablePanel title={t("gapTitle")} reason={t("gapBody")} />
+      </div>
     </>
   );
 }

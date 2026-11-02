@@ -223,6 +223,25 @@ async function read<T>(
   }
 }
 
+export type ListReadResult<T> =
+  | { status: "ok"; items: T[] }
+  | { status: "unavailable" };
+
+async function readList<T>(
+  svc: "admin" | "audit" | "billing" | "identity",
+  path: string,
+  adapt: (wire: any) => T[],
+  fixture: () => T[],
+): Promise<ListReadResult<T>> {
+  const wire = await svcJson(svc, path);
+  if (wire == null) return FIXTURES ? { status: "ok", items: fixture() } : { status: "unavailable" };
+  try {
+    return { status: "ok", items: adapt(wire) };
+  } catch {
+    return FIXTURES ? { status: "ok", items: fixture() } : { status: "unavailable" };
+  }
+}
+
 // --- Overview / system health ----------------------------------------------
 
 export const getPlatformKpis = (): Promise<PlatformKpi[]> =>
@@ -593,16 +612,16 @@ export const getPadWaitlist = (): Promise<PadWaitlistView> =>
     () => ({
       kpis: { signups: 6, depositsHeld: 2, depositValueCents: 17500, conversionPct: 33, refundsInFlight: 0 },
       rows: [
-        { id: "pw_001", maskedEmail: "sa•••@gmail.com", live: false, country: "US", relationship: "Parent", plan: "deposit", depositCents: 10000, color: "aivo-violet", colorName: "AIVO Violet", createdAt: "2026-07-18T09:20:00Z", status: "held", refundable: true, refund: null, reservationId: "pr_001" },
-        { id: "pw_002", maskedEmail: "do•••@school.ng", live: false, country: "NG", relationship: "Educator", plan: "free", depositCents: 0, color: "aivo-aqua", colorName: "AIVO Aqua", createdAt: "2026-07-18T14:05:00Z", status: "subscribed", refundable: false, refund: null, reservationId: null },
+        { id: "pw_001", maskedEmail: "sa•••@gmail.com", live: false, country: "US", relationship: "Parent", plan: "deposit", depositCents: 10000, color: "aivo-violet", colorName: "Aivo Violet", createdAt: "2026-07-18T09:20:00Z", status: "held", refundable: true, refund: null, reservationId: "pr_001" },
+        { id: "pw_002", maskedEmail: "do•••@school.ng", live: false, country: "NG", relationship: "Educator", plan: "free", depositCents: 0, color: "aivo-aqua", colorName: "Aivo Aqua", createdAt: "2026-07-18T14:05:00Z", status: "subscribed", refundable: false, refund: null, reservationId: null },
         { id: "pw_003", maskedEmail: "pn•••@gmail.com", live: false, country: "IN", relationship: "Parent", plan: "deposit", depositCents: 7500, color: "orchid-purple", colorName: "Orchid Purple", createdAt: "2026-07-19T11:40:00Z", status: "held", refundable: true, refund: null, reservationId: "pr_003" },
         { id: "pw_004", maskedEmail: "jw•••@therapy.ie", live: false, country: "IE", relationship: "Therapist", plan: "free", depositCents: 0, color: "lavender-teal", colorName: "Lavender + Teal", createdAt: "2026-07-20T10:15:00Z", status: "subscribed", refundable: false, refund: null, reservationId: null },
         { id: "pw_005", maskedEmail: "mo•••@district.ke", live: false, country: "KE", relationship: "School admin", plan: "deposit", depositCents: 15000, color: "midnight-navy", colorName: "Midnight Navy", createdAt: "2026-07-21T08:30:00Z", status: "refund_unverified", refundable: false, refund: { status: "unverified", attempt: 0, failureReason: null, requestedVia: "legacy", requestedAt: "2026-07-22T10:00:00Z", confirmedAt: null }, reservationId: "pr_005" },
-        { id: "pw_006", maskedEmail: "lt•••@gmail.com", live: false, country: "US", relationship: "Parent", plan: "free", depositCents: 0, color: "aivo-aqua", colorName: "AIVO Aqua", createdAt: "2026-07-21T16:50:00Z", status: "subscribed", refundable: false, refund: null, reservationId: null },
+        { id: "pw_006", maskedEmail: "lt•••@gmail.com", live: false, country: "US", relationship: "Parent", plan: "free", depositCents: 0, color: "aivo-aqua", colorName: "Aivo Aqua", createdAt: "2026-07-21T16:50:00Z", status: "subscribed", refundable: false, refund: null, reservationId: null },
       ],
       colorMix: [
-        { color: "aivo-violet", name: "AIVO Violet", count: 1 },
-        { color: "aivo-aqua", name: "AIVO Aqua", count: 2 },
+        { color: "aivo-violet", name: "Aivo Violet", count: 1 },
+        { color: "aivo-aqua", name: "Aivo Aqua", count: 2 },
         { color: "midnight-navy", name: "Midnight Navy", count: 1 },
         { color: "lavender-teal", name: "Lavender + Teal", count: 1 },
         { color: "orchid-purple", name: "Orchid Purple", count: 1 },
@@ -615,7 +634,7 @@ const adaptCurriculumRows = (w: any): CurriculumMappingRow[] =>
   A(w, "districts", "items").map((r: any) => ({
     id: str(r.id),
     name: str(r.name, "—"),
-    country: str(r.country, "US"),
+    country: str(r.country),
     region: str(r.region, ""),
     state: str(r.state, ""),
     zipCodes: Array.isArray(r.zipCodes) ? r.zipCodes.map(String) : [],
@@ -787,7 +806,7 @@ const adaptJobRows = (w: any): JobRow[] =>
     name: str(r.name ?? r.jobName),
     schedule: str(r.schedule, "—"),
     lastRun: iso(r.lastRun ?? r.lastSeenAt ?? r.lastRunAt) || "—",
-    status: ((s) => (s.includes("fail") || s.includes("error") ? "failed" : s.includes("run") ? "running" : "ok"))(str(r.status ?? r.freshness ?? "ok").toLowerCase()) as JobRow["status"],
+    status: ((s) => (s.includes("fail") || s.includes("error") ? "failed" : s.includes("request") ? "requested" : s.includes("run") ? "running" : "ok"))(str(r.status ?? r.freshness ?? "ok").toLowerCase()) as JobRow["status"],
   }));
 
 export const getJobs = (): Promise<JobRow[]> =>
@@ -820,6 +839,7 @@ export const getComplianceRows = (): Promise<ComplianceRow[]> =>
 
 const adaptAiCostRows = (w: any): AiCostRow[] =>
   A(w, "tenants").map((r: any) => ({
+    budgetAvailable: r.budget?.budgetAvailable === true,
     tenant: str(r.tenantName ?? r.tenantId, "—"),
     type: str(r.tenantType, "—"),
     requests24h: num(r.requestCount24h),
@@ -987,8 +1007,8 @@ export async function readAssignableRolesSource(): Promise<AssignableRoles> {
 
 // --- Settings (identity self-service + admin webhooks/integrations) ---------
 
-export const getActiveSessions = (): Promise<SessionRow[]> =>
-  read("identity", "/api/auth/sessions",
+export const getActiveSessions = (): Promise<ListReadResult<SessionRow>> =>
+  readList("identity", "/api/auth/sessions",
     (w) => A(w, "sessions", "items").map((r: any) => ({
       id: str(r.id),
       device: str(r.device ?? r.userAgent ?? r.deviceName, "Unknown device"),
@@ -1001,8 +1021,8 @@ export const getActiveSessions = (): Promise<SessionRow[]> =>
       { id: "se_2", device: "Safari · iPhone", ip: "10.4.2.40", lastSeen: "2026-06-27T19:02:00Z", current: false },
     ]);
 
-export const getApiKeys = (): Promise<ApiKeyRow[]> =>
-  read("admin", "/api/admin-svc/api-keys",
+export const getApiKeys = (): Promise<ListReadResult<ApiKeyRow>> =>
+  readList("admin", "/api/admin-svc/api-keys",
     (w) => A(w, "keys", "items").map((r: any) => {
       const scopes: string[] = Array.isArray(r.scopes) ? r.scopes.map(String) : [];
       const writable = scopes.some((s) => s.includes("write")) || str(r.scope).includes("write");
@@ -1017,8 +1037,8 @@ export const getApiKeys = (): Promise<ApiKeyRow[]> =>
     }),
     () => [{ id: "ak_1", label: "CI read-only", prefix: "aivo_pk_8f3", scope: "read-only", createdAt: "2026-05-01", lastUsed: "2026-06-27" }]);
 
-export const getWebhooks = (): Promise<WebhookRow[]> =>
-  read("admin", "/api/admin-svc/settings/webhooks",
+export const getWebhooks = (): Promise<ListReadResult<WebhookRow>> =>
+  readList("admin", "/api/admin-svc/settings/webhooks",
     (w) => A(w, "webhooks", "items").map((r: any) => ({
       id: str(r.id),
       url: str(r.url),
@@ -1086,8 +1106,8 @@ export const getIntegrationsFleet = (): Promise<OverviewSourceResult<FleetProvid
     ],
   });
 
-export const getNotificationPrefs = (): Promise<NotificationPref[]> =>
-  read("admin", "/api/admin-svc/me/notification-prefs",
+export const getNotificationPrefs = (): Promise<ListReadResult<NotificationPref>> =>
+  readList("admin", "/api/admin-svc/me/notification-prefs",
     (w) => A(w, "prefs", "items", "notificationPrefs").map((r: any) => ({
       key: str(r.key),
       label: str(r.label ?? r.key),
@@ -1138,7 +1158,7 @@ export const getPlatformNotifications = async (opts?: {
         { id: "inc_fixture-1", tone: "danger", title: "roster-sync job failed (Riverside USD)", meta: "12m ago · jobs", read: false, ts: new Date().toISOString(), href: "/platform/security", resourceType: "security_incident", resourceId: "fixture-1" },
         { id: "aud_fixture-2", tone: "warn", title: "AI budget warning — Lakeside Charter", meta: "1h ago · ai-governance", read: false, ts: new Date().toISOString(), href: "/platform/audit", resourceType: "audit_event", resourceId: "fixture-2" },
       ];
-      return { status: "ready", items, unreadCount: 2, nextCursor: null };
+      return { status: "ready", items, unreadCount: 2, unreadCountKnown: true, nextCursor: null };
     }
     return { status: "unavailable", items: [], unreadCount: 0, nextCursor: null };
   }
@@ -1148,6 +1168,7 @@ export const getPlatformNotifications = async (opts?: {
       status: "ready",
       items: A(w, "items", "notifications").map(adaptNotificationItem),
       unreadCount: num(w?.unreadCount),
+      unreadCountKnown: typeof w?.unreadCount === "number" && Number.isFinite(w.unreadCount),
       nextCursor: typeof w?.nextCursor === "string" && w.nextCursor ? w.nextCursor : null,
     };
   } catch {

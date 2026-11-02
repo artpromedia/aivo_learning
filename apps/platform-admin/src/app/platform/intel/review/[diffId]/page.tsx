@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { MonoCode } from "@/components/intel/IntelChrome";
@@ -24,14 +25,15 @@ export default async function IntelDiffReviewPage({ params }: { params: Promise<
     ? (sources.data ?? []).find((s) => s.connectorId === diff.data!.connectorId)
     : undefined;
 
+  const tr = await getTranslations("platformB.intelPages");
   if (diff.data == null) {
     return (
       <>
-        <PageHeader title="Curriculum Review" subtitle="Semantic diff" />
-        <div className="rounded-2xl border border-plane-200 bg-white px-5 py-8 text-center text-[13.5px] font-semibold text-freshness-unavailable">
-          This diff could not be read
-          {diff.reasonCode ? <MonoCode className="ml-1.5 text-red-600">{diff.reasonCode.toUpperCase()}</MonoCode> : null}
-          . It may not exist, or the registry is unavailable — nothing here is real data.
+        <PageHeader title={tr("review.title")} subtitle={tr("diffReview.title")} />
+        <div className="rounded-2xl border border-plane-200 bg-white px-5 py-8 text-center text-sm font-semibold text-freshness-unavailable">
+          {tr("diffReview.unreadable")}
+          {diff.reasonCode ? <MonoCode className="ml-1.5 text-red-700">{diff.reasonCode.toUpperCase()}</MonoCode> : null}
+          {tr("diffReview.unreadableDetail")}
         </div>
       </>
     );

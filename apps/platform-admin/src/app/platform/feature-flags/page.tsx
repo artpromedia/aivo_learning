@@ -3,9 +3,11 @@ import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readFeatureFlagsSource } from "@/lib/platform-api/server";
 import { FeatureFlagsClient } from "./FeatureFlagsClient";
+import { getTranslations } from "next-intl/server";
 
 export default async function FeatureFlagsPage() {
   const session = await requireConsole("feature-flags");
+  const copy = await getTranslations("platformB.featureFlags");
   const canManage = mayManage(session, "feature-flags");
   // The stat strip reads the CURRENT summary server-side; the list itself is
   // fetched by the grid through the cursor endpoint one page at a time (D20).
@@ -23,17 +25,17 @@ export default async function FeatureFlagsPage() {
           rejects unknown keys with 404) — there is no create-flag backend, so
           there is no create-flag affordance. Toggling lives on each row. */}
       <PageHeader
-        title="Feature flags"
-        subtitle="Global flags. Writes require step-up."
+        title={copy("title")}
+        subtitle={copy("description")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         provenance={src}
         items={[
-          { label: "Flags", value: v(rows.length) },
-          { label: "Enabled", value: v(enabled), tone: "ok" },
-          { label: "Disabled", value: v(disabled), tone: "neutral" },
-          { label: "Global", value: v(global) },
+          { label: copy("flags"), value: v(rows.length) },
+          { label: copy("enabled"), value: v(enabled), tone: "ok" },
+          { label: copy("disabled"), value: v(disabled), tone: "neutral" },
+          { label: copy("global"), value: v(global) },
         ]}
       />
       <FeatureFlagsClient canManage={canManage} operator={operatorOf(session)} />
