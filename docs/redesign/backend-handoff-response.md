@@ -698,6 +698,33 @@ These are not purely additive. Each is deliberate and tested.
 
 status-page-svc accepted an unsigned `x-actor-role` header as a credential in every environment, and as the fallback for a Bearer that failed verification, so anyone who could reach the service could write the public status page. The header is now honoured only under `NODE_ENV=test` (`services/status-page-svc/tests/rbac-header-role.test.ts`, which fails against the old code).
 
+## Round 2 — after the product decisions (2026-11-02)
+
+The product owner's decisions and the integrator's delegated decisions are in [`backend-decisions-2026-11-02.md`](backend-decisions-2026-11-02.md). Each workstream doc holds the final shapes, one server-produced success payload and one typed error per route, and what was not done:
+
+| Doc | What it delivers |
+|---|---|
+| [`round2/s1-sales-workflow.md`](round2/s1-sales-workflow.md) | RT-08 sales workflow in admin-svc: lead → deal → versioned quote (issued quotes immutable) → accept → Finance authorization (a paid Stripe invoice is verified; otherwise a step-up attestation) → order → per-step idempotent fulfillment (contract, collaboration limits from the issued quote, seat pool, entitlements, deployment). New customers get their tenant created during fulfillment (separate `district:create` step-up). Expansion and renewal apply their delta once. Close-as-lost, cancel, Finance suspend/resume, expiry derived on read. |
+| [`round2/s2-price-campaigns.md`](round2/s2-price-campaigns.md) | Price campaign console in billing-svc over the existing DISCOUNT coupons: draft → published → revoked, `expectedVersion`, provider sync recorded truthfully, outcomes from ledger-confirmed payments only. Checkout now enforces plan/channel eligibility and the per-customer cap. |
+| [`round2/r-learner-release.md`](round2/r-learner-release.md) | School and district admins release a learner who left the district or graduated. School and district relationships and the district seat end; the parent keeps the learner, the history and their own grants, is notified and offered a household plan. Released families keep sign-in through a district suspension; released learners leave district and school aggregates and the families list. |
+| [`round2/g-caregiver-grants.md`](round2/g-caregiver-grants.md) | Caregiver access follows the parent's grant: 20 parent-only family-svc reads, tutor-svc homework and integration-svc classwork decide on the canonical policy; writes stay parent-only; legacy caregiver permissions are honoured. |
+| [`round2/d1-platform-fixes.md`](round2/d1-platform-fixes.md) | Bounded audit verify (range + batches), tutor-ops reads on `ai.read`, pad waitlist ISO dates, SIS connections resolve their real tenant, one revocation event per consent, authenticated project capabilities, masked IP/UA in impersonation history. |
+| [`round2/d2-highlights-handoff-export.md`](round2/d2-highlights-handoff-export.md) | Weekly highlights (facts only), web hand-off mint/complete/cancel/read, role-report PDF export in reports-svc whose figures equal the screens' reads. |
+
+### Changes made while merging
+
+- **Step-up scopes are one per kind of action.** Price campaign publish/revoke reused `config:update`; they now require `pricing:publish`, so a billing-config grant cannot be replayed into a price change. The sales workflow uses `quote:issue`, `order:authorize` and `order:suspend`; learner release reuses `access:revoke` (operation `learner.district.release`).
+- **Migrations are contiguous and ordered.** `0374_price_campaign_console`, `0375_web_handoffs`, `0376_role_report_exports`, `0377_sales_deals_quotes`, `0378_sales_orders_fulfillment`, `0379_learner_district_release`. Workstreams numbered them in separate ranges; they were renumbered so the journal has no gaps and every `when` is strictly increasing (the migrator skips a migration whose `when` is lower than the last applied one).
+- **Legacy caregiver permissions:** the schema default, which no code path ever writes, counts as "not set"; any other stored value is applied exactly.
+
+### What the frontend must change
+
+- **Step-up and `Idempotency-Key`** on: quote issue, order authorize, order suspend/resume, new-customer fulfillment (`district:create`), price campaign publish/revoke (`pricing:publish`), learner release (`access:revoke`). Until then those calls are refused with a typed step-up code.
+- **Allowlist entries** for the new routes listed in each round-2 doc (sales accept/authorize/fulfillment/close/cancel/suspend/resume/deal read; campaign detail; learner release; weekly highlights; hand-off routes; role-report export).
+- **Marketing** holds the price-campaign read/draft capabilities, but the console page is gated by the coupons console, which Marketing cannot open.
+- **Web hand-off:** the web pages read `?handoff=` and call `complete`; mobile mints, polls, and accepts `&handoff=` in its route allowlist.
+- **`learner_released`** is a new typed 403 on school and district reads of a released learner.
+
 ## Files
 
 - admin-svc:
