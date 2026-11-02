@@ -1181,6 +1181,22 @@ export const getDeploymentsSchema = {
   response: { 200: passthroughObject, 401: errorResponse, 403: errorResponse },
 } as const;
 
+export const deploymentHistorySchema = {
+  tags: ["School deployments"],
+  operationId: "getSchoolDeploymentHistory",
+  summary: "GET /api/admin-svc/platform/deployments/:id/history",
+  params: f3IdParams,
+  response: f7Responses,
+} as const;
+
+export const deploymentDeviceSignalSchema = {
+  tags: ["School deployments"],
+  operationId: "getSchoolDeploymentDeviceSignal",
+  summary: "GET /api/admin-svc/platform/deployments/:id/device-signal",
+  params: f3IdParams,
+  response: f7Responses,
+} as const;
+
 export const deploymentIdSchema = {
   tags: ["School deployments"],
   operationId: "getSchoolDeployment",
