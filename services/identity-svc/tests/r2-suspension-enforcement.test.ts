@@ -531,6 +531,41 @@ function stubGoogle(identity: { email: string; sub: string }): () => void {
 }
 
 test(
+  "Google sign-in: a deactivated account is refused (403 account_deactivated) and its Google id is NOT linked",
+  { skip: SKIP },
+  async () => {
+    const ctx = await bootstrap();
+    const prior = process.env.GOOGLE_CLIENT_ID;
+    process.env.GOOGLE_CLIENT_ID = GOOGLE_CLIENT_ID;
+    try {
+      const d = await seedDistrict(ctx);
+      await ctx.db
+        .update(ctx.dbm.users)
+        .set({ deactivatedAt: new Date() })
+        .where(ctx.orm.eq(ctx.dbm.users.id, d.enrolledParent.id));
+      const restore = stubGoogle({ email: d.enrolledParent.email, sub: `g-${stamp()}` });
+      let res;
+      try {
+        res = await ctx.app.inject({ method: "POST", url: "/api/auth/google", payload: { idToken: "stub-id-token" } });
+      } finally {
+        restore();
+      }
+      assert.equal(res.statusCode, 403, res.body);
+      assert.equal((res.json() as any).code, "account_deactivated");
+      const [row] = await ctx.db
+        .select({ googleId: ctx.dbm.users.googleId })
+        .from(ctx.dbm.users)
+        .where(ctx.orm.eq(ctx.dbm.users.id, d.enrolledParent.id));
+      assert.equal(row.googleId, null, "no Google identity linked to a deactivated account");
+    } finally {
+      if (prior === undefined) delete process.env.GOOGLE_CLIENT_ID;
+      else process.env.GOOGLE_CLIENT_ID = prior;
+      await teardown(ctx);
+    }
+  },
+);
+
+test(
   "Google sign-in: suspended → 403 and the Google id is NOT linked; released parent signs in",
   { skip: SKIP },
   async () => {

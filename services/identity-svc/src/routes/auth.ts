@@ -1783,6 +1783,11 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         if (isPlatformRole(existingByGoogleId.role)) {
           return refusePlatformSurface(existingByGoogleId);
         }
+        // Same refusal as password login: a deactivated account never gets a
+        // session through Google either.
+        if (existingByGoogleId.deactivatedAt) {
+          return reply.status(403).send({ error: "Account has been deactivated. Contact support.", code: "account_deactivated" });
+        }
         // Round 2 suspension enforcement (shared decision).
         const tenantAccess = await decideTenantSessionAccess(db, existingByGoogleId);
         if (!tenantAccess.allowed) {
@@ -1799,6 +1804,10 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         if (existingByEmail) {
           if (isPlatformRole(existingByEmail.role)) {
             return refusePlatformSurface(existingByEmail);
+          }
+          // Refuse before the Google id is linked to a deactivated account.
+          if (existingByEmail.deactivatedAt) {
+            return reply.status(403).send({ error: "Account has been deactivated. Contact support.", code: "account_deactivated" });
           }
           if (existingByEmail.googleId && existingByEmail.googleId !== googleUser.googleId) {
             return reply

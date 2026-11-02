@@ -16,7 +16,8 @@ import { FastifyInstance } from "fastify";
 import { eq, and } from "drizzle-orm";
 import crypto from "crypto";
 import { tenants, districtSettings, users, sessions } from "@aivo/db";
-import { signJWT, verifyJWT } from "@aivo/security";
+import { isPlatformRole, signJWT, verifyJWT } from "@aivo/security";
+import { platformAdminLoginUrl } from "../lib/platform-links.js";
 import { isInternalRole, refreshTtlMs, recordAdminLogin } from "../services/admin-session.js";
 import { setSurfaceCookie } from "../lib/surface-cookie.js";
 import { signAccessToken } from "../lib/jwt.js";
@@ -292,6 +293,15 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
         user = created;
       } else if (user.deactivatedAt) {
         return reply.status(403).send({ error: "Account has been deactivated. Contact support." });
+      } else if (isPlatformRole(user.role)) {
+        // A STORED platform-plane identity never receives a customer session
+        // from a district IdP — the same boundary SAML ACS, district-login
+        // and the Clerk exchange enforce. JIT provisioning already refuses
+        // non-provisionable roles; this covers an existing account.
+        return reply.status(403).send({
+          error: "platform_surface_required",
+          next: platformAdminLoginUrl(),
+        });
       } else {
         await db
           .update(users)
