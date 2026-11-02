@@ -34,7 +34,10 @@ function reportFor(statusById) {
   for (const [id, status] of Object.entries(statusById)) {
     const [file, title] = id.split("::");
     if (!byFile.has(file)) byFile.set(file, []);
-    byFile.get(file).push({ title, file: `tests/staging/${file}`, tests: [{ status }] });
+    // A plain string is the test's cross-retry status; an object carries the
+    // per-attempt `results` the real reporter writes (status + error).
+    const t = typeof status === "string" ? { status } : status;
+    byFile.get(file).push({ title, file: `tests/staging/${file}`, tests: [t] });
   }
   return { suites: [...byFile].map(([file, specs]) => ({ title: file, file: `tests/staging/${file}`, specs })), errors: [] };
 }
@@ -128,6 +131,106 @@ test("all required journeys pass → exit 0, verdict pass, floor taken from the 
   assert.equal(r.summary.passed, fixtureIds.length);
   assert.equal(r.summary.minimum, manifest.lanes.fixture.minimum);
   assert.equal(r.summary.missing, 0);
+  assert.equal(r.summary.flaky, 0);
+  assert.equal(r.summary.timedOut, 0);
+  assert.doesNotMatch(r.out, /passed only on retry/);
+});
+
+test("Deploy — Staging #1069 shape: fixture-setup timeouts → exit 1 naming the failure class, per-attempt outcomes and the error line", () => {
+  const dir = tmp();
+  const statuses = { ...allPass };
+  const collab = fixtureIds.filter((id) => id.startsWith("invitation-collaboration-acceptance.spec.ts::"));
+  const timeoutError = { message: 'Test timeout of 60000ms exceeded while setting up "collaborationInvite".' };
+  for (const id of collab.slice(1, 3)) {
+    statuses[id] = {
+      status: "unexpected",
+      results: [
+        { status: "timedOut", retry: 0, error: timeoutError },
+        { status: "timedOut", retry: 1, error: timeoutError },
+      ],
+    };
+  }
+  // A red assertion in the same lane is a DIFFERENT class and must read as one.
+  statuses[collab[3]] = {
+    status: "unexpected",
+    results: [{ status: "failed", retry: 0, error: { message: "\u001b[31mexpect(received).toBe(expected)\u001b[39m\n\nExpected: 409\nReceived: 201" } }],
+  };
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(statuses)));
+  const r = run(dir, "r.json", ["--expect", EXPECT, "--lane", "fixture"]);
+  assert.equal(r.code, 1);
+  assert.equal(r.summary.verdict, "fail");
+  assert.equal(r.summary.failed, 3);
+  assert.equal(r.summary.timedOut, 2);
+  assert.deepEqual(r.summary.details[collab[1]], {
+    attempts: ["timedOut", "timedOut"],
+    firstError: 'Test timeout of 60000ms exceeded while setting up "collaborationInvite".',
+  });
+  // ANSI colour is stripped and only the first line is kept.
+  assert.deepEqual(r.summary.details[collab[3]], { attempts: ["failed"], firstError: "expect(received).toBe(expected)" });
+  assert.match(r.out, /\[unexpected: timedOut, timedOut\] — Test timeout of 60000ms exceeded while setting up "collaborationInvite"\./);
+  assert.match(r.out, /\[unexpected: failed\] — expect\(received\)\.toBe\(expected\)/);
+  assert.doesNotMatch(r.out, /\u001b\[/, "no ANSI escapes reach the gate output");
+  // Remediation matches the classes present — not the generic "provision a prerequisite".
+  assert.match(r.out, /Next action by failure class/);
+  assert.match(r.out, /timed-out journeys never reached their assertions/);
+  assert.match(r.out, /failed journeys are red assertions/);
+  assert.doesNotMatch(r.out, /Provision the missing prerequisite/);
+  assert.doesNotMatch(r.out, /skipped journeys name an unprovisioned prerequisite/);
+  assert.match(r.out, /Do not relax this gate to get green/);
+});
+
+test("a journey that passed only on retry still passes, but is named in the output and recorded as flaky", () => {
+  const dir = tmp();
+  const statuses = { ...allPass };
+  const identity = fixtureIds.find((id) => id.startsWith("invitation-identity-acceptance.spec.ts::previews twice"));
+  statuses[identity] = {
+    status: "flaky",
+    results: [
+      { status: "timedOut", retry: 0, error: { message: 'Test timeout of 60000ms exceeded while setting up "identityInvite".' } },
+      { status: "passed", retry: 1 },
+    ],
+  };
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(statuses)));
+  const r = run(dir, "r.json", ["--expect", EXPECT, "--lane", "fixture"]);
+  assert.equal(r.code, 0, r.out);
+  assert.equal(r.summary.verdict, "pass");
+  assert.equal(r.summary.passed, fixtureIds.length);
+  assert.equal(r.summary.flaky, 1);
+  assert.deepEqual(r.summary.flakyIds, [identity]);
+  assert.equal(r.summary.timedOut, 1);
+  assert.deepEqual(r.summary.details[identity].attempts, ["timedOut", "passed"]);
+  assert.match(r.out, /NOTE: 1 journey\(s\) passed only on retry/);
+  assert.match(r.out, /\[flaky: timedOut, passed\]/);
+});
+
+test("error lines are sanitized: URL query strings (where invitation tokens travel) never reach the log or summary", () => {
+  const dir = tmp();
+  const statuses = { ...allPass };
+  const [victim] = fixtureIds;
+  const token = "CH26iYuCtXto_ZxNSA4voNLMHRhrUxy30iZFtuWG_sU";
+  statuses[victim] = {
+    status: "unexpected",
+    results: [{ status: "failed", error: { message: `expect(page).toHaveURL(expected)\nExpected: "/accept-invite?token=${token}&email=a%40b"\nReceived: "/signin?returnTo=%2Faccept-invite%3Ftoken%3D${token}"` } }],
+  };
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(statuses)));
+  const r = run(dir, "r.json", ["--expect", EXPECT, "--lane", "fixture"]);
+  assert.equal(r.code, 1);
+  assert.doesNotMatch(r.out, new RegExp(token));
+  assert.doesNotMatch(JSON.stringify(r.summary), new RegExp(token));
+  // The first line is kept (it is where the assertion name lives); later lines never are.
+  assert.equal(r.summary.details[victim].firstError, "expect(page).toHaveURL(expected)");
+});
+
+test("a very long first error line is bounded", () => {
+  const dir = tmp();
+  const statuses = { ...allPass };
+  const [victim] = fixtureIds;
+  statuses[victim] = { status: "unexpected", results: [{ status: "failed", error: { message: `boom ${"x".repeat(2000)}` } }] };
+  fs.writeFileSync(path.join(dir, "r.json"), JSON.stringify(reportFor(statuses)));
+  const r = run(dir, "r.json", ["--expect", EXPECT, "--lane", "fixture"]);
+  assert.equal(r.code, 1);
+  assert.ok(r.summary.details[victim].firstError.length <= 240);
+  assert.ok(r.summary.details[victim].firstError.endsWith("…"));
 });
 
 test("--expect refuses --allow-skips (required lanes have no optional journeys)", () => {

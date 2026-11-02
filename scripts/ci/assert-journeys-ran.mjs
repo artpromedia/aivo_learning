@@ -17,7 +17,12 @@
  *      acceptable optional skips);
  *   3. at least MIN_JOURNEYS tests actually ran (so a spec silently dropped
  *      from the matcher is red, not invisible);
- *   4. nothing failed or timed out;
+ *   4. nothing failed or timed out — and every journey that did not pass
+ *      cleanly is reported with its per-attempt outcomes and first error line
+ *      (sanitized: no ANSI, no URL query strings), so a fixture timeout, a red
+ *      assertion and a missing prerequisite read as the different failure
+ *      classes they are. A journey that passed only on retry still passes,
+ *      but is named in the output and recorded as flaky in the summary;
  *   5. with --expect <manifest> --lane <name>: EVERY enumerated journey id
  *      (`<spec basename>::<title>`) is present in the report and passed —
  *      deleting or renaming a required spec cannot be hidden by adding
@@ -142,6 +147,15 @@ const summary = {
   skippedIds: [],
   missingIds: [],
   unexpectedIds: [],
+  // Journeys that passed only on retry: counted as passed, never hidden.
+  flaky: 0,
+  flakyIds: [],
+  // Tests with at least one timed-out attempt (a fixture or journey that never
+  // reached its assertions — a different failure class from a red assertion).
+  timedOut: 0,
+  // id → { attempts: [...per-attempt status], firstError } for every journey
+  // that failed or needed a retry, so the evidence record carries the cause.
+  details: {},
   statusHistogram: {},
   verdict: "unknown",
   executionStatus: "unknown",
@@ -199,8 +213,13 @@ if (!report || typeof report !== "object" || !Array.isArray(report.suites)) {
 const byStatus = new Map();
 const skipped = [];
 const failed = [];
+const flaky = [];
 const passedIds = new Set();
 const seenIds = new Map(); // id → status
+/** id → sanitized per-attempt detail for every journey that did not pass cleanly. */
+const detailById = new Map();
+let timedOut = 0;
+let failedTimedOut = 0;
 let total = 0;
 
 const keyTitles = new Map(); // journey-key id → distinct spec titles that claimed it
@@ -218,6 +237,42 @@ function journeyId(spec) {
 }
 const deferred = new Set();
 const resultStatuses = new Map(); // final-attempt result status (timedOut / interrupted live here, not on the test)
+
+// eslint-disable-next-line no-control-regex -- ANSI escape sequences in reporter output
+const ANSI = /\u001b\[[0-9;]*[A-Za-z]/g;
+const MAX_ERROR_LINE = 240;
+
+/**
+ * The first line of a result's error, safe for a job log: no ANSI colour, no
+ * URL query string (invitation tokens travel there — the staging invitation
+ * specs redact their own diagnostics for exactly that reason), bounded length.
+ */
+function firstErrorLine(result) {
+  const raw = result?.error?.message ?? result?.errors?.[0]?.message ?? "";
+  const line = String(raw)
+    .replace(ANSI, "")
+    .split("\n")
+    .map((l) => l.trim())
+    .find((l) => l.length > 0);
+  if (!line) return null;
+  const scrubbed = line.replace(/\?[^\s'")\]]*/g, "?[query redacted]");
+  return scrubbed.length > MAX_ERROR_LINE ? `${scrubbed.slice(0, MAX_ERROR_LINE - 1)}…` : scrubbed;
+}
+
+/**
+ * `[unexpected: timedOut, timedOut] — Test timeout of 60000ms exceeded while
+ * setting up "collaborationInvite".` — the per-attempt outcomes and the first
+ * error line, so the log of a red lane names the failure CLASS (a fixture
+ * timeout is not a product regression and not a missing prerequisite —
+ * Deploy — Staging #1069 needed the report artifact to tell them apart).
+ */
+function attemptDetail(t, status) {
+  const results = Array.isArray(t.results) ? t.results : [];
+  const attempts = results.map((r) => r?.status ?? "unknown");
+  const firstError = results.map(firstErrorLine).find((l) => l !== null);
+  const head = attempts.length > 0 ? `${status}: ${attempts.join(", ")}` : status;
+  return { attempts, firstError: firstError ?? null, text: `[${head}]${firstError ? ` — ${firstError}` : ""}` };
+}
 
 function visitSuite(suite, trail = []) {
   const here = suite.title ? [...trail, suite.title] : trail;
@@ -242,6 +297,8 @@ function visitSuite(suite, trail = []) {
         ? status === "expected" && t.expectedStatus === "passed" &&
           t.results?.length > 0 && t.results.every((r) => r.status === "passed") && !seenIds.has(id)
         : status === "expected" || status === "passed" || status === "flaky";
+      const detail = attemptDetail(t, status);
+      if (detail.attempts.includes("timedOut")) timedOut += 1;
       if (status === "skipped") {
         // test.fixme() is DEFERRED coverage the spec declares on purpose —
         // not a missing credential and not an operator waiver.
@@ -249,11 +306,20 @@ function visitSuite(suite, trail = []) {
         skipped.push(name);
         seenIds.set(id, "skipped");
       } else if (!ok) {
-        failed.push(`${name} [${status}]`);
+        failed.push(`${name} ${detail.text}`);
+        if (detail.attempts.includes("timedOut")) failedTimedOut += 1;
         seenIds.set(id, "failed");
+        detailById.set(id, detail);
       } else {
         passedIds.add(id);
         if (!seenIds.has(id) || seenIds.get(id) === "passed") seenIds.set(id, "passed");
+        if (status === "flaky") {
+          // A pass on retry is still a pass (the CI config retries once on
+          // purpose) — but it is evidence of an unreliable journey, and the
+          // record must say so rather than absorb it into the green count.
+          flaky.push(`${name} ${detail.text}`);
+          detailById.set(id, detail);
+        }
       }
     }
   }
@@ -316,7 +382,7 @@ if (expectations) {
   if (notPassed.length > 0) {
     problems.push(
       `${notPassed.length} REQUIRED journey id(s) ran but did not pass:\n` +
-        notPassed.map((s) => `        · ${s} [${seenIds.get(s)}]`).join("\n"),
+        notPassed.map((s) => `        · ${s} ${detailById.get(s)?.text ?? `[${seenIds.get(s)}]`}`).join("\n"),
     );
   }
   if (unexpected.length > 0) {
@@ -333,9 +399,15 @@ summary.passed = passedIds.size;
 summary.failed = failed.length;
 summary.skipped = skipped.length;
 summary.notRun = skipped.length;
+summary.flaky = flaky.length;
+summary.timedOut = timedOut;
 summary.passedIds = [...passedIds].sort();
 summary.failedIds = [...seenIds].filter(([, s]) => s === "failed").map(([id]) => id).sort();
 summary.skippedIds = [...seenIds].filter(([, s]) => s === "skipped").map(([id]) => id).sort();
+summary.flakyIds = [...detailById].filter(([id]) => passedIds.has(id)).map(([id]) => id).sort();
+summary.details = Object.fromEntries(
+  [...detailById].sort(([a], [b]) => a.localeCompare(b)).map(([id, d]) => [id, { attempts: d.attempts, firstError: d.firstError }]),
+);
 summary.statusHistogram = Object.fromEntries([...byStatus].sort());
 summary.deferredIds = [...deferred].sort();
 summary.executionStatus = COLLECTED
@@ -355,16 +427,44 @@ summary.problems = problems.map((p) => p.split("\n")[0]);
 summary.verdict = problems.length > 0 ? "fail" : COLLECTED ? "collected" : ALLOW_SKIPS && skipped.length > 0 ? "partial" : "pass";
 writeSummary();
 
+/**
+ * Remediation that matches what actually went wrong. One generic "provision
+ * the missing prerequisite" line sent Deploy — Staging #1069's readers looking
+ * for a credential when seven fixture setups had TIMED OUT; a skip, a timeout,
+ * a red assertion, a missing spec and a runner error are five different
+ * next actions.
+ */
+function remediation() {
+  const lines = [];
+  if (runnerErrors.length > 0) lines.push("a spec failed to load or global setup failed: fix the spec/setup error above (see e2e.yml's --collected guard).");
+  if (skipped.length > 0 && !ALLOW_SKIPS) lines.push("skipped journeys name an unprovisioned prerequisite: provision it (credentials, fixture token, manifest) and re-run.");
+  if (failedTimedOut > 0) {
+    lines.push(
+      "timed-out journeys never reached their assertions: read the failing tests' attachments in the lane's Playwright report " +
+        "(page-diagnostics, network-summary, fixture-controller-*) for the fixture or request that stalled before suspecting the product.",
+    );
+  }
+  if (failed.length > failedTimedOut) {
+    lines.push("failed journeys are red assertions against the deployed build: open the lane's Playwright report for the step and attachments.");
+  }
+  if (summary.missing > 0) lines.push("missing required ids: a spec was deleted, renamed or not collected — restore it, or enrol the rename deliberately in e2e/fixtures/staging-journeys.expected.json.");
+  if (MIN > 0 && (ALLOW_SKIPS ? ran : total) < MIN && lines.length === 0) lines.push("the coverage floor was not met: a spec dropped out of the project matcher — restore it; never lower the floor.");
+  return lines;
+}
+
 if (problems.length > 0) {
   console.error(COLLECTED ? "FAIL: staging journey lane does not LOAD completely\n" : "FAIL: staging journey evidence is incomplete\n");
   for (const p of problems) console.error(`  - ${p}`);
-  console.error(
-    COLLECTED
-      ? "\n  A spec that cannot load collects ZERO journeys on the release gate. Fix the spec;\n" +
-          "  do not relax this gate to get green."
-      : "\n  This release is NOT certified. Provision the missing prerequisite and re-run;\n" +
-          "  do not relax this gate to get green.",
-  );
+  if (COLLECTED) {
+    console.error(
+      "\n  A spec that cannot load collects ZERO journeys on the release gate. Fix the spec;\n" +
+        "  do not relax this gate to get green.",
+    );
+  } else {
+    console.error("\n  This release is NOT certified. Next action by failure class:");
+    for (const line of remediation()) console.error(`    · ${line}`);
+    console.error("  Do not relax this gate to get green.");
+  }
   process.exit(1);
 }
 
@@ -389,5 +489,9 @@ if (COLLECTED) {
       (MIN > 0 ? ` (minimum ${MIN}).` : ".") +
       (expectations ? ` All ${expectations.ids.length} required "${LANE}" journeys present and passed.` : ""),
   );
+}
+if (flaky.length > 0) {
+  console.log(`NOTE: ${flaky.length} journey(s) passed only on retry — counted as passed, recorded as flaky in the lane summary:`);
+  for (const s of flaky) console.log(`    · ${s}`);
 }
 for (const [status, n] of [...byStatus].sort()) console.log(`  - ${status}: ${n}`);

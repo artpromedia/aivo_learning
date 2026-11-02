@@ -144,7 +144,17 @@ node --experimental-strip-types scripts/ops/staging-fixture-controller.mts renew
 ```
 
 The lease utility reads and removes the mode-0600 secrets file, and cleanup uses the same
-alias and namespace. Raw invitation tokens are never written to the fixture manifest.
+alias and namespace, scoped with `--lease-resources invite.collaboration` (the web lease never
+acquires a mutable lease, so the release pass is idempotent; unscoped it reconciled all eleven
+resources — twelve unauthenticated fixture-lease reads per teardown from family-svc's shared
+web-pod rate-limit bucket). Each controller invocation is bounded (`CONTROLLER_TIMEOUT_MS`,
+SIGTERM then SIGKILL) and tied to the worker's lifetime, so a slow run fails with the
+controller's own output attached (`fixture-controller-renew-*` / `fixture-controller-cleanup-*`)
+instead of surviving as an orphan that rate-limits the next test — the Deploy — Staging #1069
+cascade. The invitation fixtures raise their own test timeout to hold two bounded controller
+runs plus the journey; the global test timeout and the fail-closed journey gate are unchanged.
+The invite page is closed before lease cleanup so automatic failure snapshots do not retain its
+token-bearing links. Raw invitation tokens are never written to the fixture manifest.
 
 The server auto-migrates + seeds the demo tenant (`tenant-demo`) on first request, so the seeded
 roster (`liam`, `maya`, …) is queryable. Auth cookies are minted in `utils/session.ts` to match the

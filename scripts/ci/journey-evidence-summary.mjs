@@ -86,6 +86,9 @@ function laneRecord({ name, file }) {
       executionStatus: fs.existsSync(file) ? "malformed-summary" : "no-summary",
       runnerExit: null,
       deferredIds: [],
+      flakyIds: [],
+      timedOut: 0,
+      details: {},
       detail: fs.existsSync(file) ? "summary file unreadable" : "no lane summary was produced (lane never ran or died before asserting)",
     };
   }
@@ -101,6 +104,9 @@ function laneRecord({ name, file }) {
     missingIds: summary.missingIds ?? [],
     failedIds: summary.failedIds ?? [],
     skippedIds: summary.skippedIds ?? [],
+    flakyIds: summary.flakyIds ?? [],
+    timedOut: summary.timedOut ?? 0,
+    details: summary.details ?? {},
     problems: summary.problems ?? [],
     executionStatus: summary.executionStatus ?? "unknown",
     runnerExit: summary.runnerExit ?? null,
@@ -235,12 +241,31 @@ if (record.clerk.waived === true) {
   md.push("Clerk coverage: decision not recorded.");
 }
 for (const l of record.lanes) {
-  const listed = [...l.missingIds.map((id) => `missing: ${id}`), ...l.failedIds.map((id) => `failed: ${id}`), ...l.skippedIds.map((id) => `not-run: ${id}`)];
+  const cause = (id) => {
+    const d = l.details?.[id];
+    if (!d) return "";
+    const attempts = d.attempts?.length ? ` (${d.attempts.join(", ")})` : "";
+    return `${attempts}${d.firstError ? ` — ${d.firstError}` : ""}`;
+  };
+  const listed = [
+    ...l.missingIds.map((id) => `missing: ${id}`),
+    ...l.failedIds.map((id) => `failed: ${id}${cause(id)}`),
+    ...l.skippedIds.map((id) => `not-run: ${id}`),
+  ];
   if (listed.length) {
     md.push("");
     md.push(`<details><summary>${l.lane}: ${listed.length} journey(s) not proven</summary>`);
     md.push("");
     for (const line of listed) md.push(`- ${line}`);
+    md.push("");
+    md.push("</details>");
+  }
+  // Passed, but only on retry: part of the record, never part of the green count's silence.
+  if (l.flakyIds?.length) {
+    md.push("");
+    md.push(`<details><summary>${l.lane}: ${l.flakyIds.length} journey(s) passed only on retry (flaky)</summary>`);
+    md.push("");
+    for (const id of l.flakyIds) md.push(`- flaky: ${id}${cause(id)}`);
     md.push("");
     md.push("</details>");
   }

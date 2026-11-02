@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, it } from "node:test";
 import {
+  CONTROLLER_TIMEOUT_MS,
+  WEB_INVITATION_LEASE_SCOPE,
   invitationNamespace,
   maskToken,
   redactTokens,
@@ -8,7 +12,25 @@ import {
   validateInvitationExpiry,
 } from "./invitation-lease.ts";
 
+// Runs from e2e/ or the repo root (no import.meta here: utils/ is Playwright-loaded CommonJS).
+const REQUIRED_STATE = ["fixtures/required-state.yaml", "e2e/fixtures/required-state.yaml"]
+  .map((rel) => path.resolve(rel))
+  .find((abs) => existsSync(abs));
+
 describe("invitation lease secrecy and isolation", () => {
+  it("scopes the web cleanup to a lease resource required-state.yaml declares", () => {
+    assert.ok(REQUIRED_STATE, "run from e2e/ or the repository root");
+    const requiredState = readFileSync(REQUIRED_STATE, "utf8");
+    const block = requiredState.slice(requiredState.indexOf("\nmutableLeases:"));
+    const resources = block.match(/^\s{4}- (\S+)$/gm)?.map((line) => line.trim().slice(2)) ?? [];
+    assert.ok(resources.includes(WEB_INVITATION_LEASE_SCOPE), `mutableLeases.resources must list ${WEB_INVITATION_LEASE_SCOPE} (the controller refuses an unknown --lease-resources)`);
+  });
+
+  it("bounds one controller run below the retry policy's per-request budget", () => {
+    // A single rate-limit window (Retry-After ≤ 60 s) plus the run itself fits;
+    // a second consecutive window does not and must fail with diagnostics.
+    assert.ok(CONTROLLER_TIMEOUT_MS > 60_000 && CONTROLLER_TIMEOUT_MS < 180_000);
+  });
   it("masks and redacts raw tokens", () => {
     assert.equal(maskToken("abcdefghijkl"), "abcd…12");
     assert.equal(redactTokens("before secret after", ["secret"]), "before [REDACTED] after");
