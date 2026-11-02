@@ -408,6 +408,8 @@ No other service checks tenant status per request. Access tokens already issued 
 
 **Pre-existing finding, not changed here.** Plain password login without MFA, refresh and learner PIN login do **not** check tenant status. On those doors a suspension blocks nobody. Closing that gap changes sign-in for every suspended tenant, which is a product decision. It is not part of this workstream.
 
+> **Closed in `r2-suspension-enforcement.md`.** Every identity-svc session door now calls one shared decision, `decideTenantSessionAccess`, built on `releasedFamilyExemption`. A refusal is a unified 403 `tenant_suspended`, and refresh no longer renews a pre-suspension session.
+
 **The change.** `lib/released-family.ts` `releasedFamilyExemption` is applied at doors 1–3. It exempts exactly two kinds of user in their home tenant:
 
 - a PARENT who is guardian of at least one learner there (through `parent_id` or an ACCEPTED/ACTIVE co-parent seat), where every one of those learners is released;
