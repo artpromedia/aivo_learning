@@ -14,7 +14,7 @@ Every switched read calls the canonical learner read policy in `@aivo/db` (`pack
 4. An active district caseload is allowed.
 5. A caregiver or therapist grant is allowed only when the grant **carries one of the policy's action keys**. Both kinds of grant count:
    - canonical `learner_access_grants` rows, with their `access_grant_permissions` keys;
-   - legacy `learner_caregivers` links, which resolve to the catalogue's default caregiver keys.
+   - legacy `learner_caregivers` links, which resolve to the keys their `permissions` column records (see "Legacy caregiver links" below).
 
    For a policy with `sensitiveCategories`, the grant must also carry every listed category. Today the only category in use is `clinical`, which comes only from a clinical key such as `caregiver.support_plan.view` or `caregiver.interventions.view`.
 
@@ -28,6 +28,31 @@ A denied caller gets `403 {"error": "Access denied", "code": "<policy reason>"}`
 Two routes keep a different denial body, for compatibility:
 - `/learners/:id/language` keeps its client-catalog code and adds the policy reason beside it.
 - `/education-context` keeps its deliberate 404 (see the table).
+
+### Legacy caregiver links: exactly what was granted
+
+Follow-up from the integrator: a legacy `learner_caregivers` link must carry exactly the permissions the parent gave it, no more and no less. Before this follow-up, every accepted legacy link resolved to the catalogue's default caregiver keys, whatever its `permissions` jsonb said.
+
+`legacyCaregiverPermissionKeys` in `packages/db/src/learner-policy/action-policy.ts` now decides a legacy caregiver link's keys from that column. Every policy decision, list and effective-permissions read goes through it, because they all load legacy links through `loadLegacyLinkGrants`.
+
+**The legacy vocabulary.** The column's schema default is `["read_summary", "submit_observations"]`. No write path stores anything else: the collaboration invite insert never sets the column, and no route edits it. Each value maps as follows:
+
+| Legacy value | Catalogue key | Why |
+|---|---|---|
+| `read_summary` | `caregiver.dashboard.view` | The learner's summary dashboard: profile basics, progress summary, activity. |
+| `submit_observations` | `caregiver.progress.view` | The key `OBSERVATION_CONTRIBUTE` uses to authorize writing a care-team observation. |
+| A caregiver catalogue key, e.g. `caregiver.goals.view` | Itself | Passed through, so a curated row can name keys directly. |
+| Anything else, including therapist keys | Nothing | Unknown vocabulary never grants. |
+
+**The rule.**
+- `NULL` or absent: the catalogue's default caregiver set, as before.
+- **Exactly the column default** (`read_summary` and `submit_observations`, in any order): also the catalogue default. This is my decision and differs from the integrator's literal rule, which was "only NULL or absent falls back". The default is what every write path stores, so it means "the parent never made a choice", not "the parent restricted this caregiver". Reading it literally would cut every existing legacy caregiver down to dashboard and progress keys: they would lose goals, schedule, reports, assignments and resources. That contradicts "an unrestricted legacy caregiver behaves as now". **The integrator should confirm this.**
+- Any other array: exactly the mapped keys. For example, `["read_summary"]` gives only `caregiver.dashboard.view`, and `[]` gives nothing.
+- Any other shape (an object, a string or a number): nothing. It fails closed.
+
+The sensitivity gate is unchanged. Neither legacy value carries a clinical key, so a legacy link reaches clinical reads only if a catalogue clinical key is named in the column.
+
+Canonical `learner_access_grants` rows are unchanged. They still win over a legacy link for the same relationship.
 
 ### New policy constant
 
@@ -106,9 +131,15 @@ No write was widened. The test sends each of these as a caregiver whose grant ca
 
 `POST /whats-working/:id` writes nothing, but it is a POST that accepts caller-supplied cohorts, so it stays parent-only.
 
-## tutor-svc: `GET /api/tutors/homework/learner/:learnerId`
+## tutor-svc: homework reads
 
-The route now uses `authorizeHomeworkLearnerRead` in `services/tutor-svc/src/routes/homework.ts`, which works in three steps:
+These four reads now use `authorizeHomeworkLearnerRead` in `services/tutor-svc/src/routes/homework.ts`:
+- `GET /api/tutors/homework/learner/:learnerId` (the list);
+- `GET /api/tutors/homework/:assignmentId`;
+- `GET /api/tutors/homework/:assignmentId/recognition`;
+- `GET /api/tutors/homework/session/:sessionId/state`.
+
+The decision works in three steps:
 
 1. **`PLATFORM_ADMIN` and `DISTRICT_ADMIN`** go through the unchanged `verifyLearnerOwnership` drilldown:
    - `x-support-reason` is required;
@@ -119,7 +150,13 @@ The route now uses `authorizeHomeworkLearnerRead` in `services/tutor-svc/src/rou
 2. **The learner and the owning parent** are admitted as before.
 3. **Everyone else** is decided on `authorizeLearnerRead` with `CAREGIVER_ASSIGNMENTS_READ`. This is the policy family-svc already uses for homework shared with a learner. Its keys are `caregiver.assignments.view`, `caregiver.dashboard.view` and `caregiver.progress.view`, and teachers are allowed. A lookup failure is a denial with reason `authorization_unavailable`.
 
-A denial keeps `403 {"error": "...", "code": "learner_access_denied"}`. When the policy decided, `reason` is added. Writes (upload, session start, correction and the rest) keep `verifyLearnerOwnership`.
+A denial keeps its existing `error` text, carries `code: "learner_access_denied"`, and adds `reason` when the policy decided. Before this change, the assignment and session-state denials were untyped (`{"error": ...}` only); they now carry the code too.
+
+Writes keep `verifyLearnerOwnership`: upload, correction, cancel, session start, message and complete.
+
+Two GETs were left as they were:
+- `GET /api/tutors/homework/capabilities?learnerId=` still checks access, but its body is a static list of supported subjects and page limits. It carries no learner data, so there was nothing to widen.
+- `GET /api/tutors/homework/parent/:parentId` is the parent's own cross-learner list, keyed on the parent id. It is not a single-learner read.
 
 ## integration-svc: classwork feed
 
@@ -189,14 +226,24 @@ tutor-svc, a caregiver with `caregiver.assignments.view` and then one with only 
 - **`services/family-svc/test/caregiver-typed-denials.test.ts`** (extended)
   - The discovered sweep over all 68 learner-scoped GETs now also covers a **suspended** grant and an **expired** grant, beside no grant, a revoked legacy link and a revoked canonical grant.
   - The tombstone reasons are asserted by name.
-  - Each switched route is checked against four canonical grants built from the catalogue presets: full support, academic only, schedule and transport, and meetings-view only. Each must get exactly the 200, `policy.denied_no_grant`, `policy.denied_sensitivity` or hidden 404 listed in the table.
+  - Each switched route is checked against six grants. Four are canonical grants built from the catalogue presets: full support, academic only, schedule and transport, and meetings-view only. Two are restricted legacy links: `["read_summary"]` and `[]`. Each must get exactly the 200, `policy.denied_no_grant`, `policy.denied_sensitivity` or hidden 404 listed in the table.
+  - The `["read_summary"]` legacy caregiver must also read `/detail` and `/mastery`, and be denied `/sessions`, `/reports`, `/iep/progress` and `/brain`. The `[]` link must be denied even `/detail`. The unrestricted legacy link (the column default) must keep reading `/sessions`, `/reports` and `/iep/progress`.
   - Granted reads must return the seeded rows, with tiers projected.
   - The calendar's parent-created events must stay with their creator.
   - The kept parent-only reads must still refuse a full grant.
   - Every paired write must refuse a full grant.
-- **`services/tutor-svc/tests/homework-caregiver-grant-read.test.ts`** (new, real Postgres). The fake database in `tests/homework-support-access-audit.test.ts` ignores WHERE clauses. It now answers the policy's `{ id }` ownership probe with no row, so "a learner exists" is not read as "the caller owns it".
+- **`services/tutor-svc/tests/homework-caregiver-grant-read.test.ts`** (new, real Postgres). It covers the list, the assignment, its recognition and the session state:
+  - a granted caregiver, a legacy caregiver link and a live teacher link read;
+  - a grant without the keys, no relationship, and revoked, suspended and expired grants get the typed denial with its reason;
+  - on each read, the admin drilldown is still refused without `x-support-reason` and still writes one audit row with it;
+  - upload, session start, message and cancel still refuse the granted caregiver. The fake database in `tests/homework-support-access-audit.test.ts` ignores WHERE clauses. It now answers the policy's `{ id }` ownership probe with no row, so "a learner exists" is not read as "the caller owns it".
 - **`services/integration-svc/src/__tests__/classroom-sync-caregiver-grant-read.test.ts`** (new, real Postgres).
-- **`packages/db/src/__tests__/learner-policy.test.ts`**: tests for `INTAKE_ASSESSMENT_READ`.
+- **`packages/db/src/__tests__/learner-policy.test.ts`**: tests for `INTAKE_ASSESSMENT_READ` and for `legacyCaregiverPermissionKeys`:
+  - `NULL`, absent and the column default in either order fall back to the catalogue default;
+  - a restriction maps to exactly its keys;
+  - catalogue keys pass through;
+  - therapist keys, unknown values and non-array shapes give nothing;
+  - the mapped keys decide reads.
 - **Existing tests updated:**
   - `services/family-svc/test/ix03-contract-mappings-and-settings.test.ts`: the settings denial for a teacher with no link, and for a learner token that does not name this learner, is now the policy body (`policy.denied_no_grant`).
   - `services/family-svc/test/learner-policy-shim.test.ts`: there are now 35 policy constants, not 34.
@@ -205,20 +252,25 @@ tutor-svc, a caregiver with `caregiver.assignments.view` and then one with only 
 
 Local Postgres 16 (`aivo_r2_4`), with the RLS runtime role provisioned (`AIVO_RLS_RUNTIME_DATABASE_URL`).
 
+**After the follow-up** (legacy permissions, tutor-svc homework reads):
+
 | Suite | Command | Result |
 |---|---|---|
-| family-svc | `npx tsx --test "test/*.test.ts"` | 802 tests: 797 passed, 0 failed, 5 skipped (live clamd and OCR binaries are not installed on this host) |
-| tutor-svc | `npx tsx --test "tests/*.test.ts"` | 1346 tests: 1345 passed, 1 failed. The failure was `c05-probe-decision-races.test.ts` P2, a same-tick timing probe unrelated to homework. It passed when rerun alone (4 of 4). |
-| integration-svc | `npx vitest run` | 819 tests: 809 passed, 10 skipped; 86 files passed, 4 skipped (provider-gated live suites) |
-| packages/db | `AIVO_TEST_DATABASE_URL=… npx vitest run src/__tests__/learner-policy.test.ts src/__tests__/learner-policy.db.test.ts` | 30 of 30 passed |
+| family-svc | `npx tsx --test "test/*.test.ts"` | 803 tests: 798 passed, 0 failed, 5 skipped (live clamd and OCR binaries are not installed on this host) |
+| tutor-svc | `npx tsx --test "tests/*.test.ts"` | 1348 of 1348 passed |
+| integration-svc | `npx vitest run src/__tests__/classroom-sync-caregiver-grant-read.test.ts src/__tests__/ws5-classwork-provider-connection.test.ts` | 14 of 14 passed |
+| packages/db | `AIVO_TEST_DATABASE_URL=… npx vitest run src/__tests__/learner-policy.test.ts src/__tests__/learner-policy.db.test.ts` | 35 of 35 passed |
 | Typecheck | `npx tsc --noEmit -p .` in family-svc, tutor-svc, integration-svc and packages/db | Clean |
 
-On an earlier full family-svc run, `teacher-parent-invite.test.ts` failed because it counts every row in `teacher_parent_invites`. Other test files insert rows into that table at the same time, and earlier runs had left rows behind. It passed alone (4 of 4) once the leftover rows were removed, and on the full rerun above. This change does not touch invites.
+**First round:**
+- The full integration-svc suite (`npx vitest run`) ran 819 tests: 809 passed, 10 skipped; 86 files passed and 4 skipped (provider-gated live suites). It was not re-run in full after the follow-up. The legacy-permissions change leaves default legacy links as they were, and the classwork tests pass.
+- tutor-svc had one failure, `c05-probe-decision-races` P2, a same-tick timing probe unrelated to homework. It passed when rerun alone, and in the full run above.
+- One full family-svc run failed `teacher-parent-invite.test.ts`. That test counts every row in `teacher_parent_invites`, while other test files insert rows into the same table at the same time and earlier runs had left rows behind. Before the runs above I cleared that table. This change does not touch invites.
 
 ## What I did not do, and why
 
-- **Other tutor-svc homework reads were not switched.** `GET /api/tutors/homework/:assignmentId`, the homework session state read and `/capabilities?learnerId=` still admit only the learner, the parent and the admin drilldown. The workstream named only the list route, and each of these reads sits next to a write on the same assignment or session, so it needs its own decision.
-- **The legacy `learner_caregivers.permissions` jsonb is still ignored.** The canonical policy resolves an accepted legacy caregiver link to the catalogue's default caregiver keys (no clinical category); the column's own values, such as `read_summary` and `submit_observations`, are not catalogue keys. Mapping them is a data decision that would change existing caregivers' access. It is left as it is.
+- **tutor-svc `/capabilities` and `/parent/:parentId` were not switched.** See the tutor-svc section for why.
+- **No write path for legacy permissions.** No route lets a parent edit a legacy link's `permissions`, so the restriction only takes effect for rows written some other way. The canonical grant flow is where a parent chooses keys.
 - **Some callers can now read routes they could not read before.** These are consequences of using the canonical policy, not separate decisions:
   - `PLATFORM_ADMIN` now reads interests, settings, milestones, streaks, what's-working and the language reads. family-svc has no support-drilldown audit, and the same fast path already applies to the roughly 40 family reads on this policy.
   - The learner can read their own data on the switched routes.
