@@ -32,7 +32,7 @@ export async function requirePermission(
     // client-side theatre for every admin-svc route.
     const explicit = Array.isArray(payload.permissions) ? payload.permissions : null;
     if (!hasEffectivePermission(payload.role, explicit, permission)) {
-      reply.code(403).send({ error: "forbidden", required_permission: permission });
+      reply.code(403).send({ error: "forbidden", code: "forbidden", required_permission: permission });
       return null;
     }
     (req as FastifyRequest & { user?: AdminJwtPayload }).user = payload;

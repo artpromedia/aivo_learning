@@ -4020,12 +4020,25 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       return reply.status(401).send({ error: "Invalid token" });
     }
     const db = (app as any).db;
-    const rows = await db
-      .select({ id: sessions.id, createdAt: sessions.createdAt, expiresAt: sessions.expiresAt })
-      .from(sessions)
-      .where(eq(sessions.userId, payload.sub))
-      .orderBy(sql`${sessions.createdAt} DESC`);
-    return { sessions: rows };
+    let rows: unknown[];
+    try {
+      rows = await db
+        .select({ id: sessions.id, createdAt: sessions.createdAt, expiresAt: sessions.expiresAt })
+        .from(sessions)
+        .where(eq(sessions.userId, payload.sub))
+        .orderBy(sql`${sessions.createdAt} DESC`);
+    } catch (err) {
+      // Redesign addendum C4: a failed read is a typed 503, never an empty
+      // session list (which reads as "signed out everywhere").
+      req.log?.error?.({ err: String(err) }, "sessions read failed");
+      return reply.status(503).send({
+        error: "temporarily_unavailable",
+        code: "temporarily_unavailable",
+        retryable: true,
+        source: "sessions",
+      });
+    }
+    return { sessions: rows, readAt: new Date().toISOString() };
   });
 
   app.delete<{ Params: { id: string } }>("/api/auth/sessions/:id", { schema: { tags: ["Auth"] } }, async (req, reply) => {

@@ -28,6 +28,8 @@ import {
   ADMIN_OPERATION_AGGREGATE,
   OperationConflictError,
   getAdminOperationReceipt,
+  getOperationReceiptUnpinned,
+  operationDisplayNames,
   outboxCountsByAggregate,
   retryOperationDelivery,
   runAdminOperation,
@@ -488,6 +490,83 @@ describe.runIf(!!url)("runAdminOperation (live Postgres)", () => {
       .where(and(eq(idempotencyKeys.tenantId, TENANT_A), eq(idempotencyKeys.idempotencyKey, key)));
     expect(rows).toHaveLength(1);
     expect(rows[0].expiresAt.getTime()).toBeGreaterThan(Date.now());
+  });
+
+  // ── WS1: platform-scoped operations (tenant_id NULL) ─────────────────
+  it("platform-scoped operation: NULL tenant receipt, custom receiptPath, actor-scoped idempotency, receipt passed to the snapshot", async () => {
+    const key = `ws1-platform-${crypto.randomUUID()}`;
+    let snapshotReceiptOp: string | null = null;
+    const input = baseInput({
+      tenantId: null,
+      schoolId: null,
+      capability: "platform.test.apply",
+      receiptPath: (id) => `/api/admin-svc/platform/receipts/${id}`,
+      idempotency: {
+        route: "test.platform",
+        key,
+        response: (r, operation, receipt) => {
+          snapshotReceiptOp = receipt.operationId;
+          return { status: 200, body: { id: r.id, operation } };
+        },
+      },
+    });
+    const out = await runAdminOperation(db, input);
+    if (out.replayed) throw new Error("expected a first execution");
+    expect(out.operation.receiptPath).toBe(`/api/admin-svc/platform/receipts/${out.operation.operationId}`);
+    expect(out.receipt.scope).toEqual({});
+    expect(snapshotReceiptOp).toBe(out.operation.operationId);
+    const [row] = await db
+      .select()
+      .from(operationReceipts)
+      .where(eq(operationReceipts.operationId, out.operation.operationId));
+    expect(row.tenantId).toBeNull();
+    // Idempotency is keyed per operator for platform operations.
+    const [snap] = await db
+      .select()
+      .from(idempotencyKeys)
+      .where(and(eq(idempotencyKeys.route, "test.platform"), eq(idempotencyKeys.idempotencyKey, key)));
+    expect(snap.tenantId).toBe(`platform:${ACTOR}`);
+    const replay = await runAdminOperation(db, input);
+    expect(replay.replayed).toBe(true);
+    // A different operator with the same key does NOT replay the first one's response.
+    const other = await runAdminOperation(db, {
+      ...input,
+      actor: { id: IMPERSONATOR, role: "PLATFORM_ADMIN", name: null, email: null },
+    });
+    expect(other.replayed).toBe(false);
+
+    const unpinned = await getOperationReceiptUnpinned(db, out.operation.operationId);
+    expect(unpinned?.tenantId).toBeNull();
+    expect(unpinned?.receipt.operationId).toBe(out.operation.operationId);
+    expect(await getOperationReceiptUnpinned(db, crypto.randomUUID())).toBeNull();
+    // The tenant-pinned read never returns a platform receipt.
+    expect(
+      await getAdminOperationReceipt(db, { tenantId: TENANT_A, operationId: out.operation.operationId }),
+    ).toBeNull();
+  });
+
+  it("platform-scoped operation cannot enqueue deliveries (rolls back)", async () => {
+    const before = await countResources();
+    await expect(
+      runAdminOperation(
+        db,
+        baseInput({
+          tenantId: null,
+          deliveries: () => [{ eventType: "x", audience: "y", payload: {} }],
+        }),
+      ),
+    ).rejects.toThrow(/cannot enqueue deliveries/);
+    expect(await countResources()).toBe(before);
+  });
+
+  it("operationDisplayNames: users row, then claims, never an id", async () => {
+    const names = await operationDisplayNames(
+      db,
+      { id: crypto.randomUUID(), role: "PLATFORM_ADMIN", name: null, email: "ops@example.test" },
+      { id: "svc-principal", role: "PLATFORM_ADMIN", name: "svc-principal", email: null },
+    );
+    expect(names.actor).toBe("ops@example.test");
+    expect(names.impersonator).toBeNull();
   });
 });
 

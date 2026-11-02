@@ -6,6 +6,10 @@
  * "unlimited for this contract", reads reflect the provisioned values, and a
  * non-platform-admin is rejected.
  *
+ * Since redesign addendum C3 (WS1) every PUT also needs a fresh step-up
+ * grant (config:update) and a `reason`; those refusals are covered in
+ * ws1-platform-mutations.test.ts. The writes here carry both.
+ *
  * DB-gated; auto-migrates via provisionTestDatabase.
  */
 import { test, after } from "node:test";
@@ -21,6 +25,8 @@ async function bootstrap() {
   const Fastify = (await import("fastify")).default;
   const { provisionTestDatabase } = await import("@aivo/db");
   const { registerCollaborationLimitRoutes } = await import("../src/routes/collaboration-limits.js");
+  const { ensureStubIdentity } = await import("./step-up-stub.js");
+  await ensureStubIdentity();
   const { db, teardown } = await provisionTestDatabase();
   const app = Fastify({ logger: false });
   registerCollaborationLimitRoutes(app, db);
@@ -42,6 +48,11 @@ after(async () => {
 async function tokenFor(role: string) {
   const { signJWT } = await import("@aivo/security");
   return signJWT({ sub: `00000000-0000-4000-8000-${Date.now().toString().slice(-12).padStart(12, "0")}`, role, email: `${role}@test.local`, tenantId: null } as any, "10m");
+}
+
+async function stepUp() {
+  const { signJWT } = await import("@aivo/security");
+  return signJWT({ purpose: "step-up", token_use: "step_up", scope: "config:update" } as any, "5m");
 }
 
 let n = 0;
@@ -67,8 +78,9 @@ test("provision: explicit limits set collaboration_limits_provisioned + values",
   const res = await app.inject({
     method: "PUT",
     url: `/api/admin-svc/enterprise-contracts/${contractId}/collaboration-limits`,
-    headers: { authorization: `Bearer ${adminToken}` },
+    headers: { authorization: `Bearer ${adminToken}`, "x-step-up-token": await stepUp() },
     payload: {
+      reason: "Initial contract provisioning",
       contractVersion: "2026-pilot.1",
       limits: {
         parentsPerLearner: 3,
@@ -106,8 +118,9 @@ test("provision: a missing per-learner field is rejected (never silent unlimited
   const res = await app.inject({
     method: "PUT",
     url: `/api/admin-svc/enterprise-contracts/${contractId}/collaboration-limits`,
-    headers: { authorization: `Bearer ${adminToken}` },
+    headers: { authorization: `Bearer ${adminToken}`, "x-step-up-token": await stepUp() },
     payload: {
+      reason: "Initial contract provisioning",
       limits: {
         parentsPerLearner: 2,
         caregiversPerLearner: 2,
@@ -128,8 +141,9 @@ test("provision: null means unlimited for that role", { skip: SKIP }, async () =
   const res = await app.inject({
     method: "PUT",
     url: `/api/admin-svc/enterprise-contracts/${contractId}/collaboration-limits`,
-    headers: { authorization: `Bearer ${adminToken}` },
+    headers: { authorization: `Bearer ${adminToken}`, "x-step-up-token": await stepUp() },
     payload: {
+      reason: "Initial contract provisioning",
       limits: {
         parentsPerLearner: 2,
         caregiversPerLearner: null,

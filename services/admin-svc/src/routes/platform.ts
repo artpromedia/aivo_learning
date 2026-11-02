@@ -90,7 +90,7 @@ async function requireAdmin(req: any, reply: any) {
     // accepted DISTRICT_ADMIN too (ambiguous middleware); the namespace guard
     // already blocks customer roles, and this is the defense-in-depth backstop.
     if (!isPlatformRole(payload.role as string)) {
-      return reply.status(403).send({ error: "Platform access required" });
+      return reply.status(403).send({ error: "Platform access required", code: "forbidden" });
     }
     req.user = payload;
   } catch {
@@ -1384,18 +1384,38 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/me/notification-prefs",
     { preHandler: requireAdmin },
-    async (req: any) => {
+    async (req: any, reply) => {
       const operatorId = String(req.user?.sub ?? "");
       let stored: Record<string, { email: boolean; inApp: boolean }> = {};
+      let hasStoredRow = false;
       if (operatorId) {
-        const [row] = await db
-          .select({ prefs: platformOperatorNotificationPrefs.prefs })
-          .from(platformOperatorNotificationPrefs)
-          .where(eq(platformOperatorNotificationPrefs.operatorId, operatorId))
-          .limit(1);
-        if (row?.prefs && typeof row.prefs === "object") stored = row.prefs as any;
+        try {
+          const [row] = await db
+            .select({ prefs: platformOperatorNotificationPrefs.prefs })
+            .from(platformOperatorNotificationPrefs)
+            .where(eq(platformOperatorNotificationPrefs.operatorId, operatorId))
+            .limit(1);
+          if (row?.prefs && typeof row.prefs === "object") {
+            stored = row.prefs as any;
+            hasStoredRow = true;
+          }
+        } catch (err) {
+          // Redesign addendum C4: a failed read must not render the
+          // DEFAULTS as if they were this operator's saved choices.
+          req.log?.error?.({ err: String(err) }, "notification-prefs read failed");
+          return reply.code(503).send({
+            error: "temporarily_unavailable",
+            code: "temporarily_unavailable",
+            retryable: true,
+            source: "notification_prefs",
+          });
+        }
       }
       return {
+        readAt: new Date().toISOString(),
+        // Additive: false when nothing is saved yet and every value below is
+        // the category default.
+        customized: hasStoredRow,
         prefs: NOTIF_CATEGORIES.map((c) => ({
           key: c.key,
           label: c.label,

@@ -2584,6 +2584,20 @@
       "when": 1792526404463,
       "tag": "0368_sped_family_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 369,
+      "version": "7",
+      "when": 1792526404464,
+      "tag": "0369_collaboration_limit_change_metadata",
+      "breakpoints": true
+    },
+    {
+      "idx": 370,
+      "version": "7",
+      "when": 1792526404465,
+      "tag": "0370_email_outbox_retry_lineage",
+      "breakpoints": true
     }
   ]
 }

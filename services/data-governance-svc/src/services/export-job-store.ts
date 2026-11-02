@@ -277,6 +277,14 @@ export function clearExportJobStoreForTest(): void {
 
 export const exportJobStore = {
   create: (i: CreateExportJobInput) => STORE.create(i),
+  /**
+   * True when jobs persist in Postgres (always, in production). Only then
+   * can a create share a transaction with its audit row and receipt.
+   */
+  isDurable: () => STORE instanceof PostgresExportJobStore,
+  /** Create through a caller's transaction handle (Postgres store only). */
+  createWith: (handle: unknown, i: CreateExportJobInput) =>
+    new PostgresExportJobStore(handle).create(i),
   update: (id: string, p: Partial<ExportJobRecord>) => STORE.update(id, p),
   getById: (id: string) => STORE.getById(id),
   list: (f: { surface: "platform" | "customer"; tenantId?: string | null; limit?: number }) =>

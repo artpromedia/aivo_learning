@@ -316,6 +316,27 @@ test("C02: approve / qualify / revoke are step-up-gated high-risk operations; au
   assert.equal(highRiskOperation("model_program.operate"), null);
 });
 
+test("WS1 (addendum C3): collaboration limits and provider registry create/publish are step-up-gated", () => {
+  const limits = highRiskOperation("contract.collaboration_limits.write");
+  assert.ok(limits, "contract.collaboration_limits.write registered");
+  assert.equal(limits?.scope, "config:update");
+  // Same wire permission as the billing.manage capability the route checks.
+  assert.equal(limits?.permission, Permission.BillingManage);
+  assert.equal(
+    limits?.permission,
+    decidePlatformCapability({ role: Role.PLATFORM_ADMIN }, "billing.manage").permission,
+  );
+  for (const key of ["integration.provider.create", "integration.provider.publish"] as const) {
+    const op = highRiskOperation(key);
+    assert.ok(op, `${key} registered`);
+    assert.equal(op?.scope, "config:update");
+    assert.equal(op?.permission, Permission.IntegrationsManage);
+  }
+  // Edits, tests, pause/resume/retire are not in the registry: only create
+  // and publish change what the fleet trusts.
+  assert.equal(highRiskOperation("integration.provider.update"), null);
+});
+
 test("C02: the slim ./platform entry decides with the SAME canonical function", () => {
   assert.equal(decideViaSlimPlatformEntry, decidePlatformCapability);
   assert.deepEqual(

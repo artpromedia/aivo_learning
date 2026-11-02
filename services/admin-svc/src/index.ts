@@ -56,6 +56,7 @@ import { registerStaffSchoolImportRoutes } from "./routes/staff-school-import.js
 import { registerClassroomRoutes } from "./routes/classrooms.js";
 import { registerReceiptRoutes } from "./routes/receipts.js";
 import { registerPlatformLearningEvidenceRoutes } from "./routes/platform-learning-evidence.js";
+import { registerPlatformReceiptRoutes } from "./routes/platform-receipts.js";
 import { registerSchoolOverviewRoutes } from "./routes/school-overview.js";
 import { registerSchoolActionRoutes } from "./routes/school-actions.js";
 import { registerDistrictOverviewRoutes } from "./routes/district-overview.js";
@@ -170,6 +171,10 @@ export async function buildApp(
     // Redesign B1: learner-evidence board at platform scope (aggregates
     // only, audit:read, every read audited) over the read-only web store.
     registerPlatformLearningEvidenceRoutes(platform, db);
+    // Redesign addendum C2 (WS1): durable re-read of platform-scoped
+    // operation receipts (tenant_id NULL), the receiptPath those
+    // mutations return.
+    registerPlatformReceiptRoutes(platform, db);
   });
 
   // districtEnterpriseMode (2026-08 /admin outage repair, P0-B): the

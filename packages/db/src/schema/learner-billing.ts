@@ -328,6 +328,15 @@ export const enterpriseContracts = pgTable(
     allowCaregiverInvitations: boolean("allow_caregiver_invitations").notNull().default(true),
     allowTeacherInvitations: boolean("allow_teacher_invitations").notNull().default(true),
     allowTherapistInvitations: boolean("allow_therapist_invitations").notNull().default(true),
+    // Change metadata of the CURRENT collaboration limits (migration 0369):
+    // why, under which reference, from when, by whom, and the operation
+    // receipt that set them. History lives in operation_receipts/audit.
+    collaborationLimitsReason: text("collaboration_limits_reason"),
+    collaborationLimitsReference: varchar("collaboration_limits_reference", { length: 128 }),
+    collaborationLimitsEffectiveAt: timestamp("collaboration_limits_effective_at", { withTimezone: true }),
+    collaborationLimitsUpdatedBy: varchar("collaboration_limits_updated_by", { length: 128 }),
+    collaborationLimitsUpdatedAt: timestamp("collaboration_limits_updated_at", { withTimezone: true }),
+    collaborationLimitsOperationId: varchar("collaboration_limits_operation_id", { length: 128 }),
     districtId: uuid("district_id"),
     schoolId: uuid("school_id"),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),

@@ -48,7 +48,7 @@ export const getAdminSvcApiKeysSchema = {
   tags: ["Admin"],
   operationId: "getAdminSvcApiKeys",
   summary: "GET /api/admin-svc/api-keys",
-  response: { 200: passthroughObject },
+  response: { 200: passthroughObject, 503: errorResponse },
 } as const;
 
 export const adminSvcApiKeysSchema = {
@@ -612,6 +612,8 @@ export const adminSvcPlatformConfigApplySchema = {
     400: errorResponse,
     401: errorResponse,
     404: errorResponse,
+    409: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -626,6 +628,8 @@ export const adminSvcPlatformConfigRollbackSchema = {
     400: errorResponse,
     401: errorResponse,
     404: errorResponse,
+    409: errorResponse,
+    503: errorResponse,
   },
 } as const;
 

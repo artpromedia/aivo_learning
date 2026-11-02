@@ -417,7 +417,7 @@ test("F7 school deployment routes", { skip: SKIP }, async (t) => {
       assert.equal(supportList.statusCode, 200);
       const supportWrite = await call("POST", `${BASE}/${deploymentId}/refresh-signals`, support, { expectedVersion: version });
       assert.equal(supportWrite.statusCode, 403);
-      assert.deepEqual(supportWrite.json(), { error: "forbidden", required_capability: "tenants.manage", reason: "missing_permission" });
+      assert.deepEqual(supportWrite.json(), { error: "forbidden", code: "forbidden", required_capability: "tenants.manage", reason: "missing_permission" });
       const supportCreate = await call("POST", BASE, support, createBody(TENANT, null));
       assert.equal(supportCreate.statusCode, 403);
       const supportReview = await call("POST", `${BASE}/${deploymentId}/reviews`, support, { expectedVersion: version, kind: "final", outcome: "end", reasons: ["x"] });
