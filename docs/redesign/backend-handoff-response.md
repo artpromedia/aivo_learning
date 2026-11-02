@@ -506,7 +506,34 @@ So `absentUnexplained`, `lateCount` and `classesNotTaken` would have to be inven
 
 ## §3 verification ask (caregiver typed 403)
 
-Not done in this change. I did not check that each parent-shell read returns a typed 403 for a caregiver without the grant.
+**Verified, and the gaps it found are fixed.** `services/family-svc/test/caregiver-typed-denials.test.ts` registers every family-svc route module and discovers every GET whose path carries `:learnerId`; there are currently 68. It calls each one as four caregivers:
+- a caregiver with no relationship;
+- one whose legacy `learner_caregivers` link was revoked;
+- one whose canonical `learner_access_grants` caregiver grant was revoked;
+- an accepted caregiver, as the positive control.
+
+The three ungranted caregivers must get a 4xx carrying a machine code on every route: a top-level `code`, or the structured `{ error: { code } }` envelope the voice routes use. They must never get a 2xx (empty or not) or a 5xx. Two routes are exempt, and the test pins what each must answer instead:
+- `/api/access/learner/:learnerId/effective` answers `200 {"grants":[]}`. It is the caller's own permission resolution and discloses no learner data.
+- `/internal/learners/:learnerId/guardians` is a service-only route.
+
+Holiday-plan routes are tested past their feature flag, so the access decision is exercised rather than the kill switch.
+
+**What the probe found before the fix.**
+- No route returned a 500, and no route returned an empty success to an ungranted caregiver.
+- About 30 learner-scoped reads denied with only a message (`"Forbidden"`, `"Access denied"`, `"Not authorized for this learner"`, and others). The fix adds `code` and keeps every `error` string unchanged:
+  - `parent_owner_required` on every check that admits only the owning parent or guardian (45 sites across 15 route files, including writes behind the same check);
+  - `compliance_role_required` on compliance disclosures;
+  - `learner_not_found` on the deliberate 404s of `/education-context` (absent and foreign answer identically, by design) and `/data-export`;
+  - `plan_not_found` on the holiday-plan 404s, which an authorized caregiver could hit.
+- tutor-svc homework (`/api/tutors/homework/learner/:learnerId`, read by the caregiver assignments page) denied untyped. It now sends `code: "learner_access_denied"` at all 10 sites of that check.
+- comms-svc `/api/comms/threads` is fine as it is. It lists only threads the caller takes part in, so an empty list is a true "no threads", not a hidden denial.
+
+The test fails against the old route code and passes against the new.
+
+**Policy questions this raised, not changed:**
+1. Several parent-shell reads admit only the owning parent, so a caregiver **with** an accepted grant is also refused (now with a typed `parent_owner_required`). These are calendar, tutors, IEP goals/documents/report/DAPE, interests, learner settings, milestones, streaks, what's-working, language profile, transition and team. If caregivers are merged into the parent shell, decide which of these should honour grant scope. `/learners/:id/calendar` is the clearest candidate: `/sessions`, which a granted caregiver can read, serves the same session rows.
+2. tutor-svc homework admits only the parent and the learner, so the caregiver assignments page cannot load homework even with a grant.
+3. Frontend, outside my ownership: `apps/web/src/lib/api/index.ts` wraps `listSessions` and `listCalendarEvents` in `degradeSetupToEmpty`. Depending on that helper, a typed 403 may reach the UI as an empty list.
 
 ## Files
 
@@ -518,9 +545,19 @@ Not done in this change. I did not check that each parent-shell read returns a t
   - `package.json`: adds `@aivo/learning-analytics` and `@aivo/accessibility-evidence`
 - packages/db: `src/admin-operations.ts` (`listAdminOperationReceipts`)
 - family-svc: `src/lib/teacher-today.ts`, `src/routes/teacher.ts`, `src/routes/schemas.ts` (B3)
+- §3 typed denials: 15 family-svc route files; `services/tutor-svc/src/routes/{homework,curriculum}.ts`
+- OpenAPI: `packages/api-client/{scripts/dump-openapi.mjs,package.json,openapi/*,src/*}`; `services/admin-svc/src/routes/{school-deployments,schemas}.ts` (unique operationIds)
 - Tests:
+  - `services/family-svc/test/caregiver-typed-denials.test.ts`
+  - `services/tutor-svc/tests/homework-support-access-audit.test.ts` (typed-403 case)
   - `services/admin-svc/tests/platform-learning-evidence.test.ts`
   - `services/admin-svc/tests/receipt-list.test.ts`
   - `services/family-svc/test/teacher-today.test.ts`
 
-Not regenerated: `packages/api-client/openapi/*.json` (`pnpm --filter @aivo/api-client api:generate`). Nothing in CI checks it, and it was last regenerated well before this change.
+**OpenAPI (`packages/api-client`).** I regenerated the specs and types from the running route code.
+- **Onboarding:** admin-svc and tutor-svc were added to `scripts/dump-openapi.mjs`. Their committed documents had been one-off snapshots that no command reproduced, which is why B1 and B2 were missing from them.
+- **Scripts:** `api:generate` and `api:check` now cover all five services.
+- **No paths lost:** every new document is a strict superset of the old one. The counts went from 98 to 215 (admin), 48 to 83 (tutor), 267 to 271 (family) and 255 to 263 (identity). iep-svc is unchanged.
+- **Reproducible:** a second dump is byte-identical.
+- **Bug fixed:** generating admin-svc exposed duplicate `operationId`s. `patchSchoolDeployment` was shared with `refresh-signals`, and `postSchoolDeploymentMilestone` with all three milestone actions. That made the generated client fail to compile. Each route now has its own id: `postSchoolDeploymentRefreshSignals` and `postSchoolDeploymentMilestone{Attest,Block,Unblock}`.
+- **Checks:** api-client compiles and its 16 tests pass. `api:check` still is not in CI.
