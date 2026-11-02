@@ -151,6 +151,41 @@ function initials(name: string): string {
   return (name.trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join("") || "?").toUpperCase();
 }
 
+/** A teacher-calendar source that could not be read (the read fails closed with 503). */
+class CalendarSourceError extends Error {
+  constructor(
+    readonly source: "iep" | "meetings" | "lessons",
+    readonly cause: unknown,
+  ) {
+    super(`calendar source ${source} unavailable`);
+  }
+}
+
+/**
+ * C8 TeacherCalendar: which time/duration/location fields each event kind's
+ * source can carry. Stated once so the client never infers a time or place
+ * that no source stores.
+ */
+export const TEACHER_CALENDAR_COVERAGE = [
+  { kind: "iep", time: false, duration: false, location: false, reason: "derived annual review date (latest IEP goal update + 1 year); no meeting time, length or room is stored" },
+  { kind: "meetings", time: true, duration: false, location: false, reason: "parent-invite expiry is a deadline instant; it has no length and no place" },
+  { kind: "lessons", time: true, duration: true, location: false, reason: "lesson sessions store start and completion; duration is null until the session completes; lessons are in-app, no location is stored" },
+] as const;
+
+/** Measured lesson length in whole minutes, or null when not measured (never 0-as-unknown). */
+export function lessonDurationMinutes(
+  startedAt: Date | string,
+  completedAt: Date | string | null | undefined,
+  durationSeconds: number | null | undefined,
+): number | null {
+  if (completedAt) {
+    const ms = new Date(completedAt).getTime() - new Date(startedAt).getTime();
+    if (Number.isFinite(ms) && ms >= 0) return Math.round(ms / 60_000);
+  }
+  if (typeof durationSeconds === "number" && durationSeconds > 0) return Math.round(durationSeconds / 60);
+  return null;
+}
+
 /** Composite teacher roster + KPIs (M4/Phase-2): the teacher's ACCEPTED learners, with mastery
  * (brain_states) and IEP (iep_goals) joined into the frontend RosterStudent / Kpi shapes. */
 export async function registerTeacherRoutes(app: FastifyInstance) {
@@ -554,27 +589,75 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
   //  • lessons  — recent lesson sessions
   // Returns ISO-dated events; the frontend buckets them by day for the month grid + an
   // upcoming list. Replaces the previously hardcoded calendar.
+  //
+  // C1/C8 (mobile TeacherCalendar), additive only — the `events[]` items keep
+  // every existing field. A source that cannot be read fails the whole read
+  // with `503 temporarily_unavailable` (plus `source`), never `{events: []}`.
+  // Each event gains `startsAt` (a real instant, or null when the source only
+  // has a date), `allDay`, `durationMinutes` (null when not measured) and
+  // `location` (always null: no source stores one). `coverage` names, per
+  // kind, which of those fields its source can carry, so the client never
+  // reads a missing time as "midnight" or a missing place as "nowhere".
   app.get("/api/family/teacher/calendar", async (request, reply) => {
     const claims = await authenticateRequest(request, reply);
     if (!claims) return;
-    const students = await rosterOr403(claims, reply);
-    if (!students) return;
+    reply.header("cache-control", "private, no-store");
+    const calendarUnavailable = (source: string, err: unknown) => {
+      request.log?.warn({ source, err: (err as Error)?.message }, "teacher calendar source unavailable");
+      return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", source, retryable: true });
+    };
+    let students: RosterRow[];
+    try {
+      students = (await rosterFacts(claims)).learners.map(projectRosterRow);
+    } catch (err) {
+      return calendarUnavailable("roster", err);
+    }
+    try {
+      return await buildTeacherCalendar(claims, students);
+    } catch (err) {
+      return calendarUnavailable(err instanceof CalendarSourceError ? err.source : "calendar", err instanceof CalendarSourceError ? err.cause : err);
+    }
+  });
+
+  async function readSource<T>(source: "iep" | "meetings" | "lessons", run: () => Promise<T>): Promise<T> {
+    try {
+      return await run();
+    } catch (err) {
+      throw new CalendarSourceError(source, err);
+    }
+  }
+
+  async function buildTeacherCalendar(claims: { sub: string; tenantId: string }, students: RosterRow[]) {
     const nameById = new Map(students.map((s) => [s.id, s.name]));
-    const events: { id: string; title: string; date: string; kind: "iep" | "lessons" | "meetings"; learnerId?: string }[] = [];
+    type CalendarEvent = {
+      id: string;
+      title: string;
+      date: string;
+      kind: "iep" | "lessons" | "meetings";
+      learnerId?: string;
+      startsAt: string | null;
+      allDay: boolean;
+      durationMinutes: number | null;
+      location: null;
+    };
+    const events: CalendarEvent[] = [];
 
     // IEP reviews — annual cadence from the most recent goal update. ONE
     // aggregate for the whole roster; this used to be an ordered read per
-    // learner on an already per-learner-assembled roster.
+    // learner on an already per-learner-assembled roster. A derived DATE:
+    // no time of day, duration or place is stored for it.
     const iepLearnerIds = students.filter((s) => s.hasIep).map((s) => s.id);
     if (iepLearnerIds.length) {
-      const latest = await db
-        .select({
-          learnerId: iepGoals.learnerId,
-          updatedAt: sql<Date | null>`max(${iepGoals.updatedAt})`,
-        })
-        .from(iepGoals)
-        .where(inArray(iepGoals.learnerId, iepLearnerIds))
-        .groupBy(iepGoals.learnerId);
+      const latest = await readSource("iep", () =>
+        db
+          .select({
+            learnerId: iepGoals.learnerId,
+            updatedAt: sql<Date | null>`max(${iepGoals.updatedAt})`,
+          })
+          .from(iepGoals)
+          .where(inArray(iepGoals.learnerId, iepLearnerIds))
+          .groupBy(iepGoals.learnerId),
+      );
       for (const row of latest as Array<{ learnerId: string; updatedAt: Date | null }>) {
         if (!row.updatedAt) continue;
         const due = new Date(row.updatedAt);
@@ -586,52 +669,87 @@ export async function registerTeacherRoutes(app: FastifyInstance) {
           date: due.toISOString(),
           kind: "iep",
           learnerId: row.learnerId,
+          startsAt: null,
+          allDay: true,
+          durationMinutes: null,
+          location: null,
         });
       }
     }
 
     // Meetings — pending parent invites expire (the teacher should follow up).
-    const invites = await db
-      .select({
-        id: teacherParentInvites.id,
-        parentEmail: teacherParentInvites.parentEmail,
-        expiresAt: teacherParentInvites.expiresAt,
-        learnerId: teacherParentInvites.learnerId,
-      })
-      .from(teacherParentInvites)
-      .where(and(eq(teacherParentInvites.teacherUserId, claims.sub), eq(teacherParentInvites.status, "PENDING")));
+    // The expiry is a real instant (a deadline), so `startsAt` carries it; a
+    // deadline has no duration and no place.
+    const invites = await readSource("meetings", () =>
+      db
+        .select({
+          id: teacherParentInvites.id,
+          parentEmail: teacherParentInvites.parentEmail,
+          expiresAt: teacherParentInvites.expiresAt,
+          learnerId: teacherParentInvites.learnerId,
+        })
+        .from(teacherParentInvites)
+        .where(and(eq(teacherParentInvites.teacherUserId, claims.sub), eq(teacherParentInvites.status, "PENDING"))),
+    );
     for (const inv of invites) {
+      const at = new Date(inv.expiresAt).toISOString();
       events.push({
         id: `invite-${inv.id}`,
         title: `Parent invite expires — ${inv.parentEmail}`,
-        date: new Date(inv.expiresAt).toISOString(),
+        date: at,
         kind: "meetings",
         learnerId: inv.learnerId ?? undefined,
+        startsAt: at,
+        allDay: false,
+        durationMinutes: null,
+        location: null,
       });
     }
 
-    // Lessons — recent sessions across the roster.
+    // Lessons — recent sessions across the roster. Start time is stored; the
+    // duration is measured only once the session completed (completed_at, or
+    // a non-zero duration_seconds) — otherwise it is null, never 0.
     const learnerIds = students.map((s) => s.id);
     if (learnerIds.length) {
-      const sessions = await db
-        .select({ id: lessonSessions.id, learnerId: lessonSessions.learnerId, startedAt: lessonSessions.startedAt })
-        .from(lessonSessions)
-        .where(inArray(lessonSessions.learnerId, learnerIds))
-        .orderBy(desc(lessonSessions.startedAt))
-        .limit(20);
+      const sessions = await readSource("lessons", () =>
+        db
+          .select({
+            id: lessonSessions.id,
+            learnerId: lessonSessions.learnerId,
+            startedAt: lessonSessions.startedAt,
+            completedAt: lessonSessions.completedAt,
+            durationSeconds: lessonSessions.durationSeconds,
+          })
+          .from(lessonSessions)
+          .where(inArray(lessonSessions.learnerId, learnerIds))
+          .orderBy(desc(lessonSessions.startedAt))
+          .limit(20),
+      );
       for (const ses of sessions) {
+        const at = new Date(ses.startedAt).toISOString();
         events.push({
           id: `lesson-${ses.id}`,
           title: `Lesson — ${nameById.get(ses.learnerId) ?? "Learner"}`,
-          date: new Date(ses.startedAt).toISOString(),
+          date: at,
           kind: "lessons",
           learnerId: ses.learnerId,
+          startsAt: at,
+          allDay: false,
+          durationMinutes: lessonDurationMinutes(ses.startedAt, ses.completedAt, ses.durationSeconds),
+          location: null,
         });
       }
     }
 
-    return { events };
-  });
+    return {
+      events,
+      // Additive (C1/C8).
+      state: events.length === 0 ? ("empty" as const) : ("ok" as const),
+      readAt: new Date().toISOString(),
+      coverage: TEACHER_CALENDAR_COVERAGE,
+    };
+  }
+
 
   // Syllabus upload (uploadSyllabus) → real S3 (Hetzner) when configured, local dir otherwise.
   // Each upload persists a syllabus_uploads row and runs the deterministic tutor-subject

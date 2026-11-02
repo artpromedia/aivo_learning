@@ -14,6 +14,8 @@ export type FamilyAuditEventType =
   | "CAREGIVER_OBSERVATION_EDITED"
   | "CAREGIVER_SUGGESTION_SUBMITTED"
   | "THERAPY_SESSION_RECORDED"
+  | "THERAPY_GOAL_CREATED"
+  | "THERAPY_GOAL_UPDATED"
   // GL-F06: the canonical session-note lifecycle. DRAFTED is a working copy
   // and does NOT clear the notes-due obligation; FILED is the note of record
   // and mirrors onto therapy_sessions.notes; AMENDED supersedes an earlier
