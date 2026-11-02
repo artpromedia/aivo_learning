@@ -99,6 +99,41 @@ test("RT-08 seat-pool provision: service-only, idempotent per order, refuses exi
     assert.equal(claimed.statusCode, 200, claimed.body);
     assert.equal(claimed.json().pool.total, 250);
 
+    // Expansion: add seats once per order, however often it is retried.
+    const expansionOrder = crypto.randomUUID();
+    const add = { ...payload, orderId: expansionOrder, seats: 50, mode: "add" };
+    const added = await app.inject({ method: "POST", url, payload: add, headers });
+    assert.equal(added.statusCode, 200, added.body);
+    assert.equal(added.json().pool.total, 300);
+    const addedAgain = await app.inject({ method: "POST", url, payload: add, headers });
+    assert.equal(addedAgain.json().provisioned, false);
+    assert.equal(addedAgain.json().pool.total, 300, "an expansion is never added twice");
+
+    // Renewal: set the new term's seats, never below what is allocated.
+    await db.update(seatPools).set({ allocated: 120 }).where(eq(seatPools.tenantId, tenantId));
+    const tooLow = await app.inject({ method: "POST", url, payload: { ...payload, orderId: crypto.randomUUID(), seats: 100, mode: "set" }, headers });
+    assert.equal(tooLow.statusCode, 409);
+    assert.equal(tooLow.json().code, "seat_pool_below_allocated");
+    const renewal = { ...payload, orderId: crypto.randomUUID(), seats: 200, mode: "set" };
+    const renewed = await app.inject({ method: "POST", url, payload: renewal, headers });
+    assert.equal(renewed.statusCode, 200, renewed.body);
+    assert.equal(renewed.json().pool.total, 200);
+    assert.equal((await app.inject({ method: "POST", url, payload: renewal, headers })).json().pool.total, 200);
+
+    // add/set need an existing pool; an unknown mode is a 400.
+    const noPoolTenant = await seedTenant(db);
+    const noPool = await app.inject({
+      method: "POST",
+      url: `/api/billing/internal/seat-pools/${noPoolTenant}/provision`,
+      payload: { ...payload, orderId: crypto.randomUUID(), mode: "add" },
+      headers,
+    });
+    assert.equal(noPool.statusCode, 409);
+    assert.equal(noPool.json().code, "seat_pool_not_found");
+    const badMode = await app.inject({ method: "POST", url, payload: { ...payload, mode: "double" }, headers });
+    assert.equal(badMode.statusCode, 400);
+    assert.equal(badMode.json().code, "invalid_mode");
+
     // Validation and unknown tenant.
     const bad = await app.inject({ method: "POST", url, payload: { ...payload, seats: 0 }, headers });
     assert.equal(bad.statusCode, 400);
