@@ -41,6 +41,7 @@ import {
 import {
   CLIENT_KEY_RE,
   UUID_RE,
+  callerOf,
   emitExperienceEvent,
   experienceEnabled,
   featureDisabled,
@@ -252,7 +253,12 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   // templates silently read as unreviewed). Additive `state` is "ok" when at
   // least one template is offered and "empty" when the catalog has none;
   // `readAt` is the read time.
+  //
+  // Round 2 D1: authenticated like every other learning-experience read —
+  // any signed-in principal (or an internal service caller) may read the
+  // catalog; an anonymous request is the typed 401 authentication_required.
   app.get("/api/learning/projects/capabilities", async (request, reply) => {
+    if (!callerOf(request)) return refuse(reply, 401, "authentication_required", "sign in to continue");
     let matrix: ReturnType<typeof buildCapabilityMatrix>;
     try {
       matrix = buildCapabilityMatrix({
