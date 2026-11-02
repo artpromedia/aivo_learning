@@ -78,6 +78,7 @@ const EXPECTED: Record<string, readonly PlatformCapability[]> = {
     // RT-08: Finance reads deals/orders and is the seat that commercially
     // authorizes an order (billing:manage); it never drafts or issues quotes.
     "sales.order.authorize",
+    "sales.order.suspend",
     "sales.read",
     "tenants.read",
   ],
@@ -87,9 +88,11 @@ const EXPECTED: Record<string, readonly PlatformCapability[]> = {
     "billing.read",
     "platform.read",
     "price_campaigns.read",
+    "sales.deal.close",
     "sales.fulfillment.request",
     "sales.fulfillment.retry",
     "sales.order.create",
+    "sales.order.cancel",
     "sales.quote.create",
     "sales.quote.issue",
     "sales.read",
@@ -495,4 +498,29 @@ test("RT-08: quote issue and order authorization are step-up-gated in their own 
     assert.equal(highRiskOperation(key), null, key);
     assert.equal(capabilityStepUpScope(key), null, key);
   }
+});
+
+test("RT-08: lifecycle endings — close/cancel are Sales, suspend/resume are Finance with their own step-up", () => {
+  for (const key of ["sales.deal.close", "sales.order.cancel"] as const) {
+    assert.deepEqual(rolesWithPlatformCapability(key).sort(), [Role.PLATFORM_ADMIN, Role.SALES], key);
+    assert.equal(capabilityStepUpScope(key), null, key);
+  }
+  assert.deepEqual(rolesWithPlatformCapability("sales.order.suspend").sort(), [Role.FINANCE, Role.PLATFORM_ADMIN]);
+  assert.equal(capabilityStepUpScope("sales.order.suspend"), "order:suspend");
+  for (const key of ["sales.order.suspend", "sales.order.resume"]) {
+    const op = highRiskOperation(key);
+    assert.ok(op, `${key} registered`);
+    assert.equal(op?.scope, "order:suspend");
+    assert.equal(op?.permission, Permission.BillingManage);
+  }
+  assert.ok((STEP_UP_SCOPES as readonly string[]).includes("order:suspend"));
+  // The scope is shared by the suspend/resume pair only.
+  const users = Object.entries(HIGH_RISK_OPERATIONS)
+    .filter(([, v]) => v.scope === "order:suspend")
+    .map(([k]) => k)
+    .sort();
+  assert.deepEqual(users, ["sales.order.resume", "sales.order.suspend"]);
+  // A new customer tenant is created through the existing tenant-create gate.
+  assert.equal(highRiskOperation("tenant.create")?.scope, "district:create");
+  assert.equal(hasPlatformCapability({ role: Role.SALES }, "tenants.manage"), true);
 });

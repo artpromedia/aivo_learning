@@ -155,6 +155,11 @@ export const HIGH_RISK_OPERATIONS = {
   // the authorization.
   "sales.quote.issue": { permission: Permission.SalesManage, scope: "quote:issue" },
   "sales.order.authorize": { permission: Permission.BillingManage, scope: "order:authorize" },
+  // Suspending an order suspends the customer's enterprise contract (every
+  // contract-governed entitlement fails closed); resuming restores it. Both
+  // change access, so both need a fresh grant in their own shared scope.
+  "sales.order.suspend": { permission: Permission.BillingManage, scope: "order:suspend" },
+  "sales.order.resume": { permission: Permission.BillingManage, scope: "order:suspend" },
   "brain.reset": { permission: Permission.BrainManage, scope: "brain:reset" },
   // AIVO Focus platform ops (Phase 19). Cross-tenant remote release rides the
   // SAME evidence-gated focus_release_commands rail as parent/district

@@ -259,6 +259,23 @@ export const PLATFORM_CAPABILITIES = {
     kind: "manage",
     description: "Retry one failed fulfillment step without re-running completed steps.",
   },
+  "sales.deal.close": {
+    permission: Permission.SalesManage,
+    kind: "manage",
+    description: "Close an open deal as lost, with a reason (its open quotes are withdrawn).",
+  },
+  "sales.order.cancel": {
+    permission: Permission.SalesManage,
+    kind: "manage",
+    description: "Cancel an order before fulfillment starts; nothing has been provisioned for it.",
+  },
+  "sales.order.suspend": {
+    permission: Permission.BillingManage,
+    kind: "manage",
+    stepUpScope: "order:suspend",
+    description:
+      "Suspend or resume an active order: suspends or restores the customer's enterprise contract (step-up-gated).",
+  },
 
   // ── Model-program governance (C02) ───────────────────────────────────
   // The platform-admin BFF allowlists model-serving-svc's governance routes

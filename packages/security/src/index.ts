@@ -211,7 +211,11 @@ export type StepUpScope =
   // so a grant minted for one can never be replayed into the other, nor
   // into config, billing or access operations.
   | "quote:issue"
-  | "order:authorize";
+  | "order:authorize"
+  // RT-08: suspending or resuming a customer's order suspends or restores
+  // its enterprise contract (access to contract-governed entitlements). Its
+  // own scope, shared only by the suspend/resume pair.
+  | "order:suspend";
 
 export * from "./audit-chain.js";
 export * from "./ip-allowlist.js";
@@ -252,6 +256,7 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "pricing:publish",
   "quote:issue",
   "order:authorize",
+  "order:suspend",
 ] as const;
 
 /**
