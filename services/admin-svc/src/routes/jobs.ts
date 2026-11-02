@@ -43,9 +43,24 @@ import type { FastifyInstance } from "fastify";
 import { sql } from "drizzle-orm";
 import { JOB_REGISTRY, computeFreshness } from "@aivo/scheduling";
 import type { JobRegistryEntry } from "@aivo/scheduling";
-import { freshnessWatchdogDiscoveries, adminAuditLog, appendAudit } from "@aivo/db";
+import {
+  freshnessWatchdogDiscoveries,
+  adminAuditLog,
+  appendAudit,
+  jobRunRequests,
+  JOB_RUN_REQUEST_STATES,
+  type JobRunRequestState,
+} from "@aivo/db";
 import { requireCapability } from "../lib/auth.js";
-import { eq, lt, and, notInArray } from "drizzle-orm";
+import { eq, lt, and, notInArray, inArray } from "drizzle-orm";
+import {
+  UUID_RE,
+  decodeKeyset,
+  encodeKeyset,
+  parseLimit,
+  sendInvalid,
+  sendUnavailable,
+} from "../lib/console-reads.js";
 import {
   getAdminSvcJobsSchema,
   getAdminSvcJobsByJobNameRunsSchema,
@@ -54,6 +69,7 @@ import {
   adminSvcJobsByJobNameRunNowSchema,
   getAdminSvcJobsFreshnessSchema,
   deleteAdminSvcJobsDiscoveryByJobNameSchema,
+  getAdminSvcJobsRunRequestsSchema,
 } from "./schemas.js";
 
 export interface RunNowResult {
@@ -65,6 +81,8 @@ export interface RunNowResult {
   /** The scheduler's reason: not-leader, stopped, lock-lost, ... */
   reason?: string;
   error?: string;
+  /** The job's own outcome when it ran (ok | partial | failed), if reported. */
+  jobOutcome?: string;
 }
 
 export interface RunNowRequester {
@@ -96,17 +114,54 @@ export const defaultRunNowRequester: RunNowRequester = {
         body: "{}",
       });
       if (!res.ok) return { ok: false, error: `service returned ${res.status}` };
-      const body = (await res.json().catch(() => ({}))) as { ran?: unknown; reason?: unknown };
+      const body = (await res.json().catch(() => ({}))) as { ran?: unknown; reason?: unknown; outcome?: unknown };
       if (typeof body.ran !== "boolean") {
         return { ok: false, error: "service answered without a run outcome" };
       }
       const reason = typeof body.reason === "string" && body.reason ? body.reason : undefined;
-      return { ok: true, ran: body.ran, reason, status: body.ran ? "ran" : "skipped" };
+      // The owning route also returns the job's own outcome ({status}); keep it
+      // so the run lifecycle can say succeeded vs failed (addendum C6).
+      const outcomeStatus = (body.outcome as { status?: unknown } | null)?.status;
+      const jobOutcome = typeof outcomeStatus === "string" ? outcomeStatus : undefined;
+      return { ok: true, ran: body.ran, reason, status: body.ran ? "ran" : "skipped", ...(jobOutcome ? { jobOutcome } : {}) };
     } catch (e) {
       return { ok: false, error: e instanceof Error ? e.message : String(e) };
     }
   },
 };
+
+/** A `running` row older than this is reported `stale: true` on read. */
+export const RUN_REQUEST_STALE_MS = 15 * 60_000;
+
+/** Map the owning service's answer to the persisted terminal state. */
+export function terminalRunState(result: RunNowResult): { state: JobRunRequestState } {
+  if (!result.ok) return { state: "failed" };
+  if (result.ran === false) return { state: "cancelled" };
+  if (result.ran === true) {
+    if (result.jobOutcome === "ok") return { state: "succeeded" };
+    if (result.jobOutcome === "failed" || result.jobOutcome === "partial") return { state: "failed" };
+  }
+  return { state: "unknown" };
+}
+
+function runRequestView(r: any, now: Date) {
+  const iso = (v: unknown) => (v ? new Date(v as string).toISOString() : null);
+  const started = r.startedAt ? new Date(r.startedAt).getTime() : null;
+  return {
+    id: r.id,
+    jobName: r.jobName,
+    service: r.service,
+    state: r.state,
+    jobOutcome: r.jobOutcome ?? null,
+    reason: r.reason ?? null,
+    error: r.error ?? null,
+    requestedBy: { id: r.requestedBy, role: r.requestedByRole },
+    requestedAt: iso(r.requestedAt),
+    startedAt: iso(r.startedAt),
+    finishedAt: iso(r.finishedAt),
+    stale: r.state === "running" && started !== null && now.getTime() - started > RUN_REQUEST_STALE_MS,
+  };
+}
 
 export interface JobsRoutesDeps {
   runNow?: RunNowRequester;
@@ -314,7 +369,52 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
         reply.code(404).send({ error: "job_not_registered", jobName: params.jobName });
         return;
       }
+      // Addendum C6: persist the run's lifecycle. The `requested` row is
+      // written BEFORE anything is dispatched — when it cannot be written the
+      // run is refused (503), so no run happens without its record.
+      let requestId: string;
+      try {
+        const [row] = await db
+          .insert(jobRunRequests)
+          .values({
+            jobName: params.jobName,
+            service: owner.service,
+            state: "requested",
+            requestedBy: me.sub,
+            requestedByRole: me.role,
+          })
+          .returning({ id: jobRunRequests.id });
+        requestId = row.id;
+        await db
+          .update(jobRunRequests)
+          .set({ state: "running", startedAt: new Date() })
+          .where(eq(jobRunRequests.id, requestId));
+      } catch (err) {
+        req.log.error({ err: String(err), jobName: params.jobName }, "job run request could not be recorded");
+        reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+        return;
+      }
       const result = await runNow.request(params.jobName, owner);
+      const terminal = terminalRunState(result);
+      let runRequest: Record<string, unknown> | null = null;
+      try {
+        const [row] = await db
+          .update(jobRunRequests)
+          .set({
+            state: terminal.state,
+            jobOutcome: result.jobOutcome ?? null,
+            reason: result.reason ?? null,
+            error: result.ok ? null : (result.error ?? "dispatch failed"),
+            finishedAt: new Date(),
+          })
+          .where(eq(jobRunRequests.id, requestId))
+          .returning();
+        runRequest = row ? runRequestView(row, new Date()) : null;
+      } catch (err) {
+        // The run already happened; the row stays `running` and reads as
+        // stale — never a fabricated terminal state.
+        req.log.error({ err: String(err), requestId }, "job run request terminal state not recorded");
+      }
       // Audit the operator-triggered out-of-band run (a privileged action) with
       // its outcome. Best-effort: the job has already been dispatched by this
       // point, so an audit-subsystem failure must not 500 the (successful)
@@ -330,6 +430,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
           resourceId: params.jobName,
           details: {
             service: owner.service,
+            runRequestId: requestId,
             ok: result.ok,
             status: result.status ?? null,
             ran: result.ran ?? null,
@@ -344,7 +445,7 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
         req.log.error({ err: String(err), jobName: params.jobName }, "job run-now audit write failed");
       }
       if (!result.ok) {
-        reply.code(502).send({ error: "remote_failed", detail: result.error });
+        reply.code(502).send({ error: "remote_failed", detail: result.error, runRequest });
         return;
       }
       // Report what the owning service did; an answer without a status is
@@ -354,9 +455,61 @@ export function registerJobsRoutes(app: FastifyInstance, db: any, deps: JobsRout
         status: result.status ?? "unknown",
         ran: result.ran ?? null,
         reason: result.reason ?? null,
+        runRequest,
       };
     },
   );
+
+  // Addendum C6 — operator-requested run lifecycle, newest first.
+  // Filters: jobName, state (comma list). Keyset cursor on
+  // (requested_at, id). `stale` marks a row still `running` past
+  // RUN_REQUEST_STALE_MS (admin-svc stopped before it saw the answer).
+  app.get("/api/admin-svc/jobs/run-requests", { schema: getAdminSvcJobsRunRequestsSchema }, async (req, reply) => {
+    const me = await requireCapability(req, reply, "jobs.read");
+    if (!me) return;
+    const q = (req.query ?? {}) as Record<string, string | undefined>;
+    const limit = parseLimit(q.limit, 50, 200);
+    if (limit === null) return sendInvalid(reply, "invalid_limit", { min: 1, max: 200 });
+    if (q.jobName !== undefined && !/^[A-Za-z0-9_.:-]{1,100}$/.test(q.jobName)) return sendInvalid(reply, "invalid_job_name");
+    let states: string[] | null = null;
+    if (q.state) {
+      states = q.state.split(",").map((x) => x.trim()).filter(Boolean);
+      if (states.length === 0 || !states.every((x) => (JOB_RUN_REQUEST_STATES as readonly string[]).includes(x))) {
+        return sendInvalid(reply, "invalid_state", { allowed: JOB_RUN_REQUEST_STATES });
+      }
+    }
+    const cursor = decodeKeyset(q.cursor, (v) =>
+      typeof v.t === "string" && !Number.isNaN(Date.parse(v.t)) && typeof v.id === "string" && UUID_RE.test(v.id) ? { t: v.t, id: v.id } : null,
+    );
+    if (cursor === null) return sendInvalid(reply, "invalid_cursor");
+    const requestedMs = sql`date_trunc('milliseconds', ${jobRunRequests.requestedAt})`;
+    const conds: any[] = [];
+    if (q.jobName) conds.push(eq(jobRunRequests.jobName, q.jobName));
+    if (states) conds.push(inArray(jobRunRequests.state, states));
+    if (cursor) conds.push(sql`(${requestedMs}, ${jobRunRequests.id}) < (${cursor.t}::timestamptz, ${cursor.id}::uuid)`);
+    try {
+      const rows = await db
+        .select()
+        .from(jobRunRequests)
+        .where(conds.length ? and(...conds) : undefined)
+        .orderBy(sql`${requestedMs} DESC`, sql`${jobRunRequests.id} DESC`)
+        .limit(limit + 1);
+      const page = rows.slice(0, limit);
+      const last = page[page.length - 1];
+      const now = new Date();
+      return {
+        items: page.map((r: any) => runRequestView(r, now)),
+        nextCursor: rows.length > limit && last ? encodeKeyset({ t: new Date(last.requestedAt).toISOString(), id: last.id }) : null,
+        limit,
+        states: JOB_RUN_REQUEST_STATES,
+        filters: { jobName: q.jobName ?? null, state: states },
+        readAt: now.toISOString(),
+      };
+    } catch (err) {
+      req.log.error({ err: String(err) }, "job run requests read failed");
+      return sendUnavailable(reply);
+    }
+  });
 
   app.get(
     "/api/admin-svc/jobs/freshness",

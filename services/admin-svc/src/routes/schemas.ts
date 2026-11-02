@@ -268,7 +268,14 @@ export const adminSvcJobsByJobNameRunNowSchema = {
     additionalProperties: true,
     properties: { jobName: { type: "string" } },
   },
-  response: { 200: passthroughObject, 404: errorResponse, 502: errorResponse },
+  response: { 200: passthroughObject, 404: errorResponse, 502: errorResponse, 503: errorResponse },
+} as const;
+
+export const getAdminSvcJobsRunRequestsSchema = {
+  tags: ["Admin"],
+  operationId: "getAdminSvcJobsRunRequests",
+  summary: "GET /api/admin-svc/jobs/run-requests",
+  response: { 200: passthroughObject },
 } as const;
 
 export const getAdminSvcJobsFreshnessSchema = {
