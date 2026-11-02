@@ -273,9 +273,13 @@ test("learner settings: the four frozen keys, D-28 defaults, the fixture PUT, th
   assert.equal(bad.statusCode, 400);
   assert.deepEqual(bad.json(), FIXTURE_ALIGNMENT_PREFERENCES_INVALID);
 
+  // Decision 3 (workstream G): the settings READ is decided on the canonical
+  // learner read policy, so a caller with no relationship (a teacher with no
+  // link to this learner; a LEARNER token whose sub is not this learners row
+  // and that carries no learnerId claim) gets the policy's typed denial.
   for (const who of ["teacher", "child"] as const) {
     const r = await app.inject({ method: "GET", url, headers: w[who] });
     assert.equal(r.statusCode, 403, who);
-    assert.deepEqual(r.json(), { error: "Forbidden", code: "parent_owner_required" }, who);
+    assert.deepEqual(r.json(), { error: "Access denied", code: "policy.denied_no_grant" }, who);
   }
 });

@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
-import { authenticateRequest, verifyParentOwnership, isUuid } from "../auth.js";
+import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership, isUuid } from "../auth.js";
+import { CLINICAL_PROFILE_READ, LEARNER_DETAIL_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   languageProfiles,
@@ -186,9 +187,17 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       if (!isUuid(learnerId)) {
         return reply.status(404).send({ code: "LEARNER_NOT_IN_FAMILY" });
       }
-      const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ code: "LANGUAGE_PREFERENCE_FORBIDDEN" });
+      // READ (decision 3, workstream G): which language the learner is
+      // taught, spoken to, assessed and sourced curriculum in is part of the
+      // learner profile — LEARNER_DETAIL_READ. The client keys on the stable
+      // LANGUAGE_PREFERENCE_FORBIDDEN code, so it is kept; the policy reason
+      // rides beside it. The legacy "admin" allowance is unchanged; changing
+      // the preferences (PATCH) stays parent-only.
+      if (claims.role !== "admin") {
+        const readDecision = await verifyLearnerAccess(db, claims, learnerId, LEARNER_DETAIL_READ);
+        if (!readDecision.allow) {
+          return reply.status(403).send({ code: "LANGUAGE_PREFERENCE_FORBIDDEN", reason: readDecision.reason });
+        }
       }
 
       const repo = new FamilyLearnerLanguageRepository({ db, tenantId: claims.tenantId });
@@ -723,9 +732,13 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = req.params as any;
-      const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner", code: "parent_owner_required" });
+      // READ (decision 3, workstream G): the speech-language profile is a
+      // clinician-owned clinical record (dominance by domain, processing
+      // speed) — CLINICAL_PROFILE_READ: a caregiver grant must carry a
+      // clinical-category key. The legacy "admin" allowance is unchanged.
+      if (claims.role !== "admin") {
+        const readDecision = await verifyLearnerAccess(db, claims, learnerId, CLINICAL_PROFILE_READ);
+        if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
       }
 
       const [profile] = await db
@@ -733,7 +746,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
         .from(languageProfiles)
         .where(eq(languageProfiles.learnerId, learnerId))
         .limit(1);
-      if (!profile) return reply.status(404).send({ error: "Language profile not found" });
+      if (!profile) return reply.status(404).send({ error: "Language profile not found", code: "language_profile_not_found" });
       return profile;
     },
   );
@@ -848,9 +861,13 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = req.params as { learnerId: string };
-      const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner", code: "parent_owner_required" });
+      // READ (decision 3, workstream G): the AAC board sync state belongs to
+      // the speech-language profile surface (the board is built from it), so
+      // it is decided on the same CLINICAL_PROFILE_READ policy. Triggering a
+      // sync (POST) stays parent-only.
+      if (claims.role !== "admin") {
+        const readDecision = await verifyLearnerAccess(db, claims, learnerId, CLINICAL_PROFILE_READ);
+        if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
       }
 
       const [row] = await db

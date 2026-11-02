@@ -8,8 +8,9 @@ import {
   resolveLearnerTutorAccess,
   type TutorKey,
 } from "@aivo/billing-entitlements";
-import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, verifyLearnerAccess } from "../auth.js";
 import { emitFamilyAudit } from "../lib/audit.js";
+import { PROGRESS_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { getLearnersByLearnerIdTutorsSchema } from "./schemas.js";
 
 /**
@@ -153,10 +154,14 @@ export async function registerFamilyCalendarTutorsRoutes(app: FastifyInstance) {
     if (!claims) return;
 
     const { learnerId } = request.params as LearnerId;
-    const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!owns && claims.role !== "PLATFORM_ADMIN") {
-      return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
-    }
+    // READ (decision 3, workstream G): the tutor roster is derived from the
+    // learner's lesson sessions, brain state and plan — a progress read. The
+    // canonical policy admits the owner / co-parent, self, PLATFORM_ADMIN, a
+    // live teacher link, an active caseload, and a caregiver/therapist grant
+    // carrying a PROGRESS_READ key; revoked / suspended / expired grants and
+    // grants without the key get the typed policy denial.
+    const readDecision = await verifyLearnerAccess(db, claims, learnerId, PROGRESS_READ);
+    if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
     const unlocked = new Set<string>();
 
