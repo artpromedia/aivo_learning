@@ -45,10 +45,12 @@
  * AUTH — this is a PLATFORM ADMIN surface. tutor-svc's global auth hook
  * (lib/tenant.ts registerAuthHook) has already resolved `request.auth` from
  * a Bearer/cookie JWT or the shared x-service-token. On top of that, every
- * ops route requires role "service" (the admin BFF, which enforces
+ * ops WRITE requires role "service" (the admin BFF, which enforces
  * PLATFORM_ADMIN + session upstream — the same trust model as every other
- * tutor-svc internal surface) or a direct PLATFORM_ADMIN JWT. DISTRICT_ADMIN
- * is deliberately excluded: pause/kill are platform-wide, cross-tenant
+ * tutor-svc internal surface) or a direct PLATFORM_ADMIN JWT. Every ops
+ * READ requires a service caller or the canonical `ai.read` capability
+ * (Round 2 D1, see requireAiReadOperator). DISTRICT_ADMIN and every other
+ * customer role are excluded: pause/kill are platform-wide, cross-tenant
  * controls, and the readiness matrix aggregates traces across tenants.
  *
  * HONESTY RULES:
@@ -94,6 +96,7 @@ import {
   // must see its own lifecycle/tool-control mutation immediately.
   _resetTutorLifecycleCacheForTest as invalidateTutorLifecycleCache,
 } from "../agent/tutor-lifecycle.js";
+import { decidePlatformCapability } from "@aivo/security";
 import { tutorOpsStepUpRefused } from "../lib/step-up.js";
 import { TUTOR_SKU_TO_KEY } from "./chat.js";
 
@@ -219,6 +222,42 @@ function requirePlatformOperator(
     return { sub: auth.sub, role: auth.role };
   }
   reply.code(403).send({ error: "Forbidden — platform-operator surface", code: "platform_operator_required" });
+  return null;
+}
+
+/**
+ * Round 2 D1: the READ gate (readiness, incidents list, traces, trace
+ * detail, outcomes, audit). It is the canonical `ai.read` capability,
+ * decided by decidePlatformCapability exactly as tutorOpsStatus.ts gates
+ * the other operator AI reads: a platform-family role whose baseline holds
+ * `ai:read` (PLATFORM_ADMIN, DEVOPS, ENGINEERING, SECURITY, MARKETING), or
+ * a narrowed token whose explicit bag names `ai:read`. Impersonation tokens
+ * and bags without `ai:read` are refused, including a PLATFORM_ADMIN's.
+ * Internal service callers (the shared x-service-token transport) are
+ * admitted as before, so the reads never become stricter for a service
+ * than the writes below. Writes keep `requirePlatformOperator`.
+ *
+ * The 403 keeps its code (`platform_operator_required`) and adds
+ * `required_capability` and `reason`.
+ */
+function requireAiReadOperator(
+  request: FastifyRequest,
+  reply: FastifyReply,
+): OpsIdentity | null {
+  const auth = (request as { auth?: Record<string, unknown> & { sub?: string; role?: string } }).auth;
+  if (!auth?.sub) {
+    reply.code(401).send({ error: "Authentication required", code: "authentication_required" });
+    return null;
+  }
+  if (auth.role === "service") return { sub: auth.sub, role: "service" };
+  const decision = decidePlatformCapability(auth as never, "ai.read");
+  if (decision.allowed) return { sub: auth.sub, role: String(auth.role ?? "") };
+  reply.code(403).send({
+    error: "Forbidden — platform-operator surface",
+    code: "platform_operator_required",
+    required_capability: "ai.read",
+    reason: decision.reason,
+  });
   return null;
 }
 
@@ -675,7 +714,7 @@ export const STAGE_ACTIONS: Record<string, StageActionSpec> = {
 export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
   // ── GET /api/tutor/agent/ops/readiness ────────────────────────────────
   app.get("/api/tutor/agent/ops/readiness", { schema: readinessSchema }, async (request, reply) => {
-    const operator = requirePlatformOperator(request, reply);
+    const operator = requireAiReadOperator(request, reply);
     if (!operator) return;
 
     // One pass over controls for display + one aggregate query for metrics.
@@ -1191,7 +1230,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
       } as const,
     },
     async (request, reply) => {
-      const operator = requirePlatformOperator(request, reply);
+      const operator = requireAiReadOperator(request, reply);
       if (!operator) return;
       const { tutorKey: rawKey } = request.params as { tutorKey: string };
       const tutorKey = asCanonicalTutorKey(rawKey);
@@ -1488,7 +1527,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
     "/api/tutor/agent/ops/:tutorKey/traces",
     { schema: tracesSchema },
     async (request, reply) => {
-      const operator = requirePlatformOperator(request, reply);
+      const operator = requireAiReadOperator(request, reply);
       if (!operator) return;
 
       const { tutorKey: rawKey } = request.params as { tutorKey: string };
@@ -1530,7 +1569,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
     "/api/tutor/agent/ops/:tutorKey/traces/:traceId",
     { schema: traceByIdSchema },
     async (request, reply) => {
-      const operator = requirePlatformOperator(request, reply);
+      const operator = requireAiReadOperator(request, reply);
       if (!operator) return;
 
       const { tutorKey: rawKey, traceId } = request.params as {
@@ -1619,7 +1658,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
       } as const,
     },
     async (request, reply) => {
-      const operator = requirePlatformOperator(request, reply);
+      const operator = requireAiReadOperator(request, reply);
       if (!operator) return;
       const { tutorKey: rawKey } = request.params as { tutorKey: string };
       const tutorKey = asCanonicalTutorKey(rawKey);
@@ -1745,7 +1784,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
       } as const,
     },
     async (request, reply) => {
-      const operator = requirePlatformOperator(request, reply);
+      const operator = requireAiReadOperator(request, reply);
       if (!operator) return;
       const { tutorKey: rawKey } = request.params as { tutorKey: string };
       const tutorKey = asCanonicalTutorKey(rawKey);
