@@ -1,6 +1,10 @@
 /**
  * Decision 3 (docs/redesign/backend-decisions-2026-11-02.md, workstream G):
- * GET /api/tutors/homework/learner/:learnerId honours a caregiver's grant.
+ * the homework READS honour a caregiver's grant: the learner's list
+ * (GET /api/tutors/homework/learner/:learnerId), one assignment
+ * (GET /api/tutors/homework/:assignmentId), its recognition
+ * (GET /api/tutors/homework/:assignmentId/recognition) and a homework
+ * session's state (GET /api/tutors/homework/session/:sessionId/state).
  *
  * Real Postgres (skips without DATABASE_URL). The list read decides on the
  * canonical learner read policy (@aivo/db authorizeLearnerRead,
@@ -76,6 +80,10 @@ before(async () => {
     learnerId, subject: "MATH", status: "READY", homeworkMode: "SUPPORTED", extractedProblems: [{ q: "2+2" }], adaptedProblems: [],
   } as any).returning();
 
+  const [session] = await db.insert(s.homeworkSessions).values({
+    homeworkAssignmentId: assignment.id, learnerId, tutorSku: "ADDON_TUTOR_MATH", messages: [{ role: "tutor", content: "Let's start." }],
+  } as any).returning();
+
   const auditRows = async () =>
     (
       await db
@@ -83,7 +91,7 @@ before(async () => {
         .from(s.auditEvents)
         .where(and(eq(s.auditEvents.tenantId, tenantId), eq(s.auditEvents.eventType, "TUTOR_SUPPORT_ACCESS_READ")))
     ).filter((r: any) => r.details?.learnerId === learnerId);
-  h = { db, teardown, sec, tenantId, parentId, learnerId, ids, assignmentId: assignment.id, auditRows };
+  h = { db, teardown, sec, tenantId, parentId, learnerId, ids, assignmentId: assignment.id, sessionId: session.id, auditRows };
 });
 
 after(async () => {
@@ -101,6 +109,17 @@ async function list(sub: string, role = "CAREGIVER", headers: Record<string, str
   });
   return { status: res.statusCode, body: res.json() };
 }
+
+async function getAs(url: string, sub: string, role = "CAREGIVER", headers: Record<string, string> = {}) {
+  const token = await h.sec.signJWT({ sub, tenantId: h.tenantId, role, email: `${sub}@t.test` }, "5m");
+  const res = await app.inject({ method: "GET", url, headers: { authorization: `Bearer ${token}`, ...headers } });
+  return { status: res.statusCode, body: res.json() };
+}
+const otherReads = () => [
+  `/api/tutors/homework/${h.assignmentId}`,
+  `/api/tutors/homework/${h.assignmentId}/recognition`,
+  `/api/tutors/homework/session/${h.sessionId}/state`,
+];
 
 describe("homework list honours the caregiver's grant (decision 3)", { skip: SKIP }, () => {
   it("the owning parent still reads the list", async () => {
@@ -157,6 +176,48 @@ describe("homework list honours the caregiver's grant (decision 3)", { skip: SKI
     assert.equal((rows.at(-1) as any).details.supportReason, "ticket #77");
   });
 
+  it("one assignment, its recognition and a session's state follow the same decision", async () => {
+    // Granted caregiver, legacy caregiver and live teacher link: past the
+    // access decision (recognition has no version row here, so it answers its
+    // own typed 404 after authorization).
+    for (const [sub, role] of [[h.ids.granted, "CAREGIVER"], [h.ids.legacy, "CAREGIVER"], [h.ids.teacher, "TEACHER"], [h.parentId, "PARENT"]]) {
+      const detail = await getAs(otherReads()[0], sub, role);
+      assert.equal(detail.status, 200, `${role} detail ${JSON.stringify(detail.body)}`);
+      assert.equal(detail.body.id, h.assignmentId);
+      const recognition = await getAs(otherReads()[1], sub, role);
+      assert.ok(recognition.status === 200 || recognition.body.code === "unknown_version", `${role} recognition ${JSON.stringify(recognition.body)}`);
+      const state = await getAs(otherReads()[2], sub, role);
+      assert.equal(state.status, 200, `${role} state ${JSON.stringify(state.body)}`);
+      assert.equal(state.body.sessionId, h.sessionId);
+    }
+    for (const [sub, reason] of [
+      [h.ids.meetingsOnly, "policy.denied_no_grant"],
+      [h.ids.stranger, "policy.denied_no_grant"],
+      [h.ids.revoked, "policy.denied_status_revoked"],
+      [h.ids.suspended, "policy.denied_status_suspended"],
+      [h.ids.expired, "policy.denied_status_expired"],
+    ] as const) {
+      for (const url of otherReads()) {
+        const res = await getAs(url, sub);
+        assert.equal(res.status, 403, `${url} ${sub}`);
+        assert.equal(res.body.code, "learner_access_denied", url);
+        assert.equal(res.body.reason, reason, url);
+      }
+    }
+  });
+
+  it("the admin drilldown on the other reads is unchanged: refused without a reason, audited with one", async () => {
+    for (const url of otherReads()) {
+      const before = (await h.auditRows()).length;
+      const refused = await getAs(url, h.ids.admin, "PLATFORM_ADMIN");
+      assert.equal(refused.status, 403, url);
+      assert.equal((await h.auditRows()).length, before, `${url}: nothing audited for a refused drilldown`);
+      const admitted = await getAs(url, h.ids.admin, "PLATFORM_ADMIN", { "x-support-reason": "ticket #78" });
+      assert.notEqual(admitted.status, 403, url);
+      assert.equal((await h.auditRows()).length, before + 1, `${url}: one durable drilldown row`);
+    }
+  });
+
   it("writes stay owner-only: the granted caregiver cannot upload or start a session", async () => {
     const token = await h.sec.signJWT({ sub: h.ids.granted, tenantId: h.tenantId, role: "CAREGIVER" }, "5m");
     const upload = await app.inject({
@@ -169,5 +230,15 @@ describe("homework list honours the caregiver's grant (decision 3)", { skip: SKI
       payload: { learnerId: h.learnerId, assignmentId: h.assignmentId },
     });
     assert.equal(start.statusCode, 403, start.body);
+    const message = await app.inject({
+      method: "POST", url: `/api/tutors/homework/session/${h.sessionId}/message`, headers: { authorization: `Bearer ${token}` },
+      payload: { message: "hi" },
+    });
+    assert.equal(message.statusCode, 403, message.body);
+    const cancel = await app.inject({
+      method: "POST", url: `/api/tutors/homework/${h.assignmentId}/cancel`, headers: { authorization: `Bearer ${token}` },
+      payload: {},
+    });
+    assert.equal(cancel.statusCode, 403, cancel.body);
   });
 });

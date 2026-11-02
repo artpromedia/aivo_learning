@@ -473,7 +473,9 @@ async function verifyLearnerOwnership(
 }
 
 /**
- * READ authority for the learner's homework list (decision 3, workstream G:
+ * READ authority for the learner's homework reads — the list, one
+ * assignment, its recognition, and a homework session's state (decision 3,
+ * workstream G:
  * "anything granted is available to the granted caregiver").
  *
  * `verifyLearnerOwnership` admits only the learner, the owning parent and the
@@ -525,6 +527,19 @@ async function authorizeHomeworkLearnerRead(
   } catch {
     return { allow: false, reason: "authorization_unavailable" };
   }
+}
+
+/**
+ * The one denial body every homework READ sends: the existing error string
+ * (clients show it), the stable `learner_access_denied` code, and the policy
+ * reason when the canonical policy decided.
+ */
+function sendHomeworkReadDenied(reply: FastifyReply, access: HomeworkReadDecision, error: string) {
+  return reply.code(403).send({
+    error,
+    code: "learner_access_denied",
+    ...(!access.allow && access.reason ? { reason: access.reason } : {}),
+  });
 }
 
 // Red-team HW-04: the previous writeMasteryUpdate converted SELF-REPORTED
@@ -1203,10 +1218,9 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         .from(homeworkAssignments)
         .where(eq(homeworkAssignments.id, assignmentId));
       if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
-      const hasAccess = await verifyLearnerOwnership(db, assignment.learnerId, authUser, request);
-      if (!hasAccess) {
-        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
-      }
+      // READ (decision 3, workstream G): the same decision as the list.
+      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request);
+      if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this learner");
       const wanted = typeof version === "number" ? version : (assignment.currentVersion ?? 1);
       const row = await loadAssignmentVersion(db, assignment, wanted);
       if (!row) return reply.code(404).send({ error: "Unknown version", code: "unknown_version", currentVersion: assignment.currentVersion ?? 1 });
@@ -1280,13 +1294,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // list; the code stays `learner_access_denied` (clients key on it) and
       // the policy reason rides beside it when the policy decided.
       const access = await authorizeHomeworkLearnerRead(db, learnerId, authUser, request);
-      if (!access.allow) {
-        return reply.code(403).send({
-          error: "You do not have access to this learner",
-          code: "learner_access_denied",
-          ...(access.reason ? { reason: access.reason } : {}),
-        });
-      }
+      if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this learner");
 
       const assignments = await db
         .select()
@@ -1327,10 +1335,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(404).send({ error: "Assignment not found" });
       }
 
-      const hasAccess = await verifyLearnerOwnership(db, assignment.learnerId, authUser, request);
-      if (!hasAccess) {
-        return reply.code(403).send({ error: "You do not have access to this assignment" });
-      }
+      // READ (decision 3, workstream G): the same decision as the list. The
+      // denial gains the typed code (and policy reason); the message is kept.
+      const access = await authorizeHomeworkLearnerRead(db, assignment.learnerId, authUser, request);
+      if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this assignment");
 
       // BX07: the stored rows carry the server-held answer keys — never serialized.
       return {
@@ -1518,10 +1526,10 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       if (!session) return reply.code(404).send({ error: "Session not found" });
 
-      const hasAccess = await verifyLearnerOwnership(db, session.learnerId, authUser, request);
-      if (!hasAccess) {
-        return reply.code(403).send({ error: "You do not have access to this session" });
-      }
+      // READ (decision 3, workstream G): the same decision as the list.
+      // Sending a message, completing or starting a session stay owner-only.
+      const access = await authorizeHomeworkLearnerRead(db, session.learnerId, authUser, request);
+      if (!access.allow) return sendHomeworkReadDenied(reply, access, "You do not have access to this session");
 
       const [assignment] = await db
         .select()
