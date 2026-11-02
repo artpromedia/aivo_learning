@@ -30,6 +30,7 @@ import { registerGooglePlayRoutes } from "./routes/google-play.js";
 import { registerOpsRecoveryRoutes } from "./routes/ops-recovery.js";
 import { registerDailyJobsRoutes } from "./routes/daily-jobs.js";
 import { registerCouponRoutes } from "./routes/coupons.js";
+import { registerPriceCampaignRoutes } from "./routes/price-campaigns.js";
 import { registerPilotProvisioningRoutes } from "./routes/pilot-provisioning.js";
 import { registerPilotStatusRoutes } from "./routes/pilot-status.js";
 import { registerInternalJobRoutes } from "./routes/internal-jobs.js";
@@ -134,6 +135,10 @@ const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, 
   registerDailyJobsRoutes(app, db);
   registerOpsRecoveryRoutes(app, db);
   registerCouponRoutes(app, db);
+  // Round-2 S2: price campaign console over the same DISCOUNT coupon rows
+  // checkout evaluates (lifecycle, step-up publish/revoke, provider sync,
+  // ledger-only outcomes).
+  registerPriceCampaignRoutes(app, db);
   registerPilotProvisioningRoutes(app, db);
   registerPilotStatusRoutes(app, db);
   registerSeatRoutes(app, db);
