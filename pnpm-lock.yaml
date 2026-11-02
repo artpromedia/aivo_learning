@@ -1553,6 +1553,9 @@ importers:
 
   services/admin-svc:
     dependencies:
+      '@aivo/accessibility-evidence':
+        specifier: workspace:*
+        version: link:../../packages/accessibility-evidence
       '@aivo/admin-contracts':
         specifier: workspace:*
         version: link:../../packages/admin-contracts
@@ -1577,6 +1580,9 @@ importers:
       '@aivo/learner-import':
         specifier: workspace:*
         version: link:../../packages/learner-import
+      '@aivo/learning-analytics':
+        specifier: workspace:*
+        version: link:../../packages/learning-analytics
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability

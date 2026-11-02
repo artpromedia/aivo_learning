@@ -10,6 +10,7 @@
     "test": "pnpm --filter @aivo/db run build:if-stale && pnpm --filter @aivo/db run db:migrate && node --test --import tsx tests/*.test.ts"
   },
   "dependencies": {
+    "@aivo/accessibility-evidence": "workspace:*",
     "@aivo/admin-contracts": "workspace:*",
     "@aivo/audit-client": "workspace:*",
     "@aivo/content-pack": "workspace:*",
@@ -18,6 +19,7 @@
     "@aivo/feature-flags": "workspace:*",
     "@aivo/item-bank": "workspace:*",
     "@aivo/learner-import": "workspace:*",
+    "@aivo/learning-analytics": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/ops-alerts": "workspace:*",
     "@aivo/scheduling": "workspace:*",
