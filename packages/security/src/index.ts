@@ -199,7 +199,12 @@ export type StepUpScope =
   // staff member's access (deactivate). Its own scope so a grant minted to
   // revoke access cannot be replayed into user deletion, a role change or
   // district-admin management — and vice versa.
-  | "access:revoke";
+  | "access:revoke"
+  // Round-2 S2: publishing or revoking a price campaign changes what
+  // customers are charged. Its own scope so a grant minted for a billing
+  // config change (config:update) cannot be replayed into a pricing change,
+  // and vice versa.
+  | "pricing:publish";
 
 export * from "./audit-chain.js";
 export * from "./ip-allowlist.js";
@@ -237,6 +242,7 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "data:erase",
   "content:publish",
   "access:revoke",
+  "pricing:publish",
 ] as const;
 
 /**

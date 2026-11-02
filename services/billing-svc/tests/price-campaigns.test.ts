@@ -65,7 +65,7 @@ before(async () => {
       const ok =
         typeof body.token === "string" &&
         body.token.startsWith("grant-") &&
-        body.scope === "config:update" &&
+        body.scope === "pricing:publish" &&
         !usedGrants.has(body.token);
       if (ok) usedGrants.add(body.token);
       res.writeHead(ok ? 200 : 403, { "content-type": "application/json" });
@@ -345,7 +345,7 @@ test("lifecycle: step-up, stale version, publish, replay, revoke — and the hou
     assert.deepEqual(noGrant.json(), {
       error: "step_up_required",
       code: "step_up_required",
-      scope: "config:update",
+      scope: "pricing:publish",
       operation: "price_campaigns.publish",
     });
     assert.equal((await couponRow(db, code)).active, false);

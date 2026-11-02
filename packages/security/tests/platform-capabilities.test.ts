@@ -357,9 +357,9 @@ test("S2: price campaign publish/revoke are step-up-gated billing:manage operati
   for (const key of ["price_campaigns.publish", "price_campaigns.revoke"] as const) {
     const op = highRiskOperation(key);
     assert.ok(op, `${key} registered in HIGH_RISK_OPERATIONS`);
-    assert.equal(op?.scope, "config:update");
+    assert.equal(op?.scope, "pricing:publish");
     assert.equal(op?.permission, Permission.BillingManage);
-    assert.equal(capabilityStepUpScope(key), "config:update");
+    assert.equal(capabilityStepUpScope(key), "pricing:publish");
     assert.equal(op?.permission, decidePlatformCapability({ role: Role.PLATFORM_ADMIN }, key).permission);
   }
   assert.equal(highRiskOperation("price_campaigns.draft"), null);

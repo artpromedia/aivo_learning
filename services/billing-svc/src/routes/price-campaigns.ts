@@ -75,7 +75,7 @@ const BASE = "/api/billing/admin/campaigns";
 const RECEIPT_PATH = (id: string) => `/api/admin-svc/platform/receipts/${id}`;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const IDEMPOTENCY_KEY_RE = /^[A-Za-z0-9_.:-]{16,128}$/;
-const STEP_UP_SCOPE = "config:update" as const;
+const STEP_UP_SCOPE = "pricing:publish" as const;
 const DEFAULT_LIMIT = 50;
 const MAX_LIMIT = 100;
 

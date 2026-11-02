@@ -269,7 +269,7 @@ export const PLATFORM_CAPABILITIES = {
   // billing-svc /api/billing/admin/campaigns. Read and draft have their own
   // wire permissions (Marketing plans offers without billing:manage).
   // Publish and revoke change what customers are charged, so they ride
-  // billing:manage and each needs a fresh config:update step-up grant
+  // billing:manage and each needs a fresh pricing:publish step-up grant
   // (HIGH_RISK_OPERATIONS "price_campaigns.publish" / ".revoke").
   "price_campaigns.read": {
     permission: Permission.PriceCampaignsRead,
@@ -285,14 +285,14 @@ export const PLATFORM_CAPABILITIES = {
   "price_campaigns.publish": {
     permission: Permission.BillingManage,
     kind: "manage",
-    stepUpScope: "config:update",
+    stepUpScope: "pricing:publish",
     description:
       "Publish a draft so checkout applies it (step-up-gated), and push or retry its payment-provider coupon.",
   },
   "price_campaigns.revoke": {
     permission: Permission.BillingManage,
     kind: "manage",
-    stepUpScope: "config:update",
+    stepUpScope: "pricing:publish",
     description: "Revoke a published price campaign so new checkouts stop applying it (step-up-gated).",
   },
 

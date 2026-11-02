@@ -76,8 +76,8 @@ permission bags are refused the same way as elsewhere. New entries (also in
 | --- | --- | --- | --- |
 | `price_campaigns.read` | `price_campaigns:read` (new) | — | PLATFORM_ADMIN, FINANCE, MARKETING, SALES |
 | `price_campaigns.draft` | `price_campaigns:draft` (new) | — | PLATFORM_ADMIN, FINANCE, MARKETING |
-| `price_campaigns.publish` | `billing:manage` | `config:update` | PLATFORM_ADMIN, FINANCE |
-| `price_campaigns.revoke` | `billing:manage` | `config:update` | PLATFORM_ADMIN, FINANCE |
+| `price_campaigns.publish` | `billing:manage` | `pricing:publish` | PLATFORM_ADMIN, FINANCE |
+| `price_campaigns.revoke` | `billing:manage` | `pricing:publish` | PLATFORM_ADMIN, FINANCE |
 
 Why this split: Marketing plans seasonal offers but held no billing authority,
 so reading and drafting got their own permissions. Publishing and revoking change
@@ -86,9 +86,11 @@ already holds for coupons, plus a fresh step-up grant. Sales gets read-only
 access, as it already has for coupons.
 
 `HIGH_RISK_OPERATIONS` gained `price_campaigns.publish` and
-`price_campaigns.revoke` (permission `billing:manage`, scope `config:update`).
-The scope is the existing `config:update`; a new scope would need identity-svc's
-step-up tables extended first.
+`price_campaigns.revoke` (permission `billing:manage`, scope `pricing:publish`).
+The integrator replaced the original `config:update` with a dedicated
+`pricing:publish` scope when merging, so a grant minted for a billing config
+change cannot be replayed into a pricing change (identity-svc mints any scope
+listed in `@aivo/security` `STEP_UP_SCOPES`; no table change was needed).
 
 **Step-up.** billing-svc has a new `src/lib/step-up-internal.ts`, the same
 pattern as admin-svc and integration-svc: it sends `x-step-up-token` to
@@ -408,7 +410,7 @@ audit row and a receipt with `result: "error"`) and the response is 502
 401 (no step-up grant):
 
 ```json
-{ "error": "step_up_required", "code": "step_up_required", "scope": "config:update", "operation": "price_campaigns.publish" }
+{ "error": "step_up_required", "code": "step_up_required", "scope": "pricing:publish", "operation": "price_campaigns.publish" }
 ```
 
 502 (provider failed; campaign trimmed):

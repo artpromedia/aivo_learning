@@ -144,8 +144,8 @@ export const HIGH_RISK_OPERATIONS = {
   // different price; revoking stops it. Each needs a fresh grant on top of
   // billing:manage. Reuses `config:update` (a new StepUpScope would need
   // identity-svc's initiate/verify tables extended first).
-  "price_campaigns.publish": { permission: Permission.BillingManage, scope: "config:update" },
-  "price_campaigns.revoke": { permission: Permission.BillingManage, scope: "config:update" },
+  "price_campaigns.publish": { permission: Permission.BillingManage, scope: "pricing:publish" },
+  "price_campaigns.revoke": { permission: Permission.BillingManage, scope: "pricing:publish" },
   "brain.reset": { permission: Permission.BrainManage, scope: "brain:reset" },
   // AIVO Focus platform ops (Phase 19). Cross-tenant remote release rides the
   // SAME evidence-gated focus_release_commands rail as parent/district
