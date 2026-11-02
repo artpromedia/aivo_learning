@@ -25,7 +25,13 @@ import {
   appendAudit,
   adminAuditLog,
   districtActivityLog,
+  runAdminOperation,
+  OperationConflictError,
+  resolvePrincipalDisplayNames,
+  toOperationReceiptWire,
 } from "@aivo/db";
+import { districtOperationActors } from "../lib/district-operations.js";
+import { IDENTITY_SOURCE } from "../lib/staff-invite-operations.js";
 import { Permission } from "@aivo/security";
 import { eq, and, or, ilike, isNull, isNotNull, sql, count, asc } from "drizzle-orm";
 import { resolveCurriculumPolicy } from "../lib/district-settings.js";
@@ -44,7 +50,7 @@ function ensureDistrictPermission(req: any, reply: any, permission: Permission):
   if (!delegatedAdminRbacV2Enabled() || requestHasPermission(req.user, permission)) {
     return true;
   }
-  reply.status(403).send({ error: "Forbidden" });
+  reply.status(403).send({ error: "Forbidden", code: "permission_denied" });
   return false;
 }
 
@@ -163,8 +169,14 @@ export async function registerDistrictCurriculumRoutes(app: FastifyInstance) {
         frameworks: distribution.length,
       });
 
+      const readAt = new Date().toISOString();
       return {
         policy,
+        // C2 (additive): the policy's write version — send it back as
+        // `expectedVersion` on PUT …/policy to refuse a stale overwrite.
+        policyVersion: curriculumPolicyVersion(tenant?.settings ?? null),
+        readAt,
+        sourceAsOf: readAt,
         summary: {
           totalLearners: total,
           mapped,
@@ -285,34 +297,82 @@ export async function registerDistrictCurriculumRoutes(app: FastifyInstance) {
           .send({ error: `unmappedLearnerBehavior must be one of ${ALLOWED_UNMAPPED.join(", ")}` });
       }
 
-      const [tenant] = await db
-        .select({ settings: tenants.settings })
-        .from(tenants)
-        .where(eq(tenants.id, tid))
-        .limit(1);
-      if (!tenant) return reply.status(404).send({ error: "District not found" });
+      const expectedVersion = (body as { expectedVersion?: unknown }).expectedVersion;
+      if (
+        expectedVersion !== undefined &&
+        (typeof expectedVersion !== "number" || !Number.isInteger(expectedVersion) || expectedVersion < 0)
+      ) {
+        return reply
+          .status(422)
+          .send({ error: "expectedVersion must be a non-negative integer", code: "invalid_expected_version" });
+      }
 
-      const settings = (tenant.settings as Record<string, unknown>) ?? {};
-      const prior = resolveCurriculumPolicy(settings);
-      const nextPolicy = {
-        mode: body.mode ?? prior.mode,
-        defaultCurriculum:
-          body.defaultCurriculum !== undefined ? body.defaultCurriculum : prior.defaultCurriculum,
-        allowSchoolOverrides:
-          body.allowSchoolOverrides !== undefined ? body.allowSchoolOverrides : prior.allowSchoolOverrides,
-        allowManualOverrides:
-          body.allowManualOverrides !== undefined ? body.allowManualOverrides : prior.allowManualOverrides,
-        unmappedLearnerBehavior:
-          body.unmappedLearnerBehavior ?? prior.unmappedLearnerBehavior,
-      };
-      const nextSettings = { ...settings, curriculumPolicy: nextPolicy };
+      // C2: the policy write, its hash-chained audit row and the operation
+      // receipt commit in ONE transaction (the audit used to be written
+      // after the update, and its failure left an unaudited change). The
+      // tenant row is locked so concurrent writers serialize on `version`.
+      const names = await resolvePrincipalDisplayNames(db, [req.user.sub, req.user.impersonatedBy]);
+      let out: any;
+      try {
+        out = await runAdminOperation<{ prior: any; nextPolicy: any; version: number }>(db, {
+          ...districtOperationActors(req.user),
+          tenantId: tid,
+          capability: "district.curriculum_policy.update",
+          resourceType: "district_settings",
+          resourceId: tid,
+          resourceNameOf: () => "Curriculum policy",
+          sourceService: IDENTITY_SOURCE,
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+          mutate: async (tx: any) => {
+            const [tenant] = await tx
+              .select({ settings: tenants.settings })
+              .from(tenants)
+              .where(eq(tenants.id, tid))
+              .limit(1)
+              .for("update");
+            if (!tenant) throw new OperationConflictError("District not found", { code: "district_not_found" });
+            const settings = (tenant.settings as Record<string, unknown>) ?? {};
+            const currentVersion = curriculumPolicyVersion(settings);
+            if (expectedVersion !== undefined && expectedVersion !== currentVersion) {
+              throw new OperationConflictError("The curriculum policy changed since you loaded it.", {
+                code: "VERSION_CONFLICT",
+                currentVersion,
+              });
+            }
+            const prior = resolveCurriculumPolicy(settings);
+            const nextPolicy = mergeCurriculumPolicy(body, prior);
+            const version = currentVersion + 1;
+            await tx
+              .update(tenants)
+              .set({
+                settings: { ...settings, curriculumPolicy: nextPolicy, curriculumPolicyVersion: version },
+                updatedAt: new Date(),
+              })
+              .where(eq(tenants.id, tid));
+            return { prior, nextPolicy, version };
+          },
+          audit: (r) => ({
+            action: "district.curriculum_policy_updated",
+            details: { from: r.prior, to: r.nextPolicy, version: r.version },
+          }),
+          receipt: () => ({ actionLabel: "Update curriculum policy" }),
+        });
+      } catch (err) {
+        if (err instanceof OperationConflictError) {
+          const details = err.details as { code?: string; currentVersion?: number };
+          if (details.code === "district_not_found") {
+            return reply.status(404).send({ error: "District not found", code: "district_not_found" });
+          }
+          return reply.status(409).send({ error: err.message, ...details });
+        }
+        throw err;
+      }
+      if (out.replayed) return reply.status(out.status).send(out.body);
+      const { prior, nextPolicy, version } = out.result;
 
-      await db
-        .update(tenants)
-        .set({ settings: nextSettings, updatedAt: new Date() })
-        .where(eq(tenants.id, tid));
-
-      // Dual-log: cosmetic activity feed + hash-chained compliance audit.
+      // Cosmetic activity feed row (the compliance audit row above is
+      // transactional).
       await appendAudit(db, "district_activity_log", districtActivityLog, {
         tenantId: tid,
         action: "district.curriculum_policy_updated",
@@ -321,23 +381,37 @@ export async function registerDistrictCurriculumRoutes(app: FastifyInstance) {
         onBehalfOfId: null,
         resourceType: "district_settings",
         resourceId: tid,
-        details: { from: prior, to: nextPolicy },
-      });
-      await appendAudit(db, "admin_audit_log", adminAuditLog, {
-        tenantId: tid,
-        action: "district.curriculum_policy_updated",
-        actorId: req.user.sub,
-        actorEmail: req.user.email,
-        actorRole: req.user.role,
-        onBehalfOfId: null,
-        resourceType: "district_settings",
-        resourceId: tid,
-        details: { from: prior, to: nextPolicy },
-        ipAddress: req.ip ?? null,
-        userAgent: (req.headers["user-agent"] as string) ?? null,
+        details: { from: prior, to: nextPolicy, version },
       });
 
-      return { success: true, policy: { ...nextPolicy, source: "configured" as const } };
+      return {
+        success: true,
+        policy: { ...nextPolicy, source: "configured" as const },
+        version,
+        operationId: out.operation.operationId,
+        operation: out.operation,
+        receipt: toOperationReceiptWire(out.receipt, names),
+      };
     },
   );
+}
+
+/** The curriculum policy's write version (0 until the first write). */
+function curriculumPolicyVersion(settings: unknown): number {
+  const v = (settings as Record<string, unknown> | null)?.curriculumPolicyVersion;
+  return typeof v === "number" && Number.isInteger(v) && v >= 0 ? v : 0;
+}
+
+/** Merge a PUT body onto the prior policy (unset fields keep their value). */
+function mergeCurriculumPolicy(body: any, prior: any) {
+  return {
+    mode: body.mode ?? prior.mode,
+    defaultCurriculum:
+      body.defaultCurriculum !== undefined ? body.defaultCurriculum : prior.defaultCurriculum,
+    allowSchoolOverrides:
+      body.allowSchoolOverrides !== undefined ? body.allowSchoolOverrides : prior.allowSchoolOverrides,
+    allowManualOverrides:
+      body.allowManualOverrides !== undefined ? body.allowManualOverrides : prior.allowManualOverrides,
+    unmappedLearnerBehavior: body.unmappedLearnerBehavior ?? prior.unmappedLearnerBehavior,
+  };
 }
