@@ -9,8 +9,14 @@ import {
   lessonSessions,
   tutorSessions,
 } from "@aivo/db";
-import { authenticateRequest, runScoped, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
-import { IEP_GOALS_READ, IEP_PROFILE_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
+import { authenticateRequest, runScoped, verifyLearnerAccess } from "../auth.js";
+import {
+  CLINICAL_PROFILE_READ,
+  IEP_GOALS_READ,
+  IEP_PROFILE_READ,
+  authorizeLearnerReadTiers,
+  sendLearnerReadDenied,
+} from "../lib/learner-read-access.js";
 import {
   DAPE_LIBRARY,
   DAPE_CATEGORY_LABELS,
@@ -71,10 +77,11 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
-      }
+      // READ (decision 3, workstream G): IEP goal text is the IEP_GOALS_READ
+      // category (the same policy as GET /progress) — a grant must carry the
+      // goals key; revoked / suspended / expired grants deny typed.
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       return db
         .select()
@@ -92,16 +99,15 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId, goalId } = request.params as GoalIdParams;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
-      }
+      // READ (decision 3, workstream G): one IEP goal — IEP_GOALS_READ.
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const goal = await db
         .select()
         .from(iepGoals)
         .where(and(eq(iepGoals.id, goalId), eq(iepGoals.learnerId, learnerId)));
-      if (goal.length === 0) return reply.code(404).send({ error: "Goal not found" });
+      if (goal.length === 0) return reply.code(404).send({ error: "Goal not found", code: "goal_not_found" });
 
       return goal[0];
     },
@@ -140,10 +146,13 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
-      }
+      // READ (decision 3, workstream G): the uploaded IEP documents are the
+      // full IEP record (eligibility, disability category, services), so they
+      // are decided on the clinical IEP_PROFILE_READ policy, like
+      // GET /profile — a caregiver grant must carry a clinical-category key;
+      // an academic or view-only grant is denied `policy.denied_sensitivity`.
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_PROFILE_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       return db
         .select()
@@ -227,10 +236,20 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
-      }
+      // READ (decision 3, workstream G): the IEP progress report is decided
+      // on IEP_GOALS_READ (goal text, goal progress and its session evidence —
+      // the same data GET /progress serves). Its clinical parts are tiered:
+      // the IEP profile rides on IEP_PROFILE_READ, and the functioning level
+      // plus the brain's accommodations / functioning-level profile ride on
+      // CLINICAL_PROFILE_READ. A grant without those scopes still gets the
+      // report with those fields empty (same keys, null / [] / {}), never more
+      // than its grant covers.
+      const tiers = await authorizeLearnerReadTiers(db, claims, learnerId, IEP_GOALS_READ, {
+        iepProfile: IEP_PROFILE_READ,
+        clinical: CLINICAL_PROFILE_READ,
+      });
+      if (!tiers.allow) return sendLearnerReadDenied(reply, tiers.decision);
+      const can = tiers.extras;
 
       const learnerRows = await runScoped(db, claims, (tx) =>
         tx
@@ -366,14 +385,14 @@ export async function registerIepRoutes(app: FastifyInstance) {
         learner: {
           name: learner.name,
           gradeLevel: learner.gradeLevel,
-          functioningLevel: learner.functioningLevel,
+          functioningLevel: can.clinical ? learner.functioningLevel : null,
           dateOfBirth: learner.dateOfBirth,
         },
-        iepProfile: profile[0] || null,
+        iepProfile: can.iepProfile ? profile[0] || null : null,
         brainSummary: {
           version: brainRows[0]?.version || 0,
-          activeAccommodations: brainRows[0]?.activeAccommodations || [],
-          functioningLevelProfile: brainRows[0]?.functioningLevelProfile || {},
+          activeAccommodations: can.clinical ? brainRows[0]?.activeAccommodations || [] : [],
+          functioningLevelProfile: can.clinical ? brainRows[0]?.functioningLevelProfile || {} : {},
           masteryLevels: masteryMap,
         },
         sessionSummary: {
@@ -412,13 +431,12 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      // Learners can read their own DAPE profile (needed by the Vigor lesson
-      // start screen to decide whether to show the DAPE track entry point).
-      const isSelfLearner = claims.role === "LEARNER" && claims.sub === learnerId;
-      if (!isParent && claims.role !== "PLATFORM_ADMIN" && !isSelfLearner) {
-        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
-      }
+      // READ (decision 3, workstream G): the DAPE profile is the learner's
+      // motor IEP goals grouped by category — IEP_GOALS_READ. The policy's
+      // self path keeps the learner's own read (the Vigor lesson start screen
+      // decides whether to show the DAPE track entry point).
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
       const motorGoals = goals.filter(isDapeGoal);
@@ -462,13 +480,18 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      // LEARNER role: only allow access to *their own* DAPE activity. Without
-      // this, any learner could enumerate other learners' UUIDs and pull their
-      // motor goal data.
-      const isSelfLearner = claims.role === "LEARNER" && claims.sub === learnerId;
-      if (!isParent && claims.role !== "PLATFORM_ADMIN" && !isSelfLearner) {
-        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
+      // READ (decision 3, workstream G): the activity is picked from the
+      // learner's motor IEP goals (IEP_GOALS_READ) AND adapted to — and
+      // returns — the learner's functioning level, a clinical field
+      // (CLINICAL_PROFILE_READ). Both must resolve: a goals-only grant is
+      // denied `policy.denied_sensitivity` rather than handed the level. A
+      // LEARNER still reads only their own activity (the policy's self path).
+      const tiers = await authorizeLearnerReadTiers(db, claims, learnerId, IEP_GOALS_READ, {
+        clinical: CLINICAL_PROFILE_READ,
+      });
+      if (!tiers.allow) return sendLearnerReadDenied(reply, tiers.decision);
+      if (!tiers.extras.clinical) {
+        return sendLearnerReadDenied(reply, { allow: false, reason: "policy.denied_sensitivity" });
       }
 
       const q = request.query as { category?: string };
@@ -511,10 +534,10 @@ export async function registerIepRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = request.params as LearnerId;
-      const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
-      }
+      // READ (decision 3, workstream G): motor-goal progress — the same goal
+      // progress over brain mastery GET /progress serves, so IEP_GOALS_READ.
+      const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
       const motorGoals = goals.filter(isDapeGoal);

@@ -346,6 +346,27 @@ export const ACCOMMODATION_REQUESTS_READ: LearnerReadPolicy = {
   allowTeacher: true,
 };
 
+/**
+ * The parent's intake questionnaire about the learner
+ * (GET /api/family/learners/:learnerId/assessment, parent_assessments): the
+ * answers include reported diagnoses, sensory triggers and regulation needs,
+ * so it is a CLINICAL record as well as an assessment. A grant must carry an
+ * assessments key (`caregiver.assessments.view` / `therapist.assessments.view`)
+ * AND the clinical category (granted only by a clinical-scoped permission —
+ * `caregiver.support_plan.view` / `caregiver.interventions.view`, or a
+ * therapist's clinical keys). An academic-only or view-only caregiver grant
+ * carries the assessments key but not the clinical category and is denied
+ * with `policy.denied_sensitivity`. Teachers are not readers: these are the
+ * family's own reported answers, not an education-team record (decision 3,
+ * workstream G, 2026-11-02 — added because no existing constant covered the
+ * intake questionnaire).
+ */
+export const INTAKE_ASSESSMENT_READ: LearnerReadPolicy = {
+  actions: ["caregiver.assessments.view", "therapist.assessments.view"],
+  sensitiveCategories: ["clinical"],
+  allowTeacher: false,
+};
+
 /** Care-team observation notes (mood / free-text notes by the team). */
 export const OBSERVATIONS_READ: LearnerReadPolicy = {
   actions: ["caregiver.progress.view", "caregiver.dashboard.view", "therapist.progress.view"],

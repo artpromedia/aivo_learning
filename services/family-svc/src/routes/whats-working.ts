@@ -19,9 +19,9 @@ import { FastifyInstance, FastifyReply } from "fastify";
 import { eq, desc, gte, and } from "drizzle-orm";
 import { efSessionOutcomes } from "@aivo/db";
 import { enforceRateLimit } from "@aivo/rate-limit";
-import { authenticateRequest, isUuid, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, isUuid, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
 import { resolveTeacherLink } from "../lib/policy.js";
-import { sendLearnerReadDenied } from "../lib/learner-read-access.js";
+import { PROGRESS_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { computeWhatsWorking, type SessionRow } from "../services/whats-working.js";
 import {
   getTeacherWhatsWorkingByLearnerIdSchema,
@@ -103,8 +103,11 @@ export async function registerWhatsWorkingRoutes(app: FastifyInstance) {
       if (!auth) return;
       if (!(await rateLimit(db, auth.sub, reply))) return;
       const { learnerId } = req.params as { learnerId: string };
-      const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
+      // READ (decision 3, workstream G): session-outcome analytics are a
+      // progress read — PROGRESS_READ. The POST variant (caller-supplied
+      // cohorts) stays parent-only.
+      const readDecision = await verifyLearnerAccess(db, auth, learnerId, PROGRESS_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const q = (req.query ?? {}) as { windowDays?: string };
       const parsed = q.windowDays ? Number(q.windowDays) : NaN;

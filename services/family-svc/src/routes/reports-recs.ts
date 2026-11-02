@@ -9,6 +9,7 @@ import {
   ACTIVITY_READ,
   CLINICAL_PROFILE_READ,
   IEP_GOALS_READ,
+  INTAKE_ASSESSMENT_READ,
   LEARNER_DETAIL_READ,
   REPORTS_READ,
   SESSIONS_READ,
@@ -47,18 +48,6 @@ const ACTIVITY_KIND: Record<string, string> = { lesson: "lesson", mastery: "mast
  */
 export async function registerReportsRecsRoutes(app: FastifyInstance) {
   const db = (app as unknown as { db: ReturnType<typeof import("@aivo/db").createDb> }).db;
-
-  async function authLearner(request: import("fastify").FastifyRequest, reply: import("fastify").FastifyReply) {
-    const claims = await authenticateRequest(request, reply);
-    if (!claims) return null;
-    const { learnerId } = request.params as { learnerId: string };
-    const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!owns && claims.role !== "PLATFORM_ADMIN") {
-      reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
-      return null;
-    }
-    return learnerId;
-  }
 
   // READ-scoped variant (audit A01 / C01): a learner read is authorized per
   // ACTION through the canonical resolver — parent-owner, learner self,
@@ -314,12 +303,14 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     ai_lesson: "#7C3AED", therapy: "#C2410C", meeting: "#0EA5E9", assessment: "#D97706",
   };
   app.get("/api/family/learners/:learnerId/calendar", { schema: getLearnersByLearnerIdCalendarSchema }, async (request, reply) => {
-    const claims = await authenticateRequest(request, reply);
-    if (!claims) return;
-    const { learnerId } = request.params as { learnerId: string };
-    if (!(await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId)) && claims.role !== "PLATFORM_ADMIN") {
-      return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
-    }
+    // READ (decision 3, workstream G): the session half of the calendar is
+    // the same lesson_sessions data GET /sessions serves, so it is decided on
+    // the same SESSIONS_READ policy: a caregiver/therapist grant carrying a
+    // schedule or progress key reads it; revoked / suspended / expired grants
+    // and grants without the key get the typed policy denial.
+    const read = await authLearnerRead(request, reply, SESSIONS_READ, {});
+    if (!read) return;
+    const { learnerId, claims } = read;
     const rows = await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
     const sessionEvents = rows.map((r) => {
       const started = r.startedAt instanceof Date ? r.startedAt : new Date(r.startedAt as unknown as string);
@@ -331,7 +322,9 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
       };
     });
     // Parent-created events: rows this caller owns (teacher_user_id holds the
-    // owning user id; see family-calendar-tutors.ts). `data` is {title,date,kind};
+    // owning user id; see family-calendar-tutors.ts). Scoped to the CALLER and
+    // never widened by the read decision: a caregiver sees the events they
+    // created, not the parent's. `data` is {title,date,kind};
     // the 09:00–10:00 UTC window mirrors the web client's optimistic append.
     const created = await db
       .select()
@@ -354,9 +347,16 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
   });
 
   // Parent intake questionnaire (getOrCreateParentAssessment) — backed by parent_assessments.responses.
+  //
+  // READ (decision 3, workstream G): the questionnaire carries reported
+  // diagnoses and regulation needs, so it is decided on INTAKE_ASSESSMENT_READ:
+  // a grant must carry an assessments key AND the clinical category; an
+  // academic or view-only caregiver grant is denied `policy.denied_sensitivity`.
+  // Answering it stays parent-only (PATCH below).
   app.get("/api/family/learners/:learnerId/assessment", { schema: getLearnersByLearnerIdAssessmentSchema }, async (request, reply) => {
-    const learnerId = await authLearner(request, reply);
-    if (!learnerId) return;
+    const read = await authLearnerRead(request, reply, INTAKE_ASSESSMENT_READ, {});
+    if (!read) return;
+    const { learnerId } = read;
     const [row] = await db.select().from(parentAssessments).where(eq(parentAssessments.learnerId, learnerId)).orderBy(desc(parentAssessments.completedAt), desc(parentAssessments.createdAt)).limit(1);
     if (!row) return { learnerId, answers: {}, completedSections: [], submitted: false };
     const responses = { ...((row.responses ?? {}) as Record<string, unknown>) };
