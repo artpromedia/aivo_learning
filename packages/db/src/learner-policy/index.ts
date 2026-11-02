@@ -31,6 +31,9 @@ export {
   listAccessibleLearnerGrants,
   loadLearnerGrantEntries,
   listAccessibleLearners,
+  LEGACY_CAREGIVER_PERMISSION_MAP,
+  LEGACY_CAREGIVER_DEFAULT_PERMISSIONS,
+  legacyCaregiverPermissionKeys,
 } from "./action-policy.js";
 export {
   type LearnerReadPolicy,

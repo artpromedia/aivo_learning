@@ -17,8 +17,10 @@ import {
   PROGRESS_READ,
   THERAPY_SUMMARY_READ,
   decideFromGrants,
+  legacyCaregiverPermissionKeys,
   type AccessibleLearnerGrant,
 } from "../learner-policy/index.js";
+import { defaultPermissionsForRelationship } from "@aivo/security";
 import { resolveLearnerAccess as lowerLevelResolver } from "../learner-access.js";
 
 const LEARNER = "5f0c7a52-3c1e-4a4e-9d55-6f3f0c2b8a11";
@@ -111,6 +113,48 @@ describe("decideFromGrants (tier decision over one learner's grant entries)", ()
     const caseload = entry({ relationship: "district_therapist", via: "caseload" });
     expect(decideFromGrants([caseload], PROGRESS_READ)).toBe(true);
     expect(decideFromGrants([caseload], CLINICAL_PROFILE_READ)).toBe(true);
+  });
+});
+
+describe("legacyCaregiverPermissionKeys (legacy learner_caregivers.permissions)", () => {
+  const catalogueDefault = defaultPermissionsForRelationship("caregiver");
+
+  it("is exported from the package root", () => {
+    expect(dbRoot.legacyCaregiverPermissionKeys).toBe(legacyCaregiverPermissionKeys);
+  });
+
+  it("keeps the catalogue default when no choice was recorded (NULL / absent / the column default)", () => {
+    expect(legacyCaregiverPermissionKeys(null)).toEqual(catalogueDefault);
+    expect(legacyCaregiverPermissionKeys(undefined)).toEqual(catalogueDefault);
+    expect(legacyCaregiverPermissionKeys(["read_summary", "submit_observations"])).toEqual(catalogueDefault);
+    expect(legacyCaregiverPermissionKeys(["submit_observations", "read_summary"])).toEqual(catalogueDefault);
+  });
+
+  it("maps a restriction to exactly its catalogue keys", () => {
+    expect(legacyCaregiverPermissionKeys(["read_summary"])).toEqual(["caregiver.dashboard.view"]);
+    expect(legacyCaregiverPermissionKeys(["submit_observations"])).toEqual(["caregiver.progress.view"]);
+    expect(legacyCaregiverPermissionKeys([])).toEqual([]);
+  });
+
+  it("passes caregiver catalogue keys through and ignores everything else", () => {
+    expect(legacyCaregiverPermissionKeys(["read_summary", "caregiver.goals.view"]).sort()).toEqual(
+      ["caregiver.dashboard.view", "caregiver.goals.view"].sort(),
+    );
+    // A therapist key is not valid for a caregiver; unknown vocabulary never grants.
+    expect(legacyCaregiverPermissionKeys(["therapist.goals.view", "everything", 7])).toEqual([]);
+    // Not an array: fail closed.
+    expect(legacyCaregiverPermissionKeys({ read_summary: true })).toEqual([]);
+    expect(legacyCaregiverPermissionKeys("read_summary")).toEqual([]);
+  });
+
+  it("a restricted legacy link decides reads on its mapped keys only", () => {
+    const restricted = entry({ via: "legacy", permissions: legacyCaregiverPermissionKeys(["read_summary"]) });
+    expect(decideFromGrants([restricted], PROGRESS_READ)).toBe(true); // dashboard.view
+    expect(decideFromGrants([restricted], dbRoot.IEP_GOALS_READ)).toBe(false);
+    expect(decideFromGrants([restricted], dbRoot.SESSIONS_READ)).toBe(false);
+    const unrestricted = entry({ via: "legacy", permissions: legacyCaregiverPermissionKeys(null) });
+    expect(decideFromGrants([unrestricted], dbRoot.IEP_GOALS_READ)).toBe(true);
+    expect(decideFromGrants([unrestricted], CLINICAL_PROFILE_READ)).toBe(false);
   });
 });
 

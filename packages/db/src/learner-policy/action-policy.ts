@@ -111,8 +111,11 @@ interface ActiveGrant {
  * `learner_access_grants` row. Without this bridge an accepted caregiver
  * resolved to NO effective grant, so the caregiver app showed "no access"
  * (P1 scope gap). Each accepted link resolves to the relationship's
- * catalogue-default permission set; explicit `learner_access_grants` rows
- * (parent-curated permissions) always take precedence per relationship.
+ * catalogue-default permission set — except a caregiver link whose legacy
+ * `permissions` jsonb records a restriction, which resolves to exactly the
+ * keys it maps to (`legacyCaregiverPermissionKeys`); explicit
+ * `learner_access_grants` rows (parent-curated permissions) always take
+ * precedence per relationship.
  */
 interface LegacyLinkGrant {
   id: string;
@@ -126,6 +129,64 @@ interface LegacyLinkGrant {
   sensitiveCategories: string[];
 }
 
+/**
+ * The legacy `learner_caregivers.permissions` jsonb vocabulary, mapped onto
+ * catalogue keys (decision 3, workstream G follow-up: "exactly what was
+ * granted, no more, no less").
+ *
+ * The column predates the catalogue. Its schema default is
+ * `["read_summary", "submit_observations"]`, and that default is the only
+ * value any write path stores: the collaboration invite insert never sets
+ * the column, and no route edits it. The vocabulary is therefore exactly
+ * these two values:
+ *   - `read_summary`        → `caregiver.dashboard.view` (the learner's
+ *                             summary dashboard: profile basics, progress
+ *                             summary, activity);
+ *   - `submit_observations` → `caregiver.progress.view`, the catalogue key
+ *                             that authorizes authoring a care-team
+ *                             observation (OBSERVATION_CONTRIBUTE).
+ * A value that is already a caregiver catalogue key passes through unchanged
+ * (so a curated row can carry, e.g., `caregiver.goals.view`). Any other value
+ * is ignored: unknown vocabulary never grants.
+ */
+export const LEGACY_CAREGIVER_PERMISSION_MAP: Readonly<Record<string, readonly string[]>> = {
+  read_summary: ["caregiver.dashboard.view"],
+  submit_observations: ["caregiver.progress.view"],
+};
+
+/** The `learner_caregivers.permissions` column default (packages/db schema). */
+export const LEGACY_CAREGIVER_DEFAULT_PERMISSIONS: readonly string[] = ["read_summary", "submit_observations"];
+
+/**
+ * The catalogue keys a legacy caregiver link carries, decided from the row's
+ * `permissions` jsonb:
+ *   - NULL / absent, or exactly the column default (in any order) — no
+ *     choice was ever recorded for this link (the default is what every
+ *     write path stores), so the link keeps the catalogue's default caregiver
+ *     set, as before;
+ *   - any other array — exactly the mapped keys (see
+ *     LEGACY_CAREGIVER_PERMISSION_MAP); `[]` carries no key at all;
+ *   - any other shape (object, string, number) — no key (fail closed).
+ */
+export function legacyCaregiverPermissionKeys(raw: unknown): string[] {
+  const catalogueDefault = defaultPermissionsForRelationship("caregiver");
+  if (raw === null || raw === undefined) return catalogueDefault;
+  if (!Array.isArray(raw)) return [];
+  const values = raw.filter((v): v is string => typeof v === "string");
+  const isColumnDefault =
+    values.length === raw.length &&
+    new Set(values).size === LEGACY_CAREGIVER_DEFAULT_PERMISSIONS.length &&
+    LEGACY_CAREGIVER_DEFAULT_PERMISSIONS.every((v) => values.includes(v));
+  if (isColumnDefault) return catalogueDefault;
+  const out = new Set<string>();
+  for (const value of values) {
+    for (const key of LEGACY_CAREGIVER_PERMISSION_MAP[value] ?? []) out.add(key);
+    const def = getLearnerPermission(value);
+    if (def && def.validFor.includes("caregiver")) out.add(value);
+  }
+  return [...out];
+}
+
 function synthesizeLegacyGrant(args: {
   id: string;
   learnerId: string;
@@ -133,8 +194,13 @@ function synthesizeLegacyGrant(args: {
   source: string | null;
   status: string;
   invitedBy: string | null;
+  /** Caregiver links only: the row's legacy `permissions` jsonb. */
+  legacyPermissions?: unknown;
 }): LegacyLinkGrant {
-  const permissions = defaultPermissionsForRelationship(args.relationship);
+  const permissions =
+    args.relationship === "caregiver"
+      ? legacyCaregiverPermissionKeys(args.legacyPermissions)
+      : defaultPermissionsForRelationship(args.relationship);
   const sensitiveCategories = [
     ...new Set(
       permissions
@@ -194,6 +260,7 @@ async function loadLegacyLinkGrants(
         source: r.source ?? null,
         status: r.status,
         invitedBy: r.invitedBy ?? null,
+        legacyPermissions: r.permissions,
       }),
     );
   }

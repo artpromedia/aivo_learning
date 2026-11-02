@@ -77,16 +77,24 @@ function typedCode(body: any): string | null {
   return null;
 }
 
-type Preset = "full" | "academic" | "transport" | "minimal";
+/**
+ * `legacyRead` / `legacyNone` are LEGACY learner_caregivers links whose
+ * `permissions` jsonb records a restriction (`["read_summary"]` → only
+ * `caregiver.dashboard.view`; `[]` → nothing). The other four are canonical
+ * grants.
+ */
+type Preset = "full" | "academic" | "transport" | "minimal" | "legacyRead" | "legacyNone";
 
 /** What a denied preset must receive. `ok` = 200. */
 type Expect = "ok" | "no_grant" | "sensitivity" | "hidden";
 
-const OK: Record<Preset, Expect> = { full: "ok", academic: "ok", transport: "ok", minimal: "no_grant" };
-const IEP: Record<Preset, Expect> = { full: "ok", academic: "ok", transport: "no_grant", minimal: "no_grant" };
+const OK: Record<Preset, Expect> = { full: "ok", academic: "ok", transport: "ok", minimal: "no_grant", legacyRead: "ok", legacyNone: "no_grant" };
+// Sessions need a schedule or progress key; the summary dashboard key is neither.
+const SCHEDULE: Record<Preset, Expect> = { ...OK, legacyRead: "no_grant" };
+const IEP: Record<Preset, Expect> = { full: "ok", academic: "ok", transport: "no_grant", minimal: "no_grant", legacyRead: "no_grant", legacyNone: "no_grant" };
 // Clinical policies key on clinical actions, so a grant with no clinical key
 // has no candidate at all (`policy.denied_no_grant`).
-const CLINICAL: Record<Preset, Expect> = { full: "ok", academic: "no_grant", transport: "no_grant", minimal: "no_grant" };
+const CLINICAL: Record<Preset, Expect> = { full: "ok", academic: "no_grant", transport: "no_grant", minimal: "no_grant", legacyRead: "no_grant", legacyNone: "no_grant" };
 
 /**
  * Every read switched from parent-only to the canonical policy, with the
@@ -94,7 +102,7 @@ const CLINICAL: Record<Preset, Expect> = { full: "ok", academic: "no_grant", tra
  * the non-learner params with seeded ids so the 200 is a real read.
  */
 const SWITCHED: { route: string; policy: string; expect: Record<Preset, Expect> }[] = [
-  { route: "/api/family/learners/:learnerId/calendar", policy: "SESSIONS_READ", expect: OK },
+  { route: "/api/family/learners/:learnerId/calendar", policy: "SESSIONS_READ", expect: SCHEDULE },
   { route: "/api/family/learners/:learnerId/tutors", policy: "PROGRESS_READ", expect: OK },
   { route: "/api/family/iep/:learnerId/goals", policy: "IEP_GOALS_READ", expect: IEP },
   { route: "/api/family/iep/:learnerId/goals/:goalId", policy: "IEP_GOALS_READ", expect: IEP },
@@ -104,7 +112,7 @@ const SWITCHED: { route: string; policy: string; expect: Record<Preset, Expect> 
   {
     route: "/api/family/iep/:learnerId/dape/activity",
     policy: "IEP_GOALS_READ + CLINICAL_PROFILE_READ",
-    expect: { full: "ok", academic: "sensitivity", transport: "no_grant", minimal: "no_grant" },
+    expect: { full: "ok", academic: "sensitivity", transport: "no_grant", minimal: "no_grant", legacyRead: "no_grant", legacyNone: "no_grant" },
   },
   { route: "/api/family/iep/:learnerId/dape/progress", policy: "IEP_GOALS_READ", expect: IEP },
   { route: "/api/family/interests/:learnerId", policy: "LEARNER_DETAIL_READ", expect: OK },
@@ -119,13 +127,13 @@ const SWITCHED: { route: string; policy: string; expect: Record<Preset, Expect> 
   {
     route: "/api/family/learners/:learnerId/assessment",
     policy: "INTAKE_ASSESSMENT_READ",
-    expect: { full: "ok", academic: "sensitivity", transport: "no_grant", minimal: "no_grant" },
+    expect: { full: "ok", academic: "sensitivity", transport: "no_grant", minimal: "no_grant", legacyRead: "no_grant", legacyNone: "no_grant" },
   },
   {
     route: "/api/family/learners/:learnerId/education-context",
     policy: "CURRICULUM_HUB_READ",
     // No authority for this read keeps the route's deliberate 404.
-    expect: { full: "ok", academic: "ok", transport: "hidden", minimal: "hidden" },
+    expect: { full: "ok", academic: "ok", transport: "hidden", minimal: "hidden", legacyRead: "hidden", legacyNone: "hidden" },
   },
 ];
 
@@ -184,8 +192,10 @@ test("caregiver without a grant gets a typed denial from every learner-scoped re
     academic: randomUUID(),
     transport: randomUUID(),
     minimal: randomUUID(),
+    legacyRead: randomUUID(),
+    legacyNone: randomUUID(),
   };
-  const grantIds: Record<Preset, string> = { full: "", academic: "", transport: "", minimal: "" };
+  const grantIds: Partial<Record<Preset, string>> = {};
   const goalId = randomUUID();
   const fixtures = process.env.G_FIXTURES === "1";
   try {
@@ -227,7 +237,15 @@ test("caregiver without a grant gets a typed denial from every learner-scoped re
       })));
       return g.id as string;
     };
-    for (const preset of Object.keys(granted) as Preset[]) grantIds[preset] = await insertGrant(granted[preset], keysFor(preset), {});
+    for (const preset of ["full", "academic", "transport", "minimal"] as const) {
+      grantIds[preset] = await insertGrant(granted[preset], keysFor(preset), {});
+    }
+    // Legacy links whose permissions jsonb records a restriction: honoured
+    // exactly (read_summary → caregiver.dashboard.view; [] → nothing).
+    await db.insert(dbm.learnerCaregivers).values([
+      { tenantId, learnerId, caregiverUserId: granted.legacyRead, caregiverEmail: `${granted.legacyRead}@t.test`, status: "ACCEPTED", acceptedAt: new Date(), invitedBy: parentId, permissions: ["read_summary"] },
+      { tenantId, learnerId, caregiverUserId: granted.legacyNone, caregiverEmail: `${granted.legacyNone}@t.test`, status: "ACCEPTED", acceptedAt: new Date(), invitedBy: parentId, permissions: [] },
+    ]);
     assert.ok(keysFor("full").includes("caregiver.support_plan.view"), "full support carries the clinical category");
     assert.ok(!keysFor("academic").some((k) => catalogue.find((p) => p.key === k)?.sensitive), "academic-only is not clinical");
     // Tombstones: a SUSPENDED grant and a time-EXPIRED grant, each carrying
@@ -345,6 +363,33 @@ test("caregiver without a grant gets a typed denial from every learner-scoped re
         }
       }
       assert.deepEqual(failures, [], failures.join("\n"));
+    });
+
+    await t.test("a restricted legacy caregiver keeps exactly its legacy permissions on the existing reads too", async () => {
+      // ["read_summary"] → caregiver.dashboard.view only.
+      for (const route of ["/api/family/learners/:learnerId/detail", "/api/family/learners/:learnerId/mastery"]) {
+        const { status, body } = await read(route, granted.legacyRead);
+        assert.equal(status, 200, `${route}: ${JSON.stringify(body).slice(0, 160)}`);
+      }
+      for (const route of [
+        "/api/family/learners/:learnerId/sessions",
+        "/api/family/learners/:learnerId/reports",
+        "/api/family/iep/:learnerId/progress",
+        "/api/family/learners/:learnerId/brain",
+      ]) {
+        const { status, body } = await read(route, granted.legacyRead);
+        assert.equal(status, 403, `${route}: ${JSON.stringify(body).slice(0, 160)}`);
+        assert.equal(body.code, "policy.denied_no_grant", route);
+      }
+      // [] → nothing at all, even the summary.
+      const none = await read("/api/family/learners/:learnerId/detail", granted.legacyNone);
+      assert.equal(none.status, 403);
+      assert.equal(none.body.code, "policy.denied_no_grant");
+      // The unrestricted legacy link (column default) keeps the catalogue
+      // default set, as before: sessions, reports and IEP progress read.
+      for (const route of ["/api/family/learners/:learnerId/sessions", "/api/family/learners/:learnerId/reports", "/api/family/iep/:learnerId/progress"]) {
+        assert.equal((await read(route, cg.active)).status, 200, route);
+      }
     });
 
     await t.test("granted reads return the learner's data, projected to the grant", async () => {
