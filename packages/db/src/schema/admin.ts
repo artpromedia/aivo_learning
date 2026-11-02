@@ -52,6 +52,8 @@ export const adminAuditLog = pgTable(
     index("idx_audit_log_action").on(table.action),
     index("idx_audit_log_resource").on(table.resourceType, table.resourceId),
     index("idx_audit_log_created").on(table.createdAt),
+    // Addendum C6 (0372): tenant-filtered audit pages keyset on seq.
+    index("idx_audit_log_tenant_seq").on(table.tenantId, table.seq),
   ],
 );
 
@@ -164,6 +166,8 @@ export const aiUsageLog = pgTable(
   (table) => [
     index("idx_ai_usage_created").on(table.createdAt),
     index("idx_ai_usage_provider").on(table.provider, table.createdAt),
+    // Addendum C6 (0372): the event list's keyset (created_at, id).
+    index("idx_ai_usage_created_id").on(table.createdAt, table.id),
   ],
 );
 

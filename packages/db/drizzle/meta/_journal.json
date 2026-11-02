@@ -2584,6 +2584,20 @@
       "when": 1792526404463,
       "tag": "0368_sped_family_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 372,
+      "version": "7",
+      "when": 1792526404472,
+      "tag": "0372_ws2_console_read_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 373,
+      "version": "7",
+      "when": 1792526404473,
+      "tag": "0373_ws2_job_run_requests",
+      "breakpoints": true
     }
   ]
 }
