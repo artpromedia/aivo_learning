@@ -2,7 +2,7 @@ import { registerPrivacyExecutionRoutes } from "./routes/privacy-execution.js";
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
 import { corsPluginOptions } from "@aivo/security";
-import { createDb } from "@aivo/db";
+import { appendAudit, auditEvents, createDb } from "@aivo/db";
 import { installAuditing } from "@aivo/audit-client";
 import { registerEnterpriseAuthHook, registerEnterpriseHealth, DEFAULT_PUBLIC_PATHS } from "@aivo/enterprise-core";
 import { createLogger, registerObservabilityPlugin } from "@aivo/observability";
@@ -95,7 +95,21 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   registerDpaRoutes(app);
   registerRetentionRoutes(app);
   // Sprint 5 — Compliance Console.
-  registerDsarRoutes(app);
+  registerDsarRoutes(app, {
+    auditRead: db
+      ? async (row) => {
+          await appendAudit(db, "audit_events", auditEvents, {
+            tenantId: row.tenantId,
+            // user_id is a uuid column; a non-uuid principal rides in details.
+            userId: row.actorId && /^[0-9a-f-]{36}$/i.test(row.actorId) ? row.actorId : null,
+            eventType: row.eventType,
+            resourceType: "dsar_request",
+            resourceId: row.resourceId,
+            details: { ...row.details, actorId: row.actorId },
+          });
+        }
+      : undefined,
+  });
   registerConsentRoutes(app, db);
   registerCatalogRoutes(app);
   registerRetentionPolicyRoutes(app);
