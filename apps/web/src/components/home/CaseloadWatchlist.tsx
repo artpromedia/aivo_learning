@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { CircleCheck } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { CompactEmptyState } from "./HomeBits";
 
@@ -45,7 +46,13 @@ export function CaseloadWatchlist({
   className?: string;
 }) {
   if (items.length === 0) {
-    return <CompactEmptyState icon="✅" message={emptyMessage} className={className} />;
+    return (
+      <CompactEmptyState
+        icon={<CircleCheck className="size-4" aria-hidden />}
+        message={emptyMessage}
+        className={className}
+      />
+    );
   }
   return (
     <ul className={cn("flex flex-col gap-2.5", className)}>
@@ -62,25 +69,25 @@ function WatchlistRow({ item }: { item: WatchlistItem }) {
     <li className="flex items-center gap-3 rounded-ws-row border border-default bg-card px-4 py-3">
       <span
         aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white"
+        className="grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white"
         style={{ background: item.avatarColor }}
       >
         {item.initials}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate text-[13.5px] font-extrabold text-ink" title={item.name}>
+          <span className="truncate text-sm font-extrabold text-ink" title={item.name}>
             {item.name}
           </span>
-          <span className={cn("text-[12.5px] font-extrabold", TONE_TEXT[item.reasonTone])}>
+          <span className={cn("text-xs font-extrabold", TONE_TEXT[item.reasonTone])}>
             {item.reasonTag}
           </span>
         </div>
-        {meta && <p className="mt-0.5 truncate text-[12.5px] text-muted">{meta}</p>}
+        {meta && <p className="mt-0.5 truncate text-xs text-muted">{meta}</p>}
       </div>
       <Link
         href={item.actionHref}
-        className="shrink-0 rounded-[10px] border-[1.5px] border-primary-light/60 bg-card px-3.5 py-2 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="shrink-0 rounded-md border border-default bg-card px-3.5 py-2 text-sm font-extrabold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
         aria-label={`${item.actionLabel}: ${item.name}`}
       >
         {item.actionLabel}

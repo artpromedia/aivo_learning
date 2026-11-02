@@ -30,13 +30,25 @@
 
 import * as React from "react";
 import Link from "next/link";
+import {
+  CalendarDays,
+  Circle,
+  ClipboardList,
+  FileText,
+  MessageSquare,
+  ShieldCheck,
+  Target,
+  Clock,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import type { RosterStudent } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
+import { READ_TIMEOUT_MS } from "@/lib/api/wire/timeout";
 import { useRoleTaskFeed } from "@/components/home/useRoleTaskFeed";
 import { cn } from "@/lib/cn";
 import { ErrorState } from "@/components/states/ErrorState";
+import { HomePrimaryAction } from "@/components/home/HomePrimaryAction";
 import {
   CaseloadWatchlist,
   CompactEmptyState,
@@ -62,12 +74,14 @@ export function TherapistHomeV2({ name }: { name: string }) {
   const t = useTranslations("therapist.home");
   const tc = useTranslations("common");
   const th = useTranslations("home.common");
+  const tn = useTranslations("therapist.nav");
   const locale = useLocale();
 
-  const sessions = useResult(() => api.listTodaySessions(), []);
-  const notesDue = useResult(() => api.getTherapistNotesDueCount(), []);
-  const caseload = useResult(() => api.listCaseload(), []);
-  const convos = useResult(() => api.listConversations(), []);
+  const readOptions = { timeoutMs: READ_TIMEOUT_MS };
+  const sessions = useResult(() => api.listTodaySessions(), [], readOptions);
+  const notesDue = useResult(() => api.getTherapistNotesDueCount(), [], readOptions);
+  const caseload = useResult(() => api.listCaseload(), [], readOptions);
+  const convos = useResult(() => api.listConversations(), [], readOptions);
   /**
    * GL-F08: the real task feed. These rungs used to receive hardcoded
    * `false` because nothing produced the tasks behind them, so they could
@@ -85,15 +99,31 @@ export function TherapistHomeV2({ name }: { name: string }) {
   // fail does the whole home fall to an error.
   if (sessions.status === "error" && caseload.status === "error") {
     return (
-      <ErrorState
-        title={t("errorTitle")}
-        body={tc("states.errorBody")}
-        retryLabel={tc("actions.tryAgain")}
-        helpLabel={tc("actions.getHelp")}
-        onRetry={() => {
-          sessions.reload();
-          caseload.reload();
-        }}
+      <RoleHomeShell
+        role="therapist"
+        header={
+          <HomeContextHeader
+            greeting={name ? t("greeting", { name }) : t("greetingNoName")}
+            dateLine={new Intl.DateTimeFormat(locale, {
+              weekday: "long",
+              month: "long",
+              day: "numeric",
+            }).format(new Date())}
+          />
+        }
+        primary={<HomePrimaryAction href="/therapist/clients">{tn("clients")}</HomePrimaryAction>}
+        story={
+          <ErrorState
+            title={t("errorTitle")}
+            body={tc("states.errorBody")}
+            retryLabel={tc("actions.tryAgain")}
+            helpLabel={tc("actions.getHelp")}
+            onRetry={() => {
+              sessions.reload();
+              caseload.reload();
+            }}
+          />
+        }
       />
     );
   }
@@ -113,7 +143,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
 
   const header = (
     <HomeContextHeader
-      greeting={t("greeting", { name })}
+      greeting={name ? t("greeting", { name }) : t("greetingNoName")}
       dateLine={dateLine}
       // Real caseload count only when that read succeeded.
       contextLine={
@@ -149,7 +179,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
 
   const taskPrimary = (
     actionType: string,
-    icon: string,
+    icon: React.ReactNode,
     task: NonNullable<typeof primaryPresentation.task>,
     ctaLabel: string,
   ) => {
@@ -157,6 +187,9 @@ export function TherapistHomeV2({ name }: { name: string }) {
       primaryPresentation.action?.status === "ok"
         ? primaryPresentation.action.href
         : undefined;
+    if (!href) {
+      return <HomePrimaryAction href="/therapist/clients">{tn("clients")}</HomePrimaryAction>;
+    }
     return (
       <PrimaryActionCard
         role="therapist"
@@ -167,9 +200,8 @@ export function TherapistHomeV2({ name }: { name: string }) {
           learner: task.learnerName ?? tc("nameUnavailable"),
         })}
         why={task.learnerName ?? undefined}
-        ctaLabel={href ? ctaLabel : th("taskCannotOpenYet")}
+        ctaLabel={ctaLabel}
         href={href}
-        disabled={!href}
       />
     );
   };
@@ -177,12 +209,12 @@ export function TherapistHomeV2({ name }: { name: string }) {
   let primary: React.ReactNode;
   if (primaryKind === "notesDue" && notesDueCount != null) {
     primary = primaryPresentation.task
-      ? taskPrimary("notesDue", "📝", primaryPresentation.task, t("primary.notes.cta"))
+      ? taskPrimary("notesDue", <FileText className="size-7" aria-hidden />, primaryPresentation.task, t("primary.notes.cta"))
       : (
           <PrimaryActionCard
             role="therapist"
             actionType="notesDue"
-            icon="📝"
+            icon={<FileText className="size-7" aria-hidden />}
             title={t("primary.notes.title", { count: notesDueCount })}
             why={t("primary.notes.why")}
             ctaLabel={t("primary.notes.cta")}
@@ -197,10 +229,10 @@ export function TherapistHomeV2({ name }: { name: string }) {
     primaryPresentation.task
   ) {
     const primaryCopy = {
-      accessException: { icon: "🛡", cta: t("inbox.open") },
-      nextSession: { icon: "⏰", cta: t("primary.nextSession.cta") },
-      goalReview: { icon: "🎯", cta: t("inbox.open") },
-      iepInput: { icon: "📋", cta: t("inbox.open") },
+      accessException: { icon: <ShieldCheck className="size-7" aria-hidden />, cta: t("inbox.open") },
+      nextSession: { icon: <Clock className="size-7" aria-hidden />, cta: t("primary.nextSession.cta") },
+      goalReview: { icon: <Target className="size-7" aria-hidden />, cta: t("inbox.open") },
+      iepInput: { icon: <ClipboardList className="size-7" aria-hidden />, cta: t("inbox.open") },
     }[primaryKind];
     primary = taskPrimary(primaryKind, primaryCopy.icon, primaryPresentation.task, primaryCopy.cta);
   } else if (primaryKind === "familyMessage" && unread[0]) {
@@ -208,7 +240,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
       <PrimaryActionCard
         role="therapist"
         actionType="familyMessage"
-        icon="💬"
+        icon={<MessageSquare className="size-7" aria-hidden />}
         title={t("primary.message.title", { name: unread[0].name })}
         why={unread[0].preview}
         ctaLabel={t("primary.message.cta")}
@@ -223,7 +255,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
       <PrimaryActionCard
         role="therapist"
         actionType="nextSession"
-        icon="🗣️"
+        icon={<MessageSquare className="size-7" aria-hidden />}
         title={t("primary.nextSession.title", { name: first.name })}
         why={
           first.time
@@ -235,24 +267,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
       />
     );
   } else {
-    // "No sessions today and nothing waiting" is an ASSERTION — it may only
-    // be made when every underlying read actually answered (doc 13). With a
-    // failed source, the copy makes no state claims.
-    const allClearKnown =
-      sessions.status === "success" &&
-      notesDue.status === "success" &&
-      convos.status === "success";
-    primary = (
-      <PrimaryActionCard
-        role="therapist"
-        actionType="scheduleFocus"
-        icon="🗓"
-        title={t("primary.schedule.title")}
-        why={allClearKnown ? t("primary.schedule.why") : t("primary.schedule.whyPartial")}
-        ctaLabel={t("primary.schedule.cta")}
-        href="/therapist/sessions"
-      />
-    );
+    primary = <HomePrimaryAction href="/therapist/clients">{tn("clients")}</HomePrimaryAction>;
   }
 
   // L2 — real task sources only; nothing promoted to L1 is repeated.
@@ -265,7 +280,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
     inboxTasks.push({
       id: "notes-due",
       category: "due",
-      icon: "📝",
+      icon: <FileText className="size-5" aria-hidden />,
       title: t("inbox.notesDue", { count: notesDueCount }),
       actionLabel: t("inbox.logNotes"),
       href: "/therapist/notes",
@@ -279,11 +294,11 @@ export function TherapistHomeV2({ name }: { name: string }) {
    * the specific record — the session, the goal, the access exception — not
    * a role landing page.
    */
-  const taskIcon: Partial<Record<RoleTaskKind, string>> = {
-    access_exception: "🛡",
-    session_within_hour: "⏰",
-    goal_review_due: "🎯",
-    session_note_due: "📝",
+  const taskIcon: Partial<Record<RoleTaskKind, React.ReactNode>> = {
+    access_exception: <ShieldCheck className="size-5" aria-hidden />,
+    session_within_hour: <Clock className="size-5" aria-hidden />,
+    goal_review_due: <Target className="size-5" aria-hidden />,
+    session_note_due: <FileText className="size-5" aria-hidden />,
   };
   const taskCategory: Partial<Record<RoleTaskKind, HomeTask["category"]>> = {
     access_exception: "due",
@@ -300,7 +315,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
       taskKind: task.kind,
       taskAction: action,
       category: taskCategory[task.kind] ?? "due",
-      icon: taskIcon[task.kind] ?? "•",
+      icon: taskIcon[task.kind] ?? <Circle className="size-2 fill-current" aria-hidden />,
       title: t(task.labelKey.replace(/^tasks\./, "tasks."), {
         ...(task.labelParams ?? {}),
         learner: task.learnerName ?? tc("nameUnavailable"),
@@ -315,7 +330,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
     inboxTasks.push({
       id: `msg:${c.id}`,
       category: "communication",
-      icon: "💬",
+      icon: <MessageSquare className="size-5" aria-hidden />,
       title: t("inbox.message", { name: c.name }),
       context: c.preview,
       actionLabel: t("inbox.reply"),
@@ -361,7 +376,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
                   action={<AllSessionsLink label={t("schedule.all")} />}
                 />
                 {todaySessions.length === 0 ? (
-                  <CompactEmptyState message={t("emptyToday")} icon="🗓" />
+                  <CompactEmptyState message={t("emptyToday")} icon={<CalendarDays className="size-4" aria-hidden />} />
                 ) : (
                   <ul className="flex flex-col gap-2.5">
                     {todaySessions.map((s, i) => (
@@ -391,7 +406,7 @@ export function TherapistHomeV2({ name }: { name: string }) {
                 caseload.status === "success" ? (
                   <Link
                     href="/therapist/clients"
-                    className="text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="text-sm font-extrabold text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                   >
                     {t("watchlist.allClients", { count: caseloadClients.length })} <ForwardArrow />
                   </Link>
@@ -429,23 +444,23 @@ export function TherapistHomeV2({ name }: { name: string }) {
           {(sessions.status === "success" || notesDueCount != null) && (
             <section
               aria-label={t("service.title")}
-              className="rounded-[18px] border border-default bg-card p-5 shadow-card"
+              className="rounded-lg border border-default bg-card p-5 shadow-card"
             >
               <HomeSectionHeader title={t("service.title")} />
-              <div className="flex flex-col gap-2 text-[13.5px] text-ink">
+              <div className="flex flex-col gap-2 text-sm text-ink">
                 {sessions.status === "success" && (
                   <p>
-                    <span aria-hidden>🗓 </span>
+                    <CalendarDays className="me-1 inline size-4" aria-hidden />
                     {t("service.sessionsToday", { count: todaySessions.length })}
                   </p>
                 )}
                 {notesDueCount != null && (
                   <p>
-                    <span aria-hidden>📝 </span>
+                    <FileText className="me-1 inline size-4" aria-hidden />
                     {t("service.notesDue", { count: notesDueCount })}{" "}
                     <Link
                       href="/therapist/notes"
-                      className="font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="font-extrabold text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
                     >
                       {t("service.openNotes")} <ForwardArrow />
                     </Link>
@@ -459,9 +474,9 @@ export function TherapistHomeV2({ name }: { name: string }) {
       utility={
         <RoleQuickActions
           actions={[
-            { id: "updateGoals", label: t("updateGoals"), href: "/therapist/goals", icon: "🎯" },
-            { id: "logNote", label: t("logNote"), href: "/therapist/notes", icon: "📝" },
-            { id: "messageFamily", label: t("messageFamily"), href: "/therapist/messages", icon: "💬" },
+            { id: "updateGoals", label: t("updateGoals"), href: "/therapist/goals", icon: <Target className="size-4" aria-hidden /> },
+            { id: "logNote", label: t("logNote"), href: "/therapist/notes", icon: <FileText className="size-4" aria-hidden /> },
+            { id: "messageFamily", label: t("messageFamily"), href: "/therapist/messages", icon: <MessageSquare className="size-4" aria-hidden /> },
           ]}
         />
       }
@@ -473,7 +488,7 @@ function AllSessionsLink({ label }: { label: string }) {
   return (
     <Link
       href="/therapist/sessions"
-      className="text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="text-sm font-extrabold text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
     >
       {label} <ForwardArrow />
     </Link>
@@ -486,24 +501,24 @@ function ScheduleRow({ session, highlight }: { session: RosterStudent; highlight
   return (
     <li
       className={cn(
-        "flex min-h-[44px] items-center gap-3.5 rounded-[16px] border bg-card px-4 py-3 shadow-card",
+        "flex min-h-[44px] items-center gap-3.5 rounded-lg border bg-card px-4 py-3 shadow-card",
         highlight ? "border-primary" : "border-default",
       )}
     >
       {session.time && (
-        <span className="w-12 shrink-0 text-center font-heading text-[15px] font-bold text-ink">
+        <span className="w-12 shrink-0 text-center font-heading text-base font-bold text-ink">
           {session.time}
         </span>
       )}
       <span
         aria-hidden
-        className="grid size-9 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white"
+        className="grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white"
         style={{ background: session.avatarColor }}
       >
         {session.initials}
       </span>
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13.5px] font-extrabold text-ink">{session.name}</div>
+        <div className="truncate text-sm font-extrabold text-ink">{session.name}</div>
         <div className="truncate text-xs text-muted">{session.focus}</div>
       </div>
       <ProvisioningBadge value={session.provisioning} />

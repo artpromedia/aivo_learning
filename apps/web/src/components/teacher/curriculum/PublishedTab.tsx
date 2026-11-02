@@ -116,7 +116,7 @@ export function PublishedTab() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] font-bold text-muted">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold text-muted">
                   {v.publishedAt && (
                     <span>
                       {/* label reuse: publish.effectiveFrom covers the start date */}
@@ -131,14 +131,14 @@ export function PublishedTab() {
                 </div>
 
                 {v.changeSummary && (
-                  <p className="text-[13px] leading-relaxed text-muted-strong">
+                  <p className="text-sm leading-relaxed text-muted-strong">
                     {t("publish.changeSummary")}: {v.changeSummary}
                   </p>
                 )}
 
                 {(chain.length > 0 || v.supersedesVersionId) && (
                   <div className="rounded-input border border-default bg-surface/50 px-3.5 py-3">
-                    <div className="mb-1.5 text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">
+                    <div className="mb-1.5 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                       {t("versions.title")}
                     </div>
                     <ul className="flex flex-col gap-1">
@@ -147,7 +147,7 @@ export function PublishedTab() {
                         return (
                           <li
                             key={prev.id}
-                            className="flex flex-wrap items-center gap-2 text-[12.5px] text-muted-strong"
+                            className="flex flex-wrap items-center gap-2 text-xs text-muted-strong"
                           >
                             <Badge tone={prevChip.tone} dot>{prevChip.label}</Badge>
                             <span className="font-extrabold">v{prev.versionNumber}</span>
@@ -159,7 +159,7 @@ export function PublishedTab() {
                         );
                       })}
                     </ul>
-                    <p className="mt-2 text-[12px] italic text-muted">
+                    <p className="mt-2 text-xs italic text-muted">
                       {t("versions.historicalNote")}
                     </p>
                   </div>

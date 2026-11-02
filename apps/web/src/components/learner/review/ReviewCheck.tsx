@@ -22,6 +22,7 @@ import { nextReviewLabelKey } from "@aivo/adaptive-states";
 import { fetchReviewCheck, submitReviewResponse } from "@/lib/api/adaptive-plan";
 import { useReceiptToast } from "@/components/adaptive/ReceiptToast";
 import { StateChip } from "@/components/adaptive/StateChip";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 
 type Phase =
   | { step: "question"; attempt: number; submitting: boolean }
@@ -91,7 +92,7 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
 
   return (
     <section className="mx-auto max-w-2xl">
-      <Link href="/learner" className="text-[13px] font-extrabold text-violet-600">
+      <Link href="/learner" className="text-sm font-extrabold text-violet-600">
         ← {t("backToday")}
       </Link>
       <div className="mt-3 rounded-3xl border border-slate-100 bg-white p-7 shadow-sm">
@@ -101,14 +102,14 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
             className="flex h-10 w-10 items-center justify-center rounded-xl text-xl"
             style={{ backgroundColor: check.tutor.tint }}
           >
-            {check.tutor.emoji}
+            <TutorAvatar slug={check.tutor.id} size={24} />
           </span>
           <div className="flex-1">
-            <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-amber-700">
+            <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-amber-700">
               {t("kicker")} · {check.tutor.name}
               {check.tutor.subjectLabel ? " · " + check.tutor.subjectLabel : ""}
             </p>
-            <p className="text-[12.5px] font-bold text-slate-600">
+            <p className="text-xs font-bold text-slate-600">
               {t("learnedAgo", { days: check.delayDays, minutes: check.estMinutes })}
             </p>
           </div>
@@ -119,10 +120,10 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
           <AnsweredPanel outcome={check.outcome ?? null} />
         ) : phase.step === "question" ? (
           <>
-            <h1 className="font-heading text-[22px] font-semibold leading-snug text-slate-900">
+            <h1 className="font-heading text-xl font-semibold leading-snug text-slate-900">
               {check.prompt}
             </h1>
-            <p className="mb-4 mt-2 text-[13.5px] font-bold text-slate-600">{t("noRush")}</p>
+            <p className="mb-4 mt-2 text-sm font-bold text-slate-600">{t("noRush")}</p>
             <div className="flex flex-col gap-2.5" role="group" aria-label={check.prompt}>
               {check.choices.map((choice, idx) => (
                 <button
@@ -131,7 +132,7 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
                   data-testid={"review-choice-" + idx}
                   disabled={phase.submitting}
                   onClick={() => respond(choice.id, phase.attempt)}
-                  className="flex min-h-[52px] items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 text-left text-[15px] font-extrabold text-slate-900 hover:border-violet-200 hover:bg-violet-50/30 focus-visible:ring-[3px] focus-visible:ring-violet-400 focus-visible:ring-offset-2 disabled:opacity-60"
+                  className="flex min-h-[52px] items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 px-4 text-left text-base font-extrabold text-slate-900 hover:border-violet-200 hover:bg-violet-50/30 focus-visible:ring-[3px] focus-visible:ring-violet-400 focus-visible:ring-offset-2 disabled:opacity-60"
                 >
                   <span aria-hidden className="h-6 w-6 shrink-0 rounded-full border-2 border-slate-300" />
                   {choice.emoji ? <span aria-hidden>{choice.emoji}</span> : null}
@@ -139,7 +140,7 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
                 </button>
               ))}
             </div>
-            <div className="mt-4 flex gap-2 text-[12.5px]">
+            <div className="mt-4 flex gap-2 text-xs">
               <span className="flex-1" />
               <Link href="/learner" className="self-center font-extrabold text-slate-600">
                 {t("skip")}
@@ -149,20 +150,20 @@ export function ReviewCheck({ checkId }: { checkId: string }) {
         ) : phase.step === "queued" ? (
           <div data-testid="review-queued">
             <div className="rounded-2xl bg-amber-50 p-5 text-amber-900">
-              <h2 className="font-heading text-[21px] font-semibold">{t("queuedTitle")}</h2>
+              <h2 className="font-heading text-xl font-semibold">{t("queuedTitle")}</h2>
               <p className="mt-1.5 text-sm font-bold leading-relaxed">{t("queuedBody")}</p>
             </div>
             <div className="mt-5 flex gap-2.5">
               <button
                 type="button"
                 onClick={() => respond(phase.choiceId, phase.attempt)}
-                className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40"
+                className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 text-sm font-extrabold text-white shadow-2xl shadow-purple-900/40"
               >
                 {t("queuedRetry")}
               </button>
               <Link
                 href="/learner"
-                className="min-h-[44px] rounded-full border border-slate-200 bg-white px-6 py-2.5 text-[13.5px] font-extrabold text-slate-600"
+                className="min-h-[44px] rounded-full border border-slate-200 bg-white px-6 py-2.5 text-sm font-extrabold text-slate-600"
               >
                 {t("backToday")}
               </Link>
@@ -190,7 +191,7 @@ function AnsweredPanel({ outcome }: { outcome: ReviewOutcome | null }) {
   return (
     <div data-testid="review-answered">
       <div className="rounded-2xl bg-slate-50 p-5 text-slate-800">
-        <h2 className="font-heading text-[21px] font-semibold">{t("answeredTitle")}</h2>
+        <h2 className="font-heading text-xl font-semibold">{t("answeredTitle")}</h2>
         <p className="mt-1.5 text-sm font-bold leading-relaxed">{t("answeredBody")}</p>
       </div>
       {outcome ? (
@@ -205,7 +206,7 @@ function AnsweredPanel({ outcome }: { outcome: ReviewOutcome | null }) {
       <div className="mt-5">
         <Link
           href="/learner"
-          className="inline-block min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40"
+          className="inline-block min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-2xl shadow-purple-900/40"
         >
           {t("backToday")}
         </Link>
@@ -235,7 +236,7 @@ function ResultPanel({
   return (
     <div data-testid={"review-result-" + outcome}>
       <div className={"rounded-2xl p-5 " + tone}>
-        <h2 className="font-heading text-[21px] font-semibold">{t(outcome + "Title")}</h2>
+        <h2 className="font-heading text-xl font-semibold">{t(outcome + "Title")}</h2>
         <p className="mt-1.5 text-sm font-bold leading-relaxed">
           {t(outcome + "Body", { days, next })}
         </p>
@@ -250,7 +251,7 @@ function ResultPanel({
       </div>
       {outcome !== "remembered" && supportBody ? (
         <div className="mt-3 rounded-2xl bg-violet-50/60 p-4">
-          <p className="text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-violet-600">
+          <p className="text-xs font-extrabold uppercase tracking-[0.12em] text-violet-600">
             {t("supportKicker")}
           </p>
           <p className="mt-1 text-sm font-semibold leading-relaxed text-slate-700">{supportBody}</p>
@@ -259,7 +260,7 @@ function ResultPanel({
       <div className="mt-5 flex gap-2.5">
         <Link
           href="/learner"
-          className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-[13.5px] font-extrabold text-white shadow-2xl shadow-purple-900/40"
+          className="min-h-[44px] rounded-full bg-gradient-to-r from-violet-600 to-violet-700 px-6 py-2.5 text-sm font-extrabold text-white shadow-2xl shadow-purple-900/40"
         >
           {t("backToday")}
         </Link>
@@ -267,7 +268,7 @@ function ResultPanel({
           <button
             type="button"
             onClick={onRetry}
-            className="min-h-[44px] rounded-full border border-slate-200 bg-white px-6 text-[13.5px] font-extrabold text-slate-600"
+            className="min-h-[44px] rounded-full border border-slate-200 bg-white px-6 text-sm font-extrabold text-slate-600"
           >
             {t("tryAgain")}
           </button>

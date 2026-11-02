@@ -102,17 +102,17 @@ export function StaffIepImportReview({ reviewId }: { reviewId: string }) {
 
   if (done) {
     return (
-      <div className="mx-auto mt-12 max-w-[520px] rounded-[20px] border border-default bg-card px-8 py-10 text-center shadow-card" role="status">
+      <div className="mx-auto mt-12 max-w-[520px] rounded-lg border border-default bg-card px-8 py-10 text-center shadow-card" role="status">
         <div className="mx-auto mb-3.5 grid size-[64px] place-items-center rounded-full bg-emerald-50">
           <Check className="size-8 text-emerald-500" aria-hidden />
         </div>
-        <h2 className="font-heading text-[21px] font-bold text-ink">{t("doneTitle")}</h2>
-        <p className="mx-auto mt-2 max-w-[42ch] text-[13.5px] leading-relaxed text-muted">
+        <h2 className="font-heading text-xl font-bold text-ink">{t("doneTitle")}</h2>
+        <p className="mx-auto mt-2 max-w-[42ch] text-sm leading-relaxed text-muted">
           {t("doneBody", { count: ing.counts.accepted })}
         </p>
         <Link
           href={`/learners/${encodeURIComponent(ing.learnerId)}/iep`}
-          className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-pill bg-primary px-6 text-[14px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-pill bg-primary px-6 text-sm font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {t("doneOpen")} <ArrowRight className="size-4" aria-hidden />
         </Link>
@@ -125,13 +125,13 @@ export function StaffIepImportReview({ reviewId }: { reviewId: string }) {
       <header className="mb-4">
         <Link
           href="/staff/iep/new"
-          className="mb-2 inline-flex items-center gap-1.5 rounded text-[13px] font-extrabold text-muted hover:text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mb-2 inline-flex items-center gap-1.5 rounded text-sm font-extrabold text-muted hover:text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <ChevronLeft className="size-4" aria-hidden /> {t("back")}
         </Link>
         <h1 className="font-heading text-xl font-extrabold text-ink">{t("title", { fileName: ing.fileName })}</h1>
-        <p className="mt-1 text-[13px] text-muted">{t("subtitle", { learner: ing.learnerName })}</p>
-        <p className="mt-1 text-[11.5px] font-semibold text-muted">{t("auditNote")}</p>
+        <p className="mt-1 text-sm text-muted">{t("subtitle", { learner: ing.learnerName })}</p>
+        <p className="mt-1 text-xs font-semibold text-muted">{t("auditNote")}</p>
       </header>
 
       <ReviewPhase ing={ing} sourceText={ing.sourceText} busy={busy} onDecide={(id, d, edited) => void decide(id, d, edited)} onFinish={() => void finish()} />

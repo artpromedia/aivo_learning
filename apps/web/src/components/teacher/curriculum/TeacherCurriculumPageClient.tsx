@@ -14,7 +14,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Plus } from "lucide-react";
+import { Plus, Sparkles } from "lucide-react";
 import type { CurriculumRequest } from "@/lib/api";
 import { Button, Tabs } from "@/components/primitives";
 import { RequestsInbox } from "@/components/teacher/curriculum/RequestsInbox";
@@ -74,16 +74,16 @@ export function TeacherCurriculumPageClient({
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-          <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
+          <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+          <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
         </div>
         <div className="flex items-center gap-2.5">
           {assistantEnabled ? (
             <Link
               href="/teacher/syllabus/assistant"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-input border border-violet-300 bg-violet-50 px-4 text-[13px] font-extrabold text-violet-800 hover:bg-violet-100"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-input border border-violet-300 bg-violet-50 px-4 text-sm font-extrabold text-violet-800 hover:bg-violet-100"
             >
-              <span aria-hidden="true">✦</span>
+            <Sparkles className="size-4" aria-hidden />
               {ta("entryCta")}
             </Link>
           ) : null}
@@ -91,7 +91,7 @@ export function TeacherCurriculumPageClient({
               off renders its labeled disabled state, never a dead end). */}
           <Link
             href="/teacher/will-teach"
-            className="inline-flex min-h-[40px] items-center rounded-input border border-default bg-card px-4 text-[13px] font-extrabold text-muted-strong hover:bg-surface"
+            className="inline-flex min-h-[40px] items-center rounded-input border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface"
           >
             {tw("navLink")}
           </Link>

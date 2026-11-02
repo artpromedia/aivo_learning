@@ -54,13 +54,13 @@ function SectionCard({
   return (
     <section className="rounded-card border border-default bg-card p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-[13px] font-extrabold text-ink">
+        <h2 className="text-sm font-extrabold text-ink">
           {title}
-          {countLabel ? <span className="ml-2 text-[11.5px] font-bold text-muted">{countLabel}</span> : null}
+          {countLabel ? <span className="ml-2 text-xs font-bold text-muted">{countLabel}</span> : null}
         </h2>
         {action}
       </div>
-      <div className="mt-2 text-[12.5px] font-semibold leading-relaxed text-ink-2">{children}</div>
+      <div className="mt-2 text-xs font-semibold leading-relaxed text-ink-2">{children}</div>
     </section>
   );
 }
@@ -87,7 +87,7 @@ export function PlanTab({
 
   if (record.renderedVersion === null) {
     return (
-      <p className="rounded-input border border-default bg-surface px-4 py-3 text-[13px] font-bold text-muted" role="status">
+      <p className="rounded-input border border-default bg-surface px-4 py-3 text-sm font-bold text-muted" role="status">
         {t("noVersion")}
       </p>
     );
@@ -126,7 +126,7 @@ export function PlanTab({
                 <span className="font-extrabold text-ink">{pl.area ?? t("areaUnlabeled")}</span>
                 {pl.narrative ? <span> — {pl.narrative}</span> : null}
                 {Array.isArray(pl.evidence) && pl.evidence.length > 0 ? (
-                  <span className="ml-1 text-[11.5px] font-semibold text-muted">
+                  <span className="ml-1 text-xs font-semibold text-muted">
                     {t("evidenceCitations", { count: pl.evidence.length })}
                   </span>
                 ) : null}
@@ -142,7 +142,7 @@ export function PlanTab({
         action={
           <button
             type="button"
-            className="rounded-pill border border-default bg-card px-3 py-1.5 text-[11.5px] font-extrabold text-ink-2 hover:bg-surface"
+            className="rounded-pill border border-default bg-card px-3 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface"
             onClick={() => onSwitchTab("progress")}
           >
             {t("openGoals")}
@@ -155,7 +155,7 @@ export function PlanTab({
           <ul className="flex flex-col gap-1.5">
             {v.goals.map((g) => (
               <li key={g.id}>
-                <span className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{g.domain}</span>{" "}
+                <span className="text-xs font-extrabold uppercase tracking-wide text-muted">{g.domain}</span>{" "}
                 {g.statement}
               </li>
             ))}
@@ -183,8 +183,8 @@ export function PlanTab({
           <p className="text-muted">{t("servicesEmpty")}</p>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[480px] text-left text-[12.5px]">
-              <thead className="text-[11px] font-extrabold uppercase tracking-wide text-muted">
+            <table className="w-full min-w-[480px] text-left text-xs">
+              <thead className="text-xs font-extrabold uppercase tracking-wide text-muted">
                 <tr>
                   <th className="py-1.5 pr-3">{t("serviceCol")}</th>
                   <th className="py-1.5 pr-3">{t("frequencyCol")}</th>
@@ -215,9 +215,9 @@ export function PlanTab({
             {placements.map((p, i) => (
               <li key={p.id ?? i}>
                 <div>{p.placementDescription ?? t("areaUnlabeled")}</div>
-                {p.lreStatement ? <div className="text-[12px] text-muted">{p.lreStatement}</div> : null}
+                {p.lreStatement ? <div className="text-xs text-muted">{p.lreStatement}</div> : null}
                 {typeof p.generalEducationPercent === "number" ? (
-                  <div className="text-[12px] text-muted">
+                  <div className="text-xs text-muted">
                     {t("genEdPercent", { percent: p.generalEducationPercent })}
                   </div>
                 ) : null}
@@ -225,7 +225,7 @@ export function PlanTab({
             ))}
           </ul>
         )}
-        <p className="mt-2 text-[12px] font-semibold text-muted">
+        <p className="mt-2 text-xs font-semibold text-muted">
           {transitionPlans.length > 0
             ? t("transitionRecorded", { count: transitionPlans.length })
             : t("transitionNone")}

@@ -238,12 +238,12 @@ export function MfaChallenge({
         <ShieldCheck className="size-6" aria-hidden />
       </div>
       <h1 className="text-center font-heading text-3xl font-bold text-ink">{t("mfa.title")}</h1>
-      <p className="mt-1.5 text-center text-[15px] text-muted">{subtitle}</p>
+      <p className="mt-1.5 text-center text-base text-muted">{subtitle}</p>
 
       {failure && (
         <p
           role="alert"
-          className="mt-3 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-[13.5px] font-bold text-red-700"
+          className="mt-3 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm font-bold text-red-700"
         >
           {failureText(failure)}
         </p>
@@ -256,8 +256,8 @@ export function MfaChallenge({
           role={passkeyIssue.kind === "cancelled" ? "status" : "alert"}
           className={
             passkeyIssue.kind === "cancelled"
-              ? "mt-3 rounded-input border border-default bg-surface px-4 py-2.5 text-center text-[13.5px] font-bold text-muted-strong"
-              : "mt-3 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-[13.5px] font-bold text-red-700"
+              ? "mt-3 rounded-input border border-default bg-surface px-4 py-2.5 text-center text-sm font-bold text-muted-strong"
+              : "mt-3 rounded-input border border-red-200 bg-red-50 px-4 py-2.5 text-center text-sm font-bold text-red-700"
           }
         >
           {passkeyIssueText(passkeyIssue)}
@@ -316,12 +316,12 @@ export function MfaChallenge({
             {resending ? t("mfa.resending") : t("mfa.resend")}
           </button>
           {resendState?.kind === "sent" && (
-            <p className="mt-1.5 text-[13px] font-bold text-teal-700" role="status">
+            <p className="mt-1.5 text-sm font-bold text-teal-700" role="status">
               {t("mfa.resent")}
             </p>
           )}
           {resendState?.kind === "failed" && (
-            <p className="mt-1.5 text-[13px] font-bold text-red-600" role="alert">
+            <p className="mt-1.5 text-sm font-bold text-red-600" role="alert">
               {resendState.code === "resend_limit"
                 ? t("mfa.errors.resendLimit")
                 : resendState.code === "expired"

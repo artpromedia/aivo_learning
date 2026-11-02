@@ -39,16 +39,16 @@ export function ReadOnlyNotice({
       data-state-id={"perm.readOnly" satisfies AdminStateId}
       className={cn("rounded-card border border-amber-200 bg-amber-50 px-4 py-3", className)}
     >
-      <div className="flex items-center gap-2 text-[13px] font-bold text-amber-900">
+      <div className="flex items-center gap-2 text-sm font-bold text-amber-900">
         <Eye className="size-4 shrink-0" aria-hidden />
         {t("readOnlyBody", { grantor, date: grantedOn })}
       </div>
       {manageCould?.length ? (
         <details className="mt-1.5">
-          <summary className="cursor-pointer text-[12px] font-extrabold text-amber-900 underline-offset-2 hover:underline">
+          <summary className="cursor-pointer text-xs font-extrabold text-amber-900 underline-offset-2 hover:underline">
             {t("readOnlyDisclosure")}
           </summary>
-          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[12.5px] text-amber-800">
+          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-amber-800">
             {manageCould.map((item) => <li key={item}>{item}</li>)}
           </ul>
         </details>
@@ -64,7 +64,7 @@ export function NarrowedAccessChip({ subtractedCount }: { subtractedCount: numbe
     <span
       data-state-id={"perm.narrowed" satisfies AdminStateId}
       title={t("narrowedBody", { count: subtractedCount })}
-      className="inline-flex items-center gap-1 rounded-pill border border-primary/25 bg-primary/10 px-2 py-0.5 text-[11px] font-extrabold text-primary"
+      className="inline-flex items-center gap-1 rounded-pill border border-primary/25 bg-primary/10 px-2 py-0.5 text-xs font-extrabold text-primary"
     >
       <Lock className="size-3" aria-hidden />
       {t("narrowedChip")}
@@ -93,15 +93,15 @@ export function AccessRevokedPanel({
       className={cn("flex flex-col items-center gap-3 rounded-card border border-default bg-card p-10 text-center", className)}
     >
       <ShieldOff className="size-7 text-muted" aria-hidden />
-      <p className="text-[15px] font-extrabold text-ink">
+      <p className="text-base font-extrabold text-ink">
         {expired ? t("expiredTitle") : t("revokedTitle")}
       </p>
-      <p className="max-w-md text-[13.5px] text-muted">{t("revokedBody")}</p>
+      <p className="max-w-md text-sm text-muted">{t("revokedBody")}</p>
       {onRequestRenewal ? (
         <button
           type="button"
           onClick={onRequestRenewal}
-          className="rounded-pill bg-primary px-4 py-2 text-[13px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="rounded-pill bg-primary px-4 py-2 text-sm font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {t("revokedAction")}
         </button>
@@ -121,13 +121,13 @@ export function PermissionChangedBanner({ className }: { className?: string }) {
     >
       <TriangleAlert className="size-4 shrink-0 text-amber-700" aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="text-[13.5px] font-extrabold text-amber-900">{t("changedTitle")}</p>
-        <p className="text-[12.5px] text-amber-800">{t("changedBody")}</p>
+        <p className="text-sm font-extrabold text-amber-900">{t("changedTitle")}</p>
+        <p className="text-xs text-amber-800">{t("changedBody")}</p>
       </div>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="inline-flex items-center gap-1.5 rounded-pill border border-amber-300 bg-card px-3 py-1.5 text-[12.5px] font-extrabold text-amber-900 hover:bg-amber-100"
+        className="inline-flex items-center gap-1.5 rounded-pill border border-amber-300 bg-card px-3 py-1.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100"
       >
         <RefreshCw className="size-3.5" aria-hidden />
         {t("changedAction")}
@@ -210,7 +210,7 @@ export function FreshnessBadge({
     <span
       data-state-id={FRESHNESS_STATE[freshness]}
       title={freshness === "unavailable" ? t("unavailableHint") : undefined}
-      className={cn("inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-[11px] font-extrabold", cls, className)}
+      className={cn("inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-extrabold", cls, className)}
     >
       <Icon className="size-3 shrink-0" aria-hidden />
       {label}
@@ -226,14 +226,14 @@ export function UnavailableValue({ onRetry, className }: { onRetry?: () => void;
   const t = useTranslations("admin.freshness");
   return (
     <span data-state-id={"data.unavailable" satisfies AdminStateId} className={cn("inline-flex items-center gap-2", className)}>
-      <span className="text-[15px] font-bold leading-none text-muted" title={t("unavailableHint")}>
+      <span className="text-base font-bold leading-none text-muted" title={t("unavailableHint")}>
         {t("unavailable")}
       </span>
       {onRetry ? (
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1 rounded-pill border border-default px-2 py-0.5 text-[11px] font-extrabold text-muted hover:bg-surface"
+          className="inline-flex items-center gap-1 rounded-pill border border-default px-2 py-0.5 text-xs font-extrabold text-muted hover:bg-surface"
         >
           <RotateCw className="size-3" aria-hidden />
           {t("retry")}

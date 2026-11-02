@@ -15,6 +15,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { AlertTriangle, Circle, CircleCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
@@ -34,6 +35,7 @@ import { StatusBadge } from "@/components/curriculum-truth/StatusBadge";
 import { isStateCode, type StateCode } from "@/components/curriculum-truth/states";
 import { CalendarImportCard } from "./CalendarImportCard";
 import { cn } from "@/lib/cn";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 
 /** Server states outside the shared vocabulary (READY, BACKLOG, unknown…)
  *  render as plain text chips — never invented codes, never color-only. */
@@ -43,7 +45,7 @@ function RowState({ state }: { state: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-[11px] font-extrabold",
+        "inline-flex items-center gap-1 rounded-chip border px-2 py-0.5 text-xs font-extrabold",
         ok
           ? "border-emerald-200 bg-emerald-50 text-emerald-700"
           : state === "unknown"
@@ -51,7 +53,13 @@ function RowState({ state }: { state: string }) {
             : "border-amber-200 bg-amber-50 text-amber-800",
       )}
     >
-      <span aria-hidden>{ok ? "●" : state === "unknown" ? "○" : "▲"}</span>
+      {ok ? (
+        <CircleCheck className="size-3.5" aria-hidden="true" />
+      ) : state === "unknown" ? (
+        <Circle className="size-3.5" aria-hidden="true" />
+      ) : (
+        <AlertTriangle className="size-3.5" aria-hidden="true" />
+      )}
       {state}
     </span>
   );
@@ -84,7 +92,7 @@ function ReadinessPanel({ connectionId }: { connectionId: string }) {
           <Card className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-heading text-lg font-bold text-ink">{t("checklistHeading")}</h2>
-              <p className="text-[13px] font-bold text-muted">
+              <p className="text-sm font-bold text-muted">
                 {t("overall", { ready: data.overall.ready, total: data.overall.total })}
                 {" · "}
                 {t("generatedAt", { time: new Date(data.generatedAt).toLocaleTimeString() })}
@@ -93,7 +101,7 @@ function ReadinessPanel({ connectionId }: { connectionId: string }) {
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[560px] text-left">
                 <thead>
-                  <tr className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted">
+                  <tr className="text-xs font-extrabold uppercase tracking-wide text-muted">
                     <th className="py-1.5 pr-3">{t("columns.check")}</th>
                     <th className="py-1.5 pr-3">{t("columns.state")}</th>
                     <th className="py-1.5">{t("columns.detail")}</th>
@@ -102,19 +110,19 @@ function ReadinessPanel({ connectionId }: { connectionId: string }) {
                 <tbody>
                   {data.rows.map((row) => (
                     <tr key={row.key} className="border-t border-slate-100 align-top">
-                      <td className="py-2 pr-3 text-[13px] font-extrabold text-ink">
+                      <td className="py-2 pr-3 text-sm font-extrabold text-ink">
                         {t(`checks.${row.key}`)}
                         {row.actionTab && (
                           <Link
                             href={`/admin/district/integrations?connection=${encodeURIComponent(connectionId)}`}
-                            className="ml-2 text-[12px] font-bold text-primary underline-offset-2 hover:underline"
+                            className="ml-2 text-xs font-bold text-primary underline-offset-2 hover:underline"
                           >
                             {t("openConsole")}
                           </Link>
                         )}
                       </td>
                       <td className="py-2 pr-3"><RowState state={row.state} /></td>
-                      <td className="py-2 text-[12.5px] font-semibold text-muted-strong">{row.detail ?? "—"}</td>
+                      <td className="py-2 text-xs font-semibold text-muted-strong">{row.detail ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -126,7 +134,7 @@ function ReadinessPanel({ connectionId }: { connectionId: string }) {
               </Button>
               <Link
                 href={`/admin/district/integrations?connection=${encodeURIComponent(connectionId)}`}
-                className="inline-flex min-h-[40px] items-center rounded-pill border border-default bg-card px-4 text-[13px] font-extrabold text-muted-strong hover:bg-surface"
+                className="inline-flex min-h-[40px] items-center rounded-sm border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface"
               >
                 {t("reconnectHint")}
               </Link>
@@ -149,7 +157,7 @@ function ReadinessPanel({ connectionId }: { connectionId: string }) {
             <div className="mt-3 overflow-x-auto">
               <table className="w-full min-w-[640px] text-left">
                 <thead>
-                  <tr className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted">
+                  <tr className="text-xs font-extrabold uppercase tracking-wide text-muted">
                     <th className="py-1.5 pr-3">{t("convergence.course")}</th>
                     <th className="py-1.5 pr-3">{t("convergence.mapping")}</th>
                     <th className="py-1.5 pr-3">{t("convergence.published")}</th>
@@ -160,29 +168,29 @@ function ReadinessPanel({ connectionId }: { connectionId: string }) {
                 <tbody>
                   {data.courses.map((c: ConvergenceCourseRow) => (
                     <tr key={c.externalCourseId} className="border-t border-slate-100 align-top">
-                      <td className="py-2 pr-3 text-[13px] font-extrabold text-ink">{c.courseName}</td>
+                      <td className="py-2 pr-3 text-sm font-extrabold text-ink">{c.courseName}</td>
                       <td className="py-2 pr-3">
                         {c.mappingStatus === "CONFLICT" ? (
                           <StatusBadge state="MAPPING_CONFLICT" size="sm" />
                         ) : (
-                          <span className="text-[12.5px] font-bold text-muted-strong">{c.mappingStatus}</span>
+                          <span className="text-xs font-bold text-muted-strong">{c.mappingStatus}</span>
                         )}
                       </td>
-                      <td className="py-2 pr-3 text-[12.5px] font-semibold text-muted-strong">
+                      <td className="py-2 pr-3 text-xs font-semibold text-muted-strong">
                         {c.publishedVersionId
                           ? t("convergence.publishedYes")
                           : c.draftVersionId
                             ? t("convergence.draftPending")
                             : "—"}
                       </td>
-                      <td className="py-2 pr-3 text-[12.5px] font-semibold text-muted-strong">
+                      <td className="py-2 pr-3 text-xs font-semibold text-muted-strong">
                         {t("convergence.reviewCounts", {
                           approved: c.counts.approvedFocus,
                           supplemental: c.counts.supplemental,
                           unreviewed: c.counts.unreviewed,
                         })}
                       </td>
-                      <td className="py-2 text-[12.5px] font-semibold text-muted-strong">{c.diffSummary ?? "—"}</td>
+                      <td className="py-2 text-xs font-semibold text-muted-strong">{c.diffSummary ?? "—"}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -202,16 +210,15 @@ export function DistrictReadinessClient() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[13.5px] font-semibold text-muted">{t("subtitle")}</p>
+      <AdminPageHeader title={t("title")} description={t("subtitle")} />
       <DataStateBoundary result={integrations} onRetry={integrations.reload} loadingLabel={t("loading")}>
         {(data) => {
           const connections = (data.rostering ?? []).filter((r) => r.remoteConnectionId && r.provider);
           if (connections.length === 0) {
             return (
               <div className="mt-4">
-                <p className="text-[13.5px] font-semibold text-muted-strong">{t("noConnections")}</p>
-                <Link href="/admin/district/integrations" className="mt-2 inline-block text-[13px] font-extrabold text-primary underline-offset-2 hover:underline">
+                <p className="text-sm font-semibold text-muted-strong">{t("noConnections")}</p>
+                <Link href="/admin/district/integrations" className="mt-2 inline-block text-sm font-extrabold text-primary underline-offset-2 hover:underline">
                   {t("goToIntegrations")}
                 </Link>
                 {/* Calendar import needs no LMS connection — a district can
@@ -232,7 +239,7 @@ export function DistrictReadinessClient() {
                     aria-selected={active === c.remoteConnectionId}
                     onClick={() => setConnectionId(c.remoteConnectionId!)}
                     className={cn(
-                      "min-h-[44px] rounded-pill border px-4 py-2 text-[13px] font-extrabold",
+                      "min-h-[44px] rounded-sm border px-4 py-2 text-sm font-extrabold",
                       active === c.remoteConnectionId
                         ? "border-primary bg-primary/10 text-primary"
                         : "border-default bg-card text-muted-strong hover:bg-surface",

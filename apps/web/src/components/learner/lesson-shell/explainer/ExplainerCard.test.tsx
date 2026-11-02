@@ -356,8 +356,22 @@ describe("ExplainerCard, report a problem", () => {
 /** Fake clock set the player needs: the playhead is performance.now-driven. */
 const CLOCK = ["setInterval", "clearInterval", "setTimeout", "clearTimeout", "performance"] as const;
 
-/** The unprefixed `text-[Npx]` step of a Tailwind class list. */
+/** The unprefixed type-scale step of a Tailwind class list. */
 function baseFontPx(className: string): number {
+  const tokenSizes: Record<string, number> = {
+    xs: 12,
+    sm: 14,
+    base: 16,
+    lg: 18,
+    xl: 22,
+    "2xl": 28,
+    "3xl": 32,
+    "4xl": 40,
+    "5xl": 48,
+    "6xl": 56,
+  };
+  const token = /(?:^|\s)text-(xs|sm|base|lg|xl|[2-6]xl)(?:\s|$)/.exec(className);
+  if (token) return tokenSizes[token[1]];
   const match = /(?:^|\s)text-\[(\d+(?:\.\d+)?)px\]/.exec(className);
   expect(match).not.toBeNull();
   return Number(match![1]);

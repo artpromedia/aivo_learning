@@ -151,14 +151,14 @@ describe("hero + FAQ claim safety", () => {
     expect(src).toContain('t("scopeLine")');
   });
 
-  it("hero has one instrumented primary action and routes schools/partners away from signup", () => {
+  it("hero has one instrumented primary action and routes schools and districts away from signup", () => {
     const src = fs.readFileSync(path.join(HOME, "HeroSection.tsx"), "utf8");
     expect(src.match(/<AssessmentCta\b/g)?.length).toBe(1);
     expect(src).toContain('from="homepage_hero"');
     expect(src).not.toMatch(/<Cta[^>]*variant="primary"/); // the AssessmentCta IS the only primary
-    expect(src).toContain('href="/institutions/schools-districts"');
-    expect(src).toContain('href="/partners/foundations"');
-    expect(src).toContain('href="/platform/tour"');
+    expect(src).toContain('href="/institutions"');
+    expect(src).not.toContain('href="/partners/foundations"');
+    expect(src).not.toContain('href="/platform/tour"');
   });
 
   it("the diagnosis FAQ answer is a denial in every locale", () => {

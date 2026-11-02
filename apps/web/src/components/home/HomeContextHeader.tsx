@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { UserRound } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { DataFreshnessBadge } from "./DataFreshnessBadge";
 import type { FreshnessInput } from "./contract";
@@ -34,12 +35,12 @@ export function HomeContextHeader({
     <header className={cn("flex flex-wrap items-start justify-between gap-3", className)}>
       <div className="min-w-0">
         {dateLine && (
-          <p className="text-[13px] font-bold uppercase tracking-[0.08em] text-muted-faint">
+          <p className="text-sm font-bold uppercase tracking-[0.08em] text-muted-faint">
             {dateLine}
             {contextLine ? ` · ${contextLine}` : null}
           </p>
         )}
-        <h1 className="font-heading text-[28px] font-bold leading-tight tracking-[-0.015em] text-ink sm:text-[34px]">{greeting}</h1>
+        <h1 className="font-heading text-2xl font-bold leading-tight tracking-[-0.015em] text-ink sm:text-3xl">{greeting}</h1>
       </div>
       <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3 pt-1.5 sm:shrink-0">
         {freshness && <DataFreshnessBadge input={freshness} />}
@@ -116,12 +117,16 @@ export function ContextSwitcher({
     <>
       {option?.avatarUrl ? (
         <img src={option.avatarUrl} alt="" className="size-6 shrink-0 rounded-full object-cover" />
+      ) : option?.initial?.trim() ? (
+        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-extrabold text-primary">
+          {option.initial}
+        </span>
       ) : (
-        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-primary/10 text-[11px] font-extrabold text-primary">
-          {option?.initial ?? option?.label.charAt(0) ?? "?"}
+        <span className="grid size-6 shrink-0 place-items-center rounded-full bg-surface text-ink">
+          <UserRound className="size-4" aria-hidden />
         </span>
       )}
-      <span className="max-w-[140px] truncate text-[13.5px] font-extrabold text-ink">
+      <span className="max-w-[140px] truncate text-sm font-extrabold text-ink">
         {option?.label ?? placeholder}
       </span>
       {option?.meta && <span className="text-xs text-muted">{option.meta}</span>}
@@ -201,7 +206,7 @@ export function ContextSwitcher({
                   closeAndRestore();
                 }}
                 className={cn(
-                  "flex w-full items-center gap-2.5 rounded-[10px] px-2.5 py-2 text-start hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-start hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   selected && "bg-primary/5",
                 )}
               >

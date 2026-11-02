@@ -36,13 +36,13 @@ export function SourceChangeSummary({
       role="status"
       className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-sky-200 bg-sky-50 px-4 py-3"
     >
-      <p className="text-[13px] text-sky-900">
+      <p className="text-sm text-sky-900">
         {t("summary", { matched: counts.aligned, needsLook: counts.needsLook })}{" "}
         <span className="text-sky-800">{t("futureReflects")}</span>
       </p>
       <button
         type="button"
-        className="min-h-[44px] rounded-input px-3 text-[13px] font-bold text-sky-900 hover:bg-sky-100"
+        className="min-h-[44px] rounded-input px-3 text-sm font-bold text-sky-900 hover:bg-sky-100"
         onClick={() => {
           try {
             window.localStorage.setItem(key, "1");

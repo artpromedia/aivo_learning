@@ -159,14 +159,14 @@ export function RecoveryState({ kind, title, body, detailLine, supportRef, actio
       <h3 ref={headingRef} tabIndex={-1} className="font-heading text-xl font-bold text-ink outline-none">
         {title}
       </h3>
-      <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{body}</p>
+      <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{body}</p>
       {detailLine ? (
-        <p className="mx-auto mt-3 max-w-sm select-all truncate font-mono text-[11.5px] text-muted-faint">{detailLine}</p>
+        <p className="mx-auto mt-3 max-w-sm select-all truncate font-mono text-xs text-muted-faint">{detailLine}</p>
       ) : null}
       {supportRef ? (
         <p
           data-testid="recovery-support-ref"
-          className="mx-auto mt-1.5 max-w-sm select-all truncate font-mono text-[11.5px] text-muted-faint"
+          className="mx-auto mt-1.5 max-w-sm select-all truncate font-mono text-xs text-muted-faint"
         >
           {supportRef}
         </p>

@@ -107,11 +107,13 @@ function buttonByText(text: string): HTMLButtonElement {
 }
 
 /** An add-a-step arrow button — NOT a plan chip (those remove steps). */
-function dirButton(arrow: string): HTMLButtonElement {
+function dirButton(direction: "up" | "right" | "down" | "left"): HTMLButtonElement {
+  const iconSelector = `svg.lucide-arrow-${direction}`;
   const btn = Array.from(
     container.querySelectorAll<HTMLButtonElement>('button[aria-label="a11yAddStep"]'),
-  ).find((b) => b.textContent === arrow);
-  if (!btn) throw new Error(`no direction button "${arrow}"`);
+  ).find((button) => button.querySelector(iconSelector));
+  if (!btn) throw new Error(`no direction button with ${iconSelector}`);
+  expect(btn.querySelector(iconSelector)).not.toBeNull();
   return btn;
 }
 
@@ -162,10 +164,10 @@ describe("CodeGrid plan runs against the scene grid", () => {
     );
 
     act(() => {
-      dirButton("⬆️").click();
-      dirButton("⬆️").click();
-      dirButton("➡️").click();
-      dirButton("➡️").click();
+      dirButton("up").click();
+      dirButton("up").click();
+      dirButton("right").click();
+      dirButton("right").click();
     });
     act(() => buttonByText("go").click());
 
@@ -190,7 +192,7 @@ describe("CodeGrid plan runs against the scene grid", () => {
       <CodeGrid scene={scene} tutor={tutor} awaitingNext={false} sound={stageSound()} onSubmit={onSubmit} />,
     );
 
-    act(() => dirButton("➡️").click());
+    act(() => dirButton("right").click());
     act(() => buttonByText("go").click());
     act(() => void vi.advanceTimersByTime(STAGE_MOTION.robotStepMs * 2));
 
@@ -208,10 +210,10 @@ describe("CodeGrid plan runs against the scene grid", () => {
     const onSubmit = vi.fn(async () => null);
     render(<CodeGrid scene={scene} tutor={tutor} awaitingNext={false} sound={stageSound()} onSubmit={onSubmit} />);
     act(() => {
-      dirButton("⬆️").click();
-      dirButton("⬆️").click();
-      dirButton("➡️").click();
-      dirButton("➡️").click();
+      dirButton("up").click();
+      dirButton("up").click();
+      dirButton("right").click();
+      dirButton("right").click();
     });
     act(() => buttonByText("go").click());
     act(() => void vi.advanceTimersByTime(STAGE_MOTION.robotStepMs * 5));
@@ -236,9 +238,9 @@ describe("CodeGrid plan runs against the scene grid", () => {
 
     // "up" off the top edge clamps in place; then down+right reaches the goal.
     act(() => {
-      dirButton("⬆️").click();
-      dirButton("⬇️").click();
-      dirButton("➡️").click();
+      dirButton("up").click();
+      dirButton("down").click();
+      dirButton("right").click();
     });
     act(() => buttonByText("go").click());
     act(() => void vi.advanceTimersByTime(STAGE_MOTION.robotStepMs * 4));

@@ -12,12 +12,14 @@ import { Button } from "@/components/primitives/Button";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { ParentSectionHeader } from "@/components/parent/inner/ParentSectionHeader";
 
 export default function HomeworkTab() {
   const { learnerId } = useParams<{ learnerId: string }>();
   const t = useTranslations("parent.learnerProfile.homework");
   const ts = useTranslations("tutors.subjects");
   const tc = useTranslations("common");
+  const tt = useTranslations("parent.learnerProfile.tabs");
   const runs = useResult(() => api.listLessonRuns(learnerId), [learnerId]);
   const learner = useResult(() => api.getLearner(learnerId), [learnerId]);
 
@@ -42,27 +44,28 @@ export default function HomeworkTab() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center gap-3 rounded-2xl border border-[#E6DFF6] bg-[#F4F1FB] px-[18px] py-[15px]">
-        <Shield className="size-5 shrink-0 text-primary" aria-hidden />
-        <div className="text-[13.5px] font-semibold text-[#5B4A86]">{t("note", { name })}</div>
+      <ParentSectionHeader title={tt("homework")} />
+      <div className="mb-4 flex items-start gap-3 rounded-card border border-default bg-surface px-4 py-3">
+        <Shield className="mt-0.5 size-5 shrink-0 text-action" aria-hidden />
+        <p className="text-sm text-ink-2">{t("note", { name })}</p>
       </div>
       {rows.length === 0 ? (
         <EmptyState title={t("empty")} illustration="coach" variant="compact" />
       ) : (
-        <div className="flex flex-col gap-2.5">
+        <ul className="flex flex-col gap-2">
           {rows.map((r) => (
-            <div key={r.id} className="flex items-center gap-4 rounded-[14px] border border-default bg-card px-[18px] py-[15px]">
-              <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-primary/10">
-                <BookOpen className="size-[18px] text-primary" aria-hidden />
+            <li key={r.id} className="flex flex-wrap items-center gap-3 rounded-card border border-default bg-card px-4 py-3 sm:flex-nowrap sm:gap-4">
+              <span className="grid size-10 shrink-0 place-items-center rounded-md border border-subtle bg-surface">
+                <BookOpen className="size-[18px] text-action" aria-hidden />
               </span>
-              <div className="flex-1">
-                <div className="text-sm font-extrabold text-ink">{r.title}</div>
-                <div className="text-[12.5px] text-muted">{ts(r.subject)}</div>
+              <div className="min-w-0 flex-1">
+                <div className="text-sm font-bold text-ink">{r.title}</div>
+                <div className="text-xs text-muted">{ts(r.subject)}</div>
               </div>
               <span
                 className={cn(
-                  "rounded-full px-2.5 py-1 text-[11px] font-extrabold",
-                  r.status === "completed" ? "bg-emerald-50 text-emerald-600" : r.status === "in_progress" ? "bg-amber-50 text-amber-700" : "bg-slate-100 text-muted-strong",
+                  "rounded-chip border px-2 py-0.5 text-xs font-bold capitalize",
+                  r.status === "completed" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : r.status === "in_progress" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-default bg-surface text-muted-strong",
                 )}
               >
                 {r.status.replace("_", " ")}
@@ -70,9 +73,9 @@ export default function HomeworkTab() {
               <Button variant="secondary" size="sm" href={pinGateHref(r)}>
                 {cta(r.status)}
               </Button>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   );

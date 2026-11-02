@@ -108,7 +108,7 @@ export function MfaScreen() {
     return (
       <div className="text-center">
         <FocusHeading className="font-heading text-2xl font-bold text-ink">{tCode("restartTitle")}</FocusHeading>
-        <p className="mx-auto mt-3 max-w-sm text-[15px] text-muted">{tCode("restartBody")}</p>
+        <p className="mx-auto mt-3 max-w-sm text-base text-muted">{tCode("restartBody")}</p>
         <div className="mt-6">
           <Button href="/signin" size="lg" shape="rounded" fullWidth>
             {tCode("restartCta")}
@@ -156,7 +156,7 @@ export function MfaScreen() {
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-[15px] text-muted">
+      <p className="mt-2 text-center text-base text-muted">
         {method === "totp" ? (
           t("totp")
         ) : method === "phone_code" ? (

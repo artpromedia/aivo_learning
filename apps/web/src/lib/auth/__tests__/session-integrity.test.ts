@@ -37,7 +37,7 @@ vi.mock("next/navigation", () => ({
 }));
 
 import * as jose from "jose";
-import { SESSION_COOKIE, writeSession, getSession, type SessionData } from "../session";
+import { SESSION_COOKIE, writeSession, getCurrentUser, getSession, type SessionData } from "../session";
 import { getActor } from "@/server/core/http";
 
 const SECRET = "test-cookie-secret-not-a-placeholder-32chars";
@@ -82,6 +82,25 @@ describe("session cookie integrity (F-01)", () => {
     expect(actor!.id).toBe("user-legit");
     expect(actor!.role).toBe("parent");
     expect(actor!.tenantId).toBe("tenant-real");
+  });
+
+  it("never renders an opaque session id as the name or initials", async () => {
+    await writeSession({ userId: "ppl-alvarez", role: "parent", name: "ppl-alvarez" });
+    const user = await getCurrentUser();
+    expect(user?.name).toBe("");
+    expect(user?.initials).toBe("?");
+  });
+
+  it("derives a safe name and initials from email when the name is an id", async () => {
+    await writeSession({
+      userId: "usr-123",
+      role: "parent",
+      name: "550e8400-e29b-41d4-a716-446655440000",
+      email: "sarah.k@x.org",
+    });
+    const user = await getCurrentUser();
+    expect(user?.name).toBe("Sarah");
+    expect(user?.initials).toBe("S");
   });
 
   it("rejects a forged base64(JSON) cookie — getSession returns null", async () => {

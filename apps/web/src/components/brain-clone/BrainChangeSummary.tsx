@@ -54,44 +54,44 @@ function ChangeRow({
   return (
     <li
       id={`bc-change-${change.id}`}
-      className={`rounded-[12px] border px-3.5 py-3 ${
+      className={`rounded-lg border px-3.5 py-3 ${
         highlight
-          ? "border-primary/50 bg-primary/5"
+          ? "border-action/50 bg-action/5"
           : needsAck
             ? "border-amber-200 bg-amber-50/60"
             : "border-subtle bg-card"
       }`}
     >
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-bold text-primary-dark">
+        <span className="rounded-sm bg-action/10 px-2 py-0.5 text-xs font-bold text-action">
           {CHANGE_SOURCE_LABELS[change.source]}
         </span>
         {label && (
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">{label}</span>
+          <span className="rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">{label}</span>
         )}
-        <span className="ml-auto text-[11px] text-muted-faint">
+        <span className="ml-auto text-xs text-muted">
           {new Date(change.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })} · v
           {change.revision}
         </span>
       </div>
 
-      <p className="mt-1.5 text-[13px] leading-relaxed text-ink">{change.summary}</p>
+      <p className="mt-1.5 text-sm leading-relaxed text-ink">{change.summary}</p>
 
       {/* BC-05 before→after panel — renders ONLY when the wire serves plain-language deltas */}
       {change.fieldDeltas && change.fieldDeltas.length > 0 ? (
-        <ul className="mt-2 flex flex-col gap-1 rounded-[10px] bg-surface px-3 py-2 text-[12.5px]">
+        <ul className="mt-2 flex flex-col gap-1 rounded-md bg-surface px-3 py-2 text-xs">
           {change.fieldDeltas.map((fd) => (
             <li key={fd.path} className="flex flex-wrap items-center gap-1.5 text-muted-strong">
               <span className="font-semibold">{fd.path}:</span>
               <span>{fd.beforeLabel}</span>
-              <ArrowRight className="size-3.5 text-muted-faint" aria-hidden />
+              <ArrowRight className="size-3.5 text-muted" aria-hidden />
               <span className="font-semibold text-ink">{fd.afterLabel}</span>
             </li>
           ))}
         </ul>
       ) : (
         change.fields.length > 0 && (
-          <p className="mt-1.5 text-[12px] text-muted">Areas touched: {change.fields.join(", ")}</p>
+          <p className="mt-1.5 text-xs text-muted">Areas touched: {change.fields.join(", ")}</p>
         )
       )}
 
@@ -106,14 +106,14 @@ function ChangeRow({
           >
             Acknowledge change
           </Button>
-          <p className="mt-1.5 text-[12px] text-muted">
+          <p className="mt-1.5 text-xs text-muted">
             {ACK_EXPLAINER}
             {daysLeft > 0 ? ` We'll keep this here for ${daysLeft} more ${daysLeft === 1 ? "day" : "days"}.` : ""}
           </p>
         </div>
       )}
       {change.requiresAck && change.ackedAt && (
-        <p className="mt-2 flex items-center gap-1.5 text-[12px] font-semibold text-emerald-700">
+        <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
           <Check className="size-3.5" aria-hidden /> Acknowledged{" "}
           {new Date(change.ackedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
         </p>
@@ -135,21 +135,21 @@ export function BrainChangeSummary({
   const needingAck = changes.filter((c) => c.requiresAck && !c.ackedAt).length;
 
   return (
-    <section aria-labelledby="bc-changes-heading" className="rounded-[14px] border border-subtle bg-card px-4 py-3.5">
+    <section aria-labelledby="bc-changes-heading" className="rounded-lg border border-subtle bg-card px-4 py-3.5">
       <div className="flex items-center gap-2">
-        <Sparkles className="size-4.5 text-primary" aria-hidden />
-        <h2 id="bc-changes-heading" className="font-heading text-[14px] font-bold text-ink">
-          AIVO found new insights about {name}
+        <Sparkles className="size-4.5 text-action" aria-hidden />
+        <h2 id="bc-changes-heading" className="font-heading text-sm font-bold text-ink">
+          Aivo found new insights about {name}
         </h2>
       </div>
       {needingAck > 0 && (
-        <p className="mt-0.5 text-[12.5px] font-semibold text-amber-800">
+        <p className="mt-0.5 text-xs font-semibold text-amber-800">
           {needingAck} {needingAck === 1 ? "change needs" : "changes need"} your acknowledgement
         </p>
       )}
 
       {changes.length === 0 ? (
-        <p className="mt-2 text-[13px] text-muted">
+        <p className="mt-2 text-sm text-muted">
           No changes since you approved{approvedRevision != null ? ` v${approvedRevision}` : ""}.
         </p>
       ) : (
@@ -167,9 +167,9 @@ export function BrainChangeSummary({
       )}
 
       {onOpenIep && (
-        <p className="mt-2.5 text-[12px] text-muted-strong">
+        <p className="mt-2.5 text-xs text-muted-strong">
           IEP-governed items change only through the Living IEP review.{" "}
-          <button type="button" className="font-bold text-primary underline underline-offset-2" onClick={onOpenIep}>
+          <button type="button" className="font-bold text-action underline underline-offset-2" onClick={onOpenIep}>
             Open the Living IEP
           </button>
         </p>

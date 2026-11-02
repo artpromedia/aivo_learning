@@ -309,7 +309,7 @@ describe("F-34 BFF checkout session route", () => {
   });
 });
 
-describe("AIVO Focus add-on purchase kind", () => {
+describe("Aivo Focus add-on purchase kind", () => {
   const addonReq = (over: Record<string, unknown> = {}) =>
     req({ tenantId: T, purchaseKind: "addon", addOnId: "focus", learnerId: "liam", termsAccepted: true, ...over });
 

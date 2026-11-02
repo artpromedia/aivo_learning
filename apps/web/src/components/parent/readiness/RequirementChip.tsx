@@ -60,12 +60,12 @@ export function RequirementChip({
 
   return (
     <span className={cn("inline-flex flex-col items-start gap-0.5", className)}>
-      <span className={cn("inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-[11.5px] font-extrabold", tint)}>
+      <span className={cn("inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-extrabold", tint)}>
         <Icon className="size-3.5 shrink-0" aria-hidden />
         {label}
       </span>
       {entry.dueAt && !waived && (
-        <span className="text-[11px] font-semibold text-muted-faint">
+        <span className="text-xs font-semibold text-muted-faint">
           {t("gates.dueBy", { date: format.dateTime(new Date(entry.dueAt), { dateStyle: "medium" }) })}
         </span>
       )}

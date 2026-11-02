@@ -105,7 +105,7 @@ export function CallbackScreen({ provider }: { provider: string }) {
         <FocusHeading className="font-heading text-2xl font-bold text-ink">
           {providerName ? t("connecting", { provider: providerName }) : t("connectingTitle")}
         </FocusHeading>
-        <p className="mx-auto mt-3 max-w-sm text-[15px] text-muted">
+        <p className="mx-auto mt-3 max-w-sm text-base text-muted">
           {providerName ? t("privacy", { provider: providerName }) : t("connectingBody")}
         </p>
         {/* The OAuth sign-up transfer runs while this state shows; Clerk

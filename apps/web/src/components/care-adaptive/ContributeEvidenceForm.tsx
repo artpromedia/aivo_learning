@@ -28,8 +28,8 @@ import {
 } from "./contract";
 
 const FIELD_CLS =
-  "w-full rounded-xl border border-default bg-card px-3 py-2 text-[13.5px] text-ink focus:outline-none focus:ring-2 focus:ring-violet-300";
-const LABEL_CLS = "mb-1 block text-[12.5px] font-bold text-ink";
+  "w-full rounded-xl border border-default bg-card px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-violet-300";
+const LABEL_CLS = "mb-1 block text-xs font-bold text-ink";
 
 type SubmitState = { kind: "idle" } | { kind: "submitting" } | { kind: "result"; result: MutationResult };
 
@@ -69,16 +69,16 @@ export function ContributeEvidenceForm({ learnerId }: { learnerId: string | null
   return (
     <form
       onSubmit={onSubmit}
-      className="rounded-[18px] border border-default bg-card p-5 shadow-card"
+      className="rounded-lg border border-default bg-card p-5 shadow-card"
       aria-label={t("title")}
     >
-      <div className="mb-1 flex items-center gap-2 font-heading text-[15px] font-bold text-ink">
+      <div className="mb-1 flex items-center gap-2 font-heading text-base font-bold text-ink">
         <NotebookPen className="size-[16px] text-teal-600" aria-hidden />
         {t("title")}
       </div>
       {/* The standing guarantee — adult evidence informs supports and access
           context; it never writes academic mastery (data contract, care team). */}
-      <p className="mb-4 text-[12.5px] text-muted">{t("masteryGuarantee")}</p>
+      <p className="mb-4 text-xs text-muted">{t("masteryGuarantee")}</p>
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
@@ -163,11 +163,11 @@ export function ContributeEvidenceForm({ learnerId }: { learnerId: string | null
         <button
           type="submit"
           disabled={!canSubmit}
-          className="rounded-xl bg-violet-600 px-4 py-2 text-[13.5px] font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-xl bg-violet-600 px-4 py-2 text-sm font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submit.kind === "submitting" ? t("submitting") : t("submit")}
         </button>
-        <span className="text-[12px] text-muted">{t("attributionNote")}</span>
+        <span className="text-xs text-muted">{t("attributionNote")}</span>
       </div>
 
       {submit.kind === "result" && !submit.result.ok && submit.result.state === "unavailable" && (
@@ -176,18 +176,18 @@ export function ContributeEvidenceForm({ learnerId }: { learnerId: string | null
           role="status"
           className="mt-4 rounded-xl border border-dashed border-default bg-page px-4 py-3"
         >
-          <p className="font-heading text-[13.5px] font-bold text-ink">{t("unavailableTitle")}</p>
-          <p className="mt-0.5 text-[12.5px] text-muted">{t("unavailableBody")}</p>
+          <p className="font-heading text-sm font-bold text-ink">{t("unavailableTitle")}</p>
+          <p className="mt-0.5 text-xs text-muted">{t("unavailableBody")}</p>
         </div>
       )}
       {submit.kind === "result" && !submit.result.ok && submit.result.state !== "unavailable" && (
         <div role="status" className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-          <p className="text-[12.5px] font-bold text-amber-800">{t("errorBody")}</p>
+          <p className="text-xs font-bold text-amber-800">{t("errorBody")}</p>
         </div>
       )}
       {submit.kind === "result" && submit.result.ok && (
         <div role="status" className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3">
-          <p className="text-[12.5px] font-bold text-emerald-800">
+          <p className="text-xs font-bold text-emerald-800">
             {t("receipt", { id: submit.result.receipt.id })}
           </p>
         </div>

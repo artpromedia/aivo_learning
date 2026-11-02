@@ -8,6 +8,7 @@ import {
   LearnerProfileForm,
   type LearnerProfileSummary,
 } from "@/components/auth/LearnerProfileForm";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,7 @@ export default async function LearnerPinPage() {
     <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
       <div className="mx-auto w-full max-w-[520px]">
         <div className="mb-5 flex justify-center">
-          <img src="/assets/aivo-logo-purple.png" alt={t("brandAlt")} className="h-[46px] w-auto" />
+          <AivoLogo className="h-[46px] w-auto" />
         </div>
         <div className="w-full rounded-card border border-white bg-card p-7 shadow-auth sm:p-9">
           <LearnerProfileForm profiles={profiles} />

@@ -76,31 +76,31 @@ export function WaiveSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby="waive-sheet-title"
-        className="w-full max-w-[480px] rounded-[20px] bg-card p-6 shadow-card"
+        className="w-full max-w-[480px] rounded-lg bg-card p-6 shadow-card"
       >
         <div className="flex items-start justify-between gap-3">
-          <h2 id="waive-sheet-title" className="font-heading text-[19px] font-bold text-ink">
+          <h2 id="waive-sheet-title" className="font-heading text-lg font-bold text-ink">
             {t("title")}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t("cancel")}
-            className="rounded-[8px] p-1.5 text-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-md p-1.5 text-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             <X className="size-4" aria-hidden />
           </button>
         </div>
-        {memberName && <p className="mt-1 text-[13.5px] font-bold text-muted-strong">{memberName}</p>}
+        {memberName && <p className="mt-1 text-sm font-bold text-muted-strong">{memberName}</p>}
 
         <fieldset className="mt-4">
-          <legend className="text-[13px] font-extrabold text-ink-2">{t("reasonLabel")}</legend>
+          <legend className="text-sm font-extrabold text-ink-2">{t("reasonLabel")}</legend>
           <div className="mt-2 space-y-2">
             {REASONS.map((r) => (
               <label
                 key={r}
                 className={cn(
-                  "flex cursor-pointer items-center gap-2.5 rounded-[12px] border-[1.5px] px-3.5 py-2.5 text-[13.5px] font-bold text-ink",
+                  "flex cursor-pointer items-center gap-2.5 rounded-lg border-[1.5px] px-3.5 py-2.5 text-sm font-bold text-ink",
                   reason === r ? "border-primary bg-primary/5" : "border-default bg-card hover:bg-surface",
                 )}
               >
@@ -118,7 +118,7 @@ export function WaiveSheet({
         </fieldset>
 
         <label className="mt-3.5 block">
-          <span className="text-[13px] font-extrabold text-ink-2">{t("noteLabel")}</span>
+          <span className="text-sm font-extrabold text-ink-2">{t("noteLabel")}</span>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
@@ -128,13 +128,13 @@ export function WaiveSheet({
           />
         </label>
 
-        <div className="mt-4 rounded-[12px] border border-amber-200 bg-amber-50 px-3.5 py-2.5">
-          <p className="text-[13px] font-bold text-amber-800">{t("consequence", { learner: learnerName })}</p>
-          <p className="mt-1 text-[12px] font-semibold text-amber-700">{t("reversible")}</p>
+        <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5">
+          <p className="text-sm font-bold text-amber-800">{t("consequence", { learner: learnerName })}</p>
+          <p className="mt-1 text-xs font-semibold text-amber-700">{t("reversible")}</p>
         </div>
 
         {error && (
-          <p role="alert" className="mt-3 rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] font-bold text-red-700">
+          <p role="alert" className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">
             {error}
           </p>
         )}
@@ -143,7 +143,7 @@ export function WaiveSheet({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-[12px] border border-default px-4 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-lg border border-default px-4 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {t("cancel")}
           </button>
@@ -151,7 +151,7 @@ export function WaiveSheet({
             type="button"
             disabled={busy}
             onClick={() => onConfirm(note.trim() ? `${t(reason)} — ${note.trim()}` : t(reason))}
-            className="rounded-[12px] bg-gradient-primary px-4 py-2.5 font-heading text-[13.5px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="rounded-lg bg-gradient-primary px-4 py-2.5 font-heading text-sm font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("confirm")}
           </button>

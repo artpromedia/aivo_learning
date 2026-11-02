@@ -7331,6 +7331,7 @@ export interface DomainReviewQueueItem {
   learnerId: string;
   /** Server-provided display name on the roster queue (no learnerId param). */
   learnerName?: string;
+  domain?: string;
   sessionId: string;
   stepId: string;
   itemId: string;

@@ -123,7 +123,7 @@ export function AgentResponseCard({
   return (
     <section className={cn("flex flex-col gap-3", className)} aria-label="Agent response">
       {/* Response header — mandatory on every turn (03-agent-spec.md). */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-input border border-default bg-surface px-3.5 py-2.5 text-[12px] font-bold text-muted">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-input border border-default bg-surface px-3.5 py-2.5 text-xs font-bold text-muted">
         <span>
           Audience: <span className="text-ink-2">{audienceLabel}</span>
         </span>
@@ -148,7 +148,7 @@ export function AgentResponseCard({
       </div>
 
       {stale && (
-        <div role="alert" className="rounded-input border border-[#B45309]/40 bg-[#FEF7E6] px-3.5 py-3 text-[13px] font-bold text-[#B45309]">
+        <div role="alert" className="rounded-input border border-[#B45309]/40 bg-[#FEF7E6] px-3.5 py-3 text-sm font-bold text-[#B45309]">
           <div className="flex items-center gap-2">
             <AlertTriangle className="size-4 shrink-0" aria-hidden />
             The active IEP version changed since this response was drafted. Actions are disabled until
@@ -162,7 +162,7 @@ export function AgentResponseCard({
           <Skeleton className="mb-2.5 w-[70%]" />
           <Skeleton className="mb-2.5 w-[92%]" />
           <Skeleton className="w-[55%]" />
-          <p className="mt-3 text-[12.5px] font-bold text-muted">
+          <p className="mt-3 text-xs font-bold text-muted">
             {pendingPhase === "preparing" ? "Preparing your request…" : "Retrieving evidence…"}
           </p>
         </div>
@@ -190,10 +190,10 @@ function ToolReceiptChecklist({ response }: { response: AgentTurnResponse }) {
   if (response.toolReceipts.length === 0) return null;
   return (
     <div className="rounded-input border border-default bg-slate-900 p-3.5">
-      <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-white/70">Evidence retrieval</h3>
+      <h3 className="text-xs font-extrabold uppercase tracking-wide text-white/70">Evidence retrieval</h3>
       <ul className="mt-1.5 space-y-1">
         {response.toolReceipts.map((r, i) => (
-          <li key={`${r.tool}-${i}`} className="flex items-center justify-between gap-3 text-[12.5px] font-semibold" style={{ color: "rgba(255,255,255,.82)" }}>
+          <li key={`${r.tool}-${i}`} className="flex items-center justify-between gap-3 text-xs font-semibold" style={{ color: "rgba(255,255,255,.82)" }}>
             <span className="font-mono text-violet-300">{r.tool}</span>
             <span>
               {r.status === "ok" ? "✓ ok" : r.status === "empty" ? "◌ empty" : `⚠ ${r.status}${r.statusCode ? ` (${r.statusCode})` : ""}`}
@@ -208,13 +208,13 @@ function ToolReceiptChecklist({ response }: { response: AgentTurnResponse }) {
 function RefusalPanel({ refusal }: { refusal: NonNullable<AgentTurnResponse["refusal"]> }) {
   return (
     <div role="alert" className="rounded-input border border-[#B91C1C]/40 bg-[#FEECEB] p-3.5 text-[#B91C1C]">
-      <div className="flex items-center gap-2 text-[13px] font-extrabold">
+      <div className="flex items-center gap-2 text-sm font-extrabold">
         <ShieldAlert className="size-4 shrink-0" aria-hidden />
         Policy refusal — {refusal.code}
       </div>
-      <p className="mt-1.5 text-[13px] font-semibold">{refusal.message}</p>
-      <p className="mt-1.5 text-[12.5px] font-bold">Decided by: {refusal.decidingBody}</p>
-      <p className="mt-1 text-[12.5px] font-bold">Legitimate path: {refusal.legitimatePath}</p>
+      <p className="mt-1.5 text-sm font-semibold">{refusal.message}</p>
+      <p className="mt-1.5 text-xs font-bold">Decided by: {refusal.decidingBody}</p>
+      <p className="mt-1 text-xs font-bold">Legitimate path: {refusal.legitimatePath}</p>
     </div>
   );
 }
@@ -223,24 +223,24 @@ function ProposalPanel({ proposal }: { proposal: NonNullable<AgentTurnResponse["
   return (
     <div className="rounded-input border border-violet-200 bg-brand-wash p-3.5">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="text-[13.5px] font-extrabold text-violet-600">{proposal.title}</h3>
+        <h3 className="text-sm font-extrabold text-violet-600">{proposal.title}</h3>
         <Pill visual={{ glyph: "✦", label: proposal.materiality === "material" ? "Material" : "Minor", text: "#7C3AED", bg: "#FFFFFF" }} />
       </div>
       <dl className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div>
-          <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">Current</dt>
-          <dd className="text-[13px] font-semibold text-ink line-through decoration-2">{proposal.current}</dd>
+          <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">Current</dt>
+          <dd className="text-sm font-semibold text-ink line-through decoration-2">{proposal.current}</dd>
         </div>
         <div>
-          <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">Proposed</dt>
-          <dd className="text-[13px] font-bold text-ink">{proposal.proposed}</dd>
+          <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">Proposed</dt>
+          <dd className="text-sm font-bold text-ink">{proposal.proposed}</dd>
         </div>
       </dl>
-      <p className="mt-2 text-[12.5px] text-ink-2">{proposal.impact}</p>
+      <p className="mt-2 text-xs text-ink-2">{proposal.impact}</p>
       {proposal.reasonCodes.length > 0 && (
-        <p className="mt-1.5 text-[11.5px] font-mono text-muted">{proposal.reasonCodes.join(" · ")}</p>
+        <p className="mt-1.5 text-xs font-mono text-muted">{proposal.reasonCodes.join(" · ")}</p>
       )}
-      <p className="mt-1.5 text-[11.5px] font-bold text-violet-600">Nothing is applied — this is a proposal for the team to decide.</p>
+      <p className="mt-1.5 text-xs font-bold text-violet-600">Nothing is applied — this is a proposal for the team to decide.</p>
     </div>
   );
 }
@@ -262,7 +262,7 @@ function SaveResultPanel({
   const noun = SAVE_NOUN[kind];
   if (state.phase === "pending") {
     return (
-      <div className="rounded-input border border-default bg-surface px-3.5 py-2.5 text-[12.5px] font-bold text-ink-2">
+      <div className="rounded-input border border-default bg-surface px-3.5 py-2.5 text-xs font-bold text-ink-2">
         Saving {noun}… No entity link yet — nothing has committed, so nothing is claimed.
       </div>
     );
@@ -270,14 +270,14 @@ function SaveResultPanel({
   if (state.phase === "committed") {
     return (
       <div role="status" className="rounded-input border border-[#047857]/30 bg-[#ECFDF5] px-3.5 py-2.5">
-        <p className="text-[13px] font-extrabold text-[#065F46]">
+        <p className="text-sm font-extrabold text-[#065F46]">
           <span aria-hidden>✓</span> {noun[0]!.toUpperCase() + noun.slice(1)} saved.
         </p>
-        <a href={state.href} className="mt-0.5 inline-flex min-h-[44px] items-center text-[13px] font-extrabold text-[#047857] underline underline-offset-2">
+        <a href={state.href} className="mt-0.5 inline-flex min-h-[44px] items-center text-sm font-extrabold text-[#047857] underline underline-offset-2">
           View saved {noun} →
         </a>
         {!state.created && (
-          <p className="mt-0.5 text-[12px] font-semibold text-[#065F46]">
+          <p className="mt-0.5 text-xs font-semibold text-[#065F46]">
             Already saved — this retry returned the same committed {noun}, not a duplicate.
           </p>
         )}
@@ -287,10 +287,10 @@ function SaveResultPanel({
   if (state.phase === "conflict") {
     return (
       <div role="alert" className="rounded-input border border-[#F5D48E] bg-[#FFFBF2] px-3.5 py-3">
-        <p className="text-[13px] font-extrabold text-[#92600A]">
+        <p className="text-sm font-extrabold text-[#92600A]">
           <span aria-hidden>⚡</span> The plan changed while you worked
         </p>
-        <p className="mt-1 text-[12.5px] font-semibold text-[#92600A]">
+        <p className="mt-1 text-xs font-semibold text-[#92600A]">
           {state.activeVersionId
             ? `A newer version (${state.activeVersionId.slice(0, 8)}…) became active after this response was drafted.`
             : "A newer version became active after this response was drafted."}{" "}
@@ -299,7 +299,7 @@ function SaveResultPanel({
         {onRefreshConflict && (
           <button
             type="button"
-            className="mt-2 min-h-[44px] rounded-input px-4 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+            className="mt-2 min-h-[44px] rounded-input px-4 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
             style={{ backgroundColor: "#B45309" }}
             onClick={onRefreshConflict}
           >
@@ -310,7 +310,7 @@ function SaveResultPanel({
     );
   }
   return (
-    <div role="alert" className="rounded-input border border-[#B91C1C]/40 bg-[#FEECEB] px-3.5 py-2.5 text-[12.5px] font-bold text-[#B91C1C]">
+    <div role="alert" className="rounded-input border border-[#B91C1C]/40 bg-[#FEECEB] px-3.5 py-2.5 text-xs font-bold text-[#B91C1C]">
       Could not save the {noun}: {state.message}
       {state.retryable && " Nothing was committed — retrying reuses the same request key, so no duplicate can be created."}
     </div>
@@ -353,7 +353,7 @@ function ResolvedResponse({
       <Pill visual={stateMeta} />
 
       {response.deterministicFallback && (
-        <div role="note" className="rounded-input border border-default bg-surface px-3.5 py-2.5 text-[12.5px] font-extrabold text-ink-2">
+        <div role="note" className="rounded-input border border-default bg-surface px-3.5 py-2.5 text-xs font-extrabold text-ink-2">
           ▤ Template from structured data — no AI generation for this response. Records summary only.
         </div>
       )}
@@ -367,14 +367,14 @@ function ResolvedResponse({
           <ul className="space-y-3">
             {response.answer.map((seg, i) => (
               <li key={i}>
-                <p className="text-[13.5px] leading-relaxed text-ink">{seg.text}</p>
+                <p className="text-sm leading-relaxed text-ink">{seg.text}</p>
                 <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
                   <ProvenancePill label={seg.label} citeCount={seg.cites.length} material={seg.material} />
                   {seg.cites.map((c, ci) => (
                     <button
                       key={ci}
                       type="button"
-                      className="min-h-[32px] rounded-pill border border-default px-2.5 py-0.5 text-[11px] font-extrabold text-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+                      className="min-h-[32px] rounded-pill border border-default px-2.5 py-0.5 text-xs font-extrabold text-muted hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
                       aria-label={`Open citation ${c.evidenceId}: ${c.kind}`}
                       onClick={() => onOpenCitation?.(c, seg.label)}
                     >
@@ -386,7 +386,7 @@ function ResolvedResponse({
             ))}
           </ul>
           {anyCites && (
-            <p className="mt-3 border-t border-default pt-2.5 text-[12px] leading-relaxed text-muted">
+            <p className="mt-3 border-t border-default pt-2.5 text-xs leading-relaxed text-muted">
               {CITATION_CAVEAT}
             </p>
           )}
@@ -394,15 +394,15 @@ function ResolvedResponse({
       )}
 
       {response.sufficiency && (
-        <p className="text-[12.5px] font-semibold text-muted">{response.sufficiency}</p>
+        <p className="text-xs font-semibold text-muted">{response.sufficiency}</p>
       )}
 
       {response.missing.length > 0 && (
         <div role="note" className="rounded-input border p-3" style={{ borderColor: `${MISSING_META.text}40`, backgroundColor: MISSING_META.bg }}>
-          <h3 className="flex items-center gap-1.5 text-[12.5px] font-extrabold" style={{ color: MISSING_META.text }}>
+          <h3 className="flex items-center gap-1.5 text-xs font-extrabold" style={{ color: MISSING_META.text }}>
             <span aria-hidden>{MISSING_META.glyph}</span> Missing evidence
           </h3>
-          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[12.5px] font-semibold" style={{ color: MISSING_META.text }}>
+          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs font-semibold" style={{ color: MISSING_META.text }}>
             {response.missing.map((m, i) => (
               <li key={i}>{m}</li>
             ))}
@@ -412,10 +412,10 @@ function ResolvedResponse({
 
       {response.conflicts.length > 0 && (
         <div role="note" className="rounded-input border p-3" style={{ borderColor: `${CONFLICTING_META.text}40`, backgroundColor: CONFLICTING_META.bg }}>
-          <h3 className="flex items-center gap-1.5 text-[12.5px] font-extrabold" style={{ color: CONFLICTING_META.text }}>
+          <h3 className="flex items-center gap-1.5 text-xs font-extrabold" style={{ color: CONFLICTING_META.text }}>
             <span aria-hidden>{CONFLICTING_META.glyph}</span> Conflicting evidence — the team resolves this, never averaged automatically
           </h3>
-          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[12.5px] font-semibold" style={{ color: CONFLICTING_META.text }}>
+          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs font-semibold" style={{ color: CONFLICTING_META.text }}>
             {response.conflicts.map((c, i) => (
               <li key={i}>{c}</li>
             ))}
@@ -426,7 +426,7 @@ function ResolvedResponse({
       {response.proposal && <ProposalPanel proposal={response.proposal} />}
 
       {response.state === "recommendation_submitted" && response.createdArtifacts.length > 0 && (
-        <div role="status" className="rounded-input border border-default bg-surface px-3.5 py-2.5 text-[12.5px] font-bold text-ink-2">
+        <div role="status" className="rounded-input border border-default bg-surface px-3.5 py-2.5 text-xs font-bold text-ink-2">
           Submitted for team review. Nothing has been applied to the record — the IEP team decides.
         </div>
       )}
@@ -441,7 +441,7 @@ function ResolvedResponse({
           {showSaveDraft && (
             <button
               type="button"
-              className="min-h-[44px] rounded-input border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+              className="min-h-[44px] rounded-input border border-default px-3.5 py-2 text-xs font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
               disabled={actionsDisabled || busyAction === "save_draft"}
               onClick={onSaveDraft}
             >
@@ -451,7 +451,7 @@ function ResolvedResponse({
           {showCreateTask && (
             <button
               type="button"
-              className="min-h-[44px] rounded-input border border-default px-3.5 py-2 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+              className="min-h-[44px] rounded-input border border-default px-3.5 py-2 text-xs font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
               disabled={actionsDisabled || busyAction === "create_task"}
               onClick={onCreateTask}
             >
@@ -465,7 +465,7 @@ function ResolvedResponse({
           {showSubmitRecommendation && (
             <button
               type="button"
-              className="min-h-[44px] rounded-input px-3.5 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+              className="min-h-[44px] rounded-input px-3.5 py-2 text-xs font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
               style={{ backgroundColor: "var(--brand-600)" }}
               disabled={actionsDisabled || busyAction === "submit_recommendation"}
               onClick={onSubmitRecommendation}
@@ -473,7 +473,7 @@ function ResolvedResponse({
               {saveStates?.recommendation?.phase === "pending" ? "Submitting…" : "Submit recommendation"}
             </button>
           )}
-          <p className="w-full text-[12px] text-muted">
+          <p className="w-full text-xs text-muted">
             Drafts and recommendations never change the active IEP by themselves.
           </p>
         </div>

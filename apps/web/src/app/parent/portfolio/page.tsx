@@ -1,3 +1,4 @@
+import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import { redirect } from "next/navigation";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -15,5 +16,5 @@ export default async function ParentPortfolioPage() {
         name: `${learner.firstName} ${learner.lastName}`.trim(),
       }))
     : [];
-  return <AdultPortfolio learners={learners} enabled={flags.learnerProjectsPortfolio} />;
+  return <ParentPageSurface><AdultPortfolio learners={learners} enabled={flags.learnerProjectsPortfolio} /></ParentPageSurface>;
 }

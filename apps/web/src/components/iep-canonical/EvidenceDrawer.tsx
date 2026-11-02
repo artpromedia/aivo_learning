@@ -52,7 +52,7 @@ export function EvidenceDrawer({
 
   if (!cites) {
     return (
-      <aside aria-label="Evidence" className="hidden w-full p-3.5 text-[12.5px] text-muted lg:block">
+      <aside aria-label="Evidence" className="hidden w-full p-3.5 text-xs text-muted lg:block">
         Select a citation to see its evidence here.
       </aside>
     );
@@ -61,7 +61,7 @@ export function EvidenceDrawer({
   return (
     <aside aria-label="Evidence" role="region" className="flex h-full flex-col gap-3 border-l border-default bg-surface p-3.5">
       <div className="flex items-center justify-between">
-        <h2 ref={headingRef} tabIndex={-1} className="text-[13px] font-extrabold text-ink outline-none">
+        <h2 ref={headingRef} tabIndex={-1} className="text-sm font-extrabold text-ink outline-none">
           Evidence
         </h2>
         <button
@@ -83,7 +83,7 @@ export function EvidenceDrawer({
           </li>
         ))}
       </ul>
-      <p className="text-[12px] leading-relaxed text-muted">{CITATION_CAVEAT}</p>
+      <p className="text-xs leading-relaxed text-muted">{CITATION_CAVEAT}</p>
     </aside>
   );
 }
@@ -136,33 +136,33 @@ function DrawerEvidenceItem({
     <div className="rounded-input border border-default bg-card p-2.5">
       <div className="flex flex-wrap items-center gap-1.5">
         {provenance && <Pill visual={PROVENANCE_META[provenance]} />}
-        <span className="text-[12px] font-extrabold text-ink-2">{cite.kind.replace(/_/g, " ")}</span>
+        <span className="text-xs font-extrabold text-ink-2">{cite.kind.replace(/_/g, " ")}</span>
         {loaded?.observedAt && (
-          <span className="ml-auto text-[11.5px] font-semibold text-muted">
+          <span className="ml-auto text-xs font-semibold text-muted">
             {new Date(loaded.observedAt).toLocaleDateString()}
           </span>
         )}
       </div>
 
       {state.phase === "loading" && (
-        <p role="status" className="mt-1.5 text-[12px] font-bold text-muted">
+        <p role="status" className="mt-1.5 text-xs font-bold text-muted">
           Loading evidence…
         </p>
       )}
       {state.phase === "denied" && (
-        <p className="mt-1.5 text-[12px] text-ink-2">
+        <p className="mt-1.5 text-xs text-ink-2">
           You don&apos;t have permission to view this evidence. The citation itself remains part of the record.
         </p>
       )}
       {state.phase === "no_learner" && (
-        <p className="mt-1.5 text-[12px] text-muted">Evidence preview is unavailable in this view.</p>
+        <p className="mt-1.5 text-xs text-muted">Evidence preview is unavailable in this view.</p>
       )}
       {state.phase === "error" && (
         <div className="mt-1.5 flex items-center gap-2.5">
-          <p className="text-[12px] text-ink-2">The evidence preview could not be loaded.</p>
+          <p className="text-xs text-ink-2">The evidence preview could not be loaded.</p>
           <button
             type="button"
-            className="min-h-[32px] rounded-[8px] border border-default px-2.5 py-1 text-[11.5px] font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+            className="min-h-[32px] rounded-md border border-default px-2.5 py-1 text-xs font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
             onClick={() => void load()}
           >
             Try again
@@ -173,11 +173,11 @@ function DrawerEvidenceItem({
       {loaded && (
         <>
           {loaded.excerpt ? (
-            <p className="mt-1.5 rounded-[8px] bg-surface px-2.5 py-2 text-[12.5px] italic leading-relaxed text-ink-2">
+            <p className="mt-1.5 rounded-md bg-surface px-2.5 py-2 text-xs italic leading-relaxed text-ink-2">
               “{loaded.excerpt}”
             </p>
           ) : (
-            <p className="mt-1.5 text-[12px] text-muted">
+            <p className="mt-1.5 text-xs text-muted">
               {loaded.state === "redacted"
                 ? "Excerpt withheld (redacted)."
                 : loaded.state === "unavailable"
@@ -190,13 +190,13 @@ function DrawerEvidenceItem({
             type="button"
             aria-expanded={sourceOpen}
             aria-controls={detailId}
-            className="mt-1.5 inline-flex min-h-[44px] items-center text-[12px] font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+            className="mt-1.5 inline-flex min-h-[44px] items-center text-xs font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
             onClick={() => setSourceOpen((v) => !v)}
           >
             Open source
           </button>
           {sourceOpen && (
-            <dl id={detailId} className="mt-1 space-y-1 border-t border-default pt-2 text-[12px] text-ink-2">
+            <dl id={detailId} className="mt-1 space-y-1 border-t border-default pt-2 text-xs text-ink-2">
               {loaded.title && (
                 <div>
                   <dt className="inline font-extrabold text-ink">Source: </dt>
@@ -223,7 +223,7 @@ function DrawerEvidenceItem({
               )}
               <div>
                 <dt className="inline font-extrabold text-ink">Record id: </dt>
-                <dd className="inline break-all font-mono text-[11px] text-muted">{cite.evidenceId}</dd>
+                <dd className="inline break-all font-mono text-xs text-muted">{cite.evidenceId}</dd>
               </div>
             </dl>
           )}

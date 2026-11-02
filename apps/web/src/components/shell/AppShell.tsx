@@ -1,5 +1,6 @@
 import * as React from "react";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export interface AppShellProps {
   /** right-aligned topbar slot (switchers, bell, user menu in later steps) */
@@ -18,7 +19,7 @@ export function AppShell({ right, children, tone = "warm" }: AppShellProps) {
     <div className={tone === "warm" ? "min-h-screen bg-canvas" : "min-h-screen bg-canvas-cool"}>
       <header className="sticky top-0 z-40 border-b border-default bg-card/85 backdrop-blur">
         <div className="mx-auto flex max-w-[1180px] items-center gap-4 px-6 py-3">
-          <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-8 w-auto" />
+          <AivoLogo className="h-8 w-auto" />
           <div className="ml-auto flex items-center gap-2">
             {right}
             <LanguageSwitcher variant="light" />

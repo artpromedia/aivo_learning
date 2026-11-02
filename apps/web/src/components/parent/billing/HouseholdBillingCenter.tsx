@@ -45,7 +45,7 @@ function Spinner({ className }: { className?: string }) {
     <span
       aria-hidden
       className={[
-        "inline-block size-3.5 shrink-0 animate-spin rounded-full border-2 border-primary/30 border-t-primary motion-reduce:animate-none",
+        "inline-block size-3.5 shrink-0 animate-spin rounded-full border-2 border-default border-t-primary motion-reduce:animate-none",
         className ?? "",
       ].join(" ")}
     />
@@ -149,17 +149,17 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
           held and credited retroactively once the household is verified. */}
       {s.priceState === "held_pending_verification" && (
         <div className="rounded-card border border-amber-200 bg-amber-50 p-5" data-testid="verification-hold-banner">
-          <div className="text-[13.5px] font-extrabold text-amber-900">
+          <div className="text-sm font-extrabold text-amber-900">
             {t("hold.title")}
           </div>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-amber-800">
+          <p className="mt-1 text-xs leading-relaxed text-amber-800">
             {s.heldMonthlySavingsCents != null && s.heldMonthlySavingsCents > 0
               ? t("hold.bodyWithSavings", { amount: formatCents(s.heldMonthlySavingsCents) })
               : t("hold.body")}
           </p>
           <Link
             href="/parent/messages"
-            className="mt-2.5 inline-flex items-center rounded-pill bg-amber-500 px-4 py-2 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
+            className="mt-2.5 inline-flex items-center rounded-pill bg-amber-500 px-4 py-2  font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
           >
             {t("hold.cta")}
           </Link>
@@ -175,7 +175,7 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
           data-testid="provider-reconciling-banner"
         >
           <Spinner />
-          <p className="text-[12.5px] text-muted-strong">
+          <p className="text-xs text-muted-strong">
             {t("reconciling")}
           </p>
         </div>
@@ -184,12 +184,12 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
       <Card padding="lg">
         <div className="flex flex-wrap items-start justify-between gap-4 border-b border-subtle pb-5">
           <div>
-            <h1 className="font-heading text-[22px] font-bold text-ink">{t("title")}</h1>
-            <p className="mt-0.5 text-[13px] text-muted">
+            <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
+            <p className="mt-0.5 text-sm text-muted">
               {t("subtitle")}
             </p>
             {busyView && (
-              <p className="mt-1.5 flex items-center gap-2 text-[12.5px] font-bold text-primary-dark">
+              <p className="mt-1.5 flex items-center gap-2  font-bold text-ink">
                 <Spinner /> {t("updating")}
               </p>
             )}
@@ -206,15 +206,15 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
             }
           >
             <div className="text-right">
-              <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-muted-faint">
+              <div className="text-xs font-extrabold uppercase tracking-[0.08em] text-muted-faint">
                 {t("monthlyTotal")}
               </div>
-              <div className="font-heading text-[26px] font-bold text-ink">
+              <div className="font-heading text-2xl font-bold text-ink">
                 {formatCents(s.householdTotalCents)}
-                <span className="text-[13px] text-muted-faint">{t("perMonth")}</span>
+                <span className="text-sm text-muted-faint">{t("perMonth")}</span>
               </div>
               {(s.annualHouseholdTotalCents ?? 0) > 0 && (
-                <div className="text-[12.5px] font-bold text-muted-strong">
+                <div className="text-xs font-bold text-muted-strong">
                   + {formatCents(s.annualHouseholdTotalCents)}
                   <span className="text-muted-faint">{t("perYearBilledAnnually")}</span>
                 </div>
@@ -226,10 +226,10 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                     server rebalance (remaining learners shift to lower
                     discounts) — the exact numbers live in each learner's
                     cancel preview, never a client-side sum of rows. */}
-                <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-amber-800">
+                <div className="text-xs font-extrabold uppercase tracking-[0.08em] text-amber-800">
                   {t("scheduled.title")}
                 </div>
-                <div className="text-[12px] leading-snug text-muted">
+                <div className="text-xs leading-snug text-muted">
                   {t("scheduled.body")}
                 </div>
               </div>
@@ -245,7 +245,7 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
             </p>
             <Link
               href="/parent/billing/add-learner"
-              className="mt-4 inline-flex items-center rounded-pill bg-gradient-primary px-5 py-2.5 font-heading text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="mt-4 inline-flex items-center rounded-pill bg-action hover:bg-action-hover px-5 py-2.5 font-heading text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {t("empty.cta")}
             </Link>
@@ -254,7 +254,7 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[880px] border-collapse text-left">
               <thead>
-                <tr className="text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-muted-faint">
+                <tr className="text-xs font-extrabold uppercase tracking-[0.07em] text-muted-faint">
                   <th className="py-3 pr-3 font-extrabold">{t("col.learner")}</th>
                   <th className="py-3 pr-3 font-extrabold">{t("col.plan")}</th>
                   <th className="py-3 pr-3 font-extrabold">{t("col.interval")}</th>
@@ -293,19 +293,19 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                         })
                       : t("rowAria.plain", { name: who.name, plan: planLabel(r.planId) });
                   return (
-                    <tr key={r.learnerSubscriptionId} aria-label={rowAria} className="border-t border-subtle text-[12.5px] text-muted-strong">
+                    <tr key={r.learnerSubscriptionId} aria-label={rowAria} className="border-t border-subtle text-xs text-muted-strong">
                       <td className="py-3.5 pr-3">
                         <span className="flex items-center gap-2.5">
                           <span
                             aria-hidden
-                            className="grid size-9 shrink-0 place-items-center rounded-full font-heading text-[15px] font-bold text-white"
+                            className="grid size-9 shrink-0 place-items-center rounded-full font-heading text-base font-bold text-white"
                             style={{ backgroundColor: AVATAR_COLORS[i % AVATAR_COLORS.length] }}
                           >
                             {who.name.charAt(0).toUpperCase()}
                           </span>
                           <span>
                             <span className="block font-extrabold text-ink">{who.name}</span>
-                            <span className="block text-[11px] text-muted-faint">
+                            <span className="block text-xs text-muted-faint">
                               {who.age != null ? `${t("age", { age: who.age })} · ` : ""}
                               {r.learnerSubscriptionId.slice(0, 8)}
                             </span>
@@ -317,15 +317,15 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                       <td className="py-3.5 pr-3 text-right">
                         {sponsored ? <span className="text-muted-faint">—</span> : formatCents(r.listAmountCents)}
                         {store && !sponsored && (
-                          <span className="block text-[10.5px] text-muted-faint">{t("storeSet")}</span>
+                          <span className="block text-xs text-muted-faint">{t("storeSet")}</span>
                         )}
                       </td>
                       <td className="py-3.5 pr-3">
                         <span
                           className={
                             sponsored
-                              ? "rounded-pill border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700"
-                              : "rounded-pill bg-surface px-2.5 py-1 text-[11px] font-bold text-muted-strong"
+                              ? "rounded-pill border border-default bg-surface px-2.5 py-1 text-xs font-bold text-ink-2"
+                              : "rounded-pill bg-surface px-2.5 py-1 text-xs font-bold text-muted-strong"
                           }
                           aria-label={
                             sponsored
@@ -347,24 +347,24 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                         {sponsored ? (
                           <span className="text-muted-faint">
                             {formatCents(0)}
-                            <span className="text-[11px] font-semibold">{per}</span>
+                            <span className="text-xs font-semibold">{per}</span>
                           </span>
                         ) : (
                           <>
                             {formatCents(r.netAmountCents)}
-                            <span className="text-[11px] font-semibold text-muted-faint">{per}</span>
+                            <span className="text-xs font-semibold text-muted-faint">{per}</span>
                           </>
                         )}
                       </td>
                       <td className="py-3.5 pr-3">{sponsored ? "—" : formatDate(r.renewalDate)}</td>
                       <td className="py-3.5 pr-3">
                         {pendingProvider ? (
-                          <span className="flex items-center gap-1.5 text-[11px] font-bold text-muted">
+                          <span className="flex items-center gap-1.5 text-xs font-bold text-muted">
                             <Spinner />
                             {t("waitingFor", { provider: store?.name ?? t("providerFallback") })}
                           </span>
                         ) : sponsored ? (
-                          <span className="rounded-pill border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700">
+                          <span className="rounded-pill border border-default bg-surface px-2.5 py-1 text-xs font-bold text-ink-2">
                             {t("coveredBy", { sponsor: sponsorLabel(r.fundingSource) })}
                           </span>
                         ) : (
@@ -374,7 +374,7 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                       <td className="py-3.5">
                         <span className="flex flex-wrap items-center gap-3">
                           {sponsored || pendingProvider ? (
-                            <span className="text-[11.5px] text-muted-faint">
+                            <span className="text-xs text-muted-faint">
                               {sponsored ? t("managedBySponsor") : "—"}
                             </span>
                           ) : store ? (
@@ -385,7 +385,7 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                               href={store.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="text-[12px] font-bold text-primary hover:text-primary-dark"
+                              className="text-xs font-bold text-action hover:text-action-hover"
                             >
                               {t("manageIn", { store: store.name })}
                             </a>
@@ -394,7 +394,7 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                               type="button"
                               onClick={() => restore(r.learnerId)}
                               disabled={busyView}
-                              className="text-[12px] font-extrabold text-primary hover:text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                              className="text-xs font-extrabold text-action hover:text-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action disabled:opacity-50"
                             >
                               {t("restore")}
                             </button>
@@ -402,7 +402,7 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                             <>
                               <Link
                                 href={`/parent/billing/upgrade?learnerId=${encodeURIComponent(r.learnerId)}`}
-                                className="text-[12px] font-bold text-primary hover:text-primary-dark"
+                                className="text-xs font-bold text-action hover:text-action-hover"
                               >
                                 {t("changePlan")}
                               </Link>
@@ -410,7 +410,7 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
                                 type="button"
                                 onClick={() => setCancelLearnerId(r.learnerId)}
                                 disabled={busyView}
-                                className="text-[12px] font-bold text-muted-faint hover:text-muted-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                                className="text-xs font-bold text-muted-faint hover:text-muted-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action disabled:opacity-50"
                               >
                                 {t("cancel")}
                               </button>
@@ -433,10 +433,10 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
         )}
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-subtle pt-4">
-          <span className="text-[12px] text-muted">
+          <span className="text-xs text-muted">
             {t("positionsNote")}
           </span>
-          <span className="font-mono text-[11px] text-muted-faint">
+          <span className="font-mono text-xs text-muted-faint">
             policy {s.discountPolicyVersion} · calculated_at {s.calculatedAt}
           </span>
         </div>
@@ -446,7 +446,7 @@ export function HouseholdBillingCenter({ parentId }: { parentId: string }) {
         <div>
           <Link
             href="/parent/billing/add-learner"
-            className="inline-flex items-center rounded-pill border-2 border-dashed border-primary/40 bg-primary/5 px-5 py-2.5 font-heading text-sm font-bold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none"
+            className="inline-flex items-center rounded-pill border-2 border-dashed border-default bg-surface px-5 py-2.5 font-heading  font-bold text-action transition hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 motion-reduce:transition-none"
           >
             {t("addAnother")}
           </Link>
@@ -480,22 +480,22 @@ function StatusChip({
   const { t, date: formatDate } = useBillingCopy();
   if (cancelAtPeriodEnd) {
     return (
-      <span className="rounded-pill border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">
+      <span className="rounded-pill border border-amber-200 bg-amber-50 px-2.5 py-1  font-bold text-amber-800">
         {t("status.cancels", { date: formatDate(renewalDate) })}
       </span>
     );
   }
   switch (status) {
     case "active":
-      return <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-600">{t("status.paid")}</span>;
+      return <span className="rounded-pill bg-emerald-50 px-2.5 py-1  font-bold text-emerald-600">{t("status.paid")}</span>;
     case "trialing":
-      return <span className="rounded-pill bg-sky-50 px-2.5 py-1 text-[11px] font-bold text-sky-700">{t("status.trial")}</span>;
+      return <span className="rounded-pill bg-sky-50 px-2.5 py-1  font-bold text-sky-700">{t("status.trial")}</span>;
     case "past_due":
-      return <span className="rounded-pill border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-bold text-amber-800">{t("status.pastDue")}</span>;
+      return <span className="rounded-pill border border-amber-200 bg-amber-50 px-2.5 py-1  font-bold text-amber-800">{t("status.pastDue")}</span>;
     case "pending_provider":
-      return <span className="rounded-pill bg-surface px-2.5 py-1 text-[11px] font-bold text-muted">{t("status.confirming")}</span>;
+      return <span className="rounded-pill bg-surface px-2.5 py-1  font-bold text-muted">{t("status.confirming")}</span>;
     default:
-      return <span className="rounded-pill bg-surface px-2.5 py-1 text-[11px] font-bold text-muted">{status}</span>;
+      return <span className="rounded-pill bg-surface px-2.5 py-1  font-bold text-muted">{status}</span>;
   }
 }
 
@@ -558,7 +558,7 @@ function CancellationImpactModal({
         aria-labelledby="cancel-preview-h"
         className="w-full max-w-[640px] rounded-card bg-card p-6 shadow-modal sm:p-8"
       >
-        <h2 id="cancel-preview-h" className="font-heading text-[20px] font-bold text-ink">
+        <h2 id="cancel-preview-h" className="font-heading text-xl font-bold text-ink">
           {t("cancelModal.title", { name: learner.name })}
         </h2>
 
@@ -569,7 +569,7 @@ function CancellationImpactModal({
 
         {p && (
           <>
-            <p className="mt-2 text-[13.5px] leading-relaxed text-muted-strong">
+            <p className="mt-2 text-sm leading-relaxed text-muted-strong">
               {t.rich("cancelModal.keepsAccess", {
                 name: learner.name,
                 date: endDate ?? t("cancelModal.periodEndFallback"),
@@ -579,13 +579,13 @@ function CancellationImpactModal({
             </p>
 
             {p.projectedRemainingLearners.length > 0 && (
-              <div className="mt-4 overflow-hidden rounded-[16px] border border-default">
+              <div className="mt-4 overflow-hidden rounded-lg border border-default">
                 <table className="w-full border-collapse text-left">
                   <caption className="sr-only">
                     {t("cancelModal.caption", { name: learner.name })}
                   </caption>
                   <thead>
-                    <tr className="bg-surface text-[10.5px] font-extrabold uppercase tracking-[0.07em] text-muted-faint">
+                    <tr className="bg-surface text-xs font-extrabold uppercase tracking-[0.07em] text-muted-faint">
                       <th className="px-4 py-2.5 font-extrabold">{t("cancelModal.col.learner")}</th>
                       <th className="px-4 py-2.5 font-extrabold">{t("cancelModal.col.position")}</th>
                       <th className="px-4 py-2.5 text-right font-extrabold">{t("cancelModal.col.now")}</th>
@@ -599,9 +599,9 @@ function CancellationImpactModal({
                       const rises = r.deltaCents > 0;
                       const falls = r.deltaCents < 0;
                       return (
-                        <tr key={r.learnerId} className="border-t border-subtle text-[13px] text-muted-strong">
+                        <tr key={r.learnerId} className="border-t border-subtle text-sm text-muted-strong">
                           <td className="px-4 py-2.5 font-bold text-ink">{who?.name ?? t("learnerFallback")}</td>
-                          <td className="px-4 py-2.5 text-[12px] text-muted">
+                          <td className="px-4 py-2.5 text-xs text-muted">
                             {r.fromPosition === r.toPosition
                               ? t("cancelModal.stays", { pos: ord(r.toPosition) })
                               : `${ord(r.fromPosition)} → ${ord(r.toPosition)}`}
@@ -612,10 +612,10 @@ function CancellationImpactModal({
                             <span
                               className={
                                 rises
-                                  ? "rounded-pill bg-amber-50 px-2 py-0.5 text-[11.5px] font-extrabold text-amber-800"
+                                  ? "rounded-pill bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-800"
                                   : falls
-                                    ? "rounded-pill bg-emerald-50 px-2 py-0.5 text-[11.5px] font-extrabold text-emerald-600"
-                                    : "text-[11.5px] font-bold text-muted-faint"
+                                    ? "rounded-pill bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-600"
+                                    : "text-xs font-bold text-muted-faint"
                               }
                             >
                               {r.deltaCents === 0 ? t("cancelModal.noChange") : `${rises ? "+" : "−"}${formatCents(Math.abs(r.deltaCents))}`}
@@ -630,28 +630,28 @@ function CancellationImpactModal({
             )}
 
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-              <div className="flex-1 rounded-[14px] border border-default bg-surface px-4 py-3">
-                <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-muted-faint">
+              <div className="flex-1 rounded-lg border border-default bg-surface px-4 py-3">
+                <div className="text-xs font-extrabold uppercase tracking-[0.07em] text-muted-faint">
                   {t("cancelModal.totalNow")}
                 </div>
-                <div className="font-heading text-[19px] font-bold text-ink">
+                <div className="font-heading text-lg font-bold text-ink">
                   {formatCents(p.currentHouseholdTotalCents)}{t("perMonth")}
                 </div>
                 {(p.currentHouseholdAnnualTotalCents ?? 0) > 0 && (
-                  <div className="text-[12px] font-bold text-muted-strong">
+                  <div className="text-xs font-bold text-muted-strong">
                     + {formatCents(p.currentHouseholdAnnualTotalCents)}{t("perYear")}
                   </div>
                 )}
               </div>
-              <div className="flex-1 rounded-[14px] border border-primary/25 bg-primary/5 px-4 py-3">
-                <div className="text-[11px] font-extrabold uppercase tracking-[0.07em] text-primary">
+              <div className="flex-1 rounded-lg border border-default bg-surface px-4 py-3">
+                <div className="text-xs font-extrabold uppercase tracking-[0.07em] text-action">
                   {t("cancelModal.totalAfter", { name: learner.name })}
                 </div>
-                <div className="font-heading text-[19px] font-bold text-ink">
+                <div className="font-heading text-lg font-bold text-ink">
                   {formatCents(p.projectedHouseholdTotalCents)}{t("perMonth")}
                 </div>
                 {(p.projectedHouseholdAnnualTotalCents ?? 0) > 0 && (
-                  <div className="text-[12px] font-bold text-muted-strong">
+                  <div className="text-xs font-bold text-muted-strong">
                     + {formatCents(p.projectedHouseholdAnnualTotalCents)}{t("perYear")}
                   </div>
                 )}
@@ -663,7 +663,7 @@ function CancellationImpactModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 rounded-pill border-2 border-default bg-card py-3 font-heading text-[14px] font-bold text-muted-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="flex-1 rounded-pill border-2 border-default bg-card py-3 font-heading text-sm font-bold text-muted-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("cancelModal.keep", { name: learner.name })}
               </button>
@@ -671,7 +671,7 @@ function CancellationImpactModal({
                 type="button"
                 onClick={confirm}
                 disabled={busy}
-                className="flex-1 rounded-pill bg-slate-900 py-3 font-heading text-[14px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+                className="flex-1 rounded-pill bg-slate-900 py-3 font-heading text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-60"
               >
                 {busy ? t("cancelModal.scheduling") : t("cancelModal.confirm")}
               </button>
@@ -681,7 +681,7 @@ function CancellationImpactModal({
                 {error}
               </p>
             )}
-            <p className="mt-3 text-center text-[11.5px] text-muted-faint">
+            <p className="mt-3 text-center text-xs text-muted-faint">
               {t("cancelModal.restoreNote", { name: learner.name, date: endDate ?? t("cancelModal.periodEndsFallback") })}
             </p>
           </>

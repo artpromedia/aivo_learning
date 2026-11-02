@@ -21,6 +21,7 @@ import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Modal } from "@/components/primitives/Modal";
 import { Button } from "@/components/primitives/Button";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 
 const SUBJECT_TUTOR: Record<string, string> = {
   math: "nova",
@@ -147,7 +148,7 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
           <ChevronLeft className="size-4" aria-hidden /> {t("home")}
         </Link>
         <div className="flex items-center gap-2 font-heading text-base font-semibold text-primary">
-          <span className="text-xl">📸</span> {t("title")}
+          <Camera className="size-5" aria-hidden /> {t("title")}
         </div>
         {engagement.status === "success" && engagement.data ? (
           <div className="flex items-center gap-2 rounded-pill border border-subtle bg-white px-4 py-2 text-sm font-extrabold text-ink">
@@ -162,9 +163,9 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
       <main className="mx-auto max-w-[680px] px-6 pb-16 pt-[18px] sm:px-8">
         <div className="text-center">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto h-[150px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
-          <h1 className="mt-1.5 font-heading text-[34px] font-bold text-ink">{t("start.title")}</h1>
+          <h1 className="mt-1.5 font-heading text-3xl font-bold text-ink">{t("start.title")}</h1>
           <p className="mx-auto mb-6 mt-2 max-w-md text-base leading-relaxed text-muted">{t("start.body")}</p>
-          {error && <p aria-live="polite" className="mb-3 text-[13.5px] font-bold text-error">{error}</p>}
+          {error && <p aria-live="polite" className="mb-3 text-sm font-bold text-error">{error}</p>}
           <div className="mx-auto flex max-w-sm flex-col gap-3">
             <input
               ref={cameraRef}
@@ -194,7 +195,7 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
               disabled={busy}
               onClick={() => cameraRef.current?.click()}
               className={cn(
-                "flex items-center justify-center gap-2.5 rounded-[18px] bg-gradient-primary px-4 py-[18px] font-heading text-[18px] font-semibold text-white shadow-purple",
+                "flex items-center justify-center gap-2.5 rounded-lg bg-gradient-primary px-4 py-[18px] font-heading text-lg font-semibold text-white shadow-purple",
                 busy && "opacity-60",
               )}
             >
@@ -204,7 +205,7 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
               type="button"
               disabled={busy}
               onClick={() => galleryRef.current?.click()}
-              className="flex items-center justify-center gap-2.5 rounded-[18px] border-[1.5px] border-[#E4DDF4] bg-white px-4 py-[17px] font-heading text-[17px] font-semibold text-primary disabled:opacity-60"
+              className="flex items-center justify-center gap-2.5  border-[1.5px] border-[#E4DDF4] bg-white px-4 py-[17px] font-heading  font-semibold text-primary disabled:opacity-60"
             >
               <ImageIcon className="size-5" aria-hidden /> {t("start.upload")}
             </button>
@@ -212,7 +213,7 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
               type="button"
               disabled={busy}
               onClick={() => setTyping((v) => !v)}
-              className="flex items-center justify-center gap-2.5 rounded-[18px] border-[1.5px] border-[#E4DDF4] bg-white px-4 py-[17px] font-heading text-[17px] font-semibold text-primary disabled:opacity-60"
+              className="flex items-center justify-center gap-2.5  border-[1.5px] border-[#E4DDF4] bg-white px-4 py-[17px] font-heading  font-semibold text-primary disabled:opacity-60"
             >
               <PenLine className="size-5" aria-hidden /> {t("start.type")}
             </button>
@@ -224,13 +225,13 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
                   onChange={(e) => setText(e.target.value)}
                   disabled={busy}
                   placeholder={t("typePlaceholder")}
-                  className="min-h-[110px] rounded-[14px] border border-subtle bg-white p-3 text-[14.5px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="min-h-[110px]  border border-subtle bg-white p-3  text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 />
                 <button
                   type="button"
                   disabled={busy || !text.trim()}
                   onClick={() => void sendText()}
-                  className="flex items-center justify-center gap-2.5 rounded-[18px] bg-gradient-primary px-4 py-[15px] font-heading text-[16px] font-semibold text-white shadow-purple disabled:opacity-60"
+                  className="flex items-center justify-center gap-2.5  bg-gradient-primary px-4 py-[15px] font-heading  font-semibold text-white shadow-purple disabled:opacity-60"
                 >
                   {t("workOnIt")}
                 </button>
@@ -240,20 +241,20 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
 
           {recent.status === "success" && (recent.data?.length ?? 0) > 0 && (
             <div className="mt-8 text-left">
-              <div className="mb-2.5 font-heading text-[15px] font-bold text-ink">{t("recentTitle")}</div>
+              <div className="mb-2.5 font-heading  font-bold text-ink">{t("recentTitle")}</div>
               <ul className="flex flex-col gap-2.5">
                 {recent.data!.slice(0, 5).map((a) => {
                   const workable = a.status === "READY" || a.status === "IN_PROGRESS";
                   const row = (
                     <>
-                      <span className="text-xl" aria-hidden>📄</span>
+                      <LearnerUiIcon name="file" className="size-5" />
                       <div className="min-w-0 flex-1">
-                        <div className="text-[13.5px] font-bold text-ink">
+                        <div className="text-sm font-bold text-ink">
                           {a.detectedSubject || a.subject} · {a.problemCount} {a.problemCount === 1 ? t("problemSingular") : t("problemPlural")}
                         </div>
-                        <div className="text-[12px] text-muted-faint">{new Date(a.createdAt).toLocaleDateString()}</div>
+                        <div className="text-xs text-muted-faint">{new Date(a.createdAt).toLocaleDateString()}</div>
                       </div>
-                      <span className={cn("text-[12px] font-extrabold", a.status === "READY" ? "text-teal-600" : "text-muted-faint")}>{a.status}</span>
+                      <span className={cn("text-xs font-extrabold", a.status === "READY" ? "text-teal-600" : "text-muted-faint")}>{a.status}</span>
                     </>
                   );
                   return (
@@ -261,12 +262,12 @@ export function HomeworkHelperClient({ learnerId }: { learnerId: string }) {
                       {workable ? (
                         <Link
                           href={`/learner/homework/${encodeURIComponent(a.id)}`}
-                          className="flex items-center gap-3 rounded-[14px] border border-subtle bg-white px-4 py-3 transition-colors hover:border-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                          className="flex items-center gap-3  border border-subtle bg-white px-4 py-3 transition-colors hover:border-primary-light focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                         >
                           {row}
                         </Link>
                       ) : (
-                        <div className="flex items-center gap-3 rounded-[14px] border border-subtle bg-white px-4 py-3">{row}</div>
+                        <div className="flex items-center gap-3  border border-subtle bg-white px-4 py-3">{row}</div>
                       )}
                     </li>
                   );

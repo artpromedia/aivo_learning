@@ -8,13 +8,15 @@
  *   • the stepper exposes progressbar semantics and NEVER a numeric percentage (DOM scan);
  *   • region dots lit ≤ categories with decisions;
  *   • reduced motion / fallback render without running animations;
- *   • the composition labels say "AIVO Main Brain" and "synthesizes & personalizes →".
+ *   • the composition labels say "AIVO Main Brain" and "Personalising →".
  */
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import * as React from "react";
+import { NextIntlClientProvider } from "next-intl";
+import messages from "../../../messages/en.json";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { dotPos, ALL_CATEGORIES, CATEGORY_COLOR, hsl, BRAIN_CX, BRAIN_CY, DOT_RX, DOT_RY } from "./brain-visual";
@@ -51,7 +53,7 @@ afterEach(async () => {
 });
 
 async function render(el: React.ReactElement) {
-  await act(async () => root.render(el));
+  await act(async () => root.render(<NextIntlClientProvider locale="en" messages={{ parent: { learnerProfile: { brain: { story: messages.parent.learnerProfile.brain.story } } } }}>{el}</NextIntlClientProvider>));
 }
 
 describe("dot layout (kept math)", () => {
@@ -78,7 +80,7 @@ describe("hue math", () => {
 });
 
 describe("BrainInsightChip", () => {
-  it("renders source labels verbatim and styles the AIVO inference chip slate — never violet", async () => {
+  it("renders source labels verbatim and styles the Aivo inference chip slate — never violet", async () => {
     await render(
       <>
         <BrainInsightChip kind="source" sourceType="learner_baseline" />
@@ -86,9 +88,9 @@ describe("BrainInsightChip", () => {
       </>,
     );
     expect(container.textContent).toContain("Observed during baseline");
-    expect(container.textContent).toContain("AIVO inference");
+    expect(container.textContent).toContain("Aivo inference");
     const chips = Array.from(container.querySelectorAll("span"));
-    const inference = chips.find((c) => c.textContent === "AIVO inference")!;
+    const inference = chips.find((c) => c.textContent === "Aivo inference")!;
     expect(inference.className).toContain("bg-slate-100");
     expect(inference.className).not.toContain("primary");
   });
@@ -130,7 +132,7 @@ describe("BrainBuildProgress (truth invariants)", () => {
     // The DOM scan: no "%" text and no numeric-percent claim (doc 13 truth invariants).
     expect(container.textContent).not.toContain("%");
     expect(container.textContent).toContain("Step 4 of 7");
-    expect(container.textContent).toContain("in progress…");
+    expect(container.textContent).toContain("In progress");
     expect(container.textContent).toContain("Live — advances only when the build does.");
   });
 });
@@ -145,8 +147,8 @@ describe("BrainBuildStatusBadge", () => {
         <BrainBuildStatusBadge status="collecting_evidence" stepIndex={1} delayed />
       </>,
     );
-    expect(container.textContent).toContain("Synthesizing now · step 4 of 7");
-    expect(container.textContent).toContain("Profile ready · step 7 of 7");
+    expect(container.textContent).toContain("Building the profile · Step 4 of 7");
+    expect(container.textContent).toContain("Profile ready");
     expect(container.textContent).toContain("Needs attention");
     expect(container.textContent).toContain("Taking longer than usual");
     for (const el of Array.from(container.querySelectorAll("span"))) {
@@ -167,12 +169,12 @@ describe("TwoBrainsVisual composition", () => {
         building
       />,
     );
-    expect(container.textContent).toContain("AIVO Main Brain");
+    expect(container.textContent).toContain("Aivo learning brain");
     expect(container.textContent).toContain("The shared teaching foundation");
-    expect(container.textContent).toContain("Amara's Learning Brain");
-    expect(container.textContent).toContain("synthesizes & personalizes →");
+    expect(container.textContent).toContain("Amara's Aivo learning brain");
+    expect(container.textContent).toContain("Personalising →");
     expect(container.textContent).not.toMatch(/copies/i);
-    expect(container.textContent).toContain("1 of 11 areas");
+    expect(container.textContent).toContain("Taking shape from shared evidence");
   });
 
   it("lights exactly the revealed regions — lit dots ≤ categories with decisions", async () => {
@@ -226,8 +228,8 @@ describe("BrainVisualizationFallback", () => {
       (el) => (el as HTMLElement).style?.animation,
     );
     expect(animated).toHaveLength(0);
-    expect(container.textContent).toContain("AIVO Main Brain");
-    expect(container.textContent).toContain("Amara's Learning Brain");
-    expect(container.textContent).toContain("Personalized & distinct");
+    expect(container.textContent).toContain("Aivo learning brain");
+    expect(container.textContent).toContain("Amara's Aivo learning brain");
+    expect(container.textContent).toContain("Ready for your review");
   });
 });

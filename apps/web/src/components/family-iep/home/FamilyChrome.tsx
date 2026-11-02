@@ -21,7 +21,7 @@ export function WarmCard({
 }: { children: React.ReactNode; highlighted?: boolean; className?: string } & React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={["rounded-[22px] bg-white p-5", className].filter(Boolean).join(" ")}
+      className={["rounded-lg bg-white p-5", className].filter(Boolean).join(" ")}
       style={{
         border: highlighted ? `1.5px solid ${WARM.purpleBorder}` : `1px solid ${WARM.cardBorder}`,
         boxShadow: highlighted ? "0 10px 28px rgb(var(--brand-600-rgb)/0.10)" : undefined,
@@ -36,7 +36,7 @@ export function WarmCard({
 export function Kicker({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="text-[12px] font-extrabold uppercase"
+      className="text-xs font-extrabold uppercase"
       style={{ color: WARM.tertiary, letterSpacing: "0.05em" }}
     >
       {children}
@@ -49,7 +49,7 @@ export function BackPill({ href, label }: { href: string; label: string }) {
   return (
     <Link
       href={href}
-      className="inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-full bg-white px-4 text-[12.5px] font-extrabold"
+      className="inline-flex min-h-[44px] items-center gap-1.5 self-start rounded-full bg-white px-4 text-xs font-extrabold"
       style={{ border: `1.5px solid ${WARM.controlBorder}`, color: WARM.secondary }}
     >
       <span aria-hidden>←</span> {label}
@@ -69,7 +69,7 @@ export function OfflineBanner() {
   return (
     <div
       role="status"
-      className="rounded-[14px] px-4 py-2.5 text-[13px] font-bold"
+      className="rounded-lg px-4 py-2.5 text-sm font-bold"
       style={{ background: WARM.amberBg, border: `1.5px solid ${WARM.amberBorder}`, color: WARM.amberText }}
     >
       {t("offlineBanner")}
@@ -82,11 +82,11 @@ export function FamilyLoadingSkeleton() {
   const t = useTranslations("familyIep.home");
   return (
     <div className="mx-auto flex w-full max-w-[860px] flex-col gap-4 p-5 sm:p-6">
-      <Skeleton className="h-8 w-[55%] rounded-[10px]" />
-      <Skeleton className="h-[88px] w-full rounded-[22px]" />
-      <Skeleton className="h-[130px] w-full rounded-[22px]" />
-      <Skeleton className="h-[130px] w-full rounded-[22px]" />
-      <p role="status" className="text-center text-[13px] font-bold" style={{ color: WARM.tertiary }}>
+      <Skeleton className="h-8 w-[55%] rounded-md" />
+      <Skeleton className="h-[88px] w-full rounded-lg" />
+      <Skeleton className="h-[130px] w-full rounded-lg" />
+      <Skeleton className="h-[130px] w-full rounded-lg" />
+      <p role="status" className="text-center text-sm font-bold" style={{ color: WARM.tertiary }}>
         {t("loading")}
       </p>
     </div>

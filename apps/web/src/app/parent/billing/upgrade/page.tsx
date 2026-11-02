@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { LearnerPlanManager } from "@/components/parent/LearnerPlanManager";
+import { ParentSectionHeader } from "@/components/parent/inner/ParentSectionHeader";
 
 /**
  * Parent upgrade landing — the destination of the upgrade-request email
@@ -19,11 +20,16 @@ export default async function ParentUpgradePage({
   const targetPlan = plan === "pro" || plan === "premium" ? plan : undefined;
 
   return (
-    <div className="mx-auto max-w-[760px] px-6 py-8 sm:px-8" data-testid="billing-root">
-      <h1 className="mb-1 font-heading text-2xl font-bold text-ink">Manage learning plan</h1>
-      <p className="mb-5 text-sm text-muted">
-        Review this learner&apos;s plan, included subjects, and upgrade options.
-      </p>
+    <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6" data-testid="billing-root">
+      <ParentSectionHeader
+        level={1}
+        title="Manage learning plan"
+        description={
+          <>
+            Review this learner&apos;s plan, included subjects, and upgrade options.
+          </>
+        }
+      />
       <LearnerPlanManager
         learnerId={learnerId}
         tenantId={user.tenantId ?? undefined}

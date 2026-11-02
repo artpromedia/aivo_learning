@@ -25,9 +25,9 @@ interface HandoffEntry {
 }
 
 const pillBtn =
-  "rounded-pill px-6 py-[13px] font-heading text-[15.5px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
-const outlineBtn = `${pillBtn} border-[1.5px] border-[#E4DDF4] bg-white text-ink hover:border-violet-300 hover:text-primary`;
-const gradientBtn = `${pillBtn} bg-gradient-primary text-white shadow-purple`;
+  "rounded-pill px-6 py-[13px] font-heading text-base font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2";
+const outlineBtn = `${pillBtn} border-[1.5px] border-default bg-white text-ink hover:border-default`;
+const gradientBtn = `${pillBtn} bg-ink text-white shadow-card`;
 
 export function PadThankYou() {
   const t = useTranslations("marketing.aivoPad.thankYou");
@@ -50,14 +50,14 @@ export function PadThankYou() {
   if (!entry) {
     return (
       <div className="mx-auto max-w-[680px] px-6 pb-[90px] pt-14">
-        <div className="rounded-[30px] border border-[#EFEAF8] bg-white px-[46px] py-11 text-center shadow-[0_18px_48px_rgba(60,40,110,0.08)]">
+        <div className="rounded-lg border border-[#EFEAF8] bg-white px-[46px] py-11 text-center shadow-[0_18px_48px_rgba(60,40,110,0.08)]">
           <span aria-hidden className="mb-5 inline-flex size-[74px] items-center justify-center rounded-full bg-brand-wash">
             <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="var(--brand-600)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M22 6 12 13 2 6" />
               <rect x="2" y="4" width="20" height="16" rx="2" />
             </svg>
           </span>
-          <h1 className="mb-3 font-heading text-[34px] font-bold text-ink">{t("empty.title")}</h1>
+          <h1 className="mb-3 font-heading text-3xl font-bold text-ink">{t("empty.title")}</h1>
           <p className="mx-auto mb-[26px] max-w-[440px] text-base leading-relaxed text-muted">{t("empty.body")}</p>
           <div className="flex flex-wrap justify-center gap-[13px]">
             <Link href="/aivo-pad/reserve" className={gradientBtn}>{t("empty.join")}</Link>
@@ -99,14 +99,14 @@ export function PadThankYou() {
           {ack}
         </div>
       )}
-      <div className="rounded-[30px] border border-[#EFEAF8] bg-white px-[46px] py-11 text-center shadow-[0_18px_48px_rgba(60,40,110,0.08)]">
+      <div className="rounded-lg border border-[#EFEAF8] bg-white px-[46px] py-11 text-center shadow-[0_18px_48px_rgba(60,40,110,0.08)]">
         <span aria-hidden className="mb-5 inline-flex size-[74px] items-center justify-center rounded-full bg-[#ECFDF5]">
           <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#10B981" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
             <path d="M20 6 9 17l-5-5" />
           </svg>
         </span>
-        <h1 className="mb-3 font-heading text-[38px] font-bold text-ink">{title}</h1>
-        <p className="mx-auto mb-6 max-w-[500px] text-[16.5px] leading-[1.65] text-muted">
+        <h1 className="mb-3 font-heading text-4xl font-bold text-ink">{title}</h1>
+        <p className="mx-auto mb-6 max-w-[500px] text-base leading-[1.65] text-muted">
           {depositHeld && <>{t("depositLead")} </>}
           {t.rich("body", {
             email: entry.email,
@@ -117,13 +117,13 @@ export function PadThankYou() {
         </p>
 
         {isDeposit && (
-          <div className="mb-[22px] rounded-[20px] border-[1.5px] border-[#E0D6F7] bg-[#F8F5FE] px-6 py-5 text-left">
+          <div className="mb-[22px] rounded-lg border-[1.5px] border-[#E0D6F7] bg-[#F8F5FE] px-6 py-5 text-left">
             <div className="mb-3 flex items-center justify-between gap-3">
               <span className="font-heading text-base font-semibold text-ink">{t("receipt.title")}</span>
               {depositHeld ? (
-                <span className="rounded-pill bg-[#ECFDF5] px-3 py-1 text-[11px] font-extrabold text-[#047857]">{t("receipt.heldChip")}</span>
+                <span className="rounded-pill bg-[#ECFDF5] px-3 py-1 text-xs font-extrabold text-[#047857]">{t("receipt.heldChip")}</span>
               ) : (
-                <span className="rounded-pill bg-[#FFFBEB] px-3 py-1 text-[11px] font-extrabold text-[#92400E]">{t("receipt.pendingChip")}</span>
+                <span className="rounded-pill bg-[#FFFBEB] px-3 py-1 text-xs font-extrabold text-[#92400E]">{t("receipt.pendingChip")}</span>
               )}
             </div>
             <div className="flex flex-col gap-[9px] text-sm">
@@ -131,22 +131,22 @@ export function PadThankYou() {
               <div className="flex justify-between gap-3.5"><span className="font-bold text-[#8A82A0]">{t("receipt.amount")}</span><span className="font-heading text-lg font-bold text-primary">${entry.amount}</span></div>
               <div className="flex justify-between gap-3.5"><span className="font-bold text-[#8A82A0]">{t("receipt.gateway")}</span><span className="font-extrabold text-ink">{entry.gateway}</span></div>
             </div>
-            <div className="mt-3 text-[12.5px] leading-normal text-[#8A82A0]">
+            <div className="mt-3 text-xs leading-normal text-[#8A82A0]">
               {depositHeld ? t("receipt.note") : t("receipt.pendingNote")}
             </div>
           </div>
         )}
 
-        <div className="mb-[26px] rounded-[20px] border border-[#EFEAF8] bg-[#FBFAFE] p-4">
+        <div className="mb-[26px] rounded-lg border border-[#EFEAF8] bg-[#FBFAFE] p-4">
           <div
             role="img"
-            aria-label={`AIVO Pad — ${variant.name}`}
+            aria-label={`Aivo Pad — ${variant.name}`}
             className="h-[210px] w-full bg-contain bg-center bg-no-repeat"
             style={{ backgroundImage: `url("${variant.images.hero}")` }}
           />
           <div className="mt-1 flex items-center justify-center gap-2.5">
             <span aria-hidden className="inline-block size-[18px] rounded-full border-2 border-white" style={{ background: variant.swatch, boxShadow: "0 0 0 1.5px #E4DDF4" }} />
-            <span className="text-[14.5px] font-extrabold text-ink">AIVO Pad · {variant.name}</span>
+            <span className="text-sm font-extrabold text-ink">Aivo Pad · {variant.name}</span>
           </div>
         </div>
 
@@ -165,20 +165,20 @@ export function PadThankYou() {
         {!isDeposit && (
           <div className="mb-[18px] rounded-2xl border border-[#E4DDF4] bg-brand-wash px-[18px] py-3.5 text-sm font-semibold text-[#4B4663]">
             {t("upsell.text")}{" "}
-            <Link href={`/aivo-pad/reserve?color=${variant.id}&plan=deposit`} className="font-extrabold text-primary hover:underline">
+            <Link href={`/aivo-pad/reserve?color=${variant.id}&plan=deposit`} className="font-extrabold text-ink hover:underline">
               {t("upsell.cta")}
             </Link>
           </div>
         )}
 
-        <div className="flex flex-wrap justify-center gap-[22px] text-[14.5px] font-extrabold">
-          <Link href="/aivo-pad" className="text-primary hover:underline">{t("actions.return")}</Link>
-          <Link href="/contact" className="text-muted hover:text-primary">{t("actions.contact")}</Link>
+        <div className="flex flex-wrap justify-center gap-[22px] text-sm font-extrabold">
+          <Link href="/aivo-pad" className="text-ink hover:underline">{t("actions.return")}</Link>
+          <Link href="/contact" className="text-muted hover:text-ink">{t("actions.contact")}</Link>
         </div>
       </div>
-      <div className="mt-[18px] text-center text-[13px] text-[#A8A2BC]">
+      <div className="mt-[18px] text-center text-sm text-[#A8A2BC]">
         {t("footNote")}{" "}
-        <Link href="/privacy" className="font-bold text-[#8A82A0] hover:text-primary">{t("privacyLink")}</Link>
+        <Link href="/privacy" className="font-bold text-[#8A82A0] hover:text-ink">{t("privacyLink")}</Link>
       </div>
     </div>
   );

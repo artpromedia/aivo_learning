@@ -250,12 +250,12 @@ describe("env validation — invalid caps are rejected, defaults used", () => {
   });
 });
 
-describe("recordLlmTrace — self-hosted (AIVO family) explicit cost from the central receipt", () => {
+describe("recordLlmTrace — self-hosted (Aivo family) explicit cost from the central receipt", () => {
   let captured: LlmTrace | null = null;
   beforeEach(() => __setTraceSink((t) => { captured = t; }));
   afterEach(() => { __setTraceSink(null); captured = null; });
 
-  it("honors costUsd:0 for a non-tabled AIVO family instead of billing DEFAULT_PRICE (Opus)", () => {
+  it("honors costUsd:0 for a non-tabled Aivo family instead of billing DEFAULT_PRICE (Opus)", () => {
     const family = "aivo-educore"; // AIVO family id — NOT in COST_PER_1K; self-hosted, no per-token bill
     const t = recordLlmTrace({
       model: family,

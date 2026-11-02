@@ -2,7 +2,18 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Info, Search } from "lucide-react";
+import {
+  AlertTriangle,
+  BadgeCheck,
+  Circle,
+  CircleAlert,
+  CircleDashed,
+  GraduationCap,
+  Info,
+  PencilLine,
+  RefreshCw,
+  Search,
+} from "lucide-react";
 import * as api from "@/lib/api";
 import type { ClassroomLearnerMember, SchoolClassroomRow, SchoolStaffResponse, SchoolTeacherRow } from "@/lib/api";
 // Classroom Sync calls ride their own module (the admin-scim pattern): the
@@ -29,9 +40,9 @@ import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { useToast } from "@/components/primitives/Toast";
 import { ConfirmDialog } from "@/components/states/ConfirmDialog";
-import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
-import { EmptyState } from "@/components/states/EmptyState";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminEmptyPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
 import { Skeleton } from "@/components/states/Skeleton";
 import { StaleChip } from "@/components/states/SyncStates";
 import {
@@ -116,8 +127,8 @@ export function SchoolIntegrationsClient({ schoolId }: { schoolId: string | null
   if (integrations.status === "error") {
     return (
       <div>
-        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-        <div className="mt-6 max-w-xl"><ErrorState onRetry={integrations.reload} /></div>
+        <AdminPageHeader title={t("title")} lede={t("subtitle")} />
+        <AdminUnavailablePanel reference={integrations.error?.ref} onRetry={integrations.reload} />
       </div>
     );
   }
@@ -128,11 +139,10 @@ export function SchoolIntegrationsClient({ schoolId }: { schoolId: string | null
 
   return (
     <div>
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-0.5 text-sm text-muted">{t("subtitle")}</p>
+      <AdminPageHeader title={t("title")} lede={t("subtitle")} className="mb-0" />
 
       {/* District-only controls live elsewhere — say so instead of hiding it. */}
-      <p className="mt-3 flex max-w-2xl items-start gap-2 rounded-card border border-default bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-muted">
+      <p className="mt-3 flex max-w-2xl items-start gap-2 rounded-card border border-default bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-muted">
         <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
         <span>{t("districtHint")}</span>
       </p>
@@ -140,7 +150,7 @@ export function SchoolIntegrationsClient({ schoolId }: { schoolId: string | null
       <div role="tablist" aria-label={t("title")} className="mt-4 flex flex-wrap gap-1 border-b border-default">
         {tabs.map(([key, label]) => (
           <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)}
-            className={cn("-mb-px border-b-2 px-3 py-2 text-[13px] font-extrabold",
+            className={cn("-mb-px border-b-2 px-3 py-2 text-sm font-extrabold",
               tab === key ? "border-primary text-primary" : "border-transparent text-muted hover:text-ink-2")}>
             {label}
           </button>
@@ -150,7 +160,7 @@ export function SchoolIntegrationsClient({ schoolId }: { schoolId: string | null
       <div className="mt-4">
         {featureDisabled ? (
           <div className="max-w-xl">
-            <EmptyState variant="compact" title={t("disabledTitle")} body={t("disabledBody")} />
+            <AdminEmptyPanel title={t("disabledTitle")} body={t("disabledBody")} />
           </div>
         ) : tab === "overview" ? (
           <OverviewTab t={t} classroomRows={classroomRows} health={health} onRetryHealth={loadHealth} />
@@ -180,7 +190,7 @@ function OverviewTab({
   if (classroomRows.length === 0) {
     return (
       <div className="max-w-xl">
-        <EmptyState variant="compact" title={t("noConnectionsTitle")} body={t("noConnectionsBody")} />
+        <AdminEmptyPanel title={t("noConnectionsTitle")} body={t("noConnectionsBody")} />
       </div>
     );
   }
@@ -200,23 +210,23 @@ function OverviewTab({
         return (
           <article key={row.id} aria-label={providerLabel(row.provider)}
             className={cn(
-              "rounded-card border border-default bg-card p-4 shadow-card",
+              "rounded-card border border-default bg-card p-4",
               status === "connected" && "bg-emerald-50/40",
             )}>
             <div className="flex items-center gap-2.5">
-              <ProviderChip provider={row.provider} className="size-9 text-[15px]" />
+              <ProviderChip provider={row.provider} className="size-9 text-base" />
               <div className="min-w-0 flex-1">
-                <div className="truncate text-[14px] font-extrabold text-ink">{providerLabel(row.provider)}</div>
-                <div className="text-[11.5px] font-bold text-muted">
-                  {status === "connected" ? `✓ ${t("statusConnected")}`
-                    : status === "finishSetup" ? `✓ ${t("statusFinishSetup")}`
-                    : `○ ${t("statusNotConnected")}`}
+                <div className="truncate text-sm font-extrabold text-ink">{providerLabel(row.provider)}</div>
+                <div className="text-xs font-bold text-muted">
+                  {status === "connected" ? <><BadgeCheck className="me-1 inline size-3.5" aria-hidden="true" />{t("statusConnected")}</>
+                    : status === "finishSetup" ? <><CircleDashed className="me-1 inline size-3.5" aria-hidden="true" />{t("statusFinishSetup")}</>
+                    : <><Circle className="me-1 inline size-3.5" aria-hidden="true" />{t("statusNotConnected")}</>}
                 </div>
               </div>
             </div>
             {row.connected && id ? (
               entry?.status === "success" && h ? (
-                <div className="mt-3 space-y-1.5 text-[12.5px] text-muted">
+                <div className="mt-3 space-y-1.5 text-xs text-muted">
                   <div className="font-bold text-ink-2">
                     {t("mappedCount", { mapped: h.mappedCourses, courses: h.courses })}
                   </div>
@@ -228,8 +238,8 @@ function OverviewTab({
                   </div>
                 </div>
               ) : entry?.status === "error" ? (
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
-                  <span aria-hidden>⚠</span>
+                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted">
+                  <AlertTriangle className="size-3.5" aria-hidden="true" />
                   <span>{t("healthUnavailable")}</span>
                   <button type="button" onClick={() => onRetryHealth(id)}
                     className="font-extrabold text-primary underline-offset-2 hover:underline">
@@ -243,7 +253,7 @@ function OverviewTab({
                 </div>
               )
             ) : (
-              <p className="mt-3 text-[12.5px] text-muted">{t("notConnectedBody")}</p>
+              <p className="mt-3 text-xs text-muted">{t("notConnectedBody")}</p>
             )}
           </article>
         );
@@ -270,7 +280,7 @@ function CoursesTab({
   if (connectedRows.length === 0 || !connectionId) {
     return (
       <div className="max-w-xl">
-        <EmptyState variant="compact" title={t("noConnectionsTitle")} body={t("noConnectionsBody")} />
+        <AdminEmptyPanel title={t("noConnectionsTitle")} body={t("noConnectionsBody")} />
       </div>
     );
   }
@@ -283,12 +293,12 @@ function CoursesTab({
             <button key={row.id} type="button" aria-pressed={row.remoteConnectionId === connectionId}
               onClick={() => setPicked(row.remoteConnectionId!)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-pill border px-3 py-1.5 text-[12.5px] font-extrabold",
+                "inline-flex items-center gap-1.5 rounded-sm border px-3 py-1.5 text-xs font-extrabold",
                 row.remoteConnectionId === connectionId
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-default bg-card text-ink-2 hover:bg-surface",
               )}>
-              <ProviderChip provider={row.provider} className="size-5 text-[10px]" />
+              <ProviderChip provider={row.provider} className="size-5 text-xs" />
               {providerLabel(row.provider)}
             </button>
           ))}
@@ -358,7 +368,7 @@ function CoursesPanel({
         <label className="sr-only" htmlFor="school-csync-course-search">{t("searchCourses")}</label>
         <input id="school-csync-course-search" value={q} onChange={(e) => setQ(e.target.value)}
           placeholder={t("searchCourses")}
-          className="w-56 rounded-pill border border-default bg-card py-1.5 pl-8 pr-3 text-[12.5px] text-ink outline-none focus:border-primary" />
+          className="w-56 rounded-sm border border-default bg-card py-1.5 pl-8 pr-3 text-xs text-ink outline-none focus:border-primary" />
       </form>
 
       {courses.status === "loading" ? (
@@ -372,9 +382,9 @@ function CoursesPanel({
           ))}
         </div>
       ) : courses.status === "error" ? (
-        <ErrorState onRetry={courses.reload} />
+        <AdminUnavailablePanel onRetry={courses.reload} />
       ) : (courses.data ?? []).length === 0 ? (
-        <EmptyState variant="compact" title={t("noCourses")} body={t("noCoursesBody")} />
+        <AdminEmptyPanel title={t("noCourses")} body={t("noCoursesBody")} />
       ) : (
         <ul className="space-y-2">
           {(courses.data ?? []).map((course) => (
@@ -397,15 +407,19 @@ function CourseCursorChip({
   t: ReturnType<typeof useTranslations>;
   cursor: ConnectionHealth["cursors"][number] | null;
 }) {
-  const chip = "inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-[11px] font-extrabold";
+  const chip = "inline-flex items-center gap-1 rounded-sm border px-2 py-0.5  font-extrabold";
   if (!cursor) {
     return (
       <span className={cn(chip, "border-default bg-card text-muted-strong")}>
-        <span aria-hidden>○</span>{t("cursorNone")}
+        <Circle className="size-3.5" aria-hidden="true" />{t("cursorNone")}
       </span>
     );
   }
-  const glyph = cursor.status === "IDLE" ? "✓" : cursor.status === "SYNCING" ? "↻" : cursor.status === "ERROR" ? "⚠" : "○";
+  const Icon =
+    cursor.status === "IDLE" ? BadgeCheck
+      : cursor.status === "SYNCING" ? RefreshCw
+        : cursor.status === "ERROR" ? CircleAlert
+          : Circle;
   const tone =
     cursor.status === "IDLE" ? "border-emerald-200 bg-emerald-50 text-emerald-700"
     : cursor.status === "SYNCING" ? "border-sky-200 bg-sky-50 text-sky-800"
@@ -418,7 +432,7 @@ function CourseCursorChip({
     : cursor.status;
   return (
     <span className={cn(chip, tone)}>
-      <span aria-hidden>{glyph}</span>{label}
+      <Icon className="size-3.5" aria-hidden="true" />{label}
     </span>
   );
 }
@@ -440,24 +454,24 @@ function CourseRow({
   return (
     <li className="rounded-card border border-default bg-card p-3.5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[13.5px] font-extrabold text-ink">{course.name}</span>
-        {course.section ? <span className="text-[12px] text-muted">{course.section}</span> : null}
-        <span className="rounded-pill bg-surface px-2 py-0.5 text-[10.5px] font-bold uppercase text-muted">{course.state}</span>
+        <span className="text-sm font-extrabold text-ink">{course.name}</span>
+        {course.section ? <span className="text-xs text-muted">{course.section}</span> : null}
+        <span className="rounded-sm bg-surface px-2 py-0.5  font-bold uppercase text-muted">{course.state}</span>
         <CourseCursorChip t={t} cursor={cursor} />
-        <span className="ms-auto text-[11.5px] text-muted">
+        <span className="ms-auto  text-muted">
           {course.lastSeenAt
             ? t("seenAt", { date: new Date(course.lastSeenAt).toLocaleDateString() })
             : t("seenNever")}
         </span>
       </div>
       {cursor?.lastError ? (
-        <details className="mt-1.5 text-[12px] text-muted">
+        <details className="mt-1.5  text-muted">
           <summary className="cursor-pointer font-extrabold text-amber-800">{t("cursorWhy")}</summary>
-          <p className="mt-1 font-mono text-[11.5px]">{cursor.lastError}</p>
+          <p className="mt-1 font-mono text-xs">{cursor.lastError}</p>
         </details>
       ) : null}
       {active.length === 0 ? (
-        <p className="mt-1.5 text-[12.5px] text-muted">{t("noSuggestion")}</p>
+        <p className="mt-1.5  text-muted">{t("noSuggestion")}</p>
       ) : (
         <ul className="mt-2 space-y-1.5">
           {active.map((m) => (
@@ -465,7 +479,7 @@ function CourseRow({
               <MappingStatusChip status={m.mappingStatus} />
               <ConfidenceBar confidence={m.confidence} />
               {m.matchReason?.rules?.length ? (
-                <details className="text-[11.5px] text-muted">
+                <details className="text-xs text-muted">
                   <summary className="cursor-pointer font-extrabold">{t("why")}</summary>
                   <ul className="mt-1 list-disc pl-4">
                     {m.matchReason.rules.map((rule, i) => (
@@ -480,12 +494,12 @@ function CourseRow({
                     <>
                       {classes.length === 0 ? (
                         // Nothing to pick — say why instead of an empty select.
-                        <span className="text-[11.5px] text-muted">{t("noClassesHint")}</span>
+                        <span className="text-xs text-muted">{t("noClassesHint")}</span>
                       ) : (
                         <>
                           <label className="sr-only" htmlFor={`school-pick-${m.id}`}>{t("pickClass")}</label>
                           <select id={`school-pick-${m.id}`} value={classId} onChange={(e) => setClassId(e.target.value)}
-                            className="rounded-xl border border-default bg-card px-2 py-1 text-[12px] font-bold text-ink">
+                            className="rounded-xl border border-default bg-card px-2 py-1  font-bold text-ink">
                             <option value="">{t("pickClass")}</option>
                             {classes.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                           </select>
@@ -493,11 +507,11 @@ function CourseRow({
                       )}
                       <button type="button" disabled={!classId && !m.aivoClassId}
                         onClick={() => onConfirm(m.id, classId || undefined)}
-                        className="rounded-pill bg-primary px-2.5 py-1 text-[11.5px] font-extrabold text-white disabled:opacity-40">
+                        className="rounded-sm bg-primary px-2.5 py-1  font-extrabold text-white disabled:opacity-40">
                         {t("confirm")}
                       </button>
                       <button type="button" onClick={() => setPickFor(null)}
-                        className="rounded-pill border border-default px-2.5 py-1 text-[11.5px] font-extrabold text-ink-2">
+                        className="rounded-sm border border-default px-2.5 py-1  font-extrabold text-ink-2">
                         {tc("actions.cancel")}
                       </button>
                     </>
@@ -505,11 +519,11 @@ function CourseRow({
                     <>
                       <button type="button"
                         onClick={() => (m.aivoClassId ? onConfirm(m.id) : setPickFor(m.id))}
-                        className="rounded-pill bg-primary px-2.5 py-1 text-[11.5px] font-extrabold text-white hover:bg-primary-dark">
+                        className="rounded-sm bg-primary px-2.5 py-1  font-extrabold text-white hover:bg-primary-dark">
                         {t("confirm")}
                       </button>
                       <button type="button" onClick={() => onIgnore(m.id)}
-                        className="rounded-pill border border-default px-2.5 py-1 text-[11.5px] font-extrabold text-ink-2 hover:bg-surface">
+                        className="rounded-sm border border-default px-2.5 py-1  font-extrabold text-ink-2 hover:bg-surface">
                         {t("ignore")}
                       </button>
                     </>
@@ -615,7 +629,7 @@ function PeopleTab({
         {FILTERS.map((f) => (
           <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
             className={cn(
-              "rounded-pill border px-3 py-1.5 text-[12.5px] font-extrabold",
+              "rounded-sm border px-3 py-1.5 text-xs font-extrabold",
               filter === f
                 ? "border-primary bg-primary/10 text-primary"
                 : "border-default bg-card text-ink-2 hover:bg-surface",
@@ -639,12 +653,12 @@ function PeopleTab({
           ))}
         </div>
       ) : people.status === "error" ? (
-        <ErrorState onRetry={people.reload} />
+        <AdminUnavailablePanel onRetry={people.reload} />
       ) : (people.data ?? []).length === 0 ? (
         filter === "unlinked" ? (
-          <EmptyState variant="compact" title={t("allLinked")} body={t("allLinkedBody")} />
+          <AdminEmptyPanel title={t("allLinked")} body={t("allLinkedBody")} />
         ) : (
-          <EmptyState variant="compact" title={t("noPeople")} body={t("noPeopleBody")} />
+          <AdminEmptyPanel title={t("noPeople")} body={t("noPeopleBody")} />
         )
       ) : (
         <ul className="space-y-2">
@@ -663,7 +677,7 @@ function PeopleTab({
       )}
 
       {/* Reassurance the design handoff requires under the queue. */}
-      <p className="text-[12px] text-muted">{t("peopleNote")}</p>
+      <p className="text-xs text-muted">{t("peopleNote")}</p>
 
       <ConfirmDialog
         open={unlinkFor !== null}
@@ -699,10 +713,10 @@ function PersonRow({
       <div className="flex flex-wrap items-center gap-2.5">
         <ProviderChip provider={person.provider} />
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[13.5px] font-extrabold text-ink">
+          <div className="truncate text-sm font-extrabold text-ink">
             {person.name ?? person.externalId}
           </div>
-          <div className="truncate text-[12px] text-muted">
+          <div className="truncate  text-muted">
             {person.email ?? person.externalId}
             {person.lastSyncedAt
               ? ` · ${t("syncedAt", { date: new Date(person.lastSyncedAt).toLocaleDateString() })}`
@@ -711,29 +725,33 @@ function PersonRow({
         </div>
         {/* Type badge — symbol + word, never color alone. */}
         <span className={cn(
-          "inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-[11px] font-extrabold",
+          "inline-flex items-center gap-1 rounded-sm border px-2 py-0.5  font-extrabold",
           student ? "border-sky-200 bg-sky-50 text-sky-800" : "border-indigo-200 bg-indigo-50 text-indigo-800",
         )}>
-          <span aria-hidden>{student ? "◉" : "✎"}</span>
+          {student
+            ? <GraduationCap className="size-3.5" aria-hidden="true" />
+            : <PencilLine className="size-3.5" aria-hidden="true" />}
           {student ? t("typeStudent") : t("typeTeacher")}
         </span>
         <span className={cn(
-          "inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-[11px] font-extrabold",
+          "inline-flex items-center gap-1 rounded-sm border px-2 py-0.5  font-extrabold",
           person.linked
             ? "border-emerald-200 bg-emerald-50 text-emerald-700"
             : "border-amber-200 bg-amber-50 text-amber-800",
         )}>
-          <span aria-hidden>{person.linked ? "✓" : "○"}</span>
+          {person.linked
+            ? <BadgeCheck className="size-3.5" aria-hidden="true" />
+            : <Circle className="size-3.5" aria-hidden="true" />}
           {person.linked ? t("linkedChip") : t("unlinkedChip")}
         </span>
         {person.linked ? (
           <button type="button" onClick={onUnlink}
-            className="rounded-pill border border-default px-3 py-1.5 text-[12px] font-extrabold text-ink-2 hover:bg-surface">
+            className="rounded-sm border border-default px-3 py-1.5  font-extrabold text-ink-2 hover:bg-surface">
             {t("unlink")}
           </button>
         ) : (
           <button type="button" onClick={onLink} aria-expanded={linkOpen}
-            className="rounded-pill bg-primary px-3 py-1.5 text-[12px] font-extrabold text-white hover:bg-primary-dark">
+            className="rounded-sm bg-primary px-3 py-1.5  font-extrabold text-white hover:bg-primary-dark">
             {t("link")}
           </button>
         )}
@@ -802,7 +820,7 @@ function LinkPanel({
 
   return (
     <div className="mt-3 space-y-2.5 rounded-xl bg-surface p-3.5">
-      <div className="text-[12.5px] font-extrabold text-ink">
+      <div className="text-xs font-extrabold text-ink">
         {student ? t("linkStudentTitle") : t("linkTeacherTitle")}
       </div>
       {pickerAvailable ? (
@@ -811,7 +829,7 @@ function LinkPanel({
             <label className="sr-only" htmlFor={`link-class-${person.id}`}>{t("pickClassroom")}</label>
             <select id={`link-class-${person.id}`} value={classroomId}
               onChange={(e) => setClassroomId(e.target.value)}
-              className="rounded-xl border border-default bg-card px-2 py-1.5 text-[12px] font-bold text-ink">
+              className="rounded-xl border border-default bg-card px-2 py-1.5 text-xs font-bold text-ink">
               <option value="">{t("pickClassroom")}</option>
               {(classes ?? []).map((c) => (
                 <option key={c.id} value={c.id}>{c.name}{c.grade ? ` · ${c.grade}` : ""}</option>
@@ -819,17 +837,17 @@ function LinkPanel({
             </select>
             {classroomId ? (
               roster.status === "loading" ? (
-                <span className="text-[12px] text-muted">{t("rosterLoading")}</span>
+                <span className="text-xs text-muted">{t("rosterLoading")}</span>
               ) : roster.status === "error" ? (
-                <span className="text-[12px] text-muted"><span aria-hidden>⚠ </span>{t("rosterFailed")}</span>
+                <span className="inline-flex items-center gap-1 text-xs text-muted"><AlertTriangle className="size-3.5" aria-hidden="true" />{t("rosterFailed")}</span>
               ) : roster.status === "success" && roster.learners.length === 0 ? (
-                <span className="text-[12px] text-muted">{t("rosterEmpty")}</span>
+                <span className="text-xs text-muted">{t("rosterEmpty")}</span>
               ) : roster.status === "success" ? (
                 <>
                   <label className="sr-only" htmlFor={`link-learner-${person.id}`}>{t("pickLearner")}</label>
                   <select id={`link-learner-${person.id}`} value={pickedId}
                     onChange={(e) => setPickedId(e.target.value)}
-                    className="rounded-xl border border-default bg-card px-2 py-1.5 text-[12px] font-bold text-ink">
+                    className="rounded-xl border border-default bg-card px-2 py-1.5 text-xs font-bold text-ink">
                     <option value="">{t("pickLearner")}</option>
                     {roster.learners.map((l) => (
                       <option key={l.id} value={l.id}>{l.name ?? l.id}{l.gradeLevel ? ` · ${l.gradeLevel}` : ""}</option>
@@ -844,7 +862,7 @@ function LinkPanel({
             <label className="sr-only" htmlFor={`link-teacher-${person.id}`}>{t("pickTeacher")}</label>
             <select id={`link-teacher-${person.id}`} value={pickedId}
               onChange={(e) => setPickedId(e.target.value)}
-              className="rounded-xl border border-default bg-card px-2 py-1.5 text-[12px] font-bold text-ink">
+              className="rounded-xl border border-default bg-card px-2 py-1.5 text-xs font-bold text-ink">
               <option value="">{t("pickTeacher")}</option>
               {(teachers ?? []).map((u) => (
                 <option key={u.id} value={u.id}>{u.name ?? u.email ?? u.id}</option>
@@ -853,26 +871,26 @@ function LinkPanel({
           </div>
         )
       ) : (
-        <p className="text-[12px] text-muted">{t("noPickerBody")}</p>
+        <p className="text-xs text-muted">{t("noPickerBody")}</p>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        <label className="text-[12px] font-bold text-muted" htmlFor={`link-manual-${person.id}`}>
+        <label className="text-xs font-bold text-muted" htmlFor={`link-manual-${person.id}`}>
           {pickerAvailable ? t("manualIdOr") : t("manualId")}
         </label>
         <input id={`link-manual-${person.id}`} value={manualId} onChange={(e) => setManualId(e.target.value)}
           placeholder={t("manualIdPlaceholder")}
-          className="w-64 rounded-xl border border-default bg-card px-2.5 py-1.5 font-mono text-[12px] text-ink outline-none focus:border-primary" />
+          className="w-64 rounded-xl border border-default bg-card px-2.5 py-1.5 font-mono text-xs text-ink outline-none focus:border-primary" />
       </div>
-      <p className="text-[11.5px] leading-relaxed text-muted">
+      <p className="text-xs leading-relaxed text-muted">
         {student ? t("manualIdHelpStudent") : t("manualIdHelpTeacher")}
       </p>
       <div className="flex gap-2">
         <button type="button" disabled={!aivoId || busy} onClick={() => void save()}
-          className="rounded-pill bg-primary px-3.5 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-40">
+          className="rounded-sm bg-primary px-3.5 py-1.5 text-xs font-extrabold text-white hover:bg-primary-dark disabled:opacity-40">
           {t("saveLink")}
         </button>
         <button type="button" disabled={busy} onClick={onCancel}
-          className="rounded-pill border border-default px-3.5 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-40">
+          className="rounded-sm border border-default px-3.5 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface disabled:opacity-40">
           {tc("actions.cancel")}
         </button>
       </div>

@@ -30,7 +30,7 @@ export function Freshness({
   const timestamp = new Date(fetchedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
   return (
-    <div className="flex items-center gap-2 text-[11px] font-bold text-muted-faint">
+    <div className="flex items-center gap-2 text-xs font-bold text-muted-faint">
       {stale ? (
         <span className="inline-flex items-center gap-1 text-amber-700">
           <span aria-hidden="true">◷</span> {t("stale", { time: timestamp })}

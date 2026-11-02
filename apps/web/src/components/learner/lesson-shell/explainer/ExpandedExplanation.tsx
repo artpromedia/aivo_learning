@@ -80,17 +80,17 @@ export function ExpandedExplanation({
           type="button"
           onClick={open}
           disabled={phase === "loading"}
-          className="min-h-11 rounded-xl border border-default bg-card px-4 text-[13.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="min-h-11 rounded-xl border border-default bg-card px-4 text-sm font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {phase === "loading" ? t("loading") : t(`offer.${purpose}`)}
         </button>
-        <p className="mt-1 text-[12px] text-muted">{t("optional")}</p>
+        <p className="mt-1 text-xs text-muted">{t("optional")}</p>
       </div>
     );
   }
   if (phase === "error" || !desc) {
     return (
-      <p role="status" className="mt-3 text-[13px] text-muted" data-testid="expanded-error">
+      <p role="status" className="mt-3 text-sm text-muted" data-testid="expanded-error">
         {t("error")}{" "}
         <button type="button" onClick={open} className="min-h-11 font-extrabold text-primary underline">{t("retry")}</button>
       </p>
@@ -98,7 +98,7 @@ export function ExpandedExplanation({
   }
   if (desc.status !== "ready") {
     return (
-      <p role="status" className="mt-3 text-[13px] text-muted" data-testid="expanded-not-ready" data-status={desc.status}>
+      <p role="status" className="mt-3 text-sm text-muted" data-testid="expanded-not-ready" data-status={desc.status}>
         {desc.status === "not_applicable" ? t("notApplicable") : t("unavailable")}
       </p>
     );
@@ -117,8 +117,8 @@ export function ExpandedExplanation({
 
   return (
     <section aria-labelledby="expanded-title" data-testid="expanded-explanation" data-render={render?.status ?? "none"} className="mt-3 rounded-2xl border border-default bg-card p-4">
-      <h3 id="expanded-title" className="text-[15px] font-extrabold text-ink">{t(`title.${desc.purpose}`)}</h3>
-      <p className="text-[12px] text-muted">
+      <h3 id="expanded-title" className="text-base font-extrabold text-ink">{t(`title.${desc.purpose}`)}</h3>
+      <p className="text-xs text-muted">
         {durationSec ? t("duration", { minutes: minutes(durationSec) }) : null}
         {durationSec && desc.language ? " · " : null}
         {desc.language ? t("language", { language: desc.language.toUpperCase() }) : null}
@@ -141,7 +141,7 @@ export function ExpandedExplanation({
           )}
         </video>
       ) : (
-        <p role="status" className="mt-2 text-[12.5px] text-muted" data-testid="expanded-render-state" data-status={render?.status ?? "not_requested"}>
+        <p role="status" className="mt-2 text-xs text-muted" data-testid="expanded-render-state" data-status={render?.status ?? "not_requested"}>
           {render?.pending ? t("render.pending") : mediaFailed || render?.status === "failed" || render?.status === "unavailable" || render?.status === "cancelled" || render?.status === "retired" ? t("render.failed") : t("render.textOnly")}
         </p>
       )}
@@ -158,7 +158,7 @@ export function ExpandedExplanation({
                     setSectionIdx(i);
                     if (videoRef.current) videoRef.current.currentTime = s.startMs / 1000;
                   }}
-                  className={`min-h-11 rounded-full border px-3 text-[12.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`min-h-11 rounded-full border px-3 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     i === sectionIdx ? "border-primary bg-primary/10 text-primary" : "border-default bg-surface text-ink-2"
                   }`}
                 >
@@ -168,16 +168,16 @@ export function ExpandedExplanation({
             ))}
           </ol>
           {!video && sectionText && (
-            <div className={`mt-2 rounded-xl bg-surface p-3 text-[14px] leading-relaxed text-ink ${reducedMotion ? "" : "transition-opacity"}`} data-testid="expanded-section-text">
+            <div className={`mt-2 rounded-xl bg-surface p-3 text-sm leading-relaxed text-ink ${reducedMotion ? "" : "transition-opacity"}`} data-testid="expanded-section-text">
               <p>{sectionText.text}</p>
-              {sectionText.description && <p className="mt-1 text-[12.5px] text-muted">{sectionText.description}</p>}
+              {sectionText.description && <p className="mt-1 text-xs text-muted">{sectionText.description}</p>}
             </div>
           )}
         </div>
       )}
 
       {desc.keyIdeas && desc.keyIdeas.length > 0 && (
-        <ul className="mt-3 list-disc pl-5 text-[13.5px] text-ink">
+        <ul className="mt-3 list-disc pl-5 text-sm text-ink">
           {desc.keyIdeas.map((k) => <li key={k}>{k}</li>)}
         </ul>
       )}
@@ -188,12 +188,12 @@ export function ExpandedExplanation({
             type="button"
             aria-expanded={showTranscript}
             onClick={() => setShowTranscript((v) => !v)}
-            className="min-h-11 text-[12.5px] font-extrabold text-primary underline"
+            className="min-h-11 text-xs font-extrabold text-primary underline"
           >
             {showTranscript ? t("hideTranscript") : t("showTranscript")}
           </button>
           {showTranscript && (
-            <div data-testid="expanded-transcript" className="mt-1 space-y-2 text-[13px] text-ink">
+            <div data-testid="expanded-transcript" className="mt-1 space-y-2 text-sm text-ink">
               {transcript.map((b) => (
                 <p key={b.sceneId}>
                   <span className="font-bold">{b.label}: </span>

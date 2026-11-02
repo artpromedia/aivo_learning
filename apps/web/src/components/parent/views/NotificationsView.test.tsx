@@ -265,14 +265,14 @@ describe("NotificationsView — recommendations render only what the row stores"
     await settle();
     // Before sending, the parent is told what the send does.
     expect(text()).toContain(M.contextHint.replace("{learner}", "Mia"));
-    expect(text()).not.toContain("Send to AIVO");
+    expect(text()).not.toContain("Send to Aivo");
     await act(async () => {
       byText(M.acceptWithNote)!.click();
     });
     await settle();
     expect(respondToRecommendation).toHaveBeenCalledWith(MIA.id, rec().id, "context_added", undefined);
     expect(text()).toContain(M.contextAddedLabel.replace("{learner}", "Mia"));
-    expect(text()).not.toContain("Context sent to AIVO");
+    expect(text()).not.toContain("Context sent to Aivo");
     expect(toast).toHaveBeenCalledWith(M.contextToast.replace("{learner}", "Mia"), { tone: "success" });
   });
 

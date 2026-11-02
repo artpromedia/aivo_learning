@@ -30,13 +30,13 @@ async function EvidenceRows() {
               <li key={level.title} className="flex gap-3.5 rounded-2xl border border-subtle bg-card p-4">
                 <span
                   aria-hidden
-                  className="flex size-7 shrink-0 items-center justify-center rounded-pill bg-primary/10 font-body text-[13px] font-extrabold text-primary"
+                  className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 font-body text-sm font-extrabold text-primary"
                 >
                   {i + 1}
                 </span>
                 <div>
                   <h3 className="font-body text-sm font-extrabold text-ink">{level.title}</h3>
-                  <p className="mt-0.5 font-body text-[13px] leading-relaxed text-muted-strong">{level.body}</p>
+                  <p className="mt-0.5 font-body text-sm leading-relaxed text-muted-strong">{level.body}</p>
                 </div>
               </li>
             ))}
@@ -53,7 +53,7 @@ async function EvidenceRows() {
                 className="flex flex-wrap items-start justify-between gap-3 rounded-card border border-subtle bg-card p-5 shadow-card"
               >
                 <div className="min-w-0 max-w-[520px]">
-                  <h3 className="font-body text-[15px] font-extrabold text-ink">{area.title}</h3>
+                  <h3 className="font-body text-base font-extrabold text-ink">{area.title}</h3>
                   <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong">{area.body}</p>
                 </div>
                 <EvidenceChip level={area.level} />

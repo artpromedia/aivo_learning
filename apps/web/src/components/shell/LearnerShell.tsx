@@ -1,12 +1,13 @@
 import * as React from "react";
 import { getTranslations } from "next-intl/server";
-import { LogOut } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
 import { initialsFrom } from "@aivo/identity-display";
 import type { User } from "@/lib/contracts/types";
 import { SignOutForm } from "@/components/auth/SignOutForm";
 import { Avatar } from "@/components/primitives/Avatar";
 import { ResponsiveNavigation, CONTENT_BOTTOM_PADDING } from "./ResponsiveNavigation";
 import { SkipLink } from "./Topbar";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 /**
  * Cool-canvas shell for the learner.
@@ -19,6 +20,7 @@ import { SkipLink } from "./Topbar";
  */
 export async function LearnerShell({ user, children }: { user: User; children: React.ReactNode }) {
   const t = await getTranslations();
+  const displayName = user.name || t("auth.shell.displayNameFallback");
   return (
     <div className="theme-cool flex min-h-screen bg-canvas-cool">
       <SkipLink />
@@ -28,10 +30,16 @@ export async function LearnerShell({ user, children }: { user: User; children: R
       />
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <header className="flex h-16 items-center px-5 sm:px-8">
-          <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-7 w-auto" />
+          <AivoLogo className="h-7 w-auto min-[834px]:hidden" />
           <div className="ms-auto flex items-center gap-3">
-            <Avatar src={user.avatarUrl} initials={initialsFrom(user.name) || user.initials} alt={user.name} size="sm" />
-            <span className="hidden text-sm font-extrabold text-ink sm:inline">{user.name}</span>
+            {initialsFrom(displayName) || user.avatarUrl ? (
+              <Avatar src={user.avatarUrl} initials={initialsFrom(displayName)} alt={displayName} size="sm" />
+            ) : (
+              <span className="grid size-10 place-items-center rounded-full bg-surface text-muted-strong">
+                <UserRound className="size-5" aria-hidden />
+              </span>
+            )}
+            <span className="hidden text-sm font-extrabold text-ink sm:inline">{displayName}</span>
             <SignOutForm>
               <button
                 type="submit"

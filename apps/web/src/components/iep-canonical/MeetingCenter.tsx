@@ -47,7 +47,7 @@ import { NotEnabledState } from "./NotEnabledState";
 import { Pill } from "./Pill";
 import { ATTENDANCE_META, DELIVERY_STATE_META, EXCUSAL_STATE_META, MEETING_TYPE_LABELS, NOTICE_TYPE_LABELS, TEAM_ROLE_LABELS } from "./tokens";
 
-const inputCls = "min-h-[44px] w-full rounded-md border border-default bg-card p-2 text-[13px]";
+const inputCls = "min-h-[44px] w-full rounded-md border border-default bg-card p-2 text-sm";
 
 export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; meetingId: string }) {
   const [boot, setBoot] = React.useState<"loading" | "ready" | "not_enabled" | "error">("loading");
@@ -252,7 +252,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
       <div className="flex items-center gap-2">
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep`}
-          className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-muted hover:text-ink"
+          className="inline-flex items-center gap-1 text-xs font-extrabold text-muted hover:text-ink"
         >
           <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
         </Link>
@@ -264,13 +264,13 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
         </h1>
         <Pill visual={{ glyph: "◑", label: meeting.status, text: "#075985", bg: "#E0F2FE" }} />
       </div>
-      <p className="text-[13px] text-muted">{meeting.purpose}</p>
+      <p className="text-sm text-muted">{meeting.purpose}</p>
 
       {mutationError && <FormErrorBanner title="Could not save">{mutationError}</FormErrorBanner>}
 
       <section aria-labelledby="readiness-heading" className="rounded-input border border-default bg-card p-4">
         <div className="flex items-center justify-between">
-          <h2 id="readiness-heading" className="text-[14px] font-extrabold text-ink">
+          <h2 id="readiness-heading" className="text-sm font-extrabold text-ink">
             Role readiness
           </h2>
           <Pill
@@ -284,7 +284,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
         {readiness ? (
           <ul className="mt-2.5 space-y-1.5">
             {readiness.checks.map((c) => (
-              <li key={c.ruleId} className="flex items-start gap-2 text-[12.5px]">
+              <li key={c.ruleId} className="flex items-start gap-2 text-xs">
                 <span aria-hidden className={c.passed ? "text-emerald-700" : "text-red-700"}>
                   {c.passed ? "✓" : "◌"}
                 </span>
@@ -294,32 +294,32 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
             {readiness.checks.length === 0 && <li className="text-muted">No required-role rules apply to this meeting type.</li>}
           </ul>
         ) : (
-          <p className="mt-2 text-[12.5px] font-semibold text-muted">Readiness unavailable — could not evaluate required roles.</p>
+          <p className="mt-2 text-xs font-semibold text-muted">Readiness unavailable — could not evaluate required roles.</p>
         )}
       </section>
 
       <section aria-labelledby="times-heading" className="rounded-input border border-default bg-card p-4">
-        <h2 id="times-heading" className="text-[14px] font-extrabold text-ink">
+        <h2 id="times-heading" className="text-sm font-extrabold text-ink">
           Proposed / agreed time
         </h2>
         {meeting.proposedTimes.length > 0 && (
-          <ul className="mt-1.5 space-y-0.5 text-[12.5px] text-ink-2">
+          <ul className="mt-1.5 space-y-0.5 text-xs text-ink-2">
             {meeting.proposedTimes.map((t, i) => (
               <li key={i}>Proposed: {t}</li>
             ))}
           </ul>
         )}
-        <p className="mt-1.5 text-[12.5px] font-bold text-ink">
+        <p className="mt-1.5 text-xs font-bold text-ink">
           Agreed: {meeting.agreedTime ?? "not yet agreed"} ({meeting.timezone})
         </p>
         <div className="mt-2 flex flex-wrap items-end gap-2">
-          <label className="text-[12px] font-extrabold text-ink-2">
+          <label className="text-xs font-extrabold text-ink-2">
             Set agreed time
             <input type="datetime-local" className={inputCls} value={agreedTimeInput} onChange={(e) => setAgreedTimeInput(e.target.value)} />
           </label>
           <button
             type="button"
-            className="min-h-[44px] rounded-input border border-default px-3.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60"
+            className="min-h-[44px] rounded-input border border-default px-3.5 text-xs font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60"
             disabled={!agreedTimeInput || busy === "agree-time"}
             onClick={() => void onAgreeTime()}
           >
@@ -329,15 +329,15 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
       </section>
 
       <section aria-labelledby="interpreter-heading" className="rounded-input border border-default bg-card p-4">
-        <h2 id="interpreter-heading" className="text-[14px] font-extrabold text-ink">
+        <h2 id="interpreter-heading" className="text-sm font-extrabold text-ink">
           Interpreter
         </h2>
         <div className="mt-2 flex flex-wrap items-end gap-2">
-          <label className="text-[12px] font-extrabold text-ink-2">
+          <label className="text-xs font-extrabold text-ink-2">
             Language
             <input className={inputCls} value={interpreterLanguage} onChange={(e) => setInterpreterLanguage(e.target.value)} />
           </label>
-          <label className="text-[12px] font-extrabold text-ink-2">
+          <label className="text-xs font-extrabold text-ink-2">
             Status
             <select className={inputCls} value={interpreterStatus} onChange={(e) => setInterpreterStatus(e.target.value as typeof interpreterStatus)}>
               <option value="not_required">Not required</option>
@@ -348,7 +348,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
           </label>
           <button
             type="button"
-            className="min-h-[44px] rounded-input border border-default px-3.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60"
+            className="min-h-[44px] rounded-input border border-default px-3.5 text-xs font-extrabold text-ink-2 hover:bg-surface disabled:opacity-60"
             disabled={busy === "interpreter"}
             onClick={() => void onSaveInterpreter()}
           >
@@ -359,18 +359,18 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
 
       <section aria-labelledby="participants-heading" className="rounded-input border border-default bg-card p-4">
         <div className="flex items-center justify-between">
-          <h2 id="participants-heading" className="text-[14px] font-extrabold text-ink">
+          <h2 id="participants-heading" className="text-sm font-extrabold text-ink">
             Participants &amp; attendance
           </h2>
           <button
             type="button"
-            className="min-h-[36px] rounded-input border border-default px-3 text-[12.5px] font-extrabold text-muted hover:bg-surface"
+            className="min-h-[36px] rounded-input border border-default px-3 text-xs font-extrabold text-muted hover:bg-surface"
             onClick={() => setShowAddParticipant((v) => !v)}
           >
             {showAddParticipant ? "Cancel" : "+ Add participant"}
           </button>
         </div>
-        <p className="mt-1.5 rounded-md border border-dashed border-default bg-surface px-3 py-2 text-[11.5px] font-semibold text-muted">
+        <p className="mt-1.5 rounded-md border border-dashed border-default bg-surface px-3 py-2 text-xs font-semibold text-muted">
           iep-svc has no route to read back a saved participant roster (only add / update-attendance) — this list
           shows only participants added during this browser session. Role-level readiness above is still
           authoritative and server-computed.
@@ -378,7 +378,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
 
         {showAddParticipant && (
           <form onSubmit={onAddParticipant} className="mt-3 flex flex-wrap items-end gap-2">
-            <label className="text-[12px] font-extrabold text-ink-2">
+            <label className="text-xs font-extrabold text-ink-2">
               Display role
               <input className={inputCls} required list="team-roles" value={participantForm.displayRole} onChange={(e) => setParticipantForm((f) => ({ ...f, displayRole: e.target.value }))} />
               <datalist id="team-roles">
@@ -389,22 +389,22 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
                 ))}
               </datalist>
             </label>
-            <label className="text-[12px] font-extrabold text-ink-2">
+            <label className="text-xs font-extrabold text-ink-2">
               Person id (optional)
               <input className={inputCls} value={participantForm.personId} onChange={(e) => setParticipantForm((f) => ({ ...f, personId: e.target.value }))} />
             </label>
-            <label className="flex min-h-[44px] items-center gap-2 text-[12.5px] font-semibold text-ink-2">
+            <label className="flex min-h-[44px] items-center gap-2 text-xs font-semibold text-ink-2">
               <input type="checkbox" checked={participantForm.required} onChange={(e) => setParticipantForm((f) => ({ ...f, required: e.target.checked }))} />
               Required role
             </label>
-            <button type="submit" className="min-h-[44px] rounded-input px-3.5 text-[12.5px] font-extrabold text-white disabled:opacity-60" style={{ backgroundColor: "var(--brand-600)" }} disabled={busy === "add-participant"}>
+            <button type="submit" className="min-h-[44px] rounded-input px-3.5 text-xs font-extrabold text-white disabled:opacity-60" style={{ backgroundColor: "var(--brand-600)" }} disabled={busy === "add-participant"}>
               Add
             </button>
           </form>
         )}
 
         {sessionParticipants.length === 0 ? (
-          <p className="mt-3 text-[12.5px] text-muted">No participants added yet this session.</p>
+          <p className="mt-3 text-xs text-muted">No participants added yet this session.</p>
         ) : (
           <ul className="mt-3 space-y-2">
             {sessionParticipants.map((p) => {
@@ -412,14 +412,14 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
               return (
                 <li key={p.id} className="rounded-input border border-default p-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-[13px] font-bold text-ink">
+                    <span className="text-sm font-bold text-ink">
                       {TEAM_ROLE_LABELS[p.displayRole] ?? p.displayRole}
-                      {p.required && <span className="ml-1.5 text-[11px] font-bold text-muted">(required)</span>}
+                      {p.required && <span className="ml-1.5 text-xs font-bold text-muted">(required)</span>}
                     </span>
                     <div className="flex items-center gap-1.5">
                       <Pill visual={ATTENDANCE_META[p.attendance] ?? ATTENDANCE_META.invited} />
                       <select
-                        className="min-h-[32px] rounded-input border border-default bg-card px-2 text-[11.5px]"
+                        className="min-h-[32px] rounded-input border border-default bg-card px-2 text-xs"
                         value={p.attendance}
                         onChange={(e) => void onUpdateAttendance(p.id, e.target.value as MeetingParticipantWire["attendance"])}
                         aria-label={`Attendance for ${p.displayRole}`}
@@ -440,7 +440,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
                           <Pill visual={EXCUSAL_STATE_META[excusal.state] ?? EXCUSAL_STATE_META.requested} />
                           {excusal.state === "requested" && (
                             <div className="flex flex-col gap-1.5 rounded-md border border-default bg-surface p-2">
-                              <label className="text-[11.5px] font-bold text-ink-2">
+                              <label className="text-xs font-bold text-ink-2">
                                 Written parent agreement (document id or consent id)
                                 <input
                                   className={inputCls}
@@ -451,7 +451,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
                                 />
                               </label>
                               {excusal.areaDiscussed && (
-                                <label className="text-[11.5px] font-bold text-ink-2">
+                                <label className="text-xs font-bold text-ink-2">
                                   Written input document id (required — member&apos;s area is discussed)
                                   <input
                                     className={inputCls}
@@ -465,7 +465,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
                               <div className="flex gap-1.5">
                                 <button
                                   type="button"
-                                  className="min-h-[36px] rounded-input border border-emerald-600 px-2.5 text-[11.5px] font-extrabold text-emerald-700 disabled:opacity-60"
+                                  className="min-h-[36px] rounded-input border border-emerald-600 px-2.5 text-xs font-extrabold text-emerald-700 disabled:opacity-60"
                                   disabled={busy === `decide-${excusal.id}`}
                                   onClick={() => void onDecideExcusal(excusal, "parent_agreed")}
                                 >
@@ -473,7 +473,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
                                 </button>
                                 <button
                                   type="button"
-                                  className="min-h-[36px] rounded-input border border-default px-2.5 text-[11.5px] font-extrabold text-muted disabled:opacity-60"
+                                  className="min-h-[36px] rounded-input border border-default px-2.5 text-xs font-extrabold text-muted disabled:opacity-60"
                                   disabled={busy === `decide-${excusal.id}`}
                                   onClick={() => void onDecideExcusal(excusal, "denied")}
                                 >
@@ -485,13 +485,13 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
                         </div>
                       ) : showExcusalFor === p.id ? (
                         <div className="flex flex-col gap-1.5 rounded-md border border-default bg-surface p-2">
-                          <label className="flex items-center gap-2 text-[11.5px] font-semibold text-ink-2">
+                          <label className="flex items-center gap-2 text-xs font-semibold text-ink-2">
                             <input type="checkbox" checked={excusalForm.areaDiscussed} onChange={(e) => setExcusalForm((f) => ({ ...f, areaDiscussed: e.target.checked }))} />
                             This member&apos;s curriculum/service area is being discussed
                           </label>
                           <button
                             type="button"
-                            className="min-h-[36px] self-start rounded-input border border-default px-2.5 text-[11.5px] font-extrabold text-ink-2 disabled:opacity-60"
+                            className="min-h-[36px] self-start rounded-input border border-default px-2.5 text-xs font-extrabold text-ink-2 disabled:opacity-60"
                             disabled={busy === `excusal-${p.id}`}
                             onClick={() => void onRequestExcusal(p)}
                           >
@@ -501,7 +501,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
                       ) : (
                         <button
                           type="button"
-                          className="text-[11.5px] font-extrabold text-muted underline decoration-dotted underline-offset-2 hover:text-ink"
+                          className="text-xs font-extrabold text-muted underline decoration-dotted underline-offset-2 hover:text-ink"
                           onClick={() => setShowExcusalFor(p.id)}
                         >
                           Request excusal — requires written parent agreement
@@ -517,45 +517,45 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
       </section>
 
       <section aria-labelledby="agenda-heading" className="rounded-input border border-default bg-card p-4">
-        <h2 id="agenda-heading" className="text-[14px] font-extrabold text-ink">
+        <h2 id="agenda-heading" className="text-sm font-extrabold text-ink">
           Agenda
         </h2>
         {meeting.agenda.length === 0 ? (
-          <p className="mt-1.5 text-[12.5px] text-muted">No agenda items yet.</p>
+          <p className="mt-1.5 text-xs text-muted">No agenda items yet.</p>
         ) : (
-          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[12.5px] text-ink-2">
+          <ul className="mt-1.5 list-disc space-y-1 pl-5 text-xs text-ink-2">
             {meeting.agenda.map((a, i) => (
               <li key={i}>
                 {a.item}
-                {a.decisionNeeded && <span className="ml-1.5 text-[10.5px] font-bold uppercase text-muted">decision needed</span>}
+                {a.decisionNeeded && <span className="ml-1.5 text-xs font-bold uppercase text-muted">decision needed</span>}
               </li>
             ))}
           </ul>
         )}
         <div className="mt-2 flex gap-2">
           <input className={inputCls} placeholder="New agenda item" value={agendaItem} onChange={(e) => setAgendaItem(e.target.value)} />
-          <button type="button" className="min-h-[44px] shrink-0 rounded-input border border-default px-3 text-[12.5px] font-extrabold text-ink-2 disabled:opacity-60" disabled={!agendaItem.trim() || busy === "agenda"} onClick={() => void onAddAgendaItem()}>
+          <button type="button" className="min-h-[44px] shrink-0 rounded-input border border-default px-3 text-xs font-extrabold text-ink-2 disabled:opacity-60" disabled={!agendaItem.trim() || busy === "agenda"} onClick={() => void onAddAgendaItem()}>
             Add
           </button>
         </div>
       </section>
 
       <section aria-labelledby="decisions-heading" className="rounded-input border border-default bg-card p-4">
-        <h2 id="decisions-heading" className="text-[14px] font-extrabold text-ink">
+        <h2 id="decisions-heading" className="text-sm font-extrabold text-ink">
           Decisions log
         </h2>
-        <p className="mt-1 text-[11.5px] font-semibold text-muted">
+        <p className="mt-1 text-xs font-semibold text-muted">
           Human-recorded only — the Agent is structurally absent from decision writes; there is no agent pathway
           into this list.
         </p>
         {meeting.decisions.length === 0 ? (
-          <p className="mt-1.5 text-[12.5px] text-muted">No decisions recorded yet.</p>
+          <p className="mt-1.5 text-xs text-muted">No decisions recorded yet.</p>
         ) : (
           <ul className="mt-1.5 space-y-1.5">
             {meeting.decisions.map((d, i) => (
-              <li key={i} className="rounded-input border border-default bg-surface p-2 text-[12.5px]">
+              <li key={i} className="rounded-input border border-default bg-surface p-2 text-xs">
                 <span className="font-extrabold text-ink">{d.subject}</span>: <span className="text-ink-2">{d.decision}</span>
-                <div className="mt-0.5 text-[11px] text-muted">{d.decidedAt.slice(0, 16).replace("T", " ")}</div>
+                <div className="mt-0.5 text-xs text-muted">{d.decidedAt.slice(0, 16).replace("T", " ")}</div>
               </li>
             ))}
           </ul>
@@ -565,7 +565,7 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
           <input className={inputCls} placeholder="Decision" value={decisionText} onChange={(e) => setDecisionText(e.target.value)} />
           <button
             type="button"
-            className="min-h-[44px] shrink-0 rounded-input px-3.5 text-[12.5px] font-extrabold text-white disabled:opacity-60"
+            className="min-h-[44px] shrink-0 rounded-input px-3.5 text-xs font-extrabold text-white disabled:opacity-60"
             style={{ backgroundColor: "var(--brand-600)" }}
             disabled={!decisionSubject.trim() || !decisionText.trim() || busy === "decision"}
             onClick={() => void onRecordDecision()}
@@ -576,19 +576,19 @@ export function MeetingCenter({ learnerId, meetingId }: { learnerId: string; mee
       </section>
 
       <section aria-labelledby="notices-heading" className="rounded-input border border-default bg-card p-4">
-        <h2 id="notices-heading" className="text-[14px] font-extrabold text-ink">
+        <h2 id="notices-heading" className="text-sm font-extrabold text-ink">
           Linked notices
         </h2>
         {linkedNotices.length === 0 ? (
-          <p className="mt-1.5 text-[12.5px] text-muted">No notices linked to this meeting.</p>
+          <p className="mt-1.5 text-xs text-muted">No notices linked to this meeting.</p>
         ) : (
           <ul className="mt-1.5 space-y-1.5">
             {linkedNotices.map((n) => (
               <li key={n.id} className="flex items-center justify-between gap-2 rounded-input border border-default p-2">
-                <span className="text-[12.5px] font-bold text-ink-2">{NOTICE_TYPE_LABELS[n.noticeType] ?? n.noticeType}</span>
+                <span className="text-xs font-bold text-ink-2">{NOTICE_TYPE_LABELS[n.noticeType] ?? n.noticeType}</span>
                 <div className="flex items-center gap-2">
                   <Pill visual={DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.draft} />
-                  <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/notices/${encodeURIComponent(n.id)}`} className="text-[11.5px] font-extrabold text-primary underline underline-offset-2">
+                  <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/notices/${encodeURIComponent(n.id)}`} className="text-xs font-extrabold text-primary underline underline-offset-2">
                     Open
                   </Link>
                 </div>

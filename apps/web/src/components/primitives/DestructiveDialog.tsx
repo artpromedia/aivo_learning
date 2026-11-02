@@ -195,7 +195,7 @@ export function DestructiveDialog({
       icon={
         <div
           className={cn(
-            "grid size-[52px] place-items-center rounded-[14px]",
+            "grid size-[52px] place-items-center rounded-lg",
             blockedReason ? "bg-amber-50" : "bg-red-50",
           )}
         >
@@ -268,7 +268,7 @@ export function DestructiveDialog({
         {!loading && blockedReason && (
           <div
             data-testid={blockedTestId}
-            className="rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5 text-[13.5px] leading-relaxed text-amber-800"
+            className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm leading-relaxed text-amber-800"
           >
             {blockedReason}
           </div>
@@ -279,7 +279,7 @@ export function DestructiveDialog({
             {impact!.map((row, i) => (
               <li
                 key={i}
-                className="flex items-start gap-2.5 rounded-[11px] border border-subtle bg-surface/50 px-3.5 py-2.5 text-[13.5px]"
+                className="flex items-start gap-2.5 rounded-md border border-subtle bg-surface/50 px-3.5 py-2.5 text-sm"
               >
                 {row.icon && (
                   <span className="mt-0.5 shrink-0 text-muted" aria-hidden>
@@ -327,7 +327,7 @@ export function DestructiveDialog({
           aria-live="assertive"
           tabIndex={-1}
           className={cn(
-            "text-[13px] font-bold text-red-600 outline-none",
+            "text-sm font-bold text-red-600 outline-none",
             !error && "sr-only",
           )}
         >

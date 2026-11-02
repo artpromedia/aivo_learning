@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "@/components/assessment/FlowSurface.module.css";
+
 import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -140,14 +142,14 @@ export default function AssessmentPage() {
   // the "add a learner first" empty state / the wrong instrument).
   if ((!qpLearnerId && owned.status === "loading") || (learnerId && draft.status === "loading")) {
     return (
-      <div className="grid min-h-[60vh] place-items-center px-6">
+      <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
         <Loading />
       </div>
     );
   }
   if (learnerId && draft.status === "error") {
     return (
-      <div className="grid min-h-[60vh] place-items-center px-6">
+      <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
         <div className="w-full max-w-md">
           <ErrorState onRetry={draft.reload} />
         </div>
@@ -158,23 +160,23 @@ export default function AssessmentPage() {
   // ── submit-gate interstitials (legacy path) ────────────────────────────────
   if (gate.phase === "submitting") {
     return (
-      <div className="grid min-h-[60vh] place-items-center px-6">
+      <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
         <Loading label={t("submitting")} />
       </div>
     );
   }
   if (gate.phase !== "idle") {
     return (
-      <div className="theme-cool font-rounded grid min-h-screen place-items-center bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#ECE7FB_0%,transparent_60%)] px-6 text-ink">
-        <div className="w-full max-w-[520px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
+      <div data-workspace-theme="warm" className={`${styles.surface} font-sans grid min-h-screen place-items-center bg-canvas px-6 text-ink`}>
+        <div className="w-full max-w-[520px] animate-pop-in rounded-lg bg-white px-8 py-9 text-center ">
           {gate.phase === "submitted" && (
             <>
-              <h1 className="font-heading text-[26px] font-bold text-ink">{t("submittedGateTitle")}</h1>
-              <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
+              <h1 className="font-heading text-2xl font-bold text-ink">{t("submittedGateTitle")}</h1>
+              <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
                 {t("submittedGateBody", { name })}
               </p>
               <span
-                className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-bold ${gate.syncing ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}
+                className={`mt-4 inline-flex items-center gap-1.5 rounded-sm px-3.5 py-1.5 text-sm font-bold ${gate.syncing ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700"}`}
               >
                 <CloudUpload className="size-4" aria-hidden />
                 {gate.syncing ? t("submittedSyncing") : t("submittedConfirmed")}
@@ -182,7 +184,7 @@ export default function AssessmentPage() {
               <button
                 type="button"
                 onClick={() => void routeAfterSubmit()}
-                className="mt-6 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="mt-6 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("continueCta")} <ArrowRight className="size-[18px]" aria-hidden />
               </button>
@@ -191,17 +193,17 @@ export default function AssessmentPage() {
           {gate.phase === "sync_failed" && (
             <>
               <div className="mx-auto mb-3.5 grid size-[64px] place-items-center rounded-full bg-red-50">
-                <ShieldAlert className="size-[32px] text-error" aria-hidden />
+                <ShieldAlert className="size-[32px] text-[var(--journey-status-failure-fg)]" aria-hidden />
               </div>
-              <h1 className="font-heading text-[26px] font-bold text-ink">{t("submitSyncFailedTitle")}</h1>
-              <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
+              <h1 className="font-heading text-2xl font-bold text-ink">{t("submitSyncFailedTitle")}</h1>
+              <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
                 {t("submitSyncFailedBody")}
               </p>
               <button
                 type="button"
                 onClick={() => void submitNow()}
                 disabled={gate.retrying}
-                className="mt-6 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+                className="mt-6 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-60"
               >
                 {gate.retrying ? (
                   <>
@@ -211,21 +213,21 @@ export default function AssessmentPage() {
                   t("submitSyncFailedRetry")
                 )}
               </button>
-              <Link href="/parent/home" className="mt-3 inline-block text-[15px] font-bold text-muted">
+              <Link href="/parent/home" className="mt-3 inline-block text-base font-bold text-muted">
                 {t("saveExit")}
               </Link>
             </>
           )}
           {gate.phase === "incomplete" && (
             <>
-              <h1 className="font-heading text-[26px] font-bold text-ink">{t("submitIncompleteTitle")}</h1>
-              <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
+              <h1 className="font-heading text-2xl font-bold text-ink">{t("submitIncompleteTitle")}</h1>
+              <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
                 {t("submitIncompleteBody", { count: gate.missing.length })}
               </p>
               <button
                 type="button"
                 onClick={() => backToMissingSection(gate.step)}
-                className="mt-6 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="mt-6 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("submitIncompleteCta")} <ArrowRight className="size-[18px]" aria-hidden />
               </button>
@@ -234,20 +236,20 @@ export default function AssessmentPage() {
           {gate.phase === "error" && (
             <>
               <div className="mx-auto mb-3.5 grid size-[64px] place-items-center rounded-full bg-red-50">
-                <ShieldAlert className="size-[32px] text-error" aria-hidden />
+                <ShieldAlert className="size-[32px] text-[var(--journey-status-failure-fg)]" aria-hidden />
               </div>
-              <h1 className="font-heading text-[26px] font-bold text-ink">{t("submitFailedTitle")}</h1>
-              <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
+              <h1 className="font-heading text-2xl font-bold text-ink">{t("submitFailedTitle")}</h1>
+              <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
                 {t("submitFailedBody")}
               </p>
               <button
                 type="button"
                 onClick={() => void submitNow()}
-                className="mt-6 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="mt-6 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("submitFailedRetry")}
               </button>
-              <Link href="/parent/home" className="mt-3 inline-block text-[15px] font-bold text-muted">
+              <Link href="/parent/home" className="mt-3 inline-block text-base font-bold text-muted">
                 {t("saveExit")}
               </Link>
             </>
@@ -270,10 +272,10 @@ export default function AssessmentPage() {
     <section
       role="note"
       aria-label={t("split.label")}
-      className="mx-auto mb-4 max-w-2xl rounded-2xl border border-violet-100 bg-violet-50/60 px-4 py-3 text-[13px] leading-relaxed text-ink"
+      className="mx-auto mb-4 max-w-2xl rounded-lg border border-violet-100 bg-violet-50/60 px-4 py-3 text-sm leading-relaxed text-ink"
     >
       <p>{t("split.body", { name })}</p>
-      <p className="mt-1 text-[12px] text-muted">{t("split.reportedNote", { name })}</p>
+      <p className="mt-1 text-xs text-muted">{t("split.reportedNote", { name })}</p>
     </section>
   );
 

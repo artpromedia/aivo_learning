@@ -82,7 +82,7 @@ export function ProfileRevisionBanner(props: ProfileRevisionBannerProps) {
       role="status"
       data-banner={props.kind}
       className={cn(
-        "flex items-start gap-2.5 rounded-[14px] border px-4 py-3",
+        "flex items-start gap-2.5 rounded-lg border px-4 py-3",
         governance && "border-amber-200 bg-amber-50 text-amber-900",
         props.kind === "offline" &&
           "border-[color:var(--session-offline-border)] bg-[color:var(--session-offline-bg)] text-[color:var(--session-offline-fg)]",
@@ -97,7 +97,7 @@ export function ProfileRevisionBanner(props: ProfileRevisionBannerProps) {
         )}
         aria-hidden
       />
-      <p className="text-[13px] leading-relaxed">{message}</p>
+      <p className="text-sm leading-relaxed">{message}</p>
     </div>
   );
 }

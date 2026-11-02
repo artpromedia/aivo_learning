@@ -313,7 +313,7 @@ export function SchoolAffiliationForm({
       {/* Sanitized support reference (AIVO-SVC-<status>) — dev/staging only,
           and never learner ids, school names, emails, or tokens. */}
       {confirmErr.ref && process.env.NODE_ENV !== "production" ? (
-        <p className="mt-1 select-all font-mono text-[11.5px] text-muted-faint">
+        <p className="mt-1 select-all font-mono text-xs text-muted-faint">
           {t("confirmErrorRef", { ref: confirmErr.ref })}
         </p>
       ) : null}
@@ -326,7 +326,7 @@ export function SchoolAffiliationForm({
               a second mode selector must not exist) ---- */}
       {!collect && (
       <div>
-        <span id={`${checkboxId}-mode`} className="mb-2 block text-[13px] font-extrabold text-ink">
+        <span id={`${checkboxId}-mode`} className="mb-2 block text-sm font-extrabold text-ink">
           {t("modeLabel")}
         </span>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2" role="group" aria-labelledby={`${checkboxId}-mode`}>
@@ -341,7 +341,7 @@ export function SchoolAffiliationForm({
                 setConfirmErr(null);
               }}
               className={cn(
-                "min-h-[44px] rounded-xl border-[1.5px] px-3.5 py-2.5 text-left text-[13.5px] font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "min-h-[44px] rounded-xl border-[1.5px] px-3.5 py-2.5 text-left  font-extrabold text-ink transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 mode === m ? "border-primary bg-primary/5" : "border-default bg-card hover:border-primary-light",
               )}
             >
@@ -357,8 +357,8 @@ export function SchoolAffiliationForm({
               canonical command on confirm; the assessment owns INITIAL
               capture, this owns later changes. ---- */}
       {!collect && mode ? (
-        <fieldset className="space-y-3 rounded-[14px] border border-default bg-surface p-4">
-          <legend className="px-1 text-[13px] font-extrabold text-ink">{t("context.legend")}</legend>
+        <fieldset className="space-y-3 rounded-lg border border-default bg-surface p-4">
+          <legend className="px-1  font-extrabold text-ink">{t("context.legend")}</legend>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <Label htmlFor={`${checkboxId}-year`}>{t("yearLabel")}</Label>
@@ -366,7 +366,7 @@ export function SchoolAffiliationForm({
                 id={`${checkboxId}-year`}
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
-                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3  font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {YEARS.map((y) => (
                   <option key={y} value={y}>
@@ -381,7 +381,7 @@ export function SchoolAffiliationForm({
                 id={`${checkboxId}-framework`}
                 value={frameworkChoice}
                 onChange={(e) => setFrameworkChoice(e.target.value)}
-                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3  font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <option value="">{t("context.none")}</option>
                 {EDUCATION_CURRICULUM_FRAMEWORKS.map((f) => (
@@ -397,7 +397,7 @@ export function SchoolAffiliationForm({
                 id={`${checkboxId}-rhythm`}
                 value={rhythm}
                 onChange={(e) => setRhythm(e.target.value)}
-                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3  font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <option value="">{t("context.none")}</option>
                 {EDUCATION_SCHEDULE_RHYTHMS.map((r) => (
@@ -414,17 +414,17 @@ export function SchoolAffiliationForm({
                 type="date"
                 value={effectiveFrom}
                 onChange={(e) => setEffectiveFrom(e.target.value)}
-                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3  font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               />
-              <p className="mt-1 text-[12px] text-muted-faint">{t("context.effectiveHint")}</p>
+              <p className="mt-1  text-muted-faint">{t("context.effectiveHint")}</p>
             </div>
           </div>
 
           {mode === "hybrid" ? (
             <div>
-              <p className="text-[13px] font-extrabold text-ink">{t("context.subjectsLegend")}</p>
-              <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">{t("context.subjectsHint")}</p>
-              <p className="mt-1 text-[12px] font-bold text-muted-faint" aria-live="polite">
+              <p className="text-sm font-extrabold text-ink">{t("context.subjectsLegend")}</p>
+              <p className="mt-0.5  leading-relaxed text-muted">{t("context.subjectsHint")}</p>
+              <p className="mt-1  font-bold text-muted-faint" aria-live="polite">
                 {t("context.subjectsProgress", {
                   mapped: Object.keys(subjectPolicies).length,
                   total: EDUCATION_SUBJECTS.length,
@@ -436,9 +436,9 @@ export function SchoolAffiliationForm({
                   return (
                     <div
                       key={subject}
-                      className="flex items-center justify-between gap-3 rounded-[12px] border-[1.5px] border-default bg-card px-3 py-2"
+                      className="flex items-center justify-between gap-3  border-[1.5px] border-default bg-card px-3 py-2"
                     >
-                      <span className="text-[13.5px] font-extrabold text-ink">{ti(`opts.${subject}`)}</span>
+                      <span className="text-sm font-extrabold text-ink">{ti(`opts.${subject}`)}</span>
                       <div className="flex gap-1.5" role="group" aria-label={ti(`opts.${subject}`)}>
                         {(["school", "home"] as const).map((source) => {
                           const on = current === source;
@@ -456,7 +456,7 @@ export function SchoolAffiliationForm({
                                 })
                               }
                               className={cn(
-                                "rounded-full border-[1.5px] px-3 py-1.5 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                                "rounded-full border-[1.5px] px-3 py-1.5  font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                                 on ? "border-primary bg-primary/5 text-primary" : "border-default bg-card text-muted",
                               )}
                             >
@@ -472,7 +472,7 @@ export function SchoolAffiliationForm({
               {Object.keys(subjectPolicies).length === 0 ? (
                 // Hybrid completion gate — the confirm CTA stays disabled
                 // until at least one subject has an owner.
-                <p className="mt-2 text-[12.5px] font-bold text-amber-700">{t("context.subjectsRequired")}</p>
+                <p className="mt-2  font-bold text-amber-700">{t("context.subjectsRequired")}</p>
               ) : null}
             </div>
           ) : null}
@@ -483,9 +483,9 @@ export function SchoolAffiliationForm({
               renders its own no-school note) ---- */}
       {!collect && mode && !schoolBound && (
         <div className="space-y-4">
-          <div className="flex items-start gap-2.5 rounded-[14px] border border-teal-100 bg-teal-50 px-4 py-3">
+          <div className="flex items-start gap-2.5  border border-teal-100 bg-teal-50 px-4 py-3">
             <Lock className="mt-0.5 size-[18px] shrink-0 text-teal-700" aria-hidden />
-            <p className="text-[13px] leading-relaxed text-teal-800">{t("homeschoolNote")}</p>
+            <p className="text-sm leading-relaxed text-teal-800">{t("homeschoolNote")}</p>
           </div>
           {confirmErrNotice}
           <div className="flex flex-wrap items-center gap-2.5">
@@ -505,7 +505,7 @@ export function SchoolAffiliationForm({
       {schoolBound && (
         <div className="space-y-5">
           <fieldset>
-            <legend className="mb-2 block text-[13px] font-extrabold text-ink">{t("locationLabel")}</legend>
+            <legend className="mb-2 block  font-extrabold text-ink">{t("locationLabel")}</legend>
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <Label htmlFor={`${checkboxId}-country`}>{t("countryLabel")}</Label>
@@ -536,7 +536,7 @@ export function SchoolAffiliationForm({
               </div>
             </div>
             {/* Privacy invariant: ZIP is enough — no street-address field exists. */}
-            <p className="mt-2 flex items-center gap-1.5 text-[12.5px] font-semibold text-muted">
+            <p className="mt-2 flex items-center gap-1.5  font-semibold text-muted">
               <Lock className="size-3.5 shrink-0" aria-hidden /> {t("privacy")}
             </p>
           </fieldset>
@@ -553,12 +553,12 @@ export function SchoolAffiliationForm({
 
           {/* ---- async results (announced) ---- */}
           <div aria-live="polite" id={resultsId} className="space-y-4">
-            {resolving && <p className="text-[13.5px] font-bold text-muted">{t("searching")}</p>}
+            {resolving && <p className="text-sm font-bold text-muted">{t("searching")}</p>}
 
             {resolveErr === "rateLimited" && <RateLimited seconds={60} onExpire={() => setResolveErr(null)} />}
             {resolveErr === "error" && (
-              <div role="alert" className="rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3">
-                <p className="text-[13px] font-bold leading-relaxed text-amber-900">{t("resolveError")}</p>
+              <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3">
+                <p className="text-sm font-bold leading-relaxed text-amber-900">{t("resolveError")}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Button size="sm" variant="ghost" shape="rounded" onClick={() => void runResolve({})}>
                     {t("findDistricts")}
@@ -572,7 +572,7 @@ export function SchoolAffiliationForm({
 
             {!resolving && resolved && candidates.length > 0 && (
               <div>
-                <h2 className="mb-2 font-heading text-[15px] font-bold text-ink">
+                <h2 className="mb-2 font-heading text-base font-bold text-ink">
                   {t("candidatesTitle", { location: lastQueryRef.current.label })}
                 </h2>
                 <div role="radiogroup" aria-label={t("candidatesTitle", { location: lastQueryRef.current.label })} className="space-y-2">
@@ -591,21 +591,21 @@ export function SchoolAffiliationForm({
                         onClick={() => setPicked(i)}
                         onKeyDown={(e) => onRadioKeyDown(e, i)}
                         className={cn(
-                          "min-h-[44px] cursor-pointer rounded-[14px] border-[1.5px] px-4 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                          "min-h-[44px] cursor-pointer  border-[1.5px] px-4 py-3 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                           selected ? "border-primary bg-primary/5" : "border-default bg-card hover:border-primary-light",
                         )}
                       >
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="text-[14.5px] font-extrabold text-ink">{c.districtName}</span>
-                          {c.region && <span className="text-[12.5px] font-bold text-muted">{c.region}</span>}
+                          <span className="text-sm font-extrabold text-ink">{c.districtName}</span>
+                          {c.region && <span className="text-xs font-bold text-muted">{c.region}</span>}
                           {zipEvidence && zip.trim() && (
                             <Badge tone={c.confidence >= 0.6 ? "success" : "warning"} dot>
                               {t(c.confidence >= 0.6 ? "confidenceMost" : "confidenceBorders", { zip: zip.trim() })}
                             </Badge>
                           )}
                         </div>
-                        {c.schoolName && <div className="mt-0.5 text-[12.5px] text-muted">{c.schoolName}</div>}
-                        <div className="mt-1 flex items-center gap-1 text-[11.5px] font-semibold text-muted-faint">
+                        {c.schoolName && <div className="mt-0.5  text-muted">{c.schoolName}</div>}
+                        <div className="mt-1 flex items-center gap-1  font-semibold text-muted-faint">
                           <MapPin className="size-3" aria-hidden /> {t("candidateSource")}
                         </div>
                       </div>
@@ -615,7 +615,7 @@ export function SchoolAffiliationForm({
                 <button
                   type="button"
                   onClick={() => setNameSearchOpen(true)}
-                  className="mt-2.5 min-h-[44px] text-[13px] font-extrabold text-primary hover:underline"
+                  className="mt-2.5 min-h-[44px]  font-extrabold text-primary hover:underline"
                 >
                   {t("noneOfThese")}
                 </button>
@@ -624,9 +624,9 @@ export function SchoolAffiliationForm({
 
             {/* NO_MATCH — honest, and never a dead end */}
             {!resolving && resolved && candidates.length === 0 && (
-              <div className="rounded-[14px] border border-default bg-surface px-4 py-4">
-                <h2 className="font-heading text-[15px] font-bold text-ink">{t("noMatchTitle")}</h2>
-                <p className="mt-1 text-[13.5px] leading-relaxed text-muted">
+              <div className="rounded-lg border border-default bg-surface px-4 py-4">
+                <h2 className="font-heading  font-bold text-ink">{t("noMatchTitle")}</h2>
+                <p className="mt-1  leading-relaxed text-muted">
                   {framework && name
                     ? t("noMatchBody", { name, framework })
                     : t("noMatchBodyNoFramework")}
@@ -676,8 +676,8 @@ export function SchoolAffiliationForm({
 
           {/* ---- honest preview after a district selection ---- */}
           {picked >= 0 && (
-            <div className="rounded-[14px] border border-primary-light/50 bg-primary/5 px-4 py-3">
-              <p className="text-[13.5px] font-bold text-ink">
+            <div className="rounded-lg border border-primary-light/50 bg-primary/5 px-4 py-3">
+              <p className="text-sm font-bold text-ink">
                 {framework && t("previewAligned", { framework })}{" "}
                 <span className="font-semibold text-muted">{t("previewDisclaimer")}</span>
               </p>
@@ -700,7 +700,7 @@ export function SchoolAffiliationForm({
                   aria-label={t("schoolLabel")}
                   value={externalType}
                   onChange={(e) => setExternalType(e.target.value)}
-                  className="min-h-[48px] rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="min-h-[48px] rounded-input border-[1.5px] border-default bg-card px-3  font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {SCHOOL_TYPES.map((s) => (
                     <option key={s} value={s}>
@@ -709,7 +709,7 @@ export function SchoolAffiliationForm({
                   ))}
                 </select>
               </div>
-              <p className="mt-1.5 text-[12px] text-muted-faint">{t("externalSchoolHint")}</p>
+              <p className="mt-1.5  text-muted-faint">{t("externalSchoolHint")}</p>
             </div>
             <div>
               <Label htmlFor={`${checkboxId}-grade`}>{t("gradeLabel")}</Label>
@@ -717,7 +717,7 @@ export function SchoolAffiliationForm({
                 id={`${checkboxId}-grade`}
                 value={grade}
                 onChange={(e) => setGrade(e.target.value)}
-                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3  font-bold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <option value="">—</option>
                 {GRADES.map((g) => (
@@ -756,7 +756,7 @@ export function SchoolAffiliationForm({
                 <label
                   htmlFor={checkboxId}
                   id={`${checkboxId}-label`}
-                  className="min-h-[44px] cursor-pointer text-[13.5px] font-bold leading-snug text-ink"
+                  className="min-h-[44px] cursor-pointer text-sm font-bold leading-snug text-ink"
                 >
                   {t("confirmCheck")}
                 </label>

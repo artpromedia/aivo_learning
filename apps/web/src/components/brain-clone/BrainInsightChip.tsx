@@ -42,8 +42,8 @@ export function BrainInsightChip(props: BrainInsightChipProps) {
     const isInference = props.sourceType === "system_inference";
     return (
       <span
-        className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
-          isInference ? "bg-slate-100 text-slate-600" : "bg-primary/10 text-primary-dark"
+        className={`rounded-sm px-2 py-0.5 text-xs font-bold ${
+          isInference ? "bg-slate-100 text-slate-600" : "bg-action/10 text-action"
         }`}
       >
         {label}
@@ -53,13 +53,13 @@ export function BrainInsightChip(props: BrainInsightChipProps) {
   }
   if (props.kind === "confidence") {
     return (
-      <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${CONFIDENCE_TONE[props.confidence]}`}>
+      <span className={`rounded-sm px-2 py-0.5 text-xs font-bold ${CONFIDENCE_TONE[props.confidence]}`}>
         {CONFIDENCE_LABEL[props.confidence]}
       </span>
     );
   }
   return (
-    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-700">
+    <span className="rounded-sm bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700">
       {CONFLICT_CHIP_LABEL}
     </span>
   );

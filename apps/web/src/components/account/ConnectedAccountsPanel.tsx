@@ -69,9 +69,9 @@ export function ConnectedAccountsPanel() {
   };
 
   return (
-    <div className="rounded-[18px] border border-default bg-card p-[22px] shadow-card">
-      <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("linkedAccountsTitle")}</div>
-      <p className="mb-3 text-[12.5px] text-muted-faint">{t("linkedAccountsDesc")}</p>
+    <div className="rounded-lg border border-default bg-card p-[22px] shadow-card">
+      <div className="mb-3.5 font-heading text-base font-bold text-ink">{t("linkedAccountsTitle")}</div>
+      <p className="mb-3 text-xs text-muted-faint">{t("linkedAccountsDesc")}</p>
       {linksResult.status === "loading" && <Loading label={tc("states.loading")} />}
       {linksResult.status === "error" && (
         <ErrorState onRetry={linksResult.reload} retryLabel={tc("actions.tryAgain")} />
@@ -79,13 +79,13 @@ export function ConnectedAccountsPanel() {
       {linksResult.status === "success" &&
         (linksResult.data ?? []).filter((prov) => prov.available || prov.linked).map((prov, i, arr) => (
           <div key={prov.provider} className={cn("flex items-center gap-3.5 py-2.5", i < arr.length - 1 && "border-b border-subtle")}>
-            <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-primary/10">
+            <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10">
               <LinkIcon className="size-5 text-primary" aria-hidden />
             </span>
             <div className="flex-1">
-              <div className="flex items-center gap-2 text-[13px] font-extrabold text-ink">
+              <div className="flex items-center gap-2 text-sm font-extrabold text-ink">
                 {prov.label}
-                {prov.linked && <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600">{t("linked")}</span>}
+                {prov.linked && <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-600">{t("linked")}</span>}
               </div>
               <div className="text-xs text-muted-faint">
                 {prov.linked ? (prov.email ?? t("linkedNoEmail")) : t("notLinked")}
@@ -96,7 +96,7 @@ export function ConnectedAccountsPanel() {
                 type="button"
                 disabled={linkBusy !== null}
                 onClick={() => doDisconnect(prov.provider)}
-                className="text-[12.5px] font-extrabold text-orange-600 hover:underline disabled:opacity-50"
+                className="text-xs font-extrabold text-orange-600 hover:underline disabled:opacity-50"
               >
                 {linkBusy === prov.provider ? tc("states.loading") : t("disconnect")}
               </button>
@@ -105,7 +105,7 @@ export function ConnectedAccountsPanel() {
                 type="button"
                 disabled={linkBusy !== null}
                 onClick={() => doConnect(prov.provider)}
-                className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
+                className="rounded-md border border-subtle bg-card px-4 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-50"
               >
                 {linkBusy === prov.provider ? tc("states.loading") : t("connect")}
               </button>
@@ -113,7 +113,7 @@ export function ConnectedAccountsPanel() {
           </div>
         ))}
       {linksResult.status === "success" && (linksResult.data ?? []).every((prov) => !prov.available && !prov.linked) && (
-        <p className="text-[13px] text-muted-faint">{t("noProvidersConfigured")}</p>
+        <p className="text-sm text-muted-faint">{t("noProvidersConfigured")}</p>
       )}
     </div>
   );

@@ -33,16 +33,16 @@ export function HolidayTodayCard({ learnerId }: { learnerId: string }) {
   return (
     <section
       aria-label={t("cardTitle")}
-      className="mt-4 rounded-[24px] border border-amber-200 bg-amber-50 px-5 py-4"
+      className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-5 py-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-2 font-heading text-[17px] font-bold text-amber-900">
+        <p className="flex items-center gap-2 font-heading text-lg font-bold text-amber-900">
           <Sun className="size-5 text-amber-500" aria-hidden />
           {plan.planDay
             ? t("cardTitleWithDay", { day: plan.planDay, length: plan.planLength })
             : t("cardTitle")}
         </p>
-        <p className="text-[13px] font-extrabold text-amber-700">
+        <p className="text-sm font-extrabold text-amber-700">
           {t("progress", { done, total: items.length })}
         </p>
       </div>
@@ -54,21 +54,21 @@ export function HolidayTodayCard({ learnerId }: { learnerId: string }) {
             <li
               key={item.id}
               className={cn(
-                "flex flex-wrap items-center justify-between gap-2 rounded-[16px] border bg-white px-3.5 py-3",
+                "flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-white px-3.5 py-3",
                 finished ? "border-emerald-200" : "border-amber-100",
               )}
             >
               <div>
-                <p className="text-[14.5px] font-extrabold text-ink">
+                <p className="text-sm font-extrabold text-ink">
                   {item.objectiveText ?? t(`subjects.${item.subject}` as never)}
                 </p>
-                <p className="text-[12.5px] font-semibold text-muted">
+                <p className="text-xs font-semibold text-muted">
                   {t("itemMeta", { minutes: item.minutes })}
                   {item.optional ? ` · ${t("optional")}` : ""}
                 </p>
               </div>
               {finished ? (
-                <span className="rounded-pill bg-emerald-50 px-3 py-1.5 text-[12.5px] font-extrabold text-emerald-700">
+                <span className="rounded-pill bg-emerald-50 px-3 py-1.5 text-xs font-extrabold text-emerald-700">
                   ✓ {t("done")}
                 </span>
               ) : launchable ? (
@@ -77,7 +77,7 @@ export function HolidayTodayCard({ learnerId }: { learnerId: string }) {
                   onClick={() =>
                     router.push(`/learner/stage/${item.tutorSlug}?holidayItem=${encodeURIComponent(item.id)}`)
                   }
-                  className="min-h-[48px] rounded-pill bg-amber-500 px-5 py-2 font-heading text-[14px] font-bold text-white transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2"
+                  className="min-h-[48px] rounded-pill bg-amber-500 px-5 py-2 font-heading text-sm font-bold text-white transition-transform hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2"
                 >
                   {t("start")}
                 </button>

@@ -31,7 +31,7 @@ import { EmptyState } from "@/components/states/EmptyState";
 
 /* ── lifecycle → the 4-step "where we are" tracker ───────────────────────── */
 
-const STEPS = ["Gathering evidence", "AIVO drafted", "Team review", "Signed & active"] as const;
+const STEPS = ["Gathering evidence", "Aivo drafted", "Team review", "Signed & active"] as const;
 
 const STEP_FOR_STATE: Record<string, number> = {
   evidence_collecting: 0, ready_for_generation: 0,
@@ -42,17 +42,17 @@ const STEP_FOR_STATE: Record<string, number> = {
 };
 
 const STAGE_NOTE: Record<string, string> = {
-  evidence_collecting: "Right now the team is gathering evidence — assessments, observations, and progress data. AIVO drafts nothing until the evidence is complete.",
-  ready_for_generation: "The evidence is complete. AIVO will draft a plan from it next — a human team reviews everything before anything is decided.",
-  generating: "AIVO is drafting the plan from the collected evidence right now. The draft goes to the human team for review — nothing is final without you.",
-  generation_failed: "AIVO's draft hit a snag and the team has been notified. No data was lost, and nothing was decided without you.",
-  draft: "AIVO has written a draft from the evidence. The team reviews and edits it next — nothing is final without you.",
+  evidence_collecting: "Right now the team is gathering evidence — assessments, observations, and progress data. Aivo drafts nothing until the evidence is complete.",
+  ready_for_generation: "The evidence is complete. Aivo will draft a plan from it next — a human team reviews everything before anything is decided.",
+  generating: "Aivo is drafting the plan from the collected evidence right now. The draft goes to the human team for review — nothing is final without you.",
+  generation_failed: "Aivo's draft hit a snag and the team has been notified. No data was lost, and nothing was decided without you.",
+  draft: "Aivo has written a draft from the evidence. The team reviews and edits it next — nothing is final without you.",
   team_review: "The team is reading and discussing the draft right now. You can read along and request changes at any time.",
   changes_requested: "Someone on the team asked for a change, so the plan is being revised. It cannot move forward until every request is resolved.",
   approval_pending: "The team has reviewed the plan. It is now waiting on approvals and your consent — only you can give consent, and you can take your time.",
   signature_pending: "It's your turn. Read the plan, then give or decline consent and sign when you're ready. Signing is voluntary — you can request changes instead.",
   approved: "Every approval, consent, and signature is in. The plan becomes active next, and you'll see progress here as it happens.",
-  active: "This plan is active. AIVO keeps watching progress and may suggest updates — every suggestion comes to the team and to you before anything changes.",
+  active: "This plan is active. Aivo keeps watching progress and may suggest updates — every suggestion comes to the team and to you before anything changes.",
   amendment_proposed: "An update to the active plan has been proposed. It follows the same path as the original: team review, your consent where required, then signatures.",
   amendment_review: "The team is reviewing a proposed update to the active plan. Nothing changes until the review, consent, and signature steps are complete.",
   superseded: "A newer signed plan has replaced this one. The full history is preserved below.",
@@ -83,7 +83,7 @@ const COMMENT_STATUS: Record<string, { glyph: string; label: string; cls: string
   resolved: { glyph: "✓", label: "Resolved", cls: "bg-emerald-50 text-emerald-700" },
   accepted: { glyph: "✓", label: "Accepted", cls: "bg-emerald-50 text-emerald-700" },
   rejected: { glyph: "✕", label: "Not adopted", cls: "bg-rose-50 text-rose-700" },
-  withdrawn: { glyph: "–", label: "Withdrawn", cls: "bg-slate-100 text-slate-600" },
+  withdrawn: { glyph: "–", label: "Withdrawn", cls: "bg-surface text-muted-strong" },
 };
 
 /** Friendly text for the known server error codes this surface can hit. */
@@ -154,43 +154,43 @@ export function ParentIepReview({ learnerId, userId }: { learnerId: string; user
       <span aria-live="polite" role="status" className="sr-only">{announce}</span>
 
       {/* ── hero: where we are ── */}
-      <div className="rounded-[22px] bg-gradient-to-r from-violet-900 to-[#312E81] p-6 text-white">
+      <div className="rounded-action bg-action p-6 text-white">
         <div className="flex flex-wrap items-start gap-4">
           <div className="min-w-[240px] flex-1">
             {/* globals.css base h1–h5 rule sets color: var(--fg-1) — on this dark
                 gradient the heading must opt into white explicitly, inheritance
                 from the panel's text-white is not enough */}
-            <h2 className="font-heading text-[1.55em] font-semibold text-white">{firstName}&rsquo;s IEP — explained simply</h2>
-            <p className="mt-1 max-w-[520px] text-[0.93em] leading-relaxed text-violet-300">
-              Everything here comes from evidence about {firstName}. AIVO drafts — the team and you decide. Nothing is final without you.
+            <h2 className="font-heading text-2xl font-semibold text-white">{firstName}&rsquo;s IEP — explained simply</h2>
+            <p className="mt-1 max-w-[520px] text-sm leading-relaxed text-white/80">
+              Everything here comes from evidence about {firstName}. Aivo drafts — the team and you decide. Nothing is final without you.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setLargeText((v) => !v)}
             aria-pressed={largeText}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] border-[1.5px] border-white/25 bg-white/10 px-3.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-white/25 bg-white/10 px-3.5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             <Type className="size-4" aria-hidden /> Larger text
           </button>
         </div>
-        <div className="mt-4 rounded-[16px] border-[1.5px] border-white/20 bg-white/10 p-4">
-          <div className="text-[11px] font-extrabold uppercase tracking-[0.05em] text-violet-300">Where we are</div>
+        <div className="mt-4 rounded-lg border border-white/20 bg-white/10 p-4">
+          <div className="text-xs font-extrabold uppercase tracking-[0.05em] text-white/80">Where we are</div>
           <ol className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2">
             {STEPS.map((label, i) => (
               <li key={label} className="flex items-center gap-2">
                 <span
                   className={cn(
-                    "grid size-[28px] shrink-0 place-items-center rounded-full text-[12px] font-extrabold",
+                    "grid size-[28px] shrink-0 place-items-center rounded-full text-xs font-extrabold",
                     i < step && "bg-emerald-500 text-white",
-                    i === step && "bg-white text-violet-800",
-                    i > step && "border-[1.5px] border-white/30 bg-white/10 text-violet-300",
+                    i === step && "bg-white text-ink-2",
+                    i > step && "border border-white/30 bg-white/10 text-white/80",
                   )}
                   aria-hidden
                 >
                   {i < step ? "✓" : i + 1}
                 </span>
-                <span className={cn("text-[0.85em] font-bold", i === step ? "text-white" : "text-violet-300")}>
+                <span className={cn("text-sm font-bold", i === step ? "text-white" : "text-white/80")}>
                   {label}
                   {i === step && <span className="sr-only"> (current step)</span>}
                 </span>
@@ -198,18 +198,18 @@ export function ParentIepReview({ learnerId, userId }: { learnerId: string; user
               </li>
             ))}
           </ol>
-          <div className="mt-2 text-[0.85em] font-extrabold text-white">
+          <div className="mt-2 text-sm font-extrabold text-white">
             Step {step + 1} of {STEPS.length} — {STEPS[step]}
           </div>
         </div>
       </div>
 
       {/* ── stage note ── */}
-      <Card padding="sm" className="flex items-start gap-3 rounded-[18px]">
-        <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-primary/10">
-          <Sparkles className="size-[18px] text-primary" aria-hidden />
+      <Card padding="sm" className="flex items-start gap-3 rounded-lg">
+        <span className="mt-0.5 grid size-9 shrink-0 place-items-center  bg-surface">
+          <Sparkles className="size-[18px] text-action" aria-hidden />
         </span>
-        <p className="text-[0.95em] leading-[1.65] text-ink-2">{stageNote}</p>
+        <p className="text-sm leading-[1.65] text-ink-2">{stageNote}</p>
       </Card>
 
       {consentRecs.length > 0 && (
@@ -232,26 +232,26 @@ export function ParentIepReview({ learnerId, userId }: { learnerId: string; user
       )}
 
       {/* ── what this plan says ── */}
-      <Card className="rounded-[22px]">
-        <h3 className="font-heading text-[1.3em] font-semibold text-ink">What this plan says</h3>
-        <p className="mt-1 text-[0.93em] leading-relaxed text-muted">
+      <Card className="rounded-lg">
+        <h3 className="font-heading text-xl font-semibold text-ink">What this plan says</h3>
+        <p className="mt-1 text-sm leading-relaxed text-muted">
           Each goal says where {firstName} is starting from, where the plan aims, how it&rsquo;s measured, and how often you&rsquo;ll hear how it&rsquo;s going.
         </p>
         {iep.goals.length === 0 ? (
-          <p className="mt-3 text-[0.93em] text-muted">No goals are written yet. They&rsquo;ll appear here as soon as the draft has them.</p>
+          <p className="mt-3 text-sm text-muted">No goals are written yet. They&rsquo;ll appear here as soon as the draft has them.</p>
         ) : (
           <div className="mt-3.5 flex flex-col gap-2.5">
             {iep.goals.map((g) => (
-              <div key={g.id} className="rounded-[16px] border-[1.5px] border-[#EDE9F7] p-4">
+              <div key={g.id} className="rounded-lg border border-default p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-ink">{g.domain}</span>
-                  {g.standard && <span className="rounded-pill bg-primary/10 px-2.5 py-0.5 text-[0.75em] font-extrabold text-primary-dark">{g.standard}</span>}
+                  {g.standard && <span className="rounded-pill bg-surface px-2.5 py-0.5 text-xs font-extrabold text-ink">{g.standard}</span>}
                 </div>
                 <p className="mt-1.5 leading-[1.65] text-ink-2">{g.text}</p>
-                <p className="mt-2 text-[0.93em] leading-[1.6] text-muted">
+                <p className="mt-2 text-sm leading-[1.6] text-muted">
                   Starting point: <strong className="text-ink-2">{g.baseline || "not recorded yet"}</strong>. Goal: <strong className="text-ink-2">{g.target || "not recorded yet"}</strong>.
                 </p>
-                <p className="mt-1 inline-block rounded-[10px] bg-[#E6F7F4] px-3 py-1.5 text-[0.87em] font-extrabold text-[#0D7E72]">
+                <p className="mt-1 inline-block rounded-chip bg-[#E6F7F4] px-3 py-1.5 text-sm font-extrabold text-[#0A6B61]">
                   Measured by {g.measure || "the team's progress checks"}{g.probes ? ` — checked ${g.probes.toLowerCase()}` : ""}. You&rsquo;ll see the results here.
                 </p>
               </div>
@@ -261,22 +261,22 @@ export function ParentIepReview({ learnerId, userId }: { learnerId: string; user
       </Card>
 
       {/* ── supports ── */}
-      <Card className="rounded-[22px]">
-        <h3 className="font-heading text-[1.3em] font-semibold text-ink">Supports {firstName} gets</h3>
-        <p className="mt-1 text-[0.93em] leading-relaxed text-muted">
+      <Card className="rounded-lg">
+        <h3 className="font-heading text-xl font-semibold text-ink">Supports {firstName} gets</h3>
+        <p className="mt-1 text-sm leading-relaxed text-muted">
           These change <em>how</em> {firstName} learns — not what {firstName} is expected to learn.
         </p>
         {iep.accommodations.length === 0 ? (
-          <p className="mt-3 text-[0.93em] text-muted">No supports are listed yet.</p>
+          <p className="mt-3 text-sm text-muted">No supports are listed yet.</p>
         ) : (
           <ul className="mt-3 flex flex-col gap-2">
             {iep.accommodations.map((a) => (
-              <li key={a.id} className="flex items-start gap-2.5 rounded-[14px] bg-surface px-3.5 py-3">
+              <li key={a.id} className="flex items-start gap-2.5 rounded-lg bg-surface px-3.5 py-3">
                 <Check className="mt-0.5 size-4 shrink-0 text-emerald-600" aria-hidden />
                 <span className="leading-[1.6] text-ink-2">
                   <strong className="text-ink">{a.name}</strong>
                   {a.detail ? ` — ${a.detail}` : ""}
-                  {!a.enabled && <span className="ml-1.5 text-[0.85em] font-extrabold text-muted">(currently paused)</span>}
+                  {!a.enabled && <span className="ml-1.5 text-sm font-extrabold text-muted">(currently paused)</span>}
                 </span>
               </li>
             ))}
@@ -285,25 +285,25 @@ export function ParentIepReview({ learnerId, userId }: { learnerId: string; user
       </Card>
 
       {/* ── services ── */}
-      <Card className="rounded-[22px]">
-        <h3 className="font-heading text-[1.3em] font-semibold text-ink">Services</h3>
-        <p className="mt-1 text-[0.93em] leading-relaxed text-muted">
+      <Card className="rounded-lg">
+        <h3 className="font-heading text-xl font-semibold text-ink">Services</h3>
+        <p className="mt-1 text-sm leading-relaxed text-muted">
           The dedicated help {firstName} receives, who provides it, and how often.
         </p>
         {iep.services.length === 0 ? (
-          <p className="mt-3 text-[0.93em] text-muted">No services are listed yet.</p>
+          <p className="mt-3 text-sm text-muted">No services are listed yet.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-3 overflow-x-auto rounded-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2" tabIndex={0} role="region" aria-label="Services">
             <table className="w-full min-w-[520px] text-left">
               <thead>
-                <tr className="text-[0.8em] font-extrabold uppercase tracking-[0.04em] text-muted">
+                <tr className="text-xs font-extrabold uppercase tracking-[0.04em] text-muted">
                   <th scope="col" className="pb-2 pr-3">Service</th>
                   <th scope="col" className="pb-2 pr-3">How often</th>
                   <th scope="col" className="pb-2 pr-3">Where</th>
                   <th scope="col" className="pb-2">Provided by</th>
                 </tr>
               </thead>
-              <tbody className="text-[0.95em] text-ink-2">
+              <tbody className="text-sm text-ink-2">
                 {iep.services.map((sv) => (
                   <tr key={sv.id} className="border-t border-subtle">
                     <td className="py-2.5 pr-3 font-bold text-ink">{sv.name}</td>
@@ -319,25 +319,25 @@ export function ParentIepReview({ learnerId, userId }: { learnerId: string; user
       </Card>
 
       {/* ── meetings ── */}
-      <Card className="rounded-[22px]">
-        <h3 className="font-heading text-[1.3em] font-semibold text-ink">Meetings</h3>
+      <Card className="rounded-lg">
+        <h3 className="font-heading text-xl font-semibold text-ink">Meetings</h3>
         {iep.meetings.length === 0 ? (
-          <p className="mt-3 text-[0.93em] text-muted">No meetings are scheduled yet. You&rsquo;ll be invited to every one.</p>
+          <p className="mt-3 text-sm text-muted">No meetings are scheduled yet. You&rsquo;ll be invited to every one.</p>
         ) : (
           <ul className="mt-3 flex flex-col gap-2">
             {iep.meetings.map((m) => (
-              <li key={m.id} className="flex items-center gap-3.5 rounded-[14px] border border-subtle px-3.5 py-3">
-                <span className="grid w-[52px] shrink-0 place-items-center rounded-[10px] bg-primary/10 py-1.5 text-center">
-                  <span className="text-[0.7em] font-extrabold text-primary-dark">{m.mon}</span>
-                  <span className="font-heading text-[1.15em] font-bold text-primary-dark">{m.day}</span>
+              <li key={m.id} className="flex items-center gap-3.5 rounded-lg border border-subtle px-3.5 py-3">
+                <span className="grid w-[52px] shrink-0 place-items-center rounded-md bg-surface py-1.5 text-center">
+                  <span className="text-xs font-extrabold text-ink">{m.mon}</span>
+                  <span className="font-heading text-lg font-bold text-ink">{m.day}</span>
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold text-ink">{m.title}</span>
-                  <span className="block text-[0.87em] text-muted">{m.detail}</span>
+                  <span className="block text-sm text-muted">{m.detail}</span>
                 </span>
                 <span className={cn(
-                  "rounded-pill px-2.5 py-1 text-[0.75em] font-extrabold",
-                  m.tagKind === "upcoming" ? "bg-sky-50 text-sky-700" : m.tagKind === "complete" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600",
+                  "rounded-pill px-2.5 py-1 text-xs font-extrabold",
+                  m.tagKind === "upcoming" ? "bg-sky-50 text-sky-700" : m.tagKind === "complete" ? "bg-emerald-50 text-emerald-700" : "bg-surface text-muted-strong",
                 )}>
                   {m.tagKind === "upcoming" ? "◔ " : m.tagKind === "complete" ? "✓ " : "▣ "}{m.tag}
                 </span>
@@ -361,7 +361,7 @@ export function ParentIepReview({ learnerId, userId }: { learnerId: string; user
       <UpdatesFeed learnerId={learnerId} notifications={notifs.data ?? []} />
 
       <div className="pb-2 text-center">
-        <Link href={`/learners/${learnerId}/iep`} className="text-[0.93em] font-extrabold text-primary underline underline-offset-2 hover:text-primary-dark">
+        <Link href={`/learners/${learnerId}/iep`} className="text-sm font-extrabold text-action underline underline-offset-2 hover:text-action-hover">
           See the full document →
         </Link>
       </div>
@@ -414,30 +414,30 @@ function DecisionSection({
   };
 
   return (
-    <Card className="rounded-[22px] border-[1.5px] border-primary-light/50">
-      <h3 className="font-heading text-[1.3em] font-semibold text-ink">Your decision</h3>
-      <p className="mt-1 text-[0.93em] leading-[1.65] text-muted">
+    <Card className="rounded-lg border border-default">
+      <h3 className="font-heading text-xl font-semibold text-ink">Your decision</h3>
+      <p className="mt-1 text-sm leading-[1.65] text-muted">
         Reviewing, consenting, and signing mean different things — you choose which applies, and no one can sign for you.
       </p>
 
       {/* consent */}
       {me.canConsent && (
-        <div className="mt-4 rounded-[16px] border border-subtle bg-surface p-4">
+        <div className="mt-4 rounded-lg border border-subtle bg-surface p-4">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="size-[18px] text-primary" aria-hidden />
+            <ShieldCheck className="size-[18px] text-action" aria-hidden />
             <span className="font-bold text-ink">Consent</span>
           </div>
-          <p className="mt-1.5 text-[0.93em] leading-[1.65] text-ink-2">
+          <p className="mt-1.5 text-sm leading-[1.65] text-ink-2">
             Consent is your legal permission for the services in this plan. Only you — the parent — can give it, and you can
             withdraw it in writing at any time. If you don&rsquo;t agree, you can request changes or a meeting instead; {firstName}&rsquo;s
             current services continue in the meantime.
           </p>
           {me.consent === "consented" ? (
-            <p className="mt-3 inline-flex items-center gap-1.5 rounded-[12px] bg-emerald-50 px-3.5 py-2.5 text-[0.93em] font-extrabold text-emerald-700" role="status">
+            <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3.5 py-2.5 text-sm font-extrabold text-emerald-700" role="status">
               <CheckCircle2 className="size-4" aria-hidden /> You gave consent for this version.
             </p>
           ) : me.consent === "declined" ? (
-            <p className="mt-3 inline-flex items-center gap-1.5 rounded-[12px] bg-rose-50 px-3.5 py-2.5 text-[0.93em] font-extrabold text-rose-700" role="status">
+            <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-3.5 py-2.5 text-sm font-extrabold text-rose-700" role="status">
               <XCircle className="size-4" aria-hidden /> You declined consent for this version. The team will follow up with you.
             </p>
           ) : (
@@ -446,7 +446,7 @@ function DecisionSection({
                 type="button"
                 disabled={busy}
                 onClick={() => void decideConsent("consented")}
-                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-pill bg-gradient-primary px-6 font-heading text-[15px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-pill bg-action hover:bg-action-hover px-6 font-heading text-base font-semibold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 <Check className="size-4" aria-hidden /> I consent
               </button>
@@ -454,7 +454,7 @@ function DecisionSection({
                 type="button"
                 disabled={busy}
                 onClick={() => setDeclineOpen(true)}
-                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-pill border-[1.5px] border-rose-200 bg-card px-5 text-[14px] font-extrabold text-rose-700 hover:bg-rose-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
+                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-pill border border-rose-200 bg-card px-5 text-sm font-extrabold text-rose-700 hover:bg-rose-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
               >
                 <XCircle className="size-4" aria-hidden /> I do not consent
               </button>
@@ -464,12 +464,12 @@ function DecisionSection({
       )}
 
       {/* signatures */}
-      <div className="mt-4 rounded-[16px] border border-subtle bg-surface p-4">
+      <div className="mt-4 rounded-lg border border-subtle bg-surface p-4">
         <div className="flex items-center gap-2">
-          <PenLine className="size-[18px] text-primary" aria-hidden />
+          <PenLine className="size-[18px] text-action" aria-hidden />
           <span className="font-bold text-ink">Signatures</span>
         </div>
-        <p className="mt-1.5 text-[0.93em] leading-[1.65] text-ink-2">
+        <p className="mt-1.5 text-sm leading-[1.65] text-ink-2">
           A signature is the formal record of your decision, stored with the exact version you signed. If the plan changes,
           open signatures are voided and everyone signs the new version.
         </p>
@@ -477,28 +477,28 @@ function DecisionSection({
           {signers.map((sg) => {
             const mine = canIdentifyOwn ? ownRow(sg) : fallbackSignAll;
             return (
-              <li key={sg.id} className="flex flex-wrap items-center gap-3 rounded-[13px] border border-subtle bg-card px-3.5 py-2.5">
-                <span className="grid size-9 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white" style={{ background: sg.avatarColor }} aria-hidden>
+              <li key={sg.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-subtle bg-card px-3.5 py-2.5">
+                <span className="grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white" style={{ background: sg.avatarColor }} aria-hidden>
                   {sg.initials}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-bold text-ink">{sg.name}{ownRow(sg) ? " (you)" : ""}</span>
-                  <span className="block text-[0.85em] text-muted">{sg.role}</span>
+                  <span className="block text-sm text-muted">{sg.role}</span>
                 </span>
                 {sg.signed ? (
-                  <span className="inline-flex items-center gap-1 rounded-pill bg-emerald-50 px-2.5 py-1 text-[0.8em] font-extrabold text-emerald-700">
+                  <span className="inline-flex items-center gap-1 rounded-pill bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700">
                     ✍️ Signed{sg.date ? ` ${sg.date}` : ""}
                   </span>
                 ) : mine ? (
                   <button
                     type="button"
                     onClick={() => { setError(""); setSignFor(sg); }}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill bg-gradient-primary px-5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill bg-action hover:bg-action-hover px-5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
                   >
                     <PenLine className="size-4" aria-hidden /> Give consent &amp; sign
                   </button>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-pill bg-slate-100 px-2.5 py-1 text-[0.8em] font-extrabold text-slate-600">
+                  <span className="inline-flex items-center gap-1 rounded-pill bg-surface px-2.5 py-1 text-xs font-extrabold text-muted-strong">
                     <Circle className="size-3" aria-hidden /> Awaiting their signature
                   </span>
                 )}
@@ -506,14 +506,14 @@ function DecisionSection({
             );
           })}
         </ul>
-        <p className="mt-3 text-[0.85em] leading-[1.6] text-muted">
+        <p className="mt-3 text-sm leading-[1.6] text-muted">
           Signing is voluntary. Your electronic signature is legally valid and is stored with the date, time, and the exact
           version you signed.
         </p>
       </div>
 
       {error && (
-        <p role="alert" className="mt-3 flex items-start gap-2 rounded-[12px] bg-rose-50 px-3.5 py-2.5 text-[0.93em] font-bold text-rose-700">
+        <p role="alert" className="mt-3 flex items-start gap-2 rounded-lg bg-rose-50 px-3.5 py-2.5 text-sm font-bold text-rose-700">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
         </p>
       )}
@@ -526,14 +526,14 @@ function DecisionSection({
         description="Your reason goes to the whole team with your decision. Declining does not stop current services — it opens the conversation."
         footer={
           <>
-            <button type="button" onClick={() => setDeclineOpen(false)} className="min-h-[44px] flex-1 rounded-pill border border-default bg-card px-4 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="button" onClick={() => setDeclineOpen(false)} className="min-h-[44px] flex-1 rounded-pill border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
               Cancel
             </button>
             <button
               type="button"
               disabled={busy || !declineReason.trim()}
               onClick={() => void decideConsent("consent_declined", declineReason.trim())}
-              className="min-h-[44px] flex-1 rounded-pill bg-rose-600 px-4 text-[13px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
+              className="min-h-[44px] flex-1 rounded-pill bg-rose-600 px-4 text-sm font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
             >
               Record my decision
             </button>
@@ -546,9 +546,9 @@ function DecisionSection({
           onChange={(e) => setDeclineReason(e.target.value)}
           placeholder="What in the plan doesn't work for your child?"
           aria-label="Reason you do not consent"
-          className="w-full resize-y rounded-[12px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full resize-y rounded-lg border border-subtle bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
         />
-        {error && <p role="alert" className="mt-2 text-[13px] font-bold text-rose-700">{error}</p>}
+        {error && <p role="alert" className="mt-2  font-bold text-rose-700">{error}</p>}
       </Modal>
 
       <SignDialog
@@ -600,14 +600,14 @@ function SignDialog({
       description="Read what signing means. Take your time — you can close this and decide later."
       footer={
         <>
-          <button type="button" onClick={onClose} className="min-h-[44px] flex-1 rounded-pill border border-default bg-card px-4 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" onClick={onClose} className="min-h-[44px] flex-1 rounded-full border border-default bg-card px-4  font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
             Cancel
           </button>
           <button
             type="button"
             disabled={busy || typedName.trim().length < 3}
             onClick={() => void submit()}
-            className="min-h-[44px] flex-1 rounded-pill bg-gradient-primary px-4 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="min-h-[44px] flex-1 rounded-action bg-action px-4 text-sm font-extrabold hover:bg-action-hover text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             Sign the IEP
           </button>
@@ -616,12 +616,12 @@ function SignDialog({
     >
       <ul className="flex flex-col gap-2">
         {SIGN_AFFIRMATIONS.map((line) => (
-          <li key={line} className="flex items-start gap-2 text-[13.5px] leading-[1.55] text-ink-2">
+          <li key={line} className="flex items-start gap-2  leading-[1.55] text-ink-2">
             <span className="font-extrabold text-emerald-600" aria-hidden>✓</span> {line}
           </li>
         ))}
       </ul>
-      <label className="mt-4 block text-[12.5px] font-extrabold text-ink-2" htmlFor="parent-sign-name">
+      <label className="mt-4 block text-xs font-extrabold text-ink-2" htmlFor="parent-sign-name">
         Type your full name as your signature
       </label>
       <input
@@ -629,14 +629,14 @@ function SignDialog({
         value={typedName}
         onChange={(e) => setTypedName(e.target.value)}
         placeholder="Your full legal name"
-        className="mt-1.5 w-full rounded-[12px] border border-subtle bg-surface px-3.5 py-3 font-heading text-[18px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="mt-1.5 w-full  border border-subtle bg-surface px-3.5 py-3 font-heading text-lg text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
       />
       {error && (
-        <p role="alert" className="mt-3 flex items-start gap-2 rounded-[12px] bg-rose-50 px-3.5 py-2.5 text-[13px] font-bold text-rose-700">
+        <p role="alert" className="mt-3 flex items-start gap-2  bg-rose-50 px-3.5 py-2.5  font-bold text-rose-700">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
         </p>
       )}
-      <p className="mt-3 text-[12px] leading-[1.6] text-muted">
+      <p className="mt-3  leading-[1.6] text-muted">
         Your electronic signature is stored with the date, time, and the exact version you signed.
       </p>
     </Modal>
@@ -677,18 +677,18 @@ function RequestChangeSection({
   };
 
   return (
-    <Card className="rounded-[22px]">
+    <Card className="rounded-lg">
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-[220px] flex-1">
-          <h3 className="font-heading text-[1.3em] font-semibold text-ink">Want something changed?</h3>
-          <p className="mt-1 text-[0.93em] leading-[1.6] text-muted">
+          <h3 className="font-heading text-xl font-semibold text-ink">Want something changed?</h3>
+          <p className="mt-1 text-sm leading-[1.6] text-muted">
             Your request goes to the whole team and is logged. The plan cannot be activated while a request from you is unresolved.
           </p>
         </div>
         <button
           type="button"
           onClick={() => { setError(""); setOpen(true); }}
-          className="inline-flex min-h-[48px] items-center gap-1.5 rounded-pill border-[1.5px] border-primary-light/60 bg-card px-5 text-[14px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[48px] items-center gap-1.5 rounded-full border border-default bg-card px-5  font-extrabold text-action hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
         >
           <MessageSquarePlus className="size-4" aria-hidden /> Request a change
         </button>
@@ -699,15 +699,15 @@ function RequestChangeSection({
           {myRequests.map((c) => {
             const st = COMMENT_STATUS[c.status] ?? COMMENT_STATUS.open;
             return (
-              <li key={c.id} className="flex flex-wrap items-start gap-3 rounded-[14px] border border-subtle px-3.5 py-3">
+              <li key={c.id} className="flex flex-wrap items-start gap-3  border border-subtle px-3.5 py-3">
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[0.95em] leading-[1.55] text-ink-2">{c.body}</span>
-                  <span className="mt-0.5 block text-[0.8em] text-muted">
+                  <span className="block text-sm leading-[1.55] text-ink-2">{c.body}</span>
+                  <span className="mt-0.5 block text-xs text-muted">
                     About: {CHANGE_SECTIONS.find((s) => s.key === c.sectionKey)?.label ?? c.sectionKey} · {formatDate(c.createdAt)}
                   </span>
-                  {c.resolutionNote && <span className="mt-1 block text-[0.87em] leading-[1.55] text-muted">Team response: {c.resolutionNote}</span>}
+                  {c.resolutionNote && <span className="mt-1 block text-sm leading-[1.55] text-muted">Team response: {c.resolutionNote}</span>}
                 </span>
-                <span className={cn("rounded-pill px-2.5 py-1 text-[0.78em] font-extrabold", st.cls)}>
+                <span className={cn("rounded-chip px-2.5 py-1 text-xs font-extrabold", st.cls)}>
                   {st.glyph} {st.label}
                 </span>
               </li>
@@ -723,41 +723,41 @@ function RequestChangeSection({
         description="Your request goes to the whole team and is logged. This doesn't erase anything — it opens the conversation, and the plan can't be activated until it's resolved."
         footer={
           <>
-            <button type="button" onClick={() => setOpen(false)} className="min-h-[44px] flex-1 rounded-pill border border-default bg-card px-4 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="button" onClick={() => setOpen(false)} className="min-h-[44px] flex-1 rounded-pill border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
               Cancel
             </button>
             <button
               type="button"
               disabled={busy || !body.trim()}
               onClick={() => void send()}
-              className="min-h-[44px] flex-1 rounded-pill bg-gradient-primary px-4 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="min-h-[44px] flex-1 rounded-pill bg-action hover:bg-action-hover px-4 text-sm font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               Send to team
             </button>
           </>
         }
       >
-        <label className="block text-[12.5px] font-extrabold text-ink-2" htmlFor="change-section">Which part?</label>
+        <label className="block text-xs font-extrabold text-ink-2" htmlFor="change-section">Which part?</label>
         <select
           id="change-section"
           value={sectionKey}
           onChange={(e) => setSectionKey(e.target.value)}
-          className="mt-1.5 w-full rounded-[12px] border border-subtle bg-surface px-3 py-3 text-[14px] font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-1.5 w-full rounded-lg border border-subtle bg-surface px-3 py-3 text-sm font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           {CHANGE_SECTIONS.map((s) => (
             <option key={s.key} value={s.key}>{s.label}</option>
           ))}
         </select>
-        <label className="mt-3.5 block text-[12.5px] font-extrabold text-ink-2" htmlFor="change-body">What would you like to change?</label>
+        <label className="mt-3.5 block text-xs font-extrabold text-ink-2" htmlFor="change-body">What would you like to change?</label>
         <textarea
           id="change-body"
           rows={4}
           value={body}
           onChange={(e) => setBody(e.target.value)}
           placeholder="E.g., I'd like movement breaks to apply in music class too…"
-          className="mt-1.5 w-full resize-y rounded-[12px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-1.5 w-full resize-y rounded-lg border border-subtle bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
         />
-        {error && <p role="alert" className="mt-2 text-[13px] font-bold text-rose-700">{error}</p>}
+        {error && <p role="alert" className="mt-2  font-bold text-rose-700">{error}</p>}
       </Modal>
     </Card>
   );
@@ -806,26 +806,26 @@ function RecommendationConsentCard({
   };
 
   return (
-    <Card className="rounded-[22px] border-[1.5px] border-dashed border-primary-light/70">
+    <Card className="rounded-lg border border-dashed border-default">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-primary/10">
-          <Sparkles className="size-[18px] text-primary" aria-hidden />
+        <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-surface">
+          <Sparkles className="size-[18px] text-action" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
-          <div className="text-[0.8em] font-extrabold uppercase tracking-[0.05em] text-primary-dark">
-            ✦ AIVO suggests — your consent decides
+          <div className="text-xs font-extrabold uppercase tracking-[0.05em] text-ink">
+            ✦ Aivo suggests — your consent decides
           </div>
-          <h3 className="mt-0.5 font-heading text-[1.15em] font-semibold text-ink">{rec.title}</h3>
-          <p className="mt-1.5 text-[0.95em] leading-[1.65] text-ink-2">Because: {rec.rationale}</p>
+          <h3 className="mt-0.5 font-heading text-lg font-semibold text-ink">{rec.title}</h3>
+          <p className="mt-1.5 text-sm leading-[1.65] text-ink-2">Because: {rec.rationale}</p>
           {rec.sufficiencyText && (
-            <p className="mt-2 rounded-[12px] bg-surface px-3.5 py-2.5 text-[0.9em] leading-[1.6] text-muted">
+            <p className="mt-2 rounded-lg bg-surface px-3.5 py-2.5 text-sm leading-[1.6] text-muted">
               How sure the evidence is: {rec.sufficiencyText}
             </p>
           )}
           {changes.length > 0 && (
-            <div className="mt-2.5 rounded-[12px] border border-subtle px-3.5 py-2.5">
-              <div className="text-[0.8em] font-extrabold uppercase tracking-[0.04em] text-muted">What would change</div>
-              <ul className="mt-1.5 flex flex-col gap-1 text-[0.93em] leading-[1.55] text-ink-2">
+            <div className="mt-2.5 rounded-lg border border-subtle px-3.5 py-2.5">
+              <div className="text-xs font-extrabold uppercase tracking-[0.04em] text-muted">What would change</div>
+              <ul className="mt-1.5 flex flex-col gap-1 text-sm leading-[1.55] text-ink-2">
                 {changes.slice(0, 6).map((c) => (
                   <li key={c.label}>
                     {c.label}: now <strong>{c.from}</strong> → would become <strong>{c.to}</strong>
@@ -834,7 +834,7 @@ function RecommendationConsentCard({
               </ul>
             </div>
           )}
-          <p className="mt-2 text-[0.85em] text-muted">
+          <p className="mt-2 text-sm text-muted">
             Nothing changes until the team&rsquo;s approvals and your consent are recorded.
           </p>
 
@@ -844,7 +844,7 @@ function RecommendationConsentCard({
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void decide("approve")}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill bg-gradient-primary px-5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill bg-action hover:bg-action-hover px-5 text-sm font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 <Check className="size-4" aria-hidden /> Approve
               </button>
@@ -852,7 +852,7 @@ function RecommendationConsentCard({
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void decide("defer")}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] border-primary-light/60 bg-card px-4 text-[13.5px] font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 text-sm font-extrabold text-action hover:bg-surface-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 <MinusCircle className="size-4" aria-hidden /> Ask the team first
               </button>
@@ -860,14 +860,14 @@ function RecommendationConsentCard({
                 type="button"
                 disabled={busy !== null}
                 onClick={() => { setError(""); setDeclining(true); }}
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] border-rose-200 bg-card px-4 text-[13.5px] font-extrabold text-rose-700 hover:bg-rose-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-rose-200 bg-card px-4 text-sm font-extrabold text-rose-700 hover:bg-rose-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
               >
                 <XCircle className="size-4" aria-hidden /> Decline
               </button>
             </div>
           ) : (
             <div className="mt-3">
-              <label className="block text-[12.5px] font-extrabold text-ink-2" htmlFor={`decline-note-${rec.id}`}>
+              <label className="block text-xs font-extrabold text-ink-2" htmlFor={`decline-note-${rec.id}`}>
                 Tell the team why (goes with your decision)
               </label>
               <textarea
@@ -875,21 +875,21 @@ function RecommendationConsentCard({
                 rows={3}
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                className="mt-1.5 w-full resize-y rounded-[12px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-1.5 w-full resize-y rounded-lg border border-subtle bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
               />
               <div className="mt-2 flex flex-wrap gap-2.5">
                 <button
                   type="button"
                   disabled={busy !== null || !note.trim()}
                   onClick={() => void decide("reject", note.trim())}
-                  className="min-h-[44px] rounded-pill bg-rose-600 px-5 text-[13.5px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
+                  className="min-h-[44px] rounded-pill bg-rose-600 px-5 text-sm font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2"
                 >
                   Send my decline
                 </button>
                 <button
                   type="button"
                   onClick={() => setDeclining(false)}
-                  className="min-h-[44px] rounded-pill border border-default bg-card px-4 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="min-h-[44px] rounded-pill border border-default bg-card px-4 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                 >
                   Cancel
                 </button>
@@ -897,7 +897,7 @@ function RecommendationConsentCard({
             </div>
           )}
           {error && (
-            <p role="alert" className="mt-3 flex items-start gap-2 rounded-[12px] bg-rose-50 px-3.5 py-2.5 text-[0.93em] font-bold text-rose-700">
+            <p role="alert" className="mt-3 flex items-start gap-2 rounded-lg bg-rose-50 px-3.5 py-2.5 text-sm font-bold text-rose-700">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
             </p>
           )}
@@ -959,49 +959,49 @@ function VersionHistorySection({
   };
 
   return (
-    <Card className="rounded-[22px]">
+    <Card className="rounded-lg">
       <div className="flex flex-wrap items-center gap-3">
-        <h3 className="min-w-[200px] flex-1 font-heading text-[1.3em] font-semibold text-ink">Versions &amp; downloads</h3>
+        <h3 className="min-w-[200px] flex-1 font-heading text-xl font-semibold text-ink">Versions &amp; downloads</h3>
         <button
           type="button"
           disabled={exporting}
           onClick={() => void exportPlan()}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] border-primary-light/60 bg-card px-4 text-[13.5px] font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 text-sm font-extrabold text-action hover:bg-surface-hover disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
         >
           <Download className="size-4" aria-hidden /> Download this plan
         </button>
       </div>
-      <p className="mt-1 text-[0.93em] leading-[1.6] text-muted">
-        Every version is kept forever — the untouched AIVO draft (v0), every team edit, and the copy you signed.
+      <p className="mt-1 text-sm leading-[1.6] text-muted">
+        Every version is kept forever — the untouched Aivo draft (v0), every team edit, and the copy you signed.
       </p>
       {versions.length === 0 ? (
-        <p className="mt-3 text-[0.93em] text-muted">No saved versions yet.</p>
+        <p className="mt-3 text-sm text-muted">No saved versions yet.</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2">
           {versions.map((v) => (
-            <li key={v.id} className="flex flex-wrap items-center gap-3 rounded-[14px] border border-subtle px-3.5 py-3">
-              <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary/10">
-                <FileText className="size-4 text-primary" aria-hidden />
+            <li key={v.id} className="flex flex-wrap items-center gap-3 rounded-lg border border-subtle px-3.5 py-3">
+              <span className="grid size-9 shrink-0 place-items-center rounded-md bg-surface">
+                <FileText className="size-4 text-action" aria-hidden />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-ink">v{v.versionNumber}</span>
-                  <span className="text-[0.8em] font-extrabold text-muted">
-                    {v.createdByKind === "ai" ? "✦ AIVO draft" : "✎ Team edit"} · {formatDate(v.createdAt)}
+                  <span className="text-xs font-extrabold text-muted">
+                    {v.createdByKind === "ai" ? "✦ Aivo draft" : "✎ Team edit"} · {formatDate(v.createdAt)}
                   </span>
                   {v.activatedAt && !v.supersededAt && (
-                    <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[0.72em] font-extrabold text-emerald-700">● Active</span>
+                    <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700">● Active</span>
                   )}
                   {v.supersededAt && (
-                    <span className="rounded-pill bg-slate-100 px-2 py-0.5 text-[0.72em] font-extrabold text-slate-600">▣ Replaced</span>
+                    <span className="rounded-pill bg-surface px-2 py-0.5 text-xs font-extrabold text-muted-strong">▣ Replaced</span>
                   )}
                 </span>
-                {v.changeSummary && <span className="mt-0.5 block text-[0.87em] leading-[1.5] text-muted">{v.changeSummary}</span>}
+                {v.changeSummary && <span className="mt-0.5 block text-sm leading-[1.5] text-muted">{v.changeSummary}</span>}
               </span>
               {v.hasArtifact && (
                 <a
                   href={apiUrl(api.iepArtifactUrl(learnerId, v.id))}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-card px-3.5 text-[13px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-card px-3.5 text-sm font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
                 >
                   <Download className="size-3.5" aria-hidden /> Download signed copy
                 </a>
@@ -1037,22 +1037,22 @@ function UpdatesFeed({ learnerId, notifications }: { learnerId: string; notifica
 
   if (mine.length === 0) return null;
   return (
-    <Card className="rounded-[22px]">
+    <Card className="rounded-lg">
       <div className="flex items-center gap-2">
-        <Bell className="size-[18px] text-primary" aria-hidden />
-        <h3 className="font-heading text-[1.3em] font-semibold text-ink">Updates for you</h3>
+        <Bell className="size-[18px] text-action" aria-hidden />
+        <h3 className="font-heading text-xl font-semibold text-ink">Updates for you</h3>
       </div>
       <ul className="mt-3 flex flex-col gap-2">
         {mine.map((n) => {
           const unread = !n.readAt && !readIds.has(n.id);
           return (
-            <li key={n.id} className={cn("rounded-[14px] border px-3.5 py-3", unread ? "border-primary-light/60 bg-primary/5" : "border-subtle")}>
+            <li key={n.id} className={cn("rounded-lg border px-3.5 py-3", unread ? "border-default bg-surface" : "border-subtle")}>
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold text-ink">{n.subject}</span>
-                {unread && <span className="rounded-pill bg-primary/10 px-2 py-0.5 text-[0.72em] font-extrabold text-primary-dark">● New</span>}
-                <span className="ml-auto text-[0.8em] text-muted">{formatDate(n.createdAt)}</span>
+                {unread && <span className="rounded-pill bg-surface px-2 py-0.5 text-xs font-extrabold text-ink">● New</span>}
+                <span className="ml-auto text-xs text-muted">{formatDate(n.createdAt)}</span>
               </div>
-              {n.body && <p className="mt-1 text-[0.93em] leading-[1.55] text-ink-2">{n.body}</p>}
+              {n.body && <p className="mt-1 text-sm leading-[1.55] text-ink-2">{n.body}</p>}
             </li>
           );
         })}

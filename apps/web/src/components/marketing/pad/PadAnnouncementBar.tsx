@@ -7,7 +7,7 @@ import { PadReserveLink } from "./PadReserveCta";
 const DISMISS_KEY = "aivo-pad-announce-dismissed";
 
 /**
- * Config-toggled announcement bar (slate→violet gradient) with a persisted
+ * Config-toggled announcement bar with a persisted
  * dismissal. Rendered above the marketing header on /aivo-pad only.
  */
 export function PadAnnouncementBar() {
@@ -26,12 +26,12 @@ export function PadAnnouncementBar() {
 
   if (!visible) return null;
   return (
-    <div className="bg-[linear-gradient(90deg,#1C1733,#3B2A6B)] text-white">
+    <div className="bg-ink text-white">
       <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-4 px-6 py-2.5">
-        <span className="text-sm font-bold text-[#EADCFB]">{t("announcement.text")}</span>
+        <span className="text-sm font-bold text-white/80">{t("announcement.text")}</span>
         <PadReserveLink
           placement="announcement"
-          className="whitespace-nowrap rounded-pill border border-white/25 bg-white/15 px-4 py-1.5 text-[13px] font-extrabold text-white transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+          className="whitespace-nowrap rounded-pill border border-white/25 bg-white/15 px-4 py-1.5 text-sm font-extrabold text-white transition hover:bg-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           {t("common.cta")}
         </PadReserveLink>
@@ -46,7 +46,7 @@ export function PadAnnouncementBar() {
             }
           }}
           aria-label={t("announcement.dismiss")}
-          className="p-1.5 text-lg leading-none text-[#B9A8E8] transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300"
+          className="p-1.5 text-lg leading-none text-white/70 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
         >
           ✕
         </button>

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Check } from "lucide-react";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import type { ClientLesson, RenderProfile, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, PRIMARY_CTA_STYLE, ringStyle, tutorInk } from "./identity";
@@ -27,15 +28,15 @@ export function WelcomeCard({ lesson, renderProfile, tutor, busy, onStart, onNot
   const t = useTranslations("learner.lesson");
   return (
     <section className="space-y-4">
-      <h2 className="font-heading text-[20px] font-bold leading-snug text-ink">{t("todayWeLearn", { title: lesson.title })}</h2>
-      <p className="text-[14.5px] font-semibold leading-relaxed text-muted">{lesson.objective}</p>
+      <h2 className="font-heading text-xl font-bold leading-snug text-ink">{t("todayWeLearn", { title: lesson.title })}</h2>
+      <p className="text-sm font-semibold leading-relaxed text-muted">{lesson.objective}</p>
 
       {lesson.already.length > 0 && (
-        <div className="rounded-[16px] border border-subtle bg-surface px-4 py-3.5">
-          <div className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted">{t("alreadyKnow")}</div>
+        <div className="rounded-lg border border-subtle bg-surface px-4 py-3.5">
+          <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("alreadyKnow")}</div>
           <ul className="mt-2 space-y-1.5">
             {lesson.already.map((item) => (
-              <li key={item} className="flex items-start gap-2 text-[13.5px] font-bold text-ink">
+              <li key={item} className="flex items-start gap-2 text-sm font-bold text-ink">
                 <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-emerald-100">
                   <Check className="size-3 text-emerald-600" strokeWidth={3.5} aria-hidden />
                 </span>
@@ -47,21 +48,21 @@ export function WelcomeCard({ lesson, renderProfile, tutor, busy, onStart, onNot
       )}
 
       <div className="grid gap-3 sm:grid-cols-2">
-        <div className="rounded-[16px] border px-4 py-3.5" style={{ background: tutor.tint, borderColor: tutor.border }}>
-          <div className="text-[11.5px] font-extrabold uppercase tracking-wide" style={{ color: tutorInk(tutor) }}>
+        <div className="rounded-lg border px-4 py-3.5" style={{ background: tutor.tint, borderColor: tutor.border }}>
+          <div className="text-xs font-extrabold uppercase tracking-wide" style={{ color: tutorInk(tutor) }}>
             {t("byEnd")}
           </div>
-          <p className="mt-1 text-[13.5px] font-bold leading-relaxed text-ink">{lesson.byEnd}</p>
+          <p className="mt-1 text-sm font-bold leading-relaxed text-ink">{lesson.byEnd}</p>
         </div>
-        <div className="rounded-[16px] border border-subtle bg-surface px-4 py-3.5">
-          <div className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted">{t("whyItMatters")}</div>
-          <p className="mt-1 text-[13.5px] font-bold leading-relaxed text-ink">{lesson.why}</p>
+        <div className="rounded-lg border border-subtle bg-surface px-4 py-3.5">
+          <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("whyItMatters")}</div>
+          <p className="mt-1 text-sm font-bold leading-relaxed text-ink">{lesson.why}</p>
         </div>
       </div>
 
       {renderProfile?.brainLine && (
-        <p className="rounded-[14px] border border-dashed border-violet-200 bg-violet-50/70 px-4 py-3 text-[12.5px] font-semibold leading-relaxed text-violet-900">
-          <span aria-hidden>✨ </span>
+        <p className="rounded-lg border border-dashed border-violet-200 bg-violet-50/70 px-4 py-3 text-xs font-semibold leading-relaxed text-violet-900">
+          <LearnerUiIcon name="sparkles" className="mr-1 inline size-4 align-text-bottom" />
           {renderProfile.brainLine}
         </p>
       )}
@@ -75,7 +76,7 @@ export function WelcomeCard({ lesson, renderProfile, tutor, busy, onStart, onNot
           disabled={busy}
           onClick={onStart}
           className={cn(
-            "min-h-[56px] flex-1 rounded-[16px] font-heading text-[17px] font-bold text-white shadow-purple transition disabled:opacity-60",
+            "min-h-[56px] flex-1 rounded-lg font-heading text-lg font-bold text-white shadow-purple transition disabled:opacity-60",
             FOCUS_RING,
           )}
           style={PRIMARY_CTA_STYLE}
@@ -87,7 +88,7 @@ export function WelcomeCard({ lesson, renderProfile, tutor, busy, onStart, onNot
           disabled={busy}
           onClick={onNotToday}
           className={cn(
-            "min-h-[56px] rounded-[16px] border border-subtle bg-white px-6 font-heading text-[15px] font-bold text-muted transition hover:bg-surface focus-visible:ring-primary disabled:opacity-60",
+            "min-h-[56px] rounded-lg border border-subtle bg-white px-6 font-heading text-base font-bold text-muted transition hover:bg-surface focus-visible:ring-primary disabled:opacity-60",
             FOCUS_RING,
           )}
         >

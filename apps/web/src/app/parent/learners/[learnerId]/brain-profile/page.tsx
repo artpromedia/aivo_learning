@@ -42,14 +42,14 @@ import {
 } from "@/lib/brain-clone";
 
 const SUBJ_TONE: Record<string, string> = {
-  ela: "bg-sky-50 text-sky-600", math: "bg-emerald-50 text-emerald-600",
-  science: "bg-emerald-50 text-emerald-600", creative: "bg-amber-50 text-amber-700",
+  ela: "bg-sky-50 text-sky-700", math: "bg-emerald-50 text-emerald-700",
+  science: "bg-emerald-50 text-emerald-700", creative: "bg-amber-50 text-amber-700",
 };
 
 function ProfileCard({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <Card padding="md">
-      <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{title}</div>
+      <div className="mb-2.5 text-xs font-extrabold uppercase tracking-wide text-muted-faint">{title}</div>
       {children}
     </Card>
   );
@@ -297,7 +297,7 @@ export default function BrainProfileTab() {
         />
       )}
       {changes.status === "error" && highlightChangeId && (
-        <p className="rounded-[10px] bg-surface px-3 py-2 text-[12.5px] text-muted-strong">
+        <p className="rounded-md bg-surface px-3 py-2 text-xs text-muted-strong">
           Change history isn&apos;t available yet — nothing about {name}&apos;s lessons changed
           without your approval.
         </p>
@@ -309,19 +309,19 @@ export default function BrainProfileTab() {
       <ProfileVersionTimeline learnerId={learnerId} />
 
       {/* persona */}
-      <div className="flex flex-wrap items-start gap-4 rounded-[18px] border border-[var(--parent-hero-border)] bg-gradient-to-br from-brand-wash to-[#FBF4EA] p-[22px]">
-        <span className="grid size-[50px] shrink-0 place-items-center rounded-[14px] bg-white shadow-card">
-          <BrainCircuit className="size-[26px] text-primary" aria-hidden />
+      <div className="flex flex-wrap items-start gap-4 rounded-lg border border-[var(--parent-hero-border)] bg-gradient-to-br from-brand-wash to-[#FBF4EA] p-[22px]">
+        <span className="grid size-[50px] shrink-0 place-items-center rounded-lg bg-white ">
+          <BrainCircuit className="size-[26px] text-action" aria-hidden />
         </span>
         <div className="min-w-[240px] flex-1">
           <div className="font-heading text-lg font-bold text-ink">{t("persona", { persona: b.tutorPersona })}</div>
-          <p className="mb-2.5 mt-1 text-[13.5px] leading-relaxed text-muted">{t("personaBody", { name })}</p>
+          <p className="mb-2.5 mt-1 text-sm leading-relaxed text-muted">{t("personaBody", { name })}</p>
           <div className="flex flex-wrap gap-1.5">
-            <span className="rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">{t("aiGenerated")}</span>
+            <span className="rounded-chip bg-surface px-2.5 py-1 text-xs font-extrabold text-ink">{t("aiGenerated")}</span>
             {b.status === "approved" ? (
-              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-600">{t("approved")}</span>
+              <span className="rounded-chip bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700">{t("approved")}</span>
             ) : (
-              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">{t("inReview")}</span>
+              <span className="rounded-chip bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">{t("inReview")}</span>
             )}
           </div>
         </div>
@@ -332,7 +332,7 @@ export default function BrainProfileTab() {
       </div>
 
       {/* learning profile */}
-      <div className="font-heading text-[15px] font-bold text-ink">{t("learningProfile")}</div>
+      <div className="font-heading text-base font-bold text-ink">{t("learningProfile")}</div>
       <div className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
         <ProfileCard title={t("sensory")}>
           <div className="flex flex-col gap-2">
@@ -344,7 +344,7 @@ export default function BrainProfileTab() {
               valueContent: (
                 <div className="flex flex-wrap gap-1.5">
                   {b.sensory.sensitivities.map((s) => (
-                    <span key={s} className="rounded-md bg-[#F4EFE6] px-2 py-1 text-[11px] font-extrabold text-muted-strong">{s}</span>
+                    <span key={s} className="rounded-md bg-[#F4EFE6] px-2 py-1 text-xs font-extrabold text-muted-strong">{s}</span>
                   ))}
                 </div>
               ),
@@ -365,7 +365,7 @@ export default function BrainProfileTab() {
               b.attention.movementHelps ? t("yes") : t("no"),
               {
                 inference: isInference("attention_pacing"),
-                valueClassName: b.attention.movementHelps ? "font-bold text-emerald-500" : "font-bold text-ink",
+                valueClassName: b.attention.movementHelps ? "font-bold text-emerald-700" : "font-bold text-ink",
               },
             )}
           </div>
@@ -385,7 +385,7 @@ export default function BrainProfileTab() {
             valueContent: (
               <div className="flex flex-wrap gap-1.5">
                 {b.modalities.map((mod) => (
-                  <span key={mod} className="rounded-full bg-primary/10 px-2.5 py-1 text-[11.5px] font-extrabold text-primary-dark">{mod}</span>
+                  <span key={mod} className="rounded-chip bg-surface px-2.5 py-1 text-xs font-extrabold text-ink">{mod}</span>
                 ))}
               </div>
             ),
@@ -394,9 +394,9 @@ export default function BrainProfileTab() {
         <ProfileCard title={t("supportDefaults")}>
           {field("supports", t("supportDefaults"), b.supports.join(", "), {
             valueContent: (
-              <div className="flex flex-col gap-1.5 text-[12.5px] text-ink">
+              <div className="flex flex-col gap-1.5 text-xs text-ink">
                 {b.supports.map((s) => (
-                  <div key={s}>{s} · <b className="text-emerald-500">{t("on")}</b></div>
+                  <div key={s}>{s} · <b className="text-emerald-700">{t("on")}</b></div>
                 ))}
               </div>
             ),
@@ -404,15 +404,15 @@ export default function BrainProfileTab() {
         </ProfileCard>
         <ProfileCard title={t("motivation")}>
           <div className="flex flex-col gap-2">
-            <div className="text-[12.5px] text-muted">{t("rewardsHelp")}</div>
+            <div className="text-xs text-muted">{t("rewardsHelp")}</div>
             {field("motivators", t("motivation"), b.motivators.join(", "), {
               inference: isInference("motivation"),
               valueContent: (
-                <div className="text-[13px] font-semibold text-ink">{b.motivators.join(" · ")}</div>
+                <div className="text-sm font-semibold text-ink">{b.motivators.join(" · ")}</div>
               ),
             })}
-            <div className="text-[12.5px] text-muted">{t("avoid")}</div>
-            <div className="text-[13px] font-semibold text-ink">{t("avoidValue")}</div>
+            <div className="text-xs text-muted">{t("avoid")}</div>
+            <div className="text-sm font-semibold text-ink">{t("avoidValue")}</div>
           </div>
         </ProfileCard>
         {/* The tutor style is the one profile value AIVO infers rather than reads
@@ -425,12 +425,12 @@ export default function BrainProfileTab() {
       </div>
 
       {/* subjects at a glance */}
-      <div className="font-heading text-[15px] font-bold text-ink">{t("subjectsGlance")}</div>
+      <div className="font-heading text-base font-bold text-ink">{t("subjectsGlance")}</div>
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {mastery.data.bySubject.map((x) => (
           <Card key={x.subject} padding="md">
             <div className="text-sm font-extrabold text-ink">{ts(x.subject)}</div>
-            <span className={`mt-1.5 inline-block rounded-full px-2.5 py-1 text-[11px] font-extrabold ${SUBJ_TONE[x.subject] ?? "bg-slate-100 text-muted-strong"}`}>
+            <span className={`mt-1.5 inline-block rounded-full px-2.5 py-1 text-xs font-extrabold ${SUBJ_TONE[x.subject] ?? "bg-surface text-muted-strong"}`}>
               {tm(x.level)}
             </span>
           </Card>
@@ -445,29 +445,29 @@ export default function BrainProfileTab() {
         size="md"
         footer={
           <>
-            <button type="button" onClick={() => setAdjustOpen(false)} className="rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{t("cancel")}</button>
-            <button type="button" onClick={saveAdjust} disabled={saving} className="rounded-[11px] bg-gradient-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-purple hover:brightness-105 disabled:opacity-60">{tc("actions.save")}</button>
+            <button type="button" onClick={() => setAdjustOpen(false)} className="rounded-md border border-subtle bg-card px-4 py-2 text-sm font-extrabold text-muted-strong hover:bg-surface">{t("cancel")}</button>
+            <button type="button" onClick={saveAdjust} disabled={saving} className="rounded-md bg-action hover:bg-action-hover px-4 py-2 text-sm font-extrabold text-white hover:brightness-105 disabled:opacity-60">{tc("actions.save")}</button>
           </>
         }
       >
         <div className="flex flex-col gap-3">
-          <dl className="flex flex-col gap-2 rounded-[12px] border border-subtle bg-surface px-4 py-3">
+          <dl className="flex flex-col gap-2 rounded-lg border border-subtle bg-surface px-4 py-3">
             {adjustRows.map((r) => (
-              <div key={r.label} className="flex justify-between gap-4 text-[13px]">
+              <div key={r.label} className="flex justify-between gap-4 text-sm">
                 <dt className="shrink-0 font-extrabold text-muted-strong">{r.label}</dt>
                 <dd className="text-right font-semibold text-ink">{r.value}</dd>
               </div>
             ))}
           </dl>
           <div>
-            <label htmlFor="brain-adjust-note" className="mb-2 block text-[13px] font-extrabold text-slate-700">{t("reviewAdjust")}</label>
+            <label htmlFor="brain-adjust-note" className="mb-2 block text-sm font-extrabold text-muted-strong">{t("reviewAdjust")}</label>
             <textarea
               id="brain-adjust-note"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={3}
               placeholder={t("adjustPlaceholder", { name })}
-              className="min-h-[80px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 py-2.5 text-[15px] text-ink outline-none transition-shadow placeholder:text-muted-faint focus-within:border-primary focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className="min-h-[80px] w-full rounded-input border border-default bg-card px-3.5 py-2.5 text-base text-ink outline-none transition-shadow placeholder:text-muted-faint focus-within:border-primary focus:border-action focus:ring-4 focus:ring-action"
             />
           </div>
         </div>

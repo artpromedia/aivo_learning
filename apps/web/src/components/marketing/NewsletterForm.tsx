@@ -40,7 +40,7 @@ export function NewsletterForm({ source = "footer" }: { source?: string } = {}) 
 
   if (done) {
     return (
-      <div className="flex items-center gap-2 rounded-input border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-[14px] font-extrabold text-emerald-700">
+      <div className="flex items-center gap-2 rounded-input border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-extrabold text-emerald-700">
         <Check className="size-5 shrink-0" strokeWidth={2.4} aria-hidden /> {t("success")}
       </div>
     );
@@ -59,15 +59,15 @@ export function NewsletterForm({ source = "footer" }: { source?: string } = {}) 
             placeholder={t("placeholder")}
             aria-invalid={error}
             disabled={busy}
-            className="h-12 w-full rounded-input border border-[#E2D9C9] bg-white px-4 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-12 w-full rounded-input border border-[#E2D9C9] bg-white px-4 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink"
           />
         </div>
         <button
           type="submit"
           disabled={busy}
           aria-busy={busy}
-          className="h-12 shrink-0 rounded-input bg-gradient-primary px-6 font-heading text-[15px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-70"
-        >
+          className="h-12 shrink-0 rounded-input bg-ink px-6 font-heading text-base font-semibold text-white shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-70
+        ">
           {busy ? t("subscribing") : t("subscribe")}
         </button>
       </div>
@@ -78,7 +78,7 @@ export function NewsletterForm({ source = "footer" }: { source?: string } = {}) 
       </div>
       {error && <FieldError>{t("invalid")}</FieldError>}
       {submitError && <FieldError>{submitError}</FieldError>}
-      <p className="mt-2 text-[12px] text-[#6B6383]">{t("privacy")}</p>
+      <p className="mt-2 text-xs text-[#6B6383]">{t("privacy")}</p>
     </form>
   );
 }

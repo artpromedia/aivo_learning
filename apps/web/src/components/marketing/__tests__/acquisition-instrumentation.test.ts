@@ -52,7 +52,7 @@ describe("acquisition instrumentation call sites", () => {
 
   it("primary marketing CTAs carry the workspace action token class", () => {
     const cta = read("primitives/Cta.tsx");
-    expect(cta).toContain("action-primary");
+    expect(cta).toContain("bg-ink");
     expect(cta).toContain("rounded-action");
   });
 });

@@ -69,30 +69,30 @@ export function BreakOverlay({ onResume, onEndSave, saving, returnPoint, breakSy
         style={{ animation: "lessonShellBreathe 8s ease-in-out infinite" }}
       >
         <div className="text-center">
-          <div className="text-[15px] font-extrabold text-primary-dark">{t("breakIn")}</div>
-          <div className="mt-1 text-[13px] font-bold text-muted">{t("breakOut")}</div>
+          <div className="text-base font-extrabold text-primary-dark">{t("breakIn")}</div>
+          <div className="mt-1 text-sm font-bold text-muted">{t("breakOut")}</div>
         </div>
       </div>
       <div className="text-center">
         <h2 className="font-heading text-2xl font-bold text-ink">{t("breakTitle")}</h2>
-        <p className="mx-auto mt-2 max-w-sm text-[14.5px] font-semibold leading-relaxed text-muted">{t("breakBody")}</p>
-        <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-semibold text-muted">{td03("break.noProgressLost")}</p>
+        <p className="mx-auto mt-2 max-w-sm text-sm font-semibold leading-relaxed text-muted">{t("breakBody")}</p>
+        <p className="mx-auto mt-1.5 max-w-sm text-xs font-semibold text-muted">{td03("break.noProgressLost")}</p>
         {returnPoint && (
-          <p className="mx-auto mt-1 max-w-sm text-[12.5px] font-bold text-muted-faint">
+          <p className="mx-auto mt-1 max-w-sm text-xs font-bold text-muted-faint">
             {td03("break.returnPoint", { step: returnPoint.stepNumber, total: returnPoint.totalSteps })}
           </p>
         )}
         {saveNotice && <p role="status" className="mx-auto mt-2 max-w-sm text-sm font-bold text-orange-900">{saveNotice}</p>}
         {breakSync === "queued" ? (
-          <p role="status" className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-bold text-muted-faint">
+          <p role="status" className="mx-auto mt-1.5 max-w-sm text-xs font-bold text-muted-faint">
             {td03("break.queued")}
           </p>
         ) : breakSync === "failed" ? (
-          <p role="status" className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-bold text-muted-faint">
+          <p role="status" className="mx-auto mt-1.5 max-w-sm text-xs font-bold text-muted-faint">
             {td03("break.failed")}
           </p>
         ) : (
-          <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-bold text-muted-faint">{t("breakSaved")}</p>
+          <p className="mx-auto mt-1.5 max-w-sm text-xs font-bold text-muted-faint">{t("breakSaved")}</p>
         )}
       </div>
       <div className="flex flex-col items-center gap-2.5 sm:flex-row">

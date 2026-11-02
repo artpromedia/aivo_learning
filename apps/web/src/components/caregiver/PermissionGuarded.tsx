@@ -42,9 +42,9 @@ export function PermissionGuarded({
   }
   if (requestedLearnerId && !exactGrant) {
     return (
-      <div role="alert" className="rounded-[18px] border border-default bg-card p-6 shadow-card">
-        <div className="mb-2 text-[14px] font-extrabold text-ink">{tc("states.notFoundTitle")}</div>
-        <p className="text-[14px] text-muted">{tc("states.notFoundBody")}</p>
+      <div role="alert" className="rounded-lg border border-default bg-card p-6 shadow-card">
+        <div className="mb-2 text-sm font-extrabold text-ink">{tc("states.notFoundTitle")}</div>
+        <p className="text-sm text-muted">{tc("states.notFoundBody")}</p>
       </div>
     );
   }
@@ -57,12 +57,12 @@ export function PermissionGuarded({
     return (
       <div
         role="status"
-        className="rounded-[18px] border border-default bg-card p-6 shadow-card"
+        className="rounded-lg border border-default bg-card p-6 shadow-card"
       >
-        <div className="mb-2 flex items-center gap-2 text-[13px] font-extrabold text-muted">
+        <div className="mb-2 flex items-center gap-2 text-sm font-extrabold text-muted">
           <Lock className="size-4" aria-hidden /> {t("title")}
         </div>
-        <p className="text-[14px] text-muted">{t("body")}</p>
+        <p className="text-sm text-muted">{t("body")}</p>
       </div>
     );
   }

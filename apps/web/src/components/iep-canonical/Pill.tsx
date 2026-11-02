@@ -23,7 +23,11 @@ export function Pill({
       style={{ color: visual.text, backgroundColor: visual.bg, borderColor: `${visual.text}40` }}
       {...rest}
     >
-      <span aria-hidden="true">{visual.glyph}</span>
+      {visual.Icon ? (
+        <visual.Icon className="size-3.5" data-icon={visual.iconName} aria-hidden="true" />
+      ) : (
+        <span aria-hidden="true">{visual.glyph}</span>
+      )}
       <span>{visual.label}</span>
     </span>
   );

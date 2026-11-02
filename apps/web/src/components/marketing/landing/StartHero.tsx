@@ -36,12 +36,12 @@ export async function StartHero({ vm }: { vm: FamilyPricingViewModel }) {
           <h1 className="mt-5 font-heading text-[clamp(30px,4vw,42px)] font-bold leading-[1.05] tracking-[-0.02em] text-balance">
             {t("title")}
           </h1>
-          <p className="mt-4 max-w-[56ch] font-body text-[17px] leading-relaxed text-white/[.78]">{t("body")}</p>
+          <p className="mt-4 max-w-[56ch] font-body text-lg leading-relaxed text-white/[.78]">{t("body")}</p>
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
             <CampaignCta from="start_hero" size="hero" surface="dark">
               {t("cta")}
             </CampaignCta>
-            <p className="font-body text-[13.5px] font-bold leading-snug text-glass-fg-muted">
+            <p className="font-body text-sm font-bold leading-snug text-glass-fg-muted">
               {showFacts ? (
                 <span className="block">{t("supportLine", { tutors: freeTutors, minutes: freeWeeklyMinutes })}</span>
               ) : null}
@@ -50,7 +50,7 @@ export async function StartHero({ vm }: { vm: FamilyPricingViewModel }) {
           </div>
         </div>
 
-        <div className="relative overflow-hidden rounded-[18px] border border-white/[.18] shadow-2xl" data-testid="start-hero-art">
+        <div className="relative overflow-hidden rounded-lg border border-white/[.18] shadow-2xl" data-testid="start-hero-art">
           <Image
             src="/assets/family-hero.png"
             alt={t("imageAlt")}

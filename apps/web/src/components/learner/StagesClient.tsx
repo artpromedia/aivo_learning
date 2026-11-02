@@ -71,6 +71,7 @@ import { TopicIntake } from "@/components/learner/TopicIntake";
 import { useEffectiveAvailability } from "@/lib/api/useEffectiveAvailability";
 import { availabilityNotice, tutorAvailabilityState, type AvailabilityResult } from "@/lib/api/effective-availability";
 import { TutorAvailability } from "./TutorAvailability";
+import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 
 const tutorAvatarSrc = (id: string) => `/images/tutors/${id}.png`;
 const tutorTint = (id: string) => getTutorShell(id)?.tint ?? "var(--brand-wash)";
@@ -92,16 +93,16 @@ const ACTION_NOTICE_KEY: Readonly<Record<LearnerInterestAction, string>> = {
 };
 
 /** W1 §7.3.4: intent chip to canonical tutor (deterministic navigation). */
-const INTENTS: { key: string; emoji: string; tutorId: string }[] = [
-  { key: "intentNumbers", emoji: "🔢", tutorId: "nova" },
-  { key: "intentRead", emoji: "📖", tutorId: "sage" },
-  { key: "intentScience", emoji: "🔬", tutorId: "spark" },
-  { key: "intentMake", emoji: "🛠️", tutorId: "forge" },
-  { key: "intentSpeak", emoji: "🗣️", tutorId: "echo" },
-  { key: "intentFeelings", emoji: "💜", tutorId: "harmony" },
-  { key: "intentPlanWork", emoji: "🗓️", tutorId: "compass" },
-  { key: "intentMove", emoji: "🏃", tutorId: "vigor" },
-  { key: "intentArt", emoji: "🎨", tutorId: "muse" },
+const INTENTS: { key: string; icon: LearnerUiIconName; tutorId: string }[] = [
+  { key: "intentNumbers", icon: "numbers", tutorId: "nova" },
+  { key: "intentRead", icon: "book", tutorId: "sage" },
+  { key: "intentScience", icon: "microscope", tutorId: "spark" },
+  { key: "intentMake", icon: "wrench", tutorId: "forge" },
+  { key: "intentSpeak", icon: "hand", tutorId: "echo" },
+  { key: "intentFeelings", icon: "heart", tutorId: "harmony" },
+  { key: "intentPlanWork", icon: "calendar", tutorId: "compass" },
+  { key: "intentMove", icon: "activity", tutorId: "vigor" },
+  { key: "intentArt", icon: "palette", tutorId: "muse" },
 ];
 
 function relativeDay(iso?: string): string {
@@ -374,10 +375,10 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                 /* silence stays silent */
               }
             }}
-            className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-[19px]"
+            className="grid size-12 shrink-0 place-items-center rounded-full bg-white text-lg"
             style={{ border: "1.5px solid var(--learner-warm-control-border)" }}
           >
-            <span aria-hidden>🔊</span>
+                <LearnerUiIcon name="volume" className="size-4" />
           </button>
         </div>
         {/* FX04: bring your own topic (hidden until BX03 intake is live). */}
@@ -396,7 +397,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                 : t("minutesNone")}
             </span>
             {usage.data.resetsAt && (
-              <span className="text-[12.5px]" style={{ color: "var(--learner-warm-ink-soft)" }} data-visual-mask>
+              <span className="text-xs" style={{ color: "var(--learner-warm-ink-soft)" }} data-visual-mask>
                 {t("minutesResets", { date: new Date(usage.data.resetsAt).toLocaleDateString() })}
               </span>
             )}
@@ -420,7 +421,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
               ))}
             </div>
             <p
-              className="mt-3 text-center text-[13px] font-bold"
+              className="mt-3 text-center text-sm font-bold"
               style={{ color: "var(--learner-warm-ink-soft)" }}
             >
               {t("loadingTutors")}
@@ -442,11 +443,11 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
             }}
           >
             <img src="/assets/cloud-coach.png" alt="" aria-hidden className="h-[76px] w-auto opacity-90" />
-            <h2 className="font-heading text-[22px] font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
+            <h2 className="font-heading text-xl font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
               {t("registryDownTitle")}
             </h2>
             <p
-              className="max-w-[380px] text-[14.5px] font-semibold leading-relaxed"
+              className="max-w-[380px] text-sm font-semibold leading-relaxed"
               style={{ color: "var(--learner-warm-ink-soft)" }}
             >
               {t("registryDownBody")}
@@ -456,7 +457,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                 type="button"
                 data-testid={TUTOR_IDS.retry}
                 onClick={tutors.reload}
-                className="inline-flex min-h-12 items-center rounded-pill px-6 text-[14.5px] font-extrabold text-white"
+                className="inline-flex min-h-12 items-center rounded-pill px-6 text-sm font-extrabold text-white"
                 style={{ background: "var(--brand-600)" }}
               >
                 {tc("actions.tryAgain")}
@@ -464,7 +465,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
               <button
                 type="button"
                 onClick={() => openHelp()}
-                className="inline-flex min-h-12 items-center rounded-pill bg-white px-6 text-[14.5px] font-extrabold"
+                className="inline-flex min-h-12 items-center rounded-pill bg-white px-6 text-sm font-extrabold"
                 style={{
                   border: "1.5px solid var(--learner-warm-control-border)",
                   color: "var(--learner-warm-ink-soft)",
@@ -503,17 +504,17 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                 >
                   <TutorTileBox tutorKey={inProgress.tutorId} size={60} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[16px] font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
+                    <span className="block text-base font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
                       {getTutorShell(inProgress.tutorId)?.name} · {inProgress.title}
                     </span>
-                    <span className="block text-[13px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+                    <span className="block text-sm font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
                       {t("continueMeta")}
                     </span>
                   </span>
                   <span
                     data-testid={TUTOR_IDS.startCta}
                     data-cta-kind="continue"
-                    className="inline-flex min-h-12 shrink-0 items-center rounded-pill px-5 text-[14px] font-extrabold text-white"
+                    className="inline-flex min-h-12 shrink-0 items-center rounded-pill px-5 text-sm font-extrabold text-white"
                     style={{ background: "var(--brand-600)" }}
                   >
                     {t("continueChip")}
@@ -536,7 +537,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                   {theme && (
                     <span
                       data-testid="interest-theme-chip"
-                      className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-[12px] font-extrabold"
+                      className="inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-xs font-extrabold"
                       style={{ background: "var(--brand-wash)", color: "var(--brand-800)" }}
                     >
                       {INTEREST_EMOJI[theme.slug] && <span aria-hidden>{INTEREST_EMOJI[theme.slug]}</span>}
@@ -550,7 +551,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                   role="status"
                   aria-live="polite"
                   data-testid="interest-action-notice"
-                  className="mb-2 min-h-[1.1rem] text-[12.5px] font-bold"
+                  className="mb-2 min-h-[1.1rem] text-xs font-bold"
                   style={{ color: "var(--learner-warm-ink-soft)" }}
                 >
                   {actionNotice}
@@ -582,7 +583,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                     <Link
                       key={run.id}
                       href={`/learner/stages/${run.tutorId}`}
-                      className="inline-flex flex-none items-center gap-2.5 rounded-pill bg-white py-2 pl-2 pr-4 text-[13.5px] font-extrabold hover:border-[#DDD2C4]"
+                      className="inline-flex flex-none items-center gap-2.5 rounded-pill bg-white py-2 pl-2 pr-4 text-sm font-extrabold hover:border-[#DDD2C4]"
                       style={{
                         border: "1.5px solid var(--learner-warm-card-border)",
                         color: "var(--learner-warm-ink)",
@@ -590,7 +591,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                     >
                       <TutorTileBox tutorKey={run.tutorId} size={36} />
                       {getTutorShell(run.tutorId)?.name}
-                      <span className="text-[11.5px] font-bold" style={{ color: "var(--learner-warm-ink-soft)" }} data-visual-mask>
+                      <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }} data-visual-mask>
                         {relativeDay(run.completedAt ?? run.startedAt)}
                       </span>
                     </Link>
@@ -613,14 +614,14 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                         <Link
                           key={intent.key}
                           href={`/learner/stages/${intent.tutorId}`}
-                          className="inline-flex min-h-12 items-center gap-2 rounded-pill px-4 text-[14px] font-extrabold transition-transform hover:-translate-y-px"
+                          className="inline-flex min-h-12 items-center gap-2 rounded-pill px-4 text-sm font-extrabold transition-transform hover:-translate-y-px"
                           style={{
                             background: shell?.tint ?? "var(--brand-wash)",
                             border: `1.5px solid ${shell?.color ?? "var(--brand-600)"}55`,
                             color: "var(--learner-warm-ink)",
                           }}
                         >
-                          <span aria-hidden className="text-[17px]">{intent.emoji}</span>
+                          <LearnerUiIcon name={intent.icon} className="size-5" />
                           {t(intent.key as never)}
                         </Link>
                       );
@@ -638,7 +639,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                 <h3 className="font-heading font-semibold" style={{ fontSize: p.vars.h3, color: "var(--learner-warm-ink)" }}>
                   {td("catalogTitle")}
                 </h3>
-                <span className="text-[12.5px] font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+                <span className="text-xs font-bold" style={{ color: "var(--learner-warm-ink-soft)" }}>
                   {td("catalogNote", { count: orderedTutors.length })}
                 </span>
               </div>
@@ -647,7 +648,7 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
                   <button
                     type="button"
                     onClick={() => setAllOpen(true)}
-                    className="inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-[14px] font-extrabold hover:bg-[#F8F5FF]"
+                    className="inline-flex min-h-12 items-center rounded-pill bg-white px-5 text-sm font-extrabold hover:bg-[#F8F5FF]"
                     style={{
                       border: "1.5px solid var(--learner-warm-control-border)",
                       color: "#5B4B8A",
@@ -678,17 +679,17 @@ export function StagesClient({ learnerId, sessionUserId }: { learnerId: string; 
             {/* Homework mode entry: never entitlement-gated (a mode, not a tutor). */}
             <Link
               href="/learner/homework"
-              className="flex items-center gap-4 rounded-[24px] px-5 py-4 transition-transform hover:-translate-y-0.5"
+              className="flex items-center gap-4 rounded-lg px-5 py-4 transition-transform hover:-translate-y-0.5"
               style={{ border: "1px solid #99F6E4", background: "#F0FDFA" }}
             >
-              <span aria-hidden className="grid size-[54px] shrink-0 place-items-center rounded-[18px] bg-white text-[28px]" style={{ border: "1px solid #99F6E4" }}>
-                🎒
+              <span aria-hidden className="grid size-[54px] shrink-0 place-items-center rounded-lg bg-white" style={{ border: "1px solid #99F6E4" }}>
+                <LearnerUiIcon name="backpack" className="size-7" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-heading text-[19px] font-semibold" style={{ color: "#0F766E" }}>
+                <span className="block font-heading text-lg font-semibold" style={{ color: "#0F766E" }}>
                   {th("title")}
                 </span>
-                <span className="block text-[14px] font-semibold" style={{ color: "#115E59" }}>
+                <span className="block text-sm font-semibold" style={{ color: "#115E59" }}>
                   {th("promise")}
                 </span>
               </span>
@@ -767,7 +768,7 @@ function MadeForYouCard({
           aria-haspopup="dialog"
           aria-expanded={sheetOpen}
           data-testid="interest-overflow"
-          className="absolute right-2.5 top-2.5 grid place-items-center rounded-full bg-white text-[17px] leading-none"
+          className="absolute right-2.5 top-2.5 grid place-items-center rounded-full bg-white text-lg leading-none"
           style={{
             // Board 1e draws it at 36px; a register that asks for bigger
             // targets wins, because the board size is a floor, not a cap.
@@ -784,16 +785,16 @@ function MadeForYouCard({
       <TutorTileBox tutorKey={run.tutorId} size={46} />
 
       <div className="min-w-0 flex-1 pr-9">
-        <h4 className="text-[14.5px] font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
+        <h4 className="text-sm font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
           {run.title}
         </h4>
-        <p className="text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+        <p className="text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
           {tutorName} · {tt(`subjects.${run.subject}` as never)}
         </p>
 
         <p
           data-testid="made-for-you-why"
-          className="mt-2 rounded-[12px] px-2.5 py-2 text-[12px] font-semibold leading-snug"
+          className="mt-2 rounded-lg px-2.5 py-2 text-xs font-semibold leading-snug"
           style={{ background: "var(--learner-warm-soft-bg)", color: "var(--learner-warm-ink-soft)" }}
         >
           <span className="font-extrabold">{td("why.label")}</span> {td("why.readyRun")}
@@ -807,7 +808,7 @@ function MadeForYouCard({
           href={`/learner/stages/${run.tutorId}`}
           aria-label={td("previewAria", { name: tutorName })}
           onClick={() => trackLearnerEvent("recommendation_accepted", { tutor: run.tutorId })}
-          className="mt-2.5 inline-flex items-center rounded-pill bg-white px-4 text-[13.5px] font-extrabold"
+          className="mt-2.5 inline-flex items-center rounded-pill bg-white px-4 text-sm font-extrabold"
           style={{
             minHeight: Math.max(44, hitTarget),
             border: `1.5px solid ${shell?.color ?? "var(--brand-600)"}55`,
@@ -901,12 +902,12 @@ export function TutorCard({
       <span className="min-w-0 flex-1">
         <TutorAvailability result={availability} tutorKey={tutor.id} />
         <span className="flex items-center gap-2">
-          <span className="text-[15px] font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
+          <span className="text-base font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
             {tutor.name}
           </span>
           {badge && (
             <span
-              className="rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold uppercase"
+              className="rounded-pill px-2 py-0.5 text-xs font-extrabold uppercase"
               style={{ color: badge.fg, background: badge.bg }}
             >
               {badge.text}
@@ -922,21 +923,21 @@ export function TutorCard({
               unrecognised tier renders no chip rather than a key. */}
           {(tutor.tier === "core" || tutor.tier === "expansion") && (
             <span
-              className="rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold uppercase"
+              className="rounded-pill px-2 py-0.5 text-xs font-extrabold uppercase"
               style={{ color: "var(--learner-warm-ink-soft)", background: "var(--learner-warm-soft-bg)" }}
             >
               {td(`tier.${tutor.tier}` as never)}
             </span>
           )}
         </span>
-        <span className="block text-[12.5px] font-semibold leading-snug" style={{ color: "var(--learner-warm-ink-soft)" }}>
+        <span className="block text-xs font-semibold leading-snug" style={{ color: "var(--learner-warm-ink-soft)" }}>
           {promise}
         </span>
         {level && !locked && <LevelChip level={level} />}
         {readinessLine && (
           <span
             data-testid={`tutors-card-${tutor.id}-readiness-${readiness!.readiness}`}
-            className="mt-1 block text-[12px] font-bold"
+            className="mt-1 block text-xs font-bold"
             style={{ color: "var(--learner-warm-ink-soft)" }}
           >
             {readinessLine}
@@ -947,7 +948,7 @@ export function TutorCard({
             invisible hook on the EXISTING verb line, mobile testID parity. */}
         <span
           data-testid={`tutors-card-${tutor.id}-${locked ? "locked" : "unlocked"}`}
-          className="mt-1 block text-[12.5px] font-extrabold"
+          className="mt-1 block text-xs font-extrabold"
           style={{ color: locked ? "var(--learner-warm-ink-soft)" : shell?.color ?? "var(--brand-600)" }}
         >
           <>{verb} <span aria-hidden>→</span></>

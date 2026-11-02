@@ -157,7 +157,7 @@ export function StudentPlan({ learnerId }: { learnerId: string }) {
         <h1 className="font-heading text-xl font-extrabold text-ink">
           {overview.learnerName ? t("titleNamed", { name: overview.learnerName }) : t("title")}
         </h1>
-        <p className="mt-1 text-[13.5px] leading-relaxed" style={{ color: "var(--learner-warm-calm-fg)" }}>
+        <p className="mt-1 text-sm leading-relaxed" style={{ color: "var(--learner-warm-calm-fg)" }}>
           {t("subtitle")}
         </p>
       </header>
@@ -185,7 +185,7 @@ export function StudentPlan({ learnerId }: { learnerId: string }) {
       <TransitionLink t={t} learnerId={learnerId} />
       <MyMeetings t={t} overview={overview} />
 
-      <p className="text-[12px] font-semibold leading-relaxed text-muted" role="note">
+      <p className="text-xs font-semibold leading-relaxed text-muted" role="note">
         {t("privacyNote")}
       </p>
     </div>
@@ -196,20 +196,20 @@ type T = ReturnType<typeof useTranslations>;
 
 function MyGoals({ t, overview }: { t: T; overview: CanonicalFamilyOverview }) {
   return (
-    <section aria-labelledby="student-goals-heading" className="rounded-[16px] border border-default bg-card p-4">
-      <h2 id="student-goals-heading" className="text-[14px] font-extrabold text-ink">
+    <section aria-labelledby="student-goals-heading" className="rounded-lg border border-default bg-card p-4">
+      <h2 id="student-goals-heading" className="text-sm font-extrabold text-ink">
         {t("goalsHeading")}
       </h2>
       {overview.goals.length === 0 ? (
-        <p className="mt-1.5 text-[12.5px] text-muted">{t("goalsEmpty")}</p>
+        <p className="mt-1.5 text-xs text-muted">{t("goalsEmpty")}</p>
       ) : (
         <ul className="mt-2 flex flex-col gap-2">
           {overview.goals.map((g) => (
             <li key={g.id} className="rounded-input border border-default bg-surface p-3">
-              <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{g.domain}</div>
-              <div className="text-[13px] font-bold text-ink-2">{g.statement}</div>
+              <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{g.domain}</div>
+              <div className="text-sm font-bold text-ink-2">{g.statement}</div>
               {/* Worded progress straight from the server — never a bare number. */}
-              <div className="mt-1 text-[12.5px] text-muted-strong">{g.progress}</div>
+              <div className="mt-1 text-xs text-muted-strong">{g.progress}</div>
             </li>
           ))}
         </ul>
@@ -221,7 +221,7 @@ function MyGoals({ t, overview }: { t: T; overview: CanonicalFamilyOverview }) {
 function DeepUnavailable({ t, deep }: { t: T; deep: DeepFetch }) {
   if (deep.kind !== "unavailable") return null;
   return (
-    <p role="status" className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
+    <p role="status" className="mt-1.5 text-xs leading-relaxed text-muted">
       {deep.staffOnly ? t("deepStaffOnly") : (deep.reason ?? t("deepUnavailable"))}
     </p>
   );
@@ -241,15 +241,15 @@ function DeepListSection({
   emptyLabel: string;
 }) {
   return (
-    <section className="rounded-[16px] border border-default bg-card p-4">
-      <h2 className="text-[14px] font-extrabold text-ink">{heading}</h2>
-      {deep.kind === "loading" && <p className="mt-1.5 text-[12.5px] text-muted">{t("deepLoading")}</p>}
+    <section className="rounded-lg border border-default bg-card p-4">
+      <h2 className="text-sm font-extrabold text-ink">{heading}</h2>
+      {deep.kind === "loading" && <p className="mt-1.5 text-xs text-muted">{t("deepLoading")}</p>}
       <DeepUnavailable t={t} deep={deep} />
       {deep.kind === "ready" &&
         (items.length === 0 ? (
-          <p className="mt-1.5 text-[12.5px] text-muted">{emptyLabel}</p>
+          <p className="mt-1.5 text-xs text-muted">{emptyLabel}</p>
         ) : (
-          <ul className="mt-2 list-disc pl-5 text-[13px] leading-relaxed text-ink-2">
+          <ul className="mt-2 list-disc pl-5 text-sm leading-relaxed text-ink-2">
             {items.map((item, i) => (
               <li key={i}>{item}</li>
             ))}
@@ -263,25 +263,25 @@ function MyVoice({ t, deep }: { t: T; deep: DeepFetch }) {
   return (
     <section
       aria-labelledby="student-voice-heading"
-      className="rounded-[16px] p-4"
+      className="rounded-lg p-4"
       style={{ backgroundColor: "#ECFEFF", border: "1.5px solid #A5F3FC" }}
     >
-      <h2 id="student-voice-heading" className="text-[12px] font-extrabold uppercase tracking-wide" style={{ color: "var(--learner-warm-calm-fg)" }}>
+      <h2 id="student-voice-heading" className="text-xs font-extrabold uppercase tracking-wide" style={{ color: "var(--learner-warm-calm-fg)" }}>
         {t("voiceHeading")}
       </h2>
-      {deep.kind === "loading" && <p className="mt-1.5 text-[12.5px] text-muted">{t("deepLoading")}</p>}
+      {deep.kind === "loading" && <p className="mt-1.5 text-xs text-muted">{t("deepLoading")}</p>}
       <DeepUnavailable t={t} deep={deep} />
       {deep.kind === "ready" && deep.content.voiceText && (
-        <blockquote className="mt-2 border-l-4 pl-3 text-[14px] italic leading-relaxed text-ink" style={{ borderColor: "var(--learner-warm-calm-fg)" }}>
+        <blockquote className="mt-2 border-l-4 pl-3 text-sm italic leading-relaxed text-ink" style={{ borderColor: "var(--learner-warm-calm-fg)" }}>
           &ldquo;{deep.content.voiceText}&rdquo;
         </blockquote>
       )}
       {deep.kind === "ready" && !deep.content.voiceText && (
-        <p className="mt-1.5 text-[12.5px] text-muted">{t("voiceEmpty")}</p>
+        <p className="mt-1.5 text-xs text-muted">{t("voiceEmpty")}</p>
       )}
       {/* No send/record controls: no server route lets a student write or edit
           this from here. Saying so is the honest affordance. */}
-      <p className="mt-2 text-[11.5px] font-bold leading-relaxed" style={{ color: "var(--learner-warm-calm-fg)" }}>
+      <p className="mt-2 text-xs font-bold leading-relaxed" style={{ color: "var(--learner-warm-calm-fg)" }}>
         {t("voiceVerbatimNote")}
       </p>
     </section>
@@ -290,14 +290,14 @@ function MyVoice({ t, deep }: { t: T; deep: DeepFetch }) {
 
 function TransitionLink({ t, learnerId }: { t: T; learnerId: string }) {
   return (
-    <section aria-labelledby="student-transition-heading" className="rounded-[16px] border border-default bg-card p-4">
-      <h2 id="student-transition-heading" className="text-[14px] font-extrabold text-ink">
+    <section aria-labelledby="student-transition-heading" className="rounded-lg border border-default bg-card p-4">
+      <h2 id="student-transition-heading" className="text-sm font-extrabold text-ink">
         {t("transitionHeading")}
       </h2>
-      <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{t("transitionBody")}</p>
+      <p className="mt-1 text-xs leading-relaxed text-muted">{t("transitionBody")}</p>
       <Link
         href={`/family/${encodeURIComponent(learnerId)}/transition`}
-        className="mt-2 inline-flex min-h-[44px] items-center rounded-pill border px-4 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5F3FC] focus-visible:ring-offset-2"
+        className="mt-2 inline-flex min-h-[44px] items-center rounded-pill border px-4 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A5F3FC] focus-visible:ring-offset-2"
         style={{ borderColor: "#A5F3FC", backgroundColor: "#ECFEFF", color: "var(--learner-warm-calm-fg)" }}
       >
         {t("transitionLink")}
@@ -308,25 +308,25 @@ function TransitionLink({ t, learnerId }: { t: T; learnerId: string }) {
 
 function MyMeetings({ t, overview }: { t: T; overview: CanonicalFamilyOverview }) {
   return (
-    <section aria-labelledby="student-meetings-heading" className="rounded-[16px] border border-default bg-card p-4">
-      <h2 id="student-meetings-heading" className="text-[14px] font-extrabold text-ink">
+    <section aria-labelledby="student-meetings-heading" className="rounded-lg border border-default bg-card p-4">
+      <h2 id="student-meetings-heading" className="text-sm font-extrabold text-ink">
         {t("meetingsHeading")}
       </h2>
       {overview.meetings.length === 0 ? (
-        <p className="mt-1.5 text-[12.5px] text-muted">{t("meetingsEmpty")}</p>
+        <p className="mt-1.5 text-xs text-muted">{t("meetingsEmpty")}</p>
       ) : (
         <ul className="mt-2 flex flex-col gap-2">
           {overview.meetings.map((m) => (
             <li key={m.id} className="rounded-input border border-default bg-surface p-3">
-              <div className="text-[13px] font-bold text-ink-2">{m.purpose || m.meetingType.replace(/_/g, " ")}</div>
-              <div className="mt-0.5 text-[12.5px] text-muted-strong">
+              <div className="text-sm font-bold text-ink-2">{m.purpose || m.meetingType.replace(/_/g, " ")}</div>
+              <div className="mt-0.5 text-xs text-muted-strong">
                 {m.agreedTime ? new Date(m.agreedTime).toLocaleString() : t("meetingTimeTbd")} — {m.status}
               </div>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-2.5 text-[11.5px] text-muted">{t("attendanceNote")}</p>
+      <p className="mt-2.5 text-xs text-muted">{t("attendanceNote")}</p>
     </section>
   );
 }

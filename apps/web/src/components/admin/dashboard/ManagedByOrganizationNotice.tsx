@@ -9,6 +9,7 @@
  * timestamp is absent, no timestamp renders at all.
  */
 import Link from "next/link";
+import { ArrowRight, LockKeyhole } from "lucide-react";
 import { getTranslations, getFormatter } from "next-intl/server";
 import type { InheritedPolicyView } from "@/lib/admin-dashboard/types";
 import { ft, ftLabel } from "./intl";
@@ -19,7 +20,7 @@ export async function ManagedByOrganizationNotice({ policy }: { policy: Inherite
   return (
     <div className="rounded-card border border-default bg-surface p-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span aria-hidden="true">🔒</span>
+        <LockKeyhole className="size-4 text-ink" aria-hidden="true" />
         <span className="font-semibold text-ink">{ft(t, policy.label)}</span>
         <span className="rounded-full border border-default bg-card px-2 py-0.5 text-xs font-semibold text-muted">
           {t("admin.dashboard.managed.byOrg", { organization: policy.organizationName })}
@@ -43,8 +44,8 @@ export async function ManagedByOrganizationNotice({ policy }: { policy: Inherite
       </p>
       <p className="mt-1 text-sm text-muted">{t("admin.dashboard.managed.cannotChangeHere")}</p>
       <div className="mt-2 flex flex-wrap items-center gap-4 text-sm">
-        <Link href={policy.href} className="font-semibold text-primary hover:underline">
-          {t("admin.dashboard.managed.whereManaged")} <span aria-hidden="true">→</span>
+        <Link href={policy.href} className="inline-flex items-center gap-1 font-semibold text-ink hover:underline">
+          {t("admin.dashboard.managed.whereManaged")} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
         {policy.exceptionRequestable ? null : (
           <span className="text-muted">{t("admin.dashboard.managed.contactAdmin")}</span>

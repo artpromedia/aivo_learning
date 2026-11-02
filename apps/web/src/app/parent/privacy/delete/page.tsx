@@ -1,5 +1,6 @@
 "use client";
 
+import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -21,19 +22,19 @@ import { AccountDeletionSection } from "@/components/account/AccountDeletionSect
 export default function PrivacyDeletePage() {
   const t = useTranslations("parent.privacy");
   return (
-    <div>
-      <Link href="/parent/privacy" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline">
+    <ParentPageSurface><div>
+      <Link href="/parent/privacy" className="inline-flex items-center gap-1.5 text-sm font-bold text-action hover:underline">
         <ChevronLeft className="size-4" aria-hidden /> {t("title")}
       </Link>
       <div className="mt-3 flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-[12px] bg-red-50 text-error"><Trash2 className="size-5" aria-hidden /></span>
-        <h1 className="font-heading text-[26px] font-bold text-ink">{t("cards.deleteTitle")}</h1>
+        <span className="grid size-11 place-items-center rounded-lg bg-red-50 text-[var(--journey-status-failure-fg)]"><Trash2 className="size-5" aria-hidden /></span>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("cards.deleteTitle")}</h1>
       </div>
-      <p className="mt-2 max-w-[700px] text-[14px] leading-relaxed text-muted">{t("cards.deleteBody")}</p>
+      <p className="mt-2 max-w-[880px] text-sm leading-relaxed text-muted">{t("cards.deleteBody")}</p>
 
-      <div className="mt-5 max-w-[700px]">
+      <div className="mt-5 max-w-[880px]">
         <AccountDeletionSection />
       </div>
-    </div>
+    </div></ParentPageSurface>
   );
 }

@@ -33,7 +33,7 @@ function StateChip({ state }: { state: keyof typeof STATE_CHIPS }) {
   const chip = STATE_CHIPS[state];
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-extrabold ${chip.className}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-extrabold ${chip.className}`}
     >
       {/* Symbol + word, never color alone. */}
       <span aria-hidden>{chip.glyph}</span> {chip.label}
@@ -97,7 +97,7 @@ export function EvidencePreview({
   }
 
   return (
-    <div className="rounded-[10px] border border-default bg-card">
+    <div className="rounded-md border border-default bg-card">
       <button
         type="button"
         aria-expanded={open}
@@ -110,30 +110,30 @@ export function EvidencePreview({
         ) : (
           <ChevronRight className="size-4 flex-none text-muted" aria-hidden />
         )}
-        <span className="text-[12.5px] font-extrabold text-ink">{kindLabel}</span>
-        {anchor ? <span className="text-[12px] text-muted">· {anchor}</span> : null}
+        <span className="text-xs font-extrabold text-ink">{kindLabel}</span>
+        {anchor ? <span className="text-xs text-muted">· {anchor}</span> : null}
         {fetch.phase === "loaded" ? <StateChip state={fetch.preview.state} /> : null}
         {fetch.phase === "denied" ? <StateChip state="denied" /> : null}
       </button>
       {open && (
         <div id={detailId} className="border-t border-default px-3 py-2.5">
           {fetch.phase === "loading" && (
-            <p role="status" className="text-[12px] font-bold text-muted">
+            <p role="status" className="text-xs font-bold text-muted">
               Loading evidence…
             </p>
           )}
           {fetch.phase === "denied" && (
-            <p className="text-[12px] text-ink-2">
+            <p className="text-xs text-ink-2">
               You don&apos;t have permission to view this evidence. The citation itself remains part
               of the record.
             </p>
           )}
           {fetch.phase === "error" && (
             <div className="flex items-center gap-2.5">
-              <p className="text-[12px] text-ink-2">The evidence preview could not be loaded.</p>
+              <p className="text-xs text-ink-2">The evidence preview could not be loaded.</p>
               <button
                 type="button"
-                className="rounded-[8px] border border-default px-2.5 py-1 text-[11.5px] font-extrabold text-primary"
+                className="rounded-md border border-default px-2.5 py-1 text-xs font-extrabold text-primary"
                 onClick={() => void load()}
               >
                 Try again
@@ -141,7 +141,7 @@ export function EvidencePreview({
             </div>
           )}
           {fetch.phase === "loaded" && (
-            <dl className="space-y-1 text-[12px] text-ink-2">
+            <dl className="space-y-1 text-xs text-ink-2">
               {fetch.preview.title && (
                 <div>
                   <dt className="inline font-extrabold text-ink">Source: </dt>
@@ -151,7 +151,7 @@ export function EvidencePreview({
               {fetch.preview.excerpt && (
                 <div>
                   <dt className="sr-only">Excerpt</dt>
-                  <dd className="rounded-[8px] bg-surface px-2.5 py-2 italic">
+                  <dd className="rounded-md bg-surface px-2.5 py-2 italic">
                     “{fetch.preview.excerpt}”
                   </dd>
                 </div>

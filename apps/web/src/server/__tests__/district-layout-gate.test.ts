@@ -15,7 +15,16 @@ vi.mock("@/lib/auth/session", () => ({
   getCurrentUser: vi.fn(async () => ({ role: "district_admin" })),
 }));
 vi.mock("next-intl/server", () => ({
-  getTranslations: async () => (key: string) => key,
+  getTranslations: async (namespace: string) => (key: string) => {
+    const copy: Record<string, Record<string, string>> = {
+      "admin.district.pages": {
+        districtToolsDisabledTitle: "District tools aren't enabled",
+        districtToolsDisabledBody:
+          "District enterprise mode is not enabled for this deployment, so the district admin console and its APIs are switched off.",
+      },
+    };
+    return copy[namespace]?.[key] ?? key;
+  },
 }));
 
 import DistrictAdminLayout from "@/app/admin/district/layout";

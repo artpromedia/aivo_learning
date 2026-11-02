@@ -21,11 +21,11 @@ export async function DistrictEngagementPath() {
         </div>
         <ol className="mt-7 grid grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4">
           {steps.map((step, i) => (
-            <li key={step.title} className="rounded-[22px] border border-violet-100 bg-card p-5 shadow-[var(--shadow-card-cool)]">
+            <li key={step.title} className="rounded-lg border border-violet-100 bg-card p-5 shadow-[var(--shadow-card-cool)]">
               <p className="font-body text-xs font-extrabold text-primary-dark">
                 {String(i + 1).padStart(2, "0")}
               </p>
-              <h3 className="mt-1.5 font-body text-[15px] font-extrabold text-ink">{step.title}</h3>
+              <h3 className="mt-1.5 font-body text-base font-extrabold text-ink">{step.title}</h3>
               <p className="mt-2 font-body text-sm leading-relaxed text-muted-strong">{step.body}</p>
             </li>
           ))}

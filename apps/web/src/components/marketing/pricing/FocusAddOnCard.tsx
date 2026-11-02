@@ -22,7 +22,7 @@ export async function FocusAddOnCard({ focus }: { focus: FocusAddOnVM | null }) 
       <div className="rounded-card border border-subtle bg-gradient-to-br from-footer to-surface p-7 sm:p-9">
         <div className="flex flex-col gap-7 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-[420px]">
-            <span className="inline-flex rounded-pill bg-primary/10 px-3.5 py-1.5 font-body text-[11px] font-extrabold uppercase tracking-[0.08em] text-primary-dark">
+            <span className="inline-flex rounded-pill bg-surface px-3.5 py-1.5 font-body text-xs font-extrabold uppercase tracking-[0.08em] text-muted-strong">
               {t("eyebrow")}
             </span>
             <div className="mt-4 flex items-center gap-3">
@@ -30,33 +30,33 @@ export async function FocusAddOnCard({ focus }: { focus: FocusAddOnVM | null }) 
                 <Target className="size-[22px]" aria-hidden />
               </span>
               <div>
-                <h3 className="font-heading text-[22px] font-bold text-ink">{focus.name}</h3>
-                <p className="font-body text-[13.5px] font-semibold text-muted">{t("tagline")}</p>
+                <h3 className="font-heading text-xl font-bold text-ink">{focus.name}</h3>
+                <p className="font-body text-sm font-semibold text-muted">{t("tagline")}</p>
               </div>
             </div>
-            <p className="mt-3.5 font-body text-[14.5px] leading-relaxed text-muted-strong">{t("description")}</p>
+            <p className="mt-3.5 font-body text-sm leading-relaxed text-muted-strong">{t("description")}</p>
             <div className="mt-[18px] flex items-baseline gap-1.5">
-              <span className="font-heading text-[34px] font-bold leading-none text-ink">{focus.displayPrice}</span>
-              <span className="font-body text-[15px] font-semibold text-muted">{tf("perUnitMonth")}</span>
+              <span className="font-heading text-3xl font-bold leading-none text-ink">{focus.displayPrice}</span>
+              <span className="font-body text-base font-semibold text-muted">{tf("perUnitMonth")}</span>
             </div>
             <div className="mt-5 flex flex-wrap items-center gap-3.5">
               <a
                 href={focus.ctaHref}
-                className="hit-target inline-flex items-center gap-2 rounded-input bg-gradient-primary px-6 py-3 font-heading text-[15px] font-semibold text-ink-inverse shadow-purple transition hover:shadow-purple-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none"
-              >
+                className="hit-target inline-flex items-center gap-2 rounded-input bg-ink px-6 py-3 font-heading text-base font-semibold text-ink-inverse shadow-card transition hover:shadow-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none
+              ">
                 {t("cta")} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
               </a>
               <Link
                 href={focus.learnMoreHref}
-                className="hit-target inline-flex items-center gap-1.5 font-heading text-[14.5px] font-semibold text-primary hover:text-primary-dark"
-              >
+                className="hit-target inline-flex items-center gap-1.5 font-heading text-sm font-semibold text-ink hover:text-ink
+              ">
                 {t("learnMore")} <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
               </Link>
             </div>
           </div>
           <ul className="grid flex-1 gap-x-6 gap-y-2.5 sm:grid-cols-2">
             {statements.map((s) => (
-              <li key={s} className="flex items-start gap-2.5 font-body text-[14.5px] leading-snug text-muted-strong">
+              <li key={s} className="flex items-start gap-2.5 font-body text-sm leading-snug text-muted-strong">
                 <Check className="mt-0.5 size-[18px] shrink-0 text-success" strokeWidth={2.4} aria-hidden />
                 {s}
               </li>

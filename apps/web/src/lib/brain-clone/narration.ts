@@ -76,10 +76,10 @@ function capitalize(s: string): string {
 export function twoBrainDescription(firstName: string): string {
   const name = firstName.trim() || "your learner";
   return (
-    `On the left is the AIVO Main Brain—the shared teaching foundation used by every AIVO ` +
+    `On the left is the Aivo Main Brain—the shared teaching foundation used by every Aivo ` +
     `tutor. On the right is ${name}'s Learning Brain, which begins as a dim outline and gains its ` +
-    `own colors and connections as AIVO personalizes the foundation. Information moves from left to ` +
-    `right: AIVO synthesizes a learning profile for ${name} from the evidence you authorized and ` +
+    `own colors and connections as Aivo personalizes the foundation. Information moves from left to ` +
+    `right: Aivo synthesizes a learning profile for ${name} from the evidence you authorized and ` +
     `adjusts it to fit. ${name}'s Learning Brain becomes visibly distinct—this is an educational ` +
     `learning profile, not a copy of a biological brain.`
   );
@@ -96,14 +96,14 @@ export function textAlternative(args: {
   lines.push(
     args.mode === "replay"
       ? `This is a replay explaining how the profile was built. You can read each step below.`
-      : `AIVO is building the profile now. Steps update as each one is reached.`,
+      : `Aivo is building the profile now. Steps update as each one is reached.`,
   );
   for (const stage of args.stages) {
     lines.push(narrateStage(stage, args.learnerFirstName, args.mode));
     for (const d of stage.decisions) {
       const chips = humanJoin(d.provenance.sources.map((s) => s.label));
       const conf = d.provenance.needsMoreEvidence
-        ? " AIVO needs more evidence here."
+        ? " Aivo needs more evidence here."
         : ` Confidence: ${d.provenance.confidence}.`;
       lines.push(`• ${d.title}: ${d.summary} Source: ${chips}.${conf}`);
     }

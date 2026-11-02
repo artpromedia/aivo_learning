@@ -40,10 +40,10 @@ export function AccessRevoked({
       <div className="flex items-start gap-3">
         <ShieldOff className="mt-0.5 size-[18px] shrink-0 text-rose-600" aria-hidden />
         <div className="min-w-0 flex-1">
-          <div className="text-[14px] font-extrabold text-rose-900">
+          <div className="text-sm font-extrabold text-rose-900">
             {learnerName ? t("titleNamed", { learner: learnerName }) : t("title")}
           </div>
-          <p className="mt-1 text-[13px] leading-relaxed text-rose-800">
+          <p className="mt-1 text-sm leading-relaxed text-rose-800">
             {contact ? t("bodyContact", { contact }) : t("body")}
           </p>
         </div>
@@ -51,7 +51,7 @@ export function AccessRevoked({
           <button
             type="button"
             onClick={onDismiss}
-            className="rounded-pill border border-rose-300 bg-card px-3 py-1.5 text-[12.5px] font-extrabold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-pill border border-rose-300 bg-card px-3 py-1.5 text-xs font-extrabold text-rose-900 hover:bg-rose-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {t("dismiss")}
           </button>
@@ -87,8 +87,8 @@ export function NoRelationship({
       <span className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-surface">
         <UserX className="size-5 text-muted" aria-hidden />
       </span>
-      <div className="text-[15px] font-extrabold text-ink">{t("title")}</div>
-      <p className="mx-auto mt-1.5 max-w-[42ch] text-[13.5px] leading-relaxed text-muted">
+      <div className="text-base font-extrabold text-ink">{t("title")}</div>
+      <p className="mx-auto mt-1.5 max-w-[42ch] text-sm leading-relaxed text-muted">
         {pendingInviteFor ? t("pending", { who: pendingInviteFor }) : t("body")}
       </p>
       {action ? <div className="mt-4">{action}</div> : null}
@@ -125,23 +125,23 @@ export function ConflictPanel({
     >
       <div className="mb-1 flex items-center gap-2">
         <GitCompareArrows className="size-[18px] text-amber-700" aria-hidden />
-        <span className="text-[14px] font-extrabold text-amber-900">{t("title")}</span>
+        <span className="text-sm font-extrabold text-amber-900">{t("title")}</span>
       </div>
-      <p className="text-[13px] leading-relaxed text-amber-900">
+      <p className="text-sm leading-relaxed text-amber-900">
         {savedBy ? t("bodyBy", { who: savedBy, when: savedAt ?? "" }) : t("body")}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           type="button"
           onClick={onKeepMine}
-          className="rounded-pill border border-amber-300 bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="rounded-pill border border-amber-300 bg-card px-3.5 py-2 text-xs font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {t("keepMine")}
         </button>
         <button
           type="button"
           onClick={onTakeNewest}
-          className="rounded-pill border border-amber-300 bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="rounded-pill border border-amber-300 bg-card px-3.5 py-2 text-xs font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {t("takeNewest")}
         </button>
@@ -149,7 +149,7 @@ export function ConflictPanel({
           <button
             type="button"
             onClick={onReviewDiff}
-            className="rounded-pill bg-primary px-3.5 py-2 text-[12.5px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-pill bg-primary px-3.5 py-2 text-xs font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {t("reviewDiff")}
           </button>
@@ -183,10 +183,10 @@ export function PermissionRestricted({
       aria-labelledby={`restricted-${slug(title)}`}
       data-state-id={"perm.restricted" satisfies StateId}
     >
-      <h3 id={`restricted-${slug(title)}`} className="text-[14px] font-extrabold text-ink">
+      <h3 id={`restricted-${slug(title)}`} className="text-sm font-extrabold text-ink">
         {title}
       </h3>
-      <p className="mt-1 text-[13px] leading-relaxed text-muted">{reason ?? t("body")}</p>
+      <p className="mt-1 text-sm leading-relaxed text-muted">{reason ?? t("body")}</p>
       {askAction ? <div className="mt-3">{askAction}</div> : null}
     </section>
   );

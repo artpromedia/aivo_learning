@@ -13,14 +13,12 @@ import { ProductTour, type TourFreePlanFacts } from "./ProductTour";
 export function tourFreePlanFacts(vm: FamilyPricingViewModel): TourFreePlanFacts | null {
   if (vm.degraded) return null;
   const free = vm.plans.find((plan) => plan.id === "free");
-  const { trialDays } = vm.facts;
-  if (!free || free.weeklyMinutes === null || trialDays === null) return null;
+  if (!free || free.weeklyMinutes === null) return null;
   return {
     name: free.name,
     price: free.displayPrice,
     tutors: free.includedTutorCount,
     minutes: free.weeklyMinutes,
-    trialDays,
   };
 }
 

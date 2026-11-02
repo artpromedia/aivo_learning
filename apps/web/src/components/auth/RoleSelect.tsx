@@ -71,7 +71,7 @@ export function RoleSelect<T extends string>({
                 aria-checked={on}
                 onClick={() => onChange(id)}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-[13px] border-[1.5px] px-3 py-2.5 text-left text-sm font-extrabold transition-all",
+                  "flex items-center gap-2.5 rounded-lg border-[1.5px] px-3 py-2.5 text-left text-sm font-extrabold transition-all",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                   on
                     ? "border-primary bg-gradient-primary text-white"
@@ -112,8 +112,8 @@ export function RoleSelect<T extends string>({
               </span>
               <Icon className={cn("size-6", on ? "text-primary" : "text-slate-500")} aria-hidden />
               <span className="min-w-0">
-                <span className="block text-[15px] font-extrabold text-ink">{optLabel}</span>
-                {sub ? <span className="block text-[12.5px] text-muted">{sub}</span> : null}
+                <span className="block text-base font-extrabold text-ink">{optLabel}</span>
+                {sub ? <span className="block text-xs text-muted">{sub}</span> : null}
               </span>
             </button>
           );

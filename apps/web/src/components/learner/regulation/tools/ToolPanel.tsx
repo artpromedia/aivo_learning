@@ -14,7 +14,7 @@ export interface ToolPanelProps {
   /** The tool's own name. Rendered as an h2, never as an emoji alone. */
   title: string;
   /** Decorative only. The title carries the meaning. */
-  emoji?: string;
+  emoji?: React.ReactNode;
   /** Label for the way out, e.g. "I'm done". */
   doneLabel: string;
   onDone: () => void;
@@ -29,14 +29,14 @@ export function ToolPanel({ title, emoji, doneLabel, onDone, children }: ToolPan
 
   return (
     <section
-      className="mx-auto max-w-[560px] rounded-[24px] border border-subtle bg-white/85 px-5 py-6 text-center shadow-card sm:px-7"
+      className="mx-auto max-w-[560px] rounded-lg border border-subtle bg-white/85 px-5 py-6 text-center shadow-card sm:px-7"
       aria-labelledby="regulation-tool-title"
     >
       <h2
         id="regulation-tool-title"
         ref={headingRef}
         tabIndex={-1}
-        className="font-heading text-[22px] font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="font-heading text-xl font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         {emoji ? (
           <span aria-hidden className="mr-2">
@@ -49,7 +49,7 @@ export function ToolPanel({ title, emoji, doneLabel, onDone, children }: ToolPan
       <button
         type="button"
         onClick={onDone}
-        className="mt-7 inline-flex min-h-[52px] items-center justify-center rounded-2xl border-2 border-subtle bg-white px-8 py-3 font-heading text-[17px] font-semibold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="mt-7 inline-flex min-h-[52px] items-center justify-center rounded-2xl border-2 border-subtle bg-white px-8 py-3 font-heading text-lg font-semibold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         {doneLabel}
       </button>

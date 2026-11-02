@@ -27,14 +27,14 @@ export default function TeacherIepCaseloadPage() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-          <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
+          <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+          <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Link href="/teacher/implementation" className="inline-flex items-center gap-1.5 rounded-[11px] border border-default bg-card px-4 py-2.5 text-[13px] font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <Link href="/teacher/implementation" className="inline-flex items-center gap-1.5 rounded-md border border-default bg-card px-4 py-2.5 text-sm font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             {t("implementationCta")}
           </Link>
-          <button type="button" onClick={() => setAuthoring(true)} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <button type="button" onClick={() => setAuthoring(true)} className="inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-4 py-2.5 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             <Plus className="size-[15px]" aria-hidden /> {tcreate("cta")}
           </button>
         </div>
@@ -59,18 +59,18 @@ function CaseRow({ s }: { s: RosterStudent }) {
   const t = useTranslations("iep.caseload");
   const tcreate = useTranslations("iep.create");
   const avatar = (
-    <span className="grid size-11 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white" style={{ background: s.avatarColor }}>{s.initials}</span>
+    <span className="grid size-11 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white" style={{ background: s.avatarColor }}>{s.initials}</span>
   );
   const meta = (
     <div className="flex-1">
-      <div className="text-[15px] font-extrabold text-ink">{s.name}</div>
-      <div className="text-[13px] text-muted">{s.focus}</div>
+      <div className="text-base font-extrabold text-ink">{s.name}</div>
+      <div className="text-sm text-muted">{s.focus}</div>
     </div>
   );
 
   if (!s.hasIep) {
     return (
-      <div className="flex flex-wrap items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5">
+      <div className="flex flex-wrap items-center gap-3.5 rounded-lg border border-default bg-card px-4 py-3.5">
         {avatar}{meta}
         <Link
           href={`/learners/${s.id}/iep/create`}
@@ -90,7 +90,7 @@ function CaseRow({ s }: { s: RosterStudent }) {
   return (
     <Link
       href={`/learners/${s.id}/iep`}
-      className="flex items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+      className="flex items-center gap-3.5 rounded-lg border border-default bg-card px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
     >
       {avatar}{meta}
       <span className="inline-flex items-center gap-1.5 rounded-pill bg-primary/10 px-3 py-1.5 text-xs font-extrabold text-primary-dark">

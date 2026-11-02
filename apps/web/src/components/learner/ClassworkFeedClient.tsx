@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ExternalLink } from "lucide-react";
 import {
   getLearnerClasswork,
   isClassroomSyncDisabled,
@@ -40,7 +41,7 @@ export function ClassworkFeedClient({ learnerId }: { learnerId: string }) {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
       <p className="mt-0.5 text-sm text-muted">{t("subtitle")}</p>
 
       <Tabs
@@ -73,7 +74,7 @@ export function ClassworkFeedClient({ learnerId }: { learnerId: string }) {
       </div>
 
       {/* Trust note (L2/L5): AIVO practices; the learner still turns in at the source. */}
-      <p className="mt-6 rounded-card border border-default bg-surface px-4 py-3 text-center text-[12.5px] font-bold text-muted">
+      <p className="mt-6 rounded-card border border-default bg-surface px-4 py-3 text-center text-xs font-bold text-muted">
         {t("trustNote")}
       </p>
     </div>
@@ -85,12 +86,12 @@ function FeedRow({ t, entry }: { t: ReturnType<typeof useTranslations>; entry: L
   const removed = item?.deletedAt != null;
   const body = (
     <span className={cn("flex min-w-0 flex-1 items-center gap-3", removed && "opacity-70")}>
-      <ProviderChip provider={entry.course?.provider} className="size-8 text-[13px]" />
+      <ProviderChip provider={entry.course?.provider} className="size-8 text-sm" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[14px] font-extrabold text-ink">
+        <span className="block truncate text-sm font-extrabold text-ink">
           {item?.title ?? t("untitled")}
         </span>
-        <span className="block truncate text-[12px] text-muted">
+        <span className="block truncate text-xs text-muted">
           {entry.course?.name ?? "—"}
           {removed ? ` · ${t("removedAtSource")}` : ""}
         </span>
@@ -121,9 +122,10 @@ function FeedRow({ t, entry }: { t: ReturnType<typeof useTranslations>; entry: L
           href={item?.alternateUrl ?? entry.course?.alternateUrl ?? "#"}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 rounded-pill border border-default px-2.5 py-1 text-[11.5px] font-extrabold text-ink-2 hover:bg-surface"
+          className="shrink-0 rounded-pill border border-default px-2.5 py-1 text-xs font-extrabold text-ink-2 hover:bg-surface"
         >
-          {t("checkInSource", { provider: providerLabel(entry.course?.provider) })} ↗
+          {t("checkInSource", { provider: providerLabel(entry.course?.provider) })}
+          <ExternalLink className="ms-1 inline size-3.5" aria-hidden />
         </a>
       ) : null}
     </li>

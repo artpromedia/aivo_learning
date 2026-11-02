@@ -47,8 +47,8 @@ export function LearnerTabs({ learnerId, showHoliday = false }: { learnerId: str
             aria-selected={active}
             data-testid={`learner-detail-tab-${seg || "overview"}`}
             className={cn(
-              "shrink-0 rounded-[10px] px-4 py-2.5 text-[13.5px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-              active ? "bg-primary text-white" : "border border-default bg-card text-muted-strong hover:bg-surface",
+              "shrink-0 rounded-md px-4 py-2.5 text-sm font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+              active ? "bg-action text-action-fg" : "border border-default bg-card text-muted-strong hover:bg-surface-hover",
             )}
           >
             {key === "curriculum" ? tCurriculum("title") : key === "holiday" ? tHoliday("tabLabel") : t(key)}

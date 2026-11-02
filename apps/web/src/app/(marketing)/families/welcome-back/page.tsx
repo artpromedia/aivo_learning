@@ -26,7 +26,7 @@ export default async function WelcomeBackPage() {
       <JsonLd graph={[organizationSchema(), websiteSchema()]} />
       <section className="@container relative overflow-hidden bg-canvas">
         <div className="mx-auto max-w-marketing-narrow px-6 py-hero-y-sub">
-          <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">
+          <p className="font-body text-sm font-extrabold uppercase tracking-[0.12em] text-muted-strong">
             {t("hero.eyebrow")}
           </p>
           <h1 className="mt-3 font-heading text-page-h1 font-bold text-ink">{t("hero.title")}</h1>
@@ -38,7 +38,7 @@ export default async function WelcomeBackPage() {
               {t("continueCta")}
             </Cta>
           </div>
-          <p className="mt-4 font-body text-[13px] text-muted">{t("note")}</p>
+          <p className="mt-4 font-body text-sm text-muted">{t("note")}</p>
         </div>
       </section>
       <section className="@container bg-surface">
@@ -47,7 +47,7 @@ export default async function WelcomeBackPage() {
           <div className="mt-6 grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-4">
             {paths.map((p) => (
               <div key={p.title} className="rounded-card border border-subtle bg-card p-5 shadow-card">
-                <h3 className="font-body text-[15px] font-extrabold text-ink">{p.title}</h3>
+                <h3 className="font-body text-base font-extrabold text-ink">{p.title}</h3>
                 <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong">{p.body}</p>
               </div>
             ))}

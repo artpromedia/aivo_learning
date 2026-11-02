@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminPermissionDeniedPanel, AdminUnavailablePanel, AdminEmptyPanel } from "@/components/admin/ui/AdminStatePanels";
+import { ADMIN_PANEL, ADMIN_PANEL_TITLE, ADMIN_SECONDARY_BUTTON } from "@/components/admin/ui/admin-console-classes";
 import {
   acknowledgeSupportCase,
   assignSupportCase,
@@ -41,6 +43,14 @@ export function SupportCaseDetail({
   role: "school_admin" | "sped_lead";
 }) {
   const t = useTranslations("supportCases");
+  const ts = useTranslations("admin.schoolConsole");
+  const locale = useLocale();
+  const formatDate = (iso: string) =>
+    new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
+  const crumbs = [
+    { label: t("title"), href: "/admin/school/support-cases" },
+    { label: ts("supportCaseDetail.crumb") },
+  ];
   const [detail, setDetail] = useState<SupportCaseDetailData | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -89,18 +99,27 @@ export function SupportCaseDetail({
     }
   };
 
-  if (loading) return <main className="mx-auto max-w-5xl px-4 py-8" role="status">{t("loading")}</main>;
-  if (errorCode || !detail) {
-    const code = errorCode ?? "NOT_FOUND";
+  if (loading)
     return (
-      <main className="mx-auto max-w-5xl px-4 py-8">
-        <Link href="/admin/school/support-cases" className="text-sm font-bold text-primary underline-offset-2 hover:underline">{t("backToQueue")}</Link>
-        <div role="alert" className="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-5">
-          <h1 className="font-extrabold">{code === "FORBIDDEN" || code === "SVC_403" ? t("forbidden") : code === "NOT_FOUND" || code === "SVC_404" ? t("notFound") : t("unavailable")}</h1>
-          <p className="mt-2 text-sm">{t(`errors.${errorCodeIsKnown(code) ? code : "SERVICE_UNREACHABLE"}`)}</p>
-          <button type="button" onClick={() => void loadLatest()} className="mt-4 rounded-lg border border-line bg-white px-4 py-2 font-bold">{t("reload")}</button>
-        </div>
-      </main>
+      <div className="flex flex-col gap-4">
+        <AdminPageHeader crumbs={crumbs} crumbsLabel={ts("breadcrumb")} title={ts("supportCaseDetail.crumb")} className="mb-0" />
+        <p role="status" className="text-sm text-ink-2">{t("loading")}</p>
+      </div>
+    );
+  if (!detail) {
+    const code = errorCode ?? "NOT_FOUND";
+    const reason = t(`errors.${errorCodeIsKnown(code) ? code : "SERVICE_UNREACHABLE"}`);
+    return (
+      <div className="flex flex-col gap-4">
+        <AdminPageHeader crumbs={crumbs} crumbsLabel={ts("breadcrumb")} title={ts("supportCaseDetail.crumb")} className="mb-0" />
+        {code === "FORBIDDEN" || code === "SVC_403" ? (
+          <AdminPermissionDeniedPanel title={t("forbidden")} body={reason} backHref="/admin/school/support-cases" backLabel={t("backToQueue")} />
+        ) : code === "NOT_FOUND" || code === "SVC_404" ? (
+          <AdminEmptyPanel title={t("notFound")} body={reason} action={{ label: t("backToQueue"), href: "/admin/school/support-cases" }} />
+        ) : (
+          <AdminUnavailablePanel title={t("unavailable")} reason={reason} onRetry={() => void loadLatest()} />
+        )}
+      </div>
     );
   }
 
@@ -115,44 +134,44 @@ export function SupportCaseDetail({
   const canClose = (isOwner || canAdminister) && SUPPORT_CASE_TRANSITIONS[c.status].includes("closed");
   const canReopen = (isOwner || canAdminister) && SUPPORT_CASE_TRANSITIONS[c.status].includes("open");
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
-      <Link href="/admin/school/support-cases" className="text-sm font-bold text-primary underline-offset-2 hover:underline">{t("backToQueue")}</Link>
-      <header className="mt-4 rounded-2xl border border-line bg-surface p-5 shadow-sm sm:p-7">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-muted">{t("caseId")}</p>
-            <h1 className="mt-1 break-all text-xl font-black text-ink">{c.id}</h1>
-          </div>
-          <span className="rounded-full bg-canvas px-3 py-1 text-sm font-bold">{t(`values.statuses.${c.status}`)}</span>
-        </div>
-        <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-3">
-          <div><dt className="text-muted">{t("learnerId")}</dt><dd className="mt-1 font-bold">{c.learnerId}</dd></div>
-          <div><dt className="text-muted">{t("category")}</dt><dd className="mt-1 font-bold">{t(`values.categories.${c.category}`)}</dd></div>
-          <div><dt className="text-muted">{t("urgency")}</dt><dd className="mt-1 font-bold">{t(`values.urgencies.${c.urgency}`)}</dd></div>
-          <div><dt className="text-muted">{t("owner")}</dt><dd className="mt-1 font-bold">{c.ownerUserId ?? t("unassigned")}</dd></div>
-          <div><dt className="text-muted">{t("version")}</dt><dd className="mt-1 font-bold">{c.version}</dd></div>
-          <div><dt className="text-muted">{t("sla")}</dt><dd className="mt-1 font-bold">{c.nextActionDueAt ?? c.reviewDeadlineAt ?? t("noDeadline")}</dd></div>
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader
+        crumbs={crumbs}
+        crumbsLabel={ts("breadcrumb")}
+        title={t(`values.categories.${c.category}`)}
+        lede={<span className="break-all">{t("caseId")}: <span className="font-mono text-sm">{c.id}</span></span>}
+        actions={<span className="rounded-sm border border-default bg-ws-panel px-3 py-1 text-sm font-bold text-ink">{t(`values.statuses.${c.status}`)}</span>}
+        className="mb-0"
+      />
+      <section aria-label={ts("supportCaseDetail.summaryLabel")} className={ADMIN_PANEL}>
+        <dl className="grid gap-4 text-sm min-[834px]:grid-cols-3">
+          <div><dt className="text-xs font-bold text-ink-2">{t("learnerId")}</dt><dd className="mt-1 break-all font-mono text-sm font-bold">{c.learnerId}</dd></div>
+          <div><dt className="text-xs font-bold text-ink-2">{t("category")}</dt><dd className="mt-1 font-bold">{t(`values.categories.${c.category}`)}</dd></div>
+          <div><dt className="text-xs font-bold text-ink-2">{t("urgency")}</dt><dd className="mt-1 font-bold">{t(`values.urgencies.${c.urgency}`)}</dd></div>
+          <div><dt className="text-xs font-bold text-ink-2">{t("owner")}</dt><dd className="mt-1 font-bold">{c.ownerUserId ?? t("unassigned")}</dd></div>
+          <div><dt className="text-xs font-bold text-ink-2">{t("version")}</dt><dd className="mt-1 font-bold">{c.version}</dd></div>
+          <div><dt className="text-xs font-bold text-ink-2">{t("sla")}</dt><dd className="mt-1 font-bold">{(c.nextActionDueAt ?? c.reviewDeadlineAt) ? formatDate((c.nextActionDueAt ?? c.reviewDeadlineAt)!) : t("noDeadline")}</dd></div>
         </dl>
-      </header>
+      </section>
 
       {(stale || errorCode) && (
-        <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-400 bg-amber-50 p-4 text-sm text-ink">
           <span>{stale ? t("stale") : t(`errors.${errorCodeIsKnown(errorCode ?? "") ? errorCode : "SERVICE_UNREACHABLE"}`)}</span>
-          {stale && <button type="button" onClick={() => void loadLatest()} className="rounded-lg bg-white px-4 py-2 font-bold">{t("reload")}</button>}
+          {stale && <button type="button" onClick={() => void loadLatest()} className={ADMIN_SECONDARY_BUTTON}>{t("reload")}</button>}
         </div>
       )}
-      {notice && <p role="status" className="mt-3 text-sm font-bold text-emerald-700">{t("saved")}</p>}
-      {busy && <p role="status" className="mt-3 text-sm text-muted">{t("pending")}</p>}
+      {notice && <p role="status" className="text-sm font-bold text-emerald-800">{t("saved")}</p>}
+      {busy && <p role="status" className="text-sm text-ink-2">{t("pending")}</p>}
 
-      <section className="mt-6 rounded-2xl border border-line bg-surface p-5 sm:p-7">
-        <h2 className="text-lg font-extrabold">{t("timeline")}</h2>
-        {detail.events.length === 0 ? <p className="mt-3 text-sm text-muted">{t("noEvents")}</p> : (
+      <section className={ADMIN_PANEL}>
+        <h2 className={ADMIN_PANEL_TITLE}>{t("timeline")}</h2>
+        {detail.events.length === 0 ? <p className="mt-3 text-sm text-ink-2">{t("noEvents")}</p> : (
           <ol className="mt-4 space-y-4 border-l-2 border-line pl-4">
             {detail.events.map((event) => (
               <li key={event.id} className="relative text-sm">
                 <span className="absolute -left-[1.38rem] top-1 h-2 w-2 rounded-full bg-primary" />
                 <p className="font-bold">{event.kind}</p>
-                <p className="mt-1 text-xs text-muted">{event.createdAt} · {event.actorRole}</p>
+                <p className="mt-1 text-xs text-ink-2"><time dateTime={event.createdAt}>{formatDate(event.createdAt)}</time> · {event.actorRole}</p>
                 <pre className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-canvas p-3 font-mono text-xs">{JSON.stringify(event.detail, null, 2)}</pre>
               </li>
             ))}
@@ -160,8 +179,8 @@ export function SupportCaseDetail({
         )}
       </section>
 
-      <section className="mt-6 rounded-2xl border border-line bg-surface p-5 sm:p-7">
-        <h2 className="text-lg font-extrabold">{t("actionsTitle")}</h2>
+      <section className={ADMIN_PANEL}>
+        <h2 className={ADMIN_PANEL_TITLE}>{t("actionsTitle")}</h2>
         <div className="mt-4 space-y-5">
             {canAssign && <AssignForm busy={busy} t={t} onSubmit={(data) => mutate(() => assignSupportCase(c.id, supportCaseBodies.assign(c.version, data.ownerUserId, data.ownerRole)))} />}
             {canAcknowledge && <AcknowledgeForm busy={busy} t={t} onSubmit={(data) => mutate(() => acknowledgeSupportCase(c.id, supportCaseBodies.acknowledge(c.version, data.nextAction, data.dueAt)))} />}
@@ -170,18 +189,18 @@ export function SupportCaseDetail({
             {canResolve && <TerminalForm kind="resolve" busy={busy} t={t} onSubmit={(data) => mutate(() => resolveSupportCase(c.id, supportCaseBodies.terminal(c.version, data.reason, data.evidenceIds)))} />}
             {canClose && <TerminalForm kind="close" busy={busy} t={t} acceptedReasons={c.closureCriteria.acceptedReasons} onSubmit={(data) => mutate(() => closeSupportCase(c.id, supportCaseBodies.terminal(c.version, data.reason, data.evidenceIds, data.extras)))} />}
             {canReopen && <TerminalForm kind="reopen" busy={busy} t={t} onSubmit={(data) => mutate(() => reopenSupportCase(c.id, supportCaseBodies.terminal(c.version, data.reason, data.evidenceIds)))} />}
-            {!canAssign && !canAcknowledge && !canRecordAction && !canHandoff && !canResolve && !canClose && !canReopen && <p className="text-sm text-muted">{t("noAvailableActions")}</p>}
+            {!canAssign && !canAcknowledge && !canRecordAction && !canHandoff && !canResolve && !canClose && !canReopen && <p className="text-sm text-ink-2">{t("noAvailableActions")}</p>}
         </div>
       </section>
 
-      <section className="mt-6 rounded-2xl border border-line bg-surface p-5 sm:p-7">
-        <h2 className="text-lg font-extrabold">{t("actionHistory")}</h2>
-        {detail.actions.length === 0 ? <p className="mt-3 text-sm text-muted">{t("noActions")}</p> : (
+      <section className={ADMIN_PANEL}>
+        <h2 className={ADMIN_PANEL_TITLE}>{t("actionHistory")}</h2>
+        {detail.actions.length === 0 ? <p className="mt-3 text-sm text-ink-2">{t("noActions")}</p> : (
           <ol className="mt-4 space-y-4">
             {detail.actions.map((action) => (
               <li key={action.id} className="rounded-xl border border-line p-4">
                 <p className="font-bold">{t(`values.actionKinds.${action.kind}`)}</p>
-                <p className="mt-1 text-xs text-muted">{t("appliedAt")}: {action.appliedAt}; {t("outcomeDueAt")}: {action.outcomeCheckDueAt}</p>
+                <p className="mt-1 text-xs text-ink-2">{t("appliedAt")}: {action.appliedAt}; {t("outcomeDueAt")}: {action.outcomeCheckDueAt}</p>
                 <p className="mt-2 text-sm">{t("receipt")}: <code>{JSON.stringify(action.receipt)}</code></p>
                 <p className="mt-2 text-sm">{t("outcome")}: {action.outcome ? <code>{JSON.stringify(action.outcome)}</code> : t("notRecorded")}</p>
                 {isOwner && !action.outcome && <OutcomeForm action={action} busy={busy} t={t} onSubmit={(data) => mutate(() => recordSupportCaseOutcome(c.id, action.id, supportCaseBodies.outcome(c.version, data.observedAt, data.evidenceIds, data.verdict)))} />}
@@ -190,7 +209,7 @@ export function SupportCaseDetail({
           </ol>
         )}
       </section>
-    </main>
+    </div>
   );
 }
 
@@ -277,6 +296,6 @@ function OutcomeForm({ action, busy, t, onSubmit }: { action: SupportCaseAction;
     <Field label={t("observedAt")} name="observedAt" type="datetime-local" />
     <Field label={t("evidenceIds")} name="evidenceIds" required={false} />
     <label className="grid gap-1 text-sm font-bold">{t("verdict")}<select name="verdict" className="min-h-10 rounded-lg border border-line bg-white px-3 text-sm font-normal">{SUPPORT_CASE_OUTCOME_VERDICTS.map((verdict) => <option key={verdict} value={verdict}>{t(`values.outcomeVerdicts.${verdict}`)}</option>)}</select></label>
-    <p className="text-xs text-muted">{t("actionId")}: {action.id}</p>
+    <p className="text-xs text-ink-2">{t("actionId")}: {action.id}</p>
   </FormShell>;
 }

@@ -108,23 +108,23 @@ export function FocusPairingPanel({ learnerId, learnerName, onLinked }: { learne
           <QrCode className="size-4" aria-hidden /> {mintBusy ? t("minting") : t("mintCta")}
         </Button>
       </div>
-      <p className="mt-1 text-[13px] text-muted">{t("subtitle", { learner: learnerName })}</p>
+      <p className="mt-1 text-sm text-muted">{t("subtitle", { learner: learnerName })}</p>
       <p role="status" aria-live="polite" className="sr-only">
         {statusNote}
       </p>
 
       {minted && (
-        <div className="mt-4 rounded-xl border border-primary/25 bg-primary/5 p-5 text-center">
-          <p className="text-[12.5px] font-bold text-muted">{t("codeIntro")}</p>
-          <div className="mt-1 font-heading text-[30px] font-bold tracking-[0.14em] text-primary-dark" aria-label={t("codeA11y", { code: minted.code })}>
+        <div className="mt-4 rounded-xl border border-default bg-surface p-5 text-center">
+          <p className="text-xs font-bold text-muted">{t("codeIntro")}</p>
+          <div className="mt-1 font-heading text-2xl font-bold tracking-[0.14em] text-ink" aria-label={t("codeA11y", { code: minted.code })}>
             {minted.code}
           </div>
-          <p className="mt-1 text-[12.5px] text-muted">
+          <p className="mt-1 text-xs text-muted">
             {current
               ? t("expiresAt", { time: formatTime(current.expiresAt) })
               : t("ttl", { minutes: DEVICE_PAIRING_CODE.ttlMinutes })}
           </p>
-          <p className="mt-1 text-[12px] text-muted-faint">{t("qrEquivalent")}</p>
+          <p className="mt-1 text-xs text-muted-faint">{t("qrEquivalent")}</p>
 
           {current && (
             <div className="mt-3 text-left">
@@ -132,16 +132,16 @@ export function FocusPairingPanel({ learnerId, learnerName, onLinked }: { learne
               {current.state === "device_connected" && current.device && (
                 <div className="mt-3 rounded-xl border border-default bg-card p-4">
                   <p className="text-sm font-extrabold text-ink">{t("connectedTitle", { device: current.device.name })}</p>
-                  <p className="mt-1 text-[12.5px] text-muted">
+                  <p className="mt-1 text-xs text-muted">
                     {t("connectedMeta", { platform: t(`platform.${current.device.platform}`) })}
                   </p>
                   {current.reassignFromLearnerId && (
-                    <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] font-bold text-[#92400E]">
+                    <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-[#92400E]">
                       {t("reassignNotice")}
                     </p>
                   )}
                   {needsReassignConfirm && (
-                    <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] font-bold text-[#92400E]">
+                    <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-[#92400E]">
                       {t("reassignExplicit")}
                     </p>
                   )}
@@ -168,14 +168,14 @@ export function FocusPairingPanel({ learnerId, learnerName, onLinked }: { learne
               )}
               {(current.state === "code_minted" || current.state === "waiting") && (
                 <div className="mt-2 flex items-center justify-between gap-2">
-                  <p className="text-[12.5px] text-muted">{t("waitingHint")}</p>
+                  <p className="text-xs text-muted">{t("waitingHint")}</p>
                   <Button variant="ghost" size="sm" className="min-h-[44px]" onClick={() => void act(current.id, "revoke")} disabled={actionBusy !== null}>
                     {t("revokeCta")}
                   </Button>
                 </div>
               )}
               {(current.state === "parent_confirmed" || current.state === "entitlement_checked" || current.state === "setup_pending") && (
-                <p className="mt-2 text-[13px] font-bold text-emerald-700">{t("setupContinues")}</p>
+                <p className="mt-2 text-sm font-bold text-emerald-700">{t("setupContinues")}</p>
               )}
             </div>
           )}
@@ -183,7 +183,7 @@ export function FocusPairingPanel({ learnerId, learnerName, onLinked }: { learne
       )}
 
       {error && (
-        <p role="alert" className="mt-3 text-[13px] font-semibold text-error">
+        <p role="alert" className="mt-3 text-sm font-semibold text-error">
           {error}
         </p>
       )}
@@ -192,7 +192,7 @@ export function FocusPairingPanel({ learnerId, learnerName, onLinked }: { learne
       {rows.length > 0 && (
         <ul className="mt-4 grid gap-1.5">
           {rows.slice(0, 5).map((p) => (
-            <li key={p.id} className="flex items-center justify-between gap-2 text-[12.5px]">
+            <li key={p.id} className="flex items-center justify-between gap-2 text-xs">
               <span className="min-w-0 truncate font-bold text-muted-strong">
                 {p.device?.name ?? t("codeOnly")} · {formatTime(p.createdAt)}
               </span>
@@ -211,7 +211,7 @@ function PairingStatePill({ state }: { state: FocusPairingWire["state"] }) {
   return (
     <span
       className={cn(
-        "inline-block rounded-pill px-2.5 py-0.5 text-[10.5px] font-extrabold",
+        "inline-block rounded-pill px-2.5 py-0.5 text-xs font-extrabold",
         STATE_TONE[state] ?? "bg-surface text-muted-strong",
       )}
     >

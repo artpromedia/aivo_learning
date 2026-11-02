@@ -12,8 +12,11 @@
  *    detail route is not offered as an entity at all (school staff opens the
  *    directory pre-filtered, and says so).
  * 2. THE TRIGGER EXISTS ON PHONES. It was `hidden … sm:inline-flex`, so below
- *    640px there was no way to open search. It is now a 44×44 icon button that
- *    grows into the labelled pill at sm.
+ *    640px there was no way to open search. Below md it is a 44×44 icon-only
+ *    button (forest focus outline) named by `admin.jump.triggerLabel`, which
+ *    starts with the visible label; at md it grows into the labelled pill.
+ *    Under 360px the topbar row cannot fit every 44px control, so only there
+ *    may it narrow (as it did before), keeping its 44px height.
  * 3. FOCUS IS TRAPPED. The dialog handled Escape, arrows and focus restore but
  *    never trapped Tab — while `useFocusTrap` already existed in this repo and
  *    is used by StepUpDialog.
@@ -307,7 +310,7 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
           <Icon className="size-[18px] shrink-0" aria-hidden />
           <span className="min-w-0 flex-1 truncate">{hit.name}</span>
           {hit.collection ? (
-            <span className="shrink-0 rounded-pill bg-surface px-1.5 text-[10px] font-extrabold uppercase tracking-[0.06em] text-muted">
+            <span className="shrink-0 rounded-pill bg-surface px-1.5 text-xs font-extrabold uppercase tracking-[0.06em] text-muted">
               {t("admin.jump.inDirectory")}
             </span>
           ) : null}
@@ -325,12 +328,12 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={t("admin.jump.trigger")}
-        className="inline-flex size-11 items-center justify-center gap-2 rounded-pill border border-default bg-card text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:size-auto sm:px-3 sm:py-2"
+        aria-label={t("admin.jump.triggerLabel")}
+        className="inline-flex size-11 shrink-0 items-center justify-center gap-2 rounded-full border border-default bg-card text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action md:size-auto md:shrink md:px-3 md:py-2"
       >
         <Search className="size-4" aria-hidden />
-        <span className="hidden sm:inline">{t("admin.jump.trigger")}</span>
-        <kbd aria-hidden data-hint="⌘K" className="hidden rounded border border-default bg-surface px-1 text-[10px] font-semibold text-muted before:content-[attr(data-hint)] sm:inline" />
+        <span className="hidden md:inline">{t("admin.jump.trigger")}</span>
+        <kbd aria-hidden data-hint="⌘K" className="hidden rounded border border-default bg-surface px-1 text-xs font-semibold text-muted before:content-[attr(data-hint)] md:inline" />
       </button>
       {open ? (
         <div role="presentation" className="fixed inset-0 z-[110]">
@@ -379,7 +382,7 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
 
               {recentEntries.length > 0 ? (
                 <li role="presentation">
-                  <span className="block px-3 pb-1 pt-2 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                  <span className="block px-3 pb-1 pt-2 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                     {t("admin.jump.sectionRecent")}
                   </span>
                 </li>
@@ -422,7 +425,7 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
 
               {searching && canSearchLearners ? (
                 <li role="presentation">
-                  <span className="block px-3 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                  <span className="block px-3 pb-1 pt-3 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                     {t("admin.jump.sectionLearners")}
                   </span>
                   {sectionStatus(learnerSection) ? (
@@ -438,7 +441,7 @@ export function AdminJumpPalette({ role, schoolId = null }: { role: Role; school
 
               {searching && canSearchStaff ? (
                 <li role="presentation">
-                  <span className="block px-3 pb-1 pt-3 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                  <span className="block px-3 pb-1 pt-3 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                     {t("admin.jump.sectionStaff")}
                   </span>
                   {sectionStatus(staffSection) ? (

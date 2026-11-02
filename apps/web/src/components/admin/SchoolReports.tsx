@@ -7,14 +7,25 @@ import type { SchoolReportDef, SchoolReportParam, SchoolReportResult } from "@/l
 import type { Result } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminDataGrid, type AdminGridColumn } from "@/components/admin/ui/AdminDataGrid";
+import { useAdminSectionSource } from "@/components/admin/ui/AdminSectionState";
+import {
+  AdminEmptyPanel,
+  AdminNotConfiguredPanel,
+  AdminUnavailablePanel,
+} from "@/components/admin/ui/AdminStatePanels";
+import {
+  ADMIN_FIELD_LABEL,
+  ADMIN_INPUT,
+  ADMIN_PANEL,
+  ADMIN_PANEL_TITLE,
+  ADMIN_PRIMARY_BUTTON,
+} from "@/components/admin/ui/admin-console-classes";
 
 const titleCase = (s: string) =>
   s.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-const cellText = (v: unknown): string => (v === null || v === undefined ? "—" : String(v));
 
 function inputType(p: SchoolReportParam): "date" | "number" | "text" {
   if (p.type === "date") return "date";
@@ -46,6 +57,7 @@ function coerceParams(
 export function SchoolReports({ schoolId }: { schoolId: string | null }) {
   const t = useTranslations("admin.school.pages");
   const tc = useTranslations("common");
+  const ts = useTranslations("admin.schoolConsole");
 
   const cat = useResult<{ reports: SchoolReportDef[] }>(
     () =>
@@ -57,7 +69,21 @@ export function SchoolReports({ schoolId }: { schoolId: string | null }) {
           } satisfies Result<{ reports: SchoolReportDef[] }>),
     [schoolId],
   );
-  const reports = cat.status === "success" ? cat.data?.reports ?? [] : [];
+  const reports = React.useMemo(
+    () => (cat.status === "success" ? cat.data?.reports ?? [] : []),
+    [cat.status, cat.data],
+  );
+  useAdminSectionSource(
+    "school-reports-catalog",
+    !schoolId
+      ? null
+      : cat.status === "loading"
+        ? { kind: "list", status: "loading", freshness: "live" }
+        : cat.status === "error"
+          ? { kind: "list", status: "failed", freshness: "unavailable" }
+          : { kind: "list", status: "ready", freshness: "estimated" },
+    cat.reload,
+  );
 
   const [selectedId, setSelectedId] = React.useState<string>("");
   const [params, setParams] = React.useState<Record<string, string>>({});
@@ -89,56 +115,62 @@ export function SchoolReports({ schoolId }: { schoolId: string | null }) {
     setRunning(false);
   }
 
-  const header = (
-    <>
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("reportsTitle")}</h1>
-      <p className="mb-5 text-sm text-muted-faint">{t("reportsSub")}</p>
-    </>
-  );
+  const header = <AdminPageHeader title={t("reportsTitle")} lede={t("reportsSub")} />;
 
-  if (cat.status === "loading") return <div>{header}<Loading label={tc("states.loading")} /></div>;
+  if (!schoolId)
+    return (
+      <div>
+        {header}
+        <AdminNotConfiguredPanel title={ts("noSchoolTitle")} body={ts("noSchoolBody")} />
+      </div>
+    );
+  if (cat.status === "loading")
+    return (
+      <div>
+        {header}
+        <p role="status" className="text-sm text-ink-2">{tc("states.loading")}</p>
+      </div>
+    );
   if (cat.status === "error")
     return (
       <div>
         {header}
-        {schoolId ? (
-          <ErrorState
-            onRetry={cat.reload}
-            retryLabel={tc("actions.tryAgain")}
-            helpLabel={tc("actions.getHelp")}
-          />
-        ) : (
-          <EmptyState title={t("reportsTitle")} body={t("reportsSub")} />
-        )}
+        <AdminUnavailablePanel reason={ts("reports.catalogUnavailable")} reference={cat.error?.ref} onRetry={cat.reload} />
       </div>
     );
   if (reports.length === 0)
-    return <div>{header}<EmptyState title={t("reportsTitle")} body={t("reportsSub")} /></div>;
+    return (
+      <div>
+        {header}
+        <AdminEmptyPanel title={ts("reports.emptyTitle")} body={ts("reports.emptyBody")} />
+      </div>
+    );
 
   return (
-    <div>
+    <div className="flex flex-col gap-4">
       {header}
 
       {/* estimated-data disclosure — these reports are NOT source-of-record */}
-      <div className="mb-5 flex items-start gap-2.5 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">
-        <span className="mt-0.5 shrink-0 rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-900">
+      <div className="flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <span className="mt-0.5 shrink-0 rounded-sm bg-amber-200 px-2 py-0.5 text-xs font-bold text-amber-900">
           {t("estimatedBadge")}
         </span>
         <span>{t("estimatedNote")}</span>
       </div>
 
       {/* report picker */}
-      <div className="mb-4 flex flex-wrap gap-2">
+      <div role="group" aria-label={ts("reports.pickerLabel")} className="flex flex-wrap gap-2">
         {reports.map((r) => (
           <button
             key={r.id}
             type="button"
+            aria-pressed={r.id === selectedId}
             onClick={() => selectReport(r.id)}
             className={cn(
-              "rounded-full border px-3.5 py-1.5 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+              "min-h-[44px] rounded-sm border px-4 text-sm font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
               r.id === selectedId
-                ? "border-primary bg-primary/10 text-primary"
-                : "border-default bg-card text-muted-strong hover:border-primary/50",
+                ? "border-primary bg-ws-panel text-ink"
+                : "border-default bg-card text-ink-2 hover:bg-surface-hover",
             )}
           >
             {r.name}
@@ -147,17 +179,17 @@ export function SchoolReports({ schoolId }: { schoolId: string | null }) {
       </div>
 
       {selected && (
-        <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-          <div className="font-heading text-base font-bold text-ink">{selected.name}</div>
-          <p className="mt-1 text-[13px] text-muted">{selected.description}</p>
+        <section aria-labelledby="school-report-selected" className={ADMIN_PANEL}>
+          <h2 id="school-report-selected" className={ADMIN_PANEL_TITLE}>{selected.name}</h2>
+          <p className="mt-1 text-sm text-ink-2">{selected.description}</p>
 
           {selected.params.length > 0 && (
-            <div className="mt-4 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 grid gap-3.5 min-[834px]:grid-cols-2 min-[1200px]:grid-cols-3">
               {selected.params.map((p) => (
                 <label key={p.name} className="flex flex-col gap-1">
-                  <span className="text-xs font-extrabold text-muted">
+                  <span className={ADMIN_FIELD_LABEL}>
                     {titleCase(p.name)}
-                    {p.required ? <span className="ml-1 text-red-600">*</span> : null}
+                    {p.required ? <span className="ms-1 text-red-700">* <span className="sr-only">{t("requiredHint")}</span></span> : null}
                   </span>
                   <input
                     type={inputType(p)}
@@ -166,7 +198,8 @@ export function SchoolReports({ schoolId }: { schoolId: string | null }) {
                       setParams((prev) => ({ ...prev, [p.name]: e.target.value }))
                     }
                     placeholder={p.description}
-                    className="rounded-[10px] border border-default bg-surface px-3 py-2 text-[13px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    required={p.required}
+                    className={ADMIN_INPUT}
                   />
                 </label>
               ))}
@@ -177,71 +210,55 @@ export function SchoolReports({ schoolId }: { schoolId: string | null }) {
             type="button"
             onClick={run}
             disabled={running || missingRequired}
-            className="mt-4 rounded-[12px] bg-primary px-4 py-2 text-[13px] font-extrabold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={`${ADMIN_PRIMARY_BUTTON} mt-4`}
           >
             {running ? t("running") : t("runReport")}
           </button>
 
           {result && result.status === "error" && (
-            <div className="mt-4">
-              <ErrorState
-                onRetry={run}
-                retryLabel={tc("actions.tryAgain")}
-                helpLabel={tc("actions.getHelp")}
-              />
-            </div>
+            <AdminUnavailablePanel
+              className="mt-4"
+              reason={ts("reports.runFailed")}
+              reference={result.error?.ref}
+              onRetry={() => void run()}
+            />
           )}
           {result && result.status === "success" && result.data && <ReportResult data={result.data} />}
-        </div>
+        </section>
       )}
     </div>
   );
 }
 
+type ReportRow = { id: string; values: Record<string, unknown> };
+
 function ReportResult({ data }: { data: SchoolReportResult }) {
   const t = useTranslations("admin.school.pages");
-  const cols = data.columns;
+  const ts = useTranslations("admin.schoolConsole");
+  const rows: ReportRow[] = data.rows.map((values, i) => ({ id: String(i), values }));
+  const columns: AdminGridColumn<ReportRow>[] = data.columns.map((c, i) => ({
+    key: c,
+    label: titleCase(c),
+    cardRole: i === 0 ? "title" : undefined,
+    cell: (row) => {
+      const v = row.values[c];
+      return v === null || v === undefined ? ts("notRecorded") : String(v);
+    },
+  }));
   return (
-    <div className="mt-5 border-t border-subtle pt-4">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="font-heading text-sm font-bold text-ink">{t("resultsTitle")}</span>
-        {data.estimated && (
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-800">
-            {t("estimatedBadge")}
-          </span>
-        )}
-        <span className="text-[12px] text-muted-faint">
-          · {data.total} {t("rowsUnit")}
-        </span>
-      </div>
-      {data.rows.length === 0 ? (
-        <EmptyState title={t("resultsTitle")} body={t("noReportRows")} />
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-[13px]">
-            <thead>
-              <tr className="border-b border-subtle text-left text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-                {cols.map((c) => (
-                  <th key={c} className="py-2.5 pr-4 font-extrabold">
-                    {titleCase(c)}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((row, i) => (
-                <tr key={i} className="border-b border-subtle last:border-0">
-                  {cols.map((c) => (
-                    <td key={c} className="py-2.5 pr-4 text-muted-strong">
-                      {cellText(row[c])}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+    <div className="mt-5 border-t border-default pt-4">
+      {data.estimated && (
+        <p className="mb-2">
+          <span className="rounded-sm bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-900">{t("estimatedBadge")}</span>
+        </p>
       )}
+      <AdminDataGrid
+        heading={t("resultsTitle")}
+        columns={columns}
+        state={{ status: "ready", rows, total: data.total }}
+        rowName={(row) => String(row.values[data.columns[0] ?? ""] ?? row.id)}
+        emptyTitle={t("noReportRows")}
+      />
     </div>
   );
 }

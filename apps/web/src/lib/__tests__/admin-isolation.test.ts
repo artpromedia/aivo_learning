@@ -19,8 +19,10 @@ describe("enterprise app refuses the Platform Admin surface (§4)", () => {
     ]) {
       expect(isPlatformSurfaceRequest(p)).toBe(false);
     }
+    expect(isPlatformSurfaceRequest("/platform/tour/opengraph-image-q2k50")).toBe(false);
     // Fail-closed: nested or lookalike paths stay refused.
     expect(isPlatformSurfaceRequest("/platform/tour/x")).toBe(true);
+    expect(isPlatformSurfaceRequest("/platform/tour/opengraph-image/q2k50")).toBe(true);
     expect(isPlatformSurfaceRequest("/platform/learner-profile/edit")).toBe(true);
   });
 

@@ -2,18 +2,17 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
+import type { DistrictSchoolRow } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import { AdminDataGrid, type AdminGridColumn } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { gridStateFrom } from "@/lib/admin-dashboard/grid-state";
 import { Button } from "@/components/primitives/Button";
 import { Modal } from "@/components/primitives/Modal";
 import { useToast } from "@/components/primitives/Toast";
-
-const fmt = (n: number) => n.toLocaleString();
 
 /**
  * District schools — real, tenant-scoped GET /api/district/schools plus an
@@ -26,6 +25,7 @@ export default function DistrictSchoolsPage() {
   const errorText = useErrorText();
   const tcol = useTranslations("admin.cols");
   const tc = useTranslations("common");
+  const locale = useLocale();
   const { toast } = useToast();
   const [input, setInput] = React.useState("");
   const [search, setSearch] = React.useState("");
@@ -34,7 +34,42 @@ export default function DistrictSchoolsPage() {
     return () => clearTimeout(id);
   }, [input]);
   const schools = useResult(() => api.listDistrictSchools(search || undefined), [search]);
-  const rows = schools.status === "success" ? schools.data ?? [] : [];
+  const state = gridStateFrom(schools, (rows) => ({ rows }));
+  const numberFormat = new Intl.NumberFormat(locale);
+  const columns: AdminGridColumn<DistrictSchoolRow>[] = [
+    { key: "school", label: tcol("school"), cell: (school) => school.name, cardRole: "title" },
+    {
+      key: "status",
+      label: t("schoolsStatus"),
+      cell: (school) => {
+        const status = school.status?.toLowerCase();
+        const label = status === "active"
+          ? t("schoolStatusActive")
+          : status === "inactive"
+            ? t("schoolStatusInactive")
+            : t("schoolStatusOther");
+        return <span className="inline-flex rounded-chip bg-ws-panel px-2 py-1 text-xs font-bold text-ink-2">{label}</span>;
+      },
+      cardRole: "badge",
+    },
+    {
+      key: "location",
+      label: t("schoolsLocation"),
+      cell: (school) => [school.city, school.state].filter(Boolean).join(", ") || t("notRecorded"),
+    },
+    {
+      key: "learners",
+      label: tcol("learners"),
+      align: "end",
+      cell: (school) => numberFormat.format(school.learnerCount),
+    },
+    {
+      key: "staff",
+      label: t("staffCol"),
+      align: "end",
+      cell: (school) => numberFormat.format(school.staffCount),
+    },
+  ];
 
   // ── Add-school dialog state ────────────────────────────────────────────
   const [addOpen, setAddOpen] = React.useState(false);
@@ -86,71 +121,49 @@ export default function DistrictSchoolsPage() {
   };
 
   const inputCls =
-    "mt-1 w-full rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+    "mt-1 w-full rounded-sm border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-[28px] font-bold text-ink">{t("schoolsTitle")}</h1>
-          <p className="text-sm text-muted-faint">{t("schoolsSub")}</p>
-        </div>
-        <Button onClick={() => setAddOpen(true)} variant="dark" size="sm">
-          {t("schoolsAdd")}
-        </Button>
-      </div>
-
-      <input
-        value={input}
-        onChange={(e) => setInput(e.target.value)}
-        placeholder={t("search")}
-        aria-label={t("search")}
-        className="mb-4 w-full max-w-sm rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      <AdminPageHeader
+        title={t("schoolsTitle")}
+        description={t("schoolsSub")}
+        actions={
+          <>
+            <Link
+              href="/admin/district/schools/import"
+              className="inline-flex min-h-9 items-center rounded-sm border border-default bg-card px-3 text-sm font-semibold text-ink hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            >
+              {t("schoolsImport")}
+            </Link>
+            <Button onClick={() => setAddOpen(true)} variant="dark" size="sm">{t("schoolsAdd")}</Button>
+          </>
+        }
       />
-
-      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        {schools.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
-        {schools.status === "error" && (
-          <ErrorState
-            onRetry={schools.reload}
-            retryLabel={tc("actions.tryAgain")}
-            helpLabel={tc("actions.getHelp")}
+      <AdminDataGrid
+        heading={t("schoolsTitle")}
+        columns={columns}
+        state={state}
+        rowName={(school) => school.name}
+        rowHref={(school) => `/admin/district/schools/${school.id}`}
+        onRetry={schools.reload}
+        emptyTitle={t("schoolsEmptyTitle")}
+        emptyBody={t("schoolsEmptyBody")}
+        toolbar={
+          <input
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            placeholder={t("search")}
+            aria-label={t("search")}
+            className="w-full max-w-sm rounded-sm border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
-        )}
-        {schools.status === "success" &&
-          (rows.length === 0 ? (
-            <EmptyState title={t("schoolsEmptyTitle")} body={t("schoolsEmptyBody")} />
-          ) : (
-            <>
-              <div className="grid grid-cols-[2fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-                <span>{tcol("school")}</span>
-                <span>{tcol("learners")}</span>
-                <span>{t("staffCol")}</span>
-              </div>
-              {rows.map((s) => (
-                <Link
-                  key={s.id}
-                  href={`/admin/district/schools/${s.id}`}
-                  className="grid grid-cols-[2fr_1fr_1fr] items-center gap-2.5 rounded-lg border-b border-subtle py-3 transition-colors last:border-0 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <div>
-                    <div className="text-[13.5px] font-extrabold text-ink">{s.name}</div>
-                    <div className="text-[11px] text-muted-faint">
-                      {[s.city, s.state].filter(Boolean).join(", ") || "—"}
-                    </div>
-                  </div>
-                  <span className="text-[13px] font-bold text-ink">{fmt(s.learnerCount)}</span>
-                  <span className="text-[13px] font-bold text-ink">{fmt(s.staffCount)}</span>
-                </Link>
-              ))}
-            </>
-          ))}
-      </div>
+        }
+      />
 
       <Modal open={addOpen} onClose={() => !adding && setAddOpen(false)} title={t("schoolsAdd")}>
         <form onSubmit={submitAdd} className="space-y-4">
           <div>
-            <label htmlFor="school-name" className="block text-[13px] font-bold text-ink">
+            <label htmlFor="school-name" className="block text-sm font-bold text-ink">
               {t("schoolsFieldName")}
             </label>
             <input
@@ -164,7 +177,7 @@ export default function DistrictSchoolsPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="school-city" className="block text-[13px] font-bold text-ink">
+              <label htmlFor="school-city" className="block text-sm font-bold text-ink">
                 {t("schoolsFieldCity")}
               </label>
               <input
@@ -176,7 +189,7 @@ export default function DistrictSchoolsPage() {
               />
             </div>
             <div>
-              <label htmlFor="school-state" className="block text-[13px] font-bold text-ink">
+              <label htmlFor="school-state" className="block text-sm font-bold text-ink">
                 {t("schoolsFieldState")}
               </label>
               <input
@@ -190,7 +203,7 @@ export default function DistrictSchoolsPage() {
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label htmlFor="school-principal" className="block text-[13px] font-bold text-ink">
+              <label htmlFor="school-principal" className="block text-sm font-bold text-ink">
                 {t("schoolsFieldPrincipal")}
               </label>
               <input
@@ -204,7 +217,7 @@ export default function DistrictSchoolsPage() {
             <div>
               <label
                 htmlFor="school-principal-email"
-                className="block text-[13px] font-bold text-ink"
+                className="block text-sm font-bold text-ink"
               >
                 {t("schoolsFieldPrincipalEmail")}
               </label>
@@ -219,7 +232,7 @@ export default function DistrictSchoolsPage() {
             </div>
           </div>
           <div>
-            <label htmlFor="school-phone" className="block text-[13px] font-bold text-ink">
+            <label htmlFor="school-phone" className="block text-sm font-bold text-ink">
               {t("schoolsFieldPhone")}
             </label>
             <input

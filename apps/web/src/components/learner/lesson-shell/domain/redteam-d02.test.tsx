@@ -35,12 +35,12 @@ const click = async (el: Element) => {
 
 describe("Redteam D02 domain honesty", () => {
   it.each([
-    ["CAD-BEAT@v1", { beats: 2 }, "cadenceTapTiming", "AIVO checks when you tap. It doesn't listen to sound or pitch."],
-    ["CAD-NOTE@v1", { notes: ["A"] }, "cadenceNoteNames", "You choose note names. AIVO doesn't hear you play."],
-    ["MUSE-PROC@v1", { prompt: "Make art" }, "museTypedOnly", "Feedback is about what you write about your art. AIVO doesn't look at pictures."],
-    ["VIG-HLTH@v1", { topic: "Move" }, "vigorProposed", "This is a plan to try. AIVO can't see you move. You can do it sitting down or with a grown-up."],
-    ["FRG-OUT@v1", { sections: ["Build"] }, "forgeReported", "Write what happened when you tested it. AIVO doesn't run real tests on what you build."],
-    ["FRG-PROC@v1", { steps: ["Build"] }, "forgeReported", "Write what happened when you tested it. AIVO doesn't run real tests on what you build."],
+    ["CAD-BEAT@v1", { beats: 2 }, "cadenceTapTiming", "Aivo checks when you tap. It doesn't listen to sound or pitch."],
+    ["CAD-NOTE@v1", { notes: ["A"] }, "cadenceNoteNames", "You choose note names. Aivo doesn't hear you play."],
+    ["MUSE-PROC@v1", { prompt: "Make art" }, "museTypedOnly", "Feedback is about what you write about your art. Aivo doesn't look at pictures."],
+    ["VIG-HLTH@v1", { topic: "Move" }, "vigorProposed", "This is a plan to try. Aivo can't see you move. You can do it sitting down or with a grown-up."],
+    ["FRG-OUT@v1", { sections: ["Build"] }, "forgeReported", "Write what happened when you tested it. Aivo doesn't run real tests on what you build."],
+    ["FRG-PROC@v1", { steps: ["Build"] }, "forgeReported", "Write what happened when you tested it. Aivo doesn't run real tests on what you build."],
     ["SPARK-POE@v1", {}, "sparkObsInference", "What you saw and what you think it means are kept separate."],
   ])("shows capability note for %s", async (schema, payload, capability, copy) => {
     r = await renderWithIntl(<DomainTaskPanel step={step(schema, payload)} onRespond={vi.fn()} />);

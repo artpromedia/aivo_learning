@@ -22,7 +22,7 @@ export default function TeacherStudentWorkPage() {
   return (
     <div className="mx-auto max-w-[880px]">
       <h1 className="mb-1 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mb-4 text-[13px] leading-relaxed text-muted">{t("teacherIntro")}</p>
+      <p className="mb-4 text-sm leading-relaxed text-muted">{t("teacherIntro")}</p>
       <ScratchPadWorkReview learnerId={learnerId} result={history} />
     </div>
   );

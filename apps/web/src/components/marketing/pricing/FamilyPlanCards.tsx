@@ -64,8 +64,8 @@ export function FamilyPlanCards({
 
   const intervalBtn = (active: boolean) =>
     [
-      "hit-target rounded-pill px-4 py-2 font-body text-[13px] font-bold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none",
-      active ? "bg-surface-dark text-ink-inverse" : "text-muted-strong hover:bg-primary/5",
+      "hit-target rounded-pill px-4 py-2 font-body text-sm font-bold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none",
+      active ? "bg-surface-dark text-ink-inverse" : "text-muted-strong hover:bg-surface-hover",
     ].join(" ");
 
   return (
@@ -94,7 +94,7 @@ export function FamilyPlanCards({
             rows.map((row) => {
               const RowIcon = ROW_ICONS[row.key];
               return (
-                <li key={row.key} data-feature-row={row.key} className="flex items-start gap-2.5 font-body text-[13.5px] font-semibold leading-snug text-ink">
+                <li key={row.key} data-feature-row={row.key} className="flex items-start gap-2.5 font-body text-sm font-semibold leading-snug text-ink">
                   <RowIcon className="mt-px size-4 shrink-0 text-primary" aria-hidden />
                   <span>{t(row.labelKey, row.params)}</span>
                 </li>
@@ -111,29 +111,29 @@ export function FamilyPlanCards({
               <span className={`grid size-11 place-items-center rounded-2xl ${plan.featured ? "bg-gradient-primary text-ink-inverse" : "bg-primary/10 text-primary"}`}>
                 <Icon className="size-[22px]" aria-hidden />
               </span>
-              <h3 className="mt-4 font-heading text-[22px] font-bold text-ink">{plan.name}</h3>
+              <h3 className="mt-4 font-heading text-xl font-bold text-ink">{plan.name}</h3>
               <p className="font-body text-sm text-muted">{t(`plans.${plan.id}.for`)}</p>
               <div className="mt-4 flex flex-wrap items-baseline gap-1.5">
-                <span className="font-heading text-[40px] font-bold leading-none text-ink">{price}</span>
-                {plan.amountCents > 0 ? <span className="font-body text-[15px] font-semibold text-muted">{unit}</span> : null}
+                <span className="font-heading text-4xl font-bold leading-none text-ink">{price}</span>
+                {plan.amountCents > 0 ? <span className="font-body text-base font-semibold text-muted">{unit}</span> : null}
               </div>
-              <p className="mt-1 min-h-4 font-body text-[11.5px] font-bold text-muted">
+              <p className="mt-1 min-h-4 font-body text-xs font-bold text-muted">
                 {plan.amountCents > 0 && discountLive ? t("listNote") : null}
               </p>
               <div className="my-4 h-px bg-subtle" />
               <div className="mb-4 hidden rounded-2xl bg-surface px-4 py-3 sm:block" data-testid={`plan-feature-rows-${plan.id}`}>
-                <p className="font-body text-[10.5px] font-extrabold uppercase tracking-[0.1em] text-muted">{t("featureRows.heading")}</p>
+                <p className="font-body text-xs font-extrabold uppercase tracking-[0.1em] text-muted">{t("featureRows.heading")}</p>
                 <ul className="mt-2 flex flex-col gap-2">{renderRows()}</ul>
               </div>
               <details className="mb-4 rounded-2xl bg-surface px-4 py-3 sm:hidden">
-                <summary className="cursor-pointer font-body text-[13px] font-bold text-ink">
+                <summary className="cursor-pointer font-body text-sm font-bold text-ink">
                   {t("featureRows.mobileDetails")}
                 </summary>
                 <ul className="mt-3 flex flex-col gap-2">{renderRows()}</ul>
               </details>
               <ul className="mb-6 flex flex-1 flex-col gap-2.5">
                 {points.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 font-body text-[14.5px] text-muted-strong">
+                  <li key={f} className="flex items-start gap-2.5 font-body text-sm text-muted-strong">
                     <Check className="mt-0.5 size-[18px] shrink-0 text-success" strokeWidth={2.4} aria-hidden />
                     {f}
                   </li>
@@ -142,17 +142,16 @@ export function FamilyPlanCards({
               <a
                 href={plan.signupHref}
                 data-testid={`plan-cta-${plan.id}`}
-                className={`hit-target flex items-center justify-center gap-2 rounded-input py-3.5 font-heading text-[15px] font-semibold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none ${
+                className={`hit-target flex items-center justify-center gap-2 rounded-input py-3.5 font-heading text-base font-semibold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none ${
                   plan.featured
-                    ? "bg-gradient-primary text-ink-inverse shadow-purple hover:shadow-purple-lg"
-                    : "border-[1.5px] border-default bg-card text-primary hover:bg-primary/5"
+                    ? "bg-ink text-ink-inverse shadow-card hover:shadow-card"
+                    : "border-[1.5px] border-default bg-card text-ink hover:bg-surface-hover"
                 }`}
               >
-                {plan.trialDays > 0 ? t("tryFree", { name: plan.name, days: plan.trialDays }) : t("startOn", { name: plan.name })}
+                {t("startOn", { name: plan.name })}
                 <ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden />
               </a>
               <p className="mt-2.5 min-h-[15px] text-center font-body text-xs text-muted">
-                {plan.trialDays > 0 ? (plan.requiresCardForTrial ? t("cardRequired") : t("noCardRequired")) : null}
               </p>
             </div>
           );

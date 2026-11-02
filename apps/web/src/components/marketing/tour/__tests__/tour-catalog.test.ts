@@ -72,7 +72,7 @@ const POSITIONAL: Record<string, RegExp> = {
 /** Literal prices, trial lengths and percentages — the pricing drift gate's rule. */
 const FORBIDDEN = /\$\s?\d|\d\s?\$|(?<![\d{\w])(14|30)(?![\d}\w])|\d\s?%/;
 /** Terms that must survive translation verbatim (i18n-contract DO_NOT_TRANSLATE, the ones this copy uses). */
-const GLOSSARY = ["AIVO", "AAC"];
+const GLOSSARY = ["Aivo", "AAC"];
 const hasTerm = (text: string, term: string) => new RegExp(`(?<!\\w)${term}(?:s)?(?!\\w)`).test(text);
 /** Values legitimately identical to English: the synthetic learner's name in Latin-script locales. */
 const IDENTICAL_OK = new Set(["walkthrough.data.learner.name"]);
@@ -116,12 +116,13 @@ describe("marketing.gtm.tour catalog", () => {
       expect(t["sections[0].body"], `${loc}: sections[0].body`).not.toMatch(POSITIONAL[loc]);
     });
 
-    it(`${loc}: no typed commercial figure — prices, trial days and percentages bind through ICU`, () => {
+    it(`${loc}: no typed commercial figure — prices and percentages bind through ICU`, () => {
       const offenders = Object.entries(t).filter(([, v]) => FORBIDDEN.test(v));
       expect(offenders, offenders.map(([k, v]) => `${k}: ${v}`).join("\n")).toEqual([]);
-      for (const k of ["walkthrough.steps.free.price", "walkthrough.steps.free.includes", "walkthrough.steps.free.trials"]) {
+      for (const k of ["walkthrough.steps.free.price", "walkthrough.steps.free.includes"]) {
         expect(icuTokens(t[k]).length, `${loc}: ${k} must bind its figures`).toBeGreaterThan(0);
       }
+      expect(t["walkthrough.steps.free.trials"]).not.toMatch(/trial|-day/i);
     });
 
     it(`${loc}: the real ChoiceGrid's a11y labels exist (the tour renders the learner renderer)`, () => {

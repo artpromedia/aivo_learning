@@ -12,7 +12,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations, useFormatter } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
-import { ClipboardList, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import {
   BASELINE_POLICY_STEP_UP_SCOPE,
   createBaselinePolicy,
@@ -20,16 +20,17 @@ import {
   listBaselinePolicies,
   type BaselinePolicyTemplate,
 } from "@/lib/api/baseline-policies-admin";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
 import { PolicyStatusPill } from "@/components/admin/baseline-policies/PolicyStatusPill";
 import { StepUpDialog } from "@/components/admin/StepUpDialog";
 import { PolicyExceptionsQueue } from "@/components/admin/PolicyExceptionsQueue";
 import { cn } from "@/lib/cn";
 import { DialogTrap } from "@aivo/overlay-kit";
+import { AdminDataGrid, type AdminGridColumn, type AdminGridState } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 
 export default function BaselinePoliciesListPage() {
   const t = useTranslations("admin.baselinePolicies");
+  const td = useTranslations("admin.district.pages");
   const errorText = useErrorText();
   const tc = useTranslations("common");
   const format = useFormatter();
@@ -59,6 +60,26 @@ export default function BaselinePoliciesListPage() {
   React.useEffect(() => {
     void load();
   }, [load]);
+
+  const gridState: AdminGridState<BaselinePolicyTemplate> =
+    state.kind === "loading"
+      ? { status: "loading" }
+      : state.kind === "error"
+        ? { status: "error" }
+        : { status: "ready", rows: state.templates };
+  const columns: AdminGridColumn<BaselinePolicyTemplate>[] = [
+    { key: "name", label: t("table.name"), cell: (tpl) => tpl.name, cardRole: "title" },
+    {
+      key: "scope",
+      label: t("table.scope"),
+      cell: (tpl) =>
+        `${tpl.scope === "district" || tpl.scope === "school" || tpl.scope === "programme" ? t(`scope.${tpl.scope}`) : tpl.scope}${tpl.scopeRef ? ` · ${tpl.scopeRef}` : ""}`,
+    },
+    { key: "version", label: t("table.version"), cell: (tpl) => `v${tpl.version}` },
+    { key: "status", label: t("table.status"), cell: (tpl) => <PolicyStatusPill status={tpl.status} />, cardRole: "badge" },
+    { key: "rules", label: t("table.rules"), cell: (tpl) => (Array.isArray(tpl.rules) ? tpl.rules.length : 0) },
+    { key: "updatedAt", label: t("table.updated"), cell: (tpl) => (tpl.updatedAt ? format.dateTime(new Date(tpl.updatedAt), { dateStyle: "medium" }) : td("notRecorded")) },
+  ];
 
   const submitCreate = async (token?: string) => {
     const name = newName.trim();
@@ -93,79 +114,31 @@ export default function BaselinePoliciesListPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4 p-4">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <ClipboardList className="size-5 text-primary" aria-hidden />
-          <div>
-            <h1 className="text-lg font-extrabold text-ink">{t("title")}</h1>
-            <p className="text-[12px] text-muted">{t("subtitle")}</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            setCreateError(null);
-            setCreateOpen(true);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-[12px] bg-primary px-3.5 py-2.5 text-[13px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <Plus className="size-4" aria-hidden /> {t("new")}
-        </button>
-      </header>
-
-      {state.kind === "loading" && <Loading label={tc("states.loading")} />}
-      {state.kind === "error" && (
-        <ErrorState title={t("loadError")} onRetry={() => void load()} retryLabel={tc("actions.tryAgain")} />
-      )}
-      {state.kind === "ready" && state.templates.length === 0 && (
-        <div className="rounded-[16px] border border-dashed border-subtle bg-card px-5 py-10 text-center text-[13.5px] text-muted">
-          {t("empty")}
-        </div>
-      )}
-      {state.kind === "ready" && state.templates.length > 0 && (
-        <div className="overflow-x-auto rounded-[16px] border border-default bg-card">
-          <table className="w-full min-w-[640px] text-start text-[13px]">
-            <thead>
-              <tr className="border-b border-default text-[11.5px] font-extrabold uppercase tracking-wide text-muted">
-                <th scope="col" className="px-4 py-3 text-start">{t("table.name")}</th>
-                <th scope="col" className="px-4 py-3 text-start">{t("table.scope")}</th>
-                <th scope="col" className="px-4 py-3 text-start">{t("table.version")}</th>
-                <th scope="col" className="px-4 py-3 text-start">{t("table.status")}</th>
-                <th scope="col" className="px-4 py-3 text-start">{t("table.rules")}</th>
-                <th scope="col" className="px-4 py-3 text-start">{t("table.updated")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {state.templates.map((tpl) => (
-                <tr key={tpl.id} className="border-b border-default/60 last:border-0 hover:bg-surface/60">
-                  <td className="px-4 py-3">
-                    <Link
-                      href={`/admin/district/baseline-policies/${encodeURIComponent(tpl.id)}`}
-                      className="font-extrabold text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                    >
-                      {tpl.name}
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3 text-muted-strong">
-                    {tpl.scope === "district" || tpl.scope === "school" || tpl.scope === "programme"
-                      ? t(`scope.${tpl.scope}`)
-                      : tpl.scope}
-                    {tpl.scopeRef ? ` · ${tpl.scopeRef}` : ""}
-                  </td>
-                  <td className="px-4 py-3 text-muted-strong">v{tpl.version}</td>
-                  <td className="px-4 py-3">
-                    <PolicyStatusPill status={tpl.status} />
-                  </td>
-                  <td className="px-4 py-3 text-muted-strong">{Array.isArray(tpl.rules) ? tpl.rules.length : 0}</td>
-                  <td className="px-4 py-3 text-muted-strong">
-                    {tpl.updatedAt ? format.dateTime(new Date(tpl.updatedAt), { dateStyle: "medium" }) : "—"}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <AdminPageHeader
+        title={t("title")}
+        description={t("subtitle")}
+        actions={
+          <button
+            type="button"
+            onClick={() => {
+              setCreateError(null);
+              setCreateOpen(true);
+            }}
+            className="inline-flex items-center gap-1.5 rounded-sm bg-action px-3.5 py-2.5 text-sm font-extrabold text-action-fg hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          >
+            <Plus className="size-4" aria-hidden /> {t("new")}
+          </button>
+        }
+      />
+      <AdminDataGrid
+        heading={t("title")}
+        columns={columns}
+        state={gridState}
+        rowName={(tpl) => tpl.name}
+        rowHref={(tpl) => `/admin/district/baseline-policies/${encodeURIComponent(tpl.id)}`}
+        onRetry={() => void load()}
+        emptyTitle={t("empty")}
+      />
 
       {/* Policy-exception queue (Round 2): pending requests decided here —
           approve is step-up gated and applies the waiver server-side. */}
@@ -173,21 +146,21 @@ export default function BaselinePoliciesListPage() {
 
       {createOpen && (
         <div className="fixed inset-0 z-40 grid place-items-center bg-ink/40 px-4" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && setCreateOpen(false)}>
-          <div role="dialog" aria-modal="true" aria-labelledby="new-policy-title" className="w-full max-w-[460px] rounded-[20px] bg-card p-6 shadow-card">
+          <div role="dialog" aria-modal="true" aria-labelledby="new-policy-title" className="w-full max-w-[460px] rounded-lg bg-card p-6 ">
             <DialogTrap onClose={() => setCreateOpen(false)} />
-            <h2 id="new-policy-title" className="font-heading text-[18px] font-bold text-ink">
+            <h2 id="new-policy-title" className="font-heading text-lg font-bold text-ink">
               {t("create.title")}
             </h2>
             <label className="mt-4 block">
-              <span className="text-[12.5px] font-extrabold text-ink-2">{t("create.nameLabel")}</span>
+              <span className="text-xs font-extrabold text-ink-2">{t("create.nameLabel")}</span>
               <input
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="mt-1.5 h-11 w-full rounded-xl border border-subtle bg-card px-3.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-1.5 h-11 w-full rounded-sm border border-subtle bg-card px-3.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               />
             </label>
             <div className="mt-3.5">
-              <span className="text-[12.5px] font-extrabold text-ink-2">{t("editor.scopeLabel")}</span>
+              <span className="text-xs font-extrabold text-ink-2">{t("editor.scopeLabel")}</span>
               <div className="mt-1.5 flex flex-wrap gap-2">
                 {(["district", "school", "programme"] as const).map((s) => (
                   <button
@@ -196,7 +169,7 @@ export default function BaselinePoliciesListPage() {
                     aria-pressed={newScope === s}
                     onClick={() => setNewScope(s)}
                     className={cn(
-                      "rounded-pill border px-3 py-1.5 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                      "rounded-sm border px-3 py-1.5 text-xs font-extrabold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
                       newScope === s ? "border-primary bg-primary/10 text-primary-dark" : "border-subtle bg-card text-muted-strong",
                     )}
                   >
@@ -210,13 +183,13 @@ export default function BaselinePoliciesListPage() {
                   onChange={(e) => setNewScopeRef(e.target.value)}
                   placeholder={t("scopeRefLabel")}
                   aria-label={t("scopeRefLabel")}
-                  className="mt-2 h-10 w-full rounded-xl border border-subtle bg-card px-3.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="mt-2 h-10 w-full rounded-sm border border-subtle bg-card px-3.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                 />
               )}
             </div>
-            <p className="mt-3 text-[12px] text-muted">{t("create.defaultRuleNote")}</p>
+            <p className="mt-3 text-xs text-muted">{t("create.defaultRuleNote")}</p>
             {createError && (
-              <p role="alert" className="mt-3 rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] font-bold text-red-700">
+              <p role="alert" className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">
                 {createError}
               </p>
             )}
@@ -224,7 +197,7 @@ export default function BaselinePoliciesListPage() {
               <button
                 type="button"
                 onClick={() => setCreateOpen(false)}
-                className="rounded-[12px] border border-default px-4 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="rounded-sm border border-default px-4 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               >
                 {t("create.cancel")}
               </button>
@@ -232,7 +205,7 @@ export default function BaselinePoliciesListPage() {
                 type="button"
                 disabled={creating}
                 onClick={() => void submitCreate()}
-                className="rounded-[12px] bg-gradient-primary px-4 py-2.5 font-heading text-[13.5px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="rounded-sm bg-action hover:bg-action-hover px-4 py-2.5 font-heading text-sm font-semibold text-action-fg  disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
               >
                 {creating ? t("create.creating") : t("create.confirm")}
               </button>

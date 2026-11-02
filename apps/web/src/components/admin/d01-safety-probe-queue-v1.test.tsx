@@ -169,8 +169,8 @@ describe("D01 safety probe v1 — stalled lease, empty reason, overdue failed", 
     const [row] = rows();
     expect(nextAction(row)).toContain(D.next.overdue);
     expect(nextAction(row)).not.toContain("Not delivered (attempts");
-    expect(chip(row, D.failed)!.querySelector('[aria-hidden="true"]')!.textContent).toBe("⚠");
-    expect(chip(row, D.overdue)!.querySelector('[aria-hidden="true"]')!.textContent).toBe("◷");
+    expect(chip(row, D.failed)!.querySelector('svg[data-icon="circle-alert"]')).toBeTruthy();
+    expect(chip(row, D.overdue)!.querySelector('svg[data-icon="alarm-clock"]')).toBeTruthy();
     expect(container!.textContent).toContain(D.outage);
     expect(row.textContent).toContain("carrier rejected");
     expect(rowEscalate().hasAttribute("disabled")).toBe(false);

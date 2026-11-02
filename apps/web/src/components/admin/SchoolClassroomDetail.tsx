@@ -1,28 +1,39 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
-import { ArrowLeft } from "lucide-react";
 import * as api from "@/lib/api";
 import type { Result } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
+import { AdminDataGrid, type AdminGridColumn, type AdminGridState } from "@/components/admin/ui/AdminDataGrid";
+import { AdminEmptyPanel } from "@/components/admin/ui/AdminStatePanels";
+import {
+  ADMIN_INPUT,
+  ADMIN_PANEL,
+  ADMIN_PANEL_TITLE,
+  ADMIN_PRIMARY_BUTTON,
+  ADMIN_SECONDARY_BUTTON,
+} from "@/components/admin/ui/admin-console-classes";
 import { useToast } from "@/components/primitives/Toast";
 
-const fmt = (n: number) => n.toLocaleString();
 const roleLabel = (r: string) =>
   r.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
+const SOURCE = "school-classroom-roster";
+
+type StaffRow = api.ClassroomStaffMember & { coTeacher: boolean };
+type LearnerRow = api.SchoolClassroomRoster["learners"][number];
+
 /**
- * School → classroom roster detail. Real GET /admin/schools/:id/classrooms/:id/
- * roster (admin-svc), which resolves the classroom's learner/teacher IDs to
- * names. School id comes from the server session; the backend pins a
- * SCHOOL_ADMIN to their own school.
+ * School → classroom roster detail (R4). Real GET /admin/schools/:id/
+ * classrooms/:id/roster (admin-svc), which resolves the classroom's
+ * learner/teacher IDs to names. School id comes from the server session; the
+ * backend pins a SCHOOL_ADMIN to their own school. Capacity is not part of
+ * the contract, so it is not shown (backend gap, see report).
  */
 export function SchoolClassroomDetail({ schoolId, dashboardHref }: { schoolId: string | null; dashboardHref?: string | null }) {
   const params = useParams<{ id: string }>();
@@ -30,6 +41,9 @@ export function SchoolClassroomDetail({ schoolId, dashboardHref }: { schoolId: s
   const t = useTranslations("admin.school.pages");
   const tcol = useTranslations("admin.cols");
   const tc = useTranslations("common");
+  const ts = useTranslations("admin.schoolConsole");
+  const locale = useLocale();
+  const fmt = React.useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
   const res = useResult<api.SchoolClassroomRoster>(
     () =>
@@ -41,109 +55,112 @@ export function SchoolClassroomDetail({ schoolId, dashboardHref }: { schoolId: s
           } satisfies Result<api.SchoolClassroomRoster>),
     [schoolId, id],
   );
+  const d = res.status === "success" ? res.data : null;
+  const notFound = res.status === "success" && !d;
 
-  const back = (
-    <div className="mb-4 flex flex-wrap items-center gap-4">
-      <Link
-        href="/admin/school/classes"
-        className="inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> {tc("actions.back")}
-      </Link>
-      {dashboardHref ? (
-        <Link href={dashboardHref} className="text-[13px] font-bold text-primary hover:underline">
-          {tc("actions.backToDashboard")}
-        </Link>
-      ) : null}
-    </div>
-  );
+  const crumbs = [
+    ...(dashboardHref ? [{ label: tc("actions.backToDashboard"), href: dashboardHref }] : []),
+    { label: t("classesTitle"), href: "/admin/school/classes" },
+    { label: d?.name ?? (notFound ? t("classroomNotFound") : tc("states.loading")) },
+  ];
 
-  if (res.status === "loading") return <div>{back}<Loading label={tc("states.loading")} /></div>;
-  if (res.status === "error")
+  const staffState: AdminGridState<StaffRow> =
+    res.status === "loading"
+      ? { status: "loading" }
+      : res.status === "error"
+        ? { status: "error", reference: res.error?.ref }
+        : {
+            status: "ready",
+            rows: d
+              ? [
+                  ...d.teachers.map((s) => ({ ...s, coTeacher: false })),
+                  ...d.coTeachers.map((s) => ({ ...s, coTeacher: true })),
+                ]
+              : [],
+          };
+  const learnerState: AdminGridState<LearnerRow> =
+    res.status === "loading"
+      ? { status: "loading" }
+      : res.status === "error"
+        ? { status: "error", reference: res.error?.ref }
+        : { status: "ready", rows: d?.learners ?? [], total: d ? d.counts.learners : null };
+
+  const staffColumns: AdminGridColumn<StaffRow>[] = [
+    { key: "name", label: t("name"), cell: (s) => s.name ?? ts("notRecorded"), cardRole: "title" },
+    { key: "email", label: t("email"), cell: (s) => s.email ?? ts("notRecorded") },
+    {
+      key: "role",
+      label: tcol("role"),
+      cell: (s) => (s.coTeacher ? t("coTeachers") : roleLabel(s.role)),
+      cardRole: "badge",
+    },
+  ];
+  const learnerColumns: AdminGridColumn<LearnerRow>[] = [
+    { key: "name", label: t("name"), cell: (l) => l.name ?? ts("notRecorded"), cardRole: "title" },
+    { key: "grade", label: t("grade"), cell: (l) => l.gradeLevel ?? ts("notRecorded") },
+  ];
+
+  if (notFound) {
     return (
-      <div>
-        {back}
-        <ErrorState
-          onRetry={res.reload}
-          retryLabel={tc("actions.tryAgain")}
-          helpLabel={tc("actions.getHelp")}
-        />
+      <div className="flex flex-col gap-4">
+        <AdminPageHeader crumbs={crumbs} crumbsLabel={ts("breadcrumb")} title={t("classroomNotFound")} className="mb-0" />
+        <AdminEmptyPanel title={t("classroomNotFound")} body={ts("classDetail.notFoundBody")} />
       </div>
     );
-  const d = res.data;
-  if (!d) return <div>{back}<EmptyState title={t("classroomNotFound")} /></div>;
-
-  const teachers = [...d.teachers, ...d.coTeachers];
+  }
 
   return (
-    <div>
-      {back}
-      <h1 className="font-heading text-[28px] font-bold text-ink">{d.name}</h1>
-      <div className="mb-5 text-sm text-muted-faint">
-        {t("grade")}: {d.grade ?? "—"}
-      </div>
-
-      <div className="mb-5 grid gap-3.5 sm:grid-cols-2">
-        <div className="rounded-[16px] border border-default bg-card p-[18px]">
-          <div className="text-xs font-extrabold text-muted">{t("teachers")}</div>
-          <div className="mt-1 font-heading text-[26px] font-bold text-ink">{fmt(d.counts.teachers)}</div>
-        </div>
-        <div className="rounded-[16px] border border-default bg-card p-[18px]">
-          <div className="text-xs font-extrabold text-muted">{tcol("learners")}</div>
-          <div className="mt-1 font-heading text-[26px] font-bold text-ink">{fmt(d.counts.learners)}</div>
-        </div>
-      </div>
-
-      <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <div className="mb-3 font-heading text-base font-bold text-ink">{t("teachers")}</div>
-        {teachers.length === 0 ? (
-          <p className="text-[13px] text-muted-faint">{t("none")}</p>
-        ) : (
-          <div className="flex flex-col">
-            {teachers.map((s) => (
-              <div
-                key={s.id}
-                className="flex items-center justify-between gap-3 border-b border-subtle py-2.5 last:border-0"
-              >
-                <div className="min-w-0">
-                  <div className="truncate text-[13.5px] font-extrabold text-ink">{s.name ?? "—"}</div>
-                  {s.email && <div className="truncate text-xs text-muted-faint">{s.email}</div>}
-                </div>
-                <span className="shrink-0 text-[12px] font-bold text-muted-strong">{roleLabel(s.role)}</span>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <div className="mb-3 font-heading text-base font-bold text-ink">{tcol("learners")}</div>
-        {d.learners.length === 0 ? (
-          <p className="text-[13px] text-muted-faint">{t("none")}</p>
-        ) : (
-          <div className="flex flex-col">
-            {d.learners.map((l) => (
-              <div
-                key={l.id}
-                className="flex items-center justify-between gap-3 border-b border-subtle py-2.5 last:border-0"
-              >
-                <span className="truncate text-[13.5px] font-bold text-ink">{l.name ?? "—"}</span>
-                <span className="shrink-0 text-[12px] text-muted-strong">
-                  {t("grade")} {l.gradeLevel ?? "—"}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-        {schoolId ? (
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader
+        crumbs={crumbs}
+        crumbsLabel={ts("breadcrumb")}
+        title={d?.name ?? ts("classDetail.titleFallback")}
+        lede={d ? `${t("grade")}: ${d.grade ?? ts("notRecorded")}` : undefined}
+        className="mb-0"
+      />
+      <AdminStatStrip
+        sourceId={SOURCE}
+        label={ts("classDetail.summaryLabel")}
+        items={[
+          { id: "grade", label: t("grade"), value: d ? (d.grade ?? ts("notRecorded")) : null },
+          { id: "teachers", label: t("teachers"), value: d ? fmt.format(d.counts.teachers) : null },
+          { id: "coTeachers", label: t("coTeachers"), value: d ? fmt.format(d.coTeachers.length) : null },
+          { id: "learners", label: tcol("learners"), value: d ? fmt.format(d.counts.learners) : null },
+        ]}
+      />
+      <AdminDataGrid
+        heading={t("teachers")}
+        columns={staffColumns}
+        state={staffState}
+        sourceId={SOURCE}
+        onRetry={res.reload}
+        rowName={(s) => s.name ?? s.id}
+        emptyTitle={ts("classDetail.noTeachersTitle")}
+        emptyBody={ts("classDetail.noTeachersBody")}
+      />
+      <AdminDataGrid
+        heading={ts("classDetail.rosterHeading")}
+        columns={learnerColumns}
+        state={learnerState}
+        sourceId={SOURCE}
+        onRetry={res.reload}
+        rowName={(l) => l.name ?? l.id}
+        emptyTitle={ts("classDetail.noLearnersTitle")}
+        emptyBody={ts("classDetail.noLearnersBody")}
+      />
+      {schoolId && d ? (
+        <section aria-labelledby="assign-learner-heading" className={ADMIN_PANEL}>
+          <h2 id="assign-learner-heading" className={ADMIN_PANEL_TITLE}>
+            {t("assignLearner")}
+          </h2>
           <AssignLearnerSection
             schoolId={schoolId}
             classroomId={id}
             rosterLearnerIds={d.learners.map((l) => l.id)}
             onAssigned={res.reload}
           />
-        ) : null}
-      </div>
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -205,23 +222,23 @@ function AssignLearnerSection({
   };
 
   return (
-    <div className="mt-4 border-t border-subtle pt-4">
+    <div className="mt-3">
       {!openPicker ? (
         <button
           type="button"
           onClick={() => setOpenPicker(true)}
-          className="inline-flex min-h-[44px] items-center rounded-input border border-default bg-card px-4 text-sm font-semibold text-ink transition hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className={ADMIN_SECONDARY_BUTTON}
         >
           {t("assignLearner")}
         </button>
       ) : (
         <div className="flex flex-wrap items-center gap-2">
           {directory.status === "loading" ? (
-            <span className="text-sm text-muted" role="status">{tc("states.loading")}</span>
+            <span className="text-sm text-ink-2" role="status">{tc("states.loading")}</span>
           ) : directory.status === "error" ? (
-            <span className="text-sm text-muted" role="status">{t("directoryUnavailable")}</span>
+            <span className="text-sm text-ink-2" role="status">{t("directoryUnavailable")}</span>
           ) : candidates.length === 0 ? (
-            <span className="text-sm text-muted">{t("noUnassignedLearners")}</span>
+            <span className="text-sm text-ink-2" role="status">{t("noUnassignedLearners")}</span>
           ) : (
             <>
               <label htmlFor="assign-learner-select" className="text-sm font-semibold text-ink">
@@ -231,7 +248,7 @@ function AssignLearnerSection({
                 id="assign-learner-select"
                 value={selected}
                 onChange={(e) => setSelected(e.target.value)}
-                className="min-h-[44px] rounded-input border border-default bg-surface px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
+                className={ADMIN_INPUT}
               >
                 <option value="">{t("selectLearner")}</option>
                 {candidates.map((l) => (
@@ -245,7 +262,7 @@ function AssignLearnerSection({
                 type="button"
                 disabled={!selected || busy}
                 onClick={() => void assign()}
-                className="inline-flex min-h-[44px] items-center rounded-input bg-primary px-4 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
+                className={ADMIN_PRIMARY_BUTTON}
               >
                 {busy ? tc("states.loading") : t("assignConfirm")}
               </button>
@@ -257,7 +274,7 @@ function AssignLearnerSection({
               setOpenPicker(false);
               setSelected("");
             }}
-            className="inline-flex min-h-[44px] items-center rounded-input border border-default bg-card px-4 text-sm font-semibold text-muted-strong transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className={ADMIN_SECONDARY_BUTTON}
           >
             {tc("actions.cancel")}
           </button>

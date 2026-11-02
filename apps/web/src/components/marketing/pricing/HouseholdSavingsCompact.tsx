@@ -57,19 +57,19 @@ export function HouseholdSavingsCompact({
       data-policy-version={policy.version}
       data-testid="household-savings-compact"
     >
-      <p className="font-body text-[11px] font-extrabold uppercase tracking-[0.08em] text-emerald-700">{labels.title}</p>
+      <p className="font-body text-xs font-extrabold uppercase tracking-[0.08em] text-emerald-700">{labels.title}</p>
       <ul className="mt-2 flex flex-wrap gap-1.5">
         {entries.map((e) => (
           <li
             key={e.key}
-            className="inline-flex items-center gap-1.5 rounded-pill border border-emerald-100 bg-card px-2.5 py-1 font-body text-[11.5px] font-bold text-slate-700"
+            className="inline-flex items-center gap-1.5 rounded-pill border border-emerald-100 bg-card px-2.5 py-1 font-body text-xs font-bold text-slate-700"
           >
             <span>{labels.position(e.position, e.open)}</span>
             <span className="font-extrabold text-emerald-700">{e.percent === 0 ? labels.fullPrice : labels.save(e.percent)}</span>
           </li>
         ))}
       </ul>
-      <p className="mt-2.5 font-body text-[11.5px] leading-relaxed text-slate-600">{labels.trustNote}</p>
+      <p className="mt-2.5 font-body text-xs leading-relaxed text-slate-600">{labels.trustNote}</p>
     </div>
   );
 }

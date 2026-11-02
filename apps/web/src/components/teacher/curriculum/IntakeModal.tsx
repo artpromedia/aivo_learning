@@ -305,9 +305,9 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full rounded-[16px] border-2 border-dashed border-primary-light/50 bg-surface/60 p-6 text-center transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full rounded-lg border-2 border-dashed border-primary-light/50 bg-surface/60 p-6 text-center transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
-                <span className="mb-2 inline-flex size-11 items-center justify-center rounded-[12px] bg-primary/10">
+                <span className="mb-2 inline-flex size-11 items-center justify-center rounded-lg bg-primary/10">
                   {file ? (
                     <FileText className="size-5 text-primary" aria-hidden />
                   ) : (
@@ -317,7 +317,7 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
                 <div className="text-sm font-extrabold text-ink">
                   {file ? `${file.name} · ${humanSize(file.size)}` : t("intake.upload")}
                 </div>
-                <p className="mt-1 text-[12.5px] text-muted">{t("intake.formats")}</p>
+                <p className="mt-1 text-xs text-muted">{t("intake.formats")}</p>
               </button>
             </div>
           )}
@@ -409,7 +409,7 @@ export function IntakeModal({ open, onClose, linkedRequest, onParsed }: IntakeMo
         <div className="flex flex-col items-center gap-4 py-4 text-center">
           {!parseFailed && <Spinner />}
           {/* aria-live narration of the real pipeline state */}
-          <p aria-live="polite" className="text-[15px] font-bold text-ink">
+          <p aria-live="polite" className="text-base font-bold text-ink">
             {progressText}
           </p>
           {doc && (

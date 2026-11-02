@@ -8,7 +8,7 @@ import * as api from "@/lib/api";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const INPUT =
-  "h-[46px] w-full rounded-input border border-[#E2DBF0] bg-white px-3.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "h-[46px] w-full rounded-input border border-[#E2DBF0] bg-white px-3.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink";
 
 export function ContactForm() {
   const t = useTranslations("marketing.pages.contact");
@@ -53,11 +53,11 @@ export function ContactForm() {
   };
 
   return (
-    <div className="rounded-[18px] border border-[#EFEAF8] bg-white p-6">
-      <div className="font-heading text-[19px] font-bold text-ink">{t("formTitle")}</div>
+    <div className="rounded-lg border border-[#EFEAF8] bg-white p-6">
+      <div className="font-heading text-lg font-bold text-ink">{t("formTitle")}</div>
       <p className="mb-4 mt-1 text-sm text-[#8A82A0]">{t("formSub")}</p>
       {sent ? (
-        <div className="flex items-center gap-2 rounded-input border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-[14px] font-extrabold text-emerald-700">
+        <div className="flex items-center gap-2 rounded-input border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-extrabold text-emerald-700">
           <Check className="size-5 shrink-0" strokeWidth={2.4} aria-hidden /> {t("sent")}
         </div>
       ) : (
@@ -99,7 +99,7 @@ export function ContactForm() {
               placeholder={t("message")}
               aria-invalid={errors.message}
               disabled={busy}
-              className="w-full resize-y rounded-input border border-[#E2DBF0] bg-white px-3.5 py-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full resize-y rounded-input border border-[#E2DBF0] bg-white px-3.5 py-3 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-ink"
             />
             {errors.message && <FieldError>{t("errMessage")}</FieldError>}
           </div>
@@ -113,8 +113,8 @@ export function ContactForm() {
             type="submit"
             disabled={busy}
             aria-busy={busy}
-            className="h-12 rounded-input bg-gradient-primary font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-70"
-          >
+            className="h-12 rounded-input bg-ink font-heading text-base font-semibold text-white shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 disabled:opacity-70
+          ">
             {busy ? t("sending") : t("send")}
           </button>
         </form>

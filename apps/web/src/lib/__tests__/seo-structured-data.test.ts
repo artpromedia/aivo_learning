@@ -50,9 +50,9 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   ...over,
 });
 const PLANS = [
-  plan({ id: "free", name: "AIVO Free", amountCents: 0 }),
-  plan({ id: "pro", name: "AIVO Pro", amountCents: 3999 }),
-  plan({ id: "premium", name: "AIVO Premium", amountCents: 5999 }),
+  plan({ id: "free", name: "Aivo Free", amountCents: 0 }),
+  plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }),
+  plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 }),
 ];
 const baseVm: FamilyPricingViewModel = {
   degraded: false,
@@ -70,7 +70,7 @@ const annualVm: FamilyPricingViewModel = {
   annualAvailable: true,
   plans: PLANS.map((p) => (p.amountCents > 0 ? { ...p, annualAmountCents: p.amountCents * 10, annualDisplayPrice: `$${((p.amountCents * 10) / 100).toFixed(2)}` } : p)),
 };
-const FOCUS = { id: "focus" as const, name: "AIVO Focus", amountCents: 999, displayPrice: "$9.99", catalogVersion: "2026-08-01.1", learnMoreHref: "/focus", ctaHref: "https://app.aivolearning.com/signup" };
+const FOCUS = { id: "focus" as const, name: "Aivo Focus", amountCents: 999, displayPrice: "$9.99", catalogVersion: "2026-08-01.1", learnMoreHref: "/focus", ctaHref: "https://app.aivolearning.com/signup" };
 const focusVm: FamilyPricingViewModel = { ...baseVm, focus: FOCUS };
 const degradedVm: FamilyPricingViewModel = { ...baseVm, degraded: true, degradedReason: "catalog_mismatch", plans: [] };
 
@@ -122,7 +122,7 @@ describe("softwareApplicationSchema", () => {
 describe("familyPlanSoftwareOffers", () => {
   it("prices every plan from amountCents (never display strings) with currency, interval and per-learner basis", () => {
     const offers = familyPlanSoftwareOffers(baseVm, "/pricing") as Node[];
-    expect(offers.map((o) => o.name)).toEqual(["AIVO Free", "AIVO Pro", "AIVO Premium"]);
+    expect(offers.map((o) => o.name)).toEqual(["Aivo Free", "Aivo Pro", "Aivo Premium"]);
     expect(offers.map((o) => o.price)).toEqual(["0", "39.99", "59.99"]);
     for (const o of offers) {
       expect(o.priceCurrency).toBe("USD");
@@ -141,7 +141,7 @@ describe("familyPlanSoftwareOffers", () => {
     const offers = familyPlanSoftwareOffers(baseVm, "/pricing") as Node[];
     const zeroed = offers.filter((o) => o.price === "0");
     expect(zeroed.length).toBe(1);
-    expect(zeroed[0].name).toBe("AIVO Free");
+    expect(zeroed[0].name).toBe("Aivo Free");
     const s = json(offers);
     expect(s).not.toContain("Enterprise");
     expect(s).not.toContain("Custom");
@@ -182,7 +182,7 @@ describe("familyPlanSoftwareOffers", () => {
     const offers = familyPlanSoftwareOffers(focusVm, "/pricing") as Node[];
     expect(offers.length).toBe(4);
     const focus = offers[3];
-    expect(focus.name).toBe("AIVO Focus");
+    expect(focus.name).toBe("Aivo Focus");
     expect(focus.price).toBe("9.99");
     expect(focus.url).toBe(`${SITE_URL}/focus`);
     expect(focus.description).toContain("add-on");
@@ -207,11 +207,11 @@ describe("familyPlanSoftwareOffers", () => {
 /* ------------------------------------------------------------ padProductSchema */
 
 describe("padProductSchema", () => {
-  const description = "AIVO Pad — a calmer, more personal way to learn.";
+  const description = "Aivo Pad — a calmer, more personal way to learn.";
 
   it("live config (waitlist, unannounced): descriptive Product with Brand object and real images — no offer, price, shipping or returns", () => {
     const node = padProductSchema(AIVO_PAD_CONFIG, { description });
-    expect(node.brand).toEqual({ "@type": "Brand", name: "AIVO" });
+    expect(node.brand).toEqual({ "@type": "Brand", name: "Aivo" });
     expect(json(node.brand)).not.toContain("@id"); // never the Organization reference
     expect(node.image).toHaveLength(AIVO_PAD_VARIANTS.length);
     expect("offers" in node).toBe(false);

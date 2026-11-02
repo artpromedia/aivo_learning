@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Mail, MailCheck, AlertCircle, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/primitives/Button";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 type Stage = "idle" | "verifying" | "success" | "error";
 
@@ -74,7 +75,7 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
   };
 
   const resendError = resendFailed ? (
-    <p role="alert" className="mx-auto mt-3 max-w-sm rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">
+    <p role="alert" className="mx-auto mt-3 max-w-sm rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700">
       {t("resendFailed")}
     </p>
   ) : null;
@@ -82,7 +83,7 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
   return (
     <>
       <div className="mb-5 flex justify-center">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[46px] w-auto" />
+        <AivoLogo className="h-[46px] w-auto" />
       </div>
 
       {stage === "idle" && (
@@ -91,7 +92,7 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
             <Mail className="size-7 text-primary" aria-hidden />
           </div>
           <h1 className="font-heading text-2xl font-bold text-ink">{t("checkInboxTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
+          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
             {email ? t("checkInboxBodyWith", { email }) : t("checkInboxBody")}
           </p>
           {email && (
@@ -111,7 +112,7 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
             <Mail className="size-7 animate-pulse text-primary" aria-hidden />
           </div>
           <h1 className="font-heading text-2xl font-bold text-ink">{t("verifyingTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{t("verifyingBody")}</p>
+          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{t("verifyingBody")}</p>
         </div>
       )}
 
@@ -121,7 +122,7 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
             <MailCheck className="size-7 text-teal-600" aria-hidden />
           </div>
           <h1 className="font-heading text-2xl font-bold text-ink">{t("successTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{t("successBody")}</p>
+          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{t("successBody")}</p>
           <Link
             href={returnTo ? `/signin?returnTo=${encodeURIComponent(returnTo)}` : "/signin"}
             className="mt-5 inline-flex h-12 w-full items-center justify-center rounded-input bg-gradient-primary font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
@@ -137,7 +138,7 @@ export function VerifyEmailView({ token, email, returnTo }: { token: string | nu
             <AlertCircle className="size-7 text-error" aria-hidden />
           </div>
           <h1 className="font-heading text-2xl font-bold text-ink">{t("errorTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{errMsg ?? t("invalid")}</p>
+          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{errMsg ?? t("invalid")}</p>
           {email && (
             <>
               <Button type="button" size="lg" shape="rounded" fullWidth className="mt-5" onClick={resend} disabled={resending || resent} loading={resending}>

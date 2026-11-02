@@ -74,12 +74,12 @@ export function AdultPortfolio({ learners, enabled = true }: { learners: Array<{
   if (failed || !items) return <LxUnavailable onRetry={() => void reload()} backHref="/parent/home" />;
   return (
     <section className="space-y-4">
-      <header>
+      <header className="border-b border-default pb-5">
         <h1 className="font-heading text-3xl font-bold text-ink">{t("portfolio.sharedWork")}</h1>
         <p className="mt-1 text-sm text-muted">{t("portfolio.sharedWorkDescription")}</p>
       </header>
       {items.length === 0 ? <Card><p className="text-sm text-muted">{t("portfolio.noSharedWork")}</p></Card> : null}
-      <ul className="space-y-3">{items.map((item) => <li key={item.share.shareId}><Card>
+      <ul className="grid items-start gap-4 lg:grid-cols-2">{items.map((item) => <li key={item.share.shareId}><Card>
         <h2 className="font-heading text-xl font-bold text-ink">{item.share.title}</h2>
         <p className="mt-1 text-sm text-muted">{item.learnerLabel} · {t("portfolio.pinnedVersion")}</p>
         <PortfolioRevisionContent state={item.revision} />

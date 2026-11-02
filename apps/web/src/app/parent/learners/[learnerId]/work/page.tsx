@@ -6,6 +6,7 @@
  * to leave encouragement. Access is learner-scoped server-side; every view
  * is ledgered.
  */
+import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import * as React from "react";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -20,10 +21,10 @@ export default function WorkTab() {
   const history = useResult<ScratchPadHistory>(() => api.getScratchPadHistory(learnerId), [learnerId]);
 
   return (
-    <div>
-      <h2 className="mb-1 font-heading text-lg font-bold text-ink">{t("title")}</h2>
-      <p className="mb-4 text-[13px] leading-relaxed text-muted">{t("parentIntro")}</p>
+    <ParentPageSurface><div>
+      <h1 className="mb-2 font-heading text-3xl font-bold text-ink">{t("title")}</h1>
+      <p className="mb-6 border-b border-default pb-5 text-sm leading-relaxed text-muted">{t("parentIntro")}</p>
       <ScratchPadWorkReview learnerId={learnerId} result={history} />
-    </div>
+    </div></ParentPageSurface>
   );
 }

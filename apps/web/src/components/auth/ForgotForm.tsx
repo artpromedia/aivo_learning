@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Mail, MailCheck, ArrowLeft } from "lucide-react";
 import { Input, Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export function ForgotForm() {
   const t = useTranslations("auth.forgot");
@@ -42,7 +43,7 @@ export function ForgotForm() {
   return (
     <>
       <div className="mb-5 flex justify-center">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[46px] w-auto" />
+        <AivoLogo className="h-[46px] w-auto" />
       </div>
 
       {sent ? (
@@ -51,12 +52,12 @@ export function ForgotForm() {
             <MailCheck className="size-7 text-teal-600" aria-hidden />
           </div>
           <h1 className="font-heading text-2xl font-bold text-ink">{t("sentTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{t("sentBody")}</p>
+          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{t("sentBody")}</p>
         </div>
       ) : (
         <>
           <h1 className="text-center font-heading text-3xl font-bold text-ink">{t("title")}</h1>
-          <p className="mb-6 mt-1.5 text-center text-[15px] leading-relaxed text-muted">
+          <p className="mb-6 mt-1.5 text-center text-base leading-relaxed text-muted">
             {t("subtitle")}
           </p>
           <form onSubmit={submit}>
@@ -70,9 +71,9 @@ export function ForgotForm() {
               placeholder={tEmail("placeholder")}
               leftIcon={<Mail className="size-[18px]" aria-hidden />}
             />
-            <p className="mb-5 mt-1.5 text-[13px] text-muted">{t("emailHelp")}</p>
+            <p className="mb-5 mt-1.5 text-sm text-muted">{t("emailHelp")}</p>
             {err && (
-              <p role="alert" className="mb-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">{err}</p>
+              <p role="alert" className="mb-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700">{err}</p>
             )}
             <Button type="submit" size="lg" shape="rounded" fullWidth disabled={busy || !email.trim()} loading={busy}>
               {t("send")}

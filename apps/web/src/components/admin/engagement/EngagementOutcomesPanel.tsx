@@ -70,7 +70,7 @@ export function EngagementOutcomesPanel() {
   const outcomesUnauthorized = isAccessDenial(outcomesErrorCode);
   const outcomesMissing = outcomesErrorCode != null && MISSING_ROUTE_CODES.has(outcomesErrorCode);
   return (
-    <section className="my-6 rounded-[18px] border border-default bg-card p-5" aria-labelledby="engagement-report-title">
+    <section className="my-6 rounded-lg border border-default bg-card p-5" aria-labelledby="engagement-report-title">
       <h2 id="engagement-report-title" className="font-heading text-lg font-bold text-ink">{t("reportTitle")}</h2>
       {reportLoading && <p role="status" className="mt-3 text-sm text-muted">{t("reportLoading")}</p>}
       {!reportLoading && reportUnauthorized && <p role="status" className="mt-3 text-sm text-muted">{t("unauthorized")}</p>}

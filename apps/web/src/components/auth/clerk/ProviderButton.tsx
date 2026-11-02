@@ -46,6 +46,7 @@ export function ProviderButton({
   loading = false,
   disabled = false,
   children,
+  className,
   "data-testid": testId,
 }: {
   provider: SocialProvider;
@@ -53,6 +54,7 @@ export function ProviderButton({
   loading?: boolean;
   disabled?: boolean;
   children: React.ReactNode;
+  className?: string;
   /** Stable E2E id (spec/11) — same value as the native testID. */
   "data-testid"?: string;
 }) {
@@ -64,8 +66,9 @@ export function ProviderButton({
       data-testid={testId}
       className={cn(
         "flex min-h-[52px] w-full items-center justify-center gap-3 rounded-input border-[1.5px] border-default bg-card px-4",
-        "text-[15px] font-extrabold text-ink transition-colors hover:border-primary-light hover:bg-primary/5",
+        "text-base font-extrabold text-ink transition-colors hover:border-primary-light hover:bg-primary/5",
         "disabled:cursor-not-allowed disabled:opacity-60",
+        className,
       )}
     >
       {loading ? (

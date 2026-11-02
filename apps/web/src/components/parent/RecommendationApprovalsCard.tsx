@@ -191,14 +191,14 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
   if (recs.status === "error") {
     if (recs.error?.code !== "RECOMMENDATIONS_UNAVAILABLE") return null;
     return (
-      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <div className="mb-1 flex items-center gap-2.5 font-heading text-[15px] font-bold text-ink">
+      <section className="rounded-lg border border-default bg-card p-5 shadow-card">
+        <div className="mb-1 flex items-center gap-2.5 font-heading text-base font-bold text-ink">
           <CloudOff className="size-[17px] text-muted-strong" aria-hidden />
           {t("unavailableTitle")}
         </div>
-        <p className="text-[13px] leading-relaxed text-muted">{t("unavailableBody")}</p>
+        <p className="text-sm leading-relaxed text-muted">{t("unavailableBody")}</p>
         {recs.error?.ref && (
-          <p className="mt-2 font-mono text-[11px] text-muted-faint">
+          <p className="mt-2 font-mono text-xs text-muted-faint">
             {tc("states.errorRef", { ref: recs.error.ref })}
           </p>
         )}
@@ -209,12 +209,12 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
   const items = (recs.data ?? []).filter((r) => r.status === "PENDING" && !hidden.has(r.id));
 
   return (
-    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-      <div className="mb-1 flex items-center gap-2.5 font-heading text-[15px] font-bold text-ink">
+    <section className="rounded-lg border border-default bg-card p-5 shadow-card">
+      <div className="mb-1 flex items-center gap-2.5 font-heading text-base font-bold text-ink">
         <ShieldCheck className="size-[17px] text-primary" aria-hidden />
         {t("title")}
       </div>
-      <p className="mb-3 text-[12.5px] text-muted-faint">{t("note")}</p>
+      <p className="mb-3 text-xs text-muted-faint">{t("note")}</p>
 
       {/* Decisions are announced politely for screen readers. */}
       <p aria-live="polite" role="status" className="sr-only">
@@ -222,7 +222,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
       </p>
 
       {items.length === 0 ? (
-        <p className="text-[13px] text-muted">{t("empty")}</p>
+        <p className="text-sm text-muted">{t("empty")}</p>
       ) : (
         <ul className="flex flex-col gap-2.5">
           {items.map((r) => {
@@ -234,14 +234,14 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
               return (
                 <li
                   key={r.id}
-                  className="flex items-center gap-3 rounded-[14px] border border-default bg-surface p-4"
+                  className="flex items-center gap-3 rounded-lg border border-default bg-surface p-4"
                 >
                   <span className="grid size-8 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700">
                     <X className="size-[16px]" aria-hidden />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-extrabold text-ink">{r.title}</div>
-                    <div className="text-[12.5px] font-bold text-muted-strong" role="status">
+                    <div className="text-sm font-extrabold text-ink">{r.title}</div>
+                    <div className="text-xs font-bold text-muted-strong" role="status">
                       {conflict === "already_decided"
                         ? t("conflictAlreadyDecided")
                         : t("conflictStale")}
@@ -252,7 +252,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                         setConflicts({});
                         recs.reload();
                       }}
-                      className="mt-1 text-[12px] font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="mt-1 text-xs font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {tc("actions.tryAgain")}
                     </button>
@@ -268,7 +268,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
               return (
                 <li
                   key={r.id}
-                  className="flex items-center gap-3 rounded-[14px] border border-default bg-surface p-4"
+                  className="flex items-center gap-3 rounded-lg border border-default bg-surface p-4"
                 >
                   <span
                     className={cn(
@@ -283,10 +283,10 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                     )}
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[13.5px] font-extrabold text-ink">{r.title}</div>
+                    <div className="text-sm font-extrabold text-ink">{r.title}</div>
                     <div
                       className={cn(
-                        "text-[12.5px] font-bold",
+                        "text-xs font-bold",
                         approvedish ? "text-emerald-600" : "text-muted-strong",
                       )}
                     >
@@ -295,7 +295,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                       {outcome === "declined" && t("declinedConfirmation")}
                     </div>
                     {receipt && (
-                      <div className="mt-0.5 font-mono text-[11px] text-muted-faint">
+                      <div className="mt-0.5 font-mono text-xs text-muted-faint">
                         {receiptText(receipt)}
                       </div>
                     )}
@@ -315,16 +315,16 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
             // "your school decides this" state.
             const schoolGoverned = r.decisionScope === "school_governed";
             return (
-              <li key={r.id} className="rounded-[14px] border border-default bg-surface p-4">
+              <li key={r.id} className="rounded-lg border border-default bg-surface p-4">
                 {typeKey && (
-                  <span className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                  <span className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                     {t(typeKey)}
                   </span>
                 )}
-                <div className="text-[14px] font-extrabold text-ink">{r.title}</div>
-                <p className="mt-1 text-[13px] leading-relaxed text-muted">{r.parentSummary}</p>
+                <div className="text-sm font-extrabold text-ink">{r.title}</div>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{r.parentSummary}</p>
                 {hasChange && (
-                  <div className="mt-2 rounded-[11px] border border-subtle bg-card px-3.5 py-2 text-[13px] font-extrabold text-primary-dark">
+                  <div className="mt-2 rounded-md border border-subtle bg-card px-3.5 py-2 text-sm font-extrabold text-primary-dark">
                     {t(changeKey, {
                       from: r.currentValue as string | number,
                       to: r.proposedValue as string | number,
@@ -333,7 +333,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                 )}
 
                 {schoolGoverned ? (
-                  <p className="mt-3 rounded-[11px] bg-slate-100 px-3.5 py-2.5 text-[12.5px] font-bold text-slate-600">
+                  <p className="mt-3 rounded-md bg-slate-100 px-3.5 py-2.5 text-xs font-bold text-slate-600">
                     {t("schoolGoverned")}
                   </p>
                 ) : amending ? (
@@ -346,7 +346,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                   >
                     <label
                       htmlFor={`amend-note-${r.id}`}
-                      className="mb-1 block text-[12.5px] font-extrabold text-ink-2"
+                      className="mb-1 block text-xs font-extrabold text-ink-2"
                     >
                       {t("amendLabel")}
                     </label>
@@ -358,13 +358,13 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                       onChange={(e) => setAmendNote(e.target.value)}
                       disabled={busy}
                       placeholder={t("amendHint")}
-                      className="w-full rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13.5px] text-ink placeholder:text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="w-full rounded-md border border-subtle bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     />
                     <div className="mt-2 flex flex-wrap items-center gap-2.5">
                       <button
                         type="submit"
                         disabled={busy || amendNote.trim().length === 0}
-                        className="inline-flex min-h-11 items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                        className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                       >
                         <Check className="size-[15px]" strokeWidth={3} aria-hidden /> {t("amendSave")}
                       </button>
@@ -375,7 +375,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                           setAmendNote("");
                         }}
                         disabled={busy}
-                        className="inline-flex min-h-11 items-center rounded-[11px] px-3.5 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-card disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="inline-flex min-h-11 items-center rounded-md px-3.5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-card disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         {tc("actions.cancel")}
                       </button>
@@ -387,7 +387,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                       type="button"
                       onClick={() => void decide(r, "accept")}
                       disabled={busy}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                     >
                       <Check className="size-[15px]" strokeWidth={3} aria-hidden /> {t("approve")}
                     </button>
@@ -398,7 +398,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                         setAmendNote("");
                       }}
                       disabled={busy}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-ink-2 hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-subtle bg-card px-3.5 py-2.5 text-sm font-extrabold text-ink-2 hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <PencilLine className="size-[15px]" aria-hidden /> {t("amend")}
                     </button>
@@ -406,7 +406,7 @@ export function RecommendationApprovalsCard({ learnerId }: { learnerId: string }
                       type="button"
                       onClick={() => void decide(r, "decline")}
                       disabled={busy}
-                      className="inline-flex min-h-11 items-center rounded-[11px] px-3.5 py-2.5 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="inline-flex min-h-11 items-center rounded-md px-3.5 py-2.5 text-sm font-extrabold text-orange-600 hover:bg-orange-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       {t("decline")}
                     </button>

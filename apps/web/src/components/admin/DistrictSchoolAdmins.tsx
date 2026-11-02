@@ -1,8 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { UserCog, AlertTriangle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useErrorText } from "@/lib/errors/useErrorText";
 import * as api from "@/lib/api";
 import type {
@@ -11,13 +10,14 @@ import type {
   DistrictSchoolRow,
 } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import { AdminConfirmDialog } from "@/components/admin/ui/AdminConfirmDialog";
+import { AdminDataGrid, type AdminGridColumn } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { Button } from "@/components/primitives/Button";
 import { Modal } from "@/components/primitives/Modal";
 import { useToast } from "@/components/primitives/Toast";
 import { SearchPicker } from "@/components/admin/SearchPicker";
+import { gridStateFrom } from "@/lib/admin-dashboard/grid-state";
 
 /**
  * District school-admin / SPED-lead assignment management page
@@ -42,6 +42,7 @@ type AssignableRole = (typeof ROLE_OPTIONS)[number];
 
 export function DistrictSchoolAdmins() {
   const t = useTranslations("admin.district.pages");
+  const locale = useLocale();
   const errorText = useErrorText();
   const tcommon = useTranslations("common");
   const { toast } = useToast();
@@ -51,19 +52,48 @@ export function DistrictSchoolAdmins() {
     () => api.listSchoolAssignments(schoolFilter ? { schoolId: schoolFilter } : {}),
     [schoolFilter],
   );
-  const assignments: SchoolAssignmentRow[] =
-    res.status === "success" && res.data ? res.data : [];
+  const state = gridStateFrom(res, (rows) => ({ rows }));
 
   // Build the school-filter options from the current result set so we
   // don't render dropdown values that came from somewhere else (no
   // hardcoded school list).
   const schoolOptions = React.useMemo(() => {
     const seen = new Map<string, string>();
+    const assignments: SchoolAssignmentRow[] =
+      res.status === "success" && res.data ? res.data : [];
     for (const a of assignments) {
       if (!seen.has(a.schoolId)) seen.set(a.schoolId, a.schoolName);
     }
     return [...seen.entries()].map(([id, name]) => ({ id, name }));
-  }, [assignments]);
+  }, [res.status, res.data]);
+
+  const columns: AdminGridColumn<SchoolAssignmentRow>[] = [
+    {
+      key: "user",
+      label: t("schoolAdminsCol"),
+      cell: (assignment) => (
+        <span className="flex flex-col">
+          <span className="font-semibold text-ink">{assignment.userName ?? assignment.userId}</span>
+          <span className="text-xs text-muted">{assignment.userEmail ?? assignment.userId}</span>
+        </span>
+      ),
+      cardRole: "title",
+    },
+    { key: "school", label: t("schoolAdminsColSchool"), cell: (assignment) => assignment.schoolName },
+    {
+      key: "role",
+      label: t("schoolAdminsColRole"),
+      cell: (assignment) => assignment.role === "SPED_LEAD"
+        ? t("schoolAdminsRoleSped")
+        : t("schoolAdminsRolePrincipal"),
+      cardRole: "badge",
+    },
+    {
+      key: "assignedAt",
+      label: t("schoolAdminsColAssigned"),
+      cell: (assignment) => formatShortDate(assignment.assignedAt, locale, t("notRecorded")),
+    },
+  ];
 
   const [addOpen, setAddOpen] = React.useState(false);
   const [userPick, setUserPick] = React.useState<DistrictStaffRow | null>(null);
@@ -124,18 +154,20 @@ export function DistrictSchoolAdmins() {
 
   const [revoking, setRevoking] = React.useState<SchoolAssignmentRow | null>(null);
   const [revokeBusy, setRevokeBusy] = React.useState(false);
-  const submitRevoke = async () => {
-    if (!revoking || revokeBusy) return;
+  const submitRevoke = async (): Promise<{ ok: true } | { ok: false; error: string }> => {
+    if (!revoking || revokeBusy) return { ok: false, error: t("schoolAdminsRevokeFailed") };
     setRevokeBusy(true);
     try {
       const r = await api.revokeSchoolAssignment(revoking.id);
       if (r.status === "success") {
         toast(t("schoolAdminsRevoked"), { tone: "success" });
-        setRevoking(null);
         res.reload();
+        return { ok: true };
       } else {
-        toast(errorText(r.error, t("schoolAdminsRevokeFailed")), { tone: "error" });
+        return { ok: false, error: errorText(r.error, t("schoolAdminsRevokeFailed")) };
       }
+    } catch {
+      return { ok: false, error: t("schoolAdminsRevokeFailed") };
     } finally {
       setRevokeBusy(false);
     }
@@ -143,92 +175,36 @@ export function DistrictSchoolAdmins() {
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 font-heading text-[28px] font-bold text-ink">
-            <UserCog className="size-7 text-primary" aria-hidden />
-            {t("schoolAdminsTitle")}
-          </h1>
-          <p className="max-w-3xl text-sm text-muted-faint">{t("schoolAdminsSub")}</p>
-        </div>
-        <Button onClick={() => setAddOpen(true)} variant="dark" size="sm">
-          {t("schoolAdminsAdd")}
-        </Button>
-      </div>
-
-      {schoolOptions.length > 0 && (
-        <div className="mb-4 flex flex-wrap gap-2.5">
+      <AdminPageHeader
+        title={t("schoolAdminsTitle")}
+        description={t("schoolAdminsSub")}
+        actions={<Button onClick={() => setAddOpen(true)} variant="dark" size="sm">{t("schoolAdminsAdd")}</Button>}
+      />
+      <AdminDataGrid
+        heading={t("schoolAdminsTitle")}
+        columns={columns}
+        state={state}
+        rowName={(assignment) => assignment.userName ?? assignment.userId}
+        sourceId="district-school-admins"
+        onRetry={res.reload}
+        emptyTitle={t("schoolAdminsEmpty")}
+        toolbar={schoolOptions.length > 0 ? (
           <select
             value={schoolFilter}
-            onChange={(e) => setSchoolFilter(e.target.value)}
+            onChange={(event) => setSchoolFilter(event.target.value)}
             aria-label={t("schoolAdminsColSchool")}
-            className="rounded-[11px] border border-default bg-card px-3 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-sm border border-default bg-card px-3 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             <option value="">{t("schoolAdminsFilterAll")}</option>
-            {schoolOptions.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name}
-              </option>
-            ))}
+            {schoolOptions.map((school) => <option key={school.id} value={school.id}>{school.name}</option>)}
           </select>
-        </div>
-      )}
-
-      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        {res.status === "loading" && <Loading label={tcommon("states.loading")} card={false} />}
-        {res.status === "error" && (
-          <ErrorState
-            onRetry={res.reload}
-            retryLabel={tcommon("actions.tryAgain")}
-          />
+        ) : undefined}
+        rowActions={(assignment) => (
+          <Button variant="ghost" size="sm" onClick={() => setRevoking(assignment)}>
+            {t("schoolAdminsRevoke")}
+          </Button>
         )}
-        {res.status === "success" && (
-          assignments.length === 0 ? (
-            <EmptyState title={t("schoolAdminsEmpty")} />
-          ) : (
-            <>
-              <div className="grid grid-cols-[1.6fr_1.6fr_1fr_1fr_auto] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-                <span>{t("schoolAdminsCol")}</span>
-                <span>{t("schoolAdminsColSchool")}</span>
-                <span>{t("schoolAdminsColRole")}</span>
-                <span>{t("schoolAdminsColAssigned")}</span>
-                <span aria-hidden="true">{" "}</span>
-              </div>
-              {assignments.map((a) => (
-                <div
-                  key={a.id}
-                  className="grid grid-cols-[1.6fr_1.6fr_1fr_1fr_auto] items-center gap-2.5 border-b border-subtle py-3 last:border-0"
-                >
-                  <span className="truncate">
-                    <span className="block truncate text-[13.5px] font-extrabold text-ink">
-                      {a.userName ?? a.userId}
-                    </span>
-                    <span className="block truncate text-[12px] text-muted-faint">
-                      {a.userEmail ?? a.userId}
-                    </span>
-                  </span>
-                  <span className="truncate text-[13px] text-muted-strong">{a.schoolName}</span>
-                  <span className="text-[12.5px] font-bold text-muted-strong">
-                    {a.role === "SPED_LEAD"
-                      ? t("schoolAdminsRoleSped")
-                      : t("schoolAdminsRolePrincipal")}
-                  </span>
-                  <span className="tabular-nums text-[12.5px] text-muted-faint">
-                    {formatShortDate(a.assignedAt)}
-                  </span>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setRevoking(a)}
-                  >
-                    {t("schoolAdminsRevoke")}
-                  </Button>
-                </div>
-              ))}
-            </>
-          )
-        )}
-      </div>
+      />
 
       {/* Add-assignment modal — power-user shape (typed ids). A search
           picker is tracked as Inc 29+. */}
@@ -239,7 +215,7 @@ export function DistrictSchoolAdmins() {
       >
         <form onSubmit={submitAdd} className="space-y-4">
           <div>
-            <label className="block text-[13px] font-bold text-ink">
+            <label className="block text-sm font-bold text-ink">
               {t("schoolAdminsFieldUser")}
             </label>
             <div className="mt-1">
@@ -274,7 +250,7 @@ export function DistrictSchoolAdmins() {
             </p>
           </div>
           <div>
-            <label className="block text-[13px] font-bold text-ink">
+            <label className="block text-sm font-bold text-ink">
               {t("schoolAdminsFieldSchool")}
             </label>
             <div className="mt-1">
@@ -313,13 +289,13 @@ export function DistrictSchoolAdmins() {
             </p>
           </div>
           <div>
-            <label className="block text-[13px] font-bold text-ink">
+            <label className="block text-sm font-bold text-ink">
               {t("schoolAdminsFieldRole")}
             </label>
             <select
               value={role}
               onChange={(e) => setRole(e.target.value as AssignableRole)}
-              className="mt-1 w-full rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="mt-1 w-full rounded-sm border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               <option value="SCHOOL_ADMIN">{t("schoolAdminsRolePrincipal")}</option>
               <option value="SPED_LEAD">{t("schoolAdminsRoleSped")}</option>
@@ -346,53 +322,26 @@ export function DistrictSchoolAdmins() {
         </form>
       </Modal>
 
-      {/* Revoke confirmation. The body interpolates the school name so
-          a misclick is obvious before the request goes out. */}
-      <Modal
-        open={revoking !== null}
-        onClose={() => setRevoking(null)}
-        title={t("schoolAdminsRevokeTitle")}
-      >
-        <p className="text-sm text-muted-strong">
-          {revoking
-            ? t("schoolAdminsRevokeBody", { schoolName: revoking.schoolName })
-            : ""}
-        </p>
-        <div className="mt-4 flex items-start gap-2 rounded-[11px] border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-          <AlertTriangle className="size-4 shrink-0" aria-hidden />
-          <span>
-            {revoking
-              ? `${revoking.userName ?? revoking.userId} → ${revoking.schoolName}`
-              : ""}
-          </span>
-        </div>
-        <div className="mt-4 flex justify-end gap-2">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => setRevoking(null)}
-          >
-            {tcommon("actions.cancel")}
-          </Button>
-          <Button
-            type="button"
-            variant="dark"
-            size="sm"
-            disabled={revokeBusy}
-            onClick={submitRevoke}
-          >
-            {revokeBusy ? t("schoolAdminsRevoking") : t("schoolAdminsRevoke")}
-          </Button>
-        </div>
-      </Modal>
+      {revoking ? (
+        <AdminConfirmDialog
+          title={t("schoolAdminsRevokeTitle")}
+          body={t("schoolAdminsRevokeBody", { schoolName: revoking.schoolName })}
+          details={[
+            { label: t("schoolAdminsCol"), value: revoking.userName ?? revoking.userId },
+            { label: t("schoolAdminsColSchool"), value: revoking.schoolName },
+          ]}
+          tone="danger"
+          confirmLabel={revokeBusy ? t("schoolAdminsRevoking") : t("schoolAdminsRevoke")}
+          onConfirm={submitRevoke}
+          onClose={() => setRevoking(null)}
+        />
+      ) : null}
     </div>
   );
 }
 
-/** Short date formatter matching the rest of the district console. */
-function formatShortDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  return d.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+function formatShortDate(iso: string, locale: string, fallback: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return fallback;
+  return new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", year: "numeric" }).format(date);
 }

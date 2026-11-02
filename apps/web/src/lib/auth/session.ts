@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { displayNameFor, initialsFrom } from "@aivo/identity-display";
 import type { Role, User } from "@/lib/contracts/types";
 import { sealSession, openSession } from "./cookie-crypto";
 import { authProviderMode } from "./provider-mode";
@@ -268,14 +269,15 @@ async function verifyClerkBackedSession(parsed: SessionData): Promise<SessionDat
 export async function getCurrentUser(): Promise<User | null> {
   const session = await getSession();
   if (!session) return null;
-  const name = session.name ?? session.email ?? session.userId;
-  const initialsSource = (name || session.userId).trim();
+  const name =
+    displayNameFor({ name: session.name, email: session.email, userId: session.userId }) ?? "";
+  const initials = initialsFrom(name) || initialsFrom(session.email) || "?";
   return {
     id: session.userId,
     name,
     email: session.email ?? "",
     role: session.role,
-    initials: initialsSource.slice(0, 1).toUpperCase(),
+    initials,
     tenantId: session.tenantId,
     locale: "en",
   };

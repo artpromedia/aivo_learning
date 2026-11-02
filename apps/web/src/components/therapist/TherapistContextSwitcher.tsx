@@ -18,8 +18,8 @@ export function TherapistContextSwitcher({ onContextChange }: { onContextChange?
   if (contexts.length === 0 || (contexts.length <= 1 && !emptyWorkspace)) return null;
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-[14px] border border-default bg-card px-3 py-2">
-        <span className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">
+      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-default bg-card px-3 py-2">
+        <span className="text-xs font-extrabold uppercase tracking-[0.08em] text-muted">
           Workspace
         </span>
         {contexts.map((c, i) => {
@@ -35,7 +35,7 @@ export function TherapistContextSwitcher({ onContextChange }: { onContextChange?
                 setActiveContextIdx(i);
               }}
               className={
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-extrabold transition " +
+                "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold transition " +
                 (active
                   ? "bg-primary text-white"
                   : "border border-default bg-surface text-ink hover:bg-card")
@@ -49,9 +49,9 @@ export function TherapistContextSwitcher({ onContextChange }: { onContextChange?
         })}
       </div>
       {emptyWorkspace ? (
-        <div role="status" className="mb-4 rounded-[14px] border border-default bg-card p-4">
-          <p className="text-[14px] font-bold text-ink">{t("emptyWorkspaceTitle")}</p>
-          <p className="mt-1 text-[13px] text-muted">{t("emptyWorkspaceBody")}</p>
+        <div role="status" className="mb-4 rounded-lg border border-default bg-card p-4">
+          <p className="text-sm font-bold text-ink">{t("emptyWorkspaceTitle")}</p>
+          <p className="mt-1 text-sm text-muted">{t("emptyWorkspaceBody")}</p>
         </div>
       ) : null}
     </>

@@ -1,27 +1,29 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import type { SchoolClassroomRow } from "@/lib/api";
 import type { Result } from "@/lib/contracts/types";
 import { useResult } from "@/lib/api/useResult";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
+import { AdminDataGrid, type AdminGridColumn, type AdminGridState } from "@/components/admin/ui/AdminDataGrid";
 
-const fmt = (n: number) => n.toLocaleString();
+const SOURCE = "school-classes";
 
 /**
  * School classes — real, school-scoped GET /admin/schools/:id/classrooms
- * (admin-svc). The caller passes their own school id (= session.tenantId); the
- * backend pins a SCHOOL_ADMIN to their own school.
+ * (admin-svc). The backend pins a SCHOOL_ADMIN to their own school. Counts in
+ * the stat strip are derived only from a successful read of the full list;
+ * a failed read blanks them (shared `sourceId` with the grid).
  */
 export function SchoolClasses({ schoolId }: { schoolId: string | null }) {
   const t = useTranslations("admin.school.pages");
   const tcol = useTranslations("admin.cols");
-  const tc = useTranslations("common");
+  const ts = useTranslations("admin.schoolConsole");
+  const locale = useLocale();
+  const fmt = React.useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
   const res = useResult<SchoolClassroomRow[]>(
     () =>
@@ -33,50 +35,64 @@ export function SchoolClasses({ schoolId }: { schoolId: string | null }) {
           } satisfies Result<SchoolClassroomRow[]>),
     [schoolId],
   );
-  const rows = res.status === "success" ? res.data ?? [] : [];
+  const rows = res.status === "success" ? (res.data ?? []) : null;
+
+  const state: AdminGridState<SchoolClassroomRow> =
+    res.status === "loading"
+      ? { status: "loading" }
+      : res.status === "error"
+        ? { status: "error", reference: res.error?.ref }
+        : { status: "ready", rows: rows ?? [], total: rows?.length ?? 0 };
+
+  const learnerTotal = rows ? new Set(rows.flatMap((c) => c.learnerIds ?? [])).size : null;
+  const teacherTotal = rows
+    ? new Set(rows.flatMap((c) => [...(c.teacherIds ?? []), ...(c.coTeacherIds ?? [])])).size
+    : null;
+  const withoutTeacher = rows
+    ? rows.filter((c) => (c.teacherIds?.length ?? 0) + (c.coTeacherIds?.length ?? 0) === 0).length
+    : null;
+
+  const columns: AdminGridColumn<SchoolClassroomRow>[] = [
+    { key: "name", label: tcol("classCol"), cell: (c) => c.name, cardRole: "title" },
+    { key: "grade", label: t("grade"), cell: (c) => c.grade ?? ts("notRecorded") },
+    {
+      key: "teachers",
+      label: t("teachers"),
+      align: "end",
+      cell: (c) => fmt.format((c.teacherIds?.length ?? 0) + (c.coTeacherIds?.length ?? 0)),
+    },
+    { key: "learners", label: tcol("learners"), align: "end", cell: (c) => fmt.format(c.learnerIds?.length ?? 0) },
+  ];
 
   return (
-    <div>
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("classesTitle")}</h1>
-      <p className="mb-5 text-sm text-muted-faint">{t("classesSub")}</p>
-
-      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        {res.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
-        {res.status === "error" && (
-          <ErrorState
-            onRetry={res.reload}
-            retryLabel={tc("actions.tryAgain")}
-            helpLabel={tc("actions.getHelp")}
-          />
-        )}
-        {res.status === "success" &&
-          (rows.length === 0 ? (
-            <EmptyState title={t("classesTitle")} body={t("classesSub")} />
-          ) : (
-            <>
-              <div className="grid grid-cols-[2fr_0.8fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-                <span>{tcol("classCol")}</span>
-                <span>{t("grade")}</span>
-                <span>{t("teachers")}</span>
-                <span>{tcol("learners")}</span>
-              </div>
-              {rows.map((c) => (
-                <Link
-                  key={c.id}
-                  href={`/admin/school/classes/${c.id}`}
-                  className="grid grid-cols-[2fr_0.8fr_1fr_1fr] items-center gap-2.5 border-b border-subtle py-3 last:border-0 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
-                  <span className="text-[13.5px] font-extrabold text-primary">{c.name}</span>
-                  <span className="text-[13px] text-muted-strong">{c.grade ?? "—"}</span>
-                  <span className="text-[13px] font-bold text-ink">
-                    {fmt((c.teacherIds?.length ?? 0) + (c.coTeacherIds?.length ?? 0))}
-                  </span>
-                  <span className="text-[13px] font-bold text-ink">{fmt(c.learnerIds?.length ?? 0)}</span>
-                </Link>
-              ))}
-            </>
-          ))}
-      </div>
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader title={t("classesTitle")} lede={t("classesSub")} className="mb-0" />
+      <AdminStatStrip
+        sourceId={SOURCE}
+        label={ts("classes.summaryLabel")}
+        items={[
+          { id: "classes", label: t("classesTitle"), value: rows ? fmt.format(rows.length) : null },
+          { id: "learners", label: ts("classes.learnersRostered"), value: learnerTotal == null ? null : fmt.format(learnerTotal) },
+          { id: "teachers", label: ts("classes.teachersAssigned"), value: teacherTotal == null ? null : fmt.format(teacherTotal) },
+          {
+            id: "noTeacher",
+            label: ts("classes.withoutTeacher"),
+            value: withoutTeacher == null ? null : fmt.format(withoutTeacher),
+            tone: withoutTeacher ? "warn" : "neutral",
+          },
+        ]}
+      />
+      <AdminDataGrid
+        heading={t("classesTitle")}
+        columns={columns}
+        state={state}
+        sourceId={SOURCE}
+        onRetry={res.reload}
+        rowName={(c) => c.name}
+        rowHref={(c) => `/admin/school/classes/${encodeURIComponent(c.id)}`}
+        emptyTitle={ts("classes.emptyTitle")}
+        emptyBody={ts("classes.emptyBody")}
+      />
     </div>
   );
 }

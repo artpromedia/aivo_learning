@@ -46,7 +46,7 @@ export function consentStateVisual(state: string, t: (key: string) => string) {
 // selection; no dark patterns"). Color differs only enough to name the
 // action, never to bias it toward one outcome.
 const decisionButtonBase =
-  "inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-input border-2 px-4 text-[13.5px] font-extrabold " +
+  "inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-input border-2 px-4 text-sm font-extrabold " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2 disabled:opacity-60";
 
 export interface ConsentControlProps {
@@ -73,16 +73,16 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
     // cannot go out is a disabled button, never a silently dropped one.
     <div className="rounded-input border border-default bg-card p-4" aria-busy={busy || undefined} data-consent-busy={busy ? "true" : undefined}>
       <div className="flex items-start justify-between gap-3">
-        <div className="text-[14px] font-extrabold text-ink">{kindLabel}</div>
+        <div className="text-sm font-extrabold text-ink">{kindLabel}</div>
         <Pill visual={meta} />
       </div>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{consent.consentText}</p>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted">{consent.consentText}</p>
 
       {/* C7 binding truthfulness: a consent collected for one recommendation
           is bound to THAT change and the plan version it was drafted
           against — it never doubles as approval for anything else. */}
       {consent.linkedRecommendationId && (
-        <p className="mt-1.5 rounded-md bg-[#FAF8FE] px-2.5 py-1.5 text-[12px] font-bold text-violet-800" data-consent-binding={consent.linkedRecommendationId}>
+        <p className="mt-1.5 rounded-md bg-[#FAF8FE] px-2.5 py-1.5 text-xs font-bold text-violet-800" data-consent-binding={consent.linkedRecommendationId}>
           {consent.versionId ? t("bindingNoteVersioned") : t("bindingNote")}
         </p>
       )}
@@ -115,19 +115,19 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
           {!revoking ? (
             <button
               type="button"
-              className="inline-flex items-center gap-1.5 text-[12.5px] font-extrabold text-muted underline decoration-dotted underline-offset-2 hover:text-ink"
+              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-muted underline decoration-dotted underline-offset-2 hover:text-ink"
               onClick={() => setRevoking(true)}
             >
               <Undo2 className="size-3.5" aria-hidden /> {t("revoke")}
             </button>
           ) : (
             <div className="rounded-md border border-default bg-surface p-3">
-              <label htmlFor={`revoke-reason-${consent.id}`} className="block text-[12px] font-bold text-ink-2">
+              <label htmlFor={`revoke-reason-${consent.id}`} className="block text-xs font-bold text-ink-2">
                 {t("revokeReason")}
               </label>
               <textarea
                 id={`revoke-reason-${consent.id}`}
-                className="mt-1 w-full rounded-md border border-default bg-card p-2 text-[13px]"
+                className="mt-1 w-full rounded-md border border-default bg-card p-2 text-sm"
                 rows={2}
                 value={revokeReason}
                 onChange={(e) => setRevokeReason(e.target.value)}
@@ -135,7 +135,7 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
               <div className="mt-2 flex gap-2">
                 <button
                   type="button"
-                  className="rounded-input border border-error px-3 py-1.5 text-[12.5px] font-extrabold text-error disabled:opacity-60"
+                  className="rounded-input border border-error px-3 py-1.5 text-xs font-extrabold text-error disabled:opacity-60"
                   disabled={!revokeReason.trim() || busy}
                   onClick={() => void onRevoke(revokeReason.trim())}
                 >
@@ -143,7 +143,7 @@ export function ConsentControl({ consent, onGrant, onDecline, onRevoke, busy }: 
                 </button>
                 <button
                   type="button"
-                  className="rounded-input border border-default px-3 py-1.5 text-[12.5px] font-extrabold text-muted"
+                  className="rounded-input border border-default px-3 py-1.5 text-xs font-extrabold text-muted"
                   onClick={() => setRevoking(false)}
                 >
                   {t("cancel")}

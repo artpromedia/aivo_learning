@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { StepGuide } from "./StepGuide";
 
 /**
@@ -23,5 +24,5 @@ export function Stretch({ onDone }: StretchProps) {
     () => [t("stretch.s1"), t("stretch.s2"), t("stretch.s3"), t("stretch.s4")],
     [t],
   );
-  return <StepGuide title={t("stretch.title")} emoji="🙆" steps={steps} onDone={onDone} />;
+  return <StepGuide title={t("stretch.title")} emoji={<LearnerUiIcon name="activity" />} steps={steps} onDone={onDone} />;
 }

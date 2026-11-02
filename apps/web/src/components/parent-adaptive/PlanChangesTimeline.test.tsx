@@ -96,7 +96,7 @@ describe("PlanChangesTimelineView", () => {
   it("renders what changed, why with real params, and the Stayed-the-same line for every row", () => {
     render(<PlanChangesTimelineView envelope={liveEnvelope} />);
     const text = document.body.textContent ?? "";
-    expect(text).toContain("Why AIVO changed the plan");
+    expect(text).toContain("Why Aivo changed the plan");
     // Support restored — as the system working, with the real 3-day look.
     expect(text).toContain("Support restored");
     expect(text).toContain("the next look moved closer (3 days)");

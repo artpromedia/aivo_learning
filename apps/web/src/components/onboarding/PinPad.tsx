@@ -41,7 +41,7 @@ export function PinKeypad({
   disabled?: boolean;
 }) {
   const key =
-    "grid h-16 place-items-center rounded-[18px] bg-card font-heading text-[26px] font-semibold text-ink shadow-card hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
+    "grid h-16 place-items-center rounded-lg bg-card font-heading text-2xl font-semibold text-ink shadow-card hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
   return (
     <div className="mx-auto grid max-w-[300px] grid-cols-3 gap-3.5">
       {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((n) => (
@@ -57,7 +57,7 @@ export function PinKeypad({
         type="button"
         disabled={disabled}
         aria-label="Delete"
-        className="grid h-16 place-items-center rounded-[18px] bg-surface text-muted shadow-card hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="grid h-16 place-items-center rounded-lg bg-surface text-muted shadow-card hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         onClick={onDelete}
       >
         <Delete className="size-6" aria-hidden />

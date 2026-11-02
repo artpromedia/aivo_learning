@@ -99,7 +99,7 @@ function renderData(
   if (Array.isArray(value)) {
     return (
       <ul className="space-y-2">
-        {value.map((item, index) => <li key={index} className="rounded-lg bg-surface p-3">{renderData(item, t, labels, format)}</li>)}
+        {value.map((item, index) => <li key={index} className="rounded-md bg-surface p-3">{renderData(item, t, labels, format)}</li>)}
       </ul>
     );
   }
@@ -132,9 +132,9 @@ function DataSection({ title, value }: {
   const labels = useTranslations("productSuccessLabels");
   const format = useFormatter();
   return (
-    <section className="rounded-2xl border border-default bg-card p-5 shadow-card">
+    <section className="rounded-md border border-default bg-card p-4 sm:p-5">
       <h2 className="mb-3 font-heading text-lg font-bold text-ink">{title}</h2>
-      <div className="rounded-lg bg-surface p-4 text-sm leading-relaxed text-ink-2">{renderData(value, t, labels, format)}</div>
+      <div className="rounded-md bg-surface p-4 text-sm leading-relaxed text-ink-2">{renderData(value, t, labels, format)}</div>
     </section>
   );
 }
@@ -200,7 +200,14 @@ export function MeasurementProtocolDetail({ protocolId }: { protocolId: string }
   const result = useResult(() => api.getMeasurementProtocol(protocolId), [protocolId]);
   const data = result.status === "success" ? result.data : undefined;
 
-  if (result.status === "loading") return <Loading label={t("loading")} />;
+  if (result.status === "loading") {
+    return (
+      <main className="space-y-5">
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("protocols")}</h1>
+        <Loading label={t("loading")} />
+      </main>
+    );
+  }
   if (result.status === "error" || !data) {
     const message =
       result.error?.code === "SVC_403" || result.error?.code === "FORBIDDEN"
@@ -210,12 +217,13 @@ export function MeasurementProtocolDetail({ protocolId }: { protocolId: string }
           : t("protocolUnavailable");
     return (
       <main className="space-y-4">
-        <Link href="/admin/district/measurement" className="text-sm font-bold text-primary">{t("backToProtocols")}</Link>
-        <div role="alert" className="rounded-xl border border-error/30 bg-error/5 p-4 text-sm text-error">{message}</div>
+        <Link href="/admin/district/measurement" className="rounded-sm text-sm font-bold text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">{t("backToProtocols")}</Link>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("protocols")}</h1>
+        <div role="alert" className="rounded-md border border-journey-status-failure-border bg-journey-status-failure-bg p-4 text-sm text-journey-status-failure-fg">{message}</div>
         <button
           type="button"
           onClick={result.reload}
-          className="min-h-11 rounded-lg border border-default px-4 text-sm font-bold text-ink"
+          className="min-h-11 rounded-sm border border-default px-4 text-sm font-bold text-ink hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
           {t("reloadLatest")}
         </button>
@@ -227,9 +235,9 @@ export function MeasurementProtocolDetail({ protocolId }: { protocolId: string }
   return (
     <main className="space-y-5">
       <header className="space-y-2">
-        <Link href="/admin/district/measurement" className="text-sm font-bold text-primary">{t("backToProtocols")}</Link>
-        <h1 className="font-heading text-[28px] font-bold text-ink">{protocol.title}</h1>
-        <dl className="grid gap-x-6 gap-y-2 rounded-2xl border border-default bg-card p-5 text-sm sm:grid-cols-2">
+        <Link href="/admin/district/measurement" className="rounded-sm text-sm font-bold text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">{t("backToProtocols")}</Link>
+        <h1 className="font-heading text-2xl font-bold text-ink">{protocol.title}</h1>
+        <dl className="grid gap-x-6 gap-y-2 rounded-md border border-default bg-card p-4 text-sm sm:grid-cols-2 sm:p-5">
           <div><dt className="font-semibold text-muted">{t("purpose")}</dt><dd className="font-bold text-ink">{protocol.purpose === "operational_pilot"
             ? t("operationalPilot")
             : protocol.purpose === "research_study" ? t("researchStudy") : labels("other")}</dd></div>
@@ -241,7 +249,7 @@ export function MeasurementProtocolDetail({ protocolId }: { protocolId: string }
       <DataSection title={t("amendments")} value={amendments} />
       <DataSection title={t("reviewerAssignments")} value={reviewerAssignments} />
       <DataSection title={t("cohortFunnel")} value={denominators} />
-      <section className="rounded-2xl border border-default bg-card p-5 shadow-card">
+      <section className="rounded-md border border-default bg-card p-4 sm:p-5">
         <h2 className="mb-3 font-heading text-lg font-bold text-ink">{t("exports")}</h2>
         {exports.length > 0 && <DataSection title={t("exports")} value={exports} />}
         <MeasurementExports protocolId={protocolId} exports={exports} />

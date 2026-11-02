@@ -59,8 +59,8 @@ export function EmptyState({
       ) : (
         <div className="mb-2 flex justify-center">{illustration}</div>
       )}
-      <h3 className="font-heading text-[22px] font-bold text-ink">{title}</h3>
-      {body && <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{body}</p>}
+      <h3 className="font-heading text-xl font-bold text-ink">{title}</h3>
+      {body && <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{body}</p>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>
   );

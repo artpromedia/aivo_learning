@@ -19,18 +19,18 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { CircleHelp, Compass, Home, MoreHorizontal, NotebookPen, Star, Wind, type LucideIcon } from "lucide-react";
 import { destinationForPath, phoneTabs, webDestinations } from "@aivo/nav-registry";
 
-/** The learner-register glyphs for the registry destinations. */
-const EMOJI_BY_ID: Record<string, string> = {
-  home: "🏠",
-  tutors: "🧭",
+const ICON_BY_ID: Record<string, LucideIcon> = {
+  home: Home,
+  tutors: Compass,
   // D10 renamed the homework destination to "work" (classwork and homework
   // are one list now); both ids are kept so neither shell loses its glyph.
-  work: "📝",
-  homework: "📝",
-  rewards: "⭐",
-  calm: "🫧",
+  work: NotebookPen,
+  homework: NotebookPen,
+  rewards: Star,
+  calm: Wind,
 };
 
 function calmDestination() {
@@ -51,6 +51,10 @@ export function LearnerNav({
   const pathname = usePathname();
   const tabs = phoneTabs("learner").filter((d) => d.route);
   const calm = calmDestination();
+  const tabIds = new Set(tabs.map((d) => d.id));
+  const more = webDestinations("learner").filter(
+    (d) => d.route && !tabIds.has(d.id) && d.id !== "calm",
+  );
   const activeId = destinationForPath("learner", pathname ?? "")?.id;
   const sideCell = Math.max(60, hitTarget);
   const bottomCell = Math.max(52, hitTarget);
@@ -67,19 +71,20 @@ export function LearnerNav({
         )}
         {tabs.map((d) => {
           const active = activeId === d.id;
+          const Icon = ICON_BY_ID[d.id];
           return (
             <Link
               key={d.id}
               href={d.route}
               aria-current={active ? "page" : undefined}
-              className="flex w-16 flex-col items-center justify-center gap-1 rounded-2xl text-[10.5px] font-bold"
+              className="flex w-16 flex-col items-center justify-center gap-1 rounded-2xl text-xs font-bold"
               style={
                 active
                   ? { minHeight: sideCell, background: "var(--brand-wash)", color: "var(--brand-800)" }
                   : { minHeight: sideCell, color: "var(--learner-warm-ink-soft)" }
               }
             >
-              <span aria-hidden className="text-[19px]">{EMOJI_BY_ID[d.id] ?? "•"}</span>
+              <Icon size={24} strokeWidth={1.75} aria-hidden />
               {t(d.labelKey as never)}
             </Link>
           );
@@ -90,7 +95,7 @@ export function LearnerNav({
             href={calm.route}
             title={t("learner.home.calmCorner")}
             aria-current={activeId === "calm" ? "page" : undefined}
-            className="mb-1 flex w-14 flex-col items-center justify-center gap-0.5 rounded-[18px] text-[11px] font-bold"
+            className="mb-1 flex w-14 flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-bold"
             style={{
               minHeight: Math.max(56, hitTarget),
               border: "1.5px solid var(--learner-warm-calm-border)",
@@ -98,9 +103,28 @@ export function LearnerNav({
               color: "var(--learner-warm-calm-fg)",
             }}
           >
-            <span aria-hidden className="text-[17px]">🫧</span>
+            <Wind size={24} strokeWidth={1.75} aria-hidden />
             {t(calm.labelKey as never)}
           </Link>
+        )}
+        {more.length > 0 && (
+          <details className="w-full">
+            <summary className="flex min-h-12 cursor-pointer list-none flex-col items-center justify-center gap-1 rounded-xl text-xs font-bold text-muted-strong hover:bg-surface">
+              <MoreHorizontal size={22} aria-hidden />
+              {t("nav.more")}
+            </summary>
+            <div className="mt-1 rounded-xl border border-subtle bg-white p-1 shadow-lg">
+              {more.map((d) => {
+                const Icon = ICON_BY_ID[d.id] ?? CircleHelp;
+                return (
+                  <Link key={d.id} href={d.route} className="flex items-center gap-2 rounded-lg px-2 py-2 text-xs font-bold text-ink hover:bg-surface">
+                    <Icon size={18} aria-hidden />
+                    {t(d.labelKey as never)}
+                  </Link>
+                );
+              })}
+            </div>
+          </details>
         )}
       </nav>
     );
@@ -120,19 +144,20 @@ export function LearnerNav({
     >
       {tabs.map((d) => {
         const active = activeId === d.id;
+        const Icon = ICON_BY_ID[d.id];
         return (
           <Link
             key={d.id}
             href={d.route}
             aria-current={active ? "page" : undefined}
-            className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-[14px] text-[10.5px] font-extrabold"
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg text-xs font-extrabold"
             style={
               active
                 ? { minHeight: bottomCell, background: "var(--brand-wash)", color: "var(--brand-800)" }
                 : { minHeight: bottomCell, color: "var(--learner-warm-ink-soft)" }
             }
           >
-            <span aria-hidden className="text-xl">{EMOJI_BY_ID[d.id] ?? "•"}</span>
+            <Icon size={24} strokeWidth={1.75} aria-hidden />
             {t(d.labelKey as never)}
           </Link>
         );
@@ -142,15 +167,34 @@ export function LearnerNav({
           href={calm.route}
           aria-label={t("learner.home.calmCorner")}
           aria-current={activeId === "calm" ? "page" : undefined}
-          className="grid w-[52px] flex-none place-items-center rounded-2xl text-[20px]"
+          className="grid w-[52px] flex-none place-items-center rounded-2xl text-xl"
           style={{
             minHeight: bottomCell,
             border: "1.5px solid var(--learner-warm-calm-border)",
             background: "var(--learner-warm-calm-bg)",
           }}
         >
-          <span aria-hidden>🫧</span>
+          <Wind size={24} strokeWidth={1.75} aria-hidden />
         </Link>
+      )}
+      {more.length > 0 && (
+        <details className="relative flex-none">
+          <summary className="flex min-h-[52px] w-[52px] cursor-pointer list-none flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-extrabold text-muted-strong">
+            <MoreHorizontal size={22} aria-hidden />
+            {t("nav.more")}
+          </summary>
+          <div className="absolute bottom-full end-0 mb-2 min-w-48 rounded-xl border border-subtle bg-white p-1 shadow-lg">
+            {more.map((d) => {
+              const Icon = ICON_BY_ID[d.id] ?? CircleHelp;
+              return (
+                <Link key={d.id} href={d.route} className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-ink hover:bg-surface">
+                  <Icon size={18} aria-hidden />
+                  {t(d.labelKey as never)}
+                </Link>
+              );
+            })}
+          </div>
+        </details>
       )}
     </nav>
   );

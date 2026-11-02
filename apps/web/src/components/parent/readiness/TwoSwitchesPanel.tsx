@@ -73,16 +73,16 @@ export function TwoSwitchesPanel({
   };
 
   return (
-    <div className="rounded-[14px] border border-default bg-surface/60 p-4">
-      <div className="text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-muted">{t("title")}</div>
+    <div className="rounded-lg border border-default bg-surface/60 p-4">
+      <div className="text-xs font-extrabold uppercase tracking-[0.08em] text-muted">{t("title")}</div>
 
       {/* Switch 1 — access (read-only mirror of the grant truth) */}
       <div className="mt-3 flex flex-wrap items-start gap-2.5">
         <ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden />
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-extrabold text-ink">{t("accessLabel")}</div>
-          <div className="text-[12px] text-muted">{t("accessDesc", { learner: learnerName })}</div>
-          <div className="mt-1 text-[12.5px] font-bold text-muted-strong">{accessSummary}</div>
+          <div className="text-sm font-extrabold text-ink">{t("accessLabel")}</div>
+          <div className="text-xs text-muted">{t("accessDesc", { learner: learnerName })}</div>
+          <div className="mt-1 text-xs font-bold text-muted-strong">{accessSummary}</div>
         </div>
       </div>
 
@@ -90,17 +90,17 @@ export function TwoSwitchesPanel({
       <div className="mt-3.5 flex flex-wrap items-start gap-2.5 border-t border-default pt-3.5">
         <Scale className="mt-0.5 size-4 shrink-0 text-violet-600" aria-hidden />
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-extrabold text-ink">{t("requirementLabel")}</div>
-          <div className="text-[12px] text-muted">{t("requirementDesc", { learner: learnerName })}</div>
+          <div className="text-sm font-extrabold text-ink">{t("requirementLabel")}</div>
+          <div className="text-xs text-muted">{t("requirementDesc", { learner: learnerName })}</div>
 
           {orgManaged || !requirementId ? (
-            <p className="mt-2 text-[12.5px] font-bold text-rose-700">
+            <p className="mt-2 text-xs font-bold text-rose-700">
               {t("orgManaged", { org: orgLabelFor(tr as unknown as (k: string, v?: Record<string, string | number | Date>) => string, entry.source) })}
             </p>
           ) : (
             <>
               <label className="mt-2 inline-flex cursor-pointer items-center gap-2.5">
-                <span className="text-[13px] font-bold text-ink">{t("requirementLabel")}</span>
+                <span className="text-sm font-bold text-ink">{t("requirementLabel")}</span>
                 <button
                   type="button"
                   role="switch"
@@ -126,7 +126,7 @@ export function TwoSwitchesPanel({
               </label>
 
               {/* Live consequence preview from CURRENT canonical readiness */}
-              <p aria-live="polite" className={cn("mt-2 text-[12.5px] font-bold", dirty ? "text-amber-800" : "text-muted")}>
+              <p aria-live="polite" className={cn("mt-2 text-xs font-bold", dirty ? "text-amber-800" : "text-muted")}>
                 {preview && dirty && !preview.noop
                   ? t("previewChange", { next: preview.nextWaiting, current: preview.currentWaiting })
                   : t("previewNoChange")}
@@ -137,14 +137,14 @@ export function TwoSwitchesPanel({
                   type="button"
                   disabled={!dirty || saving}
                   onClick={() => void save()}
-                  className="rounded-[10px] bg-gradient-primary px-3.5 py-2 font-heading text-[12.5px] font-semibold text-white shadow-purple disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="rounded-md bg-gradient-primary px-3.5 py-2 font-heading text-xs font-semibold text-white shadow-purple disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   {saving ? t("saving") : t("save")}
                 </button>
                 {notice && (
                   <span
                     role={notice.kind === "err" ? "alert" : "status"}
-                    className={cn("text-[12.5px] font-bold", notice.kind === "err" ? "text-red-700" : "text-emerald-700")}
+                    className={cn("text-xs font-bold", notice.kind === "err" ? "text-red-700" : "text-emerald-700")}
                   >
                     {notice.text}
                   </span>

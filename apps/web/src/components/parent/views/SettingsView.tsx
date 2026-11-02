@@ -22,6 +22,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { PASSWORD_MIN_LENGTH, precheckPassword } from "@aivo/security/password-policy-shared";
+import { initialsFrom } from "@aivo/identity-display";
 import type { User, BillingState, BillingPlan } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
@@ -57,10 +58,12 @@ export function SettingsView({ user, tenantId, initialTab }: { user: User; tenan
 
   return (
     <div>
-      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: name })}</p>
+      <header className="mb-6 border-b border-default pb-5">
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-base text-muted">{t("subtitle", { learner: name })}</p>
+      </header>
 
-      <div className="mt-4 flex gap-6 overflow-x-auto border-b border-default">
+      <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-b border-default">
         {TABS.map((tb) => (
           <button
             key={tb}
@@ -68,8 +71,8 @@ export function SettingsView({ user, tenantId, initialTab }: { user: User; tenan
             onClick={() => setTab(tb)}
             aria-current={tab === tb ? "true" : undefined}
             className={cn(
-              "-mb-px whitespace-nowrap border-b-[2.5px] px-0.5 pb-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              tab === tb ? "border-primary text-primary" : "border-transparent text-muted-faint hover:text-muted",
+              "-mb-px whitespace-nowrap border-b-2 px-0.5 pb-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+              tab === tb ? "border-action text-action" : "border-transparent text-muted hover:text-muted",
             )}
           >
             {t(`tabs.${tb}`)}
@@ -104,9 +107,9 @@ function AccountTab({ user, name, goTab }: { user: User; name: string; goTab: (t
   const subs: Sub[] = ["profile", "family", "export", "delete"];
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[210px_minmax(0,1fr)_290px]">
+    <div className="grid items-start gap-5 md:grid-cols-[190px_minmax(0,1fr)] xl:grid-cols-[190px_minmax(0,1fr)_260px]">
       {/* sub-nav */}
-      <div className="flex flex-col gap-0.5 rounded-[16px] border border-default bg-card p-2.5">
+      <div className="flex flex-col gap-0.5 rounded-lg border border-default bg-card p-2.5">
         {subs.map((s) => {
           const Icon = SUB_ICON[s];
           const on = sub === s;
@@ -117,9 +120,9 @@ function AccountTab({ user, name, goTab }: { user: User; name: string; goTab: (t
               onClick={() => setSub(s)}
               aria-current={on ? "true" : undefined}
               className={cn(
-                "flex items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-left text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                on ? "bg-primary/10 text-primary" : "text-muted-strong hover:bg-surface",
-                s === "delete" && !on && "text-error",
+                "flex items-center gap-2.5 rounded-md px-3 py-2.5 text-left text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                on ? "bg-action/10 text-action" : "text-muted-strong hover:bg-surface",
+                s === "delete" && !on && "text-[var(--journey-status-failure-fg)]",
               )}
             >
               <Icon className="size-[17px] shrink-0" aria-hidden />
@@ -144,7 +147,7 @@ function AccountTab({ user, name, goTab }: { user: User; name: string; goTab: (t
 }
 
 function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-[18px] border border-default bg-card p-[22px] shadow-card">{children}</div>;
+  return <div className="rounded-lg border border-default bg-card p-[22px] shadow-none">{children}</div>;
 }
 
 function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) {
@@ -181,22 +184,22 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
       <Panel>
         <div className="mb-[18px] flex items-start justify-between gap-3">
           <div>
-            <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
-            <div className="mt-0.5 text-[13px] text-muted">{t("desc")}</div>
+            <div className="font-heading text-lg font-bold text-ink">{t("title")}</div>
+            <div className="mt-0.5 text-sm text-muted">{t("desc")}</div>
           </div>
-          <button type="button" onClick={openEdit} className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" onClick={openEdit} className="inline-flex items-center gap-1.5 rounded-md border border-subtle bg-card px-3.5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
             <Pencil className="size-[15px]" aria-hidden /> {t("edit")}
           </button>
         </div>
         <div className="flex items-start gap-5">
-          <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-emerald-500 font-heading text-[21px] font-bold text-white">
-            {user.initials}
+          <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-emerald-700 font-heading text-xl font-bold text-white">
+            {initialsFrom(user.name) || <UserIcon className="size-6" aria-hidden />}
           </span>
           <div className="grid flex-1 grid-cols-1 gap-4 sm:grid-cols-2">
             {fields.map((f) => (
               <div key={f.label}>
-                <div className="mb-0.5 text-xs font-bold text-muted-faint">{f.label}</div>
-                <div className="text-[14.5px] font-bold text-ink">{f.value}</div>
+                <div className="mb-0.5 text-xs font-bold text-muted">{f.label}</div>
+                <div className="text-sm font-bold text-ink">{f.value}</div>
               </div>
             ))}
           </div>
@@ -210,8 +213,8 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
           size="md"
           footer={
             <>
-              <button type="button" onClick={save} disabled={saving} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("actions.save")}</button>
-              <button type="button" onClick={() => setEditOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
+              <button type="button" onClick={save} disabled={saving} className="rounded-card bg-action px-5 py-2.5 text-sm font-extrabold text-white shadow-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{tc("actions.save")}</button>
+              <button type="button" onClick={() => setEditOpen(false)} className="rounded-card border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{tc("actions.cancel")}</button>
             </>
           }
         >
@@ -235,15 +238,15 @@ function ProfilePanel({ user, goTab }: { user: User; goTab: (t: Tab) => void }) 
 
       <FamilyOverviewCard />
 
-      <div className="flex flex-wrap items-center gap-3.5 rounded-[16px] border border-[#E6DFF6] bg-[#F4F1FB] px-[18px] py-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-white">
-          <ShieldCheck className="size-5 text-primary" aria-hidden />
+      <div className="flex flex-wrap items-center gap-3.5 rounded-lg border border-action/20 bg-action/5 px-[18px] py-4">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-white">
+          <ShieldCheck className="size-5 text-action" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-extrabold text-ink">{tp("title")}</div>
-          <div className="text-[12.5px] text-muted">{tp("body")}</div>
+          <div className="text-xs text-muted">{tp("body")}</div>
         </div>
-        <button type="button" onClick={() => goTab("privacy")} className="rounded-[11px] border border-primary-light/60 bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <button type="button" onClick={() => goTab("privacy")} className="rounded-md border border-action/60 bg-card px-3.5 py-2.5 text-sm font-extrabold text-action hover:bg-action/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
           {tp("review")} →
         </button>
       </div>
@@ -260,10 +263,10 @@ function FamilyOverviewCard() {
     <Panel>
       <div className="mb-4 flex items-center justify-between gap-3">
         <div>
-          <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
-          <div className="mt-0.5 text-[13px] text-muted">{t("desc", { count: learners.length })}</div>
+          <div className="font-heading text-lg font-bold text-ink">{t("title")}</div>
+          <div className="mt-0.5 text-sm text-muted">{t("desc", { count: learners.length })}</div>
         </div>
-        <Link href="/parent/learners" className="rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface">
+        <Link href="/parent/learners" className="rounded-md border border-subtle bg-card px-3.5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface">
           {t("manage")}
         </Link>
       </div>
@@ -271,13 +274,13 @@ function FamilyOverviewCard() {
         {learners.map((l) => {
           const active = l.status === "active";
           return (
-            <div key={l.id} className="flex items-center gap-3.5 rounded-[14px] border border-subtle px-3.5 py-3">
+            <div key={l.id} className="flex items-center gap-3.5 rounded-lg border border-subtle px-3.5 py-3">
               <img src={l.avatarUrl ?? AV[l.id] ?? "/assets/cloud-coach.png"} alt="" className="size-10 rounded-full object-cover" />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-extrabold text-ink">{l.firstName} {l.lastName}</div>
-                <div className="text-[12.5px] text-muted-faint">{tl("ageGrade", { age: l.age, grade: l.gradeBand })}</div>
+                <div className="text-xs text-muted">{tl("ageGrade", { age: l.age, grade: l.gradeBand })}</div>
               </div>
-              <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", active ? "bg-emerald-50 text-emerald-600" : "bg-surface text-muted-strong")}>
+              <span className={cn("rounded-sm px-2.5 py-1 text-xs font-extrabold", active ? "bg-emerald-50 text-emerald-700" : "bg-surface text-muted-strong")}>
                 {active ? t("active") : t("inactive")}
               </span>
             </div>
@@ -297,7 +300,7 @@ function FamilyPanel({ user }: { user: User }) {
   // Seeded with the signed-in guardian only; rows are appended after a real,
   // confirmed inviteGuardian success (family-svc has no guardians-list read yet).
   const [guardians, setGuardians] = React.useState<Guardian[]>([
-    { initials: user.initials, name: user.name, meta: `${t("primaryParent")} · ${user.email}`, badge: t("you"), badgeClass: "bg-primary/10 text-primary-dark", bg: "bg-emerald-500" },
+    { initials: initialsFrom(user.name), name: user.name, meta: `${t("primaryParent")} · ${user.email}`, badge: t("you"), badgeClass: "bg-action/10 text-action", bg: "bg-emerald-700" },
   ]);
   const [open, setOpen] = React.useState(false);
   const [email, setEmail] = React.useState("");
@@ -318,12 +321,12 @@ function FamilyPanel({ user }: { user: User }) {
       setGuardians((g) => [
         ...g,
         {
-          initials: value.slice(0, 2).toUpperCase(),
+          initials: "",
           name: value,
           meta: `${roleLabel} · ${value}`,
           badge: t("invited"),
           badgeClass: "bg-surface text-amber-700",
-          bg: "bg-violet-500",
+          bg: "bg-action/50",
         },
       ]);
       setOpen(false);
@@ -337,22 +340,24 @@ function FamilyPanel({ user }: { user: User }) {
 
   return (
     <Panel>
-      <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
-      <p className="mb-4 mt-0.5 text-[13px] text-muted">{t("desc")}</p>
-      <div className="mb-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("guardians")}</div>
+      <div className="font-heading text-lg font-bold text-ink">{t("title")}</div>
+      <p className="mb-4 mt-0.5 text-sm text-muted">{t("desc")}</p>
+      <div className="mb-2.5 text-xs font-extrabold uppercase tracking-wide text-muted">{t("guardians")}</div>
       <div className="flex flex-col gap-2.5">
         {guardians.map((g) => (
-          <div key={g.name} className="flex items-center gap-3.5 rounded-[13px] border border-subtle px-3.5 py-3">
-            <span className={cn("grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white", g.bg)}>{g.initials}</span>
+          <div key={g.name} className="flex items-center gap-3.5 rounded-lg border border-subtle px-3.5 py-3">
+            <span className={cn("grid size-10 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white", g.bg)}>
+              {g.initials || <UserIcon className="size-5" aria-hidden />}
+            </span>
             <div className="min-w-0 flex-1">
-              <div className="text-[13.5px] font-extrabold text-ink">{g.name}</div>
-              <div className="text-xs text-muted-faint">{g.meta}</div>
+              <div className="text-sm font-extrabold text-ink">{g.name}</div>
+              <div className="text-xs text-muted">{g.meta}</div>
             </div>
-            <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", g.badgeClass)}>{g.badge}</span>
+            <span className={cn("rounded-sm px-2.5 py-1 text-xs font-extrabold", g.badgeClass)}>{g.badge}</span>
           </div>
         ))}
       </div>
-      <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-xl border-[1.5px] border-dashed border-default bg-surface py-3 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <button type="button" onClick={() => setOpen(true)} className="mt-3 w-full rounded-card border border-dashed border-default bg-surface py-3 text-sm font-extrabold text-action hover:bg-action/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
         {t("addGuardian")}
       </button>
 
@@ -364,8 +369,8 @@ function FamilyPanel({ user }: { user: User }) {
         size="md"
         footer={
           <>
-            <button type="button" onClick={invite} disabled={sending} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("actions.send")}</button>
-            <button type="button" onClick={() => setOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
+            <button type="button" onClick={invite} disabled={sending} className="rounded-card bg-action px-5 py-2.5 text-sm font-extrabold text-white shadow-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{tc("actions.send")}</button>
+            <button type="button" onClick={() => setOpen(false)} className="rounded-card border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{tc("actions.cancel")}</button>
           </>
         }
       >
@@ -380,7 +385,7 @@ function FamilyPanel({ user }: { user: User }) {
               id="guardian-role"
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-[15px] font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className="h-[48px] w-full rounded-input border border-default bg-card px-3.5 text-base font-semibold text-ink outline-none focus:border-action focus:ring-4 focus:ring-action/15"
             >
               <option value="parent">{t("parent")}</option>
               <option value="caregiver">{t("caregiverRole")}</option>
@@ -419,26 +424,26 @@ function ExportPanel() {
 
   return (
     <Panel>
-      <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
-      <p className="mb-4 mt-0.5 text-[13px] text-muted">{t("desc")}</p>
+      <div className="font-heading text-lg font-bold text-ink">{t("title")}</div>
+      <p className="mb-4 mt-0.5 text-sm text-muted">{t("desc")}</p>
       <div className="flex flex-col gap-2.5">
         {list.map((l) => (
-          <div key={l.id} className="flex items-center gap-3.5 rounded-[13px] border border-subtle px-3.5 py-3">
+          <div key={l.id} className="flex items-center gap-3.5 rounded-lg border border-subtle px-3.5 py-3">
             <div className="min-w-0 flex-1">
-              <div className="text-[13.5px] font-extrabold text-ink">{l.firstName}{l.lastName ? ` ${l.lastName}` : ""}</div>
-              <div className="text-xs text-muted-faint">{l.gradeBand}</div>
+              <div className="text-sm font-extrabold text-ink">{l.firstName}{l.lastName ? ` ${l.lastName}` : ""}</div>
+              <div className="text-xs text-muted">{l.gradeBand}</div>
             </div>
             <button
               type="button"
               disabled={busy === l.id}
               onClick={() => void onExport(l.id, l.firstName)}
-              className="inline-flex items-center gap-1.5 rounded-[10px] bg-primary px-3.5 py-2 text-[12.5px] font-extrabold text-white hover:brightness-105 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-1.5 rounded-md bg-action px-3.5 py-2 text-xs font-extrabold text-white hover:brightness-105 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               <Download className="size-3.5" aria-hidden /> {busy === l.id ? tp("exporting") : tp("exportNow")}
             </button>
           </div>
         ))}
-        {list.length === 0 && <p className="text-[13px] text-muted-faint">{tp("noLearners")}</p>}
+        {list.length === 0 && <p className="text-sm text-muted">{tp("noLearners")}</p>}
       </div>
     </Panel>
   );
@@ -455,19 +460,19 @@ function AccountRail({ name, goTab }: { name: string; goTab: (t: Tab) => void })
   const t = useTranslations("parent.settings.account.rail");
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-[18px] border border-emerald-200 bg-emerald-50 p-[18px]">
-        <div className="mb-1.5 flex items-center gap-2.5 font-heading text-[15px] font-bold text-ink">
-          <Bell className="size-[18px] text-emerald-600" aria-hidden /> {t("notifTitle")}
+      <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-[18px]">
+        <div className="mb-1.5 flex items-center gap-2.5 font-heading text-base font-bold text-ink">
+          <Bell className="size-[18px] text-emerald-700" aria-hidden /> {t("notifTitle")}
         </div>
-        <p className="mb-3.5 text-[12.5px] leading-relaxed text-teal-800">{t("notifBody", { learner: name })}</p>
-        <button type="button" onClick={() => goTab("notifications")} className="w-full rounded-[11px] border border-emerald-300 bg-card py-2.5 text-[13px] font-extrabold text-emerald-700 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">{t("notifBtn")} →</button>
+        <p className="mb-3.5 text-xs leading-relaxed text-teal-800">{t("notifBody", { learner: name })}</p>
+        <button type="button" onClick={() => goTab("notifications")} className="w-full rounded-md border border-emerald-300 bg-card py-2.5 text-sm font-extrabold text-emerald-700 hover:bg-emerald-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">{t("notifBtn")} →</button>
       </div>
-      <div className="rounded-[18px] border border-primary-light/40 bg-primary/5 p-[18px]">
-        <div className="mb-1.5 flex items-center gap-2.5 font-heading text-[15px] font-bold text-ink">
-          <MessageSquare className="size-[18px] text-primary" aria-hidden /> {t("helpTitle")}
+      <div className="rounded-lg border border-action/40 bg-action/5 p-[18px]">
+        <div className="mb-1.5 flex items-center gap-2.5 font-heading text-base font-bold text-ink">
+          <MessageSquare className="size-[18px] text-action" aria-hidden /> {t("helpTitle")}
         </div>
-        <p className="mb-3.5 text-[12.5px] leading-relaxed text-primary-dark">{t("helpBody")}</p>
-        <a href="https://help.aivolearning.com" target="_blank" rel="noopener noreferrer" className="block w-full rounded-[11px] border border-primary-light/60 bg-card py-2.5 text-center text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("helpBtn")} →</a>
+        <p className="mb-3.5 text-xs leading-relaxed text-action">{t("helpBody")}</p>
+        <a href="https://help.aivolearning.com" target="_blank" rel="noopener noreferrer" className="block w-full rounded-md border border-action/60 bg-card py-2.5 text-center text-sm font-extrabold text-action hover:bg-action/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{t("helpBtn")} →</a>
       </div>
     </div>
   );
@@ -532,8 +537,8 @@ function NotificationsTab({ user }: { user: User }) {
   return (
     <div className="max-w-[780px]">
       <Panel>
-        <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
-        <p className="mb-[18px] mt-0.5 text-[13px] text-muted">{t("desc")}</p>
+        <div className="font-heading text-lg font-bold text-ink">{t("title")}</div>
+        <p className="mb-[18px] mt-0.5 text-sm text-muted">{t("desc")}</p>
         {prefs.status === "loading" && <Loading label={tc("states.loading")} />}
         {prefs.status === "error" && <ErrorState onRetry={prefs.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />}
         {prefs.status === "success" && (
@@ -573,7 +578,7 @@ function NotificationsTab({ user }: { user: User }) {
               </div>
             ) : null}
             {quietHours.enabled && preview ? (
-              <p role="status" className="rounded-xl bg-surface px-3 py-2 text-xs font-semibold text-muted">
+              <p role="status" className="rounded-card bg-surface px-3 py-2 text-xs font-semibold text-muted">
                 {preview.allDay
                   ? t("quietHoursAllDay", { start: preview.start })
                   : preview.crossesMidnight
@@ -587,7 +592,7 @@ function NotificationsTab({ user }: { user: User }) {
               <Label htmlFor="email-frequency">{t("emailFrequency")}</Label>
               <select
                 id="email-frequency"
-                className="mt-1 min-h-11 rounded-xl border border-default bg-card px-3 text-sm"
+                className="mt-1 min-h-11 rounded-card border border-default bg-card px-3 text-sm"
                 value={email.digest === undefined || email.digest === "daily" ? "daily" : "custom"}
                 disabled={busy || email.enabled === false}
                 onChange={(event) => persistChannel("email", event.target.value === "daily"
@@ -718,8 +723,8 @@ function PrefRow({ title, desc, on, disabled, indent, onChange }: { title: strin
   return (
     <div className={cn("flex items-center gap-3.5", indent && "ps-5")}>
       <div className="flex-1">
-        <div className="text-[13.5px] font-extrabold text-ink">{title}</div>
-        {desc && <div className="text-xs text-muted-faint">{desc}</div>}
+        <div className="text-sm font-extrabold text-ink">{title}</div>
+        {desc && <div className="text-xs text-muted">{desc}</div>}
       </div>
       <Toggle on={on} disabled={disabled} onClick={() => onChange(!on)} label={title} />
     </div>
@@ -730,24 +735,24 @@ function PrefRow({ title, desc, on, disabled, indent, onChange }: { title: strin
 function PrivacyTab() {
   const t = useTranslations("parent.settings.privacyTab");
   const cards = [
-    { key: "consent", icon: ShieldCheck, tint: "bg-primary/10 text-primary" },
-    { key: "export", icon: Download, tint: "bg-sky-50 text-sky-600" },
-    { key: "delete", icon: Trash2, tint: "bg-red-50 text-error" },
+    { key: "consent", icon: ShieldCheck, tint: "bg-action/10 text-action" },
+    { key: "export", icon: Download, tint: "bg-sky-50 text-sky-700" },
+    { key: "delete", icon: Trash2, tint: "bg-red-50 text-[var(--journey-status-failure-fg)]" },
   ] as const;
   return (
     <div className="max-w-[780px]">
       <div className="grid gap-3.5 md:grid-cols-3">
         {cards.map(({ key, icon: Icon, tint }) => (
-          <div key={key} className="rounded-[16px] border border-default bg-card p-[18px]">
+          <div key={key} className="rounded-lg border border-default bg-card p-[18px]">
             <div className="mb-2.5 flex items-center gap-2.5">
-              <span className={cn("grid size-9 place-items-center rounded-[10px]", tint)}><Icon className="size-[18px]" aria-hidden /></span>
+              <span className={cn("grid size-9 place-items-center rounded-md", tint)}><Icon className="size-[18px]" aria-hidden /></span>
               <div className="text-sm font-extrabold text-ink">{t(`${key}Title`)}</div>
             </div>
-            <p className="text-[12.5px] leading-relaxed text-muted">{t(`${key}Body`)}</p>
+            <p className="text-xs leading-relaxed text-muted">{t(`${key}Body`)}</p>
           </div>
         ))}
       </div>
-      <Link href="/parent/privacy" className="mt-4 inline-flex items-center gap-2 rounded-xl border border-primary-light/60 bg-card px-[18px] py-3 text-[13.5px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+      <Link href="/parent/privacy" className="mt-4 inline-flex items-center gap-2 rounded-card border border-action/60 bg-card px-[18px] py-3 text-sm font-extrabold text-action hover:bg-action/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
         {t("openCenter")} <ArrowRight className="size-[15px]" aria-hidden />
       </Link>
     </div>
@@ -788,16 +793,16 @@ function BillingTab({ actorId, tenantId, name, learnerId }: { actorId: string; t
               discount). Lives on its own page; this card is the way in. */}
           <Link
             href="/parent/billing"
-            className="flex items-center justify-between rounded-card border border-subtle bg-card p-[22px] shadow-card transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none"
+            className="flex items-center justify-between rounded-card border border-subtle bg-card p-[22px] shadow-none transition hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 motion-reduce:transition-none"
           >
             <span>
               <span className="block font-heading text-base font-bold text-ink">Household billing center</span>
-              <span className="mt-0.5 block text-[13px] text-muted">
+              <span className="mt-0.5 block text-sm text-muted">
                 One row per learner subscription — each learner keeps their own plan, and additional
                 learners earn an automatic discount.
               </span>
             </span>
-            <ArrowRight className="size-[18px] shrink-0 text-primary" aria-hidden />
+            <ArrowRight className="size-[18px] shrink-0 text-action" aria-hidden />
           </Link>
           {/* AIVO Focus add-on — per-learner, separate from the plan card
               above; purchase/cancel never touches the base plan. */}
@@ -837,7 +842,7 @@ function openInvoiceDocument(inv: { pdfUrl?: string; date: string; amount: strin
     return;
   }
   const d = formatDate(inv.date);
-  downloadPdf(`${kind}-${d}.pdf`, kind === "receipt" ? "AIVO Receipt" : "AIVO Invoice", [d, planLabel, inv.amount]);
+  downloadPdf(`${kind}-${d}.pdf`, kind === "receipt" ? "Aivo Receipt" : "Aivo Invoice", [d, planLabel, inv.amount]);
 }
 
 function BillingOverview({ b, planInfo, planLabel, name, go, tenantId, reloadBilling }: { b: BillingState; planInfo?: BillingPlan; planLabel: string; name: string; go: (v: BillingView) => void; tenantId: string; reloadBilling: () => void }) {
@@ -892,16 +897,16 @@ function BillingOverview({ b, planInfo, planLabel, name, go, tenantId, reloadBil
 
       {/* Fully ended subscription — resubscribe goes through the real plan picker. */}
       {b.status === "cancelled" && hasPaidPlan && (
-        <div className="flex items-start gap-4 rounded-[18px] border-[1.5px] border-amber-200 bg-amber-50/60 p-[22px]">
-          <span className="grid size-[42px] shrink-0 place-items-center rounded-xl bg-white">
+        <div className="flex items-start gap-4 rounded-lg border border-amber-200 bg-amber-50/60 p-[22px]">
+          <span className="grid size-[42px] shrink-0 place-items-center rounded-card bg-white">
             <CreditCard className="size-[22px] text-amber-700" aria-hidden />
           </span>
           <div className="flex-1">
             <div className="font-heading text-base font-bold text-ink">Your subscription has ended</div>
-            <p className="mb-3.5 mt-1 text-[13px] leading-relaxed text-muted">
+            <p className="mb-3.5 mt-1 text-sm leading-relaxed text-muted">
               {name}&apos;s {planLabel} subscription is no longer active. Resubscribe any time to bring back full access.
             </p>
-            <button type="button" onClick={() => go("manage")} className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 font-heading text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <button type="button" onClick={() => go("manage")} className="inline-flex items-center gap-2 rounded-card bg-action px-5 py-2.5 font-heading  font-semibold text-white shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">
               Resubscribe
             </button>
           </div>
@@ -910,22 +915,22 @@ function BillingOverview({ b, planInfo, planLabel, name, go, tenantId, reloadBil
 
       {/* plan card */}
       {b.status !== "cancel_at_period_end" && !(b.status === "cancelled" && hasPaidPlan) && (
-        <div className="parent-hero rounded-[18px] border border-[var(--parent-hero-border)] p-[22px]">
+        <div className="parent-hero  border border-[var(--parent-hero-border)] p-[22px]">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
               <div className="flex items-center gap-2.5">
-                <span className="font-heading text-[19px] font-bold text-ink">{planLabel}</span>
+                <span className="font-heading text-lg font-bold text-ink">{planLabel}</span>
                 <span className={cn(
-                  "rounded-pill px-2.5 py-1 text-[11px] font-extrabold",
-                  paymentFailed ? "bg-red-50 text-error" : trialing ? "bg-sky-50 text-sky-700" : "bg-emerald-50 text-emerald-600",
+                  "rounded-sm px-2.5 py-1 text-xs font-extrabold",
+                  paymentFailed ? "bg-red-50 text-[var(--journey-status-failure-fg)]" : trialing ? "bg-sky-50 text-sky-700" : "bg-emerald-50 text-emerald-700",
                 )}>
                   {paymentFailed ? t("pastDue") : trialing ? "Trialing" : t("active")}
                 </span>
               </div>
               {trialing && trialEndDate && (
-                <p className="mt-1.5 text-[13px] font-bold text-ink">Free until {trialEndDate} — you won&apos;t be charged before then.</p>
+                <p className="mt-1.5  font-bold text-ink">Free until {trialEndDate} — you won&apos;t be charged before then.</p>
               )}
-              {planInfo && planInfo.features.length > 0 && <p className="mt-1.5 text-[13px] text-muted">{planInfo.features.join(" · ")}</p>}
+              {planInfo && planInfo.features.length > 0 && <p className="mt-1.5  text-muted">{planInfo.features.join(" · ")}</p>}
             </div>
             <div className="text-right">
               {planInfo && <div className="font-heading text-2xl font-bold text-ink">${planInfo.pricePerMonth}<span className="text-sm text-muted">{t("perMo")}</span></div>}
@@ -937,40 +942,40 @@ function BillingOverview({ b, planInfo, planLabel, name, go, tenantId, reloadBil
             </div>
           </div>
           {trialing && trialEndDate && (
-            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3">
-              <span className="text-[13px] font-bold text-sky-900">Cancel before {trialEndDate} and you won&apos;t be charged.</span>
-              <button type="button" onClick={() => go("cancel")} className="rounded-[10px] border border-sky-300 bg-white px-3.5 py-2 text-[12.5px] font-extrabold text-sky-700 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-card border border-sky-200 bg-sky-50 px-4 py-3">
+              <span className="text-sm font-bold text-sky-900">Cancel before {trialEndDate} and you won&apos;t be charged.</span>
+              <button type="button" onClick={() => go("cancel")} className="rounded-md border border-sky-300 bg-white px-3.5 py-2  font-extrabold text-sky-700 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
                 {t("cancel")}
               </button>
             </div>
           )}
           <div className="mt-4 flex flex-wrap gap-2.5">
-            <button type="button" onClick={() => go("manage")} className="rounded-[11px] bg-primary px-[18px] py-2.5 text-[13px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("managePlan")}</button>
-            <button type="button" onClick={() => go("invoices")} className="rounded-[11px] border border-primary-light/60 bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("viewInvoices")}</button>
+            <button type="button" onClick={() => go("manage")} className="rounded-md bg-action px-[18px] py-2.5  font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{t("managePlan")}</button>
+            <button type="button" onClick={() => go("invoices")} className="rounded-md border border-action/60 bg-card px-[18px] py-2.5  font-extrabold text-action hover:bg-action/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{t("viewInvoices")}</button>
           </div>
         </div>
       )}
 
       {/* payment method — the card on file as reported by the billing provider */}
       <Panel>
-        <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("paymentMethodTitle")}</div>
+        <div className="mb-3.5 font-heading  font-bold text-ink">{t("paymentMethodTitle")}</div>
         {pm ? (
           <div className="flex items-center gap-3.5">
-            <span className="grid h-8 w-[46px] shrink-0 place-items-center rounded-[7px] bg-[#1A1F71] text-[11px] font-extrabold uppercase text-white">{pm.brand}</span>
+            <span className="grid h-8 w-[46px] shrink-0 place-items-center rounded-sm bg-[#1A1F71]  font-extrabold uppercase text-white">{pm.brand}</span>
             <div className="flex-1">
-              <div className="text-[13.5px] font-extrabold text-ink">•••• •••• •••• {pm.last4}</div>
+              <div className="text-sm font-extrabold text-ink">•••• •••• •••• {pm.last4}</div>
               {trialing && trialEndDate && (
-                <div className="text-xs text-muted-faint">Card on file — you won&apos;t be charged until {trialEndDate}.</div>
+                <div className="text-xs text-muted">Card on file — you won&apos;t be charged until {trialEndDate}.</div>
               )}
             </div>
-            <button type="button" onClick={updatePayment} disabled={updatingPayment} className="rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("update")}</button>
+            <button type="button" onClick={updatePayment} disabled={updatingPayment} className="rounded-md border border-subtle bg-card px-3.5 py-2  font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{t("update")}</button>
           </div>
         ) : (
           <div className="flex items-center gap-3.5">
-            <span className="grid h-8 w-[46px] shrink-0 place-items-center rounded-[7px] bg-surface text-[11px] font-extrabold uppercase text-muted-faint">—</span>
-            <div className="flex-1 text-[13px] text-muted-faint">No card on file.</div>
+            <span className="grid h-8 w-[46px] shrink-0 place-items-center  bg-surface  font-extrabold uppercase text-muted">—</span>
+            <div className="flex-1  text-muted">No card on file.</div>
             {hasPaidPlan && (
-              <button type="button" onClick={updatePayment} disabled={updatingPayment} className="rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("update")}</button>
+              <button type="button" onClick={updatePayment} disabled={updatingPayment} className="rounded-md border border-subtle bg-card px-3.5 py-2  font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{t("update")}</button>
             )}
           </div>
         )}
@@ -978,18 +983,18 @@ function BillingOverview({ b, planInfo, planLabel, name, go, tenantId, reloadBil
 
       {/* billing history */}
       <Panel>
-        <div className="mb-1 font-heading text-[15px] font-bold text-ink">{t("historyTitle")}</div>
+        <div className="mb-1 font-heading  font-bold text-ink">{t("historyTitle")}</div>
         {recent.status === "loading" && <div className="py-3"><Loading label={tc("states.loading")} card={false} /></div>}
         {recent.status === "error" && <div className="py-3"><ErrorState onRetry={recent.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>}
-        {recent.status === "success" && recent.data!.length === 0 && <p className="py-3 text-[13px] text-muted-faint">{t("noInvoices")}</p>}
+        {recent.status === "success" && recent.data!.length === 0 && <p className="py-3  text-muted">{t("noInvoices")}</p>}
         {recent.status === "success" && recent.data!.slice(0, 3).map((inv, i, arr) => {
           const d = formatDate(inv.date);
           return (
             <div key={inv.id} className={cn("flex items-center justify-between py-2.5", i < arr.length - 1 && "border-b border-subtle")}>
-              <div className="text-[13px] font-bold text-ink">{d} · {planLabel}</div>
+              <div className="text-sm font-bold text-ink">{d} · {planLabel}</div>
               <div className="flex items-center gap-3">
-                <span className="text-[13px] font-extrabold text-ink">{inv.amount}</span>
-                <button type="button" onClick={() => openInvoiceDocument(inv, planLabel, "receipt")} className="text-[12.5px] font-extrabold text-primary hover:underline">{t("receipt")}</button>
+                <span className="text-sm font-extrabold text-ink">{inv.amount}</span>
+                <button type="button" onClick={() => openInvoiceDocument(inv, planLabel, "receipt")} className="text-xs font-extrabold text-action hover:underline">{t("receipt")}</button>
               </div>
             </div>
           );
@@ -1002,13 +1007,13 @@ function BillingOverview({ b, planInfo, planLabel, name, go, tenantId, reloadBil
           <div className="flex flex-wrap items-center gap-4">
             <div className="min-w-[220px] flex-1">
               <div className="text-sm font-extrabold text-ink">{t("cancelTitle")}</div>
-              <div className="mt-0.5 text-[12.5px] text-muted-faint">
+              <div className="mt-0.5  text-muted">
                 {trialing && trialEndDate
                   ? `Cancel before ${trialEndDate} and you won't be charged.`
                   : t("cancelBody", { learner: name })}
               </div>
             </div>
-            <button type="button" onClick={() => go("cancel")} className="rounded-[11px] border border-orange-200 bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("cancel")}</button>
+            <button type="button" onClick={() => go("cancel")} className="rounded-md border border-orange-200 bg-card px-[18px] py-2.5 text-sm font-extrabold text-orange-700 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{t("cancel")}</button>
           </div>
         </Panel>
       )}
@@ -1076,8 +1081,8 @@ function ManagePlan({ b, tenantId, back, learnerId, goCancel, onPlanChanged }: {
     <>
       <BackBtn label={t("backToBilling")} onClick={back} />
       <div>
-        <div className="font-heading text-[18px] font-bold text-ink">{t("choosePlan")}</div>
-        <p className="mt-0.5 text-[13px] text-muted">{t("choosePlanSub")}</p>
+        <div className="font-heading text-lg font-bold text-ink">{t("choosePlan")}</div>
+        <p className="mt-0.5 text-sm text-muted">{t("choosePlanSub")}</p>
       </div>
 
       {plans.status === "loading" && <Loading label={tc("states.loading")} />}
@@ -1085,12 +1090,12 @@ function ManagePlan({ b, tenantId, back, learnerId, goCancel, onPlanChanged }: {
       {plans.status === "success" && (
         <div className="grid gap-3 md:grid-cols-3">
           {plans.data!.map((p) => (
-            <div key={p.id} className={cn("relative rounded-[16px] border bg-card p-5", p.current ? "border-primary shadow-card" : "border-default")}>
-              {p.current && <span className="absolute right-3.5 top-3.5 rounded-pill bg-primary/10 px-2.5 py-0.5 text-[10px] font-extrabold text-primary-dark">{t("current")}</span>}
+            <div key={p.id} className={cn("relative rounded-lg border bg-card p-5", p.current ? "border-action shadow-none" : "border-default")}>
+              {p.current && <span className="absolute right-3.5 top-3.5 rounded-sm bg-action/10 px-2.5 py-0.5 text-xs font-extrabold text-action">{t("current")}</span>}
               <div className="font-heading text-base font-bold text-ink">{p.name}</div>
-              <div className="mt-1.5 font-heading text-[26px] font-bold text-ink">${p.pricePerMonth}<span className="text-[13px] font-semibold text-muted">{t("perMo")}</span></div>
+              <div className="mt-1.5 font-heading text-2xl font-bold text-ink">${p.pricePerMonth}<span className="text-sm font-semibold text-muted">{t("perMo")}</span></div>
               {p.trialDays > 0 && !hasLiveSubscription && (
-                <div className="mt-1 text-[11.5px] font-bold text-sky-700">
+                <div className="mt-1  font-bold text-sky-700">
                   {p.requiresPaymentMethodForTrial
                     ? `${p.trialDays}-day free trial — card required, not charged until the trial ends`
                     : `${p.trialDays}-day free trial — no card required`}
@@ -1098,8 +1103,8 @@ function ManagePlan({ b, tenantId, back, learnerId, goCancel, onPlanChanged }: {
               )}
               <ul className="mb-4 mt-3 flex flex-col gap-1.5">
                 {p.features.map((f) => (
-                  <li key={f} className="flex items-center gap-2 text-[12.5px] text-muted-strong">
-                    <Check className="size-3.5 shrink-0 text-emerald-500" strokeWidth={2.6} aria-hidden /> {f}
+                  <li key={f} className="flex items-center gap-2 text-xs text-muted-strong">
+                    <Check className="size-3.5 shrink-0 text-emerald-700" strokeWidth={2.6} aria-hidden /> {f}
                   </li>
                 ))}
               </ul>
@@ -1122,29 +1127,29 @@ function ManagePlan({ b, tenantId, back, learnerId, goCancel, onPlanChanged }: {
       {/* Pro ⇄ Premium switch confirmation — explicit price consent, then the
           real plan-change endpoint (trial clock preserved, no second checkout). */}
       {switchTarget && targetInfo && (
-        <div className="rounded-[16px] border border-primary-light/60 bg-primary/5 p-5">
-          <div className="font-heading text-[15px] font-bold text-ink">Switch to {targetInfo.name}</div>
-          <p className="mt-1 text-[13px] text-muted">
+        <div className="rounded-lg border border-action/60 bg-action/5 p-5">
+          <div className="font-heading text-base font-bold text-ink">Switch to {targetInfo.name}</div>
+          <p className="mt-1 text-sm text-muted">
             Your subscription changes right away{b.status === "trialing" ? " and your free trial keeps its current end date" : ""}. Billing moves to the new price.
           </p>
-          <label className="mt-3 flex items-start gap-2.5 text-[13px] font-semibold text-ink">
+          <label className="mt-3 flex items-start gap-2.5  font-semibold text-ink">
             <input
               type="checkbox"
               checked={switchConsent}
               onChange={(e) => setSwitchConsent(e.target.checked)}
-              className="mt-0.5 size-4 shrink-0 accent-[#7C5CD6]"
+              className="mt-0.5 size-4 shrink-0 accent-action"
             />
             <span>I agree to the new price of {targetPrice ?? targetInfo.priceLabel}/learner/month.</span>
           </label>
           {switchError && (
-            <p role="alert" className="mt-3 text-[12.5px] font-bold text-error">{switchError}</p>
+            <p role="alert" className="mt-3  font-bold text-[var(--journey-status-failure-fg)]">{switchError}</p>
           )}
           <div className="mt-4 flex flex-wrap gap-2.5">
             <button
               type="button"
               onClick={confirmSwitch}
               disabled={!switchConsent || switching}
-              className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="rounded-card bg-action px-5 py-2.5  font-extrabold text-white shadow-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {switching ? "Switching…" : `Switch to ${targetInfo.name}`}
             </button>
@@ -1152,7 +1157,7 @@ function ManagePlan({ b, tenantId, back, learnerId, goCancel, onPlanChanged }: {
               type="button"
               onClick={() => setSwitchTarget(null)}
               disabled={switching}
-              className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded-card border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               {tc("actions.cancel")}
             </button>
@@ -1193,8 +1198,8 @@ function PlanAction({
 }) {
   const buttonClass = (active: boolean) =>
     cn(
-      "block w-full rounded-[11px] px-4 py-2.5 text-center text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60",
-      active ? "bg-gradient-primary text-white shadow-purple" : "cursor-default bg-surface text-muted-faint",
+      "block w-full rounded-md px-4 py-2.5 text-center  font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-60",
+      active ? "bg-action text-white shadow-none" : "cursor-default bg-surface text-muted",
     );
   if (plan.current) {
     // Status badge, not an action — the current plan has nothing to click.
@@ -1222,7 +1227,7 @@ function InvoicesView({ tenantId, planLabel, back }: { tenantId: string; planLab
   const tc = useTranslations("common");
   const invoices = useResult(() => api.listInvoices(tenantId), [tenantId]);
   const statusLabel = { paid: t("paid"), open: t("open"), failed: t("failed") } as const;
-  const statusClass = { paid: "bg-emerald-50 text-emerald-600", open: "bg-surface text-amber-700", failed: "bg-red-50 text-error" } as const;
+  const statusClass = { paid: "bg-emerald-50 text-emerald-700", open: "bg-surface text-amber-700", failed: "bg-red-50 text-[var(--journey-status-failure-fg)]" } as const;
   const downloadAll = () => {
     const rows = (invoices.data ?? []).map((inv) => [formatDate(inv.date), planLabel, inv.amount, statusLabel[inv.status]]);
     downloadCsv("invoices.csv", [t("colDate"), t("colDesc"), t("colAmount"), t("colStatus")], rows);
@@ -1232,24 +1237,24 @@ function InvoicesView({ tenantId, planLabel, back }: { tenantId: string; planLab
       <BackBtn label={t("backToBilling")} onClick={back} />
       <Panel>
         <div className="mb-1.5 flex items-center justify-between gap-3">
-          <div className="font-heading text-[17px] font-bold text-ink">{t("invoicesTitle")}</div>
-          <button type="button" onClick={downloadAll} disabled={invoices.status !== "success"} className="inline-flex items-center gap-1.5 rounded-[10px] border border-subtle bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <div className="font-heading text-lg font-bold text-ink">{t("invoicesTitle")}</div>
+          <button type="button" onClick={downloadAll} disabled={invoices.status !== "success"} className="inline-flex items-center gap-1.5  border border-subtle bg-card px-3.5 py-2 text-xs font-extrabold text-muted-strong hover:bg-surface disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
             <Download className="size-3.5" aria-hidden /> {t("downloadAll")}
           </button>
         </div>
-        <div className="grid grid-cols-[1.4fr_1.6fr_1fr_0.9fr_0.6fr] gap-2.5 border-b border-default py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+        <div className="grid grid-cols-[1.4fr_1.6fr_1fr_0.9fr_0.6fr] gap-2.5 border-b border-default py-2.5  font-extrabold uppercase tracking-wide text-muted">
           <span>{t("colDate")}</span><span>{t("colDesc")}</span><span>{t("colAmount")}</span><span>{t("colStatus")}</span><span />
         </div>
         {invoices.status === "loading" && <div className="py-3"><Loading label={tc("states.loading")} card={false} /></div>}
         {invoices.status === "error" && <div className="py-3"><ErrorState onRetry={invoices.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} /></div>}
-        {invoices.status === "success" && invoices.data!.length === 0 && <p className="py-3 text-[13px] text-muted-faint">{t("noInvoices")}</p>}
+        {invoices.status === "success" && invoices.data!.length === 0 && <p className="py-3  text-muted">{t("noInvoices")}</p>}
         {invoices.status === "success" && invoices.data!.map((inv) => (
-          <div key={inv.id} className="grid grid-cols-[1.4fr_1.6fr_1fr_0.9fr_0.6fr] items-center gap-2.5 border-b border-subtle py-3 text-[13px] last:border-0">
+          <div key={inv.id} className="grid grid-cols-[1.4fr_1.6fr_1fr_0.9fr_0.6fr] items-center gap-2.5 border-b border-subtle py-3  last:border-0">
             <span className="font-bold text-ink">{formatDate(inv.date)}</span>
             <span className="text-muted">{planLabel}</span>
             <span className="font-extrabold text-ink">{inv.amount}</span>
-            <span><span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", statusClass[inv.status])}>{statusLabel[inv.status]}</span></span>
-            <button type="button" onClick={() => openInvoiceDocument(inv, planLabel, "invoice")} className="text-left text-[12.5px] font-extrabold text-primary hover:underline">{t("pdf")}</button>
+            <span><span className={cn("rounded-sm px-2.5 py-1  font-extrabold", statusClass[inv.status])}>{statusLabel[inv.status]}</span></span>
+            <button type="button" onClick={() => openInvoiceDocument(inv, planLabel, "invoice")} className="text-left  font-extrabold text-action hover:underline">{t("pdf")}</button>
           </div>
         ))}
       </Panel>
@@ -1281,11 +1286,11 @@ function CancelFlow({ name, tenantId, b, back, onCancelled }: { name: string; te
     }
   };
   return (
-    <div className="rounded-[18px] border-[1.5px] border-orange-200 bg-card p-[22px] shadow-card">
-      <div className="font-heading text-[17px] font-bold text-ink">{t("cancelHeading")}</div>
-      <p className="mb-4 mt-1 text-[13px] text-muted">{t("cancelSub")}</p>
+    <div className="rounded-lg border border-orange-200 bg-card p-[22px] shadow-none">
+      <div className="font-heading  font-bold text-ink">{t("cancelHeading")}</div>
+      <p className="mb-4 mt-1  text-muted">{t("cancelSub")}</p>
       {trialing && (
-        <div className="mb-4 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3.5 text-[12.5px] leading-relaxed text-sky-900">
+        <div className="mb-4 rounded-card border border-sky-200 bg-sky-50 px-4 py-3.5  leading-relaxed text-sky-900">
           You&apos;re still in your free trial{trialEndDate ? ` (ends ${trialEndDate})` : ""} — cancel now and you won&apos;t be charged anything, ever.
         </div>
       )}
@@ -1298,23 +1303,23 @@ function CancelFlow({ name, tenantId, b, back, onCancelled }: { name: string; te
             aria-checked={reason === i}
             onClick={() => setReason(i)}
             className={cn(
-              "flex items-center gap-2.5 rounded-[11px] border px-3.5 py-3 text-left text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              reason === i ? "border-primary bg-primary/5 text-ink" : "border-subtle text-muted-strong hover:bg-surface",
+              "flex items-center gap-2.5 rounded-md border px-3.5 py-3 text-left text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+              reason === i ? "border-action bg-action/5 text-ink" : "border-subtle text-muted-strong hover:bg-surface",
             )}
           >
-            <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-full border-2", reason === i ? "border-primary" : "border-default")}>
-              {reason === i && <span className="size-2 rounded-full bg-primary" />}
+            <span className={cn("grid size-[18px] shrink-0 place-items-center rounded-full border-2", reason === i ? "border-action" : "border-default")}>
+              {reason === i && <span className="size-2  bg-action" />}
             </span>
             {r}
           </button>
         ))}
       </div>
-      <div className="mb-[18px] rounded-xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-[12.5px] leading-relaxed text-amber-900/90">
+      <div className="mb-[18px] rounded-card border border-amber-200 bg-amber-50 px-4 py-3.5 text-xs leading-relaxed text-amber-900/90">
         <b>{t("whatYouLose")}</b> {t("whatYouLoseBody", { learner: name })}
       </div>
       <div className="flex flex-wrap gap-2.5">
-        <button type="button" onClick={back} disabled={cancelling} className="rounded-xl bg-gradient-primary px-[22px] py-3 font-heading text-[14.5px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("keepPlan")}</button>
-        <button type="button" onClick={confirmCancel} disabled={cancelling} className="rounded-xl border border-orange-200 bg-card px-5 py-3 text-[13.5px] font-extrabold text-orange-600 hover:bg-orange-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("confirmCancel")}</button>
+        <button type="button" onClick={back} disabled={cancelling} className="rounded-card bg-action px-[22px] py-3 font-heading  font-semibold text-white shadow-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{t("keepPlan")}</button>
+        <button type="button" onClick={confirmCancel} disabled={cancelling} className="rounded-card border border-orange-200 bg-card px-5 py-3  font-extrabold text-orange-700 hover:bg-orange-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{t("confirmCancel")}</button>
       </div>
     </div>
   );
@@ -1343,18 +1348,18 @@ function CancelledCard({ b, name, tenantId, onReactivate }: { b: BillingState; n
     }
   }
   return (
-    <div className="flex items-start gap-4 rounded-[18px] border-[1.5px] border-amber-200 bg-amber-50/60 p-[22px]">
-      <span className="grid size-[42px] shrink-0 place-items-center rounded-xl bg-white">
+    <div className="flex items-start gap-4 rounded-lg border border-amber-200 bg-amber-50/60 p-[22px]">
+      <span className="grid size-[42px] shrink-0 place-items-center rounded-card bg-white">
         <CreditCard className="size-[22px] text-amber-700" aria-hidden />
       </span>
       <div className="flex-1">
         <div className="font-heading text-base font-bold text-ink">{t("cancelledTitle")}</div>
-        <p className="mb-1 mt-1 text-[13px] leading-relaxed text-muted">{t("cancelledBody", { learner: name, date: endsDate })}</p>
-        <p className="mb-3.5 text-[12.5px] font-bold text-amber-800">
+        <p className="mb-1 mt-1  leading-relaxed text-muted">{t("cancelledBody", { learner: name, date: endsDate })}</p>
+        <p className="mb-3.5  font-bold text-amber-800">
           {endsDate ? `Won't renew after ${endsDate}.` : "Won't renew after the current period."}
           {b.trialEndsAt && !b.renewsAt ? " You won't be charged." : ""}
         </p>
-        <button type="button" onClick={reactivate} disabled={busy} className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-5 py-2.5 font-heading text-sm font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("reactivate")}</button>
+        <button type="button" onClick={reactivate} disabled={busy} className="inline-flex items-center gap-2 rounded-card bg-action px-5 py-2.5 font-heading text-sm font-semibold text-white shadow-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{t("reactivate")}</button>
       </div>
     </div>
   );
@@ -1372,8 +1377,8 @@ function TeamTab({ learnerId, name }: { learnerId: string; name: string }) {
     { enabled: Boolean(learnerId), identity: learnerId },
   );
   const STATUS: Record<string, string> = {
-    contributed: "bg-emerald-50 text-emerald-600",
-    accepted: "bg-primary/10 text-primary-dark",
+    contributed: "bg-emerald-50 text-emerald-700",
+    accepted: "bg-action/10 text-action",
     invited: "bg-surface text-amber-700",
   };
   const GRAD = ["from-teal-300 to-teal-600", "from-fuchsia-300 to-fuchsia-600", "from-amber-300 to-amber-500"];
@@ -1382,10 +1387,10 @@ function TeamTab({ learnerId, name }: { learnerId: string; name: string }) {
       <Panel>
         <div className="mb-4 flex items-center justify-between gap-3">
           <div>
-            <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
-            <p className="mt-0.5 text-[13px] text-muted">{t("desc", { learner: name })}</p>
+            <div className="font-heading text-lg font-bold text-ink">{t("title")}</div>
+            <p className="mt-0.5 text-sm text-muted">{t("desc", { learner: name })}</p>
           </div>
-          <Link href={`/parent/learners/${learnerId}/team`} className="rounded-[11px] bg-primary px-4 py-2.5 text-[13px] font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <Link href={`/parent/learners/${learnerId}/team`} className="rounded-md bg-action px-4 py-2.5 text-sm font-extrabold text-white hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">
             {t("manageTeam")}
           </Link>
         </div>
@@ -1396,13 +1401,13 @@ function TeamTab({ learnerId, name }: { learnerId: string; name: string }) {
             {team.data!.map((m, i) => {
               const initials = m.name.split(/[\s,]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
               return (
-                <div key={m.id} className="flex items-center gap-3.5 rounded-[13px] border border-subtle px-3.5 py-3">
-                  <span className={cn("grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br text-[13px] font-extrabold text-white", GRAD[i % GRAD.length])}>{initials}</span>
+                <div key={m.id} className="flex items-center gap-3.5 rounded-lg border border-subtle px-3.5 py-3">
+                  <span className={cn("grid size-10 shrink-0 place-items-center rounded-full bg-gradient-to-br text-sm font-extrabold text-white", GRAD[i % GRAD.length])}>{initials}</span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[13.5px] font-extrabold text-ink">{m.name}</div>
-                    <div className="text-xs text-muted-faint">{t(`role.${m.teamRole}`)} · {m.email}</div>
+                    <div className="text-sm font-extrabold text-ink">{m.name}</div>
+                    <div className="text-xs text-muted">{t(`role.${m.teamRole}`)} · {m.email}</div>
                   </div>
-                  <span className={cn("rounded-pill px-2.5 py-1 text-[11px] font-extrabold", STATUS[m.status])}>{t(`status.${m.status}`)}</span>
+                  <span className={cn("rounded-sm px-2.5 py-1 text-xs font-extrabold", STATUS[m.status])}>{t(`status.${m.status}`)}</span>
                 </div>
               );
             })}
@@ -1530,35 +1535,35 @@ function SecurityTab() {
       <Panel>
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3.5">
-            <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-primary/10"><Lock className="size-5 text-primary" aria-hidden /></span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-md bg-action/10"><Lock className="size-5 text-action" aria-hidden /></span>
             <div className="flex-1">
               <div className="text-sm font-extrabold text-ink">{t("passwordTitle")}</div>
             </div>
-            <button type="button" onClick={openPw} className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("change")}</button>
+            <button type="button" onClick={openPw} className="rounded-md border border-subtle bg-card px-4 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{t("change")}</button>
           </div>
           <Divider />
           <div className="flex items-center gap-3.5">
-            <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-emerald-50"><ShieldCheck className="size-5 text-emerald-500" aria-hidden /></span>
+            <span className="grid size-10 shrink-0 place-items-center rounded-md bg-emerald-50"><ShieldCheck className="size-5 text-emerald-700" aria-hidden /></span>
             <div className="flex-1">
               <div className="flex items-center gap-2">
                 <span className="text-sm font-extrabold text-ink">{t("twoFactorTitle")}</span>
-                {twoFactorOn && <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600">{t("twoFactorOn")}</span>}
+                {twoFactorOn && <span className="rounded-sm bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700">{t("twoFactorOn")}</span>}
               </div>
-              <div className="text-[12.5px] text-muted-faint">{t("twoFactorDesc")}</div>
+              <div className="text-xs text-muted">{t("twoFactorDesc")}</div>
             </div>
-            <button type="button" onClick={openTwoFactor} className="rounded-[10px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("manage")}</button>
+            <button type="button" onClick={openTwoFactor} className="rounded-md border border-subtle bg-card px-4 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{t("manage")}</button>
           </div>
         </div>
       </Panel>
       <ConnectedAccountsPanel />
       <Panel>
-        <div className="mb-3.5 font-heading text-[15px] font-bold text-ink">{t("sessionsTitle")}</div>
+        <div className="mb-3.5 font-heading text-base font-bold text-ink">{t("sessionsTitle")}</div>
         {sessionsResult.status === "loading" && <Loading label={tc("states.loading")} />}
         {sessionsResult.status === "error" && (
           <ErrorState onRetry={sessionsResult.reload} retryLabel={tc("actions.tryAgain")} />
         )}
         {sessionsResult.status === "success" && sessions.length === 0 && (
-          <p className="text-[13px] text-muted-faint">{t("noSessions")}</p>
+          <p className="text-sm text-muted">{t("noSessions")}</p>
         )}
         {sessionsResult.status === "success" && sessions.map((s, i) => {
           const meta = [
@@ -1567,22 +1572,22 @@ function SecurityTab() {
           ].filter(Boolean).join(" - ") || "Session metadata unavailable";
           return (
             <div key={s.id} className={cn("flex items-center gap-3.5 py-2.5", i < sessions.length - 1 && "border-b border-subtle")}>
-              <Monitor className="size-5 text-primary" aria-hidden />
+              <Monitor className="size-5 text-action" aria-hidden />
               <div className="flex-1">
-                <div className="flex items-center gap-2 text-[13px] font-extrabold text-ink">
+                <div className="flex items-center gap-2 text-sm font-extrabold text-ink">
                   {t("sessionLabel")}
-                  {s.current && <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-600">{t("thisDevice")}</span>}
+                  {s.current && <span className="rounded-sm bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700">{t("thisDevice")}</span>}
                 </div>
-                <div className="text-xs text-muted-faint">{meta}</div>
+                <div className="text-xs text-muted">{meta}</div>
               </div>
               {!s.current && (
-                <button type="button" onClick={() => setSignOutId(s.id)} className="text-[12.5px] font-extrabold text-orange-600 hover:underline">{t("signOutDevice")}</button>
+                <button type="button" onClick={() => setSignOutId(s.id)} className="text-xs font-extrabold text-orange-700 hover:underline">{t("signOutDevice")}</button>
               )}
             </div>
           );
         })}
       </Panel>
-      <button type="button" onClick={() => setSignOutAllOpen(true)} className="self-start rounded-[11px] border border-orange-200 bg-card px-[18px] py-3 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{t("signOutAll")}</button>
+      <button type="button" onClick={() => setSignOutAllOpen(true)} className="self-start rounded-md border border-orange-200 bg-card px-[18px] py-3 text-sm font-extrabold text-orange-700 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{t("signOutAll")}</button>
 
       {/* Change password */}
       <Modal
@@ -1593,8 +1598,8 @@ function SecurityTab() {
         size="md"
         footer={
           <>
-            <button type="button" onClick={submitPw} disabled={pwSaving} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("change")}</button>
-            <button type="button" onClick={() => setPwOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
+            <button type="button" onClick={submitPw} disabled={pwSaving} className="rounded-card bg-action px-5 py-2.5 text-sm font-extrabold text-white shadow-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{t("change")}</button>
+            <button type="button" onClick={() => setPwOpen(false)} className="rounded-card border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{tc("actions.cancel")}</button>
           </>
         }
       >
@@ -1606,13 +1611,13 @@ function SecurityTab() {
           <div>
             <Label htmlFor="pw-next">New password</Label>
             <Input id="pw-next" type="password" value={pw.next} onChange={(e) => setPw((p) => ({ ...p, next: e.target.value }))} />
-            <p className="mt-1.5 text-[12.5px] text-muted-faint">{tPolicy("hint", { min: PASSWORD_MIN_LENGTH })}</p>
+            <p className="mt-1.5 text-xs text-muted">{tPolicy("hint", { min: PASSWORD_MIN_LENGTH })}</p>
           </div>
           <div>
             <Label htmlFor="pw-confirm">Confirm new password</Label>
             <Input id="pw-confirm" type="password" state={pwError ? "error" : "default"} value={pw.confirm} onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))} />
           </div>
-          {pwError && <p className="text-[12.5px] font-bold text-error">{pwError}</p>}
+          {pwError && <p className="text-xs font-bold text-[var(--journey-status-failure-fg)]">{pwError}</p>}
         </div>
       </Modal>
 
@@ -1625,14 +1630,14 @@ function SecurityTab() {
         size="md"
         footer={
           <>
-            <button type="button" onClick={confirmTwoFactor} disabled={tfSaving || tfCode.length < 6} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("actions.continue")}</button>
-            <button type="button" onClick={() => setTfOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
+            <button type="button" onClick={confirmTwoFactor} disabled={tfSaving || tfCode.length < 6} className="rounded-card bg-action px-5 py-2.5 text-sm font-extrabold text-white shadow-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{tc("actions.continue")}</button>
+            <button type="button" onClick={() => setTfOpen(false)} className="rounded-card border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{tc("actions.cancel")}</button>
           </>
         }
       >
         <div className="flex flex-col gap-3">
-          <p className="text-[13px] text-muted">Scan this secret in your authenticator app, then confirm to keep two-factor enabled.</p>
-          <div className="rounded-xl border border-subtle bg-surface px-4 py-3 text-center font-mono text-[15px] font-extrabold tracking-[0.2em] text-ink">
+          <p className="text-sm text-muted">Scan this secret in your authenticator app, then confirm to keep two-factor enabled.</p>
+          <div className="rounded-card border border-subtle bg-surface px-4 py-3 text-center font-mono text-base font-extrabold tracking-[0.2em] text-ink">
             {tfSecret || "…"}
           </div>
           <div className="flex flex-col gap-1.5">
@@ -1681,8 +1686,8 @@ function Toggle({ on, onClick, label, disabled }: { on: boolean; onClick: () => 
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "flex h-6 w-[42px] shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50",
-        on ? "justify-end bg-primary" : "justify-start bg-[#D6CFC2]",
+        "flex h-6 w-[42px] shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-50",
+        on ? "justify-end bg-action" : "justify-start bg-[#D6CFC2]",
       )}
     >
       <span className="size-5 rounded-full bg-white shadow-sm" />
@@ -1692,7 +1697,7 @@ function Toggle({ on, onClick, label, disabled }: { on: boolean; onClick: () => 
 
 function BackBtn({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 self-start text-[13px] font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+    <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 self-start text-sm font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
       <ChevronLeft className="size-4" aria-hidden /> {label}
     </button>
   );

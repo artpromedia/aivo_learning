@@ -9,6 +9,7 @@
  * learning: learners keep practicing their last valid objective meanwhile.
  */
 import * as React from "react";
+import { AlertTriangle, Check } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { reviewItemAlignment } from "@/lib/api/classroom-sync";
 import type { ClassSyncOverviewData } from "@/lib/api/class-sync";
@@ -54,17 +55,19 @@ function CorrectionCard({
 
   if (state.kind === "saved") {
     return (
-      <div role="status" className="rounded-card border border-emerald-200 bg-emerald-50 p-4 text-[13px] text-emerald-800">
-        ✓ {t("matchedNote")}
+      <div role="status" className="rounded-card border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
+        <Check className="me-1 inline size-4" aria-hidden /> {t("matchedNote")}
       </div>
     );
   }
 
   return (
     <div className="rounded-card border border-amber-200 bg-card p-4">
-      <p className="text-[13px] font-bold text-ink">⚠ {t("ambiguousTitle")}</p>
-      <p className="mt-0.5 text-[13px] text-muted-strong">“{exception.title}”</p>
-      <p className="mt-2 text-[12px] leading-5 text-muted-strong">{t("pickUnit")}</p>
+      <p className="text-sm font-bold text-ink">
+        <AlertTriangle className="me-1 inline size-4" aria-hidden /> {t("ambiguousTitle")}
+      </p>
+      <p className="mt-0.5 text-sm text-muted-strong">“{exception.title}”</p>
+      <p className="mt-2 text-xs leading-5 text-muted-strong">{t("pickUnit")}</p>
       <div className="mt-3 grid gap-2">
         {units.map((unit) => (
           <button
@@ -73,7 +76,7 @@ function CorrectionCard({
             disabled={state.kind === "saving"}
             onClick={() => void pick(unit.id)}
             className={cn(
-              "min-h-[44px] rounded-input border border-default bg-card px-4 text-left text-[13px] font-bold text-ink hover:bg-slate-50",
+              "min-h-[44px] rounded-input border border-default bg-card px-4 text-left text-sm font-bold text-ink hover:bg-slate-50",
               state.kind === "saving" && state.unitId === unit.id && "opacity-60",
             )}
           >
@@ -83,7 +86,7 @@ function CorrectionCard({
         ))}
       </div>
       {state.kind === "failed" && (
-        <p role="alert" className="mt-2 text-[12px] font-bold text-rose-700">
+        <p role="alert" className="mt-2 text-xs font-bold text-rose-700">
           {t("failed")}
         </p>
       )}
@@ -106,22 +109,22 @@ export function OptionalMatchCorrection({
   return (
     <section aria-labelledby="corrections-title" className="space-y-3">
       <div>
-        <h2 id="corrections-title" className="text-[15px] font-bold text-ink">
+        <h2 id="corrections-title" className="text-base font-bold text-ink">
           {t("title")}
         </h2>
-        <p className="mt-0.5 text-[12px] leading-5 text-muted-strong">{t("lead")}</p>
+        <p className="mt-0.5 text-xs leading-5 text-muted-strong">{t("lead")}</p>
       </div>
       {exceptions.length === 0 ? (
-        <p className="rounded-card border border-default bg-card p-4 text-[13px] text-muted-strong">{t("empty")}</p>
+        <p className="rounded-card border border-default bg-card p-4 text-sm text-muted-strong">{t("empty")}</p>
       ) : (
         <>
           {exceptions.map((e) => (
             <CorrectionCard key={e.alignmentId} exception={e} units={units} versionId={versionId} onCorrected={onCorrected} />
           ))}
-          <p className="text-[12px] leading-5 text-muted-strong">{t("noneBlockers")}</p>
+          <p className="text-xs leading-5 text-muted-strong">{t("noneBlockers")}</p>
         </>
       )}
-      <p className="text-[12px] leading-5 text-muted-faint">{t("noQueue")}</p>
+      <p className="text-xs leading-5 text-muted-faint">{t("noQueue")}</p>
     </section>
   );
 }

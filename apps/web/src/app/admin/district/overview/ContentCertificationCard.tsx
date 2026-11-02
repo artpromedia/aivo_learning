@@ -33,32 +33,32 @@ export async function ContentCertificationCard() {
   return (
     <section
       aria-label={ft(t, card.title)}
-      className="rounded-[18px] border border-default bg-card p-5 shadow-card"
+      className="rounded-lg border border-default bg-card p-5 shadow-card"
     >
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-heading text-base font-bold text-ink">{ft(t, card.title)}</h2>
         <span
-          className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10.5px] font-extrabold ${STATUS_PILL[card.certification]}`}
+          className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-extrabold ${STATUS_PILL[card.certification]}`}
         >
           {ft(t, card.statusLabel)}
         </span>
       </div>
 
-      <p className="text-[13px] font-bold text-muted-strong">
+      <p className="text-sm font-bold text-muted-strong">
         {ft(t, card.serveModeLabel)}
         {card.serveModeRaw ? (
-          <span className="ml-1 font-mono text-[12px] text-amber-700">{card.serveModeRaw}</span>
+          <span className="ml-1 font-mono text-xs text-amber-700">{card.serveModeRaw}</span>
         ) : null}
       </p>
 
       <dl className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {card.fields.map((field) => (
-          <div key={field.id} className="rounded-[14px] border border-subtle px-3 py-2">
-            <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <div key={field.id} className="rounded-lg border border-subtle px-3 py-2">
+            <dt className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
               {ft(t, field.label)}
             </dt>
             <dd
-              className={`truncate text-[13px] font-extrabold ${field.value === null ? "text-muted-faint" : "text-ink"}`}
+              className={`truncate text-sm font-extrabold ${field.value === null ? "text-muted-faint" : "text-ink"}`}
               title={field.value ?? undefined}
             >
               {field.value ?? t("admin.district.certification.field.absent")}
@@ -68,7 +68,7 @@ export async function ContentCertificationCard() {
       </dl>
 
       {card.sealedAt ? (
-        <p className="mt-2 text-[11.5px] text-muted-faint">
+        <p className="mt-2 text-xs text-muted-faint">
           {t("admin.district.certification.sealedAt", {
             time: format.dateTime(new Date(card.sealedAt), {
               year: "numeric",
@@ -79,10 +79,10 @@ export async function ContentCertificationCard() {
         </p>
       ) : null}
       {card.reasonLabel ? (
-        <p className="mt-1 text-[11.5px] font-bold text-muted-strong">{ft(t, card.reasonLabel)}</p>
+        <p className="mt-1 text-xs font-bold text-muted-strong">{ft(t, card.reasonLabel)}</p>
       ) : null}
 
-      <p className="mt-3 text-[12.5px] font-bold text-ink">{ft(t, card.rollbackNote)}</p>
+      <p className="mt-3 text-xs font-bold text-ink">{ft(t, card.rollbackNote)}</p>
 
       <AdminProvenance
         className="mt-2"

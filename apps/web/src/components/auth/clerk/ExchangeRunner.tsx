@@ -248,7 +248,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
         <FocusHeading focus={!manualRetryRef.current} className="font-heading text-2xl font-bold text-ink">
           {t("loadingTitle")}
         </FocusHeading>
-        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">{t("loading")}</p>
+        <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">{t("loading")}</p>
       </div>
     );
   }
@@ -257,10 +257,10 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
     return (
       <div className="text-center" aria-live="polite" data-testid="auth-exchange-rate-limited">
         <Clock3 className="mx-auto mb-5 size-10 text-primary motion-reduce:hidden" aria-hidden />
-        <FocusHeading className="font-heading text-2xl font-bold text-ink">
+        <FocusHeading className="font-heading  font-bold text-ink">
           {t("rateTitle")}
         </FocusHeading>
-        <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
+        <p className="mx-auto mt-3 max-w-sm  leading-relaxed text-muted">
           {t("rateBody", { seconds: phase.seconds })}
         </p>
       </div>
@@ -280,7 +280,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
   /** Teal reassurance panel: the learner's PIN world is untouched (spec/08). */
   const learnerUnaffected = (
     <div className="mx-auto mt-5 max-w-sm rounded-input border border-teal-100 bg-teal-50 px-4 py-3.5 text-left">
-      <p className="flex items-start gap-2 text-[13.5px] font-bold leading-snug text-teal-800">
+      <p className="flex items-start gap-2 text-sm font-bold leading-snug text-teal-800">
         <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
         {tLearner("unaffected")}
       </p>
@@ -289,7 +289,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
 
   /** "Nothing has been deleted" — mandatory on every lifecycle interstitial. */
   const retainedNote = (
-    <p className="mx-auto mt-4 max-w-sm rounded-input border border-teal-100 bg-teal-50 px-4 py-3 text-left text-[13.5px] font-bold leading-snug text-teal-800">
+    <p className="mx-auto mt-4 max-w-sm rounded-input border border-teal-100 bg-teal-50 px-4 py-3 text-left text-sm font-bold leading-snug text-teal-800">
       {tLifecycle("retained")}
     </p>
   );
@@ -349,7 +349,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
           {retainedNote}
           {learnerUnaffected}
           {failure.supportRef && (
-            <p className="mt-3 text-[13px] text-muted" data-testid="auth-exchange-fault-ref">
+            <p className="mt-3 text-sm text-muted" data-testid="auth-exchange-fault-ref">
               {tFault("refLabel")}: <span className="font-mono">{failure.supportRef}</span>
             </p>
           )}
@@ -376,7 +376,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
           {retainedNote}
           {learnerUnaffected}
           {failure.supportRef && (
-            <p className="mt-3 text-[13px] text-muted" data-testid="auth-exchange-fault-ref">
+            <p className="mt-3 text-sm text-muted" data-testid="auth-exchange-fault-ref">
               {tFault("refLabel")}: <span className="font-mono">{failure.supportRef}</span>
             </p>
           )}
@@ -462,7 +462,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
             <span data-testid="auth-exchange-fault-status" hidden />
             {failure.supportRef && (
               <div
-                className="mx-auto mt-4 flex max-w-sm items-center justify-center gap-2 text-[13.5px]"
+                className="mx-auto mt-4 flex max-w-sm items-center justify-center gap-2 text-sm"
                 data-testid="auth-exchange-fault-ref"
               >
                 <span className="text-muted">{tFault("refLabel")}:</span>
@@ -481,7 +481,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
             )}
             <button
               type="button"
-              className="mt-4 text-[13.5px] font-bold text-muted underline-offset-2 hover:underline"
+              className="mt-4 text-sm font-bold text-muted underline-offset-2 hover:underline"
               onClick={signOutToStart}
             >
               {t("signOut")}
@@ -500,7 +500,7 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
             body={t("offlineBody")}
             primary={{ label: t("tryNow"), onPress: () => void run() }}
           >
-            <p className="mx-auto mt-4 max-w-sm text-[13.5px] font-bold text-teal-800">
+            <p className="mx-auto mt-4 max-w-sm text-sm font-bold text-teal-800">
               {t("offlineIntact")}
             </p>
           </StatusCard>
@@ -539,16 +539,16 @@ export function ExchangeRunner({ plan }: { plan?: string | null }) {
             secondary={{ label: t("signOut"), onPress: signOutToStart }}
           >
             <div className="mx-auto mt-4 max-w-sm space-y-2 text-left">
-              <p className="flex items-center gap-2 text-[13.5px] font-bold text-teal-800">
+              <p className="flex items-center gap-2 text-sm font-bold text-teal-800">
                 <CheckCircle2 className="size-4 shrink-0" aria-hidden />
                 {t("statusIdentity")}
               </p>
-              <p className="flex items-center gap-2 text-[13.5px] font-bold text-amber-800">
+              <p className="flex items-center gap-2 text-sm font-bold text-amber-800">
                 <AlertTriangle className="size-4 shrink-0" aria-hidden />
                 {t("statusAccess")}
               </p>
             </div>
-            <p className="mt-3 text-[13px] text-muted" data-testid="auth-exchange-attempts">
+            <p className="mt-3 text-sm text-muted" data-testid="auth-exchange-attempts">
               {t("attemptCaption", {
                 attempt: Math.min(failure.retryCount + 1, MAX_AUTO_RETRIES + 1),
                 max: MAX_AUTO_RETRIES + 1,

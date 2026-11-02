@@ -20,8 +20,8 @@ export function ProcessingTimeline({ documentAttached }: { documentAttached: boo
       aria-live="polite"
       className="mt-2 rounded-input border border-sky-200 bg-sky-50 p-3"
     >
-      <p className="text-[12px] font-bold text-sky-900">◐ {t("extracting")}</p>
-      <p className="mt-0.5 text-[12px] leading-4 text-sky-800">
+      <p className="text-xs font-bold text-sky-900">◐ {t("extracting")}</p>
+      <p className="mt-0.5 text-xs leading-4 text-sky-800">
         {documentAttached ? t("safeToLeave") : t("preparing")}
       </p>
     </div>

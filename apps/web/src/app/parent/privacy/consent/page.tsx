@@ -1,5 +1,6 @@
 "use client";
 
+import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -44,28 +45,28 @@ export default function PrivacyConsentPage() {
   };
 
   return (
-    <div>
-      <Link href="/parent/privacy" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline">
+    <ParentPageSurface><div>
+      <Link href="/parent/privacy" className="inline-flex items-center gap-1.5 text-sm font-bold text-action hover:underline">
         <ChevronLeft className="size-4" aria-hidden /> {t("title")}
       </Link>
       <div className="mt-3 flex items-center gap-3">
-        <span className="grid size-11 place-items-center rounded-[12px] bg-primary/10 text-primary"><ShieldCheck className="size-5" aria-hidden /></span>
-        <h1 className="font-heading text-[26px] font-bold text-ink">{t("cards.consentTitle")}</h1>
+        <span className="grid size-11 place-items-center rounded-lg bg-action/10 text-action"><ShieldCheck className="size-5" aria-hidden /></span>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("cards.consentTitle")}</h1>
       </div>
-      <p className="mt-2 max-w-[700px] text-[14px] leading-relaxed text-muted">{t("cards.consentBody")}</p>
+      <p className="mt-2 max-w-[880px] text-sm leading-relaxed text-muted">{t("cards.consentBody")}</p>
 
-      <ul className="mt-5 flex max-w-[700px] flex-col gap-3">
+      <ul className="mt-5 flex max-w-[880px] flex-col gap-3">
         {list.map((l) => {
           const name = `${l.firstName}${l.lastName ? ` ${l.lastName}` : ""}`;
           return (
-            <li key={l.id} className="rounded-[16px] border border-default bg-card p-4">
-              <div className="flex items-center gap-3">
+            <li key={l.id} className="rounded-lg border border-default bg-card p-4">
+              <div className="flex flex-wrap items-center gap-3">
                 <div className="flex-1">
-                  <div className="text-[14px] font-bold text-ink">{name}</div>
-                  <div className="text-[12.5px] text-muted">{l.gradeBand}</div>
+                  <div className="text-sm font-bold text-ink">{name}</div>
+                  <div className="text-xs text-muted">{l.gradeBand}</div>
                 </div>
-                <button type="button" disabled={busy === l.id} onClick={() => void onRevoke(l.id)} className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[13px] font-bold text-ink enabled:hover:bg-card disabled:opacity-50">{t("revoke")}</button>
-                <button type="button" disabled={busy === l.id} onClick={() => void onGrant(l.id)} className="rounded-[10px] bg-primary px-3 py-1.5 text-[13px] font-extrabold text-white enabled:hover:bg-primary-dark disabled:opacity-50">{t("grant")}</button>
+                <button type="button" disabled={busy === l.id} onClick={() => void onRevoke(l.id)} className="rounded-md border border-default bg-surface px-3 py-1.5 text-sm font-bold text-ink enabled:hover:bg-card disabled:opacity-50">{t("revoke")}</button>
+                <button type="button" disabled={busy === l.id} onClick={() => void onGrant(l.id)} className="rounded-md bg-action px-3 py-1.5 text-sm font-extrabold text-white enabled:hover:bg-action-hover disabled:opacity-50">{t("grant")}</button>
               </div>
               <AiProcessingConsentControl
                 key={`${l.id}:${consentEpoch}`}
@@ -77,9 +78,9 @@ export default function PrivacyConsentPage() {
           );
         })}
         {list.length === 0 && (
-          <li className="rounded-[16px] border border-subtle bg-card p-4 text-[13px] text-muted">{t("noLearners")}</li>
+          <li className="rounded-lg border border-subtle bg-card p-4 text-sm text-muted">{t("noLearners")}</li>
         )}
       </ul>
-    </div>
+    </div></ParentPageSurface>
   );
 }

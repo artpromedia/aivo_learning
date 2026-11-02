@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { StepGuide } from "./StepGuide";
 
 /**
@@ -30,5 +31,5 @@ export function Grounding({ onDone }: GroundingProps) {
     ],
     [t],
   );
-  return <StepGuide title={t("grounding.title")} emoji="👀" steps={steps} onDone={onDone} />;
+  return <StepGuide title={t("grounding.title")} emoji={<LearnerUiIcon name="eye" />} steps={steps} onDone={onDone} />;
 }

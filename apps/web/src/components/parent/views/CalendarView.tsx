@@ -17,7 +17,7 @@ import { EmptyState } from "@/components/states/EmptyState";
 import { useParentLearners } from "../ParentLearnerContext";
 
 const KIND_COLOR: Record<Session["kind"], string> = {
-  ai_lesson: "#7C3AED",
+  ai_lesson: "#203E36",
   therapy: "#C2410C",
   meeting: "#0EA5E9",
   assessment: "#D97706",
@@ -182,13 +182,13 @@ export function CalendarView() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-          <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: name })}</p>
+          <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+          <p className="mt-1 text-sm text-ink-2">{t("subtitle", { learner: name })}</p>
         </div>
         <button
           type="button"
           onClick={() => setAddOpen(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-[18px] py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex items-center gap-2 rounded-action bg-action hover:bg-action-hover px-4 py-2.5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
         >
           <CalendarPlus className="size-4" aria-hidden /> {t("addToCalendar")}
         </button>
@@ -201,8 +201,8 @@ export function CalendarView() {
         size="md"
         footer={
           <>
-            <button type="button" onClick={createEvent} disabled={creating} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{tc("actions.add")}</button>
-            <button type="button" onClick={() => setAddOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{tc("actions.cancel")}</button>
+            <button type="button" onClick={createEvent} disabled={creating} className="rounded-action bg-action hover:bg-action-hover px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">{tc("actions.add")}</button>
+            <button type="button" onClick={() => setAddOpen(false)} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">{tc("actions.cancel")}</button>
           </>
         }
       >
@@ -220,7 +220,7 @@ export function CalendarView() {
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
         {/* month grid */}
-        <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
+        <div className="rounded-lg border border-default bg-card p-[18px] ">
           {events.status === "loading" && <Loading label={tc("states.loading")} />}
           {events.status === "error" && (
             <ErrorState title={t("errorTitle")} onRetry={events.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
@@ -229,18 +229,18 @@ export function CalendarView() {
             <>
               <div className="mb-3.5 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <button type="button" onClick={() => move(-1)} aria-label={viewMode === "week" ? "Previous week" : "Previous month"} className="grid size-8 place-items-center rounded-[9px] border border-default bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" onClick={() => move(-1)} aria-label={viewMode === "week" ? "Previous week" : "Previous month"} className="grid size-8 place-items-center rounded-md border border-default bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
                     <ChevronLeft className="size-4" aria-hidden />
                   </button>
-                  <span className="font-heading text-[18px] font-bold text-ink">{viewMode === "week" ? weekLabel : monthLabel}</span>
-                  <button type="button" onClick={() => move(1)} aria-label={viewMode === "week" ? "Next week" : "Next month"} className="grid size-8 place-items-center rounded-[9px] border border-default bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span className="font-heading text-lg font-bold text-ink">{viewMode === "week" ? weekLabel : monthLabel}</span>
+                  <button type="button" onClick={() => move(1)} aria-label={viewMode === "week" ? "Next week" : "Next month"} className="grid size-8 place-items-center rounded-md border border-default bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
                     <ChevronRight className="size-4" aria-hidden />
                   </button>
-                  <button type="button" onClick={goToday} className="ml-1.5 rounded-[9px] border border-default bg-card px-3 py-1.5 text-[12.5px] font-bold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <button type="button" onClick={goToday} className="ml-1.5 rounded-md border border-default bg-card px-3 py-1.5 text-xs font-bold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
                     {t("today")}
                   </button>
                 </div>
-                <div className="hidden rounded-[10px] bg-primary/10 p-[3px] sm:flex">
+                <div className="hidden rounded-md bg-surface p-[3px] sm:flex">
                   {VIEW_MODES.map((v) => (
                     <button
                       key={v}
@@ -248,8 +248,8 @@ export function CalendarView() {
                       onClick={() => setViewMode(v)}
                       aria-pressed={viewMode === v}
                       className={cn(
-                        "rounded-lg px-3.5 py-1.5 text-[12.5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                        viewMode === v ? "bg-primary font-extrabold text-white" : "font-bold text-primary hover:bg-primary/20",
+                        "rounded-lg px-3.5 py-1.5 text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                        viewMode === v ? "bg-action font-extrabold text-white" : "font-bold text-action hover:bg-surface-hover",
                       )}
                     >
                       {t(`views.${v}`)}
@@ -262,7 +262,7 @@ export function CalendarView() {
                 <>
                   <div className="mb-1.5 grid grid-cols-7 gap-1.5">
                     {weekdays.map((w) => (
-                      <div key={w} className="py-1 text-center text-[11px] font-extrabold text-muted-faint">{w}</div>
+                      <div key={w} className="py-1 text-center text-xs font-extrabold text-muted-faint">{w}</div>
                     ))}
                   </div>
                   <div className="grid grid-cols-7 gap-1.5">
@@ -272,14 +272,14 @@ export function CalendarView() {
                         <div
                           key={i}
                           className={cn(
-                            "min-h-[78px] rounded-[10px] border p-1.5",
+                            "min-h-[78px] rounded-md border p-1.5",
                             day == null ? "border-transparent" : "border-subtle bg-surface/40",
-                            isToday && "border-primary bg-primary/5",
+                            isToday && "border-action bg-surface",
                           )}
                         >
                           {day != null && (
                             <>
-                              <div className={cn("mb-1 text-[11px] font-bold", isToday ? "text-primary" : "text-muted-strong")}>{day}</div>
+                              <div className={cn("mb-1 text-xs font-bold", isToday ? "text-action" : "text-muted-strong")}>{day}</div>
                               <div className="flex flex-col gap-1">
                                 {eventsByDay(day).map((e) => (
                                   <EventChip key={e.id} event={e} />
@@ -298,7 +298,7 @@ export function CalendarView() {
                 <>
                   <div className="mb-1.5 grid grid-cols-7 gap-1.5">
                     {weekDays.map((d) => (
-                      <div key={d.toISOString()} className="py-1 text-center text-[11px] font-extrabold text-muted-faint">
+                      <div key={d.toISOString()} className="py-1 text-center text-xs font-extrabold text-muted-faint">
                         {weekdays[d.getUTCDay()]} {d.getUTCDate()}
                       </div>
                     ))}
@@ -314,8 +314,8 @@ export function CalendarView() {
                         <div
                           key={d.toISOString()}
                           className={cn(
-                            "min-h-[220px] rounded-[10px] border border-subtle bg-surface/40 p-1.5",
-                            isToday && "border-primary bg-primary/5",
+                            "min-h-[220px] rounded-md border border-subtle bg-surface/40 p-1.5",
+                            isToday && "border-action bg-surface",
                           )}
                         >
                           <div className="flex flex-col gap-1">
@@ -336,16 +336,16 @@ export function CalendarView() {
                 ) : (
                   <div className="flex flex-col gap-2.5">
                     {agendaEvents.map((e) => (
-                      <div key={e.id} className="flex gap-2.5 rounded-[10px] border border-subtle bg-surface/40 px-3 py-2.5">
+                      <div key={e.id} className="flex gap-2.5 rounded-md border border-subtle bg-surface/40 px-3 py-2.5">
                         <div className="shrink-0 text-center">
-                          <div className="text-[10px] font-extrabold text-muted-faint">{weekdayShort(e.startsAt)}</div>
-                          <div className="text-[15px] font-extrabold text-ink">{dayOfMonth(e.startsAt)}</div>
+                          <div className="text-xs font-extrabold text-muted-faint">{weekdayShort(e.startsAt)}</div>
+                          <div className="text-base font-extrabold text-ink">{dayOfMonth(e.startsAt)}</div>
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="text-xs text-muted">{formatTimeRange(e.startsAt, e.endsAt)}</div>
-                          <div className="text-[13px] font-bold text-ink">{e.title}</div>
+                          <div className="text-sm font-bold text-ink">{e.title}</div>
                           <span
-                            className="mt-0.5 inline-block rounded-pill px-2 py-0.5 text-[10px] font-extrabold"
+                            className="mt-0.5 inline-block rounded-pill px-2 py-0.5 text-xs font-extrabold"
                             style={{ background: `color-mix(in srgb, ${e.color} 12%, white)`, color: e.color }}
                           >
                             {t(`tag.${e.kind}`)}
@@ -362,11 +362,11 @@ export function CalendarView() {
 
         {/* right rail */}
         <div className="flex flex-col gap-4">
-          <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
-            <div className="mb-3 font-heading text-[15px] font-bold text-ink">{t("upcoming")}</div>
+          <div className="rounded-lg border border-default bg-card p-[18px] ">
+            <div className="mb-3 font-heading text-base font-bold text-ink">{t("upcoming")}</div>
             {sessions.status === "loading" && <div className="py-2"><Loading label={tc("states.loading")} card={false} /></div>}
             {sessions.status === "error" && (
-              <button type="button" onClick={sessions.reload} className="text-[13px] font-extrabold text-primary hover:underline">{tc("actions.tryAgain")}</button>
+              <button type="button" onClick={sessions.reload} className="text-sm font-extrabold text-action hover:underline">{tc("actions.tryAgain")}</button>
             )}
             {sessions.status === "success" && upcoming.length === 0 && (
               <EmptyState title={t("empty")} body={t("emptyBody", { learner: name })} variant="compact" />
@@ -376,14 +376,14 @@ export function CalendarView() {
                 {upcoming.slice(0, 3).map((s) => (
                   <div key={s.id} className="flex gap-2.5">
                     <div className="shrink-0 text-center">
-                      <div className="text-[10px] font-extrabold text-muted-faint">{weekdayShort(s.startsAt)}</div>
-                      <div className="text-[15px] font-extrabold text-ink">{dayOfMonth(s.startsAt)}</div>
+                      <div className="text-xs font-extrabold text-muted-faint">{weekdayShort(s.startsAt)}</div>
+                      <div className="text-base font-extrabold text-ink">{dayOfMonth(s.startsAt)}</div>
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="text-xs text-muted">{formatTimeRange(s.startsAt, s.endsAt)}</div>
-                      <div className="text-[13px] font-bold text-ink">{s.title}</div>
+                      <div className="text-sm font-bold text-ink">{s.title}</div>
                       <span
-                        className="mt-0.5 inline-block rounded-pill px-2 py-0.5 text-[10px] font-extrabold"
+                        className="mt-0.5 inline-block rounded-pill px-2 py-0.5 text-xs font-extrabold"
                         style={{ background: `color-mix(in srgb, ${KIND_COLOR[s.kind]} 12%, white)`, color: KIND_COLOR[s.kind] }}
                       >
                         {t(`tag.${s.kind}`)}
@@ -395,13 +395,13 @@ export function CalendarView() {
             )}
           </div>
 
-          <div className="rounded-[18px] border border-default bg-card p-[18px] shadow-card">
-            <div className="mb-3 font-heading text-[15px] font-bold text-ink">{t("filtersTitle")}</div>
+          <div className="rounded-lg border border-default bg-card p-[18px] ">
+            <div className="mb-3 font-heading text-base font-bold text-ink">{t("filtersTitle")}</div>
             <div className="flex flex-col gap-2.5">
               {FILTER_KINDS.map((k) => {
                 const checked = !hiddenKinds.has(k);
                 return (
-                  <label key={k} className="flex cursor-pointer items-center gap-2.5 text-[13px] font-bold text-muted-strong">
+                  <label key={k} className="flex cursor-pointer items-center gap-2.5 text-sm font-bold text-muted-strong">
                     <input
                       type="checkbox"
                       checked={checked}
@@ -409,7 +409,7 @@ export function CalendarView() {
                       className="peer sr-only"
                     />
                     <span
-                      className="grid size-[18px] place-items-center rounded-[5px] peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-1"
+                      className="grid size-[18px] place-items-center rounded-sm peer-focus-visible:ring-2 peer-focus-visible:ring-primary peer-focus-visible:ring-offset-1"
                       style={checked ? { background: KIND_COLOR[k] } : { background: "transparent", border: `2px solid ${KIND_COLOR[k]}` }}
                     >
                       {checked && <Check className="size-3 text-white" strokeWidth={3.2} aria-hidden />}
@@ -422,11 +422,11 @@ export function CalendarView() {
           </div>
 
           {focus && (
-            <div className="parent-hero rounded-[18px] border border-[var(--parent-hero-border)] p-[18px]">
-              <div className="font-heading text-sm font-bold text-primary-dark">
+            <div className="parent-hero rounded-lg border border-[var(--parent-hero-border)] p-[18px]">
+              <div className="font-heading text-sm font-bold text-ink">
                 {t("dailyFocusLabel", { date: monthDayShort(focus.startsAt) })}
               </div>
-              <div className="mt-2 text-[13.5px] font-extrabold text-ink">{focus.title}</div>
+              <div className="mt-2 text-sm font-extrabold text-ink">{focus.title}</div>
               <div className="text-xs text-muted">{focus.focus ?? t("tag." + focus.kind)}</div>
             </div>
           )}
@@ -440,7 +440,7 @@ function EventChip({ event }: { event: CalendarEvent }) {
   const color = event.color;
   return (
     <div
-      className="truncate rounded-[6px] px-1.5 py-1 text-[10px] font-bold leading-tight"
+      className="truncate rounded-sm px-1.5 py-1 text-xs font-bold leading-tight"
       style={{ background: `color-mix(in srgb, ${color} 14%, white)`, color }}
       title={event.title}
     >

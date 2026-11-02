@@ -91,7 +91,7 @@ export function ScratchPadPractice({ learnerId }: { learnerId: string }) {
               aria-pressed={selected.key === entry.key && status !== "pick"}
               onClick={() => (entry.glyphs ? (setSelected(entry), setStatus("pick"), setGlyph(null)) : void start(entry))}
               className={cn(
-                "rounded-pill px-3.5 py-2 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                "rounded-pill px-3.5 py-2 text-sm font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                 selected.key === entry.key ? "bg-gradient-primary text-white" : "bg-card text-muted hover:bg-primary/5",
               )}
             >
@@ -101,8 +101,8 @@ export function ScratchPadPractice({ learnerId }: { learnerId: string }) {
         </div>
 
         {glyphChoices && status === "pick" && (
-          <div className="mb-3 rounded-[18px] bg-card p-4 shadow-sm">
-            <div className="mb-2 text-[13px] font-bold text-muted" dir={glyphSet.rtl && selected.glyphs === "letters" ? "rtl" : "ltr"}>
+          <div className="mb-3 rounded-lg bg-card p-4 shadow-sm">
+            <div className="mb-2 text-sm font-bold text-muted" dir={glyphSet.rtl && selected.glyphs === "letters" ? "rtl" : "ltr"}>
               {t("practice.chooseGlyph")}
             </div>
             <div className="flex flex-wrap gap-1.5" dir={glyphSet.rtl && selected.glyphs === "letters" ? "rtl" : "ltr"}>
@@ -111,7 +111,7 @@ export function ScratchPadPractice({ learnerId }: { learnerId: string }) {
                   key={g}
                   type="button"
                   onClick={() => void start(selected, g)}
-                  className="grid size-11 place-items-center rounded-[10px] bg-primary/5 font-heading text-[20px] font-bold text-primary-dark hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="grid size-11 place-items-center rounded-md bg-primary/5 font-heading text-xl font-bold text-primary-dark hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {g}
                 </button>
@@ -121,12 +121,12 @@ export function ScratchPadPractice({ learnerId }: { learnerId: string }) {
         )}
 
         {status === "opening" && (
-          <p className="rounded-[18px] bg-card p-6 text-sm font-semibold text-muted shadow-sm" aria-live="polite">
+          <p className="rounded-lg bg-card p-6 text-sm font-semibold text-muted shadow-sm" aria-live="polite">
             {t("opening")}
           </p>
         )}
         {status === "error" && (
-          <p className="rounded-[18px] bg-card p-6 text-sm font-semibold text-red-600 shadow-sm" aria-live="polite">
+          <p className="rounded-lg bg-card p-6 text-sm font-semibold text-red-600 shadow-sm" aria-live="polite">
             {t("openError")}
           </p>
         )}
@@ -143,14 +143,14 @@ export function ScratchPadPractice({ learnerId }: { learnerId: string }) {
           />
         )}
         {status === "submitted" && (
-          <p className="mt-3 rounded-[12px] bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800" aria-live="polite">
+          <p className="mt-3 rounded-lg bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-800" aria-live="polite">
             {t("practice.saved")} {summary}
           </p>
         )}
       </div>
-      <div className="rounded-[18px] bg-card p-[18px] shadow-sm">
+      <div className="rounded-lg bg-card p-[18px] shadow-sm">
         <div className="mb-2 font-heading text-sm font-bold text-ink">{t("practice.aboutTitle")}</div>
-        <p className="text-[12.5px] leading-relaxed text-muted">{t("practice.aboutBody")}</p>
+        <p className="text-xs leading-relaxed text-muted">{t("practice.aboutBody")}</p>
       </div>
     </div>
   );

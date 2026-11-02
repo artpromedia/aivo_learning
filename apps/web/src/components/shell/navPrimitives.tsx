@@ -74,7 +74,7 @@ export function NavEntry({
   // always visible and never smaller than this.
   const labelClass =
     variant === "rail" || variant === "tab"
-      ? "min-w-0 max-w-full truncate text-[11px] leading-tight"
+      ? "min-w-0 max-w-full truncate text-xs leading-tight"
       : "flex-1 text-start";
 
   const content = (
@@ -88,14 +88,14 @@ export function NavEntry({
       >
         <Icon className={cn(iconSize, "shrink-0")} aria-hidden />
         {badge && (variant === "rail" || variant === "tab") ? (
-          <span className="absolute -end-0.5 -top-1.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-pink-500 px-1 text-[9px] font-extrabold text-white">
+          <span className="absolute -end-0.5 -top-1.5 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-pink-500 px-1 text-xs font-extrabold text-white">
             {badge}
           </span>
         ) : null}
       </span>
       <span className={cn(labelClass, variant === "tab" && "line-clamp-1")}>{label}</span>
       {badge && (variant === "sidebar" || variant === "menu") ? (
-        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pink-500 px-1.5 text-[11px] font-extrabold text-white">
+        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-pink-500 px-1.5 text-xs font-extrabold text-white">
           {badge}
         </span>
       ) : null}
@@ -132,7 +132,7 @@ export function NavEntry({
 export function NavSectionHeading({ section }: { section: string }) {
   const t = useTranslations();
   return (
-    <div className="px-3 pb-1.5 pt-3 text-[10.5px] font-extrabold uppercase tracking-[0.12em] text-muted-strong">
+    <div className="px-3 pb-1.5 pt-3 text-xs font-extrabold uppercase tracking-[0.12em] text-muted-strong">
       {t(`nav.section.${section}`)}
     </div>
   );

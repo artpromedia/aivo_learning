@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Cta } from "../primitives/Cta";
 import { appHostUrl } from "@/lib/marketing-links";
 import { track, type AudiencePath } from "@/lib/marketing/analytics";
 
@@ -78,31 +78,21 @@ export function selectAudiencePath(next: AudiencePath): void {
 
 export function HeaderCtas() {
   const t = useTranslations("marketing.cta");
-  const path = useAudiencePath();
-  const config = BY_PATH[path];
 
   return (
     <div className="flex items-center gap-3">
       <a
         href={appHostUrl("/signin")}
-        className="hidden font-body text-sm font-bold text-muted-strong transition hover:text-primary sm:inline"
-      >
+        className="hidden font-body text-sm font-bold text-muted-strong transition hover:text-ink sm:inline
+      ">
         {t("logIn")}
       </a>
-      {config.secondary ? (
-        <Cta
-          href={config.secondary.href}
-          external={config.secondary.external}
-          variant="secondary"
-          size="header"
-          className="hidden 2xl:inline-flex"
-        >
-          {t(config.secondary.key)}
-        </Cta>
-      ) : null}
-      <Cta href={config.primary.href} external={config.primary.external} variant="primary" size="header">
-        {t(config.primary.key)}
-      </Cta>
+      <Link
+        href={appHostUrl("/signup")}
+        className="inline-flex min-h-10 items-center justify-center rounded-sm bg-action px-4 font-body text-sm font-bold text-action-fg transition hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
+      >
+        {t("startFree")}
+      </Link>
     </div>
   );
 }

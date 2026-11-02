@@ -119,10 +119,10 @@ describe("surface wrappers", () => {
   });
 
   it("auth prompt: title, subtitle and store pills; identical module for any shell", async () => {
-    await render(<AuthAppDownloadPrompt links={[APPLE]} title="Prefer the AIVO app?" subtitle="Continue on iPhone, iPad, or Android." labels={labels} />);
+    await render(<AuthAppDownloadPrompt links={[APPLE]} title="Prefer the Aivo app?" subtitle="Continue on iPhone, iPad, or Android." labels={labels} />);
     const aside = container!.querySelector('[data-testid="auth-app-prompt"]')!;
     expect(aside.tagName).toBe("ASIDE");
-    expect(aside.getAttribute("aria-label")).toBe("Prefer the AIVO app?");
+    expect(aside.getAttribute("aria-label")).toBe("Prefer the Aivo app?");
     expect(aside.textContent).toContain("Continue on iPhone, iPad, or Android.");
     expect(aside.querySelectorAll("a[data-surface='auth']").length).toBe(1);
   });

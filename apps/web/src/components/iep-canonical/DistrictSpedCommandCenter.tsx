@@ -146,8 +146,8 @@ export function DistrictSpedCommandCenter({ districtId }: { districtId: string }
     <div className="mx-auto flex max-w-[1040px] flex-col gap-6 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-heading text-xl font-bold text-ink">District SPED command center</h1>
-          <p className="text-[13px] text-muted-faint">
+          <h1 className="font-heading text-2xl font-bold text-ink">District SPED command center</h1>
+          <p className="text-sm text-ink-2">
             District {districtId} — aggregate counts only. No learner names appear on this screen.
           </p>
         </div>
@@ -156,20 +156,20 @@ export function DistrictSpedCommandCenter({ districtId }: { districtId: string }
 
       {/* Per-learner drilldown affordance — fails closed until the setting is confirmed on. */}
       {!drilldownPending && (
-        <div className="flex items-start gap-2.5 rounded-[14px] border border-default bg-surface px-4 py-3">
+        <div className="flex items-start gap-2.5 rounded-md border border-default bg-surface px-4 py-3">
           <Lock className="mt-0.5 size-4 shrink-0 text-muted-faint" aria-hidden />
           {drilldown ? (
-            <p className="text-[13px] text-muted-strong">
+            <p className="text-sm text-muted-strong">
               Per-learner drilldown is on for this district.{" "}
-              <Link href="/admin/district/learners" className="font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link href="/admin/district/learners" className="font-bold text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
                 Open the district learner roster
               </Link>{" "}
               to reach individual records — this dashboard itself never shows one.
             </p>
           ) : (
-            <p className="text-[13px] text-muted-strong">
+            <p className="text-sm text-muted-strong">
               Per-learner drilldown is off for this district — the tiles below stay aggregate-only.{" "}
-              <Link href="/admin/district/settings" className="font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <Link href="/admin/district/settings" className="font-bold text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
                 A district administrator can enable it in Settings
               </Link>
               .
@@ -179,7 +179,7 @@ export function DistrictSpedCommandCenter({ districtId }: { districtId: string }
       )}
 
       <section aria-labelledby="lifecycle-heading" className="flex flex-col gap-2.5">
-        <h2 id="lifecycle-heading" className="text-[14px] font-extrabold text-ink">IEP lifecycle pipeline</h2>
+        <h2 id="lifecycle-heading" className="font-heading text-base font-bold text-ink">IEP lifecycle pipeline</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {lifecycle.map((r) => (
             <WorkQueueTile key={r.key} label={r.label} count={r.count} unavailableReason={r.unavailableReason} deepLink="#lifecycle-detail" />
@@ -189,7 +189,7 @@ export function DistrictSpedCommandCenter({ districtId }: { districtId: string }
       </section>
 
       <section aria-labelledby="compliance-heading" className="flex flex-col gap-2.5">
-        <h2 id="compliance-heading" className="text-[14px] font-extrabold text-ink">Compliance &amp; consent</h2>
+        <h2 id="compliance-heading" className="font-heading text-base font-bold text-ink">Compliance &amp; consent</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {complianceRows.map((r) => (
             <WorkQueueTile
@@ -219,7 +219,7 @@ function RecommendationPipelineSection({
 }) {
   return (
     <section aria-labelledby="recommendation-pipeline-heading" className="flex flex-col gap-2.5">
-      <h2 id="recommendation-pipeline-heading" className="text-[14px] font-extrabold text-ink">
+      <h2 id="recommendation-pipeline-heading" className="font-heading text-base font-bold text-ink">
         Recommendation pipeline — district {districtId}
       </h2>
 
@@ -244,7 +244,7 @@ function RecommendationPipelineSection({
         <>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {pipelineR.data.byStateMateriality.length === 0 ? (
-              <div className="col-span-full rounded-[16px] border border-dashed border-default bg-surface p-4 text-[12.5px] text-muted">
+              <div className="col-span-full rounded-md border border-dashed border-default bg-surface p-4 text-xs text-muted">
                 No recommendations recorded for this district yet.
               </div>
             ) : (
@@ -259,10 +259,10 @@ function RecommendationPipelineSection({
               ))
             )}
           </div>
-          <div id="recommendation-detail" className="overflow-x-auto rounded-input border border-default">
-            <table className="w-full min-w-[520px] text-left text-[12.5px]">
+          <div id="recommendation-detail" className="overflow-x-auto rounded-md border border-default">
+            <table className="w-full min-w-[520px] text-left text-xs">
               <caption className="sr-only">Recommendation decision latency by materiality</caption>
-              <thead className="bg-surface text-[11px] font-extrabold uppercase tracking-wide text-muted">
+              <thead className="bg-surface text-xs font-semibold text-muted">
                 <tr>
                   <th className="px-3 py-2">Materiality</th>
                   <th className="px-3 py-2">Decided count</th>
@@ -300,7 +300,7 @@ function TileSkeleton({ count }: { count: number }) {
   return (
     <div aria-hidden className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
       {Array.from({ length: count }).map((_, i) => (
-        <div key={i} className="h-[72px] animate-pulse rounded-[16px] bg-slate-100" />
+        <div key={i} className="h-[72px] animate-pulse rounded-md border border-default bg-surface" />
       ))}
     </div>
   );

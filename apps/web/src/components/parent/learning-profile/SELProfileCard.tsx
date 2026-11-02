@@ -35,8 +35,8 @@ function Header() {
     <div className="flex items-center gap-2">
       <span className="size-2.5 shrink-0 rounded-full bg-tutor-harmony" aria-hidden />
       <div>
-        <div className="text-[14px] font-extrabold text-ink">{t("title")}</div>
-        <div className="text-[11.5px] text-muted-faint">{t("badge")}</div>
+        <div className="text-sm font-extrabold text-ink">{t("title")}</div>
+        <div className="text-xs text-muted-faint">{t("badge")}</div>
       </div>
     </div>
   );
@@ -50,8 +50,8 @@ function Chips({ items, tone }: { items: string[]; tone: "strength" | "support" 
           key={`${item}-${i}`}
           className={
             tone === "strength"
-              ? "rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700"
-              : "rounded-pill bg-violet-50 px-2 py-0.5 text-[11px] font-extrabold text-violet-700"
+              ? "rounded-pill bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700"
+              : "rounded-pill bg-surface px-2 py-0.5 text-xs font-extrabold text-ink-2"
           }
         >
           {item}
@@ -65,16 +65,16 @@ function SkillRow({ skill }: { skill: SelSkill }) {
   const t = useTranslations("parent.learningProfile.sel");
   const format = useFormatter();
   return (
-    <div className="rounded-[10px] bg-surface px-3 py-2">
-      <div className="text-[12.5px] font-extrabold text-ink">{t(`skillLabels.${skill.key}`)}</div>
+    <div className="rounded-md bg-surface px-3 py-2">
+      <div className="text-xs font-extrabold text-ink">{t(`skillLabels.${skill.key}`)}</div>
       {skill.conflict ? (
         <div className="mt-1">
-          <div className="mb-1 inline-flex items-center rounded-pill bg-orange-50 px-2 py-0.5 text-[10.5px] font-extrabold text-orange-700">
+          <div className="mb-1 inline-flex items-center rounded-pill bg-orange-50 px-2 py-0.5 text-xs font-extrabold text-orange-700">
             {t("conflictNote")}
           </div>
           <div className="flex flex-col gap-1">
             {skill.conflict.entries.map((e, i) => (
-              <p key={i} className="text-[12px] text-ink-2">
+              <p key={i} className="text-xs text-ink-2">
                 <span className="font-extrabold">{t(`roleLabels.${e.role}`)} · {t(`settingLabels.${e.setting}`)}: </span>
                 {e.description}
               </p>
@@ -82,12 +82,12 @@ function SkillRow({ skill }: { skill: SelSkill }) {
           </div>
         </div>
       ) : (
-        <p className="mt-0.5 text-[12px] text-ink-2">{skill.description ?? t("notDescribed")}</p>
+        <p className="mt-0.5 text-xs text-ink-2">{skill.description ?? t("notDescribed")}</p>
       )}
       {skill.sources.length > 0 && (
         <ul className="mt-1 flex flex-col gap-0.5">
           {skill.sources.map((s, i) => (
-            <li key={i} className="text-[11px] text-muted-faint">
+            <li key={i} className="text-xs text-muted-faint">
               {t("sourceLine", {
                 role: t(`roleLabels.${s.role}`),
                 setting: t(`settingLabels.${s.setting}`),
@@ -113,14 +113,14 @@ export function SELProfileCard({
   if (!profile) {
     const key = PENDING_BODY[coverage ?? "not_started"] ?? "not_started";
     return (
-      <div data-area="sel" data-sel-state={key} className="rounded-[16px] border border-default bg-card p-4 shadow-card">
+      <div data-area="sel" data-sel-state={key} className="rounded-lg border border-default bg-card p-4 ">
         <Header />
-        <div className="mt-3 rounded-[12px] border border-dashed border-subtle bg-surface p-3.5">
-          <div className="flex items-center gap-2 text-[13px] font-extrabold text-ink">
+        <div className="mt-3 rounded-lg border border-dashed border-subtle bg-surface p-3.5">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-ink">
             <Users className="size-4 text-muted-strong" aria-hidden />
             {t(`pending.${key}.title`)}
           </div>
-          <p className="mt-1 text-[12px] leading-relaxed text-muted">{t(`pending.${key}.body`)}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">{t(`pending.${key}.body`)}</p>
         </div>
       </div>
     );
@@ -129,35 +129,35 @@ export function SELProfileCard({
   const undescribed = profile.skills.some((s) => s.description === null && !s.conflict);
 
   return (
-    <div data-area="sel" data-sel-state="described" className="rounded-[16px] border border-default bg-card p-4 shadow-card">
+    <div data-area="sel" data-sel-state="described" className="rounded-lg border border-default bg-card p-4 ">
       <Header />
       {profile.strengths.length > 0 && (
         <div className="mt-2.5">
-          <div className="text-[12px] font-extrabold text-ink-2">{t("strengths")}</div>
+          <div className="text-xs font-extrabold text-ink-2">{t("strengths")}</div>
           <Chips items={profile.strengths} tone="strength" />
         </div>
       )}
       <div className="mt-3">
-        <div className="text-[12px] font-extrabold text-ink-2">{t("skills")}</div>
+        <div className="text-xs font-extrabold text-ink-2">{t("skills")}</div>
         <div className="mt-1 flex flex-col gap-2">
           {profile.skills.map((s) => (
             <SkillRow key={s.key} skill={s} />
           ))}
         </div>
       </div>
-      {undescribed && <p className="mt-2 text-[11.5px] leading-relaxed text-amber-700">{t("pendingObservations")}</p>}
+      {undescribed && <p className="mt-2 text-xs leading-relaxed text-amber-700">{t("pendingObservations")}</p>}
       {profile.supports.length > 0 && (
         <div className="mt-3">
-          <div className="text-[12px] font-extrabold text-ink-2">{t("supports")}</div>
+          <div className="text-xs font-extrabold text-ink-2">{t("supports")}</div>
           <Chips items={profile.supports} tone="support" />
         </div>
       )}
       {profile.learnerTaskEvidence && (
-        <p className="mt-2 text-[11.5px] text-muted-faint">
+        <p className="mt-2 text-xs text-muted-faint">
           {t("tasksResponded", { count: profile.learnerTaskEvidence.tasksResponded })}
         </p>
       )}
-      <p className="mt-2 text-[11.5px] leading-relaxed text-muted-faint">{t("note")}</p>
+      <p className="mt-2 text-xs leading-relaxed text-muted-faint">{t("note")}</p>
     </div>
   );
 }

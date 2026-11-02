@@ -147,7 +147,7 @@ export default function TherapistNotesPage() {
     return (
       <div>
         <TherapistContextSwitcher onContextChange={clearExactRoute} />
-        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
         <EmptyState
           title={tc("states.notFoundTitle")}
           body={tc("states.notFoundBody")}
@@ -221,23 +221,23 @@ export default function TherapistNotesPage() {
   return (
     <div>
       <TherapistContextSwitcher onContextChange={clearExactRoute} />
-      <h1 className="font-heading text-[28px] font-bold text-ink">
+      <h1 className="font-heading text-2xl font-bold text-ink">
         {activeLearner
           ? `${t("title")} · ${nameFor(activeLearner.learnerId) ?? tc("nameUnavailable")}`
           : t("title")}
       </h1>
-      <p className="mt-1 text-[14px] text-muted">
+      <p className="mt-1 text-sm text-muted">
         {activeLearner
           ? t("forLearner", { learner: nameFor(activeLearner.learnerId) ?? tc("nameUnavailable") })
           : t("selectLearner")}
       </p>
 
       {!allowed ? (
-        <div className="mt-5 rounded-[18px] border border-default bg-card p-5">
-          <div className="mb-2 flex items-center gap-2 text-[13px] font-extrabold text-muted">
+        <div className="mt-5 rounded-lg border border-default bg-card p-5">
+          <div className="mb-2 flex items-center gap-2 text-sm font-extrabold text-muted">
             <Lock className="size-4" aria-hidden /> {t("lockedTitle")}
           </div>
-          <p className="text-[13px] text-muted">{t("lockedBody")}</p>
+          <p className="text-sm text-muted">{t("lockedBody")}</p>
         </div>
       ) : !learnerId ? (
         <EmptyState title={t("selectLearner")} variant="compact" />
@@ -258,7 +258,7 @@ export default function TherapistNotesPage() {
 
           {learnerSessions.length > 0 && (
             <form
-              className="mt-5 rounded-[18px] border border-default bg-card p-5 shadow-card"
+              className="mt-5 rounded-lg border border-default bg-card p-5 shadow-card"
               onSubmit={(e) => {
                 e.preventDefault();
                 void submit("final");
@@ -268,7 +268,7 @@ export default function TherapistNotesPage() {
                   at all, which is why it could not clear the obligation. */}
               <label
                 htmlFor="therapy-session"
-                className="block text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-muted"
+                className="block text-xs font-extrabold uppercase tracking-[0.08em] text-muted"
               >
                 {t("sessionLabel")}
               </label>
@@ -280,7 +280,7 @@ export default function TherapistNotesPage() {
                   setSave({ kind: "idle" });
                   requestRef.current = null;
                 }}
-                className="mt-2 w-full rounded-[10px] border border-default bg-surface p-2.5 text-[14px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-2 w-full rounded-md border border-default bg-surface p-2.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {learnerSessions.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -294,7 +294,7 @@ export default function TherapistNotesPage() {
 
               <label
                 htmlFor="therapy-note"
-                className="mt-4 block text-[12.5px] font-extrabold uppercase tracking-[0.08em] text-muted"
+                className="mt-4 block text-xs font-extrabold uppercase tracking-[0.08em] text-muted"
               >
                 {t("noteLabel")}
               </label>
@@ -306,13 +306,13 @@ export default function TherapistNotesPage() {
                   setDrafts((d) => ({ ...d, [key]: e.target.value }));
                   setSave({ kind: "idle" });
                 }}
-                className="mt-2 h-40 w-full rounded-[10px] border border-default bg-surface p-3 text-[14px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-2 h-40 w-full rounded-md border border-default bg-surface p-3 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 placeholder={t("placeholder")}
                 required
               />
 
               {filed && (
-                <p className="mt-2 text-[12.5px] font-bold text-amber-700">
+                <p className="mt-2 text-xs font-bold text-amber-700">
                   {t("amendWarning", { version: filed.version })}
                 </p>
               )}
@@ -321,7 +321,7 @@ export default function TherapistNotesPage() {
                 <button
                   type="submit"
                   disabled={save.kind === "saving" || !body.trim()}
-                  className="rounded-[10px] bg-primary px-4 py-2 text-[13px] font-extrabold text-white disabled:opacity-50"
+                  className="rounded-md bg-primary px-4 py-2 text-sm font-extrabold text-white disabled:opacity-50"
                 >
                   {save.kind === "saving" && save.state === "final"
                     ? t("saving")
@@ -333,13 +333,13 @@ export default function TherapistNotesPage() {
                   type="button"
                   onClick={() => void submit("draft")}
                   disabled={save.kind === "saving" || !body.trim()}
-                  className="rounded-[10px] border border-default px-4 py-2 text-[13px] font-extrabold text-ink disabled:opacity-50"
+                  className="rounded-md border border-default px-4 py-2 text-sm font-extrabold text-ink disabled:opacity-50"
                 >
                   {save.kind === "saving" && save.state === "draft" ? t("saving") : t("saveDraft")}
                 </button>
 
                 {save.kind === "saved" && (
-                  <span className="text-[12.5px] font-extrabold text-emerald-600" role="status">
+                  <span className="text-xs font-extrabold text-emerald-600" role="status">
                     {save.state === "draft"
                       ? t("draftSaved")
                       : save.clearedNotesDue
@@ -348,7 +348,7 @@ export default function TherapistNotesPage() {
                   </span>
                 )}
                 {save.kind === "error" && (
-                  <span className="text-[12.5px] font-extrabold text-rose-700" role="alert">
+                  <span className="text-xs font-extrabold text-rose-700" role="alert">
                     {save.message}
                   </span>
                 )}
@@ -356,13 +356,13 @@ export default function TherapistNotesPage() {
 
               {save.kind === "conflict" && (
                 <div
-                  className="mt-3 rounded-[10px] border border-amber-200 bg-amber-50 p-3"
+                  className="mt-3 rounded-md border border-amber-200 bg-amber-50 p-3"
                   role="alert"
                 >
-                  <p className="text-[12.5px] font-extrabold text-amber-800">
+                  <p className="text-xs font-extrabold text-amber-800">
                     {t("conflictTitle", { version: save.currentVersion })}
                   </p>
-                  <p className="mt-1 whitespace-pre-wrap text-[12.5px] text-amber-900">
+                  <p className="mt-1 whitespace-pre-wrap text-xs text-amber-900">
                     {save.currentBody}
                   </p>
                   <button
@@ -371,7 +371,7 @@ export default function TherapistNotesPage() {
                       notes.reload();
                       setSave({ kind: "idle" });
                     }}
-                    className="mt-2 rounded-[8px] border border-amber-300 px-3 py-1.5 text-[12px] font-extrabold text-amber-900"
+                    className="mt-2 rounded-md border border-amber-300 px-3 py-1.5 text-xs font-extrabold text-amber-900"
                   >
                     {t("conflictReload")}
                   </button>
@@ -383,17 +383,17 @@ export default function TherapistNotesPage() {
           {/* The SHARED history — the same rows the mobile client reads. */}
           {sessionId && (notes.data ?? []).length > 0 && (
             <section className="mt-5">
-              <h2 className="text-[13px] font-extrabold uppercase tracking-[0.08em] text-muted">
+              <h2 className="text-sm font-extrabold uppercase tracking-[0.08em] text-muted">
                 {t("historyTitle")}
               </h2>
               <ul className="mt-2 flex flex-col gap-2">
                 {(notes.data ?? []).map((n) => (
-                  <li key={n.id} className="rounded-[12px] border border-default bg-card p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[12px] font-extrabold text-muted">
+                  <li key={n.id} className="rounded-lg border border-default bg-card p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-extrabold text-muted">
                       <span>{t("versionLabel", { version: n.version })}</span>
                       <span>{new Date(n.createdAt).toLocaleString()}</span>
                     </div>
-                    <p className="mt-1.5 whitespace-pre-wrap text-[13.5px] text-ink">{n.body}</p>
+                    <p className="mt-1.5 whitespace-pre-wrap text-sm text-ink">{n.body}</p>
                   </li>
                 ))}
               </ul>

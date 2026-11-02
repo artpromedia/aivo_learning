@@ -455,17 +455,17 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
       className="mx-auto w-full max-w-[1180px] px-5 pb-16 pt-2 sm:px-7"
       style={{ ...readingPrefCssVars(effective) } as React.CSSProperties}
     >
-      <h1 id={headingId} className="font-heading text-[26px] font-bold text-ink">
+      <h1 id={headingId} className="font-heading text-2xl font-bold text-ink">
         {t("title")}
       </h1>
-      <p className="mt-0.5 text-[14px] font-semibold text-muted">{t("subtitle")}</p>
+      <p className="mt-0.5 text-sm font-semibold text-muted">{t("subtitle")}</p>
 
       {/* One honest line for every state change on this page. */}
       <p
         role="status"
         aria-live="polite"
         data-testid="setup-notice"
-        className="mt-3 min-h-[20px] text-[13px] font-extrabold text-primary-dark"
+        className="mt-3 min-h-[20px]  font-extrabold text-primary-dark"
       >
         {notice ? t(notice as never) : ""}
       </p>
@@ -476,25 +476,25 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
         <section
           aria-labelledby={prefsHeadingId}
           data-testid="setup-prefs"
-          className="rounded-[20px] border border-slate-100 bg-white p-5 sm:p-[22px]"
+          className="rounded-lg border border-slate-100 bg-white p-5 sm:p-[22px]"
         >
-          <h2 id={prefsHeadingId} className="font-heading text-[16px] font-bold text-ink">
+          <h2 id={prefsHeadingId} className="font-heading text-base font-bold text-ink">
             {t("prefs.title")}
           </h2>
-          <p className="mt-1 text-[12.5px] font-semibold text-muted">{t("prefs.body")}</p>
+          <p className="mt-1 text-xs font-semibold text-muted">{t("prefs.body")}</p>
 
           {/* De-emphasized lines below use text-muted, not text-muted-faint:
               the faint tone (--fg-4) is 3.63:1 on these white cards, under the
               4.5:1 AA floor at this size. --fg-3 stays visibly secondary. */}
           {readState === "loading" ? (
-            <p className="mt-3 text-[13px] font-bold text-muted">{t("loading")}</p>
+            <p className="mt-3  font-bold text-muted">{t("loading")}</p>
           ) : readState === "error" ? (
             <div className="mt-3">
-              <p className="text-[13px] font-bold text-muted">{t("readFailed")}</p>
+              <p className="text-sm font-bold text-muted">{t("readFailed")}</p>
               <button
                 type="button"
                 onClick={() => void loadPreferences()}
-                className="mt-2 inline-flex items-center rounded-pill border-[1.5px] border-subtle px-4 text-[13px] font-extrabold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
+                className="mt-2 inline-flex items-center rounded-pill border-[1.5px] border-subtle px-4  font-extrabold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
                 style={{ minHeight: Math.max(44, hitTarget) }}
               >
                 {t("retry")}
@@ -506,7 +506,7 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
                 {PREF_ROWS.map((row) => (
                   <PrefToggleRow
                     key={row.field}
-                    emoji={row.emoji}
+                    icon={row.icon}
                     label={t(`prefs.rows.${row.field}.label` as never)}
                     sub={t(`prefs.rows.${row.field}.sub` as never)}
                     checked={effective[row.field]}
@@ -524,16 +524,16 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
                   pinned by a floor: the contract floors presence, never method. */}
               <div className="mt-3 flex flex-col gap-2">
                 <div
-                  className="rounded-[14px] border border-slate-100 px-3.5 py-2.5"
+                  className="rounded-lg border border-slate-100 px-3.5 py-2.5"
                   style={{ minHeight: Math.max(52, hitTarget) }}
                 >
                   <label
                     htmlFor="setup-aac-method"
-                    className="block text-[13.5px] font-extrabold text-ink"
+                    className="block  font-extrabold text-ink"
                   >
                     {t("prefs.aacMethod.label")}
                   </label>
-                  <span className="block text-[11.5px] font-bold text-muted">
+                  <span className="block  font-bold text-muted">
                     {t("prefs.aacMethod.sub")}
                   </span>
                   <select
@@ -541,7 +541,7 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
                     data-testid="setup-aac-method"
                     value={effective.aacInputMethod}
                     onChange={(e) => onAacMethod(e.target.value as AacInputMethod)}
-                    className="mt-2 w-full rounded-[12px] border border-subtle bg-white px-3 text-[14px] font-bold text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
+                    className="mt-2 w-full rounded-lg border border-subtle bg-white px-3  font-bold text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
                     style={{ minHeight: Math.max(44, hitTarget) }}
                   >
                     {AAC_INPUT_METHODS.map((method) => (
@@ -553,20 +553,20 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
                 </div>
 
                 <div
-                  className="rounded-[14px] border border-slate-100 px-3.5 py-2.5"
+                  className="rounded-lg border border-slate-100 px-3.5 py-2.5"
                   style={{ minHeight: Math.max(52, hitTarget) }}
                 >
                   <label
                     htmlFor="setup-scan-delay"
-                    className="block text-[13.5px] font-extrabold text-ink"
+                    className="block  font-extrabold text-ink"
                   >
                     {t("prefs.scanDelay.label")}
                   </label>
-                  <span className="block text-[11.5px] font-bold text-muted">
+                  <span className="block  font-bold text-muted">
                     {t("prefs.scanDelay.sub")}
                   </span>
                   <div className="mt-2 flex items-center gap-3">
-                    <span className="text-[11px] font-bold text-muted">
+                    <span className="text-xs font-bold text-muted">
                       {t("prefs.scanDelay.min")}
                     </span>
                     <input
@@ -581,14 +581,14 @@ export function MyLearningSetup({ learnerId }: MyLearningSetupProps) {
                       aria-describedby="setup-scan-delay-value"
                       className="h-6 flex-1 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
                     />
-                    <span className="text-[11px] font-bold text-muted">
+                    <span className="text-xs font-bold text-muted">
                       {t("prefs.scanDelay.max")}
                     </span>
                   </div>
                   <output
                     id="setup-scan-delay-value"
                     htmlFor="setup-scan-delay"
-                    className="mt-1 block text-[12.5px] font-extrabold text-ink"
+                    className="mt-1 block  font-extrabold text-ink"
                   >
                     {t("prefs.scanDelay.value", { seconds: scanSeconds })}
                   </output>

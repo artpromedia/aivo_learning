@@ -83,18 +83,18 @@ export function TaskCenterCard({ limit = 6 }: { limit?: number }) {
     <Card padding="md">
       <div className="mb-2.5 flex items-center gap-2">
         <Inbox className="h-4 w-4 text-primary" aria-hidden />
-        <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-muted-faint">
+        <h2 className="text-sm font-extrabold uppercase tracking-wide text-muted-faint">
           {t("title")}
         </h2>
         {escalatedCount > 0 ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700">
             <BellRing className="h-3 w-3" aria-hidden />
             {t("escalated", { count: escalatedCount })}
           </span>
         ) : null}
       </div>
       {sorted.length === 0 ? (
-        <p className="text-[13px] text-muted">{t("empty")}</p>
+        <p className="text-sm text-muted">{t("empty")}</p>
       ) : (
         <ul className="space-y-2">
           {sorted.slice(0, limit).map((task) => (
@@ -106,11 +106,11 @@ export function TaskCenterCard({ limit = 6 }: { limit?: number }) {
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className={`text-[13px] ${task.readAt ? "text-muted" : "font-bold text-ink"}`}>
+                  <p className={`text-sm ${task.readAt ? "text-muted" : "font-bold text-ink"}`}>
                     {task.title}
                   </p>
-                  <p className="mt-0.5 line-clamp-2 text-[12px] text-muted">{task.body}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-2 text-[10px] text-muted-faint">
+                  <p className="mt-0.5 line-clamp-2 text-xs text-muted">{task.body}</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-faint">
                     <span className="uppercase tracking-wide">
                       {KNOWN_KINDS.has(task.kind)
                         ? t(`kinds.${task.kind}` as never)
@@ -129,7 +129,7 @@ export function TaskCenterCard({ limit = 6 }: { limit?: number }) {
                     type="button"
                     disabled={busy === task.id}
                     onClick={() => open(task)}
-                    className="rounded-lg bg-primary px-2.5 py-1 text-[11px] font-bold text-white disabled:opacity-50"
+                    className="rounded-lg bg-primary px-2.5 py-1 text-xs font-bold text-white disabled:opacity-50"
                   >
                     {t("open")}
                   </button>
@@ -137,7 +137,7 @@ export function TaskCenterCard({ limit = 6 }: { limit?: number }) {
                     type="button"
                     disabled={busy === task.id}
                     onClick={() => complete(task)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:text-ink disabled:opacity-50"
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink disabled:opacity-50"
                   >
                     <Check className="h-3 w-3" aria-hidden />
                     {t("markDone")}

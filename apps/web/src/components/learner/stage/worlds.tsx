@@ -18,8 +18,8 @@ function SpaceWorld() {
       ].map(([left, top, size, opacity], i) => (
         <span key={i} className="absolute rounded-full bg-white" style={{ left: left as string, top: top as string, width: size as number, height: size as number, opacity: opacity as number }} />
       ))}
-      <span className="absolute text-[13px]" style={{ left: "15%", top: "30%", color: "rgba(255,255,255,.55)" }}>✦</span>
-      <span className="absolute text-[10px]" style={{ left: "79%", top: "24%", color: "rgba(255,255,255,.45)" }}>✦</span>
+      <span className="absolute text-sm" style={{ left: "15%", top: "30%", color: "rgba(255,255,255,.55)" }}>✦</span>
+      <span className="absolute text-xs" style={{ left: "79%", top: "24%", color: "rgba(255,255,255,.45)" }}>✦</span>
       <div className="absolute rounded-full" style={{ right: "9%", top: "9%", width: 74, height: 74, background: "radial-gradient(circle at 34% 30%,#FDE68A,#F59E0B 58%,#B45309)", opacity: 0.9, boxShadow: "0 0 40px rgba(245,158,11,.35)" }} />
       <div className="absolute rounded-full" style={{ left: "31%", top: "5%", width: 34, height: 34, background: "radial-gradient(circle at 35% 30%,#A5F3FC,#06B6D4 65%,#0E7490)", opacity: 0.8 }} />
       <div className="absolute" style={{ left: "-8%", right: "-8%", bottom: "-14%", height: "34%", borderRadius: "100% 100% 0 0", background: "linear-gradient(180deg,#CBD5E1,#64748B)" }}>

@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { getParentClasswork, isClassroomSyncDisabled } from "@/lib/api/classroom-sync";
 import { useResult } from "@/lib/api/useResult";
-import { Card } from "@/components/primitives/Card";
+import { ParentSectionCard, ParentSectionHeader } from "@/components/parent/inner/ParentSectionHeader";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -40,10 +40,13 @@ export default function ParentClassworkTab() {
     : t("noUpdatesYet");
 
   return (
-    <Card padding="lg">
-      <div className="font-heading text-base font-bold text-ink">{t("title")}</div>
-      <p className="mt-0.5 text-[13px] text-muted">{t("subtitle")}</p>
-      <p className="mt-1 text-[12px] font-bold text-muted" role="status">{freshness}</p>
+    <div>
+      <ParentSectionHeader title={t("title")} description={t("subtitle")} />
+      <ParentSectionCard>
+      <p className="flex items-center gap-2 text-xs font-bold text-muted-strong" role="status">
+        <span className={behind ? "size-2 shrink-0 rounded-full bg-amber-500" : "size-2 shrink-0 rounded-full bg-emerald-600"} aria-hidden />
+        {freshness}
+      </p>
 
       {entries.length === 0 ? (
         <div className="mt-4">
@@ -52,13 +55,13 @@ export default function ParentClassworkTab() {
       ) : (
         <ul className="mt-4 space-y-2">
           {entries.map((entry) => (
-            <li key={entry.id} className="flex flex-wrap items-center gap-2.5 rounded-card border border-default bg-card px-3.5 py-2.5">
+            <li key={entry.id} className="flex flex-wrap items-center gap-3 rounded-card border border-subtle bg-canvas px-4 py-3">
               <ProviderChip provider={entry.provider} />
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13.5px] font-extrabold text-ink">
+                <span className="block truncate text-sm font-bold text-ink">
                   {entry.title ?? t("untitled")}
                 </span>
-                <span className="block truncate text-[12px] text-muted">{entry.courseName ?? "—"}</span>
+                <span className="block truncate text-xs text-muted">{entry.courseName ?? "—"}</span>
               </span>
               <span className="flex flex-wrap items-center gap-1.5">
                 <DueDateChip dueAt={entry.dueAt} />
@@ -70,6 +73,7 @@ export default function ParentClassworkTab() {
           ))}
         </ul>
       )}
-    </Card>
+      </ParentSectionCard>
+    </div>
   );
 }

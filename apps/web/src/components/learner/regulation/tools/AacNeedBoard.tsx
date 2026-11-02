@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { useSpeech } from "@/lib/useSpeech";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { ToolPanel } from "./ToolPanel";
@@ -91,10 +92,10 @@ export function AacNeedBoard({ learnerId, onDone }: AacNeedBoardProps) {
   };
 
   const cellBase =
-    "flex min-h-[84px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-3 text-center text-[14.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
+    "flex min-h-[84px] flex-col items-center justify-center gap-1 rounded-2xl border-2 px-2 py-3 text-center text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2";
 
   return (
-    <ToolPanel title={t("aac.title")} emoji="🅰️" doneLabel={t("done")} onDone={onDone}>
+    <ToolPanel title={t("aac.title")} emoji={<LearnerUiIcon name="language" />} doneLabel={t("done")} onDone={onDone}>
       <div className="grid grid-cols-2 gap-2.5" role="group" aria-label={t("aac.groupAria")}>
         {NEED_IDS.map((id) => {
           const selected = chosen === id;
@@ -113,7 +114,7 @@ export function AacNeedBoard({ learnerId, onDone }: AacNeedBoardProps) {
               onClick={() => choose(id)}
               className={className}
             >
-              <span aria-hidden className="text-[28px] leading-none">
+              <span aria-hidden className="text-2xl leading-none">
                 {NEED_EMOJI[id]}
               </span>
               {labelFor(id)}
@@ -126,7 +127,7 @@ export function AacNeedBoard({ learnerId, onDone }: AacNeedBoardProps) {
           sent: this is the learner talking to the room. */}
       <p role="status" aria-live="polite" data-testid="aac-chosen" className="mt-5 min-h-[34px]">
         {chosen && chosen !== "get_my_adult" ? (
-          <span className="font-heading text-[24px] font-bold text-ink">
+          <span className="font-heading text-2xl font-bold text-ink">
             {t("aac.chosen", { need: labelFor(chosen) })}
           </span>
         ) : null}
@@ -138,7 +139,7 @@ export function AacNeedBoard({ learnerId, onDone }: AacNeedBoardProps) {
         </div>
       ) : null}
 
-      <p className="mx-auto mt-5 max-w-[420px] text-[13px] font-bold text-muted-faint">
+      <p className="mx-auto mt-5 max-w-[420px] text-sm font-bold text-muted-faint">
         {t("aac.footer")}
       </p>
     </ToolPanel>

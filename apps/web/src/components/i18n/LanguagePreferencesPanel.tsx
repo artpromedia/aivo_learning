@@ -75,7 +75,7 @@ export function LanguagePreferencesPanel({
   return (
     <div className="max-w-[760px]">
       {/* h2: this panel is embedded in a settings page that owns the page's h1. */}
-      <h2 className="font-heading text-[22px] font-bold text-slate-900">{t("prefs.title")}</h2>
+      <h2 className="font-heading text-xl font-bold text-slate-900">{t("prefs.title")}</h2>
       <p className="mt-2.5 text-base leading-relaxed text-slate-600">{t("prefs.intro")}</p>
 
       {prefs.loading ? (
@@ -88,13 +88,13 @@ export function LanguagePreferencesPanel({
       {/* Signed out: the cookie is the only store available, and the panel says so rather than
           implying the choice will follow the person to another device. */}
       {!prefs.loading && !prefs.data ? (
-        <p className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-[14.5px] text-slate-700">
+        <p className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
           {t("prefs.signedOutNote")}
         </p>
       ) : null}
 
       {prefs.data ? (
-        <div className="mt-7 overflow-hidden rounded-[20px] border border-slate-200 bg-white">
+        <div className="mt-7 overflow-hidden rounded-lg border border-slate-200 bg-white">
           {ROWS.map((row, i) => {
             const raw = prefs.data!.preferences[row.field] as SupportedLocale | null;
             const saving = prefs.savingField === row.field;
@@ -109,11 +109,11 @@ export function LanguagePreferencesPanel({
                   <div>
                     <label
                       htmlFor={inputId}
-                      className="block font-heading text-[17px] font-bold text-slate-900"
+                      className="block font-heading text-lg font-bold text-slate-900"
                     >
                       {t(`prefs.${row.labelKey}`)}
                     </label>
-                    <p id={helpId} className="mt-1 text-[14.5px] leading-relaxed text-slate-600">
+                    <p id={helpId} className="mt-1 text-sm leading-relaxed text-slate-600">
                       {t(`prefs.${row.helpKey}`)}
                     </p>
                   </div>
@@ -131,7 +131,7 @@ export function LanguagePreferencesPanel({
                           value === "" ? null : (value as SupportedLocale),
                         );
                       }}
-                      className="min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-3.5 text-[15px] font-bold text-slate-900 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
+                      className="min-h-12 w-full rounded-2xl border border-slate-300 bg-white px-3.5 text-base font-bold text-slate-900 focus-visible:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
                     >
                       {/* "Follow my interface language" is an OPTION, not an absence. Clearing
                           the row restores following, which a copied-down value could not do. */}
@@ -158,7 +158,7 @@ export function LanguagePreferencesPanel({
                       ) : saved ? (
                         <LocaleStatusChip variant="saved" label={t("prefs.saved")} />
                       ) : (
-                        <p className="ps-0.5 text-[12.5px] text-slate-500">
+                        <p className="ps-0.5 text-xs text-slate-500">
                           {row.nullable && raw === null
                             ? t("prefs.followsInterface")
                             : t("prefs.savedOnAccount")}
@@ -175,7 +175,7 @@ export function LanguagePreferencesPanel({
           {differ ? (
             <div className="flex items-start gap-3 border-t border-cyan-200 bg-cyan-50 px-6 py-4">
               <Info className="mt-px size-5 shrink-0 text-cyan-700" aria-hidden />
-              <p className="text-[14.5px] leading-relaxed text-cyan-900">
+              <p className="text-sm leading-relaxed text-cyan-900">
                 <strong className="font-bold">{t("prefs.differTitle")}</strong>{" "}
                 {t("prefs.differBody", {
                   interfaceLocale: nameOf(effective!.uiLocale),
@@ -190,7 +190,7 @@ export function LanguagePreferencesPanel({
       {error ? (
         <p
           role="alert"
-          className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-[14.5px] text-red-900"
+          className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
         >
           {error}
           <button
@@ -209,14 +209,14 @@ export function LanguagePreferencesPanel({
       {canSetFamilyLanguage && prefs.data ? (
         <section
           data-testid="lp-family-card"
-          className="mt-6 rounded-[20px] border border-slate-200 bg-white p-6"
+          className="mt-6 rounded-lg border border-slate-200 bg-white p-6"
         >
-          <h2 className="font-heading text-[17px] font-bold text-slate-900">{t("family.title")}</h2>
-          <p className="mt-1 text-[14.5px] leading-relaxed text-slate-600">{t("family.help")}</p>
+          <h2 className="font-heading text-lg font-bold text-slate-900">{t("family.title")}</h2>
+          <p className="mt-1 text-sm leading-relaxed text-slate-600">{t("family.help")}</p>
           <button
             type="button"
             onClick={() => setCascadeOpen(true)}
-            className="mt-4 min-h-11 rounded-pill bg-primary px-5 text-[14.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45 focus-visible:ring-offset-2"
+            className="mt-4 min-h-11 rounded-pill bg-primary px-5 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45 focus-visible:ring-offset-2"
           >
             {t("family.action")}
           </button>

@@ -14,7 +14,7 @@ export function SavedBanner({ children, className }: { children: React.ReactNode
       )}
     >
       <Check className="size-5 shrink-0 text-emerald-600" aria-hidden strokeWidth={2.4} />
-      <span className="text-[13.5px] font-extrabold text-emerald-700">{children}</span>
+      <span className="text-sm font-extrabold text-emerald-700">{children}</span>
     </div>
   );
 }
@@ -44,11 +44,11 @@ export function PaymentFailed({
           <CreditCard className="size-5 text-error" aria-hidden />
         </span>
         <div>
-          <div className="text-[15px] font-extrabold text-ink">{title}</div>
-          {cardLabel && <div className="text-[13px] text-muted">{cardLabel}</div>}
+          <div className="text-base font-extrabold text-ink">{title}</div>
+          {cardLabel && <div className="text-sm text-muted">{cardLabel}</div>}
         </div>
       </div>
-      {body && <p className="mb-3.5 text-[13.5px] leading-relaxed text-muted">{body}</p>}
+      {body && <p className="mb-3.5 text-sm leading-relaxed text-muted">{body}</p>}
       <Button variant="primary" shape="rounded" fullWidth onClick={onAction}>
         {actionLabel}
       </Button>
@@ -86,7 +86,7 @@ export function SessionExpired({
       <div className="mx-auto mb-3.5 grid size-14 place-items-center rounded-full bg-primary/20">
         <Clock className="size-[26px] text-primary-light" aria-hidden />
       </div>
-      <h4 className="font-heading text-[19px] font-bold text-white">{title}</h4>
+      <h4 className="font-heading text-lg font-bold text-white">{title}</h4>
       <p className="mx-auto mt-1.5 max-w-xs text-sm leading-relaxed text-white/70">{body}</p>
       <div className="mt-4 flex justify-center">
         {actionHref ? (

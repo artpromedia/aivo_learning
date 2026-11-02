@@ -104,16 +104,16 @@ export function IepCreateWizard({ learnerId, backHref = "/teacher/iep" }: { lear
 
   return (
     <div>
-      <Link href={backHref} className="mb-3 inline-flex items-center gap-1.5 text-[13px] font-extrabold text-muted-faint hover:text-muted">
+      <Link href={backHref} className="mb-3 inline-flex items-center gap-1.5 text-sm font-extrabold text-muted-faint hover:text-muted">
         <ChevronLeft className="size-4" aria-hidden /> {t("back")}
       </Link>
-      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 max-w-[720px] text-[15px] text-muted">{t("subtitle")}</p>
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 max-w-[720px] text-base text-muted">{t("subtitle")}</p>
 
       {/* stepper */}
       <ol className="mt-5 flex flex-wrap gap-2">
         {STEPS.map((s, i) => (
-          <li key={s} className={cn("flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-[12px] font-extrabold",
+          <li key={s} className={cn("flex items-center gap-1.5 rounded-pill px-3 py-1.5 text-xs font-extrabold",
             i === stepIdx ? "bg-primary text-white" : i < stepIdx ? "bg-emerald-50 text-emerald-700" : "bg-surface text-muted-faint")}>
             {i < stepIdx ? <Check className="size-3.5" strokeWidth={3} aria-hidden /> : <span>{i + 1}</span>}
             {t(`steps.${s}`)}
@@ -121,7 +121,7 @@ export function IepCreateWizard({ learnerId, backHref = "/teacher/iep" }: { lear
         ))}
       </ol>
 
-      <div className="mt-5 rounded-[16px] border border-default bg-card p-5">
+      <div className="mt-5 rounded-lg border border-default bg-card p-5">
         {step === "learner" && (
           <LearnerStep learners={learners} selectedId={draft.learnerId} onSelect={(id) => set("learnerId", id)} />
         )}
@@ -133,22 +133,22 @@ export function IepCreateWizard({ learnerId, backHref = "/teacher/iep" }: { lear
         {step === "dates" && <DatesStep draft={draft} set={set} />}
         {step === "review" && <ReviewStep draft={draft} learner={selectedLearner} />}
 
-        {error && <p className="mt-4 text-[13px] font-bold text-[#B91C1C]">{error}</p>}
+        {error && <p className="mt-4 text-sm font-bold text-[#B91C1C]">{error}</p>}
 
         <div className="mt-6 flex items-center justify-between gap-2">
-          <button type="button" onClick={prev} disabled={stepIdx === 0} className="inline-flex items-center gap-1.5 rounded-[11px] border border-default bg-card px-4 py-2.5 text-[13px] font-extrabold text-muted hover:bg-surface disabled:opacity-50">
+          <button type="button" onClick={prev} disabled={stepIdx === 0} className="inline-flex items-center gap-1.5 rounded-md border border-default bg-card px-4 py-2.5 text-sm font-extrabold text-muted hover:bg-surface disabled:opacity-50">
             <ChevronLeft className="size-4" aria-hidden /> {t("back")}
           </button>
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => void saveDraft()} disabled={busy} className="inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-violet-200 bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60">
+            <button type="button" onClick={() => void saveDraft()} disabled={busy} className="inline-flex items-center gap-1.5 rounded-md border-[1.5px] border-violet-200 bg-card px-4 py-2.5 text-sm font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60">
               {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : null} {t("saveDraft")}
             </button>
             {step === "review" ? (
-              <button type="button" onClick={() => void submit()} disabled={busy} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60">
+              <button type="button" onClick={() => void submit()} disabled={busy} className="inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60">
                 {busy ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Check className="size-4" aria-hidden />} {t("submit")}
               </button>
             ) : (
-              <button type="button" onClick={next} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13px] font-extrabold text-white shadow-purple">
+              <button type="button" onClick={next} className="inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple">
                 {t("next")} <ChevronRight className="size-4" aria-hidden />
               </button>
             )}
@@ -170,20 +170,20 @@ function LearnerStep({ learners, selectedId, onSelect }: { learners: ReturnType<
       {learners.status === "loading" && <Loading label={tc("states.loading")} />}
       {learners.status === "error" && <ErrorState title={tc("states.errorTitle")} onRetry={learners.reload} retryLabel={tc("actions.tryAgain")} />}
       {learners.status === "success" && (learners.data!.length === 0 ? (
-        <p className="text-[13px] text-muted">{t("empty")}</p>
+        <p className="text-sm text-muted">{t("empty")}</p>
       ) : (
         <div className="flex flex-col gap-2">
           {learners.data!.map((l) => (
             <button key={l.id} type="button" onClick={() => onSelect(l.id)}
-              className={cn("flex items-center gap-3.5 rounded-[13px] border px-4 py-3 text-left transition-colors",
+              className={cn("flex items-center gap-3.5 rounded-lg border px-4 py-3 text-left transition-colors",
                 selectedId === l.id ? "border-primary bg-primary/5" : "border-default bg-card hover:bg-surface")}>
-              <span className="grid size-10 shrink-0 place-items-center rounded-full text-[13px] font-extrabold text-white" style={{ background: l.avatarColor }}>{l.initials}</span>
+              <span className="grid size-10 shrink-0 place-items-center rounded-full text-sm font-extrabold text-white" style={{ background: l.avatarColor }}>{l.initials}</span>
               <div className="flex-1">
-                <div className="text-[14px] font-extrabold text-ink">{l.name}</div>
-                <div className="text-[12px] text-muted">{l.grade}</div>
+                <div className="text-sm font-extrabold text-ink">{l.name}</div>
+                <div className="text-xs text-muted">{l.grade}</div>
               </div>
-              {l.hasActive && <span className="rounded-pill bg-emerald-50 px-2.5 py-0.5 text-[10.5px] font-extrabold text-emerald-700">{t("hasIep")}</span>}
-              {!l.hasActive && l.hasDraft && <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#B45309]">{t("hasDraft")}</span>}
+              {l.hasActive && <span className="rounded-pill bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700">{t("hasIep")}</span>}
+              {!l.hasActive && l.hasDraft && <span className="rounded-pill bg-[#FEF7E6] px-2.5 py-0.5 text-xs font-extrabold text-[#B45309]">{t("hasDraft")}</span>}
               {selectedId === l.id && <Check className="size-4 text-primary" strokeWidth={3} aria-hidden />}
             </button>
           ))}
@@ -201,25 +201,25 @@ function RowEditor<T>({ title, hint, items, blank, onChange, render }: {
   return (
     <div>
       <h2 className="font-heading text-lg font-bold text-ink">{title}</h2>
-      <p className="mb-3 text-[13px] text-muted">{hint}</p>
+      <p className="mb-3 text-sm text-muted">{hint}</p>
       <div className="flex flex-col gap-3">
         {items.map((item, i) => (
-          <div key={i} className="rounded-[13px] border border-default p-3.5">
+          <div key={i} className="rounded-lg border border-default p-3.5">
             {render(item, i, (patch) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it))))}
-            <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="mt-2 inline-flex items-center gap-1 text-[12px] font-extrabold text-[#B91C1C] hover:underline">
+            <button type="button" onClick={() => onChange(items.filter((_, j) => j !== i))} className="mt-2 inline-flex items-center gap-1 text-xs font-extrabold text-[#B91C1C] hover:underline">
               <Trash2 className="size-3.5" aria-hidden /> {ta("levels.remove")}
             </button>
           </div>
         ))}
       </div>
-      <button type="button" onClick={() => onChange([...items, { ...blank }])} className="mt-3 inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-violet-200 bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5">
+      <button type="button" onClick={() => onChange([...items, { ...blank }])} className="mt-3 inline-flex items-center gap-1.5 rounded-md border-[1.5px] border-violet-200 bg-card px-4 py-2.5 text-sm font-extrabold text-primary hover:bg-primary/5">
         <Plus className="size-4" aria-hidden /> {ta("levels.add")}
       </button>
     </div>
   );
 }
 
-const inputCls = "w-full rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary";
+const inputCls = "w-full rounded-md border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 function LevelsStep({ draft, set }: { draft: Draft; set: SetFn }) {
   const t = useTranslations("iep.create.levels");
@@ -314,14 +314,14 @@ function StaffStep({ draft, set, people }: { draft: Draft; set: SetFn; people: R
   return (
     <div>
       <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
-      <p className="mb-3 text-[13px] text-muted">{t("hint")}</p>
+      <p className="mb-3 text-sm text-muted">{t("hint")}</p>
       {people.status === "loading" && <Loading label={tc("states.loading")} />}
       {people.status === "error" && <ErrorState title={tc("states.errorTitle")} onRetry={people.reload} retryLabel={tc("actions.tryAgain")} />}
-      {people.status === "success" && (opts.length === 0 ? <p className="text-[13px] text-muted">{t("empty")}</p> : (
+      {people.status === "success" && (opts.length === 0 ? <p className="text-sm text-muted">{t("empty")}</p> : (
         <>
           <div className="flex flex-col gap-3">
             {draft.signers.map((sg, i) => (
-              <div key={i} className="rounded-[13px] border border-default p-3.5">
+              <div key={i} className="rounded-lg border border-default p-3.5">
                 <div className="flex gap-2">
                   <select className={inputCls} aria-label={t("title")} value={sg.personId} onChange={(e) => set("signers", draft.signers.map((s, j) => (j === i ? { ...s, personId: e.target.value } : s)))}>
                     <option value="">—</option>
@@ -329,16 +329,16 @@ function StaffStep({ draft, set, people }: { draft: Draft; set: SetFn; people: R
                   </select>
                   <input className={inputCls} placeholder={t("role")} aria-label={t("role")} value={sg.role} onChange={(e) => set("signers", draft.signers.map((s, j) => (j === i ? { ...s, role: e.target.value } : s)))} />
                 </div>
-                <label className="mt-2 flex items-center gap-2 text-[12.5px] font-bold text-muted">
+                <label className="mt-2 flex items-center gap-2 text-xs font-bold text-muted">
                   <input type="checkbox" checked={sg.required} onChange={(e) => set("signers", draft.signers.map((s, j) => (j === i ? { ...s, required: e.target.checked } : s)))} /> {t("required")}
                 </label>
-                <button type="button" onClick={() => set("signers", draft.signers.filter((_, j) => j !== i))} className="mt-2 inline-flex items-center gap-1 text-[12px] font-extrabold text-[#B91C1C] hover:underline">
+                <button type="button" onClick={() => set("signers", draft.signers.filter((_, j) => j !== i))} className="mt-2 inline-flex items-center gap-1 text-xs font-extrabold text-[#B91C1C] hover:underline">
                   <Trash2 className="size-3.5" aria-hidden /> {t("remove")}
                 </button>
               </div>
             ))}
           </div>
-          <button type="button" onClick={() => set("signers", [...draft.signers, { personId: "", role: "", required: true }])} className="mt-3 inline-flex items-center gap-1.5 rounded-[11px] border-[1.5px] border-[#DDD6FE] bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5">
+          <button type="button" onClick={() => set("signers", [...draft.signers, { personId: "", role: "", required: true }])} className="mt-3 inline-flex items-center gap-1.5 rounded-md border-[1.5px] border-[#DDD6FE] bg-card px-4 py-2.5 text-sm font-extrabold text-primary hover:bg-primary/5">
             <Plus className="size-4" aria-hidden /> {t("add")}
           </button>
         </>
@@ -364,7 +364,7 @@ function DatesStep({ draft, set }: { draft: Draft; set: SetFn }) {
   );
 }
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
-  return <label className="block"><span className="mb-1 block text-[12px] font-bold text-muted-faint">{label}</span>{children}</label>;
+  return <label className="block"><span className="mb-1 block text-xs font-bold text-muted-faint">{label}</span>{children}</label>;
 }
 
 function ReviewStep({ draft, learner }: { draft: Draft; learner?: AuthorableLearner }) {
@@ -372,14 +372,14 @@ function ReviewStep({ draft, learner }: { draft: Draft; learner?: AuthorableLear
   return (
     <div>
       <h2 className="mb-3 font-heading text-lg font-bold text-ink">{t("title")}</h2>
-      <dl className="flex flex-col gap-2 text-[13.5px]">
+      <dl className="flex flex-col gap-2 text-sm">
         <div className="flex justify-between"><dt className="text-muted">{t("learner")}</dt><dd className="font-bold text-ink">{learner?.name ?? draft.learnerId}</dd></div>
         <div className="flex justify-between"><dt className="text-muted">{t("eligibility")}</dt><dd className="font-bold text-ink">{draft.eligibilityPrimary || "—"}</dd></div>
       </dl>
-      <p className="mt-3 text-[13px] text-muted">
+      <p className="mt-3 text-sm text-muted">
         {t("counts", { levels: draft.presentLevels.filter((p) => p.text.trim()).length, goals: draft.goals.filter((g) => g.text.trim()).length, accom: draft.accommodations.filter((a) => a.name.trim()).length, services: draft.services.filter((s) => s.name.trim()).length, signers: draft.signers.filter((s) => s.personId).length })}
       </p>
-      <p className="mt-3 rounded-[11px] bg-[#FEF7E6] px-3.5 py-2.5 text-[12.5px] leading-relaxed text-[#8A6A2C]">{t("note")}</p>
+      <p className="mt-3 rounded-md bg-[#FEF7E6] px-3.5 py-2.5 text-xs leading-relaxed text-[#8A6A2C]">{t("note")}</p>
     </div>
   );
 }

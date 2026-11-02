@@ -52,11 +52,11 @@ describe("regulation registry", () => {
     for (const tool of REGULATION_TOOLS) expect(tool.offline).toBe(true);
   });
 
-  it("gives every tool a word, never an emoji alone", () => {
+  it("gives every tool a label and decorative icon", () => {
     for (const tool of REGULATION_TOOLS) {
       expect(tool.labelKey.length).toBeGreaterThan(0);
       expect(tool.subKey.length).toBeGreaterThan(0);
-      expect(tool.emoji.length).toBeGreaterThan(0);
+      expect(tool.icon.length).toBeGreaterThan(0);
     }
   });
 

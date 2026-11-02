@@ -8,7 +8,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Undo2, Check } from "lucide-react";
+import { Eraser, Highlighter, Magnet, Pencil, Ruler, Undo2, Check } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import type { LearnerSurfacesData, WorkSurfaceKind } from "@/lib/contracts/types";
@@ -46,15 +46,15 @@ export function LearnerSurfaces({ learnerId }: { learnerId: string }) {
         <div role="tablist" aria-label={t("title")} className="flex flex-wrap gap-1.5 rounded-pill bg-card p-1.5 shadow-sm">
           {SURFACES.map((m) => (
             <button key={m} role="tab" aria-selected={tab === m} type="button" onClick={() => setTab(m)}
-              className={cn("rounded-pill px-3.5 py-2 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+              className={cn("rounded-pill px-3.5 py-2 text-sm font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
                 tab === m ? "bg-gradient-primary text-white" : "text-muted hover:bg-primary/5")}>{t(`tab.${m}` as "tab.ink")}</button>
           ))}
         </div>
       </div>
 
       {/* input parity bar */}
-      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-[14px] bg-card p-2.5 px-3.5 shadow-sm">
-        <span className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted-faint">{t("inputParity")}</span>
+      <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg bg-card p-2.5 px-3.5 shadow-sm">
+        <span className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("inputParity")}</span>
         {data.inputMethods.map((i) => (
           <span key={i.label} className="inline-flex items-center gap-1.5 rounded-pill bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary-dark"><span aria-hidden>{i.icon}</span> {i.label}</span>
         ))}
@@ -67,12 +67,17 @@ export function LearnerSurfaces({ learnerId }: { learnerId: string }) {
       {tab === "math" && <MathSurface ticks={data.ticks} onSelect={(tickLabel) => capture("math", { tickLabel })} onCheck={(expr) => capture("math", { expr })} />}
       {tab === "scratchpad" && <ScratchPadPractice learnerId={learnerId} />}
 
-      {live && <p className="mt-3 rounded-[12px] bg-card px-4 py-2.5 text-sm font-semibold text-ink shadow-sm" aria-hidden>{live}</p>}
+      {live && <p className="mt-3 rounded-lg bg-card px-4 py-2.5 text-sm font-semibold text-ink shadow-sm" aria-hidden>{live}</p>}
     </div>
   );
 }
 
-const INK_TOOLS = [["pen", "✏️", "Pen"], ["hi", "🖍️", "Highlighter"], ["erase", "🩹", "Eraser"], ["ruler", "📏", "Ruler"]] as const;
+const INK_TOOLS = [
+  { id: "pen", icon: Pencil, label: "Pen" },
+  { id: "hi", icon: Highlighter, label: "Highlighter" },
+  { id: "erase", icon: Eraser, label: "Eraser" },
+  { id: "ruler", icon: Ruler, label: "Ruler" },
+] as const;
 
 function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
   const t = useTranslations("learner.surfaces");
@@ -87,13 +92,15 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
   }
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_240px]">
-      <div className="overflow-hidden rounded-[22px] bg-card shadow-sm">
+      <div className="overflow-hidden rounded-lg bg-card shadow-sm">
         <div className="flex flex-wrap items-center gap-2 border-b border-primary/10 p-3 px-4">
-          {INK_TOOLS.map(([id, icon, label]) => (
+          {INK_TOOLS.map(({ id, icon: Icon, label }) => (
             <button key={id} type="button" aria-pressed={tool === id} onClick={() => setTool(id)}
-              className={cn("rounded-[10px] px-3 py-2 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", tool === id ? "bg-primary text-white" : "bg-primary/5 text-primary-dark")}>{icon} {label}</button>
+              className={cn("inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2", tool === id ? "bg-primary text-white" : "bg-primary/5 text-primary-dark")}>
+              <Icon className="size-4" aria-hidden /> {label}
+            </button>
           ))}
-          <button type="button" onClick={() => setStrokes((s) => s.slice(0, -1))} className="ml-auto inline-flex items-center gap-1.5 rounded-[10px] bg-primary/5 px-3 py-2 text-[13px] font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Undo2 className="size-4" aria-hidden /> {t("ink.undo")}</button>
+          <button type="button" onClick={() => setStrokes((s) => s.slice(0, -1))} className="ml-auto inline-flex items-center gap-1.5 rounded-md bg-primary/5 px-3 py-2 text-sm font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Undo2 className="size-4" aria-hidden /> {t("ink.undo")}</button>
         </div>
         <svg viewBox="0 0 600 300" role="img" aria-label={t("ink.canvasLabel", { count: strokes.length })}
           className="h-[300px] w-full touch-none [background:repeating-linear-gradient(transparent,transparent_39px,#EEF1F6_39px,#EEF1F6_40px)]"
@@ -104,7 +111,7 @@ function InkSurface({ onDone }: { onDone: (strokes: number) => void }) {
         </svg>
         <div className="flex items-center justify-between px-4 py-2.5">
           <span className="text-xs text-muted-faint">{t("ink.hint")}</span>
-          <button type="button" onClick={() => onDone(strokes.length)} className="rounded-[10px] bg-gradient-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("done")}</button>
+          <button type="button" onClick={() => onDone(strokes.length)} className="rounded-md bg-gradient-primary px-4 py-2 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("done")}</button>
         </div>
       </div>
       <ParityNote text={t("ink.parity")} />
@@ -233,19 +240,19 @@ function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void
   }
 
   const modeBtn = (pressed: boolean) => cn(
-    "rounded-[10px] px-3 py-2 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+    "rounded-md px-3 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
     pressed ? "bg-primary text-white" : "bg-primary/5 text-primary-dark");
 
   return (
     <div>
-      <div className="overflow-hidden rounded-[22px] bg-card shadow-sm">
+      <div className="overflow-hidden rounded-lg bg-card shadow-sm">
         <div className="flex flex-wrap items-center gap-2 border-b border-primary/10 p-3 px-4">
-          <button type="button" aria-pressed={mode === "draw"} onClick={() => setMode("draw")} className={modeBtn(mode === "draw")}>✏️ Draw</button>
-          <button type="button" aria-pressed={mode === "angle"} onClick={() => setMode("angle")} className={modeBtn(mode === "angle")}>∠ Angle</button>
-          <button type="button" aria-pressed={snap} onClick={() => setSnap((s) => !s)} className={modeBtn(snap)}>🧲 Snap</button>
+          <button type="button" aria-pressed={mode === "draw"} onClick={() => setMode("draw")} className={modeBtn(mode === "draw")}><Pencil className="me-1 inline size-4" aria-hidden /> Draw</button>
+          <button type="button" aria-pressed={mode === "angle"} onClick={() => setMode("angle")} className={modeBtn(mode === "angle")}><Ruler className="me-1 inline size-4" aria-hidden /> Angle</button>
+          <button type="button" aria-pressed={snap} onClick={() => setSnap((s) => !s)} className={modeBtn(snap)}><Magnet className="me-1 inline size-4" aria-hidden /> Snap</button>
           <button type="button" onClick={addPointOnLongestEdge} disabled={points.length >= GEO_MAX}
-            className="ml-auto rounded-[10px] bg-primary/5 px-3 py-2 text-[13px] font-bold text-primary-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">＋ Add point</button>
-          <span className="rounded-[9px] bg-primary/5 px-3 py-1.5 text-[12.5px] font-bold text-primary-dark">{points.length}/{GEO_MAX} points</span>
+            className="ml-auto rounded-md bg-primary/5 px-3 py-2 text-sm font-bold text-primary-dark disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">＋ Add point</button>
+          <span className="rounded-md bg-primary/5 px-3 py-1.5 text-xs font-bold text-primary-dark">{points.length}/{GEO_MAX} points</span>
         </div>
         <div className="relative bg-[#FBFAFE] p-3">
           <svg ref={svgRef} viewBox={`0 0 ${GEO_W} ${GEO_H}`} role="group"
@@ -325,14 +332,14 @@ function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void
               );
             })()}
           </svg>
-          <div className="absolute bottom-5 left-6 rounded-[10px] bg-card px-3 py-2 text-[12.5px] font-bold text-ink shadow">
+          <div className="absolute bottom-5 left-6 rounded-md bg-card px-3 py-2 text-xs font-bold text-ink shadow">
             <span aria-live="polite">{measureLabel}{mode === "angle" && selectedAngle != null ? ` · ∠ ${selectedAngle}°` : ""}</span>
             {mode === "angle" && selected == null && <span className="font-semibold text-muted"> · Tap a corner to see its angle</span>}
           </div>
         </div>
       </div>
       <div className="mt-3 flex items-center justify-between gap-3">
-        <p className="text-[12.5px] text-muted">{t("geo.parity")}</p>
+        <p className="text-xs text-muted">{t("geo.parity")}</p>
         <button type="button"
           onClick={() => onDone({
             vertices: points.length,
@@ -341,7 +348,7 @@ function GeometrySurface({ onMeasure, onDone }: { onMeasure: (m: string) => void
             perimeterPx: round1(perimeterPx),
             angles: angles.map(round1),
           })}
-          className="rounded-[10px] bg-gradient-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("done")}</button>
+          className="rounded-md bg-gradient-primary px-4 py-2 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("done")}</button>
       </div>
     </div>
   );
@@ -352,25 +359,25 @@ function MathSurface({ ticks, onSelect, onCheck }: { ticks: string[]; onSelect: 
   const [sel, setSel] = React.useState<number | null>(null);
   const [expr, setExpr] = React.useState("");
   return (
-    <div className="rounded-[22px] bg-card p-7 shadow-sm">
+    <div className="rounded-lg bg-card p-7 shadow-sm">
       <div className="font-heading text-xl font-bold text-ink">{t("math.problem")}</div>
-      <p className="mb-6 mt-0.5 text-[13px] text-muted-faint">{t("math.hint")}</p>
+      <p className="mb-6 mt-0.5 text-sm text-muted-faint">{t("math.hint")}</p>
       <div className="relative mx-2.5 mb-2 mt-8 h-1.5 rounded-pill bg-primary/15">
         <div className="absolute -top-4 left-0 right-0 flex justify-between" role="group" aria-label={t("math.lineLabel")}>
           {ticks.map((label, i) => (
             <button key={label} type="button" aria-pressed={sel === i} onClick={() => { setSel(i); onSelect(label); }}
               className="flex flex-col items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded">
               <span className={cn("rounded-full border-[3px]", sel === i ? "size-[22px] border-emerald-500 bg-emerald-500" : "size-4 border-primary bg-card")} />
-              <span className={cn("font-heading text-[13px] font-semibold", sel === i ? "text-emerald-600" : "text-muted")}>{label}</span>
+              <span className={cn("font-heading text-sm font-semibold", sel === i ? "text-emerald-600" : "text-muted")}>{label}</span>
             </button>
           ))}
         </div>
       </div>
       <div className="mt-9 flex flex-wrap items-center gap-3">
-        <label htmlFor="math-expr" className="text-[13px] text-muted-faint">{t("math.entry")}</label>
+        <label htmlFor="math-expr" className="text-sm text-muted-faint">{t("math.entry")}</label>
         <input id="math-expr" value={expr} onChange={(e) => setExpr(e.target.value)} placeholder="1/2" inputMode="text"
-          className="w-28 rounded-[12px] border border-primary/20 bg-surface px-3 py-2 text-center font-heading text-[16px] font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-        <button type="button" onClick={() => onCheck(expr)} disabled={!expr.trim()} className="rounded-[10px] bg-gradient-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-purple disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("math.check")}</button>
+          className="w-28 rounded-lg border border-primary/20 bg-surface px-3 py-2 text-center font-heading text-base font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+        <button type="button" onClick={() => onCheck(expr)} disabled={!expr.trim()} className="rounded-md bg-gradient-primary px-4 py-2 text-sm font-extrabold text-white shadow-purple disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("math.check")}</button>
       </div>
     </div>
   );
@@ -379,9 +386,9 @@ function MathSurface({ ticks, onSelect, onCheck }: { ticks: string[]; onSelect: 
 function ParityNote({ text }: { text: string }) {
   const t = useTranslations("learner.surfaces");
   return (
-    <div className="rounded-[18px] bg-card p-[18px] shadow-sm">
+    <div className="rounded-lg bg-card p-[18px] shadow-sm">
       <div className="mb-2 font-heading text-sm font-bold text-ink">{t("parityTitle")}</div>
-      <p className="text-[12.5px] leading-relaxed text-muted">{text}</p>
+      <p className="text-xs leading-relaxed text-muted">{text}</p>
     </div>
   );
 }

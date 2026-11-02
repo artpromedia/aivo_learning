@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { CloudRain, Music, Play, Square, Waves, type LucideIcon } from "lucide-react";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { ToolPanel } from "./ToolPanel";
 
@@ -34,7 +36,7 @@ import { ToolPanel } from "./ToolPanel";
 const SOUND_IDS = ["rain", "waves", "hum"] as const;
 type SoundId = (typeof SOUND_IDS)[number];
 
-const SOUND_EMOJI: Record<SoundId, string> = { rain: "🌧️", waves: "🌊", hum: "🎵" };
+const SOUND_ICON: Record<SoundId, LucideIcon> = { rain: CloudRain, waves: Waves, hum: Music };
 
 type AudioCtor = typeof AudioContext;
 
@@ -186,10 +188,10 @@ export function CalmAudio({ onDone }: CalmAudioProps) {
   };
 
   const cellBase =
-    "flex min-h-[84px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-3 py-3 text-[15px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
+    "flex min-h-[84px] flex-1 flex-col items-center justify-center gap-1 rounded-2xl border-2 px-3 py-3 text-base font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 
   return (
-    <ToolPanel title={t("sounds.title")} emoji="🎵" doneLabel={t("done")} onDone={onDone}>
+    <ToolPanel title={t("sounds.title")} emoji={<LearnerUiIcon name="music" />} doneLabel={t("done")} onDone={onDone}>
       <style>{`@media (prefers-reduced-motion: no-preference){@keyframes calmSoundRhythm{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}}`}</style>
 
       <div className="flex flex-wrap justify-center gap-2.5" role="group" aria-label={t("sounds.pickAria")}>
@@ -207,8 +209,8 @@ export function CalmAudio({ onDone }: CalmAudioProps) {
                   : `${cellBase} border-subtle bg-white text-ink hover:bg-surface`
               }
             >
-              <span aria-hidden className="text-[24px] leading-none">
-                {SOUND_EMOJI[id]}
+              <span aria-hidden className="leading-none">
+                {React.createElement(SOUND_ICON[id], { className: "size-6" })}
               </span>
               {t(`sounds.${id}.label`)}
             </button>
@@ -217,7 +219,7 @@ export function CalmAudio({ onDone }: CalmAudioProps) {
       </div>
 
       {/* The caption: the sound, in words. Always present, playing or not. */}
-      <p className="mt-4 text-[15.5px] font-semibold text-muted">{t(`sounds.${choice}.caption`)}</p>
+      <p className="mt-4 text-base font-semibold text-muted">{t(`sounds.${choice}.caption`)}</p>
 
       {/* The visual equivalent: the same rhythm as a picture. */}
       <div
@@ -244,7 +246,7 @@ export function CalmAudio({ onDone }: CalmAudioProps) {
       </div>
 
       {audioSupported === false || audioFailed ? (
-        <p data-testid="sound-unavailable" className="mt-4 text-[14px] font-bold text-muted">
+        <p data-testid="sound-unavailable" className="mt-4 text-sm font-bold text-muted">
           {t("sounds.noAudio")}
         </p>
       ) : audioSupported === true ? (
@@ -252,14 +254,14 @@ export function CalmAudio({ onDone }: CalmAudioProps) {
           type="button"
           onClick={() => (playing ? stop() : play(choice))}
           aria-pressed={playing}
-          className="mt-5 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-primary px-8 py-3 font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-5 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-primary px-8 py-3 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          <span aria-hidden>{playing ? "⏹️" : "▶️"}</span>
+          {playing ? <Square className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
           {playing ? t("sounds.stop") : t("sounds.play")}
         </button>
       ) : null}
 
-      <p role="status" aria-live="polite" className="mt-3 text-[13.5px] font-bold text-muted-faint">
+      <p role="status" aria-live="polite" className="mt-3 text-sm font-bold text-muted-faint">
         {playing ? t("sounds.playingNow") : t("sounds.silent")}
       </p>
     </ToolPanel>

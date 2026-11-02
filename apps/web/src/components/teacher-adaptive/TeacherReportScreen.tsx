@@ -38,35 +38,35 @@ export function TeacherReportScreen() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[22px] font-black text-slate-900">{t("title")}</h1>
+        <h1 className="text-xl font-black text-slate-900">{t("title")}</h1>
         <a
           href="/staff/teacher/adaptive"
-          className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 text-[13px] font-extrabold text-slate-700 hover:bg-slate-50"
+          className="inline-flex min-h-11 items-center rounded-full border border-slate-300 px-4 text-sm font-extrabold text-slate-700 hover:bg-slate-50"
         >
           {t("backToOverview")}
         </a>
       </div>
-      <p className="mb-5 text-[13px] font-semibold text-slate-500">{t("subtitle")}</p>
+      <p className="mb-5 text-sm font-semibold text-slate-500">{t("subtitle")}</p>
 
       {!envelope ? (
-        <p className="py-10 text-center text-[14px] font-bold text-slate-500" role="status">
+        <p className="py-10 text-center text-sm font-bold text-slate-500" role="status">
           {t("loading")}
         </p>
       ) : !envelope.data || envelope.state === "unavailable" ? (
         <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-          <p className="text-[15px] font-extrabold text-amber-800">{t("unavailable.title")}</p>
-          <p className="mt-1 text-[13px] font-semibold text-amber-700">{t("unavailable.body")}</p>
+          <p className="text-base font-extrabold text-amber-800">{t("unavailable.title")}</p>
+          <p className="mt-1 text-sm font-semibold text-amber-700">{t("unavailable.body")}</p>
         </div>
       ) : envelope.data.rows.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center">
-          <p className="text-[16px] font-extrabold text-slate-800">{t("empty.title")}</p>
-          <p className="mt-1 text-[13px] font-semibold text-slate-500">{t("empty.body")}</p>
+          <p className="text-base font-extrabold text-slate-800">{t("empty.title")}</p>
+          <p className="mt-1 text-sm font-semibold text-slate-500">{t("empty.body")}</p>
         </div>
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <table className="w-full min-w-[720px] text-left text-[13px]">
+          <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
-              <tr className="border-b border-slate-200 text-[12px] font-black uppercase tracking-wide text-slate-500">
+              <tr className="border-b border-slate-200 text-xs font-black uppercase tracking-wide text-slate-500">
                 <th scope="col" className="px-4 py-3">{t("columns.learner")}</th>
                 <th scope="col" className="px-4 py-3">{t("columns.activity")}</th>
                 <th scope="col" className="px-4 py-3">{t("columns.immediate")}</th>
@@ -84,7 +84,7 @@ export function TeacherReportScreen() {
                     >
                       {row.learnerRef.name}
                     </a>
-                    <div className="text-[12px] font-bold text-slate-400">
+                    <div className="text-xs font-bold text-slate-400">
                       {t("grade", { grade: row.learnerRef.grade })}
                     </div>
                   </td>
@@ -93,7 +93,7 @@ export function TeacherReportScreen() {
                       <>
                         <div>{t("activity.sessions", { count: row.activity.sessionsCompleted ?? 0 })}</div>
                         {row.activity.lastCompletedAt ? (
-                          <div className="text-[12px] font-bold text-slate-400">
+                          <div className="text-xs font-bold text-slate-400">
                             {t("activity.last", { date: formatDay(row.activity.lastCompletedAt) })}
                           </div>
                         ) : null}
@@ -106,11 +106,11 @@ export function TeacherReportScreen() {
                     {row.immediate.state === "known" ? (
                       <>
                         <div>{t("immediate.lessons", { count: row.immediate.lessonsWithOutcome ?? 0 })}</div>
-                        <div className="text-[12px] font-bold text-slate-400">
+                        <div className="text-xs font-bold text-slate-400">
                           {t("immediate.stars", { count: row.immediate.starsEarned ?? 0 })}
                         </div>
                         {row.immediate.independentSolo != null || row.immediate.independentSupported != null ? (
-                          <div className="text-[12px] font-bold text-slate-400">
+                          <div className="text-xs font-bold text-slate-400">
                             {t("immediate.independent", {
                               solo: row.immediate.independentSolo ?? 0,
                               supported: row.immediate.independentSupported ?? 0,

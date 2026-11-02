@@ -89,7 +89,7 @@ export function SourceProvenance({
   return (
     <p
       className={cn(
-        "text-[12px] font-semibold leading-snug",
+        "text-xs font-semibold leading-snug",
         stale ? "text-amber-700" : "text-slate-500",
         className,
       )}

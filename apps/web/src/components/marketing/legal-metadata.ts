@@ -16,9 +16,9 @@ const TITLES: Record<LegalKey, string> = {
   cookie: "Cookie Policy",
   coppa: "COPPA Notice (Children's Privacy)",
   ferpa: "FERPA Notice (Student Records)",
-  accessibility: "Accessibility at AIVO",
-  security: "Security at AIVO",
-  trust: "AIVO Trust Center",
+  accessibility: "Accessibility at Aivo",
+  security: "Security at Aivo",
+  trust: "Aivo Trust Center",
   "delete-account": "Delete Your Account",
 };
 
@@ -39,7 +39,7 @@ export async function legalPageMetadata(pageKey: LegalKey): Promise<Metadata> {
   const description = LEGAL_PUBLICATION[pageKey].summary;
   const path = LEGAL_PATHS[pageKey];
   return {
-    title: `${title} · AIVO Learning`,
+    title: `${title} · Aivo Learning`,
     description,
     alternates: await localizedAlternates(path),
     openGraph: await marketingOpenGraph({ title, description, path }),

@@ -52,7 +52,7 @@ describe("observed drafting phrases are caught (negative fixtures)", () => {
 describe("legitimate legal language passes (positive fixtures)", () => {
   const mustPass: Array<[string, string]> = [
     // statutory citations with parentheses and digits
-    ["Consistent with 34 CFR § 99.31(a)(1)(i)(B)(1)–(3), AIVO performs an institutional service.", "CFR citation"],
+    ["Consistent with 34 CFR § 99.31(a)(1)(i)(B)(1)–(3), Aivo performs an institutional service.", "CFR citation"],
     ["the school-official exception, **34 CFR § 99.31(a)(1)(i)(B)**, and §§ 300.610–300.626 of IDEA", "bold CFR citation"],
     // ordinary markdown links, internal and external
     ["Read this together with our **[Privacy Policy](/privacy-policy)** and the **[COPPA Notice](/coppa-compliance)**.", "internal links"],

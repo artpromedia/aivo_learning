@@ -169,7 +169,7 @@ export function WhyLessonChip({
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] border-dashed border-teal-300 bg-teal-50 px-3.5 py-1 text-[12px] font-extrabold text-teal-700 hover:bg-teal-100 focus-visible:ring-teal-400",
+          "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] border-dashed border-teal-300 bg-teal-50 px-3.5 py-1 text-xs font-extrabold text-teal-700 hover:bg-teal-100 focus-visible:ring-teal-400",
           FOCUS_RING,
         )}
       >
@@ -183,12 +183,12 @@ export function WhyLessonChip({
           // only (public-claims rule); learner UI never shows raw identifiers.
           data-claim-decision-id={process.env.NODE_ENV !== "production" ? explanation?.decisionId : undefined}
           style={{ left: shift, width: "min(18rem, calc(100vw - 2rem))" }}
-          className="absolute top-[calc(100%+6px)] z-20 rounded-[14px] bg-teal-950 px-3.5 py-3 text-[13px] font-semibold leading-relaxed text-teal-50 shadow-modal motion-safe:animate-pop-in"
+          className="absolute top-[calc(100%+6px)] z-20 rounded-lg bg-teal-950 px-3.5 py-3 text-sm font-semibold leading-relaxed text-teal-50 shadow-modal motion-safe:animate-pop-in"
         >
           {explanation ? (
             <>
               <p>{explanation.learnerSafeExplanation}</p>
-              <p className="mt-2 text-[12px] font-medium text-teal-200/90">{text}</p>
+              <p className="mt-2 text-xs font-medium text-teal-200/90">{text}</p>
             </>
           ) : (
             text

@@ -50,7 +50,7 @@ function TeacherClassSyncPageInner() {
   if (targets.status === "error") {
     return (
       <div>
-        <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
         <div className="mt-6 max-w-xl">
           <ErrorState onRetry={targets.reload} />
         </div>
@@ -65,7 +65,7 @@ function TeacherClassSyncPageInner() {
         {/* No classes is exactly the direct operating mode's audience —
             weekly learning needs no class or LMS at all (D07). */}
         <p className="mt-4 text-center">
-          <Link href="/teacher/weekly" className="text-[13px] font-bold text-sky-800 hover:underline">
+          <Link href="/teacher/weekly" className="text-sm font-bold text-sky-800 hover:underline">
             {tw("title")} →
           </Link>
         </p>
@@ -84,7 +84,7 @@ function TeacherClassSyncPageInner() {
               aria-pressed={effectiveClassId === c.id}
               onClick={() => setClassId(c.id)}
               className={cn(
-                "min-h-[44px] rounded-pill border px-4 text-[13px] font-bold",
+                "min-h-[44px] rounded-pill border px-4 text-sm font-bold",
                 effectiveClassId === c.id
                   ? "border-sky-400 bg-sky-50 text-sky-900"
                   : "border-default bg-card text-ink hover:bg-slate-50",
@@ -115,7 +115,7 @@ function TeacherClassSyncPageInner() {
             subject={overview.data.syllabus?.subject ?? overview.data.classroom.subject ?? "math"}
             learners={targets.data?.learners ?? []}
           />
-          <p className="text-[12px] leading-5 text-muted-faint">
+          <p className="text-xs leading-5 text-muted-faint">
             {t("noApprovalsBody")}{" "}
             <Link href="/teacher/classroom-sync/corrections" className="font-bold text-sky-800 hover:underline">
               {t("corrections.title")}

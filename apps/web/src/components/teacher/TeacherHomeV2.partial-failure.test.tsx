@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   useResult: vi.fn(),
   useRoleTaskFeed: vi.fn(),
   reloadTasks: vi.fn(),
+  listDomainReviews: vi.fn(),
 }));
 
 vi.mock("@/lib/api/useResult", () => ({
@@ -17,6 +18,10 @@ vi.mock("@/lib/api/useResult", () => ({
 
 vi.mock("@/components/home/useRoleTaskFeed", () => ({
   useRoleTaskFeed: (...args: unknown[]) => mocks.useRoleTaskFeed(...args),
+}));
+
+vi.mock("@/lib/api", () => ({
+  listDomainReviews: (...args: unknown[]) => mocks.listDomainReviews(...args),
 }));
 
 vi.mock("./InviteParentModal", () => ({
@@ -36,13 +41,17 @@ const student = {
   lastActive: null,
 };
 
-describe("TeacherHomeV2 partial task-feed failure", () => {
+describe("TeacherHomeV2 primary action and partial task-feed failure", () => {
   afterEach(cleanup);
 
   beforeEach(() => {
     mocks.useResult.mockReset();
     mocks.useRoleTaskFeed.mockReset();
     mocks.reloadTasks.mockReset();
+    mocks.listDomainReviews.mockReset().mockResolvedValue({
+      status: "success",
+      data: { reviews: [] },
+    });
     const empty = { status: "success", data: [], reload: vi.fn() };
     const results = [
       { status: "success", data: [student], reload: vi.fn() },
@@ -74,16 +83,14 @@ describe("TeacherHomeV2 partial task-feed failure", () => {
     });
   });
 
-  it("replaces the all-clear hero with an unavailable summary and source retry", () => {
+  it("keeps Open students primary while the task inbox exposes source retry", () => {
     render(
       <NextIntlClientProvider locale="en" messages={messages}>
         <TeacherHomeV2 name="Teacher" />
       </NextIntlClientProvider>,
     );
 
-    expect(
-      screen.getByRole("heading", { name: en.teacher.home.primary.snapshot.incompleteTitle }),
-    ).toBeTruthy();
+    expect(screen.getByRole("link", { name: en.teacher.home.openStudents })).toBeTruthy();
     expect(screen.queryByText(en.teacher.home.primary.snapshot.why)).toBeNull();
     fireEvent.click(screen.getAllByRole("button", { name: en.common.actions.tryAgain })[0]);
     expect(mocks.reloadTasks).toHaveBeenCalledTimes(1);
@@ -111,7 +118,61 @@ describe("TeacherHomeV2 partial task-feed failure", () => {
       </NextIntlClientProvider>,
     );
 
-    expect(screen.getByText(en.teacher.home.primary.snapshot.why)).toBeTruthy();
+    expect(screen.getByRole("link", { name: en.teacher.home.openStudents })).toBeTruthy();
     expect(screen.queryByText(en.teacher.home.primary.snapshot.incompleteTitle)).toBeNull();
+  });
+
+  it("distinguishes a failed roster read from a successful empty roster", () => {
+    const failedRoster = { status: "error", error: { code: "SVC_503" }, reload: vi.fn() };
+    const empty = { status: "success", data: [], reload: vi.fn() };
+    mocks.useResult
+      .mockReset()
+      .mockReturnValueOnce(failedRoster)
+      .mockReturnValueOnce(empty)
+      .mockReturnValueOnce(empty)
+      .mockReturnValueOnce({ status: "success", data: { count: 0 }, reload: vi.fn() });
+
+    const { container } = render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <TeacherHomeV2 name="Teacher" />
+      </NextIntlClientProvider>,
+    );
+
+    expect(screen.getByRole("heading", { name: en.teacher.home.noClass.loadErrorTitle })).toBeTruthy();
+    expect(screen.getByRole("link", { name: en.teacher.home.openStudents })).toBeTruthy();
+    expect(container.querySelectorAll("[data-primary-action]")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: en.common.actions.tryAgain }).className).toContain("border");
+  });
+
+  it("promotes the first pending domain review to its filtered queue item", async () => {
+    mocks.listDomainReviews.mockResolvedValue({
+      status: "success",
+      data: {
+        reviews: [
+          {
+            reviewId: "review-1",
+            status: "pending",
+            learnerId: "learner-1",
+            learnerName: "Learner One",
+            domain: "Math",
+          },
+        ],
+      },
+    });
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <TeacherHomeV2 name="Teacher" />
+      </NextIntlClientProvider>,
+    );
+
+    const title = en.teacher.home.primary.domainReview.title
+      .replace("{learner}", "Learner One")
+      .replace("{domain}", "Math");
+    expect(await screen.findByRole("heading", { name: title })).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: en.teacher.home.primary.domainReview.cta })
+        .getAttribute("href"),
+    ).toBe("/teacher/review-queue?learner=learner-1&reviewId=review-1");
   });
 });

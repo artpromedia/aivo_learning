@@ -24,6 +24,11 @@ import {
   Keyboard,
   Send,
   Tag,
+  Eraser,
+  Highlighter,
+  PenLine,
+  Pencil,
+  type LucideIcon,
 } from "lucide-react";
 import {
   canvasReducer,
@@ -51,6 +56,13 @@ export const CANVAS_W = 800;
 export const CANVAS_H = 500;
 
 const COLORS = ["#1f2937", "#7C3AED", "#2563EB", "#059669", "#D97706", "#DC2626"];
+const TOOL_ICONS: Partial<Record<ScratchPadToolId, LucideIcon>> = {
+  pen: PenLine,
+  pencil: Pencil,
+  marker: Highlighter,
+  highlighter: Highlighter,
+  eraser: Eraser,
+};
 const WIDTHS: Array<{ key: "s" | "m" | "l"; value: number }> = [
   { key: "s", value: 3 },
   { key: "m", value: 5 },
@@ -359,7 +371,7 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
   const ink = highContrast ? "#f9fafb" : undefined;
   const toolButton = (active: boolean) =>
     cn(
-      "inline-flex items-center justify-center gap-1.5 rounded-[10px] px-3 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
+      "inline-flex items-center justify-center gap-1.5 rounded-md px-3 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50",
       !reducedMotion && "transition",
       active ? "bg-primary text-white" : "bg-primary/5 text-primary-dark hover:bg-primary/10",
     );
@@ -377,7 +389,7 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
       dir={rtl ? "rtl" : "ltr"}
       onKeyDown={handleKeyDown}
       className={cn(
-        "overflow-hidden rounded-[22px] shadow-sm",
+        "overflow-hidden rounded-lg shadow-sm",
         highContrast ? "bg-gray-900 text-white" : "bg-card",
       )}
     >
@@ -390,23 +402,24 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
           leftHanded && "flex-row-reverse",
         )}
       >
-        {strokeTools.map((tool) => (
-          <button
-            key={tool}
-            type="button"
-            aria-pressed={state.tool.strokeTool === tool && state.tool.activeTool === tool}
-            title={toolLabel[tool]}
-            disabled={props.disabled}
-            style={{ minHeight: touchTarget }}
-            onClick={() => dispatch({ type: "tool_selected", tool })}
-            className={toolButton(state.tool.activeTool === tool)}
-          >
-            <span aria-hidden>
-              {tool === "pen" ? "🖊️" : tool === "pencil" ? "✏️" : tool === "marker" ? "🖍️" : tool === "highlighter" ? "🌕" : "🩹"}
-            </span>
-            {toolLabel[tool]}
-          </button>
-        ))}
+        {strokeTools.map((tool) => {
+          const ToolIcon = TOOL_ICONS[tool] ?? Pencil;
+          return (
+            <button
+              key={tool}
+              type="button"
+              aria-pressed={state.tool.strokeTool === tool && state.tool.activeTool === tool}
+              title={toolLabel[tool]}
+              disabled={props.disabled}
+              style={{ minHeight: touchTarget }}
+              onClick={() => dispatch({ type: "tool_selected", tool })}
+              className={toolButton(state.tool.activeTool === tool)}
+            >
+              <ToolIcon className="size-4" aria-hidden />
+              {toolLabel[tool]}
+            </button>
+          );
+        })}
 
         {strokeTools.some((tool) => tool !== "eraser") && (
           <div role="group" aria-label={t("colorLabel")} className="flex items-center gap-1.5">
@@ -439,7 +452,7 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
               style={{ minHeight: Math.max(28, touchTarget - 16), minWidth: Math.max(28, touchTarget - 16) }}
               onClick={() => dispatch({ type: "width_selected", width: value })}
               className={cn(
-                "grid place-items-center rounded-[8px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "grid place-items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 state.tool.width === value ? "bg-primary/15" : "bg-primary/5",
               )}
             >
@@ -514,11 +527,11 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
           aria-label={t("clearConfirm.title")}
           className="flex flex-wrap items-center gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3"
         >
-          <span className="text-[13px] font-bold text-amber-900">{t("clearConfirm.title")}</span>
+          <span className="text-sm font-bold text-amber-900">{t("clearConfirm.title")}</span>
           <button
             type="button"
             onClick={() => dispatch({ type: "clear_cancelled" })}
-            className="rounded-[10px] bg-white px-3 py-1.5 text-[13px] font-bold text-ink shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-md bg-white px-3 py-1.5 text-sm font-bold text-ink shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {t("clearConfirm.keep")}
           </button>
@@ -528,7 +541,7 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
               dispatch({ type: "clear_confirmed" });
               announceSnapshot();
             }}
-            className="rounded-[10px] bg-amber-600 px-3 py-1.5 text-[13px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
+            className="rounded-md bg-amber-600 px-3 py-1.5 text-sm font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
           >
             {t("clearConfirm.discard")}
           </button>
@@ -539,7 +552,7 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
       {canPlaceLabels && props.labelBank && props.labelBank.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 border-b border-primary/10 px-4 py-2.5">
           <Tag className="size-4 text-primary" aria-hidden />
-          <span className="text-[12px] font-bold text-muted">{t("labelBank")}</span>
+          <span className="text-xs font-bold text-muted">{t("labelBank")}</span>
           {props.labelBank.map((label) => (
             <button
               key={label}
@@ -553,21 +566,21 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
                   : setPendingLabel(label)
               }
               className={cn(
-                "rounded-pill px-3 py-1.5 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "rounded-pill px-3 py-1.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 pendingLabel === label ? "bg-primary text-white" : "bg-primary/5 text-primary-dark",
               )}
             >
               {label}
             </button>
           ))}
-          {pendingLabel && <span className="text-[12px] font-semibold text-muted">{t("tapToPlace")}</span>}
+          {pendingLabel && <span className="text-xs font-semibold text-muted">{t("tapToPlace")}</span>}
         </div>
       )}
 
       {/* Typed alternative — keyboard/AAC path with full equivalence. */}
       {typeOpen && (
         <div className="border-b border-primary/10 px-4 py-3">
-          <label className="mb-1.5 block text-[12px] font-bold text-muted" htmlFor={`sp-typed-${props.sessionId}`}>
+          <label className="mb-1.5 block text-xs font-bold text-muted" htmlFor={`sp-typed-${props.sessionId}`}>
             {t("typeInsteadHint")}
           </label>
           <div className="flex items-end gap-2">
@@ -577,13 +590,13 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
               onChange={(event) => setTypedText(event.target.value)}
               rows={2}
               disabled={props.disabled}
-              className="min-h-[56px] w-full resize-y rounded-[12px] border border-primary/20 bg-surface px-3 py-2 font-rounded text-[15px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[56px] w-full resize-y rounded-lg border border-primary/20 bg-surface px-3 py-2 font-rounded text-base text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
             <button
               type="button"
               onClick={saveTypedText}
               disabled={props.disabled || !typedText.trim()}
-              className="rounded-[10px] bg-primary px-3.5 py-2.5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
+              className="rounded-md bg-primary px-3.5 py-2.5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
             >
               {t("saveTyped")}
             </button>
@@ -629,7 +642,7 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
         {state.objects.map((object) =>
           object.kind === "typed_text_block" ? (
             <foreignObject key={object.id} x={object.x} y={object.y - 20} width={CANVAS_W - object.x - 20} height={140}>
-              <p className={cn("whitespace-pre-wrap font-rounded text-[18px] leading-relaxed", highContrast ? "text-white" : "text-ink")}>
+              <p className={cn("whitespace-pre-wrap font-rounded text-lg leading-relaxed", highContrast ? "text-white" : "text-ink")}>
                 {object.value}
               </p>
             </foreignObject>
@@ -663,7 +676,7 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
       {/* Placed labels are also focusable buttons (keyboard move via arrows). */}
       {state.objects.filter((o) => o.kind === "placed_label").length > 0 && (
         <div className="flex flex-wrap items-center gap-1.5 border-t border-primary/10 px-4 py-2">
-          <span className="text-[11px] font-bold uppercase tracking-wide text-muted-faint">{t("placedLabels")}</span>
+          <span className="text-xs font-bold uppercase tracking-wide text-muted-faint">{t("placedLabels")}</span>
           {state.objects
             .filter((o) => o.kind === "placed_label")
             .map((object) => (
@@ -673,14 +686,14 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
                 aria-pressed={selectedObjectId === object.id}
                 onClick={() => setSelectedObjectId(selectedObjectId === object.id ? null : object.id)}
                 className={cn(
-                  "rounded-pill px-2.5 py-1 text-[12px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                  "rounded-pill px-2.5 py-1 text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                   selectedObjectId === object.id ? "bg-primary text-white" : "bg-primary/5 text-primary-dark",
                 )}
               >
                 {object.value}
               </button>
             ))}
-          {selectedObjectId && <span className="text-[11px] text-muted">{t("moveHint")}</span>}
+          {selectedObjectId && <span className="text-xs text-muted">{t("moveHint")}</span>}
         </div>
       )}
 
@@ -698,7 +711,7 @@ export function ScratchPadCanvas(props: ScratchPadCanvasProps) {
           disabled={props.disabled}
           data-testid="scratch-pad-submit"
           style={{ minHeight: touchTarget }}
-          className="inline-flex items-center gap-2 rounded-[10px] bg-gradient-primary px-4 py-2 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-md bg-gradient-primary px-4 py-2 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
         >
           <Send className="size-4" aria-hidden />
           {props.submitLabel ?? t("submit")}

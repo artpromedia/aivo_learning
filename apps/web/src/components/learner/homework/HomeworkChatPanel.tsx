@@ -14,6 +14,7 @@ import { TutorAvatar } from "@aivo/learner-ui";
 import type { HomeworkChatMessage } from "@/lib/contracts/types";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "@/components/learner/lesson-shell/identity";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 
 export interface HomeworkChatPanelProps {
   /** Resolved subject-tutor identity, or null when the sku is unknown. */
@@ -74,12 +75,12 @@ export function HomeworkChatPanel({
             shape="circle"
           />
         ) : (
-          <span aria-hidden className="grid size-[26px] place-items-center rounded-full text-[14px]" style={{ background: tutorTint }}>
-            🎒
+          <span aria-hidden className="grid size-[26px] place-items-center rounded-full" style={{ background: tutorTint }}>
+            <LearnerUiIcon name="backpack" className="size-4" />
           </span>
         )}
-        <span className="text-[13.5px] font-extrabold text-ink">{tutorName ?? t("regionGeneric")}</span>
-        <span className="rounded-pill px-2 py-0.5 text-[11px] font-bold" style={{ background: "var(--brand-100)", color: "var(--brand-800)" }}>
+        <span className="text-sm font-extrabold text-ink">{tutorName ?? t("regionGeneric")}</span>
+        <span className="rounded-pill px-2 py-0.5 text-xs font-bold" style={{ background: "var(--brand-100)", color: "var(--brand-800)" }}>
           {t("about", { n: questionNumber })}
         </span>
         <button
@@ -94,7 +95,7 @@ export function HomeworkChatPanel({
 
       {helpStep > 0 && (
         <div className="flex flex-wrap gap-1.5 px-3.5 pt-2.5">
-          <span className="rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold" style={{ background: "#FFF7E6", color: "#8A5A00" }}>
+          <span className="rounded-pill px-2 py-0.5 text-xs font-extrabold" style={{ background: "#FFF7E6", color: "#8A5A00" }}>
             {t("helpUsed", { n: helpStep })}
           </span>
         </div>
@@ -102,13 +103,13 @@ export function HomeworkChatPanel({
 
       <div className="flex-1 space-y-2.5 overflow-y-auto px-3.5 py-3">
         {messages.length === 0 && !thinking && (
-          <p className="text-[12.5px] font-semibold leading-relaxed text-muted">{t("empty")}</p>
+          <p className="text-xs font-semibold leading-relaxed text-muted">{t("empty")}</p>
         )}
         {messages.map((m, i) => (
           <div key={i} className={cn("flex", m.role === "user" && "justify-end")}>
             <div
               className={cn(
-                "max-w-[88%] px-3.5 py-2.5 text-[12.5px] font-semibold leading-[1.5]",
+                "max-w-[88%] px-3.5 py-2.5 text-xs font-semibold leading-[1.5]",
                 m.role === "assistant"
                   ? "rounded-[16px_16px_16px_4px] text-ink"
                   : "max-w-[85%] rounded-[16px_16px_4px_16px] text-white",
@@ -116,7 +117,7 @@ export function HomeworkChatPanel({
               style={m.role === "assistant" ? { background: "#F5F2EE" } : { background: "var(--brand-600)" }}
             >
               {m.role === "assistant" && m.problemNumber != null && m.problemNumber !== questionNumber && (
-                <p data-testid="homework-chat-message-context" className="mb-1 text-[10.5px] font-bold text-muted">
+                <p data-testid="homework-chat-message-context" className="mb-1 text-xs font-bold text-muted">
                   {t("about", { n: m.problemNumber })}
                 </p>
               )}
@@ -125,18 +126,18 @@ export function HomeworkChatPanel({
                 <div
                   role="note"
                   data-testid="homework-chat-answer-withheld"
-                  className="mb-2 rounded-[12px] bg-white px-3 py-2"
+                  className="mb-2 rounded-lg bg-white px-3 py-2"
                   style={{ border: "1.5px solid #FDE68A" }}
                 >
-                  <p className="text-[12px] font-extrabold" style={{ color: "#713F12" }}>{t("withheldTitle")}</p>
-                  <p className="text-[11.5px] font-semibold" style={{ color: "#713F12" }}>{t("withheldBody")}</p>
+                  <p className="text-xs font-extrabold" style={{ color: "#713F12" }}>{t("withheldTitle")}</p>
+                  <p className="text-xs font-semibold" style={{ color: "#713F12" }}>{t("withheldBody")}</p>
                 </div>
               )}
               {m.role === "assistant" && m.rung && (
                 <p
                   data-testid="homework-chat-rung"
                   data-rung={m.rung}
-                  className="mb-1 text-[10.5px] font-extrabold uppercase tracking-[0.06em]"
+                  className="mb-1 text-xs font-extrabold uppercase tracking-[0.06em]"
                   style={{ color: "#8A5A00" }}
                 >
                   {tl(`does.${m.rung}`)}
@@ -144,7 +145,7 @@ export function HomeworkChatPanel({
               )}
               {m.content}
               {m.role === "assistant" && (m.integrityGated === true || m.policyOutcome === "deny") && (
-                <p data-testid="homework-chat-integrity-note" className="mt-1.5 text-[11px] font-bold text-muted">
+                <p data-testid="homework-chat-integrity-note" className="mt-1.5 text-xs font-bold text-muted">
                   {t("integrityGated")}
                 </p>
               )}
@@ -152,7 +153,7 @@ export function HomeworkChatPanel({
                 m.integrityGated !== true &&
                 m.policyOutcome !== "deny" &&
                 m.policyOutcome === "unavailable" && (
-                  <p data-testid="homework-chat-policy-unavailable-note" className="mt-1.5 text-[11px] font-bold text-muted">
+                  <p data-testid="homework-chat-policy-unavailable-note" className="mt-1.5 text-xs font-bold text-muted">
                     {t("policyUnavailable")}
                   </p>
                 )}
@@ -161,7 +162,7 @@ export function HomeworkChatPanel({
         ))}
         {thinking && (
           <div className="flex">
-            <div aria-hidden className="rounded-[16px_16px_16px_4px] px-3.5 py-2.5 text-[12.5px] font-semibold" style={{ background: "#F5F2EE" }}>
+            <div aria-hidden className="rounded-[16px_16px_16px_4px] px-3.5 py-2.5 text-xs font-semibold" style={{ background: "#F5F2EE" }}>
               …
             </div>
             <span className="sr-only" role="status">
@@ -176,14 +177,14 @@ export function HomeworkChatPanel({
             aria-live="polite"
             className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3"
           >
-            <p className="text-[12.5px] font-bold text-amber-900">{ts("helpUnavailable")}</p>
+            <p className="text-xs font-bold text-amber-900">{ts("helpUnavailable")}</p>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
                 data-testid="homework-chat-retry"
                 onClick={onSend}
                 disabled={thinking || !composer.trim()}
-                className={cn("min-h-11 rounded-full border border-amber-300 bg-white px-4 text-[12.5px] font-extrabold text-amber-950 disabled:opacity-60", FOCUS_RING)}
+                className={cn("min-h-11 rounded-full border border-amber-300 bg-white px-4 text-xs font-extrabold text-amber-950 disabled:opacity-60", FOCUS_RING)}
               >
                 {ts("retryHelp")}
               </button>
@@ -191,7 +192,7 @@ export function HomeworkChatPanel({
                 type="button"
                 data-testid="homework-chat-keep-working"
                 onClick={onClose}
-                className={cn("min-h-11 rounded-full border border-subtle bg-white px-4 text-[12.5px] font-extrabold text-ink", FOCUS_RING)}
+                className={cn("min-h-11 rounded-full border border-subtle bg-white px-4 text-xs font-extrabold text-ink", FOCUS_RING)}
               >
                 {ts("keepWorking")}
               </button>
@@ -214,7 +215,7 @@ export function HomeworkChatPanel({
             }}
             aria-label={t("placeholder", { n: questionNumber })}
             placeholder={t("placeholder", { n: questionNumber })}
-            className="h-9 min-w-0 flex-1 border-none bg-transparent text-[12.5px] font-semibold text-ink outline-none placeholder:text-muted-faint"
+            className="h-9 min-w-0 flex-1 border-none bg-transparent text-xs font-semibold text-ink outline-none placeholder:text-muted-faint"
           />
           <button
             type="button"

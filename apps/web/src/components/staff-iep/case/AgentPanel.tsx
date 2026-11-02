@@ -45,14 +45,14 @@ export function AgentPanel({ learnerId, onClose }: { learnerId: string; onClose:
             ✦
           </span>
           <div>
-            <h2 className="text-[13px] font-extrabold text-ink">{t("title")}</h2>
-            <p className="text-[10.5px] font-semibold text-muted">{t("subtitle")}</p>
+            <h2 className="text-sm font-extrabold text-ink">{t("title")}</h2>
+            <p className="text-xs font-semibold text-muted">{t("subtitle")}</p>
           </div>
         </div>
         <button
           type="button"
           aria-label={t("close")}
-          className="grid size-9 place-items-center rounded-full border border-default text-[13px] font-bold text-ink-2 hover:bg-surface"
+          className="grid size-9 place-items-center rounded-full border border-default text-sm font-bold text-ink-2 hover:bg-surface"
           onClick={onClose}
         >
           ✕
@@ -60,22 +60,22 @@ export function AgentPanel({ learnerId, onClose }: { learnerId: string; onClose:
       </div>
 
       <div className="rounded-input border border-default bg-surface px-3 py-2.5">
-        <h3 className="text-[10.5px] font-extrabold uppercase tracking-wide text-muted">{t("recentSessions")}</h3>
-        {r.status === "loading" && <p className="mt-1 text-[12px] font-semibold text-muted">{t("sessionsLoading")}</p>}
+        <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("recentSessions")}</h3>
+        {r.status === "loading" && <p className="mt-1 text-xs font-semibold text-muted">{t("sessionsLoading")}</p>}
         {r.status === "error" && (
-          <p className="mt-1 text-[12px] font-semibold text-muted" role="status">
+          <p className="mt-1 text-xs font-semibold text-muted" role="status">
             {t("sessionsUnavailable", { reason: errorText(r.error, tCommon("states.errorBody")) ?? "" })}
           </p>
         )}
         {r.status === "success" &&
           (sessions.length === 0 ? (
-            <p className="mt-1 text-[12px] font-semibold text-muted">{t("noSessions")}</p>
+            <p className="mt-1 text-xs font-semibold text-muted">{t("noSessions")}</p>
           ) : (
             <ul className="mt-1 flex flex-col gap-1">
               {sessions.map((s) => (
-                <li key={s.id} className="text-[12px] font-semibold text-ink-2">
+                <li key={s.id} className="text-xs font-semibold text-ink-2">
                   <span className="font-bold text-ink">{AGENT_MODE_LABELS[s.mode] ?? s.mode}</span>
-                  <span className="ml-1 text-[11px] text-muted">{fmtDateTime(s.createdAt, locale)}</span>
+                  <span className="ml-1 text-xs text-muted">{fmtDateTime(s.createdAt, locale)}</span>
                 </li>
               ))}
             </ul>
@@ -84,12 +84,12 @@ export function AgentPanel({ learnerId, onClose }: { learnerId: string; onClose:
 
       <Link
         href={`/learners/${encodeURIComponent(learnerId)}/iep/agent`}
-        className="rounded-input px-3.5 py-2.5 text-center text-[12.5px] font-extrabold text-white"
+        className="rounded-input px-3.5 py-2.5 text-center text-xs font-extrabold text-white"
         style={{ backgroundColor: "var(--brand-600)" }}
       >
         {t("openWorkspace")}
       </Link>
-      <p className="text-[11px] font-semibold leading-relaxed text-muted">{t("boundaryNote")}</p>
+      <p className="text-xs font-semibold leading-relaxed text-muted">{t("boundaryNote")}</p>
     </aside>
   );
 }

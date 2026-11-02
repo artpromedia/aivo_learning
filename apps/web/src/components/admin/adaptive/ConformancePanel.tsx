@@ -13,8 +13,8 @@ import { HonestState } from "@/components/brain/state-kit";
 
 function Row({ label, value, note }: { label: string; value: React.ReactNode; note?: string }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 border-b border-[#F0EEF6] py-1.5 text-[12.5px]">
-      <span className="text-[#34313F]">{label}{note ? <span className="block text-[11px] text-[#5E5A6E]">{note}</span> : null}</span>
+    <div className="flex items-baseline justify-between gap-3 border-b border-[#F0EEF6] py-1.5 text-xs">
+      <span className="text-[#34313F]">{label}{note ? <span className="block text-xs text-[#5E5A6E]">{note}</span> : null}</span>
       <span className="font-mono font-bold tabular-nums text-ws-pill">{value}</span>
     </div>
   );
@@ -23,9 +23,9 @@ function Row({ label, value, note }: { label: string; value: React.ReactNode; no
 export function ConformancePanel({ days = 7 }: { days?: number }) {
   const r = useResult(() => getAdaptiveConformance(days), [days]);
   return (
-    <section aria-labelledby="conformance-heading" className="rounded-[22px] border border-ws-border bg-white p-5 shadow-sm">
-      <h2 id="conformance-heading" className="font-heading text-[16px] font-bold text-ws-pill">Contract &amp; cache conformance · last {days} days</h2>
-      <p className="text-[12px] text-[#5E5A6E]">The operator&rsquo;s proof that no silent path exists. Counts of persisted serve facts; never a claim beyond what learning-svc stored.</p>
+    <section aria-labelledby="conformance-heading" className="rounded-lg border border-ws-border bg-white p-5 shadow-sm">
+      <h2 id="conformance-heading" className="font-heading text-base font-bold text-ink">Contract &amp; cache conformance · last {days} days</h2>
+      <p className="text-xs text-[#5E5A6E]">The operator&rsquo;s proof that no silent path exists. Counts of persisted serve facts; never a claim beyond what learning-svc stored.</p>
       {r.status === "loading" ? (
         <div className="mt-3 h-32 animate-pulse rounded-xl bg-slate-100" aria-hidden />
       ) : r.status === "error" || !r.data ? (
@@ -43,7 +43,7 @@ export function ConformancePanel({ days = 7 }: { days?: number }) {
           <Row label="Relabel attempts refused (cached_inputs_mismatch on served sessions)" value={r.data.counts.byFallbackReason.cached_inputs_mismatch ?? 0} note="llm_required refusals create no session and are not counted here" />
           <Row label="Cross-tenant cache reads" value={r.data.counts.crossTenantCacheReads.byConstruction} note={r.data.counts.crossTenantCacheReads.note} />
           <Row label="Web-local prepare path used" value="not observable" note={r.data.counts.webLocalPrepareUses.note} />
-          <div className="mt-2 text-[11px] text-[#5E5A6E]">
+          <div className="mt-2 text-xs text-[#5E5A6E]">
             By source: {Object.entries(r.data.counts.bySource).map(([k, v]) => `${k} ${v}`).join(" · ") || "—"} · generated {r.data.generatedAt} · scope {r.data.tenantScope}
           </div>
         </div>

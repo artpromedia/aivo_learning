@@ -45,7 +45,7 @@ import { track } from "@/lib/marketing/analytics";
 import { appHostUrl } from "@/lib/marketing-links";
 
 const SIGNUP = appHostUrl("/signup?plan=free");
-const FREE = { name: "AIVO Free", price: "$0", tutors: 2, minutes: 60, trialDays: 14 };
+const FREE = { name: "Aivo Free", price: "$0", tutors: 2, minutes: 60, trialDays: 14 };
 const en = (key: string) => translator()(key);
 const BADGE = en("marketing.common.synthetic");
 const fixture = buildTourFixture((key) => en(`marketing.gtm.tour.walkthrough.data.${key}`));
@@ -106,9 +106,9 @@ describe("ProductTour — steps, Free path and synthetic labelling", () => {
     const free = panel();
     expect(free.querySelector('[data-testid="tour-step-free"]')).not.toBeNull();
     expect(text(free)).toContain(en("marketing.gtm.tour.walkthrough.steps.free.title"));
-    expect(text(free)).toContain("AIVO Free: $0 per learner, per month");
+    expect(text(free)).toContain("Aivo Free: $0 per learner, per month");
     expect(text(free)).toContain("2 tutors · 60 minutes of instruction a week");
-    expect(text(free)).toContain("Paid trials are 14 days and do not auto-convert.");
+    expect(text(free)).not.toMatch(/trial|-day/i);
     expect(free.querySelector(`a[href="${SIGNUP}"]`)?.textContent).toBe(en("marketing.gtm.tour.walkthrough.steps.free.cta"));
     expect(free.querySelector('a[href="/families/pricing"]')?.textContent).toContain(en("marketing.cta.seeFamilyPricing"));
     // The learner strip shows learner-like data, so it wears the real badge.

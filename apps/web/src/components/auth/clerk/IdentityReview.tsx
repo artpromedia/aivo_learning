@@ -84,11 +84,11 @@ export function IdentityReview({ variant }: { variant: IdentityReviewVariant }) 
   return (
     <div data-testid="auth-identity-review" className="text-center">
       <div className="mb-5 flex items-center justify-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1.5 text-[13px] font-extrabold text-teal-700">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1.5 text-sm font-extrabold text-teal-700">
           <ShieldCheck className="size-4" aria-hidden />
           {t("badgeIdentity")}
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-[13px] font-extrabold text-amber-700">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-sm font-extrabold text-amber-700">
           <Hourglass className="size-4" aria-hidden />
           {t("badgePending")}
         </span>
@@ -97,14 +97,14 @@ export function IdentityReview({ variant }: { variant: IdentityReviewVariant }) 
       <FocusHeading className="font-heading text-2xl font-bold text-ink sm:text-3xl">
         {variant === "adopt" ? t("adoptTitle") : t("title")}
       </FocusHeading>
-      <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
+      <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
         {variant === "adopt" ? t("adoptBody") : t("body")}
       </p>
 
       {variant === "adopt" && (
         <div className="mx-auto mt-5 max-w-sm rounded-input border border-default bg-card px-4 py-3.5 text-left">
-          <p className="font-heading text-[14px] font-bold text-ink">{t("nextTitle")}</p>
-          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[13.5px] leading-snug text-muted">
+          <p className="font-heading text-sm font-bold text-ink">{t("nextTitle")}</p>
+          <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-sm leading-snug text-muted">
             <li>{t("step1")}</li>
             <li>{t("step2")}</li>
             <li>{t("step3")}</li>
@@ -117,13 +117,13 @@ export function IdentityReview({ variant }: { variant: IdentityReviewVariant }) 
           <Banner tone="success">
             {t("requestSent")}
             {reference && (
-              <span className="mt-1 block font-mono text-[13px]">
+              <span className="mt-1 block font-mono text-sm">
                 {t("reference", { reference })}
               </span>
             )}
           </Banner>
         )}
-        {phase === "sent" && <p className="text-[13px] text-muted">{t("referenceNote")}</p>}
+        {phase === "sent" && <p className="text-sm text-muted">{t("referenceNote")}</p>}
         {phase === "failed" && <Banner tone="warn">{t("requestFailed")}</Banner>}
       </div>
 
@@ -172,7 +172,7 @@ export function IdentityReview({ variant }: { variant: IdentityReviewVariant }) 
       </div>
 
       <div className="mt-5 rounded-input border border-teal-100 bg-teal-50 px-4 py-3.5 text-left">
-        <p className="flex items-start gap-2 text-[13.5px] font-bold leading-snug text-teal-800">
+        <p className="flex items-start gap-2 text-sm font-bold leading-snug text-teal-800">
           <Sparkles className="mt-0.5 size-4 shrink-0" aria-hidden />
           {tLearner("unaffected")}
         </p>

@@ -16,19 +16,19 @@ export async function JourneyStrip() {
   return (
     <section className="@container border-b border-subtle bg-card">
       <div className="mx-auto max-w-marketing-page px-6 py-9 sm:px-10">
-        <p className="font-body text-[13px] font-extrabold uppercase tracking-[0.12em] text-primary">{t("eyebrow")}</p>
+        <p className="font-body text-sm font-extrabold uppercase tracking-[0.12em] text-muted-strong">{t("eyebrow")}</p>
         <h2 className="mt-2 font-heading text-2xl font-bold text-ink">{t("title")}</h2>
         <ol className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-4">
           {cards.map((card, i) => (
             <li key={card.title} className="rounded-xl border border-subtle bg-slate-50 p-5">
               <span
                 aria-hidden
-                className={`flex size-9 items-center justify-center rounded-[11px] font-heading text-[15px] font-bold ${TINTS[i] ?? TINTS[0]}`}
+                className={`flex size-9 items-center justify-center rounded-md font-heading text-base font-bold ${TINTS[i] ?? TINTS[0]}`}
               >
                 {i + 1}
               </span>
-              <h3 className="mt-3.5 font-body text-[15px] font-bold text-ink">{card.title}</h3>
-              <p className="mt-1.5 font-body text-[13px] leading-relaxed text-muted">{card.body}</p>
+              <h3 className="mt-3.5 font-body text-base font-bold text-ink">{card.title}</h3>
+              <p className="mt-1.5 font-body text-sm leading-relaxed text-muted">{card.body}</p>
             </li>
           ))}
         </ol>

@@ -86,7 +86,7 @@ export function ProviderWorkspace() {
       <div className="mx-auto max-w-[960px] p-5">
         <div aria-hidden className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-[16px] bg-slate-100" />
+            <div key={i} className="h-24 animate-pulse rounded-lg bg-slate-100" />
           ))}
         </div>
       </div>
@@ -115,12 +115,12 @@ export function ProviderWorkspace() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
-          <p className="text-[13px] text-muted-faint">{t("subtitle")}</p>
+          <p className="text-sm text-muted-faint">{t("subtitle")}</p>
         </div>
         <Freshness fetchedAt={fetchedAt} onRefresh={r.reload} />
       </div>
 
-      <div role="note" className="rounded-input border border-default bg-surface px-4 py-2.5 text-[12px] font-semibold text-muted-strong">
+      <div role="note" className="rounded-input border border-default bg-surface px-4 py-2.5 text-xs font-semibold text-muted-strong">
         {t("noFeeNote")}
       </div>
 
@@ -141,7 +141,7 @@ function WeekPicker({ week, onChange }: { week: string | undefined; onChange: (w
   const t = useTranslations("iep.canonical.providerWorkspace");
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor="pw-week" className="text-[12px] font-bold text-ink-2">
+      <label htmlFor="pw-week" className="text-xs font-bold text-ink-2">
         {t("weekPickerLabel")}
       </label>
       <input
@@ -149,10 +149,10 @@ function WeekPicker({ week, onChange }: { week: string | undefined; onChange: (w
         type="date"
         value={week ?? ""}
         onChange={(e) => onChange(e.target.value || undefined)}
-        className="rounded-input border border-default bg-card px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+        className="rounded-input border border-default bg-card px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
       />
       {week && (
-        <button type="button" onClick={() => onChange(undefined)} className="text-[12px] font-extrabold text-primary underline underline-offset-2">
+        <button type="button" onClick={() => onChange(undefined)} className="text-xs font-extrabold text-primary underline underline-offset-2">
           {t("weekPickerReset")}
         </button>
       )}
@@ -172,7 +172,7 @@ function AssignedLearners({
   const learnerIds = [...prescriptionsByLearner.keys()];
   return (
     <section aria-labelledby="pw-learners-heading" className="flex flex-col gap-2.5">
-      <h2 id="pw-learners-heading" className="text-[14px] font-extrabold text-ink">
+      <h2 id="pw-learners-heading" className="text-sm font-extrabold text-ink">
         {t("assignedLearnersHeading", { count: learnerIds.length })}
       </h2>
       {learnerIds.length === 0 ? (
@@ -182,11 +182,11 @@ function AssignedLearners({
           {learnerIds.map((learnerId) => {
             const rx = prescriptionsByLearner.get(learnerId)!;
             return (
-              <li key={learnerId} className="rounded-[16px] border border-default bg-card p-3.5">
-                <div className="text-[12px] font-bold text-ink-2">{t("learnerLabel", { name: nameFor(learnerId) ?? tName("nameUnavailable") })}</div>
+              <li key={learnerId} className="rounded-lg border border-default bg-card p-3.5">
+                <div className="text-xs font-bold text-ink-2">{t("learnerLabel", { name: nameFor(learnerId) ?? tName("nameUnavailable") })}</div>
                 <ul className="mt-1.5 flex flex-col gap-1">
                   {rx.map((p) => (
-                    <li key={p.id} className="text-[12.5px] text-muted-strong">
+                    <li key={p.id} className="text-xs text-muted-strong">
                       <span className="font-bold text-ink-2">{p.serviceType}</span> —{" "}
                       {t("sessionSummary", { count: p.frequencyCount, period: p.frequencyPeriod, minutes: p.sessionMinutes, groupSize: p.groupSize.replace(/_/g, " ") })}
                     </li>
@@ -211,7 +211,7 @@ function ThisWeekSessions({
   const t = useTranslations("iep.canonical.providerWorkspace");
   return (
     <section aria-labelledby="pw-sessions-heading" className="flex flex-col gap-2.5">
-      <h2 id="pw-sessions-heading" className="text-[14px] font-extrabold text-ink">
+      <h2 id="pw-sessions-heading" className="text-sm font-extrabold text-ink">
         {t("sessionsHeading", { count: sessions.length })}
       </h2>
       {sessions.length === 0 ? (
@@ -234,21 +234,21 @@ function SessionRow({ delivery, prescription }: { delivery: ServiceDeliveryWire;
     <li className="rounded-input border border-default bg-card p-3.5">
       <div className="flex flex-wrap items-center gap-2">
         <Pill visual={meta} />
-        <span className="text-[12.5px] font-bold text-ink-2">{prescription?.serviceType ?? t("unknownService")}</span>
-        <span className="text-[12px] text-muted-faint">{new Date(delivery.scheduledFor).toLocaleString()}</span>
+        <span className="text-xs font-bold text-ink-2">{prescription?.serviceType ?? t("unknownService")}</span>
+        <span className="text-xs text-muted-faint">{new Date(delivery.scheduledFor).toLocaleString()}</span>
       </div>
-      <div className="mt-1.5 text-[12.5px] text-muted-strong">
+      <div className="mt-1.5 text-xs text-muted-strong">
         {t("deliveredMinutes", { minutes: delivery.deliveredMinutes })}
         {prescription ? t("ofPrescribed", { minutes: prescription.sessionMinutes }) : ""}
       </div>
-      {delivery.cancellationReason && <p className="mt-1 text-[12px] text-muted-faint">{t("reasonLine", { reason: delivery.cancellationReason })}</p>}
+      {delivery.cancellationReason && <p className="mt-1 text-xs text-muted-faint">{t("reasonLine", { reason: delivery.cancellationReason })}</p>}
       {delivery.makeupRequired && (
-        <p className="mt-1.5 text-[12px] font-extrabold text-amber-700">
+        <p className="mt-1.5 text-xs font-extrabold text-amber-700">
           {t("makeupOwedBadge")}
           {delivery.makeupOfDeliveryId ? t("makeupScheduledSuffix") : ""}
         </p>
       )}
-      {delivery.note && <p className="mt-1 text-[12px] text-muted-faint">{t("noteLine", { note: delivery.note })}</p>}
+      {delivery.note && <p className="mt-1 text-xs text-muted-faint">{t("noteLine", { note: delivery.note })}</p>}
     </li>
   );
 }
@@ -266,15 +266,15 @@ function MakeupLedger({
   const tName = useTranslations("iep.canonical");
   return (
     <section aria-labelledby="pw-makeup-heading" className="flex flex-col gap-2.5">
-      <h2 id="pw-makeup-heading" className="text-[14px] font-extrabold text-ink">
+      <h2 id="pw-makeup-heading" className="text-sm font-extrabold text-ink">
         {t("makeupHeading", { count: ledger.length })}
       </h2>
       {ledger.length === 0 ? (
-        <p className="text-[12.5px] font-semibold text-emerald-700">{t("makeupEmpty")}</p>
+        <p className="text-xs font-semibold text-emerald-700">{t("makeupEmpty")}</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {ledger.map((d) => (
-            <li key={d.id} className="flex flex-wrap items-center gap-2 rounded-input border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12.5px]">
+            <li key={d.id} className="flex flex-wrap items-center gap-2 rounded-input border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs">
               <span className="font-extrabold text-amber-800">{t("makeupOwedLabel")}</span>
               <span className="font-bold text-ink-2">{prescriptionsById.get(d.servicePrescriptionId)?.serviceType ?? t("unknownService")}</span>
               <span className="text-muted-faint">{t("makeupOriginally", { date: new Date(d.scheduledFor).toLocaleDateString() })}</span>
@@ -350,20 +350,20 @@ function LogSessionForm({
   };
 
   return (
-    <section aria-labelledby="pw-log-heading" className="rounded-[16px] border border-default bg-card p-4">
-      <h2 id="pw-log-heading" className="text-[14px] font-extrabold text-ink">
+    <section aria-labelledby="pw-log-heading" className="rounded-lg border border-default bg-card p-4">
+      <h2 id="pw-log-heading" className="text-sm font-extrabold text-ink">
         {t("logFormHeading")}
       </h2>
       <form onSubmit={submit} className="mt-3 flex flex-col gap-3">
         <div>
-          <label htmlFor="pw-rx" className="block text-[11.5px] font-bold text-ink-2">
+          <label htmlFor="pw-rx" className="block text-xs font-bold text-ink-2">
             {t("prescriptionLabel")}
           </label>
           <select
             id="pw-rx"
             value={prescriptionId}
             onChange={(e) => setPrescriptionId(e.target.value)}
-            className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+            className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
           >
             <option value="">{t("prescriptionPlaceholder")}</option>
             {prescriptions.map((p) => (
@@ -376,7 +376,7 @@ function LogSessionForm({
 
         <div className="flex flex-wrap gap-3">
           <div>
-            <label htmlFor="pw-scheduled" className="block text-[11.5px] font-bold text-ink-2">
+            <label htmlFor="pw-scheduled" className="block text-xs font-bold text-ink-2">
               {t("scheduledLabel")}
             </label>
             <input
@@ -384,18 +384,18 @@ function LogSessionForm({
               type="datetime-local"
               value={scheduledFor}
               onChange={(e) => setScheduledFor(e.target.value)}
-              className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+              className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
             />
           </div>
           <div>
-            <label htmlFor="pw-outcome" className="block text-[11.5px] font-bold text-ink-2">
+            <label htmlFor="pw-outcome" className="block text-xs font-bold text-ink-2">
               {t("outcomeLabel")}
             </label>
             <select
               id="pw-outcome"
               value={outcome}
               onChange={(e) => setOutcome(e.target.value as LogServiceDeliveryInput["outcome"])}
-              className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+              className="mt-1 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
             >
               {OUTCOME_VALUES.map((value) => (
                 <option key={value} value={value}>
@@ -405,7 +405,7 @@ function LogSessionForm({
             </select>
           </div>
           <div>
-            <label htmlFor="pw-minutes" className="block text-[11.5px] font-bold text-ink-2">
+            <label htmlFor="pw-minutes" className="block text-xs font-bold text-ink-2">
               {t("minutesLabel")}
             </label>
             <input
@@ -414,17 +414,17 @@ function LogSessionForm({
               min={0}
               value={deliveredMinutes}
               onChange={(e) => setDeliveredMinutes(e.target.value)}
-              className="mt-1 w-24 rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+              className="mt-1 w-24 rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
             />
           </div>
         </div>
 
         <div className="flex flex-wrap gap-4">
-          <label className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink-2">
+          <label className="flex items-center gap-1.5 text-xs font-bold text-ink-2">
             <input type="checkbox" checked={learnerAttended} onChange={(e) => setLearnerAttended(e.target.checked)} />
             {t("learnerAttended")}
           </label>
-          <label className="flex items-center gap-1.5 text-[12.5px] font-bold text-ink-2">
+          <label className="flex items-center gap-1.5 text-xs font-bold text-ink-2">
             <input type="checkbox" checked={providerAttended} onChange={(e) => setProviderAttended(e.target.checked)} />
             {t("providerAttended")}
           </label>
@@ -432,23 +432,23 @@ function LogSessionForm({
 
         {missed && (
           <div>
-            <label htmlFor="pw-cancel-reason" className="block text-[11.5px] font-bold text-ink-2">
+            <label htmlFor="pw-cancel-reason" className="block text-xs font-bold text-ink-2">
               {t("reasonInputLabel")}
             </label>
             <input
               id="pw-cancel-reason"
               value={cancellationReason}
               onChange={(e) => setCancellationReason(e.target.value)}
-              className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+              className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
             />
             {outcome === "missed_provider_cancelled" && (
-              <p className="mt-1 text-[11.5px] text-amber-700">{t("cancelNote")}</p>
+              <p className="mt-1 text-xs text-amber-700">{t("cancelNote")}</p>
             )}
           </div>
         )}
 
         <div>
-          <label htmlFor="pw-note" className="block text-[11.5px] font-bold text-ink-2">
+          <label htmlFor="pw-note" className="block text-xs font-bold text-ink-2">
             {t("noteLabel")}
           </label>
           <textarea
@@ -456,26 +456,26 @@ function LogSessionForm({
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={2}
-            className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-[12.5px] text-ink outline-none focus:border-primary"
+            className="mt-1 w-full max-w-md rounded-input border border-default bg-surface px-2.5 py-1.5 text-xs text-ink outline-none focus:border-primary"
           />
         </div>
 
         <button
           type="submit"
           disabled={busy || !prescriptionId || !scheduledFor}
-          className="w-fit rounded-input bg-primary px-4 py-2 text-[13px] font-extrabold text-white disabled:opacity-50"
+          className="w-fit rounded-input bg-primary px-4 py-2 text-sm font-extrabold text-white disabled:opacity-50"
         >
           {busy ? t("submitBusy") : t("submit")}
         </button>
       </form>
 
       {result?.kind === "success" && (
-        <p role="status" className="mt-2.5 text-[12.5px] font-bold text-emerald-700">
+        <p role="status" className="mt-2.5 text-xs font-bold text-emerald-700">
           {result.makeupRequired ? t("successMakeup") : t("successNoMakeup")}
         </p>
       )}
       {result?.kind === "error" && (
-        <p role="alert" className="mt-2.5 text-[12.5px] font-bold text-error">
+        <p role="alert" className="mt-2.5 text-xs font-bold text-error">
           {result.message}
         </p>
       )}

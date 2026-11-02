@@ -37,8 +37,8 @@ export default function CaregiverProgressPage() {
 
   return (
     <div>
-      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: learnerName, inviter: inviterName })}</p>
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-base text-muted">{t("subtitle", { learner: learnerName, inviter: inviterName })}</p>
       {/* D04: server lens projection drives the capability header. */}
       {learnerId ? <RoleLensHeader learnerId={learnerId} /> : null}
 
@@ -50,14 +50,14 @@ export default function CaregiverProgressPage() {
         {mastery.status === "success" && (mastery.data?.bySubject.length ?? 0) === 0 && <EmptyState title={t("empty")} variant="compact" />}
         {mastery.status === "success" && (mastery.data?.bySubject.length ?? 0) > 0 && (
           <>
-            <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+            <div className="rounded-lg border border-default bg-card p-5 shadow-card">
               <div className="mb-4 font-heading text-base font-bold text-ink">{t("masteryTitle")}</div>
               <div className="flex flex-col gap-4">
                 {mastery.data!.bySubject.map((x) => {
                   const color = SUBJECT_COLOR[x.subject] ?? "#0D9488";
                   return (
                     <div key={x.subject}>
-                      <div className="mb-1.5 flex justify-between text-[13.5px]">
+                      <div className="mb-1.5 flex justify-between text-sm">
                         <span className="font-bold text-ink">{ts(x.subject)}</span>
                         <span className="font-extrabold" style={{ color }}>{x.pct}%</span>
                       </div>
@@ -70,8 +70,8 @@ export default function CaregiverProgressPage() {
               </div>
             </div>
 
-            <div className="mt-4 rounded-[18px] border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-5">
-              <div className="mb-1.5 flex items-center gap-2 font-heading text-[15px] font-bold text-teal-700">
+            <div className="mt-4 rounded-lg border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50 p-5">
+              <div className="mb-1.5 flex items-center gap-2 font-heading text-base font-bold text-teal-700">
                 <TrendingUp className="size-[18px]" aria-hidden /> {t("winTitle")}
               </div>
               <p className="text-sm leading-relaxed text-ink-2">{t("winBody", { learner: learnerName })}</p>
