@@ -57,6 +57,29 @@ function generateId(): string {
   return `cls_${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** A person's label (name or email), never an opaque id. */
+function personLabel(candidate: unknown, id: string): string | null {
+  if (typeof candidate !== "string") return null;
+  const v = candidate.trim();
+  if (!v || v === id || UUID_RE.test(v)) return null;
+  return v;
+}
+
+function encodeClassroomCursor(last: { name: string; id: string }): string {
+  return Buffer.from(JSON.stringify({ n: last.name, id: last.id }), "utf8").toString("base64url");
+}
+
+function decodeClassroomCursor(raw: string): { name: string; id: string } | null {
+  try {
+    const v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as { n?: unknown; id?: unknown };
+    return typeof v.n === "string" && typeof v.id === "string" && v.id ? { name: v.n, id: v.id } : null;
+  } catch {
+    return null;
+  }
+}
+
 /** A classroom row belongs to the resolved campus under ANY of its keys. */
 function inCampus(ctx: SchoolAccessContext, classroom: Classroom): boolean {
   return ctx.campusKeys.includes(classroom.schoolId);
@@ -83,16 +106,96 @@ export function registerClassroomRoutes(
   // GET /admin/schools/:schoolId/classrooms
   // Optional query: ?grade=&teacherId=
   // ------------------------------------------------------------------
-  app.get<{ Params: { schoolId: string }; Querystring: { grade?: string; teacherId?: string } }>(
+  //
+  // Redesign addendum C1/C5/C7 (WS4) — all additive to `{ classrooms, total }`:
+  //   - `state` ready|empty, `filtered`, `readAt`;
+  //   - each row gains `teachers` / `coTeachers` as `{ id, displayName }`
+  //     (name, then email, tenant-pinned; null when nothing resolves — never
+  //     the id). `teacherIds` / `coTeacherIds` stay for existing readers;
+  //   - `capacity` is NOT served: admin_classrooms has no seat-limit column,
+  //     so `omittedFields` names it with the reason instead of a fake value;
+  //   - opt-in cursor pagination: `limit` (1–100) and/or `cursor` return one
+  //     page ordered by (name, id) with `nextCursor`; without either the full
+  //     list is returned as before and `nextCursor` is null;
+  //   - a store failure answers 503 temporarily_unavailable (was a 500).
+  // ------------------------------------------------------------------
+  app.get<{
+    Params: { schoolId: string };
+    Querystring: { grade?: string; teacherId?: string; limit?: string; cursor?: string };
+  }>(
     "/admin/schools/:schoolId/classrooms",
     { schema: getAdminSchoolsClassroomsSchema },
     async (req, reply) => {
       const ctx = await requireSchoolScope(req, reply, db, { roles: ALLOWED_ROLES });
       if (!ctx) return;
+      const readAt = new Date().toISOString();
 
-      const { grade, teacherId } = req.query;
-      const classrooms = await store.list(ctx.campusKeys, { grade, teacherId });
-      return { classrooms, total: classrooms.length };
+      const { grade, teacherId, limit: limitRaw, cursor } = req.query;
+      let limit: number | null = null;
+      if (limitRaw !== undefined) {
+        const n = Number(limitRaw);
+        if (!Number.isInteger(n) || n < 1 || n > 100) {
+          return reply.code(422).send({ error: "validation", code: "invalid_limit" });
+        }
+        limit = n;
+      }
+      let after: { name: string; id: string } | null = null;
+      if (cursor !== undefined) {
+        after = decodeClassroomCursor(cursor);
+        if (!after) return reply.code(422).send({ error: "validation", code: "invalid_cursor" });
+        limit = limit ?? 50;
+      }
+
+      try {
+        const all = await store.list(ctx.campusKeys, { grade, teacherId });
+        const sorted = [...all].sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+        const afterCursor = after
+          ? sorted.filter(
+              (c) => c.name.localeCompare(after!.name) > 0 || (c.name === after!.name && c.id.localeCompare(after!.id) > 0),
+            )
+          : sorted;
+        const page = limit === null ? (after ? afterCursor : all) : afterCursor.slice(0, limit);
+        const hasMore = limit !== null && afterCursor.length > limit;
+
+        // Only uuid-shaped ids can name a users row (a malformed stored id
+        // would otherwise fail the whole uuid comparison); others resolve to
+        // displayName null.
+        const staffIds = [
+          ...new Set(page.flatMap((c) => [...c.teacherIds, ...c.coTeacherIds]).filter((id) => UUID_RE.test(id))),
+        ];
+        const staffRows: Array<{ id: string; name: string | null; email: string | null }> = staffIds.length
+          ? await db
+              .select({ id: users.id, name: users.name, email: users.email })
+              .from(users)
+              .where(and(inArray(users.id, staffIds), eq(users.tenantId, ctx.tenantId)))
+          : [];
+        const label = new Map<string, string | null>();
+        for (const u of staffRows) label.set(u.id, personLabel(u.name, u.id) ?? personLabel(u.email, u.id));
+        const person = (id: string) => ({ id, displayName: label.get(id) ?? null });
+
+        const classrooms = page.map((c) => ({
+          ...c,
+          teachers: c.teacherIds.map(person),
+          coTeachers: c.coTeacherIds.map(person),
+        }));
+        const last = page[page.length - 1];
+        const filtered = grade !== undefined || teacherId !== undefined;
+        return {
+          classrooms,
+          // `total` keeps its meaning: every classroom matching the filters.
+          total: all.length,
+          nextCursor: hasMore && last ? encodeClassroomCursor({ name: last.name, id: last.id }) : null,
+          omittedFields: [{ field: "capacity", reason: "no_capacity_source" }],
+          state: all.length > 0 ? "ready" : "empty",
+          filtered,
+          readAt,
+        };
+      } catch (err) {
+        req.log.warn({ err: String(err) }, "school classrooms read failed");
+        return reply
+          .code(503)
+          .send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+      }
     },
   );
 
