@@ -22,6 +22,7 @@
  *   - stored-plan.ts — how a stored plan row reaches the resolver (tenant-row
  *                    period-end expiry, status + enterprise-contract reading)
  *   - legacy.ts    — backwards-compatible SKU-level helpers
+ *   - seat-rates.ts — per-seat monthly list rates for seat-priced plans
  */
 
 export * from "./tutors.js";
@@ -37,3 +38,4 @@ export * from "./stored-plan.js";
 export * from "./collaboration.js";
 export * from "./household-discount.js";
 export * from "./legacy.js";
+export * from "./seat-rates.js";

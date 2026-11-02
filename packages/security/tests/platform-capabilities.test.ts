@@ -21,6 +21,8 @@ import {
   platformDenialEvent,
   capabilityStepUpScope,
   highRiskOperation,
+  HIGH_RISK_OPERATIONS,
+  STEP_UP_SCOPES,
   type PlatformCapability,
 } from "../src/index.js";
 import { decidePlatformCapability as decideViaSlimPlatformEntry } from "../src/platform.js";
@@ -73,12 +75,27 @@ const EXPECTED: Record<string, readonly PlatformCapability[]> = {
     "price_campaigns.publish",
     "price_campaigns.read",
     "price_campaigns.revoke",
+    // RT-08: Finance reads deals/orders and is the seat that commercially
+    // authorizes an order (billing:manage); it never drafts or issues quotes.
+    "sales.order.authorize",
+    "sales.order.suspend",
+    "sales.read",
     "tenants.read",
   ],
+  // RT-08: Sales runs the deal → quote → order → fulfillment workflow but
+  // cannot commercially authorize its own order (no billing:manage).
   [Role.SALES]: [
     "billing.read",
     "platform.read",
     "price_campaigns.read",
+    "sales.deal.close",
+    "sales.fulfillment.request",
+    "sales.fulfillment.retry",
+    "sales.order.create",
+    "sales.order.cancel",
+    "sales.quote.create",
+    "sales.quote.issue",
+    "sales.read",
     "tenants.manage",
     "tenants.read",
   ],
@@ -407,4 +424,103 @@ test("denial events are structured, machine-readable, and secret-free", () => {
   assert.equal(event.requiredPermission, Permission.JobsManage);
   assert.equal(event.actorRole, Role.ENGINEERING);
   assert.equal(event.impersonated, false);
+});
+
+
+// ── RT-08: sales workflow capabilities ───────────────────────────────────
+
+test("RT-08: the sales capabilities map to SALES/FINANCE/PLATFORM_ADMIN with separation of duties", () => {
+  assert.deepEqual(rolesWithPlatformCapability("sales.read").sort(), [
+    Role.FINANCE,
+    Role.PLATFORM_ADMIN,
+    Role.SALES,
+  ]);
+  for (const key of [
+    "sales.quote.create",
+    "sales.quote.issue",
+    "sales.order.create",
+    "sales.fulfillment.request",
+    "sales.fulfillment.retry",
+  ] as const) {
+    assert.deepEqual(rolesWithPlatformCapability(key).sort(), [Role.PLATFORM_ADMIN, Role.SALES], key);
+  }
+  // The seat that sells never certifies payment; the seat that certifies
+  // payment never issues quotes.
+  assert.deepEqual(rolesWithPlatformCapability("sales.order.authorize").sort(), [
+    Role.FINANCE,
+    Role.PLATFORM_ADMIN,
+  ]);
+  assert.equal(hasPlatformCapability({ role: Role.SALES }, "sales.order.authorize"), false);
+  assert.equal(hasPlatformCapability({ role: Role.FINANCE }, "sales.quote.issue"), false);
+  // Customer-facing org roles and impersonation tokens hold none of them.
+  for (const role of [Role.DISTRICT_ADMIN, Role.SCHOOL_ADMIN, Role.PARENT]) {
+    assert.equal(hasPlatformCapability({ role }, "sales.read"), false, role);
+  }
+  assert.equal(
+    hasPlatformCapability({ role: Role.SALES, impersonatedBy: "op-1" }, "sales.quote.create"),
+    false,
+  );
+  // A narrowed bag keeps only what it names.
+  assert.equal(
+    hasPlatformCapability({ role: Role.SALES, permissions: [Permission.SalesRead] }, "sales.quote.create"),
+    false,
+  );
+  assert.equal(
+    hasPlatformCapability({ role: Role.SALES, permissions: [Permission.SalesRead] }, "sales.read"),
+    true,
+  );
+});
+
+test("RT-08: quote issue and order authorization are step-up-gated in their own scopes", () => {
+  const issue = highRiskOperation("sales.quote.issue");
+  assert.ok(issue, "sales.quote.issue registered");
+  assert.equal(issue?.scope, "quote:issue");
+  assert.equal(issue?.permission, Permission.SalesManage);
+  assert.equal(capabilityStepUpScope("sales.quote.issue"), "quote:issue");
+
+  const authorize = highRiskOperation("sales.order.authorize");
+  assert.ok(authorize, "sales.order.authorize registered");
+  assert.equal(authorize?.scope, "order:authorize");
+  assert.equal(authorize?.permission, Permission.BillingManage);
+  assert.equal(capabilityStepUpScope("sales.order.authorize"), "order:authorize");
+
+  assert.ok((STEP_UP_SCOPES as readonly string[]).includes("quote:issue"));
+  assert.ok((STEP_UP_SCOPES as readonly string[]).includes("order:authorize"));
+  // No other operation shares either scope (no cross-replay).
+  for (const scope of ["quote:issue", "order:authorize"]) {
+    const users = Object.entries(HIGH_RISK_OPERATIONS)
+      .filter(([, v]) => v.scope === scope)
+      .map(([k]) => k);
+    assert.equal(users.length, 1, `${scope} used by ${users.join(", ")}`);
+  }
+  // Drafting, acceptance and fulfillment are not step-up operations.
+  for (const key of ["sales.quote.create", "sales.order.create", "sales.fulfillment.request", "sales.fulfillment.retry"]) {
+    assert.equal(highRiskOperation(key), null, key);
+    assert.equal(capabilityStepUpScope(key), null, key);
+  }
+});
+
+test("RT-08: lifecycle endings — close/cancel are Sales, suspend/resume are Finance with their own step-up", () => {
+  for (const key of ["sales.deal.close", "sales.order.cancel"] as const) {
+    assert.deepEqual(rolesWithPlatformCapability(key).sort(), [Role.PLATFORM_ADMIN, Role.SALES], key);
+    assert.equal(capabilityStepUpScope(key), null, key);
+  }
+  assert.deepEqual(rolesWithPlatformCapability("sales.order.suspend").sort(), [Role.FINANCE, Role.PLATFORM_ADMIN]);
+  assert.equal(capabilityStepUpScope("sales.order.suspend"), "order:suspend");
+  for (const key of ["sales.order.suspend", "sales.order.resume"]) {
+    const op = highRiskOperation(key);
+    assert.ok(op, `${key} registered`);
+    assert.equal(op?.scope, "order:suspend");
+    assert.equal(op?.permission, Permission.BillingManage);
+  }
+  assert.ok((STEP_UP_SCOPES as readonly string[]).includes("order:suspend"));
+  // The scope is shared by the suspend/resume pair only.
+  const users = Object.entries(HIGH_RISK_OPERATIONS)
+    .filter(([, v]) => v.scope === "order:suspend")
+    .map(([k]) => k)
+    .sort();
+  assert.deepEqual(users, ["sales.order.resume", "sales.order.suspend"]);
+  // A new customer tenant is created through the existing tenant-create gate.
+  assert.equal(highRiskOperation("tenant.create")?.scope, "district:create");
+  assert.equal(hasPlatformCapability({ role: Role.SALES }, "tenants.manage"), true);
 });

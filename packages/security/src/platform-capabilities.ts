@@ -214,6 +214,69 @@ export const PLATFORM_CAPABILITIES = {
     description: "Platform delivery settings: email outbox retry, webhook endpoints.",
   },
 
+  // ── RT-08 sales workflow (lead → deal → quote → order → fulfillment) ──
+  // Read and manage are split so Finance can see the orders it authorizes
+  // without being able to draft or issue quotes. Commercial authorization is
+  // its own capability on billing:manage: the Sales seat never certifies
+  // that its own deal was paid for. Issue and authorize are step-up-gated
+  // per operation in their own scopes (HIGH_RISK_OPERATIONS).
+  "sales.read": {
+    permission: Permission.SalesRead,
+    kind: "read",
+    description: "Deals, quote revisions, orders and fulfillment state for a lead (counts only for partner inventory).",
+  },
+  "sales.quote.create": {
+    permission: Permission.SalesManage,
+    kind: "manage",
+    description: "Open a deal from a lead and save draft quote revisions priced by the server from the plan catalog.",
+  },
+  "sales.quote.issue": {
+    permission: Permission.SalesManage,
+    kind: "manage",
+    stepUpScope: "quote:issue",
+    description: "Issue a validated draft quote to the customer; it becomes immutable (step-up-gated).",
+  },
+  "sales.order.create": {
+    permission: Permission.SalesManage,
+    kind: "manage",
+    description: "Record the customer's acceptance of an issued quote, which opens the order (pending authorization).",
+  },
+  "sales.order.authorize": {
+    permission: Permission.BillingManage,
+    kind: "manage",
+    stepUpScope: "order:authorize",
+    description:
+      "Commercially authorize an order: payment confirmed or net terms approved (step-up-gated). " +
+      "Nothing is provisioned before this.",
+  },
+  "sales.fulfillment.request": {
+    permission: Permission.SalesManage,
+    kind: "manage",
+    description: "Start fulfillment of an authorized order for a provisioned customer tenant.",
+  },
+  "sales.fulfillment.retry": {
+    permission: Permission.SalesManage,
+    kind: "manage",
+    description: "Retry one failed fulfillment step without re-running completed steps.",
+  },
+  "sales.deal.close": {
+    permission: Permission.SalesManage,
+    kind: "manage",
+    description: "Close an open deal as lost, with a reason (its open quotes are withdrawn).",
+  },
+  "sales.order.cancel": {
+    permission: Permission.SalesManage,
+    kind: "manage",
+    description: "Cancel an order before fulfillment starts; nothing has been provisioned for it.",
+  },
+  "sales.order.suspend": {
+    permission: Permission.BillingManage,
+    kind: "manage",
+    stepUpScope: "order:suspend",
+    description:
+      "Suspend or resume an active order: suspends or restores the customer's enterprise contract (step-up-gated).",
+  },
+
   // ── Model-program governance (C02) ───────────────────────────────────
   // The platform-admin BFF allowlists model-serving-svc's governance routes
   // and decides EXACTLY one of these per operation (lib/platform-api/

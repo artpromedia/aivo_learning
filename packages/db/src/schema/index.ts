@@ -160,3 +160,6 @@ export * from "./launch-identity.js";
 export * from "./lesson-readiness.js";
 
 export * from "./speech-eval.js";
+
+// RT-08 sales workflow: deals, versioned quotes, orders, fulfillment steps (0377–0378).
+export * from "./sales.js";

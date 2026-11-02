@@ -13,6 +13,7 @@
     "@aivo/accessibility-evidence": "workspace:*",
     "@aivo/admin-contracts": "workspace:*",
     "@aivo/audit-client": "workspace:*",
+    "@aivo/billing-entitlements": "workspace:*",
     "@aivo/content-pack": "workspace:*",
     "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",

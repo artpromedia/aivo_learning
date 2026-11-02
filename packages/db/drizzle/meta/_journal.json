@@ -2640,6 +2640,20 @@
       "when": 1792526404477,
       "tag": "0376_role_report_exports",
       "breakpoints": true
+    },
+    {
+      "idx": 377,
+      "version": "7",
+      "when": 1792526404478,
+      "tag": "0377_sales_deals_quotes",
+      "breakpoints": true
+    },
+    {
+      "idx": 378,
+      "version": "7",
+      "when": 1792526404479,
+      "tag": "0378_sales_orders_fulfillment",
+      "breakpoints": true
     }
   ]
 }

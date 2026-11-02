@@ -24,6 +24,11 @@ import type { AdminOperationActor, AdminOperationSummary } from "@aivo/admin-con
 import type { Logger } from "@aivo/observability";
 import type { SchoolScopeActorClaims } from "./school-scope.js";
 import { deliverLeadHandoff, type LeadHandoffDeps } from "./lead-handoff.js";
+import {
+  SALES_FULFILLMENT_EVENT,
+  deliverSalesFulfillmentStep,
+  type SalesFulfillmentDeps,
+} from "./sales/fulfillment.js";
 
 /** Outbox source_service for every row admin-svc enqueues and drains. */
 export const ADMIN_SVC_SOURCE = "admin-svc";
@@ -143,7 +148,7 @@ export function withReplayFlag(body: unknown): unknown {
 export function createAdminOutboxDeliver(
   db: unknown,
   log: { info?: (o: object, m?: string) => void; warn: (o: object, m?: string) => void },
-  deps: { leadHandoff?: LeadHandoffDeps } = {},
+  deps: { leadHandoff?: LeadHandoffDeps; salesFulfillment?: SalesFulfillmentDeps } = {},
 ): (row: OutboxDeliveryRow) => Promise<OutboxDeliveryResult> {
   const handoffLog = {
     info: (o: object, m?: string) => log.info?.(o, m),
@@ -162,6 +167,11 @@ export function createAdminOutboxDeliver(
         // C12: durable CRM handoff for a canonical sales lead (idempotent;
         // records the delivery state on the lead itself).
         return deliverLeadHandoff(db, row, handoffLog, deps.leadHandoff);
+      }
+      case SALES_FULFILLMENT_EVENT: {
+        // RT-08: one fulfillment step of a commercially authorized order
+        // (idempotent per order/step/generation; records its own outcome).
+        return deliverSalesFulfillmentStep(db, row, deps.salesFulfillment);
       }
       default:
         log.warn(

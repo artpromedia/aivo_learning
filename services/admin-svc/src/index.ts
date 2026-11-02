@@ -57,6 +57,7 @@ import { registerClassroomRoutes } from "./routes/classrooms.js";
 import { registerReceiptRoutes } from "./routes/receipts.js";
 import { registerPlatformLearningEvidenceRoutes } from "./routes/platform-learning-evidence.js";
 import { registerPlatformReceiptRoutes } from "./routes/platform-receipts.js";
+import { registerSalesRoutes } from "./routes/sales.js";
 import { registerSchoolOverviewRoutes } from "./routes/school-overview.js";
 import { registerSchoolActionRoutes } from "./routes/school-actions.js";
 import { registerDistrictOverviewRoutes } from "./routes/district-overview.js";
@@ -175,6 +176,9 @@ export async function buildApp(
     // operation receipts (tenant_id NULL), the receiptPath those
     // mutations return.
     registerPlatformReceiptRoutes(platform, db);
+    // RT-08: lead → deal → versioned quote → order → commercial
+    // authorization → idempotent fulfillment (sales.* capabilities).
+    registerSalesRoutes(platform, db);
   });
 
   // districtEnterpriseMode (2026-08 /admin outage repair, P0-B): the
