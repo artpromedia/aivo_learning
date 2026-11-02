@@ -17,6 +17,21 @@
  * and trusted partners. We do not yet support implicit, hybrid, or
  * client-credentials flows.
  *
+ * Client registry (round-2 security fix). The provider is CLOSED unless
+ * `OIDC_PROVIDER_CLIENTS` names its relying parties, as a JSON array of
+ * `{ "clientId": string, "redirectUris": string[] }`. Authorize and both
+ * token grants refuse any client that is not registered, and authorize
+ * redirects only to a registered redirect URI matched exactly — an
+ * unregistered URI gets a 400, never a redirect.
+ *
+ * The end user is identified by a VERIFIED AIVO access token
+ * (`Authorization: Bearer`), never by a cookie. The previous version read
+ * the user id from a plain `aivo_user_id` cookie that nothing in the
+ * platform sets, so any caller could mint a code — and then an id_token —
+ * for any user id, to a redirect URI of their choosing. Impersonation
+ * tokens are refused: an operator acting as a customer must not obtain
+ * that customer's identity for a third-party tool.
+ *
  * Phase 2 (multi-replica): the auth-code / access-token / refresh-token
  * stores are now backed by Postgres (see services/oidc-store.ts), so grants
  * issued on one replica are redeemable on any other and survive rolling
@@ -24,7 +39,8 @@
  */
 import type { FastifyInstance } from "fastify";
 import { eq, desc } from "drizzle-orm";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { verifyJWT } from "@aivo/security";
 import * as jose from "jose";
 import { oidcSigningKeys, users, auditEvents, appendAudit } from "@aivo/db";
 import { OidcStore } from "../services/oidc-store.js";
@@ -66,6 +82,38 @@ async function ensureActiveSigningKey(db: any): Promise<{ kid: string; jwk: any 
     active: true,
   });
   return { kid, jwk: jwk as any };
+}
+
+
+export interface OidcClient {
+  clientId: string;
+  redirectUris: string[];
+}
+
+/** Registered relying parties; malformed config means none (closed). */
+export function loadOidcClients(raw: string | undefined = process.env.OIDC_PROVIDER_CLIENTS): Map<string, OidcClient> {
+  const out = new Map<string, OidcClient>();
+  if (!raw || !raw.trim()) return out;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return out;
+    for (const c of parsed) {
+      if (!c || typeof c.clientId !== "string" || !c.clientId.trim() || !Array.isArray(c.redirectUris)) continue;
+      const uris = c.redirectUris.filter((u: unknown): u is string => typeof u === "string" && /^https?:\/\//.test(u));
+      if (uris.length === 0) continue;
+      out.set(c.clientId, { clientId: c.clientId, redirectUris: uris });
+    }
+  } catch {
+    return new Map();
+  }
+  return out;
+}
+
+function sameSecret(a: string | undefined, b: string | undefined): boolean {
+  if (typeof a !== "string" || typeof b !== "string" || !a || !b) return false;
+  const ab = Buffer.from(a);
+  const bb = Buffer.from(b);
+  return ab.length === bb.length && timingSafeEqual(ab, bb);
 }
 
 function sha256b64url(input: string): string {
@@ -126,16 +174,34 @@ export async function registerOidcProviderRoutes(app: FastifyInstance) {
     if (!client_id || !redirect_uri) {
       return reply.code(400).send({ error: "invalid_request" });
     }
+    const client = loadOidcClients().get(client_id);
+    if (!client) {
+      return reply.code(400).send({ error: "unauthorized_client" });
+    }
+    // Exact match only; an unregistered redirect URI is never redirected to.
+    if (!client.redirectUris.includes(redirect_uri)) {
+      return reply.code(400).send({ error: "invalid_request", error_description: "redirect_uri not registered" });
+    }
     if (!code_challenge || code_challenge_method !== "S256") {
       return reply.code(400).send({ error: "invalid_request", error_description: "PKCE required" });
     }
-    // We only authenticate users that already have a session cookie. If
-    // none, redirect to the AIVO login UI with `next` set back to the
-    // OIDC authorize URL so the browser returns here post-login.
-    const sessionUserId = (req.cookies?.aivo_user_id as string | undefined) || null;
-    if (!sessionUserId) {
-      const next = encodeURIComponent(req.raw.url || "");
-      return reply.redirect(`/login?next=${next}`);
+    // The end user is the subject of a VERIFIED AIVO access token.
+    const auth = req.headers.authorization as string | undefined;
+    if (!auth?.startsWith("Bearer ")) {
+      reply.header("WWW-Authenticate", "Bearer");
+      return reply.code(401).send({ error: "login_required" });
+    }
+    let sessionUserId: string;
+    try {
+      const claims = (await verifyJWT(auth.slice(7))) as { sub?: unknown; imp?: unknown; impersonatedBy?: unknown };
+      if (typeof claims.sub !== "string" || !claims.sub) throw new Error("no subject");
+      if (claims.imp === true || claims.impersonatedBy) {
+        return reply.code(403).send({ error: "access_denied", error_description: "impersonation tokens cannot authorize a client" });
+      }
+      sessionUserId = claims.sub;
+    } catch {
+      reply.header("WWW-Authenticate", "Bearer");
+      return reply.code(401).send({ error: "login_required" });
     }
     const code = randomBytes(32).toString("base64url");
     await store.saveAuthCode(
@@ -162,6 +228,10 @@ export async function registerOidcProviderRoutes(app: FastifyInstance) {
     const issuer = publicBaseUrl(req);
     const { kid, jwk } = await ensureActiveSigningKey(db);
     const privateKey = await jose.importJWK(jwk, "RS256");
+
+    if (!loadOidcClients().has(body.client_id || "")) {
+      return reply.code(400).send({ error: "invalid_client" });
+    }
 
     if (grantType === "authorization_code") {
       const rec = await store.takeAuthCode(body.code || "");
@@ -233,6 +303,8 @@ export async function registerOidcProviderRoutes(app: FastifyInstance) {
     if (grantType === "refresh_token") {
       const rec = await store.getRefreshToken(body.refresh_token || "");
       if (!rec) return reply.code(400).send({ error: "invalid_grant" });
+      // A refresh token is bound to the client it was issued to.
+      if (rec.clientId !== body.client_id) return reply.code(400).send({ error: "invalid_grant" });
       // Round 2 suspension enforcement (shared decision): a grant issued
       // before the suspension is not renewed. The refresh grant is kept
       // (suspension is reversible).
@@ -306,7 +378,9 @@ export async function registerOidcProviderRoutes(app: FastifyInstance) {
     // Reuse the existing admin-IP allowlist + step-up auth gates by
     // exposing this only through the admin router in a follow-up. For
     // now require the INTERNAL_SERVICE_TOKEN to avoid public rotation.
-    if (req.headers["x-service-token"] !== process.env.INTERNAL_SERVICE_TOKEN) {
+    // Fail closed: with INTERNAL_SERVICE_TOKEN unset, the old `!==` check
+    // compared undefined with undefined and let anyone rotate the keys.
+    if (!sameSecret(req.headers["x-service-token"] as string | undefined, process.env.INTERNAL_SERVICE_TOKEN)) {
       return reply.code(401).send({ error: "unauthorized" });
     }
     const [previousActive] = await db

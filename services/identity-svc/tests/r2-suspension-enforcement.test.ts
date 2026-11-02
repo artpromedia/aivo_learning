@@ -580,11 +580,16 @@ test(
     const verifier = crypto.randomBytes(32).toString("base64url");
     const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
     const redirectUri = "https://tool.example.test/cb";
+    const priorClients = process.env.OIDC_PROVIDER_CLIENTS;
+    process.env.OIDC_PROVIDER_CLIENTS = JSON.stringify([{ clientId: "r2-tool", redirectUris: [redirectUri] }]);
+    const { signJWT } = await import("@aivo/security");
     const codeFor = async (userId: string) => {
+      // The provider authenticates the end user by a verified access token.
+      const bearer = await signJWT({ sub: userId, role: "PARENT" } as never);
       const res = await ctx.app.inject({
         method: "GET",
         url: `/oidc/authorize?response_type=code&client_id=r2-tool&redirect_uri=${encodeURIComponent(redirectUri)}&code_challenge=${challenge}&code_challenge_method=S256`,
-        cookies: { aivo_user_id: userId },
+        headers: { authorization: `Bearer ${bearer}` },
       });
       assert.equal(res.statusCode, 302, res.body);
       return new URL(String(res.headers.location)).searchParams.get("code")!;
@@ -605,7 +610,7 @@ test(
       ctx.app.inject({
         method: "POST",
         url: "/oidc/token",
-        payload: { grant_type: "refresh_token", refresh_token: refreshToken },
+        payload: { grant_type: "refresh_token", refresh_token: refreshToken, client_id: "r2-tool" },
       });
     try {
       const d = await seedDistrict(ctx);
@@ -627,6 +632,8 @@ test(
       await setStatus(ctx, d.tenant.id, "active");
       assert.equal((await refreshGrant(preSuspensionRefresh)).statusCode, 200);
     } finally {
+      if (priorClients === undefined) delete process.env.OIDC_PROVIDER_CLIENTS;
+      else process.env.OIDC_PROVIDER_CLIENTS = priorClients;
       await teardown(ctx);
     }
   },
