@@ -37,6 +37,8 @@ export type BillingAuditEventType =
   | "billing.seats.allocated"
   | "billing.seats.allocation_superseded"
   | "billing.seats.allocation_inconsistent"
+  // RT-08: a commercially authorized sales order minted the pool capacity.
+  | "billing.seats.pool_provisioned"
   | "billing.overage"
   | "billing.coupon.created"
   | "billing.coupon.disabled"
