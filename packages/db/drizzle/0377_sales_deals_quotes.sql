@@ -1,12 +1,16 @@
 -- RT-08 sales workflow, part 1: deals and versioned quotes (admin-svc).
 --
--- A deal belongs to a lead (lead_submissions). The CRM lead status stays
+-- A deal belongs to a lead (lead_submissions). Its `kind` is `new` (a first
+-- contract), `expansion` (more seats on an existing contract) or `renewal`
+-- (a new term); the latter two name the active order they build on
+-- (`base_order_id`, FK added in 0378). One lead has at most one OPEN deal. The CRM lead status stays
 -- where it is and is never written by this workflow: "won" on a lead is
 -- not quote acceptance, not commercial authorization, not fulfillment and
 -- not activation.
 --
 -- A quote revision is priced by the server from the plan catalog when it is
--- saved. Once it leaves `draft` its priced content is immutable; the
+-- saved, and carries the per-learner collaboration limits the contract will
+-- be provisioned with. Once it leaves `draft` its priced content is immutable; the
 -- trigger below refuses any change to it and allows only the transitions
 --   draft  → issued | superseded
 --   issued → accepted | superseded | expired
@@ -20,16 +24,24 @@ CREATE TABLE IF NOT EXISTS "sales_deals" (
   "payer" varchar(255) NOT NULL,
   "recipients" jsonb DEFAULT '[]'::jsonb NOT NULL,
   "pipeline" varchar(20) DEFAULT 'discovery' NOT NULL,
+  "kind" varchar(16) DEFAULT 'new' NOT NULL,
+  "base_order_id" uuid,
+  "lost_reason" text,
+  "closed_at" timestamp with time zone,
+  "closed_by" varchar(128),
   "created_by" varchar(128) NOT NULL,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
   "updated_at" timestamp with time zone DEFAULT now() NOT NULL,
   CONSTRAINT "sales_deals_pipeline_check"
     CHECK ("pipeline" IN ('discovery', 'quoting', 'negotiation', 'closed_won', 'closed_lost')),
-  CONSTRAINT "sales_deals_version_check" CHECK ("version" >= 1)
+  CONSTRAINT "sales_deals_version_check" CHECK ("version" >= 1),
+  CONSTRAINT "sales_deals_kind_check" CHECK ("kind" IN ('new', 'expansion', 'renewal')),
+  CONSTRAINT "sales_deals_base_order_check" CHECK (("kind" = 'new') = ("base_order_id" IS NULL)),
+  CONSTRAINT "sales_deals_lost_reason_check" CHECK (("pipeline" = 'closed_lost') = ("lost_reason" IS NOT NULL))
 );
 --> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS "sales_deals_one_open_per_lead_uq"
-  ON "sales_deals" ("lead_id") WHERE "pipeline" <> 'closed_lost';
+  ON "sales_deals" ("lead_id") WHERE "pipeline" NOT IN ('closed_won', 'closed_lost');
 --> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "idx_sales_deals_lead_created"
   ON "sales_deals" ("lead_id", "created_at", "id");
@@ -47,6 +59,7 @@ CREATE TABLE IF NOT EXISTS "sales_quotes" (
   "billing" varchar(20) NOT NULL,
   "net_terms_days" integer,
   "po_reference" varchar(128),
+  "collaboration_limits" jsonb NOT NULL,
   "validation" jsonb NOT NULL,
   "catalog_version" varchar(40) NOT NULL,
   "price_digest" varchar(64) NOT NULL,
@@ -98,6 +111,7 @@ BEGIN
     OR NEW."billing" IS DISTINCT FROM OLD."billing"
     OR NEW."net_terms_days" IS DISTINCT FROM OLD."net_terms_days"
     OR NEW."po_reference" IS DISTINCT FROM OLD."po_reference"
+    OR NEW."collaboration_limits" IS DISTINCT FROM OLD."collaboration_limits"
     OR NEW."validation" IS DISTINCT FROM OLD."validation"
     OR NEW."catalog_version" IS DISTINCT FROM OLD."catalog_version"
     OR NEW."price_digest" IS DISTINCT FROM OLD."price_digest"

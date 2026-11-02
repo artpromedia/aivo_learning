@@ -13,6 +13,7 @@ import {
   index,
   uniqueIndex,
   check,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 import { leadSubmissions } from "./admin.js";
 import { tenants } from "./tenants.js";
@@ -58,6 +59,9 @@ export const SALES_ORDER_STATUSES = [
 ] as const;
 export type SalesOrderStatus = (typeof SALES_ORDER_STATUSES)[number];
 
+export const SALES_ORDER_KINDS = ["new", "expansion", "renewal"] as const;
+export type SalesOrderKind = (typeof SALES_ORDER_KINDS)[number];
+
 export const SALES_FULFILLMENT_STEPS = [
   "contract",
   "collaboration_limits",
@@ -86,6 +90,13 @@ export const salesDeals = pgTable(
     /** [{ name, kind: district | school | partner_beneficiary }] — organizations, never learners. */
     recipients: jsonb("recipients").default([]).notNull(),
     pipeline: varchar("pipeline", { length: 20 }).default("discovery").notNull(),
+    /** new | expansion | renewal; expansion/renewal name their base order. */
+    kind: varchar("kind", { length: 16 }).default("new").notNull(),
+    /** FK to sales_orders (added in 0378). */
+    baseOrderId: uuid("base_order_id"),
+    lostReason: text("lost_reason"),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    closedBy: varchar("closed_by", { length: 128 }),
     createdBy: varchar("created_by", { length: 128 }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
@@ -93,13 +104,16 @@ export const salesDeals = pgTable(
   (t) => [
     uniqueIndex("sales_deals_one_open_per_lead_uq")
       .on(t.leadId)
-      .where(sql`"pipeline" <> 'closed_lost'`),
+      .where(sql`"pipeline" NOT IN ('closed_won', 'closed_lost')`),
     index("idx_sales_deals_lead_created").on(t.leadId, t.createdAt, t.id),
     check(
       "sales_deals_pipeline_check",
       sql`"pipeline" IN ('discovery', 'quoting', 'negotiation', 'closed_won', 'closed_lost')`,
     ),
     check("sales_deals_version_check", sql`"version" >= 1`),
+    check("sales_deals_kind_check", sql`"kind" IN ('new', 'expansion', 'renewal')`),
+    check("sales_deals_base_order_check", sql`("kind" = 'new') = ("base_order_id" IS NULL)`),
+    check("sales_deals_lost_reason_check", sql`("pipeline" = 'closed_lost') = ("lost_reason" IS NOT NULL)`),
   ],
 );
 
@@ -127,6 +141,10 @@ export const salesQuotes = pgTable(
     billing: varchar("billing", { length: 20 }).notNull(),
     netTermsDays: integer("net_terms_days"),
     poReference: varchar("po_reference", { length: 128 }),
+    /** Per-learner collaboration limits the contract is provisioned with:
+     *  { parentsPerLearner, caregiversPerLearner, parentInvitedTherapistsPerLearner,
+     *    parentInvitedTeachersPerLearner, districtAssignedTeachers, districtAssignedTherapists, source }. */
+    collaborationLimits: jsonb("collaboration_limits").notNull(),
     /** { ok, issues: [{code, message}], requiresApproval } as computed by the server. */
     validation: jsonb("validation").notNull(),
     catalogVersion: varchar("catalog_version", { length: 40 }).notNull(),
@@ -182,6 +200,8 @@ export const salesOrders = pgTable(
       .references(() => salesQuotes.id, { onDelete: "restrict" })
       .notNull(),
     status: varchar("status", { length: 24 }).default("pending").notNull(),
+    kind: varchar("kind", { length: 16 }).default("new").notNull(),
+    baseOrderId: uuid("base_order_id").references((): AnyPgColumn => salesOrders.id),
     seats: integer("seats").notNull(),
     currency: varchar("currency", { length: 3 }).notNull(),
     totalMinor: bigint("total_minor", { mode: "number" }).notNull(),
@@ -189,18 +209,31 @@ export const salesOrders = pgTable(
     termStart: date("term_start").notNull(),
     termEnd: date("term_end").notNull(),
     billing: varchar("billing", { length: 20 }).notNull(),
+    collaborationLimits: jsonb("collaboration_limits").notNull(),
     authorizationKind: varchar("authorization_kind", { length: 16 }),
+    /** attestation (Finance's reference) | stripe_invoice (verified against `invoices`). */
+    authorizationEvidence: varchar("authorization_evidence", { length: 32 }),
     authorizedAt: timestamp("authorized_at", { withTimezone: true }),
     authorizedBy: varchar("authorized_by", { length: 128 }),
     authorizationReference: varchar("authorization_reference", { length: 128 }),
     authorizationNote: text("authorization_note"),
     customerTenantId: uuid("customer_tenant_id").references(() => tenants.id),
+    /** True when this order's contract step created the customer tenant. */
+    customerTenantCreated: boolean("customer_tenant_created").default(false).notNull(),
+    /** The tenant to create for a new customer: { name, type, firstAdmin: { name, email } }. */
+    newTenant: jsonb("new_tenant"),
     enterpriseContractId: uuid("enterprise_contract_id").references(() => enterpriseContracts.id),
     fulfillmentRequestedAt: timestamp("fulfillment_requested_at", { withTimezone: true }),
     fulfillmentRequestedBy: varchar("fulfillment_requested_by", { length: 128 }),
     fulfillmentOperationId: varchar("fulfillment_operation_id", { length: 128 }),
     activatedAt: timestamp("activated_at", { withTimezone: true }),
     cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
+    cancelledBy: varchar("cancelled_by", { length: 128 }),
+    cancelReason: text("cancel_reason"),
+    suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+    suspendedBy: varchar("suspended_by", { length: 128 }),
+    suspensionReason: text("suspension_reason"),
+    resumedAt: timestamp("resumed_at", { withTimezone: true }),
     version: integer("version").default(1).notNull(),
     createdBy: varchar("created_by", { length: 128 }).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -228,6 +261,12 @@ export const salesOrders = pgTable(
       sql`"status" IN ('pending', 'cancelled', 'expired') OR "authorized_at" IS NOT NULL`,
     ),
     check("sales_orders_seats_check", sql`"seats" > 0`),
+    check("sales_orders_kind_check", sql`"kind" IN ('new', 'expansion', 'renewal')`),
+    check("sales_orders_base_order_check", sql`("kind" = 'new') = ("base_order_id" IS NULL)`),
+    check(
+      "sales_orders_authorization_evidence_check",
+      sql`"authorization_evidence" IS NULL OR "authorization_evidence" IN ('attestation', 'stripe_invoice')`,
+    ),
   ],
 );
 

@@ -7,6 +7,11 @@
 -- one, and the trigger refuses a fulfillment step for an order that has
 -- none, so capacity can never be minted before authorization.
 --
+-- An order is `new` (first contract), `expansion` (adds its seats to the
+-- base order's contract) or `renewal` (a new term, and seat count, for the
+-- base order's contract). A new customer without a tenant has it created by
+-- the contract step; `customer_tenant_created` records that.
+--
 -- Fulfillment is one row per (order, step): contract, collaboration_limits,
 -- seat_pool, entitlements, deployment. Each records its own state and
 -- outcome; `generation` increments on an operator retry and keys the outbox
@@ -17,6 +22,8 @@ CREATE TABLE IF NOT EXISTS "sales_orders" (
   "deal_id" uuid NOT NULL REFERENCES "sales_deals"("id") ON DELETE RESTRICT,
   "quote_id" uuid NOT NULL REFERENCES "sales_quotes"("id") ON DELETE RESTRICT,
   "status" varchar(24) DEFAULT 'pending' NOT NULL,
+  "kind" varchar(16) DEFAULT 'new' NOT NULL,
+  "base_order_id" uuid REFERENCES "sales_orders"("id"),
   "seats" integer NOT NULL,
   "currency" varchar(3) NOT NULL,
   "total_minor" bigint NOT NULL,
@@ -24,18 +31,28 @@ CREATE TABLE IF NOT EXISTS "sales_orders" (
   "term_start" date NOT NULL,
   "term_end" date NOT NULL,
   "billing" varchar(20) NOT NULL,
+  "collaboration_limits" jsonb NOT NULL,
   "authorization_kind" varchar(16),
+  "authorization_evidence" varchar(32),
   "authorized_at" timestamp with time zone,
   "authorized_by" varchar(128),
   "authorization_reference" varchar(128),
   "authorization_note" text,
   "customer_tenant_id" uuid REFERENCES "tenants"("id"),
+  "customer_tenant_created" boolean DEFAULT false NOT NULL,
+  "new_tenant" jsonb,
   "enterprise_contract_id" uuid REFERENCES "enterprise_contracts"("id"),
   "fulfillment_requested_at" timestamp with time zone,
   "fulfillment_requested_by" varchar(128),
   "fulfillment_operation_id" varchar(128),
   "activated_at" timestamp with time zone,
   "cancelled_at" timestamp with time zone,
+  "cancelled_by" varchar(128),
+  "cancel_reason" text,
+  "suspended_at" timestamp with time zone,
+  "suspended_by" varchar(128),
+  "suspension_reason" text,
+  "resumed_at" timestamp with time zone,
   "version" integer DEFAULT 1 NOT NULL,
   "created_by" varchar(128) NOT NULL,
   "created_at" timestamp with time zone DEFAULT now() NOT NULL,
@@ -48,8 +65,17 @@ CREATE TABLE IF NOT EXISTS "sales_orders" (
     CHECK (("authorization_kind" IS NULL) = ("authorized_at" IS NULL)),
   CONSTRAINT "sales_orders_authorized_before_fulfillment_check"
     CHECK ("status" IN ('pending', 'cancelled', 'expired') OR "authorized_at" IS NOT NULL),
-  CONSTRAINT "sales_orders_seats_check" CHECK ("seats" > 0)
+  CONSTRAINT "sales_orders_seats_check" CHECK ("seats" > 0),
+  CONSTRAINT "sales_orders_kind_check" CHECK ("kind" IN ('new', 'expansion', 'renewal')),
+  CONSTRAINT "sales_orders_base_order_check" CHECK (("kind" = 'new') = ("base_order_id" IS NULL)),
+  CONSTRAINT "sales_orders_authorization_evidence_check"
+    CHECK ("authorization_evidence" IS NULL OR "authorization_evidence" IN ('attestation', 'stripe_invoice'))
 );
+--> statement-breakpoint
+ALTER TABLE "sales_deals" DROP CONSTRAINT IF EXISTS "sales_deals_base_order_fk";
+--> statement-breakpoint
+ALTER TABLE "sales_deals" ADD CONSTRAINT "sales_deals_base_order_fk"
+  FOREIGN KEY ("base_order_id") REFERENCES "sales_orders"("id");
 --> statement-breakpoint
 CREATE UNIQUE INDEX IF NOT EXISTS "sales_orders_reference_uq" ON "sales_orders" ("reference");
 --> statement-breakpoint
