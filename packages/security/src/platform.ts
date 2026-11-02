@@ -146,6 +146,15 @@ export const HIGH_RISK_OPERATIONS = {
   // identity-svc's initiate/verify tables extended first).
   "price_campaigns.publish": { permission: Permission.BillingManage, scope: "pricing:publish" },
   "price_campaigns.revoke": { permission: Permission.BillingManage, scope: "pricing:publish" },
+  // RT-08 sales workflow (admin-svc). Issuing a quote freezes a priced,
+  // versioned offer and sends it to the customer; authorizing an order is
+  // the commercial gate (payment confirmed or approved net terms) that every
+  // fulfillment step waits for — nothing is provisioned before it. Each has
+  // a dedicated scope (no cross-replay) and the permission its capability
+  // resolves to: sales:manage for the issue, billing:manage (Finance) for
+  // the authorization.
+  "sales.quote.issue": { permission: Permission.SalesManage, scope: "quote:issue" },
+  "sales.order.authorize": { permission: Permission.BillingManage, scope: "order:authorize" },
   "brain.reset": { permission: Permission.BrainManage, scope: "brain:reset" },
   // AIVO Focus platform ops (Phase 19). Cross-tenant remote release rides the
   // SAME evidence-gated focus_release_commands rail as parent/district

@@ -204,7 +204,14 @@ export type StepUpScope =
   // customers are charged. Its own scope so a grant minted for a billing
   // config change (config:update) cannot be replayed into a pricing change,
   // and vice versa.
-  | "pricing:publish";
+  | "pricing:publish"
+  // RT-08 sales workflow: issuing a priced quote to a customer and
+  // commercially authorizing an order (payment confirmed / net terms
+  // approved) are the two commitments a deal makes. Each has its own scope
+  // so a grant minted for one can never be replayed into the other, nor
+  // into config, billing or access operations.
+  | "quote:issue"
+  | "order:authorize";
 
 export * from "./audit-chain.js";
 export * from "./ip-allowlist.js";
@@ -243,6 +250,8 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "content:publish",
   "access:revoke",
   "pricing:publish",
+  "quote:issue",
+  "order:authorize",
 ] as const;
 
 /**
