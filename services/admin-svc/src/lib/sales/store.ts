@@ -33,6 +33,9 @@ export const DEAL_CAPABILITIES = [
   "sales.order.authorize",
   "sales.fulfillment.request",
   "sales.fulfillment.retry",
+  "sales.deal.close",
+  "sales.order.cancel",
+  "sales.order.suspend",
 ] as const;
 export type DealCapability = (typeof DEAL_CAPABILITIES)[number];
 
@@ -84,8 +87,38 @@ export function quoteView(q: QuoteRow, now: Date) {
     acceptedAt: iso(q.acceptedAt),
     customerSignatory: q.customerSignatory ?? null,
     supersededByQuoteId: q.supersededByQuoteId ?? null,
+    collaborationLimits: q.collaborationLimits ?? null,
     createdAt: iso(q.createdAt),
   };
+}
+
+/** Statuses that end with the order's term (derived on read, see effectiveOrderStatus). */
+const TERM_BOUND_STATUSES = new Set([
+  "pending",
+  "commercially_authorized",
+  "provisioning",
+  "active",
+  "partially_failed",
+  "suspended",
+]);
+
+/**
+ * Order expiry is DERIVED, not swept: an order whose term has ended reads
+ * as `expired` from the first instant after `termEnd` (end of day, UTC).
+ * Nothing needs to happen at that moment, because access already ends on
+ * its own: the enterprise contract's `ends_at` is the term end and every
+ * contract-validity check fails closed past it (RT-07,
+ * `enterpriseContractCurrentlyValid`), and the tenant subscription the
+ * entitlements step provisioned ends at the same instant. A sweep would
+ * only rewrite this column, and a late or missed run would show an ended
+ * order as active; derivation cannot drift. Every write path checks the
+ * effective status, so an expired order cannot be suspended, resumed or
+ * fulfilled.
+ */
+export function effectiveOrderStatus(o: Pick<OrderRow, "status" | "termEnd">, now: Date): OrderRow["status"] {
+  if (!TERM_BOUND_STATUSES.has(o.status)) return o.status;
+  const end = new Date(`${dateOnly(o.termEnd)}T23:59:59.999Z`).getTime();
+  return end < now.getTime() ? "expired" : o.status;
 }
 
 export interface PartnerInventory {
@@ -95,7 +128,12 @@ export interface PartnerInventory {
   remaining: number;
 }
 
-export function orderView(o: OrderRow, steps: StepRow[], partnerInventory: PartnerInventory | null) {
+export function orderView(
+  o: OrderRow,
+  steps: StepRow[],
+  partnerInventory: PartnerInventory | null,
+  now: Date = new Date(),
+) {
   const byStep = new Map(steps.map((s) => [s.step, s]));
   // Fulfillment exists only once requested; before that the list is empty
   // so nothing reads as "pending provisioning" on an unauthorized order.
@@ -119,7 +157,9 @@ export function orderView(o: OrderRow, steps: StepRow[], partnerInventory: Partn
     id: o.id,
     reference: o.reference,
     quoteId: o.quoteId,
-    status: o.status,
+    status: effectiveOrderStatus(o, now),
+    kind: o.kind,
+    baseOrderId: o.baseOrderId ?? null,
     seats: o.seats,
     currency: o.currency,
     totalMinor: Number(o.totalMinor),
@@ -130,13 +170,25 @@ export function orderView(o: OrderRow, steps: StepRow[], partnerInventory: Partn
       kind: o.authorizationKind ?? null,
       at: iso(o.authorizedAt),
       reference: o.authorizationReference ?? null,
+      evidence: o.authorizationEvidence ?? null,
     },
+    collaborationLimits: o.collaborationLimits ?? null,
     fulfillment,
     partnerInventory,
     customerTenantId: o.customerTenantId ?? null,
+    customerTenantCreated: o.customerTenantCreated,
+    // The requested new tenant, without the first admin's address.
+    newTenant: o.newTenant
+      ? { name: (o.newTenant as any).name ?? null, type: (o.newTenant as any).type ?? null }
+      : null,
     enterpriseContractId: o.enterpriseContractId ?? null,
     fulfillmentRequestedAt: iso(o.fulfillmentRequestedAt),
     activatedAt: iso(o.activatedAt),
+    cancelledAt: iso(o.cancelledAt),
+    cancelReason: o.cancelReason ?? null,
+    suspendedAt: iso(o.suspendedAt),
+    suspensionReason: o.suspensionReason ?? null,
+    resumedAt: iso(o.resumedAt),
     version: o.version,
   };
 }
@@ -151,14 +203,20 @@ export function dealCapabilities(
   now: Date,
 ): DealCapability[] {
   const open = deal.pipeline !== "closed_won" && deal.pipeline !== "closed_lost";
+  const status = order ? effectiveOrderStatus(order, now) : null;
   const applicable: Record<DealCapability, boolean> = {
     "sales.quote.create": open,
     "sales.quote.issue": open && quotes.some((q) => q.status === "draft"),
     "sales.order.create":
       open && !order && quotes.some((q) => effectiveQuoteStatus(q, now) === "issued"),
-    "sales.order.authorize": !!order && order.status === "pending",
-    "sales.fulfillment.request": !!order && order.status === "commercially_authorized",
-    "sales.fulfillment.retry": steps.some((s) => s.state === "failed" && s.retryable),
+    "sales.order.authorize": status === "pending",
+    "sales.fulfillment.request": status === "commercially_authorized",
+    "sales.fulfillment.retry":
+      (status === "provisioning" || status === "partially_failed") &&
+      steps.some((s) => s.state === "failed" && s.retryable),
+    "sales.deal.close": open,
+    "sales.order.cancel": status === "pending" || status === "commercially_authorized",
+    "sales.order.suspend": status === "active" || status === "suspended",
   };
   return DEAL_CAPABILITIES.filter(
     (c) => applicable[c] && decidePlatformCapability(claims, c).allowed,
@@ -280,8 +338,12 @@ export async function dealView(
     payer: deal.payer,
     recipients: Array.isArray(deal.recipients) ? deal.recipients : [],
     pipeline: deal.pipeline,
+    kind: deal.kind,
+    baseOrderId: deal.baseOrderId ?? null,
+    lostReason: deal.lostReason ?? null,
+    closedAt: iso(deal.closedAt),
     quotes: quotes.map((q) => quoteView(q, now)),
-    order: order ? orderView(order, steps, inventory) : null,
+    order: order ? orderView(order, steps, inventory, now) : null,
     history: [...extraHistory, ...history].slice(0, HISTORY_LIMIT),
     capabilities: dealCapabilities(claims, deal, quotes, order, steps, now),
     createdAt: iso(deal.createdAt),

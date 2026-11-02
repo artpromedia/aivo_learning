@@ -55,6 +55,8 @@ let shared: Awaited<ReturnType<typeof boot>> | null = null;
 
 async function boot() {
   process.env.INTERNAL_SERVICE_TOKEN = SERVICE_TOKEN;
+  // The first-admin invite email goes nowhere in tests (the invite is still persisted).
+  process.env.COMMS_SVC_URL = "http://127.0.0.1:9";
   const Fastify = (await import("fastify")).default;
   const { provisionTestDatabase, users } = await import("@aivo/db");
   const { sql } = await import("drizzle-orm");
@@ -96,6 +98,13 @@ async function boot() {
   await billingApp.listen({ port: 0, host: "127.0.0.1" });
   billingApp.server.unref();
   const billingUrl = `http://127.0.0.1:${(billingApp.server.address() as { port: number }).port}`;
+  // identity-svc's real internal tenant-creation route, in-process, for new customers.
+  const { registerInternalSalesTenantRoutes } = await import("../../identity-svc/src/routes/internal-sales-tenants.js");
+  const identityApp = Fastify({ logger: false });
+  registerInternalSalesTenantRoutes(identityApp, db);
+  await identityApp.listen({ port: 0, host: "127.0.0.1" });
+  identityApp.server.unref();
+  const identityUrl = `http://127.0.0.1:${(identityApp.server.address() as { port: number }).port}`;
 
   const mkUser = async (role: string, name: string) => {
     const [u] = await db
@@ -126,6 +135,8 @@ async function boot() {
     app,
     billingApp,
     billingUrl,
+    identityApp,
+    identityUrl,
     db,
     teardown,
     sales,
@@ -146,6 +157,7 @@ after(async () => {
   if (shared) {
     await shared.app.close();
     await shared.billingApp.close();
+    await shared.identityApp.close();
     await shared.teardown();
   }
 });
@@ -204,7 +216,7 @@ async function billingTransport(billingUrl: string, faults: { entitlements?: num
 }
 
 /** Drain this order's fulfillment rows until none is due (no backoff). */
-async function drainOrder(db: any, orderId: string, billing: any, maxRounds = 12) {
+async function drainOrder(db: any, orderId: string, billing: any, maxRounds = 12, identity?: any) {
   const { adaptiveEventOutbox, drainAdaptiveOutboxOnce } = await import("@aivo/db");
   const { and, eq, inArray, sql } = await import("drizzle-orm");
   const { deliverSalesFulfillmentStep } = await import("../src/lib/sales/fulfillment.js");
@@ -224,7 +236,7 @@ async function drainOrder(db: any, orderId: string, billing: any, maxRounds = 12
       sourceService: "admin-svc",
       idempotencyKeys: rows.map((r: any) => r.key),
       backoffBaseMs: 0,
-      deliver: (row) => deliverSalesFulfillmentStep(db, row, { billing }),
+      deliver: (row) => deliverSalesFulfillmentStep(db, row, { billing, identity }),
     });
   }
 }
@@ -325,7 +337,7 @@ test("S1: lead → deal → quote v1 → v2 supersedes → issue (step-up) → a
   assert.equal(deal0.version, 1);
   assert.equal(deal0.contractingOrganization, "Riverside Unified");
   assert.deepEqual(deal0.recipients, [{ name: "Riverside Unified", kind: "district" }]);
-  assert.deepEqual(deal0.capabilities, ["sales.quote.create"]);
+  assert.deepEqual(deal0.capabilities, ["sales.quote.create", "sales.deal.close"]);
   assert.equal(opened.json().receipt.actionKey, "sales.deal.create");
   assert.equal(opened.json().receipt.actor.displayName, "Sam Seller");
   assert.equal(opened.json().receipt.auditStatus, "confirmed");
@@ -495,7 +507,7 @@ test("S1: lead → deal → quote v1 → v2 supersedes → issue (step-up) → a
   capture("quotes-accept.201", accepted);
   const order0 = accepted.json().order;
   assert.equal(order0.status, "pending");
-  assert.deepEqual(order0.authorization, { kind: null, at: null, reference: null });
+  assert.deepEqual(order0.authorization, { kind: null, at: null, reference: null, evidence: null });
   assert.deepEqual(order0.fulfillment, []);
   assert.equal(order0.seats, 400);
   assert.match(order0.reference, /^SO-[0-9A-F]{10}$/);
@@ -586,14 +598,14 @@ test("S1: lead → deal → quote v1 → v2 supersedes → issue (step-up) → a
   assert.equal(requested.json().receipt.deliveryStatus, "queued");
 
   // ── run the steps: entitlements' billing call fails transiently on
-  // every attempt; collaboration limits wait for a human.
+  // every attempt; the collaboration limits come from the accepted quote.
   const flaky = await billingTransport(billingUrl, { entitlements: 99 });
   await drainOrder(db, order0.id, flaky.transport);
   let read = await app.inject({ method: "GET", url: `/api/admin-svc/deals/${deal0.id}`, headers: sales.auth });
   let order = read.json().deal.order;
   assert.deepEqual(stepState(order), {
     contract: "done",
-    collaboration_limits: "failed",
+    collaboration_limits: "done",
     seat_pool: "done",
     entitlements: "failed",
     deployment: "done",
@@ -604,8 +616,7 @@ test("S1: lead → deal → quote v1 → v2 supersedes → issue (step-up) → a
   assert.equal(ent.retryable, true);
   assert.equal(ent.errorCode, "temporarily_unavailable");
   const lim = order.fulfillment.find((f: any) => f.step === "collaboration_limits");
-  assert.equal(lim.errorCode, "collaboration_limits_not_provisioned");
-  assert.equal(lim.retryable, true);
+  assert.equal(lim.outcome.source, "catalog:premium@2026-08-15.1");
   assert.equal(flaky.calls.seatPool, 1);
   assert.equal(flaky.calls.entitlements, 5);
   assert.ok(read.json().deal.capabilities.includes("sales.fulfillment.retry"));
@@ -660,26 +671,6 @@ test("S1: lead → deal → quote v1 → v2 supersedes → issue (step-up) → a
   await drainOrder(db, order0.id, healthy.transport);
   assert.equal(healthy.calls.seatPool, 0, "redelivery does not call billing again");
 
-  // ── collaboration limits through the existing step-up-gated PUT, then retry
-  read = await app.inject({ method: "GET", url: `/api/admin-svc/deals/${deal0.id}`, headers: sales.auth });
-  order = read.json().deal.order;
-  assert.equal(stepState(order).entitlements, "done");
-  assert.equal(order.status, "partially_failed");
-  const contractId = order.enterpriseContractId;
-  const put = await app.inject({
-    method: "PUT",
-    url: `/api/admin-svc/enterprise-contracts/${contractId}/collaboration-limits`,
-    headers: { ...admin.auth, "x-step-up-token": await stepUp("config:update") },
-    payload: {
-      limits: { parentsPerLearner: 2, caregiversPerLearner: 2, parentInvitedTherapistsPerLearner: 1, parentInvitedTeachersPerLearner: 1 },
-      reason: `Limits agreed on order ${order.reference}`,
-    },
-  });
-  assert.equal(put.statusCode, 200, put.body);
-  const retryLimits = await app.inject({ method: "POST", url: retryUrl, headers: sales.auth, payload: { step: "collaboration_limits" } });
-  assert.equal(retryLimits.statusCode, 202, retryLimits.body);
-  await drainOrder(db, order0.id, healthy.transport);
-
   read = await app.inject({ method: "GET", url: `/api/admin-svc/deals/${deal0.id}`, headers: sales.auth });
   assert.equal(read.statusCode, 200);
   capture("deals-get.200-active", read);
@@ -696,7 +687,14 @@ test("S1: lead → deal → quote v1 → v2 supersedes → issue (step-up) → a
   assert.equal(contracts.length, 1);
   assert.equal(contracts[0].seatLimit, 400);
   assert.equal(contracts[0].contractRef, order.reference);
+  // The limits the issued quote carried (the catalog default, Premium's caps).
   assert.equal(contracts[0].collaborationLimitsProvisioned, true);
+  assert.equal(contracts[0].parentsPerLearner, 2);
+  assert.equal(contracts[0].caregiversPerLearner, 2);
+  assert.equal(contracts[0].parentInvitedTherapistsPerLearner, 2);
+  assert.equal(contracts[0].parentInvitedTeachersPerLearner, 2);
+  assert.equal(contracts[0].collaborationLimitsReference, order.reference);
+  const contractId = order.enterpriseContractId;
   const pools = await db.select().from(seatPools).where(eq(seatPools.tenantId, tenant.id));
   assert.equal(pools.length, 1);
   assert.equal(pools[0].total, 400);
@@ -779,9 +777,14 @@ test("S1: partner deal — transient billing failure stays pending, inventory is
     headers: { ...sales.auth, "x-step-up-token": await stepUp("quote:issue") },
     payload: {},
   });
-  const order = (
-    await app.inject({ method: "POST", url: `/api/admin-svc/quotes/${quote.id}/accept`, headers: sales.auth, payload: { customerSignatory: "Lee Grant" } })
-  ).json().order;
+  const acceptRes = await app.inject({
+    method: "POST",
+    url: `/api/admin-svc/quotes/${quote.id}/accept`,
+    headers: sales.auth,
+    payload: { customerSignatory: "Lee Grant" },
+  });
+  assert.equal(acceptRes.statusCode, 201, acceptRes.body);
+  const order = acceptRes.json().order;
   // Card billing cannot be authorized on net terms.
   const mismatch = await app.inject({
     method: "POST",
@@ -803,9 +806,10 @@ test("S1: partner deal — transient billing failure stays pending, inventory is
   const req = await app.inject({ method: "POST", url: `/api/admin-svc/orders/${order.id}/fulfillment`, headers: sales.auth, payload: { tenantId: tenant.id } });
   assert.equal(req.statusCode, 202, req.body);
 
-  // One drain round with billing down once: seat_pool stays pending with its error.
+  // Billing down once: seat_pool stays pending with its error.
   const flaky = await billingTransport(billingUrl, { seatPool: 1 });
-  await drainOrder(db, order.id, flaky.transport, 1);
+  // Round 1 runs the contract step; round 2 the steps that waited for it.
+  await drainOrder(db, order.id, flaky.transport, 2);
   let view = (await app.inject({ method: "GET", url: `/api/admin-svc/deals/${deal.id}`, headers: sales.auth })).json().deal;
   const pool = view.order.fulfillment.find((f: any) => f.step === "seat_pool");
   assert.equal(pool.state, "pending");
@@ -822,7 +826,8 @@ test("S1: partner deal — transient billing failure stays pending, inventory is
   await db.update(seatPools).set({ allocated: 25, used: 18 }).where(eq(seatPools.tenantId, tenant.id));
   view = (await app.inject({ method: "GET", url: `/api/admin-svc/deals/${deal.id}`, headers: sales.auth })).json().deal;
   assert.deepEqual(view.order.partnerInventory, { purchased: 60, assigned: 25, redeemed: 18, remaining: 35 });
-  assert.doesNotMatch(JSON.stringify(view), /learner/i);
+  // No learner-keyed field anywhere (per-learner LIMITS are contract terms, not learner data).
+  assert.doesNotMatch(JSON.stringify(view), /"learner[A-Za-z]*"\s*:/i);
 });
 
 // ── isolation, pagination, failure modes ────────────────────────────────
@@ -844,6 +849,7 @@ test("S1: cross-lead isolation, cursor pagination and typed 404/422", { skip: SK
     await db.insert(salesDeals).values({
       leadId: leadA.id,
       contractingOrganization: `Isolation A (lost ${i})`,
+      lostReason: "Chose another vendor",
       payer: "Isolation A",
       pipeline: "closed_lost",
       createdBy: sales.user.id,
@@ -1005,4 +1011,406 @@ test("S1: quote pricing — term months, validation issues, client prices refuse
     () => parseQuoteDraft({ lines: [{ offerId: "enterprise", offerVersion: "x", seats: 1 }], termStart: "2027-01-01", termEnd: "2027-02-01", billing: "invoice_net_terms" }),
     (e: unknown) => e instanceof QuoteInputError && e.code === "invalid_net_terms",
   );
+  // Collaboration limits: explicit values must name all four per-learner caps.
+  assert.throws(
+    () => parseQuoteDraft({ lines: [{ offerId: "enterprise", offerVersion: "x", seats: 1 }], termStart: "2027-01-01", termEnd: "2027-02-01", billing: "card", collaborationLimits: { parentsPerLearner: 1 } }),
+    (e: unknown) => e instanceof QuoteInputError && e.code === "invalid_collaboration_limits",
+  );
+});
+
+// ── round 2 follow-up: new customers, expansion/renewal, lifecycle endings ──
+
+const OFFER = { offerId: "enterprise", offerVersion: "2026-08-15.1" };
+
+/** quote → issue → accept → authorize for a deal; returns the order. */
+async function quoteToAuthorized(
+  s: Awaited<ReturnType<typeof shared_>>,
+  dealId: string,
+  draft: Record<string, unknown>,
+  authorize: Record<string, unknown> = { kind: "payment", reference: "PAY-REF-1" },
+) {
+  const { app, sales, finance, stepUp } = s;
+  const deal = (await app.inject({ method: "GET", url: `/api/admin-svc/deals/${dealId}`, headers: sales.auth })).json().deal;
+  const q = await app.inject({
+    method: "POST",
+    url: `/api/admin-svc/deals/${dealId}/quotes`,
+    headers: sales.auth,
+    payload: { expectedVersion: deal.version, billing: "card", ...draft },
+  });
+  assert.equal(q.statusCode, 201, q.body);
+  const quote = q.json().quote;
+  const issued = await app.inject({
+    method: "POST",
+    url: `/api/admin-svc/quotes/${quote.id}/issue`,
+    headers: { ...sales.auth, "x-step-up-token": await stepUp("quote:issue") },
+    payload: {},
+  });
+  assert.equal(issued.statusCode, 200, issued.body);
+  const accepted = await app.inject({
+    method: "POST",
+    url: `/api/admin-svc/quotes/${quote.id}/accept`,
+    headers: sales.auth,
+    payload: { customerSignatory: "Pat Customer" },
+  });
+  assert.equal(accepted.statusCode, 201, accepted.body);
+  const order = accepted.json().order;
+  const auth = await app.inject({
+    method: "POST",
+    url: `/api/admin-svc/orders/${order.id}/authorize`,
+    headers: { ...finance.auth, "x-step-up-token": await stepUp("order:authorize") },
+    payload: authorize,
+  });
+  assert.equal(auth.statusCode, 200, auth.body);
+  return { quote, order: auth.json().order, authorizeResponse: auth };
+}
+
+/** A fulfilled ("active") new-customer order on an existing tenant. */
+async function activeNewOrder(s: Awaited<ReturnType<typeof shared_>>, seats = 400) {
+  const { app, db, sales, billingUrl } = s;
+  const lead = await makeLead(db, { company: `Base Org ${Math.random().toString(16).slice(2, 6)}` });
+  const deal = (await app.inject({ method: "POST", url: "/api/admin-svc/deals", headers: sales.auth, payload: { leadId: lead.id } })).json().deal;
+  const term = futureTerm();
+  const { order } = await quoteToAuthorized(s, deal.id, { lines: [{ ...OFFER, seats }], ...term });
+  const tenant = await makeTenant(db);
+  const req = await app.inject({ method: "POST", url: `/api/admin-svc/orders/${order.id}/fulfillment`, headers: sales.auth, payload: { tenantId: tenant.id } });
+  assert.equal(req.statusCode, 202, req.body);
+  await drainOrder(db, order.id, (await billingTransport(billingUrl)).transport);
+  const view = (await app.inject({ method: "GET", url: `/api/admin-svc/deals/${deal.id}`, headers: sales.auth })).json().deal;
+  assert.equal(view.order.status, "active");
+  return { lead, deal: view, order: view.order, tenant, term };
+}
+
+test("S1+: a new customer's tenant is created by fulfillment (district:create step-up), then the steps continue", { skip: SKIP }, async () => {
+  const s = await shared_();
+  const { app, db, sales, stepUp, billingUrl, identityUrl } = s;
+  const { tenants, districtAdminInvites } = await import("@aivo/db");
+  const { eq, sql } = await import("drizzle-orm");
+  const { defaultSalesIdentityTransport } = await import("../src/lib/sales/fulfillment.js");
+  const lead = await makeLead(db, { company: "Northfield Schools" });
+  const deal = (await app.inject({ method: "POST", url: "/api/admin-svc/deals", headers: sales.auth, payload: { leadId: lead.id } })).json().deal;
+  const { order } = await quoteToAuthorized(s, deal.id, { lines: [{ ...OFFER, seats: 120 }], ...futureTerm() });
+  const url = `/api/admin-svc/orders/${order.id}/fulfillment`;
+  const newTenant = { name: "Northfield Schools", firstAdmin: { name: "Robin Admin", email: `robin-${Date.now()}@northfield.example` } };
+
+  const neither = await app.inject({ method: "POST", url, headers: sales.auth, payload: {} });
+  assert.equal(neither.statusCode, 422);
+  assert.equal(neither.json().code, "tenant_required");
+  const noGrant = await app.inject({ method: "POST", url, headers: sales.auth, payload: { newTenant } });
+  assert.equal(noGrant.statusCode, 401);
+  capture("orders-fulfillment.401-new-tenant-step-up", noGrant);
+  assert.deepEqual(noGrant.json(), {
+    error: "step_up_required",
+    code: "step_up_required",
+    scope: "district:create",
+    operation: "tenant.create",
+  });
+
+  const requested = await app.inject({
+    method: "POST",
+    url,
+    headers: { ...sales.auth, "x-step-up-token": await stepUp("district:create") },
+    payload: { newTenant },
+  });
+  assert.equal(requested.statusCode, 202, requested.body);
+  capture("orders-fulfillment.202-new-tenant", requested);
+  assert.equal(requested.json().order.customerTenantId, null);
+  assert.deepEqual(requested.json().order.newTenant, { name: "Northfield Schools", type: "B2B_DISTRICT" });
+
+  const identity = defaultSalesIdentityTransport({ baseUrl: identityUrl });
+  const billing = (await billingTransport(billingUrl)).transport;
+  await drainOrder(db, order.id, billing, 12, identity);
+  const view = (await app.inject({ method: "GET", url: `/api/admin-svc/deals/${deal.id}`, headers: sales.auth })).json().deal;
+  assert.equal(view.order.status, "active", JSON.stringify(view.order.fulfillment));
+  assert.equal(view.order.customerTenantCreated, true);
+  const tenantId = view.order.customerTenantId;
+  assert.ok(tenantId);
+  const contractStep = view.order.fulfillment.find((f: any) => f.step === "contract");
+  assert.equal(contractStep.outcome.tenantId, tenantId);
+  const [tenant] = await db.select().from(tenants).where(eq(tenants.id, tenantId));
+  assert.equal((tenant.settings as any).salesOrderId, order.id);
+  assert.equal(tenant.name, "Northfield Schools");
+  const invites = await db.select().from(districtAdminInvites).where(eq(districtAdminInvites.tenantId, tenantId));
+  assert.equal(invites.length, 1, "one first-admin invite");
+  // Exactly one tenant for the order, however often the step ran.
+  const forOrder = await db.select().from(tenants).where(sql`${tenants.settings}->>'salesOrderId' = ${order.id}`);
+  assert.equal(forOrder.length, 1);
+});
+
+test("S1+: expansion adds seats exactly once (lost billing responses, retries); renewal extends the term", { skip: SKIP }, async () => {
+  const s = await shared_();
+  const { app, db, sales, finance, stepUp, billingUrl } = s;
+  const { enterpriseContracts, seatPools, subscriptions, invoices } = await import("@aivo/db");
+  const { eq } = await import("drizzle-orm");
+  const base = await activeNewOrder(s, 400);
+
+  // Cross-lead isolation: another lead cannot build on this order.
+  const otherLead = await makeLead(db);
+  const foreign = await app.inject({
+    method: "POST",
+    url: "/api/admin-svc/deals",
+    headers: sales.auth,
+    payload: { leadId: otherLead.id, kind: "expansion", baseOrderId: base.order.id },
+  });
+  assert.equal(foreign.statusCode, 422);
+  capture("deals-create.422-unknown-base-order", foreign);
+  assert.equal(foreign.json().code, "unknown_base_order");
+
+  // ── expansion: +50 seats within the current term
+  const expDealRes = await app.inject({
+    method: "POST",
+    url: "/api/admin-svc/deals",
+    headers: sales.auth,
+    payload: { leadId: base.lead.id, kind: "expansion", baseOrderId: base.order.id },
+  });
+  assert.equal(expDealRes.statusCode, 201, expDealRes.body);
+  capture("deals-create.201-expansion", expDealRes);
+  const expDeal = expDealRes.json().deal;
+  assert.equal(expDeal.kind, "expansion");
+
+  // An expansion may not run past the contract's end.
+  const y = Number(base.term.termEnd.slice(0, 4));
+  const beyond = await app.inject({
+    method: "POST",
+    url: `/api/admin-svc/deals/${expDeal.id}/quotes`,
+    headers: sales.auth,
+    payload: { expectedVersion: 1, lines: [{ ...OFFER, seats: 50 }], termStart: base.term.termStart, termEnd: `${y + 1}-07-31`, billing: "card" },
+  });
+  assert.equal(beyond.statusCode, 201);
+  assert.deepEqual(beyond.json().quote.validation.issues.map((i: any) => i.code), ["expansion_term_beyond_contract"]);
+  // The draft's limits default to the base contract's current limits.
+  assert.equal(beyond.json().quote.collaborationLimits.source, "contract");
+
+  // Payment evidence: a Stripe invoice reference is verified against billing's mirror.
+  const expDealNow = (await app.inject({ method: "GET", url: `/api/admin-svc/deals/${expDeal.id}`, headers: sales.auth })).json().deal;
+  const q = (
+    await app.inject({
+      method: "POST",
+      url: `/api/admin-svc/deals/${expDeal.id}/quotes`,
+      headers: sales.auth,
+      payload: { expectedVersion: expDealNow.version, lines: [{ ...OFFER, seats: 50 }], ...base.term, billing: "card" },
+    })
+  ).json().quote;
+  await app.inject({ method: "POST", url: `/api/admin-svc/quotes/${q.id}/issue`, headers: { ...sales.auth, "x-step-up-token": await stepUp("quote:issue") }, payload: {} });
+  const expOrder = (
+    await app.inject({ method: "POST", url: `/api/admin-svc/quotes/${q.id}/accept`, headers: sales.auth, payload: { customerSignatory: "Pat" } })
+  ).json().order;
+  assert.equal(expOrder.kind, "expansion");
+  assert.equal(expOrder.customerTenantId, base.tenant.id);
+  const invoiceId = `in_${Math.random().toString(36).slice(2, 14)}`;
+  await db.insert(invoices).values({
+    tenantId: base.tenant.id,
+    stripeInvoiceId: invoiceId,
+    status: "open",
+    amountDue: q.totalMinor,
+    amountPaid: 0,
+    currency: "usd",
+  } as any);
+  const unpaid = await app.inject({
+    method: "POST",
+    url: `/api/admin-svc/orders/${expOrder.id}/authorize`,
+    headers: { ...finance.auth, "x-step-up-token": await stepUp("order:authorize") },
+    payload: { kind: "payment", reference: invoiceId },
+  });
+  assert.equal(unpaid.statusCode, 409);
+  capture("orders-authorize.409-payment-not-verified", unpaid);
+  assert.equal(unpaid.json().code, "payment_not_verified");
+  assert.equal(unpaid.json().reason, "invoice_not_paid");
+  await db.update(invoices).set({ status: "paid", amountPaid: q.totalMinor } as any).where(eq(invoices.stripeInvoiceId, invoiceId));
+  const verified = await app.inject({
+    method: "POST",
+    url: `/api/admin-svc/orders/${expOrder.id}/authorize`,
+    headers: { ...finance.auth, "x-step-up-token": await stepUp("order:authorize") },
+    payload: { kind: "payment", reference: invoiceId },
+  });
+  assert.equal(verified.statusCode, 200, verified.body);
+  assert.equal(verified.json().order.authorization.evidence, "stripe_invoice");
+
+  const expReq = await app.inject({ method: "POST", url: `/api/admin-svc/orders/${expOrder.id}/fulfillment`, headers: sales.auth, payload: {} });
+  assert.equal(expReq.statusCode, 202, expReq.body);
+  capture("orders-fulfillment.202-expansion", expReq);
+
+  // billing APPLIES the seat-pool change but the response is lost, every
+  // time: the step is retried by the outbox, then by an operator — and the
+  // pool still grows by 50 exactly once.
+  const { defaultSalesBillingTransport } = await import("../src/lib/sales/fulfillment.js");
+  const real = defaultSalesBillingTransport({ baseUrl: billingUrl });
+  let poolCalls = 0;
+  const lossy = {
+    async provisionSeatPool(r: any) {
+      poolCalls += 1;
+      await real.provisionSeatPool(r);
+      return { ok: false as const, status: 503, error: "http_503", code: "temporarily_unavailable", retryable: true };
+    },
+    provisionEntitlement: (r: any) => real.provisionEntitlement(r),
+  };
+  await drainOrder(db, expOrder.id, lossy);
+  let view = (await app.inject({ method: "GET", url: `/api/admin-svc/deals/${expDeal.id}`, headers: sales.auth })).json().deal;
+  assert.equal(view.order.fulfillment.find((f: any) => f.step === "seat_pool").state, "failed");
+  assert.equal(poolCalls, 5);
+  const retry = await app.inject({
+    method: "POST",
+    url: `/api/admin-svc/orders/${expOrder.id}/fulfillment/retry`,
+    headers: sales.auth,
+    payload: { step: "seat_pool" },
+  });
+  assert.equal(retry.statusCode, 202, retry.body);
+  await drainOrder(db, expOrder.id, (await billingTransport(billingUrl)).transport);
+  view = (await app.inject({ method: "GET", url: `/api/admin-svc/deals/${expDeal.id}`, headers: sales.auth })).json().deal;
+  assert.equal(view.order.status, "active", JSON.stringify(view.order.fulfillment));
+  const [pool] = await db.select().from(seatPools).where(eq(seatPools.tenantId, base.tenant.id));
+  assert.equal(pool.total, 450, "the expansion's 50 seats were added exactly once");
+  const [contract] = await db.select().from(enterpriseContracts).where(eq(enterpriseContracts.id, base.order.enterpriseContractId));
+  assert.equal(contract.seatLimit, 450);
+  const entOutcome = view.order.fulfillment.find((f: any) => f.step === "entitlements").outcome;
+  assert.equal(entOutcome.seatLimit, 450, "the tenant's seat limit follows the contract");
+  assert.equal(view.order.fulfillment.find((f: any) => f.step === "deployment").outcome.reused, true);
+
+  // ── renewal: next term, 300 seats
+  const renDeal = (
+    await app.inject({ method: "POST", url: "/api/admin-svc/deals", headers: sales.auth, payload: { leadId: base.lead.id, kind: "renewal", baseOrderId: base.order.id } })
+  ).json().deal;
+  const shortRenewal = await app.inject({
+    method: "POST",
+    url: `/api/admin-svc/deals/${renDeal.id}/quotes`,
+    headers: sales.auth,
+    payload: { expectedVersion: 1, lines: [{ ...OFFER, seats: 300 }], ...base.term, billing: "card" },
+  });
+  assert.deepEqual(shortRenewal.json().quote.validation.issues.map((i: any) => i.code), ["renewal_does_not_extend"]);
+  const nextTerm = { termStart: `${y}-08-01`, termEnd: `${y + 1}-07-31` };
+  const { order: renOrder } = await quoteToAuthorized(s, renDeal.id, { lines: [{ ...OFFER, seats: 300 }], ...nextTerm });
+  assert.equal(renOrder.kind, "renewal");
+  const renReq = await app.inject({ method: "POST", url: `/api/admin-svc/orders/${renOrder.id}/fulfillment`, headers: sales.auth, payload: {} });
+  assert.equal(renReq.statusCode, 202, renReq.body);
+  await drainOrder(db, renOrder.id, (await billingTransport(billingUrl)).transport);
+  view = (await app.inject({ method: "GET", url: `/api/admin-svc/deals/${renDeal.id}`, headers: sales.auth })).json().deal;
+  assert.equal(view.order.status, "active", JSON.stringify(view.order.fulfillment));
+  capture("deals-get.200-renewal-active", { statusCode: 200, json: () => ({ deal: view }) });
+  const [renewed] = await db.select().from(enterpriseContracts).where(eq(enterpriseContracts.id, base.order.enterpriseContractId));
+  assert.equal(renewed.seatLimit, 300);
+  assert.equal(new Date(renewed.endsAt!).toISOString().slice(0, 10), nextTerm.termEnd);
+  const [pool2] = await db.select().from(seatPools).where(eq(seatPools.tenantId, base.tenant.id));
+  assert.equal(pool2.total, 300);
+  const subs = await db.select().from(subscriptions).where(eq(subscriptions.tenantId, base.tenant.id));
+  assert.equal(subs.length, 3, "one tenant entitlement write per order (new, expansion, renewal)");
+});
+
+test("S1+: lifecycle endings — close lost, cancel before fulfillment, suspend/resume, derived expiry", { skip: SKIP }, async () => {
+  const s = await shared_();
+  const { app, db, sales, finance, stepUp } = s;
+  const { enterpriseContracts } = await import("@aivo/db");
+  const { eq, sql } = await import("drizzle-orm");
+
+  // ── close a deal as lost
+  const lead = await makeLead(db, { company: "Lost Cause ISD" });
+  const deal = (await app.inject({ method: "POST", url: "/api/admin-svc/deals", headers: sales.auth, payload: { leadId: lead.id } })).json().deal;
+  const q = (
+    await app.inject({
+      method: "POST",
+      url: `/api/admin-svc/deals/${deal.id}/quotes`,
+      headers: sales.auth,
+      payload: { expectedVersion: 1, lines: [{ ...OFFER, seats: 10 }], ...futureTerm(), billing: "card" },
+    })
+  ).json().quote;
+  await app.inject({ method: "POST", url: `/api/admin-svc/quotes/${q.id}/issue`, headers: { ...sales.auth, "x-step-up-token": await stepUp("quote:issue") }, payload: {} });
+  const closeUrl = `/api/admin-svc/deals/${deal.id}/close`;
+  const noReason = await app.inject({ method: "POST", url: closeUrl, headers: sales.auth, payload: {} });
+  assert.equal(noReason.statusCode, 422);
+  capture("deals-close.422-reason", noReason);
+  assert.equal(noReason.json().code, "reason_required");
+  const financeClose = await app.inject({ method: "POST", url: closeUrl, headers: finance.auth, payload: { reason: "Budget cut" } });
+  assert.equal(financeClose.statusCode, 403);
+  const closed = await app.inject({ method: "POST", url: closeUrl, headers: sales.auth, payload: { reason: "Board chose another vendor" } });
+  assert.equal(closed.statusCode, 200, closed.body);
+  capture("deals-close.200", closed);
+  assert.equal(closed.json().deal.pipeline, "closed_lost");
+  assert.equal(closed.json().deal.lostReason, "Board chose another vendor");
+  assert.equal(closed.json().deal.quotes[0].status, "superseded", "its issued quote is withdrawn");
+  const acceptLost = await app.inject({ method: "POST", url: `/api/admin-svc/quotes/${q.id}/accept`, headers: sales.auth, payload: { customerSignatory: "X" } });
+  assert.equal(acceptLost.statusCode, 409);
+  assert.equal(acceptLost.json().code, "deal_closed");
+  const again = await app.inject({ method: "POST", url: closeUrl, headers: sales.auth, payload: { reason: "Board chose another vendor" } });
+  assert.equal(again.statusCode, 409);
+  assert.equal(again.json().code, "deal_closed");
+  // The lead can open a new deal after a lost one.
+  const reopened = await app.inject({ method: "POST", url: "/api/admin-svc/deals", headers: sales.auth, payload: { leadId: lead.id } });
+  assert.equal(reopened.statusCode, 201);
+
+  // ── cancel an authorized order before fulfillment
+  const cLead = await makeLead(db, { company: "Cancel Co" });
+  const cDeal = (await app.inject({ method: "POST", url: "/api/admin-svc/deals", headers: sales.auth, payload: { leadId: cLead.id } })).json().deal;
+  const { order: cOrder } = await quoteToAuthorized(s, cDeal.id, { lines: [{ ...OFFER, seats: 5 }], ...futureTerm() });
+  const cancelUrl = `/api/admin-svc/orders/${cOrder.id}/cancel`;
+  const cancelled = await app.inject({ method: "POST", url: cancelUrl, headers: sales.auth, payload: { reason: "Customer withdrew before rollout" } });
+  assert.equal(cancelled.statusCode, 200, cancelled.body);
+  capture("orders-cancel.200", cancelled);
+  assert.equal(cancelled.json().order.status, "cancelled");
+  const fulfilCancelled = await app.inject({
+    method: "POST",
+    url: `/api/admin-svc/orders/${cOrder.id}/fulfillment`,
+    headers: sales.auth,
+    payload: { tenantId: (await makeTenant(db)).id },
+  });
+  assert.equal(fulfilCancelled.statusCode, 409);
+  assert.equal(fulfilCancelled.json().code, "order_not_fulfillable");
+
+  // ── suspend / resume an active order
+  const active = await activeNewOrder(s, 30);
+  const cancelActive = await app.inject({ method: "POST", url: `/api/admin-svc/orders/${active.order.id}/cancel`, headers: sales.auth, payload: { reason: "Too late to cancel" } });
+  assert.equal(cancelActive.statusCode, 409);
+  capture("orders-cancel.409-not-cancellable", cancelActive);
+  assert.equal(cancelActive.json().code, "order_not_cancellable");
+  const suspendUrl = `/api/admin-svc/orders/${active.order.id}/suspend`;
+  const salesSuspend = await app.inject({ method: "POST", url: suspendUrl, headers: sales.auth, payload: { reason: "Non-payment, 60 days" } });
+  assert.equal(salesSuspend.statusCode, 403);
+  const noGrant = await app.inject({ method: "POST", url: suspendUrl, headers: finance.auth, payload: { reason: "Non-payment, 60 days" } });
+  assert.equal(noGrant.statusCode, 401);
+  capture("orders-suspend.401-step-up", noGrant);
+  assert.equal(noGrant.json().operation, "sales.order.suspend");
+  assert.equal(noGrant.json().scope, "order:suspend");
+  const suspended = await app.inject({
+    method: "POST",
+    url: suspendUrl,
+    headers: { ...finance.auth, "x-step-up-token": await stepUp("order:suspend") },
+    payload: { reason: "Non-payment, 60 days" },
+  });
+  assert.equal(suspended.statusCode, 200, suspended.body);
+  capture("orders-suspend.200", suspended);
+  assert.equal(suspended.json().order.status, "suspended");
+  assert.equal(suspended.json().contract.status, "suspended");
+  const [c1] = await db.select().from(enterpriseContracts).where(eq(enterpriseContracts.id, active.order.enterpriseContractId));
+  assert.equal(c1.status, "suspended");
+  const resumeUrl = `/api/admin-svc/orders/${active.order.id}/resume`;
+  const resumed = await app.inject({
+    method: "POST",
+    url: resumeUrl,
+    headers: { ...finance.auth, "x-step-up-token": await stepUp("order:suspend") },
+    payload: { reason: "Paid in full" },
+  });
+  assert.equal(resumed.statusCode, 200, resumed.body);
+  capture("orders-resume.200", resumed);
+  assert.equal(resumed.json().order.status, "active");
+  const [c2] = await db.select().from(enterpriseContracts).where(eq(enterpriseContracts.id, active.order.enterpriseContractId));
+  assert.equal(c2.status, "active");
+  const resumeAgain = await app.inject({
+    method: "POST",
+    url: resumeUrl,
+    headers: { ...finance.auth, "x-step-up-token": await stepUp("order:suspend") },
+    payload: { reason: "Paid in full" },
+  });
+  assert.equal(resumeAgain.statusCode, 409);
+  capture("orders-resume.409-not-suspended", resumeAgain);
+  assert.equal(resumeAgain.json().code, "order_not_suspended");
+
+  // ── expiry is derived from the term end, with no sweep
+  await db.execute(sql`UPDATE sales_orders SET term_end = '2020-01-31', term_start = '2019-02-01' WHERE id = ${active.order.id}`);
+  const expired = (await app.inject({ method: "GET", url: `/api/admin-svc/deals/${active.deal.id}`, headers: sales.auth })).json().deal;
+  assert.equal(expired.order.status, "expired");
+  const suspendExpired = await app.inject({
+    method: "POST",
+    url: suspendUrl,
+    headers: { ...finance.auth, "x-step-up-token": await stepUp("order:suspend") },
+    payload: { reason: "Non-payment, 60 days" },
+  });
+  assert.equal(suspendExpired.statusCode, 409);
+  assert.equal(suspendExpired.json().status, "expired");
 });

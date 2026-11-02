@@ -91,6 +91,91 @@ export interface QuoteLine {
   totalMinor: number;
 }
 
+/**
+ * Per-learner collaboration limits a quote carries into the contract. The
+ * field names are the enterprise contract's (and the collaboration-limits
+ * PUT's). A number is a hard cap; `null` is unlimited for that role. The
+ * four per-learner caps are always explicit — Enterprise limits are never
+ * silently unlimited (spec §16).
+ */
+export interface QuoteCollaborationLimits {
+  parentsPerLearner: number | null;
+  caregiversPerLearner: number | null;
+  parentInvitedTherapistsPerLearner: number | null;
+  parentInvitedTeachersPerLearner: number | null;
+  districtAssignedTeachers: number | null;
+  districtAssignedTherapists: number | null;
+  /** Where the values came from: "draft" (sent on the revision),
+   *  "contract" (the base contract's current limits) or
+   *  "catalog:premium@<version>" (the catalog default, see below). */
+  source: string;
+}
+
+export const COLLABORATION_LIMIT_FIELDS = [
+  "parentsPerLearner",
+  "caregiversPerLearner",
+  "parentInvitedTherapistsPerLearner",
+  "parentInvitedTeachersPerLearner",
+] as const;
+const DISTRICT_LIMIT_FIELDS = ["districtAssignedTeachers", "districtAssignedTherapists"] as const;
+
+/**
+ * The default limits a new quote starts from. The enterprise plan carries
+ * no numbers of its own (`PLAN_CATALOG.enterprise.collaborationLimits` is
+ * all null = "resolve from the contract"), so the default is the most
+ * generous catalog plan that does define explicit caps — Premium (one
+ * primary parent plus one more, two caregivers, two parent-invited
+ * therapists, two parent-invited teachers) — never "unlimited". District-
+ * assigned staff stay uncapped (null), as the collaboration-limits PUT
+ * defaults them. The draft can override every value.
+ */
+export function defaultCollaborationLimits(): QuoteCollaborationLimits {
+  const p = PLAN_CATALOG.premium.collaborationLimits;
+  return {
+    parentsPerLearner: p.parent,
+    caregiversPerLearner: p.caregiver,
+    parentInvitedTherapistsPerLearner: p.therapist,
+    parentInvitedTeachersPerLearner: p.teacher,
+    districtAssignedTeachers: null,
+    districtAssignedTherapists: null,
+    source: `catalog:premium@${PLAN_CATALOG.premium.version}`,
+  };
+}
+
+const capOf = (v: unknown): { ok: true; value: number | null } | { ok: false } =>
+  v === null
+    ? { ok: true, value: null }
+    : typeof v === "number" && Number.isInteger(v) && v >= 0 && v <= 1000
+      ? { ok: true, value: v }
+      : { ok: false };
+
+/** Explicit limits sent on a draft (422 `invalid_collaboration_limits` otherwise). */
+export function parseCollaborationLimits(raw: unknown): QuoteCollaborationLimits {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    throw new QuoteInputError("invalid_collaboration_limits", "collaborationLimits", "collaborationLimits must be an object");
+  }
+  const r = raw as Record<string, unknown>;
+  const out: Record<string, number | null> = {};
+  for (const f of COLLABORATION_LIMIT_FIELDS) {
+    if (!(f in r)) {
+      throw new QuoteInputError(
+        "invalid_collaboration_limits",
+        `collaborationLimits.${f}`,
+        `${f} is required: an integer cap (0–1000) or null (unlimited), never a default`,
+      );
+    }
+    const c = capOf(r[f]);
+    if (!c.ok) throw new QuoteInputError("invalid_collaboration_limits", `collaborationLimits.${f}`, `${f} must be an integer 0–1000 or null`);
+    out[f] = c.value;
+  }
+  for (const f of DISTRICT_LIMIT_FIELDS) {
+    const c = capOf(r[f] ?? null);
+    if (!c.ok) throw new QuoteInputError("invalid_collaboration_limits", `collaborationLimits.${f}`, `${f} must be an integer 0–1000 or null`);
+    out[f] = c.value;
+  }
+  return { ...(out as Omit<QuoteCollaborationLimits, "source">), source: "draft" };
+}
+
 export interface QuoteDraft {
   lines: QuoteLineInput[];
   termStart: string;
@@ -98,6 +183,8 @@ export interface QuoteDraft {
   billing: "card" | "invoice_net_terms";
   netTermsDays: number | null;
   poReference: string | null;
+  /** Resolved before pricing: the draft's own limits, or a default. */
+  collaborationLimits: QuoteCollaborationLimits;
 }
 
 export interface ValidationIssue {
@@ -162,7 +249,10 @@ const CLIENT_PRICE_KEYS = ["unitMinor", "discountMinor", "totalMinor", "price", 
  * Structural validation of a draft body (422 on failure). Client-supplied
  * prices are refused outright: amounts are the server's to compute.
  */
-export function parseQuoteDraft(body: Record<string, unknown>): QuoteDraft {
+export function parseQuoteDraft(
+  body: Record<string, unknown>,
+  defaultLimits: QuoteCollaborationLimits = defaultCollaborationLimits(),
+): QuoteDraft {
   if (!Array.isArray(body.lines) || body.lines.length < 1 || body.lines.length > MAX_LINES) {
     throw new QuoteInputError("invalid_lines", "lines", `lines must hold 1–${MAX_LINES} offer references`);
   }
@@ -228,7 +318,12 @@ export function parseQuoteDraft(body: Record<string, unknown>): QuoteDraft {
     poReference = body.poReference.trim() || null;
   }
 
-  return { lines, termStart, termEnd, billing, netTermsDays, poReference };
+  const collaborationLimits =
+    body.collaborationLimits === undefined || body.collaborationLimits === null
+      ? defaultLimits
+      : parseCollaborationLimits(body.collaborationLimits);
+
+  return { lines, termStart, termEnd, billing, netTermsDays, poReference, collaborationLimits };
 }
 
 /**
@@ -261,7 +356,7 @@ function digest(value: unknown): string {
  * business-rule problem lands in `validation.issues` (the revision is still
  * saved, and cannot be issued until a valid revision replaces it).
  */
-export function priceQuote(draft: QuoteDraft, now: Date): PricedQuote {
+export function priceQuote(draft: QuoteDraft, now: Date, contextIssues: ValidationIssue[] = []): PricedQuote {
   const options = new Map(priceOptions().map((o) => [o.offerId, o]));
   const months = termMonths(draft.termStart, draft.termEnd);
   let currency: string | null = null;
@@ -304,7 +399,13 @@ export function priceQuote(draft: QuoteDraft, now: Date): PricedQuote {
     });
   }
 
+  issues.push(...contextIssues);
+
   const version = catalogVersion();
+  // Fixed key order: the stored jsonb comes back with its keys reordered,
+  // and the digest must not depend on that.
+  const l = draft.collaborationLimits;
+  const limits = [...COLLABORATION_LIMIT_FIELDS, ...DISTRICT_LIMIT_FIELDS].map((f) => [f, l[f] ?? null]);
   const priced = {
     catalogVersion: version,
     currency: currency ?? SEAT_LIST_RATE_CURRENCY,
@@ -315,6 +416,8 @@ export function priceQuote(draft: QuoteDraft, now: Date): PricedQuote {
     netTermsDays: draft.netTermsDays,
     poReference: draft.poReference,
     totalMinor,
+    // The limits are contract terms: they are frozen with the price.
+    collaborationLimits: limits,
   };
   return {
     lines,
@@ -325,6 +428,36 @@ export function priceQuote(draft: QuoteDraft, now: Date): PricedQuote {
     validation: { ok: issues.length === 0, issues, requiresApproval: false },
     priceDigest: digest(priced),
   };
+}
+
+/**
+ * Issues that depend on the contract an expansion or renewal builds on:
+ *  - an expansion adds seats within the current contract term, so its term
+ *    may not end after the contract does;
+ *  - a renewal exists to extend the term, so its term must end after the
+ *    contract's current end.
+ */
+export function contractContextIssues(
+  kind: string,
+  contractEndsAt: Date | string | null,
+  termEnd: string,
+): ValidationIssue[] {
+  if (kind === "new" || !contractEndsAt) return [];
+  const contractEnd = new Date(contractEndsAt).getTime();
+  const quotedEnd = new Date(`${termEnd}T23:59:59.999Z`).getTime();
+  const contractDay = new Date(contractEndsAt).toISOString().slice(0, 10);
+  if (kind === "expansion" && quotedEnd > contractEnd) {
+    return [
+      {
+        code: "expansion_term_beyond_contract",
+        message: `An expansion adds seats within the current term, which ends ${contractDay}; quote a renewal to extend it.`,
+      },
+    ];
+  }
+  if (kind === "renewal" && quotedEnd <= contractEnd) {
+    return [{ code: "renewal_does_not_extend", message: `A renewal must end after the current term (${contractDay}).` }];
+  }
+  return [];
 }
 
 /** Issued-quote expiry: issue time + QUOTE_VALIDITY_DAYS. */

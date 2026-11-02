@@ -2,35 +2,42 @@
  * RT-08 — idempotent, per-step order fulfillment, driven by the admin-svc
  * transactional outbox (`sales.fulfillment.step`).
  *
- * Steps and what each one reuses:
+ * Steps and what each one reuses, by order kind (new | expansion | renewal):
  *
- *   contract              admin-svc, in one transaction: an enterprise_contracts
- *                         row for the customer tenant (seat model, the order's
- *                         seats and term), linked on the order.
- *   collaboration_limits  admin-svc: done once the contract's per-learner
- *                         limits are provisioned through the existing,
- *                         step-up-gated PUT /enterprise-contracts/:id/
- *                         collaboration-limits. Enterprise limits are never
- *                         defaulted (spec §16), so the step fails with
- *                         `collaboration_limits_not_provisioned` until an
- *                         operator sets them, then is retried alone.
+ *   contract              new: if the order names a new customer, identity-svc
+ *                         POST /api/admin/internal/sales/tenants creates the
+ *                         tenant first (the create-district helpers; keyed on
+ *                         the order id) and the order records it. Then, in one
+ *                         transaction, an enterprise_contracts row (seat model,
+ *                         the order's seats and term) linked on the order.
+ *                         expansion: seat_limit += the order's seats on the
+ *                         base contract. renewal: ends_at = the new term end,
+ *                         seat_limit = the order's seats, status back to
+ *                         active (a suspended contract stays suspended).
+ *                         The change and "step done" commit together, so an
+ *                         expansion's seats are added exactly once.
+ *   collaboration_limits  admin-svc, one transaction: applies the limits the
+ *                         accepted quote carried to the contract (the same
+ *                         columns and change metadata as the collaboration-
+ *                         limits PUT, which stays for later changes).
  *   seat_pool             billing-svc POST /api/billing/internal/seat-pools/
- *                         :tenantId/provision (service identity), keyed on the
- *                         order id.
+ *                         :tenantId/provision, mode new | add | set by kind,
+ *                         idempotent on the order id.
  *   entitlements          billing-svc POST /api/billing/internal/pilots/
  *                         provision — the existing tenant-entitlement write
- *                         (licensing tier, seat limit, ACTIVE enterprise
- *                         subscription), idempotent on (tenant, coupon code);
- *                         the code is derived from the order id.
+ *                         (licensing tier, seat limit = the contract's seat
+ *                         limit after the contract step, ACTIVE enterprise
+ *                         subscription to the contract end), idempotent on
+ *                         (tenant, coupon code); the code is the order's.
  *   deployment            admin-svc, in one transaction: the tenant's school
  *                         deployment (F7), linked to the contract; an existing
  *                         active one is reused.
  *
- * Dependencies: collaboration_limits and deployment wait for contract;
- * entitlements waits for seat_pool (so the pool row exists before the seat
- * limit it would otherwise be synthesised from). The fulfillment request
- * enqueues contract and seat_pool; a finished step enqueues its dependents
- * in the SAME transaction that records it done, so a crash can lose no step.
+ * Dependencies: every other step waits for contract (it is the step that
+ * may create the tenant); entitlements also waits for seat_pool. The
+ * fulfillment request enqueues contract; a finished step enqueues its
+ * dependents in the SAME transaction that records it done, so a crash can
+ * lose no step.
  *
  * Idempotency: every outbox row carries (orderId, step, generation). The
  * worker locks the step row, and a row whose generation is not the step's
@@ -55,6 +62,7 @@ import {
   salesFulfillmentSteps,
   salesOrders,
   salesQuotes,
+  users,
   writeAdminAudit,
   type OutboxDeliveryResult,
   type OutboxDeliveryRow,
@@ -75,13 +83,13 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 export const STEP_DEPENDENCIES: Record<SalesFulfillmentStep, SalesFulfillmentStep[]> = {
   contract: [],
   collaboration_limits: ["contract"],
-  seat_pool: [],
-  entitlements: ["seat_pool"],
+  seat_pool: ["contract"],
+  entitlements: ["contract", "seat_pool"],
   deployment: ["contract"],
 };
 
 /** Steps the fulfillment request enqueues (no dependencies). */
-export const INITIAL_STEPS: SalesFulfillmentStep[] = ["contract", "seat_pool"];
+export const INITIAL_STEPS: SalesFulfillmentStep[] = ["contract"];
 
 const STEP_AUDIENCE: Record<SalesFulfillmentStep, string> = {
   contract: "admin-svc",
@@ -126,6 +134,8 @@ export interface SeatPoolRequest {
   orderReference: string;
   seats: number;
   perSeatCents: number;
+  /** new: create/claim the pool; add: += seats (expansion); set: = seats (renewal). */
+  mode: "new" | "add" | "set";
   actorUserId: string | null;
   correlationId?: string;
 }
@@ -193,6 +203,7 @@ export function defaultSalesBillingTransport(
             seats: req.seats,
             perSeatCents: req.perSeatCents,
             planId: "enterprise",
+            mode: req.mode,
             actorUserId: req.actorUserId,
           },
           timeoutMs: 10_000,
@@ -244,8 +255,86 @@ export function defaultSalesBillingTransport(
   };
 }
 
+// ── identity transport (new-customer tenant) ───────────────────────────
+
+export interface TenantRequest {
+  orderId: string;
+  orderReference: string;
+  name: string;
+  type: string;
+  firstAdmin: { name: string; email: string };
+  requestedBy: { sub: string; email: string | null; role: string | null };
+  correlationId?: string;
+}
+
+export interface SalesIdentityTransport {
+  createTenant(
+    req: TenantRequest,
+  ): Promise<BillingCallResult<{ created: boolean; tenantId: string; inviteId: string | null; inviteDelivery: string | null }>>;
+}
+
+function identityBaseUrl(): string {
+  const v = process.env.IDENTITY_SVC_URL;
+  if (v) return v;
+  if (process.env.NODE_ENV === "production") throw new Error("admin-svc: IDENTITY_SVC_URL must be set in production");
+  return "http://localhost:3001";
+}
+
+export function defaultSalesIdentityTransport(
+  opts: { baseUrl?: string; fetchImpl?: typeof fetch } = {},
+): SalesIdentityTransport {
+  return {
+    async createTenant(req) {
+      const r = await callInternalService<{
+        created: boolean;
+        tenantId: string;
+        inviteId: string | null;
+        inviteDelivery: string | null;
+      }>({
+        serviceName: "admin-svc",
+        audience: "identity-svc",
+        correlationId: req.correlationId,
+        idempotencyKey: `sales-order:${req.orderId}:tenant`,
+        method: "POST",
+        url: new URL("/api/admin/internal/sales/tenants", opts.baseUrl ?? identityBaseUrl()).toString(),
+        body: {
+          orderId: req.orderId,
+          orderReference: req.orderReference,
+          name: req.name,
+          type: req.type,
+          firstAdmin: req.firstAdmin,
+          requestedBy: req.requestedBy,
+        },
+        timeoutMs: 10_000,
+        retries: 0,
+        parse: (json) => {
+          const j = (json ?? {}) as Record<string, any>;
+          if (j.ok !== true || typeof j.tenant?.id !== "string") throw new Error("tenant response malformed");
+          return {
+            created: j.created === true,
+            tenantId: j.tenant.id,
+            inviteId: typeof j.invite?.id === "string" ? j.invite.id : null,
+            inviteDelivery: typeof j.invite?.delivery === "string" ? j.invite.delivery : null,
+          };
+        },
+        fetchImpl: opts.fetchImpl,
+      });
+      return r.ok
+        ? { ok: true, data: r.data }
+        : {
+            ok: false,
+            status: r.status,
+            error: r.error,
+            code: codeFromExcerpt((r as { bodyExcerpt?: string }).bodyExcerpt),
+            retryable: r.retryable,
+          };
+    },
+  };
+}
+
 export interface SalesFulfillmentDeps {
   billing?: SalesBillingTransport;
+  identity?: SalesIdentityTransport;
   now?: () => Date;
 }
 
@@ -519,8 +608,13 @@ export async function deliverSalesFulfillmentStep(
   if (!order) return { ok: false, error: `order ${p.orderId} not found`, retryable: false };
   // Belt and braces: the CHECK constraint and the step-insert trigger
   // already make an unauthorized order with steps impossible.
-  if (!order.authorizedAt || !order.customerTenantId) {
+  if (!order.authorizedAt) {
     return { ok: false, error: `order ${order.reference} is not commercially authorized`, retryable: false };
+  }
+  // Only the contract step may run before the customer tenant exists (it is
+  // the step that creates it); every other step depends on it.
+  if (!order.customerTenantId && p.step !== "contract") {
+    return { ok: false, error: `order ${order.reference} has no customer tenant yet`, retryable: true };
   }
   if (!["provisioning", "partially_failed", "active"].includes(order.status)) return { ok: true };
   const [current] = await db
@@ -542,9 +636,12 @@ export async function deliverSalesFulfillmentStep(
   }
   const [deal] = await db.select().from(salesDeals).where(eq(salesDeals.id, order.dealId)).limit(1);
   const ctx: StepContext = { order, deal, payload: p, now };
-  const billing = deps.billing ?? defaultSalesBillingTransport();
+  const transports = {
+    billing: deps.billing ?? defaultSalesBillingTransport(),
+    identity: deps.identity ?? defaultSalesIdentityTransport(),
+  };
   try {
-    return (await runStep(db, ctx, billing)) ?? { ok: true };
+    return (await runStep(db, ctx, transports)) ?? { ok: true };
   } catch (err) {
     // An unexpected error (database, bug) is transient from the outbox's
     // point of view; record it on the step so it never reads as silent.
@@ -557,45 +654,172 @@ export async function deliverSalesFulfillmentStep(
   }
 }
 
+const termStartAt = (d: unknown) => new Date(`${String(d).slice(0, 10)}T00:00:00.000Z`);
+const termEndAt = (d: unknown) => new Date(`${String(d).slice(0, 10)}T23:59:59.999Z`);
+
+/** The new customer's tenant, created through identity-svc before the contract. */
+async function ensureCustomerTenant(
+  db: any,
+  ctx: StepContext,
+  identity: SalesIdentityTransport,
+): Promise<{ tenantId: string; created: boolean; inviteId: string | null; inviteDelivery: string | null } | StepFailure> {
+  const { order } = ctx;
+  if (order.customerTenantId) return { tenantId: order.customerTenantId, created: false, inviteId: null, inviteDelivery: null };
+  const spec = (order.newTenant ?? null) as { name?: string; type?: string; firstAdmin?: { name: string; email: string } } | null;
+  if (!spec?.name || !spec.firstAdmin) {
+    return new StepFailure("customer_tenant_missing", "The order names neither a customer tenant nor a tenant to create.", false, false);
+  }
+  const [requester] = await db
+    .select({ id: users.id, email: users.email, role: users.role })
+    .from(users)
+    .where(eq(users.id, actorOf(order)))
+    .limit(1);
+  const r = await identity.createTenant({
+    orderId: order.id,
+    orderReference: order.reference,
+    name: spec.name,
+    type: spec.type ?? "B2B_DISTRICT",
+    firstAdmin: spec.firstAdmin,
+    requestedBy: { sub: actorOf(order), email: requester?.email ?? null, role: requester?.role ?? null },
+    correlationId: ctx.payload.operationId,
+  });
+  if (!r.ok) {
+    const code = r.code ?? (r.status ? `identity_http_${r.status}` : "identity_unreachable");
+    return new StepFailure(
+      code,
+      r.status == null
+        ? `identity-svc did not answer the tenant request (${r.error}).`
+        : `identity-svc refused the tenant request (${r.status}${r.code ? ` ${r.code}` : ""}).`,
+      r.retryable,
+      r.status !== 400,
+    );
+  }
+  return r.data;
+}
+
+/** The order's collaboration limits as enterprise-contract columns. */
+function contractLimitColumns(limits: Record<string, unknown>) {
+  const n = (v: unknown) => (typeof v === "number" ? v : null);
+  return {
+    parentsPerLearner: n(limits.parentsPerLearner),
+    caregiversPerLearner: n(limits.caregiversPerLearner),
+    parentInvitedTherapistsPerLearner: n(limits.parentInvitedTherapistsPerLearner),
+    parentInvitedTeachersPerLearner: n(limits.parentInvitedTeachersPerLearner),
+    districtAssignedTeachers: n(limits.districtAssignedTeachers),
+    districtAssignedTherapists: n(limits.districtAssignedTherapists),
+  };
+}
+
 async function runStep(
   db: any,
   ctx: StepContext,
-  billing: SalesBillingTransport,
+  transports: { billing: SalesBillingTransport; identity: SalesIdentityTransport },
 ): Promise<OutboxDeliveryResult | null> {
   const { order, deal, payload: p, now } = ctx;
+  const { billing, identity } = transports;
   let result: OutboxDeliveryResult | null;
   switch (p.step) {
-    case "contract":
+    case "contract": {
+      // A new customer's tenant is created first (cross-service, keyed on
+      // the order id, so a retry finds the same tenant).
+      let tenant: Awaited<ReturnType<typeof ensureCustomerTenant>> | null = null;
+      if (order.kind === "new" && !order.customerTenantId) {
+        const [row] = await db
+          .select({ state: salesFulfillmentSteps.state, attempts: salesFulfillmentSteps.attempts })
+          .from(salesFulfillmentSteps)
+          .where(and(eq(salesFulfillmentSteps.orderId, order.id), eq(salesFulfillmentSteps.step, "contract")))
+          .limit(1);
+        tenant = await ensureCustomerTenant(db, ctx, identity);
+        if (tenant instanceof StepFailure) return recordFailure(db, ctx, tenant, row?.attempts ?? 0);
+      }
       result = await runInProcessStep(db, ctx, async (tx) => {
-        if (order.enterpriseContractId) {
-          return { contractId: order.enterpriseContractId, created: false };
+        const [fresh] = await tx.select().from(salesOrders).where(eq(salesOrders.id, order.id)).limit(1);
+        let tenantId = fresh.customerTenantId as string | null;
+        if (!tenantId && tenant && !(tenant instanceof StepFailure)) {
+          tenantId = tenant.tenantId;
+          await tx
+            .update(salesOrders)
+            .set({ customerTenantId: tenantId, customerTenantCreated: true, updatedAt: now })
+            .where(eq(salesOrders.id, order.id));
         }
+        const tenantOutcome =
+          tenant && !(tenant instanceof StepFailure)
+            ? { tenantId, tenantCreated: true, inviteId: tenant.inviteId, inviteDelivery: tenant.inviteDelivery }
+            : {};
         const [quote] = await tx.select().from(salesQuotes).where(eq(salesQuotes.id, order.quoteId)).limit(1);
+        const version = `${order.reference}/r${quote?.revision ?? 0}`.slice(0, 40);
+
+        if (order.kind === "new") {
+          if (fresh.enterpriseContractId) return { contractId: fresh.enterpriseContractId, created: false, ...tenantOutcome };
+          const [contract] = await tx
+            .insert(enterpriseContracts)
+            .values({
+              tenantId,
+              organizationName: deal.contractingOrganization,
+              contractRef: order.reference,
+              pricingModel: "seat",
+              seatLimit: order.seats,
+              status: "active",
+              contractVersion: version,
+              startsAt: termStartAt(order.termStart),
+              endsAt: termEndAt(order.termEnd),
+              isPilot: false,
+              collaborationLimitsProvisioned: false,
+            } as any)
+            .returning({ id: enterpriseContracts.id });
+          await tx
+            .update(salesOrders)
+            .set({ enterpriseContractId: contract.id, updatedAt: now })
+            .where(eq(salesOrders.id, order.id));
+          return { contractId: contract.id, created: true, seatLimit: order.seats, ...tenantOutcome };
+        }
+
+        // Expansion / renewal: change the base contract. This UPDATE and the
+        // step's "done" commit in the same transaction, under the step lock,
+        // so a retry or redelivery can never apply the delta twice.
         const [contract] = await tx
-          .insert(enterpriseContracts)
-          .values({
-            tenantId: order.customerTenantId,
-            organizationName: deal.contractingOrganization,
-            contractRef: order.reference,
-            pricingModel: "seat",
-            seatLimit: order.seats,
-            status: "active",
-            contractVersion: `${order.reference}/r${quote?.revision ?? 0}`.slice(0, 40),
-            startsAt: new Date(`${String(order.termStart).slice(0, 10)}T00:00:00.000Z`),
-            endsAt: new Date(`${String(order.termEnd).slice(0, 10)}T23:59:59.999Z`),
-            isPilot: false,
-            collaborationLimitsProvisioned: false,
-          } as any)
-          .returning({ id: enterpriseContracts.id });
+          .select()
+          .from(enterpriseContracts)
+          .where(eq(enterpriseContracts.id, fresh.enterpriseContractId))
+          .for("update")
+          .limit(1);
+        if (!contract) throw new StepFailure("contract_not_found", "The base order's contract no longer exists.", false, false);
+        if (order.kind === "expansion") {
+          const before = contract.seatLimit ?? 0;
+          const after = before + order.seats;
+          await tx
+            .update(enterpriseContracts)
+            .set({ seatLimit: after, contractVersion: version, updatedAt: now } as any)
+            .where(eq(enterpriseContracts.id, contract.id));
+          return { contractId: contract.id, seatLimitBefore: before, seatLimit: after };
+        }
+        const endsBefore = contract.endsAt ? new Date(contract.endsAt).toISOString() : null;
         await tx
-          .update(salesOrders)
-          .set({ enterpriseContractId: contract.id, updatedAt: now })
-          .where(eq(salesOrders.id, order.id));
-        return { contractId: contract.id, created: true };
+          .update(enterpriseContracts)
+          .set({
+            seatLimit: order.seats,
+            endsAt: termEndAt(order.termEnd),
+            graceEndsAt: null,
+            // A suspended contract stays suspended: renewal is not a resume.
+            status: contract.status === "suspended" ? "suspended" : "active",
+            contractVersion: version,
+            updatedAt: now,
+          } as any)
+          .where(eq(enterpriseContracts.id, contract.id));
+        return {
+          contractId: contract.id,
+          seatLimitBefore: contract.seatLimit ?? null,
+          seatLimit: order.seats,
+          endsAtBefore: endsBefore,
+          endsAt: termEndAt(order.termEnd).toISOString(),
+        };
       });
       break;
+    }
 
     case "collaboration_limits":
+      // Applies the limits the issued (step-up-gated) quote froze; the
+      // collaboration-limits PUT stays for later changes.
       result = await runInProcessStep(db, ctx, async (tx) => {
         const [fresh] = await tx
           .select({ contractId: salesOrders.enterpriseContractId })
@@ -605,26 +829,23 @@ async function runStep(
         if (!fresh?.contractId) {
           throw new StepFailure("contract_not_ready", "The contract step has not created the contract yet.", false);
         }
-        const [contract] = await tx
-          .select()
-          .from(enterpriseContracts)
-          .where(eq(enterpriseContracts.id, fresh.contractId))
-          .limit(1);
-        if (!contract?.collaborationLimitsProvisioned) {
-          throw new StepFailure(
-            "collaboration_limits_not_provisioned",
-            `Enterprise collaboration limits are never defaulted. Set them on contract ${fresh.contractId} ` +
-              `(PUT /api/admin-svc/enterprise-contracts/${fresh.contractId}/collaboration-limits), then retry this step.`,
-            false,
-          );
-        }
-        return {
-          contractId: contract.id,
-          provisionedAt: contract.collaborationLimitsUpdatedAt
-            ? new Date(contract.collaborationLimitsUpdatedAt).toISOString()
-            : null,
-          operationId: contract.collaborationLimitsOperationId ?? null,
-        };
+        const limits = (order.collaborationLimits ?? {}) as Record<string, unknown>;
+        const columns = contractLimitColumns(limits);
+        await tx
+          .update(enterpriseContracts)
+          .set({
+            collaborationLimitsProvisioned: true,
+            ...columns,
+            collaborationLimitsReason: `Order ${order.reference} fulfillment (accepted quote)`,
+            collaborationLimitsReference: order.reference,
+            collaborationLimitsEffectiveAt: now,
+            collaborationLimitsUpdatedBy: actorOf(order),
+            collaborationLimitsUpdatedAt: now,
+            collaborationLimitsOperationId: p.operationId,
+            updatedAt: now,
+          } as any)
+          .where(eq(enterpriseContracts.id, fresh.contractId));
+        return { contractId: fresh.contractId, limits: columns, source: limits.source ?? null };
       });
       break;
 
@@ -636,15 +857,30 @@ async function runStep(
           orderReference: order.reference,
           seats: order.seats,
           perSeatCents: order.unitMinor,
+          mode: order.kind === "expansion" ? "add" : order.kind === "renewal" ? "set" : "new",
           actorUserId: order.fulfillmentRequestedBy,
           correlationId: p.operationId,
         });
-        return r.ok ? { ok: true, data: { poolTotal: r.data.total, provisioned: r.data.provisioned } } : r;
+        return r.ok
+          ? { ok: true, data: { poolTotal: r.data.total, provisioned: r.data.provisioned, mode: order.kind } }
+          : r;
       });
       break;
 
     case "entitlements": {
-      const days = entitlementDays(String(order.termEnd).slice(0, 10), now);
+      // The tenant's seat limit and subscription follow the CONTRACT as the
+      // contract step left it (an expansion's new total; a renewal's new
+      // end), so a retry always writes the same absolute values.
+      const [contract] = order.enterpriseContractId
+        ? await db
+            .select({ seatLimit: enterpriseContracts.seatLimit, endsAt: enterpriseContracts.endsAt })
+            .from(enterpriseContracts)
+            .where(eq(enterpriseContracts.id, order.enterpriseContractId))
+            .limit(1)
+        : [];
+      const seatLimit = contract?.seatLimit ?? order.seats;
+      const endDay = contract?.endsAt ? new Date(contract.endsAt).toISOString().slice(0, 10) : String(order.termEnd).slice(0, 10);
+      const days = entitlementDays(endDay, now);
       if (days === null) {
         result = await recordFailure(
           db,
@@ -658,7 +894,7 @@ async function runStep(
         const r = await billing.provisionEntitlement({
           tenantId: order.customerTenantId!,
           orderId: order.id,
-          seats: order.seats,
+          seats: seatLimit,
           durationDays: days,
           couponCode: orderCouponCode(order.id),
           actorUserId: actorOf(order),
