@@ -182,7 +182,14 @@ async function scopeHouseholdLearner(
     reply.status(404).send({ error: "Learner not found", code: "UNKNOWN_LEARNER" });
     return null;
   }
-  const isAdmin = PRIVILEGED.has(user.role) && adminScopeAllows(user, learner.tenantId);
+  // Round 2 / R: once the district released the learner, the district's
+  // admins no longer act on the family's billing for them — only the
+  // billing owner (the parent) or a platform admin does.
+  const releasedByDistrict = Boolean(learner.districtReleasedAt);
+  const isAdmin =
+    PRIVILEGED.has(user.role) &&
+    adminScopeAllows(user, learner.tenantId) &&
+    !(releasedByDistrict && user.role === "DISTRICT_ADMIN");
   const isBillingOwner = Boolean(user.sub && learner.parentId && user.sub === learner.parentId);
   if (!isAdmin && !isBillingOwner) {
     reply
@@ -855,6 +862,14 @@ export function registerHouseholdBillingRoutes(app: FastifyInstance, db: any): v
       const scopeAllowed = service
         ? service.tenantId === learner.tenantId
         : adminScopeAllows(user as JWTPayload, learner.tenantId);
+      if (!service && learner.districtReleasedAt && (user as JWTPayload).role === "DISTRICT_ADMIN") {
+        // Round 2 / R: a released learner is no longer the district's to
+        // sponsor or unsponsor.
+        return reply.status(403).send({
+          error: "This learner was released from the district",
+          code: "learner_released",
+        });
+      }
       if (!scopeAllowed) {
         return reply.status(403).send({
           error: "Provider transitions are limited to your own organization's learners",
