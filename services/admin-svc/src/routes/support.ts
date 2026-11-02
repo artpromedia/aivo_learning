@@ -27,7 +27,7 @@
  *   status   ∈ open | in_progress | escalated | resolved | closed
  *   priority ∈ low | normal | high | urgent
  */
-import { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { and, asc, count, desc, eq, ilike, sql } from "drizzle-orm";
 import {
   supportTickets,
@@ -69,6 +69,33 @@ function canAccessTicket(actor: any, ticketTenantId: string | null): boolean {
   const scope = tenantScope(actor);
   if (scope === null) return true; // cross-tenant (platform admin, or unbound support)
   return ticketTenantId === scope;
+}
+
+const UNAVAILABLE = {
+  error: "temporarily_unavailable",
+  code: "temporarily_unavailable",
+  retryable: true,
+} as const;
+
+/**
+ * Route-level onSend hook: the shared capability guard (lib/auth) answers
+ * 401/403 with `error` only; this adds the typed `code` the redesign
+ * contracts name without touching the shared guard. Bodies that already
+ * carry a code pass through untouched.
+ */
+export function typedDenials(forbiddenCode: string) {
+  return async (_req: FastifyRequest, reply: FastifyReply, payload: unknown) => {
+    const status = reply.statusCode;
+    if ((status !== 401 && status !== 403) || typeof payload !== "string") return payload;
+    try {
+      const body = JSON.parse(payload);
+      if (!body || typeof body !== "object" || "code" in body) return payload;
+      body.code = status === 403 ? forbiddenCode : String(body.error ?? "unauthenticated");
+      return JSON.stringify(body);
+    } catch {
+      return payload;
+    }
+  };
 }
 
 function mapTicket(row: any) {
@@ -304,27 +331,61 @@ export function registerSupportRoutes(app: FastifyInstance, db: any): void {
   );
 
   // ── Detail + timeline ───────────────────────────────────────────────────────
+  // C6 (WS3): the authorized case-detail read behind the console's
+  // `?record=<caseId>` deep link. Typed outcomes, all additive:
+  //   401 { code: missing_bearer_token | invalid_token }
+  //   403 { code: "support.forbidden" }          — no support.read
+  //   404 { code: "support_case_not_found" }     — unknown, malformed, or
+  //       another tenant's case for a tenant-bound agent (404, not 403, so
+  //       a deep link cannot probe for tenant existence)
+  //   503 { code: "temporarily_unavailable" }    — store or audit failure
+  // A cross-tenant operator's read of a tenant case is written to the
+  // admin audit chain before the body leaves; `readAt` is added.
   app.get<{ Params: { id: string } }>(
     "/api/admin-svc/support/tickets/:id",
-    { schema: { tags: ["support"], security: [{ bearerAuth: [] }] } },
+    {
+      schema: { tags: ["support"], security: [{ bearerAuth: [] }] },
+      onSend: typedDenials("support.forbidden"),
+    },
     async (req, reply) => {
       const actor = await requireCapability(req, reply, "support.read");
       if (!actor) return;
-      const [row] = await db
-        .select()
-        .from(supportTickets)
-        .where(eq(supportTickets.id, req.params.id))
-        .limit(1);
-      // 404 (not 403) on a cross-tenant miss so tenant existence isn't leaked.
-      if (!row || !canAccessTicket(actor, row.tenantId ?? null)) {
-        return reply.code(404).send({ error: "ticket_not_found" });
+      const notFound = () =>
+        reply.code(404).send({ error: "ticket_not_found", code: "support_case_not_found" });
+      if (!UUID_RE.test(req.params.id)) return notFound();
+      let row: any;
+      let comments: any[] = [];
+      try {
+        [row] = await db
+          .select()
+          .from(supportTickets)
+          .where(eq(supportTickets.id, req.params.id))
+          .limit(1);
+        if (row && canAccessTicket(actor, row.tenantId ?? null)) {
+          comments = await db
+            .select()
+            .from(supportTicketComments)
+            .where(eq(supportTicketComments.ticketId, row.id))
+            .orderBy(asc(supportTicketComments.createdAt));
+        }
+      } catch {
+        req.log?.error?.({ event: "support_case_detail_unavailable" }, "support case read failed");
+        return reply.code(503).send(UNAVAILABLE);
       }
-      const comments = await db
-        .select()
-        .from(supportTicketComments)
-        .where(eq(supportTicketComments.ticketId, row.id))
-        .orderBy(asc(supportTicketComments.createdAt));
-      return { ticket: mapTicket(row), comments: comments.map(mapComment) };
+      // 404 (not 403) on a cross-tenant miss so tenant existence isn't leaked.
+      if (!row || !canAccessTicket(actor, row.tenantId ?? null)) return notFound();
+      if (row.tenantId && tenantScope(actor) === null) {
+        try {
+          await audit(db, "SUPPORT_TICKET_READ", actor, row, { via: "case_detail" });
+        } catch {
+          return reply.code(503).send({ ...UNAVAILABLE, reason: "audit_unavailable" });
+        }
+      }
+      return {
+        ticket: mapTicket(row),
+        comments: comments.map(mapComment),
+        readAt: new Date().toISOString(),
+      };
     },
   );
 

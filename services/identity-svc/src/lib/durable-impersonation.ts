@@ -246,6 +246,35 @@ export function createPostgresImpersonationStore(
         ),
       ).map(session);
     },
+    // Keyset page + snapshot total. started_at is compared at millisecond
+    // precision (JS Dates carry no microseconds; a sub-ms mismatch would
+    // drop or repeat the boundary row). id is compared as text, which
+    // orders exactly like uuid (lower-case hex, byte order).
+    async historyPage(query) {
+      const ts = sql`date_trunc('milliseconds', started_at)`;
+      const actor = query.actorId
+        ? sql` AND actor_id::text = ${query.actorId}`
+        : sql``;
+      const snapshot = sql`${ts} <= ${query.snapshotAt}::timestamptz`;
+      const after = query.after
+        ? sql` AND (${ts} < ${query.after.startedAt}::timestamptz OR (${ts} = ${query.after.startedAt}::timestamptz AND id::text < ${query.after.id}))`
+        : sql``;
+      const page = rows(
+        await db.execute(
+          sql`SELECT * FROM impersonation_sessions WHERE ${snapshot}${actor}${after} ORDER BY ${ts} DESC, id DESC LIMIT ${query.limit + 1}`,
+        ),
+      );
+      const [{ n }] = rows(
+        await db.execute(
+          sql`SELECT count(*)::int AS n FROM impersonation_sessions WHERE ${snapshot}${actor}`,
+        ),
+      );
+      return {
+        sessions: page.slice(0, query.limit).map(session),
+        total: Number(n),
+        hasMore: page.length > query.limit,
+      };
+    },
   };
 }
 
