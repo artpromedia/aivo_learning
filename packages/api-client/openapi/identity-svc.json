@@ -3027,6 +3027,15 @@
         }
       }
     },
+    "/api/admin/internal/sales/tenants": {
+      "post": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/auth/step-up/initiate": {
       "post": {
         "tags": [
@@ -4498,6 +4507,25 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/district/learners/{id}/release": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
           }
         }
       }
@@ -7518,6 +7546,25 @@
             },
             "in": "path",
             "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/school/learners/{learnerId}/release": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "learnerId",
             "required": true
           }
         ],
