@@ -10,6 +10,8 @@ import {
   idempotencyKeys,
   learners,
   lookupGoverningProfile,
+  authorizeLearnerRead,
+  CAREGIVER_ASSIGNMENTS_READ,
 } from "@aivo/db";
 import { screenLearnerMessage } from "@aivo/aivo-intelligence-contracts";
 import { verifyJWT, JWTPayload } from "@aivo/security";
@@ -468,6 +470,61 @@ async function verifyLearnerOwnership(
   }
 
   return learner.parentId === authUser.sub || learner.userId === authUser.sub;
+}
+
+/**
+ * READ authority for the learner's homework list (decision 3, workstream G:
+ * "anything granted is available to the granted caregiver").
+ *
+ * `verifyLearnerOwnership` admits only the learner, the owning parent and the
+ * audited admin drilldown — so the caregiver assignments page could not load
+ * homework even with an accepted grant. This read keeps every one of those
+ * paths unchanged (the admin drilldown, its `x-support-reason` requirement,
+ * its DISTRICT_ADMIN tenant fence and its durable TUTOR_SUPPORT_ACCESS_READ
+ * row all still run through `verifyLearnerOwnership`, and an admin never
+ * falls through to the policy below), and then decides everyone else on the
+ * canonical learner read policy (@aivo/db `authorizeLearnerRead`) with
+ * CAREGIVER_ASSIGNMENTS_READ — the policy family-svc already uses for
+ * "homework shared with a learner". That admits a co-parent, a live
+ * (tombstone-aware) teacher link, an active caseload, and a caregiver grant
+ * carrying `caregiver.assignments.view` / `caregiver.dashboard.view` /
+ * `caregiver.progress.view`; a revoked, suspended or expired grant, or one
+ * without those keys, is denied with the policy reason. A lookup failure is
+ * a denial (`authorization_unavailable`), never a 500. Writes keep
+ * `verifyLearnerOwnership`.
+ */
+type HomeworkReadDecision = { allow: true } | { allow: false; reason: string | null };
+
+async function authorizeHomeworkLearnerRead(
+  db: any,
+  learnerId: string,
+  authUser: JWTPayload,
+  request: FastifyRequest,
+): Promise<HomeworkReadDecision> {
+  const role = String(authUser.role ?? "");
+  if (role === "PLATFORM_ADMIN" || role === "DISTRICT_ADMIN") {
+    // The audited support drilldown, exactly as before — no policy fallback.
+    return (await verifyLearnerOwnership(db, learnerId, authUser, request))
+      ? { allow: true }
+      : { allow: false, reason: null };
+  }
+  if (await verifyLearnerOwnership(db, learnerId, authUser, request)) return { allow: true };
+  try {
+    const decision = await authorizeLearnerRead(
+      db,
+      {
+        sub: String(authUser.sub ?? ""),
+        tenantId: String(authUser.tenantId ?? ""),
+        role,
+        learnerId: typeof authUser.learnerId === "string" ? authUser.learnerId : undefined,
+      },
+      learnerId,
+      CAREGIVER_ASSIGNMENTS_READ,
+    );
+    return decision.allow ? { allow: true } : { allow: false, reason: decision.reason };
+  } catch {
+    return { allow: false, reason: "authorization_unavailable" };
+  }
 }
 
 // Red-team HW-04: the previous writeMasteryUpdate converted SELF-REPORTED
@@ -1219,9 +1276,16 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const { learnerId } = request.params as any;
 
-      const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser, request);
-      if (!hasAccess) {
-        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
+      // Decision 3 (workstream G): a granted caregiver / teacher reads the
+      // list; the code stays `learner_access_denied` (clients key on it) and
+      // the policy reason rides beside it when the policy decided.
+      const access = await authorizeHomeworkLearnerRead(db, learnerId, authUser, request);
+      if (!access.allow) {
+        return reply.code(403).send({
+          error: "You do not have access to this learner",
+          code: "learner_access_denied",
+          ...(access.reason ? { reason: access.reason } : {}),
+        });
       }
 
       const assignments = await db
