@@ -190,6 +190,9 @@ interface KeysetSpec {
   sortable: Record<string, any>;
   idColumn: any;
   searchColumn: any;
+  /** Nullable sort columns: sort on coalesce(col, fallback) so the keyset
+   *  boundary stays a total order (a null boundary would compare ids only). */
+  coalesce?: Record<string, string>;
 }
 
 interface KeysetCursor extends Record<string, unknown> {
@@ -222,7 +225,12 @@ export async function keysetEnvelope(
   // microseconds, so the sort and the boundary both compare at ms precision
   // (id breaks the tie) and the boundary value is cast back to the column type.
   const isTimestamp = sortCol?.columnType === "PgTimestamp";
-  const sortExpr = isTimestamp ? sql`date_trunc('milliseconds', ${sortCol})` : sortCol;
+  const fallback = spec.coalesce?.[sortKey];
+  const sortExpr = isTimestamp
+    ? sql`date_trunc('milliseconds', ${sortCol})`
+    : fallback !== undefined
+      ? sql`coalesce(${sortCol}, ${fallback})`
+      : sortCol;
   const boundaryValue = (v: string) =>
     isTimestamp ? (sortCol.withTimezone ? sql`${v}::timestamptz` : sql`${v}::timestamp`) : v;
 
@@ -270,7 +278,7 @@ export async function keysetEnvelope(
   const offset = cursor ? Math.max(1, cursor.o) : 1;
   const sortValOf = (row: any) => {
     const v = row[sortKey === "id" ? "id" : sortKeyField(spec, sortKey)];
-    if (v == null) return null;
+    if (v == null) return fallback !== undefined ? fallback : null;
     return v instanceof Date ? v.toISOString() : String(v);
   };
   const first = rows[0];
