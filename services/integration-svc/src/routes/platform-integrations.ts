@@ -25,6 +25,11 @@
  *     strings — provider/status/timing metadata only.
  *   - Any unreadable source is 503 temporarily_unavailable, never an empty
  *     or partial success.
+ *   - Round 2 D1: a SIS row's tenant is resolved, not assumed. Its
+ *     district_id is a tenant id only when it matches tenants.id; a tenant-svc
+ *     district id maps through tenant_service_districts.tenant_id; anything
+ *     else is `tenantResolution: "unresolved"` (counted in the provider view
+ *     as `unresolvedConnections`, never shown under a tenant).
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { sql } from "drizzle-orm";
@@ -73,10 +78,24 @@ const UNAVAILABLE = { error: "temporarily_unavailable", code: "temporarily_unava
 const rows = (r: any): any[] => (Array.isArray(r) ? r : (r?.rows ?? []));
 const iso = (v: unknown): string | null => (v ? new Date(v as string).toISOString() : null);
 
+/**
+ * Round 2 D1: how a row's tenant was established.
+ *   tenant      — the row's own tenant key (LMS tenant_id, or a SIS
+ *                 district_id that IS a tenants.id);
+ *   district    — a SIS district_id that is a tenant-svc district
+ *                 (tenant_service_districts.id), mapped to its owning tenant;
+ *   unresolved  — a SIS district_id that matches neither; never attributed.
+ */
+type TenantResolution = "tenant" | "district" | "unresolved";
+
 interface ConnectionRow {
   connectionId: string;
   source: "lms" | "sis";
-  tenantId: string;
+  /** Null only for an unresolved SIS row. */
+  tenantId: string | null;
+  tenantResolution: TenantResolution;
+  /** SIS rows: the stored district_id (null for LMS rows). */
+  districtId: string | null;
   providerId: string;
   kind: "rostering" | "lms" | "sis" | "sso";
   status: string;
@@ -120,12 +139,25 @@ async function loadConnections(
       ORDER BY c.id
       LIMIT ${ROW_CAP + 1}`),
   );
+  // Round 2 D1: enterprise_sis_connections.district_id has no foreign key
+  // and is not guaranteed to be a tenant id. It is resolved through the real
+  // mapping: a tenants.id directly, else a tenant-svc district
+  // (tenant_service_districts.id) to its owning tenant_id. A row matching
+  // neither is reported as unresolved and never attributed to a tenant.
   const sisWhere = filter.tenantId
-    ? sql`district_id = ${filter.tenantId}::uuid`
-    : sql`lower(vendor) = ${filter.providerId}`;
+    ? sql`(c.district_id = ${filter.tenantId}::uuid
+        OR c.district_id IN (SELECT id FROM tenant_service_districts WHERE tenant_id = ${filter.tenantId}::uuid))`
+    : sql`lower(c.vendor) = ${filter.providerId}`;
   const sis = rows(
-    await db.execute(sql`SELECT id, district_id, vendor, status, created_at, updated_at
-      FROM enterprise_sis_connections WHERE ${sisWhere} ORDER BY id LIMIT ${ROW_CAP + 1}`),
+    await db.execute(sql`SELECT c.id, c.district_id, c.vendor, c.status, c.created_at, c.updated_at,
+        coalesce(t.id, d.tenant_id) AS resolved_tenant_id,
+        CASE WHEN t.id IS NOT NULL THEN 'tenant'
+             WHEN d.tenant_id IS NOT NULL THEN 'district'
+             ELSE 'unresolved' END AS tenant_resolution
+      FROM enterprise_sis_connections c
+      LEFT JOIN tenants t ON t.id = c.district_id
+      LEFT JOIN tenant_service_districts d ON d.id = c.district_id AND t.id IS NULL
+      WHERE ${sisWhere} ORDER BY c.id LIMIT ${ROW_CAP + 1}`),
   );
   const items: ConnectionRow[] = [];
   for (const r of lms.slice(0, ROW_CAP)) {
@@ -136,6 +168,8 @@ async function loadConnections(
       connectionId: r.id,
       source: "lms",
       tenantId: r.tenant_id,
+      tenantResolution: "tenant",
+      districtId: null,
       providerId,
       kind: VENDOR_KIND[providerId] ?? "lms",
       status: String(r.status),
@@ -157,7 +191,9 @@ async function loadConnections(
     items.push({
       connectionId: r.id,
       source: "sis",
-      tenantId: r.district_id,
+      tenantId: r.resolved_tenant_id ?? null,
+      tenantResolution: (r.tenant_resolution as TenantResolution) ?? "unresolved",
+      districtId: r.district_id,
       providerId,
       kind: VENDOR_KIND[providerId] ?? "sis",
       status: String(r.status),
@@ -354,7 +390,14 @@ export function registerPlatformIntegrationRoutes(app: FastifyInstance, db: any)
       try {
         const { items, truncated } = await loadConnections(db, { providerId });
         const byTenant = new Map<string, ConnectionRow[]>();
+        // D1: SIS rows whose district_id resolves to no tenant are counted,
+        // never attributed to (or invented as) a tenant.
+        let unresolvedConnections = 0;
         for (const i of items) {
+          if (i.tenantId === null) {
+            unresolvedConnections += 1;
+            continue;
+          }
           const list = byTenant.get(i.tenantId) ?? [];
           list.push(i);
           byTenant.set(i.tenantId, list);
@@ -406,6 +449,7 @@ export function registerPlatformIntegrationRoutes(app: FastifyInstance, db: any)
           items: page,
           nextCursor: rest.length > paging.limit && last ? encodeCursor(last) : null,
           total: tenantIds.length,
+          unresolvedConnections,
           truncated,
           staleAfterHours: STALE_AFTER_HOURS,
           readAt: new Date().toISOString(),
