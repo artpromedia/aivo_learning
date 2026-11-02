@@ -212,6 +212,35 @@ function serializeItem(item: any, course: any, alignment: any | null) {
   };
 }
 
+export type ProviderConnectionState = "connected" | "disconnected" | "unknown";
+export type ProviderConnectionReason = "no_provider_linked" | "pending_authorization" | "status_unreadable";
+
+/**
+ * C8 (mobile Classwork): collapse the connection rows that feed a learner's
+ * classwork into one state. Pure. Live statuses win (any connected provider
+ * keeps classwork flowing); a set that is entirely disconnected/error is
+ * `disconnected`; nothing, or only pending rows, is `unknown` with a reason.
+ */
+export function deriveProviderConnection(
+  rows: ReadonlyArray<{ connectorId: string; status: string; lastSyncAt: Date | string | null }>,
+): {
+  providerConnection: ProviderConnectionState;
+  providerConnectionReason: ProviderConnectionReason | null;
+  providers: Array<{ provider: string; status: string; lastSyncAt: string | null }>;
+} {
+  const providers = rows.map((r) => ({
+    provider: r.connectorId,
+    status: r.status,
+    lastSyncAt: r.lastSyncAt ? new Date(r.lastSyncAt).toISOString() : null,
+  }));
+  if (rows.length === 0) return { providerConnection: "unknown", providerConnectionReason: "no_provider_linked", providers };
+  const LIVE = new Set(["active", "syncing", "authorized"]);
+  const DOWN = new Set(["disconnected", "error"]);
+  if (rows.some((r) => LIVE.has(r.status))) return { providerConnection: "connected", providerConnectionReason: null, providers };
+  if (rows.every((r) => DOWN.has(r.status))) return { providerConnection: "disconnected", providerConnectionReason: null, providers };
+  return { providerConnection: "unknown", providerConnectionReason: "pending_authorization", providers };
+}
+
 export function registerClassroomSyncRoutes(
   app: FastifyInstance,
   db: any,
@@ -1666,20 +1695,20 @@ export function registerClassroomSyncRoutes(
     if (!user) return null;
     const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId)).limit(1);
     if (!learner) {
-      reply.code(404).send({ error: "Learner not found" });
+      reply.code(404).send({ error: "Learner not found", code: "learner_not_found" });
       return null;
     }
     if (!isPlatform(user) && String(learner.tenantId) !== tenantOf(user)) {
-      reply.code(404).send({ error: "Learner not found" });
+      reply.code(404).send({ error: "Learner not found", code: "learner_not_found" });
       return null;
     }
     const uid = String(user.sub ?? user.userId ?? "");
     if (user.role === "LEARNER" && String(learner.userId) !== uid) {
-      reply.code(403).send({ error: "You can only view your own classwork" });
+      reply.code(403).send({ error: "You can only view your own classwork", code: "learner_access_denied" });
       return null;
     }
     if ((user.role === "PARENT" || user.role === "CAREGIVER") && String(learner.parentId) !== uid) {
-      reply.code(403).send({ error: "You can only view your own learners" });
+      reply.code(403).send({ error: "You can only view your own learners", code: "learner_access_denied" });
       return null;
     }
     if (user.role === "TEACHER") {
@@ -1696,7 +1725,7 @@ export function registerClassroomSyncRoutes(
         )
         .limit(1);
       if (enrolled.length === 0) {
-        reply.code(403).send({ error: "This learner is not in your classes" });
+        reply.code(403).send({ error: "This learner is not in your classes", code: "learner_access_denied" });
         return null;
       }
     }
@@ -1777,12 +1806,79 @@ export function registerClassroomSyncRoutes(
     return entries;
   }
 
+  /**
+   * C8 (mobile Classwork): is the provider that feeds this learner's
+   * classwork connected? Derived from stored connection rows only:
+   *   - the connections behind the learner's own synced assignments, or —
+   *     when nothing has synced for them yet — the tenant's classroom
+   *     connections (google_classroom | canvas_lms | schoology);
+   *   - `connected` when any is active/syncing/authorized; `disconnected`
+   *     when every one is disconnected or in error; otherwise `unknown`
+   *     (pending, none at all, or the status could not be read) with a
+   *     `reason`. An empty feed with `connected` is a true "nothing due";
+   *     with `disconnected` it is "reconnect to see classwork".
+   */
+  async function providerConnectionFor(learnerId: string, tenantId: string | null) {
+    try {
+      const viaAssignments = await db
+        .selectDistinct({
+          id: integrationConnections.id,
+          connectorId: integrationConnections.connectorId,
+          status: integrationConnections.status,
+          lastSyncAt: integrationConnections.lastSyncAt,
+        })
+        .from(externalLearnerAssignments)
+        .innerJoin(externalClassworkItems, eq(externalLearnerAssignments.classworkItemId, externalClassworkItems.id))
+        .innerJoin(externalCourses, eq(externalClassworkItems.externalCourseId, externalCourses.id))
+        .innerJoin(integrationConnections, eq(externalCourses.connectionId, integrationConnections.id))
+        .where(eq(externalLearnerAssignments.learnerId, learnerId));
+      const rows =
+        viaAssignments.length > 0 || !tenantId
+          ? viaAssignments
+          : await db
+              .select({
+                id: integrationConnections.id,
+                connectorId: integrationConnections.connectorId,
+                status: integrationConnections.status,
+                lastSyncAt: integrationConnections.lastSyncAt,
+              })
+              .from(integrationConnections)
+              .where(
+                and(
+                  eq(integrationConnections.tenantId, tenantId),
+                  inArray(integrationConnections.connectorId, ["google_classroom", "canvas_lms", "schoology"]),
+                ),
+              );
+      return deriveProviderConnection(rows);
+    } catch (err) {
+      return {
+        providerConnection: "unknown" as const,
+        providerConnectionReason: "status_unreadable" as const,
+        providers: [],
+      };
+    }
+  }
+
   app.get("/api/classroom-sync/learner/:learnerId/classwork", { schema: learnerFeedSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
     const authorized = await authorizeLearnerRead(req, reply, req.params.learnerId);
     if (!authorized) return;
     const { tab } = req.query as { tab?: string };
-    const entries = await learnerFeed(req.params.learnerId, tab);
-    return { learnerId: req.params.learnerId, entries };
+    let entries: unknown[];
+    try {
+      entries = await learnerFeed(req.params.learnerId, tab);
+    } catch (err) {
+      // Fail closed: an unreadable feed is not an empty one.
+      req.log?.warn({ err: (err as Error)?.message }, "learner classwork feed unavailable");
+      return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+    }
+    const connection = await providerConnectionFor(req.params.learnerId, authorized.learner?.tenantId ?? null);
+    return {
+      learnerId: req.params.learnerId,
+      entries,
+      // Additive (C8).
+      ...connection,
+      readAt: new Date().toISOString(),
+    };
   });
 
   app.get("/api/classroom-sync/learner/:learnerId/classwork/:itemId", { schema: learnerItemDetailSchema, preHandler: gate }, async (req: AnyReq, reply: AnyReply) => {
