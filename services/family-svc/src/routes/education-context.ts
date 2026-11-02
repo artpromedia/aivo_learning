@@ -39,13 +39,13 @@ export async function registerEducationContextRoutes(app: FastifyInstance): Prom
       if (claims.role !== "service") {
         const [learner] = await db.select().from(learners).where(eq(learners.id, learnerId));
         // 404 on absent AND foreign — existence never leaks cross-family.
-        if (!learner) return reply.code(404).send({ error: "Learner not found" });
+        if (!learner) return reply.code(404).send({ error: "Learner not found", code: "learner_not_found" });
         const isParent = claims.role === "PARENT" && learner.parentId === claims.sub;
-        if (!isParent) return reply.code(404).send({ error: "Learner not found" });
+        if (!isParent) return reply.code(404).send({ error: "Learner not found", code: "learner_not_found" });
       }
 
       const ctx = await resolveEducationContext(db, learnerId, new Date());
-      if (!ctx) return reply.code(404).send({ error: "Learner not found" });
+      if (!ctx) return reply.code(404).send({ error: "Learner not found", code: "learner_not_found" });
       return ctx;
     },
   );

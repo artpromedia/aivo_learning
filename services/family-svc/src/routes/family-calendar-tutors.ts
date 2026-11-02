@@ -155,7 +155,7 @@ export async function registerFamilyCalendarTutorsRoutes(app: FastifyInstance) {
     const { learnerId } = request.params as LearnerId;
     const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
     if (!owns && claims.role !== "PLATFORM_ADMIN") {
-      return reply.code(403).send({ error: "Access denied" });
+      return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
     }
 
     const unlocked = new Set<string>();

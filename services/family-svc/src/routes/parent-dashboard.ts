@@ -145,7 +145,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const [existing] = await db
         .select()
@@ -204,7 +204,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const body = (req.body ?? {}) as any;
       // BX06: closed-key alignment preferences, validated before any write.
@@ -551,7 +551,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const milestones = await db
         .select()
@@ -582,7 +582,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const [streak] = await db
         .select()

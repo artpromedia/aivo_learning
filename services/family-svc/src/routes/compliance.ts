@@ -36,7 +36,7 @@ export async function registerComplianceRoutes(app: FastifyInstance) {
       if (!COMPLIANCE_ROLES.has(claims.role)) {
         return reply
           .code(403)
-          .send({ error: "Access denied — compliance or admin role required" });
+          .send({ error: "Access denied — compliance or admin role required", code: "compliance_role_required" });
       }
 
       const { learnerId } = request.params as { learnerId: string };

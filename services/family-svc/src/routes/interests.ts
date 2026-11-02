@@ -69,7 +69,7 @@ export async function registerInterestRoutes(app: FastifyInstance) {
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const rows = await db
         .select()
@@ -118,7 +118,7 @@ export async function registerInterestRoutes(app: FastifyInstance) {
       }
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const body = (req.body ?? {}) as {
         slug?: string;
@@ -201,7 +201,7 @@ export async function registerInterestRoutes(app: FastifyInstance) {
         signalId: string;
       };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const result = await db
         .delete(learnerInterestSignals)

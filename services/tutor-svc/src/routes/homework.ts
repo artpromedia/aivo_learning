@@ -621,7 +621,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser, request);
       if (!hasAccess) {
-        return reply.code(403).send({ error: "You do not have access to this learner" });
+        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
 
       // CC-07 follow-up: the learner's authoritative tenant (learners.tenant_id)
@@ -906,7 +906,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (!learnerId) return reply.code(400).send({ error: "learnerId is required" });
       const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser, request);
       if (!hasAccess) {
-        return reply.code(403).send({ error: "You do not have access to this learner" });
+        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
       return {
         uploadSubjects: Object.keys(SUBJECT_TO_SKU),
@@ -947,11 +947,11 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       // Wrong learner (or a learner id that is not this assignment's) is a
       // typed 403 BEFORE ownership details leak.
       if (assignment.learnerId !== body.learnerId) {
-        return reply.code(403).send({ error: "You do not have access to this learner" });
+        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
       const hasAccess = await verifyLearnerOwnership(db, assignment.learnerId, authUser, request);
       if (!hasAccess) {
-        return reply.code(403).send({ error: "You do not have access to this learner" });
+        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
       const [tenantRow] = await db
         .select({ tenantId: learners.tenantId })
@@ -1148,7 +1148,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
       const hasAccess = await verifyLearnerOwnership(db, assignment.learnerId, authUser, request);
       if (!hasAccess) {
-        return reply.code(403).send({ error: "You do not have access to this learner" });
+        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
       const wanted = typeof version === "number" ? version : (assignment.currentVersion ?? 1);
       const row = await loadAssignmentVersion(db, assignment, wanted);
@@ -1179,7 +1179,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
       if (!assignment) return reply.code(404).send({ error: "Assignment not found" });
       const hasAccess = await verifyLearnerOwnership(db, assignment.learnerId, authUser, request);
       if (!hasAccess) {
-        return reply.code(403).send({ error: "You do not have access to this learner" });
+        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
       if (assignment.status !== "CANCELLED") {
         await db
@@ -1221,7 +1221,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser, request);
       if (!hasAccess) {
-        return reply.code(403).send({ error: "You do not have access to this learner" });
+        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
 
       const assignments = await db
@@ -1291,7 +1291,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
 
       const hasAccess = await verifyLearnerOwnership(db, learnerId, authUser, request);
       if (!hasAccess) {
-        return reply.code(403).send({ error: "You do not have access to this learner" });
+        return reply.code(403).send({ error: "You do not have access to this learner", code: "learner_access_denied" });
       }
 
       const [assignment] = await db

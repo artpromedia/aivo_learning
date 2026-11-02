@@ -73,7 +73,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const { learnerId } = request.params as LearnerId;
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied" });
+        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
       }
 
       return db
@@ -94,7 +94,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const { learnerId, goalId } = request.params as GoalIdParams;
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied" });
+        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
       }
 
       const goal = await db
@@ -142,7 +142,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const { learnerId } = request.params as LearnerId;
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied" });
+        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
       }
 
       return db
@@ -229,7 +229,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const { learnerId } = request.params as LearnerId;
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied" });
+        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
       }
 
       const learnerRows = await runScoped(db, claims, (tx) =>
@@ -417,7 +417,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
       // start screen to decide whether to show the DAPE track entry point).
       const isSelfLearner = claims.role === "LEARNER" && claims.sub === learnerId;
       if (!isParent && claims.role !== "PLATFORM_ADMIN" && !isSelfLearner) {
-        return reply.code(403).send({ error: "Access denied" });
+        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
       }
 
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));
@@ -468,7 +468,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
       // motor goal data.
       const isSelfLearner = claims.role === "LEARNER" && claims.sub === learnerId;
       if (!isParent && claims.role !== "PLATFORM_ADMIN" && !isSelfLearner) {
-        return reply.code(403).send({ error: "Access denied" });
+        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
       }
 
       const q = request.query as { category?: string };
@@ -513,7 +513,7 @@ export async function registerIepRoutes(app: FastifyInstance) {
       const { learnerId } = request.params as LearnerId;
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied" });
+        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
       }
 
       const goals = await db.select().from(iepGoals).where(eq(iepGoals.learnerId, learnerId));

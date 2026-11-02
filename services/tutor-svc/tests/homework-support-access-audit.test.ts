@@ -125,6 +125,17 @@ describe("homework admin drilldown — durable TUTOR_SUPPORT_ACCESS_READ audit (
     assert.ok(!("assignments" in row.details));
   });
 
+  it("a caregiver with no relationship is refused with a TYPED 403 (redesign §3)", async () => {
+    const app = makeApp([]);
+    const token = await signJWT(
+      { sub: "77777777-7777-4777-8777-777777777777", role: "CAREGIVER", tenantId: TENANT },
+      "10m",
+    );
+    const res = await drilldown(app, token);
+    assert.equal(res.statusCode, 403);
+    assert.equal(res.json().code, "learner_access_denied", "clients key on the code, not the message");
+  });
+
   it("without x-support-reason the drilldown stays refused and nothing is audited as granted", async () => {
     const auditInserts: Record<string, unknown>[] = [];
     const app = makeApp(auditInserts);

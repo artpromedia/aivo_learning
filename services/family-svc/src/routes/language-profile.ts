@@ -60,7 +60,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       const { learnerId } = req.params as any;
       const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner" });
+        return reply.status(403).send({ error: "Not authorized for this learner", code: "parent_owner_required" });
       }
 
       const body = req.body as any;
@@ -725,7 +725,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       const { learnerId } = req.params as any;
       const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner" });
+        return reply.status(403).send({ error: "Not authorized for this learner", code: "parent_owner_required" });
       }
 
       const [profile] = await db
@@ -752,7 +752,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       const { learnerId } = req.params as { learnerId: string };
       const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner" });
+        return reply.status(403).send({ error: "Not authorized for this learner", code: "parent_owner_required" });
       }
 
       const [settings] = await db
@@ -850,7 +850,7 @@ export async function registerLanguageProfileRoutes(app: FastifyInstance) {
       const { learnerId } = req.params as { learnerId: string };
       const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner" });
+        return reply.status(403).send({ error: "Not authorized for this learner", code: "parent_owner_required" });
       }
 
       const [row] = await db

@@ -54,7 +54,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     const { learnerId } = request.params as { learnerId: string };
     const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
     if (!owns && claims.role !== "PLATFORM_ADMIN") {
-      reply.code(403).send({ error: "Access denied" });
+      reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
       return null;
     }
     return learnerId;
@@ -157,7 +157,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     const { learnerId } = request.params as { learnerId: string };
     const owns = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
     if (!owns && claims.role !== "PLATFORM_ADMIN") {
-      return reply.code(403).send({ error: "Access denied" });
+      return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
     }
 
     const body = (request.body ?? {}) as { type?: string; note?: string };
@@ -318,7 +318,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     if (!claims) return;
     const { learnerId } = request.params as { learnerId: string };
     if (!(await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId)) && claims.role !== "PLATFORM_ADMIN") {
-      return reply.code(403).send({ error: "Access denied" });
+      return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
     }
     const rows = await db.select().from(lessonSessions).where(eq(lessonSessions.learnerId, learnerId)).orderBy(desc(lessonSessions.startedAt)).limit(20);
     const sessionEvents = rows.map((r) => {
@@ -377,7 +377,7 @@ export async function registerReportsRecsRoutes(app: FastifyInstance) {
     const isParent = (await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId))
       || (await resolveGuardianSeat(db, claims, learnerId)).allow;
     if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-      return reply.code(403).send({ error: "Access denied" });
+      return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
     }
     const data = (request.body ?? {}) as Record<string, unknown>;
     // Each submitter owns ONE row: the lookup is scoped to claims.sub so a

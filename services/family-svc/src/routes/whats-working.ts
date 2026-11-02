@@ -104,7 +104,7 @@ export async function registerWhatsWorkingRoutes(app: FastifyInstance) {
       if (!(await rateLimit(db, auth.sub, reply))) return;
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const q = (req.query ?? {}) as { windowDays?: string };
       const parsed = q.windowDays ? Number(q.windowDays) : NaN;
@@ -161,7 +161,7 @@ export async function registerWhatsWorkingRoutes(app: FastifyInstance) {
       if (!(await rateLimit(db, auth.sub, reply))) return;
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const body = (req.body ?? {}) as WhatsWorkingBody;
       const windowDays =

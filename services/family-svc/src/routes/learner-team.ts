@@ -604,7 +604,7 @@ export async function registerLearnerTeamRoutes(app: FastifyInstance) {
     }
     const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
     if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-      reply.code(403).send({ error: "Only the primary parent can manage this learner's team" });
+      reply.code(403).send({ error: "Only the primary parent can manage this learner's team", code: "parent_owner_required" });
       return null;
     }
     return claims;

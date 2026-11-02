@@ -276,6 +276,6 @@ test("learner settings: the four frozen keys, D-28 defaults, the fixture PUT, th
   for (const who of ["teacher", "child"] as const) {
     const r = await app.inject({ method: "GET", url, headers: w[who] });
     assert.equal(r.statusCode, 403, who);
-    assert.deepEqual(r.json(), { error: "Forbidden" }, who);
+    assert.deepEqual(r.json(), { error: "Forbidden", code: "parent_owner_required" }, who);
   }
 });

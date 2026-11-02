@@ -77,7 +77,7 @@ export async function registerSpeechBuddyConsentRoutes(app: FastifyInstance) {
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
       if (!(await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId))) {
-        return reply.code(403).send({ error: "Forbidden" });
+        return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
       }
       const active = await activeConsent(db, auth.tenantId, learnerId);
       return reply.send({
@@ -101,7 +101,7 @@ export async function registerSpeechBuddyConsentRoutes(app: FastifyInstance) {
         return reply.code(400).send({ error: "ageBand must be 3-5 / 6-9 / 10-12 / 13-15" });
       }
       if (!(await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId))) {
-        return reply.code(403).send({ error: "Forbidden" });
+        return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
       }
       // Supersede any existing active grant, then record the new one (history
       // is retained for audit).
@@ -152,7 +152,7 @@ export async function registerSpeechBuddyConsentRoutes(app: FastifyInstance) {
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
       if (!(await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId))) {
-        return reply.code(403).send({ error: "Forbidden" });
+        return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
       }
       await db
         .update(speechBuddyConsents)
