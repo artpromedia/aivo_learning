@@ -99,7 +99,8 @@ async function requireAdmin(req: any, reply: any) {
     // accepted DISTRICT_ADMIN too (ambiguous middleware); the namespace guard
     // already blocks customer roles, and this is the defense-in-depth backstop.
     if (!isPlatformRole(payload.role as string)) {
-      return reply.status(403).send({ error: "Platform access required" });
+      // `code` is the typed denial the redesign contracts name (additive).
+      return reply.status(403).send({ error: "Platform access required", code: "platform.forbidden" });
     }
     req.user = payload;
   } catch {
@@ -1413,6 +1414,58 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         nextCursor,
         unreadCount,
         degraded,
+      };
+    },
+  );
+
+  // Addendum C6 — exact unread count for the bell, independent of the
+  // 50-item page cap. Exact over the SAME feed the list serves (the open
+  // incidents among the 30 most recent + the 60 most recent audit events,
+  // minus this operator's dismissals), with this operator's read state.
+  // Any degraded source or an unreadable read-state table makes the count
+  // inexact, so it answers 503 rather than a number that might be wrong.
+  app.get(
+    "/api/admin-svc/notifications/unread-count",
+    { preHandler: requireAdmin },
+    async (req: any, reply) => {
+      const operatorId = String(req.user?.sub ?? "");
+      const { feed, degraded } = await computeNotificationFeed();
+      if (degraded.length > 0) {
+        return reply.status(503).send({
+          error: "temporarily_unavailable",
+          code: "temporarily_unavailable",
+          retryable: true,
+          degraded,
+        });
+      }
+      let state: Map<string, { readAt: Date | null; dismissedAt: Date | null }>;
+      try {
+        state = await readNotificationState(operatorId, feed.map((f) => f.id));
+      } catch {
+        return reply.status(503).send({
+          error: "temporarily_unavailable",
+          code: "temporarily_unavailable",
+          retryable: true,
+          degraded: ["read_state"],
+        });
+      }
+      const visible = feed.filter((f) => !state.get(f.id)?.dismissedAt);
+      const unread = visible.filter((f) => !isRead(f, state));
+      const bySource = {
+        incidents: unread.filter((f) => f.resourceType === "security_incident").length,
+        audit: unread.filter((f) => f.resourceType === "audit_event").length,
+      };
+      return {
+        unreadCount: unread.length,
+        bySource,
+        exact: true,
+        basis: {
+          incidents: "open incidents among the 30 most recently detected",
+          audit: "the 60 most recent audit events (operator notification-state events excluded)",
+          excludes: "items this operator dismissed",
+        },
+        readAt: new Date().toISOString(),
+        sourceAsOf: feed[0]?.ts ?? null,
       };
     },
   );
