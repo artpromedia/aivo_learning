@@ -15,7 +15,7 @@ export const integrationsArticles = [
     tags: ["rostering", "methods", "sis vs scim", "import", "compare"],
     related: ["connecting-your-sis", "configuring-scim", "learner-and-staff-imports"],
     blocks: [
-      p("There are three ways to get learners and staff into AIVO. Most districts use SIS sync or SCIM; file import is great for smaller setups or one-offs."),
+      p("There are three ways to get learners and staff into Aivo. Most districts use SIS sync or SCIM; file import is great for smaller setups or one-offs."),
       table(
         ["Method", "Best for", "Keeps in sync?"],
         [
@@ -56,7 +56,7 @@ export const integrationsArticles = [
     tags: ["sso", "configure sso", "saml", "oidc", "identity provider", "setup"],
     related: ["sso", "configuring-scim", "sso-failure"],
     blocks: [
-      p("SSO lets users sign in with your identity provider. Configure it once and users never manage AIVO passwords."),
+      p("SSO lets users sign in with your identity provider. Configure it once and users never manage Aivo passwords."),
       p("See the overview in [SSO (single sign-on)](article:sso). If sign-in fails after setup, see [SSO failure](article:sso-failure)."),
     ],
   }),
@@ -72,7 +72,7 @@ export const integrationsArticles = [
     tags: ["scim", "configure scim", "provisioning", "automate", "deprovision"],
     related: ["scim", "configuring-sso", "fixing-rostering-errors"],
     blocks: [
-      p("SCIM keeps AIVO accounts in step with your identity provider automatically as people join, change roles, or leave."),
+      p("SCIM keeps Aivo accounts in step with your identity provider automatically as people join, change roles, or leave."),
       p("See the overview in [SCIM provisioning](article:scim). Pair it with [Configuring SSO](article:configuring-sso)."),
     ],
   }),

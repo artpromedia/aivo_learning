@@ -95,31 +95,31 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
   const field = (name: string) => ({
     "aria-invalid": errors[name] ? true : undefined,
     "aria-describedby": errors[name] ? `${name}-error` : undefined,
-    className: `w-full rounded-[12px] border bg-white px-3.5 py-2.5 text-[15px] outline-none transition focus-visible:ring-2 focus-visible:ring-primary/30 ${errors[name] ? "border-error focus-visible:border-error" : "border-[#E6E0F4] focus-visible:border-primary"}`,
+    className: `w-full rounded-input border bg-canvas px-3.5 py-2.5 text-base outline-none transition focus-visible:ring-2 focus-visible:ring-primary/30 ${errors[name] ? "border-error focus-visible:border-error" : "border-default focus-visible:border-primary"}`,
   });
 
   const Err = ({ name }: { name: string }) =>
-    errors[name] ? <p id={`${name}-error`} className="mt-1 flex items-center gap-1 text-[13px] font-semibold text-error"><AlertCircle className="size-3.5" aria-hidden /> {errors[name]}</p> : null;
+    errors[name] ? <p id={`${name}-error`} className="mt-1 flex items-center gap-1 text-sm font-semibold text-error"><AlertCircle className="size-3.5" aria-hidden /> {errors[name]}</p> : null;
 
   const submitBlocked = submitting || uploadsPending;
 
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
       {formError ? (
-        <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-[12px] border border-[#FBD5D5] bg-[#FEF2F2] px-4 py-3 text-[14px] font-semibold text-error">
+        <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-lg border border-[var(--status-watch-fg)] bg-[var(--status-watch-bg)] px-4 py-3 text-sm font-semibold text-error">
           {formError}
-          {filesStillAttached ? <span className="mt-1 block font-normal text-[#7F1D1D]">{ta("stillAttached")}</span> : null}
+          {filesStillAttached ? <span className="mt-1 block font-normal text-[var(--status-watch-fg)]">{ta("stillAttached")}</span> : null}
         </div>
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="name" className="mb-1.5 block text-[14px] font-bold text-[#1C1733]">{t("name")}</label>
+          <label htmlFor="name" className="mb-1.5 block text-sm font-bold text-ink">{t("name")}</label>
           <input id="name" name="name" type="text" autoComplete="name" defaultValue={defaults?.name} required {...field("name")} />
           <Err name="name" />
         </div>
         <div>
-          <label htmlFor="email" className="mb-1.5 block text-[14px] font-bold text-[#1C1733]">{t("email")}</label>
+          <label htmlFor="email" className="mb-1.5 block text-sm font-bold text-ink">{t("email")}</label>
           <input id="email" name="email" type="email" autoComplete="email" defaultValue={defaults?.email} required {...field("email")} />
           <Err name="email" />
         </div>
@@ -127,14 +127,14 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="role" className="mb-1.5 block text-[14px] font-bold text-[#1C1733]">{t("role")}</label>
+          <label htmlFor="role" className="mb-1.5 block text-sm font-bold text-ink">{t("role")}</label>
           <select id="role" name="role" defaultValue={defaults?.role ?? "parent"} {...field("role")}>
             {SUPPORT_ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}
           </select>
           <Err name="role" />
         </div>
         <div>
-          <label htmlFor="topic" className="mb-1.5 block text-[14px] font-bold text-[#1C1733]">{t("topic")}</label>
+          <label htmlFor="topic" className="mb-1.5 block text-sm font-bold text-ink">{t("topic")}</label>
           <select id="topic" name="topic" defaultValue="getting-started" {...field("topic")}>
             {SUPPORT_TOPICS.map((tp) => <option key={tp.id} value={tp.id}>{tp.label}</option>)}
           </select>
@@ -143,20 +143,20 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
       </div>
 
       <div>
-        <label htmlFor="subject" className="mb-1.5 block text-[14px] font-bold text-[#1C1733]">{t("subject")}</label>
+        <label htmlFor="subject" className="mb-1.5 block text-sm font-bold text-ink">{t("subject")}</label>
         <input id="subject" name="subject" type="text" required {...field("subject")} />
         <Err name="subject" />
       </div>
 
       <div>
-        <label htmlFor="description" className="mb-1.5 block text-[14px] font-bold text-[#1C1733]">{t("description")}</label>
+        <label htmlFor="description" className="mb-1.5 block text-sm font-bold text-ink">{t("description")}</label>
         <textarea id="description" name="description" rows={6} required {...field("description")} />
         <Err name="description" />
-        <p className="mt-1 text-[13px] text-[#6B6485]">{t("descriptionHint")}</p>
+        <p className="mt-1 text-sm text-muted">{t("descriptionHint")}</p>
       </div>
 
       <div>
-        <label htmlFor="orgId" className="mb-1.5 block text-[14px] font-bold text-[#1C1733]">{t("orgId")} <span className="font-normal text-[#6B6485]">{t("optional")}</span></label>
+        <label htmlFor="orgId" className="mb-1.5 block text-sm font-bold text-ink">{t("orgId")} <span className="font-normal text-muted">{t("optional")}</span></label>
         <input id="orgId" name="orgId" type="text" {...field("orgId")} />
         <Err name="orgId" />
       </div>
@@ -172,21 +172,21 @@ export function ContactForm({ defaults }: { defaults?: { name?: string; email?: 
         <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <div className="rounded-[12px] border border-[#EAE4F7] bg-[#F8F5FD] p-4">
-        <label className="flex items-start gap-2.5 text-[14px] text-[#5B5470]">
-          <input type="checkbox" name="consent" value="true" required className="mt-1 size-4 accent-[#7C3AED]" {...(errors.consent ? { "aria-invalid": true, "aria-describedby": "consent-error" } : {})} />
+      <div className="rounded-lg border border-default bg-surface p-4">
+        <label className="flex items-start gap-2.5 text-sm text-muted">
+          <input type="checkbox" name="consent" value="true" required className="mt-1 size-4 accent-action" {...(errors.consent ? { "aria-invalid": true, "aria-describedby": "consent-error" } : {})} />
           <span>{t("consent")}</span>
         </label>
         <Err name="consent" />
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button type="submit" disabled={submitBlocked} className="self-start rounded-pill bg-gradient-primary px-7 py-3 text-base font-semibold text-white shadow-purple disabled:opacity-60">
+        <button type="submit" disabled={submitBlocked} className="self-start rounded-pill bg-action hover:bg-action-hover px-7 py-3 text-base font-semibold text-action-fg  disabled:opacity-60">
           {submitting ? t("submitting") : t("submit")}
         </button>
         {/* Disabled-with-reason: the wait is explained, never a dead button. */}
         {uploadsPending && !submitting ? (
-          <span role="status" className="text-[13.5px] font-semibold text-[#6B6485]">{ta("waitingForUploads")}</span>
+          <span role="status" className="text-sm font-semibold text-muted">{ta("waitingForUploads")}</span>
         ) : null}
       </div>
     </form>

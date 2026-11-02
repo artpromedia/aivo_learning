@@ -15,7 +15,7 @@ export const accessibilityArticles = [
     tags: ["accessibility settings", "how do i manage accessibility settings", "accommodations", "settings", "supports"],
     related: ["accessibility-during-lessons", "read-aloud", "aac-support", "switch-and-eye-gaze-access"],
     blocks: [
-      p("AIVO's accessibility supports are designed for neurodiverse and disabled learners. Turn on what helps; settings persist across tutors, lessons, and devices when signed in."),
+      p("Aivo's accessibility supports are designed for neurodiverse and disabled learners. Turn on what helps; settings persist across tutors, lessons, and devices when signed in."),
       steps(
         { title: "Open settings", text: "From the dashboard (parent) or the learner's space, open **Accessibility**." },
         { title: "Choose supports", text: "Enable display, motion, input, audio, and communication options as needed." },
@@ -36,7 +36,7 @@ export const accessibilityArticles = [
   defineArticle({
     slug: "screen-reader-support",
     title: "Screen-reader support",
-    summary: "How AIVO works with screen readers.",
+    summary: "How Aivo works with screen readers.",
     categoryId: CAT,
     subcategoryId: "display",
     audiences: ["parent", "learner", "teacher", "therapist", "public"],
@@ -44,7 +44,7 @@ export const accessibilityArticles = [
     tags: ["screen reader", "assistive technology", "blind"],
     related: ["keyboard-navigation", "manage-accessibility-settings", "report-an-accessibility-issue"],
     blocks: [
-      p("AIVO is built with semantic structure, labels, and landmarks so screen readers can navigate headings, links, forms, and lessons."),
+      p("Aivo is built with semantic structure, labels, and landmarks so screen readers can navigate headings, links, forms, and lessons."),
       ul(
         "Works with common screen readers on web, mobile, and tablet.",
         "Headings and landmarks make pages easy to scan.",
@@ -57,7 +57,7 @@ export const accessibilityArticles = [
   defineArticle({
     slug: "keyboard-navigation",
     title: "Keyboard navigation",
-    summary: "Use AIVO entirely with a keyboard.",
+    summary: "Use Aivo entirely with a keyboard.",
     categoryId: CAT,
     subcategoryId: "display",
     audiences: ["parent", "learner", "teacher", "public"],
@@ -65,7 +65,7 @@ export const accessibilityArticles = [
     tags: ["keyboard", "navigation", "tab", "focus", "no mouse"],
     related: ["switch-and-eye-gaze-access", "screen-reader-support", "manage-accessibility-settings"],
     blocks: [
-      p("Every interactive part of AIVO is reachable and operable with a keyboard, with a visible focus indicator so you always know where you are."),
+      p("Every interactive part of Aivo is reachable and operable with a keyboard, with a visible focus indicator so you always know where you are."),
       ul(
         "Tab/Shift+Tab to move; Enter/Space to activate.",
         "A skip-to-content link jumps past navigation.",
@@ -86,7 +86,7 @@ export const accessibilityArticles = [
     related: ["sensory-modes", "manage-accessibility-settings"],
     blocks: [
       p("Reduced motion limits non-essential animation, which helps with motion sensitivity and focus."),
-      note("AIVO also respects your device's system 'reduce motion' setting automatically."),
+      note("Aivo also respects your device's system 'reduce motion' setting automatically."),
     ],
   }),
 
@@ -116,8 +116,8 @@ export const accessibilityArticles = [
     tags: ["large text", "font size", "zoom", "bigger text", "low vision"],
     related: ["high-contrast", "manage-accessibility-settings"],
     blocks: [
-      p("Increase text size for comfortable reading. AIVO's layouts reflow so content stays usable when text is enlarged or the page is zoomed."),
-      note("You can also zoom your browser to 200% — AIVO remains usable with no loss of content or function."),
+      p("Increase text size for comfortable reading. Aivo's layouts reflow so content stays usable when text is enlarged or the page is zoomed."),
+      note("You can also zoom your browser to 200% — Aivo remains usable with no loss of content or function."),
     ],
   }),
 
@@ -155,7 +155,7 @@ export const accessibilityArticles = [
   defineArticle({
     slug: "aac-support",
     title: "AAC support",
-    summary: "Use augmentative and alternative communication with AIVO.",
+    summary: "Use augmentative and alternative communication with Aivo.",
     categoryId: CAT,
     subcategoryId: "aac",
     audiences: ["parent", "learner", "therapist", "public"],
@@ -163,7 +163,7 @@ export const accessibilityArticles = [
     tags: ["aac", "communication device", "augmentative", "alternative communication", "symbols", "nonverbal"],
     related: ["switch-and-eye-gaze-access", "partner-assisted-response", "manage-accessibility-settings"],
     blocks: [
-      p("AIVO supports augmentative and alternative communication (AAC) so learners who communicate without typical speech can take part fully."),
+      p("Aivo supports augmentative and alternative communication (AAC) so learners who communicate without typical speech can take part fully."),
       ul(
         "Compatible with AAC approaches for input and responses.",
         "Works alongside switch and eye-gaze access.",
@@ -176,7 +176,7 @@ export const accessibilityArticles = [
   defineArticle({
     slug: "switch-and-eye-gaze-access",
     title: "Switch and eye-gaze access",
-    summary: "Interact with AIVO using switches or eye-gaze.",
+    summary: "Interact with Aivo using switches or eye-gaze.",
     categoryId: CAT,
     subcategoryId: "aac",
     audiences: ["parent", "learner", "therapist", "public"],
@@ -184,7 +184,7 @@ export const accessibilityArticles = [
     tags: ["switch access", "eye gaze", "eye tracking", "single switch", "scanning", "motor"],
     related: ["aac-support", "partner-assisted-response", "keyboard-navigation"],
     blocks: [
-      p("AIVO supports switch access and eye-gaze-compatible interactions for learners with motor differences, so lessons are operable without a mouse or touch."),
+      p("Aivo supports switch access and eye-gaze-compatible interactions for learners with motor differences, so lessons are operable without a mouse or touch."),
       ul(
         "Switch scanning to select and activate.",
         "Eye-gaze-compatible targets and interactions.",
@@ -205,7 +205,7 @@ export const accessibilityArticles = [
     related: ["aac-support", "switch-and-eye-gaze-access"],
     blocks: [
       p("Partner-assisted response lets a trusted partner help a learner indicate choices — useful for learners who are building independent access or who use partner-assisted scanning."),
-      note("The partner supports the learner's own choices; AIVO is designed to keep the learner at the center."),
+      note("The partner supports the learner's own choices; Aivo is designed to keep the learner at the center."),
     ],
   }),
 
@@ -255,7 +255,7 @@ export const accessibilityArticles = [
     tags: ["report accessibility", "accessibility issue", "barrier", "bug", "feedback"],
     related: ["request-vpat-or-conformance-report", "contact-support", "accessibility-documentation"],
     blocks: [
-      p("Accessibility is never 'done.' If you hit a barrier, please report it — your feedback directly improves AIVO."),
+      p("Accessibility is never 'done.' If you hit a barrier, please report it — your feedback directly improves Aivo."),
       steps(
         { title: "Open Contact Support", text: "Use [Contact Support](contact) and choose the **Accessibility** topic." },
         { title: "Describe the barrier", text: "Tell us the page, what you were using (e.g., a screen reader), and what happened." },
@@ -267,7 +267,7 @@ export const accessibilityArticles = [
   defineArticle({
     slug: "request-vpat-or-conformance-report",
     title: "Requesting a VPAT or accessibility conformance report",
-    summary: "Get AIVO's accessibility conformance documentation for procurement.",
+    summary: "Get Aivo's accessibility conformance documentation for procurement.",
     categoryId: CAT,
     subcategoryId: "reporting",
     audiences: ["school_admin", "district_admin", "public"],
@@ -275,7 +275,7 @@ export const accessibilityArticles = [
     tags: ["vpat", "conformance report", "accessibility documentation", "procurement", "wcag"],
     related: ["accessibility-documentation", "report-an-accessibility-issue", "contact-sales"],
     blocks: [
-      p("AIVO can provide accessibility conformance documentation (such as a VPAT) to support procurement and accessibility reviews."),
+      p("Aivo can provide accessibility conformance documentation (such as a VPAT) to support procurement and accessibility reviews."),
       p("Use [Contact Support](contact) and choose the **Accessibility** or **Sales / Enterprise** topic to request the current report."),
     ],
   }),

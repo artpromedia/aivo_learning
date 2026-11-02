@@ -132,11 +132,11 @@ export function countArticlesByCategory(categoryId: string, viewer: Viewer = PUB
  */
 export const POPULAR_QUESTIONS: { q: string; slug: string }[] = [
   { q: "How do I add a learner?", slug: "add-a-learner" },
-  { q: "How does AIVO personalize lessons?", slug: "how-lessons-adapt" },
+  { q: "How does Aivo personalize lessons?", slug: "how-lessons-adapt" },
   { q: "How do I complete the parent assessment?", slug: "complete-parent-assessment" },
   { q: "What happens during the learner baseline?", slug: "the-learner-baseline-explained" },
   { q: "How do I invite a teacher, therapist, or caregiver?", slug: "invite-your-care-team" },
-  { q: "How do AIVO Free, Pro, Premium, and Enterprise differ?", slug: "plans-and-entitlements" },
+  { q: "How do Aivo Free, Pro, Premium, and Enterprise differ?", slug: "plans-and-entitlements" },
   { q: "Why is a tutor locked?", slug: "locked-tutors-and-subjects" },
   { q: "How do I request an upgrade?", slug: "request-an-upgrade" },
   { q: "How do school curriculum and holiday learning work?", slug: "school-term-and-holiday-learning" },

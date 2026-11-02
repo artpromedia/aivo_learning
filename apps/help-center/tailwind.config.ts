@@ -1,12 +1,32 @@
 import type { Config } from "tailwindcss";
+import { WEB_VARS } from "@aivo/design-tokens";
 
-/**
- * AIVO design tokens → Tailwind theme (help-center).
- * Self-contained mirror of apps/web's Tailwind config: every value resolves to a
- * CSS variable defined in src/app/globals.css. Keeping this local (rather than
- * importing the @aivo/brand preset) means the help-center builds independently
- * and stays visually identical to the marketing site shown in the screenshot.
- */
+const webVars = WEB_VARS as Record<string, string>;
+
+function withAlphaColors<T>(colors: T): T {
+  if (typeof colors === "string") {
+    const variable = /^var\((--[\w-]+)\)$/.exec(colors)?.[1];
+    if (!variable) return colors as T;
+    if (!webVars[`${variable}-rgb`]) {
+      throw new Error(`Missing generated RGB channel for runtime color ${variable}`);
+    }
+    const alpha = webVars[`${variable}-alpha`];
+    const expression =
+      alpha && alpha !== "1"
+        ? `rgb(var(${variable}-rgb) / calc(var(${variable}-alpha) * <alpha-value>))`
+        : `rgb(var(${variable}-rgb) / <alpha-value>)`;
+    return expression as T;
+  }
+  if (colors && typeof colors === "object") {
+    return Object.fromEntries(
+      Object.entries(colors).map(([key, value]) => [key, withAlphaColors(value)]),
+    ) as T;
+  }
+  return colors;
+}
+
+
+
 const config: Config = {
   content: [
     "./src/**/*.{ts,tsx,mdx}",
@@ -15,11 +35,13 @@ const config: Config = {
   ],
   theme: {
     extend: {
-      colors: {
+      colors: withAlphaColors({
+        action: { DEFAULT: "var(--action-bg)", hover: "var(--action-hover)", fg: "var(--action-fg)" },
+        slate: Object.fromEntries([50,100,200,300,400,500,600,700,800,900].map(n => [n, `var(--slate-${n})`])),
         primary: {
-          DEFAULT: "var(--aivo-primary)",
-          light: "var(--aivo-primary-light)",
-          dark: "var(--aivo-primary-dark)",
+          DEFAULT: "var(--action-bg)",
+          light: "var(--border-default)",
+          dark: "var(--action-hover)",
         },
         secondary: "var(--aivo-secondary)",
         accent: "var(--aivo-accent)",
@@ -61,7 +83,7 @@ const config: Config = {
           compass: "var(--tutor-compass)",
           muse: "var(--tutor-muse)",
         },
-      },
+      }),
       borderColor: {
         DEFAULT: "var(--border-default)",
         subtle: "var(--border-subtle)",
@@ -70,8 +92,8 @@ const config: Config = {
       fontFamily: {
         heading: "var(--font-heading)",
         body: "var(--font-body)",
-        rounded: "var(--font-rounded)",
-        mono: "var(--font-mono)",
+        rounded: "var(--font-body)",
+        mono: "ui-monospace, monospace",
         sans: "var(--font-body)",
       },
       fontSize: {
@@ -93,9 +115,9 @@ const config: Config = {
         xl: "var(--radius-xl)",
         "2xl": "var(--radius-2xl)",
         "3xl": "var(--radius-3xl)",
-        card: "var(--radius-3xl)",
-        input: "var(--radius-xl)",
-        pill: "var(--radius-full)",
+        card: "var(--radius-card)",
+        input: "var(--radius-input)",
+        pill: "var(--radius-pill)",
         full: "var(--radius-full)",
       },
       boxShadow: {
@@ -106,13 +128,6 @@ const config: Config = {
         "2xl": "var(--shadow-2xl)",
         card: "var(--shadow-card)",
         modal: "var(--shadow-modal)",
-        auth: "var(--shadow-auth)",
-        purple: "var(--shadow-purple)",
-        "purple-lg": "var(--shadow-purple-lg)",
-      },
-      backgroundImage: {
-        "gradient-primary": "linear-gradient(90deg, var(--grad-primary-from), var(--grad-primary-to))",
-        "gradient-primary-br": "linear-gradient(135deg, var(--grad-primary-from), var(--grad-primary-to))",
       },
       transitionTimingFunction: {
         out: "var(--ease-out)",

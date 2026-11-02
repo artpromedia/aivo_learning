@@ -30,11 +30,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export const revalidate = 60;
 
 const STATUS_STYLE: Record<ComponentStatus, { icon: LucideIcon; text: string; chip: string }> = {
-  operational: { icon: CheckCircle2, text: "text-[#15803D]", chip: "border-[#D6F0E2] bg-[#F1FBF6]" },
-  degraded_performance: { icon: AlertTriangle, text: "text-[#B45309]", chip: "border-[#F5E5C8] bg-[#FDF7EC]" },
-  partial_outage: { icon: AlertTriangle, text: "text-[#B45309]", chip: "border-[#F5E5C8] bg-[#FDF7EC]" },
-  major_outage: { icon: XCircle, text: "text-[#B91C1C]", chip: "border-[#F4D2D2] bg-[#FDF1F1]" },
-  under_maintenance: { icon: Wrench, text: "text-[#1D4ED8]", chip: "border-[#D4E0F7] bg-[#F2F6FE]" },
+  operational: { icon: CheckCircle2, text: "text-[var(--status-ok-fg)]", chip: "border-[var(--status-ok-fg)] bg-[var(--status-ok-bg)]" },
+  degraded_performance: { icon: AlertTriangle, text: "text-[var(--status-warn-fg)]", chip: "border-[var(--status-warn-fg)] bg-[var(--status-warn-bg)]" },
+  partial_outage: { icon: AlertTriangle, text: "text-[var(--status-warn-fg)]", chip: "border-[var(--status-warn-fg)] bg-[var(--status-warn-bg)]" },
+  major_outage: { icon: XCircle, text: "text-[var(--status-watch-fg)]", chip: "border-[var(--status-watch-fg)] bg-[var(--status-watch-bg)]" },
+  under_maintenance: { icon: Wrench, text: "text-ink-2", chip: "border-default bg-surface" },
 };
 
 function statusStyle(status: string) {
@@ -62,17 +62,17 @@ export default async function StatusPage() {
   return (
     <Container className="py-8">
       <Breadcrumbs items={[{ name: tc("helpHome"), href: "/" }, { name: t("title") }]} />
-      <h1 className="mt-4 font-heading text-[28px] font-bold text-[#1C1733]">{t("title")}</h1>
-      <p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-[#5B5470]">{t("description")}</p>
+      <h1 className="mt-4 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted">{t("description")}</p>
 
       {summary === null ? (
-        <div className="mt-6 rounded-[14px] border border-[#F5E5C8] bg-[#FDF7EC] px-5 py-4">
-          <p className="flex items-center gap-2 text-[15px] font-bold text-[#B45309]">
+        <div className="mt-6 rounded-lg border border-[var(--status-warn-fg)] bg-[var(--status-warn-bg)] px-5 py-4">
+          <p className="flex items-center gap-2 text-base font-bold text-[var(--status-warn-fg)]">
             <AlertTriangle className="size-5 shrink-0" aria-hidden /> {t("unavailableTitle")}
           </p>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-[#5B5470]">{t("unavailableBody")}</p>
+          <p className="mt-1.5 text-sm leading-relaxed text-muted">{t("unavailableBody")}</p>
           {externalStatus ? (
-            <a href={externalStatus} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-bold text-primary hover:underline">
+            <a href={externalStatus} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
               {t("viewFull")} <ExternalLink className="size-4" aria-hidden />
             </a>
           ) : null}
@@ -83,7 +83,7 @@ export default async function StatusPage() {
             const overall = statusStyle(summary.overall);
             const OverallIcon = overall.icon;
             return (
-              <div className={`mt-6 flex items-center gap-2 rounded-[14px] border px-5 py-4 text-[15px] font-bold ${overall.chip} ${overall.text}`}>
+              <div className={`mt-6 flex items-center gap-2 rounded-lg border px-5 py-4 text-base font-bold ${overall.chip} ${overall.text}`}>
                 <OverallIcon className="size-5 shrink-0" aria-hidden /> {t(`overall.${summary.overall}`)}
               </div>
             );
@@ -91,27 +91,27 @@ export default async function StatusPage() {
 
           {summary.activeIncidents.length > 0 ? (
             <section aria-labelledby="status-incidents">
-              <h2 id="status-incidents" className="mt-7 font-heading text-[18px] font-bold text-[#1C1733]">
+              <h2 id="status-incidents" className="mt-7 font-heading text-lg font-bold text-ink">
                 {t("incidentsHeading")}
               </h2>
               <ul className="mt-3 flex flex-col gap-3">
                 {summary.activeIncidents.map((incident) => (
-                  <li key={incident.id} className="rounded-[14px] border border-[#F4D2D2] bg-white px-5 py-4">
+                  <li key={incident.id} className="rounded-lg border border-[var(--status-watch-fg)] bg-canvas px-5 py-4">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[15px] font-bold text-[#1C1733]">{incident.title}</span>
-                      <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#B45309]">
+                      <span className="text-base font-bold text-ink">{incident.title}</span>
+                      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-[var(--status-warn-fg)]">
                         <AlertTriangle className="size-4 shrink-0" aria-hidden />
                         {t(`lifecycle.${incident.lifecycle}`)} · {t(`impact.${incident.impact}`)}
                       </span>
                     </div>
                     {incident.updates.length > 0 ? (
-                      <ul className="mt-3 flex flex-col gap-2 border-t border-[#EFEAF8] pt-3">
+                      <ul className="mt-3 flex flex-col gap-2 border-t border-default pt-3">
                         {incident.updates.map((u) => (
-                          <li key={u.id} className="text-[14px] leading-relaxed text-[#5B5470]">
-                            <span className="font-bold text-[#1C1733]">{t(`lifecycle.${u.lifecycle}`)}</span>
+                          <li key={u.id} className="text-sm leading-relaxed text-muted">
+                            <span className="font-bold text-ink">{t(`lifecycle.${u.lifecycle}`)}</span>
                             {" — "}
                             {u.body}
-                            <span className="ml-1.5 text-[12px] text-[#8A83A0]">{formatDateTime(u.createdAt, locale)}</span>
+                            <span className="ml-1.5 text-xs text-muted">{formatDateTime(u.createdAt, locale)}</span>
                           </li>
                         ))}
                       </ul>
@@ -123,7 +123,7 @@ export default async function StatusPage() {
           ) : null}
 
           <section aria-labelledby="status-components">
-            <h2 id="status-components" className="mt-7 font-heading text-[18px] font-bold text-[#1C1733]">
+            <h2 id="status-components" className="mt-7 font-heading text-lg font-bold text-ink">
               {t("componentsHeading")}
             </h2>
             <ul className="mt-3 flex flex-col gap-2.5">
@@ -131,9 +131,9 @@ export default async function StatusPage() {
                 const s = statusStyle(c.status);
                 const StatusIcon = s.icon;
                 return (
-                  <li key={c.id} className="flex items-center justify-between gap-3 rounded-[12px] border border-[#EFEAF8] bg-white px-5 py-3.5">
-                    <span className="text-[15px] font-semibold text-[#1C1733]">{c.name}</span>
-                    <span className={`inline-flex items-center gap-1.5 text-[13px] font-bold ${s.text}`}>
+                  <li key={c.id} className="flex items-center justify-between gap-3 rounded-lg border border-default bg-canvas px-5 py-3.5">
+                    <span className="text-base font-semibold text-ink">{c.name}</span>
+                    <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${s.text}`}>
                       <StatusIcon className="size-4 shrink-0" aria-hidden /> {t(`componentStatus.${c.status}`)}
                     </span>
                   </li>
@@ -144,16 +144,16 @@ export default async function StatusPage() {
 
           {summary.upcomingMaintenances.length > 0 ? (
             <section aria-labelledby="status-maintenance">
-              <h2 id="status-maintenance" className="mt-7 font-heading text-[18px] font-bold text-[#1C1733]">
+              <h2 id="status-maintenance" className="mt-7 font-heading text-lg font-bold text-ink">
                 {t("maintenanceHeading")}
               </h2>
               <ul className="mt-3 flex flex-col gap-2.5">
                 {summary.upcomingMaintenances.map((m) => (
-                  <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[#D4E0F7] bg-[#F2F6FE] px-5 py-3.5">
-                    <span className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#1C1733]">
-                      <CalendarClock className="size-4 shrink-0 text-[#1D4ED8]" aria-hidden /> {m.title}
+                  <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-default bg-surface px-5 py-3.5">
+                    <span className="inline-flex items-center gap-1.5 text-base font-semibold text-ink">
+                      <CalendarClock className="size-4 shrink-0 text-ink-2" aria-hidden /> {m.title}
                     </span>
-                    <span className="text-[13px] font-semibold text-[#5B5470]">
+                    <span className="text-sm font-semibold text-muted">
                       {formatDateTime(m.scheduledStart, locale)} – {formatDateTime(m.scheduledEnd, locale)}
                     </span>
                   </li>
@@ -163,13 +163,13 @@ export default async function StatusPage() {
           ) : null}
 
           {summary.generatedAt ? (
-            <p className="mt-5 text-[13px] text-[#8A83A0]">
+            <p className="mt-5 text-sm text-muted">
               {t("lastUpdated")}: {formatDateTime(summary.generatedAt, locale)}
             </p>
           ) : null}
 
           {externalStatus ? (
-            <a href={externalStatus} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-bold text-primary hover:underline">
+            <a href={externalStatus} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-primary hover:underline">
               {t("viewFull")} <ExternalLink className="size-4" aria-hidden />
             </a>
           ) : null}

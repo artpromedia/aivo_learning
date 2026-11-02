@@ -22,6 +22,7 @@ function writeConsent(v: "granted" | "denied") {
 export function ConsentBanner() {
   const t = useTranslations("help.consent");
   const [choice, setChoice] = React.useState<"granted" | "denied" | null>(null);
+  const bannerRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const c = readConsent();
@@ -29,15 +30,31 @@ export function ConsentBanner() {
     (window as unknown as { __aivoConsent?: boolean }).__aivoConsent = c === "granted";
   }, []);
 
+  React.useEffect(() => {
+    const banner = bannerRef.current;
+    if (choice !== null || !banner) return;
+    const body = document.body;
+    const previous = body.style.getPropertyValue("--help-consent-height");
+    const measure = () => body.style.setProperty("--help-consent-height", `${banner.getBoundingClientRect().height}px`);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(banner);
+    return () => {
+      observer.disconnect();
+      if (previous) body.style.setProperty("--help-consent-height", previous);
+      else body.style.removeProperty("--help-consent-height");
+    };
+  }, [choice]);
+
   if (choice !== null) return null;
 
   return (
-    <div role="region" aria-label={t("label")} className="fixed inset-x-0 bottom-0 z-50 border-t border-[#ECE7F6] bg-white/95 backdrop-blur no-print">
-      <div className="mx-auto flex max-w-[1080px] flex-col items-start gap-3 px-6 py-4 sm:flex-row sm:items-center">
-        <p className="flex-1 text-[14px] leading-relaxed text-[#5B5470]">{t("text")}</p>
+    <div ref={bannerRef} role="region" aria-label={t("label")} className="fixed inset-x-0 bottom-0 z-50 border-t border-default bg-canvas no-print">
+      <div className="mx-auto flex max-w-[1200px] flex-col items-center gap-1 px-4 py-2 min-[834px]:flex-row min-[834px]:gap-4 sm:px-6">
+        <p className="text-xs leading-4 text-muted min-[834px]:flex-1">{t("summary")}<span className="sr-only"> {t("text")}</span></p>
         <div className="flex gap-2">
-          <button type="button" onClick={() => { writeConsent("denied"); setChoice("denied"); }} className="rounded-pill border border-[#E6E0F4] px-4 py-2 text-sm font-bold text-[#3A3553]">{t("decline")}</button>
-          <button type="button" onClick={() => { writeConsent("granted"); setChoice("granted"); }} className="rounded-pill bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-purple">{t("accept")}</button>
+          <button type="button" onClick={() => { writeConsent("denied"); setChoice("denied"); }} className="min-h-8 rounded-pill border border-default bg-canvas px-4 py-1 text-sm font-semibold text-ink-2 hover:bg-surface-hover">{t("decline")}</button>
+          <button type="button" onClick={() => { writeConsent("granted"); setChoice("granted"); }} className="min-h-8 rounded-pill border border-default bg-canvas px-4 py-1 text-sm font-semibold text-ink-2 hover:bg-surface-hover">{t("accept")}</button>
         </div>
       </div>
     </div>

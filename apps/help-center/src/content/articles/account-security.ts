@@ -7,7 +7,7 @@ export const accountSecurityArticles = [
   defineArticle({
     slug: "keep-your-account-secure",
     title: "Keeping your account secure",
-    summary: "Simple steps to protect your AIVO account and your learner's data.",
+    summary: "Simple steps to protect your Aivo account and your learner's data.",
     categoryId: CAT,
     subcategoryId: "secure",
     audiences: ["parent", "teacher", "therapist", "caregiver", "public"],
@@ -20,7 +20,7 @@ export const accountSecurityArticles = [
         "Use a strong, unique password — see [Resetting a password](article:reset-a-password).",
         "Turn on multi-factor authentication — see [Multi-factor authentication](article:multi-factor-authentication).",
         "Sign out on shared devices and review active sessions.",
-        "Never share passwords; AIVO will never ask for your password by email.",
+        "Never share passwords; Aivo will never ask for your password by email.",
       ),
       warn("If you think your account is compromised, change your password immediately and review sessions — see [Managing active sessions](article:manage-active-sessions). Then [contact support](contact)."),
     ],

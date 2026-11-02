@@ -1,18 +1,13 @@
 import * as React from "react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ArrowUpRight } from "lucide-react";
-import { SearchBox } from "./SearchBox";
-import { LanguageSwitcher } from "./i18n/LanguageSwitcher";
+import { HeaderTools } from "./HeaderTools";
 import { MobileNav } from "./MobileNav";
 import { MAIN_SITE_URL, SIGNIN_URL } from "@/lib/site";
 
-/** Help-specific top navigation. Logo, link back to AIVO, primary nav, persistent
- *  search, language, sign-in, and Contact Support — responsive + accessible. */
 export async function Header() {
   const t = await getTranslations("help.nav");
-
-  const NAV = [
+  const localNav = [
     { label: t("home"), href: "/" },
     { label: t("aiTutors"), href: "/ai-tutors" },
     { label: t("families"), href: "/families-care-teams" },
@@ -20,43 +15,35 @@ export async function Header() {
     { label: t("schools"), href: "/schools-districts" },
     { label: t("billing"), href: "/billing-plans" },
   ];
-
-  const mobileItems = [
-    ...NAV,
-    { label: t("mainSite"), href: MAIN_SITE_URL, external: true },
-    { label: t("status"), href: "/status" },
+  const marketingNav = [
+    { label: t("families"), href: `${MAIN_SITE_URL}/families`, external: true },
+    { label: t("schools"), href: `${MAIN_SITE_URL}/institutions`, external: true },
+    { label: t("pricing"), href: `${MAIN_SITE_URL}/pricing`, external: true },
+    { label: t("trust"), href: `${MAIN_SITE_URL}/trust`, external: true },
   ];
+  const signupHref = `${MAIN_SITE_URL}/signup`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#ECE7F6] bg-white/90 backdrop-blur">
-      <div className="mx-auto flex h-[68px] max-w-[1200px] items-center gap-4 px-5 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label={t("homeAria")}>
-          <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-8 w-auto" />
-          <span className="hidden text-[15px] font-bold text-[#5B5470] sm:inline">{t("helpCenter")}</span>
-        </Link>
-
-        <nav aria-label={t("primaryAria")} className="hidden items-center gap-5 lg:flex">
-          {NAV.map((item) => (
-            <Link key={item.href} href={item.href} className="text-sm font-bold text-[#5B5470] hover:text-primary">{item.label}</Link>
-          ))}
+    <header className="sticky top-0 z-[60] border-b border-default bg-canvas">
+      <div className="mx-auto flex min-h-[68px] max-w-[1200px] items-center gap-2 px-4 sm:px-6 min-[834px]:gap-4">
+        <a href={MAIN_SITE_URL} className="shrink-0">
+          <img src="/assets/aivo-logo-purple-sm.png" width={104} height={42} alt={t("logoAlt")} className="h-auto w-[88px] min-[834px]:w-[104px]" />
+        </a>
+        <Link href="/" className="border-s border-default ps-2 text-xs font-semibold text-ink min-[834px]:hidden">{t("helpCenter")}</Link>
+        <nav aria-label={t("primaryAria")} className="ms-auto hidden items-center gap-6 lg:flex">
+          {marketingNav.map(item => <a key={item.href} href={item.href} className="inline-flex min-h-11 items-center text-sm font-medium text-ink-2 hover:text-action">{item.label}</a>)}
         </nav>
-
-        <div className="ms-auto hidden min-w-0 max-w-[260px] flex-1 md:block">
-          <SearchBox size="sm" />
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-3 md:ms-0 ms-auto">
-          <a href={MAIN_SITE_URL} className="hidden items-center gap-0.5 text-sm font-bold text-[#5B5470] hover:text-primary xl:inline-flex">
-            {t("mainSite")} <ArrowUpRight className="size-3.5" aria-hidden />
-          </a>
-          <div className="hidden sm:block"><LanguageSwitcher variant="ghost" /></div>
-          <a href={SIGNIN_URL} className="hidden text-sm font-bold text-[#5B5470] hover:text-primary lg:inline">{t("signIn")}</a>
-          <Link href="/contact" className="hidden rounded-pill bg-gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:inline-block">
-            {t("contact")}
-          </Link>
-          <MobileNav items={mobileItems} signInLabel={t("signIn")} signInHref={SIGNIN_URL} contactLabel={t("contact")} />
+        <div className="ms-auto flex shrink-0 items-center gap-1 min-[834px]:gap-3 lg:ms-4">
+          <a href={SIGNIN_URL} className="hidden min-h-11 items-center text-sm font-semibold text-ink-2 min-[834px]:inline-flex">{t("logIn")}</a>
+          <a href={signupHref} className="inline-flex min-h-11 items-center rounded-pill bg-action px-3 text-sm font-semibold text-action-fg hover:bg-action-hover min-[834px]:px-4">{t("startFree")}</a>
+          <MobileNav items={[...marketingNav, ...localNav]} signInLabel={t("logIn")} signInHref={SIGNIN_URL} contactLabel={t("contact")} startFreeLabel={t("startFree")} startFreeHref={signupHref} />
         </div>
       </div>
+      <HeaderTools label={t("helpCenter")}>
+          <nav aria-label={t("mobileNavAria")} className="hidden items-center gap-4 xl:flex">
+            {localNav.map(item => <Link key={item.href} href={item.href} className="text-sm text-muted hover:text-action">{item.label}</Link>)}
+          </nav>
+      </HeaderTools>
     </header>
   );
 }

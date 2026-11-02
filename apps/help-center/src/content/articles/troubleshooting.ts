@@ -157,11 +157,11 @@ export const troubleshootingArticles = [
     blocks: [
       p("Some activities request device permissions (for example, a camera for certain tasks). If you blocked a prompt by mistake, you can re-enable it."),
       ol(
-        "Open your browser or device settings for AIVO.",
+        "Open your browser or device settings for Aivo.",
         "Allow the needed permission (camera, microphone).",
         "Reload the activity.",
       ),
-      warn("Only grant permissions you're comfortable with. AIVO requests them only when an activity needs them."),
+      warn("Only grant permissions you're comfortable with. Aivo requests them only when an activity needs them."),
     ],
   }),
 
@@ -189,7 +189,7 @@ export const troubleshootingArticles = [
   defineArticle({
     slug: "offline-or-unstable-connection",
     title: "Offline or unstable connection",
-    summary: "How AIVO behaves with a poor connection and how to recover.",
+    summary: "How Aivo behaves with a poor connection and how to recover.",
     categoryId: CAT,
     subcategoryId: "lessons",
     audiences: ["parent", "learner", "public"],
@@ -197,7 +197,7 @@ export const troubleshootingArticles = [
     tags: ["offline", "connection", "no internet", "unstable", "slow"],
     related: ["mobile-sync-issues", "lessons-not-loading", "offline-and-connectivity"],
     blocks: [
-      p("AIVO needs an internet connection for live tutoring and to sync progress. On a weak connection, lessons may pause or load slowly."),
+      p("Aivo needs an internet connection for live tutoring and to sync progress. On a weak connection, lessons may pause or load slowly."),
       ul(
         "Move closer to Wi-Fi or switch networks.",
         "Reconnect, then reopen the lesson — progress is saved.",
@@ -276,7 +276,7 @@ export const troubleshootingArticles = [
     related: ["rostering", "import-failure", "scim"],
     blocks: [
       ul(
-        "Check your source of truth (SIS) — AIVO reflects what it receives — see [SIS integration](article:sis-integration).",
+        "Check your source of truth (SIS) — Aivo reflects what it receives — see [SIS integration](article:sis-integration).",
         "Confirm SCIM/roster sync ran successfully — see [SCIM](article:scim).",
         "For file imports, review rejected rows — see [Import failure](article:import-failure).",
       ),
@@ -297,7 +297,7 @@ export const troubleshootingArticles = [
     blocks: [
       ul(
         "Use your organization's sign-in path, not an email/password form.",
-        "Confirm your account exists in your IdP and is assigned to AIVO.",
+        "Confirm your account exists in your IdP and is assigned to Aivo.",
         "Admins: verify the SSO configuration — see [SSO](article:sso).",
       ),
       p("Admins troubleshooting a rollout: see [Troubleshooting provisioning](article:troubleshooting-provisioning)."),
@@ -335,7 +335,7 @@ export const troubleshootingArticles = [
     tags: ["browser", "compatibility", "supported browsers", "update browser", "chrome", "safari", "edge"],
     related: ["lessons-not-loading", "clear-stale-sessions"],
     blocks: [
-      p("AIVO works best on current versions of major browsers. Older browsers may cause display or loading issues."),
+      p("Aivo works best on current versions of major browsers. Older browsers may cause display or loading issues."),
       ul(
         "Update to the latest browser version.",
         "Try a different supported browser to isolate the issue.",
@@ -360,14 +360,14 @@ export const troubleshootingArticles = [
         "Still odd? Sign out of all sessions — see [Managing active sessions](article:manage-active-sessions).",
         "Try a private/incognito window to rule out cached data.",
       ),
-      warn("Avoid clearing all browser data unless needed — you'll be signed out everywhere. Signing out from AIVO is usually enough."),
+      warn("Avoid clearing all browser data unless needed — you'll be signed out everywhere. Signing out from Aivo is usually enough."),
     ],
   }),
 
   defineArticle({
     slug: "contact-support",
     title: "Contacting support",
-    summary: "How to reach the AIVO support team and what to include.",
+    summary: "How to reach the Aivo support team and what to include.",
     categoryId: CAT,
     subcategoryId: "access",
     audiences: ["parent", "learner", "teacher", "therapist", "caregiver", "public"],

@@ -24,10 +24,10 @@ export default async function RequestStatusPage({ params }: { params: Promise<{ 
     return (
       <Container className="py-16">
         <div className="mx-auto max-w-md text-center">
-          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-[#F3EEFE]"><Lock className="size-7 text-primary" aria-hidden /></div>
-          <h1 className="font-heading text-[26px] font-bold text-[#1C1733]">{t("authTitle")}</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#5B5470]">{t("authBody")}</p>
-          <a href={SIGNIN_URL} className="mt-6 inline-block rounded-pill bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-white shadow-purple">{tc("signIn")}</a>
+          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-surface-hover"><Lock className="size-7 text-primary" aria-hidden /></div>
+          <h1 className="font-heading text-2xl font-bold text-ink">{t("authTitle")}</h1>
+          <p className="mt-2 text-base leading-relaxed text-muted">{t("authBody")}</p>
+          <a href={SIGNIN_URL} className="mt-6 inline-block rounded-pill bg-action hover:bg-action-hover px-5 py-2.5 text-sm font-semibold text-action-fg ">{tc("signIn")}</a>
         </div>
       </Container>
     );
@@ -41,10 +41,10 @@ export default async function RequestStatusPage({ params }: { params: Promise<{ 
     return (
       <Container className="py-16">
         <div className="mx-auto max-w-md text-center">
-          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-[#FEF2F2]"><Lock className="size-7 text-error" aria-hidden /></div>
-          <h1 className="font-heading text-[26px] font-bold text-[#1C1733]">{t("forbiddenTitle")}</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-[#5B5470]">{t("forbiddenBody")}</p>
-          <Link href="/contact" className="mt-6 inline-block rounded-pill bg-gradient-primary px-5 py-2.5 text-sm font-semibold text-white shadow-purple">{tc("contactSupport")}</Link>
+          <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-[var(--status-watch-bg)]"><Lock className="size-7 text-error" aria-hidden /></div>
+          <h1 className="font-heading text-2xl font-bold text-ink">{t("forbiddenTitle")}</h1>
+          <p className="mt-2 text-base leading-relaxed text-muted">{t("forbiddenBody")}</p>
+          <Link href="/contact" className="mt-6 inline-block rounded-pill bg-action hover:bg-action-hover px-5 py-2.5 text-sm font-semibold text-action-fg ">{tc("contactSupport")}</Link>
         </div>
       </Container>
     );
@@ -56,28 +56,28 @@ export default async function RequestStatusPage({ params }: { params: Promise<{ 
     <Container className="py-8">
       <Breadcrumbs items={[{ name: tc("helpHome"), href: "/" }, { name: tc("contactSupport"), href: "/contact" }, { name: requestId }]} />
       <div className="mx-auto mt-6 max-w-2xl">
-        <h1 className="font-heading text-[28px] font-bold text-[#1C1733]">{t("title")}</h1>
-        <div className="mt-5 rounded-[16px] border border-[#EFEAF8] bg-white p-6 shadow-card">
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+        <div className="mt-5 rounded-lg border border-default bg-canvas p-6 ">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[15px] font-bold text-[#1C1733]">{result.requestId}</span>
-            <span className={`inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-[13px] font-bold ${statusDone ? "bg-[#E9FBF1] text-[#15803D]" : "bg-[#FFF8EE] text-[#B45309]"}`}>
+            <span className="font-mono text-base font-bold text-ink">{result.requestId}</span>
+            <span className={`inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-sm font-bold ${statusDone ? "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"}`}>
               {statusDone ? <CheckCircle2 className="size-4" aria-hidden /> : <Clock className="size-4" aria-hidden />}
               {statusDone ? t("statusTicket") : t("statusReceived")}
             </span>
           </div>
-          <dl className="mt-5 grid gap-3 text-[14px] sm:grid-cols-2">
-            <div><dt className="font-bold text-[#6B6485]">{t("subject")}</dt><dd className="text-[#1C1733]">{result.subject}</dd></div>
-            <div><dt className="font-bold text-[#6B6485]">{t("submitted")}</dt><dd className="text-[#1C1733]">{formatDate(result.createdAt)}</dd></div>
-            <div className="sm:col-span-2"><dt className="font-bold text-[#6B6485]">{t("message")}</dt><dd className="whitespace-pre-wrap text-[#3A3553]">{result.description}</dd></div>
+          <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2">
+            <div><dt className="font-bold text-muted">{t("subject")}</dt><dd className="text-ink">{result.subject}</dd></div>
+            <div><dt className="font-bold text-muted">{t("submitted")}</dt><dd className="text-ink">{formatDate(result.createdAt)}</dd></div>
+            <div className="sm:col-span-2"><dt className="font-bold text-muted">{t("message")}</dt><dd className="whitespace-pre-wrap text-ink-2">{result.description}</dd></div>
           </dl>
           {result.attachments && result.attachments.length > 0 ? (
-            <div className="mt-5 border-t border-[#EFEAF8] pt-4">
-              <h2 className="flex items-center gap-2 text-[14px] font-bold text-[#6B6485]">
+            <div className="mt-5 border-t border-default pt-4">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-muted">
                 <Paperclip className="size-4" aria-hidden /> {t("attachmentsTitle")}
               </h2>
               <ul className="mt-2 flex flex-col gap-2">
                 {result.attachments.map((a) => (
-                  <li key={a.id} className="flex items-center gap-2 text-[13.5px]">
+                  <li key={a.id} className="flex items-center gap-2 text-sm">
                     {/* Download rides the authenticated streaming endpoint —
                         this page already proved session ownership. */}
                     <a
@@ -86,13 +86,13 @@ export default async function RequestStatusPage({ params }: { params: Promise<{ 
                     >
                       {a.name}
                     </a>
-                    <span className="text-[#6B6485]">{a.size >= 1024 * 1024 ? `${(a.size / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(a.size / 1024))} KB`}</span>
+                    <span className="text-muted">{a.size >= 1024 * 1024 ? `${(a.size / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(a.size / 1024))} KB`}</span>
                     {a.scanStatus === "clean" ? (
-                      <span className="inline-flex items-center gap-1 rounded-pill bg-[#E9FBF1] px-2 py-0.5 text-[11.5px] font-bold text-[#15803D]">
+                      <span className="inline-flex items-center gap-1 rounded-pill bg-[var(--status-ok-bg)] px-2 py-0.5 text-xs font-bold text-[var(--status-ok-fg)]">
                         <ShieldCheck className="size-3" aria-hidden /> {t("scanClean")}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 rounded-pill bg-[#FFF8EE] px-2 py-0.5 text-[11.5px] font-bold text-[#B45309]">
+                      <span className="inline-flex items-center gap-1 rounded-pill bg-[var(--status-warn-bg)] px-2 py-0.5 text-xs font-bold text-[var(--status-warn-fg)]">
                         <ShieldAlert className="size-3" aria-hidden /> {t("scanUnscanned")}
                       </span>
                     )}
@@ -102,7 +102,7 @@ export default async function RequestStatusPage({ params }: { params: Promise<{ 
             </div>
           ) : null}
         </div>
-        <p className="mt-4 text-[14px] text-[#5B5470]">{t("note")}</p>
+        <p className="mt-4 text-sm text-muted">{t("note")}</p>
       </div>
     </Container>
   );

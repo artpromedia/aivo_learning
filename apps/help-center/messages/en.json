@@ -1,9 +1,9 @@
 {
   "help": {
     "meta": {
-      "title": "AIVO Help Center",
-      "homeTitle": "AIVO Help Center — How can we help?",
-      "description": "Guides and answers for AIVO Learning: getting started, AI tutors, families and care teams, schools and districts, privacy, billing, accessibility, and troubleshooting."
+      "title": "Aivo Help Center",
+      "homeTitle": "Aivo Help Center — How can we help?",
+      "description": "Guides and answers for Aivo Learning: getting started, AI tutors, families and care teams, schools and districts, privacy, billing, accessibility, and troubleshooting."
     },
     "common": {
       "skipToContent": "Skip to content",
@@ -20,19 +20,24 @@
       "aiTutors": "AI Tutors",
       "families": "Families",
       "educators": "Educators",
-      "schools": "Schools & Districts",
+      "schools": "Schools & districts",
       "billing": "Billing",
-      "mainSite": "AIVO website",
+      "mainSite": "Aivo website",
       "status": "System status",
       "helpCenter": "Help Center",
       "signIn": "Sign in",
       "contact": "Contact Support",
-      "homeAria": "AIVO Help Center home",
+      "homeAria": "Aivo Help Center home",
       "primaryAria": "Primary",
       "openMenu": "Open menu",
       "closeMenu": "Close menu",
       "menu": "Menu",
-      "mobileNavAria": "Help"
+      "mobileNavAria": "Help",
+      "pricing": "Pricing",
+      "trust": "Trust",
+      "logIn": "Log in",
+      "startFree": "Start free",
+      "logoAlt": "Aivo Learning"
     },
     "search": {
       "label": "Search the help center",
@@ -49,7 +54,7 @@
       "moreTitle": "More topics",
       "moreSubtitle": "Help for every role and part of the platform.",
       "statusTitle": "System Status",
-      "statusDesc": "Check the live status of AIVO services and report outages.",
+      "statusDesc": "Check the live status of Aivo services and report outages.",
       "statusCta": "View status",
       "popularTitle": "Popular questions",
       "popularSubtitle": "The answers families and educators look for most.",
@@ -108,12 +113,13 @@
     "consent": {
       "label": "Analytics consent",
       "text": "We use privacy-respecting analytics to improve the help center. We never collect form contents or learner data. Is that okay?",
+      "summary": "Allow optional help-center analytics?",
       "accept": "Accept",
       "decline": "Decline"
     },
     "footer": {
-      "tagline": "Help and guides for AIVO Learning — adaptive AI tutoring built for neurodiverse K–12 learners.",
-      "rights": "AIVO Learning. All rights reserved.",
+      "tagline": "Help and guides for Aivo Learning — adaptive AI tutoring built for neurodiverse K–12 learners.",
+      "rights": "Aivo Learning. All rights reserved.",
       "cols": {
         "help": "Help",
         "categories": "Popular categories",
@@ -134,7 +140,9 @@
         "terms": "Terms",
         "security": "Security",
         "trust": "Trust Center",
-        "compliance": "Compliance resources"
+        "compliance": "Compliance resources",
+        "coppa": "COPPA",
+        "ferpa": "FERPA"
       }
     },
     "searchPage": {
@@ -148,7 +156,7 @@
     },
     "contact": {
       "title": "Contact Support",
-      "metaDescription": "Contact the AIVO support team. We usually reply within a few hours.",
+      "metaDescription": "Contact the Aivo support team. We usually reply within a few hours.",
       "intro": "Tell us what's going on and we'll help. We only ask for what we need — never your password, payment card numbers, or sensitive medical details.",
       "name": "Your name",
       "email": "Email",
@@ -161,7 +169,7 @@
       "optional": "(optional)",
       "attachment": "Attachment",
       "attachmentHint": "Optional. PNG, JPG, GIF, WEBP, PDF, or TXT, up to 10 MB. Please redact any personal information.",
-      "consent": "I understand AIVO will use the information above to respond to my request, and I haven't included passwords, payment details, or sensitive personal data.",
+      "consent": "I understand Aivo will use the information above to respond to my request, and I haven't included passwords, payment details, or sensitive personal data.",
       "submit": "Send request",
       "submitting": "Sending…",
       "fixErrors": "Please fix the highlighted fields and try again.",
@@ -234,7 +242,7 @@
     },
     "status": {
       "title": "System Status",
-      "description": "Current status of AIVO services. For incident history and subscriptions, see the full status page.",
+      "description": "Current status of Aivo services. For incident history and subscriptions, see the full status page.",
       "viewFull": "View the full status page",
       "lastUpdated": "Last updated",
       "unavailableTitle": "Live status is temporarily unavailable",

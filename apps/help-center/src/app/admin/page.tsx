@@ -30,9 +30,9 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
 
   const Stat = ({ icon: Icon, label, value, href }: { icon: React.ElementType; label: string; value: React.ReactNode; href?: string }) => {
     const inner = (
-      <div className="rounded-[16px] border border-[#EFEAF8] bg-white p-5">
-        <div className="flex items-center gap-2 text-[13px] font-bold text-[#6B6485]"><Icon className="size-4" aria-hidden /> {label}</div>
-        <div className="mt-1.5 font-heading text-2xl font-bold text-[#1C1733]">{value}</div>
+      <div className="rounded-lg border border-default bg-canvas p-5">
+        <div className="flex items-center gap-2 text-sm font-bold text-muted"><Icon className="size-4" aria-hidden /> {label}</div>
+        <div className="mt-1.5 font-heading text-2xl font-bold text-ink">{value}</div>
       </div>
     );
     return href ? <Link href={href}>{inner}</Link> : inner;
@@ -44,15 +44,15 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
 
   return (
     <div className="flex flex-col gap-8">
-      {errorText ? <div role="alert" className="rounded-[12px] border border-[#FBD5D5] bg-[#FEF2F2] px-4 py-3 text-sm font-semibold text-error">{errorText}</div> : null}
+      {errorText ? <div role="alert" className="rounded-lg border border-[var(--status-watch-fg)] bg-[var(--status-watch-bg)] px-4 py-3 text-sm font-semibold text-error">{errorText}</div> : null}
 
       <div>
-        <h1 className="font-heading text-2xl font-bold text-[#1C1733]">{t("title")}</h1>
-        <p className="mt-1 text-[15px] text-[#5B5470]">{t("subtitle")}</p>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+        <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
       </div>
 
       <section>
-        <h2 className="mb-3 font-heading text-base font-bold text-[#1C1733]">{t("publishedCatalog")}</h2>
+        <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("publishedCatalog")}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat icon={FileText} label={t("publishedArticles")} value={catalog.filter((a) => a.status === "published").length} href="/admin/articles" />
           <Stat icon={MessageSquare} label={t("feedbackEntries")} value={feedback.length} href="/admin/reports" />
@@ -62,7 +62,7 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
       </section>
 
       <section>
-        <h2 className="mb-3 font-heading text-base font-bold text-[#1C1733]">{t("editorialDrafts")}</h2>
+        <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("editorialDrafts")}</h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat icon={FilePen} label={tStatus("draft")} value={draftCounts.draft} href="/admin/articles?status=draft" />
           <Stat icon={FileCheck2} label={tStatus("inReview")} value={draftCounts.in_review} href="/admin/articles?status=in_review" />
@@ -73,10 +73,10 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
 
       <section>
         <div className="flex items-center justify-between">
-          <h2 className="font-heading text-base font-bold text-[#1C1733]">{t("contentHealth")}</h2>
+          <h2 className="font-heading text-base font-bold text-ink">{t("contentHealth")}</h2>
           <Link href="/admin/reports" className="text-sm font-bold text-primary hover:underline">{t("viewReports")}</Link>
         </div>
-        <div className={`mt-3 flex items-center gap-2 rounded-[14px] border px-5 py-4 text-[15px] font-bold ${integrityIssues === 0 ? "border-[#D6F0E2] bg-[#F1FBF6] text-[#15803D]" : "border-[#FBE6C8] bg-[#FFF8EE] text-[#B45309]"}`}>
+        <div className={`mt-3 flex items-center gap-2 rounded-lg border px-5 py-4 text-base font-bold ${integrityIssues === 0 ? "border-[var(--status-ok-fg)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]" : "border-[var(--status-warn-fg)] bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]"}`}>
           <AlertTriangle className="size-5" aria-hidden />
           {integrityIssues === 0 ? t("healthPass") : t("healthIssues", { count: integrityIssues })}
         </div>
