@@ -371,9 +371,9 @@ A DISTRICT_ADMIN of the tenant is now refused on that learner's household routes
   - a way to carry history across per-tenant audit hash chains without rewriting them;
   - moving `household_billing_accounts.tenant_id`.
 
-  The consequence of not doing it is that **the parent's account and the learner's records still live in the district tenant.** If the district tenant is later suspended or its contract ends, tenant-level controls would also affect this family. This is the main residual risk. A follow-up should either do the move or decouple family access from the district tenant's status.
-- **District families list.** A parent whose children were all released still appears in `GET /api/district/families`, with no released children shown, because the parent is a user of the district tenant. Hiding them needs a product decision on what "the district's families" means after a release.
-- **Services outside identity-svc that aggregate learners by `tenant_id`.** reports-svc, admin-svc district overview, research-svc and integration-svc are not filtered on `district_released_at`. Their per-school reads drop the learner because `school_id` is cleared. Their tenant-wide aggregates still count released learners.
+  The consequence of not doing it is that **the parent's account and the learner's records still live in the district tenant.** A district suspension no longer cuts off a fully released family (§6). A contract end is not a tenant status and does not touch sign-in. What remains is that the family's account is still administered inside the district tenant: a future tenant-level control added without the released-family exemption would reach them, and deleting the district tenant would need the move first.
+- **District families list (done in the follow-up, §6).**
+- **Aggregates outside identity-svc (done in the follow-up, §6).** Historical rows of `district_mastery_daily` / `district_adaptive_daily` written before a release keep the counts they had that day; only rollups from the release on exclude the learner.
 - **SIS re-sync (done, partly).** `roster-core.ts applyLearnerUpsert` (used by SIS, CSV and SCIM) now leaves a released learner untouched, so a later sync of the same `sourcedId` cannot re-attach a campus or change the grade (tested). The SIS deactivate path (`enabled:false`) still applies, which is harmless. Classroom-group syncs (`applyClassGroupMapping`) and integration-svc's own enrolment ingestion do not check the release yet.
 - **Tenant-subscription fallback (done).** `loadLearnerPlan` (`@aivo/entitlement-runtime`) and billing-svc `loadLearnerEffectivePlan` fall back to the tenant's subscription only when the tenant has exactly one learner and it is this learner. Both now refuse that fallback for a released learner, so a released learner in a one-learner district resolves to Free (tested in billing-svc).
 - **Guardian email.** The notice is in-app plus push only. comms-svc has no `learner_released` email template, and adding templates was out of scope.
@@ -382,3 +382,77 @@ A DISTRICT_ADMIN of the tenant is now refused on that learner's household routes
 - **Re-enrolment** (un-releasing) is not modelled. The ledger is unique per learner.
 - **OpenAPI / api-client** were not regenerated for the new routes.
 - **Caregiver read scope, sales and apps/\*\*** are out of scope.
+
+## 6. Follow-up (integrator, 2026-11-02)
+
+### Rebase and numbering
+
+- **Rebased** onto `claude/great-bardeen-kqpn14` at 7f558b71a, which carries 0374–0376 and the `pricing:publish` step-up scope. In packages/security both sides kept their operations without conflict.
+- **Renumbered** the migration to `0379_learner_district_release`: journal idx 379, `when` 1792526404490, above every earlier entry. The down file and the `destructive-exports.json` key were renumbered with it.
+- **Fresh-database proof:** the database was dropped and recreated, and the full chain applied: 378 journal entries, with `learner_district_releases`, `billing_price_campaigns` and `web_handoffs` present.
+
+### Learner lifecycle inventory
+
+`learner-lifecycle-inventory.test.ts` now passes. My entry was already in the right place. The other workstreams' learner-keyed tables were missing and were added as `review_required`: `report_runs`, `web_handoffs`, `lesson_representation_requests` and `sped_family_requests`. Two entries that were out of order (`learner_theme_uses`, `tutor_surface_operations`) were moved. This test sits outside the package's vitest `include`, so CI does not run it; it was run directly.
+
+### A district suspension does not cut off a released family
+
+**What a suspension does today.** Platform suspend sets `tenants.status = 'suspended'`. There are two routes that do this: admin-svc `POST /api/admin-svc/tenants/:id/suspend` and identity-svc `PUT /api/admin/tenants/:id`. Afterwards, suspension is enforced at four places, all in identity-svc:
+
+1. the Clerk exchange (`tenant_suspended`);
+2. the final mint after an MFA factor (`tenant_inactive` / "Workspace is not active");
+3. step-up context derivation (`tenant-not-active`);
+4. a workspace switch.
+
+No other service checks tenant status per request. Access tokens already issued stay valid until they expire (15 minutes).
+
+**Pre-existing finding, not changed here.** Plain password login without MFA, refresh and learner PIN login do **not** check tenant status. On those doors a suspension blocks nobody. Closing that gap changes sign-in for every suspended tenant, which is a product decision. It is not part of this workstream.
+
+**The change.** `lib/released-family.ts` `releasedFamilyExemption` is applied at doors 1–3. It exempts exactly two kinds of user in their home tenant:
+
+- a PARENT who is guardian of at least one learner there (through `parent_id` or an ACCEPTED/ACTIVE co-parent seat), where every one of those learners is released;
+- the LEARNER account of a released learner.
+
+A parent with one enrolled child, staff, admins and caregivers stay suspended. The switch-workspace gate is unchanged: switching *into* a suspended workspace stays refused. The exemption grants nothing new. These users reach only family relationships, and the shared resolver already refuses school and district authority over a released learner.
+
+**Household billing.** billing-svc has no tenant-status gate on the household routes. The released family's price preview is tested with the district suspended.
+
+**Tests:**
+
+- `clerk-exchange.test.ts`: a released parent and the released learner's account sign in under suspension; enrolled and mixed parents and a teacher get 403 `tenant_suspended`.
+- `mfa-mint-boundary.test.ts`: the released family's TOTP login mints; the enrolled family gets 403 and nothing is minted.
+- `r-learner-release.test.ts`, step-up context:
+  - allowed: released parent, co-parent and learner account;
+  - refused: enrolled parent, mixed parent, school admin and caregiver.
+
+  The released parent still reads the affiliation history under suspension.
+- `billing-svc/tests/district-release.test.ts`: the parent's preview works under suspension.
+
+### District families list, parent count and parent seats
+
+- **The rule** is `notFullyReleasedParent` in `lib/released-family.ts`.
+  - A parent whose children in the district are all released leaves `GET /api/district/families`, `totalParents` in `/api/district/stats`, and the parent-seat pre-check in `routes/parents.ts`.
+  - A parent with at least one enrolled child stays, and only the enrolled children are listed.
+  - A parent with no linked child yet (invited, not linked) stays.
+- **The invitations list** (`/api/district/parents`) is invitation history and was not changed.
+- **Tested** in `r-learner-release.test.ts`.
+
+### Released learners in district and school aggregates
+
+A learner is excluded wherever a district or school is the subject. Reads where the learner or family is the subject keep it, such as platform-wide operator reads, per-learner measurement participation and the parent's own reads.
+
+| Surface | Change | Test |
+|---|---|---|
+| `@aivo/db` | New `campusLearnerFilter(ctx)` = `tenantCampusFilter` over learners AND `district_released_at IS NULL`; also `districtLearnerFilter(tid)`. On a single-campus tenant the campus is the tenant, so before this a released learner (tenant kept) still counted as the school's. | via admin-svc |
+| admin-svc school overview, school actions, classrooms | Every `tenantCampusFilter(ctx, learners…)` now uses `campusLearnerFilter`. Lesson sessions and gradebook always join learners. | `tests/r-released-learner-aggregates.test.ts` (single-campus school overview) |
+| admin-svc district overview | Learner totals and per-school slices; SPED roll-up learner set. | same file |
+| admin-svc district adaptive rollup | Learner population. | same file |
+| admin-svc deployment signals | Provisioned learners, guardian invites, completed lessons, seat fallback. | same file |
+| identity-svc `/api/internal/reports/enrollment` (reports-svc source) | Unreleased only. | `r-learner-release.test.ts` |
+| engagement-svc `/api/internal/reports/engagement` (reports-svc source) | `dau`/`wau`/`mau` and xp activity skip released learners. `enrolledLearners` counts only unreleased learners. | `src/__tests__/released-learner-engagement.db.test.ts` |
+| recommendation-svc `/api/internal/reports/interventions` (reports-svc source) | Unreleased only. | `src/__tests__/released-learner-interventions.db.test.ts` |
+| research-svc tenant-scoped cohorts, engagement, mastery, anonymized export | Unreleased only. Platform scope is unchanged. | `src/__tests__/released-learner-tenant-aggregates.test.ts` |
+| integration-svc teacher item roster; LMS passback intake and roster-link seeding | A released learner leaves the teacher's roster, and the district LMS records and passes back nothing for them. | `classroom-sync-item-learners-authority.test.ts`, `passback-journey.test.ts` |
+
+reports-svc itself needed no code change: its district and school reports read the three sources above.
+
