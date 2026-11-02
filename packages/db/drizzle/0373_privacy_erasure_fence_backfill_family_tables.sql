@@ -1,17 +1,19 @@
--- Backfill the privacy erasure fence onto two learner-keyed tables created
--- after 0366_privacy_erasure_fence_backfill.
+-- Backfill the privacy erasure fence onto learner-keyed family tables that
+-- can be missing it.
 --
--- 0351_care_support_evidence and 0368_sped_family_requests added tables with
--- a subject column (learner_id) but never attached the
--- aivo_privacy_erasure_fence trigger (BEFORE INSERT OR UPDATE ->
--- aivo_check_privacy_fence()), so writes for a subject under erasure were not
--- refused there. Surfaced by packages/db/src/__tests__/
+-- sped_family_requests (0368) was created after 0366_privacy_erasure_fence_backfill
+-- and never attached the aivo_privacy_erasure_fence trigger (BEFORE INSERT OR
+-- UPDATE -> aivo_check_privacy_fence()), so writes for a subject under erasure
+-- were not refused there. Surfaced by packages/db/src/__tests__/
 -- launch-completion-migration.test.ts ("every subject-keyed table carries the
--- erasure fence", and 0353 down/up yielding more fences than the forward
--- chain) — the same regression 0366 fixed for seven earlier tables.
+-- erasure fence") — the same regression 0366 fixed for seven earlier tables.
 --
--- Exactly those two tables (so the down is its precise inverse), each fenced
--- only where the table exists and lacks the fence: idempotent.
+-- care_support_evidence (0351) is fenced by 0353's sweep on the forward chain,
+-- but loses the fence whenever 0351 is rolled back and re-applied, because
+-- 0351 itself does not attach it. It is listed here so this migration restores
+-- it in that case; on the forward chain it is a no-op for that table.
+--
+-- Each table is fenced only where it exists and lacks the fence: idempotent.
 DO $$ DECLARE t record; BEGIN
  FOR t IN SELECT r.relname FROM pg_class r JOIN pg_namespace n ON n.oid=r.relnamespace
    WHERE n.nspname='public' AND r.relkind IN ('r','p')

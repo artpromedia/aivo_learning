@@ -4,16 +4,10 @@
 -- Hand-written and reviewed. Apply via:
 --   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
 --
--- Removes the erasure fence from exactly the two tables 0373 fenced,
--- restoring the 0372 schema. Rolling this back re-opens writes for subjects
--- under erasure on those tables; re-apply 0373 promptly.
+-- Removes the erasure fence from sped_family_requests only, restoring the 0372
+-- schema. care_support_evidence keeps its fence: 0353 attached it on the
+-- forward chain, so it was there before 0373 and the 0372 schema has it.
+-- Rolling this back re-opens writes for subjects under erasure on
+-- sped_family_requests; re-apply 0373 promptly.
 -- ============================================================================
-DO $$ DECLARE t record; BEGIN
- FOR t IN SELECT r.relname FROM pg_class r JOIN pg_namespace n ON n.oid=r.relnamespace
-   JOIN pg_trigger g ON g.tgrelid=r.oid AND g.tgname='aivo_privacy_erasure_fence'
-   WHERE n.nspname='public'
-     AND r.relname IN ('care_support_evidence','sped_family_requests')
- LOOP
-   EXECUTE format('DROP TRIGGER aivo_privacy_erasure_fence ON public.%I',t.relname);
- END LOOP;
-END $$;
+DROP TRIGGER IF EXISTS aivo_privacy_erasure_fence ON public.sped_family_requests;

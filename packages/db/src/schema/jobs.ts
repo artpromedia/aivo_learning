@@ -79,7 +79,7 @@ export const periodicJobRuns = pgTable(
 
 /**
  * Addendum C6 — the lifecycle of an operator-requested out-of-band run
- * ("Run now"), persisted by admin-svc (migration 0373). States:
+ * ("Run now"), persisted by admin-svc (migration 0372). States:
  *   requested → running → succeeded | failed | cancelled | unknown
  *   - requested: the row exists before anything is dispatched;
  *   - running:   admin-svc has handed the request to the owning service,
