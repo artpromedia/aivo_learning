@@ -232,7 +232,11 @@ export type FamilyAuditEventType =
   | "LEARNER_VOICE_SHARE_REVOKED"
   | "LEARNER_VOICE_SHARE_ACKNOWLEDGED"
   | "LEARNER_VOICE_SHARED_READ"
-  | "LEARNER_VOICE_REVIEW_RESOLVED";
+  | "LEARNER_VOICE_REVIEW_RESOLVED"
+  // Round 2 / D2: mobile → web hand-off lifecycle (routes/web-handoffs.ts).
+  | "WEB_HANDOFF_CREATED"
+  | "WEB_HANDOFF_COMPLETED"
+  | "WEB_HANDOFF_CANCELLED";
 
 export interface EmitFamilyAuditInput {
   db: any;
