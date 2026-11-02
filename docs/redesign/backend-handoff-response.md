@@ -535,6 +535,93 @@ The test fails against the old route code and passes against the new.
 2. tutor-svc homework admits only the parent and the learner, so the caregiver assignments page cannot load homework even with a grant.
 3. Frontend, outside my ownership: `apps/web/src/lib/api/index.ts` wraps `listSessions` and `listCalendarEvents` in `degradeSetupToEmpty`. Depending on that helper, a typed 403 may reach the UI as an empty list.
 
+## Addendum C1–C9
+
+Response to `docs/redesign/backend-handoff-addendum.md`. The work was done in five workstreams and merged here. Each workstream doc holds the published shapes, one server-produced success payload and one typed error per changed route, and its own "not done" list:
+
+| Doc | Covers |
+|---|---|
+| [`addendum/ws1-platform-mutations.md`](addendum/ws1-platform-mutations.md) | C2, C3, C4 for platform config, collaboration limits, email retry, export create, provider registry, settings reads |
+| [`addendum/ws2-admin-console-reads.md`](addendum/ws2-admin-console-reads.md) | C6 rows served by admin-svc |
+| [`addendum/ws3-cross-service-reads.md`](addendum/ws3-cross-service-reads.md) | C6 rows served by identity-svc, integration-svc, data-governance-svc, status-page-svc, tutor-svc and admin-svc support; C9 |
+| [`addendum/ws4-district-school.md`](addendum/ws4-district-school.md) | C1, C2, C3, C5, C7 for district and school admin |
+| [`addendum/ws5-mobile.md`](addendum/ws5-mobile.md) | C1 mobile bullets and C8 |
+
+Where this section and a workstream doc disagree, this section wins: it records the changes made while merging.
+
+### The receipt every mutation returns
+
+All receipts come from one function, `toOperationReceiptWire` in `@aivo/admin-contracts` (re-exported by `@aivo/db`). Two workstreams had each written their own with different fields; they were merged into one superset. Mutations return it as an additive `receipt` field next to their existing body:
+
+```ts
+{
+  operationId: string;
+  actionKey: string;
+  actor: { id: string; displayName: string | null };        // never an id; null when no real name resolves
+  impersonator: { id: string; displayName: string | null } | null;
+  at: string;
+  result: "ok" | "partial" | "blocked" | "error";
+  auditStatus: "pending" | "confirmed" | "delayed" | "failed";
+  auditRef: string | null;
+  reason: string | null;
+  reference: string | null;
+  deliveryStatus: "none" | "queued" | "delivering" | "delivered" | "partial" | "failed";
+  resource: { type: string; id: string };
+  scope: { schoolId?: string };
+  receiptPath: string | null;                                // /admin/receipts/:id (customer) or /api/admin-svc/platform/receipts/:id (platform)
+}
+```
+
+`deliveryStatus` is derived from the receipt's delivery counts with the same rule as B2's list, so a committed but undelivered operation never reads as delivered.
+
+### Status per item
+
+| Item | Status | Where |
+|---|---|---|
+| **C1** district lists, invitation counts, school staff `pendingInvites`, `channelConfigured` | Done. Every touched list already returned an object, so the state fields are additive; no `?contract=v2` was needed. A failed read is 503. | WS4 |
+| **C1** mobile reads (BrainInsights, teacher calendar, learner levels, support requests, portfolio, project templates) | Done. Learner levels' `reason` is behind `?contract=v2`, because an existing test freezes the legacy envelope. | WS5 |
+| **C2** platform config, collaboration limits, email retry, export create, provider registry | Done. | WS1 |
+| **C2** district/school staff, invitations, curriculum policy (+ `version`, `operationId`, optional `expectedVersion`), school notification settings | Done. | WS4 |
+| **C2** quote issue/authorize | **Not built: there is no deals/quotes/orders backend** in any service. The platform-admin client targets a contract (`docs/commercial/frontend-consumer-contract.md` §C) that admin-svc never shipped. | — |
+| **C3** provider registry create/publish, collaboration limits PUT | Done (server step-up). | WS1 |
+| **C3** school-admin staff revoke | Done: new scope `access:revoke` (operation key `staff.access.revoke`) on staff deactivate, school invite revoke and the legacy `DELETE /api/district/staff/:id`. | WS4 |
+| **C3** school-admin learner-access revoke | **Nothing to gate.** The only learner-access revoke route, family-svc `POST /api/access/grants/:id/revoke`, admits only the issuing parent; no service exposes a school-admin learner-access revoke. | — |
+| **C3** quote issue/authorize | Not built (no backend, as above). | — |
+| **C4** settings sessions, API keys, webhooks, notification prefs, emails | Done: 503 on failure, `readAt`. `roleDisplayKey` not added: admin-svc has no profile read (the console's profile comes from the session). | WS1 |
+| **C5** district/school schools, learners, staff, families, classrooms, usage, activity | Done. | WS4 |
+| **C5** readiness, corrections, measurement | Not done: served by integration-svc, learning-svc and research-svc, which no workstream owned for this item. | — |
+| **C6** AI costs, moderation, audit log (+ receipt link), audit verify (confirmed), compliance (+ vendor-risk and vulnerability reads), emails, leads, notifications unread count, pad waitlist, security range, deployments (+ typed launch scope, history, device signal), jobs lifecycle, item bank | Done. AI model registry mutations not built (tables owned by responsible-ai-svc and model-serving-svc). Pad waitlist `status` filter not built (status is derived after paging). | WS2 |
+| **C6** impersonation history, support-view consent and revocation history, integrations drill-down, privacy jobs/requests/detail, status preview, support case detail, tutor ops outcomes/audit/typed 404 | Done. | WS3 |
+| **C6** exports cursor + filters | See "Exports list" below. | integrator |
+| **C6** provision view-only grant | Not built. The Provision wizard makes one call (identity-svc `POST /api/admin/pilots`); there is no provisioning read to gate. Recommendation: map read-only to the existing `tenants.read`. | — |
+| **C7** staff MFA/dormant/deactivate, `activeTotal`, families `total`, classroom teacher names, grade options, activity filters | Done. School classroom `capacity` omitted with reason `no_capacity_source` (no column exists). | WS4 |
+| **C8** profile, therapist goals (receipted, idempotent), message send idempotency + delivery status, calendar time/duration, sessions version + conflict codes, classwork `providerConnection`, change-password codes, mission steps, engagement + trend aggregates | Done; mission minutes and silent final-note amend are partial (see WS5 doc). | WS5 |
+| **C8** weekly highlights, web hand-off receipt, role-report PDF export, parent privacy consent read | Not done (no definition of a highlight; needs `apps/web`; needs a decision on the PDF renderer; consent ledger already readable in the web app's own database). | WS5 |
+| **C9** provider registry, model readiness, tutor-ops fixtures | Done: guarded seed `db:seed:ops-fixtures`, refused unless `AIVO_LOCAL_FIXTURES=1`, `NODE_ENV` is development/test, no deployed-environment marker is set and the database host is local. | WS3 |
+
+### Changes clients must handle
+
+These are not purely additive. Each is deliberate and tested.
+
+- **Step-up now required** on collaboration-limits PUT (plus a required `reason`), provider registry create and publish, district/school staff deactivate, school invite revoke and the legacy `DELETE /api/district/staff/:id`. The current consoles do not send step-up on these calls yet, so they are refused with a typed step-up code until the frontend handles it.
+- **Email retry** writes a new attempt row and marks the old one superseded; the response's `email.id` is the new row.
+- **Collaboration-limit receipts are tenant-scoped**, so a district admin sees the change, with the platform operator's name, in their B2 receipt list.
+- **Privacy jobs** without `tenantId` now return the permission-scoped global list (was 400); old offset cursors are refused.
+- **DSAR queue** default page is 200 rows (was unbounded); unknown `status` is 422.
+- **District classrooms** with a `schoolId` outside the district answer 404 `school_not_found` (was 200 with an empty list).
+- **Audit failures** on the converted district/school mutations now fail the request; they used to be logged and ignored.
+- **Deployments** `launchScope` is validated on write; unknown keys and wrong types are 422.
+- **Malformed ids** on consent state, DSAR detail, support case detail and trace detail are a typed 404 (were untyped 500/503).
+- **Shared 403 bodies in admin-svc** carry `code` (`capability_required`, `permission_required`, `platform.forbidden`); route families with their own contract code keep it.
+
+### Migrations
+
+`0369_collaboration_limit_change_metadata`, `0370_email_outbox_retry_lineage`, `0371_ws2_console_read_indexes`, `0372_ws2_job_run_requests`. All additive, each with a down file; the two that hold rows are in `down/destructive-exports.json`. The workstreams numbered them in separate ranges; they were renumbered to a contiguous sequence when merged.
+
+### Security fix made while merging
+
+status-page-svc accepted an unsigned `x-actor-role` header as a credential in every environment, and as the fallback for a Bearer that failed verification, so anyone who could reach the service could write the public status page. The header is now honoured only under `NODE_ENV=test` (`services/status-page-svc/tests/rbac-header-role.test.ts`, which fails against the old code).
+
 ## Files
 
 - admin-svc:

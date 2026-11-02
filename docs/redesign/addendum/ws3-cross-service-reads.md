@@ -874,7 +874,7 @@ Every row is marked: `fixture-` ids and canonical ids, the `aivo-local-fixture` 
   - platform-admin BFF allowlist entries for `GET /api/impersonation/consent-revocations`, `GET /api/platform/integrations/tenants/:param`, `GET /api/platform/integrations/providers/:param/tenants`, `GET /api/statuspage/preview`, `GET /api/tutor/agent/ops/:param/outcomes` and `GET /api/tutor/agent/ops/:param/audit`;
   - the consent read is still not proxied (addendum: "consent read not proxied"), which is a frontend change.
 - **Did not touch admin-svc beyond `routes/support.ts`** (WS2's file set). The 403 `code` is added by a route hook rather than by changing `lib/auth.ts`.
-- **Did not change status-page-svc's management RBAC.** It is a real security gap, flagged below.
+- **Did not change status-page-svc's management RBAC.** Flagged below; the integrator fixed it afterwards.
 - **Did not audit the tutor outcomes, audit-history or trace reads.** They are platform-scoped: aggregates and operator events carry no tenant or learner data, and trace summaries are allowlisted. The pre-existing trace list was not audited before either.
 - **Did not add a snapshot pin or `total` to the tutor traces list.** It only gained the typed 404, fail-closed 503 and `readAt`.
 - **Did not change `GET /api/platform/providers`** (WS1 owns provider-registry writes, receipts and step-up). Fixture mode populates it through data only.
@@ -882,7 +882,7 @@ Every row is marked: `fixture-` ids and canonical ids, the `aivo-local-fixture` 
 
 ## Findings, not changed
 
-1. **Security gap: status-page-svc management writes trust a client header in every environment.** `src/statuspage/rbac.ts` accepts an `x-actor-role` header whenever a bearer is absent or fails verification, regardless of `NODE_ENV`. Any caller who can reach the service can send `x-actor-role: platform_admin` and write components, incidents and maintenances on the public status page. The preview route does not use this helper. I recommend restricting the header to `NODE_ENV=test`, or removing it. Tell me and I will make the change.
+1. **Fixed by the integrator after this report (commit `2d09c7667`).** status-page-svc management writes trusted a client header in every environment. `src/statuspage/rbac.ts` accepted an `x-actor-role` header whenever a bearer was absent or failed verification, regardless of `NODE_ENV`, so any caller who could reach the service could send `x-actor-role: platform_admin` and write components, incidents and maintenances on the public status page. The preview route does not use this helper. The header is now honoured only under `NODE_ENV=test` and never as a fallback for a Bearer that fails verification (`tests/rbac-header-role.test.ts`).
 2. **Duplicate revocation events.** `DELETE /api/impersonation/consents/:id` is idempotent on the row, but it appends a `support.consent.revoked` audit event on every call. A second DELETE therefore shows a second revocation in both evidence reads.
 3. **Literal role gate in tutor ops.** tutor-svc's agent-ops gate admits only role `service` or the literal PLATFORM_ADMIN, not a capability such as `ai.read`, so other operator roles cannot read the ops console directly. Changing it is a policy call.
 4. **SIS tenant assumption.** For SIS rows the integration drill-down treats `enterprise_sis_connections.district_id` as the tenant id, as the fleet read's model implies. Please confirm. If districts and tenants can differ, the SIS rows need a tenant join.
