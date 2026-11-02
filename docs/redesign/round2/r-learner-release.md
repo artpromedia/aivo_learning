@@ -341,15 +341,15 @@ A DISTRICT_ADMIN of the tenant is now refused on that learner's household routes
 
 ### Migration
 
-`0382_learner_district_release`:
+`0379_learner_district_release`:
 
 - **Changes:**
   - adds `learners.district_released_at timestamptz` and a partial index on `tenant_id WHERE district_released_at IS NULL`;
   - creates `learner_district_releases` (reason check, retention-policy check, unique per learner and per operation, tenant RLS policy, erasure-fence trigger).
-- **Down file:** `drizzle/down/0382_learner_district_release.down.sql`. Both the table and the column are listed in `destructive-exports.json`.
+- **Down file:** `drizzle/down/0379_learner_district_release.down.sql`. Both the table and the column are listed in `destructive-exports.json`.
 - **Bookkeeping:** journal entry added; drizzle schema in `src/schema/learners.ts` and `src/schema/learner-district-release.ts`; lifecycle inventory entry added.
 - **Rows:** no existing rows change.
-- **Numbering:** numbered 0382 in this range; the integrator renumbers.
+- **Numbering:** 0379 (journal idx 379, `when` 1792526404490, above every earlier entry), after 0374–0376 on the integration branch.
 
 ## 4. Tests
 

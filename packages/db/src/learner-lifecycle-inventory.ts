@@ -587,12 +587,6 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
-    "learnerThemeUses",
-    "learner_theme_uses",
-    ["learner_id"],
-    "review_required",
-  ],
-  [
     "learnerMilestones",
     "learner_milestones",
     ["learner_id"],
@@ -708,6 +702,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ["learnerSupportCardRevisions", "learner_support_card_revisions", ["learner_id"], "learning-svc/export+erase"],
   ["learnerTeachers", "learner_teachers", ["learner_id"], "review_required"],
   [
+    "learnerThemeUses",
+    "learner_theme_uses",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "learnerTherapists",
     "learner_therapists",
     ["learner_id"],
@@ -801,6 +801,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "learning-svc/export+erase",
   ],
+  ["lessonRepresentationRequests", "lesson_representation_requests", ["learner_id"], "review_required"],
   ["lessonRuns", "lesson_runs", ["learner_id"], "learning-svc/export+erase"],
   [
     "lessonSessionExplanationRequests",
@@ -952,6 +953,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  ["reportRuns", "report_runs", ["learner_id"], "review_required"],
   ["roleTaskRequests", "role_task_requests", ["learner_id"], "review_required"],
   [
     "rubricAssessmentDimensions",
@@ -1022,6 +1024,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
   ["spedConsents", "sped_consents", ["learner_id"], "review_required"],
   ["spedEsyDecisions", "sped_esy_decisions", ["learner_id"], "review_required"],
   ["spedExcusals", "sped_excusals", ["learner_id"], "review_required"],
+  ["spedFamilyRequests", "sped_family_requests", ["learner_id"], "review_required"],
   [
     "spedGoalObservations",
     "sped_goal_observations",
@@ -1285,12 +1288,6 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "learning-svc/export+erase",
   ],
   [
-    "tutorSurfaceOperations",
-    "tutor_surface_operations",
-    ["learner_id"],
-    "review_required",
-  ],
-  [
     "tutorSessionEvidence",
     "tutor_session_evidence",
     ["learner_id"],
@@ -1301,6 +1298,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "tutor_sessions",
     ["learner_id"],
     "learning-svc/export+erase",
+  ],
+  [
+    "tutorSurfaceOperations",
+    "tutor_surface_operations",
+    ["learner_id"],
+    "review_required",
   ],
   ["usageAdjustments", "usage_adjustments", ["learner_id"], "review_required"],
   [
@@ -1358,6 +1361,7 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     ["learner_id"],
     "review_required",
   ],
+  ["webHandoffs", "web_handoffs", ["learner_id"], "review_required"],
   ["webIepAiDrafts", "web_iep_ai_drafts", ["learner_id"], "review_required"],
   [
     "webIepDocAccessLogs",
