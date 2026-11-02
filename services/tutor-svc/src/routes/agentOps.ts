@@ -22,6 +22,8 @@
  *   POST /api/tutor/agent/ops/:tutorKey/recert/require — recert hold (any stage)
  *   POST /api/tutor/agent/ops/:tutorKey/recert/clear   — needs a SECOND approver
  *   GET  /api/tutor/agent/ops/:tutorKey/traces     — recent decision traces (sanitised)
+ *   GET  /api/tutor/agent/ops/:tutorKey/outcomes   — C6 outcome aggregates (window)
+ *   GET  /api/tutor/agent/ops/:tutorKey/audit      — C6 lifecycle audit history (cursor)
  *   GET  /api/tutor/agent/ops/:tutorKey/traces/:traceId — ONE sanitised trace
  *        (same allowlist + the envelope-binding version/serving fields)
  *
@@ -172,6 +174,7 @@ const tracesSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -192,6 +195,7 @@ const traceByIdSchema = {
     401: errorResponse,
     403: errorResponse,
     404: errorResponse,
+    503: errorResponse,
   },
 } as const;
 
@@ -208,13 +212,13 @@ function requirePlatformOperator(
 ): OpsIdentity | null {
   const auth = (request as { auth?: { sub?: string; role?: string } }).auth;
   if (!auth?.sub) {
-    reply.code(401).send({ error: "Authentication required" });
+    reply.code(401).send({ error: "Authentication required", code: "authentication_required" });
     return null;
   }
   if (auth.role === "service" || auth.role === "PLATFORM_ADMIN") {
     return { sub: auth.sub, role: auth.role };
   }
-  reply.code(403).send({ error: "Forbidden — platform-operator surface" });
+  reply.code(403).send({ error: "Forbidden — platform-operator surface", code: "platform_operator_required" });
   return null;
 }
 
@@ -223,6 +227,59 @@ function asCanonicalTutorKey(raw: string): (typeof TUTOR_KEYS)[number] | null {
   return (TUTOR_KEYS as readonly string[]).includes(raw)
     ? (raw as (typeof TUTOR_KEYS)[number])
     : null;
+}
+
+/** Typed 404 for a key outside the 14 canonical tutors (C6). */
+function unknownTutor(rawKey: string) {
+  return { error: `unknown tutor "${rawKey}"`, code: "tutor_not_found" };
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const OPS_UNAVAILABLE = {
+  error: "temporarily_unavailable",
+  code: "temporarily_unavailable",
+  retryable: true,
+} as const;
+const OUTCOME_MAX_DAYS = 90;
+const OUTCOME_TOP_REASONS = 10;
+const rowsOf = (r: any): any[] => (Array.isArray(r) ? r : (r?.rows ?? []));
+
+function encodeSeqCursor(after: number, snapshot: number): string {
+  return Buffer.from(JSON.stringify({ a: after, s: snapshot }), "utf8").toString("base64url");
+}
+function decodeSeqCursor(raw: string): { after: number; snapshot: number } | null {
+  if (typeof raw !== "string" || raw.length === 0 || raw.length > 200) return null;
+  try {
+    const v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8"));
+    if (!Number.isSafeInteger(v?.a) || !Number.isSafeInteger(v?.s) || v.a < 0 || v.s < v.a) return null;
+    return { after: v.a, snapshot: v.s };
+  } catch {
+    return null;
+  }
+}
+
+/** The audit-detail fields the ops routes write — nothing else is echoed. */
+const AUDIT_DETAIL_KEYS = [
+  "action",
+  "reason",
+  "paused",
+  "killSwitch",
+  "fromStage",
+  "toStage",
+  "fromRollout",
+  "toRollout",
+  "toolId",
+  "disabled",
+  "incidentId",
+  "title",
+  "traceIds",
+  "secondApprover",
+] as const;
+function pickAuditDetails(details: unknown): Record<string, unknown> {
+  const d = (details && typeof details === "object" ? details : {}) as Record<string, unknown>;
+  const out: Record<string, unknown> = {};
+  for (const k of AUDIT_DETAIL_KEYS) if (k in d) out[k] = d[k];
+  return out;
 }
 
 /* ------------------------------ metrics ------------------------------- */
@@ -792,7 +849,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
         const { tutorKey: rawKey } = request.params as { tutorKey: string };
         const tutorKey = asCanonicalTutorKey(rawKey);
         if (!tutorKey) {
-          return reply.code(404).send({ error: `unknown tutor "${rawKey}"` });
+          return reply.code(404).send(unknownTutor(rawKey));
         }
 
         // Every switch flip must carry an operator-stated reason — the row
@@ -864,7 +921,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
         if (!operator) return;
         const { tutorKey: rawKey } = request.params as { tutorKey: string };
         const tutorKey = asCanonicalTutorKey(rawKey);
-        if (!tutorKey) return reply.code(404).send({ error: `unknown tutor "${rawKey}"` });
+        if (!tutorKey) return reply.code(404).send(unknownTutor(rawKey));
         const profile = getTutorAgentProfile(tutorKey);
         if (!profile) {
           return reply.code(500).send({ error: `TutorAgentProfile registry is missing "${tutorKey}"` });
@@ -1065,7 +1122,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
           toolId: string;
         };
         const tutorKey = asCanonicalTutorKey(rawKey);
-        if (!tutorKey) return reply.code(404).send({ error: `unknown tutor "${rawKey}"` });
+        if (!tutorKey) return reply.code(404).send(unknownTutor(rawKey));
         const profile = getTutorAgentProfile(tutorKey);
         // Only the profile's real domain tools have an operator switch —
         // the core read belt and write tools are policy-governed, not
@@ -1138,7 +1195,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
       if (!operator) return;
       const { tutorKey: rawKey } = request.params as { tutorKey: string };
       const tutorKey = asCanonicalTutorKey(rawKey);
-      if (!tutorKey) return reply.code(404).send({ error: `unknown tutor "${rawKey}"` });
+      if (!tutorKey) return reply.code(404).send(unknownTutor(rawKey));
       const rows = (await db
         .select()
         .from(tutorAgentIncidents)
@@ -1171,7 +1228,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
       if (!operator) return;
       const { tutorKey: rawKey } = request.params as { tutorKey: string };
       const tutorKey = asCanonicalTutorKey(rawKey);
-      if (!tutorKey) return reply.code(404).send({ error: `unknown tutor "${rawKey}"` });
+      if (!tutorKey) return reply.code(404).send(unknownTutor(rawKey));
       const body = (request.body ?? {}) as Record<string, unknown>;
       const title = typeof body.title === "string" ? body.title.trim().slice(0, 200) : "";
       if (title.length < 3) {
@@ -1256,7 +1313,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
         incidentId: string;
       };
       const tutorKey = asCanonicalTutorKey(rawKey);
-      if (!tutorKey) return reply.code(404).send({ error: `unknown tutor "${rawKey}"` });
+      if (!tutorKey) return reply.code(404).send(unknownTutor(rawKey));
       const body = (request.body ?? {}) as Record<string, unknown>;
       const reason = requireReason(body, reply);
       if (reason === null) return;
@@ -1331,7 +1388,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
         if (!operator) return;
         const { tutorKey: rawKey } = request.params as { tutorKey: string };
         const tutorKey = asCanonicalTutorKey(rawKey);
-        if (!tutorKey) return reply.code(404).send({ error: `unknown tutor "${rawKey}"` });
+        if (!tutorKey) return reply.code(404).send(unknownTutor(rawKey));
         const profile = getTutorAgentProfile(tutorKey);
         if (!profile) {
           return reply.code(500).send({ error: `TutorAgentProfile registry is missing "${tutorKey}"` });
@@ -1437,7 +1494,7 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
       const { tutorKey: rawKey } = request.params as { tutorKey: string };
       const tutorKey = asCanonicalTutorKey(rawKey);
       if (!tutorKey) {
-        return reply.code(404).send({ error: `unknown tutor "${rawKey}"` });
+        return reply.code(404).send(unknownTutor(rawKey));
       }
 
       const rawLimit = Number((request.query as { limit?: string } | undefined)?.limit);
@@ -1445,16 +1502,22 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
         ? Math.min(Math.max(Math.floor(rawLimit), 1), TRACES_MAX_LIMIT)
         : TRACES_DEFAULT_LIMIT;
 
-      const rows = (await db
-        .select()
-        .from(tutorDecisionTraces)
-        .where(eq(tutorDecisionTraces.tutorKey, tutorKey))
-        .orderBy(desc(tutorDecisionTraces.createdAt))
-        .limit(limit)) as Array<Record<string, unknown>>;
+      let rows: Array<Record<string, unknown>>;
+      try {
+        rows = (await db
+          .select()
+          .from(tutorDecisionTraces)
+          .where(eq(tutorDecisionTraces.tutorKey, tutorKey))
+          .orderBy(desc(tutorDecisionTraces.createdAt))
+          .limit(limit)) as Array<Record<string, unknown>>;
+      } catch {
+        // C6: an unreadable trace store is a typed outage, never "no traces".
+        return reply.code(503).send(OPS_UNAVAILABLE);
+      }
 
       const traces = rows.map(projectTraceSummary);
 
-      return { tutorKey, count: traces.length, traces };
+      return { tutorKey, count: traces.length, traces, readAt: new Date().toISOString() };
     },
   );
 
@@ -1476,18 +1539,32 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
       };
       const tutorKey = asCanonicalTutorKey(rawKey);
       if (!tutorKey) {
-        return reply.code(404).send({ error: `unknown tutor "${rawKey}"` });
+        return reply.code(404).send(unknownTutor(rawKey));
       }
+
+      const traceNotFound = () =>
+        reply.code(404).send({
+          error: `trace "${traceId}" not found for tutor "${tutorKey}"`,
+          code: "TRACE_NOT_FOUND",
+        });
+      // C6: a malformed id cannot name a trace — same typed 404 (it used to
+      // reach Postgres and surface as a 500).
+      if (!UUID_RE.test(traceId)) return traceNotFound();
 
       // Bound to BOTH the id and the tutor key: a trace id from another
       // tutor's timeline is a 404 here, not a cross-tutor read.
-      const rows = (await db
-        .select()
-        .from(tutorDecisionTraces)
-        .where(
-          and(eq(tutorDecisionTraces.tutorKey, tutorKey), eq(tutorDecisionTraces.id, traceId)),
-        )
-        .limit(1)) as Array<Record<string, unknown>>;
+      let rows: Array<Record<string, unknown>>;
+      try {
+        rows = (await db
+          .select()
+          .from(tutorDecisionTraces)
+          .where(
+            and(eq(tutorDecisionTraces.tutorKey, tutorKey), eq(tutorDecisionTraces.id, traceId)),
+          )
+          .limit(1)) as Array<Record<string, unknown>>;
+      } catch {
+        return reply.code(503).send(OPS_UNAVAILABLE);
+      }
       const row = rows[0];
       if (!row) {
         // Typed not-found: absent is a real state, never an empty 200.
@@ -1510,7 +1587,223 @@ export function registerAgentOpsRoutes(app: FastifyInstance, db: any): void {
           artifactDigest: row.artifactDigest ?? null,
           correlationId: row.correlationId ?? null,
         },
+        readAt: new Date().toISOString(),
       };
+    },
+  );
+
+  // ── C6 (WS3): GET /api/tutor/agent/ops/:tutorKey/outcomes ──────────────
+  // Outcome aggregates over the tutor's decision traces for a window of
+  // `days` (1–90, default 7): decision-class totals and rates, serving
+  // modes, top fallback and rejection reasons, a per-day series and latency
+  // (avg + p95). Aggregate-side SQL only — no per-turn rows, no learner,
+  // tenant or session identifiers leave the service. A zero-traffic window
+  // reports zeros with note "no_traffic" and sourceAsOf null; a failed read
+  // is 503, never zeros.
+  app.get(
+    "/api/tutor/agent/ops/:tutorKey/outcomes",
+    {
+      schema: {
+        tags: ["TutorAgentOps"],
+        operationId: "agentOpsOutcomes",
+        summary: "GET /api/tutor/agent/ops/:tutorKey/outcomes",
+        params: tutorKeyParams,
+        response: {
+          200: passthroughObject,
+          401: errorResponse,
+          403: errorResponse,
+          404: errorResponse,
+          422: errorResponse,
+          503: errorResponse,
+        },
+      } as const,
+    },
+    async (request, reply) => {
+      const operator = requirePlatformOperator(request, reply);
+      if (!operator) return;
+      const { tutorKey: rawKey } = request.params as { tutorKey: string };
+      const tutorKey = asCanonicalTutorKey(rawKey);
+      if (!tutorKey) return reply.code(404).send(unknownTutor(rawKey));
+      const rawDays = (request.query as { days?: string } | undefined)?.days;
+      let days = TRACE_WINDOW_DAYS;
+      if (rawDays !== undefined) {
+        const n = Number(rawDays);
+        if (!Number.isInteger(n) || n < 1 || n > OUTCOME_MAX_DAYS) {
+          return reply.code(422).send({ error: "days must be an integer 1–90", code: "invalid_days" });
+        }
+        days = n;
+      }
+      const to = new Date();
+      const from = new Date(to.getTime() - days * 24 * 60 * 60 * 1000);
+      const fromIso = from.toISOString();
+      const window = sql`tutor_key = ${tutorKey} AND created_at >= ${fromIso}::timestamp`;
+      try {
+        const [totals] = rowsOf(
+          await db.execute(sql`SELECT
+              count(*)::int AS turns,
+              count(*) FILTER (WHERE decision LIKE 'accepted%')::int AS accepted,
+              count(*) FILTER (WHERE decision LIKE 'fallback%')::int AS fallback,
+              count(*) FILTER (WHERE decision LIKE 'rejected%')::int AS rejected,
+              count(*) FILTER (WHERE decision LIKE 'skipped%')::int AS skipped,
+              avg(latency_ms)::float AS avg_latency,
+              percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms)::float AS p95_latency,
+              max(created_at) AS newest
+            FROM tutor_decision_traces WHERE ${window}`),
+        );
+        const byDay = rowsOf(
+          await db.execute(sql`SELECT
+              to_char(date_trunc('day', created_at), 'YYYY-MM-DD') AS day,
+              count(*)::int AS turns,
+              count(*) FILTER (WHERE decision LIKE 'accepted%')::int AS accepted,
+              count(*) FILTER (WHERE decision LIKE 'fallback%')::int AS fallback,
+              count(*) FILTER (WHERE decision LIKE 'rejected%')::int AS rejected
+            FROM tutor_decision_traces WHERE ${window} GROUP BY 1 ORDER BY 1`),
+        );
+        const modes = rowsOf(
+          await db.execute(sql`SELECT coalesce(serving_mode, 'unrecorded') AS mode, count(*)::int AS n
+            FROM tutor_decision_traces WHERE ${window} GROUP BY 1 ORDER BY 2 DESC`),
+        );
+        const fallbackReasons = rowsOf(
+          await db.execute(sql`SELECT coalesce(fallback_reason, decision) AS reason, count(*)::int AS n
+            FROM tutor_decision_traces WHERE ${window} AND decision LIKE 'fallback%'
+            GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT ${OUTCOME_TOP_REASONS}`),
+        );
+        const rejectionReasons = rowsOf(
+          await db.execute(sql`SELECT decision AS reason, count(*)::int AS n
+            FROM tutor_decision_traces WHERE ${window} AND decision LIKE 'rejected%'
+            GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT ${OUTCOME_TOP_REASONS}`),
+        );
+        const turns = Number(totals?.turns ?? 0);
+        const rate = (n: unknown) => (turns > 0 ? round4(Number(n) / turns) : 0);
+        const newest = totals?.newest ? new Date(totals.newest).toISOString() : null;
+        return {
+          contract: "tutor-ops-outcomes/v1",
+          tutorKey,
+          window: { days, from: fromIso, to: to.toISOString() },
+          totals: {
+            turns,
+            accepted: Number(totals?.accepted ?? 0),
+            fallback: Number(totals?.fallback ?? 0),
+            rejected: Number(totals?.rejected ?? 0),
+            skipped: Number(totals?.skipped ?? 0),
+          },
+          rates: {
+            accepted: rate(totals?.accepted),
+            fallback: rate(totals?.fallback),
+            rejected: rate(totals?.rejected),
+          },
+          latency: {
+            avgMs: turns > 0 && totals?.avg_latency != null ? Math.round(Number(totals.avg_latency)) : null,
+            p95Ms: turns > 0 && totals?.p95_latency != null ? Math.round(Number(totals.p95_latency)) : null,
+          },
+          servingModes: Object.fromEntries(modes.map((m: any) => [String(m.mode), Number(m.n)])),
+          topFallbackReasons: fallbackReasons.map((r: any) => ({ reason: String(r.reason), count: Number(r.n) })),
+          topRejectionReasons: rejectionReasons.map((r: any) => ({ reason: String(r.reason), count: Number(r.n) })),
+          byDay: byDay.map((d: any) => ({
+            day: d.day,
+            turns: Number(d.turns),
+            accepted: Number(d.accepted),
+            fallback: Number(d.fallback),
+            rejected: Number(d.rejected),
+          })),
+          ...(turns === 0 ? { note: "no_traffic" as const } : {}),
+          basis:
+            "tutor_decision_traces in the window; decision classes by prefix " +
+            "(accepted|fallback|rejected|skipped). Per-tool outcomes are not recorded on traces.",
+          readAt: new Date().toISOString(),
+          sourceAsOf: newest,
+        };
+      } catch (err) {
+        request.log?.error?.({ tutorKey, err: (err as Error).message }, "tutor outcome aggregates unavailable");
+        return reply.code(503).send(OPS_UNAVAILABLE);
+      }
+    },
+  );
+
+  // ── C6 (WS3): GET /api/tutor/agent/ops/:tutorKey/audit ─────────────────
+  // Lifecycle audit history: every hash-chained TUTOR_AGENT_OPS_* event for
+  // the tutor (pause/kill/stage/rollout/tool/incident/recert), newest
+  // first. Keyset on the audit chain's monotonic seq, pinned to the
+  // snapshot the first page saw, with a snapshot total. Details are an
+  // explicit allowlist of the fields the ops routes write.
+  app.get(
+    "/api/tutor/agent/ops/:tutorKey/audit",
+    {
+      schema: {
+        tags: ["TutorAgentOps"],
+        operationId: "agentOpsAuditHistory",
+        summary: "GET /api/tutor/agent/ops/:tutorKey/audit",
+        params: tutorKeyParams,
+        response: {
+          200: passthroughObject,
+          401: errorResponse,
+          403: errorResponse,
+          404: errorResponse,
+          422: errorResponse,
+          503: errorResponse,
+        },
+      } as const,
+    },
+    async (request, reply) => {
+      const operator = requirePlatformOperator(request, reply);
+      if (!operator) return;
+      const { tutorKey: rawKey } = request.params as { tutorKey: string };
+      const tutorKey = asCanonicalTutorKey(rawKey);
+      if (!tutorKey) return reply.code(404).send(unknownTutor(rawKey));
+      const q = (request.query ?? {}) as { cursor?: string; limit?: string };
+      let limit = 50;
+      if (q.limit !== undefined) {
+        const n = Number(q.limit);
+        if (!Number.isInteger(n) || n < 1 || n > 200) {
+          return reply.code(422).send({ error: "limit must be an integer 1–200", code: "invalid_limit" });
+        }
+        limit = n;
+      }
+      let after: number | null = null;
+      let snapshot: number | null = null;
+      if (q.cursor !== undefined) {
+        const decoded = decodeSeqCursor(q.cursor);
+        if (!decoded) return reply.code(422).send({ error: "malformed cursor", code: "invalid_cursor" });
+        after = decoded.after;
+        snapshot = decoded.snapshot;
+      }
+      try {
+        if (snapshot === null) {
+          const [head] = rowsOf(await db.execute(sql`SELECT coalesce(max(seq),0)::bigint AS s FROM audit_events`));
+          snapshot = Number(head?.s ?? 0);
+        }
+        const filter = sql`resource_id = ${tutorKey} AND left(event_type, 16) = 'TUTOR_AGENT_OPS_' AND seq <= ${snapshot}`;
+        const page = rowsOf(
+          await db.execute(
+            sql`SELECT id, seq, event_type, user_id, resource_type, details, created_at FROM audit_events WHERE ${filter}${
+              after !== null ? sql` AND seq < ${after}` : sql``
+            } ORDER BY seq DESC LIMIT ${limit + 1}`,
+          ),
+        );
+        const [{ n }] = rowsOf(await db.execute(sql`SELECT count(*)::int AS n FROM audit_events WHERE ${filter}`));
+        const items = page.slice(0, limit);
+        const last = items[items.length - 1];
+        return {
+          contract: "tutor-ops-audit/v1",
+          tutorKey,
+          items: items.map((r: any) => ({
+            id: r.id,
+            seq: Number(r.seq),
+            event: r.event_type,
+            resourceType: r.resource_type ?? null,
+            at: r.created_at ? new Date(r.created_at).toISOString() : null,
+            actorId: r.user_id ?? (typeof r.details?.updatedBy === "string" ? r.details.updatedBy : null),
+            callerRole: typeof r.details?.callerRole === "string" ? r.details.callerRole : null,
+            details: pickAuditDetails(r.details),
+          })),
+          nextCursor: page.length > limit && last ? encodeSeqCursor(Number(last.seq), snapshot) : null,
+          total: Number(n),
+          readAt: new Date().toISOString(),
+        };
+      } catch (err) {
+        request.log?.error?.({ tutorKey, err: (err as Error).message }, "tutor ops audit history unavailable");
+        return reply.code(503).send(OPS_UNAVAILABLE);
+      }
     },
   );
 }
