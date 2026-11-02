@@ -5008,7 +5008,16 @@
       "aiProcessingStateOn": "L'IA partenaire est activée. Vous pouvez la désactiver à tout moment ; l'apprenant continue d'être accompagné par les modèles propres d'AIVO.",
       "aiProcessingStateOff": "L'IA partenaire est désactivée. Rien des leçons de cet apprenant n'est transmis à des fournisseurs d'IA externes.",
       "aiProcessingSavedOn": "IA partenaire activée.",
-      "aiProcessingSavedOff": "IA partenaire désactivée."
+      "aiProcessingSavedOff": "IA partenaire désactivée.",
+      "consentState": {
+        "active": "Consentement actif",
+        "notGiven": "Consentement non donné",
+        "aiOn": "IA tierce activée",
+        "aiOff": "IA tierce désactivée",
+        "loading": "Vérification du consentement…",
+        "unavailable": "Statut du consentement indisponible",
+        "actionCompleted": "Action terminée."
+      }
     },
     "recommendations": {
       "accept": "Accepter",
@@ -21498,7 +21507,14 @@
         "learner": "Apprenant : {learner}",
         "unavailable": "Cette page ne peut pas être ouverte depuis l'application.",
         "open": "Ouvrir dans le navigateur",
-        "cancel": "Annuler"
+        "cancel": "Annuler",
+        "pending": "En attente de confirmation",
+        "checkAgain": "Vérifier à nouveau",
+        "checking": "Vérification de la confirmation…",
+        "confirmed": "Confirmé sur le web à {time}.",
+        "expired": "Cette confirmation a expiré. Rouvrez la page pour obtenir un nouveau reçu.",
+        "confirmationUnavailable": "Confirmation indisponible",
+        "confirmationRetry": "Réessayer la confirmation"
       }
     },
     "roleName": {
@@ -30231,5 +30247,51 @@
     "abandonmentNotMeasured": "Abandon : pas encore mesuré",
     "interventionsNotMeasured": "Résultats des interventions : pas encore mesurés",
     "outcomesContext": "{windowDays} derniers jours · au {asOf} · taille de la cohorte {cohortSize}"
+  },
+  "accessMutations": {
+    "receipt": {
+      "title": "Reçu d’opération",
+      "operationId": "ID de l’opération",
+      "actor": "Acteur",
+      "actorUnknown": "Nom de l’acteur non enregistré",
+      "audit": "État de l’audit",
+      "delivery": "État de livraison",
+      "open": "Voir le reçu",
+      "unavailable": "Reçu indisponible",
+      "auditStates": {
+        "pending": "Audit en attente",
+        "confirmed": "Audit confirmé",
+        "delayed": "Audit retardé",
+        "failed": "Échec de l’audit",
+        "unknown": "État de l’audit indisponible"
+      },
+      "deliveryStates": {
+        "none": "Aucune livraison demandée",
+        "queued": "Livraison en attente",
+        "delivering": "Livraison en cours",
+        "delivered": "Livré",
+        "partial": "Partiellement livré",
+        "failed": "Échec de la livraison",
+        "unknown": "État de livraison indisponible"
+      }
+    },
+    "cancel": "Annuler",
+    "deactivate": "Désactiver l’accès",
+    "revoke": "Révoquer l’invitation",
+    "deactivateBody": "Met fin à l’accès de cette personne et révoque les sessions de renouvellement. Les jetons d’accès existants expirent sous 15 minutes.",
+    "revokeBody": "Révoquer cette invitation ? Elle ne pourra plus être acceptée.",
+    "reason": "Motif (facultatif)",
+    "reasonInvalid": "Le motif doit comporter au plus 500 caractères.",
+    "counter": "{count}/{max} caractères",
+    "failed": "L’action n’a pas pu être terminée. Réessayez.",
+    "working": "Traitement…",
+    "errors": {
+      "staff_not_found": "Ce membre du personnel est introuvable dans votre district ou école.",
+      "self_action": "Vous ne pouvez pas désactiver votre propre accès ici.",
+      "district_admin_protected": "Gérez les administrateurs du district dans leur console.",
+      "already_deactivated": "L’accès de cette personne est déjà désactivé. Actualisez pour voir l’état actuel.",
+      "invite_not_found": "Cette invitation est introuvable.",
+      "invite_already_accepted": "Cette invitation a déjà été acceptée et ne peut pas être révoquée."
+    }
   }
 }

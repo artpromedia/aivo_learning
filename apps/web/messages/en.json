@@ -3842,7 +3842,16 @@
       "aiProcessingStateOn": "Partner AI is on. You can turn it off at any time; the learner keeps tutoring on AIVO's own models.",
       "aiProcessingStateOff": "Partner AI is off. Nothing from this learner's lessons is sent to outside AI providers.",
       "aiProcessingSavedOn": "Partner AI turned on.",
-      "aiProcessingSavedOff": "Partner AI turned off."
+      "aiProcessingSavedOff": "Partner AI turned off.",
+      "consentState": {
+        "active": "Consent active",
+        "notGiven": "Consent not given",
+        "aiOn": "Third-party AI on",
+        "aiOff": "Third-party AI off",
+        "loading": "Checking consent status…",
+        "unavailable": "Consent status unavailable",
+        "actionCompleted": "Action completed."
+      }
     },
     "notifications": {
       "title": "Notifications",
@@ -22447,7 +22456,14 @@
         "learner": "Learner: {learner}",
         "unavailable": "This page can't be opened from the app.",
         "open": "Open in browser",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "pending": "Waiting for confirmation",
+        "checkAgain": "Check again",
+        "checking": "Checking confirmation…",
+        "confirmed": "Confirmed on the web at {time}.",
+        "expired": "This confirmation has expired. Open the page again for a new receipt.",
+        "confirmationUnavailable": "Confirmation unavailable",
+        "confirmationRetry": "Retry confirmation"
       }
     },
     "caregiverExtras": {
@@ -30229,5 +30245,51 @@
     "abandonmentNotMeasured": "Abandonment: not measured yet",
     "interventionsNotMeasured": "Intervention outcomes: not measured yet",
     "outcomesContext": "Last {windowDays} days · as of {asOf} · cohort size {cohortSize}"
+  },
+  "accessMutations": {
+    "receipt": {
+      "title": "Operation receipt",
+      "operationId": "Operation ID",
+      "actor": "Actor",
+      "actorUnknown": "Actor name not recorded",
+      "audit": "Audit status",
+      "delivery": "Delivery status",
+      "open": "View receipt",
+      "unavailable": "Receipt unavailable",
+      "auditStates": {
+        "pending": "Audit pending",
+        "confirmed": "Audit confirmed",
+        "delayed": "Audit delayed",
+        "failed": "Audit failed",
+        "unknown": "Audit status unavailable"
+      },
+      "deliveryStates": {
+        "none": "No delivery requested",
+        "queued": "Delivery queued",
+        "delivering": "Delivery in progress",
+        "delivered": "Delivered",
+        "partial": "Partially delivered",
+        "failed": "Delivery failed",
+        "unknown": "Delivery status unavailable"
+      }
+    },
+    "cancel": "Cancel",
+    "deactivate": "Deactivate access",
+    "revoke": "Revoke invitation",
+    "deactivateBody": "End this person's access and revoke refresh sessions. Existing access tokens expire within 15 minutes.",
+    "revokeBody": "Revoke this invitation? It can no longer be accepted.",
+    "reason": "Reason (optional)",
+    "reasonInvalid": "The reason must be at most 500 characters.",
+    "counter": "{count}/{max} characters",
+    "failed": "The action could not be completed. Try again.",
+    "working": "Working…",
+    "errors": {
+      "staff_not_found": "This staff member was not found in your district or school.",
+      "self_action": "You cannot deactivate your own access here.",
+      "district_admin_protected": "Manage district administrators in the district admins console.",
+      "already_deactivated": "This person's access is already deactivated. Refresh to see the latest state.",
+      "invite_not_found": "This invitation was not found.",
+      "invite_already_accepted": "This invitation has already been accepted and cannot be revoked."
+    }
   }
 }

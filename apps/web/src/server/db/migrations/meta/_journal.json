@@ -484,6 +484,13 @@
       "when": 1788500000068,
       "tag": "0068_homework_item_event_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1788500000069,
+      "tag": "0069_web_handoffs",
+      "breakpoints": true
     }
   ]
 }

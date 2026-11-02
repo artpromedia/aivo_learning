@@ -5008,7 +5008,16 @@
       "aiProcessingStateOn": "La IA de socios está activada. Puedes desactivarla en cualquier momento; el estudiante sigue recibiendo tutoría con los modelos propios de AIVO.",
       "aiProcessingStateOff": "La IA de socios está desactivada. Nada de las lecciones de este estudiante se envía a proveedores de IA externos.",
       "aiProcessingSavedOn": "IA de socios activada.",
-      "aiProcessingSavedOff": "IA de socios desactivada."
+      "aiProcessingSavedOff": "IA de socios desactivada.",
+      "consentState": {
+        "active": "Consentimiento activo",
+        "notGiven": "Consentimiento no otorgado",
+        "aiOn": "IA de terceros activada",
+        "aiOff": "IA de terceros desactivada",
+        "loading": "Comprobando el consentimiento…",
+        "unavailable": "Estado del consentimiento no disponible",
+        "actionCompleted": "Acción completada."
+      }
     },
     "recommendations": {
       "accept": "Aceptar",
@@ -21498,7 +21507,14 @@
         "learner": "Estudiante: {learner}",
         "unavailable": "Esta página no se puede abrir desde la aplicación.",
         "open": "Abrir en el navegador",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "pending": "Esperando confirmación",
+        "checkAgain": "Comprobar de nuevo",
+        "checking": "Comprobando la confirmación…",
+        "confirmed": "Confirmado en la web a las {time}.",
+        "expired": "Esta confirmación ha caducado. Abre la página de nuevo para obtener otro comprobante.",
+        "confirmationUnavailable": "Confirmación no disponible",
+        "confirmationRetry": "Reintentar confirmación"
       }
     },
     "roleName": {
@@ -30231,5 +30247,51 @@
     "abandonmentNotMeasured": "Abandono: aún no medido",
     "interventionsNotMeasured": "Resultados de intervenciones: aún no medidos",
     "outcomesContext": "Últimos {windowDays} días · a fecha de {asOf} · tamaño de la cohorte {cohortSize}"
+  },
+  "accessMutations": {
+    "receipt": {
+      "title": "Comprobante de operación",
+      "operationId": "ID de operación",
+      "actor": "Responsable",
+      "actorUnknown": "Nombre del actor no registrado",
+      "audit": "Estado de auditoría",
+      "delivery": "Estado de entrega",
+      "open": "Ver comprobante",
+      "unavailable": "Comprobante no disponible",
+      "auditStates": {
+        "pending": "Auditoría pendiente",
+        "confirmed": "Auditoría confirmada",
+        "delayed": "Auditoría retrasada",
+        "failed": "Auditoría fallida",
+        "unknown": "Estado de auditoría no disponible"
+      },
+      "deliveryStates": {
+        "none": "No se solicitó entrega",
+        "queued": "Entrega en cola",
+        "delivering": "Entrega en curso",
+        "delivered": "Entregado",
+        "partial": "Entregado parcialmente",
+        "failed": "Error de entrega",
+        "unknown": "Estado de entrega no disponible"
+      }
+    },
+    "cancel": "Cancelar",
+    "deactivate": "Desactivar acceso",
+    "revoke": "Revocar invitación",
+    "deactivateBody": "Finaliza el acceso de esta persona y revoca las sesiones de renovación. Los tokens de acceso existentes caducan en 15 minutos.",
+    "revokeBody": "¿Revocar esta invitación? Ya no podrá aceptarse.",
+    "reason": "Motivo (opcional)",
+    "reasonInvalid": "El motivo debe tener como máximo 500 caracteres.",
+    "counter": "{count}/{max} caracteres",
+    "failed": "No se pudo completar la acción. Inténtalo de nuevo.",
+    "working": "Procesando…",
+    "errors": {
+      "staff_not_found": "No se encontró a este empleado en tu distrito o escuela.",
+      "self_action": "No puedes desactivar tu propio acceso aquí.",
+      "district_admin_protected": "Gestiona los administradores del distrito en su consola.",
+      "already_deactivated": "El acceso de esta persona ya está desactivado. Actualiza para ver el estado actual.",
+      "invite_not_found": "No se encontró esta invitación.",
+      "invite_already_accepted": "Esta invitación ya se aceptó y no puede revocarse."
+    }
   }
 }

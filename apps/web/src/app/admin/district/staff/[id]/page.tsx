@@ -10,6 +10,10 @@ import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { AccessMutationDialog } from "@/components/admin/AccessMutationDialog";
+import { MutationReceiptPanel } from "@/components/admin/MutationReceiptPanel";
+import { Button } from "@/components/primitives/Button";
+import type { MutationReceipt } from "@/lib/api/mutation-receipt";
 
 const roleLabel = (r: string) =>
   r.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -27,6 +31,10 @@ export default function DistrictStaffDetailPage() {
   const t = useTranslations("admin.district.pages");
   const tcol = useTranslations("admin.cols");
   const tc = useTranslations("common");
+  const tm = useTranslations("accessMutations");
+  const [deactivate, setDeactivate] = React.useState(false);
+  const [receipt, setReceipt] = React.useState<{ value: MutationReceipt | null } | null>(null);
+  const receiptPanel = receipt ? <MutationReceiptPanel receipt={receipt.value} /> : null;
   const res = useResult(() => api.getDistrictStaffMember(id), [id]);
 
   const back = (
@@ -38,11 +46,11 @@ export default function DistrictStaffDetailPage() {
     </Link>
   );
 
-  if (res.status === "loading") return <div>{back}<Loading label={tc("states.loading")} /></div>;
+  if (res.status === "loading") return <div>{back}{receiptPanel}<Loading label={tc("states.loading")} /></div>;
   if (res.status === "error")
     return (
       <div>
-        {back}
+        {back}{receiptPanel}
         <ErrorState
           onRetry={res.reload}
           retryLabel={tc("actions.tryAgain")}
@@ -51,7 +59,7 @@ export default function DistrictStaffDetailPage() {
       </div>
     );
   const d = res.data;
-  if (!d) return <div>{back}<EmptyState title={t("staffNotFound")} /></div>;
+  if (!d) return <div>{back}{receiptPanel}<EmptyState title={t("staffNotFound")} /></div>;
 
   const status = d.user.deactivatedAt ? t("deactivated") : t("active");
 
@@ -60,6 +68,10 @@ export default function DistrictStaffDetailPage() {
       {back}
       <h1 className="font-heading text-[28px] font-bold text-ink">{d.user.name}</h1>
       <div className="mb-5 text-sm text-muted-faint">{roleLabel(d.user.role)}</div>
+      <Button variant="danger" disabled={!!d.user.deactivatedAt} onClick={() => setDeactivate(true)}>{tm("deactivate")}</Button>
+      {receiptPanel}
+      {deactivate ? <AccessMutationDialog id={id} kind="district" onClose={() => setDeactivate(false)}
+        onSuccess={(value) => { setReceipt({ value }); res.reload(); }} /> : null}
 
       <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

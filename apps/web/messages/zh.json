@@ -5008,7 +5008,16 @@
       "aiProcessingStateOn": "合作方 AI 已开启。您可以随时关闭；学习者将继续使用 AIVO 自有模型进行辅导。",
       "aiProcessingStateOff": "合作方 AI 已关闭。该学习者的课程内容不会发送给外部 AI 提供方。",
       "aiProcessingSavedOn": "已开启合作方 AI。",
-      "aiProcessingSavedOff": "已关闭合作方 AI。"
+      "aiProcessingSavedOff": "已关闭合作方 AI。",
+      "consentState": {
+        "active": "同意有效",
+        "notGiven": "尚未同意",
+        "aiOn": "第三方AI已开启",
+        "aiOff": "第三方AI已关闭",
+        "loading": "正在检查同意状态…",
+        "unavailable": "无法获取同意状态",
+        "actionCompleted": "操作已完成。"
+      }
     },
     "recommendations": {
       "accept": "接受",
@@ -21498,7 +21507,14 @@
         "learner": "学习者：{learner}",
         "unavailable": "无法从应用打开此页面。",
         "open": "在浏览器中打开",
-        "cancel": "取消"
+        "cancel": "取消",
+        "pending": "等待确认",
+        "checkAgain": "再次检查",
+        "checking": "正在检查确认状态…",
+        "confirmed": "已于{time}在网页上确认。",
+        "expired": "此确认已过期。请重新打开页面以获取新的回执。",
+        "confirmationUnavailable": "无法获取确认信息",
+        "confirmationRetry": "重试确认"
       }
     },
     "roleName": {
@@ -30231,5 +30247,51 @@
     "abandonmentNotMeasured": "中途放弃：尚未测量",
     "interventionsNotMeasured": "干预结果：尚未测量",
     "outcomesContext": "最近 {windowDays} 天 · 截至 {asOf} · 群组规模 {cohortSize}"
+  },
+  "accessMutations": {
+    "receipt": {
+      "title": "操作回执",
+      "operationId": "操作 ID",
+      "actor": "执行者",
+      "actorUnknown": "操作人姓名未记录",
+      "audit": "审计状态",
+      "delivery": "交付状态",
+      "open": "查看回执",
+      "unavailable": "回执不可用",
+      "auditStates": {
+        "pending": "审计待确认",
+        "confirmed": "审计已确认",
+        "delayed": "审计延迟",
+        "failed": "审计失败",
+        "unknown": "审计状态不可用"
+      },
+      "deliveryStates": {
+        "none": "未请求交付",
+        "queued": "交付已排队",
+        "delivering": "正在交付",
+        "delivered": "已交付",
+        "partial": "部分交付",
+        "failed": "交付失败",
+        "unknown": "交付状态不可用"
+      }
+    },
+    "cancel": "取消",
+    "deactivate": "停用访问权限",
+    "revoke": "撤销邀请",
+    "deactivateBody": "结束此人的访问权限并撤销刷新会话。现有访问令牌将在15分钟内过期。",
+    "revokeBody": "撤销此邀请？此后将无法接受此邀请。",
+    "reason": "原因（可选）",
+    "reasonInvalid": "原因不得超过500个字符。",
+    "counter": "{count}/{max}个字符",
+    "failed": "无法完成此操作。请重试。",
+    "working": "正在处理…",
+    "errors": {
+      "staff_not_found": "在您的学区或学校中找不到此员工。",
+      "self_action": "您无法在此停用自己的访问权限。",
+      "district_admin_protected": "请在学区管理员控制台管理学区管理员。",
+      "already_deactivated": "此人的访问权限已停用。请刷新以查看最新状态。",
+      "invite_not_found": "找不到此邀请。",
+      "invite_already_accepted": "此邀请已被接受，无法撤销。"
+    }
   }
 }
