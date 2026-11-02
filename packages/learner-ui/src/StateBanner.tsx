@@ -39,8 +39,8 @@ export interface StateBannerProps {
   variant: StateBannerVariant;
   /** Localized copy — the state must be carried by these words, never color alone. */
   children: React.ReactNode;
-  /** Optional emoji marker, rendered aria-hidden (decoration only). */
-  icon?: string;
+  /** Optional decorative icon, rendered aria-hidden. */
+  icon?: React.ReactNode;
   /** Optional trailing control slot (e.g. a retry button); caller labels it. */
   action?: React.ReactNode;
   /** Class passthrough for consumers that layout with utility classes. */

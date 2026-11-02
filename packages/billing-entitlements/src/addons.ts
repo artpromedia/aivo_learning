@@ -84,7 +84,7 @@ export const ADDON_CATALOG: Record<AddOnId, AddOnDefinition> = {
   focus: {
     id: "focus",
     version: ADDON_CATALOG_VERSION,
-    displayName: "AIVO Focus",
+    displayName: "Aivo Focus",
     currency: "USD",
     amountCents: 999,
     billingInterval: "month",

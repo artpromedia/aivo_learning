@@ -34,8 +34,8 @@ import { useLearnerUiBaseStyle } from "./internal/styles.js";
 export interface AacQuickBarItem {
   /** Stable id — `yes` / `no` / `help` / `break` get the ratified colors. */
   id: string;
-  /** Pictogram, rendered aria-hidden; the accessible name is `label`. */
-  emoji: string;
+  /** Decorative icon, rendered aria-hidden; the accessible name is `label`. */
+  emoji: React.ReactNode;
   /** Localized word — the button's visible text AND accessible name. */
   label: string;
   /** Fires on tap, keyboard activation, and switch-scan activation alike. */

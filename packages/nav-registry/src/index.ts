@@ -72,13 +72,26 @@ export function desktopSections(role: NavRole): { section: NavSection; items: Na
   })).filter((group) => group.items.length > 0);
 }
 
+/** The seven desktop primary destinations; remaining routes belong in More. */
+export function desktopPrimaryDestinations(role: NavRole): NavDestination[] {
+  return webDestinations(role).slice(0, 7);
+}
+
+/** Desktop destinations beyond the seven-item primary-navigation limit. */
+export function desktopMoreDestinations(role: NavRole): NavDestination[] {
+  return webDestinations(role).slice(7);
+}
+
 /** Tablet rail items (icon + label, always visible); the rest go in the drawer. */
 export function railDestinations(role: NavRole): NavDestination[] {
-  return webDestinations(role).filter((d) => d.tablet === "rail");
+  return webDestinations(role)
+    .filter((d) => d.tablet === "rail")
+    .slice(0, 6);
 }
 
 export function drawerDestinations(role: NavRole): NavDestination[] {
-  return webDestinations(role).filter((d) => d.tablet === "drawer");
+  const railIds = new Set(railDestinations(role).map((d) => d.id));
+  return webDestinations(role).filter((d) => d.tablet === "drawer" || !railIds.has(d.id));
 }
 
 /** Look up a destination by the mobile screen id the native shell switches on. */

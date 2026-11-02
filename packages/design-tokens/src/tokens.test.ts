@@ -68,6 +68,38 @@ describe("token build", () => {
     const dangling = referenced.filter((v) => !declared.has(v) && !external.has(v));
     expect(dangling).toEqual([]);
   });
+
+  it("exposes the type and radius scales in classic and warm themes", () => {
+    expect(variableFrom(rootBody, "--fs-xl")).toBe("1.375rem");
+    expect(variableFrom(rootBody, "--fs-2xl")).toBe("1.75rem");
+    expect(variableFrom(rootBody, "--fs-3xl")).toBe("2rem");
+    expect(variableFrom(rootBody, "--fs-4xl")).toBe("2.5rem");
+    expect(variableFrom(rootBody, "--fs-xs")).toBe("0.75rem");
+    expect(variableFrom(rootBody, "--fs-sm")).toBe("0.875rem");
+    expect(variableFrom(rootBody, "--fs-base")).toBe("1rem");
+    expect(variableFrom(rootBody, "--fs-lg")).toBe("1.125rem");
+    expect(variableFrom(rootBody, "--fs-5xl")).toBe("3rem");
+    expect(variableFrom(rootBody, "--fs-6xl")).toBe("3.5rem");
+    expect(variableFrom(rootBody, "--fs-mono")).toBe("0.8125rem");
+    expect(variableFrom(rootBody, "--radius-input")).toBe("1rem");
+    expect(variableFrom(rootBody, "--radius-pill")).toBe("9999px");
+    expect(warmVariable("--radius-sm")).toBe("6px");
+    expect(warmVariable("--radius-md")).toBe("8px");
+    expect(warmVariable("--radius-lg")).toBe("12px");
+    expect(warmVariable("--radius-xl")).toBe("12px");
+    expect(warmVariable("--radius-2xl")).toBe("12px");
+    expect(warmVariable("--radius-3xl")).toBe("12px");
+    expect(warmVariable("--radius-input")).toBe("6px");
+    expect(warmVariable("--radius-pill")).toBe("6px");
+    expect(warmVariable("--radius-sm")).toBe("6px");
+    expect(warmVariable("--radius-md")).toBe("8px");
+    expect(warmVariable("--radius-lg")).toBe("12px");
+    expect(warmVariable("--radius-xl")).toBe("12px");
+    expect(warmVariable("--radius-2xl")).toBe("12px");
+    expect(warmVariable("--radius-3xl")).toBe("12px");
+    expect(warmVariable("--radius-action")).toBe("6px");
+    expect(warmVariable("--radius-card")).toBe("8px");
+  });
 });
 
 describe("web ↔ native parity", () => {
