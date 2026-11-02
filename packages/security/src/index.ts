@@ -194,7 +194,12 @@ export type StepUpScope =
   // P6 (D05): publishing a content pack makes it servable to learners
   // platform-wide. Its own scope so no other grant (dsar.erase, compliance
   // export, config) can be replayed into a publication — and vice versa.
-  | "content:publish";
+  | "content:publish"
+  // WS4 (redesign addendum C3/C7): a district or school admin ending a
+  // staff member's access (deactivate). Its own scope so a grant minted to
+  // revoke access cannot be replayed into user deletion, a role change or
+  // district-admin management — and vice versa.
+  | "access:revoke";
 
 export * from "./audit-chain.js";
 export * from "./ip-allowlist.js";
@@ -231,6 +236,7 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "focus:release",
   "data:erase",
   "content:publish",
+  "access:revoke",
 ] as const;
 
 /**

@@ -4416,6 +4416,15 @@
         }
       }
     },
+    "/api/district/learners/grade-options": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/district/learners/{id}": {
       "get": {
         "operationId": "getDistrictLearnersById",
@@ -4761,6 +4770,25 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/district/staff/{id}/deactivate": {
+      "post": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
           }
         }
       }
@@ -5114,6 +5142,15 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/api/district/activity/facets": {
+      "get": {
+        "responses": {
+          "200": {
+            "description": "Default Response"
           }
         }
       }
@@ -7429,6 +7466,25 @@
     },
     "/api/school/teachers/invites/{id}": {
       "delete": {
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
+    "/api/school/teachers/{id}/deactivate": {
+      "post": {
         "parameters": [
           {
             "schema": {

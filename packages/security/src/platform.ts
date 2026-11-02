@@ -117,6 +117,12 @@ export const HIGH_RISK_OPERATIONS = {
   // fresh grant covers one publish-or-withdraw decision and nothing else.
   // Never reuse dsar.erase or compliance export as a content privilege.
   "content.publish": { permission: Permission.ContentManage, scope: "content:publish" },
+  // WS4 (redesign addendum C3/C7): district/school admin staff deactivation
+  // (identity-svc POST /api/district/staff/:id/deactivate and
+  // POST /api/school/teachers/:id/deactivate). Customer consoles initiate
+  // the challenge with the scope directly; the key is registered so every
+  // console resolves the SAME scope from one canonical name.
+  "staff.access.revoke": { permission: Permission.UserManage, scope: "access:revoke" },
   "jobs.destructive": { permission: Permission.JobsManage, scope: "config:update" },
   "brain.reset": { permission: Permission.BrainManage, scope: "brain:reset" },
   // AIVO Focus platform ops (Phase 19). Cross-tenant remote release rides the

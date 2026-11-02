@@ -192,8 +192,10 @@ export interface RunAdminOperationInput<T> {
     route: string;
     key: string | null | undefined;
     ttlMs?: number;
-    /** The response to store and replay; must be JSON-serializable. */
-    response: (result: T, operation: AdminOperationSummary) => {
+    /** The response to store and replay; must be JSON-serializable.
+     *  `receipt` (additive, WS4) lets a route embed the wire receipt in the
+     *  snapshot so a replay returns the same receipt as the original. */
+    response: (result: T, operation: AdminOperationSummary, receipt: OperationReceipt) => {
       status: number;
       body: unknown;
     };
@@ -452,7 +454,7 @@ export async function runAdminOperation<T>(
       let status: number | undefined;
       let body: unknown;
       if (input.idempotency && idemKey) {
-        const response = input.idempotency.response(result, operation);
+        const response = input.idempotency.response(result, operation, receipt);
         status = response.status;
         body = response.body;
         // An EXPIRED snapshot with this key may still exist (the fast path
@@ -901,4 +903,97 @@ export async function listAdminOperationReceipts(
 
   const tail = page[page.length - 1];
   return { items, hasMore, last: { createdAt: new Date(tail.createdAt), operationId: tail.operationId } };
+}
+
+// ---------------------------------------------------------------------------
+// Mutation-response receipt (redesign addendum C2 / WS4)
+// ---------------------------------------------------------------------------
+
+/**
+ * The OperationReceipt a mutation returns NEXT TO its existing payload
+ * (additive `receipt` field). The handoff's minimum shape is
+ * `{ operationId, actor:{id,displayName}, at, result, auditStatus, auditRef }`;
+ * the remaining fields are additive context the receipt row already holds.
+ * `displayName` is a person's name or email, or null — never an id.
+ */
+export interface OperationReceiptWire {
+  operationId: string;
+  actionKey: string;
+  actor: { id: string; displayName: string | null };
+  impersonator: { id: string; displayName: string | null } | null;
+  at: string;
+  result: ReceiptResult;
+  auditStatus: OperationReceipt["auditStatus"];
+  auditRef: string | null;
+  deliveryStatus: OperationDeliveryStatus;
+  resource: { type: string; id: string };
+  scope: { schoolId?: string };
+  receiptPath: string;
+}
+
+/**
+ * Display names (users.name, then users.email) for principal ids. Ids that
+ * are not uuid-shaped or that resolve to nothing are absent from the map.
+ * A failed lookup yields an empty map: the caller then falls back to the
+ * stored receipt label or null, which the contract allows — a name lookup
+ * never fails a mutation.
+ */
+export async function resolvePrincipalDisplayNames(
+  dbLike: AdminOpsDbLike,
+  ids: ReadonlyArray<string | null | undefined>,
+): Promise<Map<string, string>> {
+  const wanted = [
+    ...new Set(ids.filter((v): v is string => typeof v === "string" && UUID_RE.test(v))),
+  ];
+  const names = new Map<string, string>();
+  if (wanted.length === 0) return names;
+  try {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rows = (await (dbLike as any)
+      .select({ id: users.id, name: users.name, email: users.email })
+      .from(users)
+      .where(inArray(users.id, wanted))) as Array<{ id: string; name: string | null; email: string | null }>;
+    for (const u of rows) {
+      const label = nonIdLabel(u.name, u.id) ?? nonIdLabel(u.email, u.id);
+      if (label) names.set(u.id, label);
+    }
+  } catch {
+    /* fall back to stored labels / null */
+  }
+  return names;
+}
+
+/**
+ * Project a committed receipt into the mutation-response receipt. Pure and
+ * synchronous so it can run inside `idempotency.response`: the snapshot a
+ * replay returns then carries the identical receipt.
+ */
+export function toOperationReceiptWire(
+  receipt: OperationReceipt,
+  names: ReadonlyMap<string, string> = new Map(),
+): OperationReceiptWire {
+  return {
+    operationId: receipt.operationId,
+    actionKey: receipt.actionKey,
+    actor: {
+      id: receipt.actor.id,
+      displayName: names.get(receipt.actor.id) ?? nonIdLabel(receipt.actor.name, receipt.actor.id),
+    },
+    impersonator: receipt.impersonator
+      ? {
+          id: receipt.impersonator.id,
+          displayName:
+            names.get(receipt.impersonator.id) ??
+            nonIdLabel(receipt.impersonator.name, receipt.impersonator.id),
+        }
+      : null,
+    at: receipt.at,
+    result: receipt.result,
+    auditStatus: receipt.auditStatus,
+    auditRef: receipt.auditRef ?? null,
+    deliveryStatus: receipt.delivery && receipt.delivery.queued > 0 ? "queued" : "none",
+    resource: { type: receipt.resource.type, id: receipt.resource.id },
+    scope: receipt.scope.school ? { schoolId: receipt.scope.school } : {},
+    receiptPath: `/admin/receipts/${receipt.operationId}`,
+  };
 }

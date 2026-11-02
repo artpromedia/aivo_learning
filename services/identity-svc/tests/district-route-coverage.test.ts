@@ -37,6 +37,10 @@ const DISTRICT_ROUTES: Array<[string, string]> = [
   ["GET", "/api/district/staff/00000000-0000-0000-0000-000000000000"],
   ["PUT", "/api/district/staff/00000000-0000-0000-0000-000000000000"],
   ["DELETE", "/api/district/staff/00000000-0000-0000-0000-000000000000"],
+  // WS4 (redesign addendum C7).
+  ["POST", "/api/district/staff/00000000-0000-0000-0000-000000000000/deactivate"],
+  ["GET", "/api/district/learners/grade-options"],
+  ["GET", "/api/district/activity/facets"],
   ["GET", "/api/district/families"],
   ["GET", "/api/district/classrooms"],
   ["POST", "/api/district/classrooms"],

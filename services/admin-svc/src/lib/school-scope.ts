@@ -77,7 +77,7 @@ export async function requireSchoolScope(
   const auth = req.headers.authorization as string | undefined;
   if (!auth?.startsWith("Bearer ")) {
     scopeDenials.increment(1, { reason: "missing_bearer_token", role: "unknown" });
-    reply.code(401).send({ error: "missing_bearer_token" });
+    reply.code(401).send({ error: "missing_bearer_token", code: "missing_bearer_token" });
     return null;
   }
   let payload: SchoolScopeActorClaims;
@@ -85,13 +85,13 @@ export async function requireSchoolScope(
     payload = (await verifyJWT(auth.slice(7).trim())) as unknown as SchoolScopeActorClaims;
   } catch {
     scopeDenials.increment(1, { reason: "invalid_token", role: "unknown" });
-    reply.code(401).send({ error: "invalid_token" });
+    reply.code(401).send({ error: "invalid_token", code: "invalid_token" });
     return null;
   }
 
   if (!options.roles.includes(payload.role)) {
     scopeDenials.increment(1, { reason: "forbidden_role", role: payload.role ?? "unknown" });
-    reply.code(403).send({ error: "forbidden", required_roles: [...options.roles] });
+    reply.code(403).send({ error: "forbidden", code: "role_forbidden", required_roles: [...options.roles] });
     return null;
   }
 
@@ -100,7 +100,7 @@ export async function requireSchoolScope(
     // A school route without a :schoolId param is a registration bug — the
     // old guards silently skipped the pin here; this one refuses.
     scopeDenials.increment(1, { reason: "school_not_selected", role: payload.role });
-    reply.code(400).send({ error: "school_not_selected" });
+    reply.code(400).send({ error: "school_not_selected", code: "school_not_selected" });
     return null;
   }
 
@@ -108,7 +108,7 @@ export async function requireSchoolScope(
     // No database: scope cannot be PROVEN, so nothing is served. The old
     // equality check "worked" without a db precisely because it proved
     // nothing.
-    reply.code(503).send({ error: "database_unavailable" });
+    reply.code(503).send({ error: "database_unavailable", code: "temporarily_unavailable", retryable: true });
     return null;
   }
 
@@ -125,7 +125,8 @@ export async function requireSchoolScope(
       requestedSchoolId,
       impersonatedBy: payload.impersonatedBy ?? null,
     });
-    reply.code(resolution.status).send({ error: resolution.code, message: resolution.message });
+    // Typed `code` (WS4) next to the legacy `error`, like every B2 denial.
+    reply.code(resolution.status).send({ error: resolution.code, code: resolution.code, message: resolution.message });
     return null;
   }
 
