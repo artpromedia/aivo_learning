@@ -158,6 +158,7 @@ describe("GET /dsar (C6 search + cursor + summary)", () => {
       const r = await app.inject({ url: `/dsar${q}`, headers: platform });
       expect(r.statusCode, q).toBe(422);
       expect(r.json().code, q).toBe(code);
+      if (code === "invalid_cursor") capture("dsar-queue.422", r.statusCode, r.json());
     }
     const teacher = await app.inject({
       url: "/dsar",

@@ -227,6 +227,13 @@ describe.skipIf(SKIP)("C6 platform integration drill-down", () => {
       const r = await app.inject({ url: `/api/platform/integrations/tenants/${tenantA.id}${q}`, headers: admin });
       expect(r.statusCode, q).toBe(422);
     }
+    const districtProvider = await app.inject({
+      url: `/api/platform/integrations/providers/${PROVIDER}/tenants`,
+      headers: { authorization: `Bearer ${await signJWT({ sub: OPERATOR, role: "TEACHER", tenantId: tenantA.id } as any)}` },
+    });
+    expect(districtProvider.statusCode).toBe(403);
+    expect(districtProvider.json().code).toBe("platform.forbidden");
+    capture("integration-provider-tenants.403", districtProvider.statusCode, districtProvider.json());
     const badProvider = await app.inject({ url: "/api/platform/integrations/providers/%20bad/tenants", headers: admin });
     expect(badProvider.statusCode).toBe(422);
     expect(badProvider.json().code).toBe("invalid_provider_id");
