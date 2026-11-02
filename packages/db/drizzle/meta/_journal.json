@@ -2621,10 +2621,24 @@
       "breakpoints": true
     },
     {
-      "idx": 379,
+      "idx": 374,
       "version": "7",
-      "when": 1792526404479,
-      "tag": "0379_price_campaign_console",
+      "when": 1792526404475,
+      "tag": "0374_price_campaign_console",
+      "breakpoints": true
+    },
+    {
+      "idx": 375,
+      "version": "7",
+      "when": 1792526404476,
+      "tag": "0375_web_handoffs",
+      "breakpoints": true
+    },
+    {
+      "idx": 376,
+      "version": "7",
+      "when": 1792526404477,
+      "tag": "0376_role_report_exports",
       "breakpoints": true
     }
   ]

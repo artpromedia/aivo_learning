@@ -1,6 +1,6 @@
 {
   "$comment": "Rows a down migration DESTROYS (drops/deletes/detaches). src/migrate-down.ts exports every listed selection to JSONL under .rollback-exports/<timestamp>/ BEFORE applying any step, and refuses to roll back if an export fails \u2014 so a rollback is lossless-by-default without an operator remembering to dump tables first. Keys are journal tags; each entry is {table, columns?, where?}. Keep entries in sync with the corresponding .down.sql analysis comments.",
-  "0379_price_campaign_console": [
+  "0374_price_campaign_console": [
     {
       "table": "billing_price_campaigns"
     },
@@ -849,6 +849,29 @@
     },
     {
       "table": "sped_family_requests"
+    }
+  ],
+  "0375_web_handoffs": [
+    {
+      "table": "web_handoffs"
+    }
+  ],
+  "0376_role_report_exports": [
+    {
+      "table": "report_runs",
+      "columns": [
+        "id",
+        "requested_by_role",
+        "learner_id",
+        "operation_id",
+        "error_class",
+        "artifact_expires_at",
+        "download_token_hash",
+        "download_expires_at",
+        "download_count",
+        "last_downloaded_at"
+      ],
+      "where": "requested_by_role IS NOT NULL"
     }
   ]
 }

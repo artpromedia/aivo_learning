@@ -4,7 +4,7 @@
  * A price campaign is the DISCOUNT `billing_coupons` row the household
  * quote, both checkouts and the RT-01 reservation lifecycle already
  * evaluate, plus its console lifecycle record (`billing_price_campaigns`,
- * drizzle/0379). Nothing here prices a checkout; it only:
+ * drizzle/0374). Nothing here prices a checkout; it only:
  *
  *   - validates console drafts against what checkout can actually charge
  *     (a whole-number percentage on the first charge, web and household

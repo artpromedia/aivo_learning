@@ -1,6 +1,6 @@
 -- ============================================================================
--- DOWN migration for journaled migration 0379_price_campaign_console
--- Reverses: drizzle/0379_price_campaign_console.sql
+-- DOWN migration for journaled migration 0374_price_campaign_console
+-- Reverses: drizzle/0374_price_campaign_console.sql
 -- Hand-written and reviewed. Apply via:
 --   pnpm --filter @aivo/db run db:migrate:down   (never psql by hand in prod)
 -- DESTRUCTIVE: drops the price campaign lifecycle records (version, plan and

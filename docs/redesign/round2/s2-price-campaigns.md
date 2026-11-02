@@ -15,7 +15,7 @@ leaves its "not available yet" state.
 A price campaign is **not** a new pricing model. It is the DISCOUNT row in
 `billing_coupons` that the household price preview, both checkouts and the RT-01
 reservation lifecycle already evaluate, plus one lifecycle record in the new
-table `billing_price_campaigns` (migration `0379_price_campaign_console`), joined
+table `billing_price_campaigns` (migration `0374_price_campaign_console`), joined
 1:1 on `code`.
 
 | Fact | Where it lives | Who reads it |
@@ -647,11 +647,11 @@ Additive fields the client ignores today: `lifecycle`, `providerSync.provider`,
   real provider was called.
 - **OpenAPI / api-client regeneration.** The routes have no Fastify schemas yet,
   so the generated client does not list them.
-- **Migration number.** `0379` is provisional; the integrator renumbers.
+- **Migration number.** Merged as `0374` (the integrator renumbered it from `0379` to keep the chain contiguous).
 
 ## Files
 
-- `packages/db/drizzle/0379_price_campaign_console.sql`, its down file (which
+- `packages/db/drizzle/0374_price_campaign_console.sql`, its down file (which
   deactivates every campaign-owned coupon before dropping the table, so a
   rollback can only stop discounts, never widen them), `meta/_journal.json`,
   `down/destructive-exports.json`; schema `billingPriceCampaigns` in

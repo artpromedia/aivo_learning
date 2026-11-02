@@ -497,7 +497,7 @@ export const billingDiscountReservations = pgTable(
 );
 
 /**
- * Price campaign console lifecycle (drizzle/0379, round-2 S2).
+ * Price campaign console lifecycle (drizzle/0374, round-2 S2).
  *
  * NOT a second pricing model: the priced object is the DISCOUNT
  * `billing_coupons` row (same `code`) that the household quote, both

@@ -56,6 +56,8 @@ import { registerBrainApprovalRoutes } from "./routes/brain-approval.js";
 import { registerBrainCorrectionRoutes } from "./routes/brain-corrections.js";
 import { registerGuardianAndPinHelpRoutes } from "./routes/guardian-and-pin-help.js";
 import { registerInternalGuardianRoutes } from "./routes/internal-guardians.js";
+import { registerWeeklyHighlightsRoutes } from "./routes/weekly-highlights.js";
+import { registerWebHandoffRoutes } from "./routes/web-handoffs.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 import { assertRealtimeBusReady } from "./realtime/bus.js";
 
@@ -160,6 +162,8 @@ export async function buildApp() {
   // Internal (x-internal-key) guardian roster for the web app's child-safety
   // authority checks (C09) — ids only, never a name.
   await registerInternalGuardianRoutes(app);
+  await registerWeeklyHighlightsRoutes(app);
+  await registerWebHandoffRoutes(app);
   // Test-only seed helpers (no-op unless FAMILY_TEST_MODE=1 outside production).
   registerTestHelperRoutes(app);
 

@@ -435,8 +435,14 @@ export function registerReportRoutes(app: FastifyInstance, deps: ReportRouteDeps
 
 function canAccessRun(
   caller: ReturnType<typeof resolveCallerScope>,
-  run: { tenantId: string | null; requestedBy: string },
+  run: { tenantId: string | null; requestedBy: string; reportId: string },
 ): boolean {
+  // Role-report exports (reportId `role.*`) are the requester's own view of
+  // their learners: only the requester, in the same tenant, reaches them —
+  // never an admin scope over the tenant (routes/role-exports.ts).
+  if (run.reportId.startsWith("role.")) {
+    return run.requestedBy === caller.actorId && run.tenantId === (caller.tenantId ?? null);
+  }
   if (caller.scope === "platform") return true;
   if (run.tenantId && caller.allowedTenantIds.includes(run.tenantId)) return true;
   return run.requestedBy === caller.actorId;
