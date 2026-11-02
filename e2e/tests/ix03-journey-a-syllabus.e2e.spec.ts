@@ -25,11 +25,13 @@ import { test, expect } from "@playwright/test";
 import {
   AIVO_MODEL_IDS,
   GRADE_GAP_PATTERN,
+  addDays,
   comparableKeyPaths,
   confirmMapping,
+  dayIn,
   http,
-  isoDay,
   ix03Stack,
+  mondayOf,
   prepareLesson,
   publishClassroomCalendar,
   publishVersionToClassroom,
@@ -48,6 +50,19 @@ import {
 import { FIXTURE_CURRICULUM_VERSION_MAPPINGS, FIXTURE_TEACHER_OBJECTIVE_COVERAGE, FIXTURE_CLASS_OBJECTIVE_COVERAGE } from "../../packages/ui-state-contracts/src/payloads";
 
 const STACK_ENABLED = process.env.E2E_IX03_STACK === "1";
+
+/**
+ * The classroom calendar's timezone — every school-date decision in this
+ * journey (term bounds, the publish's effective date, "this week") is made
+ * in it, because brain-svc resolves the class's "today" in the calendar's
+ * zone (invariant 14), never in UTC. Dating the journey in UTC made it red
+ * every Monday 00:00–06:00 UTC, when UTC is already Monday but Chicago is
+ * still Sunday: the syllabus was published effective from a Monday the
+ * class had not reached, so the class had no active unit (E2E #3695).
+ */
+const CLASS_TZ = "America/Chicago";
+/** Today in the class's zone, read ONCE so every date in the journey agrees. */
+const TODAY = dayIn(CLASS_TZ);
 
 /**
  * This week's coded objective. Chosen because the math graph has a grade-4
@@ -243,7 +258,8 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
       tenantId,
       classroomId: w.classroomId,
       name: "Grade 4 Math — 2026-27",
-      terms: [{ term_number: 1, title: "Term 1", start_date: isoDay(-21), end_date: isoDay(80) }],
+      timezone: CLASS_TZ,
+      terms: [{ term_number: 1, title: "Term 1", start_date: addDays(TODAY, -21), end_date: addDays(TODAY, 80) }],
     });
     w.calendarId = cal.json.calendarId ?? cal.json.calendar?.id;
     expect(w.calendarId, JSON.stringify(cal.json).slice(0, 400)).toBeTruthy();
@@ -288,14 +304,16 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
 
   // ── 3 ──────────────────────────────────────────────────────────────────
   test("published to the class, this week's objective maps as a proposal that does not steer yet", async () => {
-    // Effective from this ISO week's Monday: pacing starts at the effective
-    // date and skips a window with no school day, so a weekend publish would
-    // otherwise start unit 1 next Monday — outside today and this week's view.
+    // Effective from this ISO week's Monday IN THE CLASS'S ZONE: pacing
+    // starts at the effective date and skips a window with no school day, so
+    // a weekend publish would otherwise start unit 1 next Monday — outside
+    // today and this week's view. The class's week, not UTC's: late on a
+    // Sunday evening in Chicago UTC is already Monday.
     const { publish, mappings, outbox } = await publishVersionToClassroom(stack, {
       teacherToken: w.teacher.token,
       versionId: w.versionId,
       classroomId: w.classroomId,
-      effectiveFrom: isoDay(-((new Date().getUTCDay() + 6) % 7)),
+      effectiveFrom: mondayOf(TODAY),
     });
     expect(publish.published).toBe(true);
     expect(publish.pacing?.state, JSON.stringify(publish.pacing)).not.toBe("degraded");
@@ -321,7 +339,7 @@ test.describe("IX03 (a) the teacher's syllabus chooses the lesson — real servi
     // This week's unit is the coded objective's unit: brain-svc paced it over the classroom calendar.
     const unit = (mappings.units as any[]).find((u) => (u.objectives as any[]).some((o) => o.id === coded.id));
     expect(unit.pacingStart, JSON.stringify(unit)).toBeTruthy();
-    expect(unit.pacingStart <= isoDay(0) && isoDay(0) <= unit.pacingEnd, `${unit.pacingStart}..${unit.pacingEnd}`).toBe(true);
+    expect(unit.pacingStart <= TODAY && TODAY <= unit.pacingEnd, `${unit.pacingStart}..${unit.pacingEnd} must cover ${TODAY} (${CLASS_TZ})`).toBe(true);
 
     // Frozen contract B.7: the live payload's key set == the fixture's.
     const shape = comparableKeyPaths(mappings, FIXTURE_CURRICULUM_VERSION_MAPPINGS);

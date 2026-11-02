@@ -339,6 +339,30 @@ export function isoDay(offset = 0, from: Date = new Date()): string {
   return new Date(from.getTime() + offset * 24 * 3600_000).toISOString().slice(0, 10);
 }
 
+/**
+ * The calendar day in `tz` right now, YYYY-MM-DD. School-date decisions in
+ * brain-svc are made in the learner's effective calendar timezone, never the
+ * server's or UTC — a journey that seeds a calendar must date itself the
+ * same way, or the UTC day runs ahead of the class's day every evening
+ * (E2E #3695: a Monday 00:37 UTC run published "this week" from a Monday
+ * Chicago had not reached, so the class had no active unit).
+ */
+export function dayIn(tz: string, at: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+}
+
+/** `day` (YYYY-MM-DD) plus `n` calendar days. */
+export function addDays(day: string, n: number): string {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** The Monday of `day`'s ISO week (brain-svc paces weeks Monday–Sunday). */
+export function mondayOf(day: string): string {
+  return addDays(day, -((new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7));
+}
+
 /** A unique, readable run tag for seeded names. */
 export function runTag(prefix: string): string {
   return `${prefix}-${randomUUID().slice(0, 8)}`;
