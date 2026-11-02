@@ -94,6 +94,14 @@ jobs:
             # Git's default revert title ("Revert \"…\"") is not a conventional
             # subject; rewriting the pushed commit would require a force-push.
             "Revert \"fix(ci): converge the tutor-usage signal behind the subject selection\""
+            # Published on claude/great-bardeen-kqpn14 with comma-separated scopes;
+            # rewording would strip their commit signatures, so they are listed
+            # here verbatim like the entries above. New commits use "/".
+            "feat(comms,iep,admin): idempotent guardian notice, IEP authority and seat console for released learners"
+            "feat(db,security): learner district release ledger, resolver refusal, step-up key"
+            "feat(db,admin-contracts,security): platform-scoped admin operations and the wire receipt (WS1)"
+            "feat(db,security): mutation-response receipt helper and the access:revoke step-up scope"
+            "fix(family-svc,tutor-svc): typed denials on every caregiver-reachable learner read"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0
