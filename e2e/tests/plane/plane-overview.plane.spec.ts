@@ -77,12 +77,35 @@ test.describe("AOVR-role — four roles, four truthful compositions @1440", () =
     await expect(page.getByRole("navigation", { name: "Period" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Refresh" })).toBeVisible();
     await expect(page.locator("main").getByRole("status")).toBeVisible();
-    await expect(page.getByText(/Read from source \d{2}:\d{2}:\d{2}/)).toBeVisible();
+    // The toolbar carries exactly one snapshot read-at clock, outside any
+    // per-section provenance block.
+    const readFromSource = /Read from source \d{2}:\d{2}:\d{2}/;
+    const toolbarReadAt = page.locator('main [data-e2e="read-at"]').filter({ hasText: readFromSource });
+    await expect(toolbarReadAt).toHaveCount(1);
+    await expect(toolbarReadAt).toBeVisible();
+    await expect(toolbarReadAt.locator('xpath=ancestor::*[@data-e2e="provenance"]')).toHaveCount(0);
 
-    // Every KPI carries provenance (source + freshness).
-    expect(await page.locator('[data-e2e="kpi-card"] [data-e2e="provenance"]').count()).toBe(
-      await kpiCards.count(),
-    );
+    // Every KPI carries provenance (source + freshness), exactly once.
+    const kpiCount = await kpiCards.count();
+    expect(kpiCount).toBeGreaterThan(0);
+    const kpiProvenance = page.locator('[data-e2e="kpi-card"] [data-e2e="provenance"]');
+    await expect(kpiProvenance).toHaveCount(kpiCount);
+    for (let i = 0; i < kpiCount; i++) {
+      await expect(kpiCards.nth(i).locator('[data-e2e="provenance"]')).toHaveCount(1);
+    }
+
+    // Every provenance block (KPIs and sections) shows its own UTC source
+    // read time; no other element on the page claims a source read time.
+    const provenance = page.locator('main [data-e2e="provenance"]');
+    const provenanceCount = await provenance.count();
+    expect(provenanceCount).toBeGreaterThan(kpiCount);
+    for (let i = 0; i < provenanceCount; i++) {
+      const block = provenance.nth(i);
+      await expect(block).toBeVisible();
+      await expect(block.getByText(readFromSource)).toHaveCount(1);
+      await expect(block.getByText(readFromSource)).toContainText(/\d{2}:\d{2}:\d{2} UTC/);
+    }
+    await expect(page.getByText(readFromSource)).toHaveCount(provenanceCount + 1);
 
     await noHorizontalOverflow(page);
     await context.close();
@@ -280,7 +303,7 @@ test.describe("AOVR-ladder — overview responsive behavior", () => {
       await noHorizontalOverflow(page);
       // The internal band and env chip never collapse.
       await expect(page.getByText("AIVO INTERNAL CONTROL PLANE")).toBeVisible();
-      await expect(page.getByText(/Production|Staging|Sandbox/).first()).toBeVisible();
+      await expect(page.getByText(/Production|Staging|Sandbox|Local fixtures|Development/).first()).toBeVisible();
       await context.close();
     });
   }

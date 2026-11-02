@@ -78,8 +78,8 @@ function sealSession(payload: unknown): string {
   return `${header}.${body}.${sig}`;
 }
 
-export function mintCookie(role: Role, userId: string = SEEDED[role]): string {
-  return `aivo_session=${sealSession({ userId, role })}`;
+export function mintCookie(role: Role, userId: string = SEEDED[role], name?: string): string {
+  return `aivo_session=${sealSession({ userId, role, ...(name ? { name } : {}) })}`;
 }
 
 /**
