@@ -592,12 +592,86 @@ All receipts come from one function, `toOperationReceiptWire` in `@aivo/admin-co
 | **C5** readiness, corrections, measurement | Not done: served by integration-svc, learning-svc and research-svc, which no workstream owned for this item. | — |
 | **C6** AI costs, moderation, audit log (+ receipt link), audit verify (confirmed), compliance (+ vendor-risk and vulnerability reads), emails, leads, notifications unread count, pad waitlist, security range, deployments (+ typed launch scope, history, device signal), jobs lifecycle, item bank | Done. AI model registry mutations not built (tables owned by responsible-ai-svc and model-serving-svc). Pad waitlist `status` filter not built (status is derived after paging). | WS2 |
 | **C6** impersonation history, support-view consent and revocation history, integrations drill-down, privacy jobs/requests/detail, status preview, support case detail, tutor ops outcomes/audit/typed 404 | Done. | WS3 |
-| **C6** exports cursor + filters | See "Exports list" below. | integrator |
+| **C6** exports cursor + filters | Done (see "Exports list" below). | integrator |
 | **C6** provision view-only grant | Not built. The Provision wizard makes one call (identity-svc `POST /api/admin/pilots`); there is no provisioning read to gate. Recommendation: map read-only to the existing `tenants.read`. | — |
 | **C7** staff MFA/dormant/deactivate, `activeTotal`, families `total`, classroom teacher names, grade options, activity filters | Done. School classroom `capacity` omitted with reason `no_capacity_source` (no column exists). | WS4 |
 | **C8** profile, therapist goals (receipted, idempotent), message send idempotency + delivery status, calendar time/duration, sessions version + conflict codes, classwork `providerConnection`, change-password codes, mission steps, engagement + trend aggregates | Done; mission minutes and silent final-note amend are partial (see WS5 doc). | WS5 |
 | **C8** weekly highlights, web hand-off receipt, role-report PDF export, parent privacy consent read | Not done (no definition of a highlight; needs `apps/web`; needs a decision on the PDF renderer; consent ledger already readable in the web app's own database). | WS5 |
 | **C9** provider registry, model readiness, tutor-ops fixtures | Done: guarded seed `db:seed:ops-fixtures`, refused unless `AIVO_LOCAL_FIXTURES=1`, `NODE_ENV` is development/test, no deployed-environment marker is set and the database host is local. | WS3 |
+
+### Exports list — `GET /api/governance/exports` (and `/api/governance/org/exports`)
+
+data-governance-svc. Additive: `jobs` is unchanged; `nextCursor`, `filters` and `readAt` are new.
+
+- `cursor`: keyset over `(created_at, id)`, newest first, compared at millisecond precision in UTC so pages never skip or repeat rows.
+- `limit`: 1–100; the default stays 100, the previous fixed page.
+- `status`: one or a comma list of the **wire** statuses `queued|generating|ready|failed|expired|cancelled|awaiting-review`. `expired` includes a `ready` job whose `expiresAt` has passed and `ready` excludes it, exactly as each job's `status` is presented.
+- `dataset`: exact dataset id.
+- Errors: 422 `invalid_limit|invalid_cursor|invalid_status|invalid_dataset`; 503 `temporarily_unavailable` when the store cannot be read (it was an unhandled 500).
+
+Tests: `services/data-governance-svc/src/__tests__/exports-list.test.ts` (in-memory and Postgres stores, including three rows in one millisecond).
+
+Server-produced 200 (`?status=expired`, `jobs` trimmed to one):
+
+```json
+{
+  "jobs": [
+    {
+      "id": "exj-4-fd2b758f8e49",
+      "dataset": "platform.audit",
+      "status": "expired",
+      "requestedBy": "op-1",
+      "requestedAt": "2026-11-01T10:00:03.000Z",
+      "scopeSummary": "all tenants",
+      "reason": "ops review",
+      "reference": null,
+      "rowCount": null,
+      "sizeBytes": null,
+      "checksum": null,
+      "expiresAt": null,
+      "errorClass": null,
+      "auditRef": null,
+      "downloads": []
+    }
+  ],
+  "nextCursor": null,
+  "filters": {
+    "status": [
+      "expired"
+    ],
+    "dataset": null
+  },
+  "readAt": "2026-11-02T12:48:59.228Z"
+}
+```
+
+422 (`?status=done`):
+
+```json
+{
+  "error": "validation",
+  "code": "invalid_status",
+  "allowed": [
+    "queued",
+    "generating",
+    "ready",
+    "failed",
+    "expired",
+    "cancelled",
+    "awaiting-review"
+  ]
+}
+```
+
+503 (store unreadable):
+
+```json
+{
+  "error": "temporarily_unavailable",
+  "code": "temporarily_unavailable",
+  "retryable": true
+}
+```
 
 ### Changes clients must handle
 
@@ -616,7 +690,9 @@ These are not purely additive. Each is deliberate and tested.
 
 ### Migrations
 
-`0369_collaboration_limit_change_metadata`, `0370_email_outbox_retry_lineage`, `0371_ws2_console_read_indexes`, `0372_ws2_job_run_requests`. All additive, each with a down file; the two that hold rows are in `down/destructive-exports.json`. The workstreams numbered them in separate ranges; they were renumbered to a contiguous sequence when merged.
+`0369_collaboration_limit_change_metadata`, `0370_email_outbox_retry_lineage`, `0371_ws2_console_read_indexes`, `0372_ws2_job_run_requests`, `0373_privacy_erasure_fence_backfill_family_tables`. All additive, each with a down file; the ones that hold rows are in `down/destructive-exports.json`. The workstreams numbered theirs in separate ranges; they were renumbered to a contiguous sequence when merged.
+
+`0373` fixes a gap that predates this branch: `care_support_evidence` (0351) and `sped_family_requests` (0368) were created without the `aivo_privacy_erasure_fence` trigger, so writes for a learner under erasure were not refused on them. `packages/db`'s launch-completion migration test was red on `main` for this reason. It mirrors `0366`, which fixed the same gap for seven earlier tables.
 
 ### Security fix made while merging
 
