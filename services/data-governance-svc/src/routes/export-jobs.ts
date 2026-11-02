@@ -55,7 +55,30 @@ import { actorOf, isPlatformAdmin, isDistrictAdmin, type Actor } from "./context
 import { hasVerifiedStepUp } from "../lib/step-up-internal.js";
 import { putArtifact, readArtifact } from "../lib/export-storage.js";
 import { hashToken, mintDownloadToken, tokenMatches } from "../services/export-artifact-store.js";
-import { exportJobStore, type ExportJobRecord } from "../services/export-job-store.js";
+import {
+  EXPORT_LIST_STATUSES,
+  exportJobStore,
+  type ExportJobRecord,
+  type ExportListStatus,
+} from "../services/export-job-store.js";
+
+const LIST_DEFAULT_LIMIT = 100;
+const LIST_MAX_LIMIT = 100;
+
+function encodeExportCursor(r: ExportJobRecord): string {
+  return Buffer.from(JSON.stringify({ t: new Date(r.createdAt).toISOString(), id: r.id }), "utf8").toString("base64url");
+}
+
+function decodeExportCursor(raw: string): { createdAt: Date; id: string } | null {
+  try {
+    const v = JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as { t?: unknown; id?: unknown };
+    if (typeof v.t !== "string" || typeof v.id !== "string" || !v.id) return null;
+    const at = new Date(v.t);
+    return Number.isNaN(at.getTime()) ? null : { createdAt: at, id: v.id };
+  } catch {
+    return null;
+  }
+}
 import { startExportWorker, type ExportWorkerHandle } from "../services/export-worker.js";
 
 /** Artifacts expire 7 days after generation; re-request is the only path after. */
@@ -580,16 +603,72 @@ function registerSurface(
     return job;
   }
 
-  app.get(base, async (request, reply) => {
-    const ctx = guard(request, reply);
-    if (!ctx) return;
-    const jobs = await exportJobStore.list(
-      surface === "customer"
-        ? { surface, tenantId: ctx.tenantId, limit: 100 }
-        : { surface, limit: 100 },
-    );
-    return { jobs: jobs.map(jobToWire) };
-  });
+  /**
+   * Export list (addendum C6, additive): newest first, keyset `cursor`,
+   * `limit` 1–100 (default 100, the previous fixed page), `status` (one or a
+   * comma list of WIRE statuses — "expired" includes a ready job past its
+   * expiry, exactly as `jobToWire` presents it) and `dataset`. Adds
+   * `nextCursor` and `readAt`; `jobs` is unchanged. A store failure is 503,
+   * never an empty queue.
+   */
+  app.get<{ Querystring: { cursor?: string; limit?: string; status?: string; dataset?: string } }>(
+    base,
+    async (request, reply) => {
+      const ctx = guard(request, reply);
+      if (!ctx) return;
+      const q = request.query ?? {};
+      const invalid = (code: string, extra: Record<string, unknown> = {}) =>
+        reply.code(422).send({ error: "validation", code, ...extra });
+
+      let limit = LIST_DEFAULT_LIMIT;
+      if (q.limit !== undefined && q.limit !== "") {
+        const n = Number(q.limit);
+        if (!Number.isInteger(n) || n < 1 || n > LIST_MAX_LIMIT) return invalid("invalid_limit", { max: LIST_MAX_LIMIT });
+        limit = n;
+      }
+      let after: { createdAt: Date; id: string } | null = null;
+      if (q.cursor) {
+        after = decodeExportCursor(q.cursor);
+        if (!after) return invalid("invalid_cursor");
+      }
+      let statuses: ExportListStatus[] | undefined;
+      if (q.status) {
+        const parts = q.status.split(",").map((v) => v.trim()).filter(Boolean);
+        const bad = parts.filter((v) => !(EXPORT_LIST_STATUSES as readonly string[]).includes(v));
+        if (parts.length === 0 || bad.length > 0) {
+          return invalid("invalid_status", { allowed: EXPORT_LIST_STATUSES });
+        }
+        statuses = parts as ExportListStatus[];
+      }
+      let dataset: string | undefined;
+      if (q.dataset) {
+        if (!/^[a-z0-9_.-]{1,64}$/i.test(q.dataset)) return invalid("invalid_dataset");
+        dataset = q.dataset;
+      }
+
+      let rows: ExportJobRecord[];
+      try {
+        rows = await exportJobStore.list({
+          surface,
+          ...(surface === "customer" ? { tenantId: ctx.tenantId } : {}),
+          limit: limit + 1,
+          statuses,
+          dataset,
+          after,
+        });
+      } catch (err) {
+        request.log?.error({ err: (err as Error)?.message }, "export list read failed");
+        return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+      }
+      const page = rows.slice(0, limit);
+      return {
+        jobs: page.map(jobToWire),
+        nextCursor: rows.length > limit && page.length > 0 ? encodeExportCursor(page[page.length - 1]) : null,
+        filters: { status: statuses ?? null, dataset: dataset ?? null },
+        readAt: new Date().toISOString(),
+      };
+    },
+  );
 
   app.post<{ Body: CreateBody }>(base, async (request, reply) => {
     const ctx = guard(request, reply);
