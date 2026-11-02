@@ -497,6 +497,58 @@ export const billingDiscountReservations = pgTable(
 );
 
 /**
+ * Price campaign console lifecycle (drizzle/0379, round-2 S2).
+ *
+ * NOT a second pricing model: the priced object is the DISCOUNT
+ * `billing_coupons` row (same `code`) that the household quote, both
+ * checkouts and the RT-01 reservation lifecycle evaluate. This row adds
+ * what the console needs over it — lifecycle (draft | published | revoked,
+ * mirrored onto `billing_coupons.active`), optimistic-concurrency
+ * `version`, plan/channel eligibility (enforced by checkout and the quote
+ * for codes that have a campaign row), the operator's wall-clock window
+ * and timezone (the UTC instants live on the coupon row), and the
+ * payment-provider sync outcome.
+ */
+export const billingPriceCampaigns = pgTable(
+  "billing_price_campaigns",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    code: varchar("code", { length: 64 })
+      .notNull()
+      .references(() => billingCoupons.code, { onDelete: "restrict" }),
+    version: integer("version").notNull().default(1),
+    lifecycle: varchar("lifecycle", { length: 16 }).notNull().default("draft"),
+    name: varchar("name", { length: 200 }).notNull(),
+    templateKey: varchar("template_key", { length: 64 }),
+    offerKind: varchar("offer_kind", { length: 16 }).notNull().default("percent_off"),
+    durationKind: varchar("duration_kind", { length: 16 }).notNull().default("once"),
+    planIds: text("plan_ids").array().notNull(),
+    channels: text("channels").array().notNull(),
+    windowTimezone: varchar("window_timezone", { length: 64 }).notNull(),
+    windowStartsLocal: varchar("window_starts_local", { length: 19 }).notNull(),
+    windowEndsLocal: varchar("window_ends_local", { length: 19 }).notNull(),
+    provider: varchar("provider", { length: 16 }).notNull().default("stripe"),
+    providerSyncState: varchar("provider_sync_state", { length: 16 }).notNull().default("pending"),
+    providerObjectId: varchar("provider_object_id", { length: 255 }),
+    providerSyncError: text("provider_sync_error"),
+    providerSyncAttemptedAt: timestamp("provider_sync_attempted_at", { withTimezone: true }),
+    providerSyncedAt: timestamp("provider_synced_at", { withTimezone: true }),
+    createdBy: varchar("created_by", { length: 128 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+    publishedBy: varchar("published_by", { length: 128 }),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    revokedBy: varchar("revoked_by", { length: 128 }),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    revokeReason: text("revoke_reason"),
+  },
+  (t) => ({
+    codeUq: uniqueIndex("billing_price_campaigns_code_uq").on(t.code),
+    listIdx: index("billing_price_campaigns_list_idx").on(t.createdAt, t.id),
+  }),
+);
+
+/**
  * Durable, multi-replica-safe token bucket for the coupon-redeem endpoint
  * (Sprint 4 hardening). Replaces the process-local `Map` so brute-force
  * protection actually holds across replicas. One row per `(scope, subject)`

@@ -2619,6 +2619,13 @@
       "when": 1792526404474,
       "tag": "0373_privacy_erasure_fence_backfill_family_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 379,
+      "version": "7",
+      "when": 1792526404479,
+      "tag": "0379_price_campaign_console",
+      "breakpoints": true
     }
   ]
 }
