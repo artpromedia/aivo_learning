@@ -463,7 +463,11 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   });
 
   // ── POST /:id/refresh-signals ─────────────────────────────────────────
-  app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/refresh-signals`, { schema: patchDeploymentSchema }, async (req, reply) => {
+  app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/refresh-signals`, {
+    // Own operationId: OpenAPI requires them unique, and a shared one made the
+    // generated client fail to compile (duplicate identifier).
+    schema: { ...patchDeploymentSchema, operationId: "postSchoolDeploymentRefreshSignals", summary: "POST /api/admin-svc/platform/deployments/:id/refresh-signals" },
+  }, async (req, reply) => {
     const actor = await requireCapability(req, reply, "tenants.manage");
     if (!actor) return;
     const deployment = await loadOr404(reply, req.params.id);
@@ -554,7 +558,13 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
     }
   }
   for (const action of ["attest", "block", "unblock"] as const) {
-    app.post<{ Params: { id: string; key: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/milestones/:key/${action}`, { schema: deploymentMilestoneSchema }, (req, reply) =>
+    app.post<{ Params: { id: string; key: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/milestones/:key/${action}`, {
+      schema: {
+        ...deploymentMilestoneSchema,
+        operationId: `postSchoolDeploymentMilestone${action[0].toUpperCase()}${action.slice(1)}`,
+        summary: `POST /api/admin-svc/platform/deployments/:id/milestones/:key/${action}`,
+      },
+    }, (req, reply) =>
       milestoneRoute(action, req, reply),
     );
   }

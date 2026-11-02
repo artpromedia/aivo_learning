@@ -54,6 +54,17 @@ const SERVICES = [
     name: "family-svc",
     modulePath: path.join(REPO_ROOT, "services", "family-svc", "dist", "index.js"),
   },
+  // Onboarded with the redesign backend handoff (B1-B3): their committed
+  // documents were one-off snapshots that no command could reproduce, so new
+  // routes (platform learning-evidence, receipt index) never reached them.
+  {
+    name: "admin-svc",
+    modulePath: path.join(REPO_ROOT, "services", "admin-svc", "dist", "index.js"),
+  },
+  {
+    name: "tutor-svc",
+    modulePath: path.join(REPO_ROOT, "services", "tutor-svc", "dist", "index.js"),
+  },
 ];
 
 async function main() {

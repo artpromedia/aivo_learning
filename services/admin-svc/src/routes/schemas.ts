@@ -1165,7 +1165,7 @@ export const deploymentIdSchema = {
 export const patchDeploymentSchema = {
   tags: ["School deployments"],
   operationId: "patchSchoolDeployment",
-  summary: "PATCH /api/admin-svc/platform/deployments/:id (also POST /:id/refresh-signals)",
+  summary: "PATCH /api/admin-svc/platform/deployments/:id",
   params: f3IdParams,
   body: { type: "object", additionalProperties: true, properties: { expectedVersion: { type: "number" }, status: { type: "string" }, ...f7DeploymentFields } },
   response: f7Responses,
