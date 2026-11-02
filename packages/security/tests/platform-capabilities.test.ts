@@ -67,9 +67,21 @@ const EXPECTED: Record<string, readonly PlatformCapability[]> = {
     "billing.read",
     "compliance.read",
     "platform.read",
+    // Round-2 S2: price campaigns end to end. publish/revoke ride the
+    // billing:manage Finance already held, plus a per-operation step-up.
+    "price_campaigns.draft",
+    "price_campaigns.publish",
+    "price_campaigns.read",
+    "price_campaigns.revoke",
     "tenants.read",
   ],
-  [Role.SALES]: ["billing.read", "platform.read", "tenants.manage", "tenants.read"],
+  [Role.SALES]: [
+    "billing.read",
+    "platform.read",
+    "price_campaigns.read",
+    "tenants.manage",
+    "tenants.read",
+  ],
   // ai:read carries the model-program READ view (readiness / registry
   // summaries); Marketing holds no model-program mutation.
   [Role.MARKETING]: [
@@ -87,6 +99,10 @@ const EXPECTED: Record<string, readonly PlatformCapability[]> = {
     "curriculum.read",
     "model_program.read",
     "platform.read",
+    // Round-2 S2: Marketing plans price campaigns (read + draft) but never
+    // publishes or revokes one — that needs billing:manage + step-up.
+    "price_campaigns.draft",
+    "price_campaigns.read",
     "tenants.read",
   ],
   [Role.SECURITY]: [
@@ -335,6 +351,34 @@ test("WS1 (addendum C3): collaboration limits and provider registry create/publi
   // Edits, tests, pause/resume/retire are not in the registry: only create
   // and publish change what the fleet trusts.
   assert.equal(highRiskOperation("integration.provider.update"), null);
+});
+
+test("S2: price campaign publish/revoke are step-up-gated billing:manage operations; read/draft are not", () => {
+  for (const key of ["price_campaigns.publish", "price_campaigns.revoke"] as const) {
+    const op = highRiskOperation(key);
+    assert.ok(op, `${key} registered in HIGH_RISK_OPERATIONS`);
+    assert.equal(op?.scope, "config:update");
+    assert.equal(op?.permission, Permission.BillingManage);
+    assert.equal(capabilityStepUpScope(key), "config:update");
+    assert.equal(op?.permission, decidePlatformCapability({ role: Role.PLATFORM_ADMIN }, key).permission);
+  }
+  assert.equal(highRiskOperation("price_campaigns.draft"), null);
+  assert.equal(capabilityStepUpScope("price_campaigns.read"), null);
+  assert.deepEqual(rolesWithPlatformCapability("price_campaigns.publish").sort(), [Role.FINANCE, Role.PLATFORM_ADMIN]);
+  assert.deepEqual(rolesWithPlatformCapability("price_campaigns.draft").sort(), [
+    Role.FINANCE,
+    Role.MARKETING,
+    Role.PLATFORM_ADMIN,
+  ]);
+  // A narrowed bag: draft without read is draft only; org roles hold nothing.
+  assert.equal(
+    hasPlatformCapability({ role: Role.MARKETING, permissions: [Permission.PriceCampaignsDraft] }, "price_campaigns.read"),
+    false,
+  );
+  assert.equal(
+    hasPlatformCapability({ role: Role.DISTRICT_ADMIN, permissions: [Permission.PriceCampaignsRead] }, "price_campaigns.read"),
+    false,
+  );
 });
 
 test("C02: the slim ./platform entry decides with the SAME canonical function", () => {

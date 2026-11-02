@@ -265,6 +265,37 @@ export const PLATFORM_CAPABILITIES = {
       "Revoke a training source or source card and propagate the tombstone (step-up-gated).",
   },
 
+  // ── Price campaigns (round-2 S2) ─────────────────────────────────────
+  // billing-svc /api/billing/admin/campaigns. Read and draft have their own
+  // wire permissions (Marketing plans offers without billing:manage).
+  // Publish and revoke change what customers are charged, so they ride
+  // billing:manage and each needs a fresh config:update step-up grant
+  // (HIGH_RISK_OPERATIONS "price_campaigns.publish" / ".revoke").
+  "price_campaigns.read": {
+    permission: Permission.PriceCampaignsRead,
+    kind: "read",
+    description:
+      "Price campaign list/detail, with reservation usage and ledger-confirmed outcomes.",
+  },
+  "price_campaigns.draft": {
+    permission: Permission.PriceCampaignsDraft,
+    kind: "manage",
+    description: "Create a price campaign draft (inactive: charges nobody until published).",
+  },
+  "price_campaigns.publish": {
+    permission: Permission.BillingManage,
+    kind: "manage",
+    stepUpScope: "config:update",
+    description:
+      "Publish a draft so checkout applies it (step-up-gated), and push or retry its payment-provider coupon.",
+  },
+  "price_campaigns.revoke": {
+    permission: Permission.BillingManage,
+    kind: "manage",
+    stepUpScope: "config:update",
+    description: "Revoke a published price campaign so new checkouts stop applying it (step-up-gated).",
+  },
+
   // ── Impersonation ────────────────────────────────────────────────────
   "impersonation.start": {
     permission: Permission.ImpersonationStart,

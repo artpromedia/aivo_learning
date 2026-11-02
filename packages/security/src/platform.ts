@@ -139,6 +139,13 @@ export const HIGH_RISK_OPERATIONS = {
   // connections on that canonical id.
   "integration.provider.create": { permission: Permission.IntegrationsManage, scope: "config:update" },
   "integration.provider.publish": { permission: Permission.IntegrationsManage, scope: "config:update" },
+  // Round-2 S2: price campaigns (billing-svc POST /api/billing/admin/
+  // campaigns/:id/{publish,revoke}). Publishing makes checkout charge a
+  // different price; revoking stops it. Each needs a fresh grant on top of
+  // billing:manage. Reuses `config:update` (a new StepUpScope would need
+  // identity-svc's initiate/verify tables extended first).
+  "price_campaigns.publish": { permission: Permission.BillingManage, scope: "config:update" },
+  "price_campaigns.revoke": { permission: Permission.BillingManage, scope: "config:update" },
   "brain.reset": { permission: Permission.BrainManage, scope: "brain:reset" },
   // AIVO Focus platform ops (Phase 19). Cross-tenant remote release rides the
   // SAME evidence-gated focus_release_commands rail as parent/district

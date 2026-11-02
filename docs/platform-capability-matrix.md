@@ -44,6 +44,10 @@ deny — and every denial of a privileged action emits a structured
 | `model_program.read` | ✓ | · | ✓ | · | · | · | ✓ | ✓ | ✓ |
 | `model_program.revoke` | ✓ | · | · | · | · | · | · | · | ✓ |
 | `platform.read` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `price_campaigns.draft` | ✓ | · | ✓ | · | · | ✓ | · | · | · |
+| `price_campaigns.publish` | ✓ | · | · | · | · | ✓ | · | · | · |
+| `price_campaigns.read` | ✓ | ✓ | ✓ | · | · | ✓ | · | · | · |
+| `price_campaigns.revoke` | ✓ | · | · | · | · | ✓ | · | · | · |
 | `security.manage` | ✓ | · | · | · | · | · | ✓ | · | ✓ |
 | `security.read` | ✓ | · | · | · | · | · | ✓ | ✓ | ✓ |
 | `settings.manage` | ✓ | · | · | · | · | · | ✓ | · | ✓ |
@@ -90,6 +94,10 @@ wildcard is role authority no bag can smuggle in.
 | `model_program.read` | read | `ai:read` | — | PLATFORM_ADMIN, MARKETING, DEVOPS, ENGINEERING, SECURITY | Model-program registry reads: sources, manifests, base models, campaigns, deployments, readiness. |
 | `model_program.revoke` | manage | `model_program:revoke` | `config:update` | PLATFORM_ADMIN, SECURITY | Revoke a training source or source card and propagate the tombstone (step-up-gated). |
 | `platform.read` | read | `platform:read` | — | PLATFORM_ADMIN, SALES, MARKETING, CUSTOMER_CARE, SUPPORT, FINANCE, DEVOPS, ENGINEERING, SECURITY | Base control-plane visibility (overview, notifications, exports queue). |
+| `price_campaigns.draft` | manage | `price_campaigns:draft` | — | PLATFORM_ADMIN, MARKETING, FINANCE | Create a price campaign draft (inactive: charges nobody until published). |
+| `price_campaigns.publish` | manage | `billing:manage` | `config:update` | PLATFORM_ADMIN, FINANCE | Publish a draft so checkout applies it (step-up-gated), and push or retry its payment-provider coupon. |
+| `price_campaigns.read` | read | `price_campaigns:read` | — | PLATFORM_ADMIN, SALES, MARKETING, FINANCE | Price campaign list/detail, with reservation usage and ledger-confirmed outcomes. |
+| `price_campaigns.revoke` | manage | `billing:manage` | `config:update` | PLATFORM_ADMIN, FINANCE | Revoke a published price campaign so new checkouts stop applying it (step-up-gated). |
 | `security.manage` | manage | `security:write` | — | PLATFORM_ADMIN, DEVOPS, SECURITY | Security policy writes, API-key create/rotate/revoke, kill switches. |
 | `security.read` | read | `security:read` | — | PLATFORM_ADMIN, DEVOPS, ENGINEERING, SECURITY | Security operations dashboards and API-key inventory. |
 | `settings.manage` | manage | `security:write` | — | PLATFORM_ADMIN, DEVOPS, SECURITY | Platform delivery settings: email outbox retry, webhook endpoints. |
