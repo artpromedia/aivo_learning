@@ -15,10 +15,35 @@
  */
 import { randomBytes } from "node:crypto";
 import { FastifyInstance } from "fastify";
-import { desc, eq, inArray, sql } from "drizzle-orm";
-import { emailOutbox, webhooks, webhookDeliveries, adminAuditLog, appendAudit } from "@aivo/db";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import {
+  emailOutbox,
+  webhooks,
+  webhookDeliveries,
+  adminAuditLog,
+  appendAudit,
+  OperationConflictError,
+  operationDisplayNames,
+  runAdminOperation,
+} from "@aivo/db";
+import {
+  toOperationReceiptWire,
+  type AdminOperationSummary,
+  type OperationReceipt,
+} from "@aivo/admin-contracts";
 import { requireCapability } from "../lib/auth.js";
+import {
+  ADMIN_SVC_SOURCE,
+  idempotencyKeyFrom,
+  operationActors,
+  platformReceiptPath,
+  sendConflict,
+  sendTemporarilyUnavailable,
+  withReplayFlag,
+} from "../lib/operations.js";
 import { keysetEnvelope } from "./platform.js";
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const EMAIL_STATUSES = new Set([
   "pending",
@@ -80,6 +105,10 @@ function mapEmail(r: any) {
     sentAt: iso(r.sentAt),
     failedAt: iso(r.failedAt),
     nextRetryAt: iso(r.nextRetryAt),
+    // Manual-retry lineage (additive): the row this attempt replaced, and
+    // the attempt that replaced this row.
+    retryOf: r.retryOf ?? null,
+    supersededBy: r.supersededBy ?? null,
   };
 }
 
@@ -133,55 +162,223 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
       const statuses = q.status && EMAIL_STATUSES.has(q.status) ? [q.status] : emailTabStatuses(q.tab);
       const where = statuses ? inArray(emailOutbox.status, statuses) : undefined;
 
-      const countRows = await db
-        .select({ key: emailOutbox.status, n: sql<number>`count(*)` })
-        .from(emailOutbox)
-        .groupBy(emailOutbox.status);
+      let countRows: any[];
+      let env: Awaited<ReturnType<typeof keysetEnvelope>>;
+      try {
+        countRows = await db
+          .select({ key: emailOutbox.status, n: sql<number>`count(*)` })
+          .from(emailOutbox)
+          .groupBy(emailOutbox.status);
 
-      // AdminDataGrid cursor envelope, newest first unless the grid asks for
-      // another sort. `emails` stays for the pre-envelope stat-strip reader.
-      const env = await keysetEnvelope(
-        db,
-        emailOutbox,
-        where,
-        {
-          sortable: {
-            createdAt: emailOutbox.createdAt,
-            toEmail: emailOutbox.toEmail,
-            status: emailOutbox.status,
-            attempt: emailOutbox.attempt,
+        // AdminDataGrid cursor envelope, newest first unless the grid asks for
+        // another sort. `emails` stays for the pre-envelope stat-strip reader.
+        env = await keysetEnvelope(
+          db,
+          emailOutbox,
+          where,
+          {
+            sortable: {
+              createdAt: emailOutbox.createdAt,
+              toEmail: emailOutbox.toEmail,
+              status: emailOutbox.status,
+              attempt: emailOutbox.attempt,
+            },
+            idColumn: emailOutbox.id,
+            searchColumn: emailOutbox.toEmail,
           },
-          idColumn: emailOutbox.id,
-          searchColumn: emailOutbox.toEmail,
-        },
-        { ...q, sort: q.sort || "createdAt:desc" },
-      );
+          { ...q, sort: q.sort || "createdAt:desc" },
+        );
+      } catch (err) {
+        // A failed read is an outage, never an empty mailbox.
+        req.log?.error?.({ err: String(err) }, "settings/emails read failed");
+        return sendTemporarilyUnavailable(reply, { source: "email_outbox" });
+      }
       const rows = (env.rows as any[]).map(mapEmail);
-      return { ...env, rows, emails: rows, counts: countsFrom(countRows) };
+      return {
+        ...env,
+        rows,
+        emails: rows,
+        counts: countsFrom(countRows),
+        readAt: new Date().toISOString(),
+      };
     },
   );
 
-  app.post<{ Params: { id: string } }>(
+  /**
+   * Manual retry (redesign addendum C2). The failed row is NOT requeued in
+   * place — that erased its failure and made the retry indistinguishable
+   * from the original. Instead, in ONE transaction (runAdminOperation):
+   *   - the failed row becomes `superseded` (superseded_by → new row), and
+   *     only if it is STILL failed — a row the drain worker picked up in
+   *     the meantime is a 409, never a double send;
+   *   - a NEW pending row copies the message (retry_of → old row), with
+   *     the operator's optional reason/reference and the operation id;
+   *   - the hash-chained audit row and the operation receipt commit with
+   *     both, so an audit failure leaves the original failed row untouched.
+   * `email` is the new pending attempt (the shape the console already
+   * renders); `supersededEmail`, `operation` and `receipt` are additive.
+   * Platform-scoped (tenant_id NULL on the receipt): the outbox row's
+   * tenant is the RECIPIENT's tenant, not the operator's.
+   */
+  app.post<{ Params: { id: string }; Body: { reason?: unknown; reference?: unknown } | undefined }>(
     "/api/admin-svc/settings/emails/:id/retry",
     { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "settings.manage"))) return;
-      const [existing] = await db
-        .select()
-        .from(emailOutbox)
-        .where(eq(emailOutbox.id, req.params.id))
-        .limit(1);
-      if (!existing) return reply.code(404).send({ error: "email_not_found" });
-      if (existing.status !== "failed") {
-        return reply.code(400).send({ error: "only failed emails can be retried" });
+      const body = (req.body ?? {}) as { reason?: unknown; reference?: unknown };
+      const reason = typeof body.reason === "string" && body.reason.trim() ? body.reason.trim() : null;
+      const reference =
+        typeof body.reference === "string" && body.reference.trim() ? body.reference.trim() : null;
+      if (body.reason !== undefined && body.reason !== null && typeof body.reason !== "string") {
+        return reply.code(400).send({ error: "reason must be a string", code: "invalid_reason" });
       }
-      const [updated] = await db
-        .update(emailOutbox)
-        .set({ status: "pending", nextRetryAt: new Date(), lastError: null, updatedAt: new Date() })
-        .where(eq(emailOutbox.id, req.params.id))
-        .returning();
-      await audit(db, "email_retried", (req as any).user, updated, { toEmail: updated.toEmail });
-      return { email: mapEmail(updated) };
+      if (reason && reason.length > 1000) {
+        return reply.code(400).send({ error: "reason must be at most 1000 characters", code: "invalid_reason" });
+      }
+      if (body.reference !== undefined && body.reference !== null && typeof body.reference !== "string") {
+        return reply.code(400).send({ error: "reference must be a string", code: "invalid_reference" });
+      }
+      if (reference && reference.length > 128) {
+        return reply.code(400).send({ error: "reference must be at most 128 characters", code: "invalid_reference" });
+      }
+      if (!UUID_RE.test(req.params.id)) {
+        return reply.code(404).send({ error: "email_not_found", code: "email_not_found" });
+      }
+
+      let existing: any;
+      try {
+        [existing] = await db
+          .select()
+          .from(emailOutbox)
+          .where(eq(emailOutbox.id, req.params.id))
+          .limit(1);
+      } catch (err) {
+        req.log?.error?.({ err: String(err) }, "email retry read failed");
+        return sendTemporarilyUnavailable(reply);
+      }
+      if (!existing) return reply.code(404).send({ error: "email_not_found", code: "email_not_found" });
+      if (existing.status !== "failed") {
+        return reply
+          .code(400)
+          .send({ error: "only failed emails can be retried", code: "email_not_retryable", status: existing.status });
+      }
+
+      const { actor, impersonator } = operationActors((req as any).user);
+      const names = await operationDisplayNames(db, actor, impersonator);
+      const operationId = crypto.randomUUID();
+      const responseOf = (
+        r: { attempt: any; superseded: any },
+        operation: AdminOperationSummary,
+        receipt: OperationReceipt,
+      ) => ({
+        email: mapEmail(r.attempt),
+        supersededEmail: mapEmail(r.superseded),
+        operation,
+        receipt: toOperationReceiptWire(receipt, {
+          actorDisplayName: names.actor,
+          impersonatorDisplayName: names.impersonator,
+          receiptPath: operation.receiptPath,
+        }),
+      });
+
+      let out;
+      try {
+        out = await runAdminOperation<{ attempt: any; superseded: any }>(db, {
+          operationId,
+          actor,
+          impersonator,
+          tenantId: null,
+          capability: "platform.email.retry",
+          resourceType: "email_outbox",
+          resourceId: existing.id,
+          sourceService: ADMIN_SVC_SOURCE,
+          reason,
+          reference,
+          receiptPath: platformReceiptPath,
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) || null,
+          mutate: async (tx: any) => {
+            const now = new Date();
+            const [attempt] = await tx
+              .insert(emailOutbox)
+              .values({
+                // The dedupe key stays on the original row (unique index);
+                // the new attempt is deliberately a second send.
+                dedupeKey: null,
+                sendKind: existing.sendKind,
+                toEmail: existing.toEmail,
+                subject: existing.subject,
+                htmlBody: existing.htmlBody,
+                textBody: existing.textBody,
+                templateAlias: existing.templateAlias,
+                templateModel: existing.templateModel,
+                tag: existing.tag,
+                replyTo: existing.replyTo,
+                // Provider metadata is copied verbatim (it carries delivery
+                // policy such as expiresAt); retry lineage lives in columns,
+                // never in metadata, so it is not sent to the provider.
+                metadata: existing.metadata,
+                maxAttempts: existing.maxAttempts,
+                tenantId: existing.tenantId,
+                status: "pending",
+                attempt: 0,
+                nextRetryAt: now,
+                retryOf: existing.id,
+                retryReason: reason,
+                retryReference: reference,
+                retryOperationId: operationId,
+                retryRequestedBy: actor.id,
+                createdAt: now,
+                updatedAt: now,
+              })
+              .returning();
+            // Compare-and-set: only a row that is STILL failed is superseded.
+            const [superseded] = await tx
+              .update(emailOutbox)
+              .set({ status: "superseded", supersededBy: attempt.id, updatedAt: now })
+              .where(and(eq(emailOutbox.id, existing.id), eq(emailOutbox.status, "failed")))
+              .returning();
+            if (!superseded) {
+              throw new OperationConflictError("The email changed state before the retry committed", {
+                code: "email_state_changed",
+              });
+            }
+            return { attempt, superseded };
+          },
+          audit: ({ attempt }) => ({
+            action: "email_retried",
+            details: {
+              toEmail: existing.toEmail,
+              supersededEmailId: existing.id,
+              newEmailId: attempt.id,
+              previousAttempts: existing.attempt,
+              lastError: existing.lastError ?? null,
+              reason,
+              reference,
+            },
+          }),
+          receipt: ({ attempt }) => ({
+            actionLabel: "Retry email",
+            resourceName: existing.templateAlias ?? existing.subject ?? existing.id,
+            diff: [{ field: "status", before: "failed", after: "superseded" }],
+            items: [
+              { id: existing.id, label: "Superseded attempt", outcome: "ok" },
+              { id: attempt.id, label: "New attempt queued", outcome: "ok" },
+            ],
+          }),
+          idempotency: {
+            route: `admin.settings.email-retry:${existing.id}`,
+            key: idempotencyKeyFrom(req),
+            response: (r, operation, receipt) => ({ status: 200, body: responseOf(r, operation, receipt) }),
+          },
+        });
+      } catch (err) {
+        if (err instanceof OperationConflictError) return sendConflict(reply, err);
+        req.log?.error?.({ err: String(err) }, "email retry failed");
+        return sendTemporarilyUnavailable(reply, { persisted: false });
+      }
+      if (out.replayed) return reply.code(out.status).send(withReplayFlag(out.body));
+      return responseOf(out.result, out.operation, out.receipt);
     },
   );
 
@@ -191,19 +388,28 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
     { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
     async (req, reply) => {
       if (!(await requireCapability(req, reply, "platform.read"))) return;
-      const hooks = await db.select().from(webhooks).orderBy(desc(webhooks.createdAt)).limit(200);
-      const deliveries = await db
-        .select({
-          id: webhookDeliveries.id,
-          webhookId: webhookDeliveries.webhookId,
-          event: webhookDeliveries.event,
-          responseStatus: webhookDeliveries.responseStatus,
-          deliveredAt: webhookDeliveries.deliveredAt,
-        })
-        .from(webhookDeliveries)
-        .orderBy(desc(webhookDeliveries.deliveredAt))
-        .limit(100);
+      let hooks: any[];
+      let deliveries: any[];
+      try {
+        hooks = await db.select().from(webhooks).orderBy(desc(webhooks.createdAt)).limit(200);
+        deliveries = await db
+          .select({
+            id: webhookDeliveries.id,
+            webhookId: webhookDeliveries.webhookId,
+            event: webhookDeliveries.event,
+            responseStatus: webhookDeliveries.responseStatus,
+            deliveredAt: webhookDeliveries.deliveredAt,
+          })
+          .from(webhookDeliveries)
+          .orderBy(desc(webhookDeliveries.deliveredAt))
+          .limit(100);
+      } catch (err) {
+        // Addendum C4: a failed read is 503, never `webhooks: []`.
+        req.log?.error?.({ err: String(err) }, "settings/webhooks read failed");
+        return sendTemporarilyUnavailable(reply, { source: "webhooks" });
+      }
       return {
+        readAt: new Date().toISOString(),
         webhooks: hooks.map(mapWebhook),
         deliveries: deliveries.map((d: any) => ({
           id: d.id,

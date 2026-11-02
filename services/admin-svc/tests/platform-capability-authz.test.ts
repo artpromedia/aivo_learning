@@ -109,6 +109,7 @@ test("platform capability authorization over real routes", { skip: SKIP }, async
       assert.equal(res.statusCode, 403);
       assert.deepEqual(res.json(), {
         error: "forbidden",
+        code: "forbidden",
         required_capability: "content.manage",
         reason: "missing_permission",
       });

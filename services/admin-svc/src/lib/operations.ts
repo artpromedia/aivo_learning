@@ -81,6 +81,42 @@ export function sendConflict(reply: FastifyReply, err: OperationConflictError) {
 }
 
 /**
+ * Durable receipt address for PLATFORM-scoped operations (tenant_id NULL):
+ * the customer read `/admin/receipts/:id` is tenant-pinned and closed to
+ * platform roles, so platform receipts are re-read here instead.
+ */
+export const platformReceiptPath = (operationId: string): string =>
+  `/api/admin-svc/platform/receipts/${operationId}`;
+
+/** The typed fail-closed reply: a dependency (database, audit) was unavailable. */
+export function sendTemporarilyUnavailable(
+  reply: FastifyReply,
+  extra: Record<string, unknown> = {},
+) {
+  return reply.code(503).send({
+    error: "temporarily_unavailable",
+    code: "temporarily_unavailable",
+    retryable: true,
+    ...extra,
+  });
+}
+
+/**
+ * Typed step-up refusal. Keeps the `{error:"step_up_required", scope}` body
+ * the platform console already keys on (401 = "elevate, then retry") and
+ * adds `code` plus the HIGH_RISK_OPERATIONS key to exchange for the grant.
+ * Refusal happens BEFORE any write, so it never consumes an Idempotency-Key.
+ */
+export function sendStepUpRequired(reply: FastifyReply, scope: string, operation: string) {
+  return reply.code(401).send({
+    error: "step_up_required",
+    code: "step_up_required",
+    scope,
+    operation,
+  });
+}
+
+/**
  * Replayed idempotent responses get their summary marked so clients can
  * tell "created just now" from "you already did this".
  */
