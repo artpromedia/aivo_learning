@@ -82,6 +82,27 @@ async function padTables(db: any): Promise<{ core: boolean; refunds: boolean }> 
   return { core: Boolean(row?.signups && row?.reservations), refunds: Boolean(row?.refunds) };
 }
 
+/**
+ * D1: every timestamp this read returns is ISO 8601 UTC with milliseconds
+ * (`2026-11-02T10:34:53.454Z`). The pad columns are all `timestamptz`, and
+ * the shared postgres client returns them as the driver's text form
+ * (`2026-11-02 10:34:53.454+00`), so the conversion is done in SQL. Sub-ms
+ * digits are truncated, matching `Date#toISOString`.
+ */
+const isoUtc = (col: ReturnType<typeof sql>) =>
+  sql`to_char(${col} AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"')`;
+
+/** Defensive: a Date (other drivers) or an already-ISO string from `isoUtc`. */
+export function padIso(v: unknown): string | null {
+  if (v == null || v === "") return null;
+  if (v instanceof Date) return Number.isNaN(v.getTime()) ? null : v.toISOString();
+  const s = String(v);
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(s)) return s;
+  const t = Date.parse(s);
+  return Number.isNaN(t) ? null : new Date(t).toISOString();
+}
+const iso = padIso;
+
 /* ---------------------------------------------------------------- web transport */
 
 /** Result of forwarding an operator action to the web BFF's refund operation. */
@@ -260,12 +281,14 @@ export function registerPadWaitlistRoutes(
         : sql``;
       const refundCols = tables.refunds
         ? sql`, pdr.status AS refund_status, pdr.attempt_count AS refund_attempt,
-             pdr.failure_reason AS refund_failure_reason, pdr.requested_at AS refund_requested_at,
-             pdr.confirmed_at AS refund_confirmed_at, pdr.requested_via AS refund_requested_via`
+             pdr.failure_reason AS refund_failure_reason,
+             ${isoUtc(sql`pdr.requested_at`)} AS refund_requested_at,
+             ${isoUtc(sql`pdr.confirmed_at`)} AS refund_confirmed_at,
+             pdr.requested_via AS refund_requested_via`
         : sql``;
       const rowResult = await db.execute(sql`
         SELECT s.id, s.email, s.country, s.relationship, s.plan,
-               s.preferred_color, s.created_at,
+               s.preferred_color, ${isoUtc(sql`s.created_at`)} AS created_at,
                to_char(date_trunc('milliseconds', s.created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS cursor_at,
                r.id AS reservation_id, r.status AS reservation_status,
                r.amount_cents, r.color AS reservation_color,
@@ -295,8 +318,6 @@ export function registerPadWaitlistRoutes(
           )
         : signups;
 
-      const iso = (v: unknown): string | null =>
-        v instanceof Date ? v.toISOString() : v ? String(v) : null;
       const rows = pageRows.map((r) => {
         const reservationId = r.reservation_id ? String(r.reservation_id) : null;
         const refundStatus = r.refund_status ? String(r.refund_status) : null;
@@ -318,7 +339,7 @@ export function registerPadWaitlistRoutes(
           color,
           colorName:
             PAD_VARIANT_NAMES[color] ?? String(r.reservation_color_name || color || "—"),
-          createdAt: r.created_at instanceof Date ? r.created_at.toISOString() : String(r.created_at ?? ""),
+          createdAt: iso(r.created_at) ?? "",
           status,
           refundable: state ? isPadDepositRefundable(state) : false,
           refund: refundStatus
