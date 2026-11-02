@@ -1080,6 +1080,53 @@ test(
   },
 );
 
+test(
+  "round 2 / R: a suspended district still lets a fully released family sign in; enrolled and mixed families stay refused",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { learners, users } = await import("@aivo/db");
+    const district = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "clerk", status: "suspended" });
+    const released = await seedUser(db, district.id);
+    const enrolled = await seedUser(db, district.id);
+    const mixed = await seedUser(db, district.id);
+    const teacher = await seedUser(db, district.id, { role: "TEACHER" });
+    const learner = async (parentId: string, releasedAt: Date | null) => {
+      const [lu] = await db
+        .insert(users)
+        .values({ tenantId: district.id, name: "Kid", role: "LEARNER", email: `kid-${stamp()}@example.test` } as any)
+        .returning();
+      await db
+        .insert(learners)
+        .values({ tenantId: district.id, userId: lu.id, parentId, name: "Kid", districtReleasedAt: releasedAt } as any);
+      return lu;
+    };
+    const releasedKid = await learner(released.id, new Date());
+    await learner(enrolled.id, null);
+    await learner(mixed.id, new Date());
+    await learner(mixed.id, null);
+    try {
+      const cases: Array<{ user: any; ok: boolean }> = [
+        { user: released, ok: true },
+        { user: releasedKid, ok: true },
+        { user: enrolled, ok: false },
+        { user: mixed, ok: false },
+        { user: teacher, ok: false },
+      ];
+      for (const c of cases) {
+        const subject = newSubject();
+        await seedLink(db, { userId: c.user.id, tenantId: district.id, subject });
+        registerProfile(subject, { verifiedEmails: [c.user.email] });
+        const res = await exchange(app, await signSessionToken(subject));
+        if (c.ok) assert.equal(res.statusCode, 200, `released family signs in: ${res.body}`);
+        else assertRefusal(res, 403, "tenant_suspended");
+      }
+    } finally {
+      await teardown(app, db);
+    }
+  },
+);
+
 // ---------------------------------------------------------------------------
 // Platform-plane containment (red-team WS-R1): the public exchange never
 // returns a customer session for a control-plane role

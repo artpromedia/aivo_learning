@@ -19,7 +19,7 @@
  * learner/staff lookups via the tenant + campus filters.
  */
 import type { FastifyInstance } from "fastify";
-import { learners, users, tenantCampusFilter, runAdminOperation } from "@aivo/db";
+import { learners, users, campusLearnerFilter, runAdminOperation } from "@aivo/db";
 import { and, eq, inArray } from "drizzle-orm";
 import { requireSchoolScope, type SchoolAccessContext } from "../lib/school-scope.js";
 import {
@@ -313,7 +313,7 @@ export function registerClassroomRoutes(
               .where(
                 and(
                   inArray(learners.id, classroom.learnerIds),
-                  tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+                  campusLearnerFilter(ctx),
                 ),
               )
           : [];

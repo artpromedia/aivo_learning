@@ -585,6 +585,8 @@ async function start() {
       const deliver = createIdentityOutboxDeliver({
         commsBaseUrl: process.env.COMMS_SVC_URL || "http://localhost:3003",
         internalKey: process.env.INTERNAL_SERVICE_KEY || "",
+        // Round 2 / R: learner-release coverage/seat delivery.
+        billingBaseUrl: process.env.BILLING_SVC_URL || "http://localhost:3009",
         log: outboxLog,
       });
       startSafeCron({

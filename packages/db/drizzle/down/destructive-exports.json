@@ -889,5 +889,18 @@
       ],
       "where": "requested_by_role IS NOT NULL"
     }
+  ],
+  "0379_learner_district_release": [
+    {
+      "table": "learner_district_releases"
+    },
+    {
+      "table": "learners",
+      "columns": [
+        "id",
+        "district_released_at"
+      ],
+      "where": "district_released_at IS NOT NULL"
+    }
   ]
 }

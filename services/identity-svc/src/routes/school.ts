@@ -59,6 +59,12 @@ import {
 } from "../lib/staff-invite-operations.js";
 import { alignmentWithEnrolledGrade } from "../services/enrollment-alignment.js";
 import { loadSchoolAssignments } from "../lib/school-assignments.js";
+import {
+  loadReleaseTarget,
+  parseReleaseBody,
+  releasedLearnerDenial,
+  runLearnerRelease,
+} from "../lib/learner-release.js";
 
 const logger = createLogger("identity-svc.school");
 
@@ -983,6 +989,48 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
     },
   );
 
+  // --- RELEASE a learner (round 2 / R: left the district or graduated) ---
+  // Campus-scoped exactly like teacher deactivate: the learner must be at the
+  // campus requireSchoolAdmin resolved for the caller (a sibling campus's
+  // learner is a typed 404 — not visible). Same `access:revoke` step-up
+  // (operation key learner.district.release). One transaction ends every
+  // school/district relationship, writes the ledger, audit and receipt, and
+  // enqueues the billing (seat + coverage) and guardian-notice deliveries.
+  // See ../lib/learner-release.ts.
+  app.post(
+    "/api/school/learners/:learnerId/release",
+    { preHandler: [requireSchoolAdmin, requireStepUp(ACCESS_REVOKE_SCOPE)] },
+    async (req: any, reply: any) => {
+      if (!(await ensureSchoolPermission(req, reply, Permission.UserManage))) return;
+      const school = await resolveSchool(req, reply);
+      if (!school) return;
+      const parsed = parseReleaseBody(req.body);
+      if (!parsed.ok) return reply.status(422).send(parsed.body);
+      const { learnerId } = req.params as { learnerId: string };
+      const target = await loadReleaseTarget(db, { tenantId: req.tenantId, schoolId: school.id }, learnerId);
+      if (!target) {
+        return reply.status(404).send({ error: "Learner not found at this school", code: "learner_not_found" });
+      }
+      const out = await runLearnerRelease(
+        {
+          db,
+          tenantId: req.tenantId,
+          schoolId: school.id,
+          user: req.user,
+          actors: inviteActors(req.user),
+          idempotencyKey: idempotencyKeyFrom(req),
+          capability: "school.learner.release",
+          route: "identity.school.learner.release",
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+        },
+        target,
+        parsed.value,
+      );
+      return reply.status(out.status).send(out.body);
+    },
+  );
+
   // ------------------------------------------------------------------
   // Learner directory (contract C-1 + the legacy roster shape).
   //
@@ -1057,7 +1105,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
             createdAt: learners.createdAt,
           })
           .from(learners)
-          .where(and(eq(learners.schoolId, school.id), eq(learners.tenantId, req.tenantId)))
+          .where(and(eq(learners.schoolId, school.id), eq(learners.tenantId, req.tenantId), isNull(learners.districtReleasedAt)))
           .orderBy(learners.createdAt);
 
         return {
@@ -1080,6 +1128,7 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
       const conditions = [
         eq(learners.schoolId, school.id),
         eq(learners.tenantId, req.tenantId),
+        isNull(learners.districtReleasedAt),
       ];
       if (needle) {
         conditions.push(ilike(learners.name, `%${needle.replace(/[%_\\]/g, "\\$&")}%`));
@@ -1197,7 +1246,12 @@ export async function registerSchoolRoutes(app: FastifyInstance) {
         )
         .limit(1);
       if (!learner) {
-        return reply.status(404).send({ error: "Learner not found in your school" });
+        // Round 2 / R: a learner released FROM this campus gets the typed
+        // denial (the school's access ended), not a bare "not found".
+        const released = await loadReleaseTarget(db, { tenantId: req.tenantId, schoolId: school.id }, learnerId);
+        const denial = releasedLearnerDenial(released);
+        if (denial) return reply.status(403).send(denial);
+        return reply.status(404).send({ error: "Learner not found in your school", code: "learner_not_found" });
       }
 
       return { school, learner };

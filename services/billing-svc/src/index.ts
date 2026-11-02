@@ -46,6 +46,7 @@ import { registerFocusAddonRoutes } from "./routes/focus-addons.js";
 import { registerSalesLeadRoutes } from "./routes/sales-leads.js";
 import { registerServiceCostRoutes } from "./routes/service-cost.js";
 import { registerEntitlementPreviewRoutes } from "./routes/entitlement-preview.js";
+import { registerDistrictReleaseRoutes } from "./routes/district-release.js";
 import { drainOutboxOnce } from "./lib/outbox.js";
 import { runQuotaNotificationScan } from "./lib/quotaNotificationService.js";
 import { runExpiryBatchForScheduler } from "./lib/expiryReminderService.js";
@@ -166,6 +167,9 @@ const qualificationInstalled = await configureEnrollmentPolicy(db, process.env, 
   // F7 — entitlement-effect preview consulted by admin-svc school-deployment
   // reviews (pure read over the tenant's current entitlement rows; no writes).
   registerEntitlementPreviewRoutes(app, db);
+  // Round 2 / R — identity-svc's learner release ends the district's
+  // coverage here (seat, sponsored plan) through its outbox.
+  registerDistrictReleaseRoutes(app, db);
 
   return app;
 }

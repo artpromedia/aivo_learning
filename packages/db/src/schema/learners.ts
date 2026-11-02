@@ -83,6 +83,14 @@ export const learners = pgTable("learners", {
   externalSchool: jsonb("external_school"),
   // Optional teacher/classroom hint from onboarding ("Ms. Rivera, Rm 12").
   classroomHint: varchar("classroom_hint", { length: 255 }),
+  // ---- Round 2 / workstream R (migration 0379): district release ----
+  // Set once when a school or district admin releases the learner (left the
+  // district / graduated). NULL = still the district's learner. The row and
+  // its history stay in the tenant; school/district reads and seat counters
+  // filter on this, and the shared learner-access resolver refuses
+  // school/district authority over a released learner. The guardian keeps
+  // access. Details live in learner_district_releases.
+  districtReleasedAt: timestamp("district_released_at", { withTimezone: true }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

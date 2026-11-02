@@ -37,6 +37,7 @@ import {
   internalServiceTokenCandidates,
 } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
+import { releasedFamilyExemption } from "../lib/released-family.js";
 import {
   signJWT,
   verifyJWT,
@@ -4410,7 +4411,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .limit(1);
         // A vanished tenant row refuses too — a session must never outlive
         // its workspace. Same non-active semantics as the tenant-switch gate.
-        if (!tenantRow || (tenantRow.status && tenantRow.status !== "active")) {
+        // Round 2 / R: a family the district fully released keeps signing
+        // in through a district suspension; everyone else is refused.
+        const releasedFamily =
+          tenantRow?.status === "suspended" &&
+          (await releasedFamilyExemption(tx, { id: fresh.id, role: fresh.role, tenantId: fresh.tenantId }));
+        if (!tenantRow || (tenantRow.status && tenantRow.status !== "active" && !releasedFamily)) {
           return {
             refused: {
               status: 403,

@@ -1678,7 +1678,14 @@ export function registerClassroomSyncRoutes(
           eq(learnerInstructionalQueue.learnerId, externalLearnerAssignments.learnerId),
         ),
       )
-      .where(and(eq(externalLearnerAssignments.classworkItemId, item.id), isNull(externalLearnerAssignments.deletedAt)));
+      // Round 2 / R: a learner released from the district is not on the teacher's roster.
+      .where(
+        and(
+          eq(externalLearnerAssignments.classworkItemId, item.id),
+          isNull(externalLearnerAssignments.deletedAt),
+          isNull(learners.districtReleasedAt),
+        ),
+      );
     return {
       learners: assignments.map(({ assignment, learner, submission, queueEntry }: any) => ({
         learnerId: learner.id,

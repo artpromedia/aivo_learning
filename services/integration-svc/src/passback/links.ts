@@ -63,7 +63,11 @@ async function seedRosterLink(db: any, scope: LinkScope): Promise<string | null>
   const [learner] = await db
     .select({ id: learners.id, userId: learners.userId })
     .from(learners)
-    .where(and(eq(learners.id, scope.learnerId), eq(learners.tenantId, scope.tenantId)))
+    // Round 2 / R: no new roster link (so no grade passback to the
+    // district's LMS) for a learner released from the district.
+    .where(
+      and(eq(learners.id, scope.learnerId), eq(learners.tenantId, scope.tenantId), isNull(learners.districtReleasedAt)),
+    )
     .limit(1);
   if (!learner?.userId) return null;
   const [mapping] = await db

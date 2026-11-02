@@ -36,6 +36,7 @@ import { eq, and, count, isNull } from "drizzle-orm";
 import crypto from "crypto";
 import { createLogger } from "@aivo/observability";
 import { requireSchoolAdmin } from "../hooks/require-school-admin.js";
+import { notFullyReleasedParent } from "../lib/released-family.js";
 import { delegatedAdminRbacV2Enabled, requestHasPermission } from "../lib/permissions.js";
 import {
   recordDistrictInviteCreated,
@@ -82,7 +83,11 @@ async function parentSeatInfo(db: any, tid: string): Promise<SeatInfo> {
   const [{ count: parentCount }] = await db
     .select({ count: count() })
     .from(users)
-    .where(and(eq(users.tenantId, tid), eq(users.role, "PARENT"), isNull(users.deactivatedAt)));
+    // Round 2 / R: a parent whose children here are all released holds no
+    // district parent seat.
+    .where(
+      and(eq(users.tenantId, tid), eq(users.role, "PARENT"), isNull(users.deactivatedAt), notFullyReleasedParent(tid)),
+    );
   const [{ count: pendingCount }] = await db
     .select({ count: count() })
     .from(districtAdminInvites)

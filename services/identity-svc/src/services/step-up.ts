@@ -32,6 +32,7 @@ import {
   tenantMemberships,
 } from "@aivo/db";
 import { matchTotpCode } from "./mfa-totp.js";
+import { releasedFamilyExemption } from "../lib/released-family.js";
 import { isMfaLocked, recordMfaFailure, clearMfaFailures } from "./mfa-lockout.js";
 
 export const STEP_UP_CHALLENGE_TTL = "5m";
@@ -151,7 +152,14 @@ export async function deriveStepUpContext(
       .limit(1);
     const [t] = await (opts.lock ? tenantQuery.for("update") : tenantQuery);
     if (!t || (t.status && t.status !== "active")) {
-      return { ok: false, reason: "tenant-not-active" };
+      // Round 2 / R: a family the district fully released keeps its own
+      // (home-tenant) account through a district suspension.
+      const exempt =
+        !!t &&
+        t.status === "suspended" &&
+        actingTenantId === u.tenantId &&
+        (await releasedFamilyExemption(db, { id: u.id, role: u.role, tenantId: u.tenantId }));
+      if (!exempt) return { ok: false, reason: "tenant-not-active" };
     }
   }
   return {

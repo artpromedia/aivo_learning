@@ -107,6 +107,8 @@ export type BillingAuditEventType =
   | "billing.household.cancel_restored"
   | "billing.household.provider_transition"
   | "billing.household.verified"
+  // Round 2 / R: the district's coverage of a released learner ended.
+  | "billing.learner.district_coverage_ended"
   // Operator recovery console (R15/D06): manual provider-inbox replay.
   | "billing.recovery.replay_dispatched";
 

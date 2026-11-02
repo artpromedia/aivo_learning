@@ -1014,12 +1014,45 @@ export function registerNotificationRoutes(app: FastifyInstance, db: any) {
       if (!matchesInternalServiceToken(request.headers["x-internal-key"])) {
         return reply.status(401).send({ error: "Unauthorized" });
       }
-      const { parentId, learnerId, category, template, title, body, link } =
+      const { parentId, learnerId, category, template, title, body, link, eventKey } =
         (request.body as any) || {};
       if (!parentId || !category || !template || !title) {
         return reply
           .code(400)
           .send({ error: "parentId, category, template and title are required" });
+      }
+      // Outbox senders deliver at least once. With a stable `eventKey` the
+      // write is idempotent (one row, one push, however often it is
+      // redelivered) — the same guard billing lifecycle notices use. Senders
+      // without one keep the original insert-per-call behaviour.
+      if (typeof eventKey === "string" && eventKey.trim().length > 0) {
+        try {
+          const r = await insertParentInAppNotificationOnce(db, {
+            parentId,
+            learnerId: learnerId || null,
+            category,
+            template,
+            title: String(title),
+            body: body ? String(body) : "",
+            link: link ? String(link) : null,
+            eventKey: eventKey.trim().slice(0, 200),
+          });
+          if (r.inserted) {
+            await emitCommsAudit({
+              db,
+              request,
+              eventType: "IN_APP_NOTIFICATION_CREATED",
+              tenantId: null,
+              userId: parentId ?? null,
+              learnerId: learnerId ?? null,
+              details: { category, template, idempotent: true },
+            });
+          }
+          return { status: r.inserted ? "created" : "duplicate" };
+        } catch (err: any) {
+          logger.error({ err, parentId, template }, "Failed to create in-app notification");
+          return reply.code(500).send({ error: "Failed to create in-app notification" });
+        }
       }
       try {
         const { parentInAppNotifications } = await import("@aivo/db");

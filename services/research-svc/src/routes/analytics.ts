@@ -14,7 +14,7 @@
 import { FastifyInstance } from "fastify";
 import { consents, learners, tutorSessions, lessonSessions, learnerSkillMastery } from "@aivo/db";
 import { verifyJWT, keyringFromEnv, pseudonymFor } from "@aivo/security";
-import { count, countDistinct, sql, eq, and, gte, avg } from "drizzle-orm";
+import { count, countDistinct, sql, eq, and, gte, avg, isNull } from "drizzle-orm";
 import { emitMeasurementAudit } from "../lib/audit.js";
 import { getProtocol, governanceRefsIssues, type ProtocolRow } from "../services/measurement/protocols.js";
 import {
@@ -94,13 +94,30 @@ function round(v: number | null, places = 3): number | null {
   return v === null ? null : Math.round(v * 10 ** places) / 10 ** places;
 }
 
+/**
+ * Round 2 / R: in a tenant-scoped read the district is the subject, so a
+ * learner released from it (left / graduated) is excluded — their activity
+ * continues in the district tenant (the learner row is not moved) but is the
+ * family's. Platform-scoped reads keep every learner.
+ */
+function notReleasedLearner(learnerColumn: any, tenantId: string) {
+  return sql`(${learnerColumn} IS NULL OR NOT EXISTS (
+    SELECT 1 FROM learners rl
+     WHERE rl.id = ${learnerColumn} AND rl.tenant_id = ${tenantId} AND rl.district_released_at IS NOT NULL
+  ))`;
+}
+
 export function registerAnalyticsRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/research/cohorts",
     { schema: listCohortsSchema, preHandler: requireResearchAccess },
     async (request) => {
       const user = (request as any).user as ResearchUser;
-      const scope = user.tenantScope ? eq(learners.tenantId, user.tenantScope) : undefined;
+      // Round 2 / R: a tenant-scoped read is about the district — learners
+      // released from it (left / graduated) are not in its cohorts.
+      const scope = user.tenantScope
+        ? and(eq(learners.tenantId, user.tenantScope), isNull(learners.districtReleasedAt))
+        : undefined;
       // Cohorts are the governed functioning levels, counted from the
       // learner ledger — never inferred from behaviour.
       const rows: Array<{ level: string | null; n: number }> = await db
@@ -131,8 +148,12 @@ export function registerAnalyticsRoutes(app: FastifyInstance, db: any) {
     async (request) => {
       const user = (request as any).user as ResearchUser;
       const since = periodStart();
-      const tutorScope = user.tenantScope ? eq(tutorSessions.tenantId, user.tenantScope) : undefined;
-      const lessonScope = user.tenantScope ? eq(lessonSessions.tenantId, user.tenantScope) : undefined;
+      const tutorScope = user.tenantScope
+        ? and(eq(tutorSessions.tenantId, user.tenantScope), notReleasedLearner(tutorSessions.learnerId, user.tenantScope))
+        : undefined;
+      const lessonScope = user.tenantScope
+        ? and(eq(lessonSessions.tenantId, user.tenantScope), notReleasedLearner(lessonSessions.learnerId, user.tenantScope))
+        : undefined;
 
       const [tutor] = await db
         .select({
@@ -194,7 +215,12 @@ export function registerAnalyticsRoutes(app: FastifyInstance, db: any) {
     { schema: masteryMetricsSchema, preHandler: requireResearchAccess },
     async (request) => {
       const user = (request as any).user as ResearchUser;
-      const scope = user.tenantScope ? eq(learnerSkillMastery.tenantId, user.tenantScope) : undefined;
+      const scope = user.tenantScope
+        ? and(
+            eq(learnerSkillMastery.tenantId, user.tenantScope),
+            notReleasedLearner(learnerSkillMastery.learnerId, user.tenantScope),
+          )
+        : undefined;
       // Descriptive per-subject state from the mastery ledger: the mean BKT
       // posterior over (learner, skill) rows that carry evidence. This is a
       // snapshot, not a change over time.
@@ -297,7 +323,11 @@ export function registerAnalyticsRoutes(app: FastifyInstance, db: any) {
           createdAt: learners.createdAt,
         })
         .from(learners)
-        .where(scopedToTenant ? and(eq(learners.tenantId, scopedToTenant), consented) : consented);
+        .where(
+          scopedToTenant
+            ? and(eq(learners.tenantId, scopedToTenant), isNull(learners.districtReleasedAt), consented)
+            : consented,
+        );
 
       // Stable keyed pseudonyms, tenant-scoped so two tenants' exports can
       // never be joined; sorted so row order stops mirroring insertion order.

@@ -152,6 +152,26 @@ async function seed(): Promise<Harness> {
     providerUserId: "prov-user-1",
     sourceState: "ASSIGNED",
   } as any);
+  // Round 2 / R: a learner released from the district (left / graduated)
+  // keeps their old assignment row but is no longer on the teacher's roster.
+  const releasedUser = await mkUser("LEARNER", "b04-released-user");
+  const [releasedLearner] = await db
+    .insert(learners)
+    .values({
+      tenantId,
+      userId: releasedUser.id,
+      parentId: parent.id,
+      name: `B04 Released ${randomUUID().slice(0, 8)}`,
+      districtReleasedAt: new Date(),
+    } as any)
+    .returning();
+  await db.insert(externalLearnerAssignments).values({
+    tenantId,
+    classworkItemId: item.id,
+    learnerId: releasedLearner.id,
+    providerUserId: "prov-user-2",
+    sourceState: "ASSIGNED",
+  } as any);
 
   const ownerToken = await signJWT({ sub: owner.id, role: "TEACHER", tenantId }, "10m");
   const strangerToken = await signJWT({ sub: stranger.id, role: "TEACHER", tenantId }, "10m");

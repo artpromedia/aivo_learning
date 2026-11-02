@@ -67,6 +67,7 @@ import {
 } from "../lib/clerk-observability.js";
 import { recordDistrictInviteAccepted } from "../lib/district-onboarding-observability.js";
 import { supportRefFromRequestId } from "../lib/support-ref.js";
+import { releasedFamilyExemption } from "../lib/released-family.js";
 
 /** Generic enumeration-safe bodies. */
 const UNAUTHORIZED = { error: "unauthorized" };
@@ -379,7 +380,12 @@ export async function registerClerkExchangeRoutes(
         );
       }
       const tenant = await loadTenant(db, user.tenantId);
-      const gate = tenantGate(tenant);
+      // Round 2 / R: a family the district fully released is not cut off by
+      // a district suspension (the other tenant gates still apply).
+      const releasedFamily =
+        tenant?.status === "suspended" &&
+        (await releasedFamilyExemption(db, { id: user.id, role: user.role, tenantId: user.tenantId }));
+      const gate = tenantGate(releasedFamily && tenant ? { ...tenant, status: "active" } : tenant);
       if (!gate.ok) {
         return refuse(reply, gate.status, { error: gate.error }, gate.reason);
       }
