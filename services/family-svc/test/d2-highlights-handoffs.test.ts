@@ -466,7 +466,9 @@ test("hand-off: expiry and cancellation are single-use terminal states", { skip:
   assert.equal(late.status, 409);
   assert.equal(late.body.code, "handoff_expired");
   const lateCancel = await call(app, "POST", `/api/family/handoffs/${id}/cancel`, w.teacher.jwt);
+  assert.equal(lateCancel.status, 409);
   assert.equal(lateCancel.body.code, "handoff_expired");
+  fx("handoff.cancel.409", lateCancel.body);
 
   const toCancel = await call(app, "POST", "/api/family/handoffs", w.teacher.jwt, { purpose: "review_queue", targetPath: "/teacher/review-queue" }, { "idempotency-key": randomUUID() });
   assert.equal(toCancel.status, 201, JSON.stringify(toCancel.body));
@@ -475,6 +477,7 @@ test("hand-off: expiry and cancellation are single-use terminal states", { skip:
   assert.equal(cancelled.status, 200);
   assert.equal(cancelled.body.handoff.state, "cancelled");
   assert.equal(cancelled.body.receipt.actionKey, "web_handoff.cancel");
+  fx("handoff.cancel.200", cancelled.body);
   const cancelledAgain = await call(app, "POST", `/api/family/handoffs/${cid}/cancel`, w.teacher.jwt);
   assert.deepEqual(cancelledAgain.body, cancelled.body);
   const completeCancelled = await call(app, "POST", `/api/family/handoffs/${cid}/complete`, w.teacher.jwt, { outcome: "succeeded" });

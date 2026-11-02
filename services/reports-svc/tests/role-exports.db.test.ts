@@ -156,6 +156,13 @@ describe.skipIf(!RUN)("role-report PDF export (Postgres + family-svc)", () => {
 
   it("teacher class report: create → render → signed download; KPIs equal the report-kpis read", async () => {
     const { created, job, link, file } = await exportAndDownload(w.teacher.jwt, { kind: "teacher_class" });
+    fx("export.download.200.headers", {
+      "content-type": file.headers["content-type"],
+      "content-disposition": file.headers["content-disposition"],
+      "cache-control": file.headers["cache-control"],
+      bytes: file.raw.length,
+      head: file.raw.subarray(0, 8).toString("latin1"),
+    });
     fx("export.create.202", created.body);
     fx("export.read.200", job.body);
     fx("export.link.200", link.body);
@@ -186,6 +193,7 @@ describe.skipIf(!RUN)("role-report PDF export (Postgres + family-svc)", () => {
     const start = text.indexOf("Key figures");
     const end = text.indexOf("Reports", start);
     const block = text.slice(start + 1, end).filter((l) => /: /.test(l));
+    fx("export.pdf.text", { reportKpisRead: kpis, pdfLines: text });
     // Line for line, in order, the same label and value — never a different number.
     expect(block).toEqual(kpis.map(kpiLine));
     for (const k of kpis) if (k.detail) expect(text).toContain(k.detail);
@@ -298,6 +306,7 @@ describe.skipIf(!RUN)("role-report PDF export (Postgres + family-svc)", () => {
     const resign = await call(reports, "POST", `/api/reports/role-exports/${id}/download-link`, w.teacher.jwt);
     expect(resign.status).toBe(410);
     expect(resign.body.code).toBe("export_expired");
+    fx("export.link.410", resign.body);
   });
 
   it("a family-svc outage fails the job with a typed, retryable class — never a PDF of guesses", async () => {
