@@ -123,6 +123,15 @@ export const HIGH_RISK_OPERATIONS = {
   // the challenge with the scope directly; the key is registered so every
   // console resolves the SAME scope from one canonical name.
   "staff.access.revoke": { permission: Permission.UserManage, scope: "access:revoke" },
+  // Round 2 / workstream R (decision 2, 2026-11-02): a school or district
+  // admin releasing a learner who left the district or graduated (identity-
+  // svc POST /api/school/learners/:learnerId/release and
+  // POST /api/district/learners/:id/release). It is an access revocation —
+  // the school's and district's access to the learner ends — so it shares
+  // the `access:revoke` scope with staff revocation: one fresh grant covers
+  // one revoke-access decision by the same admin in the same session, and
+  // neither can be replayed into deletion, role changes or exports.
+  "learner.district.release": { permission: Permission.UserManage, scope: "access:revoke" },
   "jobs.destructive": { permission: Permission.JobsManage, scope: "config:update" },
   // Redesign addendum C3 (WS1). Enterprise-contract collaboration limits
   // (admin-svc PUT /api/admin-svc/enterprise-contracts/:contractId/

@@ -551,6 +551,12 @@ export const LEARNER_LIFECYCLE_INVENTORY = [
     "review_required",
   ],
   [
+    "learnerDistrictReleases",
+    "learner_district_releases",
+    ["learner_id"],
+    "review_required",
+  ],
+  [
     "learnerFunctioningLevels",
     "learner_functioning_levels",
     ["learner_id"],

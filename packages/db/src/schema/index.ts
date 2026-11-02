@@ -42,6 +42,7 @@ export * from "./idempotency.js";
 export * from "./collaboration.js";
 export * from "./domain-items.js";
 export * from "./learner-access-grants.js";
+export * from "./learner-district-release.js";
 export * from "./e2e-fixture-leases.js";
 export * from "./integrations.js";
 export * from "./admin.js";
