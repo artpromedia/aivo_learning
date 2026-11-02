@@ -245,12 +245,30 @@ export function registerProjectRoutes(app: FastifyInstance, db: any, deps: Proje
   // -------------------------------------------------------------------------
   // Capability matrix, templates and rubrics (declared before work starts)
   // -------------------------------------------------------------------------
-  app.get("/api/learning/projects/capabilities", async () =>
-    buildCapabilityMatrix({
-      templates: await reviewStatusesFor(db, "project_template", PROJECT_TEMPLATES.map((t) => t.key)),
-      rubrics: await reviewStatusesFor(db, "project_rubric", SHIPPED_RUBRICS.map((r) => r.key)),
-    }),
-  );
+  //
+  // C1 (mobile project templates): empty and failure are distinguishable.
+  // The review overlay is a database read; if it fails the route answers a
+  // typed 503 `temporarily_unavailable` instead of a 500 (or a matrix whose
+  // templates silently read as unreviewed). Additive `state` is "ok" when at
+  // least one template is offered and "empty" when the catalog has none;
+  // `readAt` is the read time.
+  app.get("/api/learning/projects/capabilities", async (request, reply) => {
+    let matrix: ReturnType<typeof buildCapabilityMatrix>;
+    try {
+      matrix = buildCapabilityMatrix({
+        templates: await reviewStatusesFor(db, "project_template", PROJECT_TEMPLATES.map((t) => t.key)),
+        rubrics: await reviewStatusesFor(db, "project_rubric", SHIPPED_RUBRICS.map((r) => r.key)),
+      });
+    } catch (err) {
+      request.log?.warn?.({ err: (err as Error)?.message }, "project capability review overlay unavailable");
+      return refuse(reply, 503, "temporarily_unavailable", "project templates could not be read right now", { retryable: true });
+    }
+    return {
+      ...matrix,
+      state: matrix.templates.length > 0 ? ("ok" as const) : ("empty" as const),
+      readAt: new Date().toISOString(),
+    };
+  });
 
   // -------------------------------------------------------------------------
   // Projects

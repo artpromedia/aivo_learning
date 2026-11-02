@@ -65,7 +65,7 @@ import {
   normalizeGradeBand,
   type GradeBand,
 } from "@aivo/scoring";
-import { requireLearnerAccess } from "../lib/tenant.js";
+import { requireLearnerAccess, requireLearnerAccessTyped } from "../lib/tenant.js";
 import { buildAdaptationExplanation, learnerAdaptationExplanation } from "../services/adaptation-explanation.js";
 import { representationExplanationFor } from "./lesson-representations.js";
 import { planAdaptiveLesson } from "../services/adaptive-lesson-planner.js";
@@ -587,12 +587,21 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
   // adaptive_mastery_evidence (immutable; standardCode null = bridge skill
   // that never credits the standard; supportLevel = scaffold rung in force;
   // hintsUsed/inputMode/latency are captured values — null stays null).
+  //
+  // C1 (mobile BrainInsights), additive: `evidence` is ALWAYS an array, and
+  // the response says why it is empty — `state: "empty"` with `reason`
+  // `no_evidence_recorded` (nothing measured for this learner yet) or
+  // `no_match_for_filter` (evidence exists, none matches subject/skill) —
+  // plus `readAt` and `sourceAsOf` (newest row's createdAt, null when none).
+  // A failed read is 503 `temporarily_unavailable`, never `evidence: []`;
+  // denials are typed (`learner_not_found`).
   app.get("/api/learning/learners/:learnerId/mastery-evidence", {
-    schema: { response: { 200: LOOSE } },
+    schema: { response: { 200: LOOSE, 401: LOOSE, 404: LOOSE, 503: LOOSE } },
   }, async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccessTyped(request, reply, db, learnerId);
     if (!access) return;
+    reply.header("cache-control", "private, no-store");
     const { subject, skill, limit } = request.query as {
       subject?: string;
       skill?: string;
@@ -606,13 +615,36 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       );
     }
     if (skill) conditions.push(eq(adaptiveMasteryEvidence.skillId, skill));
-    const rows = await db
-      .select()
-      .from(adaptiveMasteryEvidence)
-      .where(and(...conditions))
-      .orderBy(desc(adaptiveMasteryEvidence.createdAt))
-      .limit(max);
+    let rows: Array<typeof adaptiveMasteryEvidence.$inferSelect>;
+    let anyForLearner = true;
+    try {
+      rows = await db
+        .select()
+        .from(adaptiveMasteryEvidence)
+        .where(and(...conditions))
+        .orderBy(desc(adaptiveMasteryEvidence.createdAt))
+        .limit(max);
+      if (rows.length === 0 && (subject || skill)) {
+        const [probe] = await db
+          .select({ id: adaptiveMasteryEvidence.id })
+          .from(adaptiveMasteryEvidence)
+          .where(eq(adaptiveMasteryEvidence.learnerId, learnerId))
+          .limit(1);
+        anyForLearner = Boolean(probe);
+      } else if (rows.length === 0) {
+        anyForLearner = false;
+      }
+    } catch (err) {
+      request.log?.warn?.({ err: (err as Error)?.message, learnerId }, "mastery evidence read failed");
+      return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+    }
+    const newest = rows[0]?.createdAt ?? null;
     return {
+      contract: "mastery-evidence.v2",
+      state: rows.length > 0 ? "ok" : "empty",
+      reason: rows.length > 0 ? null : anyForLearner ? "no_match_for_filter" : "no_evidence_recorded",
+      readAt: new Date().toISOString(),
+      sourceAsOf: newest ? new Date(newest).toISOString() : null,
       learnerId,
       evidence: rows.map((r: typeof adaptiveMasteryEvidence.$inferSelect) => ({
         id: r.id,

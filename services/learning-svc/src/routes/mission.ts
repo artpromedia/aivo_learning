@@ -276,6 +276,53 @@ export function estimatedMinutesRemainingFor(_lesson: Lesson, _stepIndex: number
   return null;
 }
 
+export type MissionSourceState = "ok" | "unavailable";
+export interface MissionSourceStates {
+  resume: MissionSourceState;
+  teacherAssignments: MissionSourceState;
+  classwork: MissionSourceState;
+  decision: MissionSourceState;
+}
+
+/**
+ * C8 LearnerHome: the step and minute facts of the next action, each with an
+ * explicit state, so a client never renders "0 min" or "step 0".
+ *  - `step` is set only for a resumable run: 1-based `number`, `total`, and
+ *    `remaining` (steps after the current one, current included).
+ *  - `minutes.state` is "declared" with a value only when the lesson carries
+ *    timing; today no lesson does (see estimatedMinutesRemainingFor), so it
+ *    is "not_declared" with that reason — never an estimate made up here.
+ */
+export function missionNextActionDetail(mission: MissionDTO): {
+  action: MissionNextAction;
+  step: { number: number; total: number; remaining: number } | null;
+  minutes:
+    | { state: "declared"; remaining: number }
+    | { state: "not_declared"; reason: "lesson_declares_no_timing" | "no_lesson_in_progress" };
+} {
+  const hasStep =
+    mission.currentStepIndex !== null &&
+    mission.totalSteps !== null &&
+    mission.totalSteps > 0 &&
+    mission.currentStepIndex >= 0 &&
+    mission.currentStepIndex < mission.totalSteps;
+  const step = hasStep
+    ? {
+        number: mission.currentStepIndex! + 1,
+        total: mission.totalSteps!,
+        remaining: mission.totalSteps! - mission.currentStepIndex!,
+      }
+    : null;
+  const minutes =
+    typeof mission.estimatedMinutesRemaining === "number"
+      ? { state: "declared" as const, remaining: mission.estimatedMinutesRemaining }
+      : {
+          state: "not_declared" as const,
+          reason: mission.kind === "continue" ? ("lesson_declares_no_timing" as const) : ("no_lesson_in_progress" as const),
+        };
+  return { action: mission.nextExpectedAction, step, minutes };
+}
+
 /** A generated lesson's id names its cell: `gen-<tutor>-<skill>-g<gradeTarget>-d<deliveryLevel>` (lesson-script-generator.ts). */
 const GENERATED_CELL_ID = /^gen-.+-g[^-]+-d[^-]+$/;
 
@@ -414,6 +461,15 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
     // that prepare would then decline.
     let resume: MissionResumeEvidence | null = null;
     let lastTutorSlug: string | null = null;
+    // C8 (additive): which evidence sources were actually read. The mission
+    // still resolves without a failed source (existing behaviour), but the
+    // response now SAYS so instead of presenting a degraded answer as whole.
+    const sources: MissionSourceStates = {
+      resume: "ok",
+      teacherAssignments: "ok",
+      classwork: "ok",
+      decision: "ok",
+    };
     try {
       const candidates = await db
         .select()
@@ -466,6 +522,7 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
         { event: "mission.session_read_failed", err: String(err) },
         "lesson-session read failed; mission resolves without a resume rung",
       );
+      sources.resume = "unavailable";
     }
 
     // ---- Due evidence ------------------------------------------------------
@@ -494,6 +551,7 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
         { event: "mission.teacher_assignment_read_failed", err: String(err) },
         "teacher assignment read failed; mission resolves without that due source",
       );
+      sources.teacherAssignments = "unavailable";
     }
 
     // Synced classwork: the learner's own due override wins over the item's.
@@ -526,6 +584,7 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
         { event: "mission.classwork_read_failed", err: String(err) },
         "classwork read failed; mission resolves without that due source",
       );
+      sources.classwork = "unavailable";
     }
 
     // ---- Latest adaptive decision -----------------------------------------
@@ -581,6 +640,7 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
         { event: "mission.decision_read_failed", err: String(err) },
         "adaptive decision read failed; mission resolves without a reason code",
       );
+      sources.decision = "unavailable";
     }
 
     const mission = deriveMission(
@@ -592,6 +652,14 @@ export function registerMissionRoutes(app: FastifyInstance, db: any): void {
       },
       now,
     );
-    return { mission };
+    const degraded = Object.values(sources).some((v) => v !== "ok");
+    return {
+      mission,
+      // Additive (C8 LearnerHome): explicit step and minutes descriptors.
+      nextAction: missionNextActionDetail(mission),
+      sources,
+      degraded,
+      readAt: now.toISOString(),
+    };
   });
 }
