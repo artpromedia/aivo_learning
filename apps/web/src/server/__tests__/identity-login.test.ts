@@ -181,6 +181,21 @@ describe("loginWithIdentity", () => {
     const r2 = await loginWithIdentity("http://id", "x", "y", otherError);
     expect(r2).toEqual({ ok: false, status: 403, error: "clerk_required" });
   });
+  it("carries identity-svc's cooldown on a 429 (header first, body fallback) so the BFF can relay Retry-After", async () => {
+    const withHeader = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "auth_cooldown", retryAfterSeconds: 300 }), { status: 429, headers: { "retry-after": "287" } }),
+    );
+    expect(await loginWithIdentity("http://id", "x", "y", withHeader)).toEqual({ ok: false, status: 429, error: "auth_cooldown", retryAfterSeconds: 287 });
+
+    const bodyOnly = vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "auth_cooldown", retryAfterSeconds: 42.2 }), { status: 429 }));
+    expect(await loginWithIdentity("http://id", "x", "y", bodyOnly)).toEqual({ ok: false, status: 429, error: "auth_cooldown", retryAfterSeconds: 43 });
+
+    // Nothing usable → no cooldown claimed; a non-429 never carries one.
+    const bare = vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "Too Many Requests" }), { status: 429, headers: { "retry-after": "soon" } }));
+    expect(await loginWithIdentity("http://id", "x", "y", bare)).toEqual({ ok: false, status: 429, error: "Too Many Requests" });
+    const unauthorized = vi.fn().mockResolvedValue(new Response(JSON.stringify({ error: "Invalid credentials", retryAfterSeconds: 9 }), { status: 401 }));
+    expect(await loginWithIdentity("http://id", "x", "y", unauthorized)).toEqual({ ok: false, status: 401, error: "Invalid credentials" });
+  });
 });
 
 describe("verifyMfa", () => {

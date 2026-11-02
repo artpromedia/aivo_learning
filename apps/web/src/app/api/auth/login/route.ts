@@ -73,6 +73,14 @@ export async function POST(req: Request) {
         { status: 401 },
       );
     }
+    if (result.status === 429) {
+      // identity-svc's own cooldown: relay it as a cooldown (typed + Retry-After),
+      // not as a failed credential — it spends none of this guard's budget.
+      return NextResponse.json(
+        { status: "error", error: { code: "RATE_LIMITED", message: "Too many login attempts — try again later", ref: "AIVO-AUTH-429" } },
+        { status: 429, ...(result.retryAfterSeconds ? { headers: { "retry-after": String(result.retryAfterSeconds) } } : {}) },
+      );
+    }
     await checkRateLimit(rlKey, LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS); // consume one failure
     return NextResponse.json(
       { status: "error", error: { code: "LOGIN_FAILED", message: result.error, ref: "AIVO-AUTH" } },

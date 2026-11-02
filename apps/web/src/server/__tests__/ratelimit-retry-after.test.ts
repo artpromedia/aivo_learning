@@ -67,4 +67,30 @@ describe("auth login route", () => {
     expect(retryAfter).toBeGreaterThanOrEqual(1);
     expect(retryAfter).toBeLessThanOrEqual(300); // window is 5 minutes
   });
+
+  it("relays identity-svc's own cooldown as a typed 429 WITH its Retry-After, spending none of this guard's budget", async () => {
+    vi.stubEnv("IDENTITY_SVC_URL", "http://identity.invalid");
+    const email = "cooling@example.com";
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      new Response(JSON.stringify({ error: "auth_cooldown", retryAfterSeconds: 212 }), { status: 429, headers: { "retry-after": "212" } }),
+    );
+    try {
+      const res = await loginPost(
+        new Request("http://localhost/api/auth/login", {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-forwarded-for": IP },
+          body: JSON.stringify({ email, password: "right-or-wrong" }),
+        }),
+      );
+      expect(res.status).toBe(429);
+      expect(res.headers.get("retry-after")).toBe("212");
+      expect((await res.json()).error.code).toBe("RATE_LIMITED");
+      // The relayed cooldown is not a failed credential: the IP+email failure
+      // window is untouched (a compounding lockout was the staging symptom).
+      const probe = await checkRateLimit(`login:${IP}:${email}`, 10, 5 * 60_000);
+      expect(probe.remaining).toBe(9);
+    } finally {
+      fetchSpy.mockRestore();
+    }
+  });
 });

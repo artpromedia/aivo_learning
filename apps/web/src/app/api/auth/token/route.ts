@@ -75,6 +75,14 @@ export async function POST(req: Request) {
         { status: 403 },
       );
     }
+    if (result.status === 429) {
+      // identity-svc's cooldown, relayed with its Retry-After so a native
+      // client (and the staging fixture controller) waits the exact window.
+      return NextResponse.json(
+        { status: "error", error: { code: "RATE_LIMITED", message: "Too many login attempts — try again later", ref: "AIVO-AUTH-429" } },
+        { status: 429, ...(result.retryAfterSeconds ? { headers: { "retry-after": String(result.retryAfterSeconds) } } : {}) },
+      );
+    }
     return NextResponse.json(
       { status: "error", error: { code: "LOGIN_FAILED", message: result.error, ref: "AIVO-AUTH" } },
       { status: result.status },
