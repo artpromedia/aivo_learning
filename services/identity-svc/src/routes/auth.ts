@@ -3721,23 +3721,38 @@ export async function registerAuthRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const auth = req.headers.authorization;
       if (!auth?.startsWith("Bearer "))
-        return reply.status(401).send({ error: "Missing authorization" });
+        return reply.status(401).send({ error: "Missing authorization", code: "unauthenticated" });
 
       let payload: any;
       try {
         payload = await verifyJWT(auth.slice(7));
       } catch {
-        return reply.status(401).send({ error: "Invalid token" });
+        return reply.status(401).send({ error: "Invalid token", code: "unauthenticated" });
       }
 
       const db = (app as any).db;
       const { currentPassword, newPassword } = req.body as any;
 
       const [user] = await db.select().from(users).where(eq(users.id, payload.sub)).limit(1);
-      if (!user || !user.passwordHash) return reply.status(404).send({ error: "User not found" });
+      // C8 (mobile ChangePassword): stable machine codes beside the existing
+      // `error` strings (additive). `current_password_incorrect` is the one
+      // the client keys its inline field error on; nothing about the stored
+      // password is disclosed beyond that verdict.
+      if (!user) return reply.status(404).send({ error: "User not found", code: "account_not_found" });
+      if (!user.passwordHash) {
+        // SSO / passwordless account: there is no current password to check.
+        return reply.status(404).send({ error: "User not found", code: "password_not_set" });
+      }
 
       const valid = await verifyPassword(user.passwordHash, currentPassword);
-      if (!valid) return reply.status(400).send({ error: "Current password is incorrect" });
+      if (!valid) {
+        return reply.status(400).send({
+          error: "Current password is incorrect",
+          code: "current_password_incorrect",
+          field: "currentPassword",
+          retryable: false,
+        });
+      }
 
       const recent = await db
         .select()
@@ -3768,6 +3783,8 @@ export async function registerAuthRoutes(app: FastifyInstance) {
       if (!policy.ok) {
         return reply.status(400).send({
           error: "Password does not meet our policy",
+          code: "password_policy_violation",
+          field: "newPassword",
           reasons: policy.reasons,
           strengthScore: policy.strengthScore,
           minLength: minLengthFor(user.role),

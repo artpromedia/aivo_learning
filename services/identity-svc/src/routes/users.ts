@@ -54,13 +54,13 @@ function isUuid(value: unknown): value is string {
 async function authenticate(req: any, reply: any) {
   const auth = req.headers.authorization;
   if (!auth?.startsWith("Bearer ")) {
-    return reply.status(401).send({ error: "Missing authorization header" });
+    return reply.status(401).send({ error: "Missing authorization header", code: "unauthenticated" });
   }
   try {
     const payload = await verifyJWT(auth.slice(7));
     req.user = payload;
   } catch {
-    return reply.status(401).send({ error: "Invalid token" });
+    return reply.status(401).send({ error: "Invalid token", code: "unauthenticated" });
   }
 }
 
@@ -138,6 +138,63 @@ export async function registerUserRoutes(app: FastifyInstance) {
         avatarUrl: u.avatarUrl,
         timezone: u.timezone ?? null,
         tzSource: u.tzSource ?? null,
+      };
+    },
+  );
+
+  /**
+   * C8 (mobile Settings, staff + caregiver): the signed-in account's own
+   * profile — name and email — for any role. Identity comes from the
+   * verified session only; there is no user-id parameter. Typed outcomes:
+   * 404 `account_not_found` (token for a deleted account), 503
+   * `temporarily_unavailable` (never a 500 or an empty profile). `name` is
+   * null when the account has none — the client shows its placeholder, never
+   * the email or an id in its place. Sent `private, no-store`.
+   */
+  app.get(
+    "/api/users/me/profile",
+    {
+      schema: { tags: ["Users"], security: [{ bearerAuth: [] }] },
+      preHandler: authenticate,
+    },
+    async (req, reply) => {
+      const db = (app as any).db;
+      const user = (req as any).user;
+      reply.header("cache-control", "private, no-store");
+      let row: any;
+      try {
+        [row] = await db
+          .select({
+            id: users.id,
+            name: users.name,
+            email: users.email,
+            emailVerified: users.emailVerified,
+            role: users.role,
+            tenantId: users.tenantId,
+            avatarUrl: users.avatarUrl,
+          })
+          .from(users)
+          .where(eq(users.id, user.sub))
+          .limit(1);
+      } catch (err) {
+        req.log?.warn({ err: (err as Error)?.message }, "profile read failed");
+        return reply
+          .status(503)
+          .send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+      }
+      if (!row) return reply.status(404).send({ error: "account_not_found", code: "account_not_found" });
+      const name = typeof row.name === "string" && row.name.trim() ? row.name.trim() : null;
+      return {
+        profile: {
+          id: row.id,
+          name,
+          email: row.email ?? null,
+          emailVerified: row.emailVerified === true,
+          role: row.role,
+          tenantId: row.tenantId ?? null,
+          avatarUrl: row.avatarUrl ?? null,
+        },
+        readAt: new Date().toISOString(),
       };
     },
   );
