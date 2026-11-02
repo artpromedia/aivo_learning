@@ -1,0 +1,526 @@
+# Redesign R1–R7 — backend handoff response
+
+Response to the redesign R1–R7 backend handoff (B1–B4), base `main` @ `0522d205`. This document is the published shape for each route. Where it differs from the handoff, this document wins (as the handoff asks). Every payload below was produced by the route itself, captured from its test suite running against Postgres 16 on 2026-11-02. Arrays are trimmed where marked; nothing was hand-written.
+
+| # | Route | Service | Status |
+|---|---|---|---|
+| B1 | `GET /api/admin-svc/platform/learning-evidence` | admin-svc | Shipped |
+| B2 | `GET /admin/receipts` | admin-svc | Shipped |
+| B3 | `GET /api/family/teacher/today` | family-svc | Shipped |
+| B4 | school attendance exceptions (today) | — | Not built: no source data (see §B4) |
+
+All three routes are session-scoped (tenant and actor come from the verified token, never the query), answer typed 403s, and fail closed with `503 {"code":"temporarily_unavailable"}` instead of an empty success.
+
+## B1 — `GET /api/admin-svc/platform/learning-evidence`
+
+**Auth.** The route is registered in admin-svc's platform namespace, so customer roles never reach the handler. It also needs `audit:read`, the permission the web `/api/evidence` route uses. The roles with `audit:read` are PLATFORM_ADMIN, DEVOPS, ENGINEERING and SECURITY, plus any token whose explicit permission bag carries it. Every denial is `403 {"error":"…","code":"platform.forbidden"}`. The namespace guard's 403 now carries the same `code` additively, so every platform route answers a typed denial.
+
+**Query.**
+- `days`: 1–400, default 42. Anything else is 422 `invalid_days`.
+- `tenantId`: optional. Omitting it reads all tenants. A malformed value is 422 `invalid_tenant_id`.
+- Cohort filters: `ageBand`, `profile`, `inputMethod`, `locale`, `deviceClass`, `context`. A malformed value is 422 `invalid_cohort_filter`.
+
+**Response.** The response is the unchanged `EvidenceDashboardVM`. It carries aggregates only, with k-suppression applied, `release.gitSha`/`buildNumber`, and `sourceAsOf` kept separate from `generatedAt`. It contains no event rows, learner ids, session keys or cohort keys. The test asserts that none of the seeded learner ids, session keys or cohort keys appear in the body. The response is sent with `cache-control: no-store`.
+
+**Audit.** Each read writes an `admin_audit_log` row before the body is returned:
+- `action` is `PLATFORM_LEARNING_EVIDENCE_READ`;
+- `actorId` is the operator (or the impersonator, with `onBehalfOfId` set);
+- `resourceId` is the tenant filter, or `all_tenants`;
+- `details` holds `{tenantFilter, days, cohortFilter, eventsRead}`.
+
+If the audit write fails, the read is refused with 503 `reason: "audit_unavailable"`. An unaudited cross-tenant read is never served.
+
+**Errors.**
+- 401 when unauthenticated.
+- 403 `platform.forbidden`.
+- 422 for validation errors.
+- 422 `evidence_window_too_large` when the window exceeds the row bound (`PLATFORM_EVIDENCE_MAX_ROWS`, default 500,000). The route refuses rather than aggregating a truncated window; narrow `days` or set `tenantId`.
+- 503 `temporarily_unavailable` when the web event store is unconfigured or unreadable.
+
+**Data source.** admin-svc reads apps/web's `web_learner_events` and `learning_cohort_keys` read-only, over the same `WEB_DATABASE_URL` handle that Focus Ops already uses (`lib/web-learner-evidence.ts`). The join to cohort keys happens in SQL, so learner ids never enter the service.
+
+**Drift guard.** The model is a port of apps/web's `learningModels.ts` and `evidenceDashboard.ts` (`services/admin-svc/src/lib/learning-evidence.ts`). `tests/platform-learning-evidence.test.ts` runs both implementations over identical rows, across several windows and cohort filters, and asserts the models and view models are deep-equal. If web changes its model, that test fails.
+
+**Web `/admin/evidence`: my recommendation is to remove it.** The district console cannot be limited to platform staff, because platform roles are refused by the enterprise wall and come in only through impersonation as a customer role. Once the PA page reads B1, delete both `apps/web/src/app/admin/evidence` and `GET /api/evidence`. When they go, the parity test above must switch to a fixed golden output, because its web side would no longer exist. I can make that change when you remove them.
+
+Server-produced 200 (`?tenantId=tenant-b&days=7`; `scorecard.gates`, `metrics` and `accessibility.unsatisfied` trimmed to their first entries):
+
+```json
+{
+  "release": {
+    "gitSha": null,
+    "buildNumber": null
+  },
+  "generatedAt": "2026-11-02T03:33:21.713Z",
+  "sourceAsOf": "2026-11-02T03:33:21.657Z",
+  "cohortFilter": null,
+  "scorecard": {
+    "overall": "insufficient-data",
+    "verdict": "insufficient-data",
+    "openSev0": 0,
+    "openSev1": 0,
+    "gates": [
+      {
+        "gate": "G1",
+        "status": "insufficient-data",
+        "metricIds": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M11"
+        ]
+      },
+      {
+        "gate": "G2",
+        "status": "insufficient-data",
+        "metricIds": []
+      }
+    ]
+  },
+  "metrics": [
+    {
+      "id": "M1",
+      "title": "Activation",
+      "gate": "G1",
+      "authority": "adult_funnel",
+      "status": "insufficient-data",
+      "value": null,
+      "definition": {
+        "numerator": "sessions reaching activation_completed",
+        "denominator": "app_opened sessions that reach welcome_viewed",
+        "exclusions": [
+          "internal/test builds",
+          "restore flows"
+        ],
+        "threshold": "≥55% activation",
+        "owner": "Growth PM",
+        "correctiveAction": "funnel-step drill; fix the worst step; re-measure 2 weeks",
+        "evidenceChannelSplit": false,
+        "minEvidenceWeeks": 4
+      },
+      "weakestCell": null,
+      "note": "insufficient data: needs >= 4 weeks (have 1)"
+    }
+  ],
+  "accessibility": {
+    "sha": "unknown",
+    "requiredCombos": 36,
+    "satisfiedCombos": 0,
+    "complete": false,
+    "unsatisfied": [
+      {
+        "config": "voiceover",
+        "surface": "s2_learner_home",
+        "status": "untested"
+      },
+      {
+        "config": "voiceover",
+        "surface": "s3_lesson_shell",
+        "status": "untested"
+      }
+    ]
+  },
+  "dataQuality": {
+    "totalEvents": 1,
+    "excludedIncompleteCohort": 1,
+    "weeksObserved": 1,
+    "sampleSizeWarning": true
+  },
+  "awaitingServerOutcomes": [
+    "M2",
+    "M5",
+    "M15",
+    "M16",
+    "M17",
+    "M18",
+    "M20"
+  ],
+  "provenance": {
+    "source": "learner-analytics (pseudonymous, first-party)",
+    "kAnonymity": 10,
+    "retentionDays": 180,
+    "note": "Aggregates only; cells below k are suppressed at the query layer; server-confirmed outcomes remain authoritative."
+  }
+}
+```
+
+503 (event store unreadable):
+
+```json
+{
+  "error": "temporarily_unavailable",
+  "code": "temporarily_unavailable",
+  "retryable": true
+}
+```
+
+## B2 — `GET /admin/receipts`
+
+**Auth.** The route sits behind the enterprise namespace wall. Its roles are DISTRICT_ADMIN, SCHOOL_ADMIN and SPED_LEAD (the existing receipt allowlist). The tenant comes from the session.
+- **District roles** see the whole district. They can narrow it with the optional `?schoolId=`, which is resolved through the shared school-scope resolver.
+- **SCHOOL_ADMIN and SPED_LEAD** see only the campus the resolver proves they are assigned to. That is the token's primary school, or `?schoolId=` when they hold several. A sibling campus is refused with `403 school_not_assigned`. In a single-campus tenant (`B2B_SCHOOL`), the tenant is the campus, so its whole receipt set is in scope, the same rule every other school-scoped route applies.
+
+**Query.**
+- `cursor`
+- `limit`: 1–100, default 25
+- `status`: `ok|partial|blocked|error`
+- `kind`: the action key
+- `actorId`
+- `from` / `to`: ISO, with `from` inclusive and `to` exclusive
+- `schoolId`: an additive narrowing filter
+
+Invalid values return 422 with the codes `invalid_limit`, `invalid_cursor`, `invalid_status`, `invalid_from`, `invalid_to` and `invalid_range`.
+
+**Response.** `{ items, nextCursor|null, readAt }`, newest first. The keyset is `(created_at, operation_id)`, compared at millisecond precision, so pages never skip or repeat rows. Item fields, and where they differ from the handoff:
+- `kind` is the receipt's `actionKey`.
+- `status` is the receipt `result` (`ok|partial|blocked|error`). Delivery truth is separate: **additive** `deliveryStatus` (`none|queued|delivering|delivered|partial|failed`) is recomputed live from the outbox, exactly as the single read does. `status: "ok"` with `deliveryStatus: "queued"` means committed but not yet delivered; the UI must not render it as finished.
+- `actor.displayName` comes from `users.name`, then the user's email, then the stored receipt label when that is a real label. It is **null** when nothing real resolves, and is never an id. The UI shows its localized placeholder for null.
+- **Additive** `impersonator: { id, displayName } | null`. Receipts must always show the operator behind an impersonated action.
+- `scope` is `{ schoolId }` for campus operations and `{}` for district-level ones.
+- `completedAt` is set only when the operation is finished. With no deliveries it is the commit time; when every delivery has landed it is the last delivery time. It is `null` while deliveries are queued or in flight, and also when they are partial or failed (`retryable` then says whether a retry can act).
+
+**Errors.**
+- 401 when unauthenticated.
+- 403 `receipt_access_forbidden`, `tenant_claim_required`, `school_not_assigned`, `school_not_in_tenant`, `assignment_revoked`, or `enterprise.forbidden` (a non-admin role at the namespace wall). Each body now carries both `error` and `code`.
+- 400 `school_not_selected` for a school role with no primary school and no `schoolId`.
+- 422 for validation errors.
+- 503 `temporarily_unavailable`.
+
+The query lives in `packages/db` as `listAdminOperationReceipts`, next to the single-receipt read.
+
+**Pre-existing gap, flagged and not changed here.** `GET /admin/receipts/:operationId` is tenant-pinned but not campus-pinned, so a SCHOOL_ADMIN can open a sibling campus's receipt by id. The new list never exposes those ids. Whether the single read should apply the same campus rule is a policy call; tell me and I will make it.
+
+Server-produced 200 (district admin; items trimmed to this run's fixtures):
+
+```json
+{
+  "items": [
+    {
+      "operationId": "b2-c75dd8e4-05",
+      "kind": "school.classroom.create",
+      "status": "ok",
+      "actor": {
+        "id": "b2b30000-3333-4000-8000-0000000000c3",
+        "displayName": null
+      },
+      "impersonator": null,
+      "scope": {
+        "schoolId": "b2b30000-2222-4000-8000-0000000000b1"
+      },
+      "createdAt": "2026-11-02T02:38:12.591Z",
+      "completedAt": "2026-11-02T02:38:12.591Z",
+      "retryable": false,
+      "deliveryStatus": "none"
+    },
+    {
+      "operationId": "b2-c75dd8e4-04",
+      "kind": "school.classroom.create",
+      "status": "error",
+      "actor": {
+        "id": "b2b30000-3333-4000-8000-0000000000c1",
+        "displayName": "Dana District"
+      },
+      "impersonator": null,
+      "scope": {},
+      "createdAt": "2026-11-02T02:37:12.591Z",
+      "completedAt": "2026-11-02T02:37:12.591Z",
+      "retryable": false,
+      "deliveryStatus": "none"
+    },
+    {
+      "operationId": "b2-c75dd8e4-03",
+      "kind": "school.staff.invite",
+      "status": "ok",
+      "actor": {
+        "id": "b2b30000-3333-4000-8000-0000000000c1",
+        "displayName": "Dana District"
+      },
+      "impersonator": null,
+      "scope": {
+        "schoolId": "b2b30000-2222-4000-8000-0000000000b2"
+      },
+      "createdAt": "2026-11-02T02:36:12.591Z",
+      "completedAt": "2026-11-02T02:36:12.591Z",
+      "retryable": false,
+      "deliveryStatus": "none"
+    },
+    {
+      "operationId": "b2-c75dd8e4-02",
+      "kind": "school.classroom.create",
+      "status": "partial",
+      "actor": {
+        "id": "b2b30000-3333-4000-8000-0000000000c2",
+        "displayName": "Sam School"
+      },
+      "impersonator": null,
+      "scope": {
+        "schoolId": "b2b30000-2222-4000-8000-0000000000b1"
+      },
+      "createdAt": "2026-11-02T02:35:12.591Z",
+      "completedAt": null,
+      "retryable": false,
+      "deliveryStatus": "queued"
+    },
+    {
+      "operationId": "b2-c75dd8e4-01",
+      "kind": "school.classroom.create",
+      "status": "ok",
+      "actor": {
+        "id": "b2b30000-3333-4000-8000-0000000000c2",
+        "displayName": "Sam School"
+      },
+      "impersonator": null,
+      "scope": {
+        "schoolId": "b2b30000-2222-4000-8000-0000000000b1"
+      },
+      "createdAt": "2026-11-02T02:34:12.591Z",
+      "completedAt": "2026-11-02T02:39:12.591Z",
+      "retryable": false,
+      "deliveryStatus": "delivered"
+    }
+  ],
+  "nextCursor": null,
+  "readAt": "2026-11-02T03:34:12.934Z"
+}
+```
+
+403 (school admin asking for a campus it is not assigned to):
+
+```json
+{
+  "error": "school_not_assigned",
+  "code": "school_not_assigned",
+  "message": "You are not assigned to this school."
+}
+```
+
+## B3 — `GET /api/family/teacher/today`
+
+**Auth.** The route accepts TEACHER and THERAPIST sessions. Any other role gets `403 {"code":"teacher_today.role_forbidden"}`, and anonymous requests get 401. Scope is the canonical, tombstone-aware care-team decision (`listCareTeamLearnerIds`). A learner whose link was revoked or suspended, or whose grant expired, contributes nothing, and the test covers a revoked learner. Optional `limit` is 1–50, default 20; other values return 422 `invalid_limit`. Responses are sent with `cache-control: private, no-store`.
+
+**Sources, all stored facts.**
+
+| kind | Source | Roles |
+|---|---|---|
+| `iep_task` | `sped_tasks` assigned to the viewer, `open`/`in_progress`; learner must be in the viewer's IEP-goals scope (or the task has no learner) | teacher, therapist |
+| `review` | ungraded submissions on the teacher's own quizzes (the role-task feed's `grading_due` rule) + pending `domain_response_reviews` for learners in progress scope | teacher |
+| `session` | `therapy_sessions` on the caseload starting in `[now, now + 60 min)` | therapist |
+| `assignment_due` | the teacher's own active, non-withdrawn `teacher_lesson_assignments` due in `[now, now + 24 h)` | teacher |
+
+`coverage` (additive) lists every kind with its verdict, `available` or `no_producer` plus a reason. Kinds with no source for a role are named, never presented as "nothing to do":
+- **Teacher `session`:** no class schedule stores start times.
+- **Therapist `review`:** the web app has no therapist review queue.
+- **Therapist `assignment_due`:** therapists author no lesson assignments.
+
+**Ranking.** Items come most urgent first, in four tiers. `ranking.tiers` in the response states the same order, so the UI can say why an item is first:
+1. `iep_task_overdue`: an open IEP task whose `dueAt` is in the past. The most overdue comes first.
+2. `review_past_sla`: a review waiting longer than `ranking.reviewSlaHours` (48). The oldest comes first.
+3. `session_starting_soon`: a session starting within 60 minutes. The soonest comes first.
+4. The rest: `iep_task_open` (due later, or undated, which sort last), `review_waiting` (inside 48 h) and `assignment_due_soon`. This tier is ordered by time: due time, or the time a review started waiting.
+
+Ties break on kind, then id. **No review deadline is stored anywhere,** so a review's `dueAt` is `null`. The 48-hour SLA is a ranking threshold this route declares, not a deadline it invents. If product wants a different number, it is one constant (`REVIEW_SLA_HOURS`).
+
+**Item shape.** `{ kind, id, learnerId?, title: { key, params }, dueAt|null, reasonKey, target: { route, params }, tier }`.
+- `target.route` is an apps/web route pattern. Params named by a `[segment]` fill the path; the rest are query parameters.
+- `title.params.learnerName` is the learner's display name resolved server-side, or null. It is never an id.
+- Additive top-level fields: `role`, `coverage`, `truncated` (more ranked items existed than `limit` returned) and `ranking`.
+
+**Failure.** If any source cannot be read, the whole read fails with `503 {"code":"temporarily_unavailable","source":"<kind>"}`. A queue missing its most urgent source would choose the wrong primary action, so the UI should fall back to "Open students".
+
+Server-produced 200 (teacher):
+
+```json
+{
+  "items": [
+    {
+      "kind": "iep_task",
+      "id": "0a515281-9131-4246-a8cc-fad928724c8d",
+      "learnerId": "c84ffe93-bef2-4031-878d-ae62bed619a7",
+      "title": {
+        "key": "today.iepTask",
+        "params": {
+          "title": "Progress report",
+          "taskKind": "progress_report",
+          "learnerName": "Ada Learner"
+        }
+      },
+      "dueAt": "2026-11-02T01:34:45.319Z",
+      "reasonKey": "iep_task_overdue",
+      "target": {
+        "route": "/learners/[learnerId]/iep",
+        "params": {
+          "learnerId": "c84ffe93-bef2-4031-878d-ae62bed619a7"
+        }
+      },
+      "tier": 0
+    },
+    {
+      "kind": "review",
+      "id": "quiz_submission:67195f05-2d16-4eea-aaa0-ba1b56f13d0e",
+      "learnerId": "c84ffe93-bef2-4031-878d-ae62bed619a7",
+      "title": {
+        "key": "today.review.quizSubmission",
+        "params": {
+          "quiz": "Fractions",
+          "learnerName": "Ada Learner",
+          "waitingSince": "2026-10-30T03:34:45.319Z"
+        }
+      },
+      "dueAt": null,
+      "reasonKey": "review_past_sla",
+      "target": {
+        "route": "/teacher/quizzes/[id]/submissions/[submissionId]",
+        "params": {
+          "id": "a9f16e59-b3e4-41cd-8068-dc696e4a3175",
+          "submissionId": "67195f05-2d16-4eea-aaa0-ba1b56f13d0e"
+        }
+      },
+      "tier": 1
+    },
+    {
+      "kind": "review",
+      "id": "domain_review:cc996821-1ce9-482a-9a16-be5e29608335",
+      "learnerId": "c84ffe93-bef2-4031-878d-ae62bed619a7",
+      "title": {
+        "key": "today.review.domainResponse",
+        "params": {
+          "learnerName": "Ada Learner",
+          "waitingSince": "2026-11-02T02:34:45.319Z"
+        }
+      },
+      "dueAt": null,
+      "reasonKey": "review_waiting",
+      "target": {
+        "route": "/teacher/review-queue",
+        "params": {
+          "learner": "c84ffe93-bef2-4031-878d-ae62bed619a7"
+        }
+      },
+      "tier": 3
+    },
+    {
+      "kind": "assignment_due",
+      "id": "0ed25211-1145-408b-9b92-cab7077dcb64",
+      "title": {
+        "key": "today.assignmentDue",
+        "params": {
+          "title": "Reading",
+          "subject": "ela"
+        }
+      },
+      "dueAt": "2026-11-02T05:34:45.319Z",
+      "reasonKey": "assignment_due_soon",
+      "target": {
+        "route": "/teacher/assignments",
+        "params": {
+          "assignment": "0ed25211-1145-408b-9b92-cab7077dcb64"
+        }
+      },
+      "tier": 3
+    },
+    {
+      "kind": "iep_task",
+      "id": "dd33a9f3-d93a-45d4-8228-15d2a2a9a162",
+      "learnerId": "c84ffe93-bef2-4031-878d-ae62bed619a7",
+      "title": {
+        "key": "today.iepTask",
+        "params": {
+          "title": "Meeting prep",
+          "taskKind": "meeting_prep",
+          "learnerName": "Ada Learner"
+        }
+      },
+      "dueAt": "2026-11-05T03:34:45.319Z",
+      "reasonKey": "iep_task_open",
+      "target": {
+        "route": "/learners/[learnerId]/iep",
+        "params": {
+          "learnerId": "c84ffe93-bef2-4031-878d-ae62bed619a7"
+        }
+      },
+      "tier": 3
+    }
+  ],
+  "readAt": "2026-11-02T03:34:45.394Z",
+  "role": "teacher",
+  "coverage": [
+    {
+      "kind": "review",
+      "verdict": "available"
+    },
+    {
+      "kind": "session",
+      "verdict": "no_producer",
+      "reason": "no class-schedule source carries start times, so 'starting soon' cannot be derived for a teacher"
+    },
+    {
+      "kind": "iep_task",
+      "verdict": "available"
+    },
+    {
+      "kind": "assignment_due",
+      "verdict": "available"
+    }
+  ],
+  "truncated": false,
+  "ranking": {
+    "order": [
+      "iep_task_overdue",
+      "review_past_sla",
+      "session_starting_soon",
+      "iep_task_open",
+      "review_waiting",
+      "assignment_due_soon"
+    ],
+    "reviewSlaHours": 48,
+    "sessionSoonMinutes": 60,
+    "assignmentDueWindowHours": 24
+  }
+}
+```
+
+503 (a source unreadable):
+
+```json
+{
+  "error": "temporarily_unavailable",
+  "code": "temporarily_unavailable",
+  "source": "review",
+  "retryable": true
+}
+```
+
+## B4 — school attendance exceptions: not built
+
+I did not build this route. No data could back it honestly:
+- No table records school attendance: nothing stores present, absent or tardy, or explained versus unexplained absences.
+- The `attendance-proxy` report (`services/reports-svc/src/registry/school.reports.ts`) is a proxy. It is the share of weekdays each active learner had in-app activity over 30 days, computed in engagement-svc.
+- No class schedule exists, so "classes not taken" has nothing to compare against.
+
+So `absentUnexplained`, `lateCount` and `classesNotTaken` would have to be invented. The handoff already allows the fallback: ship roster and attention items as the school-admin primary action. This route needs an attendance source first, either SIS attendance sync or a teacher-taken register.
+
+## §3 verification ask (caregiver typed 403)
+
+Not done in this change. I did not check that each parent-shell read returns a typed 403 for a caregiver without the grant.
+
+## Files
+
+- admin-svc:
+  - `src/routes/platform-learning-evidence.ts`, `src/lib/learning-evidence.ts`, `src/lib/web-learner-evidence.ts` (B1)
+  - `src/routes/receipts.ts`, `src/routes/schemas.ts` (B2)
+  - `src/lib/namespace-guards.ts`: additive `code` on both namespace 403s
+  - `src/index.ts`: registration
+  - `package.json`: adds `@aivo/learning-analytics` and `@aivo/accessibility-evidence`
+- packages/db: `src/admin-operations.ts` (`listAdminOperationReceipts`)
+- family-svc: `src/lib/teacher-today.ts`, `src/routes/teacher.ts`, `src/routes/schemas.ts` (B3)
+- Tests:
+  - `services/admin-svc/tests/platform-learning-evidence.test.ts`
+  - `services/admin-svc/tests/receipt-list.test.ts`
+  - `services/family-svc/test/teacher-today.test.ts`
+
+Not regenerated: `packages/api-client/openapi/*.json` (`pnpm --filter @aivo/api-client api:generate`). Nothing in CI checks it, and it was last regenerated well before this change.
