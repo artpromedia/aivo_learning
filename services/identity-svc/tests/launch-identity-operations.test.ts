@@ -6,7 +6,7 @@ import { createDb, tenants, users, learners, consentRecords } from "@aivo/db";
 import { eq, sql } from "drizzle-orm";
 import { initKeys, signJWT } from "@aivo/security";
 import { runProvisionOperation } from "../src/lib/provision-operation.js";
-import { canonicalWebOrigin, consumeAuthBucket, registerAuthAbuseGuard } from "../src/lib/auth-abuse.js";
+import { canonicalWebOrigin, consumeAuthBucket, peekAuthBucket, registerAuthAbuseGuard } from "../src/lib/auth-abuse.js";
 import { registerUserRoutes } from "../src/routes/users.js";
 
 const db = process.env.DATABASE_URL ? createDb(process.env.DATABASE_URL) : null;
@@ -124,6 +124,53 @@ test("forged forwarding headers cannot reset account cooldown", dbOpts, async ()
   assert.equal(b.statusCode, 429);
   assert.equal(sent, 1);
   assert.ok(Number(b.headers["retry-after"]) > 0);
+  await app.close();
+});
+
+test("login cooldown counts FAILED attempts per account; a successful login clears the window; successes never lock", dbOpts, async () => {
+  const app = Fastify({ trustProxy: false });
+  registerAuthAbuseGuard(app, db);
+  let outcome: "ok" | "wrong" | "mfa" = "ok";
+  app.post("/api/auth/login", async (_req, reply) => {
+    if (outcome === "wrong") return reply.status(401).send({ error: "Invalid credentials" });
+    if (outcome === "mfa") return { mfaPending: true, mfaToken: "x", mfaMethod: "email" };
+    return { user: { id: "u" }, accessToken: "t" };
+  });
+  const email = `${randomUUID()}@example.test`;
+  const login = () => app.inject({ method: "POST", url: "/api/auth/login", payload: { email, password: "pw" } });
+
+  // A fixture account (or a family on many devices) signing in repeatedly is
+  // not abuse: twelve successes in one window, none refused.
+  for (let i = 0; i < 12; i += 1) assert.equal((await login()).statusCode, 200);
+  assert.equal((await peekAuthBucket(db, "login-account", email, 10, 600)).attempts, 0);
+
+  // Ten wrong passwords spend the window; the eleventh attempt is refused
+  // before the handler runs, with a Retry-After.
+  outcome = "wrong";
+  for (let i = 0; i < 10; i += 1) assert.equal((await login()).statusCode, 401);
+  const refused = await login();
+  assert.equal(refused.statusCode, 429);
+  assert.equal(refused.json().error, "auth_cooldown");
+  assert.ok(Number(refused.headers["retry-after"]) > 0);
+  // Still refused even with the right password now — the cooldown holds.
+  outcome = "ok";
+  assert.equal((await login()).statusCode, 429);
+
+  // A fresh account: eight failures, then a success clears the window, so
+  // eight more failures are allowed again before the cooldown.
+  const second = `${randomUUID()}@example.test`;
+  const login2 = () => app.inject({ method: "POST", url: "/api/auth/login", payload: { email: second, password: "pw" } });
+  outcome = "wrong";
+  for (let i = 0; i < 8; i += 1) assert.equal((await login2()).statusCode, 401);
+  outcome = "ok";
+  assert.equal((await login2()).statusCode, 200);
+  assert.equal((await peekAuthBucket(db, "login-account", second, 10, 600)).attempts, 0);
+  // MFA-pending is a correct password with no session yet: neutral.
+  outcome = "mfa";
+  assert.equal((await login2()).statusCode, 200);
+  assert.equal((await peekAuthBucket(db, "login-account", second, 10, 600)).attempts, 0);
+  outcome = "wrong";
+  for (let i = 0; i < 8; i += 1) assert.equal((await login2()).statusCode, 401);
   await app.close();
 });
 

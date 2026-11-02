@@ -2666,8 +2666,17 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
 
       // parent.primary verification (after learners so the roster check is
-      // meaningful — re-read when this run created one).
-      const tok = await api.family.tokenSignIn(parentEmail, parentPassword);
+      // meaningful — re-read when this run created one). The native sign-in
+      // is a VERIFICATION of parent.primary only: a run that did not select
+      // it (`--only invite.*`, the web lane's per-test lease) proves nothing
+      // about it — the exclusion pass below reports it not-selected — while
+      // every password sign-in spends identity-svc's per-account login
+      // cooldown (10 per 10 minutes; Deploy — Staging #1065–#1071 locked
+      // the fixture parent out on verification sign-ins alone).
+      const parentSignInVerified = sel("parent.primary");
+      const tok = parentSignInVerified
+        ? await api.family.tokenSignIn(parentEmail, parentPassword)
+        : { ok: true as const, role: undefined as string | undefined, detail: "not exercised: parent.primary not selected (--only)" };
       const me = await api.family.usersMe(session);
       // Re-read whenever this run changed the roster AT ALL. Checking only
       // alpha and beta missed the setup learner's create-then-`continue` path
@@ -2824,7 +2833,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
       }
 
       const rosterOk = rosterReport.exact && unresolvedAliases.length === 0 && duplicateNames.length === 0;
-      if (tok.ok) observedRoles["parent.primary"] = contractRoleDialect(tok.role ?? "PARENT");
+      // Only a sign-in that actually happened is an observed role.
+      if (parentSignInVerified && tok.ok) observedRoles["parent.primary"] = contractRoleDialect(tok.role ?? "PARENT");
       if (tok.ok && me.ok && rosterOk && alphaId && betaId) {
         put(
           "parent.primary",
@@ -2929,6 +2939,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   diagAlias("learner.foreign");
   if (!foreignEmail || !foreignPassword) {
     put("learner.foreign", "reused", failedV("foreign credentials unavailable (derive from parent secret or set E2E_STAGING_FOREIGN_EMAIL/PASSWORD)"));
+  } else if (!sel("learner.foreign")) {
+    /* excluded by --only — filled in by the exclusion pass below; its sign-in would only spend the login cooldown */
   } else {
     try {
       let action: FixtureEntry["action"] = "reused";
@@ -4624,6 +4636,8 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   diagAlias("teacher.primary");
   if (!teacherEmail || !teacherPassword) {
     put("teacher.primary", "reused", failedV("teacher credentials unavailable (derive from parent secret or set MAESTRO_TEACHER_EMAIL/PASSWORD)"));
+  } else if (!sel("teacher.primary")) {
+    /* excluded by --only — filled in by the exclusion pass below; its sign-in would only spend the login cooldown */
   } else {
     try {
       let action: FixtureEntry["action"] = "reused";
@@ -4650,7 +4664,9 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
   diagAlias("classroom.teacher_primary");
   if (!teacherEmail || !teacherPassword) {
     put("classroom.teacher_primary", "reused", failedV("blocked: teacher credentials unavailable"));
-  } else if (!mutating || !sel("classroom.teacher_primary")) {
+  } else if (!sel("classroom.teacher_primary")) {
+    /* excluded by --only — filled in by the exclusion pass below; its sign-in would only spend the login cooldown */
+  } else if (!mutating) {
     // Read-only verbs (preflight/verify) prove the classroom context already
     // exists through the SAME read the mobile screen renders from.
     try {

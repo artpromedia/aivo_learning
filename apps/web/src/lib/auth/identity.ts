@@ -96,6 +96,13 @@ export interface IdentityLoginErr {
    * (it renders /platform-handoff); the mobile token route relays it.
    */
   next?: string;
+  /**
+   * Cooldown accompanying a 429 ONLY (identity-svc's auth abuse guard sends
+   * `Retry-After` and `retryAfterSeconds`). The BFF routes relay it as
+   * `Retry-After` so a client waits the exact window instead of backing off
+   * blind (the staging fixture controller spent whole 90 s budgets guessing).
+   */
+  retryAfterSeconds?: number;
 }
 /**
  * The account requires a second factor. NOT an error and NOT a session: the
@@ -139,6 +146,14 @@ const LOGIN_PATH_BY_SURFACE: Record<LoginSurface, string> = {
   district: "/api/auth/district-login",
 };
 
+/** A cooldown in whole seconds from a 429's `Retry-After` header (delta-seconds) or body, or null when neither is usable. */
+function retryAfterSecondsFrom(header: string | null, bodySeconds: unknown): number | null {
+  const fromHeader = header && /^\d+$/.test(header.trim()) ? Number(header.trim()) : NaN;
+  const fromBody = typeof bodySeconds === "number" && Number.isFinite(bodySeconds) ? Math.ceil(bodySeconds) : NaN;
+  const seconds = Number.isFinite(fromHeader) ? fromHeader : fromBody;
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : null;
+}
+
 export async function loginWithIdentity(
   baseUrl: string,
   email: string,
@@ -173,9 +188,11 @@ export async function loginWithIdentity(
         mfaPending?: boolean;
         mfaToken?: string;
         mfaMethod?: string;
+        retryAfterSeconds?: number;
       }
     | null;
   if (!res.ok || !body) {
+    const retryAfter = res.status === 429 ? retryAfterSecondsFrom(res.headers.get("retry-after"), body?.retryAfterSeconds) : null;
     return {
       ok: false,
       status: res.status,
@@ -188,6 +205,7 @@ export async function loginWithIdentity(
       /^https:\/\//.test(body.next)
         ? { next: body.next }
         : {}),
+      ...(retryAfter !== null ? { retryAfterSeconds: retryAfter } : {}),
     };
   }
   if (body.mfaPending) {

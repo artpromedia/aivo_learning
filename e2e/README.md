@@ -153,6 +153,11 @@ controller's own output attached (`fixture-controller-renew-*` / `fixture-contro
 instead of surviving as an orphan that rate-limits the next test — the Deploy — Staging #1069
 cascade. The invitation fixtures raise their own test timeout to hold two bounded controller
 runs plus the journey; the global test timeout and the fail-closed journey gate are unchanged.
+Sign-ins are budgeted: identity-svc's password guard allows 100 attempts per IP per 10 minutes,
+and staging's identity-svc sees every sign-in from the one web pod, so the lane shares that
+bucket with everything on staging (Deploy — Staging #1071 spent it on verification sign-ins).
+A scoped controller run signs in once (unselected aliases are not verified), and each journey
+signs the parent in once and reads before/after state through that session.
 The invite page is closed before lease cleanup so automatic failure snapshots do not retain its
 token-bearing links. Raw invitation tokens are never written to the fixture manifest.
 
