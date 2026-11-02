@@ -15,7 +15,7 @@
  * bearer via the service's custom verifier, or platform_admin context).
  */
 import type { FastifyInstance } from "fastify";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { interventions, learners } from "@aivo/db";
 import { requireServiceToken } from "./require-service-token.js";
 
@@ -34,7 +34,8 @@ export function registerInternalReportsRoutes(app: FastifyInstance, db: any): vo
         .select({ n: count() })
         .from(interventions)
         .innerJoin(learners, eq(interventions.learnerId, learners.id))
-        .where(eq(learners.tenantId, tenantId));
+        // Round 2 / R: a released learner is no longer the district's.
+        .where(and(eq(learners.tenantId, tenantId), isNull(learners.districtReleasedAt)));
 
       return reply.send({ tenantId, interventions: Number(row?.n ?? 0) });
     },

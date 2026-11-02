@@ -95,7 +95,8 @@ export async function readTelemetry(db: any, deployment: DeploymentRow): Promise
     await db.execute(sql`
       SELECT count(*)::int AS provisioned
       FROM learners l
-      WHERE l.tenant_id = ${t} AND (${schoolScope} IS NULL OR l.school_id = ${schoolScope})
+      WHERE l.tenant_id = ${t} AND l.district_released_at IS NULL
+        AND (${schoolScope} IS NULL OR l.school_id = ${schoolScope})
     `),
   );
   const [roster] = asRows(
@@ -136,6 +137,7 @@ export async function readTelemetry(db: any, deployment: DeploymentRow): Promise
         ((SELECT count(*)::int FROM access_invitations ai JOIN learners l ON l.id = ai.learner_id
            WHERE ai.tenant_id = ${t} AND ai.accepted_at IS NOT NULL
              AND lower(ai.relationship) IN ('parent', 'guardian', 'co_parent', 'caregiver')
+             AND l.district_released_at IS NULL
              AND (${schoolScope} IS NULL OR l.school_id = ${schoolScope}))
          + (SELECT count(*)::int FROM district_admin_invites dai
            WHERE dai.tenant_id = ${t} AND dai.role = 'PARENT' AND dai.accepted_at IS NOT NULL
@@ -143,6 +145,7 @@ export async function readTelemetry(db: any, deployment: DeploymentRow): Promise
         ((SELECT count(*)::int FROM access_invitations ai JOIN learners l ON l.id = ai.learner_id
            WHERE ai.tenant_id = ${t} AND ai.accepted_at IS NULL AND ai.cancelled_at IS NULL AND ai.declined_at IS NULL
              AND lower(ai.relationship) IN ('parent', 'guardian', 'co_parent', 'caregiver')
+             AND l.district_released_at IS NULL
              AND (${schoolScope} IS NULL OR l.school_id = ${schoolScope}))
          + (SELECT count(*)::int FROM district_admin_invites dai
            WHERE dai.tenant_id = ${t} AND dai.role = 'PARENT' AND dai.accepted_at IS NULL AND dai.revoked_at IS NULL
@@ -154,6 +157,7 @@ export async function readTelemetry(db: any, deployment: DeploymentRow): Promise
       SELECT count(*)::int AS c, min(ls.completed_at) AS first_at, count(DISTINCT ls.learner_id)::int AS learners
       FROM lesson_sessions ls JOIN learners l ON l.id = ls.learner_id
       WHERE ls.tenant_id = ${t} AND ls.status = 'COMPLETED' AND ls.completed_at IS NOT NULL
+        AND l.district_released_at IS NULL
         AND (${schoolScope} IS NULL OR l.school_id = ${schoolScope})
     `),
   );
@@ -216,7 +220,8 @@ export async function countProvisionedLearners(db: any, deployment: Pick<Deploym
   const [row] = asRows(
     await db.execute(sql`
       SELECT count(*)::int AS c FROM learners l
-      WHERE l.tenant_id = ${deployment.tenantId} AND (${deployment.schoolId}::uuid IS NULL OR l.school_id = ${deployment.schoolId}::uuid)
+      WHERE l.tenant_id = ${deployment.tenantId} AND l.district_released_at IS NULL
+        AND (${deployment.schoolId}::uuid IS NULL OR l.school_id = ${deployment.schoolId}::uuid)
     `),
   );
   return n(row?.c);

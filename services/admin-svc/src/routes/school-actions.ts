@@ -35,7 +35,7 @@ import {
   consentRecords,
   iepProfiles,
   learners,
-  tenantCampusFilter,
+  campusLearnerFilter,
 } from "@aivo/db";
 import { notifyTenantAdmins } from "../lib/admin-notify.js";
 import { requireSchoolScope, type SchoolAccessContext } from "../lib/school-scope.js";
@@ -107,7 +107,7 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
         .where(
           and(
             eq(learners.id, learnerId),
-            tenantCampusFilter(ctx, learners.tenantId, learners.schoolId),
+            campusLearnerFilter(ctx),
             eq(iepProfiles.lifecycleState, "finalised"),
           ),
         )
@@ -170,7 +170,7 @@ export function registerSchoolActionRoutes(app: FastifyInstance, db: any): void 
       const [learner] = await db
         .select({ id: learners.id, name: learners.name, userId: learners.userId, parentId: learners.parentId })
         .from(learners)
-        .where(and(eq(learners.id, learnerId), tenantCampusFilter(ctx, learners.tenantId, learners.schoolId)))
+        .where(and(eq(learners.id, learnerId), campusLearnerFilter(ctx)))
         .limit(1);
       if (!learner) return reply.code(404).send({ error: "learner_not_found" });
       if (!learner.parentId) return reply.code(422).send({ error: "no_parent_on_record" });

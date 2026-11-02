@@ -844,6 +844,42 @@ test("R follow-up: the district families list and parent count drop a fully rele
   }
 });
 
+test("R follow-up: the reports enrollment source counts only unreleased learners", { skip: SKIP }, async () => {
+  const ctx = await bootstrap();
+  const prev = process.env.INTERNAL_SERVICE_TOKEN;
+  process.env.INTERNAL_SERVICE_TOKEN = "r-enrollment-token";
+  const Fastify = (await import("fastify")).default;
+  const { registerInternalReportsRoutes } = await import("../src/routes/internal-reports.js");
+  const reports = Fastify();
+  registerInternalReportsRoutes(reports as any, ctx.db);
+  await reports.ready();
+  try {
+    const a = await seedFamilyLearner(ctx, ctx.campus.id, "Ann Enrolled");
+    const b = await seedFamilyLearner(ctx, ctx.campus.id, "Ben Leaving");
+    void a;
+    const read = () =>
+      reports.inject({
+        method: "GET",
+        url: `/api/internal/reports/enrollment?tenantId=${ctx.tenant.id}`,
+        headers: { authorization: "Bearer r-enrollment-token" },
+      });
+    const before = (await read()).json().enrollment;
+    const ok = await ctx.app.inject({
+      method: "POST",
+      url: releasePath(b.learner.id),
+      headers: { ...ctx.saHeaders, "x-step-up-token": await ctx.stepUp(ctx.sa.id, "SCHOOL_ADMIN") },
+      payload: { reason: "graduated" },
+    });
+    assert.equal(ok.statusCode, 200, ok.body);
+    assert.equal((await read()).json().enrollment, before - 1);
+  } finally {
+    await reports.close();
+    if (prev === undefined) delete process.env.INTERNAL_SERVICE_TOKEN;
+    else process.env.INTERNAL_SERVICE_TOKEN = prev;
+    await teardown(ctx);
+  }
+});
+
 test("R follow-up: a suspended district keeps a fully released family's step-up and reads; enrolled and mixed families stay refused", { skip: SKIP }, async () => {
   const ctx = await bootstrap();
   const { eq } = await import("drizzle-orm");
