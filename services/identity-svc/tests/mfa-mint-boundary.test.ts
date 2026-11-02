@@ -831,7 +831,7 @@ test(
         payload: { mfaToken, code: await totpCode(base32Secret) },
       });
       assert.equal(verify.statusCode, 403, verify.body);
-      assert.equal((verify.json() as any).error, "Workspace is not active");
+      assert.equal((verify.json() as any).error, "tenant_suspended");
       await assertNothingMinted(db, user.id, verify);
 
       await disarmHook();
@@ -878,6 +878,9 @@ test(
         url: "/api/auth/login",
         payload: { email: f.user.email, password: PASSWORD },
       });
+      // Round 2 suspension enforcement: a refused family is stopped at the
+      // password step, before any challenge — return that refusal.
+      if (!(login.json() as any).mfaPending) return login;
       const { mfaToken } = login.json() as any;
       return app.inject({
         method: "POST",
@@ -894,7 +897,8 @@ test(
       const enrolledFamily = await seedFamily(false);
       const refused = await mfaLogin(enrolledFamily);
       assert.equal(refused.statusCode, 403, refused.body);
-      assert.equal((refused.json() as any).error, "Workspace is not active");
+      assert.equal((refused.json() as any).error, "tenant_suspended");
+      assert.ok(!("mfaPending" in (refused.json() as any)), "refused at the password step: no MFA challenge is sent");
       await assertNothingMinted(db, enrolledFamily.user.id, refused);
     } finally {
       await teardown(app, db);

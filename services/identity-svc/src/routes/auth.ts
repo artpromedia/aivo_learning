@@ -37,7 +37,10 @@ import {
   internalServiceTokenCandidates,
 } from "@aivo/security";
 import { platformAdminLoginUrl } from "../lib/platform-links.js";
-import { releasedFamilyExemption } from "../lib/released-family.js";
+import {
+  decideTenantSessionAccess,
+  tenantSessionRefusalBody,
+} from "../lib/released-family.js";
 import {
   signJWT,
   verifyJWT,
@@ -1058,6 +1061,15 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
+      // Round 2 suspension enforcement: a suspended workspace refuses BEFORE
+      // any MFA challenge is sent or session minted (shared decision; the
+      // released-family exemption applies). After credential verification,
+      // so the refusal discloses nothing to a caller without the password.
+      const tenantAccess = await decideTenantSessionAccess(db, user);
+      if (!tenantAccess.allowed) {
+        return reply.status(tenantAccess.status).send(tenantSessionRefusalBody());
+      }
+
       // ADR 0022 (per-tenant auth policy): a tenant cut over to Clerk-only
       // adult sign-in refuses legacy password login. Platform staff are
       // exempt (break-glass parity with org-SSO enforcement), and the
@@ -1590,6 +1602,14 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         return reply.status(401).send({ error: genericError });
       }
 
+      // Round 2 suspension enforcement (shared decision), before any MFA
+      // challenge or session.
+      const tenantAccess = await decideTenantSessionAccess(db, user);
+      if (!tenantAccess.allowed) {
+        await emitDistrictLoginFailure(user.id, user.tenantId || null, tenantAccess.code);
+        return reply.status(tenantAccess.status).send(tenantSessionRefusalBody());
+      }
+
       // ADR 0022: district tenants cut over to Clerk refuse the legacy
       // password door (existing tenants default to legacy so nothing changes
       // until a tenant is explicitly migrated). Placed after credential
@@ -1763,6 +1783,11 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         if (isPlatformRole(existingByGoogleId.role)) {
           return refusePlatformSurface(existingByGoogleId);
         }
+        // Round 2 suspension enforcement (shared decision).
+        const tenantAccess = await decideTenantSessionAccess(db, existingByGoogleId);
+        if (!tenantAccess.allowed) {
+          return reply.status(tenantAccess.status).send(tenantSessionRefusalBody());
+        }
         user = existingByGoogleId;
       } else {
         const [existingByEmail] = await db
@@ -1779,6 +1804,12 @@ export async function registerAuthRoutes(app: FastifyInstance) {
             return reply
               .status(409)
               .send({ error: "This email is already linked to a different Google account" });
+          }
+          // Round 2 suspension enforcement (shared decision), before the
+          // Google identity is linked onto the account.
+          const tenantAccess = await decideTenantSessionAccess(db, existingByEmail);
+          if (!tenantAccess.allowed) {
+            return reply.status(tenantAccess.status).send(tenantSessionRefusalBody());
           }
           if (!existingByEmail.googleId) {
             await db
@@ -1940,6 +1971,18 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
+      // Round 2 suspension enforcement (shared decision): a released
+      // learner's own account keeps signing in; everyone else in a
+      // suspended workspace is refused before any session is minted.
+      const pinTenantAccess = await decideTenantSessionAccess(db, {
+        id: verified.learnerUser.id,
+        role: "LEARNER",
+        tenantId: verified.learnerUser.tenantId ?? verified.learner.tenantId,
+      });
+      if (!pinTenantAccess.allowed) {
+        return reply.status(pinTenantAccess.status).send(tenantSessionRefusalBody());
+      }
+
       // Stable session id + auth context (round 9).
       const sessionId = crypto.randomUUID();
       const authTime = new Date();
@@ -2053,6 +2096,20 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           error: verified.error,
           retryAfterSeconds: verified.retryAfterSeconds,
         });
+      }
+
+      // Round 2 suspension enforcement: the caller (web BFF) mints its own
+      // session from this answer, so this IS a session door. Same shared
+      // decision; `ok: false` keeps this route's envelope.
+      const pinTenantAccess = await decideTenantSessionAccess(db, {
+        id: verified.learnerUser.id,
+        role: "LEARNER",
+        tenantId: verified.learnerUser.tenantId ?? verified.learner.tenantId,
+      });
+      if (!pinTenantAccess.allowed) {
+        return reply
+          .status(pinTenantAccess.status)
+          .send({ ok: false, ...tenantSessionRefusalBody() });
       }
 
       await appendAudit(db, "audit_events", auditEvents, {
@@ -2187,6 +2244,30 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         reply.clearCookie("refreshToken", { path: "/" });
         clearSurfaceCookie(reply);
         return reply.status(401).send({ error: "Account has been deactivated" });
+      }
+
+      // Round 2 suspension enforcement (shared decision): a session
+      // established before the workspace was suspended is NOT renewed. The
+      // sessions row is kept (suspension is reversible; the session renews
+      // again once the workspace is reactivated), but no token is minted.
+      // A learner session is gated on the learner's tenant, matching the
+      // mint below.
+      let refreshTenantId = user.tenantId;
+      if (user.role === "LEARNER" && !refreshTenantId) {
+        const [lr] = await db
+          .select({ tenantId: learners.tenantId })
+          .from(learners)
+          .where(eq(learners.userId, user.id))
+          .limit(1);
+        refreshTenantId = lr?.tenantId ?? null;
+      }
+      const refreshTenantAccess = await decideTenantSessionAccess(db, {
+        id: user.id,
+        role: user.role,
+        tenantId: refreshTenantId,
+      });
+      if (!refreshTenantAccess.allowed) {
+        return reply.status(refreshTenantAccess.status).send(tenantSessionRefusalBody());
       }
 
       // Sprint 5: enforce idle timeout, MFA freshness, and device-fingerprint
@@ -3151,6 +3232,20 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           .send({ error: "An account already exists for this email. Sign in instead." });
       }
 
+      // Round 2 suspension enforcement (shared decision): acceptance
+      // auto-signs-in, so a suspended workspace refuses BEFORE the invite is
+      // claimed or the account written. The invite stays redeemable after a
+      // reactivation. A pending guardian whose children are all released is
+      // exempt like any released parent.
+      const inviteTenantAccess = await decideTenantSessionAccess(db, {
+        id: existing?.id ?? null,
+        role,
+        tenantId: invite.tenantId,
+      });
+      if (!inviteTenantAccess.allowed) {
+        return reply.status(inviteTenantAccess.status).send(tenantSessionRefusalBody());
+      }
+
       const policy = await evaluatePassword(password, { role, email, name: invite.name });
       if (!policy.ok) {
         return reply.status(400).send({
@@ -3590,6 +3685,18 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         });
       }
 
+      // Round 2 suspension enforcement (shared decision): joining re-homes the
+      // account into the inviting tenant and mints a session there, so a
+      // suspended inviting workspace refuses before anything moves.
+      const joinTenantAccess = await decideTenantSessionAccess(db, {
+        id: user.id,
+        role,
+        tenantId: invite.tenantId,
+      });
+      if (!joinTenantAccess.allowed) {
+        return reply.status(joinTenantAccess.status).send(tenantSessionRefusalBody());
+      }
+
       const previousTenantId = user.tenantId;
 
       // Move the account into the inviting org's tenant + school + assigned role.
@@ -3964,8 +4071,16 @@ export async function registerAuthRoutes(app: FastifyInstance) {
         .where(eq(tenants.id, targetTenantId))
         .limit(1);
       if (!tenant) return reply.status(404).send({ error: "Workspace not found" });
-      if (tenant.status && tenant.status !== "active") {
-        return reply.status(403).send({ error: "Workspace is not active" });
+      // Round 2 suspension enforcement (shared decision). Switching into a
+      // membership tenant never gets an exemption; switching back HOME gets
+      // the same answer as every other door (released family exempt).
+      const switchTenantAccess = await decideTenantSessionAccess(
+        db,
+        { id: user.id, role: user.role, tenantId: user.tenantId },
+        { actingTenantId: targetTenantId },
+      );
+      if (!switchTenantAccess.allowed) {
+        return reply.status(switchTenantAccess.status).send(tenantSessionRefusalBody());
       }
 
       // Mint a fresh access token scoped to the TARGET tenant + the role held
@@ -4403,28 +4518,19 @@ export async function registerAuthRoutes(app: FastifyInstance) {
           },
         };
       }
-      if (fresh.tenantId) {
-        const [tenantRow] = await tx
-          .select({ status: tenants.status })
-          .from(tenants)
-          .where(eq(tenants.id, fresh.tenantId))
-          .limit(1);
-        // A vanished tenant row refuses too — a session must never outlive
-        // its workspace. Same non-active semantics as the tenant-switch gate.
-        // Round 2 / R: a family the district fully released keeps signing
-        // in through a district suspension; everyone else is refused.
-        const releasedFamily =
-          tenantRow?.status === "suspended" &&
-          (await releasedFamilyExemption(tx, { id: fresh.id, role: fresh.role, tenantId: fresh.tenantId }));
-        if (!tenantRow || (tenantRow.status && tenantRow.status !== "active" && !releasedFamily)) {
-          return {
-            refused: {
-              status: 403,
-              body: { error: "Workspace is not active" },
-              reason: "tenant_inactive",
-            },
-          };
-        }
+      // Workspace suspension on the locked row: the shared decision every
+      // session door uses (a vanished tenant row refuses too; a family the
+      // district fully released is exempt; platform staff are not tenant
+      // members).
+      const mintTenantAccess = await decideTenantSessionAccess(tx, fresh);
+      if (!mintTenantAccess.allowed) {
+        return {
+          refused: {
+            status: mintTenantAccess.status,
+            body: tenantSessionRefusalBody(),
+            reason: mintTenantAccess.code,
+          },
+        };
       }
 
       // Final authorization on the LOCKED row. Refusals return before any

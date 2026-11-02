@@ -28,11 +28,10 @@ import {
   mfaCodes,
   webauthnCredentials,
   consumedStepUpJtis,
-  tenants,
   tenantMemberships,
 } from "@aivo/db";
 import { matchTotpCode } from "./mfa-totp.js";
-import { releasedFamilyExemption } from "../lib/released-family.js";
+import { decideTenantSessionAccess } from "../lib/released-family.js";
 import { isMfaLocked, recordMfaFailure, clearMfaFailures } from "./mfa-lockout.js";
 
 export const STEP_UP_CHALLENGE_TTL = "5m";
@@ -145,22 +144,15 @@ export async function deriveStepUpContext(
       if (!m || m.status !== "active") return { ok: false, reason: "membership-not-active" };
       role = m.role;
     }
-    const tenantQuery = db
-      .select({ status: tenants.status })
-      .from(tenants)
-      .where(eq(tenants.id, actingTenantId))
-      .limit(1);
-    const [t] = await (opts.lock ? tenantQuery.for("update") : tenantQuery);
-    if (!t || (t.status && t.status !== "active")) {
-      // Round 2 / R: a family the district fully released keeps its own
-      // (home-tenant) account through a district suspension.
-      const exempt =
-        !!t &&
-        t.status === "suspended" &&
-        actingTenantId === u.tenantId &&
-        (await releasedFamilyExemption(db, { id: u.id, role: u.role, tenantId: u.tenantId }));
-      if (!exempt) return { ok: false, reason: "tenant-not-active" };
-    }
+    // Workspace suspension: the shared decision every session door uses
+    // (released family exempt in its home tenant; a switched membership
+    // tenant is never exempt).
+    const tenantAccess = await decideTenantSessionAccess(
+      db,
+      { id: u.id, role: u.role, tenantId: u.tenantId },
+      { actingTenantId, lock: opts.lock },
+    );
+    if (!tenantAccess.allowed) return { ok: false, reason: "tenant-not-active" };
   }
   return {
     ok: true,

@@ -1395,6 +1395,55 @@ test(
 );
 
 test(
+  "round 2 suspension: accept-invite into a suspended workspace is 403 tenant_suspended (+ref) and claims nothing; reactivated it accepts",
+  { skip: SKIP },
+  async () => {
+    const { app, db } = await bootstrap();
+    const { districtAdminInvites, users, tenants } = await import("@aivo/db");
+    const { eq, sql } = await import("drizzle-orm");
+    const tenant = await seedTenant(db, { type: "B2B_DISTRICT", authProvider: "dual" });
+    const inviter = await seedUser(db, tenant.id, { role: "DISTRICT_ADMIN" });
+    const inviteEmail = `clerk-suspended-${stamp()}@example.test`;
+    const { invite, rawToken } = await seedInvite(db, {
+      tenantId: tenant.id,
+      inviterId: inviter.id,
+      email: inviteEmail,
+      role: "TEACHER",
+    });
+    const subject = newSubject();
+    registerProfile(subject, { verifiedEmails: [inviteEmail] });
+    let acceptedUserId: string | null = null;
+    try {
+      await db.update(tenants).set({ status: "suspended" }).where(eq(tenants.id, tenant.id));
+      const refused = await acceptInvite(app, await signSessionToken(subject), { token: rawToken });
+      assertRefusal(refused, 403, "tenant_suspended");
+      const [row] = await db
+        .select()
+        .from(districtAdminInvites)
+        .where(eq(districtAdminInvites.id, invite.id))
+        .limit(1);
+      assert.equal(row.acceptedAt, null, "the invitation is not claimed");
+      const created = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(sql`lower(${users.email}) = ${inviteEmail}`);
+      assert.equal(created.length, 0, "no account is created");
+
+      await db.update(tenants).set({ status: "active" }).where(eq(tenants.id, tenant.id));
+      const ok = await acceptInvite(app, await signSessionToken(subject), { token: rawToken });
+      assert.equal(ok.statusCode, 200, ok.body);
+      acceptedUserId = (ok.json() as any).user.id;
+    } finally {
+      await cleanup(db, {
+        userIds: [inviter.id, ...(acceptedUserId ? [acceptedUserId] : [])],
+        tenantIds: [tenant.id],
+      });
+      await teardown(app, db);
+    }
+  },
+);
+
+test(
   "accept-invite: concurrent double-accept has exactly one winner",
   { skip: SKIP },
   async () => {

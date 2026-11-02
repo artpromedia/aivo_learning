@@ -20,6 +20,7 @@ import { signJWT, verifyJWT } from "@aivo/security";
 import { isInternalRole, refreshTtlMs, recordAdminLogin } from "../services/admin-session.js";
 import { setSurfaceCookie } from "../lib/surface-cookie.js";
 import { signAccessToken } from "../lib/jwt.js";
+import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
 import {
   decryptOidcRpConfig,
   discoverOidc,
@@ -248,6 +249,18 @@ export async function registerOidcRpRoutes(app: FastifyInstance) {
         .where(and(eq(users.email, email), eq(users.tenantId, tenant.id)))
         .limit(1);
       let user: any = existing;
+      // Round 2 suspension enforcement (shared decision), before any JIT
+      // provisioning or session. The deactivated refusal below keeps its
+      // precedence for an existing account.
+      if (!user || !user.deactivatedAt) {
+        const tenantAccess = await decideTenantSessionAccess(
+          db,
+          user ?? { id: null, role, tenantId: tenant.id },
+        );
+        if (!tenantAccess.allowed) {
+          return reply.status(tenantAccess.status).send(tenantSessionRefusalBody());
+        }
+      }
       if (!user) {
         const [collision] = await db
           .select({ id: users.id, tenantId: users.tenantId })
