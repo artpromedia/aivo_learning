@@ -118,8 +118,24 @@ export function registerAuditVerifyRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/audit-log/verify",
     { schema: getAdminSvcAuditLogVerifySchema, preHandler: capabilityPreHandler("audit.read") },
-    async () => {
-      return await runAuditChainVerification(db);
+    async (req, reply) => {
+      // Addendum C6: fail closed (503, never a 500 or a silent "ok") and
+      // stamp readAt (additive). AuthZ is the canonical `audit.read`
+      // capability: PLATFORM_ADMIN, DEVOPS, ENGINEERING, SECURITY baselines
+      // or an explicit bag naming audit:read; impersonation and customer
+      // tokens are refused. The body carries only per-table row counts,
+      // seq numbers and ok flags — no row content or tenant identifiers.
+      try {
+        const result = await runAuditChainVerification(db);
+        return { ...result, readAt: new Date().toISOString() };
+      } catch (err) {
+        req.log?.error({ err: (err as Error)?.message }, "audit chain verification failed");
+        return reply.code(503).send({
+          error: "temporarily_unavailable",
+          code: "temporarily_unavailable",
+          retryable: true,
+        });
+      }
     },
   );
 }

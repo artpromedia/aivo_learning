@@ -39,6 +39,15 @@ import {
 } from "@aivo/admin-contracts/pad-deposit";
 import { requirePermission, type AdminJwtPayload } from "../lib/permissions.js";
 import { logAuditEvent } from "./audit.js";
+import {
+  decodeKeyset,
+  encodeKeyset,
+  likePattern,
+  parseLimit,
+  parseSearch,
+  sendInvalid,
+  sendUnavailable,
+} from "../lib/console-reads.js";
 
 /** Product variant id → display name (mirrors the marketing configurator). */
 const PAD_VARIANT_NAMES: Record<string, string> = {
@@ -137,6 +146,11 @@ const EMPTY_VIEW = {
   colorMix: [] as unknown[],
 };
 
+/** Addendum C6: the row list's server filters. */
+const PAD_PLANS = ["free", "deposit"] as const;
+const PAD_TOKEN_RE = /^[A-Za-z0-9 _.+-]{1,64}$/;
+const PAD_ROW_LIMIT = 1000;
+
 export function registerPadWaitlistRoutes(
   app: FastifyInstance,
   db: any,
@@ -149,9 +163,75 @@ export function registerPadWaitlistRoutes(
       schema: { tags: ["pad-waitlist"], security: [{ bearerAuth: [] }] },
       preHandler: (req, reply) => requirePermission(req, reply, Permission.BillingRead),
     },
-    async () => {
+    async (req, reply) => {
+      // Addendum C6 (additive): server search/filter over the sign-up rows —
+      // `q` (email, name, organization, country), `plan` (free|deposit),
+      // `country`, `color` — with a keyset `cursor` + `limit` (default and
+      // max 1000, the old fixed cap). KPIs and colorMix stay global. Adds
+      // `matched` (rows matching the filters), `nextCursor`, `filters`,
+      // `state` and `readAt`. Missing web tables → state not_configured;
+      // an unreadable store → 503 (it used to surface as a 500).
+      const qs = (req.query ?? {}) as Record<string, string | undefined>;
+      const search = parseSearch(qs.q);
+      if (!search.ok) return sendInvalid(reply, "invalid_q");
+      if (qs.plan && !(PAD_PLANS as readonly string[]).includes(qs.plan)) {
+        return sendInvalid(reply, "invalid_plan", { allowed: PAD_PLANS });
+      }
+      if (qs.country && !PAD_TOKEN_RE.test(qs.country)) return sendInvalid(reply, "invalid_country");
+      if (qs.color && !PAD_TOKEN_RE.test(qs.color)) return sendInvalid(reply, "invalid_color");
+      const limit = parseLimit(qs.limit, PAD_ROW_LIMIT, PAD_ROW_LIMIT);
+      if (limit === null) return sendInvalid(reply, "invalid_limit", { min: 1, max: PAD_ROW_LIMIT });
+      const cursor = decodeKeyset(qs.cursor, (v) =>
+        typeof v.t === "string" && !Number.isNaN(Date.parse(v.t)) && typeof v.id === "string" && v.id.length <= 128
+          ? { t: v.t, id: v.id }
+          : null,
+      );
+      if (cursor === null) return sendInvalid(reply, "invalid_cursor");
+      const filters = {
+        q: search.value,
+        plan: qs.plan ?? null,
+        country: qs.country ?? null,
+        color: qs.color ?? null,
+      };
+
+      try {
       const tables = await padTables(db);
-      if (!tables.core) return EMPTY_VIEW;
+      if (!tables.core) {
+        return {
+          ...EMPTY_VIEW,
+          state: "not_configured",
+          reason: "The web-owned pad waitlist tables (apps/web migration 0043) are not present in this database.",
+          matched: 0,
+          nextCursor: null,
+          filters,
+          readAt: new Date().toISOString(),
+        };
+      }
+
+      const filterConds: any[] = [];
+      if (search.value) {
+        const pat = likePattern(search.value);
+        filterConds.push(
+          sql`(s.email_norm ILIKE ${pat} OR s.email ILIKE ${pat} OR s.first_name ILIKE ${pat} OR s.last_name ILIKE ${pat} OR s.organization ILIKE ${pat} OR s.country ILIKE ${pat})`,
+        );
+      }
+      if (qs.plan === "deposit") filterConds.push(sql`(r.id IS NOT NULL OR s.plan = 'deposit')`);
+      if (qs.plan === "free") filterConds.push(sql`(r.id IS NULL AND s.plan <> 'deposit')`);
+      if (qs.country) filterConds.push(sql`s.country = ${qs.country}`);
+      if (qs.color) filterConds.push(sql`coalesce(nullif(s.preferred_color, ''), r.color) = ${qs.color}`);
+      const pageConds = [...filterConds];
+      if (cursor) {
+        pageConds.push(sql`(date_trunc('milliseconds', s.created_at), s.id) < (${cursor.t}::timestamptz, ${cursor.id})`);
+      }
+      const whereOf = (conds: any[]) => (conds.length ? sql`WHERE ${sql.join(conds, sql` AND `)}` : sql``);
+      const latestReservation = sql`LEFT JOIN LATERAL (
+          SELECT pr.id, pr.status, pr.amount_cents, pr.color, pr.color_name
+          FROM pad_reservations pr
+          WHERE pr.signup_id = s.id
+             OR (pr.signup_id = '' AND pr.email_norm = s.email_norm)
+          ORDER BY pr.created_at DESC
+          LIMIT 1
+        ) r ON TRUE`;
 
       const kpiResult = await db.execute(sql`
         SELECT
@@ -186,27 +266,38 @@ export function registerPadWaitlistRoutes(
       const rowResult = await db.execute(sql`
         SELECT s.id, s.email, s.country, s.relationship, s.plan,
                s.preferred_color, s.created_at,
+               to_char(date_trunc('milliseconds', s.created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS cursor_at,
                r.id AS reservation_id, r.status AS reservation_status,
                r.amount_cents, r.color AS reservation_color,
                r.color_name AS reservation_color_name
                ${refundCols}
         FROM pad_waitlist_signups s
-        LEFT JOIN LATERAL (
-          SELECT pr.id, pr.status, pr.amount_cents, pr.color, pr.color_name
-          FROM pad_reservations pr
-          WHERE pr.signup_id = s.id
-             OR (pr.signup_id = '' AND pr.email_norm = s.email_norm)
-          ORDER BY pr.created_at DESC
-          LIMIT 1
-        ) r ON TRUE
+        ${latestReservation}
         ${refundJoin}
-        ORDER BY s.created_at DESC
-        LIMIT 1000
+        ${whereOf(pageConds)}
+        ORDER BY date_trunc('milliseconds', s.created_at) DESC, s.id DESC
+        LIMIT ${limit + 1}
       `);
+      const fetchedRows = rowsOf(rowResult);
+      const pageRows = fetchedRows.slice(0, limit);
+      const lastRow = pageRows[pageRows.length - 1];
+      const nextCursor =
+        fetchedRows.length > limit && lastRow
+          ? encodeKeyset({ t: String(lastRow.cursor_at), id: String(lastRow.id) })
+          : null;
+      const matched = filterConds.length
+        ? Number(
+            rowsOf(
+              await db.execute(sql`
+                SELECT count(*)::int AS n FROM pad_waitlist_signups s ${latestReservation} ${whereOf(filterConds)}
+              `),
+            )[0]?.n ?? 0,
+          )
+        : signups;
 
       const iso = (v: unknown): string | null =>
         v instanceof Date ? v.toISOString() : v ? String(v) : null;
-      const rows = rowsOf(rowResult).map((r) => {
+      const rows = pageRows.map((r) => {
         const reservationId = r.reservation_id ? String(r.reservation_id) : null;
         const refundStatus = r.refund_status ? String(r.refund_status) : null;
         const state = reservationId
@@ -266,7 +357,17 @@ export function registerPadWaitlistRoutes(
         },
         rows,
         colorMix,
+        state: signups === 0 ? "empty" : "available",
+        matched,
+        nextCursor,
+        limit,
+        filters,
+        readAt: new Date().toISOString(),
       };
+      } catch (err) {
+        req.log?.error({ err: (err as Error)?.message }, "pad waitlist read failed");
+        return sendUnavailable(reply);
+      }
     },
   );
 

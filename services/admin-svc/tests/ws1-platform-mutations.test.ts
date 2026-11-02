@@ -323,7 +323,7 @@ test("platform receipt read: unknown id is a typed 404; customer roles are refus
     headers: districtAuth,
   });
   assert.equal(denied.statusCode, 403);
-  assert.equal((denied.json() as any).code, "forbidden");
+  assert.equal((denied.json() as any).code, "permission_required");
 });
 
 // ── Collaboration limits PUT ──────────────────────────────────────────────

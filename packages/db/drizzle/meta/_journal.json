@@ -2598,6 +2598,20 @@
       "when": 1792526404465,
       "tag": "0370_email_outbox_retry_lineage",
       "breakpoints": true
+    },
+    {
+      "idx": 371,
+      "version": "7",
+      "when": 1792526404472,
+      "tag": "0371_ws2_console_read_indexes",
+      "breakpoints": true
+    },
+    {
+      "idx": 372,
+      "version": "7",
+      "when": 1792526404473,
+      "tag": "0372_ws2_job_run_requests",
+      "breakpoints": true
     }
   ]
 }

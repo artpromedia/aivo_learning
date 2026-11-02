@@ -14,12 +14,15 @@
  *   POST   /api/admin-svc/domain-items/:id/approve         -> approve
  *   POST   /api/admin-svc/domain-items/:id/retire          -> retire (reason)
  *   GET    /api/admin-svc/domain-items/:id/stats           -> calibration stats
+ *   GET    /api/admin-svc/domain-items/summary             -> lifecycle counts (C6, direct read)
  *
  * Every route requires the content.manage capability.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import { requireCapability } from "../lib/auth.js";
+import { sql } from "drizzle-orm";
 import { logAuditEvent } from "./audit.js";
+import { rowsOf, sendUnavailable } from "../lib/console-reads.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 
@@ -55,7 +58,60 @@ async function callLearning(path: string, method: "GET" | "POST", body?: unknown
   }
 }
 
+/** domain_items.status lifecycle (learning-svc owns transitions). */
+export const DOMAIN_ITEM_STATUSES = ["draft", "in_review", "approved", "retired"] as const;
+
 export function registerDomainItemRoutes(app: FastifyInstance, db: any): void {
+  // Addendum C6 — item-bank lifecycle summary: counts per status overall and
+  // per task schema, aggregated in SQL over every domain_items row (all
+  // versions). Read directly from the shared Postgres table learning-svc
+  // owns (counts only — no payload or answer key is read). content.manage,
+  // like every other item-bank route. Store failure → 503.
+  app.get("/api/admin-svc/domain-items/summary", async (req: FastifyRequest, reply: FastifyReply) => {
+    if (!(await requireCapability(req, reply, "content.manage"))) return;
+    try {
+      const rows = rowsOf<{ schema: string; status: string; n: number }>(
+        await db.execute(sql`SELECT schema, status, count(*)::int AS n FROM domain_items GROUP BY schema, status`),
+      );
+      const [meta] = rowsOf<{ source_as_of: string | null }>(
+        await db.execute(sql`
+          SELECT to_char(greatest(max(created_at), max(approved_at), max(retired_at)) AT TIME ZONE 'UTC',
+                         'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS source_as_of
+          FROM domain_items
+        `),
+      );
+      const zero = () => Object.fromEntries(DOMAIN_ITEM_STATUSES.map((st) => [st, 0])) as Record<string, number>;
+      const totals = zero();
+      const bySchema = new Map<string, Record<string, number>>();
+      let other = 0;
+      for (const r of rows) {
+        const n = Number(r.n);
+        if (!(DOMAIN_ITEM_STATUSES as readonly string[]).includes(r.status)) {
+          other += n;
+          continue;
+        }
+        totals[r.status] += n;
+        const m = bySchema.get(r.schema) ?? zero();
+        m[r.status] += n;
+        bySchema.set(r.schema, m);
+      }
+      const total = Object.values(totals).reduce((a, b) => a + b, 0) + other;
+      return {
+        state: total === 0 ? "empty" : "available",
+        totals: { ...totals, total, unrecognizedStatus: other },
+        bySchema: [...bySchema.entries()]
+          .sort(([a], [b]) => a.localeCompare(b))
+          .map(([schema, counts]) => ({ schema, ...counts })),
+        basis: "every domain_items row (each item version counts once), grouped by status",
+        readAt: new Date().toISOString(),
+        sourceAsOf: meta?.source_as_of ?? null,
+      };
+    } catch (err) {
+      req.log?.error({ err: (err as Error)?.message }, "item bank summary failed");
+      return sendUnavailable(reply);
+    }
+  });
+
   app.get("/api/admin-svc/domain-items", async (req: FastifyRequest, reply: FastifyReply) => {
     if (!(await requireCapability(req, reply, "content.manage"))) return;
     const qs = new URLSearchParams(req.query as Record<string, string>).toString();

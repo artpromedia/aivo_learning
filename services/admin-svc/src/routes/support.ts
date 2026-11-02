@@ -83,13 +83,19 @@ const UNAVAILABLE = {
  * contracts name without touching the shared guard. Bodies that already
  * carry a code pass through untouched.
  */
+const GENERIC_GUARD_CODES = new Set(["forbidden", "capability_required", "permission_required"]);
+
 export function typedDenials(forbiddenCode: string) {
   return async (_req: FastifyRequest, reply: FastifyReply, payload: unknown) => {
     const status = reply.statusCode;
     if ((status !== 401 && status !== 403) || typeof payload !== "string") return payload;
     try {
       const body = JSON.parse(payload);
-      if (!body || typeof body !== "object" || "code" in body) return payload;
+      if (!body || typeof body !== "object") return payload;
+      // The shared guards (lib/auth requireCapability, lib/permissions) now
+      // stamp a GENERIC code; this route family's contract names its own,
+      // so a generic guard code is replaced and any route-specific one kept.
+      if ("code" in body && !GENERIC_GUARD_CODES.has(String(body.code))) return payload;
       body.code = status === 403 ? forbiddenCode : String(body.error ?? "unauthenticated");
       return JSON.stringify(body);
     } catch {

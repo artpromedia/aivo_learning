@@ -13,7 +13,7 @@
  * Every write is hash-chained into admin_audit_log via appendAudit.
  */
 import { FastifyInstance } from "fastify";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import {
   securityControls,
   securityControlEvidence,
@@ -25,6 +25,7 @@ import {
   appendAudit,
 } from "@aivo/db";
 import { requireCapability } from "../lib/auth.js";
+import { parseIso, rowsOf, sendInvalid, sendUnavailable } from "../lib/console-reads.js";
 
 const CRITERIA = new Set([
   "security",
@@ -319,6 +320,79 @@ export function registerSecurityRoutes(app: FastifyInstance, db: any): void {
         .from(securityIncidents)
         .orderBy(desc(securityIncidents.detectedAt));
       return { incidents: rows.map(mapIncident) };
+    },
+  );
+
+  // Addendum C6 — incident counts for the Security console. "Resolved"
+  // is a server count over an EXPLICIT range the response echoes:
+  // `from`/`to` (ISO; from inclusive, to exclusive) or `days` (1–366,
+  // default 90, ending now). An incident counts as resolved in the range
+  // when its status is resolved/post_mortem AND resolved_at falls inside
+  // it — a reopened incident keeps a stale resolved_at, so status gates
+  // it out. Open counts are current state (no range). Store down → 503.
+  app.get(
+    "/api/admin-svc/security/incidents/summary",
+    { schema: { tags: ["security"], security: [{ bearerAuth: [] }] } },
+    async (req, reply) => {
+      if (!(await requireCapability(req, reply, "security.read"))) return;
+      const q = (req.query ?? {}) as Record<string, string | undefined>;
+      const now = new Date();
+      let from: Date;
+      let to: Date;
+      let days: number | null = null;
+      if (q.from !== undefined || q.to !== undefined) {
+        if (q.days !== undefined) return sendInvalid(reply, "invalid_range", { message: "Send from/to or days, not both." });
+        const f = parseIso(q.from);
+        if (!f) return sendInvalid(reply, "invalid_from");
+        const t = q.to === undefined ? now : parseIso(q.to);
+        if (!t) return sendInvalid(reply, "invalid_to");
+        if (t.getTime() <= f.getTime()) return sendInvalid(reply, "invalid_range");
+        from = f;
+        to = t;
+      } else {
+        days = 90;
+        if (q.days !== undefined && q.days !== "") {
+          const n = Number(q.days);
+          if (!Number.isInteger(n) || n < 1 || n > 366) return sendInvalid(reply, "invalid_days", { min: 1, max: 366 });
+          days = n;
+        }
+        to = now;
+        from = new Date(now.getTime() - days * 86_400_000);
+      }
+      try {
+        const [resolved] = rowsOf<{ count: number }>(
+          await db.execute(sql`
+            SELECT COUNT(*)::int AS count FROM security_incidents
+            WHERE status IN ('resolved', 'post_mortem')
+              AND resolved_at >= ${from.toISOString()}::timestamp
+              AND resolved_at < ${to.toISOString()}::timestamp
+          `),
+        );
+        const openRows = rowsOf<{ severity: string; count: number }>(
+          await db.execute(sql`
+            SELECT severity, COUNT(*)::int AS count FROM security_incidents
+            WHERE status NOT IN ('resolved', 'post_mortem')
+            GROUP BY severity
+          `),
+        );
+        const openBySeverity: Record<string, number> = { sev1: 0, sev2: 0, sev3: 0, sev4: 0 };
+        for (const r of openRows) openBySeverity[r.severity] = Number(r.count);
+        return {
+          resolved: {
+            count: Number(resolved?.count ?? 0),
+            range: { from: from.toISOString(), to: to.toISOString(), days },
+            basis: "status in (resolved, post_mortem) and resolved_at in [from, to)",
+          },
+          open: {
+            count: Object.values(openBySeverity).reduce((a, b) => a + b, 0),
+            bySeverity: openBySeverity,
+          },
+          readAt: now.toISOString(),
+        };
+      } catch (err) {
+        req.log?.error({ err: (err as Error)?.message }, "security incident summary failed");
+        return sendUnavailable(reply);
+      }
     },
   );
 

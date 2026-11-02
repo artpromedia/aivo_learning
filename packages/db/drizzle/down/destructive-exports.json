@@ -30,6 +30,11 @@
       "where": "collaboration_limits_operation_id IS NOT NULL"
     }
   ],
+  "0372_ws2_job_run_requests": [
+    {
+      "table": "job_run_requests"
+    }
+  ],
   "0348_ix04_lms_user_links": [
     {
       "table": "tenant_student_data_consent"

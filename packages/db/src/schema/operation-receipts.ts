@@ -76,5 +76,7 @@ export const operationReceipts = pgTable(
       table.resourceId,
     ),
     index("idx_operation_receipts_correlation").on(table.correlationId),
+    // Addendum C6 (0372): the audit log links each event to its receipt.
+    index("idx_operation_receipts_audit_ref").on(table.auditRef),
   ],
 );

@@ -15,7 +15,7 @@
  */
 import { randomBytes } from "node:crypto";
 import { FastifyInstance } from "fastify";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import {
   emailOutbox,
   webhooks,
@@ -42,6 +42,15 @@ import {
   withReplayFlag,
 } from "../lib/operations.js";
 import { keysetEnvelope } from "./platform.js";
+import { rowsOf, sendInvalid, sendUnavailable } from "../lib/console-reads.js";
+
+const TEMPLATE_ALIAS_RE = /^[A-Za-z0-9_.:-]{1,100}$/;
+
+/** `template` query: undefined (no filter), "none" (raw sends), an alias, or null (malformed → 422). */
+function parseTemplateFilter(raw: string | undefined): string | undefined | null {
+  if (raw === undefined || raw === "") return undefined;
+  return TEMPLATE_ALIAS_RE.test(raw) ? raw : null;
+}
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -160,47 +169,131 @@ export function registerSettingsRoutes(app: FastifyInstance, db: any): void {
       if (!(await requireCapability(req, reply, "platform.read"))) return;
       const q = req.query ?? {};
       const statuses = q.status && EMAIL_STATUSES.has(q.status) ? [q.status] : emailTabStatuses(q.tab);
-      const where = statuses ? inArray(emailOutbox.status, statuses) : undefined;
+      // Addendum C6 (additive): `template` filter (a template alias, or
+      // `none` for raw sends) and `templateAlias` as a sort key; `counts`
+      // stay over the whole outbox; readAt; store failure → 503.
+      const template = parseTemplateFilter(q.template);
+      if (template === null) return sendInvalid(reply, "invalid_template");
+      const conds: any[] = [];
+      if (statuses) conds.push(inArray(emailOutbox.status, statuses));
+      if (template === "none") conds.push(isNull(emailOutbox.templateAlias));
+      else if (template) conds.push(eq(emailOutbox.templateAlias, template));
+      const where = conds.length > 1 ? and(...conds) : conds[0];
 
-      let countRows: any[];
-      let env: Awaited<ReturnType<typeof keysetEnvelope>>;
       try {
-        countRows = await db
-          .select({ key: emailOutbox.status, n: sql<number>`count(*)` })
-          .from(emailOutbox)
-          .groupBy(emailOutbox.status);
+      const countRows = await db
+        .select({ key: emailOutbox.status, n: sql<number>`count(*)` })
+        .from(emailOutbox)
+        .groupBy(emailOutbox.status);
 
-        // AdminDataGrid cursor envelope, newest first unless the grid asks for
-        // another sort. `emails` stays for the pre-envelope stat-strip reader.
-        env = await keysetEnvelope(
-          db,
-          emailOutbox,
-          where,
-          {
-            sortable: {
-              createdAt: emailOutbox.createdAt,
-              toEmail: emailOutbox.toEmail,
-              status: emailOutbox.status,
-              attempt: emailOutbox.attempt,
-            },
-            idColumn: emailOutbox.id,
-            searchColumn: emailOutbox.toEmail,
+      // AdminDataGrid cursor envelope, newest first unless the grid asks for
+      // another sort. `emails` stays for the pre-envelope stat-strip reader.
+      const env = await keysetEnvelope(
+        db,
+        emailOutbox,
+        where,
+        {
+          sortable: {
+            createdAt: emailOutbox.createdAt,
+            toEmail: emailOutbox.toEmail,
+            status: emailOutbox.status,
+            attempt: emailOutbox.attempt,
+            templateAlias: emailOutbox.templateAlias,
           },
-          { ...q, sort: q.sort || "createdAt:desc" },
-        );
-      } catch (err) {
-        // A failed read is an outage, never an empty mailbox.
-        req.log?.error?.({ err: String(err) }, "settings/emails read failed");
-        return sendTemporarilyUnavailable(reply, { source: "email_outbox" });
-      }
+          idColumn: emailOutbox.id,
+          searchColumn: emailOutbox.toEmail,
+          coalesce: { templateAlias: "" },
+        },
+        { ...q, sort: q.sort || "createdAt:desc" },
+      );
       const rows = (env.rows as any[]).map(mapEmail);
       return {
         ...env,
         rows,
         emails: rows,
         counts: countsFrom(countRows),
+        filters: { template: template ?? null },
         readAt: new Date().toISOString(),
       };
+      } catch (err) {
+        req.log?.error({ err: (err as Error)?.message }, "email outbox grid read failed");
+        return sendUnavailable(reply);
+      }
+    },
+  );
+
+  // Addendum C6 — daily email aggregate: one row per UTC day of
+  // created_at in the window (zero-filled), counts per status, computed in
+  // SQL over every outbox row in the window. `days` 1–90 (default 14),
+  // optional `template` (alias or `none`). Range echoed; sourceAsOf is the
+  // newest row in the window.
+  app.get<{ Querystring: Record<string, string | undefined> }>(
+    "/api/admin-svc/settings/emails/daily",
+    { schema: { tags: ["settings"], security: [{ bearerAuth: [] }] } },
+    async (req, reply) => {
+      if (!(await requireCapability(req, reply, "platform.read"))) return;
+      const q = req.query ?? {};
+      let days = 14;
+      if (q.days !== undefined && q.days !== "") {
+        const n = Number(q.days);
+        if (!Number.isInteger(n) || n < 1 || n > 90) return sendInvalid(reply, "invalid_days", { min: 1, max: 90 });
+        days = n;
+      }
+      const template = parseTemplateFilter(q.template);
+      if (template === null) return sendInvalid(reply, "invalid_template");
+      const now = new Date();
+      const todayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+      const from = new Date(todayUtc - (days - 1) * 86_400_000);
+      const to = new Date(todayUtc + 86_400_000);
+      const templateCond =
+        template === "none" ? sql`AND template_alias IS NULL` : template ? sql`AND template_alias = ${template}` : sql``;
+      try {
+        const rows = rowsOf<{ day: string; status: string; n: number }>(
+          await db.execute(sql`
+            SELECT to_char(created_at AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS day, status, count(*)::int AS n
+            FROM email_outbox
+            WHERE created_at >= ${from.toISOString()}::timestamptz AND created_at < ${to.toISOString()}::timestamptz
+            ${templateCond}
+            GROUP BY 1, 2
+          `),
+        );
+        const [meta] = rowsOf<{ newest: string | null }>(
+          await db.execute(sql`
+            SELECT to_char(max(created_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS newest
+            FROM email_outbox
+            WHERE created_at >= ${from.toISOString()}::timestamptz AND created_at < ${to.toISOString()}::timestamptz
+            ${templateCond}
+          `),
+        );
+        const byDay = new Map<string, Record<string, number>>();
+        for (const r of rows) {
+          const m = byDay.get(r.day) ?? {};
+          m[r.status] = Number(r.n);
+          byDay.set(r.day, m);
+        }
+        const series = Array.from({ length: days }, (_, i) => {
+          const day = new Date(from.getTime() + i * 86_400_000).toISOString().slice(0, 10);
+          const byStatus: Record<string, number> = Object.fromEntries([...EMAIL_STATUSES].map((st) => [st, 0]));
+          for (const [st, n] of Object.entries(byDay.get(day) ?? {})) byStatus[st] = n;
+          const total = Object.values(byStatus).reduce((a, b) => a + b, 0);
+          return {
+            day,
+            total,
+            byStatus,
+            failed: byStatus.failed + byStatus.dead_letter + byStatus.bounced + byStatus.complained,
+          };
+        });
+        return {
+          days: series,
+          range: { from: from.toISOString(), to: to.toISOString(), days, bucket: "UTC day of created_at" },
+          filters: { template: template ?? null },
+          readAt: now.toISOString(),
+          sourceAsOf: meta?.newest ?? null,
+        };
+      } catch (err) {
+        req.log?.error({ err: (err as Error)?.message }, "email daily aggregate failed");
+        return sendUnavailable(reply);
+      }
     },
   );
 

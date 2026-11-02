@@ -374,7 +374,7 @@ test("F3 content sufficiency routes", { skip: SKIP }, async (t) => {
       // SUPPORT is a platform role without curriculum.read / content.manage.
       const support = await call("GET", `${BASE}/scopes/${scopeId}`, await tokenFor("SUPPORT"));
       assert.equal(support.statusCode, 403);
-      assert.deepEqual(support.json(), { error: "forbidden", code: "forbidden", required_capability: "curriculum.read", reason: "missing_permission" });
+      assert.deepEqual(support.json(), { error: "forbidden", code: "capability_required", required_capability: "curriculum.read", reason: "missing_permission" });
 
       // ENGINEERING reads (curriculum.read) but never writes (no content.manage).
       const eng = await tokenFor("ENGINEERING");
@@ -384,7 +384,7 @@ test("F3 content sufficiency routes", { skip: SKIP }, async (t) => {
       assert.equal(engTasks.statusCode, 200);
       const engRun = await call("POST", `${BASE}/scopes/${scopeId}/forecasts`, eng, {});
       assert.equal(engRun.statusCode, 403);
-      assert.deepEqual(engRun.json(), { error: "forbidden", code: "forbidden", required_capability: "content.manage", reason: "missing_permission" });
+      assert.deepEqual(engRun.json(), { error: "forbidden", code: "capability_required", required_capability: "content.manage", reason: "missing_permission" });
       const engPatch = await call("PATCH", `${BASE}/scopes/${scopeId}`, eng, { expectedVersion: 1, name: "nope" });
       assert.equal(engPatch.statusCode, 403);
 
