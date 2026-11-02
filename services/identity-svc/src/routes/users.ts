@@ -17,7 +17,7 @@ import {
   appendAudit,
 } from "@aivo/db";
 import { verifyJWT } from "@aivo/security";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import {
   inviteGuardianForLearner,
   sendTeacherProvisionInvite,
@@ -579,10 +579,12 @@ export async function registerUserRoutes(app: FastifyInstance) {
           tenantRow?.licensingTier ||
           (tenantRow?.type === "B2C_FAMILY" ? "B2C_PARENT_PAY" : "B2B_SEAT_LICENSED");
         if (tier === "B2B_SEAT_LICENSED" && typeof tenantRow?.seatLimit === "number") {
+          // A learner released from the district (left / graduated) no
+          // longer holds a seat (round 2 / R): only unreleased learners count.
           const tenantLearners = await db
             .select({ id: learners.id })
             .from(learners)
-            .where(eq(learners.tenantId, tenantId));
+            .where(and(eq(learners.tenantId, tenantId), isNull(learners.districtReleasedAt)));
           if (tenantLearners.length >= tenantRow.seatLimit) {
             return reply.status(409).send({
               error: "Seat limit reached for this district plan.",

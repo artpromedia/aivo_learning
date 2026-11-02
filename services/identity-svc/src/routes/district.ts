@@ -51,6 +51,12 @@ import {
   INVITE_EMAIL_EVENT,
 } from "../lib/staff-invite-operations.js";
 import { districtOperationActors, idempotencyKeyFrom, replayWithFlag } from "../lib/district-operations.js";
+import {
+  loadReleaseTarget,
+  parseReleaseBody,
+  releasedLearnerDenial,
+  runLearnerRelease,
+} from "../lib/learner-release.js";
 import crypto from "crypto";
 import { requireDistrictAdmin } from "../hooks/require-district-admin.js";
 import { requireStepUp } from "./step-up.js";
@@ -177,6 +183,25 @@ async function hasDistrictPermission(req: any, permission: Permission): Promise<
   });
 }
 
+/**
+ * Round 2 / R: a learner of this tenant who has NOT been released from the
+ * district. Every district read of learners filters on this — a released
+ * learner disappears from lists, counts and aggregates.
+ */
+function districtLearner(tid: string) {
+  return and(eq(learners.tenantId, tid), isNull(learners.districtReleasedAt));
+}
+
+/** A by-id district learner miss: the typed `learner_released` denial when
+ *  the learner was released from this district, else 404. */
+async function sendDistrictLearnerMiss(db: any, req: any, reply: any, learnerId: unknown) {
+  const target =
+    typeof learnerId === "string" ? await loadReleaseTarget(db, { tenantId: req.tenantId }, learnerId) : null;
+  const denial = releasedLearnerDenial(target);
+  if (denial) return reply.status(403).send(denial);
+  return reply.status(404).send({ error: "Learner not found in your district", code: "learner_not_found" });
+}
+
 async function ensureDistrictPermission(req: any, reply: any, permission: Permission): Promise<boolean> {
   if (await hasDistrictPermission(req, permission)) return true;
   reply.status(403).send({ error: "Forbidden", code: "permission_denied" });
@@ -266,7 +291,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learnerCount] = await db
         .select({ count: count() })
         .from(learners)
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
 
       const staffRoles = ["TEACHER", "THERAPIST", "CAREGIVER"];
       const [staffCount] = await db
@@ -304,14 +329,14 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           count: count(),
         })
         .from(learners)
-        .where(eq(learners.tenantId, tid))
+        .where(districtLearner(tid))
         .groupBy(learners.functioningLevel);
 
       const [iepCount] = await db
         .select({ count: count() })
         .from(iepRecords)
         .innerJoin(learners, eq(iepRecords.learnerId, learners.id))
-        .where(and(eq(learners.tenantId, tid), eq(iepRecords.status, "active")));
+        .where(and(districtLearner(tid), eq(iepRecords.status, "active")));
 
       // C7 (G4): totalStaff counts deactivated accounts too (kept for
       // existing readers); activeStaff is the KPI that excludes them.
@@ -381,7 +406,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
                 sql`${users.role} = ANY(ARRAY['DISTRICT_ADMIN','SCHOOL_ADMIN','TEACHER','THERAPIST','CAREGIVER']::user_role[])`,
               ),
             ),
-          db.select({ count: count() }).from(learners).where(eq(learners.tenantId, tid)),
+          db.select({ count: count() }).from(learners).where(districtLearner(tid)),
           db
             .select({ count: count() })
             .from(districtAdminInvites)
@@ -505,7 +530,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           const [lCount] = await db
             .select({ count: count() })
             .from(learners)
-            .where(and(eq(learners.schoolId, s.id), eq(learners.tenantId, tid)));
+            .where(and(eq(learners.schoolId, s.id), districtLearner(tid)));
           const [sCount] = await db
             .select({ count: count() })
             .from(staffAssignments)
@@ -616,7 +641,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           createdAt: learners.createdAt,
         })
         .from(learners)
-        .where(and(eq(learners.schoolId, id), eq(learners.tenantId, req.tenantId)))
+        .where(and(eq(learners.schoolId, id), districtLearner(req.tenantId)))
         .orderBy(asc(learners.name));
 
       const staffList = await db
@@ -647,7 +672,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [lCount] = await db
         .select({ count: count() })
         .from(learners)
-        .where(and(eq(learners.schoolId, id), eq(learners.tenantId, req.tenantId)));
+        .where(and(eq(learners.schoolId, id), districtLearner(req.tenantId)));
 
       return {
         school,
@@ -732,7 +757,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         if (!after) return reply.status(422).send({ error: "validation", code: "invalid_cursor" });
       }
 
-      const conditions: any[] = [eq(learners.tenantId, tid)];
+      const conditions: any[] = [districtLearner(tid)];
       if (search) conditions.push(ilike(learners.name, `%${search}%`));
       if (schoolId) conditions.push(eq(learners.schoolId, schoolId));
       if (grade) conditions.push(eq(learners.gradeLevel, grade));
@@ -838,7 +863,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           return reply.status(404).send({ error: "School not found", code: "school_not_found" });
         }
       }
-      const conds: any[] = [eq(learners.tenantId, tid)];
+      const conds: any[] = [districtLearner(tid)];
       if (schoolId) conds.push(eq(learners.schoolId, schoolId));
       const rows: Array<{ grade: string | null; count: number }> = await db
         .select({ grade: learners.gradeLevel, count: count() })
@@ -878,9 +903,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learner] = await db
         .select()
         .from(learners)
-        .where(and(eq(learners.id, id), eq(learners.tenantId, req.tenantId)))
+        .where(and(eq(learners.id, id), districtLearner(req.tenantId)))
         .limit(1);
-      if (!learner) return reply.status(404).send({ error: "Learner not found" });
+      if (!learner) return sendDistrictLearnerMiss(db, req, reply, id);
 
       const [parent] = await db
         .select({ id: users.id, name: users.name, email: users.email })
@@ -920,6 +945,59 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         ieps,
         interventions: learnerInterventions,
       };
+    },
+  );
+
+  // Round 2 / R: release a learner who left the district or graduated. Any
+  // learner of this district (a learner of another tenant is a typed 404).
+  // Step-up `access:revoke` (operation key learner.district.release); one
+  // transaction ends every school/district relationship and writes the
+  // ledger, audit and receipt, and enqueues the billing (seat + coverage)
+  // and guardian-notice deliveries. See ../lib/learner-release.ts.
+  app.post(
+    "/api/district/learners/:id/release",
+    { preHandler: [requireDistrictAdmin, requireStepUp("access:revoke")] },
+    async (req: any, reply: any) => {
+      if (!(await ensureDistrictPermission(req, reply, Permission.UserManage))) return;
+      const parsed = parseReleaseBody(req.body);
+      if (!parsed.ok) return reply.status(422).send(parsed.body);
+      const { id } = req.params as { id: string };
+      const target = await loadReleaseTarget(db, { tenantId: req.tenantId }, id);
+      if (!target) {
+        return reply.status(404).send({ error: "Learner not found in your district", code: "learner_not_found" });
+      }
+      const out = await runLearnerRelease(
+        {
+          db,
+          tenantId: req.tenantId,
+          schoolId: null,
+          user: req.user,
+          actors: districtOperationActors(req.user),
+          idempotencyKey: idempotencyKeyFrom(req),
+          capability: "district.learner.release",
+          route: "identity.district.learner.release",
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+        },
+        target,
+        parsed.value,
+      );
+      if (out.status === 200 && !(out.body as any)?.operation?.replayed) {
+        // District activity feed (the release itself, its audit row and its
+        // receipt already committed): a feed-append failure must not turn a
+        // committed release into an error response.
+        await logActivity(
+          db,
+          req.tenantId,
+          "learner.released",
+          req.user.sub,
+          req.user.name || req.user.email,
+          "learner",
+          target.id,
+          { reason: parsed.value.reason },
+        ).catch((err: unknown) => req.log?.warn?.({ err: String(err) }, "district activity append failed"));
+      }
+      return reply.status(out.status).send(out.body);
     },
   );
 
@@ -1765,7 +1843,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           : await db
               .select({ id: learners.id, name: learners.name, parentId: learners.parentId })
               .from(learners)
-              .where(and(inArray(learners.parentId, parentIds), eq(learners.tenantId, tid)));
+              .where(and(inArray(learners.parentId, parentIds), districtLearner(tid)));
       const kidsByParent = new Map<string, Array<{ id: string; name: string }>>();
       for (const k of kidRows) {
         const list = kidsByParent.get(k.parentId) ?? [];
@@ -1942,7 +2020,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learnerCount] = await db
         .select({ count: count() })
         .from(learners)
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
       const [teacherCount] = await db
         .select({ count: count() })
         .from(users)
@@ -1984,7 +2062,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         })
         .from(iepDocuments)
         .innerJoin(learners, eq(iepDocuments.learnerId, learners.id))
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
       const storageBytes = Number(curriculumStorage?.bytes ?? 0) + Number(iepStorage?.bytes ?? 0);
       // Round to one decimal MB so small tenants see a real (non-zero) figure.
       const storageUsedMb = Math.round((storageBytes / (1024 * 1024)) * 10) / 10;
@@ -2681,13 +2759,13 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           count: count(),
         })
         .from(learners)
-        .where(eq(learners.tenantId, tid))
+        .where(districtLearner(tid))
         .groupBy(learners.functioningLevel);
 
       const [totalRow] = await db
         .select({ count: count() })
         .from(learners)
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
       const total = Number(totalRow.count) || 1;
 
       return {
@@ -2711,7 +2789,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learnerCount] = await db
         .select({ count: count() })
         .from(learners)
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
       const sessionRows = await db
         .select({
           learnerId: lessonSessions.learnerId,
@@ -2797,7 +2875,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .select({ count: count() })
         .from(iepRecords)
         .innerJoin(learners, eq(iepRecords.learnerId, learners.id))
-        .where(and(eq(learners.tenantId, tid), eq(iepRecords.status, "active")));
+        .where(and(districtLearner(tid), eq(iepRecords.status, "active")));
 
       const today = new Date().toISOString().split("T")[0];
       const thirtyDays = new Date(Date.now() + 30 * 86400000).toISOString().split("T")[0];
@@ -2808,7 +2886,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepRecords.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             eq(iepRecords.status, "active"),
             sql`${iepRecords.reviewDate} <= ${thirtyDays}`,
             sql`${iepRecords.reviewDate} >= ${today}`,
@@ -2821,7 +2899,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepRecords.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             eq(iepRecords.status, "active"),
             sql`${iepRecords.reviewDate} < ${today}`,
           ),
@@ -2833,7 +2911,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepEvaluations.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             or(eq(iepEvaluations.status, "draft"), eq(iepEvaluations.status, "submitted")),
           ),
         );
@@ -2846,7 +2924,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             eq(iepProfiles.source, "authored"),
             or(
               eq(iepProfiles.lifecycleState, "draft"),
@@ -2864,7 +2942,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             eq(iepProfiles.source, "authored"),
             eq(iepProfiles.lifecycleState, "in_review"),
           ),
@@ -2882,7 +2960,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepProfiles.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             eq(iepProfiles.source, "authored"),
             eq(iepProfiles.lifecycleState, "finalised"),
             sql`${iepProfiles.updatedAt} >= ${monthStart.toISOString()}`,
@@ -2946,7 +3024,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         .innerJoin(learners, eq(iepEvaluations.learnerId, learners.id))
         .where(
           and(
-            eq(learners.tenantId, tid),
+            districtLearner(tid),
             or(eq(iepEvaluations.status, "draft"), eq(iepEvaluations.status, "submitted")),
           ),
         )
@@ -2977,7 +3055,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
         })
         .from(iepRecords)
         .innerJoin(learners, eq(iepRecords.learnerId, learners.id))
-        .where(eq(learners.tenantId, tid))
+        .where(districtLearner(tid))
         .orderBy(asc(iepRecords.reviewDate));
 
       return { iepLearners: rows };
@@ -2991,7 +3069,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const tid = req.tenantId;
       const { status: filterStatus } = req.query as any;
 
-      const conditions: any[] = [eq(learners.tenantId, tid)];
+      const conditions: any[] = [districtLearner(tid)];
       if (filterStatus) conditions.push(eq(interventions.status, filterStatus));
 
       const rows = await db
@@ -3046,9 +3124,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learner] = await db
         .select()
         .from(learners)
-        .where(and(eq(learners.id, body.learnerId), eq(learners.tenantId, req.tenantId)))
+        .where(and(eq(learners.id, body.learnerId), districtLearner(req.tenantId)))
         .limit(1);
-      if (!learner) return reply.status(404).send({ error: "Learner not found in your district" });
+      if (!learner) return sendDistrictLearnerMiss(db, req, reply, body.learnerId);
 
       const [iep] = await db
         .insert(iepRecords)
@@ -3091,9 +3169,9 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learner] = await db
         .select()
         .from(learners)
-        .where(and(eq(learners.id, body.learnerId), eq(learners.tenantId, req.tenantId)))
+        .where(and(eq(learners.id, body.learnerId), districtLearner(req.tenantId)))
         .limit(1);
-      if (!learner) return reply.status(404).send({ error: "Learner not found in your district" });
+      if (!learner) return sendDistrictLearnerMiss(db, req, reply, body.learnerId);
 
       const [intervention] = await db
         .insert(interventions)
@@ -3272,7 +3350,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [learnerCount] = await db
         .select({ count: count() })
         .from(learners)
-        .where(eq(learners.tenantId, tid));
+        .where(districtLearner(tid));
       const [teacherCount] = await db
         .select({ count: count() })
         .from(users)

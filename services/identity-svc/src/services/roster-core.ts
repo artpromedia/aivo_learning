@@ -353,6 +353,13 @@ export async function applyLearnerUpsert(
         error: { status: 409, code: "learner_row_missing", message: "learner_row_missing" },
       };
     }
+    // Round 2 / R: a learner the district RELEASED (left / graduated) is no
+    // longer the district's. A later SIS/SCIM sync of the same record must
+    // not silently re-attach a campus or reactivate the account — the
+    // release is undone only by an explicit, modelled action (none exists).
+    if (learnerRow.districtReleasedAt) {
+      return { ok: true as const, user: existing, learner: learnerRow, created: false };
+    }
     const name = clip(input.name.trim() || existing.name, 255);
     return await db.transaction(async (tx: any) => {
       const [user] = await tx

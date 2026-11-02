@@ -29,6 +29,11 @@ import {
   type OutboxDeliveryRow,
 } from "@aivo/db";
 import type { InvitationDeliverySnapshot } from "@aivo/admin-contracts";
+import { internalServiceHeaders } from "@aivo/security";
+
+/** Round 2 / R guardian notice event (declared here, not imported from
+ *  ./learner-release.ts, to keep this module free of an import cycle). */
+const LEARNER_RELEASED_GUARDIAN_EVENT = "identity.learner.released.guardian_notice";
 
 /** Outbox source_service for every row identity-svc enqueues and drains. */
 export const IDENTITY_SOURCE = "identity-svc";
@@ -124,6 +129,8 @@ export async function inviteDeliverySnapshots(
 export function createIdentityOutboxDeliver(options: {
   commsBaseUrl: string;
   internalKey: string;
+  /** billing-svc base URL (defaults to BILLING_SVC_URL). */
+  billingBaseUrl?: string;
   fetchImpl?: typeof fetch;
   log: { warn: (o: object, m?: string) => void };
 }): (row: OutboxDeliveryRow) => Promise<OutboxDeliveryResult> {
@@ -161,7 +168,64 @@ export function createIdentityOutboxDeliver(options: {
       }
       return { ok: true };
     }
+    // Round 2 / R: a learner release ends the district's coverage in
+    // billing-svc (seat + sponsored plan) through its internal route, with
+    // the canonical service headers; the outbox idempotency key rides along
+    // so a redelivery is a no-op there.
+    if (row.audience === "billing-svc") {
+      const baseUrl = (options.billingBaseUrl ?? process.env.BILLING_SVC_URL ?? "").trim();
+      if (!baseUrl) return { ok: false, error: "billing_svc_url_unset", retryable: true };
+      if (!row.targetPath) return { ok: false, error: "missing_target_path", retryable: false };
+      let headers: Record<string, string>;
+      try {
+        headers = internalServiceHeaders({
+          serviceName: IDENTITY_SOURCE,
+          audience: "billing-svc",
+          tenantId: row.tenantId ?? undefined,
+          correlationId: row.correlationId ?? undefined,
+          idempotencyKey: row.idempotencyKey,
+        });
+      } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : String(err), retryable: true };
+      }
+      let res: Response;
+      try {
+        res = await doFetch(`${baseUrl.replace(/\/$/, "")}${row.targetPath}`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(row.payload),
+        });
+      } catch (err) {
+        return { ok: false, error: err instanceof Error ? err.message : String(err), retryable: true };
+      }
+      if (!res.ok) {
+        return {
+          ok: false,
+          error: `billing-svc answered ${res.status}`,
+          retryable: res.status >= 500 || res.status === 429,
+        };
+      }
+      return { ok: true };
+    }
     switch (row.eventType) {
+      case LEARNER_RELEASED_GUARDIAN_EVENT: {
+        // comms-svc writes the guardian's in-app notification (+ push)
+        // idempotently on payload.eventKey, so at-least-once delivery never
+        // stacks duplicates.
+        const res = await doFetch(`${options.commsBaseUrl}/api/comms/internal/in-app-notify`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-internal-key": options.internalKey },
+          body: JSON.stringify(row.payload),
+        });
+        if (!res.ok) {
+          return {
+            ok: false,
+            error: `comms-svc answered ${res.status}`,
+            retryable: res.status >= 500 || res.status === 429,
+          };
+        }
+        return { ok: true };
+      }
       case INVITE_EMAIL_EVENT: {
         const p = row.payload as InviteEmailPayload;
         if (!p.inviteUrl) {
