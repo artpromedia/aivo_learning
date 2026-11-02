@@ -20,11 +20,6 @@ import { render, screen, waitFor } from "@testing-library/react-native";
  */
 
 const ok = <T,>(data: T) => Promise.resolve({ status: "success" as const, data });
-const err = () =>
-  Promise.resolve({
-    status: "error" as const,
-    error: { code: "FORBIDDEN", message: "Missing permission", ref: "AIVO-403" },
-  });
 
 jest.mock("@/lib/api", () => {
   const okLocal = <T,>(data: T) => Promise.resolve({ status: "success" as const, data });

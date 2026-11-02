@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, ART } from "@mobile/theme";
+import { C, FONT, RADIUS, ART, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement } from "@mobile/shared";
 import type { ActivityEvent, Conversation, HomeworkAssignment, Session } from "@/lib/contracts/types";
@@ -8,22 +8,15 @@ import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { present, useData } from "@mobile/useData";
 import { getCompleteRoleTaskFeed } from "@mobile/lib/roleTaskPagination";
 import { hasKind, hasUnreadableKinds, unreadableFeed, type RoleTask } from "@aivo/role-tasks";
-import { Card } from "@mobile/components/ui";
+import { MobileCard, MobileState } from "@mobile/components/mobile-foundation";
+import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { ErrorState, Skeleton } from "@mobile/components/StateKit";
+
 import { getCaregiverEffective, hasPermission, listCaregiverLearners, type CaregiverLearnerRef } from "@mobile/caregiverScope";
 import type { EffectivePermissionResult } from "@/lib/contracts/learner-permissions";
 import type { Result } from "@/lib/contracts/types";
-import {
-  AccessRestrictedState,
-  HomeContextHeader,
-  HomeSectionHeader,
-  HomeSkeleton,
-  PartialDataState,
-  PrimaryActionCard,
-  PriorityInbox,
-} from "@mobile/components/home/HomeKit";
+import { AccessRestrictedState, HomeContextHeader, HomeSectionHeader, HomeSkeleton, PartialDataState, PrimaryActionCard, PriorityInbox } from "@mobile/components/home/HomeKit";
 import { isOpenHomework, resolveCaregiverPrimary, sourceState, type HomeTask } from "@/components/home/contract";
 import { presentCaregiverPrimary } from "@/components/home/presenters";
 import { resolveTaskAction, type ResolvedTaskAction } from "@/components/home/task-actions";
@@ -215,7 +208,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
             : (errorText(res.error, t("sendFailed"))),
         );
       }
-    } catch (error) {
+    } catch {
       setBanner(errorText(null, t("sendFailed")));
     } finally {
       cheerInFlight.current.delete(requestKey);
@@ -278,7 +271,8 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
     // respond flow rather than a generic tab.
     primaryKind === "observationRequested" ? (
       <PrimaryActionCard
-        icon="📝"
+        flat
+        icon="notes"
         title={t("primaryObservationTitle", { name: primaryTask?.learnerName ?? name })}
         why={t("primaryObservationWhy")}
         ctaLabel={primaryAction?.status === "ok" ? t("primaryObservationCta") : hc("taskCannotOpenYet")}
@@ -287,7 +281,8 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
       />
     ) : primaryKind === "sharedAssignment" && primaryTask ? (
       <PrimaryActionCard
-        icon="📚"
+        flat
+        icon="resources"
         title={t("primaryAssignmentTitle", { name: primaryTask.learnerName ?? name })}
         why={tch(primaryTask.labelKey, {
           ...(primaryTask.labelParams ?? {}),
@@ -299,7 +294,8 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
       />
     ) : primaryKind === "upcomingSession" && primaryTask ? (
       <PrimaryActionCard
-        icon="🗣️"
+        flat
+        icon="calendar"
         title={t("primarySessionTitle", { name: primaryTask.learnerName ?? name })}
         why={tch(primaryTask.labelKey, {
           ...(primaryTask.labelParams ?? {}),
@@ -311,7 +307,8 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
       />
     ) : primaryKind === "sharedUpdate" && todaysUpdate ? (
       <PrimaryActionCard
-        icon="📖"
+        flat
+        icon="progress"
         title={t("primaryUpdateTitle", { name })}
         why={todaysUpdate.text}
         ctaLabel={t("primaryUpdateCta")}
@@ -319,7 +316,8 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
       />
     ) : (
       <PrimaryActionCard
-        icon="💛"
+        flat
+        icon="messages"
         title={t("primaryCheerTitle", { name })}
         why={t("primaryCheerWhy")}
         ctaLabel={t("primaryCheerCta")}
@@ -336,7 +334,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
       taskAction: action,
       roleTask: task,
       category: "due",
-      icon: task.kind === "observation_requested" ? "📝" : task.kind === "upcoming_session" ? "🗣️" : "📚",
+      icon: task.kind === "observation_requested" ? "notes" : task.kind === "upcoming_session" ? "calendar" : "resources",
       title: tch(task.labelKey, { ...(task.labelParams ?? {}), learner: learnerName }),
       context: allLearners || task.learnerId !== learnerId ? hc("forLearner", { name: learnerName }) : learnerName,
       actionLabel: action.status === "ok" ? hc("openTask") : hc("taskCannotOpenYet"),
@@ -345,7 +343,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
     };
   });
 
-  if (grantRefs.status === "error") return <ErrorState onRetry={grantRefs.reload} />;
+  if (grantRefs.status === "error") return <MobileState kind="unavailable" onRetry={grantRefs.reload} />;
 
   return (
     <View>
@@ -369,19 +367,19 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
 
       {/* No ACCEPTED grants → the honest ask-the-family state. */}
       {grantRefs.status === "success" && list.length === 0 ? (
-        <Card style={{ marginTop: 4 }}>
+        <MobileCard style={{ marginTop: SPACE.xs }}>
           <Text style={s.cardHead}>{tx("noneSharedTitle")}</Text>
           <Text style={s.cardSub}>{tx("noneSharedBody")}</Text>
-        </Card>
+        </MobileCard>
       ) : null}
 
       {/* Multiple grants, none chosen: force the explicit pick — nothing
           learner-scoped mounts until the caregiver selects. */}
       {mustChoose ? (
-        <Card style={{ marginTop: 4 }}>
+        <MobileCard style={{ marginTop: SPACE.xs }}>
           <Text style={s.cardHead}>{tx("chooseLearnerTitle")}</Text>
           <Text style={s.cardSub}>{tx("chooseLearnerBody")}</Text>
-        </Card>
+        </MobileCard>
       ) : null}
 
       {grantRefs.status === "loading" || (learnerId && effective.status === "loading") ? <HomeSkeleton /> : null}
@@ -400,7 +398,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
               revoked grant simply disappears from the grant list). */}
           {scopeLabels.length > 0 ? (
             <View style={s.scopeChip} accessibilityRole="text">
-              <Text style={s.scopeChipText}>🛡 {t("scope.summary", { list: scopeLabels.join(" · ") })}</Text>
+              <Text style={s.scopeChipText}>{t("scope.summary", { list: scopeLabels.join(" · ") })}</Text>
             </View>
           ) : null}
 
@@ -410,10 +408,10 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
               Replaces the legacy zero-defaulted KPI grid (audit C2): a
               failed read degrades in place, never renders `?? 0`. */}
           {canProgress ? (
-            <Card style={{ marginTop: 14 }}>
+            <MobileCard style={{ marginTop: 14 }}>
               <HomeSectionHeader title={t("weekTitle")} />
               {engagement.status === "loading" ? (
-                <Skeleton lines={2} card={false} />
+                <MobileState kind="loading" />
               ) : engagement.status === "success" && e ? (
                 <Text style={s.weekNarrative}>
                   {t("weekNarrative", { name, days: e.week.filter((d) => d.active).length })}
@@ -432,7 +430,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
                   <Text style={s.recentUpdateWhen}>{new Date(u.occurredAt).toLocaleString()}</Text>
                 </View>
               ))}
-            </Card>
+            </MobileCard>
           ) : null}
 
           {/* Upcoming session row — only when permitted, one exists, and it
@@ -444,16 +442,17 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
               onPress={() => navigate("sessions")}
               style={({ pressed }) => [s.upcomingRow, pressed && { opacity: 0.9 }]}
             >
-              <Text style={s.upcomingText}>
-                🗣️ {nextSession.title} — {new Date(nextSession.startsAt).toLocaleString()}
-              </Text>
+              <View style={s.upcomingContent}>
+                <Icon name="calendar" size={16} color={C.primary} />
+                <Text style={s.upcomingText}>{nextSession.title} — {new Date(nextSession.startsAt).toLocaleString()}</Text>
+              </View>
             </Pressable>
           ) : null}
 
           {/* Cheers: exactly TWO chips on the recomposed home; same real
               send mechanics (listConversations → sendMessage). */}
           {canMessage ? (
-            <Card style={{ marginTop: 14 }}>
+            <MobileCard style={{ marginTop: 14 }}>
               <Text style={s.cardHead}>{t("sendEncouragement")}</Text>
               <Text style={s.cardSub}>{t("encouragementSub")}</Text>
 
@@ -512,7 +511,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
                   );
                 })}
               </View>
-            </Card>
+            </MobileCard>
           ) : null}
 
           {/* Restricted modules are ABSENT (board 1m) — at most this ONE
@@ -524,7 +523,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
           ) : null}
         </>
       ) : null}
-      <View style={{ marginTop: 16 }}>
+      <View style={{ marginTop: SPACE.lg }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <Text style={s.cardHead}>{tch("tasksAcrossAllLearners")}</Text>
           <Pressable accessibilityRole="button" accessibilityState={{ selected: allLearners }} onPress={() => setAllLearners((value) => !value)}>
@@ -532,6 +531,7 @@ export function CaregiverHome(_props: { tablet?: boolean }) {
           </Pressable>
         </View>
         <PriorityInbox
+          flat
           tasks={taskRows}
           coverage={taskFeed?.coverage}
           pending={sourceState(tasks) === "pending"}
@@ -581,49 +581,49 @@ function LearnerChip({ learnerId, active, onPress }: { learnerId: string; active
 }
 
 const s = StyleSheet.create({
-  switchRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
-  switchChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  switchRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm, marginBottom: 14 },
+  switchChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: SPACE.sm },
   switchChipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
-  switchChipText: { fontWeight: "800", fontSize: 13, color: C.muted },
+  switchChipText: { fontWeight: "800", fontSize: 14, color: C.muted },
   switchChipTextActive: { color: C.primary },
   banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
+  bannerText: { color: C.teal, fontWeight: "800", fontSize: 14 },
   cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink },
-  cardSub: { fontSize: 13, color: C.muted, marginTop: 2, marginBottom: 10, fontFamily: FONT.adultRegular },
+  cardSub: { fontSize: 14, color: C.muted, marginTop: 2, marginBottom: 10, fontFamily: FONT.adultRegular },
   cheers: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   cheer: { flexGrow: 1, flexBasis: "45%", alignItems: "center", justifyContent: "center", borderRadius: RADIUS.md, paddingVertical: 14 },
   cheerSent: { opacity: 0.65 },
-  destination: { fontFamily: FONT.bodyBold, fontSize: 12.5, color: C.muted, marginBottom: 8 },
+  destination: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.muted, marginBottom: SPACE.sm },
   destinationLabel: {
     fontFamily: FONT.bodyBold,
-    fontSize: 11.5,
+    fontSize: 12,
     letterSpacing: 0.6,
-    textTransform: "uppercase",
     color: C.muted,
     marginBottom: 6,
   },
-  threadRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 10 },
+  threadRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm, marginBottom: 10 },
   threadChip: {
-    paddingHorizontal: 12,
+    paddingHorizontal: SPACE.md,
     // 44 minimum: a mis-tap here sends a message to the wrong recipient.
     minHeight: 44,
     justifyContent: "center",
-    borderRadius: RADIUS.pill,
+    borderRadius: RADIUS.md,
     borderWidth: 1,
     borderColor: C.border,
     backgroundColor: C.card,
   },
   threadChipActive: { backgroundColor: C.primaryWash, borderColor: C.primary },
-  threadChipText: { fontFamily: FONT.bodyBold, fontSize: 12.5, color: C.muted },
+  threadChipText: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.muted },
   threadChipTextActive: { color: C.primaryDeep },
   cheerText: { fontWeight: "800", fontSize: 14, color: C.ink2 },
   // Home recomposition (board 1k)
-  scopeChip: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 999, paddingHorizontal: 13, paddingVertical: 8, marginBottom: 12 },
-  scopeChipText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2 },
-  weekNarrative: { fontFamily: FONT.adultRegular, fontSize: 13.5, color: C.ink2, lineHeight: 19 },
+  scopeChip: { flexDirection: "row", alignItems: "center", alignSelf: "flex-start", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: SPACE.sm, marginBottom: SPACE.md },
+  scopeChipText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2 },
+  weekNarrative: { fontFamily: FONT.adultRegular, fontSize: 14, color: C.ink2, lineHeight: 19 },
   recentUpdateRow: { borderTopWidth: 1, borderTopColor: C.divider, paddingTop: 9, marginTop: 9 },
-  recentUpdateText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink2 },
-  recentUpdateWhen: { fontSize: 11.5, color: C.muted, marginTop: 1 },
-  upcomingRow: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 12, marginTop: 14, minHeight: 48, justifyContent: "center" },
-  upcomingText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.ink },
+  recentUpdateText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink2 },
+  recentUpdateWhen: { fontSize: 12, color: C.muted, marginTop: 1 },
+  upcomingRow: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: SPACE.md, marginTop: 14, minHeight: 48, justifyContent: "center" },
+  upcomingText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink },
+  upcomingContent: { flexDirection: "row", alignItems: "center", gap: SPACE.sm },
 });

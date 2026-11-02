@@ -1,0 +1,145 @@
+{
+  "mobileParent": {
+    "common": {
+      "unavailable": "No disponible"
+    },
+    "parentFocus": {
+      "activated": "Aivo Focus está activo para {learner}.",
+      "restored": "Restaurado — Aivo Focus está activo para {learner}."
+    }
+  },
+  "mobileFoundation": {
+    "brand": "Aivo Learning",
+    "back": "Atrás",
+    "retry": "Reintentar",
+    "offline": "Sin conexión",
+    "offlineBody": "Los datos en directo no están disponibles. Conéctate antes de hacer cambios.",
+    "reconnecting": "Reconectando",
+    "reconnectingBody": "Comprobando la conexión. Los datos aún no están confirmados.",
+    "loadingTitle": "Cargando",
+    "loadingBody": "Obteniendo la información más reciente.",
+    "unavailableTitle": "No disponible",
+    "unavailableBody": "No se pudo confirmar esta información. Inténtalo de nuevo.",
+    "emptyTitle": "Sin registros",
+    "emptyBody": "El servicio confirmó que no hay registros para mostrar.",
+    "permissionTitle": "Se requiere acceso",
+    "permissionBody": "No tienes permiso para ver esta información.",
+    "errorTitle": "No se pudo cargar",
+    "errorBody": "La solicitud falló. Inténtalo de nuevo.",
+    "selectLearner": "Elige un estudiante",
+    "canonicalNotEnabled": "Los registros IEP canónicos no están habilitados para esta organización.",
+    "noPlan": "No hay un plan IEP canónico disponible para este estudiante.",
+    "noLearner": "Elige un estudiante para ver su IEP.",
+    "cacheUnavailable": "No hay un IEP guardado en este dispositivo. Conéctate y reintenta."
+  },
+  "mobileLearnerAuthA": {
+    "accessScope": {
+      "title": "Tu acceso",
+      "effectivePermissions": "Permisos efectivos",
+      "accessUnavailableTitle": "Acceso no disponible",
+      "accessUnavailableBody": "No se pudieron confirmar los alumnos a los que puedes acceder ni sus permisos efectivos. Comprueba tu conexión e inténtalo de nuevo."
+    },
+    "authScreens": {
+      "title": "Verifica tu cuenta"
+    },
+    "baseline": {
+      "title": "Nivel inicial de aprendizaje"
+    },
+    "changePassword": {
+      "title": "Cambiar contraseña"
+    },
+    "classwork": {
+      "title": "Trabajo de clase"
+    },
+    "classworkItem": {
+      "title": "Detalles de la tarea",
+      "recordNotFound": "Esta tarea ya no está disponible.",
+      "recordNotFoundBody": "Es posible que se haya eliminado o que el servicio de clase ya no la ofrezca."
+    },
+    "clerkAuth": {
+      "title": "Iniciar sesión"
+    },
+    "entryCheck": {
+      "title": "Registro de aprendizaje"
+    },
+    "learnerBaseline": {
+      "title": "Nivel inicial de aprendizaje"
+    },
+    "learnerDownloads": {
+      "title": "Descargas"
+    },
+    "learnerMyWork": {
+      "title": "Mi trabajo"
+    },
+    "learnerPortfolio": {
+      "title": "Portafolio"
+    },
+    "badges": {
+      "title": "Insignias",
+      "unavailable": "Las insignias obtenidas no están disponibles ahora."
+    },
+    "calm": {
+      "title": "Herramientas de calma"
+    },
+    "complete": {
+      "title": "Lección completada"
+    },
+    "focusDeviceSetup": {
+      "title": "Configurar dispositivo"
+    },
+    "homework": {
+      "title": "Tarea"
+    },
+    "homeworkSession": {
+      "title": "Sesión de tarea"
+    },
+    "iepCreate": {
+      "title": "Crear plan de aprendizaje"
+    },
+    "iepImport": {
+      "title": "Importar plan de aprendizaje"
+    },
+    "iepLivingCanonical": {
+      "title": "Plan de aprendizaje"
+    },
+    "inviteGate": {
+      "title": "Invitación"
+    },
+    "learnerHome": {
+      "title": "Inicio"
+    }
+  },
+  "learnerAuthB": {
+    "projects": {
+      "yourProjects": "Tus proyectos",
+      "emptyBody": "Cuando empieces un proyecto, aparecerá aquí.",
+      "templatesUnavailable": "No se pudieron cargar los inicios de proyecto. Vuelve a intentarlo.",
+      "createFailed": "No se pudo iniciar el proyecto. No se creó nada. Inténtalo de nuevo."
+    },
+    "play": {
+      "coinPrice": "{count} monedas"
+    }
+  },
+  "mobileStaffCaregiver": {
+    "kit": {
+      "unavailable": "No disponible",
+      "none": "No hay elementos para mostrar"
+    },
+    "teacherGradebook": {
+      "noScoreYet": "Aún no se han devuelto trabajos calificados para este estudiante."
+    },
+    "resources": {
+      "openMessages": "Enviar un mensaje a la familia",
+      "save": "Guardar",
+      "unsave": "Quitar de los guardados",
+      "savedTag": "Guardado",
+      "articleTakeaway": "Idea principal"
+    },
+    "settings": {
+      "profileReadHint": "No se puede leer tu perfil en el móvil. Introduce tu nombre completo y tu correo electrónico para guardar."
+    },
+    "messages": {
+      "highlightsUnavailable": "El servicio de mensajería aún no ofrece resúmenes semanales."
+    }
+  }
+}

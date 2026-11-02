@@ -1,6 +1,7 @@
 import * as React from "react";
+import { ResultState } from "@mobile/components/mobile-staff-caregiver";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, WORKSPACE } from "@mobile/theme";
+import { C, FONT, WORKSPACE, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Conversation, RosterStudent, TeacherRosterEntry } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
@@ -8,16 +9,10 @@ import { useData } from "@mobile/useData";
 import { getCompleteRoleTaskFeed } from "@mobile/lib/roleTaskPagination";
 import { countOfKind, hasKind, unreadableFeed, type RoleTask } from "@aivo/role-tasks";
 import { useTranslations } from "@mobile/i18n";
-import { DataState } from "@mobile/components/StateKit";
+
+import { MobileButton, MobileCard } from "@mobile/components/mobile-foundation";
 import { RosterList } from "@mobile/components/RoleBits";
-import { GradientButton, Card } from "@mobile/components/ui";
-import {
-  HomeContextHeader,
-  HomeMobileSection,
-  HomeSkeleton,
-  PrimaryActionCard,
-  PriorityInbox,
-} from "@mobile/components/home/HomeKit";
+import { HomeContextHeader, HomeMobileSection, HomeSkeleton, PrimaryActionCard, PriorityInbox } from "@mobile/components/home/HomeKit";
 import { resolveTeacherPrimary, sourceState, type HomeTask } from "@/components/home/contract";
 import { presentTeacherPrimary } from "@/components/home/presenters";
 import { resolveTaskAction } from "@/components/home/task-actions";
@@ -47,6 +42,11 @@ export function TeacherHome() {
   // Unread family messages feed the primary-action ladder and the priority
   // inbox (web TeacherHomeV2 performs the same read).
   const convos = useData<Conversation[]>(() => api.listConversations(), [], []);
+  const domainReviews = useData<{ reviews: api.DomainReviewQueueItem[] }>(
+    () => api.listDomainReviews(),
+    [],
+    { reviews: [] },
+  );
   /**
    * GL-F08: the real task feed. The grading-queue rung used to receive a
    * fabricated `0` because nothing produced it.
@@ -148,6 +148,7 @@ export function TeacherHome() {
     const iepCount = list.filter((st) => st.hasIep).length;
 
     const feed = taskFeed.data ?? null;
+    const firstDomainReview = firstPendingDomainReview(domainReviews.data?.reviews ?? []);
     const primaryKind = resolveTeacherPrimary({
       rosterError: students.status === "error",
       /**
@@ -173,7 +174,7 @@ export function TeacherHome() {
       return (
         <View style={{ backgroundColor: WORKSPACE.canvas }}>
           {header}
-          <PrimaryActionCard workspace icon="⚠️" title={th("errorTitle")} ctaLabel={hc("tryAgain")} onAct={students.reload} />
+          <PrimaryActionCard workspace flat icon="shield" title={th("errorTitle")} ctaLabel={hc("tryAgain")} onAct={students.reload} />
         </View>
       );
     }
@@ -183,10 +184,10 @@ export function TeacherHome() {
       return (
         <View style={{ backgroundColor: WORKSPACE.canvas }}>
           {header}
-          <Card style={s.workspaceCard}>
+          <MobileCard style={s.workspaceCard}>
             <Text style={s.guideTitle}>{t("noClassTitle")}</Text>
             <Text style={s.guideBody}>{t("noClassBody")}</Text>
-          </Card>
+          </MobileCard>
         </View>
       );
     }
@@ -201,7 +202,8 @@ export function TeacherHome() {
       primary = (
         <PrimaryActionCard
           workspace
-          icon="📋"
+          flat
+          icon="reports"
           title={label}
           why={primaryPresentation.task.learnerName ?? undefined}
           ctaLabel={action?.status === "ok" ? t("inboxOpen") : hc("taskCannotOpenYet")}
@@ -215,7 +217,8 @@ export function TeacherHome() {
       primary = (
         <PrimaryActionCard
           workspace
-          icon="⚠️"
+          flat
+          icon="shield"
           title={`${stu.name} · ${tag}`}
           why={note}
           ctaLabel={t("supportCta")}
@@ -226,7 +229,8 @@ export function TeacherHome() {
       primary = (
         <PrimaryActionCard
           workspace
-          icon="💬"
+          flat
+          icon="messages"
           title={t("messageTitle", { name: unread[0].name })}
           why={unread[0].preview}
           ctaLabel={t("messageCta")}
@@ -237,18 +241,55 @@ export function TeacherHome() {
       primary = (
         <PrimaryActionCard
           workspace
-          icon="🧭"
-          title={t("snapshotTitle")}
-          why={t("snapshotWhy")}
-          ctaLabel={t("snapshotCta")}
+          flat
+          icon="home"
+          title={t("myClass")}
+          ctaLabel={th("openStudents")}
+          onAct={() => navigate("students")}
+        />
+      );
+    }
+    if (firstDomainReview) {
+      const reviewPath = `/teacher/review-queue?${new URLSearchParams({
+        learner: firstDomainReview.learnerId,
+        reviewId: firstDomainReview.reviewId,
+      }).toString()}`;
+      primary = (
+        <PrimaryActionCard
+          workspace
+          flat
+          icon="reports"
+          title={th("primary.domainReview.title", {
+            learner: firstDomainReview.learnerName ?? t("nameUnavailable"),
+            domain: firstDomainReview.domain ?? th("primary.domainReview.defaultDomain"),
+          })}
+          ctaLabel={th("primary.domainReview.cta")}
+          onAct={() => navigate("web-handoff", {
+            intent: navIntent({
+              canonicalPath: reviewPath,
+              role: "teacher",
+              screen: "web-handoff",
+              params: { path: reviewPath },
+            }),
+          })}
+        />
+      );
+    } else {
+      primary = (
+        <PrimaryActionCard
+          workspace
+          flat
+          icon="home"
+          title={t("myClass")}
+          ctaLabel={th("openStudents")}
           onAct={() => navigate("students")}
         />
       );
     }
 
     // L2 — real task sources only; anything promoted to L1 is not repeated.
-    const promotedStudentId = primaryKind === "supportIntervention" ? warn[0]?.id : undefined;
-    const promotedConvoId = primaryKind === "familyMessage" ? unread[0]?.id : undefined;
+    const promotedStudentId = undefined;
+    const promotedConvoId = undefined;
     const tasks: HomeTask[] = [
       ...(feed?.tasks ?? []).map((task): HomeTask => {
         const action = resolveTaskAction(task);
@@ -258,7 +299,7 @@ export function TeacherHome() {
           taskAction: action,
           roleTask: task,
           category: task.kind === "access_exception" ? "intervention" : "due",
-          icon: task.kind === "access_exception" ? "🛡" : "📋",
+          icon: task.kind === "access_exception" ? "shield" : "reports",
           title: th(task.labelKey, {
             ...(task.labelParams ?? {}),
             learner: task.learnerName ?? t("nameUnavailable"),
@@ -275,7 +316,7 @@ export function TeacherHome() {
           return {
             id: `flag:${st.id}`,
             category: "intervention",
-            icon: st.flag!.tone === "warn" ? "⚠️" : "👀",
+            icon: st.flag!.tone === "warn" ? "shield" : "learners",
             title: `${st.name} · ${tag}`,
             // Freshness only when the server actually provided a label.
             context: st.lastActive ? `${note} · ${st.lastActive}` : note,
@@ -288,7 +329,7 @@ export function TeacherHome() {
         .map((c): HomeTask => ({
           id: `msg:${c.id}`,
           category: "communication",
-          icon: "💬",
+          icon: "messages",
           title: t("messageTitle", { name: c.name }),
           context: c.preview,
           actionLabel: t("inboxReply"),
@@ -305,13 +346,13 @@ export function TeacherHome() {
           <PriorityInbox
             tasks={tasks}
             workspace
+            flat
             coverage={taskFeed.data?.coverage}
             pending={sourceState(taskFeed) === "pending"}
             degraded={sourceState(taskFeed) === "failed" || sourceState(taskFeed) === "denied"
               ? { message: stateT("errorBody"), onRetry: taskFeed.reload }
               : undefined}
             visibleCount={2}
-            promotedTaskId={primaryPresentation.task?.id}
             onOpenTask={(task) => {
               if (task.roleTask) openTask(task.roleTask);
               else if (task.screen) navigate(task.screen);
@@ -321,16 +362,16 @@ export function TeacherHome() {
         {/* Class snapshot: one line of real counts from the roster read only
             (students + IEP workload) with the IEP workspace link. */}
         <HomeMobileSection>
-          <Card style={s.workspaceCard}>
+          <MobileCard style={s.workspaceCard}>
             <View style={s.snapRow}>
               <Text style={s.snapLine} numberOfLines={2}>
-                🧑‍🏫 {t("snapshotStudents", { count: list.length })} · 📋 {t("snapshotIeps", { count: iepCount })}
+                {t("snapshotStudents", { count: list.length })} · {t("snapshotIeps", { count: iepCount })}
               </Text>
               <Pressable accessibilityRole="button" accessibilityLabel={t("iepLink")} onPress={() => navigate("iep")} hitSlop={8}>
                 <Text style={s.snapLink}>{t("iepLink")} →</Text>
               </Pressable>
             </View>
-          </Card>
+          </MobileCard>
         </HomeMobileSection>
         {/* G5c: no class-schedule read exists — a "Today's teaching" section
             would be fabricated, so it does not exist here. */}
@@ -344,25 +385,31 @@ export function TeacherHome() {
       <Text style={s.title}>{t("myClass")}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
       {rosterSummary ? <Text style={s.strip}>{rosterSummary}</Text> : null}
-      <View style={{ marginBottom: 14 }}>
-        <GradientButton label={t("addLearner")} icon="students" onPress={() => setScreen("provision")} />
+      <View style={{ marginBottom: SPACE.md }}>
+        <MobileButton label={t("addLearner")} icon="students" onPress={() => setScreen("provision")} />
       </View>
-      <DataState<RosterStudent[]> r={students} isEmpty={(d) => !d || d.length === 0}>
+      <ResultState<RosterStudent[]> r={students} isEmpty={(d) => !d || d.length === 0}>
         {(list) => <RosterList students={list} onOpen={open} />}
-      </DataState>
+      </ResultState>
     </View>
   );
 }
 
+export function firstPendingDomainReview(
+  reviews: readonly api.DomainReviewQueueItem[],
+): api.DomainReviewQueueItem | undefined {
+  return reviews.find((review) => review.status === "pending");
+}
+
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
-  strip: { fontSize: 12.5, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 12 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: SPACE.md },
+  strip: { fontSize: 12, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 12 },
   // Home recomposition (board 1i)
   guideTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: WORKSPACE.ink },
-  guideBody: { fontSize: 13, color: WORKSPACE.muted, marginTop: 4, lineHeight: 19, fontFamily: FONT.adultRegular },
+  guideBody: { fontSize: 12, color: WORKSPACE.muted, marginTop: 4, lineHeight: 19, fontFamily: FONT.adultRegular },
   workspaceCard: { backgroundColor: WORKSPACE.card, borderColor: WORKSPACE.border, borderRadius: WORKSPACE.radiusCard },
   snapRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  snapLine: { flex: 1, minWidth: 0, fontFamily: FONT.adultBold, fontSize: 13, color: WORKSPACE.ink },
-  snapLink: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: WORKSPACE.primary },
+  snapLine: { flex: 1, minWidth: 0, fontFamily: FONT.adultBold, fontSize: 12, color: WORKSPACE.ink },
+  snapLink: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: WORKSPACE.primary },
 });

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, StyleSheet } from "react-native";
-import { C, ROLE_BADGE } from "@mobile/theme";
+import { ROLE_BADGE } from "@mobile/theme";
 import type { Role } from "@mobile/shared";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";

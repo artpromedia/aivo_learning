@@ -1,5 +1,5 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, Modal, Linking, useWindowDimensions, StyleSheet } from "react-native";
+import { View, Text, Pressable, Modal, Linking, useWindowDimensions, StyleSheet } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { KeyboardAwareScrollView, KeyboardProvider } from "react-native-keyboard-controller";
 import { StatusBar } from "expo-status-bar";
@@ -62,6 +62,7 @@ import { secureKeyValueStore } from "@mobile/lib/secureStorage";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { Splash } from "@mobile/screens/Splash";
 import { Login } from "@mobile/screens/Login";
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- route-parity gates (check-ux-parity, check-mobile-web-parity) require the parity component imported in App.tsx; it renders via TodayGate
 import { LearnerHome } from "@mobile/screens/LearnerHome";
 import { TodayGate } from "@mobile/components/today/TodayGate";
 import { ReviewCheck } from "@mobile/screens/ReviewCheck";
@@ -114,7 +115,7 @@ import { LearnerBaseline } from "@mobile/screens/LearnerBaseline";
 import { CaregiverHome } from "@mobile/screens/CaregiverHome";
 import { CaregiverTasks } from "@mobile/screens/CaregiverTasks";
 import { ParentHome } from "@mobile/screens/ParentHome";
-import { ParentIepReview } from "@mobile/screens/ParentIepReview";
+import { ParentIepReviewCanonical } from "@mobile/screens/ParentIepReviewCanonical";
 import { ParentCalendar } from "@mobile/screens/ParentCalendar";
 import { ParentReports } from "@mobile/screens/ParentReports";
 import { Messages } from "@mobile/screens/Messages";
@@ -151,7 +152,7 @@ import { ResourceDetail } from "@mobile/screens/ResourceDetail";
 import { Privacy } from "@mobile/screens/Privacy";
 import { TeacherIep } from "@mobile/screens/TeacherIep";
 import { TeacherImplementation } from "@mobile/screens/TeacherImplementation";
-import { IepLiving } from "@mobile/screens/IepLiving";
+import { IepLivingCanonical } from "@mobile/screens/IepLivingCanonical";
 import { IepCreate } from "@mobile/screens/IepCreate";
 import { IepImport } from "@mobile/screens/IepImport";
 import { Onboarding } from "@mobile/screens/Onboarding";
@@ -503,7 +504,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "parent" && (screen === "home" || screen === "learners") ? <ParentHome tablet={tablet} /> :
     // Parent Living-IEP review (ADR 0010): plain-language review + consent +
     // own-row signature; server enforces consent authority + own-signature.
-    role === "parent" && screen === "iep-review" ? <ParentIepReview /> :
+    role === "parent" && screen === "iep-review" ? <ParentIepReviewCanonical /> :
     role === "parent" && screen === "reports" ? <ParentReports /> :
     role === "teacher" && screen === "provision" ? <ProvisionLearner /> :
     role === "teacher" && screen === "classroom-sync" ? <TeacherWeekly tablet={tablet} /> :
@@ -520,7 +521,7 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "teacher" && screen === "implementation" ? <TeacherImplementation tablet={tablet} /> :
     // Native Living-IEP vertical (teacher + therapist hold iep:read/iep:write;
     // per-learner access is re-verified server-side on every /api/iep/* call).
-    (role === "teacher" || role === "therapist") && screen === "iep-living" ? <IepLiving /> :
+    (role === "teacher" || role === "therapist") && screen === "iep-living" ? <IepLivingCanonical /> :
     (role === "teacher" || role === "therapist") && screen === "iep-create" ? <IepCreate /> :
     (role === "teacher" || role === "therapist") && screen === "iep-import" ? <IepImport /> :
     role === "teacher" && screen === "syllabus" ? <TeacherSyllabus /> :

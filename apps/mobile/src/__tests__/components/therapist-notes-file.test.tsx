@@ -23,6 +23,7 @@ import * as React from "react";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react-native";
 
 jest.mock("@mobile/AppContext", () => ({
+  useRouteIntent: () => null,
   useSessionTenantId: () => "tenant-1",
   useApp: () => ({ scenario: "populated", role: "therapist", setScreen: jest.fn() }),
 }));

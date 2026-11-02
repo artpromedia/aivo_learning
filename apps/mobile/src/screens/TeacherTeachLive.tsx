@@ -1,24 +1,83 @@
 import * as React from "react";
-import { Text, View } from "react-native";
+import { ScrollView, View } from "react-native";
+import { SPACE } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { getClassroomGroupsForClass, getClassroomLive, sendClassroomCommand } from "@mobile/lib/learning-experience/api";
 import type { ClassroomLive } from "@mobile/lib/learning-experience/types";
 import type { ClassroomCommandResponse, ClassroomGroup } from "@/lib/api/learning-experience/classroom";
-import { Button, Heading, Notice, Page, lxStyles as styles } from "@mobile/components/learning-experience/ui";
+import { MobileButton, MobileCard, MobileState } from "@mobile/components/mobile-foundation";
+import { BodyText, MetaText, ResultState, ScreenTitle, SectionTitle, UnavailableValue } from "@mobile/components/mobile-staff-caregiver";
+
+type LiveRead =
+  | { status: "loading"; reload: () => void }
+  | { status: "error"; error?: { code?: string }; reload: () => void }
+  | { status: "success"; data: ClassroomLive; reload: () => void };
 
 /** Live class board and class commands (web /teacher/teach/[sessionId]). */
 export function TeacherTeachLive() {
   const t = useTranslations("learningExperience");
+  const kit = useTranslations("mobileStaffCaregiver.kit");
   const { intent } = useApp();
   const sessionId = intent?.params.sessionId ?? "";
+  const [pollVersion, setPollVersion] = React.useState(0);
+  const reload = React.useCallback(() => setPollVersion((current) => current + 1), []);
+  const [liveRead, setLiveRead] = React.useState<LiveRead>({ status: "loading", reload });
   const [live, setLive] = React.useState<ClassroomLive | null>(null);
   const [groups, setGroups] = React.useState<ClassroomGroup[]>([]);
+  const [groupsStatus, setGroupsStatus] = React.useState<"loading" | "success" | "error">("loading");
   const [message, setMessage] = React.useState("");
   const [helpCount, setHelpCount] = React.useState(0);
   const lastAppliedSeq = React.useRef(-1);
-  React.useEffect(() => { if (!sessionId) return; lastAppliedSeq.current = -1; const poll = () => void getClassroomLive(sessionId).then((r) => { if (!r.ok || r.data.sessionId !== sessionId || r.data.seq < lastAppliedSeq.current) return; lastAppliedSeq.current = r.data.seq; setLive((old) => { if (old) setHelpCount(Math.max(0, r.data.learners.filter((x) => x.signals.some((signal) => signal.kind === "help_requested")).length - old.learners.filter((x) => x.signals.some((signal) => signal.kind === "help_requested")).length)); return r.data; }); }); poll(); const handle = setInterval(poll, 10_000); return () => clearInterval(handle); }, [sessionId]);
-  React.useEffect(() => { if (!live?.classroomId) return; void getClassroomGroupsForClass(live.classroomId).then((r) => r.ok && setGroups(r.data.groups.filter((group) => group.status === "active"))); }, [live?.classroomId]);
+  React.useEffect(() => {
+    if (!sessionId) {
+      setLiveRead({ status: "error", error: { code: "MISSING_SESSION" }, reload });
+      return;
+    }
+    lastAppliedSeq.current = -1;
+    setLiveRead((current) => current.status === "success" ? current : { status: "loading", reload });
+    const poll = () => {
+      void getClassroomLive(sessionId).then((r) => {
+        if (!r.ok) {
+          const error = { code: r.kind === "forbidden" ? "FORBIDDEN" : r.error ?? undefined };
+          setLiveRead((current) => current.status === "success" ? current : { status: "error", error, reload });
+          return;
+        }
+        if (r.data.sessionId !== sessionId || r.data.seq < lastAppliedSeq.current) {
+          setLiveRead((current) => current.status === "success" ? current : {
+            status: "error",
+            error: { code: "UNAVAILABLE" },
+            reload,
+          });
+          return;
+        }
+        lastAppliedSeq.current = r.data.seq;
+        setLiveRead({ status: "success", data: r.data, reload });
+        setLive((old) => {
+          if (old) setHelpCount(Math.max(0, r.data.learners.filter((x) => x.signals.some((signal) => signal.kind === "help_requested")).length - old.learners.filter((x) => x.signals.some((signal) => signal.kind === "help_requested")).length));
+          return r.data;
+        });
+      }).catch(() => {
+        setLiveRead((current) => current.status === "success" ? current : { status: "error", reload });
+      });
+    };
+    poll();
+    const handle = setInterval(poll, 10_000);
+    return () => clearInterval(handle);
+  }, [sessionId, pollVersion, reload]);
+  React.useEffect(() => {
+    if (!live?.classroomId) return;
+    let active = true;
+    setGroupsStatus("loading");
+    void getClassroomGroupsForClass(live.classroomId).then((r) => {
+      if (!active) return;
+      if (r.ok) {
+        setGroups(r.data.groups.filter((group) => group.status === "active"));
+        setGroupsStatus("success");
+      } else setGroupsStatus("error");
+    }).catch(() => { if (active) setGroupsStatus("error"); });
+    return () => { active = false; };
+  }, [live?.classroomId]);
   const command = async (
     type: Parameters<typeof sendClassroomCommand>[1]["type"],
     targets?: { groupId?: string; learnerIds?: string[] },
@@ -43,10 +102,59 @@ export function TeacherTeachLive() {
         if (!fresh.ok || fresh.data.sessionId !== sessionId || fresh.data.seq < lastAppliedSeq.current) return;
         lastAppliedSeq.current = fresh.data.seq;
         setLive(fresh.data);
+        setLiveRead({ status: "success", data: fresh.data, reload });
       });
       return;
     }
     setMessage(t("classroom.commandFailed"));
   };
-  return <Page title={t("classroom.liveTitle")}><Text accessibilityLiveRegion="polite" style={styles.body}>{helpCount ? t("classroom.newHelpRequests", { count: helpCount }) : ""}</Text><View style={styles.card}><View style={styles.row}><Button label={t("classroom.pauseAll")} onPress={() => void command("pause_all")} /><Button label={t("classroom.resumeAll")} onPress={() => void command("resume_all")} /><Button label={t("classroom.endSession")} onPress={() => void command("end_session")} /></View>{groups.map((group) => <View key={group.groupId}><Text style={styles.body}>{group.displayName}</Text><Button label={t("classroom.startGroup")} onPress={() => void command("start_group", { groupId: group.groupId })} /><Button label={t("classroom.endGroup")} onPress={() => void command("end_group", { groupId: group.groupId })} /></View>)}{live?.learners.map((learner) => <View key={learner.learnerId} style={styles.card}><Heading>{learner.displayName}</Heading><Text style={styles.body}>{t(`classroom.attendanceValues.${learner.joinStatus}`)} · {t(`classroom.effectiveStateValues.${learner.effectiveState}`)}</Text>{learner.signals.map((signal, index) => <Text key={`${signal.kind}-${index}`} style={styles.body}>{t(`classroom.signalValues.${signal.kind}`)} · {t(`classroom.freshnessValues.${signal.freshness}`)}</Text>)}<Button label={t("classroom.pauseLearner")} onPress={() => void command("pause_learner", { learnerIds: [learner.learnerId] })} /><Button label={t("classroom.resumeLearner")} onPress={() => void command("resume_learner", { learnerIds: [learner.learnerId] })} /></View>)}{message ? <Notice>{message}</Notice> : null}</View></Page>;
+  return (
+    <ScrollView contentContainerStyle={{ gap: SPACE.md, padding: SPACE.md }}>
+      <ScreenTitle title={t("classroom.liveTitle")} />
+      <ResultState r={liveRead} testID="teacher-teach-live-state">
+        {(current) => (
+          <>
+            {helpCount ? <MetaText accessibilityLiveRegion="polite">{t("classroom.newHelpRequests", { count: helpCount })}</MetaText> : null}
+            <MobileCard>
+              <SectionTitle>{t("classroom.liveTitle")}</SectionTitle>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm }}>
+                <MobileButton label={t("classroom.pauseAll")} onPress={() => void command("pause_all")} />
+                <MobileButton label={t("classroom.resumeAll")} variant="outline" onPress={() => void command("resume_all")} />
+                <MobileButton label={t("classroom.endSession")} variant="outline" onPress={() => void command("end_session")} />
+              </View>
+              {groupsStatus === "loading" ? <MobileState kind="loading" /> : null}
+              {groupsStatus === "error" ? <UnavailableValue reason={t("classroom.unavailable")} /> : null}
+              {groupsStatus === "success" && groups.length === 0 ? <BodyText>{kit("none")}</BodyText> : null}
+              {groups.map((group) => (
+                <View key={group.groupId} style={{ gap: SPACE.sm }}>
+                  <BodyText>{group.displayName}</BodyText>
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm }}>
+                    <MobileButton label={t("classroom.startGroup")} onPress={() => void command("start_group", { groupId: group.groupId })} />
+                    <MobileButton label={t("classroom.endGroup")} variant="outline" onPress={() => void command("end_group", { groupId: group.groupId })} />
+                  </View>
+                </View>
+              ))}
+              {current.learners.map((learner) => (
+                <MobileCard key={learner.learnerId}>
+                  <SectionTitle>{learner.displayName}</SectionTitle>
+                  <BodyText>{t(`classroom.attendanceValues.${learner.joinStatus}`)} · {t(`classroom.effectiveStateValues.${learner.effectiveState}`)}</BodyText>
+                  {learner.signals.map((signal, index) => (
+                    <MetaText key={`${signal.kind}-${index}`}>
+                      {t(`classroom.signalValues.${signal.kind}`)} · {t(`classroom.freshnessValues.${signal.freshness}`)}
+                    </MetaText>
+                  ))}
+                  <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm }}>
+                    <MobileButton label={t("classroom.pauseLearner")} onPress={() => void command("pause_learner", { learnerIds: [learner.learnerId] })} />
+                    <MobileButton label={t("classroom.resumeLearner")} variant="outline" onPress={() => void command("resume_learner", { learnerIds: [learner.learnerId] })} />
+                  </View>
+                </MobileCard>
+              ))}
+              {current.learners.length === 0 ? <BodyText>{kit("none")}</BodyText> : null}
+              {message ? <BodyText accessibilityLiveRegion="polite">{message}</BodyText> : null}
+            </MobileCard>
+          </>
+        )}
+      </ResultState>
+    </ScrollView>
+  );
 }

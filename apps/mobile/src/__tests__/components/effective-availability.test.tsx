@@ -12,7 +12,7 @@ const mockNavigate = jest.fn();
 const mockTransport = jest.fn();
 let mockActorId = "actor-0";
 let mockLearnerId = "availability-0";
-let mockIntent: any = null;
+let mockIntent: { screen: string; params?: Record<string, string>; query?: Record<string, string> } | null = null;
 let counter = 0;
 let mockGradeBand: string | null = "3-5";
 
@@ -188,7 +188,7 @@ test.each([
 );
 test("lifecycle/kill-switch outage states keep the normal lesson available", async () => {
   mockTransport.mockImplementation(async (url: string) => {
-    const body: any = wire(url);
+    const body = wire(url);
     body.agenticSession = {
       state: "temporarily_unavailable",
       reason: "the tutor lifecycle authority could not be read",

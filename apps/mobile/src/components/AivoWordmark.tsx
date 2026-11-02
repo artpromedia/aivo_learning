@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Image, type StyleProp, type ImageStyle } from "react-native";
 import { useResponsive } from "@mobile/theme";
+import { useTranslations } from "@mobile/i18n";
 
 // The real brand asset (shared with web via the @assets alias — identical to
 // apps/mobile/assets/aivo-logo-purple.png). Bundled locally by Metro: the
@@ -24,12 +25,13 @@ export function AivoWordmark({
   style?: StyleProp<ImageStyle>;
 }) {
   const { tablet } = useResponsive();
+  const t = useTranslations("brand");
   return (
     <Image
       source={AIVO_WORDMARK}
       resizeMode="contain"
       accessibilityRole="image"
-      accessibilityLabel="AIVO Learning"
+      accessibilityLabel={t("logoAlt")}
       testID={testID}
       style={[tablet ? s.tablet : s.phone, style]}
     />

@@ -12,6 +12,7 @@ import { DataState } from "@mobile/components/StateKit";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { recoveryFor } from "@mobile/recoveryFor";
 import { useLearnerProfile } from "@mobile/learnerProfile";
+import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { BackToHome } from "@mobile/components/LearnerBits";
 
@@ -75,7 +76,7 @@ export function Quizzes({ tablet }: { tablet?: boolean }) {
     <View testID="quiz-list-root">
       <BackToHome />
       <View style={s.coach}>
-        <Text style={{ fontSize: 26 }}>☁️</Text>
+        <Icon name="tutor" size={26} color={C.primary} strokeWidth={1.75} />
         <Text style={s.coachText}>{t("coach")}</Text>
       </View>
       <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 30 }]}>{t("title")}</Text>
@@ -86,7 +87,7 @@ export function Quizzes({ tablet }: { tablet?: boolean }) {
           list.length === 0 ? (
             // Honest empty — mirrors the web empty card (published quizzes only).
             <View style={[s.emptyCard, cardStyle]}>
-              <Text style={{ fontSize: 34 }}>📝</Text>
+              <Icon name="notes" size={34} color={C.primary} strokeWidth={1.75} />
               <Text style={[s.emptyTitle, { color: theme.text }]}>{t("emptyTitle")}</Text>
               <Text style={[s.emptyBody, { color: theme.textMuted }]}>{t("emptyBody")}</Text>
             </View>
@@ -104,7 +105,7 @@ export function Quizzes({ tablet }: { tablet?: boolean }) {
                     style={[s.card, cardStyle, { minHeight: Math.max(64, a11y.hitTarget) }]}
                   >
                     <View style={[s.cardEmoji, { backgroundColor: theme.dark ? "rgba(255,255,255,0.10)" : C.primaryWash }]}>
-                      <Text style={{ fontSize: 24 }}>{q.submitted ? "🏅" : "📝"}</Text>
+                      <Icon name={q.submitted ? "rewards" : "notes"} size={24} color={C.primary} strokeWidth={1.75} />
                     </View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={[s.cardTitle, { color: theme.text }]} numberOfLines={1}>{q.title}</Text>
@@ -115,7 +116,7 @@ export function Quizzes({ tablet }: { tablet?: boolean }) {
                       <View style={s.chipRow}>
                         {q.submitted ? (
                           <>
-                            <View style={s.doneChip}><Text style={s.doneChipText}>✓ {t("done")}</Text></View>
+                            <View style={s.doneChip}><Icon name="check" size={14} color={C.ink} /><Text style={s.doneChipText}>{t("done")}</Text></View>
                             {scoreLabel ? (
                               <Text style={[s.scoreText, { color: masteryColor(q.pctCorrect as number) }]}>{scoreLabel}</Text>
                             ) : null}
@@ -343,15 +344,15 @@ function TakeQuiz({ id, tablet, onDone }: { id: string; tablet?: boolean; onDone
 
 const s = StyleSheet.create({
   coach: { flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: C.primaryWash, borderRadius: RADIUS.lg, padding: 14, marginBottom: 14 },
-  coachText: { flex: 1, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, color: C.ink },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 25, color: C.ink, marginBottom: 2 },
+  coachText: { flex: 1, fontFamily: FONT.headingMd, fontSize: 15.5, color: C.ink },
+  title: { fontFamily: FONT.heading, fontSize: 25, color: C.ink, marginBottom: 2 },
   intro: { fontSize: 14.5, color: C.ink2, fontFamily: FONT.body, marginBottom: 14, lineHeight: 20 },
   emptyCard: { alignItems: "center", borderWidth: 1, borderRadius: RADIUS.tile, paddingVertical: 30, paddingHorizontal: 20, ...shadow(2) },
-  emptyTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5, marginTop: 6, textAlign: "center" },
+  emptyTitle: { fontFamily: FONT.headingMd, fontSize: 16.5, marginTop: 6, textAlign: "center" },
   emptyBody: { fontSize: 13.5, fontFamily: FONT.body, marginTop: 4, textAlign: "center", lineHeight: 19, maxWidth: 300 },
   card: { flexDirection: "row", alignItems: "center", gap: 13, borderWidth: 1, borderRadius: RADIUS.tile, padding: 14, ...shadow(2) },
   cardEmoji: { width: 50, height: 50, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16 },
+  cardTitle: { fontFamily: FONT.headingMd, fontSize: 16 },
   cardMeta: { fontSize: 12.5, fontFamily: FONT.body, marginTop: 1 },
   chipRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6 },
   doneChip: { flexDirection: "row", alignItems: "center", backgroundColor: C.successWash, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 3 },
@@ -364,8 +365,8 @@ const s = StyleSheet.create({
   back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8, marginBottom: 14 },
   backText: { fontWeight: "800", fontSize: 13.5 },
   resultCard: { alignItems: "center", borderWidth: 1, borderRadius: RADIUS.card, padding: 20, marginTop: 4, ...shadow(4) },
-  resultPct: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 40, marginTop: 2 },
-  resultScore: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, marginTop: 2 },
+  resultPct: { fontFamily: FONT.heading, fontSize: 40, marginTop: 2 },
+  resultScore: { fontFamily: FONT.headingMd, fontSize: 15.5, marginTop: 2 },
   resultMeta: { fontSize: 13, fontFamily: FONT.body, marginTop: 2 },
   qCard: { borderWidth: 1, borderRadius: RADIUS.tile, padding: 14, ...shadow(2) },
   qHead: { flexDirection: "row", alignItems: "flex-start", gap: 9, marginBottom: 10 },
@@ -377,11 +378,11 @@ const s = StyleSheet.create({
   option: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10 },
   optDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   optDotCheck: { color: C.white, fontSize: 11, fontWeight: "800" },
-  optText: { flex: 1, fontSize: 14.5, fontWeight: "600", fontFamily: FONT.body },
+  optText: { flex: 1, fontSize: 14.5, fontFamily: FONT.body },
   input: { borderWidth: 1, borderRadius: RADIUS.md, padding: 12, minHeight: 48, fontSize: 15, fontFamily: FONT.body },
   error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   primary: { width: "100%", borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 16 },
   primaryGrad: { flexDirection: "row", gap: 10, height: 54, alignItems: "center", justifyContent: "center" },
   busy: { flexDirection: "row", height: 54, alignItems: "center", justifyContent: "center", backgroundColor: C.primary },
-  primaryText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17 },
+  primaryText: { color: C.white, fontFamily: FONT.headingMd, fontSize: 17 },
 });

@@ -106,23 +106,16 @@ test("native IEP screens are registered and reachable for teacher + therapist", 
   for (const id of ["iep-living", "iep-create", "iep-import"]) {
     assert.match(app, new RegExp(`screen === "${id}"`), `App.tsx must route ${id}`);
   }
-  assert.match(app, /import \{ IepLiving \} from "@mobile\/screens\/IepLiving"/);
+  assert.match(app, /import \{ IepLivingCanonical \} from "@mobile\/screens\/IepLivingCanonical"/);
   assert.match(app, /import \{ IepCreate \} from "@mobile\/screens\/IepCreate"/);
   assert.match(app, /import \{ IepImport \} from "@mobile\/screens\/IepImport"/);
-  // The hub drives the real Living-IEP backend surface end-to-end.
-  const living = screen("IepLiving.tsx");
-  for (const call of [
-    "api.getLivingIep(", "api.editIepPlaafp(", "api.addIepGoal(", "api.logIepGoalProgress(",
-    "api.getIepGoalTimeline(", "api.listGoalBank(", "api.addIepAccommodation(", "api.toggleIepAccommodation(",
-    "api.scheduleIepMeeting(", "api.generatePwn(", "api.captureIepSignature(", "api.agreeProposal(",
-    // ADR 0010: activation goes through the server-enforced gate — the
-    // checklist read + the gated activate command replace the direct promote.
-    "api.amendIep(", "api.getActivationGate(", "api.activateIep(", "api.exportIep(",
-  ]) {
-    assert.ok(living.includes(call), `IepLiving must call ${call}...)`);
-  }
-  // The ungated promote path is retired from the surface entirely.
-  assert.ok(!living.includes("api.promoteIepToActive("), "IepLiving must not call the retired promote path");
+  const living = screen("IepLivingCanonical.tsx");
+  assert.match(living, /<CanonicalIepRoute audience="learner"/);
+  const route = read("apps/mobile/src/components/mobile-foundation/CanonicalIepRoute.tsx");
+  assert.match(route, /getCanonicalLearnerOverview\(learnerId!\)/);
+  assert.match(route, /getCanonicalFamilyOverview\(learnerId!\)/);
+  assert.ok(!route.includes("api.getLivingIep("), "retired legacy read must not be called");
+  assert.ok(!living.includes("api.promoteIepToActive("), "canonical route must not call the retired promote path");
   // The wizard persists a durable server draft (save + submit are the same
   // real write) and mirrors the in-progress form to the device store.
   const create = screen("IepCreate.tsx");

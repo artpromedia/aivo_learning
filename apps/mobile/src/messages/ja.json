@@ -1,0 +1,145 @@
+{
+  "mobileParent": {
+    "common": {
+      "unavailable": "利用できません"
+    },
+    "parentFocus": {
+      "activated": "{learner}のAivo Focusが有効です。",
+      "restored": "復元しました — {learner}のAivo Focusが有効です。"
+    }
+  },
+  "mobileFoundation": {
+    "brand": "Aivo Learning",
+    "back": "戻る",
+    "retry": "再試行",
+    "offline": "オフライン",
+    "offlineBody": "最新データを取得できません。変更する前に再接続してください。",
+    "reconnecting": "再接続中",
+    "reconnectingBody": "接続を確認しています。データはまだ確認されていません。",
+    "loadingTitle": "読み込み中",
+    "loadingBody": "最新の情報を取得しています。",
+    "unavailableTitle": "利用できません",
+    "unavailableBody": "この情報を確認できませんでした。再試行してください。",
+    "emptyTitle": "記録なし",
+    "emptyBody": "表示する記録がないことをサービスが確認しました。",
+    "permissionTitle": "アクセス権が必要です",
+    "permissionBody": "この情報を表示する権限がありません。",
+    "errorTitle": "読み込めませんでした",
+    "errorBody": "リクエストに失敗しました。再試行してください。",
+    "selectLearner": "学習者を選択",
+    "canonicalNotEnabled": "この組織では正規 IEP 記録が有効になっていません。",
+    "noPlan": "この学習者の正規 IEP 計画は利用できません。",
+    "noLearner": "IEP を表示する学習者を選択してください。",
+    "cacheUnavailable": "この端末に保存された IEP はありません。再接続して再試行してください。"
+  },
+  "mobileLearnerAuthA": {
+    "accessScope": {
+      "title": "アクセス状況",
+      "effectivePermissions": "有効な権限",
+      "accessUnavailableTitle": "アクセス情報を利用できません",
+      "accessUnavailableBody": "アクセス可能な学習者と有効な権限を確認できませんでした。接続を確認して、もう一度お試しください。"
+    },
+    "authScreens": {
+      "title": "アカウントを確認"
+    },
+    "baseline": {
+      "title": "学習の基準"
+    },
+    "changePassword": {
+      "title": "パスワードを変更"
+    },
+    "classwork": {
+      "title": "クラスの課題"
+    },
+    "classworkItem": {
+      "title": "課題の詳細",
+      "recordNotFound": "この課題は利用できなくなりました。",
+      "recordNotFoundBody": "削除されたか、クラスサービスで提供されなくなった可能性があります。"
+    },
+    "clerkAuth": {
+      "title": "サインイン"
+    },
+    "entryCheck": {
+      "title": "学習チェックイン"
+    },
+    "learnerBaseline": {
+      "title": "学習の基準"
+    },
+    "learnerDownloads": {
+      "title": "ダウンロード"
+    },
+    "learnerMyWork": {
+      "title": "自分の課題"
+    },
+    "learnerPortfolio": {
+      "title": "ポートフォリオ"
+    },
+    "badges": {
+      "title": "バッジ",
+      "unavailable": "獲得したバッジは現在利用できません。"
+    },
+    "calm": {
+      "title": "落ち着くためのツール"
+    },
+    "complete": {
+      "title": "レッスン完了"
+    },
+    "focusDeviceSetup": {
+      "title": "デバイスを設定"
+    },
+    "homework": {
+      "title": "宿題"
+    },
+    "homeworkSession": {
+      "title": "宿題セッション"
+    },
+    "iepCreate": {
+      "title": "学習プランを作成"
+    },
+    "iepImport": {
+      "title": "学習プランを読み込む"
+    },
+    "iepLivingCanonical": {
+      "title": "学習プラン"
+    },
+    "inviteGate": {
+      "title": "招待"
+    },
+    "learnerHome": {
+      "title": "ホーム"
+    }
+  },
+  "learnerAuthB": {
+    "projects": {
+      "yourProjects": "あなたのプロジェクト",
+      "emptyBody": "プロジェクトを始めると、ここに表示されます。",
+      "templatesUnavailable": "プロジェクトのテンプレートを読み込めませんでした。もう一度お試しください。",
+      "createFailed": "プロジェクトを開始できませんでした。何も作成されていません。もう一度お試しください。"
+    },
+    "play": {
+      "coinPrice": "{count} コイン"
+    }
+  },
+  "mobileStaffCaregiver": {
+    "kit": {
+      "unavailable": "利用できません",
+      "none": "表示する項目はありません"
+    },
+    "teacherGradebook": {
+      "noScoreYet": "この学習者には、まだ採点済みの課題結果がありません。"
+    },
+    "resources": {
+      "openMessages": "保護者にメッセージを送る",
+      "save": "保存",
+      "unsave": "保存済みから削除",
+      "savedTag": "保存済み",
+      "articleTakeaway": "要点"
+    },
+    "settings": {
+      "profileReadHint": "モバイルではプロフィール情報を読み取れません。保存するには氏名とメールアドレスの両方を入力してください。"
+    },
+    "messages": {
+      "highlightsUnavailable": "メッセージサービスでは、週間ハイライトはまだ提供されていません。"
+    }
+  }
+}

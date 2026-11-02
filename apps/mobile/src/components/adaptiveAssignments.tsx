@@ -14,7 +14,7 @@ import { parseDueDateInput } from "@mobile/lib/readinessDisplay";
 import { useData } from "@mobile/useData";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { Loading, ErrorState, EmptyState, type Res } from "@mobile/components/StateKit";
+import { Loading, ErrorState, EmptyState } from "@mobile/components/StateKit";
 import { Card } from "@mobile/components/ui";
 
 /**

@@ -371,7 +371,7 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
         <Text style={s.sub}>{t("basicsSub")}</Text>
 
         <Text style={s.label}>{t("firstNameLabel")}</Text>
-        <TextInput testID="onboarding-learner-name-input" defaultValue={initialName ?? ""} onChangeText={setName} placeholder={t("firstNamePlaceholder")} placeholderTextColor={C.slateMutedLight} clearButtonMode="while-editing" style={s.input} />
+        <TextInput testID="onboarding-learner-name-input" defaultValue={initialName ?? ""} onChangeText={setName} placeholder={t("firstNamePlaceholder")} placeholderTextColor={C.muted} clearButtonMode="while-editing" style={s.input} />
 
         <Text style={s.label}>{t("gradeBandLabel")}</Text>
         <View style={s.wrap}>{GRADES.map((g) => <Chip key={g.key} label={t(g.key)} active={grade === g.key} onPress={() => setGrade(g.key)} />)}</View>
@@ -381,9 +381,9 @@ export function Onboarding({ onDone, onCancel, initialLearnerId, initialName }: 
 
         <Text style={s.label}>{outsideUs ? tz("countryLabel") : tz("zipLabel")}</Text>
         {outsideUs ? (
-          <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+          <TextInput testID="onboarding-country-input" defaultValue="" onChangeText={setCountry} maxLength={2} autoCapitalize="characters" autoComplete="country" placeholder={tz("countryPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
         ) : (
-          <TextInput testID="onboarding-zip-input" defaultValue="" onChangeText={setZip} maxLength={10} keyboardType="number-pad" autoComplete="postal-code" placeholder={tz("zipPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+          <TextInput testID="onboarding-zip-input" defaultValue="" onChangeText={setZip} maxLength={10} keyboardType="number-pad" autoComplete="postal-code" placeholder={tz("zipPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
         )}
         {(outsideUs ? country : zip).trim() && !placeOk ? <Text style={s.error}>{outsideUs ? tz("countryInvalid") : tz("zipInvalid")}</Text> : null}
         <Text style={s.sub}>{tz("zipWhy")}</Text>
@@ -453,7 +453,7 @@ function ReviewStep({ learnerId, stationStages, who, onBack, onApproved }: { lea
         ) : (
           <View style={s.brainGrid}>
             <View style={[s.brainCol, { backgroundColor: C.successWash, borderColor: C.successBorder }]}>
-              <Text style={[s.brainHead, { color: C.teal }]}>✦ {t("superpowers")}</Text>
+              <Text style={[s.brainHead, { color: C.teal }]}>{t("superpowers")}</Text>
               {(superpowers.length ? superpowers : [t("discoverTogether")]).slice(0, 4).map((x, i) => <Text key={`${x}-${i}`} style={s.brainItem}>• {x}</Text>)}
             </View>
             <View style={[s.brainCol, { backgroundColor: C.warnWash, borderColor: C.warnBorderSand }]}>
@@ -598,43 +598,43 @@ function Back({ onPress }: { onPress: () => void }) {
 const s = StyleSheet.create({
   scroll: { flexGrow: 1, padding: 18, paddingBottom: 36 },
   top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16 },
-  later: { fontWeight: "800", fontSize: 13.5, color: C.slateMuted },
+  later: { fontWeight: "800", fontSize: 13.5, color: C.muted },
   card: { backgroundColor: C.card, borderRadius: RADIUS.card, padding: 20, ...shadow(10) },
   iconChip: { width: 44, height: 44, borderRadius: RADIUS.md, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center", marginBottom: 12 },
-  eyebrow: { fontWeight: "800", fontSize: 11, color: C.slateMutedLight, letterSpacing: 1, marginBottom: 5 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk },
-  sub: { fontSize: 14, color: C.slateMuted, marginTop: 4, marginBottom: 8, lineHeight: 20, fontFamily: FONT.adultRegular },
-  label: { fontWeight: "800", fontSize: 13.5, color: C.slateInk2, marginTop: 16, marginBottom: 9 },
-  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontWeight: "600" },
+  eyebrow: { fontWeight: "800", fontSize: 12, color: C.muted, letterSpacing: 1, marginBottom: 5 },
+  title: { fontFamily: FONT.heading, fontSize: 24, color: C.ink },
+  sub: { fontSize: 14, color: C.muted, marginTop: 4, marginBottom: 8, lineHeight: 20, fontFamily: FONT.adultRegular },
+  label: { fontWeight: "800", fontSize: 13.5, color: C.ink2, marginTop: 16, marginBottom: 9 },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.ink, fontWeight: "600" },
   wrap: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
-  chip: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11 },
-  chipText: { fontWeight: "800", fontSize: 13.5, color: C.slateInk2 },
+  chip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11 },
+  chipText: { fontWeight: "800", fontSize: 13.5, color: C.ink2 },
   privacy: { flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: C.tealWash, borderRadius: RADIUS.md, padding: 12, marginTop: 18 },
   privacyText: { flex: 1, fontSize: 12.5, color: C.teal, fontWeight: "600" },
   error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 52, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
-  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontSize: 16 },
   backWrap: { alignItems: "center", padding: 14 },
-  backText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
+  backText: { fontWeight: "800", fontSize: 14, color: C.muted },
   brain: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 6 },
   brainGrid: { flexDirection: "row", gap: 12, marginTop: 14 },
   brainCol: { flex: 1, borderWidth: 1, borderRadius: RADIUS.md, padding: 13 },
   brainHead: { fontWeight: "800", fontSize: 13, marginBottom: 7 },
-  brainItem: { fontSize: 12.5, color: C.slateInk2, fontWeight: "600", marginBottom: 3 },
+  brainItem: { fontSize: 12.5, color: C.ink2, fontWeight: "600", marginBottom: 3 },
   consent: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 18 },
-  check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center" },
-  consentText: { flex: 1, fontSize: 13, color: C.slateInk2, fontWeight: "600" },
+  check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
+  consentText: { flex: 1, fontSize: 13, color: C.ink2, fontWeight: "600" },
   // resume gate + 8-station progress bar
   restoreWrap: { flex: 1, alignItems: "center", justifyContent: "center", gap: 12, backgroundColor: C.card, padding: 24 },
-  restoreText: { fontSize: 13.5, color: C.slateMuted, fontWeight: "700" },
+  restoreText: { fontSize: 13.5, color: C.muted, fontWeight: "700" },
   stations: { marginBottom: 14 },
   stationDots: { flexDirection: "row", alignItems: "center", gap: 6 },
-  stationDot: { flex: 1, height: 5, borderRadius: 3, backgroundColor: C.slateBorder },
+  stationDot: { flex: 1, height: 5, borderRadius: 3, backgroundColor: C.border },
   // ✓ = the server confirmed this stage. `visited` is the honest middle
   // ground: this device moved past the station, nobody claimed it is done.
   stationDotDone: { backgroundColor: JOURNEY.statusCompleteFg },
   stationDotVisited: { backgroundColor: JOURNEY.roleParentBorder },
   stationDotActive: { backgroundColor: C.primary },
-  stationLabel: { marginTop: 7, fontSize: 11.5, fontWeight: "800", color: C.slateMuted },
+  stationLabel: { marginTop: 7, fontSize: 12, fontWeight: "800", color: C.muted },
 });

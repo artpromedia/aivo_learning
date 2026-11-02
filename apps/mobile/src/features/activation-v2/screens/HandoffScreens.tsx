@@ -9,7 +9,7 @@
 import * as React from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import { C, FONT, RADIUS } from "@mobile/theme";
-import { Card, GradientButton, Pill } from "@mobile/components/ui";
+import { Card, Pill } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
 import { announce, learnerTargetFor, MIN_TARGET, useReducedMotion } from "../accessibility/a11y";
 import { emitActivationEvent } from "../analytics/events";

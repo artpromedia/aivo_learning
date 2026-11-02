@@ -137,7 +137,7 @@ export async function fetchBackendShas(): Promise<BackendShas> {
  */
 export function diagnosticsText(info: MobileBuildInfo, backend: BackendShas | null): string {
   return [
-    "AIVO build diagnostics",
+    "Aivo build diagnostics",
     `app_version: ${info.appVersion}`,
     `native_build: ${info.nativeBuildNumber}`,
     `runtime_version: ${info.runtimeVersion}`,

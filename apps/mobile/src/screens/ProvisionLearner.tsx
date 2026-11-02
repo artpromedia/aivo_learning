@@ -1,11 +1,12 @@
 import * as React from "react";
-import { View, Text, TextInput, StyleSheet, Pressable } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View, Text, StyleSheet, Pressable } from "react-native";
+import { C, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { Card, GradientButton, OutlineButton } from "@mobile/components/ui";
+import { MobileButton, MobileCard, MobileField } from "@mobile/components/mobile-foundation";
+import { ScreenTitle } from "@mobile/components/mobile-staff-caregiver";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -78,9 +79,8 @@ export function ProvisionLearner() {
     return (
       <View>
         <BackLink onPress={() => setScreen("students")} />
-        <Text style={s.title}>{t("addedTitle", { name: result.learner.name })}</Text>
-        <Text style={s.sub}>{t("addedSub")}</Text>
-        <Card>
+        <ScreenTitle title={t("addedTitle", { name: result.learner.name })} subtitle={t("addedSub")} />
+        <MobileCard>
           <Row k={t("curriculum")} v={result.learner.curriculumFramework || result.learner.districtName || t("resolvedFromLocation")} />
           {g ? (
             <Row
@@ -93,10 +93,10 @@ export function ProvisionLearner() {
             />
           ) : null}
           <Row k={t("caseload")} v={t("joinedCaseload")} />
-        </Card>
-        <View style={{ marginTop: 16, gap: 10 }}>
-          <GradientButton label={t("addAnother")} icon="students" onPress={() => { setResult(null); setName(""); setGrade(""); setGuardianEmail(""); setGuardianName(""); setZipCode(""); setRegion(""); }} />
-          <OutlineButton label={t("backToStudents")} onPress={() => setScreen("students")} />
+        </MobileCard>
+        <View style={{ marginTop: SPACE.md, gap: SPACE.sm }}>
+          <MobileButton label={t("addAnother")} icon="students" onPress={() => { setResult(null); setName(""); setGrade(""); setGuardianEmail(""); setGuardianName(""); setZipCode(""); setRegion(""); }} />
+          <MobileButton label={t("backToStudents")} variant="outline" onPress={() => setScreen("students")} />
         </View>
       </View>
     );
@@ -105,24 +105,23 @@ export function ProvisionLearner() {
   return (
     <View>
       <BackLink onPress={() => setScreen("students")} />
-      <Text style={s.title}>{t("title")}</Text>
-      <Text style={s.sub}>{t("sub")}</Text>
+      <ScreenTitle title={t("title")} subtitle={t("sub")} />
 
-      <Card>
+      <MobileCard>
         <Field label={t("learnerName")} required value={name} onChangeText={setName} placeholder={t("learnerNamePlaceholder")} editable={!busy} />
         <Field label={t("gradeOptional")} value={grade} onChangeText={setGrade} placeholder={t("gradePlaceholder")} editable={!busy} />
-      </Card>
+      </MobileCard>
 
       <Text style={s.section}>{t("guardian")}</Text>
-      <Card>
+      <MobileCard>
         <Field label={t("guardianEmail")} required value={guardianEmail} onChangeText={setGuardianEmail} placeholder={t("guardianEmailPlaceholder")} editable={!busy} email />
         {guardianEmail.length > 0 && !guardianValid ? <Text style={s.fieldErr}>{t("invalidEmail")}</Text> : null}
         <Field label={t("guardianNameOptional")} value={guardianName} onChangeText={setGuardianName} placeholder={t("optionalPlaceholder")} editable={!busy} />
         <Text style={s.hint}>{t("guardianHint")}</Text>
-      </Card>
+      </MobileCard>
 
       <Text style={s.section}>{t("locationSection")}</Text>
-      <Card>
+      <MobileCard>
         <Field label={t("zipLabel")} value={zipCode} onChangeText={setZipCode} placeholder={t("zipPlaceholder")} editable={!busy} />
         <Field label={t("countryLabel")} value={country} onChangeText={setCountry} placeholder="US" editable={!busy} />
         <Field label={t("regionLabel")} value={region} onChangeText={setRegion} placeholder={t("optionalPlaceholder")} editable={!busy} />
@@ -133,12 +132,12 @@ export function ProvisionLearner() {
           </View>
         ) : null}
         <Text style={s.hint}>{t("locationHint")}</Text>
-      </Card>
+      </MobileCard>
 
       {error ? <View style={s.errBox}><Text style={s.errText}>{error}</Text></View> : null}
 
-      <View style={{ marginTop: 16 }}>
-        <GradientButton label={busy ? t("provisioning") : t("provisionLearner")} icon="students" onPress={submit} />
+      <View style={{ marginTop: SPACE.md }}>
+        <MobileButton label={busy ? t("provisioning") : t("provisionLearner")} icon="students" loading={busy} disabled={!canSubmit} onPress={submit} />
       </View>
     </View>
   );
@@ -147,7 +146,7 @@ export function ProvisionLearner() {
 function BackLink({ onPress }: { onPress: () => void }) {
   const t = useTranslations("mobile.pages.provisionLearner");
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={{ alignSelf: "flex-start", marginBottom: 6 }}>
+    <Pressable onPress={onPress} accessibilityRole="button" style={{ alignSelf: "flex-start", minHeight: TARGET.min, justifyContent: "center", marginBottom: SPACE.xs }}>
       <Text style={s.back}>‹ {t("students")}</Text>
     </Pressable>
   );
@@ -160,18 +159,16 @@ function Field({
   editable?: boolean; required?: boolean; email?: boolean;
 }) {
   return (
-    <View style={{ marginBottom: 12 }}>
-      <Text style={s.label}>{label}{required ? <Text style={{ color: C.dangerInkRose }}> *</Text> : null}</Text>
-      <TextInput
+    <View style={{ marginBottom: SPACE.sm }}>
+      <MobileField
+        label={required ? `${label} *` : label}
+        accessibilityLabel={label}
         value={value}
         onChangeText={onChangeText}
         editable={editable}
         placeholder={placeholder}
-        placeholderTextColor={C.muted}
         autoCapitalize={email ? "none" : "sentences"}
         keyboardType={email ? "email-address" : "default"}
-        accessibilityLabel={label}
-        style={s.input}
       />
     </View>
   );
@@ -187,20 +184,16 @@ function Row({ k, v }: { k: string; v: string }) {
 }
 
 const s = StyleSheet.create({
-  back: { fontWeight: "800", fontSize: 13.5, color: C.muted },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
-  section: { fontWeight: "800", fontSize: 13, color: C.ink2, marginTop: 16, marginBottom: 8 },
-  label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontWeight: "600" },
-  fieldErr: { color: C.dangerInkRose, fontWeight: "700", fontSize: 12.5, marginTop: -6, marginBottom: 8 },
-  hint: { fontSize: 12.5, color: C.muted, marginTop: 2 },
-  preview: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 8 },
-  previewLabel: { fontWeight: "800", fontSize: 11.5, color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
-  previewValue: { fontWeight: "800", fontSize: 14.5, color: C.ink, marginTop: 2 },
-  errBox: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorderSoft, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
-  errText: { color: C.dangerInkBrick, fontWeight: "800", fontSize: 13.5 },
-  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: 12, paddingVertical: 7 },
-  rowK: { fontWeight: "800", fontSize: 12.5, color: C.muted },
-  rowV: { fontWeight: "700", fontSize: 13.5, color: C.ink, flexShrink: 1, textAlign: "right" },
+  back: { fontWeight: "800", fontSize: 14, color: C.muted },
+  section: { fontWeight: "800", fontSize: 16, color: C.ink2, marginTop: SPACE.md, marginBottom: SPACE.sm },
+  fieldErr: { color: C.dangerInkRose, fontWeight: "700", fontSize: 14, marginTop: -SPACE.sm, marginBottom: SPACE.sm },
+  hint: { fontSize: 14, color: C.muted, marginTop: SPACE.xs },
+  preview: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm, marginBottom: SPACE.sm },
+  previewLabel: { fontWeight: "800", fontSize: 12, color: C.muted, letterSpacing: 0.4 },
+  previewValue: { fontWeight: "800", fontSize: 16, color: C.ink, marginTop: SPACE.xs },
+  errBox: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorderSoft, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm, marginTop: SPACE.md },
+  errText: { color: C.dangerInkBrick, fontWeight: "800", fontSize: 14 },
+  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", gap: SPACE.sm, paddingVertical: SPACE.xs },
+  rowK: { fontWeight: "800", fontSize: 14, color: C.muted },
+  rowV: { fontWeight: "700", fontSize: 14, color: C.ink, flexShrink: 1, textAlign: "right" },
 });

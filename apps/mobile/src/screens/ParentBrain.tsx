@@ -1,13 +1,13 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { BrainTask, TaskCenter } from "@/lib/api/main-brain";
 import { useApp, useLearnerApiId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { Loading, ErrorState } from "@mobile/components/StateKit";
-import { Card, Tag } from "@mobile/components/ui";
+import { MobileCard, MobileState } from "@mobile/components/mobile-foundation";
+import { ScreenTitle, StatusBadge, isPermissionError } from "@mobile/components/mobile-staff-caregiver";
 import { navIntent, resolveDeepRoute } from "@mobile/routeParity";
 import { BrainInsights } from "@mobile/screens/BrainInsights";
 
@@ -68,9 +68,9 @@ function TaskRow({ task, onChanged }: { task: BrainTask; onChanged: () => void }
   return (
     <View style={st.task}>
       <View style={st.taskHead}>
-        {task.escalatedAt ? <Tag label={t("escalated")} tone="warn" /> : null}
-        {task.priority === "high" ? <Tag label={t("priorityHigh")} tone="warn" /> : null}
-        {task.status === "failed" ? <Tag label={t("deliveryFailed")} tone="warn" /> : null}
+        {task.escalatedAt ? <StatusBadge label={t("escalated")} tone="warn" /> : null}
+        {task.priority === "high" ? <StatusBadge label={t("priorityHigh")} tone="warn" /> : null}
+        {task.status === "failed" ? <StatusBadge label={t("deliveryFailed")} tone="warn" /> : null}
         {unread ? <View style={st.unreadDot} /> : null}
       </View>
       <Text style={[st.taskTitle, unread && st.taskTitleUnread]}>{task.title}</Text>
@@ -114,10 +114,9 @@ export function ParentBrain({ tablet }: { tablet?: boolean }) {
     });
 
   return (
-    <ScrollView contentContainerStyle={st.scroll}>
+    <View style={st.scroll}>
       <View style={st.header}>
-        <Text style={st.title}>{t("title")}</Text>
-        <Text style={st.subtitle}>{t("subtitle")}</Text>
+        <ScreenTitle title={t("title")} subtitle={t("subtitle")} />
       </View>
 
       {role === "parent" && learnerId ? (
@@ -126,9 +125,8 @@ export function ParentBrain({ tablet }: { tablet?: boolean }) {
         </Pressable>
       ) : null}
 
-      <Card style={st.section}>
+      <MobileCard title={t("tasksTitle")} style={st.section}>
         <View style={st.sectionHead}>
-          <Text style={st.sectionTitle}>{t("tasksTitle")}</Text>
           {center.status === "success" && center.data ? (
             <Text style={st.counts}>
               {t("counts", {
@@ -139,42 +137,40 @@ export function ParentBrain({ tablet }: { tablet?: boolean }) {
           ) : null}
         </View>
         {center.status === "loading" ? (
-          <Loading />
+          <MobileState kind="loading" />
         ) : center.status === "error" ? (
-          <ErrorState onRetry={center.reload} />
-        ) : !center.data || center.data.tasks.length === 0 ? (
-          <Text style={st.empty}>{t("noTasks")}</Text>
+          <MobileState kind={isPermissionError(center.error?.code) ? "permission" : "unavailable"} onRetry={center.reload} />
+        ) : !center.data ? (
+          <MobileState kind="unavailable" onRetry={center.reload} />
+        ) : center.data.tasks.length === 0 ? (
+          <MobileState kind="empty" title={t("noTasks")} />
         ) : (
           center.data.tasks.map((task) => (
             <TaskRow key={task.id} task={task} onChanged={center.reload} />
           ))
         )}
-      </Card>
+      </MobileCard>
 
       <BrainInsights embedded />
-    </ScrollView>
+    </View>
   );
 }
 
 const st = StyleSheet.create({
-  scroll: { padding: 14, paddingBottom: 40, gap: 12 },
+  scroll: { gap: SPACE.md },
   header: { gap: 2 },
-  title: { fontFamily: FONT.adultBold, fontSize: 19, color: C.ink },
-  subtitle: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted },
-  section: { padding: 14, gap: 10 },
+  section: { padding: SPACE.md, gap: SPACE.sm },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sectionTitle: { fontFamily: FONT.adultBold, fontSize: 13, color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
-  counts: { fontFamily: FONT.adult, fontSize: 11.5, color: C.muted },
-  empty: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted },
-  task: { gap: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateBorder, paddingTop: 10 },
-  taskHead: { flexDirection: "row", alignItems: "center", gap: 6 },
-  unreadDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: C.primary },
-  taskTitle: { fontFamily: FONT.adult, fontSize: 14.5, color: C.ink },
+  counts: { fontFamily: FONT.bodyMd, fontSize: 12, color: C.muted },
+  task: { gap: 4, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateBorder, paddingTop: SPACE.sm },
+  taskHead: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
+  unreadDot: { width: 8, height: 8, borderRadius: 6, backgroundColor: C.primary },
+  taskTitle: { fontFamily: FONT.adult, fontSize: 16, color: C.ink },
   taskTitleUnread: { fontFamily: FONT.adultBold },
-  taskBody: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted, lineHeight: 18 },
-  taskActions: { flexDirection: "row", gap: 14, marginTop: 2 },
-  action: { paddingVertical: 6, borderRadius: RADIUS.pill },
-  actionText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.primaryDeep },
-  profileLink: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8 },
-  profileLinkText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.primaryDeep },
+  taskBody: { fontFamily: FONT.adult, fontSize: 14, color: C.muted, lineHeight: 18 },
+  taskActions: { flexDirection: "row", gap: SPACE.md, marginTop: SPACE.xs },
+  action: { minHeight: TARGET.min, justifyContent: "center", paddingVertical: SPACE.xs, borderRadius: RADIUS.action },
+  actionText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.primaryDeep },
+  profileLink: { alignSelf: "flex-start", minHeight: TARGET.min, justifyContent: "center", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.action, paddingHorizontal: SPACE.md },
+  profileLinkText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.primaryDeep },
 });

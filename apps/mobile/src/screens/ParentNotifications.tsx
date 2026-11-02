@@ -1,8 +1,8 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, StyleSheet, AccessibilityInfo, ActivityIndicator } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner, Notification, MasteryMap, IEP, Session, Report } from "@mobile/shared";
+import type { Notification, MasteryMap, IEP, Session, Report } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { resolveNotificationRouting } from "@mobile/notificationDestination";
 import { routeIntentKey } from "@mobile/routeParity";
@@ -10,8 +10,9 @@ import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { useData, present } from "@mobile/useData";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
-import { DataState } from "@mobile/components/StateKit";
-import { Card, Tag } from "@mobile/components/ui";
+
+import { MobileCard } from "@mobile/components/mobile-foundation";
+import { StatusBadge, ResultState } from "@mobile/components/mobile-staff-caregiver";
 import { PriorityInbox } from "@mobile/components/home/HomeKit";
 import type { HomeTask } from "@/components/home/contract";
 import type { Recommendation } from "@/lib/contracts/types";
@@ -50,7 +51,7 @@ export function ParentNotifications() {
   // Parents only: the aggregate route is guardian-scoped and a narrowed
   // caregiver grant must not trigger it.
   const aggregate = useData<Awaited<ReturnType<typeof api.listParentTasks>>["data"] | null>(
-    () => (learnerId && scope !== "caregiver" ? (api.listParentTasks(learnerId) as any) : present<null>(null)),
+    () => (learnerId && scope !== "caregiver" ? api.listParentTasks(learnerId) : present<null>(null)),
     [learnerId, scope],
     null,
   );
@@ -60,11 +61,11 @@ export function ParentNotifications() {
   // preferences for the active learner) — each gated on the caregiver's real
   // permission for that domain so a narrowed grant never triggers the call.
   const mastery = useData<MasteryMap | undefined>(() => (learnerId && canProgress ? api.getMasteryMap(learnerId) : present<MasteryMap | undefined>(undefined)), [learnerId, canProgress], undefined as never);
-  const homework = useData<any[]>(() => (learnerId && canAssignments ? (api.listHomework(learnerId) as any) : present<any[]>([])), [learnerId, canAssignments], []);
+  const homework = useData<NonNullable<Awaited<ReturnType<typeof api.listHomework>>["data"]>>(() => (learnerId && canAssignments ? api.listHomework(learnerId) : present<NonNullable<Awaited<ReturnType<typeof api.listHomework>>["data"]>>([])), [learnerId, canAssignments], []);
   const iep = useData<IEP | undefined>(() => (learnerId && canGoals ? api.getIEPForLearner(learnerId) : present<IEP | undefined>(undefined)), [learnerId, canGoals], undefined as never);
   const sessions = useData<Session[]>(() => (learnerId && canSchedule ? api.listSessions(learnerId) : present<Session[]>([])), [learnerId, canSchedule], []);
   const reports = useData<Report[]>(() => (learnerId && canReports ? api.listReports(learnerId) : present<Report[]>([])), [learnerId, canReports], []);
-  const prefs = useData<any>(() => (parentId && permitted ? (api.getNotificationPreferences(parentId) as any) : present<any>(undefined)), [parentId, permitted], undefined as never);
+  const prefs = useData<Awaited<ReturnType<typeof api.getNotificationPreferences>>["data"]>(() => (parentId && permitted ? api.getNotificationPreferences(parentId) : present<Awaited<ReturnType<typeof api.getNotificationPreferences>>["data"]>(undefined)), [parentId, permitted], undefined as never);
   const [markBusy, setMarkBusy] = React.useState(false);
   const [markAllFailed, setMarkAllFailed] = React.useState(false);
   // Per-row pending / failed mark-read state (F24): a tap shows progress
@@ -121,12 +122,12 @@ export function ParentNotifications() {
     [rowBusy, notifications, t],
   );
   const contextBits = [
-    (mastery.data as any)?.overallPct != null ? t("masteryPct", { pct: (mastery.data as any).overallPct }) : null,
+    mastery.data?.overallPct != null ? t("masteryPct", { pct: mastery.data.overallPct }) : null,
     homework.data?.length ? t("homeworkCount", { count: homework.data.length }) : null,
-    (iep.data as any)?.goals?.length ? t("goalsCount", { count: (iep.data as any).goals.length }) : null,
+    iep.data?.goals?.length ? t("goalsCount", { count: iep.data.goals.length }) : null,
     sessions.data?.length ? t("sessionsCount", { count: sessions.data.length }) : null,
     reports.data?.length ? t("reportsCount", { count: reports.data.length }) : null,
-    ((prefs.data as any)?.channels?.push ?? (prefs.data as any)?.push) ? t("pushOn") : null,
+    ((prefs.data as { channels?: { push?: unknown } } | undefined)?.channels?.push ?? prefs.data?.push) ? t("pushOn") : null,
   ].filter(Boolean);
 
   return (
@@ -144,9 +145,9 @@ export function ParentNotifications() {
       {canRecommendations ? (
         <>
           <Text style={s.section}>{t("recommendations")}</Text>
-          <DataState<Recommendation[]> r={recs} isEmpty={(d) => !d || d.length === 0}>
-            {(list) => <View style={{ gap: 12 }}>{list.map((rec) => <RecCard key={rec.id} rec={rec} canRespond={canRespond} learnerName={learner?.firstName ?? ""} />)}</View>}
-          </DataState>
+          <ResultState<Recommendation[]> r={recs} isEmpty={(d) => !d || d.length === 0}>
+            {(list) => <View style={{ gap: SPACE.md }}>{list.map((rec) => <RecCard key={rec.id} rec={rec} canRespond={canRespond} learnerName={learner?.firstName ?? ""} />)}</View>}
+          </ResultState>
         </>
       ) : null}
       <View style={s.sectionRow}>
@@ -184,7 +185,7 @@ export function ParentNotifications() {
           <Text style={s.failBannerText}>{t("markAllFailed")}</Text>
         </View>
       ) : null}
-      <DataState<Notification[]> r={notifications} isEmpty={(d) => !d || d.length === 0}>
+      <ResultState<Notification[]> r={notifications} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={{ gap: 10 }}>
             {list.map((n) => {
@@ -193,7 +194,7 @@ export function ParentNotifications() {
               const failed = rowFailed.has(n.id);
               const accessibilityLabel = n.read ? n.text : t("unreadLabel", { text: n.text });
               const cardBody = (
-                <Card testID={`notif-row-${n.id}`}>
+                <MobileCard testID={`notif-row-${n.id}`}>
                   <View style={s.notifRow}>
                     <View style={{ flex: 1 }}>
                       <Text style={s.rowTitle}>{n.text}</Text>
@@ -215,7 +216,7 @@ export function ParentNotifications() {
                         )
                       ) : !n.read ? (
                         <View testID={`notif-row-${n.id}-unread`}>
-                          <Tag label={t("unread")} tone="warn" />
+                          <StatusBadge label={t("unread")} tone="warn" />
                         </View>
                       ) : null}
                     </View>
@@ -233,7 +234,7 @@ export function ParentNotifications() {
                       </Pressable>
                     </View>
                   ) : null}
-                </Card>
+                </MobileCard>
               );
               if (navigable) {
                 return (
@@ -276,7 +277,7 @@ export function ParentNotifications() {
             })}
           </View>
         )}
-      </DataState>
+      </ResultState>
       </ScopeGate>
     </View>
   );
@@ -333,9 +334,9 @@ function RecCard({ rec, canRespond, learnerName }: { rec: Recommendation; canRes
   };
 
   return (
-    <Card>
+    <MobileCard>
       <View style={s.recHead}>
-        <Tag label={rec.category} tone="info" />
+        <StatusBadge label={rec.category} tone="info" />
         {/* evidence ← source_signals / evidence jsonb; null = nothing recorded. */}
         <Text style={s.evidence}>{rec.evidence ?? tp("noEvidence")}</Text>
       </View>
@@ -375,14 +376,14 @@ function RecCard({ rec, canRespond, learnerName }: { rec: Recommendation; canRes
       ) : null}
 
       {canRespond && mode === "amend" ? (
-        <View style={{ marginTop: 12 }}>
+        <View style={{ marginTop: SPACE.md }}>
           <TextInput value={value} onChangeText={setValue} editable={!busy} style={s.input} />
           <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} onPress={() => void respond("amended", value.trim())} style={[s.action, s.primary, { marginTop: 10 }, busy && s.busyAction]}><Text style={s.primaryText}>{busy ? t("saving") : t("saveAmendment")}</Text></Pressable>
         </View>
       ) : null}
 
       {canRespond && mode === "context" ? (
-        <View style={{ marginTop: 12 }}>
+        <View style={{ marginTop: SPACE.md }}>
           <TextInput value={context} onChangeText={setContext} editable={!busy} style={[s.input, s.multiline]} multiline placeholder={t("addContext")} placeholderTextColor={C.slateMutedLight} />
           <Pressable disabled={busy} accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} onPress={() => void respond("context_added", context.trim() || undefined)} style={[s.action, s.primary, { marginTop: 10 }, busy && s.busyAction]}><Text style={s.primaryText}>{busy ? t("saving") : t("sendContext")}</Text></Pressable>
         </View>
@@ -405,35 +406,35 @@ function RecCard({ rec, canRespond, learnerName }: { rec: Recommendation; canRes
           onPress={() => void respond(lastAttempt.decision, lastAttempt.amended)}
           accessibilityRole="button"
           accessibilityLabel={t("tryAgain")}
-          style={[s.action, { marginTop: 8, alignSelf: "flex-start" }, busy && s.busyAction]}
+          style={[s.action, { marginTop: SPACE.sm, alignSelf: "flex-start" }, busy && s.busyAction]}
         >
           <Text style={s.actionText}>{busy ? t("saving") : t("tryAgain")}</Text>
         </Pressable>
       ) : null}
-    </Card>
+    </MobileCard>
   );
 }
 
 const s = StyleSheet.create({
   sectionRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
-  markAll: { marginTop: 18, borderWidth: 1, borderColor: C.border, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
+  markAll: { marginTop: 18, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, paddingVertical: 6 },
   markAllText: { fontWeight: "800", fontSize: 12, color: C.primary },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
-  strip: { fontSize: 12.5, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 14 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: 14, lineHeight: 19 },
+  strip: { fontSize: 12, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 14 },
   section: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink, marginBottom: 10 },
   notifRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   notifStatus: { alignItems: "flex-end" },
   rowTitle: { fontWeight: "800", color: C.ink, fontSize: 14 },
   rowSub: { color: C.muted, fontSize: 12, marginTop: 2 },
-  recHead: { flexDirection: "row", alignItems: "center", gap: 8, justifyContent: "space-between" },
-  evidence: { flex: 1, color: C.muted, fontSize: 11.5, textAlign: "right", fontWeight: "600" },
-  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 17, color: C.ink, marginTop: 10 },
-  body: { color: C.muted, fontSize: 13, lineHeight: 18, marginTop: 4 },
-  change: { flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: C.slateBorderSoft, borderRadius: RADIUS.md, padding: 11, marginTop: 12 },
+  recHead: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, justifyContent: "space-between" },
+  evidence: { flex: 1, color: C.muted, fontSize: 12, textAlign: "right", fontWeight: "600" },
+  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, marginTop: 10 },
+  body: { color: C.muted, fontSize: 14, lineHeight: 18, marginTop: SPACE.xs },
+  change: { flexDirection: "row", gap: 10, alignItems: "center", backgroundColor: C.slateBorderSoft, borderRadius: RADIUS.md, padding: 11, marginTop: SPACE.md },
   changeLabel: { color: C.muted, fontWeight: "800", fontSize: 12 },
   changeText: { flex: 1, color: C.ink, fontWeight: "800", textAlign: "right" },
-  actions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm, marginTop: SPACE.md },
   action: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10, backgroundColor: C.card },
   primary: { backgroundColor: C.primary, borderColor: C.primary },
   danger: { borderColor: C.dangerBorder, backgroundColor: C.dangerWash },
@@ -441,16 +442,16 @@ const s = StyleSheet.create({
   primaryText: { color: C.white, fontWeight: "800" },
   dangerText: { color: C.dangerInk, fontWeight: "800" },
   input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 13, minHeight: 46, color: C.ink, fontWeight: "700" },
-  multiline: { minHeight: 82, paddingTop: 12, textAlignVertical: "top" },
+  multiline: { minHeight: 82, paddingTop: SPACE.md, textAlignVertical: "top" },
   saved: { color: C.teal, fontWeight: "800", marginTop: 10 },
   error: { color: C.dangerInk, fontWeight: "800", marginTop: 10 },
-  readOnly: { color: C.muted, fontSize: 12, fontStyle: "italic", marginTop: 12 },
+  readOnly: { color: C.muted, fontSize: 12, fontStyle: "italic", marginTop: SPACE.md },
   busyAction: { opacity: 0.55 },
   failBanner: { backgroundColor: C.dangerWash, borderColor: C.dangerBorder, borderWidth: 1, borderRadius: RADIUS.md, padding: 10, marginBottom: 10 },
-  failBannerText: { color: C.dangerInk, fontWeight: "800", fontSize: 12.5 },
-  rowFailRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 8, gap: 8 },
+  failBannerText: { color: C.dangerInk, fontWeight: "800", fontSize: 12 },
+  rowFailRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: SPACE.sm, gap: SPACE.sm },
   rowFailText: { color: C.dangerInk, fontWeight: "800", fontSize: 12, flex: 1 },
-  retryBtn: { borderWidth: 1, borderColor: C.dangerBorder, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 },
+  retryBtn: { borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: SPACE.xs },
   retryBtnText: { color: C.dangerInk, fontWeight: "800", fontSize: 12 },
 });
 
@@ -490,40 +491,42 @@ function AllTasksList({
       case "iep_signature":
         return {
           ...base,
-          icon: "✍️",
+          icon: "notes",
           title: tp("iepSignature.title"),
           context: tp("iepSignature.waiting", { count: Number(row.params?.count ?? 1) }),
           statusChip: tp("iepSignature.chip"),
           actionLabel: tp("iepSignature.cta"),
         };
       case "assessment":
-        return { ...base, icon: "🧭", title: tp("inbox.rebaseline"), context: row.context, actionLabel: tp("inbox.start") };
+        return { ...base, icon: "home", title: tp("inbox.rebaseline"), context: row.context, actionLabel: tp("inbox.start") };
       case "recommendation":
         return {
           ...base,
-          icon: "💡",
+          icon: "brain",
           title: tp("inbox.recommendation", { title: row.title ?? "" }),
           context: row.context,
           actionLabel: tp("inbox.seeWhy"),
         };
       case "session":
-        return { ...base, icon: "🗓", title: tp("inbox.sessionToday", { title: row.title ?? "" }), actionLabel: tp("inbox.see") };
+        return { ...base, icon: "calendar", title: tp("inbox.sessionToday", { title: row.title ?? "" }), actionLabel: tp("inbox.see") };
       case "message":
         return {
           ...base,
-          icon: "💬",
+          icon: "messages",
           title: tp("inbox.message", { name: String(row.params?.name ?? "") }),
           context: row.context,
           actionLabel: tp("inbox.reply"),
         };
       default:
-        return { ...base, icon: "🧠", title: row.title ?? "", context: row.context, actionLabel: tp("inbox.open") };
+        return { ...base, icon: "brain", title: row.title ?? "", context: row.context, actionLabel: tp("inbox.open") };
     }
   });
 
   return (
-    <PriorityInbox
-      tasks={tasks}
+        <PriorityInbox
+          flat
+          tasks={tasks}
+      pending={aggregate.status === "loading"}
       visibleCount={Math.max(tasks.length, 1)}
       onOpenTask={(task) => {
         if (!task.screen) return;

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
+import { fireEvent, render, waitFor } from "@testing-library/react-native";
 import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
 import { BandActivityNative } from "../../components/stage/band/BandActivityNative";

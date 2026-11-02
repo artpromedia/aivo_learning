@@ -1,17 +1,18 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, Modal, ActivityIndicator, StyleSheet } from "react-native";
+import { View, Text, TextInput, Modal, ActivityIndicator, StyleSheet } from "react-native";
+import Svg, { Path } from "react-native-svg";
 import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import type { BaselineReadiness as BaselineReadinessProjection, BaselineReadinessEntry, BaselineReadinessSnapshot } from "@/lib/api";
 import { useApp, useLearnerApiId } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
-import { DataState } from "@mobile/components/StateKit";
-import { Card } from "@mobile/components/ui";
+
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { RequirementChip, EvidenceStateBadge, ReadinessBanner } from "@mobile/components/ReadinessKit";
+import { ParentPressable as Pressable, ParentResultBoundary, ParentResultPanel, ParentCard } from "@mobile/components/mobile-parent";
 import { blockerKeyFor, gateRowActionsFor, gateVisualFor, type GateVisual } from "@/lib/readiness/model";
 
 /**
@@ -27,12 +28,17 @@ import { blockerKeyFor, gateRowActionsFor, gateVisualFor, type GateVisual } from
  * session can never reach it.
  */
 
-const VISUAL_META: Record<GateVisual, { glyph: string; bg: string; ink: string }> = {
-  done: { glyph: "✓", bg: C.successWash, ink: C.successInkGreen },
-  syncing: { glyph: "↻", bg: C.warnWashAmber, ink: C.warnInk },
-  attention: { glyph: "✕", bg: C.dangerWash, ink: C.dangerInk },
-  waiting: { glyph: "…", bg: C.slateSurface, ink: C.muted },
-  waived: { glyph: "—", bg: C.slateSurface, ink: C.muted },
+// Lucide glyph paths (check, refresh-cw, x, clock, minus) drawn inline; decorative only.
+const VISUAL_META: Record<GateVisual, { path: string; bg: string; ink: string }> = {
+  done: { path: "M20 6 9 17l-5-5", bg: C.successWash, ink: C.successInkGreen },
+  syncing: {
+    path: "M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5",
+    bg: C.warnWashAmber,
+    ink: C.warnInk,
+  },
+  attention: { path: "M18 6 6 18M6 6l12 12", bg: C.dangerWash, ink: C.dangerInk },
+  waiting: { path: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2", bg: C.slateSurface, ink: C.muted },
+  waived: { path: "M5 12h14", bg: C.slateSurface, ink: C.muted },
 };
 
 const WAIVE_REASONS = ["reasonUnavailable", "reasonEnough", "reasonOther"] as const;
@@ -163,22 +169,24 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
       ? `${safeRole(tr, entry.member.role)}${entry.member.discipline ? ` · ${entry.member.discipline}` : ""}`
       : null;
     return (
-      <Card key={reqId} style={visual === "attention" ? { borderColor: C.dangerBorderSoft } : undefined}>
+      <ParentCard key={reqId} style={visual === "attention" ? { borderColor: C.dangerBorderSoft } : undefined}>
         <View style={{ flexDirection: "row", gap: 11 }}>
           <View style={[s.gateIcon, { backgroundColor: meta.bg }]}>
-            <Text style={[s.gateGlyph, { color: meta.ink }]} accessibilityElementsHidden importantForAccessibility="no">
-              {meta.glyph}
-            </Text>
+            <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none">
+                <Path d={meta.path} stroke={meta.ink} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
+            </View>
           </View>
           <View style={{ flex: 1, minWidth: 0, gap: 3 }}>
-            <Text style={s.memberName} numberOfLines={1}>{memberLine}</Text>
+            <Text style={s.memberName} numberOfLines={2}>{memberLine}</Text>
             {roleLine ? <Text style={s.memberRole} numberOfLines={1}>{roleLine}</Text> : null}
+            <RequirementChip entry={entry} required={required} />
             <EvidenceStateBadge entry={entry} />
             {entry.requirementId && rowError[entry.requirementId] ? (
               <Text style={s.rowError} accessibilityLiveRegion="polite">{rowError[entry.requirementId]}</Text>
             ) : null}
           </View>
-          <RequirementChip entry={entry} required={required} />
         </View>
         {(actions.remind || actions.waive || actions.reinstate) && (
           <View style={s.actions}>
@@ -227,7 +235,7 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
             ) : null}
           </View>
         )}
-      </Card>
+      </ParentCard>
     );
   };
 
@@ -245,7 +253,7 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("subtitle", { learner: name })}</Text>
 
-      <DataState<BaselineReadinessProjection | null> r={r} isEmpty={(d) => !override && d == null}>
+      <ParentResultBoundary<BaselineReadinessProjection | null> result={r} isEmpty={(d) => !override && d == null}>
         {() =>
           readiness ? (
             <View style={{ gap: 14 }}>
@@ -302,7 +310,7 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
                 accessibilityRole="button"
                 style={s.teamLink}
               >
-                <Icon name="learners" size={15} color={C.primary} />
+                <Icon name="learners" size={15} color={C.actionBg} />
                 <Text style={s.teamLinkText}>{tm("openCareTeam")}</Text>
               </Pressable>
 
@@ -312,7 +320,7 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
             <></>
           )
         }
-      </DataState>
+      </ParentResultBoundary>
 
       {/* Waive sheet — reason picker + optional note; server-confirmed only. */}
       <Modal visible={waiving !== null} transparent animationType="fade" onRequestClose={() => setWaiving(null)}>
@@ -332,10 +340,10 @@ export function BaselineReadiness({ tablet }: { tablet?: boolean }) {
                   accessibilityState={{ selected: waiveReason === reasonKey }}
                   style={[s.reason, waiveReason === reasonKey && s.reasonActive]}
                 >
-                  <Text style={[s.reasonText, waiveReason === reasonKey && { color: C.primary }]}>
+                  <Text style={[s.reasonText, waiveReason === reasonKey && { color: C.actionFg }]}>
                     {t(`waiveSheet.${reasonKey}`)}
                   </Text>
-                  {waiveReason === reasonKey ? <Icon name="check" size={15} color={C.primary} strokeWidth={2.6} /> : null}
+                  {waiveReason === reasonKey ? <Icon name="check" size={15} color={C.actionFg} strokeWidth={2.6} /> : null}
                 </Pressable>
               ))}
             </View>
@@ -386,7 +394,7 @@ function ReadinessHistory({ learnerId }: { learnerId: string }) {
   const tm = useTranslations("mobile.pages.readiness");
   const [open, setOpen] = React.useState(false);
   const [state, setState] = React.useState<
-    { kind: "idle" } | { kind: "loading" } | { kind: "error" } | { kind: "ready"; snapshots: BaselineReadinessSnapshot[] }
+    { kind: "idle" } | { kind: "loading" } | { kind: "error"; code?: string | number } | { kind: "ready"; snapshots: BaselineReadinessSnapshot[] }
   >({ kind: "idle" });
 
   const load = React.useCallback(async () => {
@@ -395,7 +403,7 @@ function ReadinessHistory({ learnerId }: { learnerId: string }) {
     if (res.status === "success" && res.data) {
       setState({ kind: "ready", snapshots: res.data.snapshots });
     } else {
-      setState({ kind: "error" });
+      setState({ kind: "error", code: res.status === "error" ? res.error?.code : undefined });
     }
   }, [learnerId]);
 
@@ -414,18 +422,19 @@ function ReadinessHistory({ learnerId }: { learnerId: string }) {
       {open ? (
         <View style={{ marginTop: 10, gap: 10 }}>
           <Text style={s.sectionHead}>{t("title")}</Text>
-          {state.kind === "loading" ? <ActivityIndicator color={C.primary} /> : null}
+          {state.kind === "loading" ? <ActivityIndicator color={C.actionBg} /> : null}
           {state.kind === "error" ? (
-            <Pressable onPress={() => void load()} accessibilityRole="button" style={s.historyError}>
-              <Text style={s.rowError}>{t("error")}</Text>
-            </Pressable>
+            <ParentResultPanel
+              kind={["401", "SVC_401"].includes(String(state.code ?? "").toUpperCase()) ? "error" : "unavailable"}
+              onRetry={() => void load()}
+            />
           ) : null}
           {state.kind === "ready" && state.snapshots.length === 0 ? (
             <Text style={s.optionalNote}>{t("empty")}</Text>
           ) : null}
           {state.kind === "ready"
             ? state.snapshots.map((snap) => (
-                <Card key={snap.id}>
+                <ParentCard key={snap.id}>
                   <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                     <Text style={s.historyDate}>
                       {new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(
@@ -448,7 +457,7 @@ function ReadinessHistory({ learnerId }: { learnerId: string }) {
                       ))}
                     </View>
                   ) : null}
-                </Card>
+                </ParentCard>
               ))
             : null}
         </View>
@@ -459,8 +468,13 @@ function ReadinessHistory({ learnerId }: { learnerId: string }) {
 
 function Verdict({ ok, yes, no }: { ok: boolean; yes: string; no: string }) {
   return (
-    <View style={[s.verdict, { backgroundColor: ok ? C.successWash : C.warnWashAmber }]}>
-      <Text style={[s.verdictText, { color: ok ? C.successInkGreen : C.warnInk }]}>{ok ? `✓ ${yes}` : `– ${no}`}</Text>
+    <View style={[s.verdict, { backgroundColor: ok ? C.successWash : C.warnWashAmber, flexDirection: "row", alignItems: "center", gap: 4 }]}>
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Svg width={14} height={14} viewBox="0 0 24 24" fill="none">
+          <Path d={ok ? VISUAL_META.done.path : VISUAL_META.waived.path} stroke={ok ? C.successInkGreen : C.warnInk} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+        </Svg>
+      </View>
+      <Text style={[s.verdictText, { color: ok ? C.successInkGreen : C.warnInk }]}>{ok ? yes : no}</Text>
     </View>
   );
 }
@@ -472,54 +486,53 @@ function safeRole(tr: (key: string) => string, role: string): string {
 }
 
 const s = StyleSheet.create({
-  back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 12 },
-  backText: { fontWeight: "800", fontSize: 14, color: C.muted },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
-  sub: { fontSize: 13.5, color: C.muted, marginTop: 3, marginBottom: 14, lineHeight: 19, fontFamily: FONT.adultRegular },
+  back: { minHeight: 44, alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 8 },
+  backText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.muted },
+  title: { fontFamily: FONT.heading, fontSize: 28, lineHeight: 34, color: C.ink },
+  sub: { fontSize: 16, color: C.ink2, marginTop: 4, marginBottom: 18, lineHeight: 24, fontFamily: FONT.adultRegular },
   guardBody: { marginTop: 6, color: C.muted, fontFamily: FONT.adultRegular },
-  guardBtn: { marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
-  guardBtnText: { color: C.white, fontWeight: "800" },
-  asOf: { fontSize: 11.5, fontWeight: "700", color: C.muted },
-  sectionHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 17, color: C.ink },
-  emptyRequired: { marginTop: 8, borderWidth: 1, borderStyle: "dashed", borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 16, fontSize: 13.5, color: C.muted, fontFamily: FONT.adultRegular },
-  optionalNote: { fontSize: 12.5, fontWeight: "700", color: C.muted, marginTop: 2 },
-  gateIcon: { width: 34, height: 34, borderRadius: 17, alignItems: "center", justifyContent: "center" },
-  gateGlyph: { fontSize: 15, fontWeight: "800" },
-  memberName: { fontWeight: "800", fontSize: 14.5, color: C.ink },
+  guardBtn: { marginTop: 14, alignSelf: "flex-start", borderRadius: RADIUS.action, backgroundColor: C.actionBg, minHeight: 44, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 10 },
+  guardBtnText: { color: C.actionFg, fontFamily: FONT.adultExtraBold },
+  asOf: { fontSize: 12, fontFamily: FONT.adultBold, color: C.muted },
+  sectionHead: { fontFamily: FONT.heading, fontSize: 18, color: C.ink },
+  emptyRequired: { marginTop: 8, borderWidth: 1, borderStyle: "dashed", borderColor: C.border, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 16, fontSize: 14, color: C.muted, fontFamily: FONT.adultRegular },
+  optionalNote: { fontSize: 12, fontFamily: FONT.adultBold, color: C.muted, marginTop: 2 },
+  gateIcon: { width: 36, height: 36, borderRadius: RADIUS.row, alignItems: "center", justifyContent: "center" },
+  memberName: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink },
   memberRole: { fontSize: 12, color: C.muted },
-  rowError: { fontSize: 12, fontWeight: "700", color: C.dangerInk, marginTop: 3 },
+  rowError: { fontSize: 12, fontFamily: FONT.adultBold, color: C.dangerInk, marginTop: 3 },
   actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 10, marginTop: 12 },
-  actionBtn: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.sm, paddingHorizontal: 12, paddingVertical: 8 },
+  actionBtn: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.strokeStrong, backgroundColor: C.card, borderRadius: RADIUS.action, paddingHorizontal: 12, paddingVertical: 8 },
   actionDone: { borderColor: C.successBorder, backgroundColor: C.successWash },
   actionDisabled: { opacity: 0.6 },
-  actionText: { fontWeight: "800", fontSize: 13, color: C.ink2 },
-  teamLink: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", borderWidth: 1, borderColor: C.primaryBorderSoft, backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10 },
-  teamLinkText: { fontWeight: "800", fontSize: 13, color: C.primary },
-  historyBtn: { flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10 },
-  historyBtnText: { fontWeight: "800", fontSize: 13, color: C.ink2 },
+  actionText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink2 },
+  teamLink: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", borderWidth: 1, borderColor: C.primaryBorderSoft, backgroundColor: C.primaryWash2, borderRadius: 8, paddingHorizontal: 13, paddingVertical: 10 },
+  teamLinkText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.actionBg },
+  historyBtn: { minHeight: 44, flexDirection: "row", alignItems: "center", gap: 7, alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 13, paddingVertical: 10 },
+  historyBtnText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink2 },
   historyError: { paddingVertical: 4 },
-  historyDate: { fontSize: 12.5, fontWeight: "800", color: C.ink },
-  historyPill: { backgroundColor: C.slateSurface, borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 2 },
-  historyPillText: { fontSize: 11, fontWeight: "700", color: C.muted },
-  historyBlockersIntro: { fontSize: 12, fontWeight: "800", color: C.ink2 },
-  historyBlocker: { fontSize: 12.5, fontWeight: "600", color: C.muted },
-  verdict: { borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 2 },
-  verdictText: { fontSize: 11, fontWeight: "800" },
+  historyDate: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.ink },
+  historyPill: { backgroundColor: C.slateSurface, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
+  historyPillText: { fontSize: 12, fontFamily: FONT.adultBold, color: C.muted },
+  historyBlockersIntro: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.ink2 },
+  historyBlocker: { fontSize: 12, fontFamily: FONT.adultBold, color: C.muted },
+  verdict: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 2 },
+  verdictText: { fontSize: 12, fontFamily: FONT.adultExtraBold },
   sheetBackdrop: { flex: 1, backgroundColor: "rgba(20,16,40,0.42)", justifyContent: "center", padding: 18 },
-  sheet: { backgroundColor: C.card, borderRadius: 20, padding: 20, maxWidth: 480, width: "100%", alignSelf: "center" },
-  sheetTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 19, color: C.ink },
-  sheetMember: { marginTop: 3, fontSize: 13.5, fontWeight: "700", color: C.ink2 },
-  sheetLabel: { fontWeight: "800", fontSize: 13, color: C.ink2, marginTop: 14, marginBottom: 8 },
-  reason: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 11 },
-  reasonActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
-  reasonText: { fontWeight: "700", fontSize: 13.5, color: C.ink, flexShrink: 1 },
-  noteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, minHeight: 64, fontSize: 14, color: C.ink, textAlignVertical: "top" },
-  consequence: { marginTop: 14, borderWidth: 1, borderColor: C.warnBorderTan, backgroundColor: C.warnWashAmber, borderRadius: RADIUS.md, paddingHorizontal: 13, paddingVertical: 10 },
-  consequenceText: { fontSize: 13, fontWeight: "700", color: C.warnInkDeep, lineHeight: 18 },
-  reversibleText: { marginTop: 4, fontSize: 12, fontWeight: "600", color: C.warnInk },
+  sheet: { backgroundColor: C.card, borderRadius: 12, padding: 20, maxWidth: 480, width: "100%", alignSelf: "center" },
+  sheetTitle: { fontFamily: FONT.heading,  fontSize: 18, color: C.ink },
+  sheetMember: { marginTop: 3, fontSize: 14, fontFamily: FONT.adultBold, color: C.ink2 },
+  sheetLabel: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink2, marginTop: 14, marginBottom: 8 },
+  reason: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, borderWidth: 1.5, borderColor: C.border, borderRadius: 8, paddingHorizontal: 13, paddingVertical: 11 },
+  reasonActive: { borderColor: C.actionBg, backgroundColor: C.actionBg },
+  reasonText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, flexShrink: 1 },
+  noteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, minHeight: 64, fontSize: 14, color: C.ink, textAlignVertical: "top" },
+  consequence: { marginTop: 14, borderWidth: 1, borderColor: C.warnBorderTan, backgroundColor: C.warnWashAmber, borderRadius: 8, paddingHorizontal: 13, paddingVertical: 10 },
+  consequenceText: { fontSize: 12, fontFamily: FONT.adultBold, color: C.warnInkDeep, lineHeight: 18 },
+  reversibleText: { marginTop: 4, fontSize: 12, fontFamily: FONT.adultBold, color: C.warnInk },
   sheetActions: { flexDirection: "row", justifyContent: "flex-end", gap: 10, marginTop: 16 },
-  sheetCancel: { borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 10 },
-  sheetCancelText: { fontWeight: "800", fontSize: 13.5, color: C.ink2 },
-  sheetConfirm: { borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
-  sheetConfirmText: { color: C.white, fontWeight: "800", fontSize: 13.5 },
+  sheetCancel: { minHeight: 44, justifyContent: "center", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.action, paddingHorizontal: 16, paddingVertical: 10 },
+  sheetCancelText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink2 },
+  sheetConfirm: { borderRadius: RADIUS.action, backgroundColor: C.actionBg, minHeight: 44, justifyContent: "center", paddingHorizontal: 16, paddingVertical: 10 },
+  sheetConfirmText: { color: C.actionFg, fontFamily: FONT.adultExtraBold, fontSize: 14 },
 });

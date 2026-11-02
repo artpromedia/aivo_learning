@@ -238,7 +238,7 @@ test("recovery banner: recovery tokens + the adult-can-restart line", async () =
   const banner = await screen.findByTestId("focus-banner-recovery", {}, WAIT);
   expect(banner).toBeTruthy();
   expect(screen.getByText("An adult needs to start focus again")).toBeTruthy();
-  expect(screen.getByText("An adult can start focus again from their AIVO app.")).toBeTruthy();
+  expect(screen.getByText("An adult can start focus again from their Aivo app.")).toBeTruthy();
 });
 
 test("unknown state vocabulary from a newer backend renders nothing (no guessed claim)", async () => {

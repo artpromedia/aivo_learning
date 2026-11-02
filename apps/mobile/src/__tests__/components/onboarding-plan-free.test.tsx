@@ -53,7 +53,7 @@ jest.mock("@mobile/AppContext", () => ({
 const LEARNER = "11111111-1111-4111-8111-111111111111";
 
 const FREE_PLAN_READ = {
-  learnerId: LEARNER, planId: "free", planVersion: "v", displayName: "AIVO Free", priceLabel: "$0",
+  learnerId: LEARNER, planId: "free", planVersion: "v", displayName: "Aivo Free", priceLabel: "$0",
   sponsorshipType: "free", status: "active", source: "none", cancelAtPeriodEnd: false,
   currentPeriodEnd: null, selectedSubjects: [], selectableSubjectLimit: 0,
 };
@@ -70,9 +70,9 @@ jest.mock("@mobile/shared", () => {
       ...actual.api,
       listPlans: () =>
         ok([
-          { id: "free", name: "AIVO Free", priceLabel: "$0", amountCents: 0, trialDays: 0, weeklyInstructionMinutes: 60, features: ["English Language Arts and Mathematics"] },
-          { id: "pro", name: "AIVO Pro", priceLabel: "$39.99/learner/month", amountCents: 3999, trialDays: 14, features: ["Unlimited English Language Arts and Mathematics"] },
-          { id: "premium", name: "AIVO Premium", priceLabel: "$59.99/learner/month", amountCents: 5999, trialDays: 14, features: ["Unlimited access to all supported subjects"] },
+          { id: "free", name: "Aivo Free", priceLabel: "$0", amountCents: 0, trialDays: 0, weeklyInstructionMinutes: 60, features: ["English Language Arts and Mathematics"] },
+          { id: "pro", name: "Aivo Pro", priceLabel: "$39.99/learner/month", amountCents: 3999, trialDays: 14, features: ["Unlimited English Language Arts and Mathematics"] },
+          { id: "premium", name: "Aivo Premium", priceLabel: "$59.99/learner/month", amountCents: 5999, trialDays: 14, features: ["Unlimited access to all supported subjects"] },
         ]),
       getLearnerPlan: () => mockGetLearnerPlan(),
     },
@@ -121,7 +121,7 @@ describe("PlanStep — explicit Free choice through the real client", () => {
     const onDone = await chooseFree();
     const cta = await screen.findByTestId("onboarding-plan-continue-assessment");
     expect(sentBody()).toEqual({ tenantId: "tenant-1", learnerId: LEARNER });
-    expect(screen.getByText(/all set on AIVO Free/)).toBeTruthy();
+    expect(screen.getByText(/all set on Aivo Free/)).toBeTruthy();
     fireEvent.press(cta);
     expect(onDone).toHaveBeenCalledWith({ freeChosen: true });
   });
@@ -133,7 +133,7 @@ describe("PlanStep — explicit Free choice through the real client", () => {
     };
     const onDone = await chooseFree();
     const cta = await screen.findByTestId("onboarding-plan-continue-assessment");
-    expect(screen.getByText(/Your AIVO Pro plan is active/)).toBeTruthy();
+    expect(screen.getByText(/Your Aivo Pro plan is active/)).toBeTruthy();
     expect(screen.queryByText(CONFLICT_COPY)).toBeNull();
     fireEvent.press(cta);
     // Covered, not Free: nothing was downgraded.
@@ -169,10 +169,10 @@ describe("PlanStep — explicit Free choice through the real client", () => {
     render(<PlanStep learnerId={LEARNER} onDone={jest.fn()} />);
     fireEvent.press(await screen.findByTestId("onboarding-plan-free"));
     // The server now shows THIS learner on a live Premium trial.
-    mockLearnerPlan = { ...FREE_PLAN_READ, planId: "premium", displayName: "AIVO Premium", status: "trialing", source: "assignment", sponsorshipType: "consumer" };
+  mockLearnerPlan = { ...FREE_PLAN_READ, planId: "premium", displayName: "Aivo Premium", status: "trialing", source: "assignment", sponsorshipType: "consumer" };
     fireEvent.press(await screen.findByTestId("onboarding-plan-free-continue"));
     await screen.findByTestId("onboarding-plan-continue-assessment");
-    expect(screen.getByText(/Your AIVO Premium plan is active/)).toBeTruthy();
+    expect(screen.getByText(/Your Aivo Premium plan is active/)).toBeTruthy();
   });
 
   it("the re-check reads the server again and never invents coverage", async () => {
@@ -188,7 +188,7 @@ describe("PlanStep — explicit Free choice through the real client", () => {
   });
 
   it("a LAPSED paid plan on resume is not rendered as active — the parent still chooses", async () => {
-    mockLearnerPlan = { ...FREE_PLAN_READ, planId: "pro", displayName: "AIVO Pro", status: "canceled", source: "tenant", sponsorshipType: "consumer" };
+  mockLearnerPlan = { ...FREE_PLAN_READ, planId: "pro", displayName: "Aivo Pro", status: "canceled", source: "tenant", sponsorshipType: "consumer" };
     render(<PlanStep learnerId={LEARNER} onDone={jest.fn()} />);
     expect(await screen.findByTestId("onboarding-plan-free")).toBeTruthy();
     await waitFor(() => expect(mockGetLearnerPlan).toHaveBeenCalled());

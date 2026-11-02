@@ -12,6 +12,12 @@ import {
 } from "@mobile/lib/learning-experience/api";
 import type { ArtifactRevision, PortfolioEntry, SupportAudience } from "@mobile/lib/learning-experience/types";
 import { Button, Heading, Notice, lxStyles as styles } from "@mobile/components/learning-experience/ui";
+import { MobileState } from "@mobile/components/mobile-foundation";
+
+type PortfolioState =
+  | { status: "loading" }
+  | { status: "unavailable" }
+  | { status: "ready"; entries: PortfolioEntry[] };
 
 type PinnedRevisionState =
   | { state: "loading" }
@@ -30,7 +36,8 @@ type PinnedRevisionState =
  */
 export function PortfolioEntries({ parent, learnerId }: { parent: boolean; learnerId: string | null }) {
   const t = useTranslations("learningExperience");
-  const [entries, setEntries] = React.useState<PortfolioEntry[] | null>(null);
+  const [portfolio, setPortfolio] = React.useState<PortfolioState>({ status: "loading" });
+  const [attempt, setAttempt] = React.useState(0);
   const [revisions, setRevisions] = React.useState<Record<string, PinnedRevisionState>>({});
   const [audiences, setAudiences] = React.useState<SupportAudience[]>([]);
   const [selectedAudience, setSelectedAudience] = React.useState<Record<string, string>>({});
@@ -39,27 +46,28 @@ export function PortfolioEntries({ parent, learnerId }: { parent: boolean; learn
   const [message, setMessage] = React.useState("");
   React.useEffect(() => {
     if (!learnerId) {
-      setEntries(null);
+      setPortfolio({ status: "unavailable" });
       return;
     }
     let active = true;
+    setPortfolio({ status: "loading" });
     if (!parent) {
       void getSupportAudiences(learnerId).then((result) => {
         if (active && result.ok) setAudiences(result.data.audiences);
-      });
+      }).catch(() => {});
     }
     const request = parent ? getSharedPortfolio(learnerId) : getPortfolio(learnerId);
     void request.then(async (result) => {
       if (!active) return;
       if (!result.ok) {
-        setEntries(null);
+        setPortfolio({ status: "unavailable" });
         return;
       }
-      setEntries(result.data.entries);
+      setPortfolio({ status: "ready", entries: result.data.entries });
       setRevisions(Object.fromEntries(result.data.entries.map((entry) => [entry.entryId, { state: "loading" as const }])));
       const pinned = await Promise.all(result.data.entries.map(async (entry) => ({
         entryId: entry.entryId,
-        result: await getPinnedRevision(entry.entryId),
+        result: await getPinnedRevision(entry.entryId).catch(() => ({ ok: false as const, kind: "unavailable" as const })),
       })));
       if (!active) return;
       setRevisions(Object.fromEntries(pinned.map(({ entryId, result: revisionResult }) => [
@@ -70,15 +78,15 @@ export function PortfolioEntries({ parent, learnerId }: { parent: boolean; learn
             ? { state: "unshared" as const }
             : { state: "unavailable" as const },
       ])));
-    });
+    }).catch(() => { if (active) setPortfolio({ status: "unavailable" }); });
     return () => { active = false; };
-  }, [parent, learnerId]);
+  }, [parent, learnerId, attempt]);
 
-  const entriesUnavailable = entries === null;
   return <>
-    {entriesUnavailable ? <Notice>{t("portfolio.revisionUnavailable")}</Notice> : null}
-    {entries?.length === 0 ? <Notice>{t(parent ? "portfolio.noSharedWork" : "portfolio.empty")}</Notice> : null}
-    {entries?.map((entry) => {
+    {portfolio.status === "loading" ? <MobileState kind="loading" testID="portfolio-loading" /> : null}
+    {portfolio.status === "unavailable" ? <MobileState kind="unavailable" reason={t("shared.unavailable.body")} onRetry={learnerId ? () => setAttempt((n) => n + 1) : undefined} testID="portfolio-unavailable" /> : null}
+    {portfolio.status === "ready" && portfolio.entries.length === 0 ? <Notice>{t(parent ? "portfolio.noSharedWork" : "portfolio.empty")}</Notice> : null}
+    {portfolio.status === "ready" ? portfolio.entries.map((entry) => {
       const pinned = revisions[entry.entryId] ?? { state: "loading" as const };
       const canPreview = parent || previewEntryId === entry.entryId;
       const audienceId = selectedAudience[entry.entryId];
@@ -124,9 +132,9 @@ export function PortfolioEntries({ parent, learnerId }: { parent: boolean; learn
                   setMessage(t("portfolio.shareFailed"));
                   return;
                 }
-                setEntries((old) => old?.map((item) => item.entryId === entry.entryId
+                setPortfolio((old) => old.status === "ready" ? { ...old, entries: old.entries.map((item) => item.entryId === entry.entryId
                   ? { ...item, visibility: "shared", shares: [...item.shares, result.data] }
-                  : item) ?? null);
+                  : item) } : old);
                 setPreviewEntryId(null);
                 setMessage(t("portfolio.shareSuccess"));
               });
@@ -139,15 +147,15 @@ export function PortfolioEntries({ parent, learnerId }: { parent: boolean; learn
           <Text style={styles.body}>{t("portfolio.downloadedCopiesNotice")}</Text>
           {!parent && share.state === "active" ? <Button label={t("portfolio.revoke")} onPress={() => void revokePortfolioShare(share.shareId).then((result) => {
             if (!result.ok) return;
-            setEntries((old) => old?.map((item) => item.entryId === entry.entryId ? {
+            setPortfolio((old) => old.status === "ready" ? { ...old, entries: old.entries.map((item) => item.entryId === entry.entryId ? {
               ...item,
               shares: item.shares.map((candidate) => candidate.shareId === share.shareId ? { ...candidate, state: "revoked" } : candidate),
               visibility: item.shares.every((candidate) => candidate.shareId === share.shareId || candidate.state !== "active") ? "private" : item.visibility,
-            } : item) ?? null);
+            } : item) } : old);
           })} /> : null}
         </View>)}
       </View>;
-    })}
+    }) : null}
     {message ? <Notice>{message}</Notice> : null}
   </>;
 }

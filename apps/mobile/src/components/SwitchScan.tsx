@@ -196,13 +196,15 @@ export function ScanTarget({ onActivate, label, radius = 16, enabled = true, chi
   onActivate: () => void; label?: string; radius?: number; enabled?: boolean; children: React.ReactNode; style?: object;
 }) {
   const ctx = React.useContext(Ctx);
+  const scanEnabled = ctx?.enabled;
+  const register = ctx?.register;
   const id = React.useRef("scan-" + Math.random().toString(36).slice(2)).current;
   const fnRef = React.useRef(onActivate); fnRef.current = onActivate;
 
   React.useEffect(() => {
-    if (!ctx?.enabled || !enabled) return;
-    return ctx.register(id, () => fnRef.current(), label);
-  }, [ctx?.enabled, enabled, label]);
+    if (!scanEnabled || !enabled) return;
+    return register?.(id, () => fnRef.current(), label);
+  }, [scanEnabled, register, id, enabled, label]);
 
   const active = ctx?.enabled && enabled && ctx.activeId === id;
   const activate = React.useCallback(() => fnRef.current(), []);

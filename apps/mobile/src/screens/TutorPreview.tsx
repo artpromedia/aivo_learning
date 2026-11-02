@@ -11,6 +11,7 @@ import { listAdaptiveDomains } from "@/lib/api/adaptive-learning";
 import { offerEntryCheck } from "@/lib/api/entry-check";
 import { effectiveReadiness, getTutorReadiness, PREPARATION_STATUS_KEYS } from "@/lib/api/tutor-readiness";
 import { useData } from "@mobile/useData";
+import { Icon } from "@mobile/icons";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
 import { speak } from "@mobile/speak";
@@ -391,7 +392,7 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
               accessibilityLabel={t("hearAbout", { name: shell.name })}
               style={s.outlineBtn}
             >
-              <Text style={s.outlineBtnText}>🔊 {t("hearAbout", { name: shell.name })}</Text>
+              <Text style={s.outlineBtnText}>{t("hearAbout", { name: shell.name })}</Text>
             </Pressable>
           </View>
           <Text style={s.footnote}>{t("picksUp")}</Text>
@@ -485,7 +486,7 @@ function EntryCheckOfferCard({
 function CapabilityTile({ emoji, title, body, grow }: { emoji: string; title: string; body: string; grow?: boolean }) {
   return (
     <View style={[s.capTile, grow && { flex: 1 }]}>
-      <Text accessibilityElementsHidden style={{ fontSize: 20 }}>{emoji}</Text>
+      <Icon name={emoji === "✏️" ? "notes" : emoji === "💡" ? "brain" : "tutor"} size={20} color={C.ink} strokeWidth={1.75} />
       <Text style={s.capTitle}>{title}</Text>
       <Text style={s.capBody}>{body}</Text>
     </View>
@@ -500,40 +501,40 @@ const s = StyleSheet.create({
     borderWidth: 1.5, borderColor: C.warmControlBorder, alignItems: "center", justifyContent: "center",
   },
   roundBtnGlyph: { fontSize: 18, color: C.warmInk },
-  kicker: { flex: 1, fontSize: 13, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.6, color: C.warmInkFaint, fontFamily: FONT.body },
+  kicker: { flex: 1, fontSize: 13, textTransform: "uppercase", letterSpacing: 0.6, color: C.warmInkFaint, fontFamily: FONT.body },
   card: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.warmCardBorder },
   hero: { padding: 24, gap: 10, alignItems: "flex-start" },
-  heroName: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 30, color: C.warmInk },
+  heroName: { fontFamily: FONT.headingMd, fontSize: 30, color: C.warmInk },
   subjectBadge: { backgroundColor: "#fff", borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 4 },
-  subjectBadgeText: { fontSize: 12, fontWeight: "800", textTransform: "uppercase", color: C.primaryDeeper, fontFamily: FONT.body },
-  promise: { fontSize: 16.5, fontWeight: "700", color: C.primaryDeeper, fontFamily: FONT.body },
-  metaLine: { fontSize: 13, fontWeight: "600", color: C.warmInkSoft, fontFamily: FONT.body },
-  sectionTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18, color: C.warmInk },
+  subjectBadgeText: { fontSize: 12, textTransform: "uppercase", color: C.primaryDeeper, fontFamily: FONT.body },
+  promise: { fontSize: 16.5, color: C.primaryDeeper, fontFamily: FONT.body },
+  metaLine: { fontSize: 13, color: C.warmInkSoft, fontFamily: FONT.body },
+  sectionTitle: { fontFamily: FONT.headingMd, fontSize: 18, color: C.warmInk },
   capTile: { backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmSoftBorder, borderRadius: RADIUS.lg, padding: 13, gap: 3 },
-  capTitle: { fontSize: 13.5, fontWeight: "800", color: C.warmInk, fontFamily: FONT.body },
-  capBody: { fontSize: 12, fontWeight: "600", color: C.warmInkSoft, fontFamily: FONT.body },
+  capTitle: { fontSize: 13.5, color: C.warmInk, fontFamily: FONT.body },
+  capBody: { fontSize: 12, color: C.warmInkSoft, fontFamily: FONT.body },
   btnRow: { flexDirection: "row", flexWrap: "wrap", gap: 10, alignItems: "center", justifyContent: "center", marginTop: 4 },
   ctaWrap: { borderRadius: RADIUS.pill, overflow: "hidden" },
   ctaGrad: { paddingHorizontal: 26, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: "#fff", fontFamily: FONT.headingMd, fontWeight: "600" },
+  ctaText: { color: "#fff", fontFamily: FONT.headingMd },
   solidBtn: {
     minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: C.primary,
     paddingHorizontal: 24, alignItems: "center", justifyContent: "center",
   },
-  solidBtnText: { color: "#fff", fontWeight: "800", fontSize: 15, fontFamily: FONT.body },
+  solidBtnText: { color: "#fff", fontSize: 15, fontFamily: FONT.body },
   outlineBtn: {
     minHeight: 48, borderRadius: RADIUS.pill, backgroundColor: "#fff", borderWidth: 1.5, borderColor: C.warmControlBorder,
     paddingHorizontal: 20, alignItems: "center", justifyContent: "center",
   },
-  outlineBtnText: { color: C.warmInkSoft, fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
-  lockTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 22, color: C.warmInk, textAlign: "center", marginTop: 12 },
-  lockBody: { fontSize: 15, fontWeight: "600", color: C.warmInkSoft, textAlign: "center", lineHeight: 22, maxWidth: 400, marginTop: 6, fontFamily: FONT.body },
+  outlineBtnText: { color: C.warmInkSoft, fontSize: 14, fontFamily: FONT.body },
+  lockTitle: { fontFamily: FONT.headingMd, fontSize: 22, color: C.warmInk, textAlign: "center", marginTop: 12 },
+  lockBody: { fontSize: 15, color: C.warmInkSoft, textAlign: "center", lineHeight: 22, maxWidth: 400, marginTop: 6, fontFamily: FONT.body },
   sendingBar: { height: 12, width: 180, borderRadius: RADIUS.pill, backgroundColor: C.warmStageIdle, marginTop: 10, opacity: 0.7 },
-  footnote: { fontSize: 12.5, fontWeight: "600", color: C.warmInkFaint, fontFamily: FONT.body },
+  footnote: { fontSize: 12.5, color: C.warmInkFaint, fontFamily: FONT.body },
   offerCard: { backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.warmSoftBorder, borderRadius: RADIUS.lg, padding: 16, gap: 6 },
-  offerTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18, color: C.warmInk },
-  offerBody: { fontSize: 14, fontWeight: "600", color: C.warmInkSoft, fontFamily: FONT.body },
-  offerSub: { fontSize: 12.5, fontWeight: "600", color: C.warmInkFaint, fontFamily: FONT.body },
-  offerErr: { fontSize: 13, fontWeight: "700", color: C.sessionSavingFg, fontFamily: FONT.body },
-  offerRetry: { fontSize: 13, fontWeight: "800", color: C.primary, fontFamily: FONT.body },
+  offerTitle: { fontFamily: FONT.headingMd, fontSize: 18, color: C.warmInk },
+  offerBody: { fontSize: 14, color: C.warmInkSoft, fontFamily: FONT.body },
+  offerSub: { fontSize: 12.5, color: C.warmInkFaint, fontFamily: FONT.body },
+  offerErr: { fontSize: 13, color: C.sessionSavingFg, fontFamily: FONT.body },
+  offerRetry: { fontSize: 13, color: C.primary, fontFamily: FONT.body },
 });

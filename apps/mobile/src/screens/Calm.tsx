@@ -1,6 +1,6 @@
 import * as React from "react";
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
@@ -10,6 +10,8 @@ import { useTranslations } from "@mobile/i18n";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
+import { Icon } from "@mobile/icons";
+import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import {
   REGULATION_I18N_NAMESPACE,
   REGULATION_TOOLS,
@@ -59,6 +61,18 @@ import {
 
 /** Half a breath. In and out only: there is no third phase to time. */
 const HALF_CYCLE_MS = 4000;
+
+const TOOL_ICON: Record<RegulationToolId, string> = {
+  breathe: "calm",
+  quiet_timer: "sessions",
+  grounding: "brain",
+  move: "stages",
+  stretch: "stages",
+  calm_audio: "resources",
+  low_stim: "calm",
+  aac_need: "messages",
+  get_my_adult: "learners",
+};
 
 /** Analytics `from` values are the closed learner-surface vocabulary. */
 function safeFrom(value: string | null | undefined): string {
@@ -157,7 +171,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
   const header = (
     <View style={s.headRow}>
       {tool ? (
-        <ScanTarget onActivate={() => setTool(null)} label={t("hub.title")} radius={RADIUS.pill}>
+        <ScanTarget onActivate={() => setTool(null)} label={t("hub.title")} radius={8}>
           <Pressable
             onPress={() => setTool(null)}
             accessibilityRole="button"
@@ -168,7 +182,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
           </Pressable>
         </ScanTarget>
       ) : (
-        <ScanTarget onActivate={onReturn} label={t("hub.home")} radius={RADIUS.pill}>
+        <ScanTarget onActivate={onReturn} label={t("hub.home")} radius={8}>
           <Pressable
             onPress={onReturn}
             accessibilityRole="button"
@@ -187,7 +201,7 @@ export function Calm({ tablet }: { tablet?: boolean }) {
           testID="calm-lowstim-chip"
           style={[s.lowStimChip, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}
         >
-          <Text style={s.lowStimEmoji} accessibilityElementsHidden importantForAccessibility="no">🌙</Text>
+          <Icon name="calm" size={18} color={theme.accent} />
           <Text style={[s.lowStimText, { color: theme.text }]}>
             {lowStim ? t("hub.lowStimOn") : t("hub.lowStimOff")}
           </Text>
@@ -213,9 +227,9 @@ export function Calm({ tablet }: { tablet?: boolean }) {
             testID={`calm-tool-${entry.id}`}
             style={[s.card, { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: Math.max(110, a11y.hitTarget + 38) }]}
           >
-            <Text style={s.cardEmoji} accessibilityElementsHidden importantForAccessibility="no">
-              {entry.emoji}
-            </Text>
+            <View style={s.cardIcon} accessible={false}>
+              <Icon name={TOOL_ICON[entry.id]} size={28} color={theme.accent} />
+            </View>
             <Text style={[s.cardLabel, { color: theme.text }]}>{t(entry.labelKey)}</Text>
             <Text style={[s.cardSub, { color: theme.textMuted }]}>{t(entry.subKey)}</Text>
           </Pressable>
@@ -225,44 +239,47 @@ export function Calm({ tablet }: { tablet?: boolean }) {
   );
 
   return (
-    <View
-      style={[s.page, lowStim && { backgroundColor: C.lowstimPage }]}
-      testID={lowStim ? "calm-hub-root-lowstim" : "calm-hub-root"}
-    >
-      {header}
-      <Text style={[s.title, { color: theme.text }, tablet && { fontSize: 34 }]}>
-        {t("hub.title")} <Text accessibilityElementsHidden importantForAccessibility="no">🌊</Text>
-      </Text>
-      <Text style={[s.subtitle, { color: theme.textMuted }]}>{t("hub.subtitle")}</Text>
+    <MobileThemeProvider tone="learner">
+      <View
+        style={[s.page, lowStim && { backgroundColor: C.lowstimPage }]}
+        testID={lowStim ? "calm-hub-root-lowstim" : "calm-hub-root"}
+      >
+        {header}
+        <View style={s.titleRow}>
+          <Text style={[s.title, { color: theme.text }]}>{t("hub.title")}</Text>
+          <Icon name="calm" size={24} color={theme.accent} />
+        </View>
+        <Text style={[s.subtitle, { color: theme.textMuted }]}>{t("hub.subtitle")}</Text>
 
-      {tool === null ? (
-        grid
-      ) : (
-        <ActiveTool
-          id={tool}
-          learnerId={learnerId}
-          lowStim={lowStim}
-          reduceMotion={reduceMotion}
-          onToggleLowStim={toggleLowStim}
-          onDone={() => setTool(null)}
-        />
-      )}
+        {tool === null ? (
+          grid
+        ) : (
+          <ActiveTool
+            id={tool}
+            learnerId={learnerId}
+            lowStim={lowStim}
+            reduceMotion={reduceMotion}
+            onToggleLowStim={toggleLowStim}
+            onDone={() => setTool(null)}
+          />
+        )}
 
       {/* The way back: never disabled, no countdown, in every state. */}
-      <View style={[s.footer, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
-        <Text style={[s.footerLine, { color: theme.textMuted }]}>{t("return")}</Text>
-        <ScanTarget onActivate={onReturn} label={t("hub.returnHome")} radius={RADIUS.lg}>
-          <Pressable
-            onPress={onReturn}
-            accessibilityRole="button"
-            testID="calm-return-cta"
-            style={[s.returnBtn, { backgroundColor: theme.accent }]}
-          >
-            <Text style={s.returnBtnText}>{t("hub.returnHome")}  →</Text>
-          </Pressable>
-        </ScanTarget>
+        <View style={[s.footer, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
+          <Text style={[s.footerLine, { color: theme.textMuted }]}>{t("return")}</Text>
+          <ScanTarget onActivate={onReturn} label={t("hub.returnHome")} radius={RADIUS.lg}>
+            <Pressable
+              onPress={onReturn}
+              accessibilityRole="button"
+              testID="calm-return-cta"
+              style={[s.returnBtn, { backgroundColor: theme.accent }]}
+            >
+              <Text style={s.returnBtnText}>{t("hub.returnHome")}  →</Text>
+            </Pressable>
+          </ScanTarget>
+        </View>
       </View>
-    </View>
+    </MobileThemeProvider>
   );
 }
 
@@ -288,11 +305,11 @@ function ActiveTool({
     case "quiet_timer":
       return <QuietTimerTool reduceMotion={reduceMotion} onDone={onDone} />;
     case "grounding":
-      return <StepGuideTool group="grounding" emoji="👀" stepCount={5} onDone={onDone} />;
+      return <StepGuideTool group="grounding" stepCount={5} onDone={onDone} />;
     case "move":
-      return <StepGuideTool group="move" emoji="🤸" stepCount={5} onDone={onDone} />;
+      return <StepGuideTool group="move" stepCount={5} onDone={onDone} />;
     case "stretch":
-      return <StepGuideTool group="stretch" emoji="🙆" stepCount={4} onDone={onDone} />;
+      return <StepGuideTool group="stretch" stepCount={4} onDone={onDone} />;
     case "calm_audio":
       return <CalmSoundsTool reduceMotion={reduceMotion} onDone={onDone} />;
     case "low_stim":
@@ -312,13 +329,11 @@ function ActiveTool({
 
 function ToolPanel({
   title,
-  emoji,
   onDone,
   children,
   testID,
 }: {
   title: string;
-  emoji?: string;
   onDone: () => void;
   children: React.ReactNode;
   testID?: string;
@@ -327,10 +342,7 @@ function ToolPanel({
   const { theme } = useLearnerProfile();
   return (
     <View style={[p.panel, { backgroundColor: theme.card, borderColor: theme.cardBorder }]} testID={testID}>
-      <Text style={[p.title, { color: theme.text }]} accessibilityRole="header">
-        {emoji ? <Text accessibilityElementsHidden importantForAccessibility="no">{emoji}  </Text> : null}
-        {title}
-      </Text>
+      <Text style={[p.title, { color: theme.text }]} accessibilityRole="header">{title}</Text>
       <View style={p.body}>{children}</View>
       {/* Never disabled, never counts anything down. */}
       <ScanTarget onActivate={onDone} label={t("done")} radius={RADIUS.lg}>
@@ -408,7 +420,7 @@ function BreatheTool({
   );
 
   return (
-    <ToolPanel title={t("breathe.title")} emoji="🫁" onDone={onDone} testID="calm-breathe">
+    <ToolPanel title={t("breathe.title")} onDone={onDone} testID="calm-breathe">
       <View style={b.stage}>
         <Animated.View
           testID={`breathe-circle-${reduceMotion ? "stepped" : "smooth"}`}
@@ -474,7 +486,7 @@ function QuietTimerTool({ reduceMotion, onDone }: { reduceMotion: boolean; onDon
   }, [glow, reduceMotion]);
 
   return (
-    <ToolPanel title={t("quietTimer.title")} emoji="⏲️" onDone={onDone} testID="calm-quiet-timer">
+    <ToolPanel title={t("quietTimer.title")} onDone={onDone} testID="calm-quiet-timer">
       <View style={b.stage}>
         <Animated.View
           testID={`quiet-glow-${reduceMotion ? "still" : "glow"}`}
@@ -499,12 +511,10 @@ function QuietTimerTool({ reduceMotion, onDone }: { reduceMotion: boolean; onDon
 
 function StepGuideTool({
   group,
-  emoji,
   stepCount,
   onDone,
 }: {
   group: "grounding" | "move" | "stretch";
-  emoji: string;
   stepCount: number;
   onDone: () => void;
 }) {
@@ -516,7 +526,7 @@ function StepGuideTool({
   const atLast = index >= steps.length - 1;
 
   return (
-    <ToolPanel title={t(`${group}.title`)} emoji={emoji} onDone={onDone} testID={`calm-steps-${group}`}>
+    <ToolPanel title={t(`${group}.title`)} onDone={onDone} testID={`calm-steps-${group}`}>
       <View style={g.list}>
         {steps.map((step, i) => {
           const active = i === index;
@@ -603,7 +613,7 @@ function CalmSoundsTool({ reduceMotion, onDone }: { reduceMotion: boolean; onDon
   }, [pulse, reduceMotion, choice]);
 
   return (
-    <ToolPanel title={t("sounds.title")} emoji="🎵" onDone={onDone} testID="calm-sounds">
+    <ToolPanel title={t("sounds.title")} onDone={onDone} testID="calm-sounds">
       <View style={g.soundRow} accessibilityLabel={t("sounds.pickAria")}>
         {SOUND_IDS.map((id) => {
           const selected = id === choice;
@@ -663,7 +673,7 @@ function LowStimTool({
   const t = useTranslations(REGULATION_I18N_NAMESPACE);
   const { theme } = useLearnerProfile();
   return (
-    <ToolPanel title={t("lowStim.title")} emoji="🌙" onDone={onDone} testID="calm-lowstim-panel">
+    <ToolPanel title={t("lowStim.title")} onDone={onDone} testID="calm-lowstim-panel">
       <Text style={[b.line, { color: theme.textMuted }]}>{t("lowStim.body")}</Text>
       <ScanTarget onActivate={onToggle} label={lowStim ? t("lowStim.on") : t("lowStim.off")} radius={RADIUS.md}>
         <Pressable
@@ -673,7 +683,7 @@ function LowStimTool({
           testID="calm-lowstim-toggle"
           style={[b.voiceBtn, { borderColor: theme.cardBorder }]}
         >
-          <Text accessibilityElementsHidden importantForAccessibility="no">🌙</Text>
+          <Icon name="calm" size={20} color={theme.accent} />
           <Text style={[b.voiceText, { color: theme.accent }]}>
             {lowStim ? t("lowStim.on") : t("lowStim.off")}
           </Text>
@@ -702,15 +712,15 @@ const NEED_IDS = [
 ] as const;
 type NeedId = (typeof NEED_IDS)[number];
 
-const NEED_EMOJI: Record<NeedId, string> = {
-  a_break: "🫧",
-  help: "🙋",
-  bathroom: "🚻",
-  water: "💧",
-  quiet: "🔇",
-  feel_bad: "🤕",
-  get_my_adult: "🧑‍🏫",
-  im_okay: "✅",
+const NEED_ICON: Record<NeedId, string> = {
+  a_break: "calm",
+  help: "tutor",
+  bathroom: "home",
+  water: "resources",
+  quiet: "calm",
+  feel_bad: "brain",
+  get_my_adult: "learners",
+  im_okay: "check",
 };
 
 /** i18n leaf under learner.calm.aac.needs.*, one per cell (web mirror). */
@@ -751,7 +761,7 @@ function AacNeedBoardTool({ learnerId, onDone }: { learnerId: string; onDone: ()
   const cellMinHeight = Math.max(84, a11y.hitTarget + 12);
 
   return (
-    <ToolPanel title={t("aac.title")} emoji="🅰️" onDone={onDone} testID="calm-aac-board">
+    <ToolPanel title={t("aac.title")} onDone={onDone} testID="calm-aac-board">
       <View style={g.aacGrid} accessibilityLabel={t("aac.groupAria")}>
         {NEED_IDS.map((id) => {
           const selected = chosen === id;
@@ -770,9 +780,7 @@ function AacNeedBoardTool({ learnerId, onDone }: { learnerId: string; onDone: ()
                   urgent && { backgroundColor: C.dangerWash, borderColor: C.dangerBorder },
                 ]}
               >
-                <Text style={g.aacEmoji} accessibilityElementsHidden importantForAccessibility="no">
-                  {NEED_EMOJI[id]}
-                </Text>
+                <Icon name={NEED_ICON[id]} size={24} color={urgent ? C.stateRecoveryFg : theme.accent} />
                 <Text style={[g.aacLabel, { color: urgent ? C.stateRecoveryFg : theme.text }]}>
                   {labelFor(id)}
                 </Text>
@@ -805,7 +813,7 @@ function GetMyAdultTool({ learnerId, onDone }: { learnerId: string; onDone: () =
   const t = useTranslations(REGULATION_I18N_NAMESPACE);
   const { theme } = useLearnerProfile();
   return (
-    <ToolPanel title={t("adult.title")} emoji="🧑‍🏫" onDone={onDone} testID="calm-get-my-adult">
+    <ToolPanel title={t("adult.title")} onDone={onDone} testID="calm-get-my-adult">
       <Text style={[b.line, { color: theme.textMuted }]}>{t("adult.body")}</Text>
       <AdultNotifyBlock learnerId={learnerId} />
       <Text style={[b.note, { color: theme.textMuted }]}>{t("adult.alwaysWorks")}</Text>
@@ -940,69 +948,68 @@ function AdultNotifyBlock({ learnerId, autoSend }: { learnerId: string; autoSend
 /* ------------------------------------------------------------------ */
 
 const s = StyleSheet.create({
-  page: { borderRadius: RADIUS.card, paddingBottom: 8 },
+  page: { borderRadius: 12, paddingBottom: 8 },
   headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" },
-  backChip: { alignSelf: "flex-start", borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 14, minHeight: 44, justifyContent: "center" },
-  backChipText: { fontWeight: "800", fontSize: 13.5, fontFamily: FONT.body },
+  backChip: { alignSelf: "flex-start", borderWidth: 1, borderRadius: 8, paddingHorizontal: 14, minHeight: 44, justifyContent: "center" },
+  backChipText: { fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
   lowStimChip: { flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1.5, borderRadius: RADIUS.pill, paddingHorizontal: 16, minHeight: 48, justifyContent: "center" },
-  lowStimEmoji: { fontSize: 15 },
-  lowStimText: { fontWeight: "800", fontSize: 13.5, fontFamily: FONT.body },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 27, marginTop: 14 },
-  subtitle: { fontSize: 15.5, marginTop: 4, fontFamily: FONT.body, fontWeight: "600" },
+  lowStimText: { fontWeight: "800", fontSize: 16, fontFamily: FONT.body },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28 },
+  subtitle: { fontSize: 16, marginTop: 4, fontFamily: FONT.body, fontWeight: "600" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 12, marginTop: 16 },
   cardWrap: { flexGrow: 1, flexBasis: "45%" },
   cardWrapTablet: { flexBasis: "30%" },
-  card: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 3, borderWidth: 2, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 12, ...shadow(2) },
-  cardEmoji: { fontSize: 30, lineHeight: 34 },
-  cardLabel: { fontWeight: "800", fontSize: 15, fontFamily: FONT.headingMd, textAlign: "center" },
-  cardSub: { fontWeight: "600", fontSize: 12.5, fontFamily: FONT.body, textAlign: "center", lineHeight: 17 },
-  footer: { marginTop: 22, borderWidth: 1, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 18, alignItems: "center", gap: 10 },
-  footerLine: { fontSize: 15.5, fontWeight: "600", fontFamily: FONT.body, textAlign: "center" },
-  returnBtn: { minHeight: 52, borderRadius: RADIUS.lg, paddingHorizontal: 30, alignItems: "center", justifyContent: "center" },
-  returnBtnText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5 },
+  card: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 2, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 12 },
+  cardIcon: { width: 48, height: 48, borderRadius: 8, alignItems: "center", justifyContent: "center" },
+  cardLabel: { fontWeight: "800", fontSize: 16, fontFamily: FONT.headingMd, textAlign: "center" },
+  cardSub: { fontWeight: "600", fontSize: 16, fontFamily: FONT.body, textAlign: "center", lineHeight: 22 },
+  footer: { marginTop: 22, borderWidth: 1, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 18, alignItems: "center", gap: 10 },
+  footerLine: { fontSize: 16, fontWeight: "600", fontFamily: FONT.body, textAlign: "center" },
+  returnBtn: { minHeight: 52, borderRadius: 12, paddingHorizontal: 30, alignItems: "center", justifyContent: "center" },
+  returnBtnText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16 },
 });
 
 const p = StyleSheet.create({
-  panel: { marginTop: 16, borderWidth: 1, borderRadius: 22, paddingHorizontal: 18, paddingVertical: 18, alignItems: "center", ...shadow(2) },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, textAlign: "center" },
+  panel: { marginTop: 16, borderWidth: 1, borderRadius: 12, paddingHorizontal: 18, paddingVertical: 18, alignItems: "center" },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, textAlign: "center" },
   body: { marginTop: 10, alignSelf: "stretch", alignItems: "center", gap: 8 },
-  doneBtn: { marginTop: 14, minHeight: 52, borderWidth: 2, borderRadius: RADIUS.lg, paddingHorizontal: 26, alignItems: "center", justifyContent: "center", backgroundColor: C.card },
+  doneBtn: { marginTop: 14, minHeight: 52, borderWidth: 2, borderRadius: 12, paddingHorizontal: 26, alignItems: "center", justifyContent: "center", backgroundColor: C.card },
   doneBtnText: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16 },
 });
 
 const b = StyleSheet.create({
   stage: { height: 220, alignItems: "center", justifyContent: "center", alignSelf: "stretch" },
   circle: { position: "absolute", width: 120, height: 120, borderRadius: 60, opacity: 0.2 },
-  phrase: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, textAlign: "center" },
+  phrase: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, textAlign: "center" },
   glow: { width: 150, height: 150, borderRadius: 75 },
   line: { fontSize: 16, fontWeight: "600", fontFamily: FONT.body, textAlign: "center" },
-  note: { fontSize: 13, fontWeight: "700", fontFamily: FONT.body, textAlign: "center" },
-  voiceBtn: { marginTop: 6, minHeight: 52, flexDirection: "row", gap: 8, borderWidth: 2, borderRadius: RADIUS.md, paddingHorizontal: 20, alignItems: "center", justifyContent: "center", backgroundColor: C.card },
-  voiceText: { fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body },
+  note: { fontSize: 16, fontWeight: "700", fontFamily: FONT.body, textAlign: "center" },
+  voiceBtn: { marginTop: 6, minHeight: 52, flexDirection: "row", gap: 8, borderWidth: 2, borderRadius: 8, paddingHorizontal: 20, alignItems: "center", justifyContent: "center", backgroundColor: C.card },
+  voiceText: { fontWeight: "800", fontSize: 16, fontFamily: FONT.body },
 });
 
 const g = StyleSheet.create({
   list: { alignSelf: "stretch", gap: 8 },
-  step: { borderWidth: 2, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12 },
-  stepText: { fontSize: 15, fontWeight: "600", fontFamily: FONT.body },
+  step: { borderWidth: 2, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 12 },
+  stepText: { fontSize: 16, fontWeight: "600", fontFamily: FONT.body },
   stepTextActive: { fontWeight: "800", fontSize: 16 },
   srOnly: { position: "absolute", width: 1, height: 1, opacity: 0 },
   navRow: { flexDirection: "row", gap: 10, marginTop: 8 },
-  navBtn: { minHeight: 52, minWidth: 120, borderWidth: 2, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", paddingHorizontal: 18, backgroundColor: C.card },
+  navBtn: { minHeight: 52, minWidth: 120, borderWidth: 2, borderRadius: 8, alignItems: "center", justifyContent: "center", paddingHorizontal: 18, backgroundColor: C.card },
   navBtnDim: { opacity: 0.45 },
-  navBtnText: { fontWeight: "800", fontSize: 15, fontFamily: FONT.body },
+  navBtnText: { fontWeight: "800", fontSize: 16, fontFamily: FONT.body },
   soundRow: { flexDirection: "row", gap: 8, flexWrap: "wrap", justifyContent: "center" },
-  soundBtn: { minHeight: 48, flexDirection: "row", gap: 6, alignItems: "center", borderWidth: 2, borderRadius: RADIUS.md, paddingHorizontal: 14 },
-  soundText: { fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
+  soundBtn: { minHeight: 48, flexDirection: "row", gap: 6, alignItems: "center", borderWidth: 2, borderRadius: 8, paddingHorizontal: 14 },
+  soundText: { fontWeight: "800", fontSize: 16, fontFamily: FONT.body },
   aacGrid: { alignSelf: "stretch", flexDirection: "row", flexWrap: "wrap", gap: 10 },
   aacCellWrap: { flexGrow: 1, flexBasis: "45%" },
-  aacCell: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 4, borderWidth: 2, borderRadius: 16, paddingHorizontal: 8, paddingVertical: 10 },
-  aacEmoji: { fontSize: 28, lineHeight: 32 },
-  aacLabel: { fontWeight: "800", fontSize: 14.5, fontFamily: FONT.body, textAlign: "center" },
-  chosenLine: { marginTop: 8, fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, textAlign: "center" },
+  aacCell: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: 4, borderWidth: 2, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 10 },
+  aacLabel: { fontWeight: "800", fontSize: 16, fontFamily: FONT.body, textAlign: "center" },
+  chosenLine: { marginTop: 8, fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, textAlign: "center" },
   adultBlock: { alignSelf: "stretch", alignItems: "center", gap: 8, marginTop: 8 },
-  adultBtn: { minHeight: 56, flexDirection: "row", gap: 9, alignItems: "center", justifyContent: "center", borderWidth: 2, borderRadius: RADIUS.lg, paddingHorizontal: 24, alignSelf: "stretch" },
-  adultBtnText: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16.5 },
-  adultStatus: { fontSize: 15, fontWeight: "800", fontFamily: FONT.body, textAlign: "center", marginTop: 2 },
-  adultSub: { fontSize: 13.5, fontWeight: "600", fontFamily: FONT.body, textAlign: "center" },
+  adultBtn: { minHeight: 56, flexDirection: "row", gap: 9, alignItems: "center", justifyContent: "center", borderWidth: 2, borderRadius: 12, paddingHorizontal: 24, alignSelf: "stretch" },
+  adultBtnText: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16 },
+  adultStatus: { fontSize: 16, fontWeight: "800", fontFamily: FONT.body, textAlign: "center", marginTop: 2 },
+  adultSub: { fontSize: 16, fontWeight: "600", fontFamily: FONT.body, textAlign: "center" },
 });

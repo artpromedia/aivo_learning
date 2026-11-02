@@ -1,8 +1,10 @@
 import * as React from "react";
 import { View, Text, Pressable } from "react-native";
+import { C } from "@mobile/theme";
 import { getLessonShellSummary } from "@/lib/api/lesson-shell";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
+import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { Skeleton } from "@mobile/components/StateKit";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
@@ -89,7 +91,8 @@ export function LearnerSessionReview({ tablet }: { tablet?: boolean }) {
         accessibilityLabel={t("completeBack")}
         style={s.backRow}
       >
-        <Text testID="learner-session-review-back" style={s.backText}>←  {t("completeBack")}</Text>
+        <Icon name="chevronLeft" size={18} color={C.ink} />
+        <Text testID="learner-session-review-back" style={s.backText}>{t("completeBack")}</Text>
       </Pressable>
       <View style={s.card}>
         <Text style={s.title} accessibilityRole="header">{reviewT("title")}</Text>

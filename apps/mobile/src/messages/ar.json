@@ -1,0 +1,145 @@
+{
+  "mobileParent": {
+    "common": {
+      "unavailable": "غير متاح"
+    },
+    "parentFocus": {
+      "activated": "خدمة Aivo Focus مفعّلة لـ {learner}.",
+      "restored": "تمت الاستعادة — خدمة Aivo Focus مفعّلة لـ {learner}."
+    }
+  },
+  "mobileFoundation": {
+    "brand": "Aivo Learning",
+    "back": "رجوع",
+    "retry": "إعادة المحاولة",
+    "offline": "غير متصل",
+    "offlineBody": "البيانات المباشرة غير متاحة. أعد الاتصال قبل إجراء تغييرات.",
+    "reconnecting": "جارٍ إعادة الاتصال",
+    "reconnectingBody": "جارٍ التحقق من الاتصال. لم يتم تأكيد البيانات بعد.",
+    "loadingTitle": "جارٍ التحميل",
+    "loadingBody": "جارٍ جلب أحدث المعلومات.",
+    "unavailableTitle": "غير متاح",
+    "unavailableBody": "تعذر تأكيد هذه المعلومات. أعد المحاولة.",
+    "emptyTitle": "لا توجد سجلات",
+    "emptyBody": "أكدت الخدمة عدم وجود سجلات لعرضها.",
+    "permissionTitle": "يلزم إذن الوصول",
+    "permissionBody": "ليس لديك إذن لعرض هذه المعلومات.",
+    "errorTitle": "تعذر التحميل",
+    "errorBody": "فشل الطلب. أعد المحاولة.",
+    "selectLearner": "اختر متعلمًا",
+    "canonicalNotEnabled": "لم يتم تفعيل سجلات IEP المعتمدة لهذه المؤسسة.",
+    "noPlan": "لا تتوفر خطة IEP معتمدة لهذا المتعلم.",
+    "noLearner": "اختر متعلمًا لعرض خطة IEP الخاصة به.",
+    "cacheUnavailable": "لا توجد خطة IEP محفوظة على هذا الجهاز. أعد الاتصال وحاول مجددًا."
+  },
+  "mobileLearnerAuthA": {
+    "accessScope": {
+      "title": "إمكانية الوصول الخاصة بك",
+      "effectivePermissions": "الأذونات الفعلية",
+      "accessUnavailableTitle": "بيانات الوصول غير متاحة",
+      "accessUnavailableBody": "تعذّر تأكيد المتعلمين الذين يمكنك الوصول إليهم وأذوناتهم الفعلية. تحقّق من اتصالك وحاول مرة أخرى."
+    },
+    "authScreens": {
+      "title": "تحقق من حسابك"
+    },
+    "baseline": {
+      "title": "مستوى التعلم الأساسي"
+    },
+    "changePassword": {
+      "title": "تغيير كلمة المرور"
+    },
+    "classwork": {
+      "title": "أعمال الصف"
+    },
+    "classworkItem": {
+      "title": "تفاصيل الواجب",
+      "recordNotFound": "لم يعد هذا الواجب متاحًا.",
+      "recordNotFoundBody": "ربما أُزيل أو لم تعد خدمة الصف توفّره."
+    },
+    "clerkAuth": {
+      "title": "تسجيل الدخول"
+    },
+    "entryCheck": {
+      "title": "تسجيل الوصول للتعلم"
+    },
+    "learnerBaseline": {
+      "title": "مستوى التعلم الأساسي"
+    },
+    "learnerDownloads": {
+      "title": "التنزيلات"
+    },
+    "learnerMyWork": {
+      "title": "أعمالي"
+    },
+    "learnerPortfolio": {
+      "title": "ملف الإنجاز"
+    },
+    "badges": {
+      "title": "الشارات",
+      "unavailable": "الشارات المكتسبة غير متاحة الآن."
+    },
+    "calm": {
+      "title": "أدوات الهدوء"
+    },
+    "complete": {
+      "title": "اكتمل الدرس"
+    },
+    "focusDeviceSetup": {
+      "title": "إعداد الجهاز"
+    },
+    "homework": {
+      "title": "الواجبات المنزلية"
+    },
+    "homeworkSession": {
+      "title": "جلسة الواجب"
+    },
+    "iepCreate": {
+      "title": "إنشاء خطة تعلم"
+    },
+    "iepImport": {
+      "title": "استيراد خطة تعلم"
+    },
+    "iepLivingCanonical": {
+      "title": "خطة التعلم"
+    },
+    "inviteGate": {
+      "title": "دعوة"
+    },
+    "learnerHome": {
+      "title": "الرئيسية"
+    }
+  },
+  "learnerAuthB": {
+    "projects": {
+      "yourProjects": "مشاريعك",
+      "emptyBody": "عندما تبدأ مشروعًا سيظهر هنا.",
+      "templatesUnavailable": "تعذّر تحميل قوالب المشاريع. أعد المحاولة.",
+      "createFailed": "تعذّر بدء المشروع. لم يُنشأ أي شيء. يُرجى المحاولة مرة أخرى."
+    },
+    "play": {
+      "coinPrice": "{count} عملة"
+    }
+  },
+  "mobileStaffCaregiver": {
+    "kit": {
+      "unavailable": "غير متاح",
+      "none": "لا توجد عناصر لعرضها"
+    },
+    "teacherGradebook": {
+      "noScoreYet": "لم تُعَد بعد أي أعمال مُقيَّمة لهذا المتعلّم."
+    },
+    "resources": {
+      "openMessages": "مراسلة ولي الأمر",
+      "save": "حفظ",
+      "unsave": "إزالة من المحفوظات",
+      "savedTag": "محفوظ",
+      "articleTakeaway": "الخلاصة"
+    },
+    "settings": {
+      "profileReadHint": "لا يمكن قراءة بيانات ملفك الشخصي على الهاتف. أدخل اسمك الكامل وعنوان بريدك الإلكتروني لحفظهما."
+    },
+    "messages": {
+      "highlightsUnavailable": "لا توفر خدمة المراسلة ملخصات أسبوعية حتى الآن."
+    }
+  }
+}

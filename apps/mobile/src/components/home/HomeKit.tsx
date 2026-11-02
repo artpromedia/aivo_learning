@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet } from "react-native";
 import { C, FONT, RADIUS, shadow, WORKSPACE } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { Skeleton } from "@mobile/components/StateKit";
+import { ICON_PATHS, Icon } from "@mobile/icons";
 import type { RoleTaskCoverage } from "@aivo/role-tasks";
 import {
   aboveFoldTasks,
@@ -100,6 +101,7 @@ export function PrimaryActionCard({
   disabled,
   hitTarget = 48,
   workspace = false,
+  flat = false,
 }: {
   icon?: string;
   /** Pre-localized "Next for you" (screens pass `home.common.nextForYou`). */
@@ -113,6 +115,7 @@ export function PrimaryActionCard({
   disabled?: boolean;
   hitTarget?: number;
   workspace?: boolean;
+  flat?: boolean;
 }) {
   const t = useTranslations("home.common");
   return (
@@ -124,13 +127,13 @@ export function PrimaryActionCard({
           borderColor: WORKSPACE.border,
           borderRadius: WORKSPACE.radiusPanel,
         },
-        shadow(8),
+        !flat && shadow(8),
       ]}
     >
       <View style={s.primaryTop}>
         {icon ? (
           <View style={s.primaryIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            <Text style={{ fontSize: 24 }}>{icon}</Text>
+            {ICON_PATHS[icon] ? <Icon name={icon} color={workspace ? WORKSPACE.primary : C.primary} size={24} /> : <Text style={{ fontSize: 24 }}>{icon}</Text>}
           </View>
         ) : null}
         <View style={{ flex: 1, minWidth: 0 }}>
@@ -174,6 +177,7 @@ export function PriorityInbox({
   pending,
   coverage,
   workspace = false,
+  flat = false,
 }: {
   tasks: HomeTask[];
   visibleCount?: number;
@@ -190,6 +194,7 @@ export function PriorityInbox({
   pending?: boolean;
   coverage?: RoleTaskCoverage[];
   workspace?: boolean;
+  flat?: boolean;
 }) {
   const t = useTranslations("home.common");
   const [expanded, setExpanded] = React.useState(false);
@@ -230,7 +235,7 @@ export function PriorityInbox({
       ) : (
         <>
           {(expanded ? pageTasks : visible).map((task) => (
-            <PriorityTaskCard key={task.id} task={task} onOpen={onOpenTask} workspace={workspace} />
+            <PriorityTaskCard key={task.id} task={task} onOpen={onOpenTask} workspace={workspace} flat={flat} />
           ))}
           {expanded ? (
             <View style={{ gap: 8 }}>
@@ -269,12 +274,15 @@ export function PriorityTaskCard({
   task,
   onOpen,
   workspace = false,
+  flat = false,
 }: {
   task: HomeTask;
   onOpen: (task: HomeTask) => void;
   workspace?: boolean;
+  flat?: boolean;
 }) {
   const meta = [task.context, task.dueLabel].filter(Boolean).join(" · ");
+  const iconName = typeof task.icon === "string" && ICON_PATHS[task.icon] ? task.icon : null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -287,13 +295,13 @@ export function PriorityTaskCard({
       style={({ pressed }) => [
         s.taskRow,
         workspace && { backgroundColor: WORKSPACE.card, borderColor: WORKSPACE.border },
-        shadow(4),
+        !flat && shadow(4),
         pressed && { opacity: 0.9 },
       ]}
     >
       {task.icon ? (
         <View style={s.taskIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={{ fontSize: 16 }}>{task.icon}</Text>
+          {iconName ? <Icon name={iconName} color={workspace ? WORKSPACE.primary : C.primary} size={18} /> : <Text style={{ fontSize: 16 }}>{task.icon}</Text>}
         </View>
       ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
@@ -327,7 +335,7 @@ export function PriorityTaskCard({
 export function CompactEmptyState({ icon, message }: { icon?: string; message: string }) {
   return (
     <View accessibilityRole="text" style={s.emptyRow}>
-      {icon ? <Text style={{ fontSize: 14 }}>{icon}</Text> : null}
+      {icon ? (ICON_PATHS[icon] ? <Icon name={icon} color={C.primary} size={16} /> : <Text style={{ fontSize: 14 }}>{icon}</Text>) : null}
       <Text style={s.emptyText}>{message}</Text>
     </View>
   );
@@ -360,7 +368,7 @@ export function PartialDataState({
 export function AccessRestrictedState({ message, detail }: { message: string; detail?: string }) {
   return (
     <View accessibilityRole="text" style={s.emptyRow}>
-      <Text style={{ fontSize: 14 }}>🔒</Text>
+      <Icon name="lock" size={14} color={C.muted} />
       <View style={{ flex: 1 }}>
         <Text style={[s.emptyText, { color: C.ink, fontFamily: FONT.adultBold }]}>{message}</Text>
         {detail ? <Text style={s.emptyText}>{detail}</Text> : null}

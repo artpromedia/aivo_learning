@@ -1,86 +1,106 @@
-import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { StyleSheet, Text, View } from "react-native";
+import { C, FONT, SPACE, useSizeClass } from "@mobile/theme";
 import { getParentClasswork, type ParentClassworkView } from "@/lib/api/classroom-sync";
 import { useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { DataState } from "@mobile/components/StateKit";
+import {
+  ListGroup,
+  ListGroupRow,
+  ParentPage,
+  ParentResultPanel,
+  StatusPill,
+  resultState,
+} from "@mobile/components/mobile-parent";
 
-/**
- * Parent classwork mirror (Classroom Sync P1/P4, web
- * /parent/learners/[learnerId]/classwork parity). Strictly read-only —
- * beyond navigation the only extra line is freshness ("Updated …" / "may be
- * behind"), and the copy stays jargon-free (no sync/token/scope words). The
- * learnerId is CONSUMED from the RouteIntent (params.learnerId).
- */
 export function ParentClasswork({ tablet }: { tablet?: boolean }) {
   const intent = useRouteIntent("parent-classwork");
   const t = useTranslations("parent.classwork");
   const tShared = useTranslations("integrations.classroomSync");
   const learnerId = intent?.params.learnerId ?? intent?.learnerContext ?? "";
+  const sizeClass = useSizeClass();
+  const wide = tablet ?? sizeClass !== "compact";
 
   const view = useData<ParentClassworkView | undefined>(
     () => getParentClasswork(learnerId),
     [learnerId],
     undefined as never,
   );
+  const state = resultState(view, { isEmpty: (data) => !data || data.entries.length === 0 });
+  const resultPanelKind = state.kind;
 
   return (
-    <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }}>
-      <Text style={s.title}>{t("title")}</Text>
-      <Text style={s.sub}>{t("subtitle")}</Text>
-
-      <DataState<ParentClassworkView | undefined> r={view} isEmpty={(d) => !d || d.entries.length === 0}>
-        {(d) => {
-          const behind = d!.updatedAt ? Date.now() - new Date(d!.updatedAt).getTime() > 48 * 3600_000 : true;
-          return (
-            <View style={{ gap: 10 }}>
-              <Text style={s.freshness} accessibilityRole="text">
-                {d!.updatedAt
-                  ? behind
-                    ? t("mayBeBehind", { when: new Date(d!.updatedAt).toLocaleString() })
-                    : t("updatedAt", { when: new Date(d!.updatedAt).toLocaleString() })
-                  : t("noUpdatesYet")}
-              </Text>
-              {d!.entries.map((entry) => (
-                <View key={entry.id} style={[s.row, shadow(1)]}>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text numberOfLines={1} style={s.rowTitle}>{entry.title ?? t("untitled")}</Text>
-                    <Text numberOfLines={1} style={s.rowSub}>{entry.courseName ?? ""}</Text>
-                  </View>
-                  <View style={{ alignItems: "flex-end", gap: 4 }}>
-                    {entry.sourceStatus ? (
-                      <Text style={[s.chip, { backgroundColor: C.successWash, color: C.ink }]}>
-                        {entry.sourceStatus === "TURNED_IN" ? `✓ ${tShared("source.TURNED_IN")}` : entry.sourceStatus === "RETURNED" ? tShared("source.RETURNED") : tShared("source.ASSIGNED")}
-                      </Text>
-                    ) : null}
-                    <Text style={[s.chip, { backgroundColor: C.primaryWash, color: C.primary }]}>
-                      ✦ {entry.practiceStatus === "COMPLETE" ? tShared("practice.COMPLETE") : entry.practiceStatus === "IN_PROGRESS" ? tShared("practice.IN_PROGRESS") : tShared("practice.NOT_STARTED")}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-          );
-        }}
-      </DataState>
+    <View style={[styles.container, wide && styles.wide]}>
+      <ParentPage title={t("title")} subtitle={t("subtitle")} connection={state.connection}>
+        {resultPanelKind ? (
+          <ParentResultPanel kind={resultPanelKind} onRetry={state.onRetry} />
+        ) : view.status === "success" && view.data ? (
+          <View style={styles.content}>
+            {(() => {
+              const data = view.data!;
+              const behind = data.updatedAt
+                ? Date.now() - new Date(data.updatedAt).getTime() > 48 * 3600_000
+                : true;
+              return (
+                <>
+                  <Text style={styles.freshness} accessibilityRole="text">
+                    {data.updatedAt
+                      ? behind
+                        ? t("mayBeBehind", { when: new Date(data.updatedAt).toLocaleString() })
+                        : t("updatedAt", { when: new Date(data.updatedAt).toLocaleString() })
+                      : t("noUpdatesYet")}
+                  </Text>
+                  <ListGroup testID="parent-classwork-list">
+                    {data.entries.map((entry) => {
+                      const sourceLabel = entry.sourceStatus
+                        ? entry.sourceStatus === "TURNED_IN"
+                          ? tShared("source.TURNED_IN")
+                          : entry.sourceStatus === "RETURNED"
+                            ? tShared("source.RETURNED")
+                            : tShared("source.ASSIGNED")
+                        : undefined;
+                      const practiceLabel = entry.practiceStatus === "COMPLETE"
+                        ? tShared("practice.COMPLETE")
+                        : entry.practiceStatus === "IN_PROGRESS"
+                          ? tShared("practice.IN_PROGRESS")
+                          : tShared("practice.NOT_STARTED");
+                      return (
+                        <ListGroupRow
+                          key={entry.id}
+                          title={entry.title ?? t("untitled")}
+                          meta={entry.courseName ?? undefined}
+                          trailing={
+                            <View style={styles.pills}>
+                              {sourceLabel ? (
+                                <StatusPill
+                                  label={sourceLabel}
+                                  tone={entry.sourceStatus === "TURNED_IN" || entry.sourceStatus === "RETURNED" ? "ok" : "neutral"}
+                                />
+                              ) : null}
+                              <StatusPill
+                                label={practiceLabel}
+                                tone={entry.practiceStatus === "COMPLETE" ? "ok" : entry.practiceStatus === "IN_PROGRESS" ? "info" : "neutral"}
+                              />
+                            </View>
+                          }
+                        />
+                      );
+                    })}
+                  </ListGroup>
+                </>
+              );
+            })()}
+          </View>
+        ) : null}
+      </ParentPage>
     </View>
   );
 }
 
-const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontSize: 22, color: C.ink, marginBottom: 2 },
-  sub: { fontFamily: FONT.adultRegular, fontSize: 13, color: C.muted, marginBottom: 8 },
-  freshness: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, marginBottom: 4 },
-  row: {
-    flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.card,
-    borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 13,
-  },
-  rowTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink },
-  rowSub: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginTop: 1 },
-  chip: {
-    fontFamily: FONT.adultBold, fontSize: 10.5, borderRadius: 999,
-    paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden",
-  },
+const styles = StyleSheet.create({
+  container: { width: "100%" },
+  wide: { maxWidth: 760 },
+  content: { gap: SPACE.md },
+  freshness: { color: C.muted, fontFamily: FONT.bodyMd, fontSize: 12 },
+  pills: { alignItems: "flex-end", gap: SPACE.xs },
 });

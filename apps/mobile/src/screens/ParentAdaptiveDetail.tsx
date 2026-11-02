@@ -1,8 +1,9 @@
 import * as React from "react";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ParentPressable as Pressable } from "@mobile/components/mobile-parent";
 import { useRouteIntent } from "@mobile/AppContext";
 import { useTranslations, useLocale } from "@mobile/i18n";
-import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
+import { C, FONT, TARGET } from "@mobile/theme";
 import {
   deleteNativeTutorMemory,
   fetchNativeFamilyOverview,
@@ -11,9 +12,10 @@ import {
   listNativeTutorMemories,
   type NativeEnvelope,
   type NativeTutorMemory,
+  type NativeFamilyData,
 } from "@mobile/lib/api/nativeParity";
 
-type Section = { state?: string; items?: Record<string, unknown>[] };
+type Section = NonNullable<NativeFamilyData["completed"]>;
 
 export function ParentAdaptiveDetail() {
   const intent = useRouteIntent("parent-adaptive");
@@ -27,7 +29,7 @@ export function ParentAdaptiveDetail() {
   const [loading, setLoading] = React.useState(true);
   const [denied, setDenied] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
-  const [envelope, setEnvelope] = React.useState<NativeEnvelope<Record<string, any>> | null>(null);
+  const [envelope, setEnvelope] = React.useState<NativeEnvelope<NativeFamilyData> | null>(null);
   const [memories, setMemories] = React.useState<NativeTutorMemory[]>([]);
   const [memoryUnavailable, setMemoryUnavailable] = React.useState(false);
   const [notice, setNotice] = React.useState<string | null>(null);
@@ -112,7 +114,7 @@ export function ParentAdaptiveDetail() {
         <Text style={styles.body}>{memoryT("note")}</Text>
         {notice ? <Text accessibilityRole="alert" style={styles.body}>{notice}</Text> : null}
         {memoryUnavailable ? (
-          <Recovery title={memoryT("unavailableTitle")} body={memoryT("unavailableBody")} />
+          <Recovery title={memoryT("unavailableTitle")} body={memoryT("unavailableBody")} onRetry={retry} retry={stateT("retry")} />
         ) : memories.length === 0 ? (
           <Recovery title={memoryT("emptyTitle")} body={memoryT("emptyBody")} />
         ) : memories.map((memory) => (
@@ -188,7 +190,7 @@ export function ParentAdaptiveDetail() {
                 <Text style={styles.body}>{t(`overview.${key}.empty`, { name: name || data.learnerFirstName })}</Text>
               ) : section.state === "live" && Array.isArray(section.items) && section.items.length > 0 ? section.items.map((item, index) => (
                 <Text key={String(item.sessionId ?? item.checkId ?? item.eventId ?? item.skillCode ?? index)} style={styles.body}>
-                  {String(item.title ?? item.lessonTitle ?? item.subject ?? (item as any).chosenTutor?.name ?? "")}
+                  {String(item.title ?? item.lessonTitle ?? item.subject ?? item.chosenTutor?.name ?? "")}
                   {item.completedAtISO ? ` · ${date(item.completedAtISO)}` : ""}
                 </Text>
               )) : <Text style={styles.body}>{t("overview.activity.unavailable")}</Text>}
@@ -200,7 +202,7 @@ export function ParentAdaptiveDetail() {
   }
 
   if (subview === "plan-changes") {
-    const rows = Array.isArray(data.rows) ? data.rows as Record<string, any>[] : [];
+    const rows = Array.isArray(data.rows) ? data.rows : [];
     return (
       <ScrollView contentContainerStyle={styles.root} testID="parent-plan-changes">
         <Text style={styles.title}>{t("planChanges.title")}</Text>
@@ -221,7 +223,7 @@ export function ParentAdaptiveDetail() {
     );
   }
 
-  const sections = Array.isArray(data.sections) ? data.sections as Record<string, any>[] : [];
+  const sections = Array.isArray(data.sections) ? data.sections : [];
   return (
     <ScrollView contentContainerStyle={styles.root} testID="parent-weekly-digest">
       <Text style={styles.title}>{t("digest.title", { name: name || data.learnerFirstName })}</Text>
@@ -237,7 +239,7 @@ export function ParentAdaptiveDetail() {
           <Text style={styles.cardTitle}>{t(`digest.sections.${section.key}`)}</Text>
           {section.state === "unavailable" ? (
             <Text style={styles.body}>{t("digest.sectionUnavailable")}</Text>
-          ) : (section.items ?? []).map((item: Record<string, any>) => (
+          ) : (section.items ?? []).map((item) => (
             <Text key={String(item.id)} style={styles.body}>{t(`digest.items.${item.key}`, item.params ?? {})}</Text>
           ))}
         </View>
@@ -283,11 +285,11 @@ function Recovery({ title, body, onRetry, retry }: { title: string; body: string
 
 const styles = StyleSheet.create({
   root: { padding: 20, gap: 12, width: "100%", maxWidth: 760, alignSelf: "center" },
-  title: { color: C.ink, fontFamily: FONT.heading, fontSize: 23, fontWeight: "700" },
+  title: { color: C.ink, fontFamily: FONT.heading, fontSize: 22, },
   body: { color: C.muted, fontFamily: FONT.body, fontSize: 14, lineHeight: 21 },
-  card: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, backgroundColor: C.card, padding: 16, gap: 8 },
-  cardTitle: { color: C.ink, fontFamily: FONT.heading, fontSize: 16, fontWeight: "700" },
+  card: { borderWidth: 1, borderColor: C.border, borderRadius: 8, backgroundColor: C.card, padding: 16, gap: 8 },
+  cardTitle: { color: C.ink, fontFamily: FONT.heading, fontSize: 16, },
   meta: { color: C.muted, fontSize: 12 },
-  button: { minHeight: TARGET.min, borderRadius: RADIUS.md, paddingHorizontal: 16, justifyContent: "center", alignSelf: "flex-start", backgroundColor: C.primary },
-  buttonText: { color: C.white, fontFamily: FONT.body, fontWeight: "700" },
+  button: { minHeight: TARGET.min, borderRadius: 8, paddingHorizontal: 16, justifyContent: "center", alignSelf: "flex-start", backgroundColor: C.actionBg },
+  buttonText: { color: C.actionFg, fontFamily: FONT.bodyBold },
 });

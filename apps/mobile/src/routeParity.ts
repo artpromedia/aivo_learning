@@ -199,7 +199,7 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "learners/[learnerId]/continuity": { mobileScreen: "parent-continuity", component: "ParentContinuity" },
     "learners/[learnerId]/continuity/new": { mobileScreen: "parent-continuity-draft", component: "ParentContinuity", queryKeys: ["kind"] },
     "learners/[learnerId]/continuity/[transitionId]": { mobileScreen: "parent-continuity-detail", component: "ParentContinuity" },
-    "learners/[learnerId]/iep": { mobileScreen: "iep-review", component: "ParentIepReview" },
+    "learners/[learnerId]/iep": { mobileScreen: "iep-review", component: "ParentIepReviewCanonical" },
     // Station J family learning-profile view (assessment-svc family-view; D01
     // four-area Discovery). The dedicated native screen now renders the real
     // record, so the deep link routes to it (no longer collapsed to the learner

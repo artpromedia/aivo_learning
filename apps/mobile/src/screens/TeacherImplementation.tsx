@@ -1,27 +1,16 @@
 import * as React from "react";
+import { StatusBadge } from "@mobile/components/mobile-staff-caregiver";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { EmptyState, ErrorState, Loading, PermissionDenied } from "@mobile/components/StateKit";
-import { Card, GradientButton, OutlineButton, Pill } from "@mobile/components/ui";
+import { PermissionDenied } from "@mobile/components/StateKit";
+import { MobileCard, MobileButton, MobileState } from "@mobile/components/mobile-foundation";
+
 import { Icon } from "@mobile/icons";
-import {
-  acknowledgeResponsibility,
-  createObservation,
-  getTeacherImplementation,
-  getTeacherImplementationLearner,
-  isCanonicalNotEnabled,
-  raiseImplementationBlocker,
-  type AssignedMeasureWire,
-  type RaiseBlockerInput,
-  type ResponsibilityWire,
-  type TeacherImplementationInboxWire,
-  type TeacherImplementationLearnerWire,
-  type TeacherLearnerImplementationWire,
-} from "@mobile/lib/api/iepCanonical";
+import { acknowledgeResponsibility, createObservation, getTeacherImplementation, getTeacherImplementationLearner, isCanonicalNotEnabled, raiseImplementationBlocker, type AssignedMeasureWire, type RaiseBlockerInput, type ResponsibilityWire, type TeacherImplementationInboxWire, type TeacherImplementationLearnerWire, type TeacherLearnerImplementationWire } from "@mobile/lib/api/iepCanonical";
 
 /**
  * Classroom-teacher implementation surface (design handoff 2026-09, Surface
@@ -52,7 +41,7 @@ const REASON_CODES: RaiseBlockerInput["reasonCode"][] = ["scheduling", "staffing
 const URGENCIES: RaiseBlockerInput["urgency"][] = ["today", "this_week", "next_review"];
 const CONTEXTS: NonNullable<RaiseBlockerInput["contextCode"]>[] = ["classroom", "testing", "transition", "related_service", "other"];
 
-const fmtDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString() : "—");
+const fmtDate = (iso: string | null | undefined) => (iso ? new Date(iso).toLocaleDateString() : "");
 const isPending = (r: ResponsibilityWire) => !r.acknowledgedAt && r.state !== "superseded" && r.state !== "reassigned";
 
 export function TeacherImplementation({ tablet }: { tablet?: boolean }) {
@@ -95,12 +84,12 @@ function Inbox({ tablet, onOpen }: { tablet?: boolean; onOpen: (l: TeacherImplem
   return (
     <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }}>
       <Text style={s.title}>{t("title")}</Text>
-      {r.status === "loading" ? <Loading /> : null}
+      {r.status === "loading" ? <MobileState kind="loading" /> : null}
       {r.status === "error" ? (
         isCanonicalNotEnabled(r.error) ? (
-          <EmptyState title={tNotEnabled("title")} body={tNotEnabled("body")} />
+          <MobileState kind="unavailable" title={tNotEnabled("title")} reason={tNotEnabled("body")} />
         ) : (
-          <ErrorState onRetry={r.reload} />
+          <MobileState kind="unavailable" onRetry={r.reload} />
         )
       ) : null}
       {r.status === "success" && r.data ? <InboxBody data={r.data} onOpen={onOpen} /> : null}
@@ -120,9 +109,9 @@ function InboxBody({ data, onOpen }: { data: TeacherImplementationInboxWire; onO
 
   if (learners.length === 0) {
     return data.rosterLearnerCount === 0 ? (
-      <EmptyState title={t("noRosterTitle")} body={t("noRosterBody")} />
+      <MobileState kind="empty" title={t("noRosterTitle")} reason={t("noRosterBody")} />
     ) : (
-      <EmptyState title={t("noActiveTitle")} body={t("noActiveBody")} />
+      <MobileState kind="empty" title={t("noActiveTitle")} reason={t("noActiveBody")} />
     );
   }
 
@@ -139,9 +128,9 @@ function InboxBody({ data, onOpen }: { data: TeacherImplementationInboxWire; onO
       <Text style={s.sectionHead}>{t("queueTitle")}</Text>
       <Text style={s.sectionSub}>{t("queueSubtitle")}</Text>
       {pendingAcks === 0 && blockers === 0 && meetings === 0 ? (
-        <EmptyState title={t("allClearTitle")} body={t("allClearBody")} />
+        <MobileState kind="empty" title={t("allClearTitle")} reason={t("allClearBody")} />
       ) : (
-        <View style={{ gap: 10, marginBottom: 16 }}>
+        <View style={{ gap: 10, marginBottom: SPACE.lg }}>
           {learners.map((l) => {
             const name = l.learnerName ?? tName("nameUnavailable");
             const pending = l.responsibilities.filter(isPending);
@@ -150,34 +139,34 @@ function InboxBody({ data, onOpen }: { data: TeacherImplementationInboxWire; onO
               <React.Fragment key={l.learnerId}>
                 {pending.length > 0 ? (
                   <Pressable onPress={() => onOpen(l)} accessibilityRole="button" accessibilityLabel={t("item.acknowledge.cta")}>
-                    <Card>
+                    <MobileCard>
                       <View style={s.rowHead}>
                         <Text style={s.rowTitle}>{t("item.acknowledge.title", { count: pending.length, name })}</Text>
-                        <Pill label={t("item.acknowledge.pill")} color={C.warnInk} bg={C.warnWash} />
+                        <StatusBadge label={t("item.acknowledge.pill")} tone="warn" />
                       </View>
                       <Text style={s.rowSub}>{t("item.acknowledge.detail", { version: l.activeVersion.versionNumber, date: fmtDate(newest) })}</Text>
-                    </Card>
+                    </MobileCard>
                   </Pressable>
                 ) : null}
                 {l.openBlockers.map((b) => (
                   <Pressable key={b.id} onPress={() => onOpen(l)} accessibilityRole="button" accessibilityLabel={t("item.blocker.cta")}>
-                    <Card>
+                    <MobileCard>
                       <View style={s.rowHead}>
                         <Text style={s.rowTitle}>{t(b.state === "responded" ? "item.blocker.answeredTitle" : "item.blocker.openTitle", { name })}</Text>
-                        <Pill label={t(b.state === "responded" ? "item.blocker.answeredPill" : "item.blocker.openPill")} color={b.state === "responded" ? C.primary : C.dangerInk} bg={b.state === "responded" ? C.primaryWash : C.dangerWash} />
+                        <StatusBadge label={t(b.state === "responded" ? "item.blocker.answeredPill" : "item.blocker.openPill")} tone={b.state === "responded" ? "info" : "danger"} />
                       </View>
                       <Text style={s.mono}>{t("item.blocker.receipt", { id: b.id.slice(0, 8) })}</Text>
-                    </Card>
+                    </MobileCard>
                   </Pressable>
                 ))}
                 {l.upcomingMeeting?.agreedTime ? (
-                  <Card>
+                  <MobileCard>
                     <View style={s.rowHead}>
                       <Text style={s.rowTitle}>{t("item.meeting.title", { name })}</Text>
-                      <Pill label={t("item.meeting.pill")} />
+                      <StatusBadge label={t("item.meeting.pill")} />
                     </View>
                     <Text style={s.rowSub}>{t("item.meeting.detail", { type: l.upcomingMeeting.meetingType.replace(/_/g, " "), date: new Date(l.upcomingMeeting.agreedTime).toLocaleString() })}</Text>
-                  </Card>
+                  </MobileCard>
                 ) : null}
               </React.Fragment>
             );
@@ -190,14 +179,14 @@ function InboxBody({ data, onOpen }: { data: TeacherImplementationInboxWire; onO
       <View style={{ gap: 10 }}>
         {learners.map((l) => (
           <Pressable key={l.learnerId} onPress={() => onOpen(l)} accessibilityRole="button" accessibilityLabel={t("learnerCard.open")}>
-            <Card>
+            <MobileCard>
               <View style={s.rowHead}>
                 <Text style={s.rowTitle}>{l.learnerName ?? tName("nameUnavailable")}</Text>
                 <Icon name="chevron" size={15} color={C.slateMuted} />
               </View>
               <Text style={s.rowSub}>{t("learnerCard.version", { version: l.activeVersion.versionNumber, date: fmtDate(l.activeVersion.effectiveStart) })}</Text>
               <Text style={s.rowSub}>{t("learnerCard.summary", { accommodations: l.accommodationCount, measures: l.assignedMeasureCount })}</Text>
-            </Card>
+            </MobileCard>
           </Pressable>
         ))}
       </View>
@@ -229,21 +218,21 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
     </Pressable>
   );
 
-  if (r.status === "loading") return <View>{back}<Loading /></View>;
+  if (r.status === "loading") return <View>{back}<MobileState kind="loading" /></View>;
   if (r.status === "error") {
-    if (isCanonicalNotEnabled(r.error)) return <View>{back}<EmptyState title={tNotEnabled("title")} body={tNotEnabled("body")} /></View>;
+    if (isCanonicalNotEnabled(r.error)) return <View>{back}<MobileState kind="unavailable" title={tNotEnabled("title")} reason={tNotEnabled("body")} /></View>;
     if (r.error && DENIED_CODES.has(r.error.code)) return <View>{back}<PermissionDenied title={t("revokedTitle")} body={t("revokedBody")} /></View>;
-    return <View>{back}<ErrorState onRetry={r.reload} /></View>;
+    return <View>{back}<MobileState kind="unavailable" onRetry={r.reload} /></View>;
   }
   const data = r.data;
-  if (!data) return <View>{back}<ErrorState onRetry={r.reload} /></View>;
+  if (!data) return <View>{back}<MobileState kind="unavailable" onRetry={r.reload} /></View>;
   const name = data.learnerName ?? tName("nameUnavailable");
   if (data.state !== "active" || !data.activeVersion) {
     return (
       <View>
         {back}
         <Text style={s.title}>{name}</Text>
-        <EmptyState title={t("noActiveTitle")} body={t("noActiveBody")} />
+        <MobileState kind="empty" title={t("noActiveTitle")} reason={t("noActiveBody")} />
       </View>
     );
   }
@@ -268,18 +257,18 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
 
       <Text style={s.sectionHead}>{t("accommodationsHeading")}</Text>
       {accommodations.length === 0 ? (
-        <EmptyState title={t("noAccommodationsTitle")} body={t("noAccommodationsBody")} />
+        <MobileState kind="empty" title={t("noAccommodationsTitle")} reason={t("noAccommodationsBody")} />
       ) : (
-        <View style={{ gap: 10, marginBottom: 16 }}>
+        <View style={{ gap: 10, marginBottom: SPACE.lg }}>
           {accommodations.map((a) => (
-            <Card key={a.id}>
+            <MobileCard key={a.id}>
               <View style={s.rowHead}>
                 <Text style={s.rowTitle}>{a.name}</Text>
                 {a.responsibilityId ? (
                   a.acknowledgedAt ? (
-                    <Pill label={t("acknowledgedOn", { date: fmtDate(a.acknowledgedAt) })} color={C.successInkDeep} bg={C.successWash} />
+                    <StatusBadge label={t("acknowledgedOn", { date: fmtDate(a.acknowledgedAt) })} tone="ok" />
                   ) : (
-                    <Pill label={t("awaitingAck")} color={C.warnInk} bg={C.warnWash} />
+                    <StatusBadge label={t("awaitingAck")} tone="warn" />
                   )
                 ) : null}
               </View>
@@ -287,16 +276,16 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
               {a.frequency ? <Text style={s.meta}>{`${t("frequency")}: ${a.frequency}`}</Text> : null}
               {a.settings.length > 0 ? <Text style={s.meta}>{`${t("settings")}: ${a.settings.join(", ")}`}</Text> : null}
               {a.contexts.length > 0 ? <Text style={s.meta}>{`${t("contexts")}: ${a.contexts.join(", ")}`}</Text> : null}
-            </Card>
+            </MobileCard>
           ))}
         </View>
       )}
 
       <Text style={s.sectionHead}>{t("measuresHeading")}</Text>
       {measures.length === 0 ? (
-        <EmptyState title={t("noMeasuresTitle")} body={t("noMeasuresBody")} />
+        <MobileState kind="empty" title={t("noMeasuresTitle")} reason={t("noMeasuresBody")} />
       ) : (
-        <View style={{ gap: 10, marginBottom: 16 }}>
+        <View style={{ gap: 10, marginBottom: SPACE.lg }}>
           {measures.map((m) => (
             <MeasureCard key={m.goalId} measure={m} learnerId={learnerId} onRecorded={r.reload} />
           ))}
@@ -311,11 +300,11 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
         <BlockerForm responsibilities={responsibilities} caseManagerName={data.caseManager?.name ?? null} onRaised={r.reload} />
       )}
       {(data.blockers ?? []).map((b) => (
-        <Card key={b.id} style={{ marginTop: 10 }}>
+        <MobileCard key={b.id} style={{ marginTop: 10 }}>
           <Text style={s.rowTitle}>{t(`blockerState.${b.state}`)}</Text>
           <Text style={s.mono}>{b.id.slice(0, 8)}</Text>
           {b.response ? <Text style={s.body}>{b.response}</Text> : null}
-        </Card>
+        </MobileCard>
       ))}
     </View>
   );
@@ -352,7 +341,7 @@ function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; on
   };
 
   return (
-    <Card style={s.ackCard}>
+    <MobileCard style={s.ackCard}>
       <Text style={s.ackHead}>{pending.length > 0 ? t("heading", { count: pending.length }) : t("headingDone")}</Text>
       <Text style={s.ackStatement}>{t("statement")}</Text>
       {pending.map((item) => (
@@ -361,7 +350,7 @@ function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; on
       {error ? <Text style={s.errorText} accessibilityRole="alert">{error}</Text> : null}
       {pending.length > 0 ? (
         <View style={{ marginTop: 10 }}>
-          <GradientButton label={busy ? t("working") : t("cta")} onPress={busy ? undefined : () => void acknowledgeAll()} large />
+          <MobileButton label={busy ? t("working") : t("cta")} onPress={() => void acknowledgeAll()} disabled={busy} />
         </View>
       ) : null}
       {receipts.map((rc) => (
@@ -369,7 +358,7 @@ function AcknowledgeBar({ pending, onDone }: { pending: ResponsibilityWire[]; on
           {`${t("receiptLabel")} ${fmtDate(rc.at)} · ${tReceipt("id")} ${rc.id.slice(0, 8)}`}
         </Text>
       ))}
-    </Card>
+    </MobileCard>
   );
 }
 
@@ -448,7 +437,7 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
   };
 
   return (
-    <Card>
+    <MobileCard>
       <Text style={s.rowTitle}>{measure.statement}</Text>
       <Text style={s.meta}>
         {measure.measurementPlan
@@ -467,10 +456,10 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
 
       {!draft ? (
         <View style={{ marginTop: 10 }}>
-          <GradientButton label={t("cta")} onPress={start} />
+          <MobileButton label={t("cta")} onPress={start} />
         </View>
       ) : (
-        <View style={{ marginTop: 10, gap: 8 }} accessibilityLabel={t("formLabel")}>
+        <View style={{ marginTop: 10, gap: SPACE.sm }} accessibilityLabel={t("formLabel")}>
           <Text style={s.fieldLabel}>{t("value", { unit: measure.measurementPlan?.unit ?? "" })}</Text>
           <TextInput
             value={draft.value}
@@ -494,14 +483,14 @@ function MeasureCard({ measure, learnerId, onRecorded }: { measure: AssignedMeas
           />
           <Text style={s.meta}>{`${t("date")}: ${draft.date} · ${t("time")}: ${draft.time}`}</Text>
           {unsent ? <Text style={s.draftText} accessibilityRole="alert">{t("draftOnDevice", { reason: unsent })}</Text> : null}
-          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-            <GradientButton label={sending ? t("sending") : unsent ? t("retry") : t("save")} onPress={sending ? undefined : () => void save()} />
-            <OutlineButton label={t("cancel")} onPress={() => { setDraft(null); setUnsent(null); }} />
+          <View style={{ flexDirection: "row", gap: SPACE.sm, flexWrap: "wrap" }}>
+            <MobileButton label={sending ? t("sending") : unsent ? t("retry") : t("save")} onPress={() => void save()} disabled={sending} />
+            <MobileButton variant="outline" label={t("cancel")} onPress={() => { setDraft(null); setUnsent(null); }} />
           </View>
           <Text style={s.meta}>{t("correctionsNote")}</Text>
         </View>
       )}
-    </Card>
+    </MobileCard>
   );
 }
 
@@ -555,17 +544,17 @@ function BlockerForm({ responsibilities, caseManagerName, onRaised }: { responsi
   };
 
   return (
-    <View style={{ gap: 8 }}>
+    <View style={{ gap: SPACE.sm }}>
       {receipt ? (
-        <Card style={s.successCard}>
+        <MobileCard style={s.successCard}>
           <Text style={s.body}>{caseManagerName ? t("confirmationNamed", { name: caseManagerName }) : receipt.statement}</Text>
           <Text style={s.receipt}>{`${t("receiptLabel")} ${fmtDate(receipt.at)} · ${tReceipt("id")} ${receipt.id.slice(0, 8)}`}</Text>
-        </Card>
+        </MobileCard>
       ) : null}
       {!open ? (
-        <OutlineButton label={t("trigger")} tint={C.dangerInk} onPress={() => setOpen(true)} />
+        <MobileButton variant="outline" label={t("trigger")} onPress={() => setOpen(true)} />
       ) : (
-        <Card style={{ gap: 8 }}>
+        <MobileCard style={{ gap: SPACE.sm }}>
           <Text style={s.fieldLabel}>{t("which")}</Text>
           <ChipRow options={live.map((x) => ({ key: x.id, label: x.subjectSummary }))} value={responsibilityId} onChange={setResponsibilityId} />
           <Text style={s.fieldLabel}>{t("reasonCode")}</Text>
@@ -579,11 +568,11 @@ function BlockerForm({ responsibilities, caseManagerName, onRaised }: { responsi
           <Text style={s.fieldLabel}>{t("mitigation")}</Text>
           <TextInput value={mitigation} onChangeText={setMitigation} multiline editable={!busy} accessibilityLabel={t("mitigation")} style={s.inputMulti} />
           {error ? <Text style={s.errorText} accessibilityRole="alert">{error}</Text> : null}
-          <View style={{ flexDirection: "row", gap: 8, flexWrap: "wrap" }}>
-            <GradientButton label={busy ? t("sending") : t("submit")} onPress={busy ? undefined : () => void submit()} />
-            <OutlineButton label={t("cancel")} onPress={() => setOpen(false)} />
+          <View style={{ flexDirection: "row", gap: SPACE.sm, flexWrap: "wrap" }}>
+            <MobileButton label={busy ? t("sending") : t("submit")} onPress={() => void submit()} disabled={busy} />
+            <MobileButton variant="outline" label={t("cancel")} onPress={() => setOpen(false)} />
           </View>
-        </Card>
+        </MobileCard>
       )}
     </View>
   );
@@ -614,35 +603,35 @@ function ChipRow({ options, value, onChange }: { options: { key: string; label: 
 
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontSize: 22, color: C.ink, marginBottom: 2 },
-  sub: { fontFamily: FONT.adultRegular, fontSize: 13, color: C.muted, marginBottom: 6 },
-  mono: { fontFamily: FONT.adultRegular, fontSize: 11, color: C.slateMuted, marginBottom: 10 },
-  sectionHead: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, marginTop: 14, marginBottom: 4 },
-  sectionSub: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted, marginBottom: 8 },
-  kpiRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 6 },
-  kpi: { flexGrow: 1, flexBasis: "45%", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 12 },
+  sub: { fontFamily: FONT.adultRegular, fontSize: 14, color: C.muted, marginBottom: 6 },
+  mono: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.slateMuted, marginBottom: 10 },
+  sectionHead: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, marginTop: 14, marginBottom: SPACE.xs },
+  sectionSub: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginBottom: SPACE.sm },
+  kpiRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm, marginBottom: 6 },
+  kpi: { flexGrow: 1, flexBasis: "45%", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: SPACE.md },
   kpiWarn: { borderColor: C.warnInk, backgroundColor: C.warnWash },
   kpiValue: { fontFamily: FONT.heading, fontSize: 22, color: C.ink },
-  kpiLabel: { fontFamily: FONT.adultRegular, fontSize: 11.5, color: C.muted },
-  rowHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  kpiLabel: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted },
+  rowHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm },
   rowTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, flexShrink: 1 },
-  rowSub: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.ink2, marginTop: 2 },
-  body: { fontFamily: FONT.adultRegular, fontSize: 13, color: C.ink2, marginTop: 4, lineHeight: 18 },
+  rowSub: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.ink2, marginTop: 2 },
+  body: { fontFamily: FONT.adultRegular, fontSize: 14, color: C.ink2, marginTop: SPACE.xs, lineHeight: 18 },
   meta: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginTop: 2 },
-  ackCard: { backgroundColor: C.warnWash, borderColor: C.warnInk, marginTop: 6, marginBottom: 4 },
+  ackCard: { backgroundColor: C.warnWash, borderColor: C.warnInk, marginTop: 6, marginBottom: SPACE.xs },
   ackHead: { fontFamily: FONT.adultBold, fontSize: 14, color: C.warnInk },
-  ackStatement: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.ink2, marginTop: 4, lineHeight: 18 },
-  ackItem: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.ink, marginTop: 4 },
-  receipt: { fontFamily: FONT.adultBold, fontSize: 12, color: C.successInkDeep, marginTop: 8 },
+  ackStatement: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.ink2, marginTop: SPACE.xs, lineHeight: 18 },
+  ackItem: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.ink, marginTop: SPACE.xs },
+  receipt: { fontFamily: FONT.adultBold, fontSize: 12, color: C.successInkDeep, marginTop: SPACE.sm },
   successCard: { backgroundColor: C.successWash, borderColor: C.successBorder },
-  errorText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.dangerInk, marginTop: 6 },
-  draftText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.warnInk },
-  fieldLabel: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, marginTop: 4 },
-  input: { minHeight: 48, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12, fontFamily: FONT.adultBold, fontSize: 18, color: C.ink, backgroundColor: C.card },
-  inputMulti: { minHeight: 64, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, fontFamily: FONT.adultRegular, fontSize: 13, color: C.ink, backgroundColor: C.card, textAlignVertical: "top" },
-  chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: 12, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: C.border, backgroundColor: C.card },
+  errorText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.dangerInk, marginTop: 6 },
+  draftText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.warnInk },
+  fieldLabel: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, marginTop: SPACE.xs },
+  input: { minHeight: 48, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, fontFamily: FONT.adultBold, fontSize: 18, color: C.ink, backgroundColor: C.card },
+  inputMulti: { minHeight: 64, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, fontFamily: FONT.adultRegular, fontSize: 14, color: C.ink, backgroundColor: C.card, textAlignVertical: "top" },
+  chip: { minHeight: 44, justifyContent: "center", paddingHorizontal: SPACE.md, borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, backgroundColor: C.card },
   chipOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  chipText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2 },
+  chipText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2 },
   chipTextOn: { color: C.primary },
-  backRow: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, marginBottom: 4 },
-  backText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.slateMuted },
+  backRow: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, marginBottom: SPACE.xs },
+  backText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.slateMuted },
 });

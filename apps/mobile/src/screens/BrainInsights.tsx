@@ -1,29 +1,24 @@
 import * as React from "react";
 import { View, Text, Pressable, ScrollView, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type {
   MainBrainFinding,
   MasteryEvidenceRow,
 } from "@/lib/api/main-brain";
-import {
-  listAdaptationExplainability,
-  type AdaptationExplainabilityEvent,
-} from "@/lib/api/adaptive-learning";
+import { listAdaptationExplainability, type AdaptationExplainabilityEvent } from "@/lib/api/adaptive-learning";
 import { getAdaptationExplanation, type AdaptationExplanation } from "@/lib/api/explanations";
 import { useApp, useLearnerApiId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { Loading, ErrorState, EmptyState } from "@mobile/components/StateKit";
-import { Card, Tag } from "@mobile/components/ui";
+
+import { MobileCard, MobileState } from "@mobile/components/mobile-foundation";
+import { UnavailableValue, isPermissionError, StatusBadge } from "@mobile/components/mobile-staff-caregiver";
+
 import { navIntent } from "@mobile/routeParity";
 import { ObjectivePinSection } from "@mobile/components/objectivePins";
 import { RepresentationExplanationPanel } from "@mobile/components/RepresentationExplanationPanel";
-import {
-  confidenceLabelKey,
-  freshnessLabelKey,
-  latestExplainabilitySessionId,
-} from "@mobile/lib/brainProfileControl";
+import { confidenceLabelKey, freshnessLabelKey, latestExplainabilitySessionId } from "@mobile/lib/brainProfileControl";
 
 /**
  * Main Brain insights for one learner (design handoff MB-11 — the mobile
@@ -32,7 +27,7 @@ import {
  * projects ONE audience-appropriate explanation per relationship — nothing
  * is re-derived here) and BD-02 immutable mastery evidence. Honest states
  * only: no findings ≠ "no concerns"; a metric the shell didn't capture
- * renders as a dash, never zero; provenance (model + policy versions) is
+ * renders as unavailable, never zero; provenance (model + policy versions) is
  * always visible.
  *
  * Latest adaptation receipt (design AIVO-TR-005, adult register — the mobile
@@ -67,9 +62,9 @@ function confidenceTier(c: number): "confHigh" | "confModerate" | "confEarly" {
   return "confEarly";
 }
 
-/** "—" for values the lesson shell did not capture — never a fabricated zero. */
+/** Blank values are paired with an unavailable reason in the evidence row. */
 function dash(v: number | string | null | undefined): string {
-  return v === null || v === undefined || v === "" ? "—" : String(v);
+  return v === null || v === undefined || v === "" ? "" : String(v);
 }
 
 function FindingRow({ finding }: { finding: MainBrainFinding }) {
@@ -82,7 +77,7 @@ function FindingRow({ finding }: { finding: MainBrainFinding }) {
   return (
     <View style={st.finding}>
       <View style={st.findingHead}>
-        <Tag label={typeLabels(finding.findingType)} tone={SEVERITY_TONE[finding.severity]} />
+        <StatusBadge label={typeLabels(finding.findingType)} tone={SEVERITY_TONE[finding.severity]} />
         <Text style={st.subject}>{finding.subjectKey}</Text>
       </View>
       <Text style={st.explanation}>{finding.explanation}</Text>
@@ -102,14 +97,21 @@ function FindingRow({ finding }: { finding: MainBrainFinding }) {
 
 function EvidenceRow({ row }: { row: MasteryEvidenceRow }) {
   const t = useTranslations("mobile.pages.brainInsights");
+  const tr = useTranslations("parent.adaptationExplainability");
+  const hasUncapturedValue =
+    row.hintsUsed === null ||
+    row.hintsUsed === undefined ||
+    row.inputMode === null ||
+    row.inputMode === undefined ||
+    row.profileVersion === null;
   return (
     <View style={st.evidence}>
       <View style={st.evidenceHead}>
         <Text style={st.skill} numberOfLines={1}>
           {row.skillId}
         </Text>
-        {row.isBridgeSkill ? <Tag label={t("bridge")} tone="info" /> : null}
-        <Tag label={row.outcome.replace(/_/g, " ")} />
+        {row.isBridgeSkill ? <StatusBadge label={t("bridge")} tone="info" /> : null}
+        <StatusBadge label={row.outcome.replace(/_/g, " ")} />
       </View>
       <View style={st.evidenceGrid}>
         <Text style={st.cell}>{t("correctOf", { correct: row.correct, attempted: row.attempted })}</Text>
@@ -117,9 +119,10 @@ function EvidenceRow({ row }: { row: MasteryEvidenceRow }) {
         <Text style={st.cell}>{t("hints", { hints: dash(row.hintsUsed) })}</Text>
         <Text style={st.cell}>{t("input", { mode: dash(row.inputMode) })}</Text>
         <Text style={st.cell}>
-          {row.profileVersion === null ? "—" : `v${row.profileVersion}`}
+          {row.profileVersion === null ? "" : `v${row.profileVersion}`}
         </Text>
       </View>
+      {hasUncapturedValue ? <UnavailableValue reason={tr("receiptPinUnknown")} /> : null}
     </View>
   );
 }
@@ -178,7 +181,7 @@ function AdaptationReceipt({ learnerId, receipt }: { learnerId: string; receipt:
     });
 
   return (
-    <Card style={st.section}>
+    <MobileCard style={st.section}>
       <Text style={st.sectionTitle}>{tr("receiptTitle")}</Text>
       <Text style={st.receiptBody}>{receipt.adultExplanation}</Text>
       <View style={st.receiptChips}>
@@ -187,9 +190,9 @@ function AdaptationReceipt({ learnerId, receipt }: { learnerId: string; receipt:
             <Text style={st.reasonChipText}>{code}</Text>
           </View>
         ))}
-        {confidenceKey ? <Tag label={tr(confidenceKey)} tone="info" /> : null}
+        {confidenceKey ? <StatusBadge label={tr(confidenceKey)} tone="info" /> : null}
         {freshnessKey ? (
-          <Tag label={tr(freshnessKey)} tone={receipt.freshness === "fresh" ? "ok" : "warn"} />
+          <StatusBadge label={tr(freshnessKey)} tone={receipt.freshness === "fresh" ? "ok" : "warn"} />
         ) : null}
       </View>
       {receipt.uncertainty ? <Text style={st.receiptUncertainty}>{receipt.uncertainty}</Text> : null}
@@ -205,7 +208,7 @@ function AdaptationReceipt({ learnerId, receipt }: { learnerId: string; receipt:
           <Text style={st.disputeText}>{tr("receiptDispute")}</Text>
         </Pressable>
       ) : null}
-    </Card>
+    </MobileCard>
   );
 }
 
@@ -230,15 +233,33 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
   );
 
   if (!learnerId) {
-    return <EmptyState title={t("pickTitle")} body={t("pickBody")} />;
+    return <MobileState kind="unavailable" title={t("pickTitle")} reason={t("pickBody")} />;
   }
-  if (findings.status === "loading" || evidence.status === "loading") return <Loading />;
-  if (findings.status === "error") return <ErrorState onRetry={findings.reload} />;
+  if (findings.status === "loading" || evidence.status === "loading") return <MobileState kind="loading" />;
+  if (findings.status === "error") {
+    return (
+      <MobileState
+        kind={isPermissionError(findings.error?.code) ? "permission" : "unavailable"}
+        onRetry={findings.reload}
+      />
+    );
+  }
+  if (evidence.status === "error") {
+    return (
+      <MobileState
+        kind={isPermissionError(evidence.error?.code) ? "permission" : "unavailable"}
+        onRetry={evidence.reload}
+      />
+    );
+  }
+  if (evidence.status === "success" && evidence.data == null) {
+    return <MobileState kind="unavailable" onRetry={evidence.reload} />;
+  }
 
   // useResult's data is optional until a success lands; default to an empty
   // list so an absent read renders the designed honest state, never a crash.
   const findingRows = findings.data ?? [];
-  const rows = evidence.status === "success" ? (evidence.data ?? []) : [];
+  const rows = evidence.status === "success" ? evidence.data ?? [] : [];
   const freshness = freshnessOf(rows[0]?.createdAt ?? null);
   const body = (
     <View style={st.stack}>
@@ -249,10 +270,10 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
         </View>
       ) : null}
 
-      <Card style={st.section}>
+      <MobileCard style={st.section}>
         <View style={st.sectionHead}>
           <Text style={st.sectionTitle}>{t("findingsTitle")}</Text>
-          {freshness ? <Tag label={t(`freshness_${freshness}`)} tone={freshness === "fresh" ? "ok" : "warn"} /> : null}
+          {freshness ? <StatusBadge label={t(`freshness_${freshness}`)} tone={freshness === "fresh" ? "ok" : "warn"} /> : null}
         </View>
         {findingRows.length === 0 ? (
           // Honest state: absence of findings is absence of EVIDENCE for a
@@ -273,9 +294,9 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
             {includeResolved ? t("hideResolved") : t("showResolved")}
           </Text>
         </Pressable>
-      </Card>
+      </MobileCard>
 
-      <Card style={st.section}>
+      <MobileCard style={st.section}>
         <Text style={st.sectionTitle}>{t("evidenceTitle")}</Text>
         {rows.length === 0 ? (
           <View style={st.honest}>
@@ -285,7 +306,7 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
         ) : (
           rows.map((r) => <EvidenceRow key={r.id} row={r} />)
         )}
-      </Card>
+      </MobileCard>
 
       {/* Admin 3 teacher objective pins — the web adaptive page's same
           ObjectivePinSection; server enforces curriculum.pin authority. */}
@@ -301,37 +322,37 @@ export function BrainInsights({ tablet, embedded }: { tablet?: boolean; embedded
 }
 
 const st = StyleSheet.create({
-  scroll: { padding: 14, paddingBottom: 40 },
+  scroll: { padding: SPACE.md, paddingBottom: 40 },
   stack: { gap: 12 },
   header: { gap: 2 },
-  title: { fontFamily: FONT.adultBold, fontSize: 19, color: C.ink },
-  subtitle: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted },
-  section: { padding: 14, gap: 10 },
+  title: { fontFamily: FONT.adultBold, fontSize: 18, color: C.ink },
+  subtitle: { fontFamily: FONT.adult, fontSize: 12, color: C.muted },
+  section: { padding: SPACE.md, gap: SPACE.sm },
   sectionHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  sectionTitle: { fontFamily: FONT.adultBold, fontSize: 13, color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
-  finding: { gap: 5, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateBorder, paddingTop: 10 },
+  sectionTitle: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, letterSpacing: 0.4 },
+  finding: { gap: 5, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateBorder, paddingTop: SPACE.sm },
   findingHead: { flexDirection: "row", alignItems: "center", gap: 8 },
   subject: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted, textTransform: "capitalize" },
   explanation: { fontFamily: FONT.adult, fontSize: 14, color: C.ink, lineHeight: 20 },
-  metaRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  meta: { fontFamily: FONT.adult, fontSize: 11.5, color: C.muted },
-  provenance: { fontFamily: FONT.adult, fontSize: 10.5, color: C.muted, opacity: 0.8 },
-  honest: { backgroundColor: C.slateSurface, borderRadius: RADIUS.lg, padding: 12, gap: 3 },
-  honestTitle: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.ink },
-  honestBody: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted, lineHeight: 18 },
-  toggle: { alignSelf: "flex-start", paddingVertical: 6 },
-  toggleText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.primaryDeep },
-  evidence: { gap: 6, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateBorder, paddingTop: 10 },
+  metaRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
+  meta: { fontFamily: FONT.adult, fontSize: 12, color: C.muted },
+  provenance: { fontFamily: FONT.adult, fontSize: 12, color: C.muted, opacity: 0.8 },
+  honest: { backgroundColor: C.slateSurface, borderRadius: RADIUS.panel, padding: 12, gap: 3 },
+  honestTitle: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink },
+  honestBody: { fontFamily: FONT.adult, fontSize: 12, color: C.muted, lineHeight: 18 },
+  toggle: { alignSelf: "flex-start", paddingVertical: SPACE.xs },
+  toggleText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.primaryDeep },
+  evidence: { gap: SPACE.xs, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: C.slateBorder, paddingTop: SPACE.sm },
   evidenceHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-  skill: { flex: 1, fontFamily: FONT.adultBold, fontSize: 13, color: C.ink },
-  evidenceGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  cell: { fontFamily: FONT.adult, fontSize: 11.5, color: C.muted },
+  skill: { flex: 1, fontFamily: FONT.adultBold, fontSize: 12, color: C.ink },
+  evidenceGrid: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
+  cell: { fontFamily: FONT.adult, fontSize: 12, color: C.muted },
   receiptBody: { fontFamily: FONT.adult, fontSize: 14, color: C.ink, lineHeight: 20 },
-  receiptChips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
-  reasonChip: { backgroundColor: C.primaryWash, borderRadius: RADIUS.pill, paddingHorizontal: 8, paddingVertical: 3 },
-  reasonChipText: { fontSize: 10.5, fontWeight: "700", color: C.primaryDeep, fontVariant: ["tabular-nums"] },
-  receiptUncertainty: { fontFamily: FONT.adult, fontSize: 12.5, color: C.muted, lineHeight: 18 },
-  receiptPins: { fontFamily: FONT.adult, fontSize: 10.5, color: C.muted, opacity: 0.8 },
-  dispute: { alignSelf: "flex-start", paddingVertical: 6 },
-  disputeText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.primaryDeep },
+  receiptChips: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: SPACE.xs },
+  reasonChip: { backgroundColor: C.primaryWash, borderRadius: RADIUS.chip, paddingHorizontal: 8, paddingVertical: 3 },
+  reasonChipText: { fontSize: 12, fontWeight: "700", color: C.primaryDeep, fontVariant: ["tabular-nums"] },
+  receiptUncertainty: { fontFamily: FONT.adult, fontSize: 12, color: C.muted, lineHeight: 18 },
+  receiptPins: { fontFamily: FONT.adult, fontSize: 12, color: C.muted, opacity: 0.8 },
+  dispute: { alignSelf: "flex-start", paddingVertical: SPACE.xs },
+  disputeText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.primaryDeep },
 });

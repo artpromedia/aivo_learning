@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, TextInput, Image, StyleSheet } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT, GRADIENT_CTA, RADIUS, shadow, shadowPurple, ART } from "@mobile/theme";
+import { C, FONT, GRADIENT, RADIUS, shadow, ART } from "@mobile/theme";
 import type { Role } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
@@ -192,12 +192,12 @@ export function Login() {
     if (!mfa) return t("mfaExpired");
     const res = await verifyMfa(mfa.token, code);
     return res.ok ? null : res.message;
-  }, [mfa, verifyMfa]);
+  }, [mfa, verifyMfa, t]);
   const onResendMfa = React.useCallback(async (): Promise<string | null> => {
     if (!mfa) return t("mfaExpired");
     const res = await resendMfa(mfa.token);
     return res.ok ? null : res.message;
-  }, [mfa]);
+  }, [mfa, t]);
 
   // School / district SSO: discover the user's IdP from their email-domain via
   // identity-svc and hand the OS browser the SAML/OIDC initiate URL. No local
@@ -302,7 +302,9 @@ export function Login() {
             const active = mode === m;
             return (
               <Pressable key={m} onPress={() => switchMode(m)} testID={`auth-mode-${m}`} accessibilityRole="tab" accessibilityState={{ selected: active }} style={{ flex: 1 }}>
-                {active ? (
+                {active && m === "adult" ? (
+                  <View style={[s.segActive, s.adultSelected]}><Text style={s.adultSelectedText}>{t("adult")}</Text></View>
+                ) : active ? (
                   <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.segActive}>
                     <Text style={s.segActiveText}>{m === "adult" ? t("adult") : t("learner")}</Text>
                   </LinearGradient>
@@ -337,13 +339,13 @@ export function Login() {
                 return (
                   <Pressable key={r.role} onPress={() => setRole(r.role)} testID={`auth-role-${r.role}`} accessibilityRole="radio" accessibilityState={{ selected: active }} accessibilityLabel={t(r.role)} style={{ width: "48%", flexGrow: 1 }}>
                     {active ? (
-                      <LinearGradient colors={GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.roleActive}>
-                        <View style={s.roleChipActive}><Icon name={r.icon} size={16} color="#fff" /></View>
+                      <View style={[s.roleActive, s.adultSelected]}>
+                        <View style={s.roleChipActive}><Icon name={r.icon} size={16} color={C.actionFg} /></View>
                         <Text style={s.roleLabelActive}>{t(r.role)}</Text>
-                      </LinearGradient>
+                      </View>
                     ) : (
                       <View style={s.role}>
-                        <View style={s.roleChip}><Icon name={r.icon} size={16} color={C.primary} /></View>
+                        <View style={s.roleChip}><Icon name={r.icon} size={16} color={C.actionBg} /></View>
                         <Text style={s.roleLabel}>{t(r.role)}</Text>
                       </View>
                     )}
@@ -353,24 +355,24 @@ export function Login() {
             </View>
 
             <Text style={s.fieldLabel}>{t("email")}</Text>
-            <TextInput testID="auth-email-input" defaultValue="" onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} clearButtonMode="while-editing" style={s.input} />
+            <TextInput testID="auth-email-input" defaultValue="" onChangeText={setEmail} editable={!submitting} autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" returnKeyType="next" submitBehavior="submit" onSubmitEditing={() => passwordRef.current?.focus()} placeholder={t("emailPlaceholder")} placeholderTextColor={C.muted} clearButtonMode="while-editing" style={s.input} />
             <Text style={s.helper}>{t("emailHelper")}</Text>
 
             <Text style={[s.fieldLabel, { marginTop: 12 }]}>{t("password")}</Text>
-            <TextInput ref={passwordRef} testID="auth-password-input" defaultValue="" onChangeText={setPassword} editable={!submitting} secureTextEntry textContentType="password" returnKeyType="go" onSubmitEditing={onSignIn} placeholder={t("passwordPlaceholder")} placeholderTextColor={C.slateMutedLight} style={s.input} />
+            <TextInput ref={passwordRef} testID="auth-password-input" defaultValue="" onChangeText={setPassword} editable={!submitting} secureTextEntry textContentType="password" returnKeyType="go" onSubmitEditing={onSignIn} placeholder={t("passwordPlaceholder")} placeholderTextColor={C.muted} style={s.input} />
             <Pressable hitSlop={8} onPress={() => navigateToView("forgot")} testID="auth-legacy-forgot"><Text style={s.forgot}>{t("forgotPassword")}</Text></Pressable>
 
             {error ? <Text style={s.error} accessibilityRole="alert" accessibilityLiveRegion="polite" testID="auth-error-banner">{error}</Text> : null}
-            <Pressable onPress={onSignIn} disabled={submitting} accessibilityRole="button" testID="auth-legacy-submit" style={[s.cta, shadowPurple(12), submitting && { opacity: 0.7 }]}>
-              <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
+            <Pressable onPress={onSignIn} disabled={submitting} accessibilityRole="button" testID="auth-legacy-submit" style={[s.cta, shadow(12), submitting && { opacity: 0.7 }]}>
+              <View style={[s.ctaGrad, s.adultSelected]}>
                 <Text style={s.ctaText}>{submitting ? t("signingIn") : t("signInAs", { role: label })}</Text>
-              </LinearGradient>
+              </View>
             </Pressable>
 
             <View style={s.divider}><View style={s.line} /><Text style={s.or}>{t("or")}</Text><View style={s.line} /></View>
             <Pressable onPress={onSso} disabled={!email.trim()} accessibilityRole="button" testID="auth-legacy-sso" style={[s.sso, !email.trim() && { opacity: 0.5 }]}><Text style={s.ssoText}>{t("ssoButton")}</Text></Pressable>
             <Pressable onPress={() => navigateToView("signup")} testID="auth-legacy-signup" style={s.newAcct}>
-              <Text style={s.newAcctText}>{t("newToAivo")}<Text style={{ color: C.primary, fontWeight: "800" }}>{t("createAccount")}</Text></Text>
+              <Text style={s.newAcctText}>{t("newToAivo")}<Text style={{ color: C.actionBg, fontWeight: "800" }}>{t("createAccount")}</Text></Text>
             </Pressable>
             {/* Care-team invites are accepted from the emailed link AFTER signing
                 in as the invited account — a signed-out accept would have no
@@ -379,7 +381,7 @@ export function Login() {
               onPress={() => setInviteNotice(t("inviteNoticeHowTo"))}
               style={s.inviteLink}
             >
-              <Text style={s.newAcctText}>{t("haveInvite")}<Text style={{ color: C.primary, fontWeight: "800" }}>{t("howToAccept")}</Text></Text>
+              <Text style={s.newAcctText}>{t("haveInvite")}<Text style={{ color: C.actionBg, fontWeight: "800" }}>{t("howToAccept")}</Text></Text>
             </Pressable>
             {/* Learner-device FOCUS setup — reachable without an account here
                 (design 1d D01), shown only when the release ships FOCUS. */}
@@ -389,7 +391,7 @@ export function Login() {
                 style={s.inviteLink}
                 testID="auth-focus-device-setup"
               >
-                <Text style={s.newAcctText}><Text style={{ color: C.primary, fontWeight: "800" }}>{t("focusDeviceSetupLink")}</Text></Text>
+                <Text style={s.newAcctText}><Text style={{ color: C.actionBg, fontWeight: "800" }}>{t("focusDeviceSetupLink")}</Text></Text>
               </Pressable>
             ) : null}
           </>
@@ -422,7 +424,7 @@ export function Login() {
         )}
 
         <View style={s.secure}>
-          <Icon name="lock" size={13} color={C.slateMuted} />
+          <Icon name="lock" size={13} color={C.muted} />
           <Text style={s.secureText}><Text style={{ fontWeight: "800" }}>{t("secureBold")}</Text>{t("secureRest")}</Text>
         </View>
       </View>
@@ -449,33 +451,35 @@ const s = StyleSheet.create({
   scroll: { flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 32 },
   card: { backgroundColor: C.card, borderRadius: 30, padding: 22, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(14) },
   logo: { height: 30, width: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },
-  toggle: { flexDirection: "row", gap: 0, backgroundColor: C.slateBorderSoft, borderRadius: 15, padding: 6, marginBottom: 18 },
+  toggle: { flexDirection: "row", gap: 0, backgroundColor: C.border, borderRadius: 15, padding: 6, marginBottom: 18 },
   seg: { height: 44, alignItems: "center", justifyContent: "center", borderRadius: 11 },
   segActive: { height: 44, alignItems: "center", justifyContent: "center", borderRadius: 11 },
-  segText: { fontWeight: "800", fontSize: 15, color: C.slateMuted },
+  adultSelected: { backgroundColor: C.actionBg },
+  adultSelectedText: { fontWeight: "800", fontSize: 15, color: C.actionFg },
+  segText: { fontWeight: "800", fontSize: 15, color: C.muted },
   segActiveText: { fontWeight: "800", fontSize: 15, color: C.white },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 28, color: C.slateInk, textAlign: "center" },
-  subtitle: { fontSize: 14.5, color: C.slateMuted, textAlign: "center", marginTop: 4, marginBottom: 18 },
-  fieldLabel: { fontWeight: "700", fontSize: 14, color: C.slateInk2, marginBottom: 8 },
+  title: { fontFamily: FONT.heading, fontSize: 28, color: C.ink, textAlign: "center" },
+  subtitle: { fontSize: 14.5, color: C.muted, textAlign: "center", marginTop: 4, marginBottom: 18 },
+  fieldLabel: { fontWeight: "700", fontSize: 14, color: C.ink2, marginBottom: 8 },
   roleGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginBottom: 18 },
-  role: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.slateBorder, backgroundColor: "#fff", borderRadius: 13, padding: 12 },
+  role: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", borderRadius: 13, padding: 12 },
   roleActive: { flexDirection: "row", alignItems: "center", gap: 10, borderRadius: 13, padding: 12 },
-  roleChip: { width: 30, height: 30, borderRadius: 9, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
+  roleChip: { width: 30, height: 30, borderRadius: 9, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
   roleChipActive: { width: 30, height: 30, borderRadius: 9, backgroundColor: "rgba(255,255,255,0.22)", alignItems: "center", justifyContent: "center" },
-  roleLabel: { fontWeight: "800", fontSize: 14, color: C.slateInk2 },
-  roleLabelActive: { fontWeight: "800", fontSize: 14, color: C.white },
-  input: { borderWidth: 1, borderColor: C.slateBorderSoft, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 15, color: C.slateInk, fontWeight: "600" },
-  helper: { fontSize: 12, color: C.slateMutedLight, marginTop: 6 },
-  forgot: { color: C.primary, fontWeight: "800", fontSize: 14, marginTop: 10 },
+  roleLabel: { fontWeight: "800", fontSize: 14, color: C.ink2 },
+  roleLabelActive: { fontWeight: "800", fontSize: 14, color: C.actionFg },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 15, color: C.ink, fontWeight: "600" },
+  helper: { fontSize: 12, color: C.muted, marginTop: 6 },
+  forgot: { color: C.actionBg, fontWeight: "800", fontSize: 14, marginTop: 10 },
   error: { color: C.dangerInk, fontWeight: "700", fontSize: 13.5, marginTop: 12, textAlign: "center" },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 18 },
   ctaGrad: { height: 54, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 18 },
+  ctaText: { color: C.actionFg, fontFamily: FONT.headingMd, fontSize: 18 },
   divider: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 16 },
-  line: { flex: 1, height: 1, backgroundColor: C.slateBorder },
-  or: { color: C.slateMutedLight, fontWeight: "700", fontSize: 13 },
-  sso: { borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.lg, padding: 15, alignItems: "center" },
-  ssoText: { color: C.primary, fontWeight: "800", fontSize: 14.5 },
+  line: { flex: 1, height: 1, backgroundColor: C.border },
+  or: { color: C.muted, fontWeight: "700", fontSize: 13 },
+  sso: { borderWidth: 1, borderColor: C.actionBg, borderRadius: RADIUS.lg, padding: 15, alignItems: "center" },
+  ssoText: { color: C.actionBg, fontWeight: "800", fontSize: 14.5 },
   cloud: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginVertical: 8 },
   profileGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, justifyContent: "center" },
   profile: { alignItems: "center", gap: 8, width: "40%", flexGrow: 1, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, paddingVertical: 16 },
@@ -483,13 +487,13 @@ const s = StyleSheet.create({
   profileName: { fontWeight: "800", fontSize: 14, color: C.ink },
   newAcct: { alignItems: "center", paddingTop: 14, paddingBottom: 4 },
   inviteLink: { alignItems: "center", paddingBottom: 10 },
-  inviteNotice: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  inviteNoticeText: { color: C.primary, fontWeight: "700", fontSize: 13, lineHeight: 18 },
+  inviteNotice: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  inviteNoticeText: { color: C.ink, fontWeight: "700", fontSize: 13, lineHeight: 18 },
   // Adult-release guard (contract H3 — web /learner/exit parity).
-  adultReleaseBanner: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
-  adultReleaseTitle: { color: C.primary, fontFamily: FONT.heading, fontWeight: "700", fontSize: 16, marginBottom: 4 },
+  adultReleaseBanner: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 14 },
+  adultReleaseTitle: { color: C.actionBg, fontFamily: FONT.heading, fontSize: 16, marginBottom: 4 },
   adultReleaseBody: { color: C.ink2, fontSize: 13, lineHeight: 18 },
-  newAcctText: { fontSize: 14, color: C.slateMuted, fontWeight: "700" },
-  secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
-  secureText: { flex: 1, fontSize: 12, color: C.slateMutedLight, lineHeight: 17 },
+  newAcctText: { fontSize: 14, color: C.muted, fontWeight: "700" },
+  secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.border },
+  secureText: { flex: 1, fontSize: 12, color: C.muted, lineHeight: 17 },
 });
