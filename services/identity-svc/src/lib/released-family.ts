@@ -25,9 +25,29 @@
  * learner is refused by the shared resolver).
  */
 import { and, eq, inArray, or, sql } from "drizzle-orm";
-import { learnerParents, learners } from "@aivo/db";
+import { learnerParents, learners, users } from "@aivo/db";
 
 const GUARDIAN_SEAT_STATUSES = ["ACCEPTED", "ACTIVE"];
+
+/**
+ * SQL condition on `users`: the user is NOT a parent whose children in the
+ * district `tid` are all released. A parent with at least one enrolled child
+ * (primary or ACCEPTED/ACTIVE co-parent seat) passes, and so does a parent
+ * with no linked child yet (invited, not linked). Used by the district
+ * families list, the district parent count and the parent-seat pre-check.
+ */
+export function notFullyReleasedParent(tid: string) {
+  const guardianOf = sql`(gl.parent_id = ${users.id}
+      OR gl.id IN (SELECT lp.learner_id FROM learner_parents lp
+                    WHERE lp.user_id = ${users.id} AND lp.status IN ('ACCEPTED','ACTIVE')))`;
+  return sql`NOT (
+    EXISTS (SELECT 1 FROM learners gl WHERE gl.tenant_id = ${tid} AND ${guardianOf})
+    AND NOT EXISTS (
+      SELECT 1 FROM learners gl
+       WHERE gl.tenant_id = ${tid} AND gl.district_released_at IS NULL AND ${guardianOf}
+    )
+  )`;
+}
 
 export interface ReleasedFamilyUser {
   id: string;

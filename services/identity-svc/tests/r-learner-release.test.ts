@@ -790,6 +790,60 @@ test("R: parseReleaseBody validation", async () => {
   assert.equal((parseReleaseBody({ reason: "left_district", note: "  moved  " }, now) as any).value.note, "moved");
 });
 
+test("R follow-up: the district families list and parent count drop a fully released family; a mixed family keeps only its enrolled child", { skip: SKIP }, async () => {
+  const ctx = await bootstrap();
+  try {
+    const f = await seedFamilyLearner(ctx, ctx.campus.id, "Fay Released");
+    const mixedParent = await ctx.mkUser("PARENT", "Mia Mixed");
+    const kid = async (name: string) => {
+      const lu = await ctx.mkUser("LEARNER", name, { schoolId: ctx.campus.id });
+      const [l] = await ctx.db
+        .insert(ctx.t.learners)
+        .values({ tenantId: ctx.tenant.id, userId: lu.id, parentId: mixedParent.id, name, schoolId: ctx.campus.id } as any)
+        .returning();
+      return l;
+    };
+    const leaving = await kid("Leaving Kid");
+    const staying = await kid("Staying Kid");
+    const unlinked = await ctx.mkUser("PARENT", "Una Unlinked");
+
+    const familiesBefore = await ctx.app.inject({ method: "GET", url: "/api/district/families", headers: ctx.daHeaders });
+    const statsBefore = await ctx.app.inject({ method: "GET", url: "/api/district/stats", headers: ctx.daHeaders });
+    assert.ok(familiesBefore.json().families.some((x: any) => x.id === f.parent.id));
+
+    for (const id of [f.learner.id, leaving.id]) {
+      const r = await ctx.app.inject({
+        method: "POST",
+        url: releasePath(id),
+        headers: { ...ctx.saHeaders, "x-step-up-token": await ctx.stepUp(ctx.sa.id, "SCHOOL_ADMIN") },
+        payload: { reason: "left_district" },
+      });
+      assert.equal(r.statusCode, 200, r.body);
+    }
+
+    const families = await ctx.app.inject({ method: "GET", url: "/api/district/families", headers: ctx.daHeaders });
+    assert.equal(families.statusCode, 200, families.body);
+    const body = families.json();
+    const ids = body.families.map((x: any) => x.id);
+    assert.ok(!ids.includes(f.parent.id), "fully released primary parent is gone");
+    assert.ok(!ids.includes(f.coParent.id), "fully released co-parent is gone");
+    assert.ok(ids.includes(unlinked.id), "a parent with no linked child stays");
+    const mixed = body.families.find((x: any) => x.id === mixedParent.id);
+    assert.ok(mixed, "a parent with an enrolled child stays");
+    assert.deepEqual(mixed.learners.map((l: any) => l.id), [staying.id]);
+    assert.equal(mixed.learnerCount, 1);
+    assert.equal(body.total, body.families.length);
+    assert.equal(body.total, familiesBefore.json().total - 2);
+
+    const stats = await ctx.app.inject({ method: "GET", url: "/api/district/stats", headers: ctx.daHeaders });
+    assert.equal(stats.statusCode, 200, stats.body);
+    const parentKey = Object.keys(stats.json()).find((k) => /parent/i.test(k));
+    if (parentKey) assert.equal(stats.json()[parentKey], statsBefore.json()[parentKey] - 2);
+  } finally {
+    await teardown(ctx);
+  }
+});
+
 test("R follow-up: a suspended district keeps a fully released family's step-up and reads; enrolled and mixed families stay refused", { skip: SKIP }, async () => {
   const ctx = await bootstrap();
   const { eq } = await import("drizzle-orm");

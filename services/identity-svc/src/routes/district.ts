@@ -57,6 +57,7 @@ import {
   releasedLearnerDenial,
   runLearnerRelease,
 } from "../lib/learner-release.js";
+import { notFullyReleasedParent } from "../lib/released-family.js";
 import crypto from "crypto";
 import { requireDistrictAdmin } from "../hooks/require-district-admin.js";
 import { requireStepUp } from "./step-up.js";
@@ -307,7 +308,7 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       const [parentCount] = await db
         .select({ count: count() })
         .from(users)
-        .where(and(eq(users.tenantId, tid), eq(users.role, "PARENT")));
+        .where(and(eq(users.tenantId, tid), eq(users.role, "PARENT"), notFullyReleasedParent(tid)));
 
       const [schoolCount] = await db
         .select({ count: count() })
@@ -1822,6 +1823,11 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
       ];
       if (search)
         conditions.push(or(ilike(users.name, `%${search}%`), ilike(users.email, `%${search}%`)));
+      // Round 2 / R: a parent whose children in this district are ALL
+      // released is no longer one of the district's families. A parent with
+      // at least one enrolled child stays (released children are not
+      // listed); a parent with no linked child yet stays.
+      conditions.push(notFullyReleasedParent(tid));
 
       const parents = await db
         .select({
