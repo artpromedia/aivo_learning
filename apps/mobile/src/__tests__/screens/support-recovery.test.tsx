@@ -13,6 +13,13 @@ jest.mock("@mobile/AppContext", () => ({
 }));
 jest.mock("@mobile/i18n", () => ({
   useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
+  useLocale: () => ({ locale: "en", layoutDirection: "ltr" }),
+}));
+jest.mock("@mobile/shared", () => ({
+  api: {
+    createWebHandoff: jest.fn().mockResolvedValue({ status: "error", error: { code: "SERVICE_UNCONFIGURED" } }),
+    getWebHandoff: jest.fn(),
+  },
 }));
 jest.mock("@/lib/api/learning-experience/learner-voice", () => ({
   listAdultSharedVoice: (...args: unknown[]) => mockRead(...args),
@@ -123,7 +130,8 @@ describe("D10 native browser handoff (mock OS bridge, not device evidence)", () 
   it("suppresses duplicate launches and discards a late result after context change", async () => {
     const late = deferred(); const launch = jest.spyOn(Linking, "openURL").mockReturnValue(late.promise);
     const page = render(<WebHandoff />); const button = screen.getByRole("button", { name: h("open") });
-    fireEvent.press(button); fireEvent.press(button); expect(launch).toHaveBeenCalledTimes(1);
+    fireEvent.press(button); fireEvent.press(button);
+    await waitFor(() => expect(launch).toHaveBeenCalledTimes(1));
     expect(screen.getByRole("button", { name: h("opening") })).toBeDisabled();
     mockScope.actor = "adult-b"; page.rerender(<WebHandoff />);
     await act(async () => late.resolve(undefined)); expect(screen.queryByText(h("opened"))).toBeNull();
