@@ -789,3 +789,69 @@ test("R: parseReleaseBody validation", async () => {
   assert.equal((parseReleaseBody({ reason: "graduated", note: "x".repeat(1001) }, now) as any).body.code, "invalid_note");
   assert.equal((parseReleaseBody({ reason: "left_district", note: "  moved  " }, now) as any).value.note, "moved");
 });
+
+test("R follow-up: a suspended district keeps a fully released family's step-up and reads; enrolled and mixed families stay refused", { skip: SKIP }, async () => {
+  const ctx = await bootstrap();
+  const { eq } = await import("drizzle-orm");
+  try {
+    const f = await seedFamilyLearner(ctx, ctx.campus.id, "Rae Released");
+    const enrolled = await seedFamilyLearner(ctx, ctx.campus.id, "Eli Enrolled");
+    // Mixed: one parent with a released child and an enrolled child.
+    const mixedParent = await ctx.mkUser("PARENT", "Max Mixed");
+    const mk = async (releasedAt: Date | null, n: string) => {
+      const lu = await ctx.mkUser("LEARNER", `Mixed Kid ${n}`);
+      await ctx.db.insert(ctx.t.learners).values({
+        tenantId: ctx.tenant.id,
+        userId: lu.id,
+        parentId: mixedParent.id,
+        name: `Mixed Kid ${n}`,
+        districtReleasedAt: releasedAt,
+      } as any);
+    };
+    await mk(new Date(), "A");
+    await mk(null, "B");
+
+    const ok = await ctx.app.inject({
+      method: "POST",
+      url: releasePath(f.learner.id),
+      headers: { ...ctx.saHeaders, "x-step-up-token": await ctx.stepUp(ctx.sa.id, "SCHOOL_ADMIN") },
+      payload: { reason: "graduated" },
+    });
+    assert.equal(ok.statusCode, 200, ok.body);
+
+    // The platform suspends the district.
+    await ctx.db
+      .update(ctx.t.tenants)
+      .set({ status: "suspended", suspendedAt: new Date() } as any)
+      .where(eq(ctx.t.tenants.id, ctx.tenant.id));
+
+    const { deriveStepUpContext } = await import("../src/services/step-up.js");
+    const { releasedFamilyExemption } = await import("../src/lib/released-family.js");
+    const ctxFor = (u: any) => deriveStepUpContext(ctx.db, { sub: u.id, tenantId: ctx.tenant.id });
+    assert.equal((await ctxFor(f.parent)).ok, true, "released parent");
+    assert.equal((await ctxFor(f.coParent)).ok, true, "released co-parent (seat)");
+    assert.equal((await ctxFor(f.learnerUser)).ok, true, "released learner's own account");
+    assert.deepEqual(await ctxFor(enrolled.parent), { ok: false, reason: "tenant-not-active" });
+    assert.deepEqual(await ctxFor(mixedParent), { ok: false, reason: "tenant-not-active" });
+    assert.deepEqual(await ctxFor(ctx.sa), { ok: false, reason: "tenant-not-active" });
+    assert.deepEqual(await ctxFor(f.caregiver), { ok: false, reason: "tenant-not-active" }, "caregivers are not exempt");
+    assert.equal(await releasedFamilyExemption(ctx.db, { id: f.tutor.id, role: "TEACHER", tenantId: ctx.tenant.id }), false);
+
+    // The released family still reads the learner and its history.
+    const hist = await ctx.app.inject({
+      method: "GET",
+      url: `/api/users/learners/${f.learner.id}/affiliation`,
+      headers: { authorization: `Bearer ${await ctx.access(f.parent)}` },
+    });
+    assert.equal(hist.statusCode, 200, hist.body);
+    const parentD = await ctx.t.resolveLearnerAccess(ctx.db, {
+      actorId: f.parent.id,
+      actorRole: "parent",
+      actorTenantId: ctx.tenant.id,
+      learnerId: f.learner.id,
+    });
+    assert.equal(parentD.allow, true);
+  } finally {
+    await teardown(ctx);
+  }
+});

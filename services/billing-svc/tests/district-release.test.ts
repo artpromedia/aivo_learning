@@ -254,7 +254,10 @@ test("a released learner's district coverage ends once; then the preview offers 
   assert.equal(again.json().sponsoredAssignmentsEnded, 0);
   assert.equal(again.json().sponsoredSubscriptionsEnded, 0);
 
-  // The parent is now offered a plan for the learner.
+  // The parent is now offered a plan for the learner — even after the
+  // platform suspends the district (the household path carries no tenant
+  // status gate; identity-svc keeps a fully released family signed in).
+  await db.update(t.tenants).set({ status: "suspended", suspendedAt: new Date() }).where(eq(t.tenants.id, fx.tenantId));
   const offer = await preview(fx.parentId, "PARENT");
   assert.equal(offer.statusCode, 200, offer.body);
   await capture("price-preview.200-after-release", offer);
