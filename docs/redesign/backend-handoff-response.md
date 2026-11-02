@@ -717,6 +717,17 @@ The product owner's decisions and the integrator's delegated decisions are in [`
 - **Migrations are contiguous and ordered.** `0374_price_campaign_console`, `0375_web_handoffs`, `0376_role_report_exports`, `0377_sales_deals_quotes`, `0378_sales_orders_fulfillment`, `0379_learner_district_release`. Workstreams numbered them in separate ranges; they were renumbered so the journal has no gaps and every `when` is strictly increasing (the migrator skips a migration whose `when` is lower than the last applied one).
 - **Legacy caregiver permissions:** the schema default, which no code path ever writes, counts as "not set"; any other stored value is applied exactly.
 
+### Security fixes found while building round 2
+
+Each is fixed on this branch with a test that fails against the old code.
+
+- **OIDC provider minted tokens for any user** (`identity-svc` `GET /oidc/authorize`). The user id came from a plain `aivo_user_id` cookie that nothing in the platform sets, with any `client_id` and any `redirect_uri`, so a forged cookie yielded an id_token and access token for any user, delivered anywhere. The provider is now closed unless `OIDC_PROVIDER_CLIENTS` registers clients; the user must present a verified access token (impersonation refused); redirects only go to an exactly matching registered URI; a refresh token is bound to its client. `POST /oidc/rotate` let anyone rotate signing keys when `INTERNAL_SERVICE_TOKEN` was unset; it now fails closed. **Operations note:** any partner tool that relied on the provider must be registered in `OIDC_PROVIDER_CLIENTS` before deploy; none exists in the repo.
+- **Tenant suspension was not enforced on most sign-in paths.** Password login without MFA, refresh, learner PIN, Google, SAML/OIDC SSO, invite accept/join, impersonation and LMS launches never checked it. One shared decision now gates every session door with `403 tenant_suspended`; released families stay exempt in their home tenant ([`round2/r2-suspension-enforcement.md`](round2/r2-suspension-enforcement.md)). Already-issued access tokens stay valid until expiry (15 minutes adult, 2 hours learner).
+- **Google sign-in ignored deactivated accounts** (and linked the Google id first); it now refuses with `account_deactivated`. **OIDC SSO** gave a stored platform identity a customer session; it now refuses with `platform_surface_required`, as SAML does (that branch has no end-to-end test: the callback needs a signed IdP response).
+- **status-page-svc** accepted an unsigned `x-actor-role` header (see the addendum section above).
+- **Price-campaign step-up** reused `config:update`; it now has its own `pricing:publish` scope.
+- **Role-report runs** were readable by any school admin of the tenant; only the requester can read them now (round-2 D2).
+
 ### What the frontend must change
 
 - **Step-up and `Idempotency-Key`** on: quote issue, order authorize, order suspend/resume, new-customer fulfillment (`district:create`), price campaign publish/revoke (`pricing:publish`), learner release (`access:revoke`). Until then those calls are refused with a typed step-up code.
@@ -724,6 +735,7 @@ The product owner's decisions and the integrator's delegated decisions are in [`
 - **Marketing** holds the price-campaign read/draft capabilities, but the console page is gated by the coupons console, which Marketing cannot open.
 - **Web hand-off:** the web pages read `?handoff=` and call `complete`; mobile mints, polls, and accepts `&handoff=` in its route allowlist.
 - **`learner_released`** is a new typed 403 on school and district reads of a released learner.
+- **`tenant_suspended`** now comes from every sign-in path (password, refresh, PIN, SSO, Google); web shows it as a generic failure today and should show the suspended-workspace card.
 
 ## Files
 
