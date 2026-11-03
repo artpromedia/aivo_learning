@@ -67,6 +67,7 @@ export {
   canReadLearnerProfile,
   canMutateLearnerProfile,
   canApproveProfileRecommendation,
+  explainProfileRecommendationApprovalRefusal,
   DEFAULT_RECOMMENDATION_APPROVAL_POLICY,
   TEACHER_APPROVABLE_RECOMMENDATION_TYPES,
   CAREGIVER_APPROVABLE_RECOMMENDATION_TYPES,
@@ -82,6 +83,8 @@ export {
   canExportDistrictCompliance,
 } from "./role-policy.js";
 export type {
+  ProfileRecommendationApprovalRefusal,
+  ProfileRecommendationApprovalRefusalCode,
   RecommendationApprovalContext,
   RecommendationApprovalPolicy,
 } from "./role-policy.js";

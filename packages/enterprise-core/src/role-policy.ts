@@ -124,6 +124,72 @@ export function canApproveProfileRecommendation(
   return false;
 }
 
+/**
+ * Typed approval refusals (E1). `canApproveProfileRecommendation` answers
+ * yes/no; adult surfaces also need to say WHY a decision was refused, and
+ * the three "no" answers mean different things to the person reading them:
+ *
+ *   - approval_role_not_allowed — this role can never decide this type
+ *     (school/district admins, learners, therapists; a teacher on a
+ *     regulation/sensory type; a caregiver on an instructional type). No
+ *     district setting changes that.
+ *   - iep_process_required — the type is delegable to this role, but the
+ *     row affects the IEP: IEP-affecting decisions stay with the parent and
+ *     the IEP process, under every district policy.
+ *   - delegation_not_enabled — this role COULD decide this type if the
+ *     district delegated it (district_settings.approval_policy), and it has
+ *     not.
+ *
+ * Contract: returns null exactly when canApproveProfileRecommendation
+ * returns true (a parity test pins this over the whole matrix).
+ */
+export type ProfileRecommendationApprovalRefusalCode =
+  | "approval_role_not_allowed"
+  | "delegation_not_enabled"
+  | "iep_process_required";
+
+export interface ProfileRecommendationApprovalRefusal {
+  code: ProfileRecommendationApprovalRefusalCode;
+  /** Short, adult-readable sentence the UI may show as-is. */
+  reason: string;
+}
+
+export function explainProfileRecommendationApprovalRefusal(
+  role: TenantRole | undefined,
+  ctx: RecommendationApprovalContext = {},
+): ProfileRecommendationApprovalRefusal | null {
+  if (canApproveProfileRecommendation(role, ctx)) return null;
+  const delegableSet =
+    role === "teacher"
+      ? TEACHER_APPROVABLE_RECOMMENDATION_TYPES
+      : role === "caregiver"
+        ? CAREGIVER_APPROVABLE_RECOMMENDATION_TYPES
+        : null;
+  if (!delegableSet || ctx.recType === undefined || !delegableSet.has(ctx.recType)) {
+    return {
+      code: "approval_role_not_allowed",
+      reason:
+        `The ${role ?? "current"} role cannot decide ` +
+        `${ctx.recType ? `this kind of recommendation (${ctx.recType})` : "recommendations"}; ` +
+        "a parent or guardian decides it.",
+    };
+  }
+  if (ctx.affectsIep) {
+    return {
+      code: "iep_process_required",
+      reason:
+        "This recommendation affects the learner's IEP, so it is decided by the parent " +
+        "through the IEP process and cannot be delegated.",
+    };
+  }
+  return {
+    code: "delegation_not_enabled",
+    reason:
+      `Your district has not delegated ${ctx.recType} decisions to the ${role} role; ` +
+      "a parent or guardian decides it unless the district enables delegation.",
+  };
+}
+
 export function canViewDistrictAnalytics(role: TenantRole | undefined): boolean {
   if (!role) return false;
   return VIEW_DISTRICT_ANALYTICS_ROLES.has(role);

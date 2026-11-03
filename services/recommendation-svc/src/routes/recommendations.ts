@@ -17,7 +17,7 @@
  *     durable saga → APPLIED (with a receipt) or FAILED. No fake success.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import type { TenantRole } from "@aivo/enterprise-core";
+import { explainProfileRecommendationApprovalRefusal, type TenantRole } from "@aivo/enterprise-core";
 import { and, asc, eq } from "drizzle-orm";
 import {
   RECOMMENDATION_ENGAGEMENT_KINDS,
@@ -192,6 +192,9 @@ export function registerRecommendationRoutes(
     request: FastifyRequest,
     reply: FastifyReply,
     learnerId: string,
+    /** Set by the decision guard: a relationship denial is then typed
+     *  `relationship_required` so the UI can explain it (E1). */
+    opts: { decision?: boolean } = {},
   ): Promise<{ relationship: LearnerRelationship; relationships: LearnerRelationship[] } | null> {
     const ctx = request.enterpriseContext;
     if (!ctx?.actorId || !ctx.actorRole) {
@@ -226,7 +229,18 @@ export function registerRecommendationRoutes(
       if (decision.reason === "learner_not_found") {
         void reply.code(404).send({ error: "Learner not found" });
       } else {
-        void reply.code(403).send({ error: "Forbidden", reason: decision.reason });
+        void reply.code(403).send({
+          error: "Forbidden",
+          reason: decision.reason,
+          ...(opts.decision && decision.reason === "no_active_relationship"
+            ? {
+                code: "relationship_required",
+                detail:
+                  `Deciding this recommendation requires an active ` +
+                  `${REQUIRED_RELATIONSHIP[ctx.actorRole] ?? "guardian"} relationship with this learner`,
+              }
+            : {}),
+        });
       }
       void emitAuditEvent({
         tenantId: ctx.tenant?.tenantId,
@@ -418,16 +432,32 @@ export function registerRecommendationRoutes(
       void reply.code(401).send({ error: "Authentication required" });
       return null;
     }
+    // Typed refusals (E1): `error` keeps its historic token so existing
+    // clients keep working; `code` + `reason` tell the UI WHICH refusal it
+    // is (role can never decide / district has not delegated / IEP process
+    // / missing relationship).
     if (!DECISION_ROLES.has(role)) {
-      void reply.code(403).send({ error: "approval_role_not_allowed" });
+      const refusal = explainProfileRecommendationApprovalRefusal(role, {
+        recType: recommendation.type,
+        affectsIep: recommendation.safety?.affectsIEP ?? false,
+      });
+      void reply.code(403).send({
+        error: "approval_role_not_allowed",
+        code: refusal?.code ?? "approval_role_not_allowed",
+        reason: refusal?.reason ?? `The ${role} role cannot decide recommendations.`,
+      });
       return null;
     }
-    const scope = await requireLearnerScope(request, reply, recommendation.learnerId);
+    const scope = await requireLearnerScope(request, reply, recommendation.learnerId, {
+      decision: true,
+    });
     if (!scope) return null;
     const required = REQUIRED_RELATIONSHIP[role];
     if (!scope.relationships.includes(required)) {
       void reply.code(403).send({
         error: "approval_relationship_missing",
+        code: "relationship_required",
+        reason: `Deciding this recommendation requires an active ${required} relationship with this learner.`,
         detail: `Role ${role} requires an active ${required} relationship with this learner`,
       });
       return null;
@@ -450,7 +480,10 @@ export function registerRecommendationRoutes(
       );
     } catch (error) {
       if (error instanceof RecommendationPolicyError) {
-        void reply.code(403).send({ error: error.code });
+        void reply.code(403).send({
+          error: error.code,
+          ...(error.refusal ? { code: error.refusal.code, reason: error.refusal.reason } : {}),
+        });
         return null;
       }
       throw error;
