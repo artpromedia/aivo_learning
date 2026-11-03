@@ -48,6 +48,11 @@ export type FamilyAuditEventType =
   | "PARENT_PREFERENCES_UPDATED"
   | "RECOMMENDATION_DECIDED"
   | "SPEECH_BUDDY_CONSENT_CHANGED"
+  // Whole-learner (health & SEL) district policy: the guardian's — or, after
+  // rights transfer, the student's — per-topic consent decision, written to
+  // the canonical `consents` ledger through data-governance-svc. Details
+  // carry the topic, the decision and the district policy version only.
+  | "WHOLE_LEARNER_CONSENT_CHANGED"
   | "TRANSITION_PLAN_UPDATED"
   | "FAMILY_GOAL_DECIDED"
   // R19: durable role-task requests (observation / IEP input asks)
