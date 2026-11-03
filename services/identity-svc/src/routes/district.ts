@@ -24,6 +24,7 @@ import {
   tutorSessions,
   curriculumUploads,
   iepDocuments,
+  ncesDistricts,
   appendAudit,
   adminAuditLog,
   verifyAuditChainRange,
@@ -71,6 +72,7 @@ import { assertLegacyIepWritesAllowed, IepCanonicalCutoverError } from "../lib/i
 import { aggregateMastery, MASTERY_WINDOW_DAYS } from "../lib/mastery.js";
 import { parseLogoDataUrl } from "../lib/branding-validation.js";
 import { buildDistrictSettings, isPerLearnerDrilldownEnabled } from "../lib/district-settings.js";
+import { parseJurisdictionInput } from "../lib/whole-learner-jurisdiction.js";
 import { evaluateBrandPalette } from "@aivo/brand";
 import {
   getDistrictStatsSchema,
@@ -270,6 +272,16 @@ export const PLATFORM_GOVERNED_OVERRIDE_KEYS = [
   "classroomSyncNotifications",
   "classroomSyncCalendars",
 ] as const;
+
+// Retired override keys (whole-learner district policy, design §6): the old
+// single-admin `featureOverrides.wholeLearnerSensitiveContent = {approved:true}`
+// switch is replaced by the versioned, two-person district policy
+// (`/api/district/whole-learner/policy`). A write that names a retired key is
+// refused (403 platform_governed_flag) and the key is stripped from every
+// write, so a stored value disappears on the next settings save; readers
+// ignore it from now on (the learning-svc resolver cut-over reads the policy
+// table instead).
+export const RETIRED_OVERRIDE_KEYS = ["wholeLearnerSensitiveContent"] as const;
 
 function sameOverrideValue(a: unknown, b: unknown): boolean {
   if (a === b) return true;
@@ -2256,11 +2268,24 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
             detail: "Classroom sync enablement is set by AIVO operators.",
           });
         }
+        // Retired keys: the old single-admin sensitive-content switch is no
+        // longer a settings write at all — naming it is refused, and it is
+        // stripped from what gets stored either way.
+        const retired = RETIRED_OVERRIDE_KEYS.filter((key) => Object.prototype.hasOwnProperty.call(incoming, key));
+        if (retired.length > 0) {
+          return reply.status(403).send({
+            error: "platform_governed_flag",
+            keys: retired,
+            detail:
+              "Sensitive health & SEL content is configured under the district's whole-learner policy (two-person approval), not a feature override.",
+          });
+        }
         const next: Record<string, unknown> = { ...incoming };
         for (const key of PLATFORM_GOVERNED_OVERRIDE_KEYS) {
           if (Object.prototype.hasOwnProperty.call(prior, key)) next[key] = prior[key];
           else delete next[key];
         }
+        for (const key of RETIRED_OVERRIDE_KEYS) delete next[key];
         updates.featureOverrides = next;
       }
       // Wave C (G5): recommendation-approval delegation. Strictly-shaped:
@@ -2287,36 +2312,141 @@ export async function registerDistrictRoutes(app: FastifyInstance) {
           caregiverApproval: ap.caregiverApproval === true,
         };
       }
+      // Whole-learner district policy (design §4.2, plan §4): the district's
+      // legal jurisdiction. An unknown jurisdiction serves no sensitive
+      // health/SEL content, and the value decides which legal packs apply, so
+      // this section alone needs step-up (config:update), a durable
+      // operation receipt, and — for a US district naming its NCES id — the
+      // NCES record's state must equal the subdivision (422
+      // policy.jurisdiction_mismatch), which also marks the row verified.
+      // Typed policy.* errors use the nested envelope the web transport reads.
+      let jurisdictionSet: { country: string; subdivision: string | null; ncesId: string | null; verified: boolean } | null = null;
+      if (body.jurisdiction !== undefined) {
+        await requireStepUp("config:update")(req, reply);
+        if (reply.sent) return;
+        if (req.user.impersonatedBy) {
+          return reply.status(403).send({
+            error: { code: "policy.impersonation_not_allowed", message: "An impersonated session cannot set the district's jurisdiction" },
+          });
+        }
+        const parsed = parseJurisdictionInput(body.jurisdiction);
+        if (!parsed.ok) {
+          return reply.status(400).send({ error: { code: parsed.code, message: parsed.detail, detail: parsed.detail } });
+        }
+        const { country, subdivision, ncesId } = parsed.value;
+        let verified = false;
+        if (ncesId) {
+          const [nces] = await db
+            .select({ ncesId: ncesDistricts.ncesId, state: ncesDistricts.state })
+            .from(ncesDistricts)
+            .where(eq(ncesDistricts.ncesId, ncesId))
+            .limit(1);
+          if (!nces) {
+            return reply.status(422).send({
+              error: { code: "policy.jurisdiction_mismatch", message: `NCES district ${ncesId} is not on record`, ncesId, reason: "nces_not_found" },
+            });
+          }
+          if (String(nces.state).toUpperCase() !== subdivision) {
+            return reply.status(422).send({
+              error: {
+                code: "policy.jurisdiction_mismatch",
+                message: `NCES district ${ncesId} is in ${String(nces.state).toUpperCase()}, not ${subdivision}`,
+                ncesId,
+                ncesState: String(nces.state).toUpperCase(),
+                subdivision,
+                reason: "state_mismatch",
+              },
+            });
+          }
+          verified = true;
+        }
+        const setAt = new Date();
+        updates.jurisdictionCountry = country;
+        updates.jurisdictionSubdivision = subdivision;
+        updates.jurisdictionNcesId = ncesId;
+        updates.jurisdictionVerifiedAt = verified ? setAt : null;
+        updates.jurisdictionSetBy = req.user.sub;
+        updates.jurisdictionSetAt = setAt;
+        jurisdictionSet = { country, subdivision, ncesId, verified };
+      }
 
-      const [existing] = await db
-        .select()
-        .from(districtSettings)
-        .where(eq(districtSettings.tenantId, tid))
-        .limit(1);
-      let result;
-      if (existing) {
-        [result] = await db
-          .update(districtSettings)
-          .set(updates)
+      const upsertSettings = async (tx: any) => {
+        const [existing] = await tx
+          .select()
+          .from(districtSettings)
           .where(eq(districtSettings.tenantId, tid))
-          .returning();
-      } else {
-        [result] = await db
+          .limit(1);
+        if (existing) {
+          const [row] = await tx
+            .update(districtSettings)
+            .set(updates)
+            .where(eq(districtSettings.tenantId, tid))
+            .returning();
+          return row;
+        }
+        const [row] = await tx
           .insert(districtSettings)
           .values({ tenantId: tid, ...updates })
           .returning();
+        return row;
+      };
+
+      let result: any;
+      let operationExtras: Record<string, unknown> = {};
+      if (jurisdictionSet) {
+        const names = await resolvePrincipalDisplayNames(db, [req.user.sub]);
+        const op = await runAdminOperation<any>(db, {
+          ...districtOperationActors(req.user),
+          tenantId: tid,
+          capability: "district.settings.jurisdiction.set",
+          resourceType: "district_settings",
+          resourceId: tid,
+          resourceNameOf: () => "District jurisdiction",
+          sourceService: IDENTITY_SOURCE,
+          requestedAt: updates.jurisdictionSetAt,
+          ipAddress: req.ip ?? null,
+          userAgent: (req.headers["user-agent"] as string) ?? null,
+          mutate: upsertSettings,
+          audit: () => ({
+            action: "district.settings.jurisdiction_set",
+            details: {
+              country: jurisdictionSet!.country,
+              subdivision: jurisdictionSet!.subdivision,
+              ncesId: jurisdictionSet!.ncesId,
+              verified: jurisdictionSet!.verified,
+              fields: Object.keys(updates),
+            },
+          }),
+          receipt: () => ({ actionLabel: "Set district jurisdiction", resourceName: "District jurisdiction" }),
+          idempotency: {
+            route: "identity.district.settings.jurisdiction.set",
+            key: idempotencyKeyFrom(req),
+            response: (row, operation, receipt) => ({
+              status: 200,
+              body: { ...row, operation, receipt: toOperationReceiptWire(receipt, names) },
+            }),
+          },
+        });
+        if (op.replayed) return reply.status(op.status).send(replayWithFlag(op.body));
+        result = op.result;
+        operationExtras = { operation: op.operation, receipt: toOperationReceiptWire(op.receipt, names) };
+      } else {
+        result = await upsertSettings(db);
       }
       await logActivity(
         db,
         tid,
-        "settings.updated",
+        jurisdictionSet ? "settings.jurisdiction_set" : "settings.updated",
         req.user.sub,
         req.user.name || req.user.email,
         "settings",
         tid,
-        { fields: Object.keys(updates) },
+        {
+          fields: Object.keys(updates),
+          ...(jurisdictionSet ? { jurisdiction: `${jurisdictionSet.country}${jurisdictionSet.subdivision ? `-${jurisdictionSet.subdivision}` : ""}`, verified: jurisdictionSet.verified } : {}),
+        },
       );
-      return result;
+      return { ...result, ...operationExtras };
     },
   );
 
