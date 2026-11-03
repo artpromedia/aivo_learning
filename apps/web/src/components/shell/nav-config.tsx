@@ -134,11 +134,12 @@ export const NAV: Record<NavGroup, NavItem[]> = {
     { key: "admin.nav.corrections", href: "/admin/district/corrections", icon: ShieldCheck, roles: ["district_admin"] },
     { key: "admin.nav.analytics", href: "/admin/district/analytics", icon: TrendingUp, roles: ["district_admin"] },
     { key: "admin.nav.continuity", href: "/admin/continuity", icon: HeartHandshake, roles: ["district_admin", "school_admin"] },
-    // The internal Learner Evidence dashboard is NOT a district console (F05):
-    // it moves to platform-admin once the platform-scoped read exists (backend
-    // gap B1). The /admin/evidence route file stays until then. Operation
-    // receipts have no list endpoint yet (B2), so there is no /admin/receipts
-    // index entry — single receipts open from the action that produced them.
+    // The tenant-scoped Learner Evidence dashboard stays here until B1's
+    // platform-scoped read ships; then it moves to platform-admin and this
+    // entry is removed. Operation receipts have no list endpoint yet (B2), so
+    // there is no /admin/receipts index entry — single receipts open from the
+    // action that produced them.
+    { key: "admin.nav.evidence", href: "/admin/evidence", icon: FileBarChart, roles: ["district_admin"] },
     { key: "admin.nav.compliance", href: "/admin/district/iep", icon: ClipboardCheck, roles: ["district_admin"] },
     { key: "admin.nav.compliancePacks", href: "/admin/district/compliance-packs", icon: ClipboardCheck, roles: ["district_admin"] },
     // Compliance hub (R4): one entry over data residency + transition
