@@ -1075,6 +1075,15 @@ journeys:
   # identity-svc seams (POST /api/__test__/clerk-cohort, x-fixture-auth
   # gated), not the controller's alias plane, and asserted through
   # GET /api/__test__/clerk-state.
+  #
+  # Unified-start redesign (apps/web UnifiedStart, 728b6fd9): the email
+  # address is entered ON /signin (#auth-start-email; auth-clerk-email-method
+  # is that form's "Continue" submit, handing off to /signin/email?email=…),
+  # and the phone / password / legacy-door / SSO controls listed below under
+  # requiredTestIds keep their ids but render only inside the start screen's
+  # "Other ways to sign in" disclosure (button[aria-expanded]). The drivers
+  # in e2e/utils/clerk-journey.ts open it (openOtherWaysToSignIn) before
+  # clicking any of them.
 
   - id: clerk-parent-password-migration
     role: parent
