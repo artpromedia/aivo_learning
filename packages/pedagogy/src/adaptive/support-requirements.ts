@@ -462,6 +462,10 @@ export const SUPPORT_TOKEN_SYNONYMS: Readonly<Record<string, SupportKey>> = {
   augmentative_and_alternative_communication: "aac",
   augmentative_alternative_communication: "aac",
   communication_device: "aac",
+  // AAC phrasings the tutor vocabulary already read as AAC (tutor-svc
+  // resolveAccommodations matches through this table — one vocabulary).
+  communication_support: "aac",
+  core_board: "aac",
   speech_generating_device: "aac",
   additional_time: "extended_time",
   time_and_a_half: "extended_time",

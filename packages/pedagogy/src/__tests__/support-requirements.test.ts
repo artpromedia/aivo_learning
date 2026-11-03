@@ -79,6 +79,15 @@ describe("support requirements (support-requirements/1)", () => {
     expect(supportKeyForToken("Seat near the window")).toBeNull();
   });
 
+  it("D-H: the AAC labels the tutor vocabulary recognised are catalogue synonyms too (one vocabulary)", () => {
+    for (const label of ["Speech generating device", "Communication device", "Communication support", "Core board", "core-board"]) {
+      expect(supportKeyForToken(label)).toBe("aac");
+    }
+    // Exact phrases only — "communication" alone is not a support.
+    expect(supportKeyForToken("Communication")).toBeNull();
+    expect(supportKeyForToken("Communication skills")).toBeNull();
+  });
+
   it("D-H: free-text required entries become required supports; an unknown label is reported, never dropped", () => {
     const s = resolveSupportRequirements({
       governingProfileStatus: "approved",

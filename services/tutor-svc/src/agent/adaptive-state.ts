@@ -29,6 +29,7 @@ import {
   type TutorSensoryNeed,
 } from "@aivo/aivo-intelligence-contracts";
 import type { TutorDefinition, TutorFunctioningLevel } from "@aivo/tutor-sdk";
+import { normalizeSupportToken, supportKeyForToken, type SupportKey } from "@aivo/pedagogy";
 
 /**
  * Input policy id stamped on every state this adapter builds. `@2`: canonical
@@ -129,13 +130,42 @@ const ACCOMMODATION_LABELS: Readonly<Record<TutorAccommodationCode, string>> = {
   partner_assistance: "A partner helps me respond",
 };
 
+/** Longest catalogue phrase (in words) a free-text label is scanned for. */
+const MAX_SUPPORT_PHRASE_WORDS = 5;
+
+/**
+ * Matches a phrase that NAMES one of the given supports through the shared
+ * @aivo/pedagogy support catalogue — its normalization (normalizeSupportToken)
+ * and token + synonym table (supportKeyForToken / SUPPORT_TOKEN_SYNONYMS) —
+ * so the tutor and the lesson planner read the same labels the same way.
+ * The catalogue matches exact normalized phrases; a free-text accommodation
+ * often wraps one in other words ("Augmentative communication for autism"),
+ * so every contiguous word run is looked up. Only whole catalogue phrases
+ * match, never a fragment of a word.
+ */
+function catalogueSupportMatcher(...keys: SupportKey[]): { test(text: string): boolean } {
+  return {
+    test(text: string): boolean {
+      const words = normalizeSupportToken(text).split("_").filter(Boolean);
+      for (let start = 0; start < words.length; start += 1) {
+        const end = Math.min(words.length, start + MAX_SUPPORT_PHRASE_WORDS);
+        for (let stop = start + 1; stop <= end; stop += 1) {
+          const key = supportKeyForToken(words.slice(start, stop).join("_"));
+          if (key !== null && keys.includes(key)) return true;
+        }
+      }
+      return false;
+    },
+  };
+}
+
 /**
  * Instructional meaning recognized inside a phrase. Ordered: the first
  * match wins, so "text to speech" (read aloud) is tested before "speech".
  * Matching extracts the SUPPORT; any diagnostic words around it are never
  * carried forward.
  */
-const ACCOMMODATION_PATTERNS: ReadonlyArray<[RegExp, TutorAccommodationCode]> = [
+const ACCOMMODATION_PATTERNS: ReadonlyArray<[{ test(text: string): boolean }, TutorAccommodationCode]> = [
   [/\b(read[\s_-]*aloud|text[\s_-]*to[\s_-]*speech|tts|audio support|oral reading|read to (me|the (learner|student|child)))\b/i, "read_aloud"],
   [/\b(speech[\s_-]*to[\s_-]*text|dictation)\b/i, "speech_to_text"],
   [/\b(extend(ed)?|extra|additional)[\s_-]*(thinking[\s_-]*)?time\b|\btime and a half\b/i, "extended_time"],
@@ -157,7 +187,10 @@ const ACCOMMODATION_PATTERNS: ReadonlyArray<[RegExp, TutorAccommodationCode]> = 
   [/\bcalculator\b/i, "calculator"],
   [/\bscribe\b/i, "scribe"],
   [/\b(keyboard|typing)( (access|input))?\b/i, "keyboard_access"],
-  [/\b(aac|communication (device|board|support)|core board)\b/i, "aac_access"],
+  // AAC through the shared support catalogue ("AAC device", "Augmentative
+  // communication", "speech generating device", "communication board"…),
+  // not a private pattern.
+  [catalogueSupportMatcher("aac"), "aac_access"],
   [/\bswitch (access|scanning|scan)\b/i, "switch_access"],
   [/\bpartner[\s_-]*(assist(ed|ance)?|support)\b/i, "partner_assistance"],
 ];
