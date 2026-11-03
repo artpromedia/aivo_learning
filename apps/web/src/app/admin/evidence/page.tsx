@@ -24,6 +24,9 @@ import {
 } from "@/server/services/analytics/evidenceDashboard";
 import { matrixCoverageForSha } from "@aivo/accessibility-evidence";
 import { ReleaseEvidencePanel } from "@/components/admin/adaptive/ReleaseEvidencePanel";
+import { getTranslations } from "next-intl/server";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminNotConfiguredPanel } from "@/components/admin/ui/AdminStatePanels";
 
 export const dynamic = "force-dynamic";
 
@@ -42,11 +45,11 @@ function MetricTable({ rows, title }: { rows: MetricRowVM[]; title: string }) {
   if (rows.length === 0) return null;
   return (
     <section className="mt-6">
-      <h3 className="text-sm font-bold text-slate-700">{title}</h3>
-      <div className="mt-2 overflow-x-auto">
-        <table className="w-full border-collapse text-[13px]">
+      <h3 className="text-sm font-bold text-ink">{title}</h3>
+      <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={title}>
+        <table className="w-full border-collapse text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-left text-slate-500">
+            <tr className="border-b border-default text-left text-ink-2">
               <th className="py-2 pr-3">Metric</th>
               <th className="py-2 pr-3">Value</th>
               <th className="py-2 pr-3">Status</th>
@@ -58,20 +61,20 @@ function MetricTable({ rows, title }: { rows: MetricRowVM[]; title: string }) {
           </thead>
           <tbody>
             {rows.map((m) => (
-              <tr key={m.id} className="border-b border-slate-100 align-top">
-                <td className="py-2 pr-3 font-semibold text-slate-700">
+              <tr key={m.id} className="border-b border-subtle align-top">
+                <td className="py-2 pr-3 font-semibold text-ink">
                   {m.id} {m.title}
                   {m.definition.evidenceChannelSplit ? (
-                    <span className="ml-1 rounded bg-slate-100 px-1 text-[10px] text-slate-500">per channel</span>
+                    <span className="ml-1 rounded bg-ws-panel px-1 text-xs text-ink-2">per channel</span>
                   ) : null}
                 </td>
                 <td className="py-2 pr-3 tabular-nums">{pct(m.value)}</td>
                 <td className="py-2 pr-3">{STATUS_LABEL[m.status] ?? m.status}</td>
-                <td className="py-2 pr-3 text-slate-500">{m.definition.threshold}</td>
-                <td className="py-2 pr-3 text-slate-500">
+                <td className="py-2 pr-3 text-ink-2">{m.definition.threshold}</td>
+                <td className="py-2 pr-3 text-ink-2">
                   {m.definition.numerator} / {m.definition.denominator}
                 </td>
-                <td className="py-2 pr-3 text-slate-500">{m.definition.owner}</td>
+                <td className="py-2 pr-3 text-ink-2">{m.definition.owner}</td>
                 <td className="py-2 pr-3 text-amber-700">{m.note ?? ""}</td>
               </tr>
             ))}
@@ -88,17 +91,16 @@ export default async function EvidenceDashboardPage({
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const session = await getSession();
+  const ts = await getTranslations("admin.schoolConsole");
   const params = (await searchParams) ?? {};
   const tenantId = session?.tenantId;
 
   if (!tenantId) {
     return (
-      <main className="p-6">
-        <h1 className="text-lg font-bold">Learner Evidence Dashboard</h1>
-        <p className="mt-2 text-[13px] text-slate-500">
-          No tenant in session. Sign in as an organization administrator to view evidence.
-        </p>
-      </main>
+      <div>
+        <AdminPageHeader title={ts("evidence.title")} lede={ts("evidence.lede")} />
+        <AdminNotConfiguredPanel title={ts("evidence.noTenantTitle")} body={ts("evidence.noTenantBody")} />
+      </div>
     );
   }
 
@@ -136,17 +138,17 @@ export default async function EvidenceDashboardPage({
   const metricsByGate = (g: string) => vm.metrics.filter((m) => gateOf(g)?.metricIds.includes(m.id));
 
   return (
-    <main className="p-6">
+    <div>
+      <AdminPageHeader title={ts("evidence.title")} lede={ts("evidence.lede")} className="mb-2" />
       <header className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-lg font-bold text-slate-800">Learner Evidence Dashboard</h1>
-        <p className="text-[12px] text-slate-500">
+        <p className="text-xs text-ink-2">
           Release: <code className="font-mono">{vm.release.gitSha ?? "unknown (dev build)"}</code>
           {vm.release.buildNumber ? ` · build ${vm.release.buildNumber}` : ""}
         </p>
       </header>
 
       {/* Freshness: source-read time and generated-at are distinct facts. */}
-      <p className="mt-1 text-[12px] text-slate-500">
+      <p className="mt-1 text-xs text-ink-2">
         Data as of: {vm.sourceAsOf ? new Date(vm.sourceAsOf).toUTCString() : "no data yet"} · Generated:{" "}
         {new Date(vm.generatedAt).toUTCString()}
         {" · "}
@@ -163,26 +165,26 @@ export default async function EvidenceDashboardPage({
       </p>
 
       {/* Overall verdict. Never a fabricated pass. */}
-      <section className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
-        <p className="text-[13px] text-slate-600">
+      <section className="mt-4 rounded-lg border border-default bg-ws-panel p-4">
+        <p className="text-sm text-ink-2">
           Overall: <strong>{STATUS_LABEL[vm.scorecard.overall] ?? vm.scorecard.overall}</strong> · Verdict:{" "}
           <strong>{vm.scorecard.verdict}</strong>
         </p>
-        <p className="mt-1 text-[12px] text-slate-500">
+        <p className="mt-1 text-xs text-ink-2">
           Open defects: {vm.scorecard.openSev0} sev-0, {vm.scorecard.openSev1} sev-1
         </p>
       </section>
 
       {/* Sample-size warning + data quality. */}
       {vm.dataQuality.sampleSizeWarning ? (
-        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-[12px] text-amber-800">
+        <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
           Sample-size warning: only {vm.dataQuality.weeksObserved} week(s) observed;{" "}
           {vm.dataQuality.excludedIncompleteCohort} event(s) excluded for an incomplete cohort. Figures are provisional.
         </p>
       ) : null}
 
       {filter ? (
-        <p className="mt-3 text-[12px] text-slate-500">
+        <p className="mt-3 text-xs text-ink-2">
           Cohort filter: {Object.entries(filter).map(([k, v]) => `${k}=${v}`).join(" · ")}
         </p>
       ) : null}
@@ -198,8 +200,8 @@ export default async function EvidenceDashboardPage({
 
       {/* Accessibility matrix coverage for the exact release SHA. */}
       <section className="mt-6">
-        <h3 className="text-sm font-bold text-slate-700">Accessibility matrix coverage (this release)</h3>
-        <p className="mt-1 text-[13px] text-slate-600">
+        <h3 className="text-sm font-bold text-ink">Accessibility matrix coverage (this release)</h3>
+        <p className="mt-1 text-sm text-ink-2">
           {vm.accessibility.satisfiedCombos} of {vm.accessibility.requiredCombos} required AT × surface combinations tested
           {vm.accessibility.complete
             ? ""
@@ -208,19 +210,19 @@ export default async function EvidenceDashboardPage({
       </section>
 
       {vm.awaitingServerOutcomes.length > 0 ? (
-        <p className="mt-4 text-[12px] text-slate-500">
+        <p className="mt-4 text-xs text-ink-2">
           Awaiting server-confirmed outcomes (never counted from client events): {vm.awaitingServerOutcomes.join(", ")}
         </p>
       ) : null}
 
       {/* Provenance. */}
-      <footer className="mt-6 border-t border-slate-200 pt-3 text-[11px] text-slate-400">
+      <footer className="mt-6 border-t border-default pt-3 text-xs text-ink-2">
         Source: {vm.provenance.source}. k-anonymity floor k={vm.provenance.kAnonymity}; raw events retained{" "}
         {vm.provenance.retentionDays} days; aggregates only.
       </footer>
       {/* WS8 Admin 4 — ?program=adaptive-promise: five independent release
           labels, dependencies, flag inventory; never an aggregate badge. */}
       {params.program === "adaptive-promise" ? <ReleaseEvidencePanel /> : null}
-    </main>
+    </div>
   );
 }

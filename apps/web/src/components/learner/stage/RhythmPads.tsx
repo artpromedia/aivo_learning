@@ -11,6 +11,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { Headphones } from "lucide-react";
 import { STAGE_MOTION, STAGE_PAD_FREQS } from "@aivo/brand";
 import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { AnswerResponse, TutorShellIdentity } from "@aivo/lesson-shell";
@@ -277,13 +278,13 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuc
   };
 
   return (
-    <div className="rounded-[22px] p-5" style={{ background: "linear-gradient(180deg,#4A044E,#701A75)" }}>
-      <p aria-live="polite" role="status" className="mb-4 text-[15px] font-bold text-white/90">
+    <div className="rounded-lg p-5" style={{ background: "linear-gradient(180deg,#4A044E,#701A75)" }}>
+      <p aria-live="polite" role="status" className="mb-4 text-base font-bold text-white/90">
         {coachLine}
       </p>
       <div className="mb-4 flex items-center justify-center gap-2" aria-hidden>
         {pattern.map((pad, i) => (
-          <span key={i} className="grid size-9 place-items-center rounded-full text-[16px]" style={{ background: i < echoed.length ? "rgba(255,255,255,.9)" : "rgba(255,255,255,.15)" }}>
+          <span key={i} className="grid size-9 place-items-center rounded-full text-base" style={{ background: i < echoed.length ? "rgba(255,255,255,.9)" : "rgba(255,255,255,.15)" }}>
             {i < echoed.length ? voices[pad % voices.length].emoji : "·"}
           </span>
         ))}
@@ -297,7 +298,7 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuc
             aria-label={t("a11yPad", { name: pad.label })}
             onClick={() => tapPad(i)}
             className={cn(
-              "flex size-24 flex-col items-center justify-center gap-1 rounded-[22px] border-2 text-[34px] transition active:scale-95",
+              "flex size-24 flex-col items-center justify-center gap-1 rounded-lg border-2 text-3xl transition active:scale-95",
               FOCUS_RING,
               wrongPad === i && "motion-safe:animate-wiggle",
             )}
@@ -309,7 +310,7 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuc
             }}
           >
             <span aria-hidden>{pad.emoji}</span>
-            <span className="text-[11.5px] font-extrabold text-white/85">{pad.label}</span>
+            <span className="text-xs font-extrabold text-white/85">{pad.label}</span>
           </button>
         ))}
       </div>
@@ -321,7 +322,7 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuc
             disabled={awaitingNext || !!hostPending}
             data-testid="pads-retry-send"
             onClick={() => submitEcho(unverified, true)}
-            className={cn("h-11 rounded-pill px-5 text-[14px] font-extrabold text-white disabled:opacity-60", FOCUS_RING)}
+            className={cn("h-11 rounded-pill px-5 text-sm font-extrabold text-white disabled:opacity-60", FOCUS_RING)}
             style={{ background: tutor.color, ...ringStyle(tutor.color) }}
           >
             {t("retrySend")}
@@ -333,12 +334,12 @@ export function RhythmPads({ scene, tutor, awaitingNext, sound, onSubmit, onStuc
           type="button"
           disabled={awaitingNext || playing}
           onClick={playPattern}
-          className={cn("h-12 rounded-pill px-6 font-heading text-[16px] font-semibold text-white disabled:opacity-60", FOCUS_RING)}
+          className={cn("h-12 rounded-pill px-6 font-heading text-base font-semibold text-white disabled:opacity-60", FOCUS_RING)}
           style={{ background: tutor.color, ...ringStyle(tutor.color) }}
         >
-          🎧 {t("hearBeat")}
+      <Headphones className="mr-1 inline size-4 align-text-bottom" aria-hidden /> {t("hearBeat")}
         </button>
-        <button type="button" onClick={nudge} className={cn("h-12 rounded-pill bg-white/15 px-4 text-[13.5px] font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
+        <button type="button" onClick={nudge} className={cn("h-12 rounded-pill bg-white/15 px-4 text-sm font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
           {t("hint")}
         </button>
       </div>

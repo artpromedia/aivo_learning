@@ -8,6 +8,7 @@
  * reinstate, the optional-input section, and the persisted snapshot history.
  * The page never computes its own readiness — it only projects the server's.
  */
+import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useTranslations, useFormatter } from "next-intl";
@@ -53,19 +54,22 @@ export default function ReadinessCenterPage() {
   }, [router, learnerId, name]);
 
   if (readinessResult.status === "loading" && !readiness) {
-    return <Loading label={tc("states.loading")} />;
+    return <ParentPageSurface><Loading label={tc("states.loading")} /></ParentPageSurface>;
   }
   if (readinessResult.status === "error" || !readiness) {
-    return <ErrorState title={t("error")} onRetry={readinessResult.reload} retryLabel={tc("actions.tryAgain")} />;
+    return <ParentPageSurface><ErrorState title={t("error")} onRetry={readinessResult.reload} retryLabel={tc("actions.tryAgain")} /></ParentPageSurface>;
   }
 
   return (
-    <div>
-      <p className="mb-4 text-[14px] text-muted">{t("subtitle", { learner: name })}</p>
+    <ParentPageSurface><div>
+      <header className="mb-6 border-b border-default pb-5">
+        <h1 className="font-heading text-3xl font-bold text-ink">{t("title")}</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{t("subtitle", { learner: name })}</p>
+      </header>
 
       <ReadinessBanner readiness={readiness} learnerName={name} onStartBaseline={() => void startBaseline()} />
 
-      <p className="mt-2 text-[11.5px] font-semibold text-muted-faint">
+      <p className="mt-2 text-xs font-semibold text-muted">
         {t("asOf", { time: format.dateTime(new Date(readiness.evaluatedAt), { dateStyle: "medium", timeStyle: "short" }) })}
       </p>
 
@@ -79,6 +83,6 @@ export default function ReadinessCenterPage() {
       </div>
 
       <ReadinessHistory learnerId={learnerId} />
-    </div>
+    </div></ParentPageSurface>
   );
 }

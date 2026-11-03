@@ -47,7 +47,7 @@ export function ReadinessHistory({ learnerId }: { learnerId: string }) {
         type="button"
         onClick={toggle}
         aria-expanded={open}
-        className="inline-flex items-center gap-2 rounded-[12px] border border-default bg-card px-4 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="inline-flex items-center gap-2 rounded-lg border border-default bg-card px-4 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <History className="size-4" aria-hidden />
         {open ? t("hide") : t("show")}
@@ -55,32 +55,32 @@ export function ReadinessHistory({ learnerId }: { learnerId: string }) {
 
       {open && (
         <div className="mt-3.5">
-          <h2 className="font-heading text-[17px] font-bold text-ink">{t("title")}</h2>
+          <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
           {state.kind === "loading" && <Loading label={tc("states.loading")} />}
           {state.kind === "error" && (
-            <div className="mt-2 rounded-[12px] border border-red-200 bg-red-50 px-4 py-3">
-              <p className="text-[13px] font-bold text-red-700">{t("error")}</p>
+            <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-4 py-3">
+              <p className="text-sm font-bold text-red-700">{t("error")}</p>
               <button
                 type="button"
                 onClick={() => void load()}
-                className="mt-1.5 text-[12.5px] font-extrabold text-red-700 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-1.5 text-xs font-extrabold text-red-700 underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {tc("actions.tryAgain")}
               </button>
             </div>
           )}
           {state.kind === "ready" && state.snapshots.length === 0 && (
-            <p className="mt-2 text-[13.5px] text-muted">{t("empty")}</p>
+            <p className="mt-2 text-sm text-muted">{t("empty")}</p>
           )}
           {state.kind === "ready" && state.snapshots.length > 0 && (
             <ol className="mt-3 space-y-2.5">
               {state.snapshots.map((s) => (
-                <li key={s.id} className="rounded-[14px] border border-default bg-card p-4">
+                <li key={s.id} className="rounded-lg border border-default bg-card p-4">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="text-[12.5px] font-extrabold text-ink">
+                    <span className="text-xs font-extrabold text-ink">
                       {format.dateTime(new Date(s.createdAt), { dateStyle: "medium", timeStyle: "short" })}
                     </span>
-                    <span className="rounded-pill bg-surface px-2 py-0.5 text-[11px] font-bold text-muted">
+                    <span className="rounded-pill bg-surface px-2 py-0.5 text-xs font-bold text-muted">
                       {t("policyVersion", { version: s.requirementSetVersion })}
                     </span>
                     <Verdict ok={s.canStart} yes={t("canStartYes")} no={t("canStartNo")} />
@@ -89,7 +89,7 @@ export function ReadinessHistory({ learnerId }: { learnerId: string }) {
                   {Array.isArray(s.blockers) && s.blockers.length > 0 && (
                     <ul className="mt-2 space-y-1">
                       {s.blockers.map((b, i) => (
-                        <li key={`${b.code}-${i}`} className="text-[12.5px] font-semibold text-muted-strong">
+                        <li key={`${b.code}-${i}`} className="text-xs font-semibold text-muted-strong">
                           · {tb(blockerKeyFor(b.code))}
                         </li>
                       ))}
@@ -109,7 +109,7 @@ function Verdict({ ok, yes, no }: { ok: boolean; yes: string; no: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-[11px] font-extrabold",
+        "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-extrabold",
         ok ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700",
       )}
     >

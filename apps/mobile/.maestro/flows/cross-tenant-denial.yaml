@@ -37,11 +37,11 @@ tags:
           text: "Open"
           optional: true
 # …denied: the tenant-scoped read answers 404, so the detail surface resolves
-# to the neutral load-failure state (mobile.states.errorBody) — waiting on it
+# to the neutral load-failure state — waiting on it
 # first keeps the leak check honest (a not-visible during a still-loading
 # screen proves nothing).
 - extendedWaitUntil:
-    visible: "We couldn't load this. Please try again."
+    visible: "The request failed. Please retry."
     timeout: 30000
 - assertNotVisible: ${MAESTRO_FOREIGN_LEARNER_NAME}
 # The foreign learner must also be absent from the parent's own roster

@@ -1,18 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Badge, Card } from "@/components/primitives";
+import { useCallback, useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
+import { AlertTriangle, Check, RotateCw } from "lucide-react";
+import { Badge, Button, Card } from "@/components/primitives";
 import { bffGet, bffMutate } from "@/lib/platform-api/client";
-
-/**
- * D06/R15 — ProviderRecoveryQueue + ReconciliationProgress. Everything on
- * this screen is the durable inbox truth: per-rail status counts, stale
- * leases, backlog age and the rail's ACTUAL replay capability. A global
- * "ok" never hides unrecoverable events; replays report per-rail effects
- * with nothing optimistically cleared; the reconciliation panel shows the
- * persisted sweep cursor (mid-sweep resumes where it stopped, never from
- * the start).
- */
+import { ConfirmDialog, outcomeFromResult, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { StatStrip, ReadOnlyPill } from "@/components/ui/StatStrip";
+import { useSectionSource } from "@/components/ui/SectionState";
+import { SnapshotGrid, RECOVERY_SOURCE } from "@/components/platform-admin-a/SnapshotGrid";
 
 interface RailView {
   rail: string;
@@ -58,168 +54,123 @@ interface ReplayOutcome {
   }>;
 }
 
-const getRecovery = () =>
-  bffGet<RecoveryView | null>("billing/api/billing/ops/recovery", () => null, (w) => w as RecoveryView);
 
-export function RecoveryClient() {
+const getRecovery = () => bffGet<RecoveryView | null>(
+  "billing/api/billing/ops/recovery", () => null,
+  (wire) => {
+    const v = wire as RecoveryView;
+    if (!v || !Array.isArray(v.rails) || !v.reconciliation || typeof v.ok !== "boolean" || typeof v.railsOk !== "boolean" || !["unknown", "never_ran", "mid_sweep", "tail_reached"].includes(v.reconciliation.state) || !v.generatedAt ||
+      !v.rails.every((r) => r && typeof r.rail === "string" && r.counts && Object.values(r.counts).every((n) => Number.isFinite(n) && n >= 0) && Number.isFinite(r.staleLeases) && r.replay && typeof r.replay.canReplay === "boolean")) throw new Error("invalid_recovery_view");
+    return v;
+  },
+);
+
+export function RecoveryClient({ canManage = false }: { canManage?: boolean }) {
+  const t = useTranslations("paA.recovery");
+  const tc = useTranslations("confirmDialog");
   const [view, setView] = useState<RecoveryView | null>(null);
   const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [replaying, setReplaying] = useState(false);
   const [outcome, setOutcome] = useState<ReplayOutcome | null>(null);
+  const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
+  const [limit, setLimit] = useState(50);
 
-  async function load() {
+  const load = useCallback(async () => {
+    setLoading(true);
     const result = await getRecovery();
-    if (result.status === "success" && result.data) {
-      setView(result.data);
-      setFailed(false);
-    } else {
-      setFailed(true);
-    }
-  }
-  useEffect(() => {
-    void load();
+    if (result.status === "success" && result.data) { setView(result.data); setFailed(false); }
+    else setFailed(true);
+    setLoading(false);
   }, []);
+  useEffect(() => { void load(); }, [load]);
+  useSectionSource(RECOVERY_SOURCE, { kind: "summary", status: loading ? "loading" : failed ? "failed" : "ready", freshness: failed ? "unavailable" : "live" }, load);
 
-  async function replay() {
-    setReplaying(true);
-    const result = await bffMutate<ReplayOutcome>("POST", "billing/api/billing/ops/recovery/replay", { limit: 50 });
-    setReplaying(false);
-    if (result.status === "success") {
-      setOutcome(result.data);
-      await load();
-    } else {
-      setFailed(true);
-    }
+  const rails = view?.rails ?? [];
+  const replayable = rails.filter((rail) => rail.replay.canReplay).map((rail) => rail.rail).join(", ");
+  const sum = (key: string) => rails.reduce((n, rail) => n + (rail.counts[key] ?? 0), 0);
+  const rows = rails.map((rail) => ({ ...rail, id: rail.rail }));
+  const validLimit = Number.isInteger(limit) && limit >= 1 && limit <= 200;
+  function review() {
+    if (!canManage || !view || failed || loading || !validLimit) return;
+    const requestedLimit = limit;
+    setConfirm({
+      operationKey: "recovery.replay", title: t("run"),
+      body: t("confirmScope", { rails: replayable || t("none"), limit: requestedLimit }),
+      confirmLabel: t("run"),
+      onConfirm: async () => {
+        setReplaying(true); setOutcome(null);
+        const result = await bffMutate<ReplayOutcome>("POST", "billing/api/billing/ops/recovery/replay", { limit: requestedLimit });
+        if (result.status === "success") {
+          const data = result.data;
+          if (!data || !Array.isArray(data.rails) || typeof data.ok !== "boolean" || ![data.replayed, data.failed, data.unrecoverable].every((count) => Number.isFinite(count) && count >= 0)) {
+            setReplaying(false);
+            return { status: "failed", message: tc("failedFallback") };
+          }
+          setOutcome(data); await load();
+        }
+        setReplaying(false);
+        return outcomeFromResult(result, tc("failedFallback"), (requestId) => tc("supportReference", { requestId }));
+      },
+    });
   }
 
-  if (failed && !view) {
-    return (
+  return <div className="space-y-4">
+    <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
+    {failed && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+      <div><strong>{t(view ? "staleTitle" : "unavailable")}</strong><p>{t(view ? "staleBody" : "unavailableBody")}</p></div>
+      <Button variant="secondary" onClick={() => void load()} disabled={loading}>{t("retry")}</Button>
+    </div>}
+    {loading && <p role="status" className="text-sm text-slate-600">{t("loading")}</p>}
+    {view && <>
+      <StatStrip sourceId={RECOVERY_SOURCE} items={[
+        { label: t("retryable"), value: failed ? null : String(sum("retryable")) },
+        { label: t("dead"), value: failed ? null : String(sum("dead_letter")), tone: "warn" },
+        { label: t("leases"), value: failed ? null : String(rails.reduce((n, rail) => n + rail.staleLeases, 0)) },
+        { label: t("rails"), value: failed ? null : String(rails.length), foot: t("asOf", { at: view.generatedAt }) },
+      ]} />
       <Card>
-        <p className="py-6 text-center text-sm font-bold text-ink">◌ Recovery state couldn&apos;t be read</p>
-        <p className="pb-4 text-center text-[12.5px] text-slate-500">
-          The billing inbox source is unreachable — queue depths are unknown right now, not zero.
-        </p>
-      </Card>
-    );
-  }
-  if (!view) {
-    return <Card><p className="py-6 text-center text-sm text-slate-400">Loading…</p></Card>;
-  }
-
-  return (
-    <div className="space-y-4">
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-[14px] font-bold text-ink">
-            {view.ok
-              ? "✓ All rails clean"
-              : view.railsOk && view.reconciliation.state === "unknown"
-                ? "◐ Rails clean — reconciliation durability degraded"
-                : "⚠ Unrecovered payment events exist"}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-sm font-bold text-ink">
+            {view.ok && rails.length > 0 && !failed ? <Check className="h-4 w-4 text-emerald-700" aria-hidden /> : <AlertTriangle className="h-4 w-4 text-amber-700" aria-hidden />}
+            {failed ? t("staleTitle") : rails.length === 0 ? t("empty") : t(view.ok ? "clean" : view.railsOk && view.reconciliation.state === "unknown" ? "degraded" : "backlog")}
           </p>
-          <button
-            type="button"
-            disabled={replaying}
-            onClick={() => void replay()}
-            className="min-h-[40px] rounded-lg bg-aivo-primary px-4 text-[13px] font-bold text-white disabled:opacity-50"
-          >
-            {replaying ? "Replaying…" : "Run replay pass"}
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="ghost" disabled={loading || replaying} onClick={() => void load()}><RotateCw className="me-1 h-4 w-4" aria-hidden />{t("refresh")}</Button>
+            {canManage ? <><label className="text-xs font-bold text-slate-600">{t("limit")}<input aria-label={t("limit")} type="number" min={1} max={200} value={limit} onChange={(e) => setLimit(Number(e.target.value))} disabled={replaying} className="ms-2 w-20 rounded-lg border border-plane-200 p-2 text-sm" /></label>
+            <Button disabled={replaying || loading || failed || !validLimit || rails.length === 0} onClick={review}>{t(replaying ? "replaying" : "run")}</Button></> : <ReadOnlyPill />}
+          </div>
         </div>
-        {!view.ok && view.railsOk && view.reconciliation.state === "unknown" && (
-          <p className="mt-1 text-[12.5px] text-slate-500">
-            The sweep cursor could not be read — resumability is unknown, so this screen is not green (B15).
-          </p>
-        )}
-        {!view.ok && !(view.railsOk && view.reconciliation.state === "unknown") && (
-          <p className="mt-1 text-[12.5px] text-slate-500">
-            A green banner never hides dead-letter or unrecoverable rows — the per-rail truth is below.
-          </p>
-        )}
+        <p className="mt-2 text-xs text-slate-600">{t("scopeNote")}</p>
       </Card>
-
-      <Card className="!p-0">
-        <table className="w-full text-left text-[13px]">
-          <thead>
-            <tr className="text-[11px] uppercase tracking-wide text-slate-400">
-              <th className="px-5 py-3 font-bold">Rail</th>
-              <th className="px-4 py-3 font-bold">Retryable</th>
-              <th className="px-4 py-3 font-bold">Dead-letter</th>
-              <th className="px-4 py-3 font-bold">Stale leases</th>
-              <th className="px-4 py-3 font-bold">Oldest unapplied</th>
-              <th className="px-4 py-3 font-bold">Replay capability</th>
-            </tr>
-          </thead>
-          <tbody>
-            {view.rails.map((rail) => {
-              const retryable = rail.counts.retryable ?? 0;
-              const dead = rail.counts.dead_letter ?? 0;
-              const clean = retryable === 0 && dead === 0 && rail.staleLeases === 0;
-              return (
-                <tr key={rail.rail} className="border-t border-plane-100 align-top">
-                  <td className="px-5 py-3 font-semibold capitalize text-ink">{rail.rail}</td>
-                  <td className="px-4 py-3">{retryable}</td>
-                  <td className="px-4 py-3">
-                    {dead > 0 ? <Badge tone="danger">⚠ {dead}</Badge> : "0"}
-                  </td>
-                  <td className="px-4 py-3">{rail.staleLeases}</td>
-                  <td className="px-4 py-3 text-slate-500">
-                    {clean ? "—" : (rail.oldestUnappliedAt ?? "unknown")}
-                  </td>
-                  <td className="px-4 py-3 text-[12px] text-slate-500">
-                    {rail.replay.canReplay ? "✓" : "○"} {rail.replay.note}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+      <SnapshotGrid sourceId={RECOVERY_SOURCE + " · rails"} heading={t("rails")} rows={rows} asOf={view.generatedAt}
+        emptyTitle={t("empty")} emptyBody={t("emptyBody")}
+        columns={[
+          { key: "rail", label: t("rail"), cardRole: "title", cell: (r) => <code className="font-bold">{r.rail}</code> },
+          { key: "retryable", label: t("retryable"), align: "right", cell: (r) => r.counts.retryable ?? 0 },
+          { key: "dead", label: t("dead"), align: "right", cell: (r) => <Badge tone={(r.counts.dead_letter ?? 0) > 0 ? "danger" : "neutral"}>{r.counts.dead_letter ?? 0}</Badge> },
+          { key: "leases", label: t("leases"), align: "right", cell: (r) => r.staleLeases },
+          { key: "oldest", label: t("oldest"), cell: (r) => r.oldestUnappliedAt ?? t("unknown") },
+          { key: "capability", label: t("capability"), cardRole: "badge", cell: (r) => <Badge tone={r.replay.canReplay ? "ok" : "warn"}>{t(r.replay.canReplay ? "replayable" : "manual")}</Badge> },
+        ]} />
+      {outcome && <Card>
+        <h2 className="text-base font-bold text-ink">{t("result")}</h2>
+        <Badge tone={outcome.ok ? "ok" : "warn"}>{t(outcome.ok ? "finished" : "attention")}</Badge>
+        <dl className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-4">
+          {(["replayed", "failed", "unrecoverable", "leaseLost"] as const).map((key) => <div key={key}><dt className="text-xs font-bold text-slate-600">{t(key)}</dt><dd className="text-xl font-bold text-ink">{outcome[key] ?? t("unknown")}</dd></div>)}
+        </dl>
+        <ul className="mt-3 space-y-2 text-xs text-slate-600">{outcome.rails.map((r) => <li key={r.rail}><strong>{r.rail}</strong> · {t("railResult", { due: r.due, applied: r.replayed, failed: r.failed, unrecoverable: r.unrecoverable, lost: r.leaseLost ?? t("unknown") })}{r.skipped ? " · " + t("skipped") : ""}</li>)}</ul>
+        <p className="mt-3 text-xs text-slate-600">{t("resultNote")}</p>
+      </Card>}
+      <Card><h2 className="text-base font-bold text-ink">{t("sweep")}</h2>
+        <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
+          <div><dt className="text-xs font-bold text-slate-600">{t("state")}</dt><dd><Badge tone={view.reconciliation.state === "unknown" ? "warn" : "info"}>{t("sweepStates." + view.reconciliation.state)}</Badge></dd></div>
+          <div><dt className="text-xs font-bold text-slate-600">{t("epoch")}</dt><dd>{view.reconciliation.sweepEpoch ?? t("unknown")}</dd></div>
+          <div><dt className="text-xs font-bold text-slate-600">{t("cursor")}</dt><dd>{view.reconciliation.resumeCursorPresent === undefined ? t("unknown") : t(view.reconciliation.resumeCursorPresent ? "present" : "absent")}</dd></div>
+          <div><dt className="text-xs font-bold text-slate-600">{t("updated")}</dt><dd>{view.reconciliation.updatedAt ?? t("unknown")}</dd></div>
+        </dl>
+        <p className="mt-3 text-xs text-slate-600">{t(view.reconciliation.state === "unknown" ? "cursorUnknown" : "cursorNote")}</p>
       </Card>
-
-      {outcome && (
-        <Card>
-          <h3 className="text-[14px] font-bold text-ink">Replay pass result</h3>
-          <p className="mt-1 text-[12.5px] text-slate-600">
-            {outcome.replayed} durably applied · {outcome.failed} failed · {outcome.unrecoverable} unrecoverable
-            {(outcome.leaseLost ?? 0) > 0 ? ` · ${outcome.leaseLost} lease lost (owned by another worker — pending, not applied here)` : ""}
-            {" "}— failures, unrecoverable and lease-lost rows stay in the queue; nothing was cleared optimistically.
-          </p>
-          <ul className="mt-2 space-y-1 font-mono text-[11.5px] text-slate-500">
-            {outcome.rails.map((r) => (
-              <li key={r.rail}>
-                {r.rail}: due {r.due}, replayed {r.replayed}, failed {r.failed}, unrecoverable {r.unrecoverable}
-                {(r.leaseLost ?? 0) > 0 ? `, lease lost ${r.leaseLost}` : ""}
-                {r.skipped ? ` (skipped: ${r.skipped})` : ""}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
-
-      <Card>
-        <h3 className="text-[14px] font-bold text-ink">Reconciliation sweep</h3>
-        {view.reconciliation.state === "unknown" && (
-          <p className="mt-1 text-[12.5px] text-amber-700">
-            ◌ Cursor state couldn&apos;t be read — DEGRADED durability: the sweep may not resume where it left
-            off. Unknown is never shown as fresh.
-          </p>
-        )}
-        {view.reconciliation.state === "never_ran" && (
-          <p className="mt-1 text-[12.5px] text-slate-500">○ No reconciliation sweep has recorded a cursor yet.</p>
-        )}
-        {view.reconciliation.state === "mid_sweep" && (
-          <p className="mt-1 text-[12.5px] text-slate-600">
-            ◐ Sweep {view.reconciliation.sweepEpoch} is mid-run with a persisted resume cursor — the next budgeted
-            tick continues where it stopped, never from the start. Updated {view.reconciliation.updatedAt}.
-          </p>
-        )}
-        {view.reconciliation.state === "tail_reached" && (
-          <p className="mt-1 text-[12.5px] text-slate-600">
-            ✓ Sweep {view.reconciliation.sweepEpoch} reached the tail; the next run starts sweep{" "}
-            {(view.reconciliation.sweepEpoch ?? 0) + 1}. Updated {view.reconciliation.updatedAt}.
-          </p>
-        )}
-      </Card>
-    </div>
-  );
+    </>}
+  </div>;
 }

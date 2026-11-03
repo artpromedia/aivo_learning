@@ -54,11 +54,11 @@ export function LanguagePairChips({
   const t = useTranslations("lingua");
   return (
     <div data-testid="lingua-pair-chips" className="flex flex-wrap gap-2" role="note" aria-label={t("pairAria")}>
-      <span className="rounded-full bg-sky-50 px-3 py-1 text-[12px] font-extrabold text-sky-800">
+      <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-extrabold text-sky-800">
         {t("instructionsIn", { lang: instruction })}
       </span>
       {target ? (
-        <span className="rounded-full bg-emerald-50 px-3 py-1 text-[12px] font-extrabold text-emerald-800">
+        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-extrabold text-emerald-800">
           {t("practisingIn", { lang: target })}
         </span>
       ) : null}
@@ -78,7 +78,7 @@ export function FourTrackProgress({
   return (
     <ul data-testid="lingua-four-track" className="flex flex-col gap-1" aria-label={t("tracksAria")}>
       {keys.map((k) => (
-        <li key={k} className="flex items-center justify-between text-[13px] font-bold text-slate-700" data-track={k}>
+        <li key={k} className="flex items-center justify-between text-sm font-bold text-slate-700" data-track={k}>
           <span>{t(`track.${k}`)}</span>
           <span>{tracks[k] == null ? t("trackNone") : `${tracks[k]}%`}</span>
         </li>
@@ -91,7 +91,7 @@ export function FourTrackProgress({
 export function ConstructSwapBanner({ from, to }: { from: string; to: string }) {
   const t = useTranslations("lingua");
   return (
-    <p role="status" data-testid="lingua-construct-swap" className="rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] font-bold text-amber-800">
+    <p role="status" data-testid="lingua-construct-swap" className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-bold text-amber-800">
       {t("constructSwap", { from, to })}
     </p>
   );
@@ -102,11 +102,11 @@ export function GenericDomainTask({ step, onRespond }: DomainTaskCtx) {
   const t = useTranslations("domain");
   return (
     <div data-testid="domain-generic" className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
-      <p className="text-[13px] font-bold text-slate-600">{t("genericFallback")}</p>
+      <p className="text-sm font-bold text-slate-600">{t("genericFallback")}</p>
       <button
         type="button"
         onClick={() => onRespond({ acknowledged: true })}
-        className="mt-2 rounded-full bg-slate-700 px-4 py-2 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
+        className="mt-2 rounded-full bg-slate-700 px-4 py-2 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500"
       >
         {t("continue")}
       </button>
@@ -127,13 +127,13 @@ function LinguaSurface({ step, onRespond }: DomainTaskCtx) {
   const [text, setText] = React.useState("");
   return (
     <div data-testid="lingua-surface" data-track={track} className="rounded-xl border border-emerald-200 bg-emerald-50/50 px-4 py-3">
-      <p className="text-[14px] font-extrabold text-slate-800">{p.prompt ?? t(`prompt.${track}`)}</p>
+      <p className="text-sm font-extrabold text-slate-800">{p.prompt ?? t(`prompt.${track}`)}</p>
       {track === "read" ? (
         // §17: the read variant never offers read-aloud.
-        <p className="mt-1 text-[12px] font-bold text-slate-500">{t("readNoAloud")}</p>
+        <p className="mt-1 text-xs font-bold text-slate-500">{t("readNoAloud")}</p>
       ) : null}
       {track === "speak" ? (
-        <p className="mt-1 text-[12px] font-bold text-slate-500">{p.rubricNote ?? t("speakRubric")}</p>
+        <p className="mt-1 text-xs font-bold text-slate-500">{p.rubricNote ?? t("speakRubric")}</p>
       ) : null}
       <label className="mt-2 block">
         <span className="sr-only">{t(`answerAria.${track}`)}</span>
@@ -142,14 +142,14 @@ function LinguaSurface({ step, onRespond }: DomainTaskCtx) {
           value={text}
           onChange={(e) => setText(e.target.value)}
           data-testid="lingua-answer"
-          className="w-full rounded-lg border border-emerald-300 px-3 py-2 text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+          className="w-full rounded-lg border border-emerald-300 px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
         />
       </label>
       <button
         type="button"
         onClick={() => onRespond({ text })}
         disabled={!text.trim()}
-        className="mt-2 rounded-full bg-emerald-600 px-4 py-2 text-[13px] font-extrabold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        className="mt-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-extrabold text-white disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
       >
         {t("check")}
       </button>
@@ -163,13 +163,13 @@ function RatioTableSurface({ step, onRespond }: DomainTaskCtx) {
   const [cells, setCells] = React.useState<Record<string, string>>({});
   return (
     <div data-testid="nova-ratio" className="rounded-xl border border-indigo-200 bg-indigo-50/50 px-4 py-3">
-      {p.prompt ? <p className="mb-2 text-[13px] font-bold text-slate-700">{p.prompt}</p> : null}
+      {p.prompt ? <p className="mb-2 text-sm font-bold text-slate-700">{p.prompt}</p> : null}
       <table className="w-full border-collapse">
         <tbody>
           {p.rows.map((row, ri) => (
             <tr key={ri}>
               {row.cells.map((c, ci) => (
-                <td key={ci} className="border border-indigo-200 px-2 py-1 text-center text-[13px] font-bold">
+                <td key={ci} className="border border-indigo-200 px-2 py-1 text-center text-sm font-bold">
                   {c == null ? (
                     <input
                       aria-label={t("cellAria", { row: ri + 1, col: ci + 1 })}
@@ -189,7 +189,7 @@ function RatioTableSurface({ step, onRespond }: DomainTaskCtx) {
       <button
         type="button"
         onClick={() => onRespond({ cells })}
-        className="mt-2 rounded-full bg-indigo-600 px-4 py-2 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+        className="mt-2 rounded-full bg-indigo-600 px-4 py-2 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
       >
         {t("check")}
       </button>
@@ -279,12 +279,12 @@ function DomainSubmitPanel({
       </fieldset>
       <DomainCapabilityNote schema={schema} />
       {submission.pending ? (
-        <p role="status" aria-live="polite" data-testid="d02-submit-pending" className="mt-2 text-[13px] font-bold text-slate-600">
+        <p role="status" aria-live="polite" data-testid="d02-submit-pending" className="mt-2 text-sm font-bold text-slate-600">
           {t("sending")}
         </p>
       ) : null}
       {submission.unconfirmed ? (
-        <p role="status" data-testid="d02-submit-unconfirmed" className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-[13px] font-semibold text-amber-900">
+        <p role="status" data-testid="d02-submit-unconfirmed" className="mt-2 rounded-lg bg-amber-50 px-3 py-2 text-sm font-semibold text-amber-900">
           {t("unconfirmed")}
         </p>
       ) : null}

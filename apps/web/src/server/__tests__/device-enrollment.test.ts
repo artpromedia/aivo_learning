@@ -64,7 +64,7 @@ describe("mint", () => {
 describe("redeem", () => {
   it("creates the device with the enrollment's name/pool and issues a WORKING token, exactly once", async () => {
     const mint = await createEnrollment(db, admin, { name: "Rm 22 Pad", pool: "rm-22", apiBase: API });
-    const result = await redeemEnrollment(db, { code: mint.code, serial: "PAD-1234", model: "AIVO Pad 11" });
+    const result = await redeemEnrollment(db, { code: mint.code, serial: "PAD-1234", model: "Aivo Pad 11" });
     expect("deviceId" in result).toBe(true);
     if ("error" in result) throw new Error("unexpected");
     // The issued token authenticates the device (the whole point).

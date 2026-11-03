@@ -120,11 +120,11 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
         <h1 className="font-heading text-xl font-extrabold text-ink">
           {versionNumber != null ? t("title", { version: versionNumber }) : t("titleNoVersion")}
         </h1>
-        <p className="mt-1 text-[13px] text-muted">{t("subtitle")}</p>
+        <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
       </header>
 
       {!activated && !report.canActivate && (
-        <p role="status" className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[12.5px] font-bold text-[#B91C1C]">
+        <p role="status" className="rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs font-bold text-[#B91C1C]">
           {t("blockedHeading", { count: outstanding })}
         </p>
       )}
@@ -137,16 +137,16 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
         )}
       </div>
 
-      <div className="rounded-[12px] border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-[12.5px] font-bold text-[#92400E]">
+      <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-xs font-bold text-[#92400E]">
         {t("humanTriggered")}
       </div>
 
       {activateError && (
-        <p role="alert" className="text-[12.5px] font-bold text-[#B91C1C]">{activateError}</p>
+        <p role="alert" className="text-xs font-bold text-[#B91C1C]">{activateError}</p>
       )}
 
       {activated ? (
-        <div role="status" className="flex flex-col gap-2 rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] font-extrabold text-emerald-700">
+        <div role="status" className="flex flex-col gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-extrabold text-emerald-700">
           <span>{t("activated", { version: versionNumber ?? "" })}</span>
           {report.receipt && (
             <ReceiptChip
@@ -159,9 +159,9 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
         </div>
       ) : report.canActivate ? (
         reviewing ? (
-          <section aria-labelledby="activation-review" className="flex flex-col gap-3 rounded-[16px] border border-default bg-card p-4">
-            <h2 id="activation-review" className="text-[15px] font-extrabold text-ink">{t("reviewHeading", { version: versionNumber ?? "" })}</h2>
-            <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-[12.5px]">
+          <section aria-labelledby="activation-review" className="flex flex-col gap-3 rounded-lg border border-default bg-card p-4">
+            <h2 id="activation-review" className="text-base font-extrabold text-ink">{t("reviewHeading", { version: versionNumber ?? "" })}</h2>
+            <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-xs">
               <dt className="font-bold text-muted">{t("review.version")}</dt>
               <dd className="text-ink-2">v{versionNumber ?? "—"}</dd>
               <dt className="font-bold text-muted">{t("review.hash")}</dt>
@@ -173,7 +173,7 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
               <dt className="font-bold text-muted">{t("review.replaces")}</dt>
               <dd className="text-ink-2">{report.plan?.activeVersionId ? t("review.replacesActive") : t("review.replacesNone")}</dd>
             </dl>
-            <p className="text-[12.5px] font-bold leading-relaxed text-ink-2">
+            <p className="text-xs font-bold leading-relaxed text-ink-2">
               {t("confirmCopy", { version: versionNumber ?? "", hash8: hash8 || "—", startDate: fmtDate(report.version?.effectiveStart), count: delivers ?? 0 })}
             </p>
             <div className="flex flex-wrap gap-2">
@@ -181,7 +181,7 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
                 type="button"
                 disabled={busy}
                 onClick={() => void activate()}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-6 text-[14px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-6 text-sm font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
               >
                 {busy ? t("activating") : t("activateCta", { version: versionNumber ?? "" })}
               </button>
@@ -189,7 +189,7 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
                 type="button"
                 disabled={busy}
                 onClick={() => setReviewing(false)}
-                className="inline-flex min-h-[48px] items-center justify-center rounded-pill border border-default bg-card px-5 text-[14px] font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-pill border border-default bg-card px-5 text-sm font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {t("goBack")}
               </button>
@@ -199,7 +199,7 @@ function ActivationGate({ planId, learnerId }: { planId: string; learnerId: stri
           <button
             type="button"
             onClick={() => setReviewing(true)}
-            className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-6 text-[14px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-6 text-sm font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("reviewCta", { version: versionNumber ?? "" })}
           </button>

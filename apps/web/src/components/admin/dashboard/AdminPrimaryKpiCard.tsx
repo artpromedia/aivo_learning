@@ -10,6 +10,7 @@
  *   - permission_limited → access copy, no counts, no source internals;
  *   - neutral by default; amber/red ring only on a documented threshold.
  */
+import { ArrowRight, Info } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { KpiView } from "@/lib/admin-dashboard/types";
 import { AdminInteractiveCard, AdminStaticCard } from "@/components/admin/ui/AdminInteractiveCard";
@@ -39,14 +40,12 @@ export async function AdminPrimaryKpiCard({ kpi }: { kpi: KpiView }) {
       <div className="flex items-start justify-between gap-2">
         <span className="text-sm font-semibold text-muted">{ft(t, kpi.label)}</span>
         {kpi.href ? (
-          <span aria-hidden="true" className="text-muted">
-            →
-          </span>
+          <ArrowRight aria-hidden="true" className="size-4 text-muted" />
         ) : null}
       </div>
       {kpi.value !== null ? (
         <div>
-          <div className="font-heading text-[34px] font-bold leading-tight tracking-[-0.02em] tabular-nums text-ink">
+          <div className="font-heading text-3xl font-bold leading-tight tracking-[-0.02em] tabular-nums text-ink">
             {kpi.value}
             {/* Deltas only against LIVE data — a stale value has no honest delta. */}
             {kpi.deltaPct !== undefined && !stale ? (
@@ -90,10 +89,10 @@ export async function AdminPrimaryKpiCard({ kpi }: { kpi: KpiView }) {
         {kpi.methodology ? (
           <details className="relative">
             <summary
-              className="cursor-pointer list-none rounded-full border border-ws-border bg-card px-2 py-0.5 hover:text-ink"
+              className="inline-flex min-h-6 cursor-pointer list-none items-center rounded-full border border-ws-border bg-card px-2 py-0.5 hover:text-ink"
               aria-label={t("admin.dashboard.methodology.disclosureLabel")}
             >
-              ⓘ
+              <Info className="size-4" aria-hidden="true" />
             </summary>
             <p className="absolute start-0 top-full z-10 mt-1 w-64 rounded-card border border-default bg-card p-3 text-xs text-ink shadow-card">
               {ft(t, kpi.methodology)}
@@ -122,8 +121,8 @@ export async function AdminPrimaryKpiCard({ kpi }: { kpi: KpiView }) {
     <AdminInteractiveCard href={href} ariaLabel={ariaLabel} className={ring} surface="panel">
       {body}
       {kpi.state === "not_configured" && kpi.setup ? (
-        <span className="mt-1 inline-block text-sm font-semibold text-primary">
-          {ft(t, kpi.setup.cta)} <span aria-hidden="true">→</span>
+        <span className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-ink">
+          {ft(t, kpi.setup.cta)} <ArrowRight className="size-4" aria-hidden="true" />
         </span>
       ) : null}
     </AdminInteractiveCard>

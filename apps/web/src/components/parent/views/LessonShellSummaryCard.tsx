@@ -12,8 +12,9 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { CheckCircle2, Star, Timer, Lightbulb, CloudSun, HeartHandshake } from "lucide-react";
+import { CheckCircle2, Play, Star, Timer, Lightbulb, CloudSun, HeartHandshake } from "lucide-react";
 import type { SessionSummary } from "@aivo/lesson-shell";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { listLessonShellSummaries } from "@/lib/api/lesson-shell";
 import { readContentProvenance } from "@/lib/lesson/source-label";
 import { SourceLabel } from "@/components/lesson/SourceLabel";
@@ -69,21 +70,21 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
   const provenance = readContentProvenance(summary as unknown as Record<string, unknown>);
 
   return (
-    <article className="rounded-[16px] border border-slate-200 bg-white p-5 shadow-sm">
+    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
       <header className="flex flex-wrap items-center gap-3">
-        <span aria-hidden className="grid size-10 place-items-center rounded-[12px] bg-slate-100 text-xl">
-          {tutorEmoji(summary.tutorSlug)}
+        <span aria-hidden className="grid size-10 place-items-center rounded-lg bg-slate-100 text-xl">
+          <TutorAvatar slug={summary.tutorSlug} size={24} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="font-heading text-[16px] font-bold text-slate-900">
+          <h3 className="font-heading text-base font-bold text-slate-900">
             {t("finished", { learner: summary.learner, lesson: summary.lesson, tutor: summary.tutorName })}
           </h3>
-          <p className="text-[12.5px] text-slate-500">
+          <p className="text-xs text-slate-500">
             {[summary.subject, summary.skillCode, new Date(summary.date).toLocaleDateString()].filter(Boolean).join(" · ")}
           </p>
         </div>
         {summary.completed && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[12px] font-bold text-emerald-700">
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">
             <CheckCircle2 className="size-3.5" aria-hidden /> {t("completedPill")}
           </span>
         )}
@@ -96,15 +97,15 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
         {typeof summary.stars === "number" && <Stat icon={Star} label={t("statStars")} value={String(summary.stars)} />}
       </dl>
 
-      <section data-testid="parent-activity-facts" className="mt-4 rounded-[12px] border border-slate-200 bg-slate-50 px-4 py-3">
-        <h4 className="text-[12.5px] font-bold uppercase tracking-wide text-slate-600">{td03("heading")}</h4>
-        <p className="mt-1 text-[12.5px] text-slate-700">
+      <section data-testid="parent-activity-facts" className="mt-4 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3">
+        <h4 className="text-xs font-bold uppercase tracking-wide text-slate-600">{td03("heading")}</h4>
+        <p className="mt-1 text-xs text-slate-700">
           {summary.completed ? td03("attemptedFinished") : td03("attemptedStarted")}
         </p>
-        <p className="mt-1 text-[12.5px] text-slate-700">
+        <p className="mt-1 text-xs text-slate-700">
           {attempted === null ? te("attemptedNotReported") : te("attemptedCount", { count: attempted })}
         </p>
-        <p className="mt-1 text-[12.5px] text-slate-700">
+        <p className="mt-1 text-xs text-slate-700">
           {evidence.kind === "independent"
             ? td03("independent", { solo: evidence.solo, total: evidence.total })
             : evidence.kind === "supported_only"
@@ -113,14 +114,14 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
                 ? td03("unscored")
                 : td03("notReported")}
         </p>
-        <p className="mt-1 text-[12.5px] text-slate-700">
+        <p className="mt-1 text-xs text-slate-700">
           {supportsCount === null
             ? te("supportsWithScaffoldsNotReported", { hints: summary.hintsUsed })
             : te("supportsCount", { count: supportsCount })}
         </p>
-        <p className="mt-1 text-[12.5px] text-slate-700">{scaffoldsLabel}</p>
-        <p className="mt-1 text-[12.5px] text-slate-700">{td03("breaks", { count: summary.breaks })}</p>
-        <p className="mt-1 text-[12.5px] text-slate-700">
+        <p className="mt-1 text-xs text-slate-700">{scaffoldsLabel}</p>
+        <p className="mt-1 text-xs text-slate-700">{td03("breaks", { count: summary.breaks })}</p>
+        <p className="mt-1 text-xs text-slate-700">
           {nextReviewDate
             ? te("nextReview", { date: nextReviewDate })
             : te("nextReviewNotProvided")}
@@ -129,7 +130,7 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
 
       {hasEstimate && (
         <div className="mt-4">
-          <div className="flex items-center justify-between text-[12.5px] font-semibold text-slate-600">
+          <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
             <span>{t("inSessionEstimate")}</span>
             <span>
               {estimateFrom}% → {estimateTo}%
@@ -152,11 +153,11 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
               />
             </div>
           </div>
-          <p className="mt-1.5 text-[11.5px] text-slate-500">{t("estimateDisclaimer")}</p>
+          <p className="mt-1.5 text-xs text-slate-500">{t("estimateDisclaimer")}</p>
         </div>
       )}
       {summary.independent && (
-        <p className={cn("text-[12.5px] font-semibold text-slate-600", hasEstimate ? "mt-1.5" : "mt-4")}>
+        <p className={cn("text-xs font-semibold text-slate-600", hasEstimate ? "mt-1.5" : "mt-4")}>
           {t("independentSplit", {
             solo: summary.independent.solo,
             supported: summary.independent.supported,
@@ -166,10 +167,10 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
 
       {flagsUsed.length > 0 && (
         <div className="mt-4">
-          <h4 className="text-[12.5px] font-bold uppercase tracking-wide text-slate-500">{t("noticed")}</h4>
+          <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">{t("noticed")}</h4>
           <ul className="mt-1.5 space-y-1">
             {flagsUsed.map((flag) => (
-              <li key={flag} className="flex items-start gap-2 text-[13.5px] text-slate-700">
+              <li key={flag} className="flex items-start gap-2 text-sm text-slate-700">
                 <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-slate-400" aria-hidden />
                 {flag}
               </li>
@@ -179,7 +180,7 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
       )}
 
       {(summary.confidence.start || summary.confidence.end) && (
-        <p className="mt-3 text-[13px] text-slate-600">
+        <p className="mt-3 text-sm text-slate-600">
           <HeartHandshake className="mr-1 inline size-3.5 text-slate-400" aria-hidden />
           {t("confidence", {
             start: summary.confidence.start ?? "—",
@@ -195,19 +196,19 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
       )}
 
       {summary.nextUp && (
-        <div className="mt-4 rounded-[12px] border border-violet-100 bg-violet-50 px-4 py-3">
-          <div className="text-[12px] font-bold uppercase tracking-wide text-violet-700">{t("nextStep")}</div>
-          <p className="mt-0.5 text-[13.5px] font-semibold text-violet-900">{summary.nextUp}</p>
+        <div className="mt-4 rounded-lg border border-violet-100 bg-violet-50 px-4 py-3">
+          <div className="text-xs font-bold uppercase tracking-wide text-violet-700">{t("nextStep")}</div>
+          <p className="mt-0.5 text-sm font-semibold text-violet-900">{summary.nextUp}</p>
         </div>
       )}
       {summary.homeworkTie && (
-        <div className="mt-2 rounded-[12px] border border-teal-100 bg-teal-50 px-4 py-3">
-          <div className="text-[12px] font-bold uppercase tracking-wide text-teal-700">{t("homeworkTie")}</div>
-          <p className="mt-0.5 text-[13.5px] font-semibold text-teal-900">{summary.homeworkTie}</p>
+        <div className="mt-2 rounded-lg border border-teal-100 bg-teal-50 px-4 py-3">
+          <div className="text-xs font-bold uppercase tracking-wide text-teal-700">{t("homeworkTie")}</div>
+          <p className="mt-0.5 text-sm font-semibold text-teal-900">{summary.homeworkTie}</p>
         </div>
       )}
       {supportsActive.length > 0 && (
-        <p className="mt-3 text-[12.5px] text-slate-500">
+        <p className="mt-3 text-xs text-slate-500">
           {t("supportsActive")}: {supportsActive.join(" · ")}
         </p>
       )}
@@ -216,13 +217,13 @@ export function LessonShellSummaryCard({ summary }: { summary: SessionSummary })
           never a score. Skip is explicitly framed as a fine choice; nothing
           here links watching to mastery. Absent fields render nothing. */}
       {summary.explainerOffered && (
-        <div className="mt-3 rounded-[12px] bg-slate-50 px-4 py-2.5">
-          <p className="text-[12.5px] text-slate-600">
-            <span aria-hidden>▶ </span>
+        <div className="mt-3 rounded-lg bg-slate-50 px-4 py-2.5">
+          <p className="text-xs text-slate-600">
+            <Play className="mr-1 inline size-3.5 align-text-bottom" aria-hidden />
             {t(explainerOutcomeKey(summary.explainerOutcome))}
             {(summary.explainerSupports?.length ?? 0) > 0 && <> · {summary.explainerSupports!.join(" · ")}</>}
           </p>
-          <p className="mt-0.5 text-[11.5px] text-slate-400">
+          <p className="mt-0.5 text-xs text-slate-400">
             {summary.explainerOutcome === "skipped" ? t("explainerSkipNote") : t("explainerNote")}
           </p>
         </div>
@@ -255,21 +256,13 @@ function explainerOutcomeKey(outcome: SessionSummary["explainerOutcome"]): strin
 
 function Stat({ icon: Icon, label, value }: { icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>; label: string; value: string }) {
   return (
-    <div className="rounded-[12px] bg-slate-50 px-3 py-2.5">
-      <dt className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+    <div className="rounded-lg bg-slate-50 px-3 py-2.5">
+      <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
         <Icon className="size-3.5" aria-hidden /> {label}
       </dt>
-      <dd className="mt-0.5 font-heading text-[18px] font-bold text-slate-900">{value}</dd>
+      <dd className="mt-0.5 font-heading text-lg font-bold text-slate-900">{value}</dd>
     </div>
   );
-}
-
-const TUTOR_EMOJI: Record<string, string> = {
-  nova: "🔢", sage: "📚", spark: "🔬", chrono: "🏛️", pixel: "💻", echo: "🗣️", harmony: "💜",
-  atlas: "🌍", cadence: "🎵", vigor: "🏃", lingua: "🌐", forge: "⚙️", compass: "🧭", muse: "🎨",
-};
-function tutorEmoji(slug: string): string {
-  return TUTOR_EMOJI[slug] ?? "⭐";
 }
 
 /**
@@ -315,7 +308,7 @@ export function LessonShellSummariesSection({
 
   return (
     <section className={cn("mt-8", className)} aria-label={t("sectionTitle")}>
-      <h2 className="font-heading text-[20px] font-bold text-ink">{t("sectionTitle")}</h2>
+      <h2 className="font-heading text-xl font-bold text-ink">{t("sectionTitle")}</h2>
       <div className="mt-3 grid gap-4 lg:grid-cols-2">
         {rows.slice(0, 4).map((row) => (
           <div key={row.sessionId}>
@@ -323,7 +316,7 @@ export function LessonShellSummariesSection({
             {sessionHref && (
               <a
                 href={sessionHref(row.sessionId)}
-                className="mt-2 inline-flex min-h-11 items-center gap-1 px-1 text-[13px] font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-2 inline-flex min-h-11 items-center gap-1 px-1 text-sm font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {t("viewSession")} →
               </a>

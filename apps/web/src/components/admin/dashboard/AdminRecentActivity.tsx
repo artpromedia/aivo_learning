@@ -4,6 +4,7 @@
  * codes without a catalog entry yet. Unreadable ≠ empty.
  */
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { getTranslations, getFormatter } from "next-intl/server";
 import { isReadable } from "@aivo/admin-contracts";
 import type { ActivityView } from "@/lib/admin-dashboard/types";
@@ -29,15 +30,15 @@ export async function AdminRecentActivity({ activity }: { activity: ActivityView
   return (
     <AdminStaticCard className="flex h-full flex-col gap-3" surface="panel">
       <div className="flex items-center gap-2">
-        <h3 className="font-heading text-[17px] font-bold text-ink">
+        <h3 className="font-heading text-lg font-bold text-ink">
           {t("admin.dashboard.activity.heading")}
         </h3>
         {activity.state === "stale" && (activity.snapshotAt ?? activity.sourceAsOf) ? (
           <AdminStaleStamp verifiedAt={(activity.snapshotAt ?? activity.sourceAsOf)!} />
         ) : null}
         {activity.href ? (
-          <Link href={activity.href} className="ms-auto text-sm font-semibold text-primary hover:underline">
-            {t("admin.dashboard.activity.openLog")} <span aria-hidden="true">→</span>
+          <Link href={activity.href} className="ms-auto inline-flex items-center gap-1 text-sm font-semibold text-ink hover:underline">
+            {t("admin.dashboard.activity.openLog")} <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         ) : null}
       </div>

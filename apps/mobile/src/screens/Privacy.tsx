@@ -1,13 +1,13 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View, Text, StyleSheet } from "react-native";
+import { C, FONT, TARGET, useSizeClass } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
-import { Card, Tag } from "@mobile/components/ui";
+import { ParentPressable as Pressable, ParentPage, ParentResultPanel, resultState, ParentCard, StatusPill, ListGroup, ListGroupRow } from "@mobile/components/mobile-parent";
 
 type Policy = { name: string; desc: string; version: string };
 type Subprocessor = { name: string; desc: string };
@@ -36,7 +36,13 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
   const sessions = useData<AccountSession[]>(() => api.listAccountSessions(), [], []);
   const policies = t.raw<Policy[]>("policies") ?? [];
   const subprocessors = t.raw<Subprocessor[]>("subprocessors") ?? [];
-  const list = learners.data ?? [];
+  const sizeClass = useSizeClass();
+  const wide = tablet ?? sizeClass !== "compact";
+  const list = learners.status === "success" ? learners.data ?? [] : [];
+  const learnersState = resultState(learners, { isEmpty: (data) => !data || data.length === 0 });
+  const sessionsState = resultState(sessions, { isEmpty: (data) => !data || data.length === 0 });
+  const learnerPanelKind = learnersState.kind;
+  const sessionPanelKind = sessionsState.kind;
   const [busy, setBusy] = React.useState<string | null>(null);
   const [feedback, setFeedback] = React.useState<string | null>(null);
 
@@ -62,33 +68,59 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
     run(`ai:${id}`, () => api.setAiProcessingConsent(id, allowed));
 
   return (
-    <View>
-      <Text style={[s.title, tablet && { fontSize: 27 }]}>{t("title")}</Text>
-      <Text style={s.sub}>{t("subtitle")}</Text>
-      <View style={[s.grid, tablet && { flexDirection: "row" }]}>
-        <Card style={tablet ? { flex: 1 } : undefined}>
+    <ParentPage
+      title={t("title")}
+      subtitle={t("subtitle")}
+      connection={learnersState.connection ?? sessionsState.connection}
+    >
+      <View>
+      <View style={[s.grid, wide && { flexDirection: "row" }]}>
+        <ParentCard style={wide ? { flex: 1 } : undefined}>
           <Text style={s.cardTitle}>{t("cards.consentTitle")}</Text>
           <Text style={s.body}>{t("cards.consentBody")}</Text>
-          <Tag label={String(list.length)} tone="info" />
-        </Card>
-        <Card style={tablet ? { flex: 1 } : undefined}>
+        </ParentCard>
+        <ParentCard style={wide ? { flex: 1 } : undefined}>
           <Text style={s.cardTitle}>{t("cards.exportTitle")}</Text>
           <Text style={s.body}>{t("cards.exportBody")}</Text>
-        </Card>
-        <Card style={tablet ? { flex: 1 } : undefined}>
+        </ParentCard>
+        <ParentCard style={wide ? { flex: 1 } : undefined}>
           <Text style={s.cardTitle}>{t("cards.deleteTitle")}</Text>
           <Text style={s.body}>{t("cards.deleteBody")}</Text>
           {/* The REAL deletion flow (account-wide request, cancellable, 30-day
               SLA) lives on Settings — route there instead of a broken
               per-learner erase (admin-gated server-side). */}
-          <Pressable accessibilityRole="button" onPress={() => setScreen("settings")} style={[s.smallBtn, s.smallBtnDanger, { marginTop: 10, alignSelf: "flex-start" }]}>
-            <Text style={s.smallBtnPrimaryText}>{td("openSettings")}</Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={td("openSettings")}
+            onPress={() => setScreen("settings")}
+            style={({ pressed }) => [
+              {
+                marginTop: 10,
+                alignSelf: "flex-start",
+                minHeight: TARGET.min,
+                borderWidth: 2,
+                borderColor: C.dangerInk,
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                alignItems: "center",
+                justifyContent: "center",
+                backgroundColor: C.card,
+              },
+              pressed && { opacity: 0.8 },
+            ]}
+          >
+            <Text style={{ fontFamily: FONT.bodyBold, fontSize: 14, color: C.dangerInk }}>{td("openSettings")}</Text>
           </Pressable>
-        </Card>
+        </ParentCard>
       </View>
-      <Card style={{ marginTop: 14 }}>
+      <ParentCard style={{ marginTop: 14 }}>
         <Text style={s.section}>{t("title")}</Text>
-        {list.length === 0 ? (
+        {learnerPanelKind && learnerPanelKind !== "empty" ? (
+          <ParentResultPanel
+            kind={learnerPanelKind}
+            onRetry={learnersState.onRetry}
+          />
+        ) : list.length === 0 ? (
           <Text style={s.body}>{t("noLearners")}</Text>
         ) : (
           learners.data?.map((l, index) => {
@@ -97,7 +129,6 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
               <View key={l.id} style={[s.learnerRow, index < list.length - 1 && s.divider]}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.rowTitle}>{name}</Text>
-                  <Text style={s.rowSub}>{l.gradeBand}</Text>
                 </View>
                 <View style={s.actionRow}>
                   <Pressable accessibilityRole="button" disabled={busy === `revoke:${l.id}`} onPress={() => void onRevoke(l.id)} style={[s.smallBtn, s.smallBtnGhost]}>
@@ -139,9 +170,14 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
           })
         )}
         {feedback ? <Text style={s.feedback} accessibilityLiveRegion="polite">{feedback}</Text> : null}
-      </Card>
-      {sessions.data?.length ? (
-        <Card style={{ marginTop: 14 }}>
+      </ParentCard>
+      {sessionPanelKind && sessionPanelKind !== "empty" ? (
+        <ParentCard style={{ marginTop: 14 }}>
+          <Text style={s.section}>{t("activeSessions")}</Text>
+          <ParentResultPanel kind={sessionPanelKind} onRetry={sessionsState.onRetry} />
+        </ParentCard>
+      ) : sessions.status === "success" && sessions.data?.length ? (
+        <ParentCard style={{ marginTop: 14 }}>
           <Text style={s.section}>{t("activeSessions")}</Text>
           {sessions.data?.map((sess, index) => (
             <View key={sess.id} style={[s.row, index < (sessions.data?.length ?? 0) - 1 && s.divider]}>
@@ -149,12 +185,12 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
                 <Text style={s.rowTitle}>{sess.current ? t("thisDevice") : sess.id}</Text>
                 <Text style={s.rowSub}>{new Date(sess.createdAt).toLocaleString()}</Text>
               </View>
-              {sess.current ? <Tag label={t("active")} tone="ok" /> : null}
+              {sess.current ? <StatusPill label={t("active")} tone="ok" /> : null}
             </View>
           ))}
-        </Card>
+        </ParentCard>
       ) : null}
-      <Card style={{ marginTop: 14 }}>
+      <ParentCard style={{ marginTop: 14 }}>
         <Text style={s.section}>{t("policiesTitle")}</Text>
         {policies.map((policy, index) => (
           <View key={policy.name} style={[s.row, index < policies.length - 1 && s.divider]}>
@@ -162,48 +198,46 @@ export function Privacy({ tablet }: { tablet?: boolean }) {
               <Text style={s.rowTitle}>{policy.name}</Text>
               <Text style={s.rowSub}>{policy.desc}</Text>
             </View>
-            <Tag label={policy.version} tone="info" />
+            <StatusPill label={policy.version} tone="info" />
           </View>
         ))}
-      </Card>
-      <Card style={{ marginTop: 14 }}>
+      </ParentCard>
+      <ParentCard style={{ marginTop: 14 }}>
         <Text style={s.section}>{t("subprocessorsTitle")}</Text>
         <Text style={s.body}>{t("subprocessorsBody")}</Text>
-        <View style={{ gap: 10, marginTop: 12 }}>
+        <ListGroup>
           {subprocessors.map((processor) => (
-            <View key={processor.name} style={s.processor}>
-              <View style={{ flex: 1 }}>
-                <Text style={s.rowTitle}>{processor.name}</Text>
-                <Text style={s.rowSub}>{processor.desc}</Text>
-              </View>
-              <Tag label={t("active")} tone="ok" />
-            </View>
+            <ListGroupRow
+              key={processor.name}
+              title={processor.name}
+              meta={processor.desc}
+              trailing={<StatusPill label={t("active")} tone="ok" />}
+            />
           ))}
-        </View>
-      </Card>
-    </View>
+        </ListGroup>
+      </ParentCard>
+      </View>
+    </ParentPage>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
+  title: { fontFamily: FONT.heading,  fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: 14, lineHeight: 19 },
   grid: { gap: 12 },
-  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink },
-  section: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink, marginBottom: 8 },
-  body: { color: C.muted, fontSize: 13, lineHeight: 19, marginTop: 4 },
+  cardTitle: { fontFamily: FONT.headingMd,  fontSize: 16, color: C.ink },
+  section: { fontFamily: FONT.headingMd,  fontSize: 16, color: C.ink, marginBottom: 8 },
+  body: { color: C.muted, fontSize: 12, lineHeight: 19, marginTop: 4 },
   row: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
-  rowTitle: { color: C.ink, fontWeight: "800", fontSize: 13.5 },
-  rowSub: { color: C.muted, fontSize: 12.2, marginTop: 2, lineHeight: 16 },
+  rowTitle: { color: C.ink, fontFamily: FONT.adultExtraBold, fontSize: 14 },
+  rowSub: { color: C.muted, fontSize: 12, marginTop: 2, lineHeight: 16 },
   divider: { borderBottomWidth: 1, borderBottomColor: C.divider },
-  processor: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 12 },
   learnerRow: { gap: 10, paddingVertical: 10 },
   actionRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-  smallBtn: { borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1 },
+  smallBtn: { minHeight: TARGET.min, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6, borderWidth: 1, justifyContent: "center" },
   smallBtnGhost: { borderColor: C.border, backgroundColor: C.card },
-  smallBtnGhostText: { color: C.ink, fontWeight: "800", fontSize: 12 },
-  smallBtnPrimary: { borderColor: C.primary, backgroundColor: C.primary },
-  smallBtnPrimaryText: { color: C.white, fontWeight: "800", fontSize: 12 },
-  smallBtnDanger: { borderColor: C.dangerInk, backgroundColor: C.dangerInk },
-  feedback: { marginTop: 10, color: C.teal, fontWeight: "700", fontSize: 12.5 },
+  smallBtnGhostText: { color: C.ink, fontFamily: FONT.adultExtraBold, fontSize: 12 },
+  smallBtnPrimary: { borderColor: C.actionBg, backgroundColor: C.actionBg },
+  smallBtnPrimaryText: { color: C.actionFg, fontFamily: FONT.adultExtraBold, fontSize: 12 },
+  feedback: { marginTop: 10, color: C.teal, fontFamily: FONT.adultBold, fontSize: 12 },
 });

@@ -33,7 +33,7 @@
  *   android  → drops nothing today (kept explicit for future ios-only tags)
  */
 import { readdirSync, readFileSync } from "node:fs";
-import { join, basename, dirname, resolve, relative } from "node:path";
+import { join, basename, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));

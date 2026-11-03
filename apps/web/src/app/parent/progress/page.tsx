@@ -1,5 +1,6 @@
 "use client";
 
+import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -21,26 +22,26 @@ export default function ParentProgressPage() {
   const tc = useTranslations("common");
   const { status, learners, activeLearner } = useParentLearners();
 
-  if (status === "loading") return <Loading label={tc("states.loading")} card />;
+  if (status === "loading") return <ParentPageSurface><Loading label={tc("states.loading")} card /></ParentPageSurface>;
 
   if (learners.length === 0 || !activeLearner) {
     return (
-      <EmptyState
+      <ParentPageSurface><EmptyState
         title={t("emptyTitle")}
         body={t("emptyBody")}
-        action={<Link href="/onboarding/learner/new" className="font-extrabold text-primary">{t("addLearner")}</Link>}
-      />
+        action={<Link href="/onboarding/learner/new" className="font-extrabold text-action">{t("addLearner")}</Link>}
+      /></ParentPageSurface>
     );
   }
 
   return (
-    <div>
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[14px] text-muted">
+    <ParentPageSurface><div>
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-sm text-muted">
         {t("scopedTo", { learner: activeLearner.firstName })}{" "}
         <Link
           href={`/parent/learners/${activeLearner.id}`}
-          className="font-extrabold text-primary underline-offset-2 hover:underline"
+          className="font-extrabold text-action underline-offset-2 hover:underline"
         >
           {t("openProfile")}
         </Link>
@@ -48,6 +49,6 @@ export default function ParentProgressPage() {
       <div className="mt-5">
         <ParentProgressPanel learnerId={activeLearner.id} />
       </div>
-    </div>
+    </div></ParentPageSurface>
   );
 }

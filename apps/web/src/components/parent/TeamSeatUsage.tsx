@@ -36,9 +36,9 @@ export function TeamSeatUsage({
   if (!entitlements) return null;
 
   return (
-    <section aria-label={t("title")} className="rounded-[20px] border border-default bg-card p-5 shadow-card sm:p-6">
-      <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
-      <p className="mt-0.5 text-[13px] text-muted">{t("subtitle")}</p>
+    <section aria-label={t("title")} className="rounded-lg border border-default bg-card p-5 shadow-card sm:p-6">
+      <div className="font-heading text-lg font-bold text-ink">{t("title")}</div>
+      <p className="mt-0.5 text-sm text-muted">{t("subtitle")}</p>
 
       <ul className="mt-4 grid gap-2.5 sm:grid-cols-2">
         {ROLE_ORDER.map((role) => {
@@ -55,16 +55,16 @@ export function TeamSeatUsage({
             <li
               key={role}
               className={cn(
-                "rounded-[14px] border p-3.5",
+                "rounded-lg border p-3.5",
                 full ? "border-amber-200 bg-amber-50/60" : "border-default bg-surface/40",
               )}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 text-[13.5px] font-extrabold text-ink">
+                <span className="inline-flex items-center gap-2 text-sm font-extrabold text-ink">
                   <Icon className="size-[17px] text-muted-strong" aria-hidden />
                   {t("roleLabel." + role, { count: 2 })}
                 </span>
-                <span className={cn("text-[13px] font-bold tabular-nums", full ? "text-amber-700" : "text-muted-strong")}>
+                <span className={cn("text-sm font-bold tabular-nums", full ? "text-amber-700" : "text-muted-strong")}>
                   {unlimited ? t("usageUnlimited", { used }) : t("usage", { used, limit: seat.limit })}
                 </span>
               </div>
@@ -90,7 +90,7 @@ export function TeamSeatUsage({
                 </div>
               )}
 
-              <div className="mt-2 text-[12px] text-muted">
+              <div className="mt-2 text-xs text-muted">
                 {t("available", {
                   count: unlimited ? 99 : Math.max(0, seat.availableCount ?? 0),
                   role: roleWordSingular,
@@ -101,12 +101,12 @@ export function TeamSeatUsage({
               {full && (
                 <div className="mt-2">
                   {isEnterprise ? (
-                    <p className="text-[12px] font-semibold text-amber-800">{t("enterprise.contactAdmin")}</p>
+                    <p className="text-xs font-semibold text-amber-800">{t("enterprise.contactAdmin")}</p>
                   ) : seat.recommendedPlanId ? (
                     <button
                       type="button"
                       onClick={() => onUpgrade?.(seat.recommendedPlanId, role)}
-                      className="inline-flex items-center gap-1.5 rounded-[10px] border border-primary/40 bg-primary/5 px-3 py-1.5 text-[12px] font-extrabold text-primary-dark hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="inline-flex items-center gap-1.5 rounded-md border border-primary/40 bg-primary/5 px-3 py-1.5 text-xs font-extrabold text-primary-dark hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     >
                       <ArrowUpCircle className="size-3.5" aria-hidden />
                       {role === "parent" && seat.recommendedPlanId === "premium"
@@ -116,7 +116,7 @@ export function TeamSeatUsage({
                           : t("upgrade.toPremium", { role: roleWordSingular })}
                     </button>
                   ) : (
-                    <p className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-amber-800">
+                    <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800">
                       <RefreshCw className="size-3.5" aria-hidden />
                       {t("full.replaceHint", { role: roleWordSingular })}
                     </p>

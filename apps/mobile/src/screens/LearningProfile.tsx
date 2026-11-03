@@ -18,13 +18,13 @@
  *     success.
  */
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, TextInput, StyleSheet, AppState } from "react-native";
+import { View, Text, StyleSheet } from "react-native";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import { useApp, useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
 import { useData, present } from "@mobile/useData";
 import { useGuardianLearners } from "@mobile/components/LearnerPicker";
-import { Loading, EmptyState, ErrorState, PermissionDenied, AccessRevoked, SyncPendingBadge } from "@mobile/components/StateKit";
+import { AccessRevoked, SyncPendingBadge } from "@mobile/components/StateKit";
 import {
   learningProfileCache,
   learningProfileAckOutbox,
@@ -45,7 +45,10 @@ import {
 import { discoveryAreasFor, discoveryCoverageCount, isEvidenceStale, subdomainRows } from "@/lib/family/learning-profile-model";
 import { academicPlacementForArea } from "@/lib/family/learning-profile-model";
 import type { LearningProfileProjection } from "@mobile/lib/learningProfileCache";
-import { T, F, R } from "@mobile/components/learning-profile/theme-bridge";
+import { T, F } from "@mobile/components/learning-profile/theme-bridge";
+import { MobileButton, MobileField } from "@mobile/components/mobile-foundation";
+import { ParentPressable as Pressable, ParentPage, ParentResultPanel } from "@mobile/components/mobile-parent";
+import { useSizeClass } from "@mobile/theme";
 import {
   CommunicationProfileCardRN,
   DiscoveryBundleProgressRN,
@@ -76,11 +79,12 @@ function isUnreachable(code: string | undefined): boolean {
 }
 
 export function LearningProfile({ tablet }: { tablet?: boolean }) {
-  void tablet;
   const t = useTranslations("parent.learningProfile");
   const tf = useTranslations("parent.learningProfile.fourAreas");
   const tc = useTranslations("common");
   const { detail, setScreen } = useApp();
+  const sizeClass = useSizeClass();
+  const isTablet = tablet ?? sizeClass !== "compact";
   const learnerApiId = useLearnerApiId();
 
   const intent = useRouteIntent("learning-profile");
@@ -176,35 +180,54 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
 
   // ── States ────────────────────────────────────────────────────────────────
   if (!learnerId || (roster.loading && !inRoster)) {
-    return roster.loading ? <Loading /> : <PermissionDenied title={t("states.wrongLearnerTitle")} body={t("states.wrongLearnerBody")} />;
+    const name = roster.list.find((l) => l.id === learnerId)?.firstName ?? tc("aLearner");
+    return (
+      <ParentPage title={t("headerTitle", { name })}>
+        <ParentResultPanel
+          kind={roster.loading ? "loading" : "permission"}
+          title={roster.loading ? undefined : t("states.wrongLearnerTitle")}
+          reason={roster.loading ? undefined : t("states.wrongLearnerBody")}
+        />
+      </ParentPage>
+    );
   }
   if (!inRoster) {
     // A deep link to a learner outside the roster — nothing was fetched.
     return (
-      <View style={st.page}>
-        <PermissionDenied title={t("states.wrongLearnerTitle")} body={t("states.wrongLearnerBody")} />
-        <Pressable onPress={() => setScreen("learners")} accessibilityRole="button" style={st.cta}>
-          <Text style={st.ctaText}>{t("states.wrongLearnerCta")}</Text>
-        </Pressable>
-      </View>
+      <ParentPage title={t("headerTitle", { name: tc("aLearner") })}>
+        <ParentResultPanel kind="permission" title={t("states.wrongLearnerTitle")} reason={t("states.wrongLearnerBody")} />
+        <MobileButton label={t("states.wrongLearnerCta")} onPress={() => setScreen("learners")} />
+      </ParentPage>
     );
   }
-  if (profile.status === "loading") return <Loading />;
+  if (profile.status === "loading") {
+    const name = roster.list.find((l) => l.id === learnerId)?.firstName ?? tc("aLearner");
+    return <ParentPage title={t("headerTitle", { name })}><ParentResultPanel kind="loading" /></ParentPage>;
+  }
   if (profile.status === "error" && isRevoked(profile.error?.code)) {
     const name = roster.list.find((l) => l.id === learnerId)?.firstName ?? null;
     return (
-      <View style={st.page}>
+      <ParentPage title={t("headerTitle", { name: name ?? tc("aLearner") })}>
         <AccessRevoked learner={name} />
-      </View>
+      </ParentPage>
     );
   }
   if (profile.status === "error" && cached) {
     // Offline last-synced: render the cached header read-only with its sync time.
+    const name = roster.list.find((l) => l.id === learnerId)?.firstName ?? tc("aLearner");
+    const deviceOffline = profile.error?.code === "NETWORK_ERROR";
     return (
-      <ScrollView contentContainerStyle={st.page}>
-        <ProfileRevisionBannerRN kind="offline" version={cached.projection.profileVersion} syncedAt={new Date(cached.cachedAt).toISOString()} />
+      <ParentPage
+        title={t("headerTitle", { name })}
+        connection={deviceOffline ? { status: "offline", onRetry: () => profile.reload() } : undefined}
+      >
+        <View style={[st.page, isTablet && st.tabletPage]}>
+          {deviceOffline ? (
+            <ProfileRevisionBannerRN kind="offline" version={cached.projection.profileVersion} syncedAt={new Date(cached.cachedAt).toISOString()} />
+          ) : (
+            <ParentResultPanel kind="unavailable" onRetry={() => profile.reload()} />
+          )}
         <View style={st.headerCard}>
-          <Text style={st.title}>{t("headerTitle", { name: roster.list.find((l) => l.id === learnerId)?.firstName ?? tc("aLearner") })}</Text>
           <HeaderFact label={t("enrolledGrade")} value={cached.projection.exactEnrolledGrade ?? t("notSet")} />
           <HeaderFact label={t("targetCurriculumGrade")} value={cached.projection.targetCurriculumGrade ?? t("notSet")} />
           <HeaderFact
@@ -212,19 +235,29 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
             value={cached.projection.coverageCount === null ? tf("coverageValueUnknown") : tf("coverageValue", { count: cached.projection.coverageCount })}
           />
         </View>
-      </ScrollView>
+        </View>
+      </ParentPage>
     );
   }
   if (profile.status === "error") {
-    return <ErrorState onRetry={() => profile.reload()} />;
+    const name = roster.list.find((l) => l.id === learnerId)?.firstName ?? tc("aLearner");
+    return (
+      <ParentPage title={t("headerTitle", { name })}>
+        <ParentResultPanel kind="error" onRetry={() => profile.reload()} />
+      </ParentPage>
+    );
   }
 
   const view = profile.data;
   if (!view) {
     return (
-      <View style={st.page}>
-        <EmptyState title={t("emptyTitle")} body={t("emptyBody", { name: roster.list.find((l) => l.id === learnerId)?.firstName ?? tc("aLearner") })} />
-      </View>
+      <ParentPage title={t("headerTitle", { name: roster.list.find((l) => l.id === learnerId)?.firstName ?? tc("aLearner") })}>
+        <ParentResultPanel
+          kind="empty"
+          title={t("emptyTitle")}
+          reason={t("emptyBody", { name: roster.list.find((l) => l.id === learnerId)?.firstName ?? tc("aLearner") })}
+        />
+      </ParentPage>
     );
   }
 
@@ -240,7 +273,8 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
   const showActions = view.guardianReviewStatus === "pending" && ackState.kind !== "done" && ackState.kind !== "queued" && ackState.kind !== "seat_denied" && ackState.kind !== "superseded";
 
   return (
-    <ScrollView contentContainerStyle={st.page}>
+    <ParentPage title={t("headerTitle", { name: learnerName })}>
+    <View style={[st.page, isTablet && st.tabletPage]}>
       {ackState.kind === "superseded" ? (
         <ProfileRevisionBannerRN kind="superseded" />
       ) : newerVersion !== null ? (
@@ -250,7 +284,6 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
       ) : null}
 
       <View style={st.headerCard}>
-        <Text style={st.title}>{t("headerTitle", { name: learnerName })}</Text>
         <HeaderFact label={t("enrolledGrade")} value={view.exactEnrolledGrade ?? t("notSet")} />
         <HeaderFact label={t("targetCurriculumGrade")} value={view.targetCurriculumGrade ?? t("notSet")} />
         <HeaderFact
@@ -292,8 +325,8 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
         {ackState.kind === "error" && <Text style={st.body}>{t("ackFailed")}</Text>}
         {showActions && (
           <View style={{ marginTop: 10 }}>
-            <Text style={st.factLabel}>{t("noteLabel")}</Text>
-            <TextInput
+            <MobileField
+              label={t("noteLabel")}
               value={note}
               onChangeText={setNote}
               placeholder={t("noteHint")}
@@ -320,7 +353,8 @@ export function LearningProfile({ tablet }: { tablet?: boolean }) {
           </View>
         )}
       </View>
-    </ScrollView>
+    </View>
+    </ParentPage>
   );
 }
 
@@ -335,20 +369,21 @@ function HeaderFact({ label, value }: { label: string; value: string }) {
 
 const st = StyleSheet.create({
   page: { padding: 16, paddingBottom: 40 },
-  headerCard: { backgroundColor: T.card, borderRadius: R.card, borderWidth: 1, borderColor: T.border, padding: 14, marginBottom: 10 },
+  tabletPage: { maxWidth: 900, alignSelf: "center", width: "100%" },
+  headerCard: { backgroundColor: T.card, borderRadius: 8, borderWidth: 1, borderColor: T.border, padding: 14, marginBottom: 10 },
   title: { fontFamily: F.display, fontSize: 18, color: T.ink, marginBottom: 8 },
-  sectionTitle: { fontFamily: F.bold, fontSize: 15, color: T.ink, marginBottom: 4 },
+  sectionTitle: { fontFamily: F.bold, fontSize: 14, color: T.ink, marginBottom: 4 },
   fact: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", paddingVertical: 5 },
-  factLabel: { fontFamily: F.body, fontSize: 12.5, color: T.muted },
-  factValue: { fontFamily: F.bold, fontSize: 14.5, color: T.ink },
-  body: { fontFamily: F.body, fontSize: 13, color: T.ink2, marginTop: 6, lineHeight: 18 },
-  note: { fontFamily: F.body, fontSize: 11.5, color: T.muted, marginTop: 6 },
-  input: { borderWidth: 1, borderColor: T.border, borderRadius: R.tile, padding: 10, minHeight: 64, marginTop: 4, fontFamily: F.body, color: T.ink, textAlignVertical: "top" },
+  factLabel: { fontFamily: F.body, fontSize: 12, color: T.muted },
+  factValue: { fontFamily: F.bold, fontSize: 14, color: T.ink },
+  body: { fontFamily: F.body, fontSize: 12, color: T.ink2, marginTop: 6, lineHeight: 18 },
+  note: { fontFamily: F.body, fontSize: 12, color: T.muted, marginTop: 6 },
+  input: { borderWidth: 1, borderColor: T.border, borderRadius: 8, padding: 10, minHeight: 64, marginTop: 4, fontFamily: F.body, color: T.ink, textAlignVertical: "top" },
   actions: { flexDirection: "row", gap: 10, marginTop: 10, flexWrap: "wrap" },
-  primaryBtn: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: T.primary, borderRadius: R.tile, paddingHorizontal: 16, minHeight: 48, justifyContent: "center" },
-  primaryBtnText: { color: T.card, fontFamily: F.bold, fontSize: 13 },
-  ghostBtn: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: T.border, borderRadius: R.tile, paddingHorizontal: 16, minHeight: 48, justifyContent: "center" },
-  ghostBtnText: { color: T.ink2, fontFamily: F.bold, fontSize: 13 },
-  cta: { alignSelf: "center", marginTop: 12, borderRadius: R.tile, paddingHorizontal: 18, minHeight: 48, justifyContent: "center", backgroundColor: T.primary },
-  ctaText: { color: T.card, fontFamily: F.bold, fontSize: 13 },
+  primaryBtn: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: T.primary, borderRadius: 8, paddingHorizontal: 16, minHeight: 48, justifyContent: "center" },
+  primaryBtnText: { color: T.card, fontFamily: F.bold, fontSize: 12 },
+  ghostBtn: { flexDirection: "row", alignItems: "center", borderWidth: 1, borderColor: T.border, borderRadius: 8, paddingHorizontal: 16, minHeight: 48, justifyContent: "center" },
+  ghostBtnText: { color: T.ink2, fontFamily: F.bold, fontSize: 12 },
+  cta: { alignSelf: "center", marginTop: 12, borderRadius: 8, paddingHorizontal: 18, minHeight: 48, justifyContent: "center", backgroundColor: T.primary },
+  ctaText: { color: T.card, fontFamily: F.bold, fontSize: 12 },
 });

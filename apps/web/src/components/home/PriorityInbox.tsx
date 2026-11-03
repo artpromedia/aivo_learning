@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { Sun } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   aboveFoldTasks,
@@ -70,12 +71,12 @@ export function PriorityInbox({
       className={cn("rounded-panel border border-ws-border bg-ws-panel p-4 sm:p-5", className)}
     >
       <div className="mb-3 flex items-center justify-between gap-2 px-1">
-        <h2 className="font-heading text-[17px] font-bold text-ink">{t("needsAttention")}</h2>
+        <h2 className="font-heading text-lg font-bold text-ink">{t("needsAttention")}</h2>
         {totalCount > visible.length && (
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="text-[13px] font-extrabold text-primary hover:underline"
+            className="text-sm font-extrabold text-ink hover:underline"
             aria-expanded={expanded}
           >
             {expanded
@@ -84,16 +85,18 @@ export function PriorityInbox({
             {!expanded && <ForwardArrow />}
           </button>
         )}
-        {allTasksHref && <Link href={allTasksHref} className="text-xs font-bold text-primary">View all</Link>}
+        {allTasksHref && <Link href={allTasksHref} className="text-xs font-bold text-ink">View all</Link>}
       </div>
-      <p className="mb-2 px-1 text-xs text-muted">
-        {(() => {
-          const relevant = filter ? coverage?.filter((item) => item.kind === filter) ?? [] : coverage ?? [];
-          const exact = relevant.length > 0 && relevant.every((item) => item.complete && item.totalCount != null);
-          const count = exact ? relevant.reduce((sum, item) => sum + (item.totalCount ?? 0), 0) : totalCount;
-          return exact ? `${count} tasks` : `${count} shown · more may exist`;
-        })()}
-      </p>
+      {totalCount > 0 && (
+        <p className="mb-2 px-1 text-xs text-muted">
+          {(() => {
+            const relevant = filter ? coverage?.filter((item) => item.kind === filter) ?? [] : coverage ?? [];
+            const exact = relevant.length > 0 && relevant.every((item) => item.complete && item.totalCount != null);
+            const count = exact ? relevant.reduce((sum, item) => sum + (item.totalCount ?? 0), 0) : totalCount;
+            return exact ? `${count} tasks` : `${count} shown · more may exist`;
+          })()}
+        </p>
+      )}
       {visible.length === 0 ? (
         sourceStatus === "pending" ? null : degraded ? (
           <PartialDataState
@@ -102,7 +105,10 @@ export function PriorityInbox({
             retrying={degraded.retrying}
           />
         ) : (
-          <CompactEmptyState message={t("nothingNeedsAttention")} icon="🌤" />
+          <CompactEmptyState
+            message={t("nothingNeedsAttention")}
+            icon={<Sun className="size-4" aria-hidden />}
+          />
         )
       ) : (
         <>
@@ -185,26 +191,26 @@ export function PriorityTaskCard({
       {task.icon && (
         <span
           aria-hidden
-          className="grid size-10 shrink-0 place-items-center rounded-full bg-ws-panel text-[17px]"
+          className="grid size-10 shrink-0 place-items-center rounded-full bg-ws-panel text-lg"
         >
           {task.icon}
         </span>
       )}
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="line-clamp-2 break-words text-[13.5px] font-extrabold text-ink">
+          <span className="line-clamp-2 break-words text-sm font-extrabold text-ink">
             {task.title}
           </span>
           {task.statusChip && (
-            <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-700">
+            <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-700">
               {task.statusChip}
             </span>
           )}
         </div>
-        {meta && <p className="mt-0.5 truncate text-[12.5px] text-muted">{meta}</p>}
+        {meta && <p className="mt-0.5 truncate text-xs text-muted">{meta}</p>}
       </div>
       {task.disabled ? (
-        <span className="inline-flex min-h-[40px] shrink-0 items-center rounded-full border border-default bg-surface px-4 text-[13px] font-bold text-muted" aria-disabled="true">
+        <span className="inline-flex min-h-[40px] shrink-0 items-center rounded-full border border-default bg-surface px-4 text-sm font-bold text-muted" aria-disabled="true">
           {task.actionLabel}
         </span>
       ) : task.href ? (
@@ -212,8 +218,8 @@ export function PriorityTaskCard({
           href={task.href}
           onClick={open}
           className={cn(
-            "inline-flex min-h-[40px] shrink-0 items-center rounded-full border border-default bg-card px-4 text-[13px] font-extrabold text-primary",
-            "hover:bg-ws-pill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+            "inline-flex min-h-[40px] shrink-0 items-center rounded-full border border-default bg-card px-4 text-sm font-extrabold text-ink",
+            "hover:bg-ws-pill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink",
           )}
           aria-label={`${task.actionLabel}: ${task.title}`}
         >

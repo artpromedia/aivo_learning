@@ -52,7 +52,7 @@ export function CaseSaveChip({ state }: { state: CaseSaveState | null }) {
     <span
       role="status"
       data-testid="case-save-chip"
-      className="inline-flex items-center rounded-pill border px-2.5 py-1 text-[11px] font-extrabold"
+      className="inline-flex items-center rounded-pill border px-2.5 py-1 text-xs font-extrabold"
       style={{ color: style.text, backgroundColor: style.bg, borderColor: style.border }}
     >
       {t(state)}

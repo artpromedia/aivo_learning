@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -12,32 +14,34 @@ import { CurriculumMappingsClient } from "./CurriculumMappingsClient";
  * curriculum-svc runs with CURRICULUM_PERSISTENCE=postgres (banner in the UI).
  */
 export default async function CurriculumMappingsPage() {
+  const copy = await getTranslations("paA.curriculumMappings");
   const session = await requireConsole("curriculum-mappings");
   const canManage = mayManage(session, "curriculum-mappings");
-  // The stat strip reads the catalogue summary server-side; the list itself is
-  // fetched by the grid through the cursor endpoint one page at a time.
   const src = await readCurriculumSource();
   const rows = src.data ?? [];
   const v = (n: number) => (src.data == null ? null : String(n));
 
   const us = rows.filter((r) => r.country === "US").length;
-  const intl = rows.length - us;
+  const intl = rows.filter((row) => row.country && row.country !== "US").length;
+  const locationKnown = rows.every((row) => row.country);
+  const frameworksKnown = rows.every((row) => row.frameworkCode);
   const frameworks = new Set(rows.map((r) => r.frameworkCode).filter(Boolean)).size;
 
   return (
     <>
       <PageHeader
-        title="Curriculum mappings"
-        subtitle="Location → standards framework. Map countries, regions, and ZIP codes to the jurisdiction and curriculum a learner receives."
+        title={copy("curriculumMappings")}
+        subtitle={copy("locationStandardsFrameworkMapCountriesRegionsAnd")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        sourceId={SOURCE_IDS.curriculumJurisdictions}
         provenance={src}
         items={[
-          { label: "Mappings", value: v(rows.length) },
-          { label: "US districts", value: v(us) },
-          { label: "International", value: v(intl), tone: intl > 0 ? "ok" : "neutral" },
-          { label: "Frameworks", value: v(frameworks) },
+          { label: copy("mappings"), value: v(rows.length) },
+          { label: copy("uSDistricts"), value: locationKnown ? v(us) : null },
+          { label: copy("international"), value: locationKnown ? v(intl) : null, tone: intl > 0 ? "ok" : "neutral" },
+          { label: copy("frameworkAliases"), value: frameworksKnown ? v(frameworks) : null },
         ]}
       />
       <CurriculumMappingsClient canManage={canManage} />

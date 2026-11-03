@@ -13,6 +13,8 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/api", () => ({
   getRoleTasks: (...args: unknown[]) => mocks.getRoleTasks(...args),
+  listDomainReviews: () =>
+    Promise.resolve({ status: "success", data: { reviews: [] } }),
 }));
 
 vi.mock("@/lib/api/useResult", () => ({

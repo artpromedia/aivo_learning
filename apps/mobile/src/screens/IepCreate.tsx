@@ -1,6 +1,7 @@
 import * as React from "react";
 import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT } from "@mobile/theme";
+import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";
 import type { AuthorableLearner, IepPerson, CreateIepDraftInput } from "@/lib/api";
 import { useApp } from "@mobile/AppContext";
@@ -141,6 +142,7 @@ export function IepCreate() {
   const selectedLearner = (learners.data ?? []).find((l) => l.id === draft.learnerId);
 
   return (
+    <MobileThemeProvider tone="adult">
     <View testID="iep-create-root">
       <Pressable onPress={() => setScreen("iep")} accessibilityRole="button" accessibilityLabel={t("back")} style={s.backRow}>
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.slateMuted} /></View>
@@ -221,6 +223,7 @@ export function IepCreate() {
         </View>
       </Card>
     </View>
+    </MobileThemeProvider>
   );
 }
 
@@ -506,6 +509,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 
 function ReviewStep({ draft, learnerName }: { draft: Draft; learnerName?: string }) {
   const t = useTranslations("iep.create.review");
+  const tc = useTranslations("iep.create");
   return (
     <View>
       <Text style={s.stepTitle}>{t("title")}</Text>
@@ -515,7 +519,7 @@ function ReviewStep({ draft, learnerName }: { draft: Draft; learnerName?: string
       </View>
       <View style={s.kvRow}>
         <Text style={s.kvKey}>{t("eligibility")}</Text>
-        <Text style={s.kvVal}>{draft.eligibilityPrimary || "—"}</Text>
+        <Text style={s.kvVal}>{draft.eligibilityPrimary || tc("errors.eligibilityRequired")}</Text>
       </View>
       <Text style={[s.hint, { marginTop: 8 }]}>
         {t("counts", {
@@ -535,46 +539,46 @@ function ReviewStep({ draft, learnerName }: { draft: Draft; learnerName?: string
 
 const s = StyleSheet.create({
   backRow: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 10, alignSelf: "flex-start" },
-  backText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
-  resumeCard: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
-  resumeText: { color: C.primaryDeep, fontWeight: "700", fontSize: 12.5, lineHeight: 18 },
+  backText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 16, color: C.muted, marginBottom: 14, lineHeight: 24 },
+  resumeCard: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: C.borderSoft, borderRadius: 12, padding: 12, marginBottom: 12 },
+  resumeText: { color: C.primaryDeep, fontWeight: "700", fontSize: 14, lineHeight: 20 },
   resumeRow: { flexDirection: "row", gap: 8, marginTop: 8 },
   stepper: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 12 },
-  stepChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6 },
+  stepChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 10, paddingVertical: 6 },
   stepChipActive: { borderColor: C.primary, backgroundColor: C.primary },
   stepChipDone: { borderColor: C.successBorder, backgroundColor: C.successWash },
-  stepText: { fontWeight: "800", fontSize: 11, color: C.muted },
+  stepText: { fontWeight: "800", fontSize: 12, color: C.muted },
   stepTextActive: { color: C.white },
   stepTextDone: { color: C.successInkDeep },
-  stepTitle: { fontWeight: "800", fontSize: 15, color: C.ink, marginBottom: 4 },
-  hint: { fontSize: 12.5, color: C.muted, lineHeight: 18, marginBottom: 8 },
-  learnerRow: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10 },
+  stepTitle: { fontWeight: "800", fontSize: 16, color: C.ink, marginBottom: 4 },
+  hint: { fontSize: 14, color: C.muted, lineHeight: 20, marginBottom: 8 },
+  learnerRow: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
   learnerRowActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
-  itemTitle: { fontWeight: "800", fontSize: 13.5, color: C.ink },
-  rowCard: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12 },
+  itemTitle: { fontWeight: "800", fontSize: 14, color: C.ink },
+  rowCard: { borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 12 },
   removeText: { color: C.dangerInkDeep, fontWeight: "800", fontSize: 12 },
-  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, fontSize: 13.5, color: C.ink, fontWeight: "600" },
-  inputMulti: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, minHeight: 76, fontSize: 13.5, color: C.ink, fontWeight: "600", textAlignVertical: "top" },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, fontSize: 16, color: C.ink, fontWeight: "600" },
+  inputMulti: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, minHeight: 76, fontSize: 16, color: C.ink, fontWeight: "600", textAlignVertical: "top" },
   twoCol: { flexDirection: "row", gap: 8 },
-  kindChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 7 },
+  kindChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
   kindChipActive: { borderColor: C.primary, backgroundColor: C.primaryWash2 },
-  kindText: { fontWeight: "800", fontSize: 12, color: C.muted },
+  kindText: { fontWeight: "800", fontSize: 14, color: C.muted },
   kindTextActive: { color: C.primary },
   peopleWrap: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   consentRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 8 },
   checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 1.5, borderColor: C.borderSoft, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
   checkboxOn: { backgroundColor: C.primary, borderColor: C.primary },
-  fieldLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginBottom: 4 },
+  fieldLabel: { fontSize: 14, fontWeight: "800", color: C.muted, marginBottom: 4 },
   navRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 14 },
   kvRow: { flexDirection: "row", justifyContent: "space-between", gap: 10, paddingVertical: 3 },
-  kvKey: { fontSize: 12.5, color: C.muted, fontWeight: "700" },
-  kvVal: { fontSize: 12.5, color: C.ink, fontWeight: "700", flexShrink: 1, textAlign: "right" },
-  miniBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8 },
-  miniBtnText: { color: C.ink2, fontWeight: "800", fontSize: 12 },
-  miniPrimary: { backgroundColor: C.primary, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 8 },
-  miniPrimaryText: { color: C.white, fontWeight: "800", fontSize: 12 },
-  noteCard: { backgroundColor: C.warnWashCream, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, padding: 12, marginTop: 10 },
-  noteText: { color: C.warnInkOlive, fontSize: 12.5, lineHeight: 18, fontWeight: "600" },
+  kvKey: { fontSize: 14, color: C.muted, fontWeight: "700" },
+  kvVal: { fontSize: 14, color: C.ink, fontWeight: "700", flexShrink: 1, textAlign: "right" },
+  miniBtn: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  miniBtnText: { color: C.ink2, fontWeight: "800", fontSize: 14 },
+  miniPrimary: { backgroundColor: C.primary, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
+  miniPrimaryText: { color: C.white, fontWeight: "800", fontSize: 14 },
+  noteCard: { backgroundColor: C.warnWashCream, borderWidth: 1, borderColor: C.warnBorder, borderRadius: 8, padding: 12, marginTop: 10 },
+  noteText: { color: C.warnInkOlive, fontSize: 14, lineHeight: 20, fontWeight: "600" },
 });

@@ -18,12 +18,12 @@ export function Pager({
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;
   return (
-    <div className="mt-4 flex items-center justify-between text-[13px]">
+    <div className="mt-4 flex items-center justify-between text-sm">
       <button
         type="button"
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
-        className="rounded-[10px] border border-default bg-card px-3 py-1.5 font-bold text-muted-strong hover:bg-surface disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="rounded-md border border-default bg-card px-3 py-1.5 font-bold text-muted-strong hover:bg-surface disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {t("prev")}
       </button>
@@ -32,7 +32,7 @@ export function Pager({
         type="button"
         disabled={page >= pages}
         onClick={() => onPage(page + 1)}
-        className="rounded-[10px] border border-default bg-card px-3 py-1.5 font-bold text-muted-strong hover:bg-surface disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="rounded-md border border-default bg-card px-3 py-1.5 font-bold text-muted-strong hover:bg-surface disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {t("next")}
       </button>

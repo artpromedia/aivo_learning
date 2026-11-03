@@ -39,6 +39,13 @@ describe("platform-admin browser fixture guard", () => {
     expect(r).toEqual({ status: "success", data: fixture() });
   });
 
+  it("development + flag true → a null fixture preserves the 503 as an unavailable read", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 503 })));
+    const { bffGet } = await loadClient("development", "true");
+    const r = await bffGet("admin/api/admin-svc/leads", () => null);
+    expect(r).toEqual({ status: "error", error: "HTTP_503" });
+  });
+
   it("development + flag unset → no fixtures", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("offline"); }));
     const { bffGet } = await loadClient("development", undefined);

@@ -38,6 +38,8 @@ export type AccessLevel = "manage" | "read";
 
 export interface RoleMeta {
   label: string;
+  labelKey: string;
+  teamKey: string;
   short: string;
   team: string;
   /** Operator avatar / role badge colour — from the `admin.role` token group. */
@@ -47,15 +49,15 @@ export interface RoleMeta {
 const team = ADMIN_TOKENS.role;
 
 export const ROLES: Record<PlatformRole, RoleMeta> = {
-  super: { label: "Platform Super Admin", short: "PLATFORM_ADMIN", team: "Platform", color: team.super },
-  devops: { label: "DevOps / SRE", short: "PLATFORM_SRE", team: "Infrastructure", color: team.devops },
-  finance: { label: "Finance Operations", short: "PLATFORM_FINANCE", team: "Finance", color: team.finance },
-  sales: { label: "Sales / Revenue", short: "PLATFORM_SALES", team: "Sales", color: team.sales },
-  marketing: { label: "Marketing", short: "PLATFORM_MKT", team: "Marketing", color: team.marketing },
-  security: { label: "Security & Trust", short: "PLATFORM_SECOPS", team: "Security", color: team.security },
-  support: { label: "Customer Support", short: "PLATFORM_SUPPORT", team: "Support", color: team.support },
-  engineering: { label: "Engineering", short: "PLATFORM_ENG", team: "Engineering", color: team.engineering },
-  care: { label: "Customer Care", short: "PLATFORM_CARE", team: "Customer Care", color: team.care },
+  super: { label: "Platform Super Admin", labelKey: "profile.roles.super", teamKey: "teams.super", short: "PLATFORM_ADMIN", team: "Platform", color: team.super },
+  devops: { label: "DevOps / SRE", labelKey: "profile.roles.devops", teamKey: "teams.devops", short: "PLATFORM_SRE", team: "Infrastructure", color: team.devops },
+  finance: { label: "Finance Operations", labelKey: "profile.roles.finance", teamKey: "teams.finance", short: "PLATFORM_FINANCE", team: "Finance", color: team.finance },
+  sales: { label: "Sales / Revenue", labelKey: "profile.roles.sales", teamKey: "teams.sales", short: "PLATFORM_SALES", team: "Sales", color: team.sales },
+  marketing: { label: "Marketing", labelKey: "profile.roles.marketing", teamKey: "teams.marketing", short: "PLATFORM_MKT", team: "Marketing", color: team.marketing },
+  security: { label: "Security & Trust", labelKey: "profile.roles.security", teamKey: "teams.security", short: "PLATFORM_SECOPS", team: "Security", color: team.security },
+  support: { label: "Customer Support", labelKey: "profile.roles.support", teamKey: "teams.support", short: "PLATFORM_SUPPORT", team: "Support", color: team.support },
+  engineering: { label: "Engineering", labelKey: "profile.roles.engineering", teamKey: "teams.engineering", short: "PLATFORM_ENG", team: "Engineering", color: team.engineering },
+  care: { label: "Customer Care", labelKey: "profile.roles.care", teamKey: "teams.care", short: "PLATFORM_CARE", team: "Customer Care", color: team.care },
 };
 
 /**
@@ -71,7 +73,7 @@ export const ROLES: Record<PlatformRole, RoleMeta> = {
  */
 export const ROLE_ACCESS: Record<PlatformRole, Partial<Record<string, AccessLevel>>> = {
   super: {
-    overview: "read", notifications: "read", "system-health": "manage", jobs: "manage", tenants: "manage", learners: "manage",
+    overview: "read", notifications: "read", "system-health": "manage", jobs: "manage", tenants: "manage", learners: "manage", "learning-evidence": "read",
     // Public status page ops (WS5): manage is super-only because
     // status-page-svc itself only accepts PLATFORM_ADMIN writes.
     "status-page": "manage",
@@ -265,6 +267,7 @@ export const NAV_MANAGE_PERMISSION: Record<string, Permission> = {
   provision: Permission.TenantWrite,
   pilots: Permission.TenantWrite,
   learners: Permission.UserManage,
+  "learning-evidence": Permission.PlatformRead,
   billing: Permission.BillingManage,
   padwaitlist: Permission.BillingManage,
   subscriptions: Permission.BillingManage,
@@ -305,21 +308,21 @@ export function navManagePermission(navKey: string): Permission | undefined {
  * Capability matrix rows for the Access & roles console. Each area aggregates the
  * highest access the role holds across its nav keys.
  */
-export const CAP_AREAS: { label: string; keys: string[] }[] = [
-  { label: "Overview", keys: ["overview"] },
-  { label: "Tenancy", keys: ["tenants", "provision", "pilots", "leads", "learners", "collaboration-limits"] },
-  { label: "Billing", keys: ["billing", "subscriptions", "coupons", "seats", "padwaitlist"] },
-  { label: "Trust & safety", keys: ["security", "ai-governance", "tutor-ops", "model-readiness", "generation-health", "compliance", "audit", "focus-ops"] },
+export const CAP_AREAS: { label: string; labelKey: string; keys: string[] }[] = [
+  { label: "Overview", labelKey: "capabilities.overview", keys: ["overview"] },
+  { label: "Tenancy", labelKey: "capabilities.tenancy", keys: ["tenants", "provision", "pilots", "leads", "learners", "learning-evidence", "collaboration-limits"] },
+  { label: "Billing", labelKey: "capabilities.billing", keys: ["billing", "subscriptions", "coupons", "seats", "padwaitlist"] },
+  { label: "Trust & safety", labelKey: "capabilities.trust", keys: ["security", "ai-governance", "tutor-ops", "model-readiness", "generation-health", "compliance", "audit", "focus-ops"] },
   {
-    label: "Platform ops",
+    label: "Platform ops", labelKey: "capabilities.operations",
     keys: [
       "system-health", "status-page", "jobs", "notifications", "feature-flags", "platform-config", "support", "content",
       "corrections", "content-sufficiency", "curriculum-mappings", "curriculum-ops", "item-bank", "continuity", "impersonation", "emails", "integrations",
     ],
   },
-  { label: "Governance", keys: ["access", "exports"] },
+  { label: "Governance", labelKey: "capabilities.governance", keys: ["access", "exports"] },
   {
-    label: "Intelligence Operations",
+    label: "Intelligence Operations", labelKey: "capabilities.intelligence",
     keys: [
       "intel-overview", "intel-sources", "intel-sync", "intel-review",
       "intel-licenses", "intel-datasets", "intel-campaigns", "intel-evals",
@@ -357,6 +360,7 @@ export const NAV_PERMISSION: Record<string, Permission> = {
   leads: Permission.PlatformRead,
   provision: Permission.TenantWrite,
   learners: Permission.LearnerRead,
+  "learning-evidence": Permission.PlatformRead,
   billing: Permission.BillingRead,
   padwaitlist: Permission.BillingRead,
   subscriptions: Permission.BillingRead,

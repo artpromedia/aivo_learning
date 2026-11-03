@@ -220,7 +220,7 @@ export default function CurriculumTab() {
           }
         />
         {readOnly && (
-          <p className="mt-3 flex items-center gap-2 text-[13px] font-bold text-muted" role="note">
+          <p className="mt-3 flex items-center gap-2 text-sm font-bold text-muted" role="note">
             <Eye className="size-4 shrink-0" aria-hidden /> {t("readOnly", { name })}
           </p>
         )}
@@ -235,16 +235,16 @@ export default function CurriculumTab() {
       {anyResolverDown && (
         <div
           role="status"
-          className="flex items-start gap-2.5 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3"
+          className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3"
         >
           <CloudOff className="mt-0.5 size-[18px] shrink-0 text-amber-700" aria-hidden />
-          <p className="text-[13px] font-bold leading-relaxed text-amber-900">{t("resolverDown")}</p>
+          <p className="text-sm font-bold leading-relaxed text-amber-900">{t("resolverDown")}</p>
         </div>
       )}
       {readOnly && (
-        <div role="note" className="flex items-start gap-2.5 rounded-[14px] border border-default bg-surface px-4 py-3">
+        <div role="note" className="flex items-start gap-2.5 rounded-lg border border-default bg-surface px-4 py-3">
           <Eye className="mt-0.5 size-[18px] shrink-0 text-muted" aria-hidden />
-          <p className="text-[13px] font-bold leading-relaxed text-muted-strong">{t("readOnly", { name })}</p>
+          <p className="text-sm font-bold leading-relaxed text-muted-strong">{t("readOnly", { name })}</p>
         </div>
       )}
 
@@ -254,11 +254,11 @@ export default function CurriculumTab() {
         <div
           role="note"
           data-testid="context-setup-card"
-          className="flex flex-wrap items-center gap-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3"
+          className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3"
         >
           <div className="min-w-0 flex-1">
-            <p className="text-[13.5px] font-extrabold text-amber-900">{t("contextSetup.title")}</p>
-            <p className="mt-0.5 text-[13px] leading-relaxed text-amber-900">
+            <p className="text-sm font-extrabold text-amber-900">{t("contextSetup.title")}</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-amber-900">
               {t("contextSetup.body", {
                 // An unrecognised fact code is named as "another detail" rather
                 // than shown with its underscores swapped for spaces: a machine
@@ -283,15 +283,15 @@ export default function CurriculumTab() {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h2 className="font-heading text-base font-bold text-ink">{t("title")}</h2>
-            <p className="mt-0.5 text-[13px] text-muted">{t("subtitle", { name })}</p>
+            <p className="mt-0.5 text-sm text-muted">{t("subtitle", { name })}</p>
             <div className="mt-3 flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 text-[14px] font-extrabold text-ink">
-                <School className="size-4 text-primary" aria-hidden />
+              <span className="inline-flex items-center gap-1.5 text-sm font-extrabold text-ink">
+                <School className="size-4 text-action" aria-hidden />
                 {aff.districtName ||
                   (typeof aff.externalSchool?.name === "string" ? (aff.externalSchool.name as string) : null) ||
                   (aff.schoolingMode ? tSchool(`modes.${aff.schoolingMode}`) : tSchool("modes.unknown"))}
               </span>
-              {aff.academicYear && <span className="text-[13px] font-bold text-muted">{aff.academicYear}</span>}
+              {aff.academicYear && <span className="text-sm font-bold text-muted">{aff.academicYear}</span>}
               {aff.confirmed && aff.parentConfirmedAt ? (
                 <Badge tone="success" dot>
                   {t("verifiedLabel", { date: formatDate(aff.parentConfirmedAt) })}
@@ -320,7 +320,7 @@ export default function CurriculumTab() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-subtle text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+              <tr className="border-b border-subtle text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                 <th scope="col" className="py-2.5 pr-3">{t("composer.subjectLabel")}</th>
                 <th scope="col" className="py-2.5 pr-3">{t("title")}</th>
                 <th scope="col" className="py-2.5 pr-3">{t("nowLearning")}</th>
@@ -337,7 +337,7 @@ export default function CurriculumTab() {
                 return (
                   <React.Fragment key={row.subject}>
                     <tr className="border-b border-subtle align-top last:border-0">
-                      <th scope="row" className="py-3.5 pr-3 text-[14px] font-extrabold text-ink">
+                      <th scope="row" className="py-3.5 pr-3 text-sm font-extrabold text-ink">
                         {subjectLabel(row.subject)}
                       </th>
                       <td className="py-3.5 pr-3">
@@ -353,14 +353,14 @@ export default function CurriculumTab() {
                         />
                         {row.degradationReason && (
                           <p
-                            className="mt-1.5 max-w-[240px] text-[12px] font-semibold leading-snug text-muted"
+                            className="mt-1.5 max-w-[240px] text-xs font-semibold leading-snug text-muted"
                             data-degradation-reason={row.degradationReason}
                           >
                             {reasonText(row.degradationReason)}
                           </p>
                         )}
                         {upcomingDate && row.state !== "SCHEDULED" && (
-                          <p className="mt-1.5 text-[12px] font-bold text-primary-dark">
+                          <p className="mt-1.5 text-xs font-bold text-ink">
                             {t("upcoming", { date: formatDate(upcomingDate) })}
                           </p>
                         )}
@@ -368,11 +368,11 @@ export default function CurriculumTab() {
                       <td className="py-3.5 pr-3">
                         {row.nowLearning?.unit ? (
                           <div className="max-w-[260px]">
-                            <div className="text-[13.5px] font-bold text-ink">{row.nowLearning.unit}</div>
+                            <div className="text-sm font-bold text-ink">{row.nowLearning.unit}</div>
                             {row.nowLearning.objectives.length > 0 && (
                               <ul className="mt-1 space-y-0.5">
                                 {row.nowLearning.objectives.slice(0, 3).map((o) => (
-                                  <li key={o.id} className="text-[12.5px] leading-snug text-muted">
+                                  <li key={o.id} className="text-xs leading-snug text-muted">
                                     {o.text}
                                   </li>
                                 ))}
@@ -380,19 +380,19 @@ export default function CurriculumTab() {
                             )}
                           </div>
                         ) : (
-                          <span className="text-[13px] text-muted-faint">—</span>
+                          <span className="text-sm text-muted-faint">—</span>
                         )}
                       </td>
                       <td className="py-3.5">
                         {row.source ? (
                           <div
-                            className="text-[13px] font-bold text-muted-strong"
+                            className="text-sm font-bold text-muted-strong"
                             data-source-type={row.source.type}
                             data-source-status={row.source.status ?? ""}
                           >
                             {sourceType.known ? t(sourceType.messageKey!) : t("sources.unknown")}
                             {row.source.status && (
-                              <span className="ml-1.5 text-[11.5px] font-semibold text-muted-faint">
+                              <span className="ml-1.5 text-xs font-semibold text-muted-faint">
                                 {sourceStatus.known
                                   ? t(sourceStatus.messageKey!)
                                   : t("sourceStatus.unknown")}
@@ -400,7 +400,7 @@ export default function CurriculumTab() {
                             )}
                           </div>
                         ) : (
-                          <span className="text-[13px] text-muted-faint">—</span>
+                          <span className="text-sm text-muted-faint">—</span>
                         )}
                         {!readOnly && !row.request && (
                           <button
@@ -409,7 +409,7 @@ export default function CurriculumTab() {
                               setComposerSubject(row.subject);
                               setComposerOpen(true);
                             }}
-                            className="mt-1.5 inline-flex min-h-[44px] items-center gap-1.5 text-[12.5px] font-extrabold text-primary hover:underline"
+                            className="mt-1.5 inline-flex min-h-[44px] items-center gap-1.5 text-xs font-extrabold text-action hover:underline"
                           >
                             <Send className="size-3.5" aria-hidden /> {t("requestCta")}
                           </button>
@@ -420,7 +420,7 @@ export default function CurriculumTab() {
                     {row.request && (
                       <tr className="border-b border-subtle last:border-0">
                         <td colSpan={4} className="pb-4 pl-3 pt-0.5">
-                          <div className="rounded-[14px] border border-default bg-surface px-4 py-3">
+                          <div className="rounded-lg border border-default bg-surface px-4 py-3">
                             {fullReq ? (
                               <RequestTimeline request={fullReq} />
                             ) : (
@@ -432,14 +432,14 @@ export default function CurriculumTab() {
                                 <Badge tone={requestTone(row.request.status)} dot>
                                   {requestStatusText(row.request.status)}
                                 </Badge>
-                                <p className="mt-1 text-[12px] font-semibold text-muted-faint">
+                                <p className="mt-1 text-xs font-semibold text-muted-faint">
                                   {t("requestStatus.detailUnavailable")}
                                 </p>
                               </div>
                             )}
                             <div className="mt-2.5 flex flex-wrap items-center gap-3">
                               {row.request.expiresAt && (
-                                <span className="text-[12px] font-semibold text-muted-faint">
+                                <span className="text-xs font-semibold text-muted-faint">
                                   {t("requestExpires", { date: formatDate(row.request.expiresAt) })}
                                 </span>
                               )}
@@ -450,7 +450,7 @@ export default function CurriculumTab() {
                                     disabled={rowBusy === row.request.id}
                                     onClick={() => void resend(row.request!.id)}
                                     className={cn(
-                                      "inline-flex min-h-[44px] items-center gap-1.5 text-[12.5px] font-extrabold text-primary hover:underline",
+                                      "inline-flex min-h-[44px] items-center gap-1.5 text-xs font-extrabold text-action hover:underline",
                                       rowBusy === row.request.id && "pointer-events-none opacity-60",
                                     )}
                                   >
@@ -461,7 +461,7 @@ export default function CurriculumTab() {
                                     disabled={rowBusy === row.request.id}
                                     onClick={() => setCancelTarget(row.request!.id)}
                                     className={cn(
-                                      "inline-flex min-h-[44px] items-center gap-1.5 text-[12.5px] font-extrabold text-muted-strong hover:underline",
+                                      "inline-flex min-h-[44px] items-center gap-1.5 text-xs font-extrabold text-muted-strong hover:underline",
                                       rowBusy === row.request.id && "pointer-events-none opacity-60",
                                     )}
                                   >
@@ -486,21 +486,21 @@ export default function CurriculumTab() {
       {data.versions.length > 0 && (
         <Card padding="lg">
           <h2 className="flex items-center gap-2 font-heading text-base font-bold text-ink">
-            <History className="size-4 text-primary" aria-hidden /> {t("history")}
+            <History className="size-4 text-action" aria-hidden /> {t("history")}
           </h2>
           <ul className="mt-3 divide-y divide-subtle">
             {data.versions.map((v) => (
               <li key={v.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                <span className="text-[13.5px] font-extrabold text-ink">{v.title}</span>
-                <span className="text-[12.5px] font-bold text-muted">{subjectLabel(v.subject)}</span>
+                <span className="text-sm font-extrabold text-ink">{v.title}</span>
+                <span className="text-xs font-bold text-muted">{subjectLabel(v.subject)}</span>
                 <Badge tone={versionTone(v.status)} dot>
                   {versionStatusText(v.status)} · {t("versionLabel", { number: v.versionNumber })}
                 </Badge>
                 {v.publishedAt && (
-                  <span className="text-[12px] text-muted-faint">{formatDate(v.publishedAt)}</span>
+                  <span className="text-xs text-muted-faint">{formatDate(v.publishedAt)}</span>
                 )}
                 {v.changeSummary && (
-                  <span className="w-full text-[12.5px] leading-snug text-muted">{v.changeSummary}</span>
+                  <span className="w-full text-xs leading-snug text-muted">{v.changeSummary}</span>
                 )}
               </li>
             ))}
@@ -512,15 +512,15 @@ export default function CurriculumTab() {
       {data.affiliationHistory.length > 0 && (
         <Card padding="lg">
           <h2 className="flex items-center gap-2 font-heading text-base font-bold text-ink">
-            <School className="size-4 text-primary" aria-hidden /> {t("affiliationHistory")}
+            <School className="size-4 text-action" aria-hidden /> {t("affiliationHistory")}
           </h2>
           <ul className="mt-3 divide-y divide-subtle">
             {data.affiliationHistory.map((h) => (
               <li key={h.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
-                <span className="text-[13.5px] font-bold text-ink" data-change-type={h.changeType}>
+                <span className="text-sm font-bold text-ink" data-change-type={h.changeType}>
                   {changeTypeText(h.changeType)}
                 </span>
-                <span className="text-[12px] text-muted-faint">{formatDate(h.at)}</span>
+                <span className="text-xs text-muted-faint">{formatDate(h.at)}</span>
               </li>
             ))}
           </ul>
@@ -559,7 +559,7 @@ export default function CurriculumTab() {
         .map((r) => (
           <Card key={r.id} padding="md">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-[13.5px] font-extrabold text-ink">{subjectLabel(r.subject)}</span>
+              <span className="text-sm font-extrabold text-ink">{subjectLabel(r.subject)}</span>
               <RequestTimeline request={r} />
             </div>
           </Card>

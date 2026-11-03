@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { useStepUp, type Operator, type StepUpRun } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { createSubscription } from "@/lib/platform-api";
@@ -10,7 +12,7 @@ import type { BillingRow, Result, TenantRow } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
 
 /** The grid contract requires a stable per-row id; BillingRow carries none. */
-type SubscriptionRow = BillingRow & { id: string };
+type SubscriptionRow = Omit<BillingRow, "mrr"> & { id: string; mrr: number | null };
 
 const statusTone = (s: BillingRow["status"]): "ok" | "warn" | "danger" =>
   s === "current" ? "ok" : s === "past_due" ? "warn" : "danger";
@@ -25,14 +27,14 @@ const adaptSubscription = (wire: unknown): SubscriptionRow => {
     id: String(r?.id ?? r?.accountId ?? r?.tenantId ?? r?.tenantName ?? "—"),
     tenant: tenant == null ? "—" : String(tenant),
     plan: r?.plan == null ? "—" : String(r.plan),
-    mrr: Number(r?.mrr ?? 0),
+    mrr: r?.mrr == null || !Number.isFinite(Number(r.mrr)) ? null : Number(r.mrr),
     seats: Number(r?.seats ?? 0),
     status: status.includes("past") ? "past_due" : status.includes("cancel") ? "canceled" : "current",
   };
 };
 
 const FIELD =
-  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 /** Plan slugs the provisioning write understands (mirrors billing-svc rollups). */
 const PLANS = ["enterprise", "district", "school", "family"] as const;
@@ -54,6 +56,14 @@ function ProvisionDialog({
   onCancel: () => void;
   onSubmit: (v: SubscriptionInput) => Promise<void>;
 }) {
+  const t = useTranslations("platformB.subscriptions");
+  const common = useTranslations("platformB.common");
+  const planLabels: Record<(typeof PLANS)[number], string> = {
+    enterprise: t("dialog.plans.enterprise"),
+    district: t("dialog.plans.district"),
+    school: t("dialog.plans.school"),
+    family: t("dialog.plans.family"),
+  };
   const [tenantId, setTenantId] = useState(tenants[0]?.id ?? "");
   const [plan, setPlan] = useState<string>(PLANS[0]);
   const [tier, setTier] = useState("");
@@ -71,18 +81,17 @@ function ProvisionDialog({
       <div
         role="dialog"
         aria-modal="true"
-        aria-label="Provision subscription"
-        className="w-[min(480px,100%)] rounded-3xl bg-white p-6 shadow-2xl"
+        aria-label={t("dialog.title")}
+        className="w-[min(480px,100%)] rounded-xl bg-white p-6 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <DialogTrap onClose={onCancel} />
-        <h2 className="font-heading text-lg font-semibold text-ink">Provision subscription</h2>
-        <p className="mt-1.5 text-[13px] text-slate-500">
-          Sets the tenant&apos;s licensing tier and seat cap, and activates an entitlement. Routes
-          through the same write the coupon and pilot paths use.
+        <h2 className="font-heading text-lg font-semibold text-ink">{t("dialog.title")}</h2>
+        <p className="mt-1.5 text-sm text-slate-500">
+          {t("dialog.description")}
         </p>
         <label className="mt-4 block text-xs font-bold text-slate-600">
-          Tenant
+          {t("dialog.tenant")}
           {tenants.length ? (
             <select value={tenantId} onChange={(e) => setTenantId(e.target.value)} className={FIELD}>
               {tenants.map((t) => (
@@ -92,45 +101,45 @@ function ProvisionDialog({
               ))}
             </select>
           ) : (
-            <input value={tenantId} onChange={(e) => setTenantId(e.target.value)} placeholder="Tenant id" className={FIELD} />
+            <input value={tenantId} onChange={(e) => setTenantId(e.target.value)} placeholder={t("dialog.tenantPlaceholder")} className={FIELD} />
           )}
         </label>
         <div className="mt-3 grid grid-cols-2 gap-3">
           <label className="block text-xs font-bold text-slate-600">
-            Plan
+            {t("dialog.plan")}
             <select value={plan} onChange={(e) => setPlan(e.target.value)} className={FIELD}>
               {PLANS.map((p) => (
                 <option key={p} value={p}>
-                  {p}
+                  {planLabels[p]}
                 </option>
               ))}
             </select>
           </label>
           <label className="block text-xs font-bold text-slate-600">
-            Licensing tier
-            <input value={tier} onChange={(e) => setTier(e.target.value)} placeholder={`defaults to “${plan}”`} className={FIELD} />
+            {t("dialog.licensingTier")}
+            <input value={tier} onChange={(e) => setTier(e.target.value)} placeholder={t("dialog.tierPlaceholder", { plan: planLabels[plan as (typeof PLANS)[number]] ?? plan })} className={FIELD} />
           </label>
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3">
           <label className="block text-xs font-bold text-slate-600">
-            Seat limit
-            <input value={seatLimit} onChange={(e) => setSeatLimit(digits(e.target.value))} inputMode="numeric" placeholder="optional" className={FIELD} />
+            {t("dialog.seatLimit")}
+            <input value={seatLimit} onChange={(e) => setSeatLimit(digits(e.target.value))} inputMode="numeric" placeholder={t("dialog.optional")} className={FIELD} />
           </label>
           <label className="block text-xs font-bold text-slate-600">
-            Duration (days)
+            {t("dialog.duration")}
             <input value={durationDays} onChange={(e) => setDurationDays(digits(e.target.value))} inputMode="numeric" placeholder="365" className={FIELD} />
           </label>
         </div>
-        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div> : null}
+        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-sm font-semibold text-internal">{err}</div> : null}
         <div className="mt-5 flex justify-end gap-2.5">
-          <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+          <Button variant="ghost" onClick={onCancel}>{common("cancel")}</Button>
           <Button
             disabled={busy}
             onClick={async () => {
-              if (!tenantId.trim()) return setErr("Select a tenant.");
-              if (!plan.trim()) return setErr("Choose a plan.");
+              if (!tenantId.trim()) return setErr(t("dialog.errors.tenantRequired"));
+              if (!plan.trim()) return setErr(t("dialog.errors.planRequired"));
               const days = durationDays ? Number(durationDays) : 365;
-              if (!Number.isInteger(days) || days < 1 || days > 3650) return setErr("Duration must be 1–3650 days.");
+              if (!Number.isInteger(days) || days < 1 || days > 3650) return setErr(t("dialog.errors.durationRange"));
               setBusy(true);
               setErr(null);
               try {
@@ -146,7 +155,7 @@ function ProvisionDialog({
               }
             }}
           >
-            {busy ? "Provisioning…" : "Provision"}
+            {busy ? t("dialog.provisioning") : t("dialog.provision")}
           </Button>
         </div>
       </div>
@@ -172,6 +181,10 @@ export function SubscriptionsClient({
   canManage: boolean;
   operator: Operator;
 }) {
+  const common = useTranslations("platformB.common");
+  const t = useTranslations("platformB.subscriptions");
+  const locale = useLocale();
+  const currency = new Intl.NumberFormat(locale, { style: "currency", currency: "USD" });
   const [creating, setCreating] = useState(false);
   const [reload, setReload] = useState(0);
   const { run, node } = useStepUp(operator);
@@ -187,35 +200,52 @@ export function SubscriptionsClient({
       return res;
     });
 
+  const statusLabels: Record<BillingRow["status"], string> = {
+    current: t("statuses.current"),
+    past_due: t("statuses.pastDue"),
+    canceled: t("statuses.canceled"),
+  };
+  const planLabels: Record<string, string> = {
+    enterprise: t("dialog.plans.enterprise"),
+    district: t("dialog.plans.district"),
+    school: t("dialog.plans.school"),
+    family: t("dialog.plans.family"),
+  };
   const columns: GridColumn<SubscriptionRow>[] = [
-    { key: "tenant", label: "Tenant", sortable: true, cardRole: "title", cell: (r) => <span className="font-semibold text-ink">{r.tenant}</span> },
-    { key: "plan", label: "Plan", sortable: true, cell: (r) => <span className="text-slate-500">{r.plan}</span> },
-    { key: "seats", label: "Seats", align: "right", sortable: true, cell: (r) => <span className="text-slate-500">{r.seats ? r.seats.toLocaleString() : "—"}</span> },
-    { key: "mrr", label: "MRR", align: "right", sortable: true, cell: (r) => <span className="text-slate-500">{r.mrr ? `$${r.mrr.toLocaleString()}` : "—"}</span> },
-    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{r.status.replace("_", " ")}</Badge> },
+    { key: "tenant", label: t("columns.tenant"), sortable: true, cardRole: "title", cell: (r) => <span className="font-semibold text-ink">{r.tenant}</span> },
+    { key: "plan", label: t("columns.plan"), sortable: true, cell: (r) => <span className="text-slate-500">{planLabels[r.plan] ?? r.plan}</span> },
+    { key: "seats", label: t("columns.seats"), align: "right", sortable: true, cell: (r) => <span className="text-slate-500">{r.seats ? r.seats.toLocaleString(locale) : "—"}</span> },
+    { key: "mrr", label: t("columns.mrr"), align: "right", sortable: true, cell: (r) => r.mrr == null ? (
+      <span className="text-slate-500" title={common("mrrUnavailableReason")}>
+        {common("unavailable")}
+        <span className="block text-xs">{common("mrrUnavailableReason")}</span>
+      </span>
+    ) : <span className="text-slate-500">{currency.format(r.mrr)}</span> },
+    { key: "status", label: t("columns.status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{statusLabels[r.status]}</Badge> },
   ];
 
   return (
     <>
       {canManage ? (
         <div className="mb-3 flex justify-end">
-          <Button onClick={() => setCreating(true)}>Provision subscription…</Button>
+          <Button onClick={() => setCreating(true)}>{t("actions.provision")}…</Button>
         </div>
       ) : null}
       <AdminDataGrid
-        heading="Subscriptions"
+        sourceId={SOURCE_IDS.billingAccounts}
+        heading={t("gridHeading")}
         columns={columns}
         fetcher={fetcher}
         rowName={(r) => r.tenant}
         canManage={canManage}
         reloadKey={reload}
         tabs={[
-          { key: "Current", label: "Current" },
-          { key: "Past due", label: "Past due" },
-          { key: "Canceled", label: "Canceled" },
+          { key: "Current", label: t("tabs.current") },
+          { key: "Past due", label: t("tabs.pastDue") },
+          { key: "Canceled", label: t("tabs.canceled") },
         ]}
-        emptyTitle="No subscriptions yet"
-        emptyBody="Subscriptions appear here as tenant entitlements are provisioned."
+        emptyTitle={t("empty.title")}
+        emptyBody={t("empty.body")}
       />
       {creating ? (
         <ProvisionDialog
@@ -223,7 +253,7 @@ export function SubscriptionsClient({
           onCancel={() => setCreating(false)}
           onSubmit={async (v) => {
             setCreating(false);
-            await runReload("billing.mutate", `Provision subscription for ${v.tenantId}`, (stepUpToken) => createSubscription(v, stepUpToken));
+            await runReload("billing.mutate", t("stepUp.provisionAction", { tenantId: v.tenantId }), (stepUpToken) => createSubscription(v, stepUpToken));
           }}
         />
       ) : null}

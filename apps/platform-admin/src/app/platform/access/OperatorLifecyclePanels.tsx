@@ -10,7 +10,7 @@ import type {
   OperatorInvitation,
 } from "@/lib/platform-api/operator-lifecycle";
 
-const FIELD = "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+const FIELD = "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
 const OVERLAY = "fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-4 sm:p-6";
 const PANEL = "max-h-full w-[min(520px,100%)] overflow-y-auto rounded-3xl bg-white p-6 shadow-2xl";
 
@@ -20,8 +20,8 @@ export type PendingStatus = null | "not_found" | "receipt_unavailable" | "still_
 function MessageLine({ message }: { message: DialogMessage }) {
   if (!message) return null;
   return message.tone === "error"
-    ? <p role="alert" className="mt-3 text-[13px] font-semibold text-red-700">{message.text}</p>
-    : <p role="status" className="mt-3 text-[13px] font-semibold text-amber-800">{message.text}</p>;
+    ? <p role="alert" className="mt-3 text-sm font-semibold text-red-700">{message.text}</p>
+    : <p role="status" className="mt-3 text-sm font-semibold text-amber-800">{message.text}</p>;
 }
 
 function DialogFooter({
@@ -89,7 +89,7 @@ export function LifecycleDialog({
       <div role="dialog" aria-modal="true" aria-labelledby="operator-lifecycle-title" className={PANEL}>
         <DialogTrap onClose={onCancel} />
         <h2 id="operator-lifecycle-title" className="font-heading text-lg font-semibold text-ink">{t(`actions.${action}`)}</h2>
-        <p className="mt-1.5 break-words text-[13px] text-slate-500">{name} · {email}</p>
+        <p className="mt-1.5 break-words text-sm text-slate-500">{name} · {email}</p>
         {needsRole ? (
           roleOptions.length > 0 ? (
             <label className="mt-4 block text-xs font-bold text-slate-600">
@@ -99,7 +99,7 @@ export function LifecycleDialog({
               </select>
             </label>
           ) : (
-            <p role="status" className="mt-4 text-[13px] text-slate-600">{t("dialog.noRoles")}</p>
+            <p role="status" className="mt-4 text-sm text-slate-600">{t("dialog.noRoles")}</p>
           )
         ) : null}
         <label className="mt-4 block text-xs font-bold text-slate-600">
@@ -114,8 +114,8 @@ export function LifecycleDialog({
             aria-describedby={validation ? "operator-lifecycle-reason-error" : "operator-lifecycle-version-note"}
           />
         </label>
-        <p id="operator-lifecycle-version-note" className="mt-1 text-[12px] text-slate-500">{t("dialog.versionNote")}</p>
-        {validation ? <p id="operator-lifecycle-reason-error" role="alert" className="mt-2 text-[13px] font-semibold text-red-700">{validation}</p> : null}
+        <p id="operator-lifecycle-version-note" className="mt-1 text-xs text-slate-500">{t("dialog.versionNote")}</p>
+        {validation ? <p id="operator-lifecycle-reason-error" role="alert" className="mt-2 text-sm font-semibold text-red-700">{validation}</p> : null}
         <MessageLine message={message} />
         <DialogFooter
           busy={busy}
@@ -175,7 +175,7 @@ export function InvitationDialog({
       <div role="dialog" aria-modal="true" aria-labelledby="operator-invite-title" className={PANEL}>
         <DialogTrap onClose={onCancel} />
         <h2 id="operator-invite-title" className="font-heading text-lg font-semibold text-ink">{t("create.title")}</h2>
-        <p className="mt-1.5 text-[13px] text-slate-500">{t("create.body")}</p>
+        <p className="mt-1.5 text-sm text-slate-500">{t("create.body")}</p>
         <label className="mt-4 block text-xs font-bold text-slate-600">
           {t("create.name")}
           <input required className={FIELD} value={name} onChange={(event) => setName(event.target.value)} disabled={locked} />
@@ -196,8 +196,8 @@ export function InvitationDialog({
             {roleOptions.map((option) => <option key={option} value={option}>{roleLabel(option)}</option>)}
           </select>
         </label>
-        {description ? <p id="operator-invite-role-description" className="mt-1 text-[12px] text-slate-500">{description}</p> : null}
-        {validation ? <p role="alert" className="mt-2 text-[13px] font-semibold text-red-700">{validation}</p> : null}
+        {description ? <p id="operator-invite-role-description" className="mt-1 text-xs text-slate-500">{description}</p> : null}
+        {validation ? <p role="alert" className="mt-2 text-sm font-semibold text-red-700">{validation}</p> : null}
         <MessageLine message={message} />
         <DialogFooter
           busy={busy}
@@ -251,7 +251,7 @@ export function PendingOperationPanel({
       tabIndex={-1}
       role="alert"
       aria-labelledby="pending-operation-title"
-      className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-[13px] text-amber-900 outline-none focus-visible:ring-[3px] focus-visible:ring-amber-400"
+      className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 outline-none focus-visible:ring-[3px] focus-visible:ring-amber-400"
     >
       <p id="pending-operation-title" className="font-semibold">{t("pending.title")}</p>
       <p className="mt-1 break-words">{t("pending.body", { label })}</p>
@@ -278,7 +278,7 @@ export function InvitationBadge({ invitation }: { invitation: OperatorInvitation
     <span className="inline-flex flex-wrap items-center gap-1.5">
       <Badge tone={tone}>{t(`invitation.${invitation.state}`)}</Badge>
       {invitation.expiresAt && invitation.state !== "accepted" && invitation.state !== "revoked" ? (
-        <span className="text-[11px] text-slate-500">
+        <span className="text-xs text-slate-500">
           {t("invitation.expires", { date: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(new Date(invitation.expiresAt)) })}
         </span>
       ) : null}
@@ -319,14 +319,14 @@ export function ReceiptPanel({
     <div
       role={failed ? "alert" : "status"}
       className={failed
-        ? "rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-800"
-        : "rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-[13px] text-slate-700"}
+        ? "rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        : "rounded-xl border border-plane-200 bg-plane-50 px-4 py-3 text-sm text-slate-700"}
     >
       <p className="break-words font-semibold">{label}</p>
       <ul className="mt-1 space-y-0.5">
         {lines.map((line) => <li key={line}>{line}</li>)}
       </ul>
-      <p className="mt-1 text-[11px] text-slate-500">{t("receipt.reference", { operationId: receipt.operationId })}</p>
+      <p className="mt-1 text-xs text-slate-500">{t("receipt.reference", { operationId: receipt.operationId })}</p>
       <Button variant="ghost" className="mt-2" onClick={onDismiss}>{t("receipt.dismiss")}</Button>
     </div>
   );

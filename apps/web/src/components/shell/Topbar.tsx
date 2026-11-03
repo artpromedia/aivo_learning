@@ -1,12 +1,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { LogOut } from "lucide-react";
+import { LogOut, UserRound } from "lucide-react";
 import { initialsFrom } from "@aivo/identity-display";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 import type { User } from "@/lib/contracts/types";
 import { SignOutForm } from "@/components/auth/SignOutForm";
 import { roleLabelKey, roleSettings } from "@/lib/auth/roles";
 import { Avatar } from "@/components/primitives/Avatar";
+import { Popover } from "@/components/primitives/Popover";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { isCustomerAdminRole } from "@/lib/admin/access";
 import { getSession } from "@/lib/auth/session";
@@ -30,6 +32,10 @@ import { AdminScopeSwitcher } from "@/components/admin/AdminScopeSwitcher";
 export async function Topbar({ user, areaLabel }: { user: User; areaLabel: string }) {
   const t = await getTranslations();
   const roleLabel = t(roleLabelKey(user.role));
+  const displayName = user.name || t("auth.shell.displayNameFallback");
+  const accountMenuRole =
+    user.role === "teacher" || user.role === "therapist" || user.role === "caregiver";
+  const accountInitials = initialsFrom(user.name);
 
   // The jump palette's school-scoped entity search needs the session's
   // CURRENT campus (canonical selection: primary claim → sole assignment →
@@ -51,10 +57,16 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
 
   return (
     <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-default bg-card px-4 sm:px-6">
-      <span className="truncate font-heading text-lg font-bold text-ink">{areaLabel}</span>
-      <span className="hidden rounded-pill border border-default bg-surface px-2.5 py-1 text-[11px] font-extrabold text-ink-2 sm:inline">
-        {roleLabel}
-      </span>
+      {accountMenuRole ? (
+        <AivoLogo className="h-7 w-auto shrink-0 min-[480px]:hidden" />
+      ) : (
+        <span className="truncate font-heading text-lg font-bold text-ink">{areaLabel}</span>
+      )}
+      {isCustomerAdminRole(user.role) ? (
+        <span className="hidden rounded-pill border border-default bg-surface px-2.5 py-1 text-xs font-extrabold text-ink-2 sm:inline">
+          {roleLabel}
+        </span>
+      ) : null}
       <div className="ms-auto flex items-center gap-2 sm:gap-3">
         {isCustomerAdminRole(user.role) ? (
           <>
@@ -67,29 +79,66 @@ export async function Topbar({ user, areaLabel }: { user: User; areaLabel: strin
             to spend and the full trigger takes 126px of it. */}
         <LanguageSwitcher variant="light" compact="belowSm" />
         <div className="hidden text-end sm:block">
-          <div className="text-sm font-extrabold leading-tight text-ink">{user.name}</div>
-          <div className="text-xs font-semibold text-muted-strong">{roleLabel}</div>
+          <div className="text-sm font-extrabold leading-tight text-ink">{displayName}</div>
         </div>
-        <Link
-          href={roleSettings(user.role)}
-          aria-label={t("auth.shell.signedInAs", { name: user.name })}
-          className="rounded-full transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          <Avatar src={user.avatarUrl} initials={initialsFrom(user.name) || user.initials} alt={user.name} size="sm" />
-        </Link>
-        <SignOutForm>
-          <button
-            type="submit"
-            // Below `sm` the label collapses to the icon alone — the
-            // accessible name must survive the collapse (axe button-name,
-            // WCAG 4.1.2).
-            aria-label={t("auth.shell.signOut")}
-            className="inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3 py-2 text-xs font-extrabold text-muted-strong hover:bg-ws-pill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        {accountMenuRole ? (
+          <Popover
+            buttonAriaLabel={t("auth.shell.signedInAs", { name: displayName })}
+            buttonClassName="grid size-10 place-items-center rounded-full transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            button={
+              accountInitials ? (
+                <Avatar src={user.avatarUrl} initials={accountInitials} alt="" size="sm" />
+              ) : (
+                <span className="grid size-9 place-items-center rounded-full border border-default bg-card text-ink">
+                  <UserRound className="size-4" aria-hidden />
+                </span>
+              )
+            }
+            className="w-64"
           >
-            <LogOut className="size-4" aria-hidden />
-            <span className="hidden sm:inline">{t("auth.shell.signOut")}</span>
-          </button>
-        </SignOutForm>
+            <div className="mb-2 border-b border-subtle px-2 pb-2">
+              <p className="truncate text-sm font-extrabold text-ink">{displayName}</p>
+              <p className="truncate text-xs text-muted">{user.email}</p>
+              <p className="mt-1 text-xs font-bold text-muted">{roleLabel}</p>
+            </div>
+            <SignOutForm>
+              <button
+                type="submit"
+                role="menuitem"
+                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <LogOut className="size-4" aria-hidden />
+                {t("auth.shell.signOut")}
+              </button>
+            </SignOutForm>
+          </Popover>
+        ) : (
+          <>
+            <Link
+              href={roleSettings(user.role)}
+              aria-label={t("auth.shell.signedInAs", { name: displayName })}
+              className="rounded-full transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            >
+              {accountInitials ? (
+                <Avatar src={user.avatarUrl} initials={accountInitials} alt={displayName} size="sm" />
+              ) : (
+                <span className="grid size-9 place-items-center rounded-full border border-default bg-card text-ink">
+                  <UserRound className="size-4" aria-hidden />
+                </span>
+              )}
+            </Link>
+            <SignOutForm>
+              <button
+                type="submit"
+                aria-label={t("auth.shell.signOut")}
+                className="inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3 py-2 text-xs font-extrabold text-muted-strong hover:bg-ws-pill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              >
+                <LogOut className="size-4" aria-hidden />
+                <span className="hidden sm:inline">{t("auth.shell.signOut")}</span>
+              </button>
+            </SignOutForm>
+          </>
+        )}
       </div>
     </header>
   );

@@ -170,13 +170,13 @@ export function CaseManagerCenter() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
-          <p className="text-[13px] text-muted-faint">{t("subtitle")}</p>
+          <p className="text-sm text-muted-faint">{t("subtitle")}</p>
         </div>
         <Freshness fetchedAt={fetchedAt} onRefresh={load} />
       </div>
 
       {actionsUnavailable && (
-        <div role="status" className="rounded-input border border-default bg-surface px-4 py-3 text-[12.5px] font-semibold text-muted-strong">
+        <div role="status" className="rounded-input border border-default bg-surface px-4 py-3 text-xs font-semibold text-muted-strong">
           {t("actionsUnavailable", { reason: actionsUnavailable })}
         </div>
       )}
@@ -202,33 +202,33 @@ function LearnerActionCard({ row }: { row: LearnerRow }) {
   const t = useTranslations("iep.canonical.caseManager");
   const tName = useTranslations("iep.canonical");
   return (
-    <li className="rounded-[16px] border border-default bg-card p-4">
+    <li className="rounded-lg border border-default bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-[12px] font-bold text-ink-2">{row.learnerName ?? tName("nameUnavailable")}</span>
+          <span className="text-xs font-bold text-ink-2">{row.learnerName ?? tName("nameUnavailable")}</span>
           {row.lifecycleState ? (
             <LifecycleStateChip state={row.lifecycleState} />
           ) : (
-            <span className="text-[11px] font-bold text-muted-faint">{t("lifecycleUnavailable")}</span>
+            <span className="text-xs font-bold text-muted-faint">{t("lifecycleUnavailable")}</span>
           )}
         </div>
-        <Link href={`/learners/${encodeURIComponent(row.learnerId)}/iep`} className="text-[12px] font-extrabold text-primary underline underline-offset-2">
+        <Link href={`/learners/${encodeURIComponent(row.learnerId)}/iep`} className="text-xs font-extrabold text-primary underline underline-offset-2">
           {t("openLearnerIep")}
         </Link>
       </div>
 
       {row.actions.length === 0 ? (
-        <p className="mt-2 text-[12.5px] text-muted">{t("noOpenActions")}</p>
+        <p className="mt-2 text-xs text-muted">{t("noOpenActions")}</p>
       ) : (
         <ul className="mt-2.5 flex flex-col gap-1.5">
           {row.actions.map((a, i) => {
             const sev = SEVERITY_COLOR[a.severity] ?? SEVERITY_COLOR.advisory;
             return (
-              <li key={`${a.kind}-${i}`} className="flex flex-wrap items-center gap-2 text-[12.5px]">
-                <span className="inline-flex items-center rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold" style={{ color: sev.text, backgroundColor: sev.bg }}>
+              <li key={`${a.kind}-${i}`} className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="inline-flex items-center rounded-pill px-2 py-0.5 text-xs font-extrabold" style={{ color: sev.text, backgroundColor: sev.bg }}>
                   {t(`severity.${a.severity}` as "severity.advisory")}
                 </span>
-                <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-muted-faint">
+                <span className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                   {t(`kind.${a.kind}` as "kind.deadline")}
                 </span>
                 <span className="text-ink-2">{a.description}</span>
@@ -255,26 +255,26 @@ function EvidenceGaps({
 }) {
   const t = useTranslations("iep.canonical.caseManager");
   if (unavailable) {
-    return <p className="mt-2.5 border-t border-default pt-2 text-[11.5px] text-muted-faint">{t("evidenceUnavailable", { reason: unavailable })}</p>;
+    return <p className="mt-2.5 border-t border-default pt-2 text-xs text-muted-faint">{t("evidenceUnavailable", { reason: unavailable })}</p>;
   }
   if (!evidence) return null;
   const gaps = evidence.goals.filter((g) => g.observations.state === "missing" || g.freshness.state !== "ok");
   if (gaps.length === 0) {
-    return <p className="mt-2.5 border-t border-default pt-2 text-[11.5px] font-semibold text-emerald-700">{t("noEvidenceGaps")}</p>;
+    return <p className="mt-2.5 border-t border-default pt-2 text-xs font-semibold text-emerald-700">{t("noEvidenceGaps")}</p>;
   }
   return (
     <div className="mt-2.5 border-t border-default pt-2">
-      <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("evidenceGapsHeading", { count: gaps.length })}</div>
+      <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("evidenceGapsHeading", { count: gaps.length })}</div>
       <ul className="mt-1 flex flex-col gap-1">
         {gaps.map((g) => (
-          <li key={g.goalId} className="text-[11.5px] text-muted-strong">
+          <li key={g.goalId} className="text-xs text-muted-strong">
             <span className="font-bold text-ink-2">{g.statement}</span>
             {g.observations.state === "missing" && <span> — {g.observations.reason ?? t("insufficientObservations")}</span>}
             {g.freshness.state !== "ok" && g.freshness.reason && <span> — {g.freshness.reason}</span>}
           </li>
         ))}
       </ul>
-      <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/readiness`} className="mt-1 inline-block text-[11.5px] font-extrabold text-primary underline underline-offset-2">
+      <Link href={`/learners/${encodeURIComponent(learnerId)}/iep/readiness`} className="mt-1 inline-block text-xs font-extrabold text-primary underline underline-offset-2">
         {t("openEvidenceReadiness")}
       </Link>
     </div>
@@ -285,7 +285,7 @@ function RowSkeleton() {
   return (
     <div aria-hidden className="flex flex-col gap-3">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-[92px] animate-pulse rounded-[16px] bg-slate-100" />
+        <div key={i} className="h-[92px] animate-pulse rounded-lg bg-slate-100" />
       ))}
     </div>
   );

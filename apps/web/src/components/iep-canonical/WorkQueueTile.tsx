@@ -42,11 +42,11 @@ export function WorkQueueTile({ label, count, unavailableReason, deepLink, tone 
 
   const body = (
     <>
-      <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{label}</div>
+      <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{label}</div>
       <div
         className={cn(
-          "mt-1 font-heading text-[22px] font-bold leading-tight",
-          isUnavailable && "text-[13px] font-extrabold normal-case leading-snug",
+          "mt-1 font-heading text-xl font-bold leading-tight",
+          isUnavailable && "text-sm font-extrabold normal-case leading-snug",
         )}
         style={{ color: isUnavailable ? "#64748B" : TONE_COLOR[tone] }}
       >
@@ -56,7 +56,7 @@ export function WorkQueueTile({ label, count, unavailableReason, deepLink, tone 
   );
 
   const classes = cn(
-    "block w-full rounded-[16px] border border-default bg-card p-[14px] text-left transition-colors",
+    "block w-full rounded-lg border border-default bg-card p-[14px] text-left transition-colors",
     deepLink && "hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
     className,
   );
@@ -99,9 +99,9 @@ export function QueueTable({ rows, id, caption }: { rows: QueueRow[]; id?: strin
   const t = useTranslations("iep.canonical.queueTable");
   return (
     <div id={id} className="overflow-x-auto rounded-input border border-default">
-      <table className="w-full min-w-[520px] text-left text-[12.5px]">
+      <table className="w-full min-w-[520px] text-left text-xs">
         {caption && <caption className="sr-only">{caption}</caption>}
-        <thead className="bg-surface text-[11px] font-extrabold uppercase tracking-wide text-muted">
+        <thead className="bg-surface text-xs font-extrabold uppercase tracking-wide text-muted">
           <tr>
             <th className="px-3 py-2">{t("queue")}</th>
             <th className="px-3 py-2">{t("count")}</th>

@@ -78,32 +78,32 @@ export function PolicyExceptionsQueue() {
         <ShieldQuestion className="size-5 text-primary" aria-hidden />
         <div>
           <h2 className="text-base font-extrabold text-ink">{t("title")}</h2>
-          <p className="text-[12px] text-muted">{t("subtitle")}</p>
+          <p className="text-xs text-muted">{t("subtitle")}</p>
         </div>
       </div>
       {res.status === "loading" ? (
-        <p className="text-[13px] text-muted" role="status">{t("loading")}</p>
+        <p className="text-sm text-muted" role="status">{t("loading")}</p>
       ) : res.status === "error" ? (
-        <p className="text-[13px] text-muted" role="status">{t("unavailable")}</p>
+        <p className="text-sm text-muted" role="status">{t("unavailable")}</p>
       ) : (
         <>
           {pending.length === 0 ? (
-            <p className="text-[13px] text-muted">{t("nonePending")}</p>
+            <p className="text-sm text-muted">{t("nonePending")}</p>
           ) : (
-            <ul className="divide-y divide-subtle rounded-[16px] border border-default bg-card">
+            <ul className="divide-y divide-subtle rounded-lg border border-default bg-card">
               {pending.map((row) => (
                 <li key={row.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
                   <div className="min-w-0 flex-1">
-                    <div className="text-[13.5px] font-extrabold text-ink">
+                    <div className="text-sm font-extrabold text-ink">
                       {t("rowTitle", { learner: row.learnerName, requirement: row.evidenceType })}
                     </div>
-                    <div className="text-[12px] text-muted">
+                    <div className="text-xs text-muted">
                       {t("rowMeta", {
                         role: row.requestedRole.toLowerCase(),
                         template: row.templateName ?? t("noTemplate"),
                       })}
                     </div>
-                    <div className="mt-0.5 text-[12.5px] text-muted-strong">“{row.reason}”</div>
+                    <div className="mt-0.5 text-xs text-muted-strong">“{row.reason}”</div>
                   </div>
                   <div className="flex shrink-0 gap-2">
                     <Button
@@ -135,7 +135,7 @@ export function PolicyExceptionsQueue() {
           {decided.length > 0 ? (
             <ul className="space-y-1">
               {decided.map((row) => (
-                <li key={row.id} className="flex flex-wrap items-baseline gap-2 text-[12.5px] text-muted">
+                <li key={row.id} className="flex flex-wrap items-baseline gap-2 text-xs text-muted">
                   <span className={`font-extrabold ${row.status === "approved" ? "text-success" : "text-muted-strong"}`}>
                     {t(`status.${row.status}`)}
                   </span>

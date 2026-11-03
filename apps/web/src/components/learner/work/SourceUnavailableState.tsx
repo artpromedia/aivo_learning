@@ -8,6 +8,7 @@
  * pretending it still is.
  */
 import * as React from "react";
+import { Leaf } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { startCompanionSession } from "@/lib/api/classroom-sync";
@@ -40,25 +41,25 @@ export function SourceUnavailableState({
 
   return (
     <div className="mx-auto max-w-xl rounded-card border border-default bg-card p-6 text-center">
-      <p className="text-[28px]" aria-hidden>
-        🍃
+      <p aria-hidden>
+        <Leaf className="mx-auto size-8 text-emerald-700" />
       </p>
-      <h1 className="mt-1 font-heading text-[20px] font-bold text-ink">{t("sourceUnavailableTitle")}</h1>
-      <p className="mt-2 text-[14px] leading-relaxed text-ink-2">
+      <h1 className="mt-1 font-heading text-xl font-bold text-ink">{t("sourceUnavailableTitle")}</h1>
+      <p className="mt-2 text-sm leading-relaxed text-ink-2">
         {t("sourceUnavailableBody", { provider: provider ?? t("sourceUnavailableProviderFallback") })}
       </p>
       <button
         type="button"
         disabled={state === "starting"}
         onClick={() => void startGeneral()}
-        className="mt-4 inline-flex min-h-12 items-center justify-center rounded-2xl bg-primary px-5 py-3 text-[15px] font-extrabold text-white shadow-card hover:bg-primary-dark disabled:opacity-50"
+        className="mt-4 inline-flex min-h-12 items-center justify-center rounded-2xl bg-primary px-5 py-3 text-base font-extrabold text-white shadow-card hover:bg-primary-dark disabled:opacity-50"
       >
         {state === "starting" ? t("practiceStarting") : t("generalPracticeCta")}
       </button>
       {/* Truthful label: this practice is NOT class-aligned. */}
-      <p className="mt-2 text-[12.5px] font-bold text-muted">{t("generalPracticeNote")}</p>
+      <p className="mt-2 text-xs font-bold text-muted">{t("generalPracticeNote")}</p>
       {state === "failed" && (
-        <p role="alert" className="mt-2 text-[12.5px] font-bold text-muted">
+        <p role="alert" className="mt-2 text-xs font-bold text-muted">
           {t("practiceFailed")}
         </p>
       )}

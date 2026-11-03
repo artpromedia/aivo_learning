@@ -66,7 +66,7 @@ export function DiscoveryProgress({
           ? "bg-violet-50 text-violet-700"
           : "bg-slate-100 text-slate-600";
     return (
-      <span className={cn("inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-[11px] font-extrabold", tone)}>
+      <span className={cn("inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-extrabold", tone)}>
         <Icon className="size-[13px]" aria-hidden />
         {label}
       </span>
@@ -74,26 +74,26 @@ export function DiscoveryProgress({
   };
 
   return (
-    <section aria-label={t("title")} className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-      <h2 className="font-heading text-[16px] font-bold text-ink">{t("title")}</h2>
-      <p className="mt-1 text-[13px] leading-relaxed text-muted">{t("progress", { done })}</p>
+    <section aria-label={t("title")} className="rounded-lg border border-default bg-card p-5 shadow-card">
+      <h2 className="font-heading text-base font-bold text-ink">{t("title")}</h2>
+      <p className="mt-1 text-sm leading-relaxed text-muted">{t("progress", { done })}</p>
 
       <ul className="mt-3 flex flex-col gap-2">
         {states.map(({ key, state }) => {
           const meta = AREA_META[key];
           return (
-            <li key={key} data-part={key} className="rounded-[12px] bg-surface px-3 py-2.5">
+            <li key={key} data-part={key} className="rounded-lg bg-surface px-3 py-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className={cn("size-2.5 shrink-0 rounded-full", meta.dotClass)} aria-hidden />
                   <div>
-                    <div className="text-[13.5px] font-extrabold text-ink">{t(`areas.${PART_LEAF[key]}`)}</div>
-                    <div className="text-[11px] text-muted-faint">{t("withTutor", { tutor: tt(meta.tutor) })}</div>
+                    <div className="text-sm font-extrabold text-ink">{t(`areas.${PART_LEAF[key]}`)}</div>
+                    <div className="text-xs text-muted-faint">{t("withTutor", { tutor: tt(meta.tutor) })}</div>
                   </div>
                 </div>
                 {chipFor(state)}
               </div>
-              {key === "speech" && <p className="mt-1.5 text-[11px] leading-relaxed text-muted">{t("aacHint")}</p>}
+              {key === "speech" && <p className="mt-1.5 text-xs leading-relaxed text-muted">{t("aacHint")}</p>}
             </li>
           );
         })}
@@ -105,7 +105,7 @@ export function DiscoveryProgress({
             <button
               type="button"
               onClick={onKeepGoing}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("keepGoing")}
             </button>
@@ -114,7 +114,7 @@ export function DiscoveryProgress({
             <button
               type="button"
               onClick={onTakeBreak}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-4 py-2.5 text-[13px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-subtle bg-card px-4 py-2.5 text-sm font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {t("takeBreak")}
             </button>

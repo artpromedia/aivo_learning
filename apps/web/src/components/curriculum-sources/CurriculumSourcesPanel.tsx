@@ -93,7 +93,7 @@ export function CurriculumSourcesPanel({
     // says so — it never renders an empty "no plans" claim over an outage.
     return (
       <Card padding="lg">
-        <p role="status" data-testid="sources-unavailable" className="text-[13px] font-bold text-muted">
+        <p role="status" data-testid="sources-unavailable" className="text-sm font-bold text-muted">
           {t("unavailable")}
         </p>
       </Card>
@@ -133,7 +133,7 @@ export function CurriculumSourcesPanel({
       {/* ---- conflict banner: explicit persisted precedence choice ---- */}
       {conflicts.length > 0 && (
         <div aria-live="polite" data-testid="sources-conflict" className="space-y-3">
-          <p className="text-[13.5px] font-extrabold text-amber-900">
+          <p className="text-sm font-extrabold text-amber-900">
             ⚡ {t("conflictLead", { name: learnerName })}
           </p>
           {conflicts.map((plan) => (
@@ -151,19 +151,19 @@ export function CurriculumSourcesPanel({
         <h2 id={headingId} className="font-heading text-base font-bold text-ink">
           {t("title")}
         </h2>
-        <p className="mt-0.5 text-[13px] text-muted">{t("subtitle", { name: learnerName })}</p>
+        <p className="mt-0.5 text-sm text-muted">{t("subtitle", { name: learnerName })}</p>
 
         {/* ---- this week in class ---- */}
-        <div data-testid="sources-this-week" className="mt-4 rounded-[14px] border border-default bg-surface px-4 py-3.5">
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-primary">
+        <div data-testid="sources-this-week" className="mt-4 rounded-lg border border-default bg-surface px-4 py-3.5">
+          <p className="text-xs font-extrabold uppercase tracking-wide text-action">
             {t("thisWeekKicker")}
           </p>
           {current ? (
             <>
-              <p className="mt-1 text-[14.5px] font-extrabold text-ink">
+              <p className="mt-1 text-sm font-extrabold text-ink">
                 {current.subject}
                 {weekLine(current) && (
-                  <span className="ml-2 text-[12.5px] font-bold text-muted">{weekLine(current)}</span>
+                  <span className="ml-2 text-xs font-bold text-muted">{weekLine(current)}</span>
                 )}
                 <Badge tone={STATUS_TONE[current.status] ?? "neutral"} dot className="ml-2 align-middle">
                   {tStatus(current.status)}
@@ -172,13 +172,13 @@ export function CurriculumSourcesPanel({
               {current.objectives.length > 0 && (
                 <ul className="mt-1.5 space-y-0.5">
                   {current.objectives.slice(0, 3).map((o) => (
-                    <li key={o.orderIndex} className="text-[13px] leading-snug text-muted-strong">
+                    <li key={o.orderIndex} className="text-sm leading-snug text-muted-strong">
                       {o.text}
                     </li>
                   ))}
                 </ul>
               )}
-              <p className="mt-2 text-[12px] font-semibold text-muted">
+              <p className="mt-2 text-xs font-semibold text-muted">
                 {t(current.documentId ? "fromUpload" : "fromTyped", {
                   date: formatDate(current.updatedAt),
                 })}
@@ -189,7 +189,7 @@ export function CurriculumSourcesPanel({
           ) : (
             // Honest partial coverage: no plan covers the week, and general
             // practice on the selected curriculum is said plainly.
-            <p className="mt-1 text-[13px] font-semibold leading-relaxed text-muted-strong">
+            <p className="mt-1 text-sm font-semibold leading-relaxed text-muted-strong">
               {t("noCurrentWeek", { name: learnerName })}
             </p>
           )}
@@ -201,10 +201,10 @@ export function CurriculumSourcesPanel({
             key={plan.id}
             role="status"
             data-testid="sources-cant-read"
-            className="mt-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3"
+            className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3"
           >
-            <p className="text-[13.5px] font-extrabold text-amber-900">{t("cantReadTitle")}</p>
-            <p className="mt-0.5 text-[13px] leading-relaxed text-amber-900">
+            <p className="text-sm font-extrabold text-amber-900">{t("cantReadTitle")}</p>
+            <p className="mt-0.5 text-sm leading-relaxed text-amber-900">
               {t("cantReadBody", { name: learnerName, subject: plan.subject })}
             </p>
           </div>
@@ -212,19 +212,19 @@ export function CurriculumSourcesPanel({
 
         {/* ---- sources rows ---- */}
         <div className="mt-4">
-          <p className="text-[11px] font-extrabold uppercase tracking-wide text-primary">
+          <p className="text-xs font-extrabold uppercase tracking-wide text-action">
             {t("sourcesKicker")}
           </p>
           <div
             data-testid="sources-uploads-row"
-            className="mt-2 flex flex-wrap items-center gap-3 rounded-[14px] border border-default px-4 py-3"
+            className="mt-2 flex flex-wrap items-center gap-3 rounded-lg border border-default px-4 py-3"
           >
-            <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary/10 text-primary">
+            <span className="grid size-9 shrink-0 place-items-center rounded-md bg-surface text-action">
               <FileText className="size-4" aria-hidden />
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block text-[13.5px] font-extrabold text-ink">{t("uploadsRow")}</span>
-              <span className="block text-[12px] font-semibold text-muted">
+              <span className="block text-sm font-extrabold text-ink">{t("uploadsRow")}</span>
+              <span className="block text-xs font-semibold text-muted">
                 {uploads.length > 0 && newestUpload
                   ? t("uploadsMeta", { count: uploads.length, date: formatDate(newestUpload.updatedAt) })
                   : t("uploadsEmpty")}
@@ -242,15 +242,15 @@ export function CurriculumSourcesPanel({
         {!readOnly && learnerContext && (
           <div className="mt-3">
             {addOpen ? (
-              <div data-testid="sources-add-plan" className="rounded-[14px] border border-default p-4">
+              <div data-testid="sources-add-plan" className="rounded-lg border border-default p-4">
                 <div className="mb-2 flex items-center justify-between gap-2">
-                  <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-ink">
-                    <Upload className="size-4 text-primary" aria-hidden /> {t("addTitle")}
+                  <p className="flex items-center gap-1.5 text-sm font-extrabold text-ink">
+                    <Upload className="size-4 text-action" aria-hidden /> {t("addTitle")}
                   </p>
                   <button
                     type="button"
                     onClick={() => setAddOpen(false)}
-                    className="grid size-11 place-items-center rounded-full text-muted hover:bg-primary/5"
+                    className="grid size-11 place-items-center rounded-full text-muted hover:bg-surface-hover"
                   >
                     <X className="size-4" aria-hidden />
                     <span className="sr-only">{t("addClose")}</span>
@@ -273,7 +273,7 @@ export function CurriculumSourcesPanel({
                 data-testid="sources-add-cta"
                 leftIcon={<Plus className="size-4" aria-hidden />}
                 onClick={() => setAddOpen(true)}
-                className="min-h-[48px] border-[1.5px] border-dashed border-primary/40 text-primary"
+                className="min-h-[48px] border border-dashed border-default text-action"
               >
                 {t("addCta")}
               </Button>

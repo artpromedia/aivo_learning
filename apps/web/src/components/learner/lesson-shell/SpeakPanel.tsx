@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { Mic, Send, Volume2 } from "lucide-react";
+import { Keyboard, MessageCircle, Mic, Send, Volume2, type LucideIcon } from "lucide-react";
 import type { AnswerRequest, ResponseMethod, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { UnavailableCard } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
@@ -205,19 +205,19 @@ export function SpeakPanel({
     tapAttestRef.current?.focus();
   };
 
-  const modeButton = (value: AnswerMode, glyph: string, label: string, onSelect: () => void) => (
+  const modeButton = (value: AnswerMode, Icon: LucideIcon, label: string, onSelect: () => void) => (
     <button
       type="button"
       role="radio"
       aria-checked={mode === value}
       onClick={onSelect}
       className={cn(
-        "inline-flex min-h-[44px] items-center gap-2 rounded-pill border-2 px-4 text-[13.5px] font-extrabold",
+        "inline-flex min-h-[44px] items-center gap-2 rounded-pill border-2 px-4 text-sm font-extrabold",
         FOCUS_RING,
       )}
       style={{ ...(mode === value ? TOGGLE_SELECTED : TOGGLE_UNSELECTED), ...ringStyle(tutor.color) }}
     >
-      <span aria-hidden>{glyph}</span> {label}
+      <Icon className="size-4" aria-hidden /> {label}
     </button>
   );
 
@@ -228,12 +228,12 @@ export function SpeakPanel({
           meaning, because a cue only a sighted learner can use is not a cue. */}
       {step.mouthCue && (
         <div className="flex flex-col items-center gap-1">
-          <span aria-hidden className="text-[44px] leading-none">{step.mouthCue.glyph}</span>
+          <span aria-hidden className="text-4xl leading-none">{step.mouthCue.glyph}</span>
           <span className="font-heading font-semibold leading-none" style={{ fontSize: 30, color: MOUTH_CUE_INK }}>
             <span className="sr-only">{t("echo.mouthCueSound")} </span>
             {step.mouthCue.sound}
           </span>
-          <p className="max-w-[340px] text-center text-[13px] font-bold" style={{ color: INK_SOFT }}>
+          <p className="max-w-[340px] text-center text-sm font-bold" style={{ color: INK_SOFT }}>
             {step.mouthCue.tip}
           </p>
         </div>
@@ -248,7 +248,7 @@ export function SpeakPanel({
               onClick={onHearModel}
               className={cn(
                 "inline-flex min-h-[44px] items-center gap-2 rounded-pill border-2 px-5 font-heading font-semibold",
-                largeText ? "text-[16px]" : "text-[15px]",
+                largeText ? "text-base" : "text-base",
                 FOCUS_RING,
               )}
               style={{ background: tutor.tint, borderColor: tutor.border, color: tutorInk(tutor), ...ringStyle(tutor.color) }}
@@ -256,7 +256,7 @@ export function SpeakPanel({
               <Volume2 className="size-4" aria-hidden /> {t("hearIt")}
             </button>
           )}
-          <p className="text-[12px] font-extrabold" style={{ color: INK_SOFT }}>{t("ccLine", { text: step.micSeed })}</p>
+          <p className="text-xs font-extrabold" style={{ color: INK_SOFT }}>{t("ccLine", { text: step.micSeed })}</p>
         </div>
       )}
 
@@ -265,8 +265,8 @@ export function SpeakPanel({
           glyph is reserved for a control where a real microphone is armed, so
           this toggle uses the speaking-face glyph in every mode. */}
       <div role="radiogroup" aria-label={t("echo.answerModeLabel")} className="flex flex-wrap items-center justify-center gap-2">
-        {modeButton("type", "⌨️", t("echo.answerModeType"), chooseType)}
-        {modeButton("say", "🗣️", t("echo.answerModeSay"), chooseSay)}
+        {modeButton("type", Keyboard, t("echo.answerModeType"), chooseType)}
+        {modeButton("say", MessageCircle, t("echo.answerModeSay"), chooseSay)}
       </div>
 
       {mode === "say" && (
@@ -289,7 +289,7 @@ export function SpeakPanel({
               >
                 <Mic className="size-10" aria-hidden />
               </button>
-              <div role="status" className="flex min-h-[24px] items-center gap-2 text-[13px] font-extrabold" style={{ color: INK_SOFT }}>
+              <div role="status" className="flex min-h-[24px] items-center gap-2 text-sm font-extrabold" style={{ color: INK_SOFT }}>
                 {/* A state light, not a level meter: one dot that says
                     "recognition is running". The old five-bar equaliser drew
                     fixed heights that never touched the learner's audio, bars
@@ -315,23 +315,23 @@ export function SpeakPanel({
               </div>
               {captureState === "listening" || captureState === "requesting_permission" || captureState === "finishing" ? (
                 <div className="flex items-center gap-2">
-                  <button type="button" onClick={finish} disabled={!listening} className={cn("min-h-[44px] rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}>
+                  <button type="button" onClick={finish} disabled={!listening} className={cn("min-h-[44px] rounded-pill border border-subtle bg-white px-4 text-sm font-extrabold", FOCUS_RING)}>
                     {t("speechCapture.done")}
                   </button>
-                  <button type="button" onClick={() => cancel()} className={cn("min-h-[44px] rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}>
+                  <button type="button" onClick={() => cancel()} className={cn("min-h-[44px] rounded-pill border border-subtle bg-white px-4 text-sm font-extrabold", FOCUS_RING)}>
                     {t("speechCapture.cancel")}
                   </button>
                 </div>
               ) : null}
               {/* "I heard nothing" is its own truth, not a failure, not a denial. */}
               {Boolean(noSpeechHeard) && !listening && (
-                <p role="status" className="max-w-[360px] text-center text-[13px] font-bold" style={{ color: INK_SOFT }}>
+                <p role="status" className="max-w-[360px] text-center text-sm font-bold" style={{ color: INK_SOFT }}>
                   {t("echo.noSpeechHeard")}
                 </p>
               )}
-              {step.micLabel && <p className="text-center text-[14px] font-bold text-ink">{step.micLabel}</p>}
+              {step.micLabel && <p className="text-center text-sm font-bold text-ink">{step.micLabel}</p>}
               {heard && (
-                  <p className="rounded-pill bg-surface px-4 py-1.5 text-[13px] font-bold text-ink">{t("micHeard", { transcript: heard })}</p>
+                  <p className="rounded-pill bg-surface px-4 py-1.5 text-sm font-bold text-ink">{t("micHeard", { transcript: heard })}</p>
               )}
             </>
           ) : micDenied ? (
@@ -346,7 +346,7 @@ export function SpeakPanel({
               <UnavailableCard
                 compact
                 className="w-full"
-                icon="🎙️"
+              icon={<Mic aria-hidden="true" />}
                 toolName={t("echo.micDeniedTitle")}
                 body={t("echo.micDeniedBody")}
                 alternateLabel={t("echo.micDeniedTapCta")}
@@ -359,7 +359,7 @@ export function SpeakPanel({
                 aria-controls={howToOpen ? "echo-mic-howto" : undefined}
                 onClick={() => setHowToOpen((open) => !open)}
                 className={cn(
-                  "inline-flex min-h-[44px] items-center self-start rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold text-ink hover:bg-surface",
+                  "inline-flex min-h-[44px] items-center self-start rounded-pill border border-subtle bg-white px-4 text-sm font-extrabold text-ink hover:bg-surface",
                   FOCUS_RING,
                 )}
                 style={ringStyle(tutor.color)}
@@ -378,14 +378,14 @@ export function SpeakPanel({
                   tabIndex={-1}
                   className="rounded-2xl border border-subtle bg-surface p-4 text-left outline-none"
                 >
-                  <p className="text-[13.5px] font-extrabold text-ink">{t("echo.howToTitle")}</p>
-                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] font-bold" style={{ color: INK_SOFT }}>
+                  <p className="text-sm font-extrabold text-ink">{t("echo.howToTitle")}</p>
+                  <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm font-bold" style={{ color: INK_SOFT }}>
                     <li>{t("echo.howToStep1")}</li>
                     <li>{t("echo.howToStep2")}</li>
                     <li>{t("echo.howToStep3")}</li>
                     <li>{t("echo.howToStep4")}</li>
                   </ol>
-                  <p className="mt-2 text-[12.5px] font-bold" style={{ color: INK_SOFT }}>{t("echo.howToNote")}</p>
+                  <p className="mt-2 text-xs font-bold" style={{ color: INK_SOFT }}>{t("echo.howToNote")}</p>
                 </div>
               )}
             </div>
@@ -394,8 +394,8 @@ export function SpeakPanel({
               {/* HONEST practice mode (AIVO-P1-14): no capture consent → no mic on
                   screen. The learner is invited to speak and attests with the tap
                   button below, nothing pretends to listen or record. */}
-              <p className="text-center text-[15px] font-bold text-ink">{t("sayItPractice")}</p>
-              {step.micLabel && <p className="text-center text-[14px] font-bold text-ink">{step.micLabel}</p>}
+              <p className="text-center text-base font-bold text-ink">{t("sayItPractice")}</p>
+              {step.micLabel && <p className="text-center text-sm font-bold text-ink">{step.micLabel}</p>}
             </>
           ) : (
             /* Truthful unavailable state (Design Program Spec 3 §2): names the
@@ -409,7 +409,7 @@ export function SpeakPanel({
             <UnavailableCard
               compact
               className="w-full"
-              icon="🎤"
+                icon={<Mic aria-hidden="true" />}
               toolName={t("states.voiceTitle")}
               body={t("states.voiceSub")}
               alternateLabel={t("states.voiceCta")}
@@ -425,7 +425,7 @@ export function SpeakPanel({
             disabled={awaitingNext}
             onClick={() => onAnswer({ saidAloud: true }, attestMode)}
             className={cn(
-              "inline-flex min-h-[44px] items-center rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold text-ink hover:bg-surface disabled:opacity-60",
+              "inline-flex min-h-[44px] items-center rounded-pill border border-subtle bg-white px-4 text-sm font-extrabold text-ink hover:bg-surface disabled:opacity-60",
               FOCUS_RING,
             )}
             style={ringStyle(tutor.color)}
@@ -447,7 +447,7 @@ export function SpeakPanel({
           aria-label={t("typeInstead")}
           className={cn(
             "min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-ink outline-none placeholder:text-[#6B6459] focus-visible:ring-[3px]",
-            largeText ? "h-14 text-[17px]" : "h-12 text-[15px]",
+            largeText ? "h-14 text-lg" : "h-12 text-base",
           )}
           style={ringStyle(tutor.color)}
         />
@@ -468,9 +468,9 @@ export function SpeakPanel({
       {/* True of this panel: there is no timer anywhere in it, and no attempt
           is ever counted. Only shown where the learner is actually trying. */}
       {speakUsable && (
-        <p className="text-center text-[13px] font-bold" style={{ color: INK_SOFT }}>{t("echo.noTimers")}</p>
+        <p className="text-center text-sm font-bold" style={{ color: INK_SOFT }}>{t("echo.noTimers")}</p>
       )}
-      <p className="text-center text-[12px] font-bold" style={{ color: INK_SOFT }}>{t("speakOrType")}</p>
+      <p className="text-center text-xs font-bold" style={{ color: INK_SOFT }}>{t("speakOrType")}</p>
     </div>
   );
 }

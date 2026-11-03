@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Bell, ChevronDown, Check, Sun, User as UserIcon, Settings, Accessibility, LogOut, UserPlus, Users } from "lucide-react";
+import { initialsFrom } from "@aivo/identity-display";
 import type { User } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -14,17 +15,30 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
 import { applySensory, readSensory, SENSORY_MODES, type SensoryMode } from "@/lib/sensory";
 import { cn } from "@/lib/cn";
 import { useParentLearners } from "./ParentLearnerContext";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 const menuItem =
-  "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 const menuHeader =
-  "px-2.5 pb-2 pt-1.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-muted-faint";
+  "px-2.5 pb-2 pt-1.5 text-xs font-extrabold uppercase tracking-[0.06em] text-muted-faint";
 const iconBtn =
   "grid size-10 place-items-center rounded-full border border-default bg-card text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
+function learnerDisplayName(learner: { firstName: string; lastName?: string | null }) {
+  return [learner.firstName, learner.lastName]
+    .filter((part) => part && part.trim() !== "—")
+    .join(" ")
+    .trim();
+}
+
 export function ParentTopbar({ user }: { user: User }) {
   const t = useTranslations("parent.shell");
+  const auth = useTranslations();
+  const displayName = user.name || auth("auth.shell.displayNameFallback");
+  const accountInitials = initialsFrom(displayName);
   const { learners, activeLearner, setActiveLearnerId } = useParentLearners();
+  const activeLearnerName = activeLearner ? learnerDisplayName(activeLearner) : "";
+  const activeLearnerInitials = initialsFrom(activeLearnerName);
   const [sensory, setSensory] = React.useState<SensoryMode>("calm");
 
   // Reflect the mode the FOUC guard already applied to <html>, then keep it in sync.
@@ -43,7 +57,7 @@ export function ParentTopbar({ user }: { user: User }) {
           so the right-side controls align with the content/rail edge below
           instead of floating to the viewport edge. */}
       <div className="flex h-16 w-full max-w-[1200px] items-center gap-2 px-3 sm:gap-4 sm:px-6">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-7 w-auto shrink-0 sm:h-[34px]" />
+        <AivoLogo className="h-7 w-auto shrink-0 sm:h-[34px] min-[834px]:hidden" />
         <div className="ml-auto flex min-w-0 items-center gap-1.5 sm:gap-3">
           {/* Learner switcher */}
           <Popover
@@ -52,14 +66,20 @@ export function ParentTopbar({ user }: { user: User }) {
             buttonAriaLabel={t("switchLearner")}
             button={
               <>
-                <Avatar
-                  src={activeLearner?.avatarUrl}
-                  initials={activeLearner?.firstName?.slice(0, 1)}
-                  alt=""
-                  size="xs"
-                />
-                <span className="hidden max-w-[7rem] truncate text-[13.5px] font-extrabold text-ink min-[400px]:inline">
-                  {activeLearner?.firstName ?? "—"}
+                {activeLearner && (activeLearnerInitials || activeLearner.avatarUrl) ? (
+                  <Avatar
+                    src={activeLearner.avatarUrl}
+                    initials={activeLearnerInitials}
+                    alt=""
+                    size="xs"
+                  />
+                ) : (
+                  <span className="grid size-8 place-items-center rounded-full bg-surface text-muted-strong">
+                    <UserIcon className="size-4" aria-hidden />
+                  </span>
+                )}
+                <span className="hidden max-w-[7rem] truncate text-sm font-extrabold text-ink min-[400px]:inline">
+                  {activeLearnerName || t("switchLearner")}
                 </span>
                 <ChevronDown className="size-3.5 text-muted-faint" aria-hidden />
               </>
@@ -79,8 +99,21 @@ export function ParentTopbar({ user }: { user: User }) {
                       close();
                     }}
                   >
-                    <Avatar src={l.avatarUrl} initials={l.firstName.slice(0, 1)} alt="" size="xs" />
-                    <span className="flex-1">{l.firstName} {l.lastName}</span>
+                    {initialsFrom(learnerDisplayName(l)) || l.avatarUrl ? (
+                      <Avatar
+                        src={l.avatarUrl}
+                        initials={initialsFrom(learnerDisplayName(l))}
+                        alt=""
+                        size="xs"
+                      />
+                    ) : (
+                      <span className="grid size-8 place-items-center rounded-full bg-surface text-muted-strong">
+                        <UserIcon className="size-4" aria-hidden />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      {learnerDisplayName(l) || t("switchLearner")}
+                    </span>
                     {activeLearner?.id === l.id && <Check className="size-4 text-primary" aria-hidden />}
                   </button>
                 ))}
@@ -101,7 +134,7 @@ export function ParentTopbar({ user }: { user: User }) {
           <Link href="/parent/notifications" aria-label={t("notifications")} className={cn(iconBtn, "relative")}>
             <Bell className="size-[18px]" aria-hidden />
             {unreadNotifications > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 grid size-[17px] place-items-center rounded-full border-2 border-canvas bg-pink-500 text-[10px] font-extrabold text-white">
+              <span className="absolute -right-0.5 -top-0.5 grid size-[17px] place-items-center rounded-full border-2 border-canvas bg-pink-500 text-xs font-extrabold text-white">
                 {unreadNotifications}
               </span>
             )}
@@ -144,14 +177,19 @@ export function ParentTopbar({ user }: { user: User }) {
           {/* User menu */}
           <Popover
             buttonClassName="flex items-center gap-2.5 rounded-pill p-0.5 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            buttonAriaLabel={user.name}
+            buttonAriaLabel={displayName}
             button={
               <>
                 <div className="mr-0.5 hidden text-right leading-tight sm:block">
-                  <div className="text-[13.5px] font-extrabold text-ink">{user.name}</div>
-                  <div className="text-[11px] text-muted">{t("roleLabel")}</div>
+                  <div className="text-sm font-extrabold text-ink">{displayName}</div>
                 </div>
-                <Avatar initials={user.initials} alt="" size="sm" background="var(--aivo-success)" />
+                {accountInitials ? (
+                  <Avatar initials={accountInitials} alt="" size="sm" background="var(--aivo-success)" />
+                ) : (
+                  <span className="grid size-10 place-items-center rounded-full bg-surface text-muted-strong">
+                    <UserIcon className="size-5" aria-hidden />
+                  </span>
+                )}
               </>
             }
             className="w-[230px]"
@@ -159,10 +197,17 @@ export function ParentTopbar({ user }: { user: User }) {
             {({ close }) => (
               <>
                 <div className="mb-1.5 flex items-center gap-2.5 border-b border-subtle px-2 pb-2.5 pt-1">
-                  <Avatar initials={user.initials} alt="" size="sm" background="var(--aivo-success)" />
+                  {accountInitials ? (
+                    <Avatar initials={accountInitials} alt="" size="sm" background="var(--aivo-success)" />
+                  ) : (
+                    <span className="grid size-10 place-items-center rounded-full bg-surface text-muted-strong">
+                      <UserIcon className="size-5" aria-hidden />
+                    </span>
+                  )}
                   <div className="min-w-0">
-                    <div className="text-[13px] font-extrabold text-ink">{user.name}</div>
-                    <div className="truncate text-[11.5px] text-muted">{user.email}</div>
+                    <div className="text-sm font-extrabold text-ink">{displayName}</div>
+                    <div className="truncate text-xs text-muted">{user.email}</div>
+                    <div className="text-xs text-muted">{t("roleLabel")}</div>
                   </div>
                 </div>
                 <Link href="/parent/settings" className={menuItem} onClick={close}>

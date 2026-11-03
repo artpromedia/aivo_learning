@@ -2,14 +2,14 @@ import React from "react";
 import { fireEvent, render } from "@testing-library/react-native";
 import { StepActivity, FeedbackBanner } from "../components/lessonShell";
 
-const tutor = { slug: "nova", name: "Nova", color: "#7C3AED", tint: "#EDE9FE", border: "#DDD6FE" } as any;
+const tutor = { slug: "nova", name: "Nova", color: "#7C3AED", tint: "#EDE9FE", border: "#DDD6FE" } as const;
 
 const countStep = {
   id: "count-step",
   kind: "pads",
   prompt: "How many?",
   scene: { prompt: "How many?", answer: { kind: "count", min: 0, max: 20 } },
-} as any;
+} as const;
 
 const numericStatuses = [
   ["invalid", "I couldn't read that number. Can you write it again?"],
@@ -32,7 +32,7 @@ describe("response interpretation guidance", () => {
         status,
         reason: "raw_parser_reason_must_not_render",
       },
-    } as any;
+    } as React.ComponentProps<typeof StepActivity>;
     const feedback = (
       <FeedbackBanner
         phase="wrong"
@@ -97,7 +97,7 @@ describe("response interpretation guidance", () => {
           awaitingNext: false,
           onAnswer,
           onVoiceUnsupported: jest.fn(),
-        } as any)}
+        } as React.ComponentProps<typeof StepActivity>)}
       />,
     );
 
@@ -122,7 +122,7 @@ describe("response interpretation guidance", () => {
             status: "invalid",
             reason: "raw_parser_reason_must_not_render",
           },
-        } as any)}
+        } as React.ComponentProps<typeof StepActivity>)}
       />,
     );
     const input = view.getByPlaceholderText("Type it instead");

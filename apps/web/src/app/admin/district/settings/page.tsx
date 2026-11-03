@@ -18,11 +18,14 @@ import * as api from "@/lib/api";
 import type { DistrictSettings } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
 import { Button } from "@/components/primitives/Button";
 import { useToast } from "@/components/primitives/Toast";
 import { Pencil, Plus, X } from "lucide-react";
+import { AdminDataGrid } from "@/components/admin/ui/AdminDataGrid";
+import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
+import { statValue } from "@/lib/admin-dashboard/grid-state";
 
 /**
  * District settings console (admin-review Inc 37, expanded).
@@ -42,11 +45,19 @@ export default function DistrictSettingsPage() {
 
   return (
     <div>
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("settingsTitle")}</h1>
-      <p className="mb-5 max-w-3xl text-sm text-muted-faint">{t("settingsSub")}</p>
+      <AdminPageHeader title={t("settingsTitle")} description={t("settingsSub")} />
 
-      {res.status === "loading" && <Loading label={tc("states.loading")} />}
-      {res.status === "error" && <ErrorState onRetry={res.reload} retryLabel={tc("actions.tryAgain")} />}
+      {res.status === "loading" && (
+        <AdminDataGrid<{ id: string }>
+          heading={t("settingsTitle")}
+          columns={[]}
+          state={{ status: "loading" }}
+          rowName={() => t("settingsTitle")}
+          sourceId="district-settings"
+          emptyTitle={t("settingsTitle")}
+        />
+      )}
+      {res.status === "error" && <AdminUnavailablePanel onRetry={res.reload} />}
       {res.status === "success" && res.data && <SettingsBody d={res.data} t={t} onSaved={res.reload} />}
     </div>
   );
@@ -74,11 +85,23 @@ function perLearnerDrilldownEnabled(d: DistrictSettings): boolean {
 }
 
 function SettingsBody({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: () => void }) {
+  const numberFormat = React.useMemo(() => new Intl.NumberFormat(), []);
+
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="space-y-4">
+      <AdminStatStrip
+        sourceId="district-settings"
+        label={t("settingsSectionLicense")}
+        items={[
+          { id: "seats-used", label: t("settingsSeatsUtilization"), value: statValue(d.license.seatsUsed, numberFormat) },
+          { id: "seats-total", label: t("settingsSeatsTotal"), value: statValue(d.license.seatsTotal, numberFormat) },
+          { id: "seats-remaining", label: t("settingsSeatsRemaining"), value: statValue(d.license.seatsRemaining, numberFormat) },
+        ]}
+      />
+      <div className="grid gap-4 lg:grid-cols-2">
       {/* District profile */}
       <Section icon={<Building2 className="size-5" aria-hidden />} title={t("settingsSectionProfile")}>
-        <Field label="" valueNode={<div className="text-[15px] font-bold text-ink">{d.profile.name}</div>} />
+        <Field label="" valueNode={<div className="text-base font-bold text-ink">{d.profile.name}</div>} />
         <Field label={t("settingsOrgType")} value={d.profile.organizationTypeLabel} />
         <Field
           label={t("settingsStatus")}
@@ -91,7 +114,7 @@ function SettingsBody({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: (
       {/* Organization (school/program) system */}
       <Section icon={<GraduationCap className="size-5" aria-hidden />} title={t("settingsSectionOrgSystem")}>
         <Field label={t("settingsSectionOrgSystem")} value={d.orgSystem.label} />
-        <Field label="" valueNode={<div className="text-[15px] font-bold text-ink">{d.orgSystem.displayName}</div>} />
+        <Field label="" valueNode={<div className="text-base font-bold text-ink">{d.orgSystem.displayName || t("notRecorded")}</div>} />
         <Field label={t("settingsStatus")} valueNode={<StatusBadge status={d.orgSystem.status} />} />
       </Section>
 
@@ -101,43 +124,19 @@ function SettingsBody({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: (
         title={t("settingsSectionCurriculum")}
         badge={d.curriculumPolicy.source === "platform_default" ? <Badge tone="slate">{t("settingsPlatformDefault")}</Badge> : <Badge tone="teal">{t("settingsConfigured")}</Badge>}
       >
-        <Field label={t("settingsCurriculumMode")} value={humanize(d.curriculumPolicy.mode)} />
+        <Field label={t("settingsCurriculumMode")} value={humanize(d.curriculumPolicy.mode, t("notRecorded"))} />
         <Field label={t("settingsCurriculumDefault")} value={d.curriculumPolicy.defaultCurriculum ?? t("settingsNotSet")} />
         <Field label={t("settingsCurriculumSchoolOverrides")} valueNode={<BoolPill on={d.curriculumPolicy.allowSchoolOverrides} t={t} />} />
         <Field label={t("settingsCurriculumManualOverrides")} valueNode={<BoolPill on={d.curriculumPolicy.allowManualOverrides} t={t} />} />
-        <Field label={t("settingsCurriculumUnmapped")} value={humanize(d.curriculumPolicy.unmappedLearnerBehavior)} />
+        <Field label={t("settingsCurriculumUnmapped")} value={humanize(d.curriculumPolicy.unmappedLearnerBehavior, t("notRecorded"))} />
       </Section>
 
       {/* Usage & license */}
       <Section icon={<Gauge className="size-5" aria-hidden />} title={t("settingsSectionLicense")}>
-        <Field label={t("settingsLicensePlan")} value={titleCase(d.license.plan) ?? "—"} />
-        <Field label={t("settingsLicenseTier")} value={humanize(d.license.licensingTier) ?? "—"} />
+        <Field label={t("settingsLicensePlan")} value={titleCase(d.license.plan) ?? t("notRecorded")} />
+        <Field label={t("settingsLicenseTier")} value={humanize(d.license.licensingTier, t("notRecorded"))} />
         <Field label={t("settingsStatus")} valueNode={<StatusBadge status={d.license.status} />} />
-        {d.license.seatsTotal != null && (
-          <div className="pt-1">
-            <div className="flex items-center justify-between text-[12.5px]">
-              <span className="font-bold text-muted-strong">{t("settingsSeatsUtilization")}</span>
-              <span className="tabular-nums text-muted-faint">
-                {d.license.seatsUsed ?? 0} / {d.license.seatsTotal}
-                {d.license.utilizationPct != null ? ` · ${d.license.utilizationPct}%` : ""}
-              </span>
-            </div>
-            <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[#F1ECE2]">
-              <div
-                className={cn(
-                  "h-full rounded-full",
-                  (d.license.utilizationPct ?? 0) >= 90 ? "bg-red-500" : (d.license.utilizationPct ?? 0) >= 75 ? "bg-amber-500" : "bg-teal-500",
-                )}
-                style={{ width: `${Math.min(100, d.license.utilizationPct ?? 0)}%` }}
-              />
-            </div>
-            <div className="mt-1 flex items-center justify-between text-[11.5px] text-muted-faint">
-              <span>{t("settingsSeatsTotal")}: {d.license.seatsTotal}</span>
-              {d.license.seatsRemaining != null && <span>{t("settingsSeatsRemaining")}: {d.license.seatsRemaining}</span>}
-            </div>
-          </div>
-        )}
-        {d.license.periodEnd && <Field label={t("settingsLicenseRenews")} value={fmtDate(d.license.periodEnd) ?? "—"} />}
+        {d.license.periodEnd && <Field label={t("settingsLicenseRenews")} value={fmtDate(d.license.periodEnd) ?? t("notRecorded")} />}
       </Section>
 
       {/* Notification preferences — editable (F-35b) */}
@@ -153,8 +152,8 @@ function SettingsBody({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: (
           label={t("settingsStatus")}
           valueNode={d.sso.enabled ? <Badge tone="emerald">{t("settingsEnabled")}</Badge> : <Badge tone="slate">{t("settingsNotConfigured")}</Badge>}
         />
-        {d.sso.provider && <Field label={t("settingsSsoProvider")} value={titleCase(d.sso.provider) ?? "—"} />}
-        {d.sso.enabled && <Field label={t("settingsStatus")} value={humanize(d.sso.status)} />}
+        {d.sso.provider && <Field label={t("settingsSsoProvider")} value={titleCase(d.sso.provider) ?? t("notRecorded")} />}
+        {d.sso.enabled && <Field label={t("settingsStatus")} value={humanize(d.sso.status, t("notRecorded"))} />}
       </Section>
 
       {/* Branding — editable (F-35b) */}
@@ -185,6 +184,7 @@ function SettingsBody({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved: (
         ))}
       </Section>
     </div>
+    </div>
   );
 }
 
@@ -202,11 +202,11 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+    <div className="rounded-lg border border-default bg-card p-5 ">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-surface text-primary">{icon}</span>
-          <h2 className="font-heading text-[16px] font-bold text-ink">{title}</h2>
+          <span className="grid size-9 shrink-0 place-items-center rounded-sm bg-surface text-primary">{icon}</span>
+          <h2 className="font-heading text-base font-bold text-ink">{title}</h2>
         </div>
         <div className="flex items-center gap-2">
           {badge}
@@ -294,7 +294,7 @@ function EditorFooter({
   return (
     <div className="mt-3 flex flex-col gap-2 border-t border-subtle pt-3">
       {error && (
-        <p role="alert" className="text-[12.5px] font-semibold text-red-600">
+        <p role="alert" className="text-xs font-semibold text-red-600">
           {error}
         </p>
       )}
@@ -355,15 +355,16 @@ function NotificationsSection({ d, t, onSaved }: { d: DistrictSettings; t: T; on
       title={t("settingsSectionNotificationPrefs")}
       action={ed.editing ? undefined : <EditButton t={t} onClick={open} />}
     >
-      <div className="flex flex-col gap-2.5">
+      {ed.editing ? (
+        <div className="flex flex-col gap-2.5">
         {d.notifications.map((n) => {
           const on = ed.editing ? prefs[n.key] ?? n.enabled : n.enabled;
           return (
             <div key={n.key} className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <div className="truncate text-[13.5px] font-bold text-ink">{n.label}</div>
+                <div className="truncate text-sm font-bold text-ink">{n.label}</div>
                 {!ed.editing && n.source === "default" && (
-                  <div className="text-[11px] text-muted-faint">{t("settingsPlatformDefault")}</div>
+                  <div className="text-xs text-muted-faint">{t("settingsPlatformDefault")}</div>
                 )}
               </div>
               {ed.editing ? (
@@ -374,7 +375,21 @@ function NotificationsSection({ d, t, onSaved }: { d: DistrictSettings; t: T; on
             </div>
           );
         })}
-      </div>
+        </div>
+      ) : (
+        <AdminDataGrid
+          heading={t("settingsSectionNotificationPrefs")}
+          sourceId="district-settings"
+          columns={[
+            { key: "label", label: t("settingsSectionNotificationPrefs"), cardRole: "title", cell: (row) => row.label },
+            { key: "status", label: t("settingsStatus"), cardRole: "badge", cell: (row) => <BoolPill on={row.enabled} t={t} onLabel={t("settingsEnabled")} offLabel={t("settingsDisabled")} /> },
+            { key: "source", label: t("settingsManaged"), cell: (row) => row.source === "default" ? t("settingsPlatformDefault") : t("settingsConfigured") },
+          ]}
+          state={{ status: "ready", rows: d.notifications.map((row) => ({ ...row, id: row.key })) }}
+          rowName={(row) => row.label}
+          emptyTitle={t("settingsSectionNotificationPrefs")}
+        />
+      )}
       {ed.editing && (
         <EditorFooter t={t} saving={ed.saving} error={ed.error} onCancel={ed.cancel} onSave={ed.commit} />
       )}
@@ -423,18 +438,18 @@ function BrandingSection({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved
       {ed.editing ? (
         <div className="flex flex-col gap-3">
           <label className="block">
-            <span className="mb-1 block text-[12.5px] font-bold text-muted-faint">{t("settingsBrandingDisplayName")}</span>
+            <span className="mb-1 block text-xs font-bold text-muted-faint">{t("settingsBrandingDisplayName")}</span>
             <input
               type="text"
               value={displayName}
               onChange={(e) => setDisplayName(e.target.value)}
               placeholder={t("settingsBrandingDisplayNamePlaceholder")}
               aria-label={t("settingsBrandingDisplayName")}
-              className="w-full rounded-[11px] border border-default bg-surface px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full rounded-sm border border-default bg-surface px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[12.5px] font-bold text-muted-faint">{t("settingsBrandingColor")}</span>
+            <span className="mb-1 block text-xs font-bold text-muted-faint">{t("settingsBrandingColor")}</span>
             <span className="inline-flex items-center gap-2">
               <input
                 type="color"
@@ -443,7 +458,7 @@ function BrandingSection({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved
                 aria-label={t("settingsBrandingColor")}
                 className="size-9 cursor-pointer rounded border border-default bg-surface"
               />
-              <span className="tabular-nums text-[13px] text-muted-strong">{primaryColor}</span>
+              <span className="tabular-nums text-sm text-muted-strong">{primaryColor}</span>
             </span>
           </label>
         </div>
@@ -455,7 +470,7 @@ function BrandingSection({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved
             valueNode={
               d.brandingSummary.primaryColor ? (
                 <span className="inline-flex items-center gap-2">
-                  <span className="size-4 rounded-full border border-default" style={{ backgroundColor: d.brandingSummary.primaryColor }} aria-hidden />
+                  <span className="size-4 rounded-sm border border-default" style={{ backgroundColor: d.brandingSummary.primaryColor }} aria-hidden />
                   <span className="tabular-nums">{d.brandingSummary.primaryColor}</span>
                 </span>
               ) : (
@@ -512,14 +527,14 @@ function PrivacySection({ d, t, onSaved }: { d: DistrictSettings; t: T; onSaved:
       action={ed.editing ? undefined : <EditButton t={t} onClick={open} />}
     >
       <div className="flex items-center justify-between gap-3">
-        <span className="text-[13.5px] font-bold text-ink">{t("settingsPerLearnerDrilldown")}</span>
+        <span className="text-sm font-bold text-ink">{t("settingsPerLearnerDrilldown")}</span>
         {ed.editing ? (
           <Toggle on={on} onChange={setOn} label={t("settingsPerLearnerDrilldown")} />
         ) : (
           <BoolPill on={enabled} t={t} onLabel={t("settingsEnabled")} offLabel={t("settingsDisabled")} />
         )}
       </div>
-      <p className="text-[12.5px] leading-relaxed text-muted-faint">{t("settingsPerLearnerDrilldownHint")}</p>
+      <p className="text-xs leading-relaxed text-muted-faint">{t("settingsPerLearnerDrilldownHint")}</p>
       {ed.editing && (
         <EditorFooter t={t} saving={ed.saving} error={ed.error} onCancel={ed.cancel} onSave={ed.commit} />
       )}
@@ -555,17 +570,17 @@ function FeatureOverridesSection({ d, t, onSaved }: { d: DistrictSettings; t: T;
     >
       {ed.editing ? (
         <div className="flex flex-col gap-2.5">
-          {entries.length === 0 && <p className="text-[13px] text-muted-faint">{t("settingsFeaturesEmpty")}</p>}
+          {entries.length === 0 && <p className="text-sm text-muted-faint">{t("settingsFeaturesEmpty")}</p>}
           {entries.map(([key, on]) => (
             <div key={key} className="flex items-center justify-between gap-3">
-              <span className="truncate text-[13.5px] font-semibold text-ink">{humanize(key)}</span>
+              <span className="truncate text-sm font-semibold text-ink">{humanize(key, t("notRecorded"))}</span>
               <div className="flex items-center gap-2">
-                <Toggle on={on} onChange={(v) => setFlags((f) => ({ ...f, [key]: v }))} label={humanize(key)} />
+                <Toggle on={on} onChange={(v) => setFlags((f) => ({ ...f, [key]: v }))} label={humanize(key, t("notRecorded"))} />
                 <button
                   type="button"
                   aria-label={`remove ${key}`}
                   onClick={() => setFlags((f) => { const n = { ...f }; delete n[key]; return n; })}
-                  className="grid size-7 place-items-center rounded-full text-muted-faint hover:bg-surface hover:text-ink"
+                  className="grid size-7 place-items-center rounded-sm text-muted-faint hover:bg-surface hover:text-ink"
                 >
                   <X className="size-4" aria-hidden />
                 </button>
@@ -580,7 +595,7 @@ function FeatureOverridesSection({ d, t, onSaved }: { d: DistrictSettings; t: T;
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addKey(); } }}
               placeholder={t("settingsFeatureKeyPlaceholder")}
               aria-label={t("settingsAddFeature")}
-              className="flex-1 rounded-[11px] border border-default bg-surface px-3.5 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex-1 rounded-sm border border-default bg-surface px-3.5 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             />
             <Button
               type="button"
@@ -594,17 +609,18 @@ function FeatureOverridesSection({ d, t, onSaved }: { d: DistrictSettings; t: T;
             </Button>
           </div>
         </div>
-      ) : d.features.length === 0 ? (
-        <p className="py-2 text-[13px] text-muted-faint">{t("settingsFeaturesEmpty")}</p>
       ) : (
-        <div className="flex flex-col gap-2.5">
-          {d.features.map((f) => (
-            <div key={f.key} className="flex items-center justify-between gap-3">
-              <span className="truncate text-[13.5px] font-semibold text-ink">{humanize(f.key)}</span>
-              <BoolPill on={f.enabled} t={t} onLabel={t("settingsEnabled")} offLabel={t("settingsDisabled")} />
-            </div>
-          ))}
-        </div>
+        <AdminDataGrid
+          heading={t("settingsSectionFeatureOverrides")}
+          sourceId="district-settings"
+          columns={[
+            { key: "feature", label: t("settingsSectionFeatureOverrides"), cardRole: "title", cell: (feature) => humanize(feature.key, t("notRecorded")) },
+            { key: "enabled", label: t("settingsStatus"), cardRole: "badge", cell: (feature) => <BoolPill on={feature.enabled} t={t} onLabel={t("settingsEnabled")} offLabel={t("settingsDisabled")} /> },
+          ]}
+          state={{ status: "ready", rows: d.features.map((feature) => ({ ...feature, id: feature.key })) }}
+          rowName={(feature) => humanize(feature.key, t("notRecorded"))}
+          emptyTitle={t("settingsFeaturesEmpty")}
+        />
       )}
       {ed.editing && (
         <EditorFooter t={t} saving={ed.saving} error={ed.error} onCancel={ed.cancel} onSave={ed.commit} />
@@ -616,8 +632,8 @@ function FeatureOverridesSection({ d, t, onSaved }: { d: DistrictSettings; t: T;
 function Field({ label, value, valueNode }: { label: string; value?: string; valueNode?: React.ReactNode }) {
   return (
     <div className="flex items-center justify-between gap-3 border-b border-subtle py-1.5 last:border-0">
-      {label ? <span className="text-[12.5px] font-bold text-muted-faint">{label}</span> : <span />}
-      {valueNode ?? <span className="text-right text-[13.5px] font-semibold text-ink">{value}</span>}
+      {label ? <span className="text-xs font-bold text-muted-faint">{label}</span> : <span />}
+      {valueNode ?? <span className="text-right text-sm font-semibold text-ink">{value}</span>}
     </div>
   );
 }
@@ -631,7 +647,7 @@ function Badge({ tone, children }: { tone: "emerald" | "amber" | "slate" | "teal
     red: "bg-red-50 text-red-700 border-red-200",
   };
   return (
-    <span className={cn("shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold", tones[tone])}>{children}</span>
+    <span className={cn("shrink-0 rounded-chip border px-2.5 py-0.5 text-xs font-extrabold", tones[tone])}>{children}</span>
   );
 }
 
@@ -645,8 +661,8 @@ function BoolPill({ on, t, onLabel, offLabel }: { on: boolean; t: T; onLabel?: s
   return <Badge tone={on ? "emerald" : "slate"}>{on ? (onLabel ?? t("settingsYes")) : (offLabel ?? t("settingsNo"))}</Badge>;
 }
 
-function humanize(s: string | null | undefined): string {
-  if (!s) return "—";
+function humanize(s: string | null | undefined, fallback: string): string {
+  if (!s) return fallback;
   return s
     .replace(/[_-]+/g, " ")
     .replace(/\b\w/g, (c) => c.toUpperCase())

@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { StepVisual, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { FOCUS_RING, ringStyle } from "./identity";
 
 export interface StepVisualViewProps {
@@ -58,15 +59,15 @@ export function StepVisualView({
     return (
       <p
         className={cn(
-          "flex flex-wrap gap-x-2 gap-y-1.5 rounded-[18px] border border-subtle bg-surface px-4 py-4 font-heading font-semibold leading-relaxed text-ink",
-          largeText ? "text-[24px]" : "text-[21px]",
+          "flex flex-wrap gap-x-2 gap-y-1.5 rounded-lg border border-subtle bg-surface px-4 py-4 font-heading font-semibold leading-relaxed text-ink",
+          largeText ? "text-2xl" : "text-xl",
         )}
       >
         {visual.words.map((word, i) => (
           <span
             key={`${i}-${word}`}
             className={cn(
-              hot.has(i) && "rounded-[8px] bg-amber-100 px-1.5 text-amber-900",
+              hot.has(i) && "rounded-md bg-amber-100 px-1.5 text-amber-900",
               revealClues && clue.has(i) && "text-teal-700 underline decoration-teal-500 decoration-[3px] underline-offset-4",
             )}
           >
@@ -78,15 +79,15 @@ export function StepVisualView({
   }
 
   return (
-    <figure className="flex flex-col items-center gap-3 rounded-[18px] border border-subtle bg-surface px-4 py-5">
+    <figure className="flex flex-col items-center gap-3  border border-subtle bg-surface px-4 py-5">
       <div
-        className="grid size-[108px] place-items-center rounded-full text-[52px]"
+        className="grid size-[108px] place-items-center rounded-full text-6xl"
         style={{ background: tutor.tint, border: `2px solid ${tutor.border}` }}
         aria-hidden
       >
         {visual.emoji}
       </div>
-      <figcaption className={cn("text-center font-bold text-muted", largeText ? "text-[15.5px]" : "text-sm")}>{visual.caption}</figcaption>
+      <figcaption className={cn("text-center font-bold text-muted", largeText ? "text-base" : "text-sm")}>{visual.caption}</figcaption>
     </figure>
   );
 }
@@ -106,7 +107,7 @@ function BarsVisual({ visual, tutor, largeText }: { visual: BarsVisual; tutor: T
   const line = visual.numberline;
 
   return (
-    <div className="space-y-3 rounded-[18px] border border-subtle bg-surface px-4 py-4">
+    <div className="space-y-3 rounded-lg border border-subtle bg-surface px-4 py-4">
       {asLine && line ? (
         <div
           role="img"
@@ -117,7 +118,7 @@ function BarsVisual({ visual, tutor, largeText }: { visual: BarsVisual; tutor: T
           })}
         >
           <div className="flex items-center gap-2" aria-hidden>
-            <span className="text-[12.5px] font-extrabold text-muted">{line.fromLabel}</span>
+            <span className="text-xs font-extrabold text-muted">{line.fromLabel}</span>
             <div className="relative min-w-0 flex-1 py-4">
               <div
                 className="h-[10px] rounded-pill"
@@ -130,11 +131,11 @@ function BarsVisual({ visual, tutor, largeText }: { visual: BarsVisual; tutor: T
                   style={{ left: `${point.at * 100}%` }}
                 >
                   <span
-                    className="block h-6 w-[14px] rounded-[6px]"
+                    className="block h-6 w-[14px] rounded-sm"
                     style={{ background: point.color ?? tutor.color }}
                   />
                   <span
-                    className="absolute top-full mt-0.5 whitespace-nowrap text-[12px] font-extrabold"
+                    className="absolute top-full mt-0.5 whitespace-nowrap text-xs font-extrabold"
                     style={{ color: point.color ?? tutor.color }}
                   >
                     {point.label}
@@ -142,7 +143,7 @@ function BarsVisual({ visual, tutor, largeText }: { visual: BarsVisual; tutor: T
                 </span>
               ))}
             </div>
-            <span className="text-[12.5px] font-extrabold text-muted">{line.toLabel}</span>
+            <span className="text-xs font-extrabold text-muted">{line.toLabel}</span>
           </div>
         </div>
       ) : (
@@ -151,7 +152,7 @@ function BarsVisual({ visual, tutor, largeText }: { visual: BarsVisual; tutor: T
           return (
             <div key={bar.label} role="img" aria-label={t("a11y.visualBars", { label: bar.label, fill: bar.fill, den: bar.den })}>
               <div
-                className={cn("mb-1 font-extrabold", largeText ? "text-[13.5px]" : "text-[12.5px]")}
+                className={cn("mb-1 font-extrabold", largeText ? "text-sm" : "text-xs")}
                 style={{ color }}
                 aria-hidden
               >
@@ -161,7 +162,7 @@ function BarsVisual({ visual, tutor, largeText }: { visual: BarsVisual; tutor: T
                 {Array.from({ length: bar.den }).map((_, i) => (
                   <span
                     key={i}
-                    className="min-w-0 flex-1 rounded-[7px] border-[1.5px]"
+                    className="min-w-0 flex-1 rounded-sm border-[1.5px]"
                     style={
                       i < bar.fill
                         ? { background: color, borderColor: color }
@@ -180,12 +181,12 @@ function BarsVisual({ visual, tutor, largeText }: { visual: BarsVisual; tutor: T
           type="button"
           onClick={() => setAsLine((on) => !on)}
           className={cn(
-            "inline-flex min-h-11 items-center gap-2 rounded-pill border border-subtle bg-white px-4 text-[13.5px] font-extrabold hover:bg-surface",
+            "inline-flex min-h-11 items-center gap-2 rounded-pill border border-subtle bg-white px-4 text-sm font-extrabold hover:bg-surface",
             FOCUS_RING,
           )}
           style={{ color: tutor.color, ...ringStyle(tutor.color) }}
         >
-          <span aria-hidden>🔁</span>
+          <LearnerUiIcon name="repeat" className="size-4" />
           {asLine ? t("visual.showBars") : t("visual.showNumberLine")}
         </button>
       )}
@@ -236,11 +237,11 @@ function PassageVisual({
             type="button"
             onClick={() => onSpeak(fullText)}
             className={cn(
-              "inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-subtle bg-white px-4 text-[13px] font-extrabold text-teal-700 hover:bg-surface",
+              "inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-subtle bg-white px-4 text-sm font-extrabold text-teal-700 hover:bg-surface",
               FOCUS_RING,
             )}
           >
-            <span aria-hidden>▶</span>
+            <LearnerUiIcon name="play" className="size-4" />
             {t("visual.readAlong")}
           </button>
         )}
@@ -248,13 +249,13 @@ function PassageVisual({
 
       <p
         aria-label={t("visual.passageAria")}
-        className="rounded-[14px] border border-subtle bg-surface px-4 py-3.5 font-semibold text-ink"
+        className="rounded-lg border border-subtle bg-surface px-4 py-3.5 font-semibold text-ink"
         style={bodyStyle}
       >
         {visual.sentences.map((sentence, i) => (
           <span
             key={i}
-            className={cn(highlight && narrated.has(i) && "rounded-[4px] px-0.5 py-px")}
+            className={cn(highlight && narrated.has(i) && "rounded-sm px-0.5 py-px")}
             style={highlight && narrated.has(i) ? { background: "#FDE68A" } : undefined}
           >
             {sentence}
@@ -275,19 +276,19 @@ function PassageVisual({
                 onSpeak?.(`${term.term}. ${term.gloss}`);
               }}
               className={cn(
-                "inline-flex min-h-11 items-center gap-1 rounded-pill border px-3.5 text-[12.5px] font-extrabold text-teal-700",
+                "inline-flex min-h-11 items-center gap-1 rounded-pill border px-3.5 text-xs font-extrabold text-teal-700",
                 FOCUS_RING,
               )}
               style={{ borderColor: "#A7F3D0", background: "#ECFDF5" }}
             >
-              <span aria-hidden>✨</span>
+              <LearnerUiIcon name="sparkles" className="size-4" />
               {term.term}
             </button>
           ))}
         </div>
       )}
       {openTerm && (
-        <p role="status" className="text-[13px] font-bold text-muted">
+        <p role="status" className="text-sm font-bold text-muted">
           {visual.terms?.find((term) => term.term === openTerm)?.gloss}
         </p>
       )}
@@ -302,7 +303,7 @@ function TogglePill({ on, onClick, label, glyph }: { on: boolean; onClick: () =>
       type="button"
       aria-pressed={on}
       onClick={onClick}
-      className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-4 text-[13px] font-extrabold", FOCUS_RING)}
+      className={cn("inline-flex min-h-11 items-center gap-1.5 rounded-pill border px-4 text-sm font-extrabold", FOCUS_RING)}
       style={
         on
           ? { borderColor: "#10B981", background: "#ECFDF5", color: "#047857" }

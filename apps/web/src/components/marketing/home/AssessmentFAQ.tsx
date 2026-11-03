@@ -28,10 +28,10 @@ export async function AssessmentFAQ() {
       <div className="mt-8">
         {QUESTIONS.map((q) => (
           <details key={q} className="border-b border-subtle py-[18px]">
-            <summary className="cursor-pointer font-heading text-[17px] font-semibold text-ink marker:text-primary">
+            <summary className="cursor-pointer font-heading text-lg font-semibold text-ink marker:text-muted-strong">
               {t(`items.${q}.q`)}
             </summary>
-            <p className="mt-2.5 font-body text-[15px] leading-relaxed text-muted-strong">{t(`items.${q}.a`)}</p>
+            <p className="mt-2.5 font-body text-base leading-relaxed text-muted-strong">{t(`items.${q}.a`)}</p>
           </details>
         ))}
       </div>
@@ -40,7 +40,7 @@ export async function AssessmentFAQ() {
         <AssessmentCta href={appHostUrl("/signup")} from="homepage_faq">
           {tc("startMyChildFreeAssessment")}
         </AssessmentCta>
-        <p className="mt-3 font-body text-[13px] font-bold text-muted">{t("ctaNote")}</p>
+        <p className="mt-3 font-body text-sm font-bold text-muted">{t("ctaNote")}</p>
       </div>
     </div>
   );

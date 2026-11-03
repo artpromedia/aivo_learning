@@ -16,12 +16,12 @@ export function PadWaitlistBand() {
   return (
     <section id="waitlist" aria-labelledby="pad-waitlist-band" className="py-[72px]">
       <div className="mx-auto max-w-[1200px] px-6">
-        <div className="grid items-center gap-11 rounded-[30px] border border-[#EFEAF8] bg-[#FBFAFE] px-12 py-11 lg:grid-cols-2">
+        <div className="grid items-center gap-11 rounded-lg border border-[#EFEAF8] bg-[#FBFAFE] px-12 py-11 lg:grid-cols-2">
           <div className="min-w-0">
-            <h2 id="pad-waitlist-band" className="mb-3 font-heading text-[34px] font-bold text-ink">{t("waitlistBand.title")}</h2>
-            <p className="mb-[22px] text-[16.5px] leading-relaxed text-muted">{t("waitlistBand.sub")}</p>
+            <h2 id="pad-waitlist-band" className="mb-3 font-heading text-3xl font-bold text-ink">{t("waitlistBand.title")}</h2>
+            <p className="mb-[22px] text-base leading-relaxed text-muted">{t("waitlistBand.sub")}</p>
             <div className="flex flex-wrap items-center gap-[13px]">
-              <PadPrimaryCta placement="waitlist_band" className="px-8 py-[15px] text-[17px]">
+              <PadPrimaryCta placement="waitlist_band" className="px-8 py-[15px] text-lg">
                 {t("common.cta")}
               </PadPrimaryCta>
               <span className="text-sm font-semibold text-[#8A82A0]">
@@ -31,7 +31,7 @@ export function PadWaitlistBand() {
               </span>
             </div>
           </div>
-          <div className="min-w-0 rounded-[22px] border border-[#EFEAF8] bg-white p-5 text-center">
+          <div className="min-w-0 rounded-lg border border-[#EFEAF8] bg-white p-5 text-center">
             <div
               role="img"
               aria-label={t("gallery.alts.front", { name: variant.name })}
@@ -44,9 +44,9 @@ export function PadWaitlistBand() {
                 className="inline-block size-[18px] rounded-full border-2 border-white"
                 style={{ background: variant.swatch, boxShadow: "0 0 0 1.5px #E4DDF4" }}
               />
-              <span className="text-[14.5px] font-extrabold text-ink">{t("waitlistBand.yourColor", { name: variant.name })}</span>
+              <span className="text-sm font-extrabold text-ink">{t("waitlistBand.yourColor", { name: variant.name })}</span>
             </div>
-            <div className="mt-1.5 text-[13px] text-[#A8A2BC]">{t("waitlistBand.changeNote")}</div>
+            <div className="mt-1.5 text-sm text-[#A8A2BC]">{t("waitlistBand.changeNote")}</div>
           </div>
         </div>
       </div>

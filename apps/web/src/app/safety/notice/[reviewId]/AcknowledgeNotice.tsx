@@ -124,7 +124,7 @@ export function AcknowledgeNotice({
     return (
       <div
         role="status"
-        className="rounded-[14px] border border-success/40 bg-success/10 px-4 py-3 text-[14px] text-ink"
+        className="rounded-lg border border-success/40 bg-success/10 px-4 py-3 text-sm text-ink"
         data-testid="safety-notice-ack-done"
       >
         <p className="font-bold">
@@ -135,7 +135,7 @@ export function AcknowledgeNotice({
             Shown through LocalTime: the from-row state is server-rendered and
             hydrated in the guardian's zone, so the time is never formatted
             into the SSR text in the server's zone (verify-2 F-1). */}
-        <p className="mt-1 text-[13px] text-muted-strong" data-testid="safety-notice-ack-done-at">
+        <p className="mt-1 text-sm text-muted-strong" data-testid="safety-notice-ack-done-at">
           <SentenceWithTime template={labels.doneAt} iso={phase.at} locale={locale} testId="safety-notice-ack-done-time" />
         </p>
       </div>
@@ -153,7 +153,7 @@ export function AcknowledgeNotice({
           id={alertId}
           role="alert"
           tabIndex={-1}
-          className="rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[14px] font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
           data-testid={signedOut ? "safety-notice-ack-signed-out" : phase.kind === "gone" ? "safety-notice-ack-gone" : "safety-notice-ack-nothing"}
         >
           <span aria-hidden="true">ⓘ </span>
@@ -161,7 +161,7 @@ export function AcknowledgeNotice({
         </p>
         <a
           href={signedOut ? signInHref : homeHref}
-          className="inline-block min-h-[44px] py-2.5 text-[14px] font-extrabold text-primary underline-offset-2 hover:underline"
+          className="inline-block min-h-[44px] py-2.5 text-sm font-extrabold text-primary underline-offset-2 hover:underline"
           data-testid={signedOut ? "safety-notice-ack-sign-in" : undefined}
         >
           {signedOut ? labels.signIn : labels.backHome}
@@ -173,7 +173,7 @@ export function AcknowledgeNotice({
   const working = phase.kind === "working";
   return (
     <div ref={hostRef} className="flex flex-col items-start gap-2">
-      <p id={promptId} className="text-[13px] leading-relaxed text-muted-strong" data-testid="safety-notice-ack-prompt">
+      <p id={promptId} className="text-sm leading-relaxed text-muted-strong" data-testid="safety-notice-ack-prompt">
         {labels.prompt}
       </p>
       <Button
@@ -188,7 +188,7 @@ export function AcknowledgeNotice({
         {working ? labels.working : labels.button}
       </Button>
       {phase.kind === "failed" && (
-        <p id={alertId} role="alert" className="text-[13px] font-bold text-error" data-testid="safety-notice-ack-failed">
+        <p id={alertId} role="alert" className="text-sm font-bold text-error" data-testid="safety-notice-ack-failed">
           <span aria-hidden="true">⚠ </span>
           {labels.failed}
         </p>

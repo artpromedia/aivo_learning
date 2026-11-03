@@ -26,6 +26,7 @@
 
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import type { AccommodationChangeRequest } from "@/lib/api/learner-preferences";
 
 export interface AdultSetRow {
@@ -88,18 +89,18 @@ export function AdultReviewList({
     <section
       aria-labelledby={headingId}
       data-testid="setup-adult"
-      className="rounded-[20px] border border-slate-100 bg-white p-5 sm:p-[22px]"
+      className="rounded-lg border border-slate-100 bg-white p-5 sm:p-[22px]"
     >
-      <h2 id={headingId} className="font-heading text-[16px] font-bold text-ink">
+      <h2 id={headingId} className="font-heading text-base font-bold text-ink">
         {t("title")}
       </h2>
-      <p className="mt-1 text-[12.5px] font-semibold text-muted">{t("body")}</p>
+      <p className="mt-1 text-xs font-semibold text-muted">{t("body")}</p>
 
       {/* De-emphasized lines below use text-muted, not text-muted-faint: the
           faint tone (--fg-4) is 3.63:1 on this white card, under the 4.5:1 AA
           floor at these sizes. --fg-3 stays visibly secondary and passes. */}
       {empty ? (
-        <p className="mt-3 text-[13px] font-bold text-muted">{t("empty")}</p>
+        <p className="mt-3 text-sm font-bold text-muted">{t("empty")}</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2">
           {requests.map((request) => {
@@ -116,23 +117,21 @@ export function AdultReviewList({
               <li
                 key={request.id}
                 data-testid={`adult-pending-${request.field}`}
-                className="flex flex-wrap items-center gap-3 rounded-[14px] border border-amber-200 bg-amber-50 px-3.5 py-3"
+                className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3"
               >
-                <span aria-hidden className="text-[18px]">
-                  ⏳
-                </span>
+                <LearnerUiIcon name="clock" className="size-5 shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <span className="block text-[13.5px] font-extrabold text-amber-900">
+                  <span className="block text-sm font-extrabold text-amber-900">
                     {t("turnOff", { support })}
                   </span>
-                  <span className="block text-[11.5px] font-bold text-amber-700">{waiting}</span>
+                  <span className="block text-xs font-bold text-amber-700">{waiting}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => onCancel(request)}
                   aria-label={t("cancelAria", { support })}
                   aria-busy={cancelling.includes(request.id) || undefined}
-                  className="inline-flex items-center rounded-pill border-[1.5px] border-amber-200 px-3.5 text-[12px] font-extrabold text-amber-800 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
+                  className="inline-flex items-center rounded-pill border-[1.5px] border-amber-200 px-3.5 text-xs font-extrabold text-amber-800 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
                   style={{ minHeight }}
                 >
                   {t("cancel")}
@@ -145,14 +144,12 @@ export function AdultReviewList({
             <li
               key={row.field}
               data-testid={`adult-managed-${row.field}`}
-              className="flex flex-wrap items-center gap-3 rounded-[14px] border border-slate-100 px-3.5 py-3"
+              className="flex flex-wrap items-center gap-3 rounded-lg border border-slate-100 px-3.5 py-3"
             >
-              <span aria-hidden className="text-[18px]">
-                🛡️
-              </span>
+              <LearnerUiIcon name="shield" className="size-5 shrink-0" />
               <div className="min-w-0 flex-1">
-                <span className="block text-[13.5px] font-extrabold text-ink">{row.label}</span>
-                <span className="block text-[11.5px] font-bold text-muted">
+                <span className="block text-sm font-extrabold text-ink">{row.label}</span>
+                <span className="block text-xs font-bold text-muted">
                   {t("adultSetBody")}
                 </span>
               </div>
@@ -161,7 +158,7 @@ export function AdultReviewList({
                 onClick={() => onAsk(row.field)}
                 aria-label={t("askAria", { support: row.label })}
                 aria-busy={row.busy || undefined}
-                className="inline-flex items-center rounded-pill border-[1.5px] border-subtle px-3.5 text-[12px] font-extrabold text-slate-600 hover:bg-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
+                className="inline-flex items-center rounded-pill border-[1.5px] border-subtle px-3.5 text-xs font-extrabold text-slate-600 hover:bg-surface focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
                 style={{ minHeight }}
               >
                 {t("ask")}

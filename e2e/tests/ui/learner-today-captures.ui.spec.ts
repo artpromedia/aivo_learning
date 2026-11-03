@@ -1,6 +1,9 @@
 import { test, expect, type Browser } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 import path from "node:path";
 import { LEARNER_ID, mintCookie, type Role } from "../../utils/session";
+import { UI_LEARNER } from "../../utils/ui-login";
+import { waitForSettledLearnerShell } from "../../utils/learner-shell";
 
 /**
  * Day-One Adaptive Intelligence — deterministic production captures
@@ -21,7 +24,10 @@ import { LEARNER_ID, mintCookie, type Role } from "../../utils/session";
  * renders (the W1 home fallback when no plan data exists).
  */
 
-const OUT = path.resolve(__dirname, "../../..", "design_handoff_aivo_day_one_intelligence", "production-captures");
+const OUT = path.resolve(
+  process.env.LEARNER_TODAY_CAPTURE_OUT ??
+    path.resolve(__dirname, "../../..", "design_handoff_aivo_day_one_intelligence", "production-captures"),
+);
 
 let appUp = false;
 test.beforeAll(async ({ request }) => {
@@ -63,10 +69,17 @@ test.beforeEach(() => {
   test.skip(!appUp, "apps/web not reachable (webServer not booted / E2E_BASE_URL down)");
 });
 
-async function learnerContext(browser: Browser, baseURL: string, viewport: { width: number; height: number }) {
+async function learnerContext(
+  browser: Browser,
+  baseURL: string,
+  viewport: { width: number; height: number },
+  userId?: string,
+) {
   const context = await browser.newContext({ viewport });
   const role: Role = "learner";
-  const [name, value] = mintCookie(role).split("=");
+  const learnerId = userId ?? UI_LEARNER.id;
+  const learnerName = learnerId === "maya" ? "Maya Chen" : UI_LEARNER.name;
+  const [name, value] = mintCookie(role, learnerId, learnerName).split("=");
   await context.addCookies([{ name, value, url: baseURL, httpOnly: true, sameSite: "Lax" as const }]);
   return context;
 }
@@ -167,6 +180,7 @@ const check = {
 const VIEWPORTS = [
   { name: "1440", width: 1440, height: 900 },
   { name: "768", width: 768, height: 1024 },
+  { name: "375", width: 375, height: 812 },
   { name: "390", width: 390, height: 844 },
 ] as const;
 
@@ -178,14 +192,24 @@ for (const vp of VIEWPORTS) {
     // wait on both the attempt and its retry. Same budget as the tutor
     // entitlement and learner sign-in journeys; the assertions are unchanged.
     test.setTimeout(240_000);
-    const context = await learnerContext(browser, baseURL!, vp);
+    const context = await learnerContext(
+      browser,
+      baseURL!,
+      vp,
+      vp.name === "375" ? "maya" : undefined,
+    );
     const page = await context.newPage();
     await page.route("**/api/learn/plan/today", (r) => r.fulfill({ json: plan }));
     await page.goto("/learner");
+    await waitForSettledLearnerShell(page, vp.name === "375" ? "Maya Chen" : UI_LEARNER.name);
     // plan-list waits on the presentation read (/api/parent/learners/[id]); the
     // first hit in a shard pays that route's dev-server compile (run #2905: 12s
     // + 14.7s for lesson-runs), which is a cold path, not a product failure.
     await expect(page.getByTestId("plan-list")).toBeVisible({ timeout: 180_000 });
+    if (vp.name === "375") {
+      await expect(page.getByRole("button", { name: "Maya Chen" }).locator("[data-initials]"))
+        .toHaveAttribute("data-initials", "MC");
+    }
     await page.screenshot({ path: path.join(OUT, `01-today-plan-${vp.name}.png`), fullPage: true });
     if (vp.name === "1440") {
       await page.getByTestId("plan-card-review").getByRole("button", { name: "Why this next?" }).click();
@@ -195,6 +219,25 @@ for (const vp of VIEWPORTS) {
     await context.close();
   });
 }
+
+test("disabled-looking Find a lesson control has sufficient text contrast", async ({ browser, baseURL }) => {
+  const context = await learnerContext(browser, baseURL!, { width: 375, height: 812 });
+  const page = await context.newPage();
+  await page.route("**/api/learn/plan/today", (r) => r.fulfill({ json: plan }));
+  await page.goto("/learner");
+  await waitForSettledLearnerShell(page, UI_LEARNER.name);
+  const intake = page.getByTestId("topic-intake");
+  await expect(intake).toBeVisible();
+  const submit = page.getByTestId("topic-intake-submit");
+  await expect(submit).toHaveAttribute("aria-disabled", "true");
+  expect(await submit.evaluate((button: HTMLButtonElement) => button.disabled)).toBe(false);
+  const axe = await new AxeBuilder({ page })
+    .include('[data-testid="topic-intake"]')
+    .withRules(["color-contrast"])
+    .analyze();
+  expect(axe.violations).toEqual([]);
+  await context.close();
+});
 
 test("captures — review question + server-scored result @1440", async ({ browser, baseURL }) => {
   const context = await learnerContext(browser, baseURL!, { width: 1440, height: 900 });
@@ -212,6 +255,7 @@ test("captures — review question + server-scored result @1440", async ({ brows
     }),
   );
   await page.goto("/learner/review/rc1");
+  await waitForSettledLearnerShell(page, UI_LEARNER.name);
   await expect(page.getByTestId("review-choice-0")).toBeVisible();
   await page.screenshot({ path: path.join(OUT, "03-review-question-1440.png"), fullPage: true });
   await page.getByTestId("review-choice-0").click();
@@ -220,10 +264,37 @@ test("captures — review question + server-scored result @1440", async ({ brows
   await context.close();
 });
 
+test("captures — unavailable home @375", async ({ browser, baseURL }) => {
+  const context = await learnerContext(browser, baseURL!, { width: 375, height: 812 });
+  const page = await context.newPage();
+  const unavailable = {
+    error: { code: "SERVICE_UNAVAILABLE", message: "The service is unavailable." },
+  };
+  await page.route("**/api/learner/mission**", (route) =>
+    route.fulfill({ status: 503, json: unavailable }),
+  );
+  await page.route("**/api/parent/learners/**", (route) =>
+    route.fulfill({ status: 503, json: unavailable }),
+  );
+  await page.route("**/api/learner/lesson-runs/**", (route) =>
+    route.fulfill({ json: { status: "success", data: [] } }),
+  );
+  await page.goto("/learner");
+  // This capture deliberately exercises the unresolved safe-unknown shell.
+  await expect(page.getByText(/All the helps are on today/i)).toBeVisible();
+  await expect(page.getByTestId("lesson-shell-root")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Choose a lesson" })).toHaveCount(1, {
+    timeout: 60_000,
+  });
+  await page.screenshot({ path: path.join(OUT, "05-unavailable-375.png"), fullPage: true });
+  await context.close();
+});
+
 test("captures — real seeded state, no mocks (honest fallback) @1440", async ({ browser, baseURL }) => {
   const context = await learnerContext(browser, baseURL!, { width: 1440, height: 900 });
   const page = await context.newPage();
   await page.goto("/learner");
+  await waitForSettledLearnerShell(page, UI_LEARNER.name);
   await expect(page.locator("main#main")).toBeVisible();
   await page.screenshot({ path: path.join(OUT, "05-real-seeded-state-1440.png"), fullPage: true });
   await context.close();

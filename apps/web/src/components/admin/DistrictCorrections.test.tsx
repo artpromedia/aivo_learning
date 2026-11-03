@@ -14,6 +14,7 @@ const testState = vi.hoisted(() => ({
 }));
 
 vi.mock("next-intl", () => ({
+  useLocale: () => "en",
   useTranslations: (ns = "") => {
     const messages: Record<string, string> = {
       "admin.districtCorrections.title": "Content corrections",

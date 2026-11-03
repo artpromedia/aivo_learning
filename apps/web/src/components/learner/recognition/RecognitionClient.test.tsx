@@ -273,11 +273,11 @@ describe("RecognitionClient", () => {
     // accessibility tree because the label is what says what happened.
     for (const item of items) {
       const mark = item.querySelector("span[aria-hidden]")!;
-      expect(mark.textContent!.length).toBeGreaterThan(0);
-      expect(item.textContent!.replace(mark.textContent!, "").trim().length).toBeGreaterThan(0);
+      expect(mark.querySelector("svg[aria-hidden='true']")).toBeTruthy();
+      expect(item.textContent!.trim().length).toBeGreaterThan(0);
     }
     for (const kind of Object.keys(RECOGNITION_KIND_STYLE)) {
-      expect(RECOGNITION_KIND_STYLE[kind as keyof typeof RECOGNITION_KIND_STYLE].emoji).toBeTruthy();
+      expect(RECOGNITION_KIND_STYLE[kind as keyof typeof RECOGNITION_KIND_STYLE].icon).toBeTruthy();
     }
   });
 

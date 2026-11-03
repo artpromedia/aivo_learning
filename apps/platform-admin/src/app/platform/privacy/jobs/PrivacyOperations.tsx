@@ -25,6 +25,7 @@ import {
 
 export function PrivacyProposedDetails({ job }: { job: PrivacyJob }) {
   const t = useTranslations("d05Operations");
+  const d = useTranslations("d05Operations.privacyJobs");
   return (
     <Card>
       <h2 className="font-bold">{t("evidence")}</h2>
@@ -41,7 +42,7 @@ export function PrivacyProposedDetails({ job }: { job: PrivacyJob }) {
           "allowedActions",
         ].map((key) => (
           <div key={key} className="my-2">
-            <dt className="font-bold">{key}</dt>
+            <dt className="font-bold">{d(`fields.${key}`)}</dt>
             <dd className="whitespace-pre-wrap break-words">
               {key in job.details
                 ? JSON.stringify(

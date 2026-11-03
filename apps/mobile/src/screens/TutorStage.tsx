@@ -562,7 +562,7 @@ export function TutorStage() {
   // accents for the near-black-on-white set; reduced motion reaches the
   // explainer player (the OS setting still wins inside it).
   const shellTutor: TutorShellIdentity = session.renderProfile?.highContrast
-    ? { ...baseTutor, color: C.primaryHighContrast, tint: C.slateBg, border: C.slateInk }
+    ? { ...baseTutor, color: C.primaryHighContrast, tint: C.bg, border: C.ink }
     : baseTutor;
   const tutorName = shellTutor.name;
 
@@ -1411,8 +1411,8 @@ export function TutorStage() {
 
 const s = StyleSheet.create({
   gate: { backgroundColor: "#fff", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 18, marginBottom: 16, ...shadow(2) },
-  gateTitle: { fontFamily: FONT.headingMd, fontWeight: "800", fontSize: 20, color: C.ink, marginBottom: 6 },
-  gateBody: { fontFamily: FONT.body, color: C.muted, fontWeight: "600", lineHeight: 20 },
+  gateTitle: { fontFamily: FONT.headingMd, fontSize: 20, color: C.ink, marginBottom: 6 },
+  gateBody: { fontFamily: FONT.body, color: C.muted, lineHeight: 20 },
   gateBtn: { marginTop: 14, alignSelf: "flex-start", borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 },
   gateBtnText: { color: "#fff", fontWeight: "800" },
   gateBtnSecondary: { marginTop: 10, alignSelf: "flex-start", borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, backgroundColor: "#fff", paddingHorizontal: 16, paddingVertical: 10 },
@@ -1451,7 +1451,7 @@ const s = StyleSheet.create({
 
   // Break-nudge banner (web LessonShellClient parity): gentle prompt after a
   // few steps without a break, always dismissible.
-  nudgeBar: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.slateInk, borderRadius: 999, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, marginTop: 14, ...shadow(3) },
+  nudgeBar: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.ink, borderRadius: 999, paddingVertical: 8, paddingLeft: 16, paddingRight: 8, marginTop: 14, ...shadow(3) },
   nudgeText: { flex: 1, color: "#fff", fontSize: 13, fontWeight: "700" },
   nudgeTakeBtn: { backgroundColor: "rgba(255,255,255,0.15)", borderRadius: 999, paddingHorizontal: 12, minHeight: 48, justifyContent: "center" },
   nudgeTakeText: { color: "#fff", fontSize: 12.5, fontWeight: "800" },

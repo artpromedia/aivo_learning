@@ -170,10 +170,9 @@ export async function gtmMetadata(ns: string, path: string): Promise<Metadata> {
       url: `${SITE_URL}${path}`,
       siteName: SITE_NAME,
       title,
-      description,
-      images: [{ url: "/assets/aivo-logo-purple.png", width: 1200, height: 630, alt: SITE_NAME }],
+      description
     },
-    twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
+    twitter: { card: "summary_large_image", title, description},
   };
 }
 
@@ -268,8 +267,8 @@ export async function GtmSubPage({
               <Eyebrow>{hero.eyebrow}</Eyebrow>
             ) : (
               <p
-                className={`font-body text-[13px] font-extrabold uppercase tracking-[0.12em] ${
-                  dark ? "text-primary-light" : "text-primary"
+                className={`font-body text-sm font-extrabold uppercase tracking-[0.12em] ${
+                  dark ? "text-ink-inverse" : "text-muted-strong"
                 }`}
               >
                 {hero.eyebrow}
@@ -293,7 +292,7 @@ export async function GtmSubPage({
               <CtaRow audience={audience} surface={heroSurface} path={path} />
             </div>
             {hero.note ? (
-              <p className={`mt-4 font-body text-[13px] ${dark ? "text-glass-fg-faint" : "text-muted-strong"}`}>
+              <p className={`mt-4 font-body text-sm ${dark ? "text-glass-fg-faint" : "text-muted-strong"}`}>
                 {hero.note}
               </p>
             ) : null}
@@ -325,13 +324,13 @@ export async function GtmSubPage({
                   <div
                     key={item.title}
                     className={`border bg-card p-6 ${
-                      editorial ? "rounded-[22px] border-violet-100 shadow-[var(--shadow-card-cool)]" : "rounded-card border-subtle shadow-card"
+                      editorial ? "rounded-lg border-violet-100 shadow-[var(--shadow-card-cool)]" : "rounded-card border-subtle shadow-card"
                     }`}
                   >
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="font-body text-[15px] font-extrabold text-ink">{item.title}</h3>
+                      <h3 className="font-body text-base font-extrabold text-ink">{item.title}</h3>
                       {item.chip ? (
-                        <span className="rounded-pill border border-amber-300 bg-amber-50 px-2 py-px font-body text-[10px] font-extrabold uppercase tracking-[0.08em] text-amber-700">
+                        <span className="rounded-pill border border-amber-300 bg-amber-50 px-2 py-px font-body text-xs font-extrabold uppercase tracking-[0.08em] text-amber-700">
                           {item.chip}
                         </span>
                       ) : null}
@@ -355,7 +354,7 @@ export async function GtmSubPage({
             <div className="mt-6 space-y-3">
               {faq.items.map((item) => (
                 <details key={item.q} className="group rounded-2xl border border-subtle bg-card p-5">
-                  <summary className="cursor-pointer list-none font-body text-[15px] font-bold text-ink marker:content-none">
+                  <summary className="cursor-pointer list-none font-body text-base font-bold text-ink marker:content-none">
                     {item.q}
                   </summary>
                   <p className="mt-2.5 font-body text-sm leading-relaxed text-muted-strong">{item.a}</p>

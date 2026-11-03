@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, WORKSPACE } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE, WORKSPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, Session, Conversation } from "@mobile/shared";
 import type { Recommendation } from "@/lib/contracts/types";
@@ -14,32 +14,17 @@ import { SetupChecklist, type ChecklistItemId } from "@mobile/features/activatio
 import { useSetupChecklist } from "@mobile/features/activation-v2/components/home/useSetupChecklist";
 import { useTranslations, type TFn } from "@mobile/i18n";
 import { navIntent } from "@mobile/routeParity";
-import { DataState } from "@mobile/components/StateKit";
-import { Avatar, Tag, Card } from "@mobile/components/ui";
+
+import { Avatar } from "@mobile/components/ui";
+import { MobileCard } from "@mobile/components/mobile-foundation";
+import { StatusBadge, ResultState } from "@mobile/components/mobile-staff-caregiver";
 import { Icon } from "@mobile/icons";
 import { initialsFor } from "@mobile/presentation";
 import { learnerMetaLine } from "@mobile/learnerMeta";
 import { LearnerSwitcher } from "@mobile/components/LearnerPicker";
 import { LxCapabilityLinks } from "@mobile/components/learning-experience/CapabilityLinks";
-import {
-  CompactEmptyState,
-  HomeContextHeader,
-  HomeMobileSection,
-  HomeSectionHeader,
-  HomeSkeleton,
-  MetricChipRow,
-  PartialDataState,
-  PrimaryActionCard,
-  PriorityInbox,
-  type MetricChipData,
-} from "@mobile/components/home/HomeKit";
-import {
-  isOpenHomework,
-  resolveNeedsBaseline,
-  resolveParentPrimary,
-  type HomeTask,
-  type ParentPrimaryKind,
-} from "@/components/home/contract";
+import { CompactEmptyState, HomeContextHeader, HomeMobileSection, HomeSectionHeader, HomeSkeleton, MetricChipRow, PartialDataState, PrimaryActionCard, PriorityInbox, type MetricChipData } from "@mobile/components/home/HomeKit";
+import { isOpenHomework, resolveNeedsBaseline, resolveParentPrimary, type HomeTask, type ParentPrimaryKind } from "@/components/home/contract";
 
 /**
  * Parent home / learners roster — REAL data via api.listLearnersForParent().
@@ -92,23 +77,23 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   // and family recommendations drive the ladder home. (The legacy at-a-glance
   // strip and its activity/mastery/team reads retired with the W6 cleanup;
   // the weekly tutor-time meter lives on the billing surface.)
-  const dash = useData<any>(
-    () => (activeLearnerId ? (api.getLearnerDashboard(activeLearnerId) as any) : present<any>(undefined)),
+  const dash = useData<Awaited<ReturnType<typeof api.getLearnerDashboard>>["data"]>(
+    () => (activeLearnerId ? api.getLearnerDashboard(activeLearnerId) : present<Awaited<ReturnType<typeof api.getLearnerDashboard>>["data"]>(undefined)),
     [activeLearnerId],
     undefined as never,
   );
-  const iep = useData<any>(
-    () => (activeLearnerId ? (api.getIEPForLearner(activeLearnerId) as any) : present<any>(undefined)),
+  useData<Awaited<ReturnType<typeof api.getIEPForLearner>>["data"]>(
+    () => (activeLearnerId ? api.getIEPForLearner(activeLearnerId) : present<Awaited<ReturnType<typeof api.getIEPForLearner>>["data"]>(undefined)),
     [activeLearnerId],
     undefined as never,
   );
-  const homework = useData<any[]>(
-    () => (activeLearnerId ? (api.listHomework(activeLearnerId) as any) : present<any[]>([])),
+  const homework = useData<NonNullable<Awaited<ReturnType<typeof api.listHomework>>["data"]>>(
+    () => (activeLearnerId ? api.listHomework(activeLearnerId) : present<NonNullable<Awaited<ReturnType<typeof api.listHomework>>["data"]>>([])),
     [activeLearnerId],
     [],
   );
   const recs = useData<Recommendation[]>(
-    () => (activeLearnerId ? (api.listRecommendations(activeLearnerId) as any) : present<Recommendation[]>([])),
+    () => (activeLearnerId ? api.listRecommendations(activeLearnerId) : present<Recommendation[]>([])),
     [activeLearnerId],
     [],
   );
@@ -138,7 +123,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   // Signatures still owed on the current IEP version — the SERVER-computed
   // approval state (web ParentHomeV2 parity). NOT_FOUND means no IEP on file.
   const iepTeam = useData<Awaited<ReturnType<typeof api.getIepTeam>>["data"] | null>(
-    () => (activeLearnerId ? (api.getIepTeam(activeLearnerId) as any) : present<null>(null)),
+    () => (activeLearnerId ? api.getIepTeam(activeLearnerId) : present<null>(null)),
     [activeLearnerId],
     null,
   );
@@ -146,14 +131,14 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   // the real assessment/baseline stores — first-run is decided from HERE,
   // never from the IEP-derived learner.status (web ParentHomeV2 parity).
   const readiness = useData<Awaited<ReturnType<typeof api.getBrainCloneReadiness>>["data"] | null>(
-    () => (activeLearnerId ? (api.getBrainCloneReadiness(activeLearnerId) as any) : present<null>(null)),
+    () => (activeLearnerId ? api.getBrainCloneReadiness(activeLearnerId) : present<null>(null)),
     [activeLearnerId],
     null,
   );
   // Open Main Brain findings — rebaseline_due / stale_evidence feed the inbox
   // as the assessment/data-requirement task source.
   const findings = useData<MainBrainFinding[]>(
-    () => (activeLearnerId ? (api.listFindings(activeLearnerId) as any) : present<MainBrainFinding[]>([])),
+    () => (activeLearnerId ? api.listFindings(activeLearnerId) : present<MainBrainFinding[]>([])),
     [activeLearnerId],
     [],
   );
@@ -162,7 +147,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
   // card must tell the truth — "AIVO is waiting", routing the parent to the
   // Readiness Center — instead of offering a start that would 409.
   const baselineReadiness = useData<Awaited<ReturnType<typeof api.getBaselineReadiness>>["data"] | null>(
-    () => (activeLearnerId ? (api.getBaselineReadiness(activeLearnerId) as any) : present<null>(null)),
+    () => (activeLearnerId ? api.getBaselineReadiness(activeLearnerId) : present<null>(null)),
     [activeLearnerId],
     null,
   );
@@ -246,7 +231,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // failed the answer is unknown and the legacy learner.status heuristic
       // is the honest fallback (web ParentHomeV2 parity).
       const readinessSources =
-        readiness.status === "success" ? ((readiness.data as any)?.sources ?? null) : null;
+        readiness.status === "success" ? (readiness.data?.sources ?? null) : null;
       const needsBaseline = resolveNeedsBaseline(
         readinessSources,
         active.status === "setup_needed",
@@ -271,7 +256,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         }
         const waitingForInputs =
           baselineReadiness.status === "success" &&
-          (baselineReadiness.data as any)?.status === "waiting_for_required_inputs";
+          baselineReadiness.data?.status === "waiting_for_required_inputs";
         if (waitingForInputs) {
           // Honest waiting state: the required care-team inputs aren't
           // confirmed yet, so the PARENT is routed to the Readiness Center
@@ -280,8 +265,9 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
             <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
               <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
               <PrimaryActionCard
+                flat
                 workspace
-                icon="⏳"
+                icon="refresh"
                 eyebrow={t("baselineWaitingEyebrow")}
                 title={t("baselineWaitingTitle", { name })}
                 why={t("baselineWaitingBody")}
@@ -291,7 +277,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                 reassurance={t("baselineWaitingReassurance", { name })}
               />
               <HomeMobileSection>
-                <CompactEmptyState icon="🌱" message={tp("story.noActivity", { name })} />
+                <CompactEmptyState icon="check" message={tp("story.noActivity", { name })} />
               </HomeMobileSection>
             </View>
           );
@@ -300,8 +286,9 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           <View testID={`parent-home-learner-${active.id}`} style={{ backgroundColor: WORKSPACE.canvas }}>
             <HomeContextHeader greeting={greeting} switcher={switcher} workspace />
             <PrimaryActionCard
+              flat
               workspace
-              icon="🌱"
+              icon="check"
               eyebrow={tp("firstRun.eyebrow")}
               title={tp("firstRun.title", { name })}
               why={tp("firstRun.body", { name })}
@@ -311,7 +298,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
               reassurance={tp("firstRun.stepBaselineWhy")}
             />
             <HomeMobileSection>
-              <CompactEmptyState icon="🌱" message={tp("story.noActivity", { name })} />
+              <CompactEmptyState icon="check" message={tp("story.noActivity", { name })} />
             </HomeMobileSection>
           </View>
         );
@@ -329,9 +316,9 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       }
 
       const dashFailed = dash.status === "error";
-      const engagement = dashFailed ? undefined : (dash.data as any)?.engagement;
+      const engagement = dashFailed ? undefined : dash.data?.engagement;
       const runs: { status: string; title: string; subject?: string; tutorId?: string }[] =
-        dashFailed ? [] : ((dash.data as any)?.lessonRuns ?? []);
+        dashFailed ? [] : (dash.data?.lessonRuns ?? []);
 
       // Invariant 3: the task-center feed is account-wide — only this
       // learner's tasks (or truly learner-less account tasks) may drive the
@@ -352,11 +339,11 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // Only PARENT-role signature rows drive this parent-facing rung: a
       // case manager's pending signature is the team's task, not something
       // the parent can "Read & sign".
-      const approval = iepTeam.status === "success" ? (iepTeam.data as any)?.approval ?? null : null;
+      const approval = iepTeam.status === "success" ? iepTeam.data?.approval ?? null : null;
       const signaturesWaiting =
         approval && !approval.signaturesComplete
           ? approval.members.filter(
-              (m: any) => m.active && m.role === "parent" && m.signatureRequired && !m.signed,
+              (m) => m.active && m.role === "parent" && m.signatureRequired && !m.signed,
             ).length
           : 0;
       // Assessment/data-requirement inbox source (doc 04): server-projected
@@ -368,13 +355,16 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
       // an all-clear built from errored reads (web ParentHomeV2 parity).
       // NOT_FOUND on the IEP team read is a real no-IEP answer, not a failure.
       const iepTeamFailed =
-        iepTeam.status === "error" && (iepTeam as any).error?.code !== "NOT_FOUND";
+        iepTeam.status === "error" && iepTeam.error?.code !== "NOT_FOUND";
       const failedTaskSources = [
         ...[brainTasks, recs, sessions, convos, findings].filter((r) => r.status === "error"),
         ...(iepTeamFailed ? [iepTeam] : []),
       ];
-      const taskStateUnknown = failedTaskSources.length > 0;
-      const retryTaskSources = () => failedTaskSources.forEach((r) => (r as any).reload?.());
+      const taskSourcesPending = [brainTasks, recs, sessions, convos, findings, iepTeam].some(
+        (source) => source.status === "loading",
+      );
+      const taskStateUnknown = failedTaskSources.length > 0 || taskSourcesPending;
+      const retryTaskSources = () => failedTaskSources.forEach((r) => r.reload?.());
 
       const primaryKind = resolveParentPrimary({
         // Unreachable here (needsBaseline rendered the first-run card above)
@@ -422,7 +412,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
               ? [
                   {
                     key: "streak",
-                    icon: "🔥",
+                    icon: "progress",
                     value: tp("today.streakValue", { count: engagement.currentStreakDays }),
                     label: tp("today.streakLabel"),
                     a11yLabel: tp("today.streakAria", { count: engagement.currentStreakDays }),
@@ -461,7 +451,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         openTasks.length === 0 ? (insight.data ?? []).find((e) => e.parentFacingSummary) : undefined;
       // Wire data arrives unvalidated — a dashboard success without `week`
       // must degrade to zero, never throw mid-render.
-      const activeDays: number = engagement?.week?.filter?.((d: any) => d.active).length ?? 0;
+      const activeDays: number = engagement?.week?.filter?.((d) => d.active).length ?? 0;
       const hasActivity = activeDays > 0 || runs.some((run) => run.status === "completed");
 
       const openInboxTask = (task: HomeTask) => {
@@ -497,6 +487,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           </View>
 
           <PrimaryActionCard
+            flat
             workspace
             icon={primary.icon}
             title={primary.title}
@@ -531,7 +522,9 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
 
           <HomeMobileSection>
             <PriorityInbox
+              flat
               tasks={inboxTasks}
+              pending={taskSourcesPending}
               workspace
               visibleCount={2}
               onOpenTask={openInboxTask}
@@ -573,7 +566,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                     style={({ pressed }) => [s.hwRow, pressed && { opacity: 0.9 }]}
                   >
                     <Text style={s.hwText} numberOfLines={1}>
-                      📸 {tp("today.homeworkRow", { count: hwCount })}
+                      {tp("today.homeworkRow", { count: hwCount })}
                     </Text>
                     <Icon name="chevron" size={16} color={C.primary} />
                   </Pressable>
@@ -585,7 +578,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
           {latestInsight ? (
             <HomeMobileSection>
               <View style={s.insightCard}>
-                <Text style={s.insightText}>✦ {tp("story.noticed", { text: latestInsight.parentFacingSummary })}</Text>
+                <Text style={s.insightText}>{tp("story.noticed", { text: latestInsight.parentFacingSummary })}</Text>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => navigate("brain", { detail: activeDetail })}
@@ -597,7 +590,7 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
             </HomeMobileSection>
           ) : openTasks.length === 0 && hasActivity ? (
             <HomeMobileSection>
-              <CompactEmptyState icon="✨" message={th("stillGatheringEvidence")} />
+              <CompactEmptyState icon="brain" message={th("stillGatheringEvidence")} />
             </HomeMobileSection>
           ) : null}
         </View>
@@ -628,9 +621,9 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
         <Text style={s.addText}>{t("addLearner")}</Text>
       </Pressable>
 
-      <DataState<Learner[]> r={r} isEmpty={(d) => !d || d.length === 0}>
+      <ResultState<Learner[]> r={r} isEmpty={(d) => !d || d.length === 0}>
         {(learners) => (
-          <View style={[{ gap: 12, marginTop: 4 }, tablet && { flexDirection: "row", flexWrap: "wrap" }]}>
+          <View style={[{ gap: SPACE.md, marginTop: SPACE.xs }, tablet && { flexDirection: "row", flexWrap: "wrap" }]}>
             {learners.map((l) => (
               <Pressable
                 key={l.id}
@@ -639,26 +632,26 @@ export function ParentHome({ tablet }: { tablet?: boolean }) {
                 accessibilityLabel={t("openLearner", { name: `${l.firstName} ${l.lastName}` })}
                 style={tablet ? { flexBasis: "48%", flexGrow: 1 } : undefined}
               >
-                <Card>
+                <MobileCard>
                   <View style={s.row}>
                     <Avatar text={initialsFor(l.firstName, l.lastName)} size={46} />
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACE.sm }}>
                         <Text style={s.name} numberOfLines={1}>{[l.firstName, l.lastName].filter((p) => p && p.trim()).join(" ")}</Text>
-                        {l.hasIep ? <Tag label={t("iepTag")} tone="info" /> : null}
+                        {l.hasIep ? <StatusBadge label={t("iepTag")} tone="info" /> : null}
                       </View>
                       {/* Shared normalized meta (§05): never Age 0, never Grade Grade, never undefined. */}
                       <Text style={s.meta} numberOfLines={1}>{learnerMetaLine(tMeta, l)}</Text>
                     </View>
-                    {l.status === "active" ? <Tag label={t("active")} tone="ok" /> : l.status === "setup_needed" ? <Tag label={t("setup")} tone="warn" /> : null}
+                    {l.status === "active" ? <StatusBadge label={t("active")} tone="ok" /> : l.status === "setup_needed" ? <StatusBadge label={t("setup")} tone="warn" /> : null}
                     <Icon name="chevron" size={16} color={C.muted} />
                   </View>
-                </Card>
+                </MobileCard>
               </Pressable>
             ))}
           </View>
         )}
-      </DataState>
+      </ResultState>
     </View>
   );
 }
@@ -721,7 +714,7 @@ function primaryContent({
       // Doc-04 rung 1 (defensive: first-run normally renders its own card).
       // The mobile onboarding flow chains assessment → baseline.
       return {
-        icon: "🌱",
+        icon: "check",
         title: tp("primary.baseline.title", { name }),
         why: tp("primary.baseline.why", { name }),
         ctaLabel: tp("primary.baseline.cta"),
@@ -731,7 +724,7 @@ function primaryContent({
     case "brainReview":
     case "profileAck":
       return {
-        icon: "🧠",
+        icon: "brain",
         title: brainTask?.title || tp("primary.brainReview.title", { name }),
         why: brainTask?.body || tp("primary.brainReview.why"),
         ctaLabel: kind === "brainReview" ? tp("primary.brainReview.cta") : tp("primary.profileAck.cta"),
@@ -741,7 +734,7 @@ function primaryContent({
       };
     case "recommendation":
       return {
-        icon: "💡",
+        icon: "brain",
         title: tp("primary.recommendation.title", { title: firstRec?.title ?? "" }),
         why: firstRec?.summary,
         ctaLabel: tp("primary.recommendation.cta"),
@@ -753,7 +746,7 @@ function primaryContent({
       // the mobile twin of /parent/learners/[id]/iep) — the screen that
       // actually captures signatures.
       return {
-        icon: "✍️",
+        icon: "notes",
         title: tp("primary.iepSignature.title", { name }),
         why: tp("primary.iepSignature.why"),
         ctaLabel: tp("primary.iepSignature.cta"),
@@ -762,7 +755,7 @@ function primaryContent({
       };
     case "meetingSoon":
       return {
-        icon: "🗓",
+        icon: "calendar",
         title: tp("primary.meetingSoon.title", { title: meeting?.title ?? "" }),
         why: meeting ? tp("primary.meetingSoon.why", { time: timeLabel(meeting.startsAt) }) : undefined,
         ctaLabel: tp("primary.meetingSoon.cta"),
@@ -770,7 +763,7 @@ function primaryContent({
       };
     case "openLearning":
       return {
-        icon: "🛡",
+        icon: "shield",
         title: tp("openLearning", { learner: name }),
         why: lessonActive
           ? tp("primary.openLearning.whyActive", { name })
@@ -781,7 +774,7 @@ function primaryContent({
       };
     default:
       return {
-        icon: "📈",
+        icon: "progress",
         title: tp("primary.seeProgress.title", { name }),
         // "Nothing needs your attention" may only be claimed when every task
         // source actually answered (doc 13 — no false all-clear).
@@ -822,7 +815,7 @@ function buildInboxTasks({
     tasks.push({
       id: `finding:${assessmentFinding.id}`,
       category: "required",
-      icon: "🧭",
+      icon: "home",
       title: tp("inbox.rebaseline"),
       context: assessmentFinding.explanation || undefined,
       actionLabel: tp("inbox.start"),
@@ -835,7 +828,7 @@ function buildInboxTasks({
     tasks.push({
       id: "iep:signature",
       category: "required",
-      icon: "✍️",
+      icon: "notes",
       title: tp("iepSignature.title"),
       context: tp("iepSignature.waiting", { count: signaturesWaiting }),
       statusChip: tp("iepSignature.chip"),
@@ -857,7 +850,7 @@ function buildInboxTasks({
     tasks.push({
       id: `brain:${task.id}`,
       category: task.kind === "recommendation_ready_for_review" ? "intervention" : "required",
-      icon: task.kind === "recommendation_ready_for_review" ? "💡" : "🧠",
+      icon: "brain",
       title: task.title,
       context: task.body || undefined,
       // Due renders ONLY from the server-provided expiry.
@@ -872,7 +865,7 @@ function buildInboxTasks({
       tasks.push({
         id: `rec:${rec.id}`,
         category: "intervention",
-        icon: "💡",
+        icon: "brain",
         title: tp("inbox.recommendation", { title: rec.title }),
         context: rec.summary,
         actionLabel: tp("inbox.seeWhy"),
@@ -885,7 +878,7 @@ function buildInboxTasks({
     tasks.push({
       id: `session:${upcoming.id}`,
       category: "due",
-      icon: "🗓",
+      icon: "calendar",
       title: tp("inbox.sessionToday", { title: upcoming.title }),
       context: timeLabel(upcoming.startsAt),
       actionLabel: tp("inbox.see"),
@@ -897,7 +890,7 @@ function buildInboxTasks({
     tasks.push({
       id: `msg:${convo.id}`,
       category: "communication",
-      icon: "💬",
+      icon: "messages",
       title: tp("inbox.message", { name: convo.name }),
       context: convo.preview,
       actionLabel: tp("inbox.reply"),
@@ -949,16 +942,16 @@ function dateLabel(iso: string): string {
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
-  adaptiveLinks: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginVertical: 10 },
-  adaptiveLink: { color: C.primary, fontSize: 13, fontWeight: "800", paddingVertical: 8, paddingHorizontal: 10, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md },
-  row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: 14 },
+  adaptiveLinks: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm, marginVertical: 10 },
+  adaptiveLink: { color: C.primary, fontSize: 14, fontWeight: "800", paddingVertical: SPACE.sm, paddingHorizontal: 10, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md },
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.md },
   name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink },
-  meta: { fontSize: 12.5, color: C.muted, marginTop: 2 },
-  addBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderWidth: 1.5, borderColor: C.primaryLight, borderStyle: "dashed", borderRadius: 14, paddingVertical: 13, marginBottom: 14 },
+  meta: { fontSize: 12, color: C.muted, marginTop: 2 },
+  addBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: SPACE.sm, borderWidth: 1.5, borderColor: C.primaryLight, borderStyle: "dashed", borderRadius: RADIUS.md, paddingVertical: 13, marginBottom: 14 },
   addPlus: { color: C.primary, fontWeight: "800", fontSize: 18, lineHeight: 20 },
-  addText: { color: C.primary, fontWeight: "800", fontSize: 14.5 },
+  addText: { color: C.primary, fontWeight: "800", fontSize: 14 },
 
   // Home (board 1g)
   inLessonRow: {
@@ -969,18 +962,18 @@ const s = StyleSheet.create({
     backgroundColor: C.successWash,
     borderWidth: 1,
     borderColor: C.successBorder,
-    borderRadius: 999,
-    paddingHorizontal: 12,
+    borderRadius: RADIUS.md,
+    paddingHorizontal: SPACE.md,
     paddingVertical: 7,
     marginTop: 10,
   },
-  inLessonDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: C.green },
-  inLessonText: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.successInkDeep, flexShrink: 1 },
+  inLessonDot: { width: 7, height: 7, borderRadius: RADIUS.chip, backgroundColor: C.green },
+  inLessonText: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.successInkDeep, flexShrink: 1 },
   hwRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 8,
+    gap: SPACE.sm,
     backgroundColor: C.card,
     borderWidth: 1,
     borderColor: WORKSPACE.border,
@@ -990,17 +983,17 @@ const s = StyleSheet.create({
     marginTop: 10,
     minHeight: 48,
   },
-  hwText: { fontFamily: FONT.adultBold, fontSize: 13, color: WORKSPACE.ink, flexShrink: 1 },
+  hwText: { fontFamily: FONT.adultBold, fontSize: 14, color: WORKSPACE.ink, flexShrink: 1 },
   insightCard: {
     backgroundColor: WORKSPACE.panel,
     borderWidth: 1,
     borderColor: WORKSPACE.border,
     borderRadius: RADIUS.md,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingVertical: SPACE.md,
   },
-  insightText: { fontFamily: FONT.adult, fontSize: 13, color: WORKSPACE.ink, lineHeight: 19 },
-  insightLink: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: WORKSPACE.primary, marginTop: 6 },
+  insightText: { fontFamily: FONT.adult, fontSize: 14, color: WORKSPACE.ink, lineHeight: 19 },
+  insightLink: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: WORKSPACE.primary, marginTop: 6 },
 });
 
 

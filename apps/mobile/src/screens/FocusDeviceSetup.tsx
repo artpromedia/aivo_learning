@@ -1,8 +1,8 @@
 import * as React from "react";
 import { View, Text, TextInput, StyleSheet, Platform } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
-import { GradientButton, OutlineButton } from "@mobile/components/ui";
+import { MobileButton, MobileHeader, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { useFocusAgent } from "@mobile/focus/FocusDeviceAgentProvider";
 import type { FocusCapability } from "@mobile/focus/contract";
 import {
@@ -77,8 +77,9 @@ export function FocusDeviceSetup({ onDone }: { onDone?: () => void }) {
   }, [busy, code, agent]);
 
   return (
-    <View style={s.page}>
-      <Text style={s.h1} accessibilityRole="header">{t("title")}</Text>
+    <MobileThemeProvider tone="adult">
+      <View style={s.page} testID="focus-device-setup-root">
+      <MobileHeader title={t("title")} />
       {step.step === "enter_code" ? (
         <View style={s.card}>
           <Text style={s.body}>{t("subtitle")}</Text>
@@ -101,7 +102,7 @@ export function FocusDeviceSetup({ onDone }: { onDone?: () => void }) {
               {step.error.sameCodeRetry ? ` ${t("error.retrySame")}` : ""}
             </Text>
           ) : null}
-          <GradientButton
+          <MobileButton
             label={busy ? t("connecting") : t("codeContinue")}
             onPress={submit}
           />
@@ -116,7 +117,7 @@ export function FocusDeviceSetup({ onDone }: { onDone?: () => void }) {
               : t("waiting.titleNoName")}
           </Text>
           <Text style={s.body}>{t("waiting.body")}</Text>
-          <GradientButton
+          <MobileButton
             label={t("waiting.continue")}
             onPress={() => setStep({ step: "protection" })}
           />
@@ -135,10 +136,11 @@ export function FocusDeviceSetup({ onDone }: { onDone?: () => void }) {
         <View style={s.card}>
           <Text style={s.cardTitle}>{t("ready.title")}</Text>
           <Text style={s.body}>{t("ready.body")}</Text>
-          {onDone ? <GradientButton label={t("ready.done")} onPress={onDone} /> : null}
+          {onDone ? <MobileButton label={t("ready.done")} onPress={onDone} /> : null}
         </View>
       ) : null}
-    </View>
+      </View>
+    </MobileThemeProvider>
   );
 }
 
@@ -159,7 +161,7 @@ function ProtectionSetupCard({
       <View style={s.card}>
         <Text style={s.cardTitle}>{t("protection.pad.title")}</Text>
         <Text style={s.body}>{t("protection.pad.body")}</Text>
-        <GradientButton label={t("protection.continue")} onPress={onReady} />
+        <MobileButton label={t("protection.continue")} onPress={onReady} />
       </View>
     );
   }
@@ -169,7 +171,7 @@ function ProtectionSetupCard({
     <View style={s.card}>
       <Text style={s.cardTitle}>{t("protection.title")}</Text>
       <Text style={s.body}>{t("protection.moduleAbsent")}</Text>
-      <GradientButton label={t("protection.continue")} onPress={onReady} />
+      <MobileButton label={t("protection.continue")} onPress={onReady} />
     </View>
   );
 }
@@ -252,11 +254,12 @@ function AndroidProtectionCard({ onReady, sync }: { onReady: () => void; sync: (
                 : t("protection.result.engageFailed")}
         </Text>
       ) : null}
-      <GradientButton
+      <MobileButton
         label={testing ? t("protection.testing") : verdict ? t("protection.testAgainCta") : t("protection.testCta")}
         onPress={runTest}
       />
-      <OutlineButton
+      <MobileButton
+        variant="outline"
         label={verdict?.passed ? t("protection.continue") : t("protection.skip")}
         onPress={onReady}
       />
@@ -353,7 +356,7 @@ function IosProtectionCard({ onReady, sync }: { onReady: () => void; sync: () =>
       <View style={s.card}>
         <Text style={s.cardTitle}>{t("protection.title")}</Text>
         <Text style={s.body}>{t("protection.moduleAbsent")}</Text>
-        <GradientButton label={t("protection.continue")} onPress={onReady} />
+        <MobileButton label={t("protection.continue")} onPress={onReady} />
       </View>
     );
   }
@@ -381,11 +384,12 @@ function IosProtectionCard({ onReady, sync }: { onReady: () => void; sync: () =>
           {authError ? (
             <Text style={s.error} accessibilityLiveRegion="assertive">{authError}</Text>
           ) : null}
-          <GradientButton
+          <MobileButton
             label={busy === "authorize" ? t("protection.ios.authorize.working") : t("protection.ios.authorize.childCta")}
             onPress={() => authorize("child")}
           />
-          <OutlineButton
+          <MobileButton
+            variant="outline"
             label={t("protection.ios.authorize.individualCta")}
             onPress={() => authorize("individual")}
           />
@@ -402,7 +406,8 @@ function IosProtectionCard({ onReady, sync }: { onReady: () => void; sync: () =>
                 })
               : t("protection.ios.picker.none")}
           </Text>
-          <OutlineButton
+          <MobileButton
+            variant="outline"
             label={busy === "picker" ? t("protection.ios.picker.working") : t("protection.ios.picker.cta")}
             onPress={pick}
           />
@@ -420,14 +425,15 @@ function IosProtectionCard({ onReady, sync }: { onReady: () => void; sync: () =>
             </Text>
           ) : null}
           {selectionCount > 0 ? (
-            <GradientButton
+            <MobileButton
               label={busy === "test" ? t("protection.testing") : test ? t("protection.testAgainCta") : t("protection.ios.testCta")}
               onPress={runTest}
             />
           ) : null}
         </View>
       )}
-      <OutlineButton
+      <MobileButton
+        variant="outline"
         label={test?.passed ? t("protection.continue") : t("protection.skip")}
         onPress={onReady}
       />
@@ -437,16 +443,15 @@ function IosProtectionCard({ onReady, sync }: { onReady: () => void; sync: () =>
 
 const s = StyleSheet.create({
   page: { flex: 1, padding: 16, gap: 12 },
-  h1: { fontFamily: FONT.heading, fontSize: 22, color: C.ink },
-  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.card, padding: 14, gap: 10, ...shadow(1) },
-  cardTitle: { fontFamily: FONT.heading, fontSize: 16, color: C.ink },
-  label: { fontFamily: FONT.adult, fontWeight: "800", fontSize: 14, color: C.ink },
-  body: { fontFamily: FONT.adult, fontSize: 14, color: C.ink2, lineHeight: 20 },
-  hint: { fontFamily: FONT.adult, fontSize: 13, color: C.muted, lineHeight: 18 },
-  notice: { fontFamily: FONT.adult, fontWeight: "700", fontSize: 13, color: C.infoInkOcean },
-  error: { fontFamily: FONT.adult, fontWeight: "700", fontSize: 13, color: C.dangerInk },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.borderSoft, borderRadius: 12, padding: 16, gap: 10 },
+  cardTitle: { fontFamily: FONT.heading, fontSize: 18, color: C.ink },
+  label: { fontFamily: FONT.adult, fontWeight: "800", fontSize: 16, color: C.ink },
+  body: { fontFamily: FONT.adult, fontSize: 16, color: C.ink2, lineHeight: 24 },
+  hint: { fontFamily: FONT.adult, fontSize: 16, color: C.muted, lineHeight: 24 },
+  notice: { fontFamily: FONT.adult, fontWeight: "700", fontSize: 16, color: C.infoInkOcean },
+  error: { fontFamily: FONT.adult, fontWeight: "700", fontSize: 16, color: C.dangerInk },
   codeInput: {
-    borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md,
+    borderWidth: 1.5, borderColor: C.border, borderRadius: 8,
     paddingHorizontal: 14, paddingVertical: 12, fontFamily: FONT.heading,
     fontSize: 22, letterSpacing: 4, color: C.ink, textAlign: "center",
     backgroundColor: C.card, minHeight: 52,

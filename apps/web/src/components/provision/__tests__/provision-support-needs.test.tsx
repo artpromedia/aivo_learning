@@ -6,6 +6,7 @@
  */
 import * as React from "react";
 import { act } from "react";
+import { within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl, type IntlRender } from "@/test/render-with-intl";
 
@@ -62,6 +63,20 @@ async function finish() {
 }
 
 describe("FX05 provisioning support-needs step", () => {
+  it("labels the grade and district school selects", async () => {
+    view = await renderWithIntl(<ProvisionLearnerWizard audience="district" />);
+    expect(within(view.container).getByRole("combobox", { name: "Grade" })).toBeTruthy();
+
+    await type(q("input") as HTMLInputElement, "Jordan Rivera");
+    await click(byText("Continue"));
+    await click(byText("Continue"));
+    await type(q('input[type="email"]') as HTMLInputElement, "guardian@example.com");
+    await click(byText("Continue"));
+    await click(byText("Continue"));
+
+    expect(within(view.container).getByRole("combobox", { name: "School" })).toBeTruthy();
+  });
+
   it("is optional — skipping it sends no support fields", async () => {
     await toSupportStep();
     expect(byText("Continue")!.disabled).toBe(false);

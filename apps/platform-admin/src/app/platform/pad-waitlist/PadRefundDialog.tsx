@@ -15,7 +15,7 @@ import type {
 } from "@/lib/platform-api/types";
 
 export function PadStatusChip({ state }: { state: PadWaitlistRowState }) {
-  const t = useTranslations("padDeposits");
+  const t = useTranslations("platformB.padWaitlist");
   const tone =
     state === "held" || state === "refunded"
       ? "ok"
@@ -30,7 +30,7 @@ export function PadStatusChip({ state }: { state: PadWaitlistRowState }) {
 }
 
 export function PadRefundFacts({ row }: { row: PadWaitlistRow }) {
-  const t = useTranslations("padDeposits");
+  const t = useTranslations("platformB.padWaitlist");
   const locale = useLocale();
   const date = (value: string) =>
     Number.isNaN(Date.parse(value))
@@ -118,7 +118,7 @@ function RefundOperation({
   onChange,
   onClose,
 }: PadRefundDialogProps) {
-  const t = useTranslations("padDeposits");
+  const t = useTranslations("platformB.padWaitlist");
   const [row, setRow] = useState<PadWaitlistRow | null>(null);
   const [reason, setReason] = useState("");
   const [message, setMessage] = useState<string | null>(null);
@@ -288,7 +288,7 @@ function RefundOperation({
                   /* Storage may be disabled. */
                 }
               }}
-              className="mt-2 w-full rounded-xl border border-plane-200 p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-aivo-primary"
+              className="mt-2 w-full rounded-xl border border-plane-200 p-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-action"
             />
           </label>
         )}

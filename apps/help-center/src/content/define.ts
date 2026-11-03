@@ -41,7 +41,7 @@ export function defineArticle(input: ArticleInput): HelpArticle {
     id: `help-${input.slug}`,
     locale: "en",
     version: 1,
-    owner: owner ?? "AIVO Support Content Team",
+    owner: owner ?? "Aivo Support Content Team",
     reviewer,
     status: status ?? "published",
     visibility: visibility ?? "public",

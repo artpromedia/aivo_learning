@@ -19,7 +19,7 @@ import {
 } from "@/components/intel/IntelActions";
 import { IntelConfirmDialog, type IntelConfirmConfig } from "@/components/intel/IntelConfirmDialog";
 import { bffMutate } from "@/lib/platform-api/client";
-import { canIntel, requiresCaption, type IntelRole } from "@/lib/rbac/intel";
+import { canIntel, requiresCaption, type IntelRole, type IntelRoleTranslator } from "@/lib/rbac/intel";
 import type { IntelSourceRow } from "@/lib/platform-api/intel";
 import type { IntelSourceCardRow } from "@/lib/platform-api/intel-source-cards";
 import { cn } from "@/lib/cn";
@@ -125,7 +125,10 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
   cardsState?: string;
   cardsReasonCode?: string | null;
 }) {
-  const t = useTranslations("intel");
+  const t = useTranslations("platformB.intel");
+  const common = useTranslations("platformB.common");
+  const rightsT = useTranslations("platformB.intelRights");
+  const roleT = useTranslations("platformB.intelRoles") as unknown as IntelRoleTranslator;
   /** The reviewed word for a source state; the state code itself is unchanged. */
   const stateLabel = (state: IntelSourceRow["state"]) => t(`sources.states.${state}`);
   const [tab, setTab] = useState<FilterKey>("all");
@@ -170,7 +173,7 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
         const runId = (res as any).data?.run?.id;
         push({
           action:
-            action === "run-now" ? "Sync run queued" : action === "pause" ? "Source paused" : "Source resumed",
+            action === "run-now" ? t("sources.ops.runQueued") : action === "pause" ? t("sources.ops.paused") : t("sources.ops.resumed"),
           target: `${row.code} · ${row.name}`,
           receiptId: runId ? `run_${String(runId).slice(0, 8)}` : `op_${Date.now().toString(36)}`,
           atUtc: new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC",
@@ -178,8 +181,8 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
         });
       } else {
         push({
-          action: `FAILED — ${action}`,
-          target: `${row.code}: ${(res as any).error ?? "request refused"}`,
+          action: t("sources.ops.failed", { action }),
+          target: `${row.code}: ${(res as any).error ?? t("sources.ops.refused")}`,
           receiptId: "no-receipt",
           atUtc: new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC",
           actor: operatorName,
@@ -193,17 +196,17 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
 
   function confirmPause(row: IntelSourceRow) {
     setConfirm({
-      title: `Pause ${row.code}?`,
-      body: "Scheduled sync stops for this source until an operator resumes it.",
+      title: t("sources.ops.pauseTitle", { code: row.code }),
+      body: t("sources.ops.pauseBody"),
       tone: "warn",
       impact: [
-        "Scheduled checks stop immediately.",
-        "No new drafts are produced from this source while paused.",
-        "Existing published versions keep serving unchanged.",
+        t("sources.ops.pauseImpact1"),
+        t("sources.ops.pauseImpact2"),
+        t("sources.ops.pauseImpact3"),
       ],
-      recovery: ["Resume from this row's menu — the next scheduled check re-queues automatically."],
-      rolesCaption: requiresCaption("source.manage"),
-      confirmLabel: "Pause source",
+      recovery: [t("sources.ops.pauseRecovery")],
+      rolesCaption: requiresCaption("source.manage", roleT),
+      confirmLabel: t("sources.ops.pauseConfirm"),
       onConfirm: (reason) => act(row, "pause", reason),
     });
     setMenuFor(null);
@@ -215,21 +218,18 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
     // requires the alignment source id, which this surface reads through the
     // drawer; the wizard-level flow ships when that id is exposed here.
     setConfirm({
-      title: `Revoke ${row.code}?`,
-      body: "Revocation is a dated verification decision — record it on the source registry with evidence.",
+      title: t("sources.ops.revokeTitle", { code: row.code }),
+      body: t("sources.ops.revokeBody"),
       tone: "danger",
       impact: [
-        "The source stops feeding drafts immediately (sync gate refuses).",
-        "Existing published versions remain until each is rolled back or replaced.",
-        "The revocation lands in the audit chain with your reason.",
+        t("sources.ops.revokeImpact1"),
+        t("sources.ops.revokeImpact2"),
+        t("sources.ops.revokeImpact3"),
       ],
-      recovery: [
-        "A later verification decision can restore the source to unverified (it re-earns verified).",
-        "Assignments are ended or replaced separately — this dialog does not touch them.",
-      ],
+      recovery: [t("sources.ops.revokeRecovery1"), t("sources.ops.revokeRecovery2")],
       typedKeyword: `REVOKE ${row.code.toUpperCase()}`,
-      rolesCaption: requiresCaption("source.manage"),
-      confirmLabel: "Record revocation",
+      rolesCaption: requiresCaption("source.manage", roleT),
+      confirmLabel: t("sources.ops.revokeConfirm"),
       onConfirm: async (reason) => {
         const res = await bffMutate(
           "POST",
@@ -237,8 +237,8 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
           { reason: `REVOCATION: ${reason}` },
         );
         push({
-          action: res.status === "success" || res.status === "empty" ? "Source paused pending revocation" : "FAILED — revocation pause",
-          target: `${row.code} — record the verification decision in the drawer (Rights tab) to complete revocation`,
+          action: res.status === "success" || res.status === "empty" ? t("sources.ops.pausedPendingRevocation") : t("sources.ops.revocationPauseFailed"),
+          target: t("sources.ops.revocationTarget", { code: row.code }),
           receiptId: `op_${Date.now().toString(36)}`,
           atUtc: new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC",
           actor: operatorName,
@@ -250,7 +250,7 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
 
   return (
     <>
-      <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+      <section className="rounded-lg border border-plane-200 bg-white ">
         {/* Filter tabs + search */}
         <div className="flex flex-wrap items-center gap-1 border-b border-plane-100 px-5 pt-3">
           {FILTER_TABS.map((tab_) => (
@@ -259,25 +259,25 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
               type="button"
               onClick={() => setTab(tab_.key)}
               className={cn(
-                "border-b-2 px-3 pb-2.5 pt-1 text-[13px] font-bold transition",
+                "border-b-2 px-3 pb-2.5 pt-1 text-sm font-bold transition",
                 tab === tab_.key
                   ? "border-aivo-primary text-aivo-primary"
-                  : "border-transparent text-slate-400 hover:text-slate-600",
+                  : "border-transparent text-slate-500 hover:text-slate-600",
               )}
               aria-pressed={tab === tab_.key}
             >
               {t(`sources.tabs.${tab_.key}`)}{" "}
-              <span className="tabular-nums text-slate-300">{counts[tab_.key]}</span>
+              <span className="tabular-nums text-slate-600">{counts[tab_.key]}</span>
             </button>
           ))}
           <label className="ml-auto mb-2 flex items-center gap-2 rounded-xl border border-plane-200 px-3 py-1.5">
             <span className="sr-only">{t("search.sources")}</span>
-            <Search className="h-3.5 w-3.5 text-slate-400" aria-hidden />
+            <Search className="h-3.5 w-3.5 text-slate-500" aria-hidden />
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder={t("search.sources")}
-              className="w-[220px] bg-transparent text-[13px] font-semibold text-ink outline-none placeholder:text-slate-300"
+              className="w-[220px] bg-transparent text-sm font-semibold text-ink outline-none placeholder:text-slate-500"
             />
           </label>
         </div>
@@ -285,21 +285,26 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
         {initial.length === 0 ? (
           <div className="px-5 py-10 text-center">
             {readState === "empty" ? (
-              <p className="text-[13.5px] font-semibold text-slate-400">{t("sources.empty")}</p>
+              <p className="text-sm font-semibold text-slate-500">{t("sources.empty")}</p>
             ) : (
-              <p className="text-[13.5px] font-semibold text-freshness-unavailable">
+              <p className="text-sm font-semibold text-freshness-unavailable">
                 {t("sources.unreadable")}
                 {/* The reason code is operator data: kept verbatim, after the
                     localized explanation rather than in place of it. */}
-                {reasonCode ? <MonoCode className="ml-1.5 text-red-600">{reasonCode.toUpperCase()}</MonoCode> : null}
+                {reasonCode ? <MonoCode className="ml-1.5 text-red-700">{reasonCode.toUpperCase()}</MonoCode> : null}
               </p>
             )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[1080px] text-left text-[13px]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={common("tableRegion")}
+            className="overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          >
+            <table className="w-full min-w-[1080px] text-left text-sm">
               <thead>
-                <tr className="border-b border-plane-100 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
+                <tr className="border-b border-plane-100 text-xs font-extrabold text-slate-500">
                   <th scope="col" className="py-2.5 pl-5 pr-3">{t("sources.columns.source")}</th>
                   <th scope="col" className="py-2.5 pr-3">{t("sources.columns.framework")}</th>
                   <th scope="col" className="py-2.5 pr-3">{t("sources.columns.connector")}</th>
@@ -309,7 +314,7 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
                   <th scope="col" className="py-2.5 pr-3">{t("sources.columns.version")}</th>
                   <th scope="col" className="py-2.5 pr-3">{t("sources.columns.license")}</th>
                   <th scope="col" className="py-2.5 pr-3">{t("sources.columns.state")}</th>
-                  <th className="py-2.5 pr-5" aria-label="Row actions" />
+                  <th className="py-2.5 pr-5" aria-label={t("sources.rowActions")} />
                 </tr>
               </thead>
               <tbody>
@@ -328,14 +333,14 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
                           className="flex items-center gap-2.5 text-left"
                         >
                           <span
-                            className="flex h-7 w-11 shrink-0 items-center justify-center rounded-lg font-mono text-[10px] font-extrabold uppercase"
+                            className="flex h-7 w-11 shrink-0 items-center justify-center rounded-lg font-mono text-xs font-extrabold"
                             style={{ background: `${color}1A`, color, border: `1px solid ${color}33` }}
                           >
                             {row.jurisdiction}
                           </span>
                           <span className="min-w-0">
                             <span className="block truncate font-bold text-ink">{row.name}</span>
-                            <span className="block truncate text-[11.5px] font-semibold text-slate-400">
+                            <span className="block truncate text-xs font-semibold text-slate-500">
                               {row.authority}
                               {row.region ? ` · ${row.region}` : ""}
                             </span>
@@ -355,62 +360,62 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
                       <td className="py-3 pr-3">
                         <RightsPills instructional={row.instructionalAllowed} training={row.trainingAllowed} />
                       </td>
-                      <td className="py-3 pr-3 text-[12px] font-semibold text-slate-500">
-                        <div>{row.lastCheckedAt ? row.lastCheckedAt.slice(0, 16).replace("T", " ") : "never"}</div>
-                        <div className="text-slate-400">
-                          next {row.nextCheckAt ? row.nextCheckAt.slice(0, 16).replace("T", " ") : row.refreshCadence === "manual" ? "manual" : "—"}
+                      <td className="py-3 pr-3 text-xs font-semibold text-slate-500">
+                        <div>{row.lastCheckedAt ? row.lastCheckedAt.slice(0, 16).replace("T", " ") : t("sources.never")}</div>
+                        <div className="text-slate-500">
+                          {t("sources.nextCheck", { at: row.nextCheckAt ? row.nextCheckAt.slice(0, 16).replace("T", " ") : row.refreshCadence === "manual" ? t("sources.manual") : "—" })}
                         </div>
                       </td>
                       <td className="py-3 pr-3">
-                        <div className="text-[12px] font-semibold text-slate-500">{row.lastUpstreamVersion ?? "—"}</div>
+                        <div className="text-xs font-semibold text-slate-500">{row.lastUpstreamVersion ?? "—"}</div>
                         {row.lastArtifactSha256 ? (
                           <MonoCode title={`sha256:${row.lastArtifactSha256}`}>
-                            sha256:{row.lastArtifactSha256.slice(0, 10)}…
+                            {`sha256:${row.lastArtifactSha256.slice(0, 10)}…`}
                           </MonoCode>
                         ) : (
-                          <span className="text-[11px] text-slate-300">no artifact yet</span>
+                          <span className="text-xs text-slate-500">{t("sources.noArtifact")}</span>
                         )}
                       </td>
-                      <td className="py-3 pr-3 text-[12.5px] font-semibold tabular-nums text-slate-500">
-                        {row.licenseUntil ?? "perpetual"}
+                      <td className="py-3 pr-3 text-xs font-semibold tabular-nums text-slate-500">
+                        {row.licenseUntil ?? t("sources.perpetual")}
                       </td>
                       <td className="py-3 pr-3">
                         <IntelBadge tone={badgeTone}>{stateLabel(row.state)}</IntelBadge>
                         {row.stateReasonCode ? (
                           <div className="mt-1">
-                            <MonoCode className="text-red-600">{row.stateReasonCode}</MonoCode>
+                            <MonoCode className="text-red-700">{row.stateReasonCode}</MonoCode>
                           </div>
                         ) : null}
                       </td>
                       <td className="relative py-3 pr-5 text-right">
                         <button
                           type="button"
-                          aria-label={`Actions for ${row.code}`}
+                          aria-label={t("sources.actionsFor", { code: row.code })}
                           onClick={() => setMenuFor(menuFor === row.connectorId ? null : row.connectorId)}
-                          className="rounded-lg border border-transparent p-1.5 text-slate-400 hover:border-plane-200 hover:text-slate-600"
+                          className="rounded-lg border border-transparent p-1.5 text-slate-500 hover:border-plane-200 hover:text-slate-600"
                         >
                           <MoreVertical className="h-4 w-4" />
                         </button>
                         {menuFor === row.connectorId ? (
                           <div className="absolute right-4 top-11 z-20 w-60 overflow-hidden rounded-2xl border border-plane-200 bg-white py-1.5 text-left shadow-[0_20px_25px_-5px_rgba(15,23,42,0.12)]">
-                            <MenuItem label="View source" onClick={() => { setDrawerFor(row); setDrawerTab("summary"); setMenuFor(null); }} />
+                            <MenuItem label={t("sources.menu.view")} onClick={() => { setDrawerFor(row); setDrawerTab("summary"); setMenuFor(null); }} />
                             <MenuItem
-                              label={busyRow === row.connectorId ? "Queueing…" : "Run sync now"}
+                              label={busyRow === row.connectorId ? t("sources.menu.queueing") : t("sources.menu.runNow")}
                               locked={!canOperate}
-                              lockTip={requiresCaption("source.manage")}
+                              lockTip={requiresCaption("source.manage", roleT)}
                               onClick={() => act(row, "run-now")}
                             />
                             {row.paused ? (
-                              <MenuItem label="Resume source" locked={!canOperate} lockTip={requiresCaption("source.manage")} onClick={() => act(row, "resume")} />
+                              <MenuItem label={t("sources.menu.resume")} locked={!canOperate} lockTip={requiresCaption("source.manage", roleT)} onClick={() => act(row, "resume")} />
                             ) : (
-                              <MenuItem label="Pause source…" locked={!canOperate} lockTip={requiresCaption("source.manage")} onClick={() => confirmPause(row)} />
+                              <MenuItem label={t("sources.menu.pause")} locked={!canOperate} lockTip={requiresCaption("source.manage", roleT)} onClick={() => confirmPause(row)} />
                             )}
-                            <MenuItem label="View rights & licence" onClick={() => { setDrawerFor(row); setDrawerTab("rights"); setMenuFor(null); }} />
+                            <MenuItem label={t("sources.menu.rights")} onClick={() => { setDrawerFor(row); setDrawerTab("rights"); setMenuFor(null); }} />
                             <MenuItem
-                              label="Revoke source…"
+                              label={t("sources.menu.revoke")}
                               danger
                               locked={!canOperate}
-                              lockTip={requiresCaption("source.manage")}
+                              lockTip={requiresCaption("source.manage", roleT)}
                               onClick={() => confirmRevokeNote(row)}
                             />
                           </div>
@@ -426,11 +431,10 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
 
         <ConsoleFooter>
           <span>
-            {rows.length} of {initial.length} sources · registry read server-side from identity-svc
+            {t("sources.footerCount", { shown: rows.length, total: initial.length })}
           </span>
           <span>
-            Register / verify / pause / revoke: Platform Admin, Curriculum Ops Manager · read-only
-            for every other seat
+            {t("sources.footerRoles")}
           </span>
         </ConsoleFooter>
       </section>
@@ -441,28 +445,28 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
           <>
             <DrawerHeader onClose={() => setDrawerFor(null)}>
               <div className="flex flex-wrap items-center gap-2">
-                <MonoCode className="rounded-md bg-plane-100 px-1.5 py-0.5 text-[11px]">{drawerFor.code}</MonoCode>
-                <span className="font-heading text-[16px] font-semibold text-ink">{drawerFor.name}</span>
+                <MonoCode className="rounded-md bg-plane-100 px-1.5 py-0.5 text-xs">{drawerFor.code}</MonoCode>
+                <span className="font-heading text-base font-semibold text-ink">{drawerFor.name}</span>
                 <IntelBadge tone={STATE_TONE[drawerFor.state]}>{stateLabel(drawerFor.state)}</IntelBadge>
               </div>
-              <div className="mt-0.5 text-[12px] font-semibold text-slate-400">
+              <div className="mt-0.5 text-xs font-semibold text-slate-500">
                 {drawerFor.jurisdiction}
                 {drawerFor.region ? ` · ${drawerFor.region}` : ""} · {drawerFor.authority} ·{" "}
-                <MonoCode>src_{drawerFor.connectorId.slice(0, 8)}</MonoCode>
+                <MonoCode>{`src_${drawerFor.connectorId.slice(0, 8)}`}</MonoCode>
               </div>
               <div className="mt-2.5 flex gap-1">
-                {(["summary", "connector", "rights"] as const).map((t) => (
+                {(["summary", "connector", "rights"] as const).map((tab) => (
                   <button
-                    key={t}
+                    key={tab}
                     type="button"
-                    onClick={() => setDrawerTab(t)}
+                    onClick={() => setDrawerTab(tab)}
                     className={cn(
-                      "rounded-full px-3 py-1 text-[12px] font-bold capitalize",
-                      drawerTab === t ? "bg-aivo-primary/10 text-aivo-primary" : "text-slate-400 hover:text-slate-600",
+                      "rounded-full px-3 py-1 text-xs font-bold capitalize",
+                      drawerTab === tab ? "bg-aivo-primary/10 text-aivo-primary" : "text-slate-500 hover:text-slate-600",
                     )}
-                    aria-pressed={drawerTab === t}
+                    aria-pressed={drawerTab === tab}
                   >
-                    {t}
+                    {t(`sources.drawer.tabs.${tab}`)}
                   </button>
                 ))}
               </div>
@@ -471,61 +475,60 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
             <div className="space-y-5 px-[22px] py-5">
               {drawerTab === "summary" ? (
                 <>
-                  <DrawerSection title="Facts">
+                  <DrawerSection title={t("sources.drawer.facts")}>
                     <FieldList
                       rows={[
-                        { k: "Framework", v: drawerFor.framework },
-                        { k: "Connector", v: drawerFor.connectorKind.replace(/_/g, " ") },
-                        { k: "Cadence", v: drawerFor.refreshCadence },
-                        { k: "Consecutive failures", v: String(drawerFor.consecutiveFailures) },
-                        { k: "Last checked", v: drawerFor.lastCheckedAt ?? "never" },
-                        { k: "Last content change", v: drawerFor.lastChangedAt ?? "never" },
-                        { k: "Adapter registered", v: drawerFor.hasRegisteredAdapter ? "yes" : "no" },
+                        { k: t("sources.drawer.framework"), v: drawerFor.framework },
+                        { k: t("sources.drawer.connector"), v: drawerFor.connectorKind.replace(/_/g, " ") },
+                        { k: t("sources.drawer.cadence"), v: drawerFor.refreshCadence },
+                        { k: t("sources.drawer.consecutiveFailures"), v: String(drawerFor.consecutiveFailures) },
+                        { k: t("sources.drawer.lastChecked"), v: drawerFor.lastCheckedAt ?? t("sources.never") },
+                        { k: t("sources.drawer.lastChanged"), v: drawerFor.lastChangedAt ?? t("sources.never") },
+                        { k: t("sources.drawer.adapterRegistered"), v: drawerFor.hasRegisteredAdapter ? t("sources.drawer.yes") : t("sources.drawer.no") },
                       ]}
                     />
                   </DrawerSection>
-                  <div className="rounded-2xl border border-aivo-primary/20 bg-aivo-primary/5 p-4 text-[12.5px] font-semibold leading-relaxed text-slate-600">
-                    <span className="font-extrabold text-aivo-primary">Verification is a human decision.</span>{" "}
+                  <div className="rounded-2xl border border-aivo-primary/20 bg-aivo-primary/5 p-4 text-xs font-semibold leading-relaxed text-slate-600">
+                    <span className="font-extrabold text-aivo-primary">{t("sources.drawer.verificationHuman")}</span>{" "}
                     {drawerFor.verificationStatus === "verified"
-                      ? "This source's authority was verified by a dated operator decision recorded on the registry — connector health is a separate, technical fact."
+                      ? t("sources.drawer.verified")
                       : drawerFor.verificationStatus === "disputed"
-                        ? "This source's authority is disputed — drafts are held and licence review owns the resolution."
+                        ? t("sources.drawer.disputed")
                         : drawerFor.verificationStatus === "revoked"
-                          ? "This source's verification was revoked. Nothing syncs; published versions are handled by rollback/replacement."
-                          : "This source has not been verified yet. Its drafts are held until an operator records a dated verification decision — sync health cannot substitute for verification."}
+                          ? t("sources.drawer.revoked")
+                          : t("sources.drawer.unverified")}
                   </div>
                 </>
               ) : null}
 
               {drawerTab === "connector" ? (
                 <>
-                  <DrawerSection title="Connector">
+                  <DrawerSection title={t("sources.drawer.connector")}>
                     <FieldList
                       rows={[
-                        { k: "Kind", v: drawerFor.connectorKind.replace(/_/g, " ") },
-                        { k: "Parser", v: <MonoCode>{drawerFor.parserVersion}</MonoCode> },
-                        { k: "Schedule enabled", v: drawerFor.scheduleEnabled ? "yes" : "no" },
-                        { k: "Paused", v: drawerFor.paused ? `yes${drawerFor.pausedReason ? ` — ${drawerFor.pausedReason}` : ""}` : "no" },
-                        { k: "Upstream version", v: drawerFor.lastUpstreamVersion ?? "—" },
+                        { k: t("sources.drawer.kind"), v: drawerFor.connectorKind.replace(/_/g, " ") },
+                        { k: t("sources.drawer.parser"), v: <MonoCode>{drawerFor.parserVersion}</MonoCode> },
+                        { k: t("sources.drawer.scheduleEnabled"), v: drawerFor.scheduleEnabled ? t("sources.drawer.yes") : t("sources.drawer.no") },
+                        { k: t("sources.drawer.paused"), v: drawerFor.paused ? `${t("sources.drawer.yes")}${drawerFor.pausedReason ? ` — ${drawerFor.pausedReason}` : ""}` : t("sources.drawer.no") },
+                        { k: t("sources.drawer.upstreamVersion"), v: drawerFor.lastUpstreamVersion ?? "—" },
                         {
-                          k: "Artifact digest",
+                          k: t("sources.drawer.artifactDigest"),
                           v: drawerFor.lastArtifactSha256 ? (
-                            <MonoCode>sha256:{drawerFor.lastArtifactSha256.slice(0, 16)}…</MonoCode>
-                          ) : ("none yet"),
+                            <MonoCode>{`sha256:${drawerFor.lastArtifactSha256.slice(0, 16)}…`}</MonoCode>
+                          ) : (t("sources.drawer.noneYet")),
                         },
                       ]}
                     />
                   </DrawerSection>
-                  <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-[12.5px] font-semibold leading-relaxed text-amber-800">
-                    Connector edits are staged: an edited connector produces a dry-run diff before the
-                    new configuration is adopted — an edit can never silently re-parse history.
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs font-semibold leading-relaxed text-amber-800">
+                    {t("sources.drawer.stagedEdits")}
                   </div>
                 </>
               ) : null}
 
               {drawerTab === "rights" ? (
                 <>
-                  <DrawerSection title="Rights">
+                  <DrawerSection title={t("sources.drawer.rights")}>
                     <div className="grid grid-cols-2 gap-3">
                       <div
                         className={cn(
@@ -533,9 +536,9 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
                           drawerFor.instructionalAllowed ? "border-emerald-200 bg-emerald-50" : "border-plane-200 bg-plane-50",
                         )}
                       >
-                        <div className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-500">Instructional</div>
-                        <div className={cn("mt-1 text-[15px] font-extrabold", drawerFor.instructionalAllowed ? "text-emerald-700" : "text-slate-500")}>
-                          {drawerFor.instructionalAllowed ? "Allowed" : "Not allowed"}
+                        <div className="text-xs font-extrabold text-slate-500">{rightsT("instructional")}</div>
+                        <div className={cn("mt-1 text-base font-extrabold", drawerFor.instructionalAllowed ? "text-emerald-700" : "text-slate-500")}>
+                          {drawerFor.instructionalAllowed ? rightsT("allowed") : rightsT("notAllowed")}
                         </div>
                       </div>
                       <div
@@ -544,63 +547,65 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
                           drawerFor.trainingAllowed ? "border-emerald-200 bg-emerald-50" : "border-red-200 bg-red-50",
                         )}
                       >
-                        <div className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-500">Model training</div>
-                        <div className={cn("mt-1 text-[15px] font-extrabold", drawerFor.trainingAllowed ? "text-emerald-700" : "text-red-700")}>
-                          {drawerFor.trainingAllowed ? "Permitted" : "Prohibited"}
+                        <div className="text-xs font-extrabold text-slate-500">{rightsT("modelTraining")}</div>
+                        <div className={cn("mt-1 text-base font-extrabold", drawerFor.trainingAllowed ? "text-emerald-700" : "text-red-700")}>
+                          {drawerFor.trainingAllowed ? rightsT("permitted") : rightsT("prohibited")}
                         </div>
                       </div>
                     </div>
                   </DrawerSection>
-                  <DrawerSection title="Licence">
+                  <DrawerSection title={t("sources.drawer.licence")}>
                     <FieldList
                       rows={[
-                        { k: "Licence", v: <MonoCode>{drawerFor.licenseIdentifier}</MonoCode> },
-                        { k: "Effective until", v: drawerFor.licenseUntil ?? "perpetual" },
-                        { k: "Verification", v: drawerFor.verificationStatus },
+                        { k: t("sources.drawer.licence"), v: <MonoCode>{drawerFor.licenseIdentifier}</MonoCode> },
+                        { k: t("sources.drawer.effectiveUntil"), v: drawerFor.licenseUntil ?? t("sources.perpetual") },
+                        { k: t("sources.drawer.verification"), v: drawerFor.verificationStatus },
                       ]}
                     />
                   </DrawerSection>
-                  <p className="text-[12px] font-semibold leading-relaxed text-slate-400">
-                    Rights flow to Training Data automatically — a revoked grant excludes its content
-                    from the next dataset build. Licence decisions live in the Licenses console.
+                  <p className="text-xs font-semibold leading-relaxed text-slate-500">
+                    {t("sources.drawer.rightsFlow")}
                   </p>
-                  <DrawerSection title="Training-source cards">
+                  <DrawerSection title={t("sources.drawer.cards")}>
                     {cards == null ? (
-                      <p className="text-[12.5px] font-semibold text-freshness-unavailable">
-                        The source-card registry could not be read
-                        {cardsReasonCode ? <MonoCode className="ml-1.5 text-red-600">{cardsReasonCode.toUpperCase()}</MonoCode> : null}
-                        {cardsState ? <MonoCode className="ml-1.5">{cardsState}</MonoCode> : null}. No card state is shown.
+                      <p className="text-xs font-semibold text-freshness-unavailable">
+                        {t("sources.drawer.cardsUnreadable")}
+                        {cardsReasonCode ? <MonoCode className="ml-1.5 text-red-700">{cardsReasonCode.toUpperCase()}</MonoCode> : null}
+                        {cardsState ? <MonoCode className="ml-1.5">{cardsState}</MonoCode> : null}{t("sources.drawer.noCardState")}
                       </p>
                     ) : cardsForSource(cards, drawerFor.code).length === 0 ? (
-                      <p className="text-[12.5px] font-semibold text-slate-400">
-                        No training-source card carries the id <MonoCode>{drawerFor.code}</MonoCode>. Cards are keyed by
-                        their own source id, not by connector code — see the Licenses console for the full registry and
-                        each card&apos;s bound training sources.
+                      <p className="text-xs font-semibold text-slate-500">
+                        {t.rich("sources.drawer.noCard", { id: drawerFor.code, code: (chunks) => <MonoCode>{chunks}</MonoCode> })}
                       </p>
                     ) : (
                       <div className="space-y-2">
                         {cardsForSource(cards, drawerFor.code).map((c) => (
                           <div key={c.cardId} className="rounded-2xl border border-plane-100 px-3 py-2">
                             <div className="flex flex-wrap items-center gap-2">
-                              <MonoCode>{c.sourceId} · {c.version} · rev {c.revision}</MonoCode>
+                              <MonoCode>{`${c.sourceId} · ${c.version} · ${t("sources.drawer.rev", { revision: c.revision })}`}</MonoCode>
                               <IntelBadge tone={c.state === "revoked" ? "danger" : c.state === "decided" ? "neutral" : "info"}>
                                 {c.state.replace(/_/g, " ")}
                               </IntelBadge>
                               <IntelBadge tone={c.classification === "TRAINING_CANDIDATE" ? "ok" : c.classification ? "warn" : "neutral"}>
-                                {c.classification ?? `suggested ${c.suggestedClassification ?? "—"}`}
+                                {c.classification ?? t("sources.drawer.suggested", { classification: c.suggestedClassification ?? "—" })}
                               </IntelBadge>
                               {c.trainingEligibleNow ? (
-                                <IntelBadge tone="ok">training-eligible now</IntelBadge>
+                                <IntelBadge tone="ok">{t("sources.drawer.eligibleNow")}</IntelBadge>
                               ) : c.trainingEligible ? (
-                                <IntelBadge tone="danger" title={c.ineligibilityReason ?? undefined}>eligibility lapsed</IntelBadge>
+                                <IntelBadge tone="danger" title={c.ineligibilityReason ?? undefined}>{t("sources.drawer.eligibilityLapsed")}</IntelBadge>
                               ) : null}
                             </div>
-                            <div className="mt-1 text-[11.5px] font-semibold text-slate-400">
-                              licence <MonoCode>{c.licenceIdentifier ?? "—"}</MonoCode> · training {c.modelTraining ?? "—"} · commercial{" "}
-                              {c.commercialUse ?? "—"} · {c.decisionCount ?? 0} signed decision(s)
+                            <div className="mt-1 text-xs font-semibold text-slate-500">
+                              {t.rich("sources.drawer.cardFacts", {
+                                licence: c.licenceIdentifier ?? "—",
+                                training: c.modelTraining ?? "—",
+                                commercial: c.commercialUse ?? "—",
+                                count: c.decisionCount ?? 0,
+                                code: (chunks) => <MonoCode>{chunks}</MonoCode>,
+                              })}
                               {c.contentSha256 ? (
                                 <>
-                                  {" "}· bytes <MonoCode title={`sha256:${c.contentSha256}`}>{c.contentSha256.slice(0, 10)}…</MonoCode>
+                                  {" "}· {t("sources.drawer.bytes")} <MonoCode title={`sha256:${c.contentSha256}`}>{c.contentSha256.slice(0, 10)}…</MonoCode>
                                 </>
                               ) : null}
                             </div>
@@ -614,8 +619,8 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
             </div>
 
             <div className="sticky bottom-0 flex items-center justify-between gap-2 border-t border-plane-100 bg-white px-[22px] py-3.5">
-              <span className="text-[11px] font-semibold text-slate-400">
-                Mutations: Platform Admin, Curriculum Ops Manager
+              <span className="text-xs font-semibold text-slate-500">
+                {t("sources.drawer.mutations")}
               </span>
               <GatedButton
                 role={intelRole}
@@ -623,7 +628,7 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
                 variant="primary"
                 onClick={() => { void act(drawerFor, "run-now"); }}
               >
-                Run sync now
+                {t("sources.menu.runNow")}
               </GatedButton>
             </div>
           </>
@@ -636,11 +641,9 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
           full descriptor contract). The console links the runbook instead of
           shipping a half-wizard that silently skips rights evidence. */}
       <div className="mt-4 flex items-center justify-between rounded-2xl border border-dashed border-plane-200 bg-plane-50/50 px-4 py-3">
-        <span className="text-[12.5px] font-semibold text-slate-500">
+        <span className="text-xs font-semibold text-slate-500">
           <Plus className="mr-1 inline h-3.5 w-3.5" aria-hidden />
-          New sources register through the connector API with a full descriptor (authority, rights
-          evidence, parser) — they enter the registry <b>Unverified — drafts held</b>, first sync
-          queued, verification task assigned.
+          {t.rich("sources.registerNote", { b: (chunks) => <b>{chunks}</b> })}
         </span>
         <Button
           variant="secondary"
@@ -648,7 +651,7 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName,
             window.open("/platform/intel/sources?runbook=source-registration", "_self");
           }}
         >
-          Registration runbook
+          {t("sources.registrationRunbook")}
         </Button>
       </div>
     </>
@@ -675,8 +678,8 @@ function MenuItem({
       title={locked ? lockTip : undefined}
       aria-disabled={locked}
       className={cn(
-        "block w-full px-4 py-2 text-left text-[13px] font-semibold",
-        danger ? "text-red-600" : "text-slate-600",
+        "block w-full px-4 py-2 text-left text-sm font-semibold",
+        danger ? "text-red-700" : "text-slate-600",
         locked ? "cursor-not-allowed opacity-45" : "hover:bg-plane-50",
       )}
     >

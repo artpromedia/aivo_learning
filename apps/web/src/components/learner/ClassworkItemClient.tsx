@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, Sparkles } from "lucide-react";
+import { ChevronLeft, ExternalLink, Sparkles } from "lucide-react";
 import {
   getLearnerClassworkItem,
   isClassroomSyncDisabled,
@@ -119,16 +119,16 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
 
   return (
     <div className="mx-auto max-w-2xl">
-      <Link href="/learner/classwork" className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-muted hover:text-ink-2">
+      <Link href="/learner/classwork" className="inline-flex items-center gap-1.5 text-sm font-extrabold text-muted hover:text-ink-2">
         <ChevronLeft className="size-4" aria-hidden /> {t("back")}
       </Link>
 
       <article className="mt-3 rounded-card border border-default bg-card p-5 shadow-card">
         <div className="flex flex-wrap items-start gap-3">
-          <ProviderChip provider={item.provider} className="size-9 text-[15px]" />
+          <ProviderChip provider={item.provider} className="size-9 text-base" />
           <div className="min-w-0 flex-1">
-            <h1 className="font-heading text-[22px] font-bold text-ink">{item.title}</h1>
-            <p className="text-[12.5px] text-muted">
+            <h1 className="font-heading text-xl font-bold text-ink">{item.title}</h1>
+            <p className="text-xs text-muted">
               {item.course?.name ?? "—"}
               {item.maxPoints != null ? ` · ${t("points", { points: item.maxPoints })}` : ""}
             </p>
@@ -142,16 +142,16 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
           <PracticeChip status={dualStatus.practice.state} />
         </div>
         {!dualStatus.source ? (
-          <p className="mt-1.5 text-[12px] text-muted">{t("noSourceStatus", { provider })}</p>
+          <p className="mt-1.5 text-xs text-muted">{t("noSourceStatus", { provider })}</p>
         ) : null}
 
         {item.description ? (
-          <p className="mt-4 whitespace-pre-wrap text-[14px] leading-relaxed text-ink-2">{item.description}</p>
+          <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-ink-2">{item.description}</p>
         ) : null}
 
         {(item.attachments?.length ?? 0) > 0 ? (
           <div className="mt-4 space-y-1.5">
-            <h2 className="text-[13px] font-extrabold text-ink">{t("attachments")}</h2>
+            <h2 className="text-sm font-extrabold text-ink">{t("attachments")}</h2>
             {item.attachments!.map((att) => (
               <AttachmentRow key={att.id} title={att.title} url={att.url} accessState={att.accessState}
                 mimeType={att.mimeType} provider={item.provider} />
@@ -170,8 +170,8 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
 
         {launch === "preparation_unavailable" ? (
           <div role="status" className="mt-4 rounded-input border border-amber-200 bg-amber-50 p-3">
-            <p className="text-[13px] font-bold text-amber-900">{t("prepUnavailableTitle")}</p>
-            <p className="mt-1 text-[12.5px] leading-5 text-amber-800">
+            <p className="text-sm font-bold text-amber-900">{t("prepUnavailableTitle")}</p>
+            <p className="mt-1 text-xs leading-5 text-amber-800">
               {t("prepUnavailableBody", { provider })}
             </p>
             {item.alternateUrl ? (
@@ -179,7 +179,7 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
                 href={item.alternateUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-2 inline-flex min-h-[44px] items-center rounded-input border border-amber-300 bg-card px-4 text-[13px] font-bold text-amber-900"
+                className="mt-2 inline-flex min-h-[44px] items-center rounded-input border border-amber-300 bg-card px-4 text-sm font-bold text-amber-900"
               >
                 {t("openInProvider", { provider })}
               </a>
@@ -200,7 +200,7 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
             type="button"
             disabled={launch === "preparing"}
             onClick={() => void practice()}
-            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-[15px] font-extrabold text-white shadow-card hover:bg-primary-dark disabled:opacity-50"
+            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-base font-extrabold text-white shadow-card hover:bg-primary-dark disabled:opacity-50"
           >
             <Sparkles className="size-[18px]" aria-hidden />
             {launch === "preparing" ? t("practiceStarting") : t("practiceCta")}
@@ -210,14 +210,15 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
               href={item.alternateUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-default bg-card px-5 py-3 text-[15px] font-extrabold text-ink-2 hover:bg-surface"
+              className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-default bg-card px-5 py-3 text-base font-extrabold text-ink-2 hover:bg-surface"
             >
-              {t("openIn", { provider })} ↗
+              {t("openIn", { provider })}
+              <ExternalLink className="size-4" aria-hidden />
             </a>
           ) : null}
         </div>
 
-        <p className="mt-4 text-center text-[12.5px] font-bold text-muted">{t("trustNote")}</p>
+        <p className="mt-4 text-center text-xs font-bold text-muted">{t("trustNote")}</p>
       </article>
     </div>
   );

@@ -14,8 +14,8 @@ import type { WatchMode } from "./types";
 
 /** The disclosure shown near the beginning of the experience (prompt §1). */
 export const DISCLOSURE =
-  "This is an AIVO learning profile—not a medical or neurological model. " +
-  "You can review and correct what AIVO has learned before it is used.";
+  "This is an Aivo learning profile—not a medical or neurological model. " +
+  "You can review and correct what Aivo has learned before it is used.";
 
 /** The privacy assurance (prompt §14). Only render where backend authorization actually enforces it. */
 export const PRIVACY_NOTE =
@@ -23,19 +23,19 @@ export const PRIVACY_NOTE =
 
 /** "This profile can change" reassurance for the post-clone summary (prompt §10). */
 export const PROFILE_CAN_CHANGE =
-  "This profile can change. AIVO updates its recommendations as it sees more of how your learner " +
+  "This profile can change. Aivo updates its recommendations as it sees more of how your learner " +
   "learns, and any significant change is shown to you for review.";
 
 /** §5 governance strip — verbatim strings (design doc 11 §governance); components own no copy. */
 export const GOV_PERSONALIZE_ONLY =
-  "AIVO uses these insights to personalize instruction — nothing more.";
+  "Aivo uses these insights to personalize instruction — nothing more.";
 export const GOV_REVIEW_REQUIRED =
   "Parent and team review is required before governed profile or IEP changes take effect.";
 export const GOV_AUDITED = "Every read and change is audited.";
 
 /** Static, reusable parent-facing copy blocks (prompt §18). `{name}` is replaced with first name. */
 export const COPY = {
-  sourceBrainLabel: "AIVO Main Brain",
+  sourceBrainLabel: "Aivo Main Brain",
   sourceBrainSub: "The shared teaching foundation",
   learnerBrainLabel: "{name}'s Learning Brain",
   learnerBrainSubForming: "Becoming personalized",
@@ -47,11 +47,11 @@ export const COPY = {
   streamCaption: "synthesizes & personalizes →",
   transferTitle: "Personalizing the foundation",
   transferBody:
-    "AIVO is synthesizing its teaching foundation into a learning profile for {name} and adjusting " +
+    "Aivo is synthesizing its teaching foundation into a learning profile for {name} and adjusting " +
     "it to fit the evidence you provided.",
   completionTitle: "{name}'s learning brain is ready",
   completionBody:
-    "Review what AIVO learned and how it will change lessons before approving it.",
+    "Review what Aivo learned and how it will change lessons before approving it.",
 } as const;
 
 /**
@@ -67,7 +67,7 @@ export function learnerLabel(firstName: string): string {
 export function helperSynthesis(firstName: string): string {
   const name = firstName.trim() || "your learner";
   return (
-    `AIVO is combining assessment results, support needs, and learning evidence to create a ` +
+    `Aivo is combining assessment results, support needs, and learning evidence to create a ` +
     `learning profile just for ${name} — nothing is copied from anyone.`
   );
 }
@@ -89,9 +89,9 @@ export function openingCopy(
       return { title: `${label} is ready to review`, body: helperSynthesis(name) };
     }
     return {
-      title: `How AIVO built ${label}`,
+      title: `How Aivo built ${label}`,
       body:
-        `Here's how AIVO used the assessments and support information you authorized to create a ` +
+        `Here's how Aivo used the assessments and support information you authorized to create a ` +
         `learning profile for ${name}. This is an educational model—not a copy of their biological brain.`,
     };
   }

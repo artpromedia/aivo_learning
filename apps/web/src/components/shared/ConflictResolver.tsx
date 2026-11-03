@@ -75,14 +75,14 @@ export function ConflictResolver({
     <div
       role="alert"
       data-testid="conflict-resolver"
-      className={cn("rounded-[14px] border border-amber-200 bg-amber-50 p-4", className)}
+      className={cn("rounded-lg border border-amber-200 bg-amber-50 p-4", className)}
     >
-      <div className="flex items-center gap-2 text-[13.5px] font-extrabold text-amber-800">
+      <div className="flex items-center gap-2 text-sm font-extrabold text-amber-800">
         <GitMerge className="size-4 shrink-0" aria-hidden />
         {t("conflict.title")}
       </div>
       {(when || serverUpdatedBy) && (
-        <p className="mt-1 text-[12.5px] text-amber-700">
+        <p className="mt-1 text-xs text-amber-700">
           {serverUpdatedBy
             ? t("conflict.updatedByLine", { name: serverUpdatedBy, when: when ?? "" })
             : t("conflict.updatedLine", { when: when ?? "" })}
@@ -90,9 +90,9 @@ export function ConflictResolver({
       )}
       {diff.length > 0 && (
         <div className="mt-3 overflow-x-auto">
-          <table className="w-full border-collapse text-[13px]">
+          <table className="w-full border-collapse text-sm">
             <thead>
-              <tr className="text-left text-[11px] font-extrabold uppercase tracking-wide text-amber-700">
+              <tr className="text-left text-xs font-extrabold uppercase tracking-wide text-amber-700">
                 <th className="py-1 pr-3" />
                 <th className="py-1 pr-3">{t("conflict.yours")}</th>
                 <th className="py-1">{t("conflict.theirs")}</th>
@@ -110,7 +110,7 @@ export function ConflictResolver({
           </table>
         </div>
       )}
-      <p className="mt-2 text-[12px] text-amber-700">{t("conflict.applyOnceNote")}</p>
+      <p className="mt-2 text-xs text-amber-700">{t("conflict.applyOnceNote")}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button variant="dark" size="sm" shape="rounded" onClick={onTakeTheirs} disabled={pending}>
           {t("conflict.takeTheirs")}

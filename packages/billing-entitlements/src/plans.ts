@@ -150,7 +150,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
   free: {
     id: "free",
     version: PLAN_CATALOG_VERSION,
-    displayName: "AIVO Free",
+    displayName: "Aivo Free",
     audience: "consumer",
     currency: "USD",
     amountCents: 0,
@@ -175,7 +175,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
   pro: {
     id: "pro",
     version: PLAN_CATALOG_VERSION,
-    displayName: "AIVO Pro",
+    displayName: "Aivo Pro",
     audience: "consumer",
     currency: "USD",
     amountCents: 3999,
@@ -201,7 +201,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
   premium: {
     id: "premium",
     version: PLAN_CATALOG_VERSION,
-    displayName: "AIVO Premium",
+    displayName: "Aivo Premium",
     audience: "consumer",
     currency: "USD",
     amountCents: 5999,
@@ -226,7 +226,7 @@ export const PLAN_CATALOG: Record<PlanId, PlanDefinition> = {
   enterprise: {
     id: "enterprise",
     version: PLAN_CATALOG_VERSION,
-    displayName: "AIVO Enterprise",
+    displayName: "Aivo Enterprise",
     audience: "enterprise",
     currency: null,
     amountCents: null,

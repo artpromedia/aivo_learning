@@ -44,7 +44,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         ref={ref}
         aria-invalid={state === "error" || undefined}
         className={cn(
-          "flex-1 bg-transparent border-none outline-none text-[15px] text-ink",
+          "flex-1 bg-transparent border-none outline-none text-base text-ink",
           "placeholder:text-muted",
           className,
         )}
@@ -62,7 +62,7 @@ export function Label({
 }: React.LabelHTMLAttributes<HTMLLabelElement>) {
   return (
     <label
-      className={cn("block text-[13px] font-extrabold text-slate-700 mb-2", className)}
+      className={cn("block text-sm font-extrabold text-slate-700 mb-2", className)}
       {...rest}
     >
       {children}

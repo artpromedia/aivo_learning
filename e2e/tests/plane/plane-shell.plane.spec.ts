@@ -5,16 +5,18 @@ import { mintPlaneSession, PLANE_SESSION_COOKIE, type PlaneRole } from "../../ut
  * Control-plane shell journeys + the plane half of the visual fixture matrix
  * (admin design docs 11 + 16; defect D4's acceptance).
  *
- *   ANAV-plane   the navigation ladder: top workflow pills + contextual
- *                console tabs ≥1280; below that the workflow areas move
- *                behind a labeled Menu button (drawer) while the contextual
- *                tabs stay — and the red internal band and the environment
- *                chip stay visible at EVERY width (they are how an operator
- *                knows which surface and environment they are on).
+ *   ANAV-plane   the navigation ladder (F13): a grouped left rail with
+ *                labelled, collapsible groups ≥1024; the same rail as icons
+ *                (accessible names kept) 834–1023; below 834 the rail moves
+ *                behind a labeled Menu button (drawer). The active console
+ *                carries aria-current="page" at every width, and the red
+ *                internal band and the environment chip stay visible at
+ *                EVERY width (they are how an operator knows which surface
+ *                and environment they are on).
  *   RBAC-nav     a role's navigation carries only its consoles: Customer Care
  *                never sees Impersonation; Engineering sees no manage-only
  *                console it lacks.
- *   Visual       plane shell fixtures ×{1440, 1100-drawer, 800-drawer}, gated
+ *   Visual       plane shell fixtures ×{1440-rail, 1100-rail, 800-drawer}, gated
  *                E2E_VISUAL=1 like the customer matrix; principal content
  *                is UNMASKED (certification item 6) — only read-time chips mask.
  */
@@ -36,13 +38,24 @@ async function signInAs(context: BrowserContext, baseURL: string, role: PlaneRol
 const BANNER = "AIVO INTERNAL CONTROL PLANE";
 
 const WIDTHS = [
-  { width: 1440, height: 900, mode: "pills" as const },
-  { width: 1100, height: 800, mode: "drawer" as const },
+  { width: 1440, height: 900, mode: "rail" as const },
+  { width: 1100, height: 800, mode: "rail" as const },
   { width: 800, height: 1000, mode: "drawer" as const },
 ];
 
+/** The navigation ladder adds the icon-rail band (834–1023) to the golden widths. */
+const NAV_WIDTHS = [
+  WIDTHS[0],
+  WIDTHS[1],
+  { width: 900, height: 800, mode: "icon-rail" as const },
+  WIDTHS[2],
+];
+
+/** Environment chip copy (fixtures harness → "Local fixtures"; degraded dev server → "Development"). */
+const ENV_CHIP = /Production|Staging|Sandbox|Local fixtures|Development/;
+
 test.describe("ANAV-plane — the control plane's navigation ladder", () => {
-  for (const vp of WIDTHS) {
+  for (const vp of NAV_WIDTHS) {
     test(`operator @ ${vp.width}px gets ${vp.mode} navigation; banner + env chip never collapse`, async ({ browser, baseURL }) => {
       const context = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
       await signInAs(context, baseURL!, "PLATFORM_ADMIN");
@@ -51,25 +64,44 @@ test.describe("ANAV-plane — the control plane's navigation ladder", () => {
 
       // The internal band and environment chip are pinned at every width.
       await expect(page.getByText(BANNER)).toBeVisible();
-      await expect(page.getByText(/Production|Staging|Sandbox/).first()).toBeVisible();
+      await expect(page.getByText(ENV_CHIP).first()).toBeVisible();
 
-      // The contextual console tabs for the active workflow stay at every width.
-      const consoles = page.getByRole("navigation", { name: "Command Center consoles" });
-      await expect(consoles.getByRole("link", { name: "Overview", exact: true })).toHaveAttribute("aria-current", "page");
+      if (vp.mode !== "drawer") {
+        // Grouped left rail: exactly one console is current — the overview —
+        // and it is a real link with an accessible name at both rail widths.
+        const rail = page.getByRole("navigation", { name: "Navigation" });
+        await expect(rail).toBeVisible();
+        const current = rail.locator('a[aria-current="page"]');
+        await expect(current).toHaveCount(1);
+        await expect(current).toHaveAccessibleName("Overview");
+        await expect(current).toHaveAttribute("href", "/platform");
 
-      if (vp.mode === "pills") {
-        // Top workflow pills: the active area is marked, the others are real
-        // links into their first console, and no drawer trigger is shown.
-        const pills = page.getByRole("navigation", { name: "Workflow areas" });
-        await expect(pills.getByRole("link", { name: "Command" })).toHaveAttribute("aria-current", "true");
-        await pills.getByRole("link", { name: "Customers" }).click();
+        const commandGroup = rail.getByRole("button", { name: "Command Center", exact: true });
+        if (vp.mode === "rail") {
+          // Full rail: group headers are labelled toggles that expose state.
+          await expect(commandGroup).toBeVisible();
+          await expect(commandGroup).toHaveAttribute("aria-expanded", "true");
+        } else {
+          // Icon rail: no visible group headers, but every console link keeps
+          // its name (sr-only label + tooltip title) and stays in the viewport.
+          await expect(commandGroup).toBeHidden();
+          await expect(current).toHaveAttribute("title", "Overview");
+        }
+
+        // Keyboard: a rail link is focusable and Enter navigates; the new
+        // console becomes the single aria-current link.
+        const tenants = rail.getByRole("link", { name: "Tenants & districts", exact: true });
+        await tenants.focus();
+        await expect(tenants).toBeFocused();
+        await page.keyboard.press("Enter");
         await page.waitForURL("**/platform/tenants**");
-        await expect(
-          page.getByRole("navigation", { name: /consoles$/ }).getByRole("link", { name: "Tenants & districts" }),
-        ).toHaveAttribute("aria-current", "page");
+        await expect(tenants).toHaveAttribute("aria-current", "page");
+        await expect(rail.locator('a[aria-current="page"]')).toHaveCount(1);
         await expect(page.getByRole("button", { name: "Menu", exact: true })).toHaveCount(0);
       } else {
-        // Drawer mode: nav sits behind the labeled Menu button; Esc restores.
+        // Drawer mode (<834): the rail is not rendered visibly; nav sits
+        // behind the labeled Menu button; Esc restores.
+        await expect(page.getByRole("navigation", { name: "Navigation" })).toBeHidden();
         // exact: the topbar operator menu also matches /Menu/ loosely.
         const menu = page.getByRole("button", { name: "Menu", exact: true });
         await expect(menu).toBeVisible();
@@ -78,6 +110,10 @@ test.describe("ANAV-plane — the control plane's navigation ladder", () => {
         await expect(drawer).toBeVisible();
         const box = await drawer.boundingBox();
         expect(box?.height, "drawer overlay must cover the full viewport").toBe(vp.height);
+        // The drawer carries the same current-console marker as the rail.
+        const current = drawer.locator('a[aria-current="page"]');
+        await expect(current).toHaveCount(1);
+        await expect(current).toHaveAccessibleName("Overview");
         await expect(drawer.getByRole("link", { name: "System health" })).toBeInViewport();
         await page.keyboard.press("Escape");
         await expect(drawer).not.toBeVisible();
@@ -94,7 +130,7 @@ test.describe("ANAV-plane — the control plane's navigation ladder", () => {
   }
 });
 
-/** Opens the drawer (the full role-filtered console list) at a tablet width. */
+/** Opens the drawer (the full role-filtered console list) below the 834px rail breakpoint. */
 async function openNavDrawer(context: BrowserContext) {
   const page = await context.newPage();
   await page.goto("/platform");
@@ -106,7 +142,7 @@ async function openNavDrawer(context: BrowserContext) {
 
 test.describe("role-filtered navigation (doc 03 matrix, server-side)", () => {
   test("Customer Care never receives the Impersonation console", async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+    const context = await browser.newContext({ viewport: { width: 800, height: 900 } });
     await signInAs(context, baseURL!, "CUSTOMER_CARE");
     const { page, drawer } = await openNavDrawer(context);
     // Presence is asserted in the NAV (the dashboard body now carries its own
@@ -120,7 +156,7 @@ test.describe("role-filtered navigation (doc 03 matrix, server-side)", () => {
   });
 
   test("Engineering reads the ops consoles and holds no billing/tenancy nav", async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+    const context = await browser.newContext({ viewport: { width: 800, height: 900 } });
     await signInAs(context, baseURL!, "ENGINEERING");
     const { page, drawer } = await openNavDrawer(context);
     await expect(drawer.getByRole("link", { name: "System health", exact: true })).toBeVisible();
@@ -131,7 +167,7 @@ test.describe("role-filtered navigation (doc 03 matrix, server-side)", () => {
   });
 
   test("SECURITY signs in as itself and reaches its own console set", async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+    const context = await browser.newContext({ viewport: { width: 800, height: 900 } });
     await signInAs(context, baseURL!, "SECURITY");
     const { page, drawer } = await openNavDrawer(context);
     await expect(page.getByText(BANNER)).toBeVisible();

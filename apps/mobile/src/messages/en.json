@@ -1,0 +1,145 @@
+{
+  "mobileParent": {
+    "common": {
+      "unavailable": "Unavailable"
+    },
+    "parentFocus": {
+      "activated": "Aivo Focus is on for {learner}.",
+      "restored": "Restored — Aivo Focus is on for {learner}."
+    }
+  },
+  "mobileFoundation": {
+    "brand": "Aivo Learning",
+    "back": "Back",
+    "retry": "Retry",
+    "offline": "Offline",
+    "offlineBody": "Live data is unavailable. Reconnect before making changes.",
+    "reconnecting": "Reconnecting",
+    "reconnectingBody": "Checking the connection. Data is not confirmed yet.",
+    "loadingTitle": "Loading",
+    "loadingBody": "Retrieving the latest information.",
+    "unavailableTitle": "Unavailable",
+    "unavailableBody": "This information could not be confirmed. Please retry.",
+    "emptyTitle": "No records",
+    "emptyBody": "The service confirmed there are no records to display.",
+    "permissionTitle": "Access required",
+    "permissionBody": "You do not have permission to view this information.",
+    "errorTitle": "Could not load",
+    "errorBody": "The request failed. Please retry.",
+    "selectLearner": "Choose a learner",
+    "canonicalNotEnabled": "Canonical IEP records are not enabled for this organization.",
+    "noPlan": "No canonical IEP plan is available for this learner.",
+    "noLearner": "Choose a learner to view their IEP.",
+    "cacheUnavailable": "No saved IEP is available on this device. Reconnect and retry."
+  },
+  "mobileLearnerAuthA": {
+    "accessScope": {
+      "title": "Your access",
+      "effectivePermissions": "Effective permissions",
+      "accessUnavailableTitle": "Access unavailable",
+      "accessUnavailableBody": "We couldn't confirm access to learners and their effective permissions. Check your connection and try again."
+    },
+    "authScreens": {
+      "title": "Verify your account"
+    },
+    "baseline": {
+      "title": "Learning baseline"
+    },
+    "changePassword": {
+      "title": "Change password"
+    },
+    "classwork": {
+      "title": "Classwork"
+    },
+    "classworkItem": {
+      "title": "Assignment details",
+      "recordNotFound": "This assignment is no longer available.",
+      "recordNotFoundBody": "It may have been removed or is no longer provided by the classroom service."
+    },
+    "clerkAuth": {
+      "title": "Sign in"
+    },
+    "entryCheck": {
+      "title": "Learning check-in"
+    },
+    "learnerBaseline": {
+      "title": "Learning baseline"
+    },
+    "learnerDownloads": {
+      "title": "Downloads"
+    },
+    "learnerMyWork": {
+      "title": "My work"
+    },
+    "learnerPortfolio": {
+      "title": "Portfolio"
+    },
+    "badges": {
+      "title": "Badges",
+      "unavailable": "Earned badges are unavailable right now."
+    },
+    "calm": {
+      "title": "Calm tools"
+    },
+    "complete": {
+      "title": "Lesson complete"
+    },
+    "focusDeviceSetup": {
+      "title": "Device setup"
+    },
+    "homework": {
+      "title": "Homework"
+    },
+    "homeworkSession": {
+      "title": "Homework session"
+    },
+    "iepCreate": {
+      "title": "Create learning plan"
+    },
+    "iepImport": {
+      "title": "Import learning plan"
+    },
+    "iepLivingCanonical": {
+      "title": "Learning plan"
+    },
+    "inviteGate": {
+      "title": "Invitation"
+    },
+    "learnerHome": {
+      "title": "Home"
+    }
+  },
+  "learnerAuthB": {
+    "projects": {
+      "yourProjects": "Your projects",
+      "emptyBody": "When you start a project it will appear here.",
+      "templatesUnavailable": "Project starters could not be loaded. Retry to check again.",
+      "createFailed": "The project could not be started. Nothing was created. Please try again."
+    },
+    "play": {
+      "coinPrice": "{count} coins"
+    }
+  },
+  "mobileStaffCaregiver": {
+    "kit": {
+      "unavailable": "Unavailable",
+      "none": "No items to show"
+    },
+    "teacherGradebook": {
+      "noScoreYet": "No graded work has been returned for this learner yet."
+    },
+    "resources": {
+      "openMessages": "Message the parent",
+      "save": "Save",
+      "unsave": "Remove from saved",
+      "savedTag": "Saved",
+      "articleTakeaway": "Key takeaway"
+    },
+    "settings": {
+      "profileReadHint": "Your profile cannot be read on mobile. Enter both your full name and email address to save."
+    },
+    "messages": {
+      "highlightsUnavailable": "Weekly highlights aren't provided by the messaging service yet."
+    }
+  }
+}

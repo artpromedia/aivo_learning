@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { CheckoutStatusPanel } from "@/components/parent/billing/CheckoutStatusPanel";
+import { ParentSectionCard } from "@/components/parent/inner/ParentSectionHeader";
 
 /**
  * Post-checkout landing — the Stripe `success_url` for the BFF checkout fallback
@@ -18,12 +19,14 @@ export default async function ParentBillingSuccessPage({
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
   const { learnerId, plan } = await searchParams;
-  const planLabel = plan === "premium" ? "AIVO Premium" : plan === "pro" ? "AIVO Pro" : "your new plan";
+  const planLabel = plan === "premium" ? "Aivo Premium" : plan === "pro" ? "Aivo Pro" : "your new plan";
   const backHref = learnerId ? `/parent/learners/${encodeURIComponent(learnerId)}` : "/parent/learners";
 
   return (
-    <div className="mx-auto max-w-[560px] px-6 py-16 sm:px-8">
-      <CheckoutStatusPanel learnerId={learnerId ?? null} planLabel={planLabel} backHref={backHref} />
+    <div className="mx-auto max-w-xl px-4 py-12 sm:px-6 sm:py-16">
+      <ParentSectionCard as="div" className="sm:p-8">
+        <CheckoutStatusPanel learnerId={learnerId ?? null} planLabel={planLabel} backHref={backHref} />
+      </ParentSectionCard>
     </div>
   );
 }

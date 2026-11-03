@@ -29,11 +29,11 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   ...over,
 });
 
-const free = plan({ id: "free", name: "AIVO Free", amountCents: 0, weeklyMinutes: 60 });
-const pro = plan({ id: "pro", name: "AIVO Pro", amountCents: 3999, selectableSubjectLimit: 2, seats: { parent: 1, caregiver: 1, therapist: 1, teacher: 1 } });
+const free = plan({ id: "free", name: "Aivo Free", amountCents: 0, weeklyMinutes: 60 });
+const pro = plan({ id: "pro", name: "Aivo Pro", amountCents: 3999, selectableSubjectLimit: 2, seats: { parent: 1, caregiver: 1, therapist: 1, teacher: 1 } });
 const premium = plan({
   id: "premium",
-  name: "AIVO Premium",
+  name: "Aivo Premium",
   amountCents: 5999,
   coreSubjectCount: 16,
   includedTutorCount: 14,

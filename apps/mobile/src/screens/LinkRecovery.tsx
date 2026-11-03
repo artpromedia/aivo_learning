@@ -1,10 +1,13 @@
 import * as React from "react";
-import { View, Linking } from "react-native";
+import { View, Linking, Image, StyleSheet } from "react-native";
+import { C, SPACE } from "@mobile/theme";
 import { apiUrl } from "@/lib/api/wire/base";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import type { Role } from "@mobile/shared";
+
+const LOGO = require("@assets/aivo-logo-purple.png");
 
 /**
  * Deep-link recovery surface (ADR 0021, board 1b).
@@ -24,6 +27,7 @@ export function LinkRecovery() {
   const { intent, role, availableRoles, switchRole, setPendingDeepLink, goBack, canGoBack, navigate } = useApp();
   const t = useTranslations("mobile.pages.linkRecovery");
   const tr = useTranslations("mobile.roleName");
+  const tBrand = useTranslations("mobileFoundation");
 
   const goHome = () => {
     if (canGoBack) goBack();
@@ -34,7 +38,8 @@ export function LinkRecovery() {
     // Reached without an intent (stale restore): nothing to recover — the only
     // honest render is the way home.
     return (
-      <View testID="auth-link-recovery">
+      <View style={s.screen} testID="auth-link-recovery">
+        <Image source={LOGO} style={s.logo} resizeMode="contain" accessibilityRole="image" accessibilityLabel={tBrand("brand")} />
         <RecoveryCard
           kind="not-found"
           title={t("staleTitle")}
@@ -68,7 +73,8 @@ export function LinkRecovery() {
 
   if (addressedRole && holdsRole) {
     return (
-      <View testID="auth-link-recovery" accessibilityValue={{ text: intent.canonicalPath }}>
+      <View style={s.screen} testID="auth-link-recovery" accessibilityValue={{ text: intent.canonicalPath }}>
+        <Image source={LOGO} style={s.logo} resizeMode="contain" accessibilityRole="image" accessibilityLabel={tBrand("brand")} />
         <RecoveryCard
           kind="wrong-role"
           title={t("wrongRoleTitle")}
@@ -85,7 +91,8 @@ export function LinkRecovery() {
 
   if (addressedRole && !holdsRole) {
     return (
-      <View testID="auth-link-recovery" accessibilityValue={{ text: intent.canonicalPath }}>
+      <View style={s.screen} testID="auth-link-recovery" accessibilityValue={{ text: intent.canonicalPath }}>
+        <Image source={LOGO} style={s.logo} resizeMode="contain" accessibilityRole="image" accessibilityLabel={tBrand("brand")} />
         <RecoveryCard
           kind="wrong-account"
           title={t("wrongAccountTitle")}
@@ -102,7 +109,8 @@ export function LinkRecovery() {
   return (
     // The root carries the canonical path as its record attribute so a
     // wrong-role assertion can prove WHICH link was recovered (§04.6).
-    <View testID="auth-link-recovery" accessibilityValue={{ text: intent.canonicalPath }}>
+    <View style={s.screen} testID="auth-link-recovery" accessibilityValue={{ text: intent.canonicalPath }}>
+      <Image source={LOGO} style={s.logo} resizeMode="contain" accessibilityRole="image" accessibilityLabel={tBrand("brand")} />
       <RecoveryCard
         kind="unsupported"
         title={t("unsupportedTitle")}
@@ -116,3 +124,8 @@ export function LinkRecovery() {
     </View>
   );
 }
+
+const s = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: C.bg, padding: SPACE.lg, gap: SPACE.lg, width: "100%", maxWidth: 640, alignSelf: "center" },
+  logo: { width: 112, height: 36 },
+});

@@ -16,6 +16,7 @@ import { Loading, ErrorState } from "@mobile/components/StateKit";
 import { useLearnerProfile } from "@mobile/learnerProfile";
 import { useLearnerPresentationResolution } from "@mobile/presentationResolution";
 import { BackToHome } from "@mobile/components/LearnerBits";
+import { Icon } from "@mobile/icons";
 import { useLocale, useTranslations } from "@mobile/i18n";
 
 /**
@@ -173,7 +174,7 @@ export function Rewards({ tablet }: { tablet?: boolean }) {
           testID="quiet-toggle"
           style={[s.quietChip, quiet ? s.quietChipQuiet : s.quietChipOn]}
         >
-          <Text style={[s.quietChipText, quiet ? { color: C.slateMuted } : { color: C.warnInk }]}>
+          <Text style={[s.quietChipText, quiet ? { color: C.muted } : { color: C.warnInk }]}>
             {/* Quiet mode keeps a plain line: the mark renders only when celebrations are on. */}
             {quiet ? t("celebrationsQuiet") : `🎉 ${t("celebrationsOn")}`}
           </Text>
@@ -274,7 +275,7 @@ function WinItem({
   return (
     <View style={[s.card, cardStyle, width ? { width } : null]}>
       <View style={[s.cardMark, { backgroundColor: style.tint }]}>
-        <Text style={{ fontSize: 22 }}>{style.emoji}</Text>
+        <Icon name="rewards" size={22} color={C.ink} strokeWidth={1.75} />
       </View>
       <Text style={s.cardLabel}>{label}</Text>
       {detail ? <Text style={s.cardDetail}>{detail}</Text> : null}
@@ -285,16 +286,16 @@ function WinItem({
 
 const s = StyleSheet.create({
   headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 10, marginBottom: 6 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, color: C.ink },
+  title: { fontFamily: FONT.heading, fontSize: 21, color: C.ink },
   quietChip: { minHeight: 44, justifyContent: "center", borderWidth: 1, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8 },
   quietChipOn: { backgroundColor: C.warnWashAmber, borderColor: C.warnBorder },
-  quietChipQuiet: { backgroundColor: C.slateSurface, borderColor: C.slateBorder },
+  quietChipQuiet: { backgroundColor: C.card, borderColor: C.border },
   quietChipText: { fontWeight: "800", fontSize: 13 },
-  hint: { fontSize: 12.5, fontWeight: "600", fontFamily: FONT.body, marginBottom: 10 },
+  hint: { fontSize: 12.5, fontFamily: FONT.body, marginBottom: 10 },
   noticeRow: { marginBottom: 10 },
-  noticeText: { fontSize: 13, fontWeight: "700", fontFamily: FONT.body },
-  noticeError: { fontSize: 13, fontWeight: "700", fontFamily: FONT.body, color: C.dangerInk },
-  empty: { fontSize: 14, fontWeight: "600", fontFamily: FONT.body, paddingVertical: 8 },
+  noticeText: { fontSize: 13, fontFamily: FONT.body },
+  noticeError: { fontSize: 13, fontFamily: FONT.body, color: C.dangerInk },
+  empty: { fontSize: 14, fontFamily: FONT.body, paddingVertical: 8 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 11 },
   card: { flexGrow: 1, alignItems: "center", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.tile, paddingVertical: 16, paddingHorizontal: 8, ...shadow(3) },
   cardMark: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center", marginBottom: 8 },
@@ -305,10 +306,10 @@ const s = StyleSheet.create({
   rowItem: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
   rowDot: { width: 8, height: 8, borderRadius: 4 },
   rowLabel: { fontWeight: "800", fontSize: 13.5, color: C.ink },
-  rowDetail: { flex: 1, fontSize: 13, fontWeight: "600", color: C.muted, fontFamily: FONT.body },
-  rowDate: { fontSize: 12, fontWeight: "600", color: C.muted2, fontFamily: FONT.body },
+  rowDetail: { flex: 1, fontSize: 13, color: C.muted, fontFamily: FONT.body },
+  rowDate: { fontSize: 12, color: C.muted2, fontFamily: FONT.body },
   footer: { marginTop: 24, borderTopWidth: 1, borderTopColor: C.borderSoft, paddingTop: 12, gap: 4 },
   footerRow: { flexDirection: "row", alignItems: "center", gap: 8, flexWrap: "wrap" },
-  footerText: { fontSize: 12.5, fontWeight: "600", fontFamily: FONT.body, color: C.muted },
+  footerText: { fontSize: 12.5, fontFamily: FONT.body, color: C.muted },
   manage: { fontSize: 12.5, fontWeight: "800", color: C.primary, textDecorationLine: "underline" },
 });

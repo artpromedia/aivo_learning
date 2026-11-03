@@ -86,12 +86,12 @@ function Row({
         className={`flex w-full items-center justify-between gap-3 px-4 py-3 text-left ${FOCUS}`}
       >
         <span className="min-w-0">
-          <span className="block truncate text-[14px] font-bold text-slate-900">
+          <span className="block truncate text-sm font-bold text-slate-900">
             {a.title} · {a.subject}{" "}
             <span className="font-semibold text-slate-500">{t("version", { v: a.version })}</span>
             {withdrawn ? <span className="ml-2 font-semibold text-amber-700">{t("withdrawn")}</span> : null}
           </span>
-          <span className="block text-[12px] font-semibold text-slate-500">
+          <span className="block text-xs font-semibold text-slate-500">
             {a.dueAt ? format.dateTime(new Date(a.dueAt), { dateStyle: "medium", ...(a.dueTz ? { timeZone: a.dueTz } : {}) }) : ""}
           </span>
         </span>
@@ -101,10 +101,10 @@ function Row({
         <div className="border-t border-slate-100 px-4 py-3">
           {detail && detail.priorVersions.length > 0 ? (
             <div className="mb-3">
-              <p className="text-[12px] font-bold uppercase tracking-wide text-slate-500">{t("versions")}</p>
+              <p className="text-xs font-bold uppercase tracking-wide text-slate-500">{t("versions")}</p>
               <ul className="mt-1 flex flex-col gap-1">
                 {detail.priorVersions.map((v) => (
-                  <li key={v.version} className="text-[12px] font-semibold text-slate-600">
+                  <li key={v.version} className="text-xs font-semibold text-slate-600">
                     {t("version", { v: v.version })} — {v.changeReason ?? "—"} ·{" "}
                     {format.dateTime(new Date(v.createdAt), { dateStyle: "medium" })}
                   </li>
@@ -116,22 +116,22 @@ function Row({
             <div className="flex flex-wrap items-end gap-3">
               {editing ? (
                 <>
-                  <label className="text-[12px] font-bold text-slate-600">
+                  <label className="text-xs font-bold text-slate-600">
                     {t("dueAt")}
                     <input
                       type="date"
                       value={dueAt}
                       onChange={(e) => setDueAt(e.target.value)}
-                      className="ml-2 rounded-md border border-slate-300 px-2 py-1 text-[13px]"
+                      className="ml-2 rounded-md border border-slate-300 px-2 py-1 text-sm"
                     />
                   </label>
-                  <label className="text-[12px] font-bold text-slate-600">
+                  <label className="text-xs font-bold text-slate-600">
                     {t("changeReason")}
                     <input
                       type="text"
                       value={reason}
                       onChange={(e) => setReason(e.target.value)}
-                      className="ml-2 rounded-md border border-slate-300 px-2 py-1 text-[13px]"
+                      className="ml-2 rounded-md border border-slate-300 px-2 py-1 text-sm"
                     />
                   </label>
                   <button
@@ -139,14 +139,14 @@ function Row({
                     disabled={busy}
                     onClick={() => void save()}
                     data-testid={`assignment-save-${a.id}`}
-                    className={`rounded-full bg-indigo-600 px-4 py-1.5 text-[12px] font-bold text-white ${FOCUS}`}
+                    className={`rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-bold text-white ${FOCUS}`}
                   >
                     {t("save")}
                   </button>
                   <button
                     type="button"
                     onClick={() => setEditing(false)}
-                    className={`rounded-full px-4 py-1.5 text-[12px] font-bold text-slate-600 ${FOCUS}`}
+                    className={`rounded-full px-4 py-1.5 text-xs font-bold text-slate-600 ${FOCUS}`}
                   >
                     {t("cancel")}
                   </button>
@@ -157,7 +157,7 @@ function Row({
                     type="button"
                     onClick={() => setEditing(true)}
                     data-testid={`assignment-edit-${a.id}`}
-                    className={`rounded-full border border-slate-300 px-4 py-1.5 text-[12px] font-bold text-slate-700 ${FOCUS}`}
+                    className={`rounded-full border border-slate-300 px-4 py-1.5 text-xs font-bold text-slate-700 ${FOCUS}`}
                   >
                     {t("edit")}
                   </button>
@@ -166,7 +166,7 @@ function Row({
                     disabled={busy}
                     onClick={() => void withdraw()}
                     data-testid={`assignment-withdraw-${a.id}`}
-                    className={`rounded-full border border-red-300 px-4 py-1.5 text-[12px] font-bold text-red-700 ${FOCUS}`}
+                    className={`rounded-full border border-red-300 px-4 py-1.5 text-xs font-bold text-red-700 ${FOCUS}`}
                   >
                     {confirming ? t("withdrawConfirm") : t("withdraw")}
                   </button>
@@ -187,15 +187,15 @@ export function AdaptiveAssignmentsSection() {
   if (list.status === "success" && items.length === 0) {
     return (
       <section aria-label={t("section")} className="mt-8">
-        <h2 className="text-[15px] font-bold text-slate-900">{t("section")}</h2>
-        <p className="mt-1 text-[13px] text-slate-500">{t("empty")}</p>
+        <h2 className="text-base font-bold text-slate-900">{t("section")}</h2>
+        <p className="mt-1 text-sm text-slate-500">{t("empty")}</p>
       </section>
     );
   }
   if (items.length === 0) return null;
   return (
     <section aria-label={t("section")} className="mt-8" data-testid="adaptive-assignments">
-      <h2 className="text-[15px] font-bold text-slate-900">{t("section")}</h2>
+      <h2 className="text-base font-bold text-slate-900">{t("section")}</h2>
       <ul className="mt-2 flex flex-col gap-2">
         {items.map((a) => (
           <Row key={a.id} a={a} onChanged={list.reload} />

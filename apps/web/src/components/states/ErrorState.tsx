@@ -87,7 +87,7 @@ export function ErrorState({
         <AlertTriangle className="size-[30px] text-error" aria-hidden />
       </div>
       <h3 ref={headingRef} tabIndex={-1} className="outline-none font-heading text-xl font-bold text-ink">{resolvedTitle}</h3>
-      <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted-strong">{resolvedBody}</p>
+      <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted-strong">{resolvedBody}</p>
       <div className="mt-5 flex justify-center gap-2.5">
         {onRetry && (
           <Button
@@ -104,7 +104,7 @@ export function ErrorState({
           {resolvedHelpLabel}
         </Button>
       </div>
-      {refText && <p className="mt-4 font-mono text-[11px] text-muted-strong">{refText}</p>}
+      {refText && <p className="mt-4 font-mono text-xs text-muted-strong">{refText}</p>}
     </div>
   );
 }
@@ -133,8 +133,8 @@ export function OfflineBanner({
     >
       <WifiOff className="size-5 shrink-0 text-amber-700" aria-hidden />
       <div>
-        <div className="text-[13.5px] font-extrabold text-amber-800">{resolvedTitle}</div>
-        <div className="text-[12.5px] text-amber-700">{resolvedBody}</div>
+        <div className="text-sm font-extrabold text-amber-800">{resolvedTitle}</div>
+        <div className="text-xs text-amber-700">{resolvedBody}</div>
       </div>
     </div>
   );

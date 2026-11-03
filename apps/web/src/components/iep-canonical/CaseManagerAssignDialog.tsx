@@ -86,17 +86,17 @@ export function CaseManagerAssignDialog({
 
   return (
     <div role="dialog" aria-modal="true" aria-labelledby={titleId} className="fixed inset-0 z-50 flex items-end justify-center bg-[#0F172A]/60 p-4 sm:items-center">
-      <div className="w-full max-w-[520px] rounded-[20px] border border-default bg-card p-5 shadow-lg">
-        <h2 id={titleId} className="font-heading text-[18px] font-bold text-ink">
+      <div className="w-full max-w-[520px] rounded-lg border border-default bg-card p-5 shadow-lg">
+        <h2 id={titleId} className="font-heading text-lg font-bold text-ink">
           {currentPersonId ? t("titleReassign", { name: learnerName }) : t("title", { name: learnerName })}
         </h2>
-        <p className="mt-1 text-[12.5px] text-muted-strong">{t("intro")}</p>
+        <p className="mt-1 text-xs text-muted-strong">{t("intro")}</p>
 
         {result ? (
           <div className="mt-4 flex flex-col gap-2">
-            <p role="status" className="text-[13px] font-extrabold text-emerald-800">{result.createdPlan ? t("successCreatedPlan") : t("success")}</p>
+            <p role="status" className="text-sm font-extrabold text-emerald-800">{result.createdPlan ? t("successCreatedPlan") : t("success")}</p>
             <ReceiptChip id={result.receipt.id} at={result.receipt.at} authorityBasis={result.receipt.authorityBasis} label={t("receiptLabel")} />
-            <button type="button" onClick={onClose} className="mt-2 inline-flex min-h-[44px] w-fit items-center rounded-pill bg-primary px-5 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <button type="button" onClick={onClose} className="mt-2 inline-flex min-h-[44px] w-fit items-center rounded-pill bg-primary px-5 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
               {t("done")}
             </button>
           </div>
@@ -108,14 +108,14 @@ export function CaseManagerAssignDialog({
               void submit();
             }}
           >
-            <label className="flex flex-col gap-1 text-[12px] font-bold text-muted">
+            <label className="flex flex-col gap-1 text-xs font-bold text-muted">
               {t("person")}
               <select
                 ref={firstField}
                 value={personId}
                 onChange={(e) => setPersonId(e.target.value)}
                 disabled={candidates === null}
-                className="min-h-[44px] rounded-input border border-default px-3 text-[13px] text-ink"
+                className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink"
               >
                 <option value="">{candidates === null ? t("loadingCandidates") : candidates.length === 0 ? t("noCandidates") : t("choose")}</option>
                 {(candidates ?? []).map((c) => (
@@ -126,21 +126,21 @@ export function CaseManagerAssignDialog({
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-[12px] font-bold text-muted">
+            <label className="flex flex-col gap-1 text-xs font-bold text-muted">
               {t("effectiveDate")}
-              <input type="date" value={effectiveAt} onChange={(e) => setEffectiveAt(e.target.value)} className="min-h-[44px] rounded-input border border-default px-3 text-[13px] text-ink" />
+              <input type="date" value={effectiveAt} onChange={(e) => setEffectiveAt(e.target.value)} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink" />
             </label>
-            <label className="flex flex-col gap-1 text-[12px] font-bold text-muted">
+            <label className="flex flex-col gap-1 text-xs font-bold text-muted">
               {t("reason")}
-              <input type="text" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} className="min-h-[44px] rounded-input border border-default px-3 text-[13px] text-ink" />
+              <input type="text" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} className="min-h-[44px] rounded-input border border-default px-3 text-sm text-ink" />
             </label>
-            <p className="text-[12px] text-muted">{currentPersonId ? t("reassignNote") : t("note")}</p>
-            {error && <p role="alert" className="text-[12.5px] font-bold text-red-700">{error}</p>}
+            <p className="text-xs text-muted">{currentPersonId ? t("reassignNote") : t("note")}</p>
+            {error && <p role="alert" className="text-xs font-bold text-red-700">{error}</p>}
             <div className="flex flex-wrap gap-2">
-              <button type="submit" disabled={busy || candidates === null} className="inline-flex min-h-[44px] items-center rounded-pill bg-primary px-5 text-[13px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70">
+              <button type="submit" disabled={busy || candidates === null} className="inline-flex min-h-[44px] items-center rounded-pill bg-primary px-5 text-sm font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70">
                 {busy ? t("working") : t("confirm")}
               </button>
-              <button type="button" onClick={onClose} className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-[13px] font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <button type="button" onClick={onClose} className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-sm font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                 {t("cancel")}
               </button>
             </div>

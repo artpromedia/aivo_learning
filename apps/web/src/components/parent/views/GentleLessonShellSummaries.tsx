@@ -50,8 +50,8 @@ export function GentleLessonShellSummariesSection({
 
   return (
     <section className={cn("mt-8", className)} aria-label={t("sectionTitle")}>
-      <h2 className="font-heading text-[20px] font-bold text-ink">{t("sectionTitle")}</h2>
-      <p className="mt-1 text-[12.5px] text-muted">{t("gentleNote")}</p>
+      <h2 className="font-heading text-xl font-bold text-ink">{t("sectionTitle")}</h2>
+      <p className="mt-1 text-xs text-muted">{t("gentleNote")}</p>
       <div className="mt-3 grid gap-4 lg:grid-cols-2">
         {rows.slice(0, 4).map((row) => (
           <GentleSummaryCard key={row.sessionId} summary={row.summary} />
@@ -68,14 +68,14 @@ function GentleSummaryCard({ summary }: { summary: SessionSummary }) {
   const supports = summary.supportsActive ?? [];
   const scaffolds = summary.scaffoldsUsed ?? [];
   return (
-    <article className="rounded-[16px] border border-slate-200 bg-white p-5 shadow-sm">
+    <article className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
       <header>
-        <h3 className="font-heading text-[15px] font-bold text-slate-900">
+        <h3 className="font-heading text-base font-bold text-slate-900">
           {summary.learner && summary.lesson && summary.tutorName
             ? t("finished", { learner: summary.learner, lesson: summary.lesson, tutor: summary.tutorName })
             : summary.lesson}
         </h3>
-        <p className="text-[12.5px] text-slate-500">
+        <p className="text-xs text-slate-500">
           {[summary.subject, Number.isFinite(dateMs) ? new Date(dateMs).toLocaleDateString() : null]
             .filter(Boolean)
             .join(" · ")}
@@ -89,7 +89,7 @@ function GentleSummaryCard({ summary }: { summary: SessionSummary }) {
       </dl>
 
       {(summary.confidence?.start || summary.confidence?.end) && (
-        <p className="mt-3 text-[13px] text-slate-600">
+        <p className="mt-3 text-sm text-slate-600">
           <HeartHandshake className="mr-1 inline size-3.5 text-slate-400" aria-hidden />
           {t("confidence", {
             start: summary.confidence.start ?? "—",
@@ -101,7 +101,7 @@ function GentleSummaryCard({ summary }: { summary: SessionSummary }) {
       {scaffolds.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-2">
           {scaffolds.map((scaffold) => (
-            <li key={scaffold.name} className="rounded-full bg-slate-100 px-2.5 py-1 text-[12px] font-bold text-slate-600">
+            <li key={scaffold.name} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-600">
               {gentleScaffoldLabel(tr, scaffold.name)} × {scaffold.count}
             </li>
           ))}
@@ -109,13 +109,13 @@ function GentleSummaryCard({ summary }: { summary: SessionSummary }) {
       )}
 
       {summary.independent && (
-        <p className="mt-3 text-[12.5px] text-slate-600">
+        <p className="mt-3 text-xs text-slate-600">
           {tr("independentSolo")}: {summary.independent.solo} · {tr("independentSupported")}: {summary.independent.supported}
         </p>
       )}
 
       {supports.length > 0 && (
-        <p className="mt-3 text-[12.5px] text-slate-500">
+        <p className="mt-3 text-xs text-slate-500">
           {t("supportsActive")}: {supports.join(" · ")}
         </p>
       )}
@@ -147,11 +147,11 @@ function GentleStat({
 }) {
   if (typeof value !== "number") return null;
   return (
-    <div className="rounded-[12px] bg-slate-50 px-3 py-2.5">
-      <dt className="flex items-center gap-1.5 text-[11.5px] font-semibold uppercase tracking-wide text-slate-500">
+    <div className="rounded-lg bg-slate-50 px-3 py-2.5">
+      <dt className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
         <Icon className="size-3.5" aria-hidden /> {label}
       </dt>
-      <dd className="mt-0.5 font-heading text-[18px] font-bold text-slate-900">{value}</dd>
+      <dd className="mt-0.5 font-heading text-lg font-bold text-slate-900">{value}</dd>
     </div>
   );
 }

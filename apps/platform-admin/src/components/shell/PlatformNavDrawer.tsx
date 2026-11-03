@@ -10,8 +10,8 @@ import type { PlatformRole } from "@/lib/rbac/roles";
 import { PlatformSidebar } from "./PlatformSidebar";
 
 /**
- * <1280px (and desktop at 200% zoom): the workflow groups move behind a
- * labeled menu button; the contextual second level stays in the page. The internal banner and the environment chip
+ * <834px (and desktop at high zoom): the grouped rail moves behind a
+ * labeled menu button. The internal banner and the environment chip
  * are NOT in here — they render in PlatformShell/Topbar and never collapse.
  * Overlay behaviour rides the shared primitive (@aivo/overlay-kit): focus is
  * captured into the drawer, trapped while open, and restored to the menu
@@ -36,14 +36,14 @@ export function PlatformNavDrawer({
   useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <div className="plane-wide:hidden">
+    <div className="plane-compact:hidden">
       <button
         ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-ws-border bg-white px-2.5 text-[12.5px] sm:px-3.5 font-bold text-slate-700 hover:bg-ws-pill-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+        className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-1.5 rounded-md border border-ws-border bg-white px-2.5 text-xs sm:px-3.5 font-bold text-slate-700 hover:bg-ws-pill-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       >
         <Menu className="h-4 w-4" aria-hidden />
         <span className="sr-only sm:not-sr-only">{t("drawer.menu")}</span>
@@ -57,7 +57,7 @@ export function PlatformNavDrawer({
               type="button"
               onClick={() => setOpen(false)}
               aria-label={t("drawer.close")}
-              className="m-2 grid h-9 w-9 shrink-0 place-items-center self-start rounded-full bg-white text-slate-600 shadow-md"
+              className="m-2 grid h-9 w-9 shrink-0 place-items-center self-start rounded-md bg-white text-slate-600 "
             >
               <X className="h-4.5 w-4.5" aria-hidden />
             </button>

@@ -3,11 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import { desktopSections, type NavRole } from "@aivo/nav-registry";
+import { MoreHorizontal, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { desktopMoreDestinations, desktopPrimaryDestinations, desktopSections, type NavRole } from "@aivo/nav-registry";
 import { cn } from "@/lib/cn";
 import { iconFor } from "./nav-config";
 import { NavEntry, NavSectionHeading, isActive, type NavContext } from "./navPrimitives";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 const COLLAPSE_KEY = "aivo_sidebar_collapsed";
 
@@ -31,6 +32,7 @@ export function DesktopSidebar({
 }) {
   const t = useTranslations();
   const [collapsed, setCollapsed] = React.useState(false);
+  const [moreOpen, setMoreOpen] = React.useState(false);
 
   React.useEffect(() => {
     try {
@@ -52,7 +54,16 @@ export function DesktopSidebar({
     });
   };
 
-  const sections = desktopSections(role);
+  const primaryIds = new Set(desktopPrimaryDestinations(role).map((destination) => destination.id));
+  const moreIds = new Set(desktopMoreDestinations(role).map((destination) => destination.id));
+  const sections = desktopSections(role).map((group) => ({
+    ...group,
+    items: group.items.filter((destination) => primaryIds.has(destination.id)),
+  })).filter((group) => group.items.length > 0);
+  const overflowSections = desktopSections(role).map((group) => ({
+    ...group,
+    items: group.items.filter((destination) => moreIds.has(destination.id)),
+  })).filter((group) => group.items.length > 0);
 
   return (
     <aside
@@ -64,7 +75,7 @@ export function DesktopSidebar({
     >
       <div className={cn("flex h-16 items-center gap-2", collapsed ? "justify-center px-2" : "px-5")}>
         {collapsed ? null : (
-          <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-7 w-auto" />
+          <AivoLogo className="h-7 w-auto" />
         )}
         <button
           type="button"
@@ -94,6 +105,43 @@ export function DesktopSidebar({
             </ul>
           </div>
         ))}
+        {overflowSections.length > 0 ? (
+          <div>
+            <button
+              type="button"
+              aria-expanded={moreOpen}
+              aria-controls={moreOpen ? "desktop-sidebar-more" : undefined}
+              onClick={() => setMoreOpen((open) => !open)}
+              className={cn(
+                "flex min-h-[--nav-tap-min] w-full items-center gap-3 rounded-xl px-3 text-sm font-bold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                collapsed && "justify-center px-0",
+              )}
+            >
+              <MoreHorizontal className="size-5 shrink-0" aria-hidden />
+              {collapsed ? <span className="sr-only">{t("nav.more")}</span> : <span>{t("nav.more")}</span>}
+            </button>
+            {moreOpen ? (
+              <div id="desktop-sidebar-more" className="mt-1">
+                {overflowSections.map(({ section, items }) => (
+                  <div key={section}>
+                    {collapsed ? <div className="my-2 border-t border-subtle" /> : <NavSectionHeading section={section} />}
+                    <ul className="flex flex-col gap-0.5">
+                      {items.map((destination) => (
+                        <li key={destination.id}>
+                          {collapsed ? (
+                            <CollapsedEntry destination={destination} ctx={ctx} />
+                          ) : (
+                            <NavEntry destination={destination} ctx={ctx} variant="sidebar" />
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        ) : null}
       </nav>
 
       {collapsed ? null : footer}
@@ -130,7 +178,7 @@ function CollapsedEntry({
     <>
       <Icon className="size-5" aria-hidden />
       {badge ? (
-        <span className="absolute end-1.5 top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-pink-500 px-1 text-[9px] font-extrabold text-white">
+        <span className="absolute end-1.5 top-1 grid h-[15px] min-w-[15px] place-items-center rounded-full bg-pink-500 px-1 text-xs font-extrabold text-white">
           {badge}
         </span>
       ) : null}

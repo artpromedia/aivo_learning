@@ -7,6 +7,7 @@ import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { serviceBaseUrl } from "@/lib/platform-api/service-registry";
 import { SESSION } from "@/lib/env";
 import type { LearnerProfile } from "@/lib/platform-api/types";
+import { getTranslations } from "next-intl/server";
 
 /**
  * Field-scoped, AUDITED learner-profile read (FERPA/COPPA Tier-1).
@@ -28,8 +29,8 @@ const num = (v: unknown): number => Number(v ?? 0);
 const initialsOf = (name: string): string =>
   name.split(/\s+/).map((w) => w[0]).filter(Boolean).join("").slice(0, 2).toUpperCase();
 
-function adaptProfile(id: string, w: any): LearnerProfile {
-  const name = str(w?.displayName ?? w?.name, "Learner");
+function adaptProfile(id: string, w: any, t: (key: string) => string): LearnerProfile {
+  const name = str(w?.displayName ?? w?.name, t("learner"));
   const lvl = Number(w?.functioningLevel ?? w?.level ?? 1);
   // Sections whose live read FAILED upstream (admin-svc). Authoritative signal
   // for "unavailable" — we must NOT coerce those to 0/[] here (that would
@@ -45,7 +46,7 @@ function adaptProfile(id: string, w: any): LearnerProfile {
     initials: initialsOf(name),
     color: str(w?.color, "#7C3AED"),
     tenant: str(w?.tenantName ?? w?.tenant, "—"),
-    grade: str(w?.grade, "Ungraded"),
+    grade: str(w?.grade, t("ungraded")),
     level: (lvl >= 1 && lvl <= 5 ? lvl : 1) as LearnerProfile["level"],
     primaryTutor: str(w?.primaryTutor, "Nova"),
     status: w?.flagged ? "review" : "active",
@@ -56,7 +57,7 @@ function adaptProfile(id: string, w: any): LearnerProfile {
       ? null
       : str(
           w?.brainClone?.summary,
-          "A living model of how this learner learns best — pace, modality, and supports tuned in real time.",
+          t("defaultLearningSummary"),
         ),
     tutors:
       unavailable.includes("tutors") || !Array.isArray(w?.tutors)
@@ -83,14 +84,14 @@ function adaptProfile(id: string, w: any): LearnerProfile {
   };
 }
 
-function fixtureProfile(id: string): LearnerProfile {
+function fixtureProfile(id: string, t: (key: string) => string): LearnerProfile {
   return {
     id,
     name: "Jordan P.",
     initials: "JP",
     color: "var(--brand-600)",
     tenant: "Riverside USD",
-    grade: "Grade 4",
+    grade: t("grade4"),
     level: 2,
     primaryTutor: "Nova",
     status: "active",
@@ -98,14 +99,14 @@ function fixtureProfile(id: string): LearnerProfile {
     engagement: 81,
     streak: 12,
     brainCloneSummary:
-      "A living model of how Jordan learns best — visual-first, short bursts, frequent encouragement.",
+      t("fixtureLearningSummary"),
     tutors: [
-      { name: "Nova", subject: "Math", emoji: "🔢", color: "#7C3AED", progress: 72 },
-      { name: "Atlas", subject: "Reading", emoji: "📖", color: "#0EA5E9", progress: 64 },
+      { name: "Nova", subject: t("math"), emoji: "🔢", color: "#7C3AED", progress: 72 },
+      { name: "Atlas", subject: t("reading"), emoji: "📖", color: "#0EA5E9", progress: 64 },
     ],
     iepGoals: [
-      { area: "Reading fluency", description: "Read grade-2 passages at 90 wpm with 95% accuracy.", progress: 70, status: "on track" },
-      { area: "Self-regulation", description: "Use a calm-down strategy independently 4/5 opportunities.", progress: 45, status: "needs support" },
+      { area: t("readingFluency"), description: t("fixtureReadingGoal"), progress: 70, status: "on track" },
+      { area: t("selfRegulation"), description: t("fixtureRegulationGoal"), progress: 45, status: "needs support" },
     ],
     unavailable: [],
   };
@@ -149,7 +150,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   if (!base) {
     if (process.env.NEXT_PUBLIC_PLATFORM_FIXTURES === "true" && process.env.NODE_ENV !== "production") {
       await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "ok" }));
-      return NextResponse.json(fixtureProfile(id));
+      return NextResponse.json(fixtureProfile(id, await getTranslations("platformB.learners")));
     }
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
     return NextResponse.json({ error: "SERVICE_UNCONFIGURED" }, { status: 503 });
@@ -179,7 +180,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     }
     const wire = await upstream.json().catch(() => ({}));
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "ok" }));
-    return NextResponse.json(adaptProfile(id, wire), { headers: { "cache-control": "no-store, private" } });
+    return NextResponse.json(adaptProfile(id, wire, await getTranslations("platformB.learners")), { headers: { "cache-control": "no-store, private" } });
   } catch {
     await emitPlatformAudit(buildHighRiskAuditEvent({ ...auditBase, result: "error" }));
     return NextResponse.json({ error: "SERVICE_UNREACHABLE" }, { status: 502 });

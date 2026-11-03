@@ -1,10 +1,11 @@
 import * as React from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Result } from "@mobile/shared";
 import { useData, present } from "@mobile/useData";
-import { Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui";
+import { MobileButton, MobileCard, MobileField, MobileState } from "@mobile/components/mobile-foundation";
+import { StatusBadge, isPermissionError } from "@mobile/components/mobile-staff-caregiver";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 
@@ -68,12 +69,14 @@ export function CaregiverIepAdvisory({ learnerId }: { learnerId: string }) {
   const hasVersion = teamR.status === "success" && !!teamR.data?.currentVersionId;
 
   return (
-    <Card style={{ marginBottom: 14 }}>
+    <MobileCard style={{ marginBottom: SPACE.md }}>
       <View style={s.headRow}>
         <Text style={s.cardHead}>{t("observeTitle")}</Text>
-        <Tag label={t("badge")} />
+        <StatusBadge label={t("badge")} tone="info" />
       </View>
       <Text style={s.body}>{t("observeBody")}</Text>
+      {teamR.status === "loading" ? <MobileState kind="loading" /> : null}
+      {teamR.status === "error" ? <MobileState kind={isPermissionError(teamR.error?.code) ? "permission" : "unavailable"} onRetry={teamR.reload} /> : null}
       <View style={s.rowWrap}>
         {TAG_KEYS.map((key) => (
           <Pressable key={key} accessibilityRole="button" onPress={() => toggleTag(key)} style={[s.chip, tags.includes(key) ? s.chipOn : null]}>
@@ -81,18 +84,18 @@ export function CaregiverIepAdvisory({ learnerId }: { learnerId: string }) {
           </Pressable>
         ))}
       </View>
-      <TextInput
+      <MobileField
+        label={t("observeTitle")}
         value={text}
         onChangeText={setText}
         multiline
         editable={!busy}
         placeholder={t("observeBody")}
-        placeholderTextColor={C.muted}
-        accessibilityLabel={t("observeTitle")}
-        style={s.input}
       />
-      <GradientButton
+      <MobileButton
         label={note?.kind === "error" ? t("observeRetry") : t("observeSend")}
+        disabled={!text.trim() || busy}
+        loading={busy}
         onPress={() => { if (text.trim() && !busy) void share(); }}
       />
       {note ? (
@@ -105,24 +108,23 @@ export function CaregiverIepAdvisory({ learnerId }: { learnerId: string }) {
         <View style={s.ackBlock}>
           <Text style={s.cardHead}>{t("ackTitle")}</Text>
           <Text style={s.body}>{t("ackBody")}</Text>
-          <OutlineButton label={t("ackButton")} onPress={acknowledge} />
+          <MobileButton label={t("ackButton")} variant="outline" onPress={acknowledge} loading={busy} />
         </View>
       ) : null}
-    </Card>
+    </MobileCard>
   );
 }
 
 const s = StyleSheet.create({
-  headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 6 },
-  cardHead: { fontFamily: FONT.heading, fontSize: 15, fontWeight: "700", color: C.slateInk },
-  body: { fontSize: 13.5, lineHeight: 20, color: C.slateInk2, marginBottom: 8 },
-  rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 999, borderWidth: 1, borderColor: C.border, minHeight: 44, justifyContent: "center" },
+  headRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.xs, marginBottom: SPACE.xs },
+  cardHead: { fontFamily: FONT.heading, fontSize: 18, fontWeight: "700", color: C.slateInk },
+  body: { fontSize: 16, lineHeight: 20, color: C.slateInk2, marginBottom: SPACE.sm },
+  rowWrap: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.xs, marginBottom: SPACE.sm },
+  chip: { paddingHorizontal: SPACE.sm, paddingVertical: SPACE.xs, borderRadius: RADIUS.action, borderWidth: 1, borderColor: C.border, minHeight: TARGET.min, justifyContent: "center" },
   chipOn: { backgroundColor: C.primaryWash, borderColor: C.primary },
-  chipText: { fontSize: 13, fontWeight: "700", color: C.slateInk2 },
+  chipText: { fontSize: 14, fontWeight: "700", color: C.slateInk2 },
   chipTextOn: { color: C.primaryDeep },
-  input: { minHeight: 72, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, marginBottom: 8, color: C.slateInk, fontSize: 14, textAlignVertical: "top" },
-  note: { marginTop: 8, fontSize: 12.5, fontWeight: "700", color: C.teal },
+  note: { marginTop: SPACE.sm, fontSize: 12, fontWeight: "700", color: C.teal },
   noteErr: { color: C.dangerInkRoseDeep },
-  ackBlock: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: C.border },
+  ackBlock: { marginTop: SPACE.md, paddingTop: SPACE.sm, borderTopWidth: 1, borderTopColor: C.border },
 });

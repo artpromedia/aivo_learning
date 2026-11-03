@@ -13,10 +13,10 @@ export const dynamic = "force-dynamic";
 export default function TeacherProvisionLearnerPage() {
   return (
     <div>
-      <Link href="/teacher/students" className="mb-3 inline-flex items-center gap-1.5 text-[13.5px] font-extrabold text-muted hover:text-ink">
+      <Link href="/teacher/students" className="mb-3 inline-flex items-center gap-1.5 text-sm font-extrabold text-muted hover:text-ink">
         <ArrowLeft className="size-4" aria-hidden /> Students
       </Link>
-      <h1 className="font-heading text-[28px] font-bold text-ink">Add a learner</h1>
+      <h1 className="font-heading text-2xl font-bold text-ink">Add a learner</h1>
       <p className="mb-6 text-sm text-muted-faint">
         Provision a learner and invite their guardian to complete onboarding. The learner joins your
         caseload automatically.

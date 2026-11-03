@@ -1,5 +1,10 @@
 "use client";
 
+import { Badge } from "@/components/primitives";
+import { StatStrip, ReadOnlyPill } from "@/components/ui/StatStrip";
+import { useSectionSource } from "@/components/ui/SectionState";
+import { ConfirmDialog, type ConfirmConfig, type ConfirmOutcome } from "@/components/ui/ConfirmDialog";
+import { SnapshotGrid, SERVICE_COST_SOURCE } from "@/components/platform-admin-a/SnapshotGrid";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
@@ -142,6 +147,7 @@ function Value({ amount, currency, locale, t }: {
 
 export function ServiceCostDetailClient({ periodId, canManage }: { periodId: string; canManage: boolean }) {
   const t = useTranslations("serviceCost");
+  const common = useTranslations("platformB.common");
   const locale = useLocale();
   const [detail, setDetail] = useState<ServiceCostDetailResponse | null>(null);
   const [readModel, setReadModel] = useState<ServiceCostReadModel | null>(null);
@@ -150,20 +156,24 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
+  const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [stale, setStale] = useState(false);
   const [notice, setNotice] = useState("");
   const [toleranceBps, setToleranceBps] = useState(100);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [periodResponse, modelResponse] = await Promise.all([
+    const [periodRead, modelRead] = await Promise.all([
       getServiceCostPeriod(periodId),
       getServiceCostReadModel(periodId),
     ]);
+    const periodResponse: Result<ServiceCostDetailResponse> = periodRead.status === "success" && (!periodRead.data?.period || !Array.isArray(periodRead.data.components) || !Array.isArray(periodRead.data.revenue)) ? { status: "error", error: "invalid_period" } : periodRead;
+    const modelResponse: Result<ServiceCostReadModel> = modelRead.status === "success" && (!modelRead.data?.totals || !Array.isArray(modelRead.data.totals.byCategory) || !modelRead.data.perActiveLearner || !modelRead.data.perCompletedValidSession || !modelRead.data.tail || !modelRead.data.source) ? { status: "error", error: "invalid_read_model" } : modelRead;
     setDetailResult(periodResponse);
     setReadResult(modelResponse);
-    setDetail(periodResponse.status === "success" ? periodResponse.data : null);
-    setReadModel(modelResponse.status === "success" ? modelResponse.data : null);
+    setDetail((previous) => periodResponse.status === "success" ? periodResponse.data : previous);
+    setReadModel((previous) => modelResponse.status === "success" ? modelResponse.data : previous);
+    setStale(periodResponse.status !== "success" || modelResponse.status !== "success");
     setLoading(false);
   }, [periodId]);
 
@@ -181,8 +191,8 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
     setBusy(false);
   }
 
-  async function runMutation(call: () => Promise<Result<unknown>>, successKey: string) {
-    if (!detail || !beginAction()) return;
+  async function runMutation(call: () => Promise<Result<unknown>>, successKey: string): Promise<ConfirmOutcome> {
+    if (!detail || !canManage || stale || loading || !beginAction()) return { status: "failed", message: t("stale") };
     setNotice("");
     const response = await call();
     endAction();
@@ -190,14 +200,25 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
     if (failure) {
       if (failure.kind === "stale") {
         setStale(true);
+        setConfirm(null);
       }
       setNotice(failure.message);
-      return;
+      return { status: "failed", message: failure.message };
     }
     if (response.status === "success") {
       setNotice(t(successKey));
       await load();
+      return { status: "succeeded" };
     }
+    return { status: "failed", message: t("mutationFailed") };
+  }
+
+  function review(action: string, call: () => Promise<Result<unknown>>, success: string) {
+    if (!detail || stale || busy || loading || !canManage) return;
+    setConfirm({ operationKey: action + ":" + periodId, title: t(action), confirmLabel: t(action),
+      body: t("confirmScope", { period: detail.period.period, subject: detail.period.subjectKey, version: detail.period.version, currency: detail.period.currency }),
+      onConfirm: () => runMutation(call, success),
+    });
   }
 
   async function submitManualComponent(form: FormData) {
@@ -236,8 +257,11 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
     );
   }
 
-  if (loading) return <p role="status" className="rounded-xl border border-slate-200 bg-white p-5">{t("loading")}</p>;
-  if (!detailResult || detailResult.status !== "success" || !detail) {
+  useSectionSource(SERVICE_COST_SOURCE + " · period", { kind: "summary", status: loading ? "loading" : detailResult?.status === "error" ? "failed" : "ready", freshness: detailResult?.status === "error" ? "unavailable" : "live" }, load);
+  useSectionSource(SERVICE_COST_SOURCE + " · read-model", { kind: "summary", status: loading ? "loading" : readResult?.status === "error" ? "failed" : "ready", freshness: readResult?.status === "error" ? "unavailable" : "live" }, load);
+
+  if (loading && !detail) return <p role="status" className="rounded-xl border border-slate-200 bg-white p-5">{t("loading")}</p>;
+  if (!detail) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white p-5">
         <p role="alert">{detailResult && forbidden(detailResult) ? t("forbidden") : t("unavailable")}</p>
@@ -252,26 +276,35 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
   const formatted = (amount: number | null) => <Value amount={amount} currency={period.currency} locale={locale} t={t} />;
   const statusLabel = (status: ServiceCostValueStatus) => serviceCostValueStatusLabel(status, t);
 
+  const costUnavailable = !readModel || !SERVICE_COST_VALUE_STATUSES.every((status) => Number.isFinite(readModel.totals.completeness?.[status])) || readModel.totals.completeness.unavailable > 0 || readModel.totals.costStatus === "unavailable" || components.some((row) => row.valueStatus === "unavailable");
+  const estimated = Boolean(readModel && (readModel.totals.completeness?.pending > 0 || components.some((row) => row.valueStatus === "pending" || row.valueStatus === "estimated") || readModel.totals.completeness?.estimated > 0 || readModel.totals.costStatus === "estimated" || readModel.totals.costStatus === "pending"));
+  const revenueUnavailable = !readModel || !SERVICE_COST_VALUE_STATUSES.every((status) => Number.isFinite(readModel.totals.revenueCompleteness?.[status])) || readModel.totals.revenueCompleteness.unavailable > 0 || revenue.some((row) => row.valueStatus === "unavailable");
+  const money = (amount: number | null | undefined) => formatServiceCostMinor(amount ?? null, period.currency, locale);
+  const margin = costUnavailable || revenueUnavailable ? null : readModel?.totals.contributionMarginMinor ?? null;
+  const gridRows = components.map((component) => ({ ...component, id: component.componentKey }));
   return (
-    <section className="space-y-5">
+    <section className="space-y-4">
+      <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
+      {loading && <p role="status">{t("loading")}</p>}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4">
         <div>
           <Link href="/platform/billing/service-cost" className="text-sm font-semibold text-aivo-primary hover:underline">{t("backToPeriods")}</Link>
           <h2 className="mt-2 text-lg font-bold">{period.period} · {t(`subjectKinds.${period.subjectKind}`)}: {period.subjectKey}</h2>
-          <p className="text-sm text-slate-600">{serviceCostPeriodStatusLabel(period.status, t)} · {period.currency} · {t("version")} {period.version}</p>
+          <p className="text-sm text-slate-600"><Badge tone={period.status === "open" ? "info" : "ok"}>{serviceCostPeriodStatusLabel(period.status, t)}</Badge> · {period.currency} · {t("version")} {period.version}</p>
         </div>
+        {!canManage && <ReadOnlyPill />}
         {canManage && period.status !== "closed" && (
           <div className="flex flex-wrap gap-2">
-            <button type="button" disabled={busy || stale} onClick={() => void runMutation(() => collectServiceCost(periodId, period.version), "collected")} className="rounded-lg bg-aivo-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? t("pending") : t("collect")}</button>
-            <button type="button" disabled={busy || stale} onClick={() => void runMutation(() => collectServiceCostRevenue(periodId, period.version), "revenueCollected")} className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50">{t("collectRevenue")}</button>
+            <button type="button" disabled={busy || loading || stale} onClick={() => review("collect", () => collectServiceCost(periodId, period.version), "collected")} className="rounded-lg bg-aivo-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">{busy ? t("pending") : t("collect")}</button>
+            <button type="button" disabled={busy || loading || stale} onClick={() => review("collectRevenue", () => collectServiceCostRevenue(periodId, period.version), "revenueCollected")} className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50">{t("collectRevenue")}</button>
             <label className="text-xs">{t("toleranceBps")}<input type="number" min="0" max="10000" step="1" value={toleranceBps} onChange={(e) => setToleranceBps(Number(e.target.value))} className="ml-1 w-24 rounded border p-2" /></label>
-            <button type="button" disabled={busy || stale || !Number.isInteger(toleranceBps) || toleranceBps < 0 || toleranceBps > 10000} onClick={() => void runMutation(() => reconcileServiceCost(periodId, period.version, toleranceBps), "reconciled")} className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50">{t("reconcile")}</button>
-            <button type="button" disabled={busy || stale} onClick={() => void runMutation(() => closeServiceCostPeriod(periodId, period.version), "closed")} className="rounded-lg border border-rose-300 px-3 py-2 text-sm font-semibold text-rose-800 disabled:opacity-50">{t("closePeriod")}</button>
+            <button type="button" disabled={busy || loading || stale || !Number.isInteger(toleranceBps) || toleranceBps < 0 || toleranceBps > 10000} onClick={() => review("reconcile", () => reconcileServiceCost(periodId, period.version, toleranceBps), "reconciled")} className="rounded-lg border px-3 py-2 text-sm font-semibold disabled:opacity-50">{t("reconcile")}</button>
+            <button type="button" disabled={busy || loading || stale} onClick={() => review("closePeriod", () => closeServiceCostPeriod(periodId, period.version), "closed")} className="rounded-lg border border-rose-300 px-3 py-2 text-sm font-semibold text-rose-800 disabled:opacity-50">{t("closePeriod")}</button>
           </div>
         )}
       </div>
 
-      {stale && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm"><span>{t("stale")}</span><button type="button" onClick={() => { setStale(false); void load(); }} className="rounded-lg border border-amber-500 px-3 py-2 font-semibold">{t("reloadLatest")}</button></div>}
+      {stale && <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm"><span>{t("stale")}</span><button type="button" onClick={() => void load()} className="rounded-lg border border-amber-500 px-3 py-2 font-semibold">{t("reloadLatest")}</button></div>}
       {notice && <p role="status" className="rounded-lg border border-slate-200 bg-white p-3 text-sm">{notice}</p>}
       {isPending && <p role="status" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm">{t("partialData")}</p>}
 
@@ -279,24 +312,26 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
         <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm">{readResult && forbidden(readResult) ? t("forbidden") : t("readModelUnavailable")}</p>
       ) : (
         <>
-          <section className="grid gap-3 md:grid-cols-4">
-            <Metric label={t("cost")} value={formatted(readModel.totals.costMinor)} status={statusLabel(readModel.totals.costStatus)} />
-            <Metric label={t("revenue")} value={formatted(readModel.totals.revenueMinor)} status={t(readModel.totals.revenueCoverage)} />
-            <Metric label={t("contributionMargin")} value={serviceCostMarginLabel(readModel.totals.contributionMarginMinor, readModel.currency, locale, t)} status={readModel.totals.marginReason ?? statusLabel(readModel.totals.costStatus)} />
-            <Metric label={t("p95")} value={formatted(readModel.tail.p95Minor)} status={t("tailEstimate")} />
-          </section>
+          <StatStrip sourceId={SERVICE_COST_SOURCE + " · read-model"} items={[
+            { label: t("cost"), value: costUnavailable ? null : money(readModel.totals.costMinor), foot: estimated ? t("estimatedTotal") : statusLabel(readModel.totals.costStatus), tone: estimated ? "warn" : "neutral" },
+            { label: t("revenue"), value: revenueUnavailable ? null : money(readModel.totals.revenueMinor), foot: t(readModel.totals.revenueCoverage), tone: "ok" },
+            { label: t("contributionMargin"), value: money(margin), foot: estimated ? t("estimatedTotal") : t(readModel.totals.revenueCoverage), tone: estimated ? "warn" : "neutral" },
+            { label: t("marginPercent"), value: margin !== null && readModel.totals.revenueMinor !== null && readModel.totals.revenueMinor > 0 ? new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }).format(margin / readModel.totals.revenueMinor) : null, foot: estimated ? t("estimatedTotal") : undefined, tone: estimated ? "warn" : "neutral" },
+          ]} />
+          <div className="grid items-start gap-4 lg:grid-cols-2">
           <section className="rounded-xl border border-slate-200 bg-white p-4">
             <h3 className="font-bold">{t("completeness")}</h3>
-            <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-5">{SERVICE_COST_VALUE_STATUSES.map((status) => <Metric key={status} label={statusLabel(status)} value={String(readModel.totals.completeness[status] ?? 0)} status={t("componentsCount")} />)}</div>
+            <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-5">{SERVICE_COST_VALUE_STATUSES.map((status) => <Metric key={status} label={statusLabel(status)} value={readModel.totals.completeness?.[status] == null ? t("notAvailable") : String(readModel.totals.completeness[status])} status={t("componentsCount")} />)}</div>
             <p className="mt-3 text-xs text-slate-500">{t("asOf")}: {readModel.asOf}</p>
           </section>
           <section className="rounded-xl border border-slate-200 bg-white p-4">
             <h3 className="font-bold">{t("categoriesLabel")}</h3>
-            <div className="mt-3 overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-2">{t("category")}</th><th className="p-2">{t("value")}</th><th className="p-2">{t("status")}</th><th className="p-2">{t("components")}</th></tr></thead><tbody>
-              {readModel.totals.byCategory.map((row) => <tr key={row.category} className="border-b last:border-0"><td className="p-2">{t(`categories.${row.category}`)}</td><td className="p-2">{formatted(row.valueMinor)}</td><td className="p-2">{statusLabel(row.valueStatus)} · {t(row.coverage)}</td><td className="p-2">{row.components}</td></tr>)}
+            <div tabIndex={0} role="region" aria-label={common("tableRegion")} className="mt-3 overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-2">{t("category")}</th><th className="p-2">{t("value")}</th><th className="p-2">{t("status")}</th><th className="p-2">{t("components")}</th></tr></thead><tbody>
+              {readModel.totals.byCategory.map((row) => <tr key={row.category} className="border-b last:border-0"><td className="p-2">{t(`categories.${row.category}`)}</td><td className="p-2">{row.valueStatus === "unavailable" || row.valueStatus === "pending" ? t("notAvailable") : formatted(row.valueMinor)}</td><td className="p-2">{statusLabel(row.valueStatus)} · {t(row.coverage)}</td><td className="p-2">{row.components}</td></tr>)}
               {readModel.totals.byCategory.length === 0 && <tr><td colSpan={4} className="p-2 text-slate-600">{t("noComponents")}</td></tr>}
             </tbody></table></div>
           </section>
+          </div>
           <section className="grid gap-3 md:grid-cols-2">
             {[["perActiveLearner", readModel.perActiveLearner], ["perCompletedValidSession", readModel.perCompletedValidSession]].map(([key, d]) => {
               const denominator = d as ServiceCostReadModel["perActiveLearner"];
@@ -305,16 +340,20 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
                 <p className="mt-2 text-sm">{denominator.definition}</p>
                 <p className="text-xs text-slate-500">{t("version")}: {denominator.version}</p>
                 <p className="mt-2 text-sm">{t("denominator")}: {denominator.denominator ?? t("notAvailable")}</p>
-                <p className="text-sm">{t("value")}: {formatted(denominator.valueMinor)} · {statusLabel(denominator.status)}</p>
+                <p className="text-sm">{t("value")}: {costUnavailable ? t("notAvailable") : formatted(denominator.valueMinor)} · {statusLabel(costUnavailable ? "unavailable" : denominator.status)}</p>
                 {denominator.reason && <p className="text-xs text-slate-500">{t("reason")}: {denominator.reason}</p>}
               </article>;
             })}
           </section>
-          <section className="rounded-xl border border-slate-200 bg-white p-4">
-            <h3 className="font-bold">{t("components")}</h3>
-            {components.length === 0 ? <p className="mt-2 text-sm">{t("noComponents")}</p> :
-              <div className="mt-3 space-y-2">{components.map((component) => <ComponentRow key={component.componentKey} component={component} currency={period.currency} locale={locale} t={t} />)}</div>}
-          </section>
+          <SnapshotGrid sourceId={SERVICE_COST_SOURCE + " · components"} heading={t("components")} rows={gridRows} asOf={detail.asOf}
+            emptyTitle={t("noComponents")} emptyBody={t("partialData")}
+            columns={[
+              { key: "component", label: t("componentKey"), cardRole: "title", cell: (row) => <span className="font-bold">{row.componentKey}</span> },
+              { key: "category", label: t("category"), cell: (row) => t("categories." + row.category) },
+              { key: "amount", label: t("value"), align: "right", cell: (row) => row.valueStatus === "pending" || row.valueStatus === "unavailable" ? t("notAvailable") : formatServiceCostMinor(row.valueMinor, row.currency, locale) ?? t("notAvailable") },
+              { key: "source", label: t("provenance"), cell: (row) => <details><summary className="cursor-pointer text-xs font-semibold">{row.source}</summary><ComponentRow component={row} currency={period.currency} locale={locale} t={t} /></details> },
+              { key: "status", label: t("status"), cardRole: "badge", cell: (row) => <Badge tone={row.valueStatus === "actual" ? "ok" : row.valueStatus === "unavailable" ? "danger" : "warn"}>{statusLabel(row.valueStatus)}</Badge> },
+            ]} />
           <section className="rounded-xl border border-slate-200 bg-white p-4">
             <h3 className="font-bold">{t("revenueComponents")}</h3>
             {revenue.length === 0 ? <p className="mt-2 text-sm">{t("noRevenue")}</p> :
@@ -334,7 +373,7 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
                 <label className="text-sm">{t("valueMinor")}<input name="valueMinor" type="number" step="1" className="mt-1 w-full rounded border p-2" /></label>
                 <label className="text-sm md:col-span-2">{t("reason")}<input name="reason" className="mt-1 w-full rounded border p-2" /></label>
                 <p className="text-xs text-slate-500 md:col-span-2">{t("manualCurrency")}: {period.currency}</p>
-                <button type="submit" disabled={busy || stale} className="rounded-lg bg-aivo-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busy ? t("pending") : t("addComponent")}</button>
+                <button type="submit" disabled={busy || loading || stale} className="rounded-lg bg-aivo-primary px-4 py-2 text-sm font-bold text-white disabled:opacity-50">{busy ? t("pending") : t("addComponent")}</button>
               </form>
             </details>
           )}
@@ -353,7 +392,7 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
             <h3 className="font-bold">{t("provenance")}</h3>
             <p className="mt-2 text-sm">{t("readModelSource")}: {readModel.source.service} · {readModel.source.contract}</p>
             <p className="text-sm">{t("asOf")}: {readModel.asOf}</p>
-            <p className="mt-2 text-sm">{t("revenueCompleteness")}: {SERVICE_COST_VALUE_STATUSES.map((status) => `${statusLabel(status)} ${readModel.totals.revenueCompleteness[status] ?? 0}`).join(" · ")}</p>
+            <p className="mt-2 text-sm">{t("revenueCompleteness")}: {SERVICE_COST_VALUE_STATUSES.map((status) => `${statusLabel(status)} ${readModel.totals.revenueCompleteness?.[status] ?? t("notAvailable")}`).join(" · ")}</p>
           </section>
         </>
       )}
@@ -363,7 +402,7 @@ export function ServiceCostDetailClient({ periodId, canManage }: { periodId: str
 
 function Metric({ label, value, status }: { label: string; value: ReactNode; status: string }) {
   return <article className="rounded-xl border border-slate-200 bg-white p-3">
-    <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</div>
+    <div className="text-xs font-semibold text-slate-500">{label}</div>
     <div className="mt-1 text-lg font-bold">{value}</div>
     <div className="mt-1 text-xs text-slate-600">{status}</div>
   </article>;
@@ -375,7 +414,7 @@ function ComponentRow({ component, currency, locale, t }: {
   locale: string;
   t: (key: string) => string;
 }) {
-  const amount = formatServiceCostMinor(component.valueMinor, component.currency || currency, locale) ?? t("notAvailable");
+  const amount = component.valueStatus === "unavailable" || component.valueStatus === "pending" ? t("notAvailable") : formatServiceCostMinor(component.valueMinor, component.currency || currency, locale) ?? t("notAvailable");
   return <article className="rounded-lg border p-3 text-sm">
     <div className="flex flex-wrap justify-between gap-2"><strong>{t(`categories.${component.category}`)} · {component.componentKey}</strong><span>{amount}</span></div>
     <div>{t(`valueStatuses.${component.valueStatus}`)} · {component.currency} · {component.source}</div>

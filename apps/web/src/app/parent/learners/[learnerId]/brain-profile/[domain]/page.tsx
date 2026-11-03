@@ -44,24 +44,24 @@ export default function BrainProfileDomainPage() {
     <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]">
       <aside className="space-y-3">
         <div>
-          <h2 className="font-heading text-[18px] font-bold text-ink">{t("title")}</h2>
-          <p className="text-[12.5px] text-muted">{t("subtitle")}</p>
+          <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
+          <p className="text-xs text-muted">{t("subtitle")}</p>
         </div>
         {domains.status === "loading" ? (
-          <div className="h-48 animate-pulse rounded-2xl bg-slate-100" aria-hidden />
+          <div className="h-48 animate-pulse rounded-2xl bg-surface" aria-hidden />
         ) : domains.status === "error" ? (
           <HonestState kind="unavailable" onRetry={domains.reload} />
         ) : (
           <DomainList learnerId={learnerId} domains={list} activeSlug={domain} compact />
         )}
-        <Link href={`/parent/learners/${encodeURIComponent(learnerId)}/brain-profile`} className="block text-[12.5px] font-bold text-violet-700 hover:underline">
+        <Link href={`/parent/learners/${encodeURIComponent(learnerId)}/brain-profile`} className="block text-xs font-bold text-ink-2 hover:underline">
           {t("backToProfile")}
         </Link>
       </aside>
 
       <main className="space-y-4">
         {detail.status === "loading" ? (
-          <div className="h-64 animate-pulse rounded-2xl bg-slate-100" aria-hidden />
+          <div className="h-64 animate-pulse rounded-2xl bg-surface" aria-hidden />
         ) : detail.status === "error" || !detail.data ? (
           <HonestState kind="unavailable" onRetry={detail.reload} />
         ) : (
@@ -79,31 +79,31 @@ function DomainDetailView({ learnerId, detail }: { learnerId: string; detail: Ad
     <>
       <Card padding="md">
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-heading text-[20px] font-bold text-ink">
+          <h2 className="font-heading text-xl font-bold text-ink">
             {d.subject} · {tutorLabel(d.tutorSlug)}
           </h2>
           <EvidenceClassChip cls={d.summary.evidenceClass} />
           {d.scoringMode !== "graded" ? (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">{t(`scoring.${d.scoringMode}`)}</span>
+            <span className="rounded-chip bg-surface px-2 py-0.5 text-xs font-bold text-muted-strong">{t(`scoring.${d.scoringMode}`)}</span>
           ) : null}
         </div>
         {/* R7: active vs proposed revision, separately named (§16 E). */}
         {d.revisions ? (
-          <p className="mt-1 flex flex-wrap gap-x-2 text-[12.5px] font-bold text-ink">
+          <p className="mt-1 flex flex-wrap gap-x-2 text-xs font-bold text-ink">
             {d.revisions.active ? <span>{t("revisionActive", { n: d.revisions.active.profileVersion })}</span> : null}
             {d.revisions.proposed ? <span className="text-muted">{t("revisionProposed", { n: d.revisions.proposed.profileVersion })}</span> : null}
           </p>
         ) : null}
-        <p className="mt-1 text-[12.5px] text-muted">
+        <p className="mt-1 text-xs text-muted">
           {d.profile.revisionId
             ? t("revisionLine", { version: d.profile.profileVersion ?? "?", status: d.profile.reviewStatus ?? "—" })
             : t("noRevision")}
           {" · "}
-          <Link href={`/parent/learners/${encodeURIComponent(learnerId)}/brain-profile`} className="font-bold text-violet-700 hover:underline">
+          <Link href={`/parent/learners/${encodeURIComponent(learnerId)}/brain-profile`} className="font-bold text-ink-2 hover:underline">
             {t("reviewHistory")}
           </Link>
           {" · "}
-          <Link href={`/parent/learners/${encodeURIComponent(learnerId)}/brain-profile#corrections`} className="font-bold text-violet-700 hover:underline">
+          <Link href={`/parent/learners/${encodeURIComponent(learnerId)}/brain-profile#corrections`} className="font-bold text-ink-2 hover:underline">
             {t("suggestCorrection")}
           </Link>
         </p>
@@ -113,8 +113,8 @@ function DomainDetailView({ learnerId, detail }: { learnerId: string; detail: Ad
         <TargetObjectiveCard target={d.target} learnerId={learnerId} />
       ) : (
         <Card padding="md">
-          <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("noTargetHeading")}</h3>
-          <p className="mt-1 text-[13px] text-ink">
+          <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("noTargetHeading")}</h3>
+          <p className="mt-1 text-sm text-ink">
             {d.summary.evidenceClass === "not_assessed" && d.summary.entryCheck.available ? t("notAssessedNotGuessed", { subject: d.subject }) : t("noPlanYet", { subject: d.subject })}
           </p>
         </Card>
@@ -137,15 +137,15 @@ function DomainDetailView({ learnerId, detail }: { learnerId: string; detail: Ad
 
       {d.sessions.length ? (
         <Card padding="md">
-          <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("recentSessions")}</h3>
+          <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("recentSessions")}</h3>
           <ul className="mt-2 divide-y divide-subtle">
             {d.sessions.slice(0, 6).map((s) => (
-              <li key={s.id} className="flex flex-wrap items-center gap-2 py-1.5 text-[12.5px]">
-                <span className="font-mono text-[11px] text-muted">{s.id.slice(0, 8)}</span>
+              <li key={s.id} className="flex flex-wrap items-center gap-2 py-1.5 text-xs">
+                <span className="font-mono text-xs text-muted">{s.id.slice(0, 8)}</span>
                 <span className="text-ink">{s.completedAt ? new Date(s.completedAt).toLocaleDateString() : "—"}</span>
                 <ContentSourceChip source={s.contentSource} fallbackReason={s.fallbackReason} />
-                {s.servedRole ? <span className="text-[11px] text-muted">{t("servedAs", { role: s.servedRole })}</span> : null}
-                <Link href={`/parent/learners/${encodeURIComponent(learnerId)}/progress?session=${encodeURIComponent(s.id)}`} className="ml-auto text-[11.5px] font-bold text-violet-700 hover:underline">
+                {s.servedRole ? <span className="text-xs text-muted">{t("servedAs", { role: s.servedRole })}</span> : null}
+                <Link href={`/parent/learners/${encodeURIComponent(learnerId)}/progress?session=${encodeURIComponent(s.id)}`} className="ml-auto text-xs font-bold text-ink-2 hover:underline">
                   {t("whyThisLesson")}
                 </Link>
               </li>

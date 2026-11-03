@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
-import { Card } from "@/components/primitives/Card";
+import { ParentSectionCard, ParentSectionHeader } from "@/components/parent/inner/ParentSectionHeader";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -44,20 +44,19 @@ export default function GradebookTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Card padding="lg">
-        <div className="font-heading text-base font-bold text-ink">{t("title")}</div>
-        <p className="mb-4 mt-0.5 text-[13px] text-muted">{t("subtitle")}</p>
+      <ParentSectionHeader title={t("title")} description={t("subtitle")} className="mb-0" />
+      <ParentSectionCard>
         {summary.weightedPct != null ? (
-          <div className="mb-4 flex items-end gap-4">
+          <div className="mb-5 flex flex-wrap items-end gap-4 border-b border-subtle pb-5">
             <div>
-              <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("overall")}</div>
-              <div className="font-heading text-[34px] font-bold text-ink">
-                {summary.weightedPct}% <span className="text-[20px] text-primary">{summary.letterGrade}</span>
+              <div className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("overall")}</div>
+              <div className="font-heading text-3xl font-bold text-ink">
+                {summary.weightedPct}% <span className="text-xl text-action">{summary.letterGrade}</span>
               </div>
             </div>
             <div className="flex flex-wrap gap-2 pb-1.5">
               {summary.byCategory.map((c) => (
-                <span key={c.name} className="rounded-full bg-primary/10 px-2.5 py-1 text-[11.5px] font-extrabold text-primary-dark">
+                <span key={c.name} className="rounded-chip border border-default bg-surface px-2 py-0.5 text-xs font-bold text-ink-2">
                   {c.name} · {c.avgPct}% · {t("gradedOf", { graded: c.gradedCount, total: c.assignmentCount })}
                 </span>
               ))}
@@ -68,7 +67,7 @@ export default function GradebookTab() {
           <EmptyState title={t("empty")} illustration="coach" variant="compact" />
         ) : (
           <>
-            <div className="grid grid-cols-[2fr_1.2fr_1fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+            <div className="hidden grid-cols-[2fr_1.2fr_1fr_1fr_1fr] gap-3 border-b border-default pb-2 text-xs font-bold uppercase tracking-wide text-muted sm:grid">
               <span>{t("assignment")}</span>
               <span>{t("category")}</span>
               <span>{t("due")}</span>
@@ -76,23 +75,23 @@ export default function GradebookTab() {
               <span>{t("status")}</span>
             </div>
             {rows.map((r) => (
-              <div key={r.assignmentId} className="border-b border-subtle py-3 text-[13px] last:border-0">
-                <div className="grid grid-cols-[2fr_1.2fr_1fr_1fr_1fr] items-center gap-2.5">
-                  <span className="font-bold text-ink">{r.title}</span>
+              <div key={r.assignmentId} className="border-b border-subtle py-3 text-sm last:border-0">
+                <div className="grid grid-cols-2 items-center gap-x-3 gap-y-1.5 sm:grid-cols-[2fr_1.2fr_1fr_1fr_1fr]">
+                  <span className="col-span-2 font-bold text-ink sm:col-span-1">{r.title}</span>
                   <span className="text-muted">{r.categoryName}</span>
                   <span className="text-muted">{r.dueDate ? new Date(r.dueDate).toLocaleDateString() : "—"}</span>
                   <span className="font-bold text-ink">
                     {r.pointsEarned != null ? `${r.pointsEarned}/${r.maxPoints}` : `—/${r.maxPoints}`}
-                    {r.pct != null ? <span className="ml-1 text-[11.5px] font-extrabold text-primary">{r.pct}% {r.letterGrade}</span> : null}
+                    {r.pct != null ? <span className="ml-1 text-xs font-extrabold text-action">{r.pct}% {r.letterGrade}</span> : null}
                   </span>
                   <span>
-                    <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-extrabold", statusTone(r.status))}>
+                    <span className={cn("rounded-chip px-2 py-0.5 text-xs font-bold", statusTone(r.status))}>
                       {statusLabel(r.status)}
                     </span>
                   </span>
                 </div>
                 {r.teacherNotes ? (
-                  <div className="mt-1.5 rounded-[10px] bg-slate-50 px-3 py-2 text-[12.5px] text-muted-strong">
+                  <div className="mt-2 rounded-md border border-subtle bg-surface px-3 py-2 text-xs text-muted-strong">
                     <span className="font-extrabold">{t("feedback")}: </span>
                     {r.teacherNotes}
                   </div>
@@ -101,7 +100,7 @@ export default function GradebookTab() {
             ))}
           </>
         )}
-      </Card>
+      </ParentSectionCard>
     </div>
   );
 }

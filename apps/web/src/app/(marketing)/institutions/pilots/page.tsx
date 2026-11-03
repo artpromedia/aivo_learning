@@ -29,7 +29,7 @@ async function PilotTypes() {
               <ul className="mt-4 flex-1 space-y-2">
                 {type.points.map((point) => (
                   <li key={point} className="flex items-start gap-2 font-body text-sm text-muted-strong">
-                    <span aria-hidden className="mt-[7px] size-1.5 shrink-0 rounded-pill bg-primary" />
+                    <span aria-hidden className="mt-[7px] size-1.5 shrink-0 rounded-full bg-primary" />
                     {point}
                   </li>
                 ))}
@@ -43,7 +43,7 @@ async function PilotTypes() {
           ))}
         </div>
         {pilotPricing === "gated" ? (
-          <p className="mt-6 text-center font-body text-[13px] text-muted">{t("pricingGatedNote")}</p>
+          <p className="mt-6 text-center font-body text-sm text-muted">{t("pricingGatedNote")}</p>
         ) : null}
       </div>
     </section>

@@ -57,9 +57,9 @@ export function ObservationComposer({ learnerId }: { learnerId: string }) {
   const shared = [...confirmed, ...(recent.data ?? []).filter((o) => !confirmed.some((c) => c.id === o.id))];
 
   return (
-    <Card className="rounded-[22px]">
-      <h3 className="font-heading text-[17px] font-semibold text-ink">Share an observation</h3>
-      <p className="mt-1 text-[13px] leading-relaxed text-muted">
+    <Card className="rounded-lg">
+      <h3 className="font-heading text-lg font-semibold text-ink">Share an observation</h3>
+      <p className="mt-1 text-sm leading-relaxed text-muted">
         What you see at home helps the team. Observations are logged as caregiver-reported evidence — visible to the team and the parent.
       </p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Observation tags">
@@ -70,7 +70,7 @@ export function ObservationComposer({ learnerId }: { learnerId: string }) {
             aria-pressed={tag === t.id}
             onClick={() => setTag((cur) => (cur === t.id ? null : t.id))}
             className={cn(
-              "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] px-3.5 text-[13px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+              "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] px-3.5 text-sm font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
               tag === t.id ? "border-primary bg-primary/10 text-primary-dark" : "border-default bg-card text-muted-strong hover:bg-surface",
             )}
           >
@@ -84,25 +84,25 @@ export function ObservationComposer({ learnerId }: { learnerId: string }) {
         onChange={(e) => setNotes(e.target.value)}
         placeholder="E.g., Used the break card during homework today, then finished all of it…"
         aria-label="Your observation"
-        className="mt-3 w-full resize-y rounded-[12px] border border-subtle bg-surface px-3.5 py-2.5 text-[14px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="mt-3 w-full resize-y rounded-lg border border-subtle bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
       />
       <div className="mt-2.5 flex flex-wrap items-center gap-3">
         <button
           type="button"
           disabled={sending || !notes.trim()}
           onClick={() => void send()}
-          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill bg-gradient-primary px-5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-pill bg-gradient-primary px-5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <Send className="size-4" aria-hidden /> {error ? "Retry sharing" : "Share with team"}
         </button>
         {/* The 15-minute window is enforced server-side (family-svc
             observations route) — surface it so the limit is never a surprise. */}
-        <span className="text-[12px] text-muted">
+        <span className="text-xs text-muted">
           Logs as 🏠 caregiver-reported evidence · you can edit for 15 minutes after sharing.
         </span>
       </div>
       {error && (
-        <p role="alert" className="mt-2.5 flex items-start gap-2 rounded-[12px] bg-rose-50 px-3.5 py-2.5 text-[13px] font-bold text-rose-700">
+        <p role="alert" className="mt-2.5 flex items-start gap-2 rounded-lg bg-rose-50 px-3.5 py-2.5 text-sm font-bold text-rose-700">
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden /> {error}
         </p>
       )}
@@ -112,12 +112,12 @@ export function ObservationComposer({ learnerId }: { learnerId: string }) {
       {shared.length > 0 && (
         <ul className="mt-4 flex flex-col gap-2" aria-label="Shared observations">
           {shared.slice(0, 5).map((o) => (
-            <li key={o.id} className="rounded-[13px] border border-subtle px-3.5 py-2.5">
-              <div className="flex flex-wrap items-center gap-2 text-[11.5px] font-extrabold text-muted">
+            <li key={o.id} className="rounded-lg border border-subtle px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-muted">
                 {o.category && <span className="rounded-pill bg-surface px-2 py-0.5">{TAGS.find((t) => t.id === o.category)?.label ?? o.category}</span>}
                 <span>✓ Shared{o.date ? ` · ${formatDate(o.date)}` : ""}</span>
               </div>
-              <p className="mt-1 text-[13px] leading-[1.55] text-ink-2">{o.notes}</p>
+              <p className="mt-1 text-sm leading-[1.55] text-ink-2">{o.notes}</p>
             </li>
           ))}
         </ul>

@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "@/components/assessment/FlowSurface.module.css";
+
 /**
  * RoleAssessmentRunner — the role-aware adult assessment flow (design handoff
  * `AivoAssessmentAdult`, ADR 0009 §3 + design SPECS §1).
@@ -34,7 +36,6 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import {
   KNOWLEDGE_STATES,
-  ROLE_PROVENANCE,
   SETTINGS_BY_ROLE,
   SUPPORT_OPTIONS,
   WHEN_OPTIONS,
@@ -53,6 +54,7 @@ import {
   parseSubjectMap,
   summarizeSchoolBinding,
 } from "@/components/assessment/EducationContextSection";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export interface RoleAssessmentRunnerProps {
   learnerId: string;
@@ -74,17 +76,17 @@ export interface RoleAssessmentRunnerProps {
 }
 
 const ROLE_BADGE_TINT: Record<AssessorRole, string> = {
-  parent: "bg-pink-50 text-pink-700",
-  caregiver: "bg-amber-50 text-amber-700",
-  teacher: "bg-cyan-50 text-cyan-700",
-  therapist: "bg-emerald-50 text-emerald-700",
+  parent: "border border-default bg-surface text-muted-strong",
+  caregiver: "border border-default bg-surface text-muted-strong",
+  teacher: "border border-default bg-surface text-muted-strong",
+  therapist: "border border-default bg-surface text-muted-strong",
 };
 
 const SYNC_STATUS_COPY: Record<string, { labelKey: string; tone: string }> = {
-  synced: { labelKey: "syncSynced", tone: "bg-emerald-50 text-emerald-700" },
-  sync_pending: { labelKey: "syncPending", tone: "bg-amber-50 text-amber-700" },
+  synced: { labelKey: "syncSynced", tone: "border border-default bg-surface text-muted-strong" },
+  sync_pending: { labelKey: "syncPending", tone: "border border-default bg-surface text-muted-strong" },
   sync_failed: { labelKey: "syncFailed", tone: "bg-red-50 text-red-700" },
-  submitted: { labelKey: "syncSubmitted", tone: "bg-emerald-50 text-emerald-700" },
+  submitted: { labelKey: "syncSubmitted", tone: "border border-default bg-surface text-muted-strong" },
 };
 
 
@@ -201,14 +203,14 @@ export function RoleAssessmentRunner({
 
   if (loaded.status === "loading") {
     return (
-      <div className="grid min-h-[60vh] place-items-center px-6">
+      <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
         <Loading label={t("loading")} />
       </div>
     );
   }
   if (loaded.status === "error") {
     return (
-      <div className="grid min-h-[60vh] place-items-center px-6">
+      <div data-workspace-theme="warm" className={`${styles.surface} grid min-h-[60vh] place-items-center px-6`}>
         <div className="w-full max-w-md">
           <ErrorState onRetry={loaded.reload} />
         </div>
@@ -220,38 +222,38 @@ export function RoleAssessmentRunner({
   if (submitState.phase === "submitted") {
     const status = SYNC_STATUS_COPY[submitState.syncStatus] ?? SYNC_STATUS_COPY.submitted;
     return (
-      <div className="theme-cool font-rounded grid min-h-screen place-items-center bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#ECE7FB_0%,transparent_60%)] px-6 text-ink">
-        <div className="w-full max-w-[520px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
+      <div data-workspace-theme="warm" className={`${styles.surface} font-sans grid min-h-screen place-items-center bg-canvas px-6 text-ink`}>
+        <div className="w-full max-w-[520px] animate-pop-in rounded-lg bg-white px-8 py-9 text-center ">
           <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
-            <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
+            <Check className="size-[38px] text-emerald-700" strokeWidth={2.4} aria-hidden />
           </div>
-          <h1 className="font-heading text-[26px] font-bold text-ink">{t("submittedTitle")}</h1>
-          <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
-            {t("submittedBody", { provenance: ROLE_PROVENANCE[role], name: learnerName })}
+          <h1 className="font-heading text-2xl font-bold text-ink">{t("submittedTitle")}</h1>
+          <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
+            {t("submittedBody", { provenance: t(`provenance.${role}`), name: learnerName })}
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-            <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[13px] font-bold", status.tone)}>
+            <span className={cn("inline-flex items-center gap-1.5 rounded-sm px-3.5 py-1.5 text-sm font-bold", status.tone)}>
               <CloudUpload className="size-4" aria-hidden /> {t(status.labelKey)}
             </span>
-            <span className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-bold", ROLE_BADGE_TINT[role])}>
-              {ROLE_PROVENANCE[role]}
+            <span className={cn("rounded-sm px-3.5 py-1.5 text-sm font-bold", ROLE_BADGE_TINT[role])}>
+              {t(`provenance.${role}`)}
             </span>
           </div>
-          <p className="mx-auto mt-4 max-w-sm text-[13px] leading-relaxed text-muted-faint">
+          <p className="mx-auto mt-4 max-w-sm text-sm leading-relaxed text-muted">
             {t("submittedBoundary")}
           </p>
           {onContinue && submitState.syncStatus === "sync_failed" ? (
             <>
               {/* Gate: a failed sync must not silently advance the flow — the
                   parent retries (re-arming the durable outbox) or exits. */}
-              <p className="mx-auto mt-3 max-w-sm text-[14px] font-semibold leading-relaxed text-error">
+              <p className="mx-auto mt-3 max-w-sm text-sm font-semibold leading-relaxed text-[var(--journey-status-failure-fg)]">
                 {t("syncFailedBlockedBody")}
               </p>
               <button
                 type="button"
                 onClick={retrySync}
                 disabled={submitState.retrying}
-                className="mt-4 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-60"
+                className="mt-4 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:opacity-60"
               >
                 {submitState.retrying ? (
                   <>
@@ -261,7 +263,7 @@ export function RoleAssessmentRunner({
                   t("retrySync")
                 )}
               </button>
-              <Link href={saveExitHref} className="mt-3 inline-block text-[15px] font-bold text-muted">
+              <Link href={saveExitHref} className="mt-3 inline-block text-base font-bold text-muted">
                 {t("backToDashboard")}
               </Link>
             </>
@@ -270,18 +272,18 @@ export function RoleAssessmentRunner({
               <button
                 type="button"
                 onClick={() => submitState.phase === "submitted" && onContinue(submitState.syncStatus)}
-                className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("continueCta")} <ArrowRight className="size-[18px]" aria-hidden />
               </button>
-              <Link href={saveExitHref} className="mt-3 inline-block text-[15px] font-bold text-muted">
+              <Link href={saveExitHref} className="mt-3 inline-block text-base font-bold text-muted">
                 {t("backToDashboard")}
               </Link>
             </>
           ) : (
             <Link
               href={saveExitHref}
-              className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-action hover:bg-action-hover font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {t("backToDashboard")} <ArrowRight className="size-[18px]" aria-hidden />
             </Link>
@@ -297,29 +299,32 @@ export function RoleAssessmentRunner({
   const validation = validateRoleSubmission(role, answers, learnerName);
 
   return (
-    <div className="theme-cool font-rounded flex min-h-screen flex-col bg-[radial-gradient(ellipse_80%_50%_at_70%_0%,#ECE7FB_0%,transparent_60%)] text-ink">
+    <div data-workspace-theme="warm" className={`${styles.surface} font-sans flex min-h-screen flex-col bg-canvas text-ink`}>
       {/* ── sticky header: wordmark · role badge · section dots · save & exit ── */}
       <header className="sticky top-0 z-20 border-b border-subtle bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-[72px] max-w-[1400px] items-center justify-between px-6 sm:px-9">
+        <div className="mx-auto flex h-[72px] max-w-[1200px] items-center justify-between px-6 sm:px-9">
           <div className="flex items-center gap-3">
-            <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[30px] w-auto" />
-            <span className={cn("rounded-full px-3.5 py-1.5 text-[13px] font-bold", ROLE_BADGE_TINT[role])}>
-              {ROLE_PROVENANCE[role]}
+            <AivoLogo className="h-[30px] w-auto" />
+            <span className={cn("rounded-sm px-3.5 py-1.5 text-sm font-bold", ROLE_BADGE_TINT[role])}>
+              {t(`provenance.${role}`)}
             </span>
           </div>
-          <div className="hidden gap-1.5 sm:flex" aria-label={`Section ${step} of ${totalSteps}`}>
+          <div role="group" className="hidden items-center gap-3 sm:flex" aria-label={t("sectionProgress", { step, total: totalSteps })}>
+            <span className="text-sm font-semibold text-muted">{t("sectionProgress", { step, total: totalSteps })}</span>
+            <div className="flex gap-1" aria-hidden>
             {Array.from({ length: totalSteps }).map((_, i) => (
-              <span key={i} className={cn("h-[7px] w-[34px] rounded-full", i < step ? "bg-primary" : "bg-[#E2DCF0]")} />
+              <span key={i} className={cn("h-1.5 w-3 rounded-sm", i < step ? "bg-action" : "bg-surface-hover")} />
             ))}
+            </div>
           </div>
-          <Link href={saveExitHref} className="text-[15px] font-bold text-muted">
+          <Link href={saveExitHref} className="text-base font-bold text-muted">
             {t("saveExit")}
           </Link>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1400px] flex-1 px-6 pb-[130px] pt-10 sm:px-9">
-        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,680px)_1fr]">
+      <main className="mx-auto w-full max-w-[1200px] flex-1 px-6 pb-[130px] pt-10 sm:px-9">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,760px)_300px]">
           {/* ── question column ── */}
           <div>
             {isReview ? (
@@ -377,7 +382,7 @@ export function RoleAssessmentRunner({
               )
             )}
             {submitState.phase === "error" && (
-              <p className="mt-4 flex items-center gap-2 text-[15px] font-bold text-error">
+              <p className="mt-4 flex items-center gap-2 text-base font-bold text-[var(--journey-status-failure-fg)]">
                 <ShieldAlert className="size-[18px]" aria-hidden />{" "}
                 {/* A blocked context projection is its own honest message:
                     NOTHING was submitted; the parent retries. */}
@@ -391,16 +396,16 @@ export function RoleAssessmentRunner({
           {/* ── coach rail + section map ── */}
           <div className="sticky top-24 hidden flex-col items-center gap-5 pt-2.5 lg:flex">
             <div className="relative w-[300px]">
-              <div className="animate-pop-in rounded-[20px_20px_20px_4px] bg-white p-5 text-[15px] font-semibold leading-relaxed text-[#4B4364] shadow-[0_12px_30px_rgba(60,40,110,0.1)]">
+              <div className="animate-pop-in rounded-lg border border-default bg-white p-5 text-base font-semibold leading-relaxed text-muted-strong ">
                 {isReview
                   ? t("coachReview")
                   : section?.coach
                     ? ti(`sections.${role}.${section.key}.coach`, { name: learnerName })
                     : t("coachDefault")}
               </div>
-              <img src="/assets/cloud-coach.png" alt="" className="mx-auto -mt-1.5 block h-auto w-[130px] animate-floaty" aria-hidden />
+              <Info className="mx-auto mt-4 size-5 text-action" strokeWidth={1.75} aria-hidden />
             </div>
-            <nav className="w-[300px] rounded-[20px] bg-white p-4 shadow-[0_12px_30px_rgba(60,40,110,0.07)]" aria-label={t("sectionsNav")}>
+            <nav className="w-[300px] rounded-lg bg-white p-4 " aria-label={t("sectionsNav")}>
               {sections.map((sec, i) => {
                 const done = answeredCount(sec) === sec.questions.length;
                 return (
@@ -409,12 +414,12 @@ export function RoleAssessmentRunner({
                     type="button"
                     onClick={() => setStep(i + 1)}
                     className={cn(
-                      "flex w-full items-center justify-between rounded-[12px] px-3 py-2 text-left text-[14px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                      i + 1 === step ? "bg-primary/10 text-primary-dark" : "text-muted hover:bg-[#F4F1FB]",
+                      "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                      i + 1 === step ? "bg-action/10 text-action" : "text-muted hover:bg-surface",
                     )}
                   >
                     <span>{ti(`sections.${role}.${sec.key}.eyebrow`, { name: learnerName })}</span>
-                    <span className={cn("text-[12px]", done ? "text-emerald-600" : "text-muted-faint")}>
+                    <span className={cn("text-xs", done ? "text-emerald-700" : "text-muted")}>
                       {answeredCount(sec)}/{sec.questions.length}
                     </span>
                   </button>
@@ -424,8 +429,8 @@ export function RoleAssessmentRunner({
                 type="button"
                 onClick={() => setStep(totalSteps)}
                 className={cn(
-                  "mt-1 flex w-full items-center justify-between rounded-[12px] px-3 py-2 text-left text-[14px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  isReview ? "bg-primary/10 text-primary-dark" : "text-muted hover:bg-[#F4F1FB]",
+                  "mt-1 flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                  isReview ? "bg-action/10 text-action" : "text-muted hover:bg-surface",
                 )}
               >
                 <span>{t("reviewNav")}</span>
@@ -437,7 +442,7 @@ export function RoleAssessmentRunner({
 
       {/* ── fixed footer ── */}
       <footer className="fixed inset-x-0 bottom-0 z-20 border-t border-subtle bg-white/90 backdrop-blur">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-6 py-4 sm:px-9">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between px-6 py-4 sm:px-9">
           <button
             type="button"
             onClick={() => setStep((s) => Math.max(1, s - 1))}
@@ -451,13 +456,13 @@ export function RoleAssessmentRunner({
                 <Loader2 className="size-4 animate-spin" aria-hidden /> {t("saving")}
               </span>
             ) : saveState === "saved" ? (
-              <span className="flex items-center gap-1.5 text-green-600">
+              <span className="flex items-center gap-1.5 text-emerald-700">
                 <CheckCircle2 className="size-[17px]" aria-hidden /> {t("autosaved")}
               </span>
             ) : saveState === "error" ? (
-              <span className="text-error">{t("saveFailed")}</span>
+              <span className="text-[var(--journey-status-failure-fg)]">{t("saveFailed")}</span>
             ) : null}
-            <span className="hidden text-muted-faint sm:inline">
+            <span className="hidden text-muted sm:inline">
               {t("minutesLeft", { count: Math.max(1, totalSteps - step) })}
             </span>
           </div>
@@ -467,8 +472,8 @@ export function RoleAssessmentRunner({
               onClick={submit}
               disabled={!attested || submitState.phase === "submitting"}
               className={cn(
-                "flex items-center gap-2.5 rounded-full px-8 py-3.5 text-[17px] font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                attested ? "bg-gradient-primary shadow-purple" : "cursor-not-allowed bg-[#C9BEE8]",
+                "flex items-center gap-2.5 rounded-sm px-8 py-3.5 text-lg font-bold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                attested ? "bg-action hover:bg-action-hover " : "cursor-not-allowed bg-[#C9BEE8]",
               )}
             >
               {submitState.phase === "submitting" ? (
@@ -485,7 +490,7 @@ export function RoleAssessmentRunner({
             <button
               type="button"
               onClick={advance}
-              className="flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-3.5 text-[17px] font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="flex items-center gap-2.5 rounded-sm bg-action hover:bg-action-hover px-8 py-3.5 text-lg font-bold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {t("saveContinue")} <ArrowRight className="size-[19px]" aria-hidden />
             </button>
@@ -519,17 +524,17 @@ function SectionPane({
   const sk = (field: string) => ti(`sections.${role}.${section.key}.${field}`, { name: learnerName });
   return (
     <div>
-      <span className="mb-5 inline-block rounded-full bg-teal-50 px-[18px] py-2 text-sm font-bold text-teal-600">
+      <span className="mb-5 inline-block rounded-sm bg-teal-50 px-[18px] py-2 text-sm font-bold text-action">
         {sk("eyebrow")}
       </span>
-      <h1 className="font-heading text-[36px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[44px]">
+      <h1 className="font-heading text-3xl font-bold leading-[1.05] tracking-tight text-ink sm:text-4xl">
         {sk("title")}
       </h1>
       <p className="mb-6 mt-4 max-w-[560px] text-lg leading-relaxed text-muted">{sk("sub")}</p>
       {section.info && (
-        <div className="mb-8 flex max-w-[620px] gap-3 rounded-[18px] bg-primary/5 p-5">
-          <Info className="mt-0.5 size-[22px] shrink-0 text-primary" aria-hidden />
-          <p className="text-[15px] leading-relaxed text-[#4B4364]">{sk("info")}</p>
+        <div className="mb-8 flex max-w-[620px] gap-3 rounded-lg bg-action/5 p-5">
+          <Info className="mt-0.5 size-[22px] shrink-0 text-action" aria-hidden />
+          <p className="text-base leading-relaxed text-muted-strong">{sk("info")}</p>
         </div>
       )}
 
@@ -594,16 +599,16 @@ function ConstructCard({
     (cell.settings?.length ?? 0) > 0 || !!cell.when || !!cell.support || !!cell.example;
 
   return (
-    <div className="mb-7 rounded-[22px] border-[1.5px] border-subtle bg-white p-6 shadow-[0_3px_10px_rgba(60,40,110,0.04)]">
+    <div className="mb-7 rounded-lg border border-subtle bg-white p-6 ">
       <div className="mb-2 flex items-center gap-2.5">
-        <span className="rounded-md bg-[#F4F1FB] px-2 py-0.5 font-mono text-[12px] font-bold text-primary-dark">
+        <span className="rounded-md bg-surface px-2 py-0.5 font-mono text-xs font-bold text-action">
           {q.id}
         </span>
-        <span className="text-[13px] font-bold text-muted-faint">
+        <span className="text-sm font-bold text-muted">
           {ti(`q.${role}.${sectionKey}.${q.id}.label`, { name: learnerName })}
         </span>
       </div>
-      <h3 className="font-heading text-[21px] font-semibold leading-snug text-ink">
+      <h3 className="font-heading text-xl font-semibold leading-snug text-ink">
         {ti(`q.${role}.${sectionKey}.${q.id}.stem`, { name: learnerName })}
       </h3>
 
@@ -612,7 +617,7 @@ function ConstructCard({
           value={(cell.v as string) ?? ""}
           onChange={(e) => setCell({ v: e.target.value, k: null })}
           rows={3}
-          className="mt-4 w-full rounded-[14px] border-[1.5px] border-subtle bg-[#FBFAFE] p-3.5 text-[15px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-4 w-full rounded-lg border border-subtle bg-surface p-3.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           placeholder={t("textPlaceholder")}
         />
       ) : (
@@ -626,15 +631,15 @@ function ConstructCard({
                 aria-pressed={selected}
                 onClick={() => pick(opt)}
                 className={cn(
-                  "flex min-h-[52px] w-full items-center gap-3 rounded-[14px] border-[1.5px] px-4 py-3 text-left text-[15px] font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  selected ? "border-primary bg-[#F6F0FF] text-primary-dark" : "border-subtle bg-white text-ink hover:border-primary-light",
+                  "flex min-h-[52px] w-full items-center gap-3 rounded-lg border px-4 py-3 text-left text-base font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                  selected ? "border-action bg-action/5 text-action" : "border-subtle bg-white text-ink hover:border-action",
                 )}
               >
                 <span
                   className={cn(
                     "grid size-[22px] shrink-0 place-items-center border-2",
-                    multi ? "rounded-[6px]" : "rounded-full",
-                    selected ? "border-primary bg-primary" : "border-[#D8D0EA] bg-white",
+                    multi ? "rounded-sm" : "rounded-full",
+                    selected ? "border-action bg-action" : "border-default bg-white",
                   )}
                 >
                   {selected && <Check className="size-3 text-white" strokeWidth={3.5} aria-hidden />}
@@ -657,10 +662,10 @@ function ConstructCard({
               aria-pressed={selected}
               onClick={() => setCell({ k: selected ? null : ks.id, v: multi ? [] : null })}
               className={cn(
-                "rounded-full border-[1.5px] px-4 py-2 text-[13.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "rounded-sm border px-4 py-2 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
                 selected
-                  ? "border-primary bg-[#F6F0FF] text-primary-dark"
-                  : "border-dashed border-[#C9BEE8] bg-white text-muted",
+                  ? "border-action bg-action/5 text-action"
+                  : "border-dashed border-default bg-white text-muted",
               )}
             >
               {ti(`knowledge.${ks.id}`)}
@@ -674,13 +679,13 @@ function ConstructCard({
         type="button"
         onClick={toggleCtx}
         aria-expanded={ctxOpen}
-        className="mt-3.5 text-[14px] font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="mt-3.5 text-sm font-bold text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
       >
         {ctxOpen ? t("hideContext") : hasContext ? t("editContext") : t("addContext")}
       </button>
       {ctxOpen && (
-        <div className="mt-3 rounded-[16px] bg-[#FBFAFE] p-4">
-          <p className="mb-2 text-[13px] font-bold text-muted">{t("contextWhere")}</p>
+        <div className="mt-3 rounded-lg bg-surface p-4">
+          <p className="mb-2 text-sm font-bold text-muted">{t("contextWhere")}</p>
           <div className="mb-3 flex flex-wrap gap-2">
             {SETTINGS_BY_ROLE[role].map((sl) => {
               const cur = cell.settings ?? [];
@@ -694,8 +699,8 @@ function ConstructCard({
                     setCell({ settings: selected ? cur.filter((x) => x !== sl) : [...cur, sl] })
                   }
                   className={cn(
-                    "rounded-full border-[1.5px] px-3.5 py-1.5 text-[13px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                    selected ? "border-primary bg-[#F6F0FF] text-primary-dark" : "border-subtle bg-white text-muted",
+                    "rounded-sm border px-3.5 py-1.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                    selected ? "border-action bg-action/5 text-action" : "border-subtle bg-white text-muted",
                   )}
                 >
                   {ti(`settings.${optSlug(sl)}`)}
@@ -704,12 +709,12 @@ function ConstructCard({
             })}
           </div>
           <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="text-[13px] font-bold text-muted">
+            <label className="text-sm font-bold text-muted">
               {t("contextWhen")}
               <select
                 value={cell.when ?? ""}
                 onChange={(e) => setCell({ when: e.target.value })}
-                className="mt-1 w-full rounded-[12px] border-[1.5px] border-subtle bg-white p-2.5 text-[14px] font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-1 w-full rounded-lg border border-subtle bg-white p-2.5 text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
               >
                 <option value="">{t("choose")}</option>
                 {WHEN_OPTIONS.map((o) => (
@@ -719,12 +724,12 @@ function ConstructCard({
                 ))}
               </select>
             </label>
-            <label className="text-[13px] font-bold text-muted">
+            <label className="text-sm font-bold text-muted">
               {t("contextSupport")}
               <select
                 value={cell.support ?? ""}
                 onChange={(e) => setCell({ support: e.target.value })}
-                className="mt-1 w-full rounded-[12px] border-[1.5px] border-subtle bg-white p-2.5 text-[14px] font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-1 w-full rounded-lg border border-subtle bg-white p-2.5 text-sm font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
               >
                 <option value="">{t("choose")}</option>
                 {SUPPORT_OPTIONS.map((o) => (
@@ -735,13 +740,13 @@ function ConstructCard({
               </select>
             </label>
           </div>
-          <label className="block text-[13px] font-bold text-muted">
+          <label className="block text-sm font-bold text-muted">
             {t("contextExample")}
             <textarea
               value={cell.example ?? ""}
               onChange={(e) => setCell({ example: e.target.value })}
               rows={2}
-              className="mt-1 w-full rounded-[12px] border-[1.5px] border-subtle bg-white p-2.5 text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="mt-1 w-full rounded-lg border border-subtle bg-white p-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
               placeholder={t("contextExamplePlaceholder")}
             />
           </label>
@@ -794,26 +799,26 @@ function ReviewPane({
   };
   return (
     <div>
-      <span className="mb-5 inline-block rounded-full bg-teal-50 px-[18px] py-2 text-sm font-bold text-teal-600">
+      <span className="mb-5 inline-block rounded-sm bg-teal-50 px-[18px] py-2 text-sm font-bold text-action">
         {t("reviewEyebrow")}
       </span>
-      <h1 className="font-heading text-[36px] font-bold leading-[1.05] tracking-tight text-ink sm:text-[44px]">
+      <h1 className="font-heading text-3xl font-bold leading-[1.05] tracking-tight text-ink sm:text-4xl">
         {t("reviewTitle")}
       </h1>
       <p className="mb-7 mt-4 max-w-[560px] text-lg leading-relaxed text-muted">
-        {t("reviewSub", { provenance: ROLE_PROVENANCE[role], name: learnerName })}
+        {t("reviewSub", { provenance: t(`provenance.${role}`), name: learnerName })}
       </p>
 
       {sections.map((sec, idx) => (
-        <div key={sec.key} className="mb-4 rounded-[18px] border-[1.5px] border-subtle bg-white p-5">
+        <div key={sec.key} className="mb-4 rounded-lg border border-subtle bg-white p-5">
           <div className="mb-2 flex items-center justify-between">
-            <h3 className="font-heading text-[18px] font-semibold text-ink">
+            <h3 className="font-heading text-lg font-semibold text-ink">
               {ti(`sections.${role}.${sec.key}.eyebrow`, { name: learnerName })}
             </h3>
             <button
               type="button"
               onClick={() => onEdit(idx)}
-              className="flex items-center gap-1.5 text-[14px] font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex items-center gap-1.5 text-sm font-bold text-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               <Pencil className="size-3.5" aria-hidden /> {t("edit")}
             </button>
@@ -833,11 +838,11 @@ function ReviewPane({
                     : "—"));
             return (
               <div key={q.id} className="flex items-start justify-between gap-4 border-t border-subtle py-2.5 first:border-t-0">
-                <span className="flex items-center gap-2 text-[14px] font-bold text-muted">
-                  <span className="rounded bg-[#F4F1FB] px-1.5 py-0.5 font-mono text-[11px] text-primary-dark">{q.id}</span>
+                <span className="flex items-center gap-2 text-sm font-bold text-muted">
+                  <span className="rounded bg-surface px-1.5 py-0.5 font-mono text-xs text-action">{q.id}</span>
                   {ti(`q.${role}.${sec.key}.${q.id}.label`, { name: learnerName })}
                 </span>
-                <span className={cn("max-w-[55%] text-right text-[14px] font-semibold", isMissing ? "text-error" : cell.k ? "italic text-muted-faint" : "text-ink")}>
+                <span className={cn("max-w-[55%] text-right text-sm font-semibold", isMissing ? "text-[var(--journey-status-failure-fg)]" : cell.k ? "italic text-muted" : "text-ink")}>
                   {isMissing ? t("needsAnswer") : display}
                 </span>
               </div>
@@ -847,14 +852,14 @@ function ReviewPane({
       ))}
 
       {/* AttestationBar — gates submit. */}
-      <label className="mt-6 flex cursor-pointer items-start gap-3.5 rounded-[18px] border-[1.5px] border-subtle bg-white p-5">
+      <label className="mt-6 flex cursor-pointer items-start gap-3.5 rounded-lg border border-subtle bg-white p-5">
         <input
           type="checkbox"
           checked={attested}
           onChange={onAttest}
-          className="mt-0.5 size-[22px] accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-0.5 size-[22px] accent-brand-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         />
-        <span className="text-[15px] leading-relaxed text-[#4B4364]">
+        <span className="text-base leading-relaxed text-muted-strong">
           {t("attestation", { name: learnerName })}
         </span>
       </label>

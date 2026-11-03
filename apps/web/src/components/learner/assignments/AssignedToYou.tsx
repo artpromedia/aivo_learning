@@ -61,17 +61,17 @@ export function AssignmentCard({
 
   return (
     <li data-testid={`assignment-card-${assignment.id}`}>
-      <div className="flex items-center justify-between gap-3 rounded-[14px] border border-indigo-200 bg-white px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-indigo-200 bg-white px-4 py-3">
         <div className="min-w-0">
-          <p className="truncate text-[14px] font-extrabold text-ink">
+          <p className="truncate text-sm font-extrabold text-ink">
             {teacher
               ? t("fromTeacher", { teacher })
               : t("fromSchool")}
           </p>
-          <p className="truncate text-[13px] font-bold text-slate-600">
+          <p className="truncate text-sm font-bold text-slate-600">
             {assignment.title} · {assignment.subject}
           </p>
-          <p className="text-[12px] font-bold text-slate-500">
+          <p className="text-xs font-bold text-slate-500">
             {withdrawn
               ? t("withdrawn")
               : due
@@ -82,7 +82,7 @@ export function AssignmentCard({
         {withdrawn ? (
           <span
             aria-disabled="true"
-            className="shrink-0 rounded-full bg-slate-100 px-3 py-1.5 text-[12px] font-extrabold text-slate-500"
+            className="shrink-0 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-extrabold text-slate-500"
           >
             {t("nothingDue")}
           </span>
@@ -91,7 +91,7 @@ export function AssignmentCard({
             type="button"
             onClick={start}
             data-testid={`assignment-start-${assignment.id}`}
-            className={`shrink-0 rounded-full bg-indigo-600 px-4 py-2 text-[13px] font-extrabold text-white hover:bg-indigo-500 ${FOCUS_RING} focus-visible:ring-indigo-500`}
+            className={`shrink-0 rounded-full bg-indigo-600 px-4 py-2 text-sm font-extrabold text-white hover:bg-indigo-500 ${FOCUS_RING} focus-visible:ring-indigo-500`}
           >
             {t("start")}
           </button>
@@ -119,9 +119,9 @@ export function AssignedToYou({ learnerId }: { learnerId: string }) {
     <section
       aria-label={t("section")}
       data-testid="assigned-to-you"
-      className="mt-5 rounded-[18px] border-2 border-indigo-200 bg-indigo-50/50 p-4"
+      className="mt-5 rounded-lg border-2 border-indigo-200 bg-indigo-50/50 p-4"
     >
-      <h2 className="text-[13px] font-extrabold uppercase tracking-wide text-indigo-800">
+      <h2 className="text-sm font-extrabold uppercase tracking-wide text-indigo-800">
         {t("section")}
       </h2>
       <ul className="mt-2.5 flex flex-col gap-2">

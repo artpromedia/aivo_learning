@@ -12,7 +12,7 @@ export function PrintGuideButton({ label }: { label: string }) {
     <button
       type="button"
       onClick={() => window.print()}
-      className="inline-flex items-center gap-1.5 rounded-[11px] bg-primary px-3.5 py-2 text-[13px] font-extrabold text-white transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 print:hidden"
+      className="inline-flex items-center gap-1.5 rounded-md bg-action px-3.5 py-2 text-sm font-extrabold text-white transition-colors hover:bg-action-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 print:hidden"
     >
       <Printer className="size-4" aria-hidden /> {label}
     </button>

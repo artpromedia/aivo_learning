@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { ButtonLink, PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -9,18 +10,19 @@ import { DealWorkspaceClient } from "./DealWorkspaceClient";
  * server's capabilities and admin-svc re-authorizes each mutation.
  */
 export default async function DealWorkspacePage({ params }: { params: Promise<{ leadId: string }> }) {
+  const tb = await getTranslations("platformB.deal");
   const { leadId } = await params;
   const session = await requireConsole("leads");
   const canManage = mayManage(session, "leads");
   return (
     <>
       <PageHeader
-        title="Deal & order"
-        subtitle="Quote revisions, commercial authorization, fulfillment and activation for this lead — each shown as its own state. A lead marked won is not a paid or active order."
+        title={tb("title")}
+        subtitle={tb("subtitle")}
         actions={
           <>
             {canManage ? null : <ReadOnlyPill />}
-            <ButtonLink href="/platform/leads" variant="secondary">Sales inbox</ButtonLink>
+            <ButtonLink href="/platform/leads" variant="secondary">{tb("salesInbox")}</ButtonLink>
           </>
         }
       />

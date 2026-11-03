@@ -224,7 +224,7 @@ describe("getFamilyPricingViewModel — annual availability", () => {
   });
 });
 
-describe("getFamilyPricingViewModel — AIVO Focus add-on", () => {
+describe("getFamilyPricingViewModel — Aivo Focus add-on", () => {
   it("is absent unless the readiness flag is on", async () => {
     const vm = await getFamilyPricingViewModel({ read: { fetchImpl: stubFetch(servedCatalog()), noCache: true } });
     expect(vm.focus).toBeNull();

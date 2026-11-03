@@ -111,7 +111,7 @@ describe("shared transport failure (period=7d)", () => {
     // No per-source warning wall: the district-priorities region carries the
     // paused-checks note, not warning rows.
     expect(html).not.toContain("unreadable-");
-    const warningRows = html.split("⯃").length - 1 + (html.split("▲").length - 1);
+    const warningRows = html.match(/data-severity="(?:critical|warning)"/g)?.length ?? 0;
     expect(warningRows).toBe(0);
 
     // Customer DOM contains no internal identifiers.
@@ -159,6 +159,11 @@ describe("all sources live", () => {
     expect(html).not.toContain("District data is temporarily unavailable");
     expect(html).toContain("All data current");
     expect(html).toContain("92%");
+    const summaries = Array.from(html.matchAll(/<summary\b([^>]*)>(.*?)<\/summary>/gs));
+    const labeledSummaries = summaries.filter(([, attributes]) => attributes.includes("aria-label="));
+    expect(labeledSummaries.length).toBeGreaterThan(0);
+    expect(labeledSummaries.every(([, , body]) => body.includes("lucide-info"))).toBe(true);
+    expect(html).not.toContain("ⓘ");
     for (const banned of BANNED_INTERNALS) {
       expect(html).not.toContain(banned);
     }

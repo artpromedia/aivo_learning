@@ -140,8 +140,11 @@ function chip(scope: Element, label: string): HTMLElement | undefined {
 function expectStateChip(scope: Element, label: string, glyph: string) {
   const el = chip(scope, label);
   expect(el, `chip for ${label}`).toBeTruthy();
-  // glyph + text + color, all three (never color alone).
-  expect(el!.querySelector('[aria-hidden="true"]')?.textContent).toBe(glyph);
+  const icons: Record<string, string> = {
+    "◔": "clock-3", "◑": "circle-dashed", "◐": "circle-check", "✓": "badge-check",
+    "⚠": "circle-alert", "⊘": "circle-slash", "✓✓": "list-checks", "◷": "alarm-clock",
+  };
+  expect(el!.querySelector(`svg[data-icon="${icons[glyph]}"]`)).toBeTruthy();
   expect(el!.textContent).toContain(label);
   expect(el!.getAttribute("style")).toMatch(/color:/);
 }

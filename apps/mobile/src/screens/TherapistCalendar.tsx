@@ -1,13 +1,11 @@
-import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { C, FONT } from "@mobile/theme";
+import { View } from "react-native";
 import { api } from "@mobile/shared";
 import type { Session } from "@mobile/shared";
 import { useSessionTenantId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
-import { DataState } from "@mobile/components/StateKit";
-import { Card, Tag } from "@mobile/components/ui";
 import { useTranslations } from "@mobile/i18n";
+import { MobileCard } from "@mobile/components/mobile-foundation";
+import { BodyText, MetaText, ResultState, ScreenTitle, SectionTitle, StatusBadge } from "@mobile/components/mobile-staff-caregiver";
 
 /**
  * GL-F05: `endsAt` is null when the session records no duration (the
@@ -40,9 +38,8 @@ export function TherapistCalendar() {
   const r = useData<Session[]>(() => api.listTherapySessions(tid), [tid], []);
   return (
     <View>
-      <Text style={s.title}>{t("title")}</Text>
-      <Text style={s.sub}>{t("sub")}</Text>
-      <DataState<Session[]> r={r} isEmpty={(d) => !d || d.length === 0}>
+      <ScreenTitle title={t("title")} subtitle={t("sub")} />
+      <ResultState<Session[]> r={r} isEmpty={(d) => d.length === 0}>
         {(list) => {
           // A session is "upcoming" until it has fully ended — an in-progress
           // session still belongs at the top of the agenda, not in history.
@@ -68,25 +65,25 @@ export function TherapistCalendar() {
             days.set(key, bucket);
           }
           return (
-            <View style={{ gap: 16 }}>
+            <View style={{ gap: 20 }}>
               {[...days.values()].map((d) => (
                 <View key={d.label}>
-                  <Text style={s.dayHead}>{d.label}{d.past ? t("pastSuffix") : ""}</Text>
-                  <View style={{ gap: 10 }}>
+                  <SectionTitle>{d.label}{d.past ? t("pastSuffix") : ""}</SectionTitle>
+                  <View style={{ gap: 12 }}>
                     {d.rows.map((e) => (
-                      <Card key={e.id}>
-                        <View style={s.row}>
+                      <MobileCard key={e.id}>
+                        <View style={{ alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
                           <View style={{ flex: 1, minWidth: 0 }}>
-                            <Text style={s.name} numberOfLines={1}>{e.title}</Text>
-                            <Text style={s.meta} numberOfLines={1}>
+                            <BodyText numberOfLines={2}>{e.title}</BodyText>
+                            <MetaText numberOfLines={2}>
                               {time(e.startsAt)}
-                        {time(e.endsAt) ? `–${time(e.endsAt)}` : ""}
-                        {e.focus ? ` · ${e.focus}` : ""}
-                            </Text>
+                              {time(e.endsAt) ? `–${time(e.endsAt)}` : ""}
+                              {e.focus ? ` · ${e.focus}` : ""}
+                            </MetaText>
                           </View>
-                          <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
+                          <StatusBadge label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
                         </View>
-                      </Card>
+                      </MobileCard>
                     ))}
                   </View>
                 </View>
@@ -94,16 +91,7 @@ export function TherapistCalendar() {
             </View>
           );
         }}
-      </DataState>
+      </ResultState>
     </View>
   );
 }
-
-const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
-  dayHead: { fontSize: 12, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 8 },
-  row: { flexDirection: "row", alignItems: "center", gap: 10 },
-  name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
-  meta: { fontSize: 12.5, color: C.muted, marginTop: 2 },
-});

@@ -1,7 +1,22 @@
 "use client";
 
 import { useFormatter, useTranslations } from "next-intl";
+import {
+  BookOpen,
+  BrainCircuit,
+  KeyRound,
+  LifeBuoy,
+  Map,
+  Pause,
+  Sparkles,
+  Sprout,
+  Timer,
+  WifiOff,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import type { PrepareLessonResponse, TutorShellIdentity } from "@aivo/lesson-shell";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { Button } from "@/components/primitives/Button";
 import { tutorOrFallback } from "./identity";
 
@@ -14,20 +29,19 @@ type SystemState = Exclude<PrepareLessonResponse["status"], "ready" | "resume">;
  */
 export type LessonStateScreenState = SystemState | "resume" | "offline";
 
-/** Per-state icon, rendered PRIMARY in the card badge (the tutor emoji
- *  rides along as the small secondary chip). */
-export const STATE_ICONS: Record<LessonStateScreenState, string> = {
-  learner_inactive: "⏸️",
-  missing_brain: "🧠",
-  baseline_required: "🌱",
-  empty_curriculum: "🗺️",
-  subscription_needed: "🔑",
-  weekly_limit_reached: "⏳",
-  tutor_unavailable: "🔧",
-  content_variant_unavailable: "🪄",
-  support_unavailable: "🧰",
-  resume: "📖",
-  offline: "📡",
+/** Per-state Lucide icon, rendered as the primary card badge. */
+export const STATE_ICONS: Record<LessonStateScreenState, LucideIcon> = {
+  learner_inactive: Pause,
+  missing_brain: BrainCircuit,
+  baseline_required: Sprout,
+  empty_curriculum: Map,
+  subscription_needed: KeyRound,
+  weekly_limit_reached: Timer,
+  tutor_unavailable: Wrench,
+  content_variant_unavailable: Sparkles,
+  support_unavailable: LifeBuoy,
+  resume: BookOpen,
+  offline: WifiOff,
 };
 
 export interface LessonStateScreenProps {
@@ -58,7 +72,7 @@ interface Cta {
  * forward, celebrate limits, keep errors calm. Every CTA is real: the
  * baseline CTA routes to the actual baseline runner, retry re-runs prepare.
  * Extended (design: AIVO Learner Shell spec §2) to the full nine-card set:
- * per-state icon primary, tutor emoji secondary, one primary CTA per card.
+ * per-state icon primary, tutor avatar secondary, one primary CTA per card.
  */
 export function LessonStateScreen({
   state,
@@ -79,6 +93,7 @@ export function LessonStateScreen({
   const format = useFormatter();
   const tutor = tutorOrFallback(tutorIn, tutorSlug);
   const name = tutor.name;
+  const StateIcon = STATE_ICONS[state];
 
   const backCta = (label: string, variant: Cta["variant"] = "primary"): Cta => ({
     label,
@@ -268,20 +283,20 @@ export function LessonStateScreen({
         className="rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card"
       >
         <div
-          className="relative mx-auto mb-4 grid size-16 place-items-center rounded-full text-[30px]"
+          className="relative mx-auto mb-4 grid size-16 place-items-center rounded-full text-2xl"
           style={{ background: tutor.tint, border: `1px solid ${tutor.border}` }}
           aria-hidden
         >
-          {STATE_ICONS[state]}
+          <StateIcon className="size-8" data-testid="lesson-state-icon" aria-hidden />
           <span
-            className="absolute -bottom-1 -right-1.5 grid size-7 place-items-center rounded-full border bg-card text-[14px] shadow-card"
+            className="absolute -bottom-1 -right-1.5 grid size-7 place-items-center rounded-full border bg-card text-sm shadow-card"
             style={{ borderColor: tutor.border }}
           >
-            {tutor.emoji}
+            <TutorAvatar slug={tutor.slug} size={24} />
           </span>
         </div>
         <h1 className="font-heading text-xl font-bold text-ink">{title}</h1>
-        <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">{sub}</p>
+        <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">{sub}</p>
         {extra && <p className="mt-2 text-sm font-extrabold text-primary">{extra}</p>}
         <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
           {ctas.map((cta) =>

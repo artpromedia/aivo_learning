@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { DistrictDeployment } from "@/components/admin/DistrictDeployment";
 import { getSession } from "@/lib/auth/session";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +14,10 @@ export const dynamic = "force-dynamic";
 export default async function DistrictDeploymentPage() {
   const session = await getSession();
   if (!session) redirect("/signin");
+  const t = await getTranslations("admin.nav");
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-heading text-2xl font-bold text-ink">Deploy to schools</h1>
+      <AdminPageHeader title={t("deployment")} />
       <DistrictDeployment districtTenantId={session.tenantId ?? null} />
     </div>
   );

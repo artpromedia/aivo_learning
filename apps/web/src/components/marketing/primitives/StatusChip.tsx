@@ -27,7 +27,7 @@ const ASSURANCE_CLASSES: Record<AssuranceStatus, string> = {
 };
 
 const CHIP =
-  "inline-flex max-w-full items-center rounded-pill border px-[11px] py-1 text-[10.5px] font-body font-extrabold sm:shrink-0 sm:whitespace-nowrap";
+  "inline-flex max-w-full items-center rounded-pill border px-[11px] py-1 text-xs font-body font-extrabold sm:shrink-0 sm:whitespace-nowrap";
 
 export async function AssuranceChip({
   status,
@@ -84,7 +84,7 @@ export async function EvidenceChip({ level }: { level: EvidenceLevel }) {
 export async function SyntheticBadge({ compact = false }: { compact?: boolean }) {
   const t = await getTranslations("marketing.common");
   return (
-    <span className="absolute end-3 top-3 inline-flex items-center whitespace-nowrap rounded-pill border border-amber-200 bg-amber-50 px-2 py-0.5 text-[9px] font-body font-extrabold text-amber-700">
+    <span className="absolute end-3 top-3 inline-flex items-center whitespace-nowrap rounded-pill border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-body font-extrabold text-amber-700">
       {compact ? t("syntheticShort") : t("synthetic")}
     </span>
   );
@@ -97,7 +97,7 @@ export async function SyntheticBadge({ compact = false }: { compact?: boolean })
 export async function NotYetMeasured() {
   const t = await getTranslations("marketing.common");
   return (
-    <span className="inline-flex items-center whitespace-nowrap rounded-pill bg-slate-100 px-2 py-0.5 text-[10px] font-body font-extrabold text-slate-600">
+    <span className="inline-flex items-center whitespace-nowrap rounded-pill bg-slate-100 px-2 py-0.5 text-xs font-body font-extrabold text-slate-600">
       {t("notYetMeasured")}
     </span>
   );

@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, TextInput, Pressable, ActivityIndicator, ScrollView, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import { View, Text, Pressable, ActivityIndicator, ScrollView, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, TARGET, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { PointsGradebook } from "@mobile/shared";
 import type { GradeAssignment, GradeCategory, GradePolicy, GradeScoreRow } from "@/lib/contracts/types";
@@ -10,8 +10,8 @@ import { parseDueDateInput } from "@mobile/lib/readinessDisplay";
 import { useData } from "@mobile/useData";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { FieldError, Loading, ErrorState, type Res } from "@mobile/components/StateKit";
-import { Card } from "@mobile/components/ui";
+import { FieldError, type Res } from "@mobile/components/StateKit";
+import { MobileCard, MobileField, MobileState } from "@mobile/components/mobile-foundation";
 import { AdaptiveAssignmentsSection } from "@mobile/components/adaptiveAssignments";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
 
@@ -167,10 +167,10 @@ function CategoriesPanel({ r, weightMode, onChanged }: {
   };
 
   return (
-    <Card>
+    <MobileCard>
       <Text style={s.cardTitle} accessibilityRole="header">{tw("categories")}</Text>
-      {r.status === "loading" ? <Loading /> : null}
-      {r.status === "error" ? <ErrorState onRetry={r.reload} /> : null}
+      {r.status === "loading" ? <MobileState kind="loading" /> : null}
+      {r.status === "error" ? <MobileState kind="unavailable" onRetry={r.reload} /> : null}
       {/* Policy-aware weight bar (board 1c): percent_100 shows the live total
           + the named delta and gates saves; relative states the share rule.
           Hidden until at least one category exists (matrix: 1c empty). */}
@@ -198,21 +198,18 @@ function CategoriesPanel({ r, weightMode, onChanged }: {
         (r.data ?? []).length === 0 ? (
           <Text style={s.emptyText}>{t("categoriesEmpty")}</Text>
         ) : (
-          <View style={{ gap: 8 }}>
+          <View style={{ gap: SPACE.sm }}>
             {(r.data ?? []).map((c) => editId === c.id ? (
               <View key={c.id} style={s.formBox}>
-                <Text style={s.label} nativeID={`cat-name-${c.id}`}>{t("categoryNameLabel")}</Text>
-                <TextInput
+                <MobileField label={t("categoryNameLabel")}
                   value={editName}
                   onChangeText={setEditName}
                   editable={busy == null}
                   accessibilityLabel={t("categoryNameLabel")}
-                  accessibilityLabelledBy={`cat-name-${c.id}`}
                   style={[s.input, editTouched && !editNameOk && s.inputBad]}
                 />
                 {editTouched && !editNameOk ? <FieldError>{t("categoryNameRequired")}</FieldError> : null}
-                <Text style={[s.label, { marginTop: 10 }]}>{tw("weight")}</Text>
-                <TextInput
+                <MobileField label={tw("weight")}
                   value={editWeight}
                   onChangeText={setEditWeight}
                   editable={busy == null}
@@ -287,20 +284,17 @@ function CategoriesPanel({ r, weightMode, onChanged }: {
       ) : null}
 
       <View style={s.addBox}>
-        <Text style={s.label} nativeID="cat-add-name">{tw("addCategory")}</Text>
-        <TextInput
+        <MobileField label={tw("addCategory")}
           value={name}
           onChangeText={setName}
           editable={busy == null}
           accessibilityLabel={t("categoryNameLabel")}
-          accessibilityLabelledBy="cat-add-name"
           placeholder={t("categoryNameLabel")}
           placeholderTextColor={C.muted}
           style={[s.input, touched && !nameOk && s.inputBad]}
         />
         {touched && !nameOk ? <FieldError>{t("categoryNameRequired")}</FieldError> : null}
-        <Text style={[s.label, { marginTop: 10 }]}>{tw("weight")}</Text>
-        <TextInput
+        <MobileField label={tw("weight")}
           value={weight}
           onChangeText={setWeight}
           editable={busy == null}
@@ -324,7 +318,7 @@ function CategoriesPanel({ r, weightMode, onChanged }: {
       {err ? (
         <View accessibilityLiveRegion="polite" style={s.errorBox}><Text style={s.errorText}>{err}</Text></View>
       ) : null}
-    </Card>
+    </MobileCard>
   );
 }
 
@@ -360,7 +354,7 @@ function AssignmentsPanel({ r, cats, catName, onChanged, onEnterScores }: {
   };
 
   return (
-    <Card>
+    <MobileCard>
       <View style={s.panelHead}>
         <Text style={s.cardTitle} accessibilityRole="header">{t("title")}</Text>
         <Pressable
@@ -377,11 +371,11 @@ function AssignmentsPanel({ r, cats, catName, onChanged, onEnterScores }: {
         <AssignmentForm cats={cats} onDone={() => { setFormFor(null); onChanged(); }} onCancel={() => setFormFor(null)} />
       ) : null}
 
-      {r.status === "loading" ? <Loading /> : null}
-      {r.status === "error" ? <ErrorState onRetry={r.reload} /> : null}
+      {r.status === "loading" ? <MobileState kind="loading" /> : null}
+      {r.status === "error" ? <MobileState kind="unavailable" onRetry={r.reload} /> : null}
       {r.status === "success" && list.length === 0 ? <Text style={s.emptyText}>{tw("noAssignments")}</Text> : null}
       {list.length > 0 ? (
-        <View style={{ gap: 8 }}>
+        <View style={{ gap: SPACE.sm }}>
           {list.map((a) => (formFor !== null && formFor !== "new" && formFor.id === a.id) ? (
             <AssignmentForm
               key={a.id}
@@ -450,7 +444,7 @@ function AssignmentsPanel({ r, cats, catName, onChanged, onEnterScores }: {
       {err ? (
         <View accessibilityLiveRegion="polite" style={s.errorBox}><Text style={s.errorText}>{err}</Text></View>
       ) : null}
-    </Card>
+    </MobileCard>
   );
 }
 
@@ -497,13 +491,11 @@ function AssignmentForm({ initial, cats, onDone, onCancel }: {
     <View style={[s.formBox, { marginBottom: 10 }]}>
       <Text style={s.formTitle} accessibilityRole="header">{initial ? t("editAssignmentTitle") : tw("newAssignment")}</Text>
 
-      <Text style={s.label} nativeID="asg-title">{t("assignmentTitleLabel")}</Text>
-      <TextInput
+      <MobileField label={t("assignmentTitleLabel")}
         value={title}
         onChangeText={setTitle}
         editable={!busy}
         accessibilityLabel={t("assignmentTitleLabel")}
-        accessibilityLabelledBy="asg-title"
         style={[s.input, touched && !titleOk && s.inputBad]}
       />
       {touched && !titleOk ? <FieldError>{t("titleRequired")}</FieldError> : null}
@@ -533,8 +525,7 @@ function AssignmentForm({ initial, cats, onDone, onCancel }: {
         ))}
       </View>
 
-      <Text style={[s.label, { marginTop: 10 }]}>{tw("maxPoints")}</Text>
-      <TextInput
+      <MobileField label={tw("maxPoints")}
         value={maxPointsInput}
         onChangeText={setMaxPointsInput}
         editable={!busy}
@@ -544,8 +535,7 @@ function AssignmentForm({ initial, cats, onDone, onCancel }: {
       />
       {touched && !maxOk ? <FieldError>{t("maxPointsInvalid")}</FieldError> : null}
 
-      <Text style={[s.label, { marginTop: 10 }]}>{tw("dueDate")}</Text>
-      <TextInput
+      <MobileField label={tw("dueDate")}
         value={dueInput}
         onChangeText={setDueInput}
         editable={!busy}
@@ -702,9 +692,9 @@ function ScoreEntry({ assignment, tablet, onBack, onSaved }: {
         </View>
       ) : null}
 
-      <Card>
-        {scores.status === "loading" ? <Loading /> : null}
-        {scores.status === "error" ? <ErrorState onRetry={scores.reload} /> : null}
+      <MobileCard>
+        {scores.status === "loading" ? <MobileState kind="loading" /> : null}
+        {scores.status === "error" ? <MobileState kind="unavailable" onRetry={scores.reload} /> : null}
         {scores.status === "success" && rows.length === 0 ? <Text style={s.emptyText}>{t("noRoster")}</Text> : null}
         {scores.status === "success" && rows.length > 0 ? (
           <View style={{ gap: 14 }}>
@@ -715,20 +705,20 @@ function ScoreEntry({ assignment, tablet, onBack, onSaved }: {
                 <View key={row.learnerId} style={s.scoreRow}>
                   <View style={s.scoreLine}>
                     <Text style={s.scoreName} numberOfLines={1}>{row.name}</Text>
-                    <TextInput
+                    <MobileField label={t("pointsFor", { name: row.name })}
                       value={d.points}
                       onChangeText={(v) => edit(row.learnerId, { points: v })}
                       editable={!saving}
                       keyboardType="numeric"
                       accessibilityLabel={t("pointsFor", { name: row.name })}
-                      placeholder="—"
+                      placeholder=""
                       placeholderTextColor={C.muted}
                       style={[s.input, s.pointsInput, rowErr != null && s.inputBad]}
                     />
                     <Text style={s.outOf}>{t("outOf", { max: maxPoints })}</Text>
                   </View>
                   {rowErr != null ? <FieldError>{rowErr}</FieldError> : null}
-                  <TextInput
+                  <MobileField label={t("notesFor", { name: row.name })}
                     value={d.notes}
                     onChangeText={(v) => edit(row.learnerId, { notes: v })}
                     editable={!saving}
@@ -761,7 +751,7 @@ function ScoreEntry({ assignment, tablet, onBack, onSaved }: {
             </Pressable>
           </View>
         ) : null}
-      </Card>
+      </MobileCard>
     </View>
   );
 }
@@ -774,10 +764,10 @@ function GradesPanel({ r, tablet }: { r: Res<PointsGradebook>; tablet?: boolean 
   const hasScores = pg.learners.some((l) => l.scoredCount > 0);
 
   return (
-    <Card>
+    <MobileCard>
       <Text style={s.cardTitle} accessibilityRole="header">{tw("gradesTitle")}</Text>
-      {r.status === "loading" ? <Loading /> : null}
-      {r.status === "error" ? <ErrorState onRetry={r.reload} /> : null}
+      {r.status === "loading" ? <MobileState kind="loading" /> : null}
+      {r.status === "error" ? <MobileState kind="unavailable" onRetry={r.reload} /> : null}
       {r.status === "success" && (pg.learners.length === 0 || !hasScores) ? (
         <Text style={s.emptyText}>{tw("noGrades")}</Text>
       ) : null}
@@ -799,25 +789,25 @@ function GradesPanel({ r, tablet }: { r: Res<PointsGradebook>; tablet?: boolean 
                     const avg = l.categoryAverages[c.name];
                     return (
                       <Text key={c.id} style={[s.gridCell, s.gridCol, avg != null && { color: masteryColor(avg), fontWeight: "700" }]}>
-                        {avg != null ? `${avg}%` : "—"}
+                        {avg != null ? `${avg}%` : ""}
                       </Text>
                     );
                   })}
                   <Text style={[s.gridCell, s.gridCol, l.scoredCount > 0 && { color: masteryColor(l.weightedGrade), fontWeight: "800" }]}>
-                    {l.scoredCount > 0 ? `${l.weightedGrade}% ${l.letterGrade}` : "—"}
+                    {l.scoredCount > 0 ? `${l.weightedGrade}% ${l.letterGrade}` : ""}
                   </Text>
                 </View>
               ))}
             </View>
           </ScrollView>
         ) : (
-          <View style={{ gap: 8 }}>
+          <View style={{ gap: SPACE.sm }}>
             {pg.learners.map((l) => (
               <View key={l.learnerId} style={s.gradeCard}>
                 <View style={s.gradeCardHead}>
                   <Text style={s.asgTitle} numberOfLines={1}>{l.name}</Text>
                   <Text style={[s.gradeBig, l.scoredCount > 0 && { color: masteryColor(l.weightedGrade) }]}>
-                    {l.scoredCount > 0 ? `${l.weightedGrade}% ${l.letterGrade}` : "—"}
+                    {l.scoredCount > 0 ? `${l.weightedGrade}% ${l.letterGrade}` : ""}
                   </Text>
                 </View>
                 {pg.categories.map((c) => {
@@ -826,7 +816,7 @@ function GradesPanel({ r, tablet }: { r: Res<PointsGradebook>; tablet?: boolean 
                     <View key={c.id} style={s.gradeLine}>
                       <Text style={s.meta}>{c.name}</Text>
                       <Text style={[s.gradeLineVal, avg != null && { color: masteryColor(avg) }]}>
-                        {avg != null ? `${avg}%` : "—"}
+                        {avg != null ? `${avg}%` : ""}
                       </Text>
                     </View>
                   );
@@ -836,80 +826,80 @@ function GradesPanel({ r, tablet }: { r: Res<PointsGradebook>; tablet?: boolean 
           </View>
         )
       ) : null}
-    </Card>
+    </MobileCard>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, fontFamily: FONT.adultRegular },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: 14, fontFamily: FONT.adultRegular },
   stack: { gap: 14 },
   cols: { flexDirection: "row", gap: 14, alignItems: "flex-start" },
   colLeft: { width: 320 },
   colRight: { flex: 1, minWidth: 0, gap: 14 },
   cardTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 16, color: C.ink, marginBottom: 10 },
-  panelHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8, marginBottom: 4 },
-  emptyText: { fontSize: 13, color: C.muted, lineHeight: 18, fontFamily: FONT.adultRegular },
-  label: { fontWeight: "800", fontSize: 12.5, color: C.ink, marginBottom: 6, fontFamily: FONT.adultBold },
-  input: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 12, minHeight: TARGET.min, fontSize: 14.5, color: C.ink, fontFamily: FONT.adultRegular },
+  panelHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm, marginBottom: SPACE.xs },
+  emptyText: { fontSize: 14, color: C.muted, lineHeight: 18, fontFamily: FONT.adultRegular },
+  label: { fontWeight: "800", fontSize: 12, color: C.ink, marginBottom: 6, fontFamily: FONT.adultBold },
+  input: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, minHeight: TARGET.min, fontSize: 14, color: C.ink, fontFamily: FONT.adultRegular },
   inputBad: { borderColor: C.dangerAccent },
-  btnRow: { flexDirection: "row", gap: 8, marginTop: 12, justifyContent: "flex-end" },
-  primaryBtn: { flexDirection: "row", gap: 8, backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: 16, ...shadow(3) },
-  primaryBtnSm: { backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: 13, ...shadow(3) },
-  primaryBtnText: { color: C.white, fontWeight: "800", fontSize: 13 },
+  btnRow: { flexDirection: "row", gap: SPACE.sm, marginTop: SPACE.md, justifyContent: "flex-end" },
+  primaryBtn: { flexDirection: "row", gap: SPACE.sm, backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: SPACE.lg },
+  primaryBtnSm: { backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: 13 },
+  primaryBtnText: { color: C.white, fontWeight: "800", fontSize: 14 },
   ghostBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: 14, backgroundColor: C.card },
-  ghostBtnText: { color: C.ink2, fontWeight: "800", fontSize: 13 },
+  ghostBtnText: { color: C.ink2, fontWeight: "800", fontSize: 14 },
   miniBtn: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.sm, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: 10, backgroundColor: C.card },
-  miniBtnText: { fontSize: 12.5, fontWeight: "800", color: C.ink2 },
+  miniBtnText: { fontSize: 12, fontWeight: "800", color: C.ink2 },
   miniBtnAccent: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  miniBtnAccentText: { fontSize: 12.5, fontWeight: "800", color: C.primary },
+  miniBtnAccentText: { fontSize: 12, fontWeight: "800", color: C.primary },
   miniBtnDanger: { borderColor: C.dangerBorderWarm, backgroundColor: C.dangerWashWarm },
-  miniBtnDangerText: { fontSize: 12.5, fontWeight: "800", color: C.dangerInkDeep },
-  catRow: { flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: 8, flexWrap: "wrap" },
+  miniBtnDangerText: { fontSize: 12, fontWeight: "800", color: C.dangerInkDeep },
+  catRow: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: SPACE.sm, flexWrap: "wrap" },
   // policy-aware weight bar (board 1c)
-  weightBar: { borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9, marginBottom: 10 },
+  weightBar: { borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, paddingVertical: 9, marginBottom: 10 },
   weightBarOk: { backgroundColor: C.successWash, borderColor: C.successBorder },
   weightBarOff: { backgroundColor: C.warnWash, borderColor: C.warnBorderGoldSoft },
-  weightBarTextOk: { color: C.teal, fontWeight: "800", fontSize: 12.5 },
-  weightBarTextOff: { color: C.warnInk, fontWeight: "800", fontSize: 12.5 },
+  weightBarTextOk: { color: C.teal, fontWeight: "800", fontSize: 12 },
+  weightBarTextOff: { color: C.warnInk, fontWeight: "800", fontSize: 12 },
   weightNote: { fontSize: 12, color: C.muted, fontWeight: "600", lineHeight: 17, marginBottom: 10 },
-  catShare: { fontSize: 11.5, fontWeight: "700", color: C.muted },
-  catName: { flexGrow: 1, flexShrink: 1, minWidth: 90, fontSize: 13.5, fontWeight: "800", color: C.ink },
-  catWeight: { fontSize: 12.5, fontWeight: "700", color: C.muted },
-  addBox: { marginTop: 12, borderTopWidth: 1, borderTopColor: C.divider, paddingTop: 12 },
-  formBox: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12 },
+  catShare: { fontSize: 12, fontWeight: "700", color: C.muted },
+  catName: { flexGrow: 1, flexShrink: 1, minWidth: 90, fontSize: 14, fontWeight: "800", color: C.ink },
+  catWeight: { fontSize: 12, fontWeight: "700", color: C.muted },
+  addBox: { marginTop: SPACE.md, borderTopWidth: 1, borderTopColor: C.divider, paddingTop: SPACE.md },
+  formBox: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: SPACE.md },
   formTitle: { fontWeight: "800", fontSize: 14, color: C.ink, marginBottom: 10, fontFamily: FONT.adultBold },
-  chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.pill, paddingHorizontal: 12, minHeight: TARGET.min, justifyContent: "center", backgroundColor: C.card },
+  chipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm },
+  chip: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, minHeight: TARGET.min, justifyContent: "center", backgroundColor: C.card },
   chipOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  chipText: { fontSize: 13, fontWeight: "700", color: C.ink2 },
+  chipText: { fontSize: 14, fontWeight: "700", color: C.ink2 },
   chipTextOn: { color: C.primary, fontWeight: "800" },
-  asgRow: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, gap: 8 },
-  asgTitle: { fontSize: 13.5, fontWeight: "800", color: C.ink, flexShrink: 1 },
-  asgBtns: { flexDirection: "row", gap: 8, flexWrap: "wrap" },
-  meta: { fontSize: 12.5, color: C.muted, marginTop: 2, fontFamily: FONT.adultRegular },
-  errorBox: { backgroundColor: C.dangerWashWarm, borderWidth: 1, borderColor: C.dangerBorderWarm, borderRadius: RADIUS.md, padding: 12, marginTop: 12 },
-  errorText: { color: C.dangerInkDeep, fontWeight: "700", fontSize: 13, fontFamily: FONT.adultRegular },
-  warnBox: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderTan, borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
-  warnText: { color: C.warnInk, fontWeight: "700", fontSize: 13, fontFamily: FONT.adultRegular },
-  scoreHead: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: 12 },
+  asgRow: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 10, gap: SPACE.sm },
+  asgTitle: { fontSize: 14, fontWeight: "800", color: C.ink, flexShrink: 1 },
+  asgBtns: { flexDirection: "row", gap: SPACE.sm, flexWrap: "wrap" },
+  meta: { fontSize: 12, color: C.muted, marginTop: 2, fontFamily: FONT.adultRegular },
+  errorBox: { backgroundColor: C.dangerWashWarm, borderWidth: 1, borderColor: C.dangerBorderWarm, borderRadius: RADIUS.md, padding: SPACE.md, marginTop: SPACE.md },
+  errorText: { color: C.dangerInkDeep, fontWeight: "700", fontSize: 14, fontFamily: FONT.adultRegular },
+  warnBox: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderTan, borderRadius: RADIUS.md, padding: SPACE.md, marginBottom: SPACE.md },
+  warnText: { color: C.warnInk, fontWeight: "700", fontSize: 14, fontFamily: FONT.adultRegular },
+  scoreHead: { flexDirection: "row", alignItems: "center", gap: 10, marginBottom: SPACE.md },
   scoreRow: { gap: 6 },
   scoreLine: { flexDirection: "row", alignItems: "center", gap: 10 },
-  scoreName: { flex: 1, minWidth: 0, fontSize: 13.5, fontWeight: "800", color: C.ink },
+  scoreName: { flex: 1, minWidth: 0, fontSize: 14, fontWeight: "800", color: C.ink },
   pointsInput: { width: 90, textAlign: "right" },
-  outOf: { fontSize: 12.5, color: C.muted, width: 74, fontFamily: FONT.adultRegular },
+  outOf: { fontSize: 12, color: C.muted, width: 74, fontFamily: FONT.adultRegular },
   notesInput: { paddingVertical: 10, textAlignVertical: "top", minHeight: TARGET.min },
-  savedText: { color: C.successInkGreen, fontWeight: "800", fontSize: 13 },
-  gridHead: { flexDirection: "row", gap: 8, borderBottomWidth: 1, borderBottomColor: C.border, paddingBottom: 6 },
-  gridHeadCell: { fontSize: 11, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.5 },
-  gridRow: { flexDirection: "row", gap: 8, borderBottomWidth: 1, borderBottomColor: C.divider, paddingVertical: 9 },
-  gridCell: { fontSize: 13, color: C.muted },
+  savedText: { color: C.successInkGreen, fontWeight: "800", fontSize: 14 },
+  gridHead: { flexDirection: "row", gap: SPACE.sm, borderBottomWidth: 1, borderBottomColor: C.border, paddingBottom: 6 },
+  gridHeadCell: { fontSize: 12, fontWeight: "800", color: C.muted,  letterSpacing: 0.5 },
+  gridRow: { flexDirection: "row", gap: SPACE.sm, borderBottomWidth: 1, borderBottomColor: C.divider, paddingVertical: 9 },
+  gridCell: { fontSize: 14, color: C.muted },
   gridName: { fontWeight: "800", color: C.ink },
   gridStudentCol: { width: 150 },
   gridCol: { width: 110 },
-  gradeCard: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12, gap: 6 },
-  gradeCardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  gradeBig: { fontSize: 15, fontWeight: "800", color: C.muted },
+  gradeCard: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: SPACE.md, gap: 6 },
+  gradeCardHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm },
+  gradeBig: { fontSize: 16, fontWeight: "800", color: C.muted },
   gradeLine: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  gradeLineVal: { fontSize: 12.5, fontWeight: "800", color: C.muted },
+  gradeLineVal: { fontSize: 12, fontWeight: "800", color: C.muted },
 });

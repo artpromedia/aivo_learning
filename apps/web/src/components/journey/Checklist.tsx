@@ -64,7 +64,7 @@ export function ChecklistRow({ item, taskSize = null, onAction, className }: Che
 
   return (
     <li
-      className={cn("flex flex-wrap items-start gap-3 border-t border-subtle px-4 py-3 first:border-t-0", className)}
+      className={cn("flex min-w-0 flex-wrap items-start gap-3 border-t border-subtle px-4 py-3 first:border-t-0 min-[480px]:flex-nowrap min-[480px]:items-center", className)}
       data-checklist-item={item.id}
       data-status={item.status}
     >
@@ -93,12 +93,12 @@ export function ChecklistRow({ item, taskSize = null, onAction, className }: Che
         </p>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex w-full shrink-0 basis-full items-center gap-2 min-[480px]:basis-auto min-[480px]:w-auto">
         {primary ? (
           <button
             type="button"
             onClick={() => onAction?.(primary, item)}
-            className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-3.5 text-sm font-extrabold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-pill border border-default bg-card px-3.5 text-sm font-extrabold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 min-[480px]:w-auto"
           >
             {t(`checklist.actions.${primary}`)}
           </button>
@@ -111,7 +111,7 @@ export function ChecklistRow({ item, taskSize = null, onAction, className }: Che
               aria-expanded={overflowOpen}
               aria-label={t("checklist.moreActions", { task: title })}
               onClick={() => setOverflowOpen((open) => !open)}
-              className="grid size-9 min-h-[36px] place-items-center rounded-pill border border-default bg-card text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="grid size-9 min-h-[36px] place-items-center rounded-full border border-default bg-card text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <MoreHorizontal className="size-4" aria-hidden />
             </button>

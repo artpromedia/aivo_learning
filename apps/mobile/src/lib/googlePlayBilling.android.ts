@@ -43,18 +43,20 @@ export { defaultOfferFor } from "./googlePlayBilling.map";
 
 type Subscription = { remove(): void };
 
-let iapModule: any | null | undefined;
+type IapModule = typeof import("react-native-iap");
+type NativePurchase = import("react-native-iap").Purchase & { sku?: string };
+let iapModule: IapModule | null | undefined;
 let connected = false;
 /** Raw native purchases, keyed by purchaseToken — module-local, never exported. */
-const recentPurchases = new Map<string, any>();
+const recentPurchases = new Map<string, NativePurchase>();
 
-function loadIap(): any | null {
+function loadIap(): IapModule | null {
   if (iapModule !== undefined) return iapModule;
   try {
     // Guarded require keeps Expo Go / stripped builds honest; Metro includes
     // this module only in the Android bundle via the .android.ts suffix.
     // eslint-disable-next-line @typescript-eslint/no-var-requires
-    iapModule = require("react-native-iap");
+    iapModule = require("react-native-iap") as IapModule;
   } catch {
     iapModule = null;
   }
@@ -70,7 +72,7 @@ function failure<T>(error: unknown, fallback: string, code: string): IapResult<T
   };
 }
 
-async function ensureConnection(iap: any): Promise<IapResult<true>> {
+async function ensureConnection(iap: IapModule): Promise<IapResult<true>> {
   if (connected) return { ok: true, value: true };
   try {
     const initialized = await iap.initConnection();
@@ -122,7 +124,7 @@ export async function getSubscriptionOffers(
  * settled by the first matching event / error / 120s timeout.
  */
 function runPurchaseFlow(
-  iap: any,
+  iap: IapModule,
   sku: string,
   start: () => Promise<unknown>,
 ): Promise<IapResult<PlayPurchase>> {
@@ -145,7 +147,7 @@ function runPurchaseFlow(
     };
 
     try {
-      purchaseSubscription = iap.purchaseUpdatedListener((raw: any) => {
+      purchaseSubscription = iap.purchaseUpdatedListener((raw: NativePurchase) => {
         const productId = raw?.productId ?? raw?.sku;
         if (productId !== sku) return;
         const handle = mapPlayPurchase(raw);
@@ -170,7 +172,7 @@ function runPurchaseFlow(
         }
         settle({ ok: true, value: handle });
       });
-      errorSubscription = iap.purchaseErrorListener((error: any) => {
+      errorSubscription = iap.purchaseErrorListener((error) => {
         if (error?.productId && error.productId !== sku) return;
         if (isPlayCancelled(error)) {
           settle({ ok: false, error: "Purchase cancelled.", code: "IAP_CANCELLED" });

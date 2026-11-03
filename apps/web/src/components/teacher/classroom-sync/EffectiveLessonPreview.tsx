@@ -67,17 +67,17 @@ export function EffectiveLessonPreview({
 
   return (
     <section aria-labelledby="lesson-preview-title" className="rounded-card border border-default bg-card p-4">
-      <h2 id="lesson-preview-title" className="text-[15px] font-bold text-ink">
+      <h2 id="lesson-preview-title" className="text-base font-bold text-ink">
         {t("title")}
       </h2>
-      <p className="mt-0.5 text-[12px] leading-5 text-muted-strong">{t("sameResolver")}</p>
+      <p className="mt-0.5 text-xs leading-5 text-muted-strong">{t("sameResolver")}</p>
 
-      <label className="mt-3 block text-[12px] font-bold text-muted-strong" htmlFor="preview-learner">
+      <label className="mt-3 block text-xs font-bold text-muted-strong" htmlFor="preview-learner">
         {t("pickLearner")}
       </label>
       <select
         id="preview-learner"
-        className="mt-1 min-h-[44px] w-full max-w-sm rounded-input border border-default bg-card px-3 text-[13px] text-ink"
+        className="mt-1 min-h-[44px] w-full max-w-sm rounded-input border border-default bg-card px-3 text-sm text-ink"
         value={learnerId}
         onChange={(e) => void load(e.target.value)}
       >
@@ -92,7 +92,7 @@ export function EffectiveLessonPreview({
       <div className="mt-3" aria-live="polite">
         {state.kind === "loading" && <Loading label={t("title")} />}
         {state.kind === "error" && (
-          <p className="text-[13px] text-muted-strong">{t("unavailable")}</p>
+          <p className="text-sm text-muted-strong">{t("unavailable")}</p>
         )}
         {state.kind === "loaded" && <PreviewBody data={state.data} />}
       </div>
@@ -108,13 +108,13 @@ function PreviewBody({ data }: { data: TargetPreviewData }) {
   const degraded = data.target.degradation;
   if (degraded) {
     return (
-      <p className="rounded-input border border-amber-200 bg-amber-50 px-3 py-2 text-[13px] text-amber-900">
+      <p className="rounded-input border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
         ◐ {t("degraded")}
       </p>
     );
   }
   return (
-    <dl className="grid gap-1 text-[13px] text-ink">
+    <dl className="grid gap-1 text-sm text-ink">
       {objective && (
         <div className="flex gap-2">
           <dt className="font-bold text-muted-strong">{t("objective")}:</dt>

@@ -20,6 +20,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { FLOOR_CHIP, FLOOR_IDS } from "./catalog";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 
 export interface FloorListProps {
   /** Minimum chip height from the resolved density, never below the board's 44px. */
@@ -35,14 +36,14 @@ export function FloorList({ hitTarget = 44, headingId }: FloorListProps) {
     <section
       aria-labelledby={headingId}
       data-testid="setup-floor"
-      className="rounded-[20px] border border-slate-100 bg-white p-5 sm:p-[22px]"
+      className="rounded-lg border border-slate-100 bg-white p-5 sm:p-[22px]"
     >
       <div className="flex flex-wrap items-center gap-2">
-        <h2 id={headingId} className="font-heading text-[16px] font-bold text-ink">
+        <h2 id={headingId} className="font-heading text-base font-bold text-ink">
           {t("floor.title")}
         </h2>
         <span
-          className="rounded-pill px-2.5 py-1 text-[11px] font-extrabold"
+          className="rounded-pill px-2.5 py-1 text-xs font-extrabold"
           style={{
             background: "var(--learner-floor-bg, #ECFDF5)",
             color: "var(--learner-floor-fg, #065F46)",
@@ -51,7 +52,7 @@ export function FloorList({ hitTarget = 44, headingId }: FloorListProps) {
           {t("floor.chip")}
         </span>
       </div>
-      <p className="mt-1 text-[12.5px] font-semibold text-muted">{t("floor.body")}</p>
+      <p className="mt-1 text-xs font-semibold text-muted">{t("floor.body")}</p>
 
       <ul className="mt-3 flex flex-wrap gap-2">
         {FLOOR_IDS.map((id) => {
@@ -60,7 +61,7 @@ export function FloorList({ hitTarget = 44, headingId }: FloorListProps) {
             <li key={id}>
               <span
                 data-testid={`floor-chip-${id}`}
-                className="inline-flex items-center gap-[7px] rounded-pill px-[15px] text-[13px] font-extrabold"
+                className="inline-flex items-center gap-[7px] rounded-pill px-[15px] text-sm font-extrabold"
                 style={{
                   minHeight,
                   border: "1.5px solid var(--learner-floor-border, #A7F3D0)",
@@ -68,7 +69,7 @@ export function FloorList({ hitTarget = 44, headingId }: FloorListProps) {
                   color: "var(--learner-floor-fg, #065F46)",
                 }}
               >
-                <span aria-hidden>{chip.emoji}</span>
+                <LearnerUiIcon name={chip.icon} className="size-4" />
                 {t(`floor.items.${chip.key}` as never)}
               </span>
             </li>

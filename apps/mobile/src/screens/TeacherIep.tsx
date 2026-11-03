@@ -1,18 +1,18 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View, Text, Pressable } from "react-native";
+import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { RosterStudent } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
-import { DataState, EmptyState } from "@mobile/components/StateKit";
-import { Avatar, Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
+import { MobileButton, MobileCard } from "@mobile/components/mobile-foundation";
+import { BodyText, MetaText, ResultState, ScreenTitle, StatusBadge } from "@mobile/components/mobile-staff-caregiver";
 
 /**
  * Teacher IEP caseload — fully native entry into the Living-IEP vertical.
- * Students WITH an IEP open the native Living-IEP hub (IepLiving); students
+ * Students WITH an IEP open the native read-only hub (IepLivingCanonical); students
  * WITHOUT one get real, on-device actions: author a draft from scratch
  * (IepCreate wizard) or import an existing document (IepImport review flow).
  * The old deferral notice that pointed teachers at the website is gone —
@@ -41,80 +41,94 @@ export function TeacherIep() {
 
   return (
     <View testID="iep-root">
-      <Text style={s.title}>{t("caseload.title")}</Text>
-      <Text style={s.sub}>{t("caseload.subtitle")}</Text>
-      <View style={{ marginBottom: 14, gap: 8 }}>
-        <GradientButton testID="iep-create" label={t("create.cta")} icon="iep" onPress={() => goTo(null, "iep-create")} />
+      <ScreenTitle title={t("caseload.title")} subtitle={t("caseload.subtitle")} />
+      <View style={{ marginBottom: SPACE.md, gap: SPACE.sm }}>
+        <MobileButton testID="iep-create" label={t("create.cta")} icon="iep" onPress={() => goTo(null, "iep-create")} />
         {/* Classroom implementation inbox (design handoff 2026-09, Surface F):
             active-version duties, acknowledgments and observations over the
             canonical teacher projection; the same link the web caseload shows. */}
-        <OutlineButton label={t("caseload.implementationCta")} onPress={() => setScreen("implementation")} />
+        <MobileButton variant="outline" label={t("caseload.implementationCta")} onPress={() => setScreen("implementation")} />
       </View>
-      {/* isEmpty is handled inside children so the empty state carries the
-          localized caseload copy instead of the generic one. */}
-      <DataState<RosterStudent[]> r={students} isEmpty={() => false}>
-        {(list) =>
-          !list || list.length === 0 ? (
-            <EmptyState title={t("caseload.empty")} />
-          ) : (
-            <View style={{ gap: 12 }}>
-              {list.map((student) => (
-                <Pressable
-                  key={student.id}
-                  onPress={() => open(student)}
-                  accessibilityRole="button"
-                  accessibilityLabel={student.hasIep ? `${t("caseload.openIep")} · ${student.name}` : `${student.name} · ${t("caseload.noIep")}`}
-                >
-                  <Card>
-                    <View style={s.row}>
-                      <Avatar text={student.initials} bg={student.avatarColor} size={44} />
-                      <View style={{ flex: 1, minWidth: 0 }}>
-                        <Text style={s.name} numberOfLines={1}>{student.name}</Text>
-                        <Text style={s.meta} numberOfLines={1}>{student.focus}</Text>
-                      </View>
-                      <Tag label={student.hasIep ? t("caseload.openIep") : t("caseload.noIep")} tone={student.hasIep ? "info" : "warn"} />
-                      <Icon name="chevron" size={16} color={C.slateMutedLight} />
+      <ResultState
+        r={students}
+        isEmpty={(list) => list.length === 0}
+        empty={{ title: t("caseload.empty") }}
+        testID="iep-roster-state"
+      >
+        {(list) => (
+          <View style={{ gap: SPACE.md }}>
+            {list.map((student) => (
+              <Pressable
+                key={student.id}
+                onPress={() => open(student)}
+                accessibilityRole="button"
+                accessibilityLabel={student.hasIep ? `${t("caseload.openIep")} · ${student.name}` : `${student.name} · ${t("caseload.noIep")}`}
+              >
+                <MobileCard>
+                  <View style={{ alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm }}>
+                    <View style={{
+                      alignItems: "center",
+                      backgroundColor: C.primaryWash2,
+                      borderRadius: RADIUS.card,
+                      height: TARGET.min,
+                      justifyContent: "center",
+                      width: TARGET.min,
+                    }}>
+                      <BodyText style={{ fontFamily: FONT.bodyBold }}>{student.initials}</BodyText>
                     </View>
-                    {!student.hasIep && actionsFor === student.id ? (
-                      <View style={s.actionsWrap} accessibilityLiveRegion="polite">
-                        <Pressable
-                          onPress={() => goTo(student, "iep-create")}
-                          accessibilityRole="button"
-                          accessibilityLabel={`${t("create.authorCta")} · ${student.name}`}
-                          style={s.actionBtn}
-                        >
-                          <Icon name="iep" size={15} color={C.primary} />
-                          <Text style={s.actionText}>{t("create.authorCta")}</Text>
-                        </Pressable>
-                        <Pressable
-                          onPress={() => goTo(student, "iep-import")}
-                          accessibilityRole="button"
-                          accessibilityLabel={`${t("caseload.importIep")} · ${student.name}`}
-                          style={s.actionBtn}
-                        >
-                          <Icon name="notes" size={15} color={C.primary} />
-                          <Text style={s.actionText}>{t("caseload.importIep")}</Text>
-                        </Pressable>
-                      </View>
-                    ) : null}
-                  </Card>
-                </Pressable>
-              ))}
-            </View>
-          )
-        }
-      </DataState>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <BodyText numberOfLines={2}>{student.name}</BodyText>
+                      <MetaText numberOfLines={2}>{student.focus}</MetaText>
+                    </View>
+                    <StatusBadge label={student.hasIep ? t("caseload.openIep") : t("caseload.noIep")} tone={student.hasIep ? "info" : "warn"} />
+                    <Icon name="chevron" size={16} color={C.muted} />
+                  </View>
+                  {!student.hasIep && actionsFor === student.id ? (
+                    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm, marginTop: SPACE.md }} accessibilityLiveRegion="polite">
+                      <Pressable
+                        onPress={() => goTo(student, "iep-create")}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${t("create.authorCta")} · ${student.name}`}
+                        style={{
+                          alignItems: "center",
+                          borderColor: C.border,
+                          borderRadius: RADIUS.action,
+                          borderWidth: 1,
+                          flexDirection: "row",
+                          gap: SPACE.xs,
+                          minHeight: TARGET.min,
+                          paddingHorizontal: SPACE.md,
+                        }}
+                      >
+                        <Icon name="iep" size={15} color={C.primary} />
+                        <Text style={{ color: C.primary, fontFamily: FONT.bodyBold, fontSize: 14 }}>{t("create.authorCta")}</Text>
+                      </Pressable>
+                      <Pressable
+                        onPress={() => goTo(student, "iep-import")}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${t("caseload.importIep")} · ${student.name}`}
+                        style={{
+                          alignItems: "center",
+                          borderColor: C.border,
+                          borderRadius: RADIUS.action,
+                          borderWidth: 1,
+                          flexDirection: "row",
+                          gap: SPACE.xs,
+                          minHeight: TARGET.min,
+                          paddingHorizontal: SPACE.md,
+                        }}
+                      >
+                        <Icon name="notes" size={15} color={C.primary} />
+                        <Text style={{ color: C.primary, fontFamily: FONT.bodyBold, fontSize: 14 }}>{t("caseload.importIep")}</Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
+                </MobileCard>
+              </Pressable>
+            ))}
+          </View>
+        )}
+      </ResultState>
     </View>
   );
 }
-
-const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
-  row: { flexDirection: "row", alignItems: "center", gap: 11 },
-  name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
-  meta: { fontSize: 12.5, color: C.muted, marginTop: 2 },
-  actionsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
-  actionBtn: { flexDirection: "row", alignItems: "center", gap: 7, borderWidth: 1, borderColor: C.borderSoft, backgroundColor: C.primaryWash2, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 9 },
-  actionText: { color: C.primary, fontWeight: "800", fontSize: 12.5 },
-});

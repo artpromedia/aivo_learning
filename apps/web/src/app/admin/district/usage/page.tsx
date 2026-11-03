@@ -1,14 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import type { DistrictUsage, SeatRequest } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
+import { AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
+import { AdminDataGrid, type AdminGridColumn } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { Button } from "@/components/primitives/Button";
 import { useToast } from "@/components/primitives/Toast";
+import { gridStateFrom } from "@/lib/admin-dashboard/grid-state";
 
 /**
  * District usage & limits — Phase 2 of the admin-review plan (Inc 37).
@@ -23,78 +26,77 @@ import { useToast } from "@/components/primitives/Toast";
 export default function DistrictUsagePage() {
   const t = useTranslations("admin.district.pages");
   const tc = useTranslations("common");
+  const locale = useLocale();
+  const numberFormat = new Intl.NumberFormat(locale);
   const res = useResult(() => api.getDistrictUsage(), []);
 
   return (
     <div>
-      <h1 className="font-heading text-[28px] font-bold text-ink">
-        {t("usageTitle")}
-      </h1>
-      {res.status === "success" && res.data && (
-        <p className="mb-5 text-sm text-muted-faint">
-          {t("usageSub", { plan: res.data.plan })}
-        </p>
-      )}
-
-      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        {res.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
-        {res.status === "error" && (
-          <ErrorState onRetry={res.reload} retryLabel={tc("actions.tryAgain")} />
-        )}
-        {res.status === "success" && res.data && (
+      <AdminPageHeader
+        title={t("usageTitle")}
+        description={res.status === "success" && res.data ? t("usageSub", { plan: res.data.plan }) : undefined}
+      />
+      {res.status === "loading" ? <Loading label={tc("states.loading")} /> : null}
+      {res.status === "error" ? <AdminUnavailablePanel onRetry={res.reload} /> : null}
+      {res.status === "success" && res.data ? (
+        <>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <UsageTile
               label={t("usageUsers")}
               used={res.data.users.used}
               limit={res.data.users.limit}
-              limitTemplate={t("usageOf", { limit: res.data.users.limit })}
+              limitTemplate={t("usageOf", { limit: numberFormat.format(res.data.users.limit) })}
+              locale={locale}
             />
             <UsageTile
               label={t("usageLearners")}
               used={res.data.learners.used}
               limit={res.data.learners.limit}
-              limitTemplate={t("usageOf", { limit: res.data.learners.limit })}
+              limitTemplate={t("usageOf", { limit: numberFormat.format(res.data.learners.limit) })}
+              locale={locale}
             />
             <UsageTile
               label={t("usageTeachers")}
               used={res.data.teachers.used}
               limit={res.data.teachers.limit}
-              limitTemplate={t("usageOf", { limit: res.data.teachers.limit })}
+              limitTemplate={t("usageOf", { limit: numberFormat.format(res.data.teachers.limit) })}
+              locale={locale}
             />
             <UsageTile
               label={t("usageSchools")}
               used={res.data.schools.used}
               limit={res.data.schools.limit}
-              limitTemplate={t("usageOf", { limit: res.data.schools.limit })}
+              limitTemplate={t("usageOf", { limit: numberFormat.format(res.data.schools.limit) })}
+              locale={locale}
             />
             <UsageTile
               label={t("usageAiCalls")}
               used={res.data.aiCalls.used}
               limit={res.data.aiCalls.limit}
-              limitTemplate={t("usageOf", { limit: res.data.aiCalls.limit })}
+              limitTemplate={t("usageOf", { limit: numberFormat.format(res.data.aiCalls.limit) })}
               periodLabel={t("usagePeriodMonthly")}
+              locale={locale}
             />
             <UsageTile
               label={t("usageTutorSessions")}
               used={res.data.tutorSessions.used}
               limit={res.data.tutorSessions.limit}
-              limitTemplate={t("usageOf", { limit: res.data.tutorSessions.limit })}
+              limitTemplate={t("usageOf", { limit: numberFormat.format(res.data.tutorSessions.limit) })}
               periodLabel={t("usagePeriodMonthly")}
+              locale={locale}
             />
             <UsageTile
               label={t("usageStorage")}
               used={res.data.storage.usedMb}
               limit={res.data.storage.limitMb}
-              limitTemplate={t("usageOfMb", { limitMb: res.data.storage.limitMb })}
+              limitTemplate={t("usageOfMb", { limitMb: numberFormat.format(res.data.storage.limitMb) })}
               isStorage
+              locale={locale}
             />
           </div>
-        )}
-      </div>
-
-      {res.status === "success" && res.data && (
-        <SeatRequestPanel currentSeats={res.data.users.limit} t={t} />
-      )}
+          <SeatRequestPanel currentSeats={res.data.users.limit} t={t} locale={locale} />
+        </>
+      ) : null}
     </div>
   );
 }
@@ -110,9 +112,11 @@ export default function DistrictUsagePage() {
 function SeatRequestPanel({
   currentSeats,
   t,
+  locale,
 }: {
   currentSeats: number;
   t: ReturnType<typeof useTranslations>;
+  locale: string;
 }) {
   const { toast } = useToast();
   const reqs = useResult(() => api.listSeatRequests(), []);
@@ -155,16 +159,40 @@ function SeatRequestPanel({
     }
   }
 
-  const rows: SeatRequest[] = reqs.status === "success" && reqs.data ? reqs.data : [];
+  const requestState = gridStateFrom(reqs, (result) => ({ rows: result }));
+  const requestColumns: AdminGridColumn<SeatRequest>[] = [
+    {
+      key: "requestedSeats",
+      label: t("usageRequestedSeatsLabel"),
+      cell: (request) => new Intl.NumberFormat(locale).format(request.requestedSeats),
+      cardRole: "title",
+    },
+    {
+      key: "currentSeats",
+      label: t("usageCurrentSeats"),
+      cell: (request) => new Intl.NumberFormat(locale).format(request.currentSeats),
+    },
+    {
+      key: "status",
+      label: t("usageRequestStatusLabel"),
+      cell: (request) => <SeatStatusBadge status={request.status} t={t} />,
+      cardRole: "badge",
+    },
+    {
+      key: "createdAt",
+      label: t("usageRequestedAt"),
+      cell: (request) => fmtDateTime(request.createdAt, locale, t("notRecorded")),
+    },
+  ];
 
   return (
-    <div className="mt-4 rounded-[18px] border border-default bg-card p-5 shadow-card">
-      <h2 className="font-heading text-[16px] font-bold text-ink">{t("usageRequestSeats")}</h2>
-      <p className="mb-4 mt-1 max-w-2xl text-[13px] text-muted-faint">{t("usageRequestSeatsSub")}</p>
+    <div className="mt-4 rounded-lg border border-default bg-card p-5 ">
+      <h2 className="font-heading text-base font-bold text-ink">{t("usageRequestSeats")}</h2>
+      <p className="mb-4 mt-1 max-w-2xl text-sm text-muted-faint">{t("usageRequestSeatsSub")}</p>
 
       <form onSubmit={onSubmit} className="grid gap-3 sm:grid-cols-[200px_1fr_auto] sm:items-end">
         <label className="block">
-          <span className="mb-1 block text-[12.5px] font-bold text-muted-strong">
+          <span className="mb-1 block text-xs font-bold text-muted-strong">
             {t("usageRequestedSeatsLabel")}
           </span>
           <input
@@ -174,11 +202,11 @@ function SeatRequestPanel({
             value={seats}
             onChange={(e) => setSeats(e.target.value)}
             aria-label={t("usageRequestedSeatsLabel")}
-            className="w-full rounded-[11px] border border-default bg-surface px-3.5 py-2.5 text-sm tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full rounded-sm border border-default bg-surface px-3.5 py-2.5 text-sm tabular-nums focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
         </label>
         <label className="block">
-          <span className="mb-1 block text-[12.5px] font-bold text-muted-strong">
+          <span className="mb-1 block text-xs font-bold text-muted-strong">
             {t("usageRequestJustificationLabel")}
           </span>
           <input
@@ -188,7 +216,7 @@ function SeatRequestPanel({
             placeholder={t("usageRequestJustificationPlaceholder")}
             aria-label={t("usageRequestJustificationLabel")}
             maxLength={2000}
-            className="w-full rounded-[11px] border border-default bg-surface px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full rounded-sm border border-default bg-surface px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
         </label>
         <Button type="submit" size="sm" loading={submitting} disabled={submitting || invalid}>
@@ -196,43 +224,21 @@ function SeatRequestPanel({
         </Button>
       </form>
       {error && (
-        <p role="alert" className="mt-2 text-[12.5px] font-semibold text-red-600">
+        <p role="alert" className="mt-2 text-xs font-semibold text-red-600">
           {error}
         </p>
       )}
 
       <div className="mt-5">
-        <h3 className="text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">
-          {t("usageRequestsHeading")}
-        </h3>
-        {reqs.status === "loading" && (
-          <div className="mt-2">
-            <Loading label="" card={false} />
-          </div>
-        )}
-        {reqs.status === "error" && (
-          <div className="mt-2">
-            <ErrorState onRetry={reqs.reload} retryLabel={t("usageRequestError")} />
-          </div>
-        )}
-        {reqs.status === "success" && rows.length === 0 && (
-          <p className="mt-2 text-[13px] text-muted-faint">—</p>
-        )}
-        {reqs.status === "success" && rows.length > 0 && (
-          <ul className="mt-2 flex flex-col divide-y divide-subtle">
-            {rows.map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-3 py-2">
-                <div className="min-w-0">
-                  <div className="text-[13.5px] font-semibold text-ink">
-                    {t("usageRequestRow", { requested: r.requestedSeats, current: r.currentSeats })}
-                  </div>
-                  <div className="text-[11.5px] text-muted-faint">{fmtDateTime(r.createdAt)}</div>
-                </div>
-                <SeatStatusBadge status={r.status} t={t} />
-              </li>
-            ))}
-          </ul>
-        )}
+        <AdminDataGrid
+          heading={t("usageRequestsHeading")}
+          columns={requestColumns}
+          state={requestState}
+          rowName={(request) => t("usageRequestRow", { requested: request.requestedSeats, current: request.currentSeats })}
+          onRetry={reqs.reload}
+          emptyTitle={t("usageRequestsEmpty")}
+          sourceId="district-seat-requests"
+        />
       </div>
     </div>
   );
@@ -257,24 +263,26 @@ function SeatStatusBadge({
       ? t("usageRequestStatusApproved")
       : s === "denied"
         ? t("usageRequestStatusDenied")
-        : t("usageRequestStatusPending");
+        : s === "pending"
+          ? t("usageRequestStatusPending")
+          : t("usageRequestStatusOther");
   return (
-    <span className={`shrink-0 rounded-full border px-2.5 py-0.5 text-[11px] font-extrabold ${tone}`}>
+    <span className={`shrink-0 rounded-chip border px-2.5 py-0.5 text-xs font-extrabold ${tone}`}>
       {label}
     </span>
   );
 }
 
-function fmtDateTime(iso: string): string {
+function fmtDateTime(iso: string, locale: string, fallback: string): string {
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString(undefined, {
+  if (Number.isNaN(d.getTime())) return fallback;
+  return new Intl.DateTimeFormat(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",
     hour: "2-digit",
     minute: "2-digit",
-  });
+  }).format(d);
 }
 
 function UsageTile({
@@ -284,6 +292,7 @@ function UsageTile({
   limitTemplate,
   periodLabel,
   isStorage,
+  locale,
 }: {
   label: string;
   used: number;
@@ -291,32 +300,38 @@ function UsageTile({
   limitTemplate: string;
   periodLabel?: string;
   isStorage?: boolean;
+  locale: string;
 }) {
-  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 0;
+  const t = useTranslations("admin.district.pages");
+  const numberFormat = new Intl.NumberFormat(locale);
+  const hasUsed = Number.isFinite(used);
+  const hasLimit = Number.isFinite(limit);
+  const pct = hasUsed && hasLimit && limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : null;
   const barColor =
-    pct >= 90 ? "bg-red-500" : pct >= 75 ? "bg-amber-500" : "bg-emerald-500";
+    pct != null && pct >= 90 ? "bg-red-500" : pct != null && pct >= 75 ? "bg-amber-500" : "bg-emerald-500";
   return (
-    <div className="rounded-[14px] border border-subtle bg-surface p-3.5">
-      <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+    <div className="rounded-lg border border-subtle bg-surface p-3.5">
+      <div className="flex items-center justify-between text-xs font-extrabold uppercase tracking-wide text-muted-faint">
         <span>{label}</span>
         {periodLabel && (
-          <span className="rounded-full bg-card px-2 py-0.5 text-[10px] normal-case tracking-normal text-muted-strong">
+          <span className="rounded-chip bg-card px-2 py-0.5 text-xs normal-case tracking-normal text-muted-strong">
             {periodLabel}
           </span>
         )}
       </div>
-      <div className="mt-1 text-2xl font-bold tabular-nums text-ink">
-        {used.toLocaleString()}
-        {isStorage && "MB"}
+      <div className="mt-1 text-xl font-bold tabular-nums text-ink">
+        {hasUsed ? numberFormat.format(used) : t("usageValueUnavailable")}
+        {isStorage && hasUsed ? " MB" : ""}
       </div>
-      <div className="mt-0.5 text-xs text-muted-faint">{limitTemplate}</div>
-      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-default/30">
-        <div
-          className={`h-full ${barColor}`}
-          style={{ width: `${pct}%` }}
-          aria-hidden
-        />
-      </div>
+      {hasLimit ? <div className="mt-0.5 text-xs text-muted-faint">{limitTemplate}</div> : null}
+      {pct != null ? (
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-chip bg-default/30">
+          <div className={`h-full ${barColor}`} style={{ width: `${pct}%` }} aria-hidden />
+        </div>
+      ) : null}
+      {pct != null && pct >= 90 ? (
+        <p className="mt-2 text-xs font-semibold text-red-700">{t("usageNearLimit", { percent: pct })}</p>
+      ) : null}
     </div>
   );
 }

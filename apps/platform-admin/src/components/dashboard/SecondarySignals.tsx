@@ -13,15 +13,15 @@ export function SecondarySignals({ signals }: { signals: SignalRow[] }) {
   return (
     <details className="rounded-panel border border-ws-border bg-white">
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2.5 rounded-panel px-5 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary sm:px-6 [&::-webkit-details-marker]:hidden">
-        <span aria-hidden className="text-[11px] text-slate-500 rtl:-scale-x-100 transition-transform [details[open]_&]:rotate-90 motion-reduce:transition-none">
+        <span aria-hidden className="text-xs text-slate-500 rtl:-scale-x-100 transition-transform [details[open]_&]:rotate-90 motion-reduce:transition-none">
           ▸
         </span>
-        <span className="font-heading text-[16px] font-semibold text-slate-800">{t("allPlatformSignals")}</span>
-        <span className="text-[12px] font-bold text-slate-500">{t("backgroundSignals")}</span>
+        <span className="font-heading text-base font-semibold text-slate-800">{t("allPlatformSignals")}</span>
+        <span className="text-xs font-bold text-slate-500">{t("backgroundSignals")}</span>
       </summary>
       <div className="grid grid-cols-1 gap-x-6 px-5 pb-4 sm:grid-cols-2 sm:px-6 xl:grid-cols-3">
         {signals.map((s) => (
-          <div key={s.label} className="flex items-baseline gap-2 border-t border-ws-border py-2.5 text-[13px]">
+          <div key={s.label} className="flex items-baseline gap-2 border-t border-ws-border py-2.5 text-sm">
             <span className="font-bold text-slate-600">{s.label}</span>
             {s.href ? (
               <Link

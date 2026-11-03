@@ -34,6 +34,24 @@ import {
   reconcilePrefsOutbox,
   type ReconcileOutcome,
 } from "@/components/learner/setup/prefsOutbox";
+
+const PREF_ICON_GLYPH: Readonly<Record<string, string>> = {
+  numbers: "Aa",
+  book: "Ab",
+  volume: "♪",
+  headphones: "CC",
+  image: "▧",
+  music: "♫",
+  check: "✓",
+  timer: "◷",
+  waves: "≈",
+  lightbulb: "✦",
+  activity: "↗",
+  eye: "◉",
+  volumeOff: "∅",
+  keyboard: "⌨",
+  hand: "☞",
+};
 import {
   SESSION_CHOICE_FIELDS,
   asPreferenceLayer,
@@ -461,7 +479,7 @@ export function LearnerSetup({ tablet }: { tablet?: boolean }) {
           {FLOOR_IDS.map((id) => (
             <View key={id} style={s.floorChip} testID={`floor-chip-${id}`}>
               <Text style={s.floorChipText}>
-                {FLOOR_CHIP[id].emoji} {t(`floor.items.${FLOOR_CHIP[id].key}`)}
+                {PREF_ICON_GLYPH[FLOOR_CHIP[id].icon] ?? "•"} {t(`floor.items.${FLOOR_CHIP[id].key}`)}
               </Text>
             </View>
           ))}
@@ -513,7 +531,7 @@ export function LearnerSetup({ tablet }: { tablet?: boolean }) {
                     testID={`pref-row-${row.field}`}
                     style={[s.prefRow, { minHeight: hit, borderColor: theme.cardBorder }]}
                   >
-                    <Text style={s.prefEmoji}>{row.emoji}</Text>
+                    <Text style={s.prefIcon}>{PREF_ICON_GLYPH[row.icon] ?? "•"}</Text>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={[s.prefLabel, { color: theme.text }]}>
                         {t(`prefs.rows.${row.field}.label`)}
@@ -788,7 +806,7 @@ const s = StyleSheet.create({
     flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1,
     borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10,
   },
-  prefEmoji: { fontSize: 18 },
+  prefIcon: { minWidth: 24, textAlign: "center", fontSize: 16, fontWeight: "700" },
   prefLabel: { fontFamily: FONT.bodyBold, fontSize: 13.5 },
   prefSub: { fontFamily: FONT.body, fontSize: 11.5, marginTop: 1 },
   adultSetLine: { fontFamily: FONT.bodyBold, fontSize: 11, color: C.learnerFloorFg, marginTop: 3 },

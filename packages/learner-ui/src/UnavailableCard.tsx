@@ -57,8 +57,8 @@ export interface UnavailableCardProps {
   retryLabel?: string;
   /** Re-probes the real capability; resolve `{ available: false }` truthfully. */
   onRetry?: () => Promise<{ available: boolean }>;
-  /** Emoji marker (aria-hidden) — state is carried by words, never color alone. */
-  icon: string;
+  /** Decorative icon (aria-hidden) — state is carried by words, never color alone. */
+  icon: React.ReactNode;
   /** Accent for the primary CTA; defaults to the brand primary token. */
   accentColor?: string;
   /** Announced once via a polite live region; guarded against re-announce. */

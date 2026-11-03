@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CircleAlert, RefreshCw } from "lucide-react";
 import {
@@ -37,6 +38,9 @@ import { ImpactRecordsTable } from "./ImpactRecordsTable";
 import { JobPanel } from "./JobPanel";
 import { ReceiptsPanel } from "./ReceiptsPanel";
 import { ResolvePanel } from "./ResolvePanel";
+import { useSectionSource } from "@/components/ui/SectionState";
+import { WORKFLOW_SOURCE_IDS as SOURCE_IDS } from "@/lib/platform-api/source-ids";
+import { WorkflowGap } from "@/components/platform-admin-a/WorkflowGap";
 
 type ReadState = "loading" | "ready" | "unavailable" | "forbidden" | "missing";
 
@@ -54,7 +58,16 @@ export function CorrectionDetailClient({
   incidentId: string;
   canManage: boolean;
 }) {
+  const copy = useTranslations("paA.corrections");
+  const boundaryCopy = useTranslations("paA.batchFive");
   const [state, setState] = useState<ReadState>("loading");
+  const [stale, setStale] = useState(false);
+  const [recordsKnown, setRecordsKnown] = useState(false);
+  const [recordsPartial, setRecordsPartial] = useState(false);
+  const [receiptsKnown, setReceiptsKnown] = useState(false);
+  useSectionSource(SOURCE_IDS.correctionIncident, { kind: "summary", status: state === "loading" ? "loading" : state === "ready" ? "ready" : "failed", freshness: stale ? "stale" : state === "ready" ? "live" : "unavailable" });
+  useSectionSource(SOURCE_IDS.correctionImpact, { kind: "list", status: state === "loading" ? "loading" : recordsKnown ? "ready" : "failed", freshness: recordsKnown ? recordsPartial ? "partial" : "live" : "unavailable" });
+  useSectionSource(SOURCE_IDS.correctionReceipts, { kind: "list", status: state === "loading" ? "loading" : receiptsKnown ? "ready" : "failed", freshness: receiptsKnown ? "live" : "unavailable" });
   const [detail, setDetail] = useState<CorrectionDetail | null>(null);
   const [records, setRecords] = useState<ImpactRecord[]>([]);
   const [receipts, setReceipts] = useState<CorrectionReceipt[]>([]);
@@ -99,6 +112,7 @@ export function CorrectionDetailClient({
       getCorrectionReceipts(incidentId, "failed"),
     ]);
     if (incidentResult.status === "success") {
+      setStale(false);
       setDetail(incidentResult.data);
       setJob(
         incidentResult.data.jobs.find(
@@ -113,10 +127,17 @@ export function CorrectionDetailClient({
     } else {
       setState("missing");
     }
-    if (recordResult.status === "success")
+    setRecordsKnown(recordResult.status === "empty" || recordResult.status === "success" && Array.isArray(recordResult.data.records));
+    setRecordsPartial(recordResult.status === "success" && recordResult.data.coverage !== "complete");
+    setReceiptsKnown([receiptResult, reviewResult, failedResult].every((result) => result.status === "empty" || result.status === "success" && Array.isArray(result.data.receipts) && Number.isFinite(result.data.total)));
+    if (reviewResult.status === "error") setReviewRequired(null);
+    if (recordResult.status === "error") setRecords([]);
+    if (receiptResult.status === "error") setReceipts([]);
+    if (failedResult.status === "error") setFailedReceipts([]);
+    if (recordResult.status === "success" && Array.isArray(recordResult.data.records))
       setRecords(recordResult.data.records);
     else if (recordResult.status === "empty") setRecords([]);
-    if (receiptResult.status === "success") {
+    if (receiptResult.status === "success" && Array.isArray(receiptResult.data.receipts)) {
       setReceipts(receiptResult.data.receipts);
       setReceiptTotal(receiptResult.data.total);
     } else if (receiptResult.status === "empty") {
@@ -175,6 +196,7 @@ export function CorrectionDetailClient({
       | { status: "error"; error: string; code?: string }
     >,
   ): Promise<ConfirmOutcome> {
+    if (stale) return { status: "failed", message: boundaryCopy("reloadBeforeWrite") };
     setBusy(true);
     setError(null);
     const result = await request;
@@ -187,7 +209,7 @@ export function CorrectionDetailClient({
       }
       if (result.data.job) setJob(result.data.job);
       setMessage(
-        `${label} accepted. The server now reports version ${result.data.incident?.version ?? incident?.version ?? "updated"}.`,
+        copy("value0AcceptedTheServerNowReportsVersion", { value0: String(label), value1: String(result.data.incident?.version ?? incident?.version ?? copy("updated")) }),
       );
       await reload();
       return { status: "succeeded" };
@@ -196,30 +218,45 @@ export function CorrectionDetailClient({
       result.status === "error" ? (result.code ?? result.error) : "EMPTY";
     const lower =
       `${code} ${result.status === "error" ? result.error : ""}`.toLowerCase();
+    if (lower.includes("stale_version") || lower.includes("stale_preview")) {
+      setStale(true);
+      setConfirm(null);
+    }
     const failureMessage =
       lower.includes("stale_version")
-        ? "This incident changed after it was loaded. Reload the latest server version before taking another action."
+        ? copy("thisIncidentChangedAfterItWasLoaded")
         : lower.includes("illegal_transition")
-          ? "The server rejected this transition. Reload the incident and review its current status."
+          ? copy("theServerRejectedThisTransitionReloadThe")
           : lower.includes("incident_closed") ||
               lower.includes("incident_not_found")
-            ? "This incident is closed or no longer available."
+            ? copy("thisIncidentIsClosedOrNoLonger")
             : lower.includes("review_pending")
-              ? "Human review is still pending. Record the required acknowledgement or complete review before continuing."
+              ? copy("humanReviewIsStillPendingRecordThe")
               : lower.includes("jobs_incomplete")
-                ? "One or more jobs are incomplete. Resume or complete them before closing or reconciling."
+                ? copy("oneOrMoreJobsAreIncompleteResume")
                 : lower.includes("stale_preview")
-                  ? "The impact preview is out of date. Run a new preview before continuing."
+                  ? copy("theImpactPreviewIsOutOfDate")
                   : lower.includes("http_403") || lower.includes("forbidden")
-                    ? "You are not authorized to perform this action."
+                    ? copy("youAreNotAuthorizedToPerformThis")
                     : result.status === "error"
                       ? result.error
-                      : "The server returned no result.";
+                      : copy("theServerReturnedNoResult");
     setError({
       code,
       text: failureMessage,
     });
     return { status: "failed", message: failureMessage };
+  }
+
+  function ask(label: string, operation: () => Parameters<typeof execute>[1]) {
+    if (stale || busy || !incident) return;
+    setConfirm({
+      operationKey: `correction:${incident.id}:${label}`,
+      title: label,
+      body: boundaryCopy("incidentScope", { resource: incident.id, version: incident.version, key: incident.incidentKey }),
+      confirmLabel: label,
+      onConfirm: () => execute(label, operation()),
+    });
   }
 
   function askToConfirm(
@@ -232,9 +269,9 @@ export function CorrectionDetailClient({
 
   async function runJob() {
     if (!job) return;
-    await execute(
-      "Job run",
-      runCorrectionJob(
+    await ask(
+      copy("jobRun"),
+      () => runCorrectionJob(
         job.id,
         job.status === "dead_letter" || job.status === "failed",
       ),
@@ -245,22 +282,20 @@ export function CorrectionDetailClient({
     return (
       <p
         role="status"
-        className="rounded-2xl border border-plane-200 bg-white p-6 text-sm text-slate-600"
+        className="rounded-xl border border-plane-200 bg-white p-6 text-sm text-slate-600"
       >
-        Loading incident…
-      </p>
+        {" "}{copy("loadingIncident")}{" "}</p>
     );
   }
   if (state === "forbidden") {
     return (
       <div
         role="alert"
-        className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950"
+        className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950"
       >
-        <strong>Access denied</strong>
+        <strong>{copy("accessDenied")}</strong>
         <p className="mt-1">
-          You do not have access to this correction incident.
-        </p>
+          {" "}{copy("youDoNotHaveAccessToThis")}{" "}</p>
       </div>
     );
   }
@@ -268,18 +303,16 @@ export function CorrectionDetailClient({
     return (
       <div
         role="alert"
-        className="rounded-2xl border border-plane-200 bg-white p-6 text-sm text-slate-600"
+        className="rounded-xl border border-plane-200 bg-white p-6 text-sm text-slate-600"
       >
-        <strong>Incident not found</strong>
+        <strong>{copy("incidentNotFound")}</strong>
         <p className="mt-1">
-          This incident may have been removed or its identifier is incorrect.
-        </p>
+          {" "}{copy("thisIncidentMayHaveBeenRemovedOr")}{" "}</p>
         <Link
           className="mt-3 inline-block font-bold text-aivo-primary underline"
           href="/platform/corrections"
         >
-          Back to corrections
-        </Link>
+          {" "}{copy("backToCorrections")}{" "}</Link>
       </div>
     );
   }
@@ -287,34 +320,22 @@ export function CorrectionDetailClient({
     return (
       <div
         role="alert"
-        className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950"
+        className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-950"
       >
-        <strong>Corrections are unavailable</strong>
+        <strong>{copy("correctionsAreUnavailable")}</strong>
         <p className="mt-1">
-          learning-svc could not return the incident. No status is assumed.
-        </p>
+          {" "}{copy("learningSvcCouldNotReturnTheIncident")}{" "}</p>
         <button
           onClick={() => void reload()}
           className="mt-3 inline-flex items-center gap-2 font-bold underline"
         >
           <RefreshCw className="h-4 w-4" aria-hidden />
-          Retry
-        </button>
+          {" "}{copy("retry")}{" "}</button>
       </div>
     );
   }
 
-  const has = (action: IncidentAction) => canManage && actions.includes(action);
-  const stepStatuses = [
-    "identified",
-    "impact_previewed",
-    "quarantined",
-    "correcting",
-    "recomputing",
-    "reconciling",
-    "closed",
-  ];
-  const currentStep = stepStatuses.indexOf(incident.status);
+  const has = (action: IncidentAction) => canManage && !stale && actions.includes(action);
 
   return (
     <div className="space-y-5">
@@ -323,12 +344,11 @@ export function CorrectionDetailClient({
         className="inline-flex items-center gap-2 text-sm font-bold text-aivo-primary underline-offset-2 hover:underline"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
-        All incidents
-      </Link>
-      <div className="rounded-2xl border border-plane-200 bg-white p-5 shadow-sm">
+        {" "}{copy("allIncidents")}{" "}</Link>
+      <div className="grid items-start gap-5 xl:grid-cols-2"><div className="rounded-xl border border-plane-200 bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="font-mono text-xs text-slate-400">{incident.id}</p>
+            <p className="font-mono text-xs text-slate-500">{incident.id}</p>
             <h2 className="mt-1 break-all font-heading text-xl font-semibold text-ink">
               {incident.incidentKey}
             </h2>
@@ -338,68 +358,58 @@ export function CorrectionDetailClient({
         </div>
         <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-xs font-bold uppercase text-slate-400">Type</dt>
-            <dd>{incident.kind.replaceAll("_", " ")}</dd>
+            <dt className="text-xs font-bold text-slate-500">{copy("type")}</dt>
+            <dd>{copy(`enums.${incident.kind}`)}</dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase text-slate-400">
-              Version
-            </dt>
+            <dt className="text-xs font-bold text-slate-500">
+              {" "}{copy("version")}{" "}</dt>
             <dd className="tabular-nums">{incident.version}</dd>
           </div>
           <div>
-            <dt className="text-xs font-bold uppercase text-slate-400">
-              Serving window
-            </dt>
+            <dt className="text-xs font-bold text-slate-500">
+              {" "}{copy("servingWindow")}{" "}</dt>
             <dd>
               {new Date(incident.servingWindow.start).toLocaleString()} –{" "}
               {incident.servingWindow.end
                 ? new Date(incident.servingWindow.end).toLocaleString()
-                : "open"}
+                : copy("open")}
             </dd>
           </div>
         </dl>
-        <ol
-          aria-label="Incident lifecycle"
-          className="mt-5 flex flex-wrap gap-2"
-        >
-          {stepStatuses.map((step, index) => (
-            <li
-              key={step}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold ${
-                index <= currentStep
-                  ? "border-aivo-primary/40 bg-aivo-primary/5 text-aivo-primary"
-                  : "border-plane-200 text-slate-400"
-              }`}
-            >
-              <span aria-hidden>
-                {index < currentStep ? "✓" : index === currentStep ? "●" : "○"}
-              </span>
-              {step.replaceAll("_", " ")}
-            </li>
-          ))}
-        </ol>
+
       </div>
 
+      <ImpactPanel
+        impact={detail.impact}
+        canPreview={has("preview")}
+        busy={busy}
+        onPreview={() =>
+          void ask(
+            copy("impactPreview"),
+            () => previewCorrectionImpact(incidentId, incident.version),
+          )
+        }
+      />
+      </div>
       {error ? (
         <div
           role="alert"
-          className="flex flex-col gap-2 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-2 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
             <strong>{error.code}</strong>
             <p className="mt-1">{error.text}</p>
           </div>
           {error.code.toLowerCase().includes("stale_version") ||
-          error.text.includes("changed after it was loaded") ? (
+          stale ? (
             <button
               type="button"
               onClick={() => void reload()}
               className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-amber-700 px-3 py-2 font-bold"
             >
               <RefreshCw className="h-4 w-4" aria-hidden />
-              Reload latest
-            </button>
+              {" "}{copy("reloadLatest")}{" "}</button>
           ) : null}
         </div>
       ) : null}
@@ -408,35 +418,22 @@ export function CorrectionDetailClient({
       </div>
       {message ? (
         <section
-          aria-label="Operation receipt"
+          aria-label={copy("serverResponse")}
           data-testid="operation-receipt"
           className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-950"
         >
-          <strong>Operation receipt</strong>
+          <strong>{copy("serverResponse")}</strong>
           <p className="mt-1">{message}</p>
           <p className="mt-1 font-mono text-xs">
-            Incident {incident.id} · server version {incident.version} ·
-            learning-svc
-          </p>
+            {" "}{copy("incident")}{" "}{incident.id} {" "}{copy("serverVersion")}{" "}{incident.version} {" "}{"· learning-svc"}{" "}</p>
         </section>
       ) : null}
 
-      <ImpactPanel
-        impact={detail.impact}
-        canPreview={has("preview")}
-        busy={busy}
-        onPreview={() =>
-          void execute(
-            "Impact preview",
-            previewCorrectionImpact(incidentId, incident.version),
-          )
-        }
-      />
-      <ImpactRecordsTable
+      {recordsKnown ? <ImpactRecordsTable
         records={records}
         classification={classification}
         onClassificationChange={setClassification}
-      />
+      /> : <WorkflowGap retry={() => void reload()} />}
       {has("quarantine") ? (
         <ContainmentForm
           savedWorkPolicy={quarantinePolicy}
@@ -448,13 +445,13 @@ export function CorrectionDetailClient({
             pendingFocus.current = trigger;
             setConfirm({
               operationKey: `correction.quarantine:${incidentId}`,
-              title: "Quarantine affected learning content?",
-              body: "New serving may be blocked for this scope. Existing saved work follows the selected policy; affected clients may need to revalidate. This cannot be undone by the browser.",
-              confirmLabel: "Apply quarantine",
+              title: copy("quarantineAffectedLearningContent"),
+              body: `${boundaryCopy("incidentScope", { resource: incident.id, version: incident.version, key: incident.incidentKey })} ${copy("newServingMayBeBlockedForThis")}`,
+              confirmLabel: copy("applyQuarantine"),
               needReason: true,
               onConfirm: async (reason) => {
                 return execute(
-                  "Quarantine",
+                  copy("quarantine"),
                   quarantineCorrectionIncident(incidentId, {
                     expectedVersion: incident.version,
                     reason,
@@ -492,7 +489,7 @@ export function CorrectionDetailClient({
             } catch {
               setError({
                 code: "invalid-request",
-                text: "Authoritative references must be valid JSON.",
+                text: copy("authoritativeReferencesMustBeValidJSON"),
               });
               return;
             }
@@ -502,13 +499,13 @@ export function CorrectionDetailClient({
             ) {
               setError({
                 code: "AUTHORITATIVE_REFS_REQUIRED",
-                text: "Record authoritative correction references before adjudicating evidence.",
+                text: copy("recordAuthoritativeCorrectionReferencesBeforeAdjudicatingEvidence"),
               });
               return;
             }
-            void execute(
-              "Adjudication",
-              recordCorrectionAdjudications(incidentId, {
+            void ask(
+              copy("adjudication"),
+              () => recordCorrectionAdjudications(incidentId, {
                 expectedVersion: incident.version,
                 authoritativeRefs: refs,
                 adjudications: [
@@ -535,28 +532,28 @@ export function CorrectionDetailClient({
           }}
         />
       ) : null}
-      <JobPanel
+      {receiptsKnown ? <JobPanel
         job={job}
         jobs={jobs}
         failedReceipts={failedReceipts}
         canRecompute={has("recompute")}
         canReconcile={has("reconcile")}
-        canManage={canManage}
+        canManage={canManage && !stale}
         busy={busy}
         onStart={(kind) =>
-          void execute(
-            kind === "recompute" ? "Recompute job" : "Reconciliation job",
-            startCorrectionJob(incidentId, kind, incident.version),
+          void ask(
+            kind === "recompute" ? copy("recomputeJob") : copy("reconciliationJob"),
+            () => startCorrectionJob(incidentId, kind, incident.version),
           )
         }
         onRun={() => void runJob()}
-      />
-      <ReceiptsPanel
+      /> : <WorkflowGap retry={() => void reload()} />}
+      {receiptsKnown ? <ReceiptsPanel
         receipts={receipts}
         total={receiptTotal}
         outcome={outcome}
         onOutcomeChange={setOutcome}
-      />
+      /> : <WorkflowGap retry={() => void reload()} />}
       <ResolvePanel
         reviewRequired={reviewRequired}
         canClose={has("close")}
@@ -569,9 +566,9 @@ export function CorrectionDetailClient({
             reviewRequired !== null &&
             reviewRequired > 0 &&
             form.get("acknowledgeReviewRequired") === "on";
-          void execute(
-            "Close incident",
-            closeCorrectionIncident(incidentId, {
+          void ask(
+            copy("closeIncident"),
+            () => closeCorrectionIncident(incidentId, {
               expectedVersion: incident.version,
               closureReason: String(form.get("closureReason")),
               ...(acknowledge ? { acknowledgeReviewRequired: true } : {}),
@@ -581,13 +578,13 @@ export function CorrectionDetailClient({
         onCancel={(event) =>
           askToConfirm(event, {
             operationKey: `correction.cancel:${incidentId}`,
-            title: "Cancel this correction incident?",
-            body: "Cancellation lifts active quarantines and leaves the record in a terminal cancelled state.",
-            confirmLabel: "Cancel incident",
+            title: copy("cancelThisCorrectionIncident"),
+            body: `${boundaryCopy("incidentScope", { resource: incident.id, version: incident.version, key: incident.incidentKey })} ${copy("cancellationLiftsActiveQuarantinesAndLeavesThe")}`,
+            confirmLabel: copy("cancelIncident"),
             needReason: true,
             onConfirm: async (reason) => {
               return execute(
-                "Cancel incident",
+                copy("cancelIncident"),
                 cancelCorrectionIncident(incidentId, {
                   expectedVersion: incident.version,
                   reason,
@@ -604,15 +601,13 @@ export function CorrectionDetailClient({
           className="flex items-center gap-2 text-sm text-slate-500"
         >
           <RefreshCw className="h-4 w-4 animate-spin" aria-hidden />
-          Working; repeat actions are disabled.
-        </p>
+          {" "}{copy("workingRepeatActionsAreDisabled")}{" "}</p>
       ) : null}
       <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
       {error && error.code.toLowerCase().includes("review_pending") ? (
         <p className="inline-flex items-start gap-2 text-sm text-amber-900">
           <CircleAlert className="mt-0.5 h-4 w-4" aria-hidden />
-          Review is required before this transition.
-        </p>
+          {" "}{copy("reviewIsRequiredBeforeThisTransition")}{" "}</p>
       ) : null}
     </div>
   );

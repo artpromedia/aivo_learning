@@ -65,7 +65,7 @@ export function SsoScreen() {
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-[15px] text-muted">{t("subtitle")}</p>
+      <p className="mt-2 text-center text-base text-muted">{t("subtitle")}</p>
 
       {error && (
         <Banner tone="error" className="mt-4">
@@ -86,7 +86,7 @@ export function SsoScreen() {
           onChange={(e) => setEmail(e.target.value)}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-5 mt-1.5 text-[13px] leading-snug text-muted">{t("help")}</p>
+        <p className="mb-5 mt-1.5 text-sm leading-snug text-muted">{t("help")}</p>
         <Button type="submit" size="lg" shape="rounded" fullWidth loading={pending}>
           {t("cta")}
         </Button>

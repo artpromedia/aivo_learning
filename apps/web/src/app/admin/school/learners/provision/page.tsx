@@ -1,6 +1,6 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { ProvisionLearnerWizard } from "@/components/provision/ProvisionLearnerWizard";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 
 export const dynamic = "force-dynamic";
 
@@ -9,18 +9,17 @@ export const dynamic = "force-dynamic";
  * role; identity-svc re-checks role + tenant scope and resolves the learner's
  * school from the acting admin when not supplied.
  */
-export default function SchoolProvisionLearnerPage() {
+export default async function SchoolProvisionLearnerPage() {
+  const t = await getTranslations("admin.schoolConsole");
   return (
     <div>
-      <Link href="/admin/school/staff" className="mb-3 inline-flex items-center gap-1.5 text-[13.5px] font-extrabold text-muted hover:text-ink">
-        <ArrowLeft className="size-4" aria-hidden /> Staff
-      </Link>
-      <h1 className="font-heading text-[28px] font-bold text-ink">Provision a learner</h1>
-      <p className="mb-6 text-sm text-muted-faint">
-        Add a learner to your school and invite their guardian to complete onboarding — the parent
-        assessment and the child&apos;s first activities.
-      </p>
-      <ProvisionLearnerWizard audience="school" backHref="/admin/school/staff" />
+      <AdminPageHeader
+        crumbs={[{ label: t("provision.crumbLearners"), href: "/admin/school/learners" }, { label: t("provision.title") }]}
+        crumbsLabel={t("breadcrumb")}
+        title={t("provision.title")}
+        lede={t("provision.lede")}
+      />
+      <ProvisionLearnerWizard audience="school" backHref="/admin/school/learners" />
     </div>
   );
 }

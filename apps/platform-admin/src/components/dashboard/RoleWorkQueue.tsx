@@ -24,7 +24,7 @@ export function RoleWorkQueue({ queue }: { queue: QueueView }) {
   const readable = isReadable(queue.state);
   const renderCell = (row: QueueView["rows"][number], cell: QueueView["rows"][number]["cells"][number], index: number) => {
     const content = cell.tone ? (
-      <span className={cn("inline-flex rounded-full px-2 py-0.5 text-[11.5px] font-bold capitalize", CELL_TONE[cell.tone])}>{cell.text}</span>
+      <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-bold capitalize", CELL_TONE[cell.tone])}>{cell.text}</span>
     ) : (
       <span className={cell.strong ? "font-bold text-ink" : "text-slate-600"}>{cell.text}</span>
     );
@@ -45,33 +45,33 @@ export function RoleWorkQueue({ queue }: { queue: QueueView }) {
       className="overflow-hidden rounded-panel border border-ws-border bg-white"
     >
       <div className="flex flex-wrap items-center gap-2.5 px-5 pb-3 pt-5 sm:px-6">
-        <h2 className="font-heading text-[18px] font-semibold text-ink">{queue.title}</h2>
+        <h2 className="font-heading text-lg font-semibold text-ink">{queue.title}</h2>
         {readable ? (
-          <span className="rounded-full bg-ws-pill px-2.5 py-0.5 text-[11.5px] font-extrabold tabular-nums text-white">
+          <span className="rounded-full bg-ws-pill px-2.5 py-0.5 text-xs font-extrabold tabular-nums text-white">
             {new Intl.NumberFormat(locale).format(queue.totalInRead)}
           </span>
         ) : null}
         <Link
           href={queue.console.href}
-          className="ms-auto text-[12.5px] font-extrabold text-aivo-primary-dark underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+          className="ms-auto text-xs font-extrabold text-aivo-primary-dark underline-offset-[3px] hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
         >
           {queue.console.label} →
         </Link>
       </div>
       {!readable ? (
-        <div className="mx-5 mb-5 rounded-card border border-dashed border-plane-300 px-4 py-5 text-center text-[12.5px] font-semibold text-slate-600 sm:mx-6">
+        <div className="mx-5 mb-5 rounded-card border border-dashed border-plane-300 px-4 py-5 text-center text-xs font-semibold text-slate-600 sm:mx-6">
           {queue.state === "permission_limited"
             ? t("queuePermissionLimited")
             : t("queueUnavailable")}
         </div>
       ) : queue.rows.length === 0 ? (
-        <div className="mx-5 mb-5 rounded-card bg-ws-surface px-4 py-5 text-center text-[12.5px] font-semibold text-slate-600 sm:mx-6">{queue.emptyLabel}</div>
+        <div className="mx-5 mb-5 rounded-card bg-ws-surface px-4 py-5 text-center text-xs font-semibold text-slate-600 sm:mx-6">{queue.emptyLabel}</div>
       ) : (
         <>
         <div className="hidden overflow-x-auto sm:block" tabIndex={0} role="region" aria-label={queue.title}>
-          <table className="w-full text-[13px]">
+          <table className="w-full text-sm">
             <thead>
-              <tr className="border-y border-ws-border bg-ws-surface text-start text-[10.5px] uppercase tracking-[0.07em] text-slate-600">
+              <tr className="border-y border-ws-border bg-ws-surface text-start text-xs text-slate-600">
                 {queue.columns.map((c) => (
                   <th key={c} scope="col" className="whitespace-nowrap px-5 py-2.5 text-start font-extrabold">
                     {c}
@@ -96,8 +96,8 @@ export function RoleWorkQueue({ queue }: { queue: QueueView }) {
               <dl className="grid gap-2">
                 {row.cells.map((cell, index) => (
                   <div key={index} className="flex items-start justify-between gap-3">
-                    <dt className="text-[10.5px] font-extrabold uppercase tracking-wide text-slate-500">{queue.columns[index]}</dt>
-                    <dd className="text-end text-[12.5px] tabular-nums">{renderCell(row, cell, index)}</dd>
+                    <dt className="text-xs font-extrabold text-slate-500">{queue.columns[index]}</dt>
+                    <dd className="text-end text-xs tabular-nums">{renderCell(row, cell, index)}</dd>
                   </div>
                 ))}
               </dl>

@@ -29,7 +29,7 @@ export async function MixedPlanExamples({ vm }: { vm: FamilyPricingViewModel }) 
 
   return (
     <div className="mx-auto max-w-[1240px] px-6 pt-5" data-testid="mixed-plan-examples">
-      <h3 className="font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted">{t("examplesTitle")}</h3>
+      <h3 className="font-body text-xs font-extrabold uppercase tracking-[0.1em] text-muted">{t("examplesTitle")}</h3>
       <div className="mt-3 grid gap-3.5 md:grid-cols-2">
         {examples.map((ex) => {
           const est = computeHouseholdEstimate(
@@ -40,10 +40,10 @@ export async function MixedPlanExamples({ vm }: { vm: FamilyPricingViewModel }) 
           );
           return (
             <div key={ex.key} className="rounded-2xl border border-subtle bg-card px-5 py-[18px] shadow-card">
-              <p className="font-body text-[15px] font-extrabold text-ink">{ex.title}</p>
+              <p className="font-body text-base font-extrabold text-ink">{ex.title}</p>
               <ul className="mt-2.5 flex flex-col gap-1.5">
                 {est.rows.map((r, i) => (
-                  <li key={`${r.planId}-${i}`} className="flex justify-between gap-3 font-body text-[13px] text-muted-strong">
+                  <li key={`${r.planId}-${i}`} className="flex justify-between gap-3 font-body text-sm text-muted-strong">
                     <span>
                       {t("positionRow", { position: ordinalFor(locale, r.paidLearnerPosition) })} · {ex.rows[i].name}
                       {r.percentOff > 0 ? ` (${t("percentOff", { percent: r.percentOff })})` : ""}

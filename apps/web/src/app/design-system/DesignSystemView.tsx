@@ -63,7 +63,7 @@ const TUTOR_SWATCHES = [
 ];
 
 function PanelLabel({ children }: { children: React.ReactNode }) {
-  return <div className="mb-2.5 text-[13px] font-extrabold text-muted-strong">{children}</div>;
+  return <div className="mb-2.5 text-sm font-extrabold text-muted-strong">{children}</div>;
 }
 
 function SectionHeading({ children }: { children: React.ReactNode }) {
@@ -105,7 +105,7 @@ export default function DesignSystemView() {
               {BRAND_SWATCHES.map((s) => (
                 <div key={s.name} className="text-center">
                   <div className={`${s.cls} mb-1.5 h-14 w-full rounded-xl shadow-card`} />
-                  <div className="font-mono text-[11px] text-muted">{s.name}</div>
+                  <div className="font-mono text-xs text-muted">{s.name}</div>
                 </div>
               ))}
             </div>
@@ -117,7 +117,7 @@ export default function DesignSystemView() {
               {TUTOR_SWATCHES.map((s) => (
                 <div key={s.name} className="text-center">
                   <div className={`${s.cls} mb-1.5 h-10 w-full rounded-lg shadow-card`} />
-                  <div className="font-mono text-[10px] text-muted">{s.name}</div>
+                  <div className="font-mono text-xs text-muted">{s.name}</div>
                 </div>
               ))}
             </div>
@@ -137,19 +137,19 @@ export default function DesignSystemView() {
             <div className="flex flex-wrap items-end gap-4">
               <div className="text-center">
                 <div className="size-16 rounded-md border border-default bg-surface" />
-                <div className="mt-1.5 font-mono text-[11px] text-muted">md</div>
+                <div className="mt-1.5 font-mono text-xs text-muted">md</div>
               </div>
               <div className="text-center">
                 <div className="size-16 rounded-xl border border-default bg-surface" />
-                <div className="mt-1.5 font-mono text-[11px] text-muted">xl</div>
+                <div className="mt-1.5 font-mono text-xs text-muted">xl</div>
               </div>
               <div className="text-center">
                 <div className="size-16 rounded-card border border-default bg-surface" />
-                <div className="mt-1.5 font-mono text-[11px] text-muted">card</div>
+                <div className="mt-1.5 font-mono text-xs text-muted">card</div>
               </div>
               <div className="text-center">
                 <div className="size-16 rounded-card bg-card shadow-purple" />
-                <div className="mt-1.5 font-mono text-[11px] text-muted">purple</div>
+                <div className="mt-1.5 font-mono text-xs text-muted">purple</div>
               </div>
             </div>
           </Card>
@@ -371,7 +371,7 @@ export default function DesignSystemView() {
           <div>
             <PanelLabel>{t("panels.confirm")}</PanelLabel>
             <Card className="mb-3.5">
-              <p className="mb-4 text-[15px] leading-relaxed text-muted">
+              <p className="mb-4 text-base leading-relaxed text-muted">
                 {tc("confirm.removeMemberBody", { learner: "Liam" })}
               </p>
               <Button

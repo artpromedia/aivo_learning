@@ -30,6 +30,7 @@ import { GateCard } from "./GateCard";
 import { PrivacyCard } from "./PrivacyCard";
 import { SyncBanner } from "./Feedback";
 import { cn } from "@/lib/cn";
+import { HomePrimaryAction } from "@/components/home/HomePrimaryAction";
 
 export interface SetupHomeStationProps {
   projection: AdaptiveOnboardingProjectionV1;
@@ -89,14 +90,9 @@ export function SetupHomeStation({
       {/* The resume CTA mirrors the top-most actionable required row — the same
           row the family would tap in the list, never a second opinion. */}
       {resume ? (
-        <button
-          type="button"
-          onClick={() => go(resume.actions[0], resume)}
-          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-pill bg-gradient-primary px-5 text-sm font-extrabold text-ink-inverse shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:w-auto"
-        >
+        <HomePrimaryAction onClick={() => go(resume.actions[0], resume)}>
           {t(`checklist.actions.${resume.actions[0]}`)}
-          <span aria-hidden>→</span>
-        </button>
+        </HomePrimaryAction>
       ) : null}
 
       {syncPending ? <SyncBanner onRetry={onRetrySync} /> : null}
@@ -158,13 +154,9 @@ export function SetupHomeEmpty({ onAddLearner }: { onAddLearner: () => void }) {
     <section className="rounded-card border border-subtle bg-card p-6 text-center" data-station-state="empty">
       <h2 className="font-display text-xl font-bold text-journey-ink">{t("emptyTitle")}</h2>
       <p className="mx-auto mt-2 max-w-prose text-sm text-muted">{t("emptyBody")}</p>
-      <button
-        type="button"
-        onClick={onAddLearner}
-        className="mt-4 inline-flex min-h-[48px] items-center rounded-pill bg-gradient-primary px-5 text-sm font-extrabold text-ink-inverse shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-      >
+      <HomePrimaryAction onClick={onAddLearner} className="mt-4">
         {t("emptyCta")}
-      </button>
+      </HomePrimaryAction>
     </section>
   );
 }
@@ -183,13 +175,9 @@ export function SetupHomeUnavailable({ onRetry }: { onRetry: () => void }) {
     >
       <h2 className="font-display text-lg font-bold text-journey-ink">{t("unavailableTitle")}</h2>
       <p className="mt-2 max-w-prose text-sm text-ink-2">{t("unavailableBody")}</p>
-      <button
-        type="button"
-        onClick={onRetry}
-        className="mt-4 inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-sm font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-      >
+      <HomePrimaryAction onClick={onRetry} className="mt-4">
         {t("retry")}
-      </button>
+      </HomePrimaryAction>
     </section>
   );
 }

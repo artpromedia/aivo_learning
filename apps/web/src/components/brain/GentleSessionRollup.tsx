@@ -113,22 +113,22 @@ export function GentleSessionRollup({ learnerId }: { learnerId: string }) {
   const goalRows = goals.status === "success" ? (goals.data ?? []) : [];
 
   return (
-    <section className="rounded-[16px] border border-pink-200 bg-white p-5 shadow-card">
-      <h2 className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.11em] text-pink-700">
+    <section className="rounded-lg border border-pink-200 bg-white p-5 shadow-card">
+      <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.11em] text-pink-700">
         <HeartHandshake className="h-4 w-4" aria-hidden />
         {t("title")}
       </h2>
 
       {goalRows.length > 0 && (
         <div className="mt-3">
-          <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <div className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
             {t("goalsLabel")}
           </div>
           <ul className="mt-1.5 flex flex-wrap gap-1.5">
             {goalRows.map((goal) => (
               <li
                 key={goal.id}
-                className="rounded-pill border border-pink-100 bg-pink-50 px-3 py-1 text-[11.5px] font-extrabold text-pink-700"
+                className="rounded-pill border border-pink-100 bg-pink-50 px-3 py-1 text-xs font-extrabold text-pink-700"
               >
                 {goal.title}
               </li>
@@ -139,22 +139,22 @@ export function GentleSessionRollup({ learnerId }: { learnerId: string }) {
 
       <ul className="mt-3 flex flex-col gap-2.5">
         {groups.map((group) => (
-          <li key={group.tutorSlug} className="rounded-[14px] border border-pink-100 bg-pink-50/60 p-4">
-            <div className="text-[14px] font-extrabold text-ink">
+          <li key={group.tutorSlug} className="rounded-lg border border-pink-100 bg-pink-50/60 p-4">
+            <div className="text-sm font-extrabold text-ink">
               {t("groupHeading", { tutor: group.tutorName, subject: group.subject })}
             </div>
-            <p className="mt-1 text-[13px] font-semibold leading-relaxed text-muted-strong">
+            <p className="mt-1 text-sm font-semibold leading-relaxed text-muted-strong">
               {t("sessionsLine", { count: group.sessions })} {t("acceptedLine", { count: group.acceptedAttempts })}
               {group.voiceFallbacks > 0 ? ` ${t("typedFallbackLine", { count: group.voiceFallbacks })}` : ""}
             </p>
 
             <div className="mt-3 flex flex-wrap gap-2.5">
               {(group.confidenceStart || group.confidenceEnd) && (
-                <div className="min-w-[180px] flex-1 rounded-[12px] border border-pink-100 bg-white px-3.5 py-2.5">
-                  <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                <div className="min-w-[180px] flex-1 rounded-lg border border-pink-100 bg-white px-3.5 py-2.5">
+                  <div className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                     {t("confidenceLabel")}
                   </div>
-                  <div className="mt-0.5 text-[13px] font-extrabold text-ink">
+                  <div className="mt-0.5 text-sm font-extrabold text-ink">
                     {group.confidenceStart && group.confidenceEnd
                       ? t("confidenceTrend", {
                           start: group.confidenceStart,
@@ -165,11 +165,11 @@ export function GentleSessionRollup({ learnerId }: { learnerId: string }) {
                 </div>
               )}
               {group.checkins.length > 0 && (
-                <div className="min-w-[180px] flex-1 rounded-[12px] border border-pink-100 bg-white px-3.5 py-2.5">
-                  <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                <div className="min-w-[180px] flex-1 rounded-lg border border-pink-100 bg-white px-3.5 py-2.5">
+                  <div className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                     {t("checkinsLabel")}
                   </div>
-                  <div className="mt-0.5 text-[13px] font-extrabold text-ink">
+                  <div className="mt-0.5 text-sm font-extrabold text-ink">
                     {group.checkins.map((chip) => `${chip.label} ×${chip.count}`).join(" · ")}
                   </div>
                 </div>
@@ -179,7 +179,7 @@ export function GentleSessionRollup({ learnerId }: { learnerId: string }) {
         ))}
       </ul>
 
-      <p className="mt-3 text-[11.5px] font-bold leading-relaxed text-muted-faint">
+      <p className="mt-3 text-xs font-bold leading-relaxed text-muted-faint">
         {t("attribution")}
       </p>
     </section>

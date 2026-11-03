@@ -113,18 +113,18 @@ export function FamilyConsentDecline({
     const meta = CONSENT_STATE_META[declined.state] ?? CONSENT_STATE_META.declined;
     return (
       <div className="mx-auto flex max-w-[620px] flex-col gap-4 p-5">
-        <div role="status" className="rounded-[16px] border border-default bg-card p-5">
+        <div role="status" className="rounded-lg border border-default bg-card p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h1 className="font-heading text-lg font-extrabold text-ink">{t("declinedTitle")}</h1>
             <Pill visual={meta!} />
           </div>
           {fmtDateTime(declined.decidedAt) && (
-            <p className="mt-1.5 text-[13px] font-semibold text-ink-2">{t("declinedBody", { date: fmtDateTime(declined.decidedAt)! })}</p>
+            <p className="mt-1.5 text-sm font-semibold text-ink-2">{t("declinedBody", { date: fmtDateTime(declined.decidedAt)! })}</p>
           )}
-          <p className="mt-2 rounded-[10px] bg-surface px-3 py-2 text-[12.5px] leading-relaxed text-muted-strong">
+          <p className="mt-2 rounded-md bg-surface px-3 py-2 text-xs leading-relaxed text-muted-strong">
             {declined.consentText}
           </p>
-          <p className="mt-2 text-[12.5px] leading-relaxed text-muted">{t("declinedNext")}</p>
+          <p className="mt-2 text-xs leading-relaxed text-muted">{t("declinedNext")}</p>
         </div>
         <BackToConsentLink learnerId={learnerId} label={t("backToConsent")} />
       </div>
@@ -137,7 +137,7 @@ export function FamilyConsentDecline({
     <div className="mx-auto flex max-w-[620px] flex-col gap-4 p-5">
       <header>
         <h1 className="font-heading text-xl font-extrabold text-ink">{t("title")}</h1>
-        <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{t("subtitle")}</p>
+        <p className="mt-1 text-sm leading-relaxed text-muted">{t("subtitle")}</p>
       </header>
 
       {pending.length === 0 && (
@@ -149,20 +149,20 @@ export function FamilyConsentDecline({
 
       {pending.length > 1 && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-[13px] font-extrabold text-ink">{t("chooseHeading")}</legend>
+          <legend className="text-sm font-extrabold text-ink">{t("chooseHeading")}</legend>
           {pending.map((c) => (
             <button
               key={c.id}
               type="button"
               aria-pressed={selectedId === c.id}
               onClick={() => setSelectedId(c.id)}
-              className={`min-h-[48px] rounded-[14px] border-2 p-3 text-left ${
+              className={`min-h-[48px] rounded-lg border-2 p-3 text-left ${
                 selectedId === c.id ? "border-[#5E5750] bg-surface" : "border-default bg-card"
               } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2`}
             >
-              <span className="block text-[13px] font-extrabold text-ink">{CONSENT_KIND_LABEL[c.kind] ?? c.kind}</span>
+              <span className="block text-sm font-extrabold text-ink">{CONSENT_KIND_LABEL[c.kind] ?? c.kind}</span>
               {fmtDateTime(c.requestedAt) && (
-                <span className="mt-0.5 block text-[11.5px] font-bold text-muted">{t("requestedOn", { date: fmtDateTime(c.requestedAt)! })}</span>
+                <span className="mt-0.5 block text-xs font-bold text-muted">{t("requestedOn", { date: fmtDateTime(c.requestedAt)! })}</span>
               )}
             </button>
           ))}
@@ -171,22 +171,22 @@ export function FamilyConsentDecline({
 
       {selected && (
         <>
-          <section aria-labelledby="decline-exact-heading" className="rounded-[16px] border border-default bg-card p-4">
-            <h2 id="decline-exact-heading" className="text-[12px] font-extrabold uppercase tracking-wide text-muted">
+          <section aria-labelledby="decline-exact-heading" className="rounded-lg border border-default bg-card p-4">
+            <h2 id="decline-exact-heading" className="text-xs font-extrabold uppercase tracking-wide text-muted">
               {t("exactTextLabel")}
             </h2>
-            <p className="mt-1 text-[13px] font-extrabold text-ink">{CONSENT_KIND_LABEL[selected.kind] ?? selected.kind}</p>
+            <p className="mt-1 text-sm font-extrabold text-ink">{CONSENT_KIND_LABEL[selected.kind] ?? selected.kind}</p>
             {/* The exact stored consentText, verbatim — the person sees precisely what they are declining. */}
-            <p className="mt-1.5 rounded-[10px] bg-surface px-3 py-2 text-[13px] leading-relaxed text-ink-2">
+            <p className="mt-1.5 rounded-md bg-surface px-3 py-2 text-sm leading-relaxed text-ink-2">
               {selected.consentText}
             </p>
           </section>
 
-          <section aria-labelledby="decline-facts-heading" className="rounded-[16px] border border-default bg-surface p-4">
-            <h2 id="decline-facts-heading" className="text-[12px] font-extrabold uppercase tracking-wide text-muted">
+          <section aria-labelledby="decline-facts-heading" className="rounded-lg border border-default bg-surface p-4">
+            <h2 id="decline-facts-heading" className="text-xs font-extrabold uppercase tracking-wide text-muted">
               {t("whatHappensHeading")}
             </h2>
-            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-[13px] font-semibold leading-relaxed text-ink-2">
+            <ul className="mt-2 flex list-disc flex-col gap-1.5 pl-5 text-sm font-semibold leading-relaxed text-ink-2">
               <li>{t("fact1")}</li>
               <li>{t("fact2")}</li>
               <li>{t("fact3")}</li>
@@ -195,9 +195,9 @@ export function FamilyConsentDecline({
           </section>
 
           {error && (
-            <div role="alert" className="rounded-[12px] border border-[#F6C6C2] bg-[#FEF5F4] px-4 py-3">
-              <p className="text-[12.5px] font-bold text-[#B91C1C]">{error.message}</p>
-              <p className="mt-0.5 font-mono text-[11px] text-[#7F1D1D]">{error.code}</p>
+            <div role="alert" className="rounded-lg border border-[#F6C6C2] bg-[#FEF5F4] px-4 py-3">
+              <p className="text-xs font-bold text-[#B91C1C]">{error.message}</p>
+              <p className="mt-0.5 font-mono text-xs text-[#7F1D1D]">{error.code}</p>
             </div>
           )}
 
@@ -223,7 +223,7 @@ export function FamilyConsentDecline({
                   });
                 })();
               }}
-              className="inline-flex min-h-[48px] items-center rounded-pill bg-[#5E5750] px-6 text-[13.5px] font-extrabold text-white hover:bg-[#4c463f] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+              className="inline-flex min-h-[48px] items-center rounded-pill bg-[#5E5750] px-6 text-sm font-extrabold text-white hover:bg-[#4c463f] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
             >
               {busy ? t("declining") : t("declineCta")}
             </button>
@@ -239,7 +239,7 @@ function BackToConsentLink({ learnerId, label }: { learnerId: string; label: str
   return (
     <Link
       href={`/family/${encodeURIComponent(learnerId)}/consent`}
-      className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+      className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
     >
       {label}
     </Link>

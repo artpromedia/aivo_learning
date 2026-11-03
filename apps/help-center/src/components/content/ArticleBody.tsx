@@ -5,10 +5,10 @@ import { headingId } from "@/content/render";
 import { InlineText } from "./InlineText";
 
 const CALLOUT_STYLES = {
-  note: { icon: Info, cls: "border-[#D9E7FB] bg-[#F2F7FE] text-[#1D4ED8]", label: "Note" },
-  tip: { icon: Lightbulb, cls: "border-[#D6F0E2] bg-[#F1FBF6] text-[#15803D]", label: "Tip" },
-  warning: { icon: AlertTriangle, cls: "border-[#FBE6C8] bg-[#FFF8EE] text-[#B45309]", label: "Warning" },
-  privacy: { icon: ShieldCheck, cls: "border-[#E6DCFb] bg-[#F7F3FE] text-[#6D28D9]", label: "Privacy" },
+  note: { icon: Info, cls: "border-default bg-surface text-ink-2", label: "Note" },
+  tip: { icon: Lightbulb, cls: "border-[var(--status-ok-fg)] bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]", label: "Tip" },
+  warning: { icon: AlertTriangle, cls: "border-[var(--status-warn-fg)] bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]", label: "Warning" },
+  privacy: { icon: ShieldCheck, cls: "border-default bg-surface text-ink-2", label: "Privacy" },
 } as const;
 
 /** Render a structured article body to accessible HTML. */
@@ -48,7 +48,7 @@ export function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
               <ol key={i} className="!list-none !ps-0">
                 {block.items.map((s, j) => (
                   <li key={j} className="mb-3 flex gap-3 !mb-3">
-                    <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-primary text-[13px] font-bold text-white" aria-hidden>{j + 1}</span>
+                    <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-action hover:bg-action-hover text-sm font-bold text-action-fg" aria-hidden>{j + 1}</span>
                     <span><strong className="font-extrabold text-ink"><InlineText text={s.title} /></strong>{s.text ? <> — <InlineText text={s.text} /></> : null}</span>
                   </li>
                 ))}
@@ -57,9 +57,9 @@ export function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
           case "callout": {
             const { icon: Cmp, cls, label } = CALLOUT_STYLES[block.variant];
             return (
-              <div key={i} role="note" aria-label={block.title ?? label} className={`my-4 flex gap-3 rounded-[14px] border p-4 ${cls}`}>
+              <div key={i} role="note" aria-label={block.title ?? label} className={`my-4 flex gap-3 rounded-lg border p-4 ${cls}`}>
                 <Cmp className="mt-0.5 size-5 shrink-0" aria-hidden />
-                <div className="text-[15px] leading-relaxed text-[#3A3553]">
+                <div className="text-base leading-relaxed text-ink-2">
                   <span className="font-extrabold">{block.title ?? label}: </span>
                   <InlineText text={block.text} />
                 </div>
@@ -85,14 +85,14 @@ export function ArticleBody({ blocks }: { blocks: ArticleBlock[] }) {
           case "image":
             return (
               <figure key={i} className="my-4">
-                <img src={block.src} alt={block.alt} className="rounded-[14px] border border-subtle" loading="lazy" />
+                <img src={block.src} alt={block.alt} className="rounded-lg border border-subtle" loading="lazy" />
                 {block.caption ? <figcaption className="mt-1.5 text-sm text-muted">{block.caption}{block.reviewedAt ? ` · UI as of ${block.reviewedAt}` : ""}</figcaption> : null}
               </figure>
             );
           case "video":
             return (
               <figure key={i} className="my-4">
-                <div className="relative aspect-video overflow-hidden rounded-[14px] border border-subtle">
+                <div className="relative aspect-video overflow-hidden rounded-lg border border-subtle">
                   <iframe src={block.src} title={block.title} className="absolute inset-0 h-full w-full" allowFullScreen loading="lazy" />
                 </div>
               </figure>

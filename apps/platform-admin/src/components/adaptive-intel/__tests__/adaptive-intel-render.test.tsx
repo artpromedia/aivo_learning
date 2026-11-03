@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { NextIntlClientProvider } from "next-intl";
 
-import { loadMessages } from "@/i18n/messages";
+import { loadMessages, scopedClientMessages } from "@/i18n/messages";
 import { CapabilityMatrixClient } from "../CapabilityMatrixClient";
 import { StateGallery } from "../StateGallery";
 import { PlanRetentionHealth } from "../PlanRetentionHealth";
@@ -39,6 +39,15 @@ const messages = (await loadMessages("en")) as ComponentProps<
 const renderIntl = (el: ReactElement) =>
   renderToStaticMarkup(
     <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
+      {el}
+    </NextIntlClientProvider>,
+  );
+const germanMessages = scopedClientMessages(await loadMessages("de"), ["intel", "common"]) as ComponentProps<
+  typeof NextIntlClientProvider
+>["messages"];
+const renderGerman = (el: ReactElement) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="de" timeZone="UTC" messages={germanMessages}>
       {el}
     </NextIntlClientProvider>,
   );
@@ -81,6 +90,15 @@ const rows = () =>
   });
 
 describe("Capability Matrix — defensive states", () => {
+  it("renders scoped German capability copy without the English source", () => {
+    const html = renderGerman(
+      <CapabilityMatrixClient rows={null} readState="unavailable" reasonCode="http_503" />,
+    );
+    expect(html).toContain("Die Fähigkeits-Registry konnte nicht gelesen werden");
+    expect(html).toContain("Zustände stammen ausschließlich aus den signierten Verifikationsbelegen");
+    expect(html).not.toContain("The capability registry could not be read");
+  });
+
   it("registry unreachable renders the designed unavailable state, never a table", () => {
     const html = renderIntl(
       <CapabilityMatrixClient rows={null} readState="unavailable" reasonCode="http_503" />,

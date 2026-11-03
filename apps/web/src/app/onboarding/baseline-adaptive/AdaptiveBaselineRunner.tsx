@@ -17,10 +17,11 @@
  * ASSESSMENT_SVC_URL is configured. Either signal missing → legacy baseline.
  */
 import * as React from "react";
+import styles from "@/components/assessment/FlowSurface.module.css";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BaselineResultCards } from "@/components/onboarding/BaselineResultCards";
 import { useTranslations } from "next-intl";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, Hand, Keyboard, Mic, UsersRound, Wrench, Smile, Meh, Heart, Check, Sparkles } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   startAdaptiveBaseline,
@@ -95,7 +96,7 @@ function humanizeArea(area: string): string {
   return words ? words.charAt(0).toUpperCase() + words.slice(1) : "";
 }
 
-const SHELL = "font-rounded flex min-h-screen flex-col bg-[linear-gradient(150deg,#ECE7FB_0%,#E9F3F1_55%,#FBEFF4_100%)] text-ink";
+const SHELL = `${styles.surface} font-sans flex min-h-screen flex-col bg-canvas text-ink`;
 // The learner-facing item beats keep the calm-stage MECHANICS (no correctness
 // reveal, no timers, no XP) but run on the same light gradient as the rest of
 // onboarding — the original near-black stage (#1e1b4b) read as gloomy on real
@@ -104,10 +105,10 @@ const STAGE = SHELL;
 
 /** Response-mode choices for the access check beat (design spec §5 subset). */
 const RESPONSE_MODES = [
-  { id: "touch", labelKey: "modeTouch", emoji: "👆" },
-  { id: "keyboard", labelKey: "modeKeyboard", emoji: "⌨️" },
-  { id: "speech", labelKey: "modeSpeech", emoji: "🗣️" },
-  { id: "partner", labelKey: "modePartner", emoji: "🤝" },
+  { id: "touch", labelKey: "modeTouch", icon: Hand },
+  { id: "keyboard", labelKey: "modeKeyboard", icon: Keyboard },
+  { id: "speech", labelKey: "modeSpeech", icon: Mic },
+  { id: "partner", labelKey: "modePartner", icon: UsersRound },
 ];
 
 export default function AdaptiveBaselineRunner({
@@ -467,27 +468,27 @@ export default function AdaptiveBaselineRunner({
 
   if (phase === "intro") {
     return (
-      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[560px] rounded-[28px] bg-white px-9 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
-          <div className="mx-auto grid size-14 place-items-center rounded-full bg-[#F4F1FB] text-primary">
+      <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[560px] rounded-lg bg-white px-9 py-10 ">
+          <div className="mx-auto grid size-14 place-items-center rounded-full bg-surface text-action">
             <Sparkles className="size-7" aria-hidden />
           </div>
-          <p className="mt-5 text-sm font-extrabold uppercase tracking-[0.16em] text-teal-600">{c("introKicker")}</p>
-          <h1 className="mt-2 font-heading text-[32px] font-bold text-ink">{c("introTitle", { name })}</h1>
+          <p className="mt-5 text-sm font-extrabold uppercase tracking-[0.16em] text-action">{c("introKicker")}</p>
+          <h1 className="mt-2 font-heading text-3xl font-bold text-ink">{c("introTitle", { name })}</h1>
           <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted">
             {c("introBody")}
           </p>
           <button
             type="button"
             onClick={() => setPhase(consentState === "active" ? "assent" : "guardianConsent")}
-            className="mt-7 inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-7 inline-flex items-center gap-2.5 rounded-sm bg-action hover:bg-action-hover px-8 py-4 text-lg font-bold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {c("introCta", { name })} <ArrowRight className="size-5" aria-hidden />
           </button>
           <button
             type="button"
             onClick={() => router.push("/parent/home")}
-            className="ml-0 mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline sm:ml-4 sm:inline sm:w-auto"
+            className="ml-0 mt-3 block w-full text-sm font-bold text-muted hover:underline sm:ml-4 sm:inline sm:w-auto"
           >
             {c("saveLater")}
           </button>
@@ -503,17 +504,17 @@ export default function AdaptiveBaselineRunner({
   // signed form), with the surface named in the ledger's evidence.
   if (phase === "guardianConsent") {
     return (
-      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[560px] rounded-[28px] bg-white px-9 py-10 text-left shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
-          <p className="text-sm font-extrabold uppercase tracking-[0.16em] text-teal-600">{t("consentGate.kicker")}</p>
-          <h1 className="mt-2 font-heading text-[28px] font-bold text-ink">{t("consentGate.title", { name })}</h1>
-          <p className="mt-3 text-[15px] leading-relaxed text-muted">{t("consentGate.body", { name })}</p>
-          <ul className="mt-4 space-y-2 text-[14px] leading-relaxed text-muted">
-            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden />{t("consentGate.point1", { name })}</li>
-            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden />{t("consentGate.point2")}</li>
-            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-teal-600" aria-hidden />{t("consentGate.point3")}</li>
+      <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[560px] rounded-lg bg-white px-9 py-10 text-left ">
+          <p className="text-sm font-extrabold uppercase tracking-[0.16em] text-action">{t("consentGate.kicker")}</p>
+          <h1 className="mt-2 font-heading text-2xl font-bold text-ink">{t("consentGate.title", { name })}</h1>
+          <p className="mt-3 text-base leading-relaxed text-muted">{t("consentGate.body", { name })}</p>
+          <ul className="mt-4 space-y-2 text-sm leading-relaxed text-muted">
+            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-action" aria-hidden />{t("consentGate.point1", { name })}</li>
+            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-action" aria-hidden />{t("consentGate.point2")}</li>
+            <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-action" aria-hidden />{t("consentGate.point3")}</li>
           </ul>
-          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border-2 border-[#E5E0F2] p-4 text-[14px] font-semibold leading-relaxed text-ink">
+          <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-lg border-2 border-[#E5E0F2] p-4 text-sm font-semibold leading-relaxed text-ink">
             <input
               type="checkbox"
               checked={attested}
@@ -523,20 +524,20 @@ export default function AdaptiveBaselineRunner({
             {t("consentGate.attest", { name })}
           </label>
           {consentErr ? (
-            <p role="alert" className="mt-3 text-[13px] font-bold text-rose-700">{t("consentGate.error")}</p>
+            <p role="alert" className="mt-3 text-sm font-bold text-rose-700">{t("consentGate.error")}</p>
           ) : null}
           <button
             type="button"
             disabled={!attested || consentBusy}
             onClick={() => void grantGuardianConsent()}
-            className="mt-5 inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-5 inline-flex w-full items-center justify-center gap-2.5 rounded-sm bg-action hover:bg-action-hover px-8 py-4 text-lg font-bold text-white  disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {consentBusy ? t("consentGate.saving") : t("consentGate.cta")}
           </button>
           <button
             type="button"
             onClick={() => router.push("/parent/home")}
-            className="mt-3 block w-full text-center text-sm font-bold text-[#7A728D] hover:underline"
+            className="mt-3 block w-full text-center text-sm font-bold text-muted hover:underline"
           >
             {t("consentGate.notNow")}
           </button>
@@ -552,15 +553,15 @@ export default function AdaptiveBaselineRunner({
   // server; the gate opens the moment the inputs are confirmed).
   if (phase === "waiting") {
     return (
-      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[560px] rounded-[28px] bg-white px-9 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+      <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[560px] rounded-lg bg-white px-9 py-10 ">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
           <h1 className="font-heading text-[clamp(26px,4vw,34px)] font-semibold text-ink">{tw("title")}</h1>
           <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-muted">{tw("body")}</p>
           <button
             type="button"
             onClick={() => void start()}
-            className="mt-7 min-h-[56px] rounded-full bg-gradient-primary px-8 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-7 min-h-[56px] rounded-sm bg-action hover:bg-action-hover px-8 font-heading  font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {tw("refresh")}
           </button>
@@ -575,16 +576,16 @@ export default function AdaptiveBaselineRunner({
   if (phase === "assent" || phase === "declined") {
     if (phase === "declined") {
       return (
-        <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-          <div className="max-w-[560px] rounded-[28px] bg-white p-9 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
-            <h1 className="font-heading text-[30px] font-bold text-ink">{t("declinedTitle")}</h1>
+        <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+          <div className="max-w-[560px] rounded-lg bg-white p-9 ">
+            <h1 className="font-heading text-2xl font-bold text-ink">{t("declinedTitle")}</h1>
             <p className="mx-auto mt-3 max-w-md text-lg leading-relaxed text-muted">
               {c("declinedBody", { name })}
             </p>
             <button
               type="button"
               onClick={() => router.push("/parent/home")}
-              className="mt-7 rounded-full bg-gradient-primary px-8 py-4 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="mt-7 rounded-sm bg-action hover:bg-action-hover px-8 py-4 font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {c("backHome")}
             </button>
@@ -593,8 +594,8 @@ export default function AdaptiveBaselineRunner({
       );
     }
     return (
-      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[640px] rounded-[28px] bg-white p-9 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+      <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[640px] rounded-lg bg-white p-9 ">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
           <h1 className="font-heading text-[clamp(26px,4vw,38px)] font-semibold text-ink">
             {t("assentTitle", { name })}
@@ -603,7 +604,7 @@ export default function AdaptiveBaselineRunner({
             {t("assentSub")}
           </p>
           {assentInfo && (
-            <p className="mx-auto mt-3 max-w-md rounded-[18px] bg-[#F4F1FB] p-4 text-[15px] leading-relaxed text-muted">
+            <p className="mx-auto mt-3 max-w-md rounded-lg bg-surface p-4 text-base leading-relaxed text-muted">
               {t("assentMore")}
             </p>
           )}
@@ -611,21 +612,21 @@ export default function AdaptiveBaselineRunner({
             <button
               type="button"
               onClick={() => setPhase("access")}
-              className="min-h-[56px] rounded-full bg-gradient-primary px-8 font-heading text-xl font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="min-h-[56px] rounded-sm bg-action hover:bg-action-hover px-8 font-heading text-xl font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {t("assentYes")}
             </button>
             <button
               type="button"
               onClick={() => setAssentInfo((v) => !v)}
-              className="min-h-[56px] rounded-full border-2 border-[#E7E2F5] px-6 font-bold text-muted hover:border-[#C9BFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="min-h-[56px] rounded-sm border-2 border-default px-6 font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {t("assentTellMe")}
             </button>
             <button
               type="button"
               onClick={() => setPhase("declined")}
-              className="min-h-[56px] rounded-full border-2 border-[#E7E2F5] px-6 font-bold text-muted hover:border-[#C9BFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="min-h-[56px] rounded-sm border-2 border-default px-6 font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {t("assentNotNow")}
             </button>
@@ -639,9 +640,9 @@ export default function AdaptiveBaselineRunner({
   // Drives PRESENTATION only — never an ability signal (ADR 0009 §4).
   if (phase === "access") {
     return (
-      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="w-full max-w-[720px] rounded-[28px] bg-white p-9 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
-          <h1 className="font-heading text-[clamp(24px,3.5vw,34px)] font-semibold text-ink">{t("accessTitle")}</h1>
+      <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="w-full max-w-[720px] rounded-lg bg-white p-9 ">
+          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-ink">{t("accessTitle")}</h1>
           <p className="mt-2 text-lg text-muted">{t("accessSub")}</p>
           <div className="mt-6 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             {RESPONSE_MODES.map((m) => (
@@ -651,13 +652,13 @@ export default function AdaptiveBaselineRunner({
                 aria-pressed={responseMode === m.id}
                 onClick={() => setResponseMode(m.id)}
                 className={cn(
-                  "flex min-h-[76px] items-center gap-4 rounded-[20px] border-[3px] p-4 text-left text-xl font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                  "flex min-h-[76px] items-center gap-4 rounded-lg border p-4 text-left text-xl font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
                   responseMode === m.id
-                    ? "border-violet-600 bg-[#F4F1FB]"
-                    : "border-[#E7E2F5] bg-white hover:border-[#C9BFEA]",
+                    ? "border-action bg-surface"
+                    : "border-default bg-white hover:border-action",
                 )}
               >
-                <span className="text-3xl" aria-hidden>{m.emoji}</span> {t(m.labelKey)}
+                <m.icon className="size-5 shrink-0 text-action" strokeWidth={1.75} aria-hidden /> {t(m.labelKey)}
               </button>
             ))}
           </div>
@@ -674,8 +675,8 @@ export default function AdaptiveBaselineRunner({
                 aria-pressed={readAloud === id}
                 onClick={() => setReadAloud(id)}
                 className={cn(
-                  "min-h-[56px] rounded-full border-[3px] px-6 text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                  readAloud === id ? "border-violet-600 bg-[#F4F1FB]" : "border-[#E7E2F5] bg-white hover:border-[#C9BFEA]",
+                  "min-h-[56px] rounded-sm border px-6 text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                  readAloud === id ? "border-action bg-surface" : "border-default bg-white hover:border-action",
                 )}
               >
                 {label}
@@ -687,10 +688,10 @@ export default function AdaptiveBaselineRunner({
             disabled={!responseMode}
             onClick={start}
             className={cn(
-              "mt-8 min-h-[56px] rounded-full px-9 font-heading text-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+              "mt-8 min-h-[56px] rounded-sm px-9 font-heading text-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
               responseMode
-                ? "bg-gradient-primary text-white shadow-purple"
-                : "cursor-not-allowed bg-[#EFEBFA] text-[#A79FC0]",
+                ? "bg-action hover:bg-action-hover text-white "
+                : "cursor-not-allowed bg-surface-hover text-muted",
             )}
           >
             {t("letsStart")} <ArrowRight className="ml-1 inline size-5" aria-hidden />
@@ -702,7 +703,7 @@ export default function AdaptiveBaselineRunner({
 
   if (phase === "loading" || phase === "finalizing") {
     return (
-      <div className={cn(SHELL, "items-center justify-center")}>
+      <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center")}>
         <p className="text-lg font-semibold text-muted">
           {phase === "loading" ? t("settingUp") : t("buildingProfile")}
         </p>
@@ -712,8 +713,8 @@ export default function AdaptiveBaselineRunner({
 
   if (phase === "finalizeError") {
     return (
-      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[480px] rounded-[24px] bg-white px-8 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+      <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[480px] rounded-lg bg-white px-8 py-10 ">
           <h1 className="font-heading text-2xl font-bold">{t("finalizeErrorTitle")}</h1>
           <p className="mt-2 text-muted">
             {c("finalizeErrorBody", { name })}
@@ -721,14 +722,14 @@ export default function AdaptiveBaselineRunner({
           <button
             type="button"
             onClick={() => { if (sessionId) void finish(sessionId); }}
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-7 py-3.5 font-bold text-white shadow-purple"
+            className="mt-6 inline-flex items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-7 py-3.5 font-bold text-white "
           >
             {t("finalizeErrorRetry")} <ArrowRight className="size-5" aria-hidden />
           </button>
           <button
             type="button"
             onClick={() => router.push("/parent/home")}
-            className="mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline"
+            className="mt-3 block w-full text-sm font-bold text-muted hover:underline"
           >
             {c("finalizeErrorHome")}
           </button>
@@ -739,14 +740,14 @@ export default function AdaptiveBaselineRunner({
 
   if (phase === "error") {
     return (
-      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[480px] rounded-[24px] bg-white px-8 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+      <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[480px] rounded-lg bg-white px-8 py-10 ">
           <h1 className="font-heading text-2xl font-bold">{t("startErrorTitle")}</h1>
           <p className="mt-2 text-muted">{t("startErrorBody")}</p>
           <button
             type="button"
             onClick={() => router.push("/parent/home")}
-            className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-primary px-7 py-3.5 font-bold text-white shadow-purple"
+            className="mt-6 inline-flex items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-7 py-3.5 font-bold text-white "
           >
             {c("startErrorHome")}
           </button>
@@ -764,8 +765,8 @@ export default function AdaptiveBaselineRunner({
   // cannot measure ability and is barred in production).
   if (phase === "unsupported") {
     return (
-      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[520px] rounded-[28px] bg-white px-9 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+      <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[520px] rounded-lg bg-white px-9 py-10 ">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[92px]" aria-hidden />
           <h1 className="font-heading text-[clamp(22px,3.4vw,26px)] font-semibold text-ink">
             {t("unsupportedTitle", { name })}
@@ -776,7 +777,7 @@ export default function AdaptiveBaselineRunner({
           <button
             type="button"
             onClick={() => router.push("/parent/home")}
-            className="mt-7 min-h-[52px] rounded-full bg-gradient-primary px-8 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-7 min-h-[52px] rounded-sm bg-action hover:bg-action-hover px-8 font-heading text-lg font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {c("unsupportedHome")}
           </button>
@@ -791,26 +792,26 @@ export default function AdaptiveBaselineRunner({
   // design: the spot is saved and "Try again" replays the identical request.
   if (phase === "paused") {
     return (
-      <div className={cn(SHELL, "items-center justify-center px-6 text-center")}>
-        <div className="max-w-[520px] rounded-[28px] bg-white px-9 py-10 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
-          <div className="text-5xl" aria-hidden>🔧</div>
+      <div data-workspace-theme="warm" className={cn(SHELL, "items-center justify-center px-6 text-center")}>
+        <div className="max-w-[520px]  bg-white px-9 py-10 ">
+          <Wrench className="mx-auto size-8 text-action" strokeWidth={1.75} aria-hidden />
           <h1 className="mt-3 font-heading text-[clamp(22px,3.4vw,26px)] font-semibold text-ink">
             {t("pauseTitle")}
           </h1>
-          <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted">
+          <p className="mx-auto mt-3 max-w-md  leading-relaxed text-muted">
             {t("pauseBody")}
           </p>
           <button
             type="button"
             onClick={() => void retryPaused()}
-            className="mt-7 min-h-[52px] rounded-full bg-gradient-primary px-8 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-7 min-h-[52px]  bg-action hover:bg-action-hover px-8 font-heading  font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {t("pauseRetry")}
           </button>
           <button
             type="button"
             onClick={() => router.push("/parent/home")}
-            className="mt-3 block w-full text-sm font-bold text-[#7A728D] hover:underline"
+            className="mt-3 block w-full text-sm font-bold text-muted hover:underline"
           >
             {c("pauseExit")}
           </button>
@@ -823,19 +824,19 @@ export default function AdaptiveBaselineRunner({
   // on the session — self-report evidence, never scored, feeds learner voice.
   if (phase === "exitTicket") {
     const FACES = [
-      { id: "great" as const, emoji: "😄", label: t("exitGreat") },
-      { id: "okay" as const, emoji: "🙂", label: t("exitOkay") },
-      { id: "tough" as const, emoji: "😮‍💨", label: t("exitTough") },
+      { id: "great" as const, icon: Smile, label: t("exitGreat") },
+      { id: "okay" as const, icon: Meh, label: t("exitOkay") },
+      { id: "tough" as const, icon: Heart, label: t("exitTough") },
     ];
     const WORKED = [t("exitWorkedOwn"), t("exitWorkedTogether"), t("exitWorkedBreaks"), t("exitWorkedRead")];
     return (
-      <div className={cn(STAGE, "items-center justify-center px-6 text-center")}>
-        <div className="w-full max-w-[640px] rounded-[28px] bg-white p-9 shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+      <div data-workspace-theme="warm" className={cn(STAGE, "items-center justify-center px-6 text-center")}>
+        <div className="w-full max-w-[640px] rounded-lg bg-white p-9 ">
           <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-4 w-[84px]" aria-hidden />
-          <h1 className="font-heading text-[clamp(24px,3.5vw,34px)] font-semibold text-ink">
+          <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-ink">
             {t("exitTitle", { name })}
           </h1>
-          <div className="mt-6 flex justify-center gap-4">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             {FACES.map((f) => (
               <button
                 key={f.id}
@@ -843,13 +844,13 @@ export default function AdaptiveBaselineRunner({
                 aria-pressed={exitFeeling === f.id}
                 onClick={() => setExitFeeling(exitFeeling === f.id ? undefined : f.id)}
                 className={cn(
-                  "flex min-h-[96px] min-w-[110px] flex-col items-center justify-center gap-1.5 rounded-[20px] border-[3px] text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                  "flex min-h-[96px] min-w-[110px] flex-col items-center justify-center gap-1.5 rounded-lg border text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
                   exitFeeling === f.id
-                    ? "border-violet-600 bg-[#F4F1FB]"
-                    : "border-[#E7E2F5] bg-white hover:border-[#C9BFEA]",
+                    ? "border-action bg-surface"
+                    : "border-default bg-white hover:border-action",
                 )}
               >
-                <span className="text-4xl" aria-hidden>{f.emoji}</span> {f.label}
+                <f.icon className="size-6 text-action" strokeWidth={1.75} aria-hidden /> {f.label}
               </button>
             ))}
           </div>
@@ -866,8 +867,8 @@ export default function AdaptiveBaselineRunner({
                     setExitWorked((cur) => (selected ? cur.filter((x) => x !== w) : [...cur, w]))
                   }
                   className={cn(
-                    "min-h-[52px] rounded-full border-[3px] px-6 text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
-                    selected ? "border-violet-600 bg-[#F4F1FB]" : "border-[#E7E2F5] bg-white hover:border-[#C9BFEA]",
+                    "min-h-[52px] rounded-sm border px-6 text-lg font-semibold text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
+                    selected ? "border-action bg-surface" : "border-default bg-white hover:border-action",
                   )}
                 >
                   {w}
@@ -875,21 +876,21 @@ export default function AdaptiveBaselineRunner({
               );
             })}
           </div>
-          <p className="mx-auto mt-5 max-w-md text-[15px] text-muted">
+          <p className="mx-auto mt-5 max-w-md text-base text-muted">
             {t("exitNote")}
           </p>
           <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
             <button
               type="button"
               onClick={submitExitTicket}
-              className="min-h-[56px] rounded-full bg-gradient-to-r from-violet-600 to-[#9333EA] px-9 font-heading text-xl font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="min-h-[56px] rounded-sm bg-action px-9 font-heading text-xl font-semibold text-white  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {t("exitDone")}
             </button>
             <button
               type="button"
               onClick={submitExitTicket}
-              className="min-h-[56px] rounded-full border-2 border-[#E7E2F5] px-6 font-bold text-muted hover:border-[#C9BFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="min-h-[56px] rounded-sm border-2 border-default px-6 font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {t("exitSkip")}
             </button>
@@ -902,7 +903,7 @@ export default function AdaptiveBaselineRunner({
   // FX01: "Here is where you start" sits between finalize and done.
   if (phase === "result") {
     return (
-      <div className={cn(SHELL, "place-items-center grid px-6")}>
+      <div data-workspace-theme="warm" className={cn(SHELL, "place-items-center grid px-6")}>
         <BaselineResultCards
           learnerId={learnerId}
           audience={isLearner ? "learner" : "parent"}
@@ -916,13 +917,13 @@ export default function AdaptiveBaselineRunner({
 
   if (phase === "done") {
     return (
-      <div className={cn(SHELL, "place-items-center grid px-6")}>
-        <div className="max-w-[520px] rounded-[28px] bg-white px-9 py-11 text-center shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+      <div data-workspace-theme="warm" className={cn(SHELL, "place-items-center grid px-6")}>
+        <div className="max-w-[520px] rounded-lg bg-white px-9 py-11 text-center ">
           {/* Early-done = the learner said "not sure yet" twice in a row and the
               server stopped ("we have what we need at this level"). Its own
               copy on purpose: "we adapted N activities" would present a run the
               learner opted out of as a completed measurement. */}
-          <h1 className="font-heading text-[32px] font-bold">
+          <h1 className="font-heading text-3xl font-bold">
             {earlyDone ? t("earlyDoneTitle") : t("doneTitle")}
           </h1>
           <p className="mx-auto mb-5 mt-2 max-w-md text-base leading-relaxed text-muted">
@@ -931,7 +932,7 @@ export default function AdaptiveBaselineRunner({
           <button
             type="button"
             onClick={() => router.push(`/onboarding/brain-review?learnerId=${encodeURIComponent(learnerId)}&name=${encodeURIComponent(name)}`)}
-            className="inline-flex items-center gap-2.5 rounded-full bg-gradient-primary px-8 py-4 text-lg font-bold text-white shadow-purple"
+            className="inline-flex items-center gap-2.5 rounded-sm bg-action hover:bg-action-hover px-8 py-4 text-lg font-bold text-white "
           >
             {c("doneCta")} <ArrowRight className="size-5" aria-hidden />
           </button>
@@ -947,7 +948,7 @@ export default function AdaptiveBaselineRunner({
   return (
     <div className={STAGE}>
       <header className="flex items-center justify-between px-6 py-5 sm:px-8">
-        <span className="flex items-center gap-2.5 rounded-full bg-white px-4 py-2 text-sm font-bold text-muted shadow-[0_2px_12px_rgba(60,40,110,0.10)]">
+        <span className="flex items-center gap-2.5 rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted ">
           <img src="/assets/cloud-coach.png" alt="" className="w-[30px]" aria-hidden /> Discovery
         </span>
         <div className="flex items-center gap-2.5">
@@ -955,18 +956,18 @@ export default function AdaptiveBaselineRunner({
             <button
               type="button"
               onClick={() => speak(item.prompt)}
-              className="rounded-full bg-white px-4 py-2 text-sm font-bold text-muted shadow-[0_2px_12px_rgba(60,40,110,0.10)] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted  hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
             >
               {t("readToMe")}
             </button>
           )}
-          <span className="rounded-full bg-white px-4 py-2 text-sm font-bold text-muted shadow-[0_2px_12px_rgba(60,40,110,0.10)]">
+          <span className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted ">
             {t("done", { count: answered })}
           </span>
           <button
             type="button"
             onClick={() => router.push("/parent/home")}
-            className="rounded-full bg-white px-4 py-2 text-sm font-bold text-muted shadow-[0_2px_12px_rgba(60,40,110,0.10)] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="rounded-sm bg-white px-4 py-2 text-sm font-bold text-muted  hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             {c("finishLater")}
           </button>
@@ -986,11 +987,11 @@ export default function AdaptiveBaselineRunner({
           {/* Ungraded framing, learner context only: the parent session already
               carries it in the intro they read; the learner sees the stage. */}
           {isLearner && (
-            <p className="mb-2 text-right text-xs font-extrabold text-[#8A83A0]">
+            <p className="mb-2 text-right text-xs font-extrabold text-muted">
               {t("learner.ungradedNote")}
             </p>
           )}
-          <div className="rounded-[28px] bg-white p-[clamp(18px,3vw,34px)] shadow-[0_20px_50px_rgba(60,40,110,0.14)]">
+          <div className="rounded-lg bg-white p-[clamp(18px,3vw,34px)] ">
             {/* What this item is about + where it came from. Both are SERVER
                 facts (area key from the item's curriculum metadata, provenance
                 from the frozen serving row per ADR 0014 Decision 5) — the chip
@@ -998,13 +999,13 @@ export default function AdaptiveBaselineRunner({
             {(areaLabel(item?.area) || provenanceChip(item)) && (
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 {areaLabel(item?.area) && (
-                  <span className="rounded-full border border-violet-200 bg-violet-50 px-3 py-1 text-[11px] font-extrabold text-violet-800">
+                  <span className="rounded-sm border border-violet-200 bg-violet-50 px-3 py-1 text-xs font-extrabold text-violet-800">
                     {areaLabel(item?.area)}
                   </span>
                 )}
                 {provenanceChip(item) && (
                   <span
-                    className="rounded-full border border-slate-200 px-3 py-1 font-mono text-[11px] font-bold text-slate-500"
+                    className="rounded-sm border border-slate-200 px-3 py-1 font-mono text-xs font-bold text-slate-500"
                     title={t("provenanceHint")}
                   >
                     {provenanceChip(item)}
@@ -1026,10 +1027,10 @@ export default function AdaptiveBaselineRunner({
                     aria-pressed={selected}
                     onClick={() => setPendingChoice(selected ? null : c.id)}
                     className={cn(
-                      "flex min-h-[110px] w-full items-center rounded-[20px] border-[3px] p-5 text-left text-2xl font-semibold text-ink transition-all disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                      "flex min-h-[110px] w-full items-center rounded-lg border p-5 text-left text-2xl font-semibold text-ink transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
                       selected
-                        ? "border-violet-600 bg-[#F4F1FB]"
-                        : "border-[#E7E2F5] bg-white hover:border-[#C9BFEA]",
+                        ? "border-action bg-surface"
+                        : "border-default bg-white hover:border-action",
                     )}
                   >
                     {c.label}
@@ -1043,10 +1044,10 @@ export default function AdaptiveBaselineRunner({
                 disabled={!pendingChoice || busy}
                 onClick={() => void commit()}
                 className={cn(
-                  "min-h-[56px] rounded-full px-9 font-heading text-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
+                  "min-h-[56px] rounded-sm px-9 font-heading text-xl font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2",
                   pendingChoice && !busy
-                    ? "bg-gradient-to-r from-violet-600 to-[#9333EA] text-white shadow-purple"
-                    : "cursor-not-allowed bg-[#EFEBFA] text-[#A79FC0]",
+                    ? "bg-action text-white "
+                    : "cursor-not-allowed bg-surface-hover text-muted",
                 )}
               >
                 {t("confirmAnswer")} <Check className="ml-1 inline size-5" aria-hidden />
@@ -1055,7 +1056,7 @@ export default function AdaptiveBaselineRunner({
                 type="button"
                 disabled={busy}
                 onClick={skip}
-                className="min-h-[56px] rounded-full border-2 border-[#E7E2F5] px-6 text-lg font-bold text-muted hover:border-[#C9BFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="min-h-[56px] rounded-sm border-2 border-default px-6 text-lg font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("skipThisOne")}
               </button>
@@ -1063,12 +1064,12 @@ export default function AdaptiveBaselineRunner({
           </div>
           <div aria-live="polite" className="mt-4 h-7 text-center">
             {toast && (
-              <span className="rounded-full bg-white px-5 py-1.5 text-[15px] font-bold text-muted shadow-[0_2px_12px_rgba(60,40,110,0.10)]">
+              <span className="rounded-sm bg-white px-5 py-1.5 text-base font-bold text-muted ">
                 {toast}
               </span>
             )}
             {!toast && resumed && (
-              <span className="rounded-full bg-white px-5 py-1.5 text-[15px] font-bold text-muted shadow-[0_2px_12px_rgba(60,40,110,0.10)]">
+              <span className="rounded-sm bg-white px-5 py-1.5 text-base font-bold text-muted ">
                 {t("welcomeBack", { name })}
               </span>
             )}
@@ -1079,9 +1080,9 @@ export default function AdaptiveBaselineRunner({
       {/* ── Break overlay: a calm pause, learner-controlled, never a penalty ── */}
       {showBreak && (
         <div className="fixed inset-0 z-30 grid place-items-center bg-ink/45 px-6" role="dialog" aria-label="Break time">
-          <div className="w-full max-w-[520px] rounded-[28px] bg-white p-8 text-center shadow-[0_20px_50px_rgba(60,40,110,0.24)]">
+          <div className="w-full max-w-[520px] rounded-lg bg-white p-8 text-center ">
             <img src="/assets/cloud-coach.png" alt="" className="mx-auto mb-3 w-[84px]" aria-hidden />
-            <h2 className="font-heading text-[28px] font-semibold text-ink">{t("breakTitle")}</h2>
+            <h2 className="font-heading text-2xl font-semibold text-ink">{t("breakTitle")}</h2>
             <p className="mx-auto mt-2 max-w-sm text-lg leading-relaxed text-muted">
               {t("breakBody")}
             </p>
@@ -1092,14 +1093,14 @@ export default function AdaptiveBaselineRunner({
                   breaksTaken.current += 1;
                   setShowBreak(false);
                 }}
-                className="min-h-[56px] rounded-full bg-[#06B6D4] px-8 font-heading text-lg font-semibold text-[#04303a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="min-h-[56px] rounded-sm bg-action px-8 font-heading text-lg font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("breakBreather")}
               </button>
               <button
                 type="button"
                 onClick={() => setShowBreak(false)}
-                className="min-h-[56px] rounded-full border-2 border-[#E7E2F5] px-7 text-lg font-bold text-muted hover:border-[#C9BFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="min-h-[56px] rounded-sm border-2 border-default px-7 text-lg font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("breakKeepGoing")}
               </button>
@@ -1121,7 +1122,7 @@ export default function AdaptiveBaselineRunner({
                   }
                   router.push("/parent/home");
                 }}
-                className="min-h-[56px] rounded-full border-2 border-[#E7E2F5] px-6 text-base font-bold text-muted hover:border-[#C9BFEA] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="min-h-[56px] rounded-sm border-2 border-default px-6 text-base font-bold text-muted hover:border-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {t("breakFinishLater")}
               </button>

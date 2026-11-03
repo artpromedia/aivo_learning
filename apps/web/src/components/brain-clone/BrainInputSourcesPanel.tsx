@@ -49,7 +49,7 @@ function StatusLine({ s }: { s: SourceWithContributor }) {
       ? new Date(s.completedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })
       : null;
     return (
-      <span className="flex items-center gap-1 text-[11.5px] font-bold text-emerald-700">
+      <span className="flex items-center gap-1 text-xs font-bold text-emerald-700">
         <Check className="size-3.5" aria-hidden /> Complete
         {who ? ` · ${who}` : ""}
         {when ? ` · ${when}` : ""}
@@ -58,22 +58,22 @@ function StatusLine({ s }: { s: SourceWithContributor }) {
   }
   if (s.status === "awaiting_review") {
     return (
-      <span className="flex items-center gap-1 text-[11.5px] font-bold text-sky-700">
+      <span className="flex items-center gap-1 text-xs font-bold text-sky-700">
         <Check className="size-3.5" aria-hidden /> Done — review pending
       </span>
     );
   }
   if (s.status === "pending") {
-    return <span className="text-[11.5px] font-semibold text-muted">Invited — adds when it arrives</span>;
+    return <span className="text-xs font-semibold text-muted">Invited — adds when it arrives</span>;
   }
   if (s.status === "excluded") {
     return (
-      <span className="flex items-center gap-1 text-[11.5px] font-bold text-amber-700">
+      <span className="flex items-center gap-1 text-xs font-bold text-amber-700">
         <AlertTriangle className="size-3.5" aria-hidden /> excluded: {s.excludedReason}
       </span>
     );
   }
-  return <span className="text-[11.5px] text-muted-faint">Not submitted</span>;
+  return <span className="text-xs text-muted">Not submitted</span>;
 }
 
 export function BrainInputSourcesPanel({ readiness, layout = "list" }: BrainInputSourcesPanelProps) {
@@ -82,14 +82,14 @@ export function BrainInputSourcesPanel({ readiness, layout = "list" }: BrainInpu
   if (layout === "tiles") {
     return (
       <section aria-labelledby="bc-sources-heading">
-        <h2 id="bc-sources-heading" className="font-heading text-[15px] font-bold text-ink">
-          How AIVO built this
+        <h2 id="bc-sources-heading" className="font-heading text-base font-bold text-ink">
+          How Aivo built this
         </h2>
-        <p className="mt-0.5 text-[12.5px] text-muted">Built from {summary.count} sources</p>
+        <p className="mt-0.5 text-xs text-muted">Built from {summary.count} sources</p>
         <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
           {readiness.sources.map((s) => (
-            <div key={s.type} className={`rounded-[12px] border px-3 py-2.5 ${tileTone(s)}`}>
-              <div className="text-[13px] font-bold text-ink">{s.label}</div>
+            <div key={s.type} className={`rounded-lg border px-3 py-2.5 ${tileTone(s)}`}>
+              <div className="text-sm font-bold text-ink">{s.label}</div>
               <div className="mt-0.5">
                 <StatusLine s={s} />
               </div>
@@ -102,8 +102,8 @@ export function BrainInputSourcesPanel({ readiness, layout = "list" }: BrainInpu
 
   return (
     <Card padding="md">
-      <div className="text-[13px] font-extrabold text-ink">Built from {summary.count} sources</div>
-      <ul className="mt-2 flex flex-col gap-1 text-[13px]">
+      <div className="text-sm font-extrabold text-ink">Built from {summary.count} sources</div>
+      <ul className="mt-2 flex flex-col gap-1 text-sm">
         {readiness.sources.map((s) => (
           <li key={s.type} className="flex items-center gap-2">
             <span className="text-ink">{s.label}</span>

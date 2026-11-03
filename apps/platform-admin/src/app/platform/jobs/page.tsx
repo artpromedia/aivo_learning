@@ -3,8 +3,11 @@ import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readJobsSource } from "@/lib/platform-api/server";
 import { JobsClient } from "./JobsClient";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
+import { getTranslations } from "next-intl/server";
 
 export default async function JobsPage() {
+  const t = await getTranslations("platformB.jobs");
   const session = await requireConsole("jobs");
   const canManage = mayManage(session, "jobs");
   // The stat strip reads the CURRENT summary server-side; the list itself is
@@ -23,17 +26,18 @@ export default async function JobsPage() {
           JOB_REGISTRY (packages/scheduling) — there is no create-job backend,
           so there is no create-job affordance. Run-now lives on each row. */}
       <PageHeader
-        title="Background jobs"
-        subtitle="Platform schedules and runners."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        sourceId={SOURCE_IDS.jobs}
         provenance={src}
         items={[
-          { label: "Jobs", value: v(jobs.length) },
-          { label: "Running", value: v(running), tone: "warn" },
-          { label: "Failed", value: v(failed), tone: "danger" },
-          { label: "Healthy", value: v(healthy), tone: "ok" },
+          { label: t("stats.jobs"), value: v(jobs.length) },
+          { label: t("stats.running"), value: v(running), tone: "warn" },
+          { label: t("stats.failed"), value: v(failed), tone: "danger" },
+          { label: t("stats.healthy"), value: v(healthy), tone: "ok" },
         ]}
       />
       <JobsClient canManage={canManage} operator={operatorOf(session)} />

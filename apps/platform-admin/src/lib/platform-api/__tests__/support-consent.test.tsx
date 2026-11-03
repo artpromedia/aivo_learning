@@ -151,7 +151,7 @@ describe("support consent evidence", () => {
       "Consent/session mismatch",
       "Unknown",
       "wire allowWrites is true",
-      "does not establish permission to write",
+      "absence is not established",
       'role="alert"',
     ])
       expect(html).toContain(text);

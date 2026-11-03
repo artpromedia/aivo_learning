@@ -136,7 +136,7 @@ export function AssessmentModeField({
         <button
           type="button"
           onClick={activateScan}
-          className="mb-4 w-full rounded-xl bg-primary px-5 py-3 text-base font-bold text-white"
+          className="mb-4 w-full rounded-md bg-action px-5 py-3 text-base font-bold text-white"
           aria-label="Switch — select the highlighted option"
         >
           Select highlighted
@@ -164,11 +164,11 @@ export function AssessmentModeField({
               data-selected={isSelected}
               data-highlighted={isHighlighted}
               className={cn(
-                "flex items-center gap-3 rounded-2xl border-2 px-4 text-left transition",
+                "flex items-center gap-3 rounded-lg border-2 px-4 text-left transition",
                 presentation.pictureForward ? "min-h-[88px] py-4" : "min-h-[56px] py-3",
                 presentation.simplified ? "text-lg" : "text-base",
-                isSelected ? "border-primary bg-primary/10" : "border-subtle bg-white",
-                isHighlighted && "ring-4 ring-primary/60",
+                isSelected ? "border-action bg-action/10" : "border-subtle bg-white",
+                isHighlighted && "ring-4 ring-action/60",
               )}
             >
               {icon && (
@@ -178,7 +178,7 @@ export function AssessmentModeField({
               )}
               <span className="font-semibold text-ink">{labelFor(option)}</span>
               {multi && isSelected && (
-                <span className="ml-auto text-primary" aria-hidden>
+                <span className="ml-auto text-action" aria-hidden>
                   ✓
                 </span>
               )}

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -25,10 +25,12 @@ import { isNavItemActive } from "@/lib/nav-active";
  *     operator-preference API yet — localStorage is the documented store);
  *   · chevron rotation is ≤200ms and snaps under prefers-reduced-motion.
  *
- * Responsive modes:
- *   ≥1280 (`plane-wide`)  workflow pills in the topbar + `ContextNav` tabs
- *   <1280 / 200% zoom     this full sidebar inside `PlatformNavDrawer`,
- *                         behind the topbar menu button; `ContextNav` stays
+ * Responsive modes (F13 — grouped left rail, no clipped tab strip):
+ *   ≥1024 (`plane-rail`)     variant "rail": full grouped rail beside the page
+ *   834–1023 (`plane-compact`) variant "rail" collapses to icons; each link
+ *                            keeps its label for screen readers + a tooltip
+ *   <834                     variant "drawer": this sidebar inside
+ *                            `PlatformNavDrawer`, behind the topbar menu button
  * The internal banner and environment chip live in PlatformShell/Topbar and
  * never collapse at any width.
  */
@@ -49,13 +51,17 @@ export function PlatformSidebar({
   groups,
   role,
   operator,
+  variant = "drawer",
 }: {
   groups: SerializableNavGroup[];
   role: PlatformRole;
   operator: { name: string; email: string; initials: string };
+  variant?: "drawer" | "rail";
 }) {
+  const rail = variant === "rail";
   const pathname = usePathname();
   const t = useTranslations("shell");
+  const access = useTranslations("operatorLifecycle");
   const meta = ROLES[role];
   // Server render: all groups expanded (stable markup, no storage access).
   // After mount the persisted collapse state applies — minus the active group,
@@ -75,6 +81,20 @@ export function PlatformSidebar({
     });
   }, [pathname, groups]);
 
+  // The rail sits under the sticky header; track its height (the internal
+  // banner can wrap in longer locales) so the rail never hides beneath it.
+  const [headerH, setHeaderH] = useState(0);
+  useLayoutEffect(() => {
+    if (!rail) return;
+    const header = document.getElementById("platform-header");
+    if (!header) return;
+    const update = () => setHeaderH(header.getBoundingClientRect().height);
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(header);
+    return () => ro.disconnect();
+  }, [rail]);
+
   const toggle = (label: string) => {
     setCollapsed((prev) => {
       const next = new Set(prev);
@@ -91,38 +111,45 @@ export function PlatformSidebar({
   };
 
   return (
-    <aside className="flex h-full w-nav-plane shrink-0 flex-col border-e border-ws-border bg-white">
-      <div className="border-b border-ws-border px-[18px] py-4">
-        <div className="flex items-center gap-3">
-          <Image src="/brand/aivo-icon.png" alt="AIVO" width={40} height={40} className="h-10 w-10 object-contain" />
-          <div>
-            <div className="font-heading text-base font-semibold leading-none text-ink">{t("sidebar.brand")}</div>
-            <div className="mt-0.5 text-[10.5px] font-bold uppercase tracking-[0.13em] text-slate-500">
-              {t("sidebar.tagline")}
-            </div>
+    <aside
+      className={cn(
+        "flex shrink-0 flex-col border-e border-ws-border bg-white",
+        rail
+          ? "sticky hidden w-nav-plane-rail self-start plane-compact:flex plane-rail:w-nav-plane"
+          : "h-full w-nav-plane",
+      )}
+      style={rail ? { top: headerH, height: `calc(100vh - ${headerH}px)` } : undefined}
+    >
+      {rail ? null : (
+        <div className="border-b border-ws-border px-4 py-4">
+          <div className="flex flex-col items-start gap-1.5">
+            <Image src="/assets/aivo-logo-purple-sm.png" alt={t("logoAlt")} width={640} height={258} className="h-8 w-auto" />
+            <div className="text-xs font-bold text-slate-600">{t("sidebar.tagline")}</div>
           </div>
         </div>
-      </div>
+      )}
 
-      <nav className="min-h-0 flex-1 overflow-y-auto px-[11px] py-3">
+      <nav aria-label={t("drawer.navLabel")} className={cn("min-h-0 flex-1 overflow-y-auto py-3", rail ? "px-2 plane-rail:px-3" : "px-3")}>
         {groups.map((group) => {
           const isCollapsed = collapsed.has(group.groupKey);
           const hasActiveChild = group.items.some((it) => isNavItemActive(pathname, it.href));
           return (
             <div key={group.groupKey} className="mb-2.5">
+              {rail ? <hr aria-hidden className="mx-2 mb-2 border-ws-border plane-rail:hidden" /> : null}
               <button
                 type="button"
                 onClick={() => toggle(group.groupKey)}
                 aria-expanded={!isCollapsed}
                 className={cn(
-                  "relative flex w-full items-center gap-1.5 rounded-lg px-[10px] py-[7px] text-start text-[10px] font-extrabold uppercase tracking-[0.14em] text-slate-500 transition hover:bg-ws-pill-hover hover:text-slate-700",
-                  "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-aivo-primary",
+                  "relative w-full items-center gap-1.5 rounded-md px-2.5 py-1.5 text-start text-xs font-bold text-slate-600 transition hover:bg-ws-pill-hover hover:text-slate-700",
+                  rail ? "hidden plane-rail:flex" : "flex",
+                  "focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-1 focus-visible:outline-action",
                 )}
               >
                 {/* Collapsed group holding the ACTIVE route: purple edge tick so
                     the current location never disappears entirely. */}
                 {isCollapsed && hasActiveChild ? (
-                  <span aria-hidden className="absolute -start-px top-1 bottom-1 w-[4px] rounded-full bg-aivo-primary" />
+                  <span aria-hidden className="absolute -start-px top-1 bottom-1 w-[4px] rounded-md bg-aivo-primary" />
                 ) : null}
                 <ChevronDown
                   aria-hidden
@@ -133,8 +160,10 @@ export function PlatformSidebar({
                 />
                 <span className="flex-1">{group.label}</span>
               </button>
-              {!isCollapsed ? (
-                <div className="mt-0.5 flex flex-col gap-0.5">
+              {/* Icon mode (rail, <1024) has no group headers, so every
+                  group's consoles stay reachable even if collapsed. */}
+              {!isCollapsed || rail ? (
+                <div className={cn("mt-0.5 flex-col gap-0.5", isCollapsed ? "flex plane-rail:hidden" : "flex")}>
                   {group.items.map((item) => {
                     const active = isNavItemActive(pathname, item.href);
                     const Icon = NAV_ICONS[item.navKey];
@@ -143,15 +172,17 @@ export function PlatformSidebar({
                         key={item.navKey}
                         href={item.href}
                         aria-current={active ? "page" : undefined}
+                        title={rail ? item.label : undefined}
                         className={cn(
-                          "flex items-center gap-2.5 rounded-full px-[13px] py-2 text-[13.5px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-aivo-primary",
+                          "flex min-h-9 items-center gap-2.5 rounded-md py-2 text-sm font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
+                          rail ? "justify-center px-0 plane-rail:justify-start plane-rail:px-3" : "px-3",
                           active
-                            ? "bg-ws-pill text-white shadow-sm"
+                            ? "bg-ws-pill text-white "
                             : "text-slate-600 hover:bg-ws-pill-hover hover:text-ink",
                         )}
                       >
-                        {Icon ? <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-white" : "text-slate-400")} /> : null}
-                        <span className="flex-1 whitespace-nowrap">{item.label}</span>
+                        {Icon ? <Icon className={cn("h-[18px] w-[18px] shrink-0", active ? "text-white" : "text-slate-500")} /> : null}
+                        <span className={cn("flex-1", rail && "sr-only plane-rail:not-sr-only")}>{item.label}</span>
                       </Link>
                     );
                   })}
@@ -162,19 +193,20 @@ export function PlatformSidebar({
         })}
       </nav>
 
-      <div className="mt-auto shrink-0 border-t border-ws-border p-[13px]">
-        <div className="flex items-center gap-[11px] rounded-card bg-ws-surface px-2.5 py-[9px]">
+      {rail ? null : (
+      <div className="mt-auto shrink-0 border-t border-ws-border p-3">
+        <div className="flex items-center gap-[11px] rounded-xl bg-ws-surface px-2.5 py-[9px]">
           <span
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-extrabold text-white"
-            style={{ background: "linear-gradient(150deg, rgb(var(--brand-600-rgb) / 0.8), var(--brand-600))" }}
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-sm font-extrabold text-white"
+            style={{ background: "linear-gradient(150deg, var(--brand-600), var(--brand-700))" }}
           >
             {operator.initials}
           </span>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-[13px] font-bold text-ink">{operator.name}</div>
-            <div className="truncate text-[11px] text-slate-500">{t("sidebar.workspace", { team: meta.team })}</div>
+            <div className="truncate text-sm font-bold text-ink">{operator.name}</div>
+            <div className="truncate text-xs text-slate-500">{t("sidebar.workspace", { team: access(meta.teamKey) })}</div>
             <span
-              className="mt-1 inline-flex items-center rounded-full px-[7px] py-px text-[9.5px] font-extrabold tracking-[0.05em]"
+              className="mt-1 inline-flex items-center rounded-md px-[7px] py-px text-xs font-extrabold"
               style={{ background: `${meta.color}14`, border: `1px solid ${meta.color}33`, color: meta.color }}
             >
               {meta.short}
@@ -184,12 +216,13 @@ export function PlatformSidebar({
         <form action="/api/auth/logout" method="post">
           <button
             type="submit"
-            className="mt-[9px] flex w-full items-center justify-center gap-[7px] rounded-full border border-ws-border bg-white py-2 text-[12.5px] font-bold text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
+            className="mt-[9px] flex h-8 w-full items-center justify-center gap-[7px] rounded-md border border-ws-border bg-white py-2 text-xs font-bold text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-700"
           >
             {t("operator.signOut")}
           </button>
         </form>
       </div>
+      )}
     </aside>
   );
 }

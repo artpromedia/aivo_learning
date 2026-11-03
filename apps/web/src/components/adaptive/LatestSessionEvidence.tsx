@@ -27,7 +27,7 @@ export function LatestSessionEvidence({ learnerId }: { learnerId: string }) {
     if (code === "no_completed_session" || code === "session_not_found" || code === "NOT_FOUND") {
       return (
         <Card padding="md">
-          <p className="text-[13px] text-muted">{t("noneYet")}</p>
+          <p className="text-sm text-muted">{t("noneYet")}</p>
         </Card>
       );
     }

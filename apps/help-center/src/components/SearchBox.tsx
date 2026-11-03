@@ -76,7 +76,7 @@ export function SearchBox({ size = "lg", autoFocus = false, defaultValue = "" }:
       className="relative w-full"
     >
       <div className="relative">
-        <Search className={`pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-[#6B6485] ${big ? "size-5" : "size-4"}`} aria-hidden />
+        <Search className={`pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-muted ${big ? "size-5" : "size-4"}`} aria-hidden />
         <input
           type="search"
           value={value}
@@ -92,8 +92,8 @@ export function SearchBox({ size = "lg", autoFocus = false, defaultValue = "" }:
           aria-label={t("label")}
           placeholder={t("placeholder")}
           enterKeyHint="search"
-          className={`w-full rounded-pill border border-[#E6E0F4] bg-white ps-12 pe-4 text-ink shadow-card outline-none transition placeholder:text-[#6B6485] focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 ${
-            big ? "h-[58px] text-[17px]" : "h-11 text-[15px]"
+          className={`w-full rounded-pill border border-default bg-canvas ps-12 pe-4 text-ink  outline-none transition placeholder:text-muted focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/30 ${
+            big ? "h-[58px] text-lg" : "h-11 text-base"
           }`}
         />
       </div>
@@ -103,7 +103,7 @@ export function SearchBox({ size = "lg", autoFocus = false, defaultValue = "" }:
           id={listId}
           role="listbox"
           aria-label={t("suggestions")}
-          className="absolute z-50 mt-2 max-h-[60vh] w-full overflow-auto rounded-[16px] border border-[#ECE7F6] bg-white py-1.5 shadow-[0_20px_50px_-18px_rgba(124,58,237,0.4)]"
+          className="absolute z-50 mt-2 max-h-[60vh] w-full overflow-auto rounded-lg border border-default bg-canvas py-1.5 shadow-lg"
         >
           {/* Options are not separately focusable (combobox keeps focus on the
               input via aria-activedescendant); the <li> itself is clickable. This
@@ -116,9 +116,9 @@ export function SearchBox({ size = "lg", autoFocus = false, defaultValue = "" }:
               aria-selected={i === active}
               onMouseEnter={() => setActive(i)}
               onMouseDown={(e) => { e.preventDefault(); openArticle(s); }}
-              className={`flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-[15px] ${i === active ? "bg-[#F6F2FE] text-primary" : "text-[#2A2540]"}`}
+              className={`flex cursor-pointer items-center gap-2.5 px-4 py-2.5 text-base ${i === active ? "bg-surface text-primary" : "text-ink"}`}
             >
-              <Search className="size-4 shrink-0 text-[#B7AFD0]" aria-hidden />
+              <Search className="size-4 shrink-0 text-muted" aria-hidden />
               <span className="flex-1 truncate">{s.title}</span>
               {i === active ? <CornerDownLeft className="size-4 text-primary" aria-hidden /> : null}
             </li>
@@ -128,7 +128,7 @@ export function SearchBox({ size = "lg", autoFocus = false, defaultValue = "" }:
             aria-selected={false}
             id={`${listId}-opt-all`}
             onMouseDown={(e) => { e.preventDefault(); go(value.trim()); }}
-            className="cursor-pointer px-4 py-2.5 text-[14px] font-bold text-primary hover:underline"
+            className="cursor-pointer px-4 py-2.5 text-sm font-bold text-primary hover:underline"
           >
             {t("seeAll", { q: value.trim() })}
           </li>

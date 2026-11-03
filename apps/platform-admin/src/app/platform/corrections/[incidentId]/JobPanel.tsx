@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type {
   CorrectionJob,
   CorrectionReceipt,
@@ -24,22 +25,21 @@ export function JobPanel({
   onStart: (kind: "recompute" | "reconcile") => void;
   onRun: () => void;
 }) {
+  const copy = useTranslations("paA.corrections");
   const jobFailed =
     job &&
     (job.status === "failed" ||
       job.status === "dead_letter" ||
-      Number(job.totals.failed ?? 0) > 0);
+      Number(job.totals.failed) > 0);
 
   return (
-    <section className="rounded-2xl border border-plane-200 bg-white p-5 shadow-sm">
+    <section className="rounded-xl border border-plane-200 bg-white p-5 ">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="font-heading text-lg font-semibold text-ink">
-            Recompute and reconcile
-          </h3>
+            {" "}{copy("recomputeAndReconcile")}{" "}</h3>
           <p className="mt-1 text-sm text-slate-500">
-            Jobs are resumable and report progress from learning-svc.
-          </p>
+            {" "}{copy("jobsAreResumableAndReportProgressFrom")}{" "}</p>
         </div>
         <div className="flex gap-2">
           {canRecompute ? (
@@ -49,8 +49,7 @@ export function JobPanel({
               onClick={() => onStart("recompute")}
               className="rounded-lg border border-plane-300 px-3 py-2 text-sm font-bold disabled:opacity-50"
             >
-              Start recompute
-            </button>
+              {" "}{copy("startRecompute")}{" "}</button>
           ) : null}
           {canReconcile ? (
             <button
@@ -59,8 +58,7 @@ export function JobPanel({
               onClick={() => onStart("reconcile")}
               className="rounded-lg border border-plane-300 px-3 py-2 text-sm font-bold disabled:opacity-50"
             >
-              Start reconcile
-            </button>
+              {" "}{copy("startReconcile")}{" "}</button>
           ) : null}
         </div>
       </div>
@@ -71,22 +69,21 @@ export function JobPanel({
         >
           <div className="flex flex-wrap justify-between gap-2">
             <strong>
-              {job.kind} · {job.status}
+              {copy(`enums.${job.kind}`)} · {copy(`enums.${job.status}`)}
             </strong>
             <span className="font-mono text-xs text-slate-500">
-              Job {job.id}
+              {" "}{copy("job")}{" "}{job.id}
             </span>
           </div>
           <p className="mt-2 text-sm text-slate-600">
-            Processed {job.totals.processed ?? 0} · recomputed{" "}
-            {job.totals.recomputed ?? 0} · failed {job.totals.failed ?? 0} ·
-            attempt {job.attempts}/{job.maxAttempts}
+            {" "}{copy("processed")}{" "}{job.totals.processed ?? copy("unavailable")} {" "}{copy("recomputed")}{" "}
+            {job.totals.recomputed ?? copy("unavailable")} {" "}{copy("failed")}{" "}{job.totals.failed ?? copy("unavailable")} {" "}{copy("attempt")}{" "}{job.attempts}/{job.maxAttempts}
           </p>
           {job.status === "running" ? (
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-plane-200">
+            <div className="mt-3 h-2 overflow-hidden rounded-md bg-plane-200">
               <div
-                className="h-full w-2/3 animate-pulse rounded-full bg-aivo-primary"
-                aria-label="Job running"
+                className="h-full w-2/3 animate-pulse rounded-md bg-aivo-primary"
+                aria-label={copy("jobRunning")}
               />
             </div>
           ) : null}
@@ -95,10 +92,10 @@ export function JobPanel({
               className="mt-3 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900"
               role="alert"
             >
-              <strong>Partial failure — review dead-lettered records</strong>
+              <strong>{copy("partialFailureReviewDeadLetteredRecords")}</strong>
               <p className="mt-1">
                 {job.lastError ??
-                  `${job.totals.failed ?? 0} item(s) failed during processing.`}
+                  copy("value0ItemSFailedDuringProcessing", { value0: String(job.totals.failed ?? copy("unavailable")) })}
               </p>
               <ul className="mt-2 list-disc pl-5">
                 {Object.entries(job.totals)
@@ -109,10 +106,10 @@ export function JobPanel({
                     </li>
                   ))}
               </ul>
-              <h4 className="mt-3 font-bold">Dead-letter records</h4>
+              <h4 className="mt-3 font-bold">{copy("deadLetterRecords")}</h4>
               {failedReceipts.length ? (
                 <ul
-                  aria-label="Dead-letter records"
+                  aria-label={copy("deadLetterRecords")}
                   className="mt-1 list-disc pl-5"
                 >
                   {failedReceipts.map((receipt) => (
@@ -123,8 +120,7 @@ export function JobPanel({
                 </ul>
               ) : (
                 <p className="mt-1 text-xs">
-                  No failed-record receipts were returned.
-                </p>
+                  {" "}{copy("noFailedRecordReceiptsWereReturned")}{" "}</p>
               )}
             </div>
           ) : null}
@@ -137,8 +133,8 @@ export function JobPanel({
               className="mt-3 rounded-lg border border-plane-300 bg-white px-3 py-2 text-sm font-bold disabled:opacity-50"
             >
               {job.status === "dead_letter" || job.status === "failed"
-                ? "Resume failed records"
-                : "Run one pass"}
+                ? copy("resumeFailedRecords")
+                : copy("runOnePass")}
             </button>
           ) : null}
         </div>
@@ -150,7 +146,7 @@ export function JobPanel({
             className="flex flex-wrap justify-between gap-2 border-t border-plane-100 pt-2"
           >
             <span>
-              {item.kind} · {item.status} · run {item.runNo}
+              {copy(`enums.${item.kind}`)} · {copy(`enums.${item.status}`)} {" "}{copy("run")}{" "}{item.runNo}
             </span>
             <span className="font-mono text-xs text-slate-500">{item.id}</span>
           </li>

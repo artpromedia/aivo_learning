@@ -34,6 +34,10 @@ describe("TaskSupportEvidence (task-support@v1 adult route)", () => {
     const r = await view({ status: "success", data: fixture() });
     const rows = [...r.container.querySelectorAll("tbody tr")];
     expect(rows.length).toBeGreaterThan(0);
+    const region = r.container.querySelector('[data-testid="component-evidence"]')!.parentElement!;
+    expect(region.getAttribute("tabindex")).toBe("0");
+    expect(region.getAttribute("role")).toBe("region");
+    expect(region.getAttribute("aria-label")).toBeTruthy();
     const relationship = rows.find((x) => x.textContent?.includes("How the numbers are related"))!;
     expect(relationship.textContent).toContain("Built with a frame");
     expect(relationship.textContent).toContain("With support");

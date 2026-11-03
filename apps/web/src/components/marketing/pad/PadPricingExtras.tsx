@@ -42,7 +42,7 @@ export function PadPricingCtas() {
       </PadPrimaryCta>
       {AIVO_PAD_CONFIG.depositEnabled && (
         <div className="mt-3.5">
-          <PadReserveLink placement="deposit_link" deposit className="text-[14.5px] font-extrabold text-primary hover:underline">
+          <PadReserveLink placement="deposit_link" deposit className="text-sm font-extrabold text-ink hover:underline">
             {t("pricingSection.depositLink", { amount: `$${AIVO_PAD_CONFIG.minDeposit}` })}
           </PadReserveLink>
         </div>
@@ -65,11 +65,11 @@ export function PadFinalCtaButtons() {
     <div className="flex flex-wrap items-center justify-center gap-[18px]">
       <PadReserveLink
         placement="final"
-        className="rounded-pill bg-white px-8 py-4 font-heading text-lg font-semibold text-primary transition hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
+        className="rounded-pill bg-white px-8 py-4 font-heading text-lg font-semibold text-ink transition hover:-translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary"
       >
         {t("common.cta")}
       </PadReserveLink>
-      <PadSchoolInquiryLink className="rounded-pill border-[1.5px] border-white/40 px-7 py-[15px] font-heading text-[17px] font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+      <PadSchoolInquiryLink className="rounded-pill border-[1.5px] border-white/40 px-7 py-[15px] font-heading text-lg font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
         {t("finalCta.talk")}
       </PadSchoolInquiryLink>
     </div>

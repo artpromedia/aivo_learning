@@ -28,11 +28,11 @@ import { useParentLearners } from "../ParentLearnerContext";
 type Tab = "all" | "progress" | "iep" | "custom";
 
 const TYPE_ICON: Record<Report["type"], { icon: LucideIcon; tint: string }> = {
-  progress: { icon: FileBarChart, tint: "bg-primary/10 text-primary" },
-  iep: { icon: ClipboardCheck, tint: "bg-emerald-50 text-emerald-500" },
-  subject: { icon: BookOpen, tint: "bg-sky-50 text-sky-500" },
-  therapy: { icon: BookOpen, tint: "bg-pink-50 text-pink-500" },
-  assessment: { icon: ClipboardCheck, tint: "bg-amber-50 text-amber-500" },
+  progress: { icon: FileBarChart, tint: "bg-action/10 text-action" },
+  iep: { icon: ClipboardCheck, tint: "bg-emerald-50 text-emerald-700" },
+  subject: { icon: BookOpen, tint: "bg-sky-50 text-sky-700" },
+  therapy: { icon: BookOpen, tint: "bg-pink-50 text-pink-700" },
+  assessment: { icon: ClipboardCheck, tint: "bg-amber-50 text-amber-800" },
 };
 
 function tabOf(type: Report["type"]): Tab {
@@ -258,8 +258,10 @@ export function ReportsView() {
 
   return (
     <div>
-      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: name })}</p>
+      <header className="mb-6 border-b border-default pb-5">
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-base text-muted">{t("subtitle", { learner: name })}</p>
+      </header>
 
       {/* tab strip */}
       <div className="mt-4 flex gap-6 border-b border-default">
@@ -270,8 +272,8 @@ export function ReportsView() {
             onClick={() => setTab(tb)}
             aria-current={tab === tb ? "true" : undefined}
             className={cn(
-              "-mb-px border-b-[2.5px] px-0.5 pb-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-              tab === tb ? "border-primary text-primary" : "border-transparent text-muted-faint hover:text-muted",
+              "-mb-px border-b-2 px-0.5 pb-3 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+              tab === tb ? "border-action text-action" : "border-transparent text-muted hover:text-muted",
             )}
           >
             {t(`tabs.${tb}`)}
@@ -280,13 +282,13 @@ export function ReportsView() {
       </div>
 
       {/* trust banner */}
-      <div className="parent-hero mt-5 flex items-center gap-[18px] rounded-[18px] border border-[var(--parent-hero-border)] px-[22px] py-5">
-        <span className="grid size-[52px] shrink-0 place-items-center rounded-[14px] bg-white shadow-[0_4px_12px_rgb(var(--brand-600-rgb)/0.12)]">
-          <ShieldCheck className="size-[26px] text-primary" aria-hidden />
+      <div className="parent-hero mt-5 flex items-center gap-[18px] rounded-lg border border-[var(--parent-hero-border)] px-[22px] py-5">
+        <span className="grid size-[52px] shrink-0 place-items-center  bg-white shadow-[0_4px_12px_rgb(var(--brand-600-rgb)/0.12)]">
+          <ShieldCheck className="size-[26px] text-action" aria-hidden />
         </span>
         <div>
-          <div className="font-heading text-[17px] font-bold text-ink">{t("trustTitle")}</div>
-          <p className="mt-0.5 text-[13.5px] leading-relaxed text-muted">{t("trustBody", { learner: name })}</p>
+          <div className="font-heading text-lg font-bold text-ink">{t("trustTitle")}</div>
+          <p className="mt-0.5  leading-relaxed text-muted">{t("trustBody", { learner: name })}</p>
         </div>
       </div>
 
@@ -296,40 +298,40 @@ export function ReportsView() {
           label={t("kpis.mastery")}
           value={mastery.data ? `${mastery.data.overallPct}%` : "—"}
           sub={mastery.data ? t("deltaPct", { pct: mastery.data.deltaPct }) : ""}
-          valueClass="text-teal-600"
-          subClass="text-emerald-500"
+          valueClass="text-teal-700"
+          subClass="text-emerald-700"
         />
         <Kpi
           label={t("kpis.lessons")}
           value={lessons.data ? String(completedLessons) : "—"}
           sub={lessons.data ? t("allTime") : ""}
-          valueClass="text-primary"
-          subClass="text-muted-faint"
+          valueClass="text-action"
+          subClass="text-muted"
         />
         <Kpi
           label={t("kpis.skills")}
           value={mastery.data ? String(mastery.data.skills.length) : "—"}
           sub={t("allTime")}
-          valueClass="text-sky-500"
-          subClass="text-muted-faint"
+          valueClass="text-sky-700"
+          subClass="text-muted"
         />
         <Kpi
           label={t("kpis.supports")}
           value={iep.data ? t("supportsOn", { count: iep.data.acceptedAccommodations.length }) : "—"}
           sub={t("active")}
-          valueClass="text-teal-600"
-          subClass="text-muted-faint"
+          valueClass="text-teal-700"
+          subClass="text-muted"
         />
       </div>
 
       {/* filter row — real client-side filters over the loaded reports */}
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <div className="relative flex items-center rounded-xl border border-default bg-card">
+        <div className="relative flex items-center rounded-card border border-default bg-card">
           <select
             aria-label={t("filters.typeLabel")}
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as typeof typeFilter)}
-            className="appearance-none rounded-xl bg-transparent py-2.5 pl-3.5 pr-8 text-[13px] font-bold text-muted-strong outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="appearance-none rounded-card bg-transparent py-2.5 pl-3.5 pr-8  font-bold text-muted-strong outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             {typeOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -337,15 +339,15 @@ export function ReportsView() {
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-3 size-3.5 text-muted-faint" aria-hidden />
+          <ChevronDown className="pointer-events-none absolute right-3 size-3.5 text-muted" aria-hidden />
         </div>
-        <div className="relative flex items-center rounded-xl border border-default bg-card">
-          <Calendar className="pointer-events-none absolute left-3.5 size-3.5 text-muted-faint" aria-hidden />
+        <div className="relative flex items-center rounded-card border border-default bg-card">
+          <Calendar className="pointer-events-none absolute left-3.5 size-3.5 text-muted" aria-hidden />
           <select
             aria-label={t("filters.dateLabel")}
             value={rangeFilter}
             onChange={(e) => setRangeFilter(e.target.value as typeof rangeFilter)}
-            className="appearance-none rounded-xl bg-transparent py-2.5 pl-9 pr-8 text-[13px] font-bold text-muted-strong outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="appearance-none rounded-card bg-transparent py-2.5 pl-9 pr-8  font-bold text-muted-strong outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             {rangeOptions.map((opt) => (
               <option key={opt} value={opt}>
@@ -353,17 +355,17 @@ export function ReportsView() {
               </option>
             ))}
           </select>
-          <ChevronDown className="pointer-events-none absolute right-3 size-3.5 text-muted-faint" aria-hidden />
+          <ChevronDown className="pointer-events-none absolute right-3 size-3.5 text-muted" aria-hidden />
         </div>
-        <div className="flex min-w-[180px] flex-1 items-center gap-2 rounded-xl border border-default bg-card px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-primary">
-          <Search className="size-[15px] shrink-0 text-muted-faint" aria-hidden />
+        <div className="flex min-w-[180px] flex-1 items-center gap-2 rounded-card border border-default bg-card px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-action">
+          <Search className="size-[15px] shrink-0 text-muted" aria-hidden />
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t("filters.search")}
             aria-label={t("filters.search")}
-            className="w-full bg-transparent text-[13px] text-ink outline-none placeholder:text-muted-faint"
+            className="w-full bg-transparent  text-ink outline-none placeholder:text-muted"
           />
         </div>
       </div>
@@ -393,23 +395,23 @@ export function ReportsView() {
                 return (
                   <li
                     key={r.id}
-                    className="flex items-center gap-4 rounded-[16px] border border-default bg-card px-[18px] py-4 shadow-card"
+                    className="flex items-center gap-4  border border-default bg-card px-[18px] py-4 shadow-none"
                   >
-                    <span className={cn("grid size-[42px] shrink-0 place-items-center rounded-[11px]", tint)}>
+                    <span className={cn("grid size-[42px] shrink-0 place-items-center rounded-md", tint)}>
                       <Icon className="size-5" aria-hidden />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <div className="text-[14.5px] font-extrabold text-ink">{r.title}</div>
-                      <div className="text-[12.5px] text-muted">{t(`reportDesc.${r.type}`)}</div>
-                      <span className="mt-1 inline-block rounded-pill bg-primary/10 px-2.5 py-0.5 text-[11px] font-extrabold text-primary-dark">
+                      <div className="text-sm font-extrabold text-ink">{r.title}</div>
+                      <div className="text-xs text-muted">{t(`reportDesc.${r.type}`)}</div>
+                      <span className="mt-1 inline-block rounded-sm bg-action/10 px-2.5 py-0.5 text-xs font-extrabold text-action">
                         {t(`reportType.${r.type}`)}
                       </span>
                     </div>
                     <div className="hidden text-right sm:block">
-                      <div className="text-[12.5px] font-bold text-muted-strong">{formatDate(r.generatedAt)}</div>
+                      <div className="text-xs font-bold text-muted-strong">{formatDate(r.generatedAt)}</div>
                       {/* M05: a live derived report has no stored artifact —
                           its date is when the SOURCE data was last true. */}
-                      <div className="text-[11px] text-muted-faint">{r.derivedLive ? t("dataAsOf") : t("generated")}</div>
+                      <div className="text-xs text-muted">{r.derivedLive ? t("dataAsOf") : t("generated")}</div>
                     </div>
                     <button
                       type="button"
@@ -430,7 +432,7 @@ export function ReportsView() {
                           }),
                         )
                       }
-                      className="shrink-0 rounded-[10px] border border-subtle bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                      className="shrink-0 rounded-md border border-subtle bg-card px-[18px] py-2.5  font-extrabold text-action hover:bg-action/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                     >
                       {t("view")}
                     </button>
@@ -446,7 +448,7 @@ export function ReportsView() {
       <div className="mt-3">
         {lessons.status === "loading" && <Loading label={tc("states.loading")} />}
         {lessons.status === "error" && (
-          <button type="button" onClick={lessons.reload} className="text-[13px] font-extrabold text-primary hover:underline">
+          <button type="button" onClick={lessons.reload} className="text-sm font-extrabold text-action hover:underline">
             {tc("actions.tryAgain")}
           </button>
         )}
@@ -463,7 +465,7 @@ export function ReportsView() {
                   title={copy.title}
                   tag={subjectLabel(l.subject)}
                   body={copy.body}
-                  tagClass={i % 2 === 0 ? "bg-primary/10 text-primary-dark" : "bg-teal-50 text-teal-700"}
+                  tagClass={i % 2 === 0 ? "bg-action/10 text-action" : "bg-teal-50 text-teal-700"}
                 />
               );
             })}
@@ -472,19 +474,19 @@ export function ReportsView() {
       </div>
 
       {/* custom report CTA */}
-      <div className="mt-5 flex flex-wrap items-center gap-3.5 rounded-[16px] border border-sky-200 bg-sky-50/60 px-[18px] py-4">
-        <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-white">
-          <Mail className="size-5 text-primary" aria-hidden />
+      <div className="mt-5 flex flex-wrap items-center gap-3.5 rounded-lg border border-sky-200 bg-sky-50/60 px-[18px] py-4">
+        <span className="grid size-10 shrink-0 place-items-center rounded-md bg-white">
+          <Mail className="size-5 text-action" aria-hidden />
         </span>
         <div className="min-w-0 flex-1">
           <div className="text-sm font-extrabold text-slate-900">{t("customTitle")}</div>
-          <div className="text-[12.5px] text-muted">{t("customBody")}</div>
+          <div className="text-xs text-muted">{t("customBody")}</div>
         </div>
         <button
           type="button"
           onClick={requestCustom}
           disabled={requestingCustom || !id}
-          className="rounded-[11px] border border-primary-light/60 bg-card px-4 py-2.5 text-[13px] font-extrabold text-primary hover:bg-primary/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="rounded-md border border-action/60 bg-card px-4 py-2.5 text-sm font-extrabold text-action hover:bg-action/5 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           {t("requestCustom")}
         </button>
@@ -495,22 +497,22 @@ export function ReportsView() {
 
 function Kpi({ label, value, sub, valueClass, subClass }: { label: string; value: string; sub: string; valueClass: string; subClass: string }) {
   return (
-    <div className="rounded-[16px] border border-default bg-card p-4">
+    <div className="rounded-lg border border-default bg-card p-4">
       <div className="text-xs font-extrabold text-muted">{label}</div>
-      <div className={cn("mt-1 font-heading text-[26px] font-bold", valueClass)}>{value}</div>
-      {sub && <div className={cn("text-[11.5px] font-bold", subClass)}>{sub}</div>}
+      <div className={cn("mt-1 font-heading text-2xl font-bold", valueClass)}>{value}</div>
+      {sub && <div className={cn("text-xs font-bold", subClass)}>{sub}</div>}
     </div>
   );
 }
 
 function PlainCard({ title, tag, body, tagClass }: { title: string; tag: string; body: string; tagClass: string }) {
   return (
-    <div className="rounded-[16px] border border-default bg-card p-[18px] shadow-card">
+    <div className="rounded-lg border border-default bg-card p-[18px] shadow-none">
       <div className="flex items-start justify-between gap-2.5">
         <div className="text-sm font-extrabold leading-snug text-ink">{title}</div>
-        <span className={cn("shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold", tagClass)}>{tag}</span>
+        <span className={cn("shrink-0 rounded-sm px-2.5 py-1 text-xs font-extrabold", tagClass)}>{tag}</span>
       </div>
-      {body && <p className="mt-2.5 text-[13px] leading-relaxed text-muted">{body}</p>}
+      {body && <p className="mt-2.5 text-sm leading-relaxed text-muted">{body}</p>}
     </div>
   );
 }

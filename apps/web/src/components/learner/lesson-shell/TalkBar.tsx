@@ -120,7 +120,7 @@ export function TalkBar({
           }}
           placeholder={t("talkPlaceholder", { tutor: tutor.name })}
           aria-label={t("talkPlaceholder", { tutor: tutor.name })}
-          className="h-[42px] min-w-0 flex-1 border-none bg-transparent font-rounded text-[15px] text-ink outline-none placeholder:text-muted-faint"
+          className="h-[42px] min-w-0 flex-1 border-none bg-transparent font-rounded text-base text-ink outline-none placeholder:text-muted-faint"
         />
         <button
           type="button"
@@ -134,22 +134,22 @@ export function TalkBar({
       </div>
       {captureState === "listening" || captureState === "requesting_permission" || captureState === "finishing" ? (
         <div className="mx-auto mt-2 flex max-w-[760px] items-center justify-center gap-2">
-          <span role="status" className="text-[12px] font-bold text-muted">
+          <span role="status" className="text-xs font-bold text-muted">
             {captureState === "requesting_permission"
               ? t("speechCapture.requestingPermission")
               : captureState === "finishing"
                 ? t("speechCapture.finishing")
                 : t("micListening")}
           </span>
-          <button type="button" onClick={finish} disabled={!listening} className={cn("min-h-[44px] rounded-pill border border-subtle bg-white px-3 text-[12px] font-extrabold", FOCUS_RING)}>
+          <button type="button" onClick={finish} disabled={!listening} className={cn("min-h-[44px] rounded-pill border border-subtle bg-white px-3 text-xs font-extrabold", FOCUS_RING)}>
             {t("speechCapture.done")}
           </button>
-          <button type="button" onClick={() => cancel()} className={cn("min-h-[44px] rounded-pill border border-subtle bg-white px-3 text-[12px] font-extrabold", FOCUS_RING)}>
+          <button type="button" onClick={() => cancel()} className={cn("min-h-[44px] rounded-pill border border-subtle bg-white px-3 text-xs font-extrabold", FOCUS_RING)}>
             {t("speechCapture.cancel")}
           </button>
         </div>
       ) : captureState === "cancelled" || captureState === "failed" ? (
-        <p role="status" className="mx-auto mt-2 max-w-[760px] text-center text-[12px] font-bold text-muted">
+        <p role="status" className="mx-auto mt-2 max-w-[760px] text-center text-xs font-bold text-muted">
           {t(`speechCapture.${captureState}`)}
         </p>
       ) : null}

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "AIVO Learning",
+    "name": "Aivo Learning",
     "slug": "aivo-platform",
     "owner": "aivo-ai-learning-tech-inc",
     "scheme": "aivo",
@@ -145,8 +145,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "AIVO opens your photo library only when you choose to upload a picture \u2014 like a homework page or a document photo \u2014 so it can be reviewed with you in the app. Photos you pick are used for that upload only.",
-          "cameraPermission": "AIVO uses the camera only when you tap to snap a photo of your homework so you can work through it together in the app. Photos are used for that upload only.",
+          "photosPermission": "Aivo opens your photo library only when you choose to upload a picture \u2014 like a homework page or a document photo \u2014 so it can be reviewed with you in the app. Photos you pick are used for that upload only.",
+          "cameraPermission": "Aivo uses the camera only when you tap to snap a photo of your homework so you can work through it together in the app. Photos are used for that upload only.",
           "microphonePermission": false
         }
       ],

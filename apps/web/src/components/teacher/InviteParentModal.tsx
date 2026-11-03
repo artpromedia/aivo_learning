@@ -86,14 +86,14 @@ export function InviteParentModal({
             type="button"
             onClick={invite}
             disabled={sending}
-            className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("send")}
           </button>
           <button
             type="button"
             onClick={close}
-            className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {t("cancel")}
           </button>
@@ -128,7 +128,7 @@ export function InviteParentModal({
               id="invite-parent-learner"
               value={learnerId}
               onChange={(e) => setLearnerId(e.target.value)}
-              className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-[15px] font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-base font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
             >
               <option value="">—</option>
               {students.map((s) => (
@@ -141,7 +141,7 @@ export function InviteParentModal({
             // The invite is learner-scoped; without a roster there is nothing
             // to attach the parent to — say so instead of hiding the field and
             // letting the submit fail with a generic validation error.
-            <p id="invite-parent-learner" className="rounded-input border-[1.5px] border-dashed border-default bg-surface px-3.5 py-3 text-[13px] font-semibold text-muted">
+            <p id="invite-parent-learner" className="rounded-input border-[1.5px] border-dashed border-default bg-surface px-3.5 py-3 text-sm font-semibold text-muted">
               {t("noStudents")}
             </p>
           )}

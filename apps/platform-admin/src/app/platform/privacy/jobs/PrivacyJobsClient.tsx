@@ -9,60 +9,59 @@ import {
   isPrivacyUuid,
   readPrivacyCatalog,
   readPrivacyJob,
-  PRIVACY_COMPLETION_DEPENDENCY,
-  SCOPED_PRIVACY_NOTICE,
   type PrivacyJob,
   type PrivacyCatalog,
   type PrivacyRead,
 } from "@/lib/platform-api/privacy-execution";
 import { PrivacyOperations, PrivacyProposedDetails } from "./PrivacyOperations";
+import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
 import {
   createWriteController,
   writeScopeKey,
 } from "@/lib/platform-api/d05-write-op";
 
 export function PrivacyJobDetails({ job }: { job: PrivacyJob }) {
+  const d = useTranslations("d05Operations.privacyJobs");
   return (
     <Card>
       <h2 className="font-bold">
-        Job {job.id} · Status: {job.status}
+        {d("jobTitle", { id: job.id, status: job.status })}
       </h2>
       {!job.fullDsarConfirmed ? (
-        <p className="my-2 font-bold">{SCOPED_PRIVACY_NOTICE}</p>
+        <p className="my-2 font-bold">{d("scopedNotice")}</p>
       ) : null}
-      <p>Dependency: {PRIVACY_COMPLETION_DEPENDENCY}</p>
+      <p>{d("dependency", { dependency: d("completionDependency") })}</p>
       {job.status === "blocked" ? (
         <p className="font-bold">
           {job.legalHold
-            ? "Legal-hold block — review the hold with its owner before further execution."
-            : "Blocked — legal hold or unclassified data may require review. The job read does not expose the block reason; review with the privacy owner."}
+            ? d("legalHold")
+            : d("blocked")}
         </p>
       ) : null}
       <dl className="my-3 space-y-2">
         {Object.entries({
-          Operation: job.operation,
-          Tenant: job.tenantId,
-          Subject: job.subjectId,
-          Scope: job.scope,
-          Coverage: job.coverage,
+          operation: job.operation,
+          tenant: job.tenantId,
+          subject: job.subjectId,
+          scope: job.scope,
+          coverage: job.coverage,
           classesDone: job.classesDone,
           externalOwnersPending: job.externalOwnersPending,
-          "Exports purged (scoped)": job.exportsPurged,
-          "Checkpoint digest": job.checkpointDigest,
-          "As of": job.asOf,
-          Updated: job.updatedAt,
+          exportsPurged: job.exportsPurged,
+          checkpointDigest: job.checkpointDigest,
+          asOf: job.asOf,
+          updated: job.updatedAt,
         }).map(([label, value]) => (
           <div key={label}>
-            <dt className="font-bold">{label}</dt>
-            <dd className="break-all">{value}</dd>
+            <dt className="font-bold">{d(`fields.${label}`)}</dt>
+            <dd className="break-all">{value === "Not recorded" ? d("notRecorded") : value}</dd>
           </div>
         ))}
       </dl>
-      <h3 className="font-bold">Owner receipts</h3>
+      <h3 className="font-bold">{d("ownerReceipts")}</h3>
       {job.owners.length === 0 ? (
         <p>
-          No owner receipts recorded — review outstanding owners; no success
-          assumed.
+          {d("noOwners")}
         </p>
       ) : (
         <ul>
@@ -71,14 +70,13 @@ export function PrivacyJobDetails({ job }: { job: PrivacyJob }) {
               <strong>
                 {owner.name}:{" "}
                 {owner.ok
-                  ? "Receipt reports success"
-                  : "Action required — owner failed or unconfirmed"}
+                  ? d("ownerSuccess")
+                  : d("ownerFailure")}
               </strong>
-              <p>Counts: {owner.counts}</p>
+              <p>{d("counts", { counts: owner.counts })}</p>
               {!owner.ok ? (
                 <p>
-                  Error: {owner.error}. Review with the owner and resolve before
-                  retrying.
+                  {d("ownerError", { error: owner.error })}
                 </p>
               ) : null}
             </li>
@@ -98,7 +96,9 @@ export function PrivacyJobsClient({
   operator: Operator;
   operatorId: string;
 }) {
+  const common = useTranslations("platformB.common");
   const t = useTranslations("d05Operations");
+  const d = useTranslations("d05Operations.privacyJobs");
   const [id, setId] = useState("");
   const [tenant, setTenant] = useState("");
   const [job, setJob] = useState<PrivacyRead<PrivacyJob> | null>(null);
@@ -167,7 +167,7 @@ export function PrivacyJobsClient({
   async function inspect() {
     if (inFlight.current) return;
     if (!isPrivacyUuid(id) || !isPrivacyUuid(tenant)) {
-      setNotice("Enter a valid UUID for both job and tenant.");
+      setNotice(d("invalidIds"));
       setJob(null);
       return;
     }
@@ -224,7 +224,7 @@ export function PrivacyJobsClient({
     try {
       await run(
         "dsar.erase",
-        action === "run" ? "Run next privacy batch" : "Cancel privacy job",
+        action === "run" ? d("runOperation") : d("cancelOperation"),
         async (token) => {
           if (mine !== generation.current)
             return { status: "error", error: "superseded" };
@@ -288,7 +288,7 @@ export function PrivacyJobsClient({
           className="flex flex-wrap items-end gap-3"
         >
           <label>
-            Job ID
+            {d("jobId")}
             <input
               className="block rounded border p-2"
               value={id}
@@ -302,7 +302,7 @@ export function PrivacyJobsClient({
             />
           </label>
           <label>
-            Tenant ID
+            {t("tenant")}
             <input
               className="block rounded border p-2"
               value={tenant}
@@ -320,7 +320,7 @@ export function PrivacyJobsClient({
             disabled={busy}
             className="rounded border p-2 disabled:opacity-50"
           >
-            {busy ? "Reading / action in flight…" : "Inspect / re-read job"}
+            {busy ? d("reading") : d("inspect")}
           </button>
         </form>
         {notice ? (
@@ -355,9 +355,7 @@ export function PrivacyJobsClient({
         ) : null}
         {!canManage ? (
           <p>
-            Read-only controls. Only PLATFORM_ADMIN with compliance manage
-            permission can operate; backend reads may also be
-            permission-limited.
+            {d("readOnlyControls")}
           </p>
         ) : null}
       </Card>
@@ -367,11 +365,7 @@ export function PrivacyJobsClient({
           <PrivacyProposedDetails job={job.data} />
         </>
       ) : job ? (
-        <Card>
-          <p role="status">
-            Job {job.state}: {job.error}. No current server state available.
-          </p>
-        </Card>
+        <ReadFailure reason={common("readUnavailable")} onRetry={() => void inspect()} />
       ) : null}
       {canManage && actionable ? (
         <div className="flex gap-3">
@@ -385,7 +379,7 @@ export function PrivacyJobsClient({
             >
               {["partial", "blocked"].includes(job.data.status)
                 ? t("retry")
-                : "Run next batch"}
+                : d("runBatch")}
             </button>
           ) : null}
           <button
@@ -393,40 +387,37 @@ export function PrivacyJobsClient({
             onClick={() => void act("cancel")}
             className="rounded border p-2 disabled:opacity-50"
           >
-            Cancel job
+            {d("cancelJob")}
           </button>
         </div>
       ) : null}
       <Card>
-        <h2 className="font-bold">Execution catalog</h2>
+        <h2 className="font-bold">{d("catalogTitle")}</h2>
         <p>
-          fullPhysicalCoverageCertified: false — unclassified data remains work,
-          not covered data. {PRIVACY_COMPLETION_DEPENDENCY}
+          {d("catalogNote", { dependency: d("completionDependency") })}
         </p>
         {catalog?.state === "ok" ? (
           <>
-            <p>Scope: {catalog.data.scope}</p>
+            <p>{d("catalogScope", { scope: catalog.data.scope })}</p>
             <pre className="overflow-x-auto whitespace-pre-wrap">
               {JSON.stringify(catalog.data.classes, null, 2)}
             </pre>
             {catalog.data.classes.length === 0 ? (
-              <p>No classes returned; no coverage assumed.</p>
+              <p>{d("noClasses")}</p>
             ) : null}
           </>
         ) : (
           <p>
-            Catalog {catalog ? `${catalog.state}: ${catalog.error}` : "loading"}
-            .
+            {catalog ? d("catalogFailure", { state: catalog.state, error: catalog.error }) : d("catalogLoading")}
           </p>
         )}
       </Card>
       <Card>
         <h2 className="mt-3 font-bold">
-          Propose / approve / revoke policy — unavailable
+          {d("policyTitle")}
         </h2>
         <p>
-          Dependency: policy list/read endpoint and reviewed policy lifecycle
-          evidence. No policy decisions can be inferred here.
+          {d("policyDependency")}
         </p>
       </Card>
       {node}

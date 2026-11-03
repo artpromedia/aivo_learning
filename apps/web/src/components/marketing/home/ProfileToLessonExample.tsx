@@ -53,12 +53,12 @@ export async function ProfileToLessonExample() {
           {/* 1 · Question → result — synthetic learner data → badge required */}
           <ProductFrame label={t("frames.assessment")} badge={<SyntheticBadge />}>
             <p className="font-body text-xs font-extrabold uppercase tracking-[0.08em] text-muted">{t("question.label")}</p>
-            <p className="mt-1.5 font-heading text-[15px] font-semibold text-ink">{t("question.prompt")}</p>
-            <p className="mt-1 font-body text-[12.5px] font-semibold text-muted-strong">{t("question.answer")}</p>
+            <p className="mt-1.5 font-heading text-base font-semibold text-ink">{t("question.prompt")}</p>
+            <p className="mt-1 font-body text-xs font-semibold text-muted-strong">{t("question.answer")}</p>
 
             <div className="mt-4 border-t border-violet-100 pt-4">
               <p className="font-body text-xs font-extrabold uppercase tracking-[0.08em] text-muted">{t("result.step")}</p>
-              <h3 className="mt-2 font-heading text-[19px] font-semibold text-ink">{t("result.title")}</h3>
+              <h3 className="mt-2 font-heading text-lg font-semibold text-ink">{t("result.title")}</h3>
               <ul className="mt-3 flex flex-col gap-2">
                 {RESULT_ROWS.map((row) => (
                   <li key={row.key} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 font-body text-sm leading-relaxed text-ink-2">
@@ -73,11 +73,11 @@ export async function ProfileToLessonExample() {
           </ProductFrame>
 
           {/* 2 · The reason — adult-facing rationale, no synthetic data card */}
-          <div className="rounded-[22px] border border-violet-100 bg-violet-50 p-6">
-            <p className="font-body text-xs font-extrabold uppercase tracking-[0.08em] text-primary-dark">{t("reason.step")}</p>
-            <h3 className="mt-2.5 font-heading text-[19px] font-semibold text-ink">{t("reason.title")}</h3>
-            <p className="mt-3 font-body text-[14.5px] leading-relaxed text-ink-2">{t("reason.body")}</p>
-            <p className="mt-3 font-body text-[12.5px] font-bold text-muted-strong">{t("reason.transparency")}</p>
+          <div className="rounded-lg border border-violet-100 bg-violet-50 p-6">
+            <p className="font-body text-xs font-extrabold uppercase tracking-[0.08em] text-muted-strong">{t("reason.step")}</p>
+            <h3 className="mt-2.5 font-heading text-lg font-semibold text-ink">{t("reason.title")}</h3>
+            <p className="mt-3 font-body text-sm leading-relaxed text-ink-2">{t("reason.body")}</p>
+            <p className="mt-3 font-body text-xs font-bold text-muted-strong">{t("reason.transparency")}</p>
           </div>
 
           {/* 3 · The adapted lesson + a help moment — synthetic → badge required */}
@@ -93,7 +93,7 @@ export async function ProfileToLessonExample() {
                 {t("lesson.start")}
               </span>
             </div>
-            <p className="mt-3.5 font-body text-[13.5px] leading-relaxed text-muted-strong">{t("lesson.body")}</p>
+            <p className="mt-3.5 font-body text-sm leading-relaxed text-muted-strong">{t("lesson.body")}</p>
 
             <div className="mt-4 border-t border-violet-100 pt-4">
               <p className="font-body text-xs font-extrabold uppercase tracking-[0.08em] text-muted">{t("help.label")}</p>
@@ -101,16 +101,16 @@ export async function ProfileToLessonExample() {
                 <CloudCoach alt="" size="small" />
                 <CoachBubble>{t("help.bubble")}</CoachBubble>
               </div>
-              <p className="mt-2.5 font-body text-[12.5px] font-semibold leading-relaxed text-muted-strong">{t("help.note")}</p>
+              <p className="mt-2.5 font-body text-xs font-semibold leading-relaxed text-muted-strong">{t("help.note")}</p>
             </div>
           </ProductFrame>
         </div>
 
         {/* 4 · What adults see — explanation, not data. */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-[22px] border border-violet-100 bg-gradient-to-r from-violet-50 to-sky-50 px-6 py-5 rtl:bg-gradient-to-l">
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-lg border border-violet-100 bg-gradient-to-r from-violet-50 to-sky-50 px-6 py-5 rtl:bg-gradient-to-l">
           <div className="max-w-[72ch]">
-            <h3 className="font-heading text-[17px] font-semibold text-ink">{t("adults.title")}</h3>
-            <p className="mt-1.5 font-body text-[14px] leading-relaxed text-ink-2">{t("adults.body")}</p>
+            <h3 className="font-heading text-lg font-semibold text-ink">{t("adults.title")}</h3>
+            <p className="mt-1.5 font-body text-sm leading-relaxed text-ink-2">{t("adults.body")}</p>
           </div>
           {/* The full walkthrough is the product tour — a tertiary link, not another band. */}
           <Cta href="/platform/tour" variant="tertiary">

@@ -39,7 +39,7 @@ import { VersionBanner } from "./VersionBanner";
 import { Pill } from "./Pill";
 import { GOAL_PROGRESS_META } from "./tokens";
 
-const inputCls = "min-h-[44px] w-full rounded-md border border-default bg-card p-2 text-[13px]";
+const inputCls = "min-h-[44px] w-full rounded-md border border-default bg-card p-2 text-sm";
 const SOURCE_KINDS: ObservationWire["sourceKind"][] = [
   "probe",
   "teacher_entry",
@@ -220,7 +220,7 @@ function ObservationChart({
           </pattern>
         </defs>
       </svg>
-      <figcaption className="mt-1.5 flex flex-wrap items-center gap-3 text-[11.5px] text-muted">
+      <figcaption className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-muted">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block size-2.5 rounded-full bg-[#047857]" aria-hidden /> independent (filled)
         </span>
@@ -402,7 +402,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
       <div className="flex items-center gap-2">
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep`}
-          className="inline-flex items-center gap-1 text-[12.5px] font-extrabold text-muted hover:text-ink"
+          className="inline-flex items-center gap-1 text-xs font-extrabold text-muted hover:text-ink"
         >
           <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
         </Link>
@@ -412,15 +412,15 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
       <VersionBanner state={versionState} versionNumber={versionNumber} />
 
       <section className="rounded-input border border-default bg-card p-4">
-        <h2 className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{goal.domain}</h2>
-        <p className="mt-1 text-[15px] font-bold text-ink">{goal.statement}</p>
-        {progress && <p className="mt-1.5 text-[12.5px] font-semibold text-muted">{progress.sufficiency}</p>}
+        <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted">{goal.domain}</h2>
+        <p className="mt-1 text-base font-bold text-ink">{goal.statement}</p>
+        {progress && <p className="mt-1.5 text-xs font-semibold text-muted">{progress.sufficiency}</p>}
         <div className="mt-2 flex flex-wrap items-center gap-2">
           <Pill visual={GOAL_PROGRESS_META[progress?.status ?? "insufficient_data"] ?? GOAL_PROGRESS_META.insufficient_data} />
           {!plan && (
             <Link
               href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
-              className="text-[12.5px] font-extrabold text-primary underline underline-offset-2"
+              className="text-xs font-extrabold text-primary underline underline-offset-2"
             >
               No measurement plan yet — author one
             </Link>
@@ -428,7 +428,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
           {plan && (
             <Link
               href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(goalId)}/plan`}
-              className="text-[12.5px] font-extrabold text-primary underline underline-offset-2"
+              className="text-xs font-extrabold text-primary underline underline-offset-2"
             >
               View / revise measurement plan (v{plan.planVersion})
             </Link>
@@ -443,7 +443,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
           type="button"
           role="tab"
           aria-selected={view === "table"}
-          className={`min-h-[36px] rounded-input px-3.5 text-[12.5px] font-extrabold ${view === "table" ? "bg-primary/10 text-primary" : "text-muted"}`}
+          className={`min-h-[36px] rounded-input px-3.5 text-xs font-extrabold ${view === "table" ? "bg-primary/10 text-primary" : "text-muted"}`}
           onClick={() => setView("table")}
         >
           Table (default)
@@ -452,7 +452,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
           type="button"
           role="tab"
           aria-selected={view === "chart"}
-          className={`min-h-[36px] rounded-input px-3.5 text-[12.5px] font-extrabold ${view === "chart" ? "bg-primary/10 text-primary" : "text-muted"}`}
+          className={`min-h-[36px] rounded-input px-3.5 text-xs font-extrabold ${view === "chart" ? "bg-primary/10 text-primary" : "text-muted"}`}
           onClick={() => setView("chart")}
         >
           Chart
@@ -463,7 +463,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
         (insufficient ? (
           <div
             role="note"
-            className="rounded-md border border-dashed px-3.5 py-3 text-[12.5px] font-semibold"
+            className="rounded-md border border-dashed px-3.5 py-3 text-xs font-semibold"
             style={{ color: GOAL_PROGRESS_META.insufficient_data.text, backgroundColor: GOAL_PROGRESS_META.insufficient_data.bg }}
           >
             Not enough observations yet to draw a trend — the chart refuses to imply one. Raw observations are
@@ -478,8 +478,8 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
 
       {view === "table" && (
         <div className="overflow-x-auto rounded-input border border-default">
-          <table className="w-full min-w-[760px] text-left text-[12.5px]">
-            <thead className="bg-surface text-[11px] font-extrabold uppercase tracking-wide text-muted">
+          <table className="w-full min-w-[760px] text-left text-xs">
+            <thead className="bg-surface text-xs font-extrabold uppercase tracking-wide text-muted">
               <tr>
                 <th className="px-3 py-2">Date</th>
                 <th className="px-3 py-2">Channel</th>
@@ -542,7 +542,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                             <div className="flex gap-1.5">
                               <button
                                 type="button"
-                                className="rounded-input border border-error px-2 py-1 text-[11.5px] font-extrabold text-error disabled:opacity-60"
+                                className="rounded-input border border-error px-2 py-1 text-xs font-extrabold text-error disabled:opacity-60"
                                 disabled={!excludeReason.trim() || busyId === o.id}
                                 onClick={() => void onExclude(o.id)}
                               >
@@ -550,7 +550,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                               </button>
                               <button
                                 type="button"
-                                className="rounded-input border border-default px-2 py-1 text-[11.5px] font-extrabold text-muted"
+                                className="rounded-input border border-default px-2 py-1 text-xs font-extrabold text-muted"
                                 onClick={() => setExcludingId(null)}
                               >
                                 Cancel
@@ -577,7 +577,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                             <div className="flex gap-1.5">
                               <button
                                 type="button"
-                                className="rounded-input border border-info px-2 py-1 text-[11.5px] font-extrabold text-info disabled:opacity-60"
+                                className="rounded-input border border-info px-2 py-1 text-xs font-extrabold text-info disabled:opacity-60"
                                 disabled={!correctReason.trim() || !correctValue.trim() || busyId === o.id}
                                 onClick={() => void onCorrect(o.id)}
                               >
@@ -585,7 +585,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                               </button>
                               <button
                                 type="button"
-                                className="rounded-input border border-default px-2 py-1 text-[11.5px] font-extrabold text-muted"
+                                className="rounded-input border border-default px-2 py-1 text-xs font-extrabold text-muted"
                                 onClick={() => setCorrectingId(null)}
                               >
                                 Cancel
@@ -596,7 +596,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                           <div className="flex gap-1.5">
                             <button
                               type="button"
-                              className="min-h-[32px] rounded-input border border-default px-2 text-[11.5px] font-extrabold text-muted hover:bg-surface"
+                              className="min-h-[32px] rounded-input border border-default px-2 text-xs font-extrabold text-muted hover:bg-surface"
                               onClick={() => {
                                 setExcludingId(o.id);
                                 setCorrectingId(null);
@@ -607,7 +607,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                             </button>
                             <button
                               type="button"
-                              className="min-h-[32px] rounded-input border border-default px-2 text-[11.5px] font-extrabold text-muted hover:bg-surface"
+                              className="min-h-[32px] rounded-input border border-default px-2 text-xs font-extrabold text-muted hover:bg-surface"
                               onClick={() => {
                                 setCorrectingId(o.id);
                                 setExcludingId(null);
@@ -638,10 +638,10 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
 
       <section className="rounded-input border border-default bg-card p-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-[14px] font-extrabold text-ink">Log an observation</h2>
+          <h2 className="text-sm font-extrabold text-ink">Log an observation</h2>
           <button
             type="button"
-            className="min-h-[36px] rounded-input border border-default px-3 text-[12.5px] font-extrabold text-muted hover:bg-surface"
+            className="min-h-[36px] rounded-input border border-default px-3 text-xs font-extrabold text-muted hover:bg-surface"
             onClick={() => setShowAddForm((v) => !v)}
           >
             {showAddForm ? "Cancel" : "+ Add observation"}
@@ -649,7 +649,7 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
         </div>
         {showAddForm && (
           <form onSubmit={onAddObservation} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <label className="text-[12px] font-extrabold text-ink-2">
+            <label className="text-xs font-extrabold text-ink-2">
               Source kind
               <select
                 className={inputCls}
@@ -663,30 +663,30 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                 ))}
               </select>
             </label>
-            <label className="text-[12px] font-extrabold text-ink-2">
+            <label className="text-xs font-extrabold text-ink-2">
               Instrument
               <input className={inputCls} required value={addForm.instrument} onChange={(e) => setAddForm((f) => ({ ...f, instrument: e.target.value }))} />
             </label>
-            <label className="text-[12px] font-extrabold text-ink-2">
+            <label className="text-xs font-extrabold text-ink-2">
               Observer role
               <input className={inputCls} required value={addForm.observerRole} onChange={(e) => setAddForm((f) => ({ ...f, observerRole: e.target.value }))} />
             </label>
-            <label className="text-[12px] font-extrabold text-ink-2">
+            <label className="text-xs font-extrabold text-ink-2">
               Setting
               <input className={inputCls} required value={addForm.setting} onChange={(e) => setAddForm((f) => ({ ...f, setting: e.target.value }))} />
             </label>
-            <label className="text-[12px] font-extrabold text-ink-2">
+            <label className="text-xs font-extrabold text-ink-2">
               Channel
               <select className={inputCls} value={addForm.channel} onChange={(e) => setAddForm((f) => ({ ...f, channel: e.target.value as "independent" | "supported" }))}>
                 <option value="independent">Independent</option>
                 <option value="supported">Supported</option>
               </select>
             </label>
-            <label className="text-[12px] font-extrabold text-ink-2">
+            <label className="text-xs font-extrabold text-ink-2">
               Value {plan ? `(${plan.unit})` : "(raw)"}
               <input type="number" step="any" className={inputCls} required value={addForm.valueRaw} onChange={(e) => setAddForm((f) => ({ ...f, valueRaw: e.target.value }))} />
             </label>
-            <label className="text-[12px] font-extrabold text-ink-2">
+            <label className="text-xs font-extrabold text-ink-2">
               Quality
               <select className={inputCls} value={addForm.quality} onChange={(e) => setAddForm((f) => ({ ...f, quality: e.target.value as "high" | "medium" | "low" }))}>
                 <option value="high">High</option>
@@ -694,13 +694,13 @@ export function GoalProgressDetail({ learnerId, goalId }: { learnerId: string; g
                 <option value="low">Low</option>
               </select>
             </label>
-            <label className="text-[12px] font-extrabold text-ink-2">
+            <label className="text-xs font-extrabold text-ink-2">
               Observed at
               <input type="datetime-local" className={inputCls} value={addForm.observedAt} onChange={(e) => setAddForm((f) => ({ ...f, observedAt: e.target.value }))} />
             </label>
             <button
               type="submit"
-              className="mt-1 min-h-[44px] self-start rounded-input px-4 py-2.5 text-[13px] font-extrabold text-white disabled:opacity-60 sm:col-span-2"
+              className="mt-1 min-h-[44px] self-start rounded-input px-4 py-2.5 text-sm font-extrabold text-white disabled:opacity-60 sm:col-span-2"
               style={{ backgroundColor: "var(--brand-600)" }}
               disabled={busyId === "add"}
             >

@@ -33,6 +33,7 @@ import type {
   LearnerInterestAction,
   LearnerInterestState,
 } from "@/lib/api/learner-interests";
+import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 
 /**
  * Decorative glyph per seeded interest. Closed map: a slug that is not in it
@@ -78,11 +79,11 @@ export interface InterestControlSheetProps {
 }
 
 /** Board 1g row order, with the glyph and the copy key for each control. */
-const ROWS: readonly { action: LearnerInterestAction; emoji: string; key: string }[] = [
-  { action: "use", emoji: "✓", key: "use" },
-  { action: "not_today", emoji: "🌙", key: "notToday" },
-  { action: "swap", emoji: "🔀", key: "somethingDifferent" },
-  { action: "stop", emoji: "⏹", key: "stop" },
+const ROWS: readonly { action: LearnerInterestAction; icon: LearnerUiIconName | "check"; key: string }[] = [
+  { action: "use", icon: "check", key: "use" },
+  { action: "not_today", icon: "moon", key: "notToday" },
+  { action: "swap", icon: "shuffle", key: "somethingDifferent" },
+  { action: "stop", icon: "square", key: "stop" },
 ];
 
 export function InterestControlSheet({
@@ -148,13 +149,13 @@ export function InterestControlSheet({
         ref={containerRef}
         {...focusTrapDialogProps(t("dialogTitle", { interest: interest.label }))}
         data-testid="interest-control-sheet"
-        className="fixed inset-x-0 bottom-0 z-50 max-h-[88%] overflow-y-auto rounded-t-[24px] bg-white p-5 shadow-[0_-12px_40px_rgba(31,27,22,0.24)] sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[calc(100%-3rem)] sm:w-[420px] sm:rounded-[24px]"
+        className="fixed inset-x-0 bottom-0 z-50 max-h-[88%] overflow-y-auto rounded-t-lg bg-white p-5 shadow-[0_-12px_40px_rgba(31,27,22,0.24)] sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[calc(100%-3rem)] sm:w-[420px] sm:rounded-lg"
       >
         <div className="flex items-start gap-3">
           {glyph && (
             <span
               aria-hidden
-              className="grid size-12 shrink-0 place-items-center rounded-[16px] text-[26px]"
+              className="grid size-12 shrink-0 place-items-center rounded-lg text-2xl"
               style={{ background: "var(--brand-wash)" }}
             >
               {glyph}
@@ -162,13 +163,13 @@ export function InterestControlSheet({
           )}
           <div className="min-w-0 flex-1">
             <h2
-              className="font-heading text-[18px] font-semibold"
+              className="font-heading text-lg font-semibold"
               style={{ color: "var(--learner-warm-ink)" }}
             >
               {interest.label}
             </h2>
             <p
-              className="text-[12.5px] font-semibold leading-snug"
+              className="text-xs font-semibold leading-snug"
               style={{ color: "var(--learner-warm-ink-soft)" }}
             >
               {/* Attribution only when the server actually attributed it. */}
@@ -181,7 +182,7 @@ export function InterestControlSheet({
             type="button"
             onClick={onClose}
             aria-label={t("close")}
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-[17px]"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-white text-lg"
             style={{
               border: "1.5px solid var(--learner-warm-control-border)",
               color: "var(--learner-warm-ink-soft)",
@@ -207,7 +208,7 @@ export function InterestControlSheet({
                   disabled={pending !== null}
                   data-testid={`interest-action-${row.action}`}
                   aria-pressed={row.action === "use" ? isCurrent : undefined}
-                  className="flex min-h-[52px] w-full items-center gap-3 rounded-[14px] px-3.5 py-2.5 text-left text-[15px] font-extrabold disabled:opacity-70"
+                  className="flex min-h-[52px] w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-left text-base font-extrabold disabled:opacity-70"
                   style={{
                     background: isCurrent ? "var(--brand-wash)" : "#FFFFFF",
                     border: `1.5px solid ${
@@ -220,13 +221,11 @@ export function InterestControlSheet({
                         : "var(--learner-warm-ink)",
                   }}
                 >
-                  <span aria-hidden className="text-[18px]">
-                    {row.emoji}
-                  </span>
+                  <LearnerUiIcon name={row.icon} className="size-5" />
                   <span className="min-w-0 flex-1">{t(row.key as never)}</span>
                   {isCurrent && (
                     <span
-                      className="shrink-0 text-[12.5px] font-extrabold"
+                      className="shrink-0 text-xs font-extrabold"
                       style={{ color: "var(--brand-600)" }}
                     >
                       {t("onNow")}
@@ -234,7 +233,7 @@ export function InterestControlSheet({
                   )}
                   {busy && (
                     <span
-                      className="shrink-0 text-[12.5px] font-bold"
+                      className="shrink-0 text-xs font-bold"
                       style={{ color: "var(--learner-warm-ink-soft)" }}
                     >
                       {t("saving")}
@@ -252,7 +251,7 @@ export function InterestControlSheet({
           role="status"
           aria-live="polite"
           data-testid="interest-sheet-status"
-          className="mt-3 min-h-[1.25rem] text-[12.5px] font-bold"
+          className="mt-3 min-h-[1.25rem] text-xs font-bold"
           style={{
             color: outcome
               ? "var(--state-recovery-fg, #991B1B)"
@@ -264,7 +263,7 @@ export function InterestControlSheet({
         </p>
 
         <p
-          className="mt-1 rounded-[14px] px-3.5 py-3 text-[12.5px] font-semibold leading-snug"
+          className="mt-1 rounded-lg px-3.5 py-3 text-xs font-semibold leading-snug"
           style={{
             background: "var(--learner-warm-soft-bg)",
             color: "var(--learner-warm-ink-soft)",

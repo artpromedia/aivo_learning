@@ -21,7 +21,7 @@ import { MarketingAnalyticsProvider } from "@/components/marketing/MarketingAnal
  */
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-canvas text-ink-2">
+    <div className="min-h-screen bg-canvas text-ink-2" style={{ paddingBottom: "var(--consent-bar-h, 0px)" }}>
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter />

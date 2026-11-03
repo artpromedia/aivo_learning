@@ -167,7 +167,7 @@ export function InviteAccept({
           <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
             {t("title")}
           </FocusHeading>
-          <p className="mt-2 text-center text-[15px] text-muted">{t("subtitle")}</p>
+          <p className="mt-2 text-center text-base text-muted">{t("subtitle")}</p>
 
           <div className="mt-5 rounded-input border border-violet-200 bg-violet-50 px-4 py-3.5">
             <div className="flex items-start gap-3">
@@ -176,7 +176,7 @@ export function InviteAccept({
               </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-ink">{t("scopeNote")}</p>
-                <p className="mt-1 flex items-center gap-1.5 text-[13px] leading-snug text-primary">
+                <p className="mt-1 flex items-center gap-1.5 text-sm leading-snug text-primary">
                   <Lock className="size-3.5 shrink-0" aria-hidden />
                   {t("readOnly")}
                 </p>

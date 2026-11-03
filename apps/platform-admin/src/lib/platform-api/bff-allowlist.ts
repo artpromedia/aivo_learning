@@ -49,6 +49,7 @@ export const PLATFORM_BFF_ALLOWLIST: Record<string, BffRoute[]> = {
     { method: "POST", pattern: "/api/admin-svc/api-keys" },
     { method: "POST", pattern: "/api/admin-svc/api-keys/:param/revoke" },
     { method: "GET", pattern: "/api/admin-svc/audit-log" },
+    { method: "GET", pattern: "/api/admin-svc/platform/learning-evidence" },
     { method: "GET", pattern: "/api/admin-svc/billing/accounts" },
     { method: "GET", pattern: "/api/admin-svc/compliance/controls" },
     { method: "GET", pattern: "/api/admin-svc/compliance/evidence/:param" },

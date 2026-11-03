@@ -1,0 +1,41 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(20px, 3vw, 36px);
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  background: var(--aivo-surface);
+}
+
+.visual {
+  padding: clamp(20px, 4vw, 48px) 0 24px;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.brain {
+  position: relative;
+  isolation: isolate;
+}
+
+.brain::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 15% 5%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--action-bg) 12%, transparent), transparent 70%);
+}
+
+.brain svg { transform-origin: center; }
+.indeterminate {
+  background: var(--action-bg);
+  opacity: .6;
+  animation: breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes breathe { 50% { opacity: .25; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hero *, .hero *::before { animation: none !important; transition: none !important; }
+}

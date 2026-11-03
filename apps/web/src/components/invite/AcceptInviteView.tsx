@@ -25,6 +25,7 @@ import { roleHome } from "@/lib/auth/roles";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { PermissionDenied } from "@/components/states/PermissionDenied";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 type Screen = "landing" | "decline" | "accepted" | "declined";
 
@@ -51,8 +52,8 @@ export function AcceptInviteView({ token, currentEmail }: { token: string; curre
   return (
     <div className="theme-cool flex min-h-screen flex-col bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#F1EAFE_0%,transparent_55%)] bg-[#F4F1FA]">
       <header className="mx-auto flex w-full max-w-[1080px] items-center justify-between px-7 py-[18px]">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[30px] w-auto" />
-        <span className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-muted">
+        <AivoLogo className="h-[30px] w-auto" />
+        <span className="flex items-center gap-1.5 text-sm font-extrabold text-muted">
           <Lock className="size-4" aria-hidden /> {t("secure")}
         </span>
       </header>
@@ -85,7 +86,7 @@ export function AcceptInviteView({ token, currentEmail }: { token: string; curre
               key={s}
               href={`/invite/${s}`}
               className={cn(
-                "rounded-pill px-3 py-2 text-[12px] font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "rounded-pill px-3 py-2 text-xs font-extrabold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 token === s ? "bg-gradient-primary text-white" : "text-muted-strong hover:bg-surface",
               )}
             >
@@ -189,19 +190,19 @@ function InviteBody({
 
   if (screen === "decline") {
     return (
-      <div data-testid="invite-decline" className="w-full max-w-[460px] animate-pop-in rounded-[24px] bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
+      <div data-testid="invite-decline" className="w-full max-w-[460px] animate-pop-in rounded-lg bg-white p-8 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
           <X className="size-[30px] text-error" aria-hidden />
         </div>
-        <h1 className="font-heading text-[23px] font-bold text-ink">{t("declineTitle")}</h1>
-        <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">{t("declineBody", { inviter: invite.inviterName })}</p>
+        <h1 className="font-heading text-xl font-bold text-ink">{t("declineTitle")}</h1>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">{t("declineBody", { inviter: invite.inviterName })}</p>
         {actionErr && (
-          <p role="alert" className="mt-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">{actionErr}</p>
+          <p role="alert" className="mt-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700">{actionErr}</p>
         )}
-        <button type="button" onClick={confirmDecline} disabled={busy} className="mt-5 h-[50px] w-full rounded-[14px] bg-red-100 text-[15px] font-extrabold text-red-700 hover:bg-red-200 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2">
+        <button type="button" onClick={confirmDecline} disabled={busy} className="mt-5 h-[50px] w-full rounded-lg bg-red-100 text-base font-extrabold text-red-700 hover:bg-red-200 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2">
           {t("declineConfirm")}
         </button>
-        <button type="button" onClick={() => setScreen("landing")} className="mt-2 h-[46px] w-full text-[14.5px] font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <button type="button" onClick={() => setScreen("landing")} className="mt-2 h-[46px] w-full text-sm font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           {t("goBack")}
         </button>
       </div>
@@ -210,12 +211,12 @@ function InviteBody({
 
   if (screen === "declined") {
     return (
-      <div className="w-full max-w-[460px] animate-pop-in rounded-[24px] bg-white p-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
+      <div className="w-full max-w-[460px] animate-pop-in rounded-lg bg-white p-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
           <X className="size-[30px] text-muted-strong" aria-hidden />
         </div>
-        <h1 className="font-heading text-[23px] font-bold text-ink">{t("declinedTitle")}</h1>
-        <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">{t("declinedBody", { inviter: invite.inviterName })}</p>
+        <h1 className="font-heading text-xl font-bold text-ink">{t("declinedTitle")}</h1>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">{t("declinedBody", { inviter: invite.inviterName })}</p>
       </div>
     );
   }
@@ -233,26 +234,26 @@ function InviteBody({
         : roleHome(shownRole);
     const primaryLabel = canAssess ? t("provideAssessmentCta") : needsAccount ? t("setupCta") : t("dashboardCta");
     return (
-      <div data-testid="invite-accepted" className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
+      <div data-testid="invite-accepted" className="w-full max-w-[480px] animate-pop-in rounded-lg bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
         <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
           <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
         </div>
-        <h1 className="font-heading text-[26px] font-bold text-ink">{t("acceptedTitle")}</h1>
-        <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("acceptedTitle")}</h1>
+        <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
           {t("acceptedBody", { learner: invite.learnerName, role: roleLabel.toLowerCase(), inviter: invite.inviterName })}
         </p>
-        <p className="mx-auto mt-2 max-w-sm text-[13.5px] leading-relaxed text-muted-faint">
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-faint">
           {canAssess ? t("assessNote", { learner: invite.learnerName }) : needsAccount ? t("needsAccountNote") : t("hasAccountNote")}
         </p>
-        <p className="mx-auto mt-2 max-w-sm text-[13.5px] leading-relaxed text-muted">{t("usedNote")}</p>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">{t("usedNote")}</p>
         <Link
           href={primaryHref}
-          className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {primaryLabel} <ArrowRight className="size-[18px]" aria-hidden />
         </Link>
         {canAssess && (
-          <Link href={roleHome(shownRole)} className="mt-2.5 inline-block text-[14px] font-extrabold text-muted">
+          <Link href={roleHome(shownRole)} className="mt-2.5 inline-block text-sm font-extrabold text-muted">
             {t("skipToDashboard")}
           </Link>
         )}
@@ -262,25 +263,25 @@ function InviteBody({
 
   // landing
   return (
-    <div data-testid="invite-preview" className="w-full max-w-[540px] animate-pop-in rounded-[26px] bg-white p-8 shadow-[0_30px_70px_-28px_rgb(var(--brand-600-rgb)/0.34)] sm:p-9">
+    <div data-testid="invite-preview" className="w-full max-w-[540px] animate-pop-in rounded-lg bg-white p-8 shadow-[0_30px_70px_-28px_rgb(var(--brand-600-rgb)/0.34)] sm:p-9">
       <div className="mb-2 flex justify-center">
         <img src="/assets/cloud-coach.png" alt="" className="h-[120px] w-auto animate-floaty motion-reduce:animate-none" aria-hidden />
       </div>
       <div
-        className="mx-auto mb-3.5 flex w-max items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-[12.5px] font-extrabold"
+        className="mx-auto mb-3.5 flex w-max items-center gap-1.5 rounded-pill px-3.5 py-1.5 text-xs font-extrabold"
         style={{ background: meta.bg, color: meta.color }}
       >
         <Icon className="size-3.5" aria-hidden /> {t("invitedAs", { role: roleLabel })}
       </div>
-      <h1 className="text-center font-heading text-[27px] font-bold leading-tight text-ink">
+      <h1 className="text-center font-heading text-2xl font-bold leading-tight text-ink">
         {t("heading", { inviter: invite.inviterName, learner: invite.learnerName })}
       </h1>
-      <p className="mx-auto mt-2 max-w-md text-center text-[15px] leading-relaxed text-muted">
+      <p className="mx-auto mt-2 max-w-md text-center text-base leading-relaxed text-muted">
         {t(`blurb.${shownRole}`, { inviter: invite.inviterName, learner: invite.learnerName })}
       </p>
 
-      <div className="mt-5 rounded-[18px] border border-subtle bg-surface/60 p-[18px]">
-        <div className="mb-3 text-[11px] font-extrabold uppercase tracking-[0.05em] text-muted-faint">{t("willSee")}</div>
+      <div className="mt-5 rounded-lg border border-subtle bg-surface/60 p-[18px]">
+        <div className="mb-3 text-xs font-extrabold uppercase tracking-[0.05em] text-muted-faint">{t("willSee")}</div>
         {invite.permissions.map((p) => (
           <div key={p} className="flex items-center gap-3 py-1.5">
             <span className="grid size-[26px] shrink-0 place-items-center rounded-lg bg-emerald-50">
@@ -291,23 +292,23 @@ function InviteBody({
         ))}
       </div>
 
-      <div className="mt-3.5 flex items-center gap-3 rounded-[14px] bg-primary/5 px-3.5 py-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-white text-base">📧</span>
+      <div className="mt-3.5 flex items-center gap-3 rounded-lg bg-primary/5 px-3.5 py-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-md bg-white text-base">📧</span>
         <div className="min-w-0">
-          <div className="truncate text-[13px] font-extrabold text-ink">{invite.inviteeEmail}</div>
+          <div className="truncate text-sm font-extrabold text-ink">{invite.inviteeEmail}</div>
           <div className="text-xs text-muted-faint">{t("sentExpires", { when: t("sentToday") })}</div>
         </div>
       </div>
 
       {actionErr && (
-        <p role="alert" className="mt-4 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">{actionErr}</p>
+        <p role="alert" className="mt-4 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700">{actionErr}</p>
       )}
       <button
         data-testid="invite-accept-cta"
         type="button"
         onClick={accept}
         disabled={busy}
-        className="mt-5 h-[54px] w-full rounded-[16px] bg-gradient-primary font-heading text-[18px] font-semibold text-white shadow-purple disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="mt-5 h-[54px] w-full rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         {t("acceptCta")}
       </button>
@@ -316,7 +317,7 @@ function InviteBody({
         type="button"
         onClick={() => setScreen("decline")}
         disabled={busy}
-        className="mt-2.5 h-12 w-full text-[14.5px] font-extrabold text-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="mt-2.5 h-12 w-full text-sm font-extrabold text-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {t("decline")}
       </button>

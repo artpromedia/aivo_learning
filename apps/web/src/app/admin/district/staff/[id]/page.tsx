@@ -4,20 +4,19 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft } from "lucide-react";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import { AdminDataGrid, type AdminGridColumn } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminEmptyPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
 
 const roleLabel = (r: string) =>
   r.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-function fmtDate(s: string | null): string {
-  if (!s) return "—";
+function fmtDate(s: string | null, missingValue: string): string {
+  if (!s) return missingValue;
   const d = new Date(s);
-  return isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
+  return isNaN(d.getTime()) ? missingValue : d.toLocaleDateString();
 }
 
 /** District → staff member detail. Real GET /api/district/staff/:id (tenant-scoped). */
@@ -29,87 +28,69 @@ export default function DistrictStaffDetailPage() {
   const tc = useTranslations("common");
   const res = useResult(() => api.getDistrictStaffMember(id), [id]);
 
-  const back = (
-    <Link
-      href="/admin/district/staff"
-      className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-    >
-      <ArrowLeft className="size-4" aria-hidden /> {tc("actions.back")}
-    </Link>
-  );
-
-  if (res.status === "loading") return <div>{back}<Loading label={tc("states.loading")} /></div>;
+  const breadcrumbs = [{ label: t("districtBreadcrumb"), href: "/admin/district" }, { label: t("staffTitle"), href: "/admin/district/staff" }];
+  if (res.status === "loading") return <div><AdminPageHeader title={t("staffTitle")} breadcrumbs={breadcrumbs} /><AdminDataGrid<{ id: string }> heading={t("staffTitle")} columns={[]} state={{ status: "loading" }} rowName={() => t("staffTitle")} emptyTitle={t("staffTitle")} /></div>;
   if (res.status === "error")
     return (
       <div>
-        {back}
-        <ErrorState
-          onRetry={res.reload}
-          retryLabel={tc("actions.tryAgain")}
-          helpLabel={tc("actions.getHelp")}
-        />
+        <AdminPageHeader title={t("staffTitle")} breadcrumbs={breadcrumbs} />
+        <AdminUnavailablePanel onRetry={res.reload} />
       </div>
     );
   const d = res.data;
-  if (!d) return <div>{back}<EmptyState title={t("staffNotFound")} /></div>;
+  if (!d) return <div><AdminPageHeader title={t("staffTitle")} breadcrumbs={breadcrumbs} /><AdminEmptyPanel title={t("staffNotFound")} /></div>;
 
   const status = d.user.deactivatedAt ? t("deactivated") : t("active");
+  const assignmentColumns: AdminGridColumn<(typeof d.schoolAssignments)[number] & { id: string }>[] = [
+    {
+      key: "schoolName",
+      label: t("schoolCol"),
+      cell: (assignment) => (
+        <Link href={`/admin/district/schools/${assignment.schoolId}`} className="font-extrabold text-primary hover:underline">
+          {assignment.schoolName}
+        </Link>
+      ),
+      cardRole: "title",
+    },
+    { key: "roleAtSchool", label: t("roleAtSchool"), cell: (assignment) => assignment.roleAtSchool ? roleLabel(assignment.roleAtSchool) : t("notRecorded") },
+    { key: "assignedAt", label: t("assignedAt"), cell: (assignment) => fmtDate(assignment.assignedAt, t("notRecorded")) },
+  ];
 
   return (
     <div>
-      {back}
-      <h1 className="font-heading text-[28px] font-bold text-ink">{d.user.name}</h1>
-      <div className="mb-5 text-sm text-muted-faint">{roleLabel(d.user.role)}</div>
+      <AdminPageHeader
+        title={d.user.name}
+        description={roleLabel(d.user.role)}
+        breadcrumbs={[...breadcrumbs, { label: d.user.name }]}
+      />
 
-      <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="mb-5 rounded-lg border border-default bg-card p-5 ">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Field label={t("email")} value={d.user.email} />
-          <Field label={tcol("role")} value={roleLabel(d.user.role)} />
-          <Field label={t("lastLogin")} value={fmtDate(d.user.lastLoginAt)} />
-          <Field label={tcol("status")} value={status} />
+          <Field label={t("email")} value={d.user.email} emptyValue={t("notRecorded")} />
+          <Field label={tcol("role")} value={roleLabel(d.user.role)} emptyValue={t("notRecorded")} />
+          <Field label={t("lastLogin")} value={fmtDate(d.user.lastLoginAt, t("notRecorded"))} emptyValue={t("notRecorded")} />
+          <Field label={tcol("status")} value={status} emptyValue={t("notRecorded")} />
         </div>
       </div>
 
-      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <div className="mb-3 font-heading text-base font-bold text-ink">{t("schoolAssignments")}</div>
-        {d.schoolAssignments.length === 0 ? (
-          <EmptyState title={t("schoolAssignments")} body={t("noneRecorded")} />
-        ) : (
-          <>
-            <div className="grid grid-cols-[2fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-              <span>{t("schoolCol")}</span>
-              <span>{t("roleAtSchool")}</span>
-              <span>{t("assignedAt")}</span>
-            </div>
-            {d.schoolAssignments.map((a) => (
-              <div
-                key={a.schoolId}
-                className="grid grid-cols-[2fr_1fr_1fr] items-center gap-2.5 border-b border-subtle py-2.5 last:border-0"
-              >
-                <Link
-                  href={`/admin/district/schools/${a.schoolId}`}
-                  className="truncate text-[13px] font-extrabold text-primary hover:underline"
-                >
-                  {a.schoolName}
-                </Link>
-                <span className="text-[13px] text-muted-strong">
-                  {a.roleAtSchool ? roleLabel(a.roleAtSchool) : "—"}
-                </span>
-                <span className="text-[13px] text-muted-strong">{fmtDate(a.assignedAt)}</span>
-              </div>
-            ))}
-          </>
-        )}
-      </div>
+      <AdminDataGrid
+        heading={t("schoolAssignments")}
+        columns={assignmentColumns}
+        state={{ status: "ready", rows: d.schoolAssignments.map((assignment) => ({ ...assignment, id: assignment.schoolId })) }}
+        rowName={(assignment) => assignment.schoolName}
+        sourceId="district-staff-detail"
+        emptyTitle={t("schoolAssignments")}
+        emptyBody={t("noneRecorded")}
+      />
     </div>
   );
 }
 
-function Field({ label, value }: { label: string; value: string | null }) {
+function Field({ label, value, emptyValue }: { label: string; value: string | null; emptyValue: string }) {
   return (
     <div>
       <div className="text-xs font-extrabold text-muted">{label}</div>
-      <div className="text-[14px] font-bold text-ink">{value || "—"}</div>
+      <div className="text-sm font-bold text-ink">{value || emptyValue}</div>
     </div>
   );
 }

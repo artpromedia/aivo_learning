@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
+import { Check, ShieldCheck } from "lucide-react";
 import { ConsoleFooter, IntelBadge, MonoCode, type IntelTone } from "@/components/intel/IntelChrome";
 import type { IntelAlert } from "@/lib/platform-api/intel";
 import { cn } from "@/lib/cn";
@@ -40,6 +41,8 @@ export function AlertsClient({
   audit: AuditRowLite[];
   operatorName: string;
 }) {
+  const common = useTranslations("platformB.common");
+  const t = useTranslations("platformB.intelPages.alerts");
   const [tab, setTab] = useState<"alerts" | "audit">("alerts");
   const [acks, setAcks] = useState<Record<string, string>>({});
 
@@ -48,38 +51,37 @@ export function AlertsClient({
       <div className="mb-4 inline-flex rounded-xl border border-plane-200 bg-white p-1">
         {(
           [
-            { key: "alerts", label: `Alerts ${alerts.length}` },
-            { key: "audit", label: "Audit log" },
+            { key: "alerts", label: t("tabs.alerts", { n: alerts.length }) },
+            { key: "audit", label: t("tabs.audit") },
           ] as const
-        ).map((t) => (
+        ).map((tb) => (
           <button
-            key={t.key}
+            key={tb.key}
             type="button"
-            onClick={() => setTab(t.key)}
-            aria-pressed={tab === t.key}
+            onClick={() => setTab(tb.key)}
+            aria-pressed={tab === tb.key}
             className={cn(
-              "rounded-lg px-4 py-1.5 text-[13px] font-bold transition",
-              tab === t.key ? "bg-aivo-primary text-white shadow-sm" : "text-slate-500 hover:text-slate-700",
+              "rounded-lg px-4 py-1.5 text-sm font-bold transition",
+              tab === tb.key ? "bg-aivo-primary text-white " : "text-slate-500 hover:text-slate-700",
             )}
           >
-            {t.label}
+            {tb.label}
           </button>
         ))}
       </div>
 
       {tab === "alerts" ? (
-        <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+        <section className="rounded-lg border border-plane-200 bg-white ">
           {inputsDown.length > 0 ? (
-            <div className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-[12.5px] font-bold text-amber-800">
-              ▲ Some alert inputs could not be read: {inputsDown.join(", ")}. Conditions from those
-              feeds may exist unseen — this list is PARTIAL, not clear.
+            <div className="border-b border-amber-200 bg-amber-50 px-5 py-3 text-xs font-bold text-amber-800">
+              {t("partial", { inputs: inputsDown.join(", ") })}
             </div>
           ) : null}
           {alerts.length === 0 ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400">
+            <div className="px-5 py-10 text-center text-sm font-semibold text-slate-500">
               {inputsDown.length > 0
-                ? "No conditions visible from the feeds that responded."
-                : "No open conditions — every derived check is clear."}
+                ? t("emptyPartial")
+                : t("emptyClear")}
             </div>
           ) : (
             <ul className="divide-y divide-plane-50">
@@ -87,32 +89,32 @@ export function AlertsClient({
                 <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
                   <IntelBadge tone={SEV_TONE[a.severity]}>{a.severity}</IntelBadge>
                   <div className="min-w-0 flex-1">
-                    <div className="font-bold text-ink">{a.title}</div>
-                    <div className="mt-0.5 text-[12.5px] font-semibold text-slate-500">{a.detail}</div>
+                    <div className="font-bold text-ink">{a.copy ? t(`derived.${a.copy.titleKey}`, a.copy.values) : common("unknown")}</div>
+                    <div className="mt-0.5 text-xs font-semibold text-slate-500">{a.copy ? t(`derived.${a.copy.detailKey}`, a.copy.values) : common("unknown")}</div>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <MonoCode className="rounded bg-plane-100 px-1.5 py-0.5">{a.conditionCode}</MonoCode>
                       {a.since ? (
-                        <span className="text-[11px] font-semibold text-slate-400">since {a.since.slice(0, 16).replace("T", " ")}</span>
+                        <span className="text-xs font-semibold text-slate-500">{t("since", { at: a.since.slice(0, 16).replace("T", " ") })}</span>
                       ) : null}
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
                     <Link
                       href={a.href}
-                      className="rounded-xl border border-plane-200 px-3.5 py-1.5 text-[12.5px] font-bold text-slate-600 hover:bg-plane-50"
+                      className="rounded-xl border border-plane-200 px-3.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-plane-50"
                     >
-                      Open console
+                      {t("openConsole")}
                     </Link>
                     {acks[a.id] ? (
-                      <span className="text-[12px] font-bold text-emerald-700">✓ Seen by {acks[a.id]}</span>
+                      <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700"><Check aria-hidden className="h-3 w-3" />{t("seenBy", { who: acks[a.id] })}</span>
                     ) : (
                       <button
                         type="button"
-                        title="Records who saw this alert in THIS session only — no durable acknowledgement store exists yet, and acknowledging never silences the condition."
+                        title={t("ackTitle")}
                         onClick={() => setAcks((m) => ({ ...m, [a.id]: operatorName }))}
-                        className="rounded-xl bg-aivo-primary px-3.5 py-1.5 text-[12.5px] font-bold text-white hover:bg-aivo-primary-dark"
+                        className="rounded-xl bg-aivo-primary px-3.5 py-1.5 text-xs font-bold text-white hover:bg-aivo-primary-dark"
                       >
-                        Acknowledge
+                        {t("acknowledge")}
                       </button>
                     )}
                   </div>
@@ -122,37 +124,40 @@ export function AlertsClient({
           )}
           <ConsoleFooter>
             <span>
-              Alerts are derived from live reads and clear only when their condition clears —
-              acknowledgement never silences a condition.
+              {t("footerDerived")}
             </span>
-            <span>Session-local acknowledgements (no alerts-svc yet) · deep links go to the owning console</span>
+            <span>{t("footerSession")}</span>
           </ConsoleFooter>
         </section>
       ) : (
-        <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+        <section className="rounded-lg border border-plane-200 bg-white ">
           <div className="flex items-center gap-2 border-b border-plane-100 px-5 py-3">
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700 ring-1 ring-inset ring-emerald-200">
-              <ShieldCheck className="h-3 w-3" aria-hidden /> Hash-chained
+            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+              <ShieldCheck className="h-3 w-3" aria-hidden /> {t("audit.hashChained")}
             </span>
-            <span className="text-[12px] font-semibold text-slate-400">
-              Append-only — the same feed the Global audit console reads. Exports are
-              Legal/Compliance-approved signed archives; the request itself is logged.
+            <span className="text-xs font-semibold text-slate-500">
+              {t("audit.intro")}
             </span>
           </div>
           {audit.length === 0 ? (
-            <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400">
-              No audit entries readable from this session.
+            <div className="px-5 py-10 text-center text-sm font-semibold text-slate-500">
+              {t("audit.empty")}
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-[13px]">
+            <div
+              tabIndex={0}
+              role="region"
+              aria-label={common("tableRegion")}
+              className="overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            >
+              <table className="w-full min-w-[760px] text-left text-sm">
                 <thead>
-                  <tr className="border-b border-plane-100 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-                    <th className="py-2.5 pl-5 pr-3">When (UTC)</th>
-                    <th className="py-2.5 pr-3">Actor</th>
-                    <th className="py-2.5 pr-3">Action</th>
-                    <th className="py-2.5 pr-3">Target</th>
-                    <th className="py-2.5 pr-5">Outcome</th>
+                  <tr className="border-b border-plane-100 text-xs font-extrabold text-slate-500">
+                    <th className="py-2.5 pl-5 pr-3">{t("audit.cols.when")}</th>
+                    <th className="py-2.5 pr-3">{t("audit.cols.actor")}</th>
+                    <th className="py-2.5 pr-3">{t("audit.cols.action")}</th>
+                    <th className="py-2.5 pr-3">{t("audit.cols.target")}</th>
+                    <th className="py-2.5 pr-5">{t("audit.cols.outcome")}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -176,8 +181,8 @@ export function AlertsClient({
             </div>
           )}
           <ConsoleFooter>
-            <span>Source: admin-svc audit log (hash-chained, append-only)</span>
-            <span>Request export via the Exports console — Legal/Compliance approval required</span>
+            <span>{t("audit.footerSource")}</span>
+            <span>{t("audit.footerExport")}</span>
           </ConsoleFooter>
         </section>
       )}

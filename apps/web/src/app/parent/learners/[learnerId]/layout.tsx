@@ -1,8 +1,9 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, UserRound } from "lucide-react";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
+import { initialsFrom } from "@aivo/identity-display";
 import { getCurrentUser } from "@/lib/auth/session";
 import { resolveParentLearnerAccess } from "@/server/services/family/access";
 import { Avatar } from "@/components/primitives/Avatar";
@@ -48,26 +49,37 @@ export default async function LearnerProfileLayout({
     <div data-testid="learner-detail-root" data-record={learnerId}>
       <Link
         href="/parent/home"
-        className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-muted"
+        className="inline-flex items-center gap-1.5 text-sm font-extrabold text-muted"
       >
         <ChevronLeft className="size-4" aria-hidden /> {t("back")}
       </Link>
       <div className="mt-3 flex flex-wrap items-center gap-4">
-        <Avatar src={learner.avatarUrl} initials={learner.firstName.slice(0, 1)} alt="" size="lg" />
+        {initialsFrom(`${learner.firstName} ${learner.lastName}`) || learner.avatarUrl ? (
+          <Avatar
+            src={learner.avatarUrl}
+            initials={initialsFrom(`${learner.firstName} ${learner.lastName}`)}
+            alt=""
+            size="lg"
+          />
+        ) : (
+          <span className="grid size-[52px] shrink-0 place-items-center rounded-full bg-surface text-ink">
+            <UserRound className="size-6" aria-hidden />
+          </span>
+        )}
         <div className="flex-1">
           <div className="flex items-center gap-2.5">
-            <h1 className="font-heading text-[26px] font-bold text-ink">
+            <h1 className="font-heading text-2xl font-bold text-ink">
               {learner.firstName} {learner.lastName}
             </h1>
             <Badge tone="success">{t("activeLearning")}</Badge>
           </div>
-          <div className="mt-0.5 text-[13.5px] text-muted">
+          <div className="mt-0.5  text-muted">
             {t("meta", { age: learner.age, grade: learner.gradeBand, streak: learner.streakDays })}
           </div>
         </div>
         <Link
           href={`/parent/learners/${learnerId}/edit`}
-          className="inline-flex items-center rounded-full border border-default bg-card px-4 py-2 text-[13px] font-extrabold text-ink-2 hover:bg-surface"
+          className="inline-flex items-center rounded-full border border-default bg-card px-4 py-2  font-extrabold text-ink-2 hover:bg-surface"
         >
           {t("editProfile")}
         </Link>

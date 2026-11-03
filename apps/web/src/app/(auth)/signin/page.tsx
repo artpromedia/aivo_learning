@@ -8,6 +8,7 @@ import { AuthAdultLearnerToggle } from "@/components/auth/AuthAdultLearnerToggle
 import { SigninForm } from "@/components/auth/SigninForm";
 import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
 import { UnifiedStart } from "@/components/auth/clerk/UnifiedStart";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 /**
  * /signin — deterministic dual rule (ADR 0022 Phase 6): with the Clerk
@@ -41,7 +42,7 @@ export default async function SigninPage({
         aside={<AuthAside heading={t("heading")} body={t("body")} trust={t("trust")} />}
       >
         <div className="mb-5 flex justify-center">
-          <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[46px] w-auto" />
+          <AivoLogo className="h-[46px] w-auto" />
         </div>
         <AuthAdultLearnerToggle active="adult" />
         <SigninForm returnTo={safeReturnTo} />

@@ -27,7 +27,7 @@ export const CANONICAL_TERMS = {
   engine: "Aivo Adaptive Learning Engine",
   learnerProfileFamily: "Virtual Brain",
   learnerProfileProcurement: "Governed Learner Profile",
-  tutorNetwork: "AIVO Tutor Network",
+  tutorNetwork: "Aivo Tutor Network",
   tutorCountPhrase: "14 specialized tutors",
   subjectCountPhrase: "16 subjects",
   functioningLevelsPhrase: "five functioning levels",
@@ -37,7 +37,7 @@ export const CANONICAL_TERMS = {
  * The one canonical sentence tying the system together (approved copy).
  */
 export const CORE_MESSAGE =
-  "The Aivo Adaptive Learning Engine decides what to teach, how to adapt it, and which approved supports to use. The AIVO tutors turn that decision into a clear, encouraging learning experience.";
+  "The Aivo Adaptive Learning Engine decides what to teach, how to adapt it, and which approved supports to use. The Aivo tutors turn that decision into a clear, encouraging learning experience.";
 
 /**
  * Terms retired from all public surfaces. Code identifiers may remain until

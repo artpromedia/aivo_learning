@@ -16,6 +16,7 @@
  *  - both buttons are at least 48px tall.
  */
 import * as React from "react";
+import { Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING } from "./identity";
@@ -75,20 +76,20 @@ export function EndEarlyDialog({ onFinish, onKeepGoing, returnPoint }: EndEarlyD
         onKeyDown={onKeyDown}
         className="w-full max-w-sm rounded-card border border-subtle bg-card px-6 py-7 text-center shadow-card motion-safe:animate-pop-in"
       >
-        <div className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-surface text-[26px]" aria-hidden>
-          🌟
+        <div className="mx-auto mb-3 grid size-14 place-items-center rounded-full bg-surface" aria-hidden>
+          <Star className="size-7" />
         </div>
         <h2 id="end-early-title" className="font-heading text-xl font-bold text-ink">
           {t("endEarlyTitle")}
         </h2>
-        <p id="end-early-body" className="mx-auto mt-2 max-w-sm text-[14.5px] font-semibold leading-relaxed text-muted">
+        <p id="end-early-body" className="mx-auto mt-2 max-w-sm text-sm font-semibold leading-relaxed text-muted">
           {t("endEarlyBody")}
         </p>
-        <p className="mx-auto mt-2 max-w-sm text-[13px] font-semibold leading-relaxed text-muted">
+        <p className="mx-auto mt-2 max-w-sm text-sm font-semibold leading-relaxed text-muted">
           {td03("endEarly.noShame")}
         </p>
         {returnPoint && (
-          <p className="mx-auto mt-1 max-w-sm text-[12.5px] font-bold text-muted-faint">
+          <p className="mx-auto mt-1 max-w-sm text-xs font-bold text-muted-faint">
             {td03("break.returnPoint", { step: returnPoint.stepNumber, total: returnPoint.totalSteps })}
           </p>
         )}

@@ -21,11 +21,11 @@ export function useBandStatus(scene: ClientSceneSpec, ladder: SupportLadder, t: 
   const [status, setStatus] = React.useState(() => scene.greet ?? scene.prompt);
   const [checking, setChecking] = React.useState(false);
   const checkingRef = React.useRef(false);
-  const hostLandingSeq = ladder.hostLanding?.seq ?? 0;
+  const hostLanding = ladder.hostLanding;
 
   React.useEffect(() => {
-    if (ladder.hostLanding) setStatus(ladder.hostLanding.message);
-  }, [hostLandingSeq]);
+    if (hostLanding) setStatus(hostLanding.message);
+  }, [hostLanding]);
 
   const check = React.useCallback(
     async (response: SceneResponse, wrongMessage: string) => {

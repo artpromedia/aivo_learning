@@ -114,7 +114,7 @@ export function RequestsInbox({ onStart }: { onStart: (request: CurriculumReques
                 <div className="font-heading text-base font-bold text-ink">
                   {req.learnerName || "—"}
                   {req.learnerGrade && (
-                    <span className="ml-2 text-[13px] font-extrabold text-muted">
+                    <span className="ml-2 text-sm font-extrabold text-muted">
                       {t("inbox.grade", { grade: req.learnerGrade })}
                     </span>
                   )}
@@ -129,20 +129,20 @@ export function RequestsInbox({ onStart }: { onStart: (request: CurriculumReques
             </div>
 
             {req.message && (
-              <blockquote className="rounded-input border-l-4 border-primary-light/60 bg-surface px-3.5 py-2.5 text-[13.5px] leading-relaxed text-muted-strong">
+              <blockquote className="rounded-input border-l-4 border-primary-light/60 bg-surface px-3.5 py-2.5 text-sm leading-relaxed text-muted-strong">
                 {req.message}
               </blockquote>
             )}
 
             {req.status === "DECLINED" && req.declineReason && (
-              <p className="text-[13px] text-muted">
+              <p className="text-sm text-muted">
                 {t("inbox.decline")}: {req.declineReason}
               </p>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               {req.expiresAt ? (
-                <span className="inline-flex items-center gap-1.5 text-[12.5px] font-bold text-muted">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold text-muted">
                   <Clock className="size-3.5" aria-hidden />
                   {t("inbox.expires", { date: formatDate(req.expiresAt) })}
                 </span>

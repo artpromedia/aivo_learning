@@ -169,16 +169,16 @@ function PreferencesForm({
 
   const chip = (active: boolean) =>
     cn(
-      "min-h-[44px] rounded-pill border px-4 py-2 text-[13px] font-extrabold transition-colors",
-      active ? "border-primary bg-primary/10 text-primary" : "border-default bg-card text-muted-strong hover:bg-surface",
+      "min-h-[44px] rounded-pill border px-4 py-2 text-sm font-extrabold transition-colors",
+      active ? "border-action bg-surface text-action" : "border-default bg-card text-muted-strong hover:bg-surface",
     );
 
   return (
     <Card className="mt-4 p-5">
       <h2 className="font-heading text-lg font-bold text-ink">{t("wizard.timeHeading")}</h2>
-      <p className="mt-1 text-[13px] font-semibold text-muted">{t("wizard.timeSub")}</p>
+      <p className="mt-1  font-semibold text-muted">{t("wizard.timeSub")}</p>
 
-      <p className="mt-4 text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("wizard.daysLabel")}</p>
+      <p className="mt-4 text-xs font-extrabold uppercase tracking-wide text-muted">{t("wizard.daysLabel")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <button type="button" className={chip(WEEKDAYS.every((d) => days.includes(d)))} aria-pressed={WEEKDAYS.every((d) => days.includes(d))} onClick={() => setDays(WEEKDAYS.every((d) => days.includes(d)) ? days.filter((d) => !WEEKDAYS.includes(d)) : [...new Set([...days, ...WEEKDAYS])])}>
           {t("wizard.weekdays")}
@@ -188,14 +188,14 @@ function PreferencesForm({
         </button>
       </div>
 
-      <p className="mt-4 text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("wizard.minutesLabel")}</p>
+      <p className="mt-4  font-extrabold uppercase tracking-wide text-muted">{t("wizard.minutesLabel")}</p>
       <div className="mt-2 flex items-center gap-3">
         <Button variant="ghost" size="sm" aria-label={t("wizard.lessMinutes")} onClick={() => setMinutes((m) => Math.max(5, m - 5))}>−</Button>
-        <span className="min-w-[84px] text-center font-heading text-lg font-bold text-ink">{t("wizard.minutesValue", { minutes })}</span>
+        <span className="min-w-[84px] text-center font-heading  font-bold text-ink">{t("wizard.minutesValue", { minutes })}</span>
         <Button variant="ghost" size="sm" aria-label={t("wizard.moreMinutes")} onClick={() => setMinutes((m) => Math.min(90, m + 5))}>+</Button>
       </div>
-      <p className="mt-1 text-[12px] font-semibold text-muted">{t("wizard.minutesNote")}</p>
-      <p className="mt-3 text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("wizard.shortSessionLabel")}</p>
+      <p className="mt-1  font-semibold text-muted">{t("wizard.minutesNote")}</p>
+      <p className="mt-3  font-extrabold uppercase tracking-wide text-muted">{t("wizard.shortSessionLabel")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {[5, 10, 15].map((value) => (
           <button
@@ -209,7 +209,7 @@ function PreferencesForm({
           </button>
         ))}
       </div>
-      <p className="mt-4 text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("wizard.restDaysLabel")}</p>
+      <p className="mt-4  font-extrabold uppercase tracking-wide text-muted">{t("wizard.restDaysLabel")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         <button
           type="button"
@@ -241,7 +241,7 @@ function PreferencesForm({
         </button>
       </div>
 
-      <p className="mt-4 text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("wizard.subjectsLabel")}</p>
+      <p className="mt-4  font-extrabold uppercase tracking-wide text-muted">{t("wizard.subjectsLabel")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {SUBJECTS.map((s) => (
           <button key={s} type="button" className={chip(subjects.includes(s))} aria-pressed={subjects.includes(s)} onClick={() => toggle(subjects, s, setSubjects)}>
@@ -249,9 +249,9 @@ function PreferencesForm({
           </button>
         ))}
       </div>
-      <p className="mt-1 text-[12px] font-semibold text-muted">{t("wizard.subjectsNote")}</p>
+      <p className="mt-1  font-semibold text-muted">{t("wizard.subjectsNote")}</p>
 
-      <p className="mt-4 text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("wizard.focusLabel")}</p>
+      <p className="mt-4  font-extrabold uppercase tracking-wide text-muted">{t("wizard.focusLabel")}</p>
       <div className="mt-2 flex flex-wrap gap-2">
         {FOCUS_MODES.map((f) => (
           <button key={f} type="button" className={chip(focus === f)} aria-pressed={focus === f} onClick={() => setFocus(f)}>
@@ -261,7 +261,7 @@ function PreferencesForm({
       </div>
 
       {failed && (
-        <div role="alert" className="mt-4 rounded-[14px] border border-red-200 bg-red-50 px-3.5 py-3 text-[13px] font-semibold text-red-800">
+        <div role="alert" className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3.5 py-3  font-semibold text-red-800">
           <p className="font-extrabold">{t("previewFailedTitle")}</p>
           <p className="mt-0.5">{failed}</p>
         </div>
@@ -324,8 +324,8 @@ function PreviewView({
   return (
     <Card className="mt-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-heading text-lg font-bold text-ink">{t("preview.heading", { breakName: preview.breakRef.name })}</h2>
-        <p className="text-[13px] font-bold text-muted">
+        <h2 className="font-heading  font-bold text-ink">{t("preview.heading", { breakName: preview.breakRef.name })}</h2>
+        <p className="text-sm font-bold text-muted">
           {t("preview.totals", {
             minutes: preview.totals.plannedMinutes,
             activeDays: preview.totals.activeDays,
@@ -334,15 +334,15 @@ function PreviewView({
         </p>
       </div>
       {preview.workloadWarning && (
-        <div className="mt-3 rounded-[14px] border border-amber-200 bg-amber-50 px-3.5 py-3 text-[13px] font-semibold text-amber-800">
+        <div className="mt-3  border border-amber-200 bg-amber-50 px-3.5 py-3  font-semibold text-amber-800">
           {t("preview.workloadWarning")}
         </div>
       )}
       <DayList days={preview.days} />
       {preview.provenance.recommendationInputs.length > 0 && (
-        <div className="mt-4 rounded-[14px] border border-default bg-surface px-3.5 py-3">
-          <p className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("preview.builtFrom")}</p>
-          <ul className="mt-1 list-inside list-disc text-[13px] font-semibold text-muted-strong">
+        <div className="mt-4  border border-default bg-surface px-3.5 py-3">
+          <p className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("preview.builtFrom")}</p>
+          <ul className="mt-1 list-inside list-disc  font-semibold text-muted-strong">
             {preview.provenance.recommendationInputs.map((line) => (
               <li key={line}>{line}</li>
             ))}
@@ -365,27 +365,27 @@ function DayList({ days, renderActions }: { days: HolidayPlanDay[]; renderAction
   return (
     <ol className="mt-4 flex flex-col gap-2.5">
       {days.map((d) => (
-        <li key={d.date} className="rounded-[14px] border border-default bg-card px-3.5 py-2.5">
+        <li key={d.date} className="rounded-lg border border-default bg-card px-3.5 py-2.5">
           <div className="flex items-center justify-between">
-            <p className="text-[13px] font-extrabold text-ink">{fmtDate(d.date)}</p>
-            <p className="text-[12px] font-bold text-muted">
+            <p className="text-sm font-extrabold text-ink">{fmtDate(d.date)}</p>
+            <p className="text-xs font-bold text-muted">
               {d.kind === "rest" ? t("day.rest") : d.kind === "offline" ? t("day.offline") : t("day.minutes", { minutes: d.activities.reduce((s, a) => s + a.minutes, 0) })}
             </p>
           </div>
           {d.activities.length > 0 && (
             <ul className="mt-1.5 flex flex-col gap-1.5">
               {d.activities.map((a) => (
-                <li key={a.id} className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] font-semibold text-muted-strong">
+                <li key={a.id} className="flex flex-wrap items-center gap-x-2.5 gap-y-1  font-semibold text-muted-strong">
                   <span className="font-extrabold text-ink">{a.objectiveText || t(`subjects.${a.subject}` as never) || a.subject}</span>
                   <span>{t("day.activityMeta", { subject: a.subject, type: a.activityType, minutes: a.minutes })}</span>
-                  {a.optional && <span className="rounded-pill bg-slate-100 px-2 py-0.5 text-[11px] font-extrabold text-slate-600">{t("day.optional")}</span>}
-                  {a.status !== "planned" && <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700">{t(`itemStatus.${a.status}`)}</span>}
+                  {a.optional && <span className="rounded-pill bg-surface px-2 py-0.5  font-extrabold text-muted-strong">{t("day.optional")}</span>}
+                  {a.status !== "planned" && <span className="rounded-pill bg-emerald-50 px-2 py-0.5  font-extrabold text-emerald-700">{t(`itemStatus.${a.status}`)}</span>}
                   {renderActions?.(a)}
                 </li>
               ))}
             </ul>
           )}
-          {d.activities.length === 0 && <p className="mt-1 text-[12.5px] font-semibold text-muted">{t("day.nothingPlanned")}</p>}
+          {d.activities.length === 0 && <p className="mt-1  font-semibold text-muted">{t("day.nothingPlanned")}</p>}
         </li>
       ))}
     </ol>
@@ -439,37 +439,37 @@ function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId:
                 </h2>
                 <StatusBadge state={planStateCode(p.status)} />
               </div>
-              <p className="text-[13px] font-bold text-muted">
+              <p className="text-sm font-bold text-muted">
                 {t("plan.range", { start: fmtDate(p.breakRef.startDate), end: fmtDate(p.breakRef.endDate), version: p.version })}
               </p>
             </div>
 
             {p.status === "PAUSED" && (
-              <div className="mt-3 rounded-[14px] border border-amber-200 bg-amber-50 px-3.5 py-3 text-[13px] font-semibold text-amber-800">
+              <div className="mt-3  border border-amber-200 bg-amber-50 px-3.5 py-3  font-semibold text-amber-800">
                 <p className="font-extrabold">{t("plan.pausedTitle")}</p>
                 <p className="mt-0.5">{t("plan.pausedBody")}</p>
               </div>
             )}
             {p.workloadWarning && (
-              <div className="mt-3 rounded-[14px] border border-amber-200 bg-amber-50 px-3.5 py-3 text-[13px] font-semibold text-amber-800">
+              <div className="mt-3  border border-amber-200 bg-amber-50 px-3.5 py-3  font-semibold text-amber-800">
                 {t("preview.workloadWarning")}
               </div>
             )}
 
             {p.status === "ACTIVE" && todayDay && (
               <Card className="mt-4 p-4">
-                <p className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("plan.todayHeading")}</p>
+                <p className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("plan.todayHeading")}</p>
                 {todayDay.activities.length === 0 ? (
-                  <p className="mt-1 text-[13.5px] font-semibold text-muted-strong">
+                  <p className="mt-1  font-semibold text-muted-strong">
                     {todayDay.kind === "offline" ? t("day.offline") : t("plan.todayRest")}
                   </p>
                 ) : (
                   <ul className="mt-2 flex flex-col gap-2">
                     {todayDay.activities.map((a) => (
-                      <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-default bg-surface px-3 py-2.5">
+                      <li key={a.id} className="flex flex-wrap items-center justify-between gap-2  border border-default bg-surface px-3 py-2.5">
                         <div>
-                          <p className="text-[14px] font-extrabold text-ink">{a.objectiveText || a.subject}</p>
-                          <p className="text-[12.5px] font-semibold text-muted">
+                          <p className="text-sm font-extrabold text-ink">{a.objectiveText || a.subject}</p>
+                          <p className="text-xs font-semibold text-muted">
                             {t("day.activityMeta", { subject: a.subject, type: a.activityType, minutes: a.minutes })}
                             {a.status !== "planned" ? ` · ${t(`itemStatus.${a.status}`)}` : ""}
                           </p>
@@ -488,17 +488,17 @@ function PlanView({ learnerId, planId, onChanged }: { learnerId: string; planId:
                     ))}
                   </ul>
                 )}
-                <p className="mt-2.5 text-[12px] font-semibold text-muted">{t("plan.learnerNote")}</p>
+                <p className="mt-2.5  font-semibold text-muted">{t("plan.learnerNote")}</p>
               </Card>
             )}
 
-            <h3 className="mt-5 font-heading text-[15px] font-bold text-ink">{t("plan.wholeBreak")}</h3>
+            <h3 className="mt-5 font-heading text-base font-bold text-ink">{t("plan.wholeBreak")}</h3>
             <DayList days={p.days} />
 
             {p.provenance.recommendationInputs.length > 0 && (
-              <div className="mt-4 rounded-[14px] border border-default bg-surface px-3.5 py-3">
-                <p className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("preview.builtFrom")}</p>
-                <ul className="mt-1 list-inside list-disc text-[13px] font-semibold text-muted-strong">
+              <div className="mt-4  border border-default bg-surface px-3.5 py-3">
+                <p className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("preview.builtFrom")}</p>
+                <ul className="mt-1 list-inside list-disc  font-semibold text-muted-strong">
                   {p.provenance.recommendationInputs.map((line) => (
                     <li key={line}>{line}</li>
                   ))}
@@ -589,26 +589,26 @@ function EndedSummary({ learnerId, planId }: { learnerId: string; planId: string
         return (
           <Card className="mt-4 p-5">
             <div className="flex items-center gap-2.5">
-              <h2 className="font-heading text-lg font-bold text-ink">{t("summary.heading", { breakName: p.breakRef.name })}</h2>
+              <h2 className="font-heading  font-bold text-ink">{t("summary.heading", { breakName: p.breakRef.name })}</h2>
               <StatusBadge state="HOLIDAY_PLAN_ENDED" />
             </div>
             <dl className="mt-3 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-[14px] border border-default bg-surface px-3.5 py-3">
-                <dt className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("summary.activities")}</dt>
-                <dd className="mt-0.5 font-heading text-lg font-bold text-ink">{t("summary.activitiesValue", { done: done.length, total: all.length })}</dd>
-                <dd className="text-[12.5px] font-semibold text-muted">{t("summary.skippedNote", { skipped })}</dd>
+              <div className="rounded-lg border border-default bg-surface px-3.5 py-3">
+                <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("summary.activities")}</dt>
+                <dd className="mt-0.5 font-heading  font-bold text-ink">{t("summary.activitiesValue", { done: done.length, total: all.length })}</dd>
+                <dd className="text-xs font-semibold text-muted">{t("summary.skippedNote", { skipped })}</dd>
               </div>
-              <div className="rounded-[14px] border border-default bg-surface px-3.5 py-3">
-                <dt className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("summary.time")}</dt>
-                <dd className="mt-0.5 font-heading text-lg font-bold text-ink">{t("summary.timeValue", { minutes })}</dd>
+              <div className="rounded-lg border border-default bg-surface px-3.5 py-3">
+                <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("summary.time")}</dt>
+                <dd className="mt-0.5 font-heading  font-bold text-ink">{t("summary.timeValue", { minutes })}</dd>
               </div>
-              <div className="rounded-[14px] border border-default bg-surface px-3.5 py-3">
-                <dt className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("summary.backToClass")}</dt>
-                <dd className="mt-0.5 font-heading text-lg font-bold text-ink">{fmtDate(p.breakRef.endDate)}</dd>
+              <div className="rounded-lg border border-default bg-surface px-3.5 py-3">
+                <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("summary.backToClass")}</dt>
+                <dd className="mt-0.5 font-heading  font-bold text-ink">{fmtDate(p.breakRef.endDate)}</dd>
               </div>
             </dl>
             {/* "Stronger", never "mastered" — mastery is confirmed in class. */}
-            <p className="mt-3 text-[13px] font-semibold text-muted">{t("summary.strongerNote")}</p>
+            <p className="mt-3  font-semibold text-muted">{t("summary.strongerNote")}</p>
           </Card>
         );
       }}
@@ -684,18 +684,18 @@ export function PeriodTypeStep({
 
   const chip = (active: boolean, disabled = false) =>
     cn(
-      "min-h-[44px] rounded-pill border px-4 py-2 text-left text-[13px] font-extrabold transition-colors",
+      "min-h-[44px] rounded-pill border px-4 py-2 text-left text-sm font-extrabold transition-colors",
       disabled
         ? "cursor-not-allowed border-default bg-surface text-muted-faint"
         : active
-          ? "border-primary bg-primary/10 text-primary"
+          ? "border-action bg-surface text-action"
           : "border-default bg-card text-muted-strong hover:bg-surface",
     );
 
   return (
     <Card className="mt-4 p-5">
       <h2 className="font-heading text-lg font-bold text-ink">{t("period.heading")}</h2>
-      <p className="mt-1 text-[13px] font-semibold text-muted">{t("period.helper")}</p>
+      <p className="mt-1 text-sm font-semibold text-muted">{t("period.helper")}</p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("period.heading")}>
         {LEARNING_PERIOD_TYPES.map((pt) => {
           const disabled = pt === "school_break" && !upcomingBreak;
@@ -719,36 +719,36 @@ export function PeriodTypeStep({
         })}
       </div>
       {!upcomingBreak && (
-        <p className="mt-2 text-[12.5px] font-semibold text-muted">{t("period.noSchoolBreak")}</p>
+        <p className="mt-2 text-xs font-semibold text-muted">{t("period.noSchoolBreak")}</p>
       )}
 
       {family && (
         <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="text-[12px] font-extrabold uppercase tracking-wide text-muted">
+          <label className="text-xs font-extrabold uppercase tracking-wide text-muted">
             {t("period.startLabel")}
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-[12px] border border-default bg-card px-3 text-[14px] font-bold normal-case text-ink"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-default bg-card px-3 text-sm font-bold normal-case text-ink"
             />
           </label>
-          <label className="text-[12px] font-extrabold uppercase tracking-wide text-muted">
+          <label className="text-xs font-extrabold uppercase tracking-wide text-muted">
             {t("period.endLabel")}
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="mt-1 min-h-[44px] w-full rounded-[12px] border border-default bg-card px-3 text-[14px] font-bold normal-case text-ink"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-default bg-card px-3 text-sm font-bold normal-case text-ink"
             />
           </label>
-          <label className="sm:col-span-2 text-[12px] font-extrabold uppercase tracking-wide text-muted">
+          <label className="sm:col-span-2 text-xs font-extrabold uppercase tracking-wide text-muted">
             {t("period.nameLabel")}
             <input
               value={periodName}
               onChange={(e) => setPeriodName(e.target.value)}
               maxLength={120}
-              className="mt-1 min-h-[44px] w-full rounded-[12px] border border-default bg-card px-3 text-[14px] font-bold normal-case text-ink"
+              className="mt-1 min-h-[44px] w-full rounded-lg border border-default bg-card px-3 text-sm font-bold normal-case text-ink"
             />
           </label>
         </div>
@@ -814,14 +814,14 @@ export function GoalStep({
 
   const chip = (active: boolean) =>
     cn(
-      "min-h-[44px] rounded-pill border px-4 py-2 text-[13px] font-extrabold transition-colors",
-      active ? "border-primary bg-primary/10 text-primary" : "border-default bg-card text-muted-strong hover:bg-surface",
+      "min-h-[44px] rounded-pill border px-4 py-2 text-sm font-extrabold transition-colors",
+      active ? "border-action bg-surface text-action" : "border-default bg-card text-muted-strong hover:bg-surface",
     );
 
   return (
     <Card className="mt-4 p-5">
       <h2 className="font-heading text-lg font-bold text-ink">{t("period.goalHeading")}</h2>
-      <p className="mt-1 text-[13px] font-semibold text-muted">
+      <p className="mt-1 text-sm font-semibold text-muted">
         {period.name} · {fmtDate(period.startDate)}–{fmtDate(period.endDate)}
       </p>
       <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label={t("period.goalHeading")}>
@@ -832,7 +832,7 @@ export function GoalStep({
         ))}
       </div>
       {goal === "rest_only" && (
-        <p className="mt-3 rounded-[14px] border border-teal-200 bg-teal-50 px-3.5 py-3 text-[13px] font-semibold text-teal-800">
+        <p className="mt-3 rounded-lg border border-teal-200 bg-teal-50 px-3.5 py-3 text-sm font-semibold text-teal-800">
           {t("period.restNote")}
         </p>
       )}
@@ -889,7 +889,7 @@ export function HolidayPlanClient({
         {assistantEnabled ? (
           <a
             href={`/parent/learners/${learnerId}/holiday/assistant`}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-violet-300 bg-violet-50 px-4 text-[13px] font-extrabold text-violet-800 hover:bg-violet-100"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-default bg-surface px-4 text-sm font-extrabold text-ink-2 hover:bg-surface-hover"
           >
             <span aria-hidden="true">✦</span>
             {t("assistantEntryCta")}
@@ -993,8 +993,8 @@ export function HolidayPlanClient({
                       <h2 className="font-heading text-lg font-bold text-ink">
                         {t("offer.heading", { breakName: brk.name, start: fmtDate(brk.startDate), end: fmtDate(brk.endDate) })}
                       </h2>
-                      <p className="mt-1.5 text-[13.5px] font-semibold leading-relaxed text-muted-strong">{t("offer.body")}</p>
-                      <p className="mt-2 text-[12px] font-semibold text-muted">{t("offer.sourceLine")}</p>
+                      <p className="mt-1.5 text-sm font-semibold leading-relaxed text-muted-strong">{t("offer.body")}</p>
+                      <p className="mt-2 text-xs font-semibold text-muted">{t("offer.sourceLine")}</p>
                       <div className="mt-4 flex gap-2.5">
                         <Button onClick={() => setWizard({ step: "period" })}>{t("offer.plan", { breakName: brk.name })}</Button>
                       </div>

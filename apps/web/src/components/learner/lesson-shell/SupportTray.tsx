@@ -26,6 +26,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
+import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { HintLadder } from "@aivo/learner-ui";
 import { focusTrapDialogProps, useFocusTrap } from "@aivo/overlay-kit";
@@ -111,7 +112,7 @@ export interface SupportTrayProps {
 
 interface TrayItem {
   id: SupportRepresentationId;
-  emoji: string;
+  icon: LearnerUiIconName;
   label: string;
   sub: string;
   onPress: () => void;
@@ -190,15 +191,15 @@ export function SupportTray({
   }, [open, presentation.mode]);
 
   const items: TrayItem[] = [
-    ...(onReadAloud ? [{ id: "read_aloud" as const, emoji: "🔊", label: t("readAloud"), sub: t("readAloudSub"), onPress: onReadAloud }] : []),
-    { id: "show_differently", emoji: "🔁", label: t("showDifferently"), sub: t("showDifferentlySub"), onPress: onAnotherWay },
-    { id: "hint", emoji: "💡", label: t("hint"), sub: t("hintSub"), onPress: onHint },
-    { id: "scratchpad", emoji: "✏️", label: t("scratchpad"), sub: t("scratchpadSub"), onPress: onScratchpad },
-    { id: "ask_tutor", emoji: "💬", label: t("askTutor", { tutor: tutor.name }), sub: t("askTutorSub"), onPress: onAskTutor },
-    { id: "break", emoji: "🫧", label: t("takeBreak"), sub: t("takeBreakSub"), onPress: onBreak },
-    ...(onRepeat ? [{ id: "repeat" as const, emoji: "🔂", label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat }] : []),
-    { id: "aac_input", emoji: "🅰️", label: t("aacInput"), sub: t("aacInputSub"), onPress: onAacInput },
-    { id: "save_exit", emoji: "💾", label: t("saveExit"), sub: t("saveExitSub"), onPress: onSaveExit },
+    ...(onReadAloud ? [{ id: "read_aloud" as const, icon: "volume" as const, label: t("readAloud"), sub: t("readAloudSub"), onPress: onReadAloud }] : []),
+    { id: "show_differently", icon: "repeat", label: t("showDifferently"), sub: t("showDifferentlySub"), onPress: onAnotherWay },
+    { id: "hint", icon: "lightbulb", label: t("hint"), sub: t("hintSub"), onPress: onHint },
+    { id: "scratchpad", icon: "pencil", label: t("scratchpad"), sub: t("scratchpadSub"), onPress: onScratchpad },
+    { id: "ask_tutor", icon: "message", label: t("askTutor", { tutor: tutor.name }), sub: t("askTutorSub"), onPress: onAskTutor },
+    { id: "break", icon: "waves", label: t("takeBreak"), sub: t("takeBreakSub"), onPress: onBreak },
+    ...(onRepeat ? [{ id: "repeat" as const, icon: "repeat" as const, label: t("repeat"), sub: t("repeatSub"), onPress: onRepeat }] : []),
+    { id: "aac_input", icon: "language", label: t("aacInput"), sub: t("aacInputSub"), onPress: onAacInput },
+    { id: "save_exit", icon: "save", label: t("saveExit"), sub: t("saveExitSub"), onPress: onSaveExit },
   ];
 
   const representationFor = (id: SupportRepresentationId): SupportRepresentation =>
@@ -238,13 +239,13 @@ export function SupportTray({
       aria-label={open ? t("closeAria") : t("openAria")}
       aria-expanded={open}
       className={cn(
-        "fixed bottom-4 right-4 inline-flex min-h-14 items-center gap-2 rounded-pill px-5 text-[14px] font-extrabold text-white shadow-[0_10px_26px_rgba(26,26,46,0.35)] transition-transform hover:-translate-y-0.5",
+        "fixed bottom-4 right-4 inline-flex min-h-14 items-center gap-2 rounded-pill px-5 text-sm font-extrabold text-white shadow-[0_10px_26px_rgba(26,26,46,0.35)] transition-transform hover:-translate-y-0.5",
         open ? "z-30" : "z-40",
         FOCUS_RING,
       )}
       style={{ background: "var(--learner-warm-toast-bg)" }}
     >
-      <span aria-hidden>🛟</span> {t("label")}
+        <LearnerUiIcon name="lifeBuoy" className="size-5" /> {t("label")}
     </button>
   );
 
@@ -283,7 +284,7 @@ export function SupportTray({
         aria-busy={isSupportPending}
         onClick={() => press(item)}
         className={cn(
-          "rounded-[14px] bg-white px-3 py-2 text-left hover:border-violet-300 hover:bg-[#FBFAFF]",
+          "rounded-lg bg-white px-3 py-2 text-left hover:border-violet-300 hover:bg-[#FBFAFF]",
           wide ? "flex items-center gap-2.5" : "flex flex-col items-center justify-center gap-1 text-center",
           FOCUS_RING,
         )}
@@ -296,10 +297,10 @@ export function SupportTray({
           aria-hidden
           className={cn(
             "leading-none",
-            iconic ? (wide ? "text-[26px]" : "text-[30px]") : wide ? "text-[19px]" : "text-[22px]",
+            iconic ? (wide ? "text-2xl" : "text-2xl") : wide ? "text-lg" : "text-xl",
           )}
         >
-          {item.emoji}
+          <LearnerUiIcon name={item.icon} className={cn(iconic ? "size-7" : "size-5")} />
         </span>
         <span className="min-w-0">
           {/* The label is ALWAYS rendered, in every representation. An
@@ -307,11 +308,11 @@ export function SupportTray({
               know the icon, which is the opposite of a support. It WRAPS
               rather than truncating: a clipped label at 200% text, or in a
               language with longer words, is the same problem again. */}
-          <span className={cn("block break-words font-bold text-ink", iconic ? "text-[15px]" : "text-[13.5px]")}>
+          <span className={cn("block break-words font-bold text-ink", iconic ? "text-base" : "text-sm")}>
             {item.label}
           </span>
           {rep === "full" && (
-            <span className="block break-words text-[11.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+            <span className="block break-words text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
               {item.sub}
             </span>
           )}
@@ -329,7 +330,7 @@ export function SupportTray({
       role="status"
       aria-live="polite"
       data-testid="lesson-support-notice"
-      className="rounded-[12px] bg-violet-50 px-3 py-2 text-[13px] font-semibold leading-relaxed text-[#4338CA]"
+      className="rounded-lg bg-violet-50 px-3 py-2 text-sm font-semibold leading-relaxed text-[#4338CA]"
     >
       {supportNotice.kind === "none_available"
         ? supportNotice.control === "hint"
@@ -351,7 +352,7 @@ export function SupportTray({
         onEmergencyAssist();
       }}
       className={cn(
-        "mt-1 flex w-full items-center gap-2.5 rounded-[14px] px-3 py-2 text-left font-extrabold",
+        "mt-1 flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left font-extrabold",
         FOCUS_RING,
       )}
       style={{
@@ -361,8 +362,8 @@ export function SupportTray({
         border: "1.5px solid var(--state-recovery-fg)",
       }}
     >
-      <span aria-hidden className="text-[22px] leading-none">🆘</span>
-      <span className="text-[14px]">{tFocus("emergency")}</span>
+        <LearnerUiIcon name="lifeBuoy" className="size-5 shrink-0" />
+      <span className="text-sm">{tFocus("emergency")}</span>
     </button>
   );
 
@@ -407,7 +408,7 @@ export function SupportTray({
       <div
         ref={sheetRef}
         {...focusTrapDialogProps(t("label"))}
-        className="fixed inset-x-0 bottom-0 z-40 max-h-[70%] overflow-y-auto rounded-t-[22px] bg-white p-4 shadow-[0_-12px_40px_rgba(26,26,46,0.25)]"
+        className="fixed inset-x-0 bottom-0 z-40 max-h-[70%] overflow-y-auto rounded-t-lg bg-white p-4 shadow-[0_-12px_40px_rgba(26,26,46,0.25)]"
       >
         <div className="mx-auto mb-3 h-[5px] w-11 rounded-pill" style={{ background: "var(--learner-warm-control-border)" }} aria-hidden />
         <div className="mb-2">{header}</div>

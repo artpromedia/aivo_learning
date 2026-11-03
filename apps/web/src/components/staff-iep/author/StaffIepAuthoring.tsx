@@ -89,7 +89,7 @@ type SaveChip =
   | { state: "error"; message: string };
 
 const inputCls =
-  "w-full rounded-[10px] border border-subtle bg-surface px-3 py-2 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "w-full rounded-md border border-subtle bg-surface px-3 py-2 text-sm text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary";
 
 export function StaffIepAuthoring({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.author.edit");
@@ -222,40 +222,40 @@ function AuthoringBody({
       <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-heading text-xl font-extrabold text-ink">{t("title", { version: versionNumber })}</h1>
-          <div className="mt-1 flex flex-wrap items-center gap-2 text-[12px] text-muted">
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
             <LifecycleStateChip state={lifecycleState} />
             <span>{t("versionState", { state: versionState })}</span>
           </div>
         </div>
         <div role="status" aria-live="polite">
           {readOnly ? (
-            <span className="rounded-pill border border-slate-300 bg-slate-100 px-3 py-1 text-[11px] font-extrabold text-slate-700">{t("chip.readOnly")}</span>
+            <span className="rounded-pill border border-slate-300 bg-slate-100 px-3 py-1 text-xs font-extrabold text-slate-700">{t("chip.readOnly")}</span>
           ) : chip.state === "saving" ? (
-            <span className="rounded-pill border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1 text-[11px] font-extrabold text-[#92400E]">{t("chip.saving")}</span>
+            <span className="rounded-pill border border-[#FDE68A] bg-[#FFFBEB] px-3 py-1 text-xs font-extrabold text-[#92400E]">{t("chip.saving")}</span>
           ) : chip.state === "saved" ? (
-            <span className="rounded-pill border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-[11px] font-extrabold text-[#047857]">
+            <span className="rounded-pill border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 text-xs font-extrabold text-[#047857]">
               {t("chip.saved", { time: chip.at.toLocaleTimeString() })}
             </span>
           ) : chip.state === "error" ? (
-            <span className="rounded-pill border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 text-[11px] font-extrabold text-[#B91C1C]">{t("chip.error")}</span>
+            <span className="rounded-pill border border-[#FECACA] bg-[#FEF2F2] px-3 py-1 text-xs font-extrabold text-[#B91C1C]">{t("chip.error")}</span>
           ) : null}
         </div>
       </header>
 
       {readOnly && (
-        <div role="alert" className="mb-4 rounded-[12px] border-[1.5px] border-[#CBD5E1] bg-[#F1F5F9] px-4 py-3 text-[12.5px] font-bold text-[#334155]">
+        <div role="alert" className="mb-4 rounded-lg border-[1.5px] border-[#CBD5E1] bg-[#F1F5F9] px-4 py-3 text-xs font-bold text-[#334155]">
           {t("readOnlyBanner", { version: versionNumber, state: frozenState === "frozen" ? t("readOnlyFrozen") : (frozenState ?? "") })}
         </div>
       )}
       {chip.state === "error" && (
-        <div role="alert" className="mb-4 rounded-[12px] border-[1.5px] border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[12.5px] font-bold text-[#991B1B]">
+        <div role="alert" className="mb-4 rounded-lg border-[1.5px] border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-xs font-bold text-[#991B1B]">
           {chip.message}
         </div>
       )}
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-[212px_minmax(0,1fr)]">
-        <nav aria-label={t("navLabel")} className="rounded-[14px] border border-default bg-card p-2 md:self-start">
-          <div className="px-2 py-1.5 text-[10.5px] font-extrabold uppercase tracking-wide text-muted">
+        <nav aria-label={t("navLabel")} className="rounded-lg border border-default bg-card p-2 md:self-start">
+          <div className="px-2 py-1.5 text-xs font-extrabold uppercase tracking-wide text-muted">
             {t("stepOf", { step: SECTIONS.indexOf(section) + 1, total: SECTIONS.length })}
           </div>
           <ul className="flex flex-row gap-1 overflow-x-auto md:flex-col">
@@ -267,13 +267,13 @@ function AuthoringBody({
                     type="button"
                     aria-current={current ? "step" : undefined}
                     onClick={() => setSection(s)}
-                    className={`flex w-full items-center gap-2 whitespace-nowrap rounded-[10px] px-2.5 py-2 text-left text-[12.5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    className={`flex w-full items-center gap-2 whitespace-nowrap rounded-md px-2.5 py-2 text-left text-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                       current ? "bg-primary/10 font-extrabold text-primary-dark" : "font-semibold text-ink-2 hover:bg-surface"
                     }`}
                   >
                     <span
                       aria-hidden
-                      className={`grid size-5 shrink-0 place-items-center rounded-full text-[10.5px] font-extrabold ${
+                      className={`grid size-5 shrink-0 place-items-center rounded-full text-xs font-extrabold ${
                         current ? "bg-primary text-white" : sectionHasContent[s] ? "bg-emerald-100 text-emerald-700" : "bg-default text-ink-2"
                       }`}
                     >
@@ -285,7 +285,7 @@ function AuthoringBody({
               );
             })}
           </ul>
-          <p className="border-t border-hairline px-2 pb-1 pt-2 text-[11px] font-semibold text-muted">
+          <p className="border-t border-hairline px-2 pb-1 pt-2 text-xs font-semibold text-muted">
             {t("completeness", { filled: filledCount, total: 6 })}
           </p>
         </nav>
@@ -343,27 +343,27 @@ function AuthoringBody({
 function LearnerTeamSection({ learnerId, lifecycleState }: { learnerId: string; lifecycleState: string }) {
   const t = useTranslations("staffIep.author.edit");
   return (
-    <div className="rounded-[14px] border border-default bg-card p-4">
-      <h2 className="text-[14px] font-extrabold text-ink">{t("sections.learnerTeam")}</h2>
-      <p className="mt-1.5 text-[12.5px] leading-relaxed text-ink-2">{t("learnerTeamBody")}</p>
-      <div className="mt-2 flex items-center gap-2 text-[12px] text-muted">
+    <div className="rounded-lg border border-default bg-card p-4">
+      <h2 className="text-sm font-extrabold text-ink">{t("sections.learnerTeam")}</h2>
+      <p className="mt-1.5 text-xs leading-relaxed text-ink-2">{t("learnerTeamBody")}</p>
+      <div className="mt-2 flex items-center gap-2 text-xs text-muted">
         <LifecycleStateChip state={lifecycleState} />
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep`}
-          className="inline-flex min-h-[38px] items-center rounded-pill border border-default bg-card px-4 text-[12px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[38px] items-center rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {t("openOverview")}
         </Link>
         <Link
           href={`/learners/${encodeURIComponent(learnerId)}/iep/agent`}
-          className="inline-flex min-h-[38px] items-center rounded-pill border border-violet-200 bg-card px-4 text-[12px] font-extrabold text-primary-dark hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[38px] items-center rounded-pill border border-violet-200 bg-card px-4 text-xs font-extrabold text-primary-dark hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {t("openAgent")}
         </Link>
       </div>
-      <p className="mt-3 text-[11.5px] font-semibold text-muted">{t("teamReadNote")}</p>
+      <p className="mt-3 text-xs font-semibold text-muted">{t("teamReadNote")}</p>
     </div>
   );
 }
@@ -426,9 +426,9 @@ function PresentLevelsSection({
         const draft = draftFor(row);
         const dirty = draft.area !== row.area || draft.narrative !== row.narrative;
         return (
-          <div key={row.id} className="rounded-[14px] border border-default bg-card p-4">
+          <div key={row.id} className="rounded-lg border border-default bg-card p-4">
             <label className="block">
-              <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("areaLabel")}</span>
+              <span className="mb-1 block text-xs font-bold text-muted">{t("areaLabel")}</span>
               <input
                 value={draft.area}
                 readOnly={readOnly}
@@ -437,7 +437,7 @@ function PresentLevelsSection({
               />
             </label>
             <label className="mt-2.5 block">
-              <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("narrativeLabel")}</span>
+              <span className="mb-1 block text-xs font-bold text-muted">{t("narrativeLabel")}</span>
               <textarea
                 rows={4}
                 value={draft.narrative}
@@ -451,7 +451,7 @@ function PresentLevelsSection({
                 type="button"
                 disabled={!dirty}
                 onClick={() => void save(row)}
-                className="mt-2.5 inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-[12.5px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="mt-2.5 inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 {t("save")}
               </button>
@@ -464,19 +464,19 @@ function PresentLevelsSection({
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="inline-flex min-h-[40px] w-fit items-center rounded-pill border-[1.5px] border-dashed border-subtle bg-card px-4 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[40px] w-fit items-center rounded-pill border-[1.5px] border-dashed border-subtle bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {t("add")}
         </button>
       )}
       {!readOnly && adding && (
-        <div className="rounded-[14px] border-[1.5px] border-dashed border-subtle bg-card p-4">
+        <div className="rounded-lg border-[1.5px] border-dashed border-subtle bg-card p-4">
           <label className="block">
-            <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("areaLabel")}</span>
+            <span className="mb-1 block text-xs font-bold text-muted">{t("areaLabel")}</span>
             <input value={newArea} onChange={(e) => setNewArea(e.target.value)} className={inputCls} />
           </label>
           <label className="mt-2.5 block">
-            <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("narrativeLabel")}</span>
+            <span className="mb-1 block text-xs font-bold text-muted">{t("narrativeLabel")}</span>
             <textarea rows={4} value={newNarrative} onChange={(e) => setNewNarrative(e.target.value)} className={`${inputCls} resize-y leading-relaxed`} />
           </label>
           <div className="mt-2.5 flex gap-2">
@@ -484,14 +484,14 @@ function PresentLevelsSection({
               type="button"
               disabled={!newArea.trim() || !newNarrative.trim()}
               onClick={() => void add()}
-              className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-[12.5px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("create")}
             </button>
             <button
               type="button"
               onClick={() => setAdding(false)}
-              className="inline-flex min-h-[40px] items-center rounded-pill px-3 text-[12.5px] font-extrabold text-muted hover:text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[40px] items-center rounded-pill px-3 text-xs font-extrabold text-muted hover:text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("cancel")}
             </button>
@@ -560,22 +560,22 @@ function GoalsSection({
   ) => (
     <>
       <label className="block">
-        <span className="mb-1 block text-[11.5px] font-bold text-muted">
+        <span className="mb-1 block text-xs font-bold text-muted">
           {t("statementLabel")} <span aria-hidden className="text-[#B91C1C]">*</span>
         </span>
         <textarea rows={3} readOnly={disabled} value={draft.statement} onChange={(e) => update({ statement: e.target.value })} className={`${inputCls} resize-y leading-relaxed`} />
       </label>
       <div className="mt-2.5 grid gap-2.5 sm:grid-cols-3">
         <label className="block">
-          <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("domainLabel")}</span>
+          <span className="mb-1 block text-xs font-bold text-muted">{t("domainLabel")}</span>
           <input readOnly={disabled} value={draft.domain} onChange={(e) => update({ domain: e.target.value })} className={inputCls} />
         </label>
         <label className="block">
-          <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("baselineLabel")}</span>
+          <span className="mb-1 block text-xs font-bold text-muted">{t("baselineLabel")}</span>
           <input readOnly={disabled} value={draft.baselineStatement} onChange={(e) => update({ baselineStatement: e.target.value })} className={inputCls} />
         </label>
         <label className="block">
-          <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("targetLabel")}</span>
+          <span className="mb-1 block text-xs font-bold text-muted">{t("targetLabel")}</span>
           <input readOnly={disabled} value={draft.targetStatement} onChange={(e) => update({ targetStatement: e.target.value })} className={inputCls} />
         </label>
       </div>
@@ -593,18 +593,18 @@ function GoalsSection({
           draft.baselineStatement !== g.baselineStatement ||
           draft.targetStatement !== g.targetStatement;
         return (
-          <div key={g.id} className="rounded-[14px] border border-default bg-card p-4">
+          <div key={g.id} className="rounded-lg border border-default bg-card p-4">
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[13px] font-extrabold text-ink">{t("goalN", { n: i + 1 })}</h3>
+              <h3 className="text-sm font-extrabold text-ink">{t("goalN", { n: i + 1 })}</h3>
               <div className="flex items-center gap-2">
                 {g.measurementPlanId ? (
-                  <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700">{t("hasPlan")}</span>
+                  <span className="rounded-pill bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700">{t("hasPlan")}</span>
                 ) : (
-                  <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-[10.5px] font-extrabold text-amber-700">{t("noPlanYet")}</span>
+                  <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-700">{t("noPlanYet")}</span>
                 )}
                 <Link
                   href={`/learners/${encodeURIComponent(learnerId)}/iep/goals/${encodeURIComponent(g.id)}/plan`}
-                  className="text-[11.5px] font-extrabold text-primary-dark underline underline-offset-2 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="text-xs font-extrabold text-primary-dark underline underline-offset-2 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {t("openMeasurementPlan")}
                 </Link>
@@ -616,7 +616,7 @@ function GoalsSection({
                 type="button"
                 disabled={!dirty}
                 onClick={() => void save(g)}
-                className="mt-2.5 inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-[12.5px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="mt-2.5 inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 {t("save")}
               </button>
@@ -629,27 +629,27 @@ function GoalsSection({
         <button
           type="button"
           onClick={() => setAdding(true)}
-          className="inline-flex min-h-[40px] w-fit items-center rounded-pill border-[1.5px] border-dashed border-subtle bg-card px-4 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[40px] w-fit items-center rounded-pill border-[1.5px] border-dashed border-subtle bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {t("add")}
         </button>
       )}
       {!readOnly && adding && (
-        <div className="rounded-[14px] border-[1.5px] border-dashed border-subtle bg-card p-4">
+        <div className="rounded-lg border-[1.5px] border-dashed border-subtle bg-card p-4">
           {goalFields(newGoal, (patch) => setNewGoal((g) => ({ ...g, ...patch })), false)}
           <div className="mt-2.5 flex gap-2">
             <button
               type="button"
               disabled={!newGoal.statement.trim() || !newGoal.domain.trim() || !newGoal.baselineStatement.trim() || !newGoal.targetStatement.trim()}
               onClick={() => void add()}
-              className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-[12.5px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white hover:bg-primary-dark disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("create")}
             </button>
             <button
               type="button"
               onClick={() => setAdding(false)}
-              className="inline-flex min-h-[40px] items-center rounded-pill px-3 text-[12.5px] font-extrabold text-muted hover:text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[40px] items-center rounded-pill px-3 text-xs font-extrabold text-muted hover:text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("cancel")}
             </button>
@@ -673,11 +673,11 @@ function ReadOnlySection({
 }) {
   const t = useTranslations("staffIep.author.edit");
   return (
-    <div className="rounded-[14px] border border-default bg-card p-4">
-      <h2 className="text-[14px] font-extrabold text-ink">{t(`sections.${titleKey}`)}</h2>
-      <p className="mt-1 text-[11.5px] font-semibold text-muted">{t(noteKey)}</p>
+    <div className="rounded-lg border border-default bg-card p-4">
+      <h2 className="text-sm font-extrabold text-ink">{t(`sections.${titleKey}`)}</h2>
+      <p className="mt-1 text-xs font-semibold text-muted">{t(noteKey)}</p>
       {rows.length === 0 ? (
-        <p className="mt-3 text-[13px] text-muted">{t("readOnlyEmpty")}</p>
+        <p className="mt-3 text-sm text-muted">{t("readOnlyEmpty")}</p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2">
           {rows.map((row, i) => {
@@ -688,7 +688,7 @@ function ReadOnlySection({
               (typeof row.statement === "string" && row.statement) ||
               null;
             return (
-              <li key={typeof row.id === "string" ? row.id : i} className="rounded-[10px] bg-surface px-3 py-2 text-[12.5px] leading-relaxed text-ink-2">
+              <li key={typeof row.id === "string" ? row.id : i} className="rounded-md bg-surface px-3 py-2 text-xs leading-relaxed text-ink-2">
                 {text ?? t("readOnlyRow", { n: i + 1 })}
               </li>
             );
@@ -738,33 +738,33 @@ function ReviewSubmitSection({
   };
 
   return (
-    <div className="rounded-[14px] border border-default bg-card p-4">
-      <h2 className="text-[14px] font-extrabold text-ink">{t("title")}</h2>
+    <div className="rounded-lg border border-default bg-card p-4">
+      <h2 className="text-sm font-extrabold text-ink">{t("title")}</h2>
       <div className="mt-2 flex items-center gap-2">
         <LifecycleStateChip state={lifecycleState} />
-        <span className="text-[12px] text-muted">{t("versionNote", { version: versionNumber })}</span>
+        <span className="text-xs text-muted">{t("versionNote", { version: versionNumber })}</span>
       </div>
       {canSubmit ? (
         <>
-          <p className="mt-3 text-[12.5px] leading-relaxed text-ink-2">{t("body")}</p>
+          <p className="mt-3 text-xs leading-relaxed text-ink-2">{t("body")}</p>
           <label className="mt-3 block">
-            <span className="mb-1 block text-[11.5px] font-bold text-muted">{t("reasonLabel")}</span>
+            <span className="mb-1 block text-xs font-bold text-muted">{t("reasonLabel")}</span>
             <input value={reason} onChange={(e) => setReason(e.target.value)} className={inputCls} />
           </label>
-          {error && <p role="alert" className="mt-2 text-[12.5px] font-bold text-[#B91C1C]">{error}</p>}
+          {error && <p role="alert" className="mt-2 text-xs font-bold text-[#B91C1C]">{error}</p>}
           <button
             type="button"
             disabled={busy}
             onClick={() => void submit()}
-            className="mt-3 inline-flex min-h-[44px] items-center rounded-pill bg-primary px-5 text-[13px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-3 inline-flex min-h-[44px] items-center rounded-pill bg-primary px-5 text-sm font-extrabold text-white hover:bg-primary-dark disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {busy ? t("submitting") : t("submitCta")}
           </button>
         </>
       ) : (
-        <p className="mt-3 text-[12.5px] leading-relaxed text-muted">{t("notDraft", { state: lifecycleState })}</p>
+        <p className="mt-3 text-xs leading-relaxed text-muted">{t("notDraft", { state: lifecycleState })}</p>
       )}
-      <p className="mt-3 text-[11.5px] font-semibold text-muted">{t("humansDecide")}</p>
+      <p className="mt-3 text-xs font-semibold text-muted">{t("humansDecide")}</p>
     </div>
   );
 }

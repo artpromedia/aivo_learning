@@ -63,16 +63,16 @@ export function ScopeMismatchNotice({
     >
       <School className="size-5 shrink-0 text-amber-700" aria-hidden />
       <div className="min-w-0 flex-1">
-        <p className="text-[13.5px] font-extrabold text-amber-900">
+        <p className="text-sm font-extrabold text-amber-900">
           {t("wrongScopeTitle", { campus: recordCampusName })}
         </p>
-        <p className="mt-0.5 text-[12.5px] text-amber-800">
+        <p className="mt-0.5 text-xs text-amber-800">
           {t("wrongScopeBody", { record: recordLabel, campus: recordCampusName })}
         </p>
       </div>
       <a
         href={href}
-        className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-pill border border-amber-300 bg-card px-4 text-[12.5px] font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-pill border border-amber-300 bg-card px-4 text-xs font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         {t("wrongScopeAction", { campus: recordCampusName })}
       </a>

@@ -68,7 +68,7 @@ export function WelcomeScreen({
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
         {t("title")}
       </FocusHeading>
-      <p className="mt-2 text-center text-[15px] text-muted">{t("subtitle")}</p>
+      <p className="mt-2 text-center text-base text-muted">{t("subtitle")}</p>
 
       <div className="mt-5 space-y-3">
         {plan ? (
@@ -129,7 +129,7 @@ export function WelcomeScreen({
         </ConsentCheck>
       </div>
 
-      <p className="mt-4 rounded-input bg-surface px-4 py-3 text-[13px] leading-snug text-muted">
+      <p className="mt-4 rounded-input bg-surface px-4 py-3 text-sm leading-snug text-muted">
         {t("childDataNote")}
       </p>
 

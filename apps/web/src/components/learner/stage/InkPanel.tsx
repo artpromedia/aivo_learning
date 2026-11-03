@@ -90,10 +90,10 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
 
   return (
     <div className="space-y-3">
-      <p aria-live="polite" role="status" className="text-[13.5px] font-extrabold text-muted">
+      <p aria-live="polite" role="status" className="text-sm font-extrabold text-muted">
         {scene.greet ?? scene.prompt}
       </p>
-      <div ref={hostRef} className="relative w-full overflow-hidden rounded-[18px] border-2" style={{ aspectRatio: "16 / 10", borderColor: tutor.border, background: "#fff" }}>
+      <div ref={hostRef} className="relative w-full overflow-hidden rounded-lg border-2" style={{ aspectRatio: "16 / 10", borderColor: tutor.border, background: "#fff" }}>
         <canvas
           ref={canvasRef}
           className="absolute inset-0 h-full w-full touch-none"
@@ -168,7 +168,7 @@ export function InkPanel({ scene, tutor, awaitingNext, sound, onSubmit }: InkPan
             submittedRef.current = true;
             onSubmit({ sceneResponse: {} }, { hintsUsed: 0 });
           }}
-          className={cn("ml-auto inline-flex h-12 items-center gap-1.5 rounded-pill px-6 font-heading text-[16px] font-semibold text-white", FOCUS_RING)}
+          className={cn("ml-auto inline-flex h-12 items-center gap-1.5 rounded-pill px-6 font-heading text-base font-semibold text-white", FOCUS_RING)}
           style={PRIMARY_CTA_STYLE}
         >
           <Check className="size-4" aria-hidden /> {t("band.inkDone", { tutor: tutor.name })}

@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 
 import { Fragment, useCallback, useEffect, useState } from "react";
 import { Badge, Button } from "@/components/primitives";
@@ -51,18 +52,21 @@ const STATUS_TONE: Record<string, "neutral" | "ok" | "warn" | "danger" | "info">
   revoked: "danger",
 };
 
-const LICENSING_FIELDS: Array<{ key: string; label: string; placeholder: string }> = [
-  { key: "rightsHolder", label: "Rights holder", placeholder: "Publisher / authority that owns the content" },
-  { key: "license", label: "Licence", placeholder: "e.g. District site licence 2026-27" },
-  { key: "licenseUrl", label: "Licence URL", placeholder: "https://…" },
-  { key: "attribution", label: "Attribution", placeholder: "Required attribution line" },
-  { key: "expiresAt", label: "Expires", placeholder: "YYYY-MM-DD" },
-  { key: "notes", label: "Notes", placeholder: "Renewal owner, verification caveats…" },
-];
 
 type Decision = "verified" | "disputed" | "revoked";
 
 export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
+  const copy = useTranslations("paA.curriculumOps");
+  const common = useTranslations("platformB.common");
+const LICENSING_FIELDS: Array<{ key: string; label: string; placeholder: string }> = [
+  { key: "rightsHolder", label: copy("rightsHolder"), placeholder: copy("publisherAuthorityThatOwnsTheContent") },
+  { key: "license", label: copy("licence"), placeholder: copy("eGDistrictSiteLicence202627") },
+  { key: "licenseUrl", label: copy("licenceURL"), placeholder: "https://…" },
+  { key: "attribution", label: copy("attribution"), placeholder: copy("requiredAttributionLine") },
+  { key: "expiresAt", label: copy("expires"), placeholder: "YYYY-MM-DD" },
+  { key: "notes", label: copy("notes"), placeholder: copy("renewalOwnerVerificationCaveats") },
+];
+
   const [sources, setSources] = useState<RegistrySource[] | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [filter, setFilter] = useState<(typeof STATUS_FILTERS)[number]>("all");
@@ -84,13 +88,13 @@ export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
       `${BASE_PATH}${qs}`,
       () => ({ sources: [] }),
     );
-    if (res.status === "success") setSources(res.data.sources);
+    if (res.status === "success" && Array.isArray(res.data?.sources) && res.data.sources.every((row) => row && typeof row.id === "string" && [row.documents, row.versions, row.publishedVersions, row.liveAssignments].every((count) => typeof count === "number" && Number.isFinite(count) && count >= 0))) setSources(res.data.sources);
     else if (res.status === "empty") setSources([]);
     else {
       setSources(null);
-      setLoadError(res.error);
+      setLoadError(res.status === "error" ? res.error : copy("invalidSourceRegistryResponse"));
     }
-  }, [filter]);
+  }, [filter, copy]);
 
   useEffect(() => {
     void load();
@@ -121,13 +125,13 @@ export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
     );
     setBusy(false);
     if (res.status !== "success") {
-      setActionError(res.status === "error" ? res.error : "Request failed");
+      setActionError(res.status === "error" ? res.error : copy("requestFailed"));
       return;
     }
     setActionOk(
       res.data.endedAssignments > 0
-        ? `Recorded "${decision}" and ended ${res.data.endedAssignments} live assignment(s).`
-        : `Recorded "${decision}".`,
+        ? copy("recordedValue0AndEndedValue1LiveAssignment", { value0: copy(`statuses.${decision}`), value1: String(res.data.endedAssignments) })
+        : copy("recordedValue0", { value0: copy(`statuses.${decision}`) }),
     );
     await load();
   };
@@ -143,23 +147,20 @@ export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
     );
     setBusy(false);
     if (res.status !== "success") {
-      setActionError(res.status === "error" ? res.error : "Request failed");
+      setActionError(res.status === "error" ? res.error : copy("requestFailed"));
       return;
     }
-    setActionOk("Licensing metadata saved.");
+    setActionOk(copy("licensingMetadataSaved"));
     await load();
   };
 
   return (
-    <section className="mb-5 rounded-3xl border border-plane-200 bg-white p-5">
+    <section className="mb-5 rounded-xl border border-plane-200 bg-white p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-sm font-semibold text-ink">Source registry</h2>
-          <p className="mt-1 text-[12.5px] text-slate-500">
-            Every curriculum source and its verification state. Verification is a dated human
-            decision — it is never applied automatically, and dispute/revoke require a written
-            reason that lands in the audit log.
-          </p>
+          <h2 className="font-heading text-sm font-semibold text-ink">{copy("sourceRegistry")}</h2>
+          <p className="mt-1 text-xs text-slate-500">
+            {" "}{copy("everyCurriculumSourceAndItsVerificationState")}{" "}</p>
         </div>
         <div className="flex items-center gap-1">
           {STATUS_FILTERS.map((f) => (
@@ -169,51 +170,55 @@ export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
               onClick={() => setFilter(f)}
               className={
                 f === filter
-                  ? "rounded-full bg-aivo-primary px-3 py-1 text-[12px] font-semibold text-white"
-                  : "rounded-full px-3 py-1 text-[12px] font-semibold text-slate-500 hover:bg-plane-100"
+                  ? "rounded-md bg-aivo-primary px-3 py-1 text-xs font-semibold text-white"
+                  : "rounded-md px-3 py-1 text-xs font-semibold text-slate-500 hover:bg-plane-100"
               }
             >
-              {f}
+              {copy(`statuses.${f}`)}
             </button>
           ))}
         </div>
       </div>
 
       {loadError ? (
-        <div className="mt-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-semibold text-amber-800">
-          The source registry is unavailable ({loadError}). Nothing below is real data.{" "}
+        <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+          {" "}{copy("theSourceRegistryIsUnavailable")}{loadError}{copy("nothingBelowIsRealData")}{" "}
           <button type="button" className="underline" onClick={() => void load()}>
-            Retry
-          </button>
+            {" "}{copy("retry")}{" "}</button>
         </div>
       ) : sources == null ? (
-        <p className="mt-3 text-[13px] text-slate-400">Loading…</p>
+        <p className="mt-3 text-sm text-slate-500">{copy("loading")}</p>
       ) : sources.length === 0 ? (
-        <p className="mt-3 text-[13px] text-slate-400">
-          No curriculum sources{filter === "all" ? "" : ` with status "${filter}"`}.
+        <p className="mt-3 text-sm text-slate-500">
+          {" "}{copy("noCurriculumSources")}{filter === "all" ? "" : copy("withStatusValue0", { value0: copy(`statuses.${filter}`) })}.
         </p>
       ) : (
-        <div className="mt-3 overflow-x-auto">
-          <table className="w-full min-w-[760px] text-left text-[13px]">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={common("tableRegion")}
+          className="mt-3 overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+        >
+          <table className="w-full min-w-[760px] text-left text-sm">
             <thead>
-              <tr className="border-b border-plane-200 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-                <th className="py-2 pr-3">Authority</th>
-                <th className="py-2 pr-3">Type</th>
-                <th className="py-2 pr-3">Verification</th>
-                <th className="py-2 pr-3">Decided by</th>
-                <th className="py-2 pr-3">Docs / versions / live</th>
-                <th className="py-2">Licence</th>
+              <tr className="border-b border-plane-200 text-xs font-extrabold text-slate-500">
+                <th className="py-2 pr-3">{copy("authority")}</th>
+                <th className="py-2 pr-3">{copy("type")}</th>
+                <th className="py-2 pr-3">{copy("verification")}</th>
+                <th className="py-2 pr-3">{copy("decidedBy")}</th>
+                <th className="py-2 pr-3">{copy("docsVersionsLive")}</th>
+                <th className="py-2">{copy("licence")}</th>
               </tr>
             </thead>
             <tbody>
               {sources.map((s) => (
                 <Fragment key={s.id}>
                   <tr
-                    className="cursor-pointer border-b border-plane-100 align-top hover:bg-plane-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-aivo-primary"
+                    className="cursor-pointer border-b border-plane-100 align-top hover:bg-plane-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                     onClick={() => openRow(s)}
                     role="button"
                     tabIndex={0}
-                    aria-label={`Open source details — ${s.authorityName}`}
+                    aria-label={copy("openSourceDetailsValue0", { value0: String(s.authorityName) })}
                     onKeyDown={(e) => {
                       if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
@@ -227,53 +232,51 @@ export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
                     </td>
                     <td className="py-2 pr-3">
                       <Badge tone={STATUS_TONE[s.verificationStatus] ?? "neutral"}>
-                        {s.verificationStatus}
+                        {copy.has(`statuses.${s.verificationStatus}`) ? copy(`statuses.${s.verificationStatus}`) : copy("unavailable")}
                       </Badge>
                     </td>
-                    <td className="py-2 pr-3 text-[12px] text-slate-500">
+                    <td className="py-2 pr-3 text-xs text-slate-500">
                       {s.verifierEmail ? (
                         <>
                           {s.verifierEmail}
-                          <span className="text-slate-400">
+                          <span className="text-slate-500">
                             {" "}
                             · {s.verifiedAt ? s.verifiedAt.slice(0, 10) : ""}
                           </span>
                         </>
                       ) : (
-                        "—"
+                        copy("unavailable")
                       )}
                     </td>
                     <td className="py-2 pr-3 tabular-nums text-slate-500">
-                      {s.documents} / {s.versions} ({s.publishedVersions} pub) / {s.liveAssignments}
+                      {copy("sourceCounts", { documents: s.documents, versions: s.versions, published: s.publishedVersions, live: s.liveAssignments })}
                     </td>
-                    <td className="py-2 text-[12px] text-slate-500">
-                      {s.licensing?.rightsHolder || s.licensing?.license || "—"}
+                    <td className="py-2 text-xs text-slate-500">
+                      {s.licensing?.rightsHolder || s.licensing?.license || copy("unavailable")}
                     </td>
                   </tr>
                   {openId === s.id ? (
                     <tr className="border-b border-plane-100 bg-plane-50/60">
                       <td colSpan={6} className="p-4">
                         {actionError ? (
-                          <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] font-semibold text-red-700">
+                          <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700">
                             {actionError}
                           </div>
                         ) : null}
                         {actionOk ? (
-                          <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[12.5px] font-semibold text-emerald-700">
+                          <div className="mb-3 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700">
                             {actionOk}
                           </div>
                         ) : null}
                         {!canManage ? (
-                          <p className="text-[12.5px] text-slate-500">
-                            Your role can view the registry but not record decisions.
-                          </p>
+                          <p className="text-xs text-slate-500">
+                            {" "}{copy("yourRoleCanViewTheRegistryBut")}{" "}</p>
                         ) : (
                           <div className="grid gap-4 lg:grid-cols-2">
                             {/* Verification decision */}
-                            <div className="rounded-2xl border border-plane-200 bg-white p-4">
-                              <h3 className="text-[12px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-                                Verification decision
-                              </h3>
+                            <div className="rounded-xl border border-plane-200 bg-white p-4">
+                              <h3 className="text-xs font-extrabold text-slate-500">
+                                {" "}{copy("verificationDecision")}{" "}</h3>
                               <div className="mt-2 flex gap-2">
                                 {(["verified", "disputed", "revoked"] as Decision[]).map((d) => (
                                   <button
@@ -282,11 +285,11 @@ export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
                                     onClick={() => setDecision(d)}
                                     className={
                                       decision === d
-                                        ? "rounded-full bg-aivo-primary px-3 py-1 text-[12px] font-semibold text-white"
-                                        : "rounded-full px-3 py-1 text-[12px] font-semibold text-slate-500 ring-1 ring-inset ring-plane-200 hover:bg-plane-100"
+                                        ? "rounded-md bg-aivo-primary px-3 py-1 text-xs font-semibold text-white"
+                                        : "rounded-md px-3 py-1 text-xs font-semibold text-slate-500 ring-1 ring-inset ring-plane-200 hover:bg-plane-100"
                                     }
                                   >
-                                    {d}
+                                    {copy(`statuses.${d}`)}
                                   </button>
                                 ))}
                               </div>
@@ -297,13 +300,13 @@ export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
                                 maxLength={2000}
                                 placeholder={
                                   decision === "verified"
-                                    ? "Optional note (e.g. licence agreement on file)"
-                                    : "Required: the reason for this decision"
+                                    ? copy("optionalNoteEGLicenceAgreementOn")
+                                    : copy("requiredTheReasonForThisDecision")
                                 }
-                                className="mt-3 w-full rounded-xl border border-plane-200 px-3 py-2 text-[13px]"
+                                className="mt-3 w-full rounded-xl border border-plane-200 px-3 py-2 text-sm"
                               />
                               {decision === "revoked" && s.liveAssignments > 0 ? (
-                                <label className="mt-2 flex items-start gap-2 text-[12.5px] text-slate-600">
+                                <label className="mt-2 flex items-start gap-2 text-xs text-slate-600">
                                   <input
                                     type="checkbox"
                                     checked={endAssignments}
@@ -311,10 +314,7 @@ export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
                                     className="mt-0.5"
                                   />
                                   <span>
-                                    End the {s.liveAssignments} live assignment(s) backed by this
-                                    source as part of the revocation. Without this the revocation is
-                                    refused — learners are never silently left on a revoked source.
-                                  </span>
+                                    {" "}{copy("endThe")}{" "}{s.liveAssignments} {" "}{copy("liveAssignmentSBackedByThisSource")}{" "}</span>
                                 </label>
                               ) : null}
                               <div className="mt-3">
@@ -325,19 +325,18 @@ export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
                                   }
                                   onClick={() => void submitDecision(s)}
                                 >
-                                  Record {decision}
+                                  {" "}{copy("record")}{" "}{copy(`statuses.${decision}`)}
                                 </Button>
                               </div>
                             </div>
 
                             {/* Licensing metadata */}
-                            <div className="rounded-2xl border border-plane-200 bg-white p-4">
-                              <h3 className="text-[12px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-                                Licensing metadata
-                              </h3>
+                            <div className="rounded-xl border border-plane-200 bg-white p-4">
+                              <h3 className="text-xs font-extrabold text-slate-500">
+                                {" "}{copy("licensingMetadata")}{" "}</h3>
                               <div className="mt-2 grid gap-2">
                                 {LICENSING_FIELDS.map((f) => (
-                                  <label key={f.key} className="text-[12px] font-semibold text-slate-500">
+                                  <label key={f.key} className="text-xs font-semibold text-slate-500">
                                     {f.label}
                                     <input
                                       value={licensing[f.key] ?? ""}
@@ -345,15 +344,14 @@ export function SourceRegistryClient({ canManage }: { canManage: boolean }) {
                                         setLicensing((cur) => ({ ...cur, [f.key]: e.target.value }))
                                       }
                                       placeholder={f.placeholder}
-                                      className="mt-1 w-full rounded-xl border border-plane-200 px-3 py-1.5 text-[13px] font-normal"
+                                      className="mt-1 w-full rounded-xl border border-plane-200 px-3 py-1.5 text-sm font-normal"
                                     />
                                   </label>
                                 ))}
                               </div>
                               <div className="mt-3">
                                 <Button variant="secondary" disabled={busy} onClick={() => void submitLicensing(s)}>
-                                  Save licensing
-                                </Button>
+                                  {" "}{copy("saveLicensing")}{" "}</Button>
                               </div>
                             </div>
                           </div>

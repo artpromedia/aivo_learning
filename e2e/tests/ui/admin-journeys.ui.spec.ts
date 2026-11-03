@@ -7,8 +7,7 @@ import { mintCookie, type Role } from "../../utils/session";
  *
  *   ANAV-01   admin navigation never disappears: for each admin role and each
  *             breakpoint in the design ladder, /admin renders a visible
- *             navigation landmark with real links; under 768px the four tabs +
- *             More sheet expose everything else.
+ *             navigation landmark with real links or a modal drawer.
  *   SPL-06    a SPED lead deep-linking a district-only console gets an
  *             explained denial — and no data.
  *   SRE-05/   the platform/customer boundary: a control-plane role holds NO
@@ -35,14 +34,42 @@ async function signInAs(context: BrowserContext, baseURL: string, role: Role): P
 
 /** The visible navigation landmark(s) on the current viewport. */
 function visibleNav(page: Page) {
-  return page.getByRole("navigation", { name: "Main navigation" }).locator("visible=true");
+  return page.getByRole("navigation", { name: "Main navigation" });
 }
 
-/** Design ladder (doc 11): phone, phablet, tablet, rail, desktop, wide. */
+async function expectVisibleChromeControlsFit(page: Page) {
+  const failures = await page.evaluate(() => {
+    const topbar = document.querySelector("header[data-e2e='admin-topbar']");
+    const navs = [...document.querySelectorAll("nav[aria-label='Main navigation']")].filter(
+      (nav) => nav.getClientRects().length > 0,
+    );
+    const roots = [topbar, ...navs].filter((root): root is Element => Boolean(root));
+    return roots.flatMap((root) =>
+      [...root.querySelectorAll<HTMLElement>("a, button")]
+        .filter((element) => element.getClientRects().length > 0)
+        .flatMap((element) => {
+          const rect = element.getBoundingClientRect();
+          const styles = getComputedStyle(element);
+          const issues = [];
+          if (rect.left < 0 || rect.right > window.innerWidth) issues.push("outside viewport");
+          if (element.scrollWidth > element.clientWidth + 1 && styles.textOverflow !== "ellipsis") {
+            issues.push("content clipped");
+          }
+          return issues.length
+            ? [{ tag: element.tagName, text: element.innerText, rect: [rect.left, rect.right], issues }]
+            : [];
+        }),
+    );
+  });
+  expect(failures, "visible topbar and navigation controls fit without clipping").toEqual([]);
+}
+
+/** Design ladder: drawer <834px, icon rail ≥834px, full sidebar ≥1280px. */
 const WIDTHS = [
-  { width: 320, height: 720, mode: "tabs" as const },
-  { width: 390, height: 844, mode: "tabs" as const },
-  { width: 768, height: 1024, mode: "rail" as const },
+  { width: 320, height: 720, mode: "drawer" as const },
+  { width: 390, height: 844, mode: "drawer" as const },
+  { width: 768, height: 1024, mode: "drawer" as const },
+  { width: 834, height: 1112, mode: "rail" as const },
   { width: 1024, height: 768, mode: "rail" as const },
   { width: 1280, height: 800, mode: "sidebar" as const },
   { width: 1440, height: 900, mode: "sidebar" as const },
@@ -63,21 +90,83 @@ test.describe("ANAV-01 — admin navigation at every width", () => {
         await expect(page.getByRole("heading", { name: "You don’t have access to this area" })).toHaveCount(0);
 
         const nav = visibleNav(page).first();
-        await expect(nav, "a navigation landmark must be visible").toBeVisible();
-        const links = nav.getByRole("link");
-        expect(await links.count(), "navigation must carry real links").toBeGreaterThan(0);
-
-        if (vp.mode === "tabs") {
-          // Four labeled tabs + More; the sheet exposes everything else, so
-          // nothing authorized is deep-link-only at phone widths.
-          const more = nav.getByRole("button", { name: "More" });
-          await expect(more).toBeVisible();
-          await more.click();
-          const sheet = page.getByRole("dialog", { name: "More" });
-          await expect(sheet).toBeVisible();
-          expect(await sheet.getByRole("link").count()).toBeGreaterThan(0);
-          // Esc closes and the page is usable again.
+        if (vp.mode === "drawer") {
+          await expect(page.locator('[data-e2e="admin-rail"]')).toBeHidden();
+          const trigger = page.getByRole("button", { name: "Open navigation" });
+          await expect(trigger).toBeVisible();
+          await expect(trigger).toHaveAttribute("aria-expanded", "false");
+          await trigger.click();
+          const dialog = page.getByRole("dialog", { name: "Navigation" });
+          await expect(dialog).toBeVisible();
+          await expect(dialog).toHaveAttribute("aria-modal", "true");
+          await expect(trigger).toHaveAttribute("aria-expanded", "true");
+          const nav = dialog.getByRole("navigation", { name: "Main navigation" });
+          await expect(nav).toBeVisible();
+          const links = nav.getByRole("link");
+          expect(await links.count(), "navigation must carry real links").toBeGreaterThan(0);
+          const current = nav.locator('a[aria-current="page"]');
+          await expect(current).toHaveCount(1);
+          await expect(current).toHaveAttribute("href", "/admin");
+          const close = dialog.getByRole("button", { name: "Close navigation" });
+          await expect(close).toBeVisible();
+          expect(await page.evaluate(() => document.querySelectorAll("[inert]").length)).toBeGreaterThan(0);
+          await expect
+            .poll(() => page.evaluate(() => document.body.style.overflow))
+            .toBe("hidden");
+          for (let i = 0; i < 10; i += 1) {
+            await page.keyboard.press("Tab");
+            expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+          }
+          await expectVisibleChromeControlsFit(page);
           await page.keyboard.press("Escape");
+          await expect(dialog).toHaveCount(0);
+          await expect(trigger).toBeFocused();
+          await expect(trigger).toHaveAttribute("aria-expanded", "false");
+          expect(await page.evaluate(() => document.querySelectorAll("[inert]").length)).toBe(0);
+          expect(await page.evaluate(() => document.body.style.overflow)).not.toBe("hidden");
+          await trigger.click();
+          await expect(dialog).toBeVisible();
+          await dialog.getByRole("button", { name: "Close navigation" }).click();
+          await expect(dialog).toHaveCount(0);
+          await expect(trigger).toBeFocused();
+        } else {
+          await expect(nav, "a navigation landmark must be visible").toBeVisible();
+          const links = nav.getByRole("link");
+          expect(await links.count(), "navigation must carry real links").toBeGreaterThan(0);
+          const current = nav.locator('a[aria-current="page"]');
+          await expect(current).toHaveCount(1);
+          await expect(current).toHaveAttribute("href", "/admin");
+          await expect(page.getByRole("button", { name: "Open navigation" })).toBeHidden();
+          for (const link of await links.all()) await expect(link).toHaveAccessibleName(/.+/);
+
+          if (vp.width === 834) {
+            const fontSizes = await links.locator("span").evaluateAll((elements) =>
+              elements.map((element) => Number.parseFloat(getComputedStyle(element).fontSize)),
+            );
+            expect(fontSizes.every((fontSize) => fontSize >= 12)).toBe(true);
+          }
+
+          await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+          await page.keyboard.press("Tab");
+          await expect(page.locator('a[href="#main"]')).toBeFocused();
+          let reachedNav = false;
+          for (let i = 0; i < 80; i += 1) {
+            await page.keyboard.press("Tab");
+            const state = await page.evaluate(() => {
+              const active = document.activeElement;
+              return {
+                navLink: active instanceof HTMLElement && active.matches('[data-e2e="admin-nav-link"]'),
+                inMain: active instanceof HTMLElement && Boolean(active.closest("main")),
+              };
+            });
+            if (state.navLink) {
+              reachedNav = true;
+              break;
+            }
+            expect(state.inMain, "the first navigation link precedes main content in focus order").toBe(false);
+          }
+          expect(reachedNav, "a navigation link is reachable by keyboard").toBe(true);
+          await expectVisibleChromeControlsFit(page);
         }
 
         // No horizontal scroll of the chrome (doc 11): the document is never
@@ -119,7 +208,7 @@ test.describe("district admin reaches the new consoles from chrome (DA-04/05/07)
     await signInAs(context, baseURL!, "district_admin");
     const page = await context.newPage();
     await page.goto("/admin/district/sso");
-    await expect(page.getByRole("heading", { name: "Single sign-on" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Single sign-on" })).toBeVisible();
     await expect(page.getByRole("button", { name: /try again|retry/i })).toBeVisible();
     await expect(page.getByRole("button", { name: "Enforce SSO" })).toHaveCount(0);
     await context.close();

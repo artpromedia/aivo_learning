@@ -106,7 +106,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
       style={{ background: `radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, ${tutor.color} 9%, transparent) 0%, transparent 55%)` }}
     >
       <div className="mx-auto max-w-[780px] px-6 pb-16">
-        <div className="mb-[18px] flex items-center gap-4 rounded-[18px] border border-subtle bg-white px-5 py-4 shadow-card">
+        <div className="mb-[18px] flex items-center gap-4 rounded-lg border border-subtle bg-white px-5 py-4 shadow-card">
           <Link href="/learner/stages" aria-label={t("back")} className="text-primary">
             <ChevronLeft className="size-5" aria-hidden />
           </Link>
@@ -114,7 +114,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
             <div className="text-sm font-extrabold" style={{ color: tutor.color }}>
               {tt(tutor.id)} - {tt(`subjects.${tutor.subject}`)}
             </div>
-            <div className="text-[12.5px] text-muted-faint">
+            <div className="text-xs text-muted-faint">
               {runner.status === "withdrawn"
                 ? t("withdrawal.title")
                 : runner.status === "complete"
@@ -123,7 +123,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
             </div>
           </div>
           {quotaWarning != null && runner.status !== "withdrawn" && (
-            <span role="status" className="rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">
+            <span role="status" className="rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">
               {quotaWarning} {quotaWarning === 1 ? "minute" : "minutes"} left this week
             </span>
           )}
@@ -243,17 +243,17 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
             <div className="mb-4 flex gap-3">
               <img src="/assets/cloud-coach.png" alt="" className="size-[46px] shrink-0 self-start" aria-hidden />
               <div className="rounded-[4px_18px_18px_18px] border border-subtle bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]">
-                <div className="font-heading text-[19px] font-semibold leading-snug text-ink">
+                <div className="font-heading text-lg font-semibold leading-snug text-ink">
                   {current.narration || current.surface.prompt}
                 </div>
                 {current.narration && (
                   <div className="mt-1.5 text-base font-semibold text-muted">{current.surface.prompt}</div>
                 )}
                 <div className="mt-3.5 flex flex-wrap gap-2">
-                  <button type="button" onClick={() => speak(promptText)} className="inline-flex items-center gap-1.5 rounded-pill bg-[#F4F1FB] px-3.5 py-1.5 text-[12.5px] font-bold text-primary">
+                  <button type="button" onClick={() => speak(promptText)} className="inline-flex items-center gap-1.5 rounded-pill bg-[#F4F1FB] px-3.5 py-1.5 text-xs font-bold text-primary">
                     <Volume2 className="size-3.5" aria-hidden /> {t("readAloud")}
                   </button>
-                  <button type="button" onClick={() => speak(promptText)} className="inline-flex items-center gap-1.5 rounded-pill bg-[#F4F1FB] px-3.5 py-1.5 text-[12.5px] font-bold text-primary">
+                  <button type="button" onClick={() => speak(promptText)} className="inline-flex items-center gap-1.5 rounded-pill bg-[#F4F1FB] px-3.5 py-1.5 text-xs font-bold text-primary">
                     <RotateCcw className="size-3.5" aria-hidden /> {t("hearAgain")}
                   </button>
                 </div>
@@ -275,16 +275,16 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
             </div>
 
             <div className="mb-4 ml-[58px] flex flex-wrap gap-2.5">
-              <button type="button" onClick={() => void runner.requestHelp("unsure")} className="rounded-[14px] bg-[#FEF7E6] px-4 py-2.5 text-[13.5px] font-bold text-[#9A6A1F]">
+              <button type="button" onClick={() => void runner.requestHelp("unsure")} className="rounded-lg bg-[#FEF7E6] px-4 py-2.5 text-sm font-bold text-[#9A6A1F]">
                 {t("notSure")}
               </button>
-              <button type="button" onClick={() => void runner.requestHelp("explain")} className="rounded-[14px] bg-[#EAF4FE] px-4 py-2.5 text-[13.5px] font-bold text-[#2563EB]">
+              <button type="button" onClick={() => void runner.requestHelp("explain")} className="rounded-lg bg-[#EAF4FE] px-4 py-2.5 text-sm font-bold text-[#2563EB]">
                 {t("explain")}
               </button>
-              <button type="button" onClick={() => void runner.next()} className="rounded-[14px] bg-[#EAF7EF] px-4 py-2.5 text-[13.5px] font-bold text-teal-600">
+              <button type="button" onClick={() => void runner.next()} className="rounded-lg bg-[#EAF7EF] px-4 py-2.5 text-sm font-bold text-teal-600">
                 {t("letsTry")}
               </button>
-              <button type="button" onClick={() => router.push("/learner/calm")} className="rounded-[14px] bg-[#F4F1FB] px-4 py-2.5 text-[13.5px] font-bold text-primary">
+              <button type="button" onClick={() => router.push("/learner/calm")} className="rounded-lg bg-[#F4F1FB] px-4 py-2.5 text-sm font-bold text-primary">
                 {t("needBreak")}
               </button>
             </div>
@@ -292,11 +292,11 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
             {(runner.thinking || runner.tutorReply) && (
               <div className="mb-4 ml-[58px] flex animate-pop-in gap-3">
                 <img src="/assets/cloud-coach.png" alt="" className="size-10 shrink-0 self-start" aria-hidden />
-                <div className="max-w-[560px] rounded-[4px_16px_16px_16px] border border-[#E6DFF6] bg-[#F6F1FE] px-4 py-3.5 text-[14.5px] font-semibold leading-relaxed text-[#3A2E5E]">
+                <div className="max-w-[560px] rounded-[4px_16px_16px_16px] border border-[#E6DFF6] bg-[#F6F1FE] px-4 py-3.5 text-sm font-semibold leading-relaxed text-[#3A2E5E]">
                   {runner.thinking ? "..." : runner.tutorReply}
                   {runner.tutorReply && (
                     <div className="mt-3">
-                      <button type="button" onClick={runner.next} className="rounded-[11px] bg-white px-3.5 py-2 text-[13px] font-extrabold text-primary shadow-sm">
+                      <button type="button" onClick={runner.next} className="rounded-md bg-white px-3.5 py-2 text-sm font-extrabold text-primary shadow-sm">
                         {t("letsTry")}
                       </button>
                     </div>
@@ -305,13 +305,13 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
               </div>
             )}
 
-            <div className="mb-[18px] ml-[58px] flex items-center gap-3.5 rounded-[18px] border border-[#E6DFF6] bg-[#F4F1FB] px-[18px] py-3.5">
+            <div className="mb-[18px] ml-[58px] flex items-center gap-3.5 rounded-lg border border-[#E6DFF6] bg-[#F4F1FB] px-[18px] py-3.5">
               <img src="/assets/cloud-coach.png" alt="" className="h-11 w-auto shrink-0" aria-hidden />
               <div className="flex-1">
                 <div className="text-sm font-extrabold text-primary-dark">{t("breakTitle")}</div>
-                <div className="text-[13px] text-[#5B4A86]">{t("breakBody")}</div>
+                <div className="text-sm text-[#5B4A86]">{t("breakBody")}</div>
               </div>
-              <Link href="/learner/calm" className="whitespace-nowrap rounded-[11px] border border-primary-light/60 bg-white px-4 py-2 text-[13px] font-extrabold text-primary">
+              <Link href="/learner/calm" className="whitespace-nowrap rounded-md border border-primary-light/60 bg-white px-4 py-2 text-sm font-extrabold text-primary">
                 {t("takeBreak")}
               </Link>
             </div>
@@ -334,7 +334,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
                   onChange={(event) => setComposer(event.target.value)}
                   onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); send(); } }}
                   placeholder={t("composer")}
-                  className="h-[38px] flex-1 border-none bg-transparent font-rounded text-[15px] text-ink outline-none placeholder:text-muted-faint"
+                  className="h-[38px] flex-1 border-none bg-transparent font-rounded text-base text-ink outline-none placeholder:text-muted-faint"
                 />
                 <button type="button" onClick={send} aria-label="Send" className="grid size-10 place-items-center rounded-full bg-gradient-primary">
                   <Send className="size-[18px] text-white" aria-hidden />
@@ -345,7 +345,7 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
         )}
 
         {runner.status === "saving" && (
-          <div className="ml-[58px] grid place-items-center rounded-[20px] border border-subtle bg-white px-6 py-10 shadow-card">
+          <div className="ml-[58px] grid place-items-center rounded-lg border border-subtle bg-white px-6 py-10 shadow-card">
             <Loading label={t("completeSaving")} />
           </div>
         )}
@@ -364,10 +364,10 @@ export function TutorStageClient({ learnerId, tutorId }: { learnerId: string; tu
         )}
 
         {runner.status === "complete" && (
-          <div className="ml-[58px] rounded-[20px] border border-subtle bg-white px-6 py-7 shadow-card">
+          <div className="ml-[58px] rounded-lg border border-subtle bg-white px-6 py-7 shadow-card">
             <div className="font-heading text-2xl font-bold text-ink">{t("completeTitle")}</div>
             <p className="mt-2 text-sm font-semibold text-muted">{t("completeBody")}</p>
-            <button type="button" onClick={() => router.push("/learner/stages")} className="mt-5 rounded-[12px] bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple">
+            <button type="button" onClick={() => router.push("/learner/stages")} className="mt-5 rounded-lg bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple">
               {tStages("back")}
             </button>
           </div>

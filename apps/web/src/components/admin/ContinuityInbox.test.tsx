@@ -106,7 +106,9 @@ describe("continuity admin inbox and decision detail", () => {
   it("shows a loading state", async () => {
     mocks.useResult.mockReturnValue({ status: "loading", reload, isFetching: true, isEnabled: true });
     await act(async () => root.render(ui(<ContinuityInbox />)));
-    expect(container.textContent).toContain("Loading continuity requests...");
+    // The shared AdminDataGrid owns the loading state: a labelled status skeleton, never an empty list.
+    expect(container.querySelector('[role="status"][aria-label]')).not.toBeNull();
+    expect(container.textContent).not.toContain("No requests are waiting for your school.");
   });
 
   it("shows forbidden and unavailable states without inventing empty results", async () => {
@@ -128,8 +130,9 @@ describe("continuity admin inbox and decision detail", () => {
       isEnabled: true,
     });
     await act(async () => root.render(ui(<ContinuityInbox />)));
-    expect(container.textContent).toContain("Something went wrong");
-    expect(container.textContent).toContain("Try again");
+    expect(container.textContent).toContain("This data could not be loaded.");
+    expect(container.textContent).toContain("This is not an empty list.");
+    expect(container.textContent).toContain("Retry");
   });
 
   it("shows the exact empty state and links the permitted learner projection", async () => {
@@ -149,7 +152,8 @@ describe("continuity admin inbox and decision detail", () => {
       isEnabled: true,
     });
     await act(async () => root.render(ui(<ContinuityInbox />)));
-    expect(container.textContent).toContain("Learner ID: learner-1");
+    expect(container.textContent).toContain("Learner ID");
+    expect(container.textContent).toContain("learner-1");
     expect(container.textContent).toContain("Request type: School change");
     expect(container.textContent).toContain("Status: Awaiting decisions · version 8");
     expect(container.textContent).toContain("Pending decision: Destination administrator");

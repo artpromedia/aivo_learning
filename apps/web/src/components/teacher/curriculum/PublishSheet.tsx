@@ -118,17 +118,17 @@ export function PublishSheet({
         {targets.status === "success" && targets.data && (
           <>
             <fieldset>
-              <legend className="mb-2 block text-[13px] font-extrabold text-slate-700">
+              <legend className="mb-2 block text-sm font-extrabold text-slate-700">
                 {t("publish.scopeLearners")}
               </legend>
               <div className="flex max-h-44 flex-col gap-1.5 overflow-y-auto rounded-input border border-default bg-surface/40 p-2.5">
                 {targets.data.learners.length === 0 && (
-                  <span className="px-1 text-[13px] text-muted">—</span>
+                  <span className="px-1 text-sm text-muted">—</span>
                 )}
                 {targets.data.learners.map((l) => (
                   <label
                     key={l.id}
-                    className="flex cursor-pointer items-center gap-2.5 rounded-[10px] px-2 py-1.5 text-[14px] font-bold text-ink hover:bg-card"
+                    className="flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm font-bold text-ink hover:bg-card"
                   >
                     <input
                       type="checkbox"
@@ -139,7 +139,7 @@ export function PublishSheet({
                     <span className="min-w-0 truncate">
                       {l.name}
                       {l.gradeLevel && (
-                        <span className="ml-1.5 text-[12px] font-extrabold text-muted">
+                        <span className="ml-1.5 text-xs font-extrabold text-muted">
                           {l.gradeLevel}
                         </span>
                       )}
@@ -204,14 +204,14 @@ export function PublishSheet({
         </div>
 
         {/* The three publication invariants — verbatim. */}
-        <ul className="flex flex-col gap-1.5 rounded-input border border-default bg-surface/50 px-4 py-3 text-[12.5px] leading-relaxed text-muted-strong">
+        <ul className="flex flex-col gap-1.5 rounded-input border border-default bg-surface/50 px-4 py-3 text-xs leading-relaxed text-muted-strong">
           <li>{t("publish.invariantImmutable")}</li>
           <li>{t("publish.invariantHistory")}</li>
           <li>{t("publish.invariantStandards")}</li>
         </ul>
 
         {hasPendingStandards && (
-          <label className="flex cursor-pointer items-start gap-2.5 rounded-input border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-bold text-amber-800">
+          <label className="flex cursor-pointer items-start gap-2.5 rounded-input border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800">
             <input
               type="checkbox"
               checked={ackUnverified}

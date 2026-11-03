@@ -16,7 +16,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import type { CapabilityStatus, ClassroomCapability, MappingStatus, PracticeStatus } from "@/lib/api/classroom-sync";
 
-const chip = "inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-[11px] font-extrabold";
+const chip = "inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-xs font-extrabold";
 
 /** Symbol per capability state — the mandatory non-color cue. */
 const STATUS_GLYPH: Record<CapabilityStatus, string> = {
@@ -104,7 +104,7 @@ export function ConfidenceBar({ confidence, className }: { confidence: number | 
   const bars = level === "high" ? "▮▮▮" : level === "medium" ? "▮▮▯" : "▮▯▯";
   const tone = level === "high" ? "text-emerald-700" : level === "medium" ? "text-amber-700" : "text-muted";
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[11.5px] font-extrabold", tone, className)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-xs font-extrabold", tone, className)}>
       <span aria-hidden>{bars}</span>
       {/* Announced as "High match, 96 percent". */}
       {t(`confidence.${level}`, { pct })}
@@ -119,7 +119,7 @@ export function ProviderChip({ provider, className }: { provider: string | null 
   return (
     <span
       className={cn(
-        "inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-default bg-surface text-[11px] font-extrabold text-muted-strong",
+        "inline-flex size-6 shrink-0 items-center justify-center rounded-full border border-default bg-surface text-xs font-extrabold text-muted-strong",
         className,
       )}
       aria-hidden
@@ -231,7 +231,7 @@ export function AttachmentRow({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-[13px]",
+        "flex flex-wrap items-center gap-2 rounded-xl border px-3 py-2 text-sm",
         restricted ? "border-dashed border-default bg-surface text-muted" : "border-default bg-card text-ink",
         className,
       )}
@@ -239,14 +239,14 @@ export function AttachmentRow({
       <span aria-hidden>{restricted ? "🛡" : "📎"}</span>
       <span className="min-w-0 flex-1 truncate font-bold">{label}</span>
       {!restricted && mimeType ? (
-        <span className="rounded-pill bg-surface px-2 py-0.5 text-[10.5px] font-bold text-muted">{mimeType}</span>
+        <span className="rounded-pill bg-surface px-2 py-0.5 text-xs font-bold text-muted">{mimeType}</span>
       ) : null}
       {url ? (
         <a
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[12px] font-extrabold text-primary underline-offset-2 hover:underline"
+          className="text-xs font-extrabold text-primary underline-offset-2 hover:underline"
         >
           {restricted ? t("attachment.openAtSource") : t("attachment.open")} ↗
         </a>

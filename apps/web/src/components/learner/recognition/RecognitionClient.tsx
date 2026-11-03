@@ -36,7 +36,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Sparkles, VolumeX } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useResult } from "@/lib/api/useResult";
 import { Loading } from "@/components/states/Loading";
@@ -151,7 +151,7 @@ export function RecognitionClient({ learnerId, ageBand: ageBandProp }: Recogniti
       </div>
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 id={headingId} className="font-heading text-[21px] font-bold text-ink">
+        <h1 id={headingId} className="font-heading text-xl font-bold text-ink">
           {title}
         </h1>
         <button
@@ -161,17 +161,17 @@ export function RecognitionClient({ learnerId, ageBand: ageBandProp }: Recogniti
           aria-describedby={hintId}
           data-testid="quiet-toggle"
           className={cn(
-            "inline-flex items-center gap-2 rounded-pill border px-4 text-[13px] font-extrabold",
+            "inline-flex items-center gap-2 rounded-pill border px-4 text-sm font-extrabold",
             "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
             quiet ? "border-subtle bg-surface text-muted-strong" : "border-amber-200 bg-amber-50 text-amber-700",
           )}
           style={{ minHeight: hitTarget }}
         >
-          <span aria-hidden>{quiet ? "🔕" : "🎉"}</span>
+          {quiet ? <VolumeX className="size-4" aria-hidden /> : <Sparkles className="size-4" aria-hidden />}
           {quiet ? t("celebrationsQuiet") : t("celebrationsOn")}
         </button>
       </div>
-      <p id={hintId} className="mb-5 text-[12.5px] font-semibold text-muted">
+      <p id={hintId} className="mb-5 text-xs font-semibold text-muted">
         {t("quietHint")}
       </p>
 
@@ -179,17 +179,17 @@ export function RecognitionClient({ learnerId, ageBand: ageBandProp }: Recogniti
           which is what makes the answer reliably announced. The children carry
           no live role of their own, so nothing is said twice. */}
       <div role="status" className="mb-4 empty:mb-0">
-        {notice === "saveFailed" && <p className="text-[13px] font-bold text-error">{t("saveFailed")}</p>}
+        {notice === "saveFailed" && <p className="text-sm font-bold text-error">{t("saveFailed")}</p>}
         {(notice === "quietSaved" || notice === "celebrationsSaved") && (
           <QuietCelebration
             quiet={quiet}
             reduceMotion={celebration.reduceMotion}
             live={false}
-            mark="🎉"
+            mark={<Sparkles className="size-5" aria-hidden />}
             message={notice === "quietSaved" ? t("quietSaved") : t("celebrationsSaved")}
             className="flex items-center gap-2"
-            markClassName="text-[20px]"
-            messageClassName="text-[13px] font-bold text-ink"
+            markClassName="text-xl"
+            messageClassName="text-sm font-bold text-ink"
           />
         )}
       </div>
@@ -231,7 +231,7 @@ export function RecognitionClient({ learnerId, ageBand: ageBandProp }: Recogniti
         </>
       )}
 
-      <footer className="mt-8 border-t border-subtle pt-4 text-[12.5px] font-semibold text-muted">
+      <footer className="mt-8 border-t border-subtle pt-4 text-xs font-semibold text-muted">
         <p>{t("privacy")}</p>
         <p className="mt-1">
           {t("optional")}{" "}

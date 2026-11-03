@@ -1,7 +1,7 @@
 import * as React from "react";
 import { View, Text, Pressable, Image, ScrollView, ActivityIndicator, StyleSheet } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
+import { MobileCard, MobileButton } from "@mobile/components/mobile-foundation";
 import { api } from "@mobile/shared";
 import type { PendingInvite } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
@@ -13,16 +13,8 @@ import { displayName } from "@mobile/presentation";
 import { maskEmail } from "@mobile/screens/InviteGate";
 import { statusFromResultEnvelope } from "@mobile/recoveryFor";
 import { AivoWordmark } from "@mobile/components/AivoWordmark";
-import {
-  acceptInvitation,
-  declineInvitation,
-  resolveInvitationByToken,
-} from "@/lib/api/wire/access";
-import {
-  acceptFailureState,
-  classifyResolvedInvitation,
-  pendingInviteFromResolved,
-} from "@mobile/inviteResolution";
+import { acceptInvitation, declineInvitation, resolveInvitationByToken } from "@/lib/api/wire/access";
+import { acceptFailureState, classifyResolvedInvitation, pendingInviteFromResolved } from "@mobile/inviteResolution";
 
 const CLOUD = require("@assets/cloud-coach.png");
 
@@ -220,39 +212,32 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
         <View style={s.secure}><Icon name="lock" size={13} color={C.slateMuted} /><Text style={s.secureText}>{t("secure")}</Text></View>
       </View>
 
-      <View style={s.card}>
+      <MobileCard style={s.card}>
         <Image source={CLOUD} style={s.cloud} />
         {accepted ? (
           <View style={{ alignSelf: "stretch", alignItems: "center" }} testID="auth-invite-accepted" accessibilityLiveRegion="assertive">
             <Text style={s.title} accessibilityRole="header">{t("acceptedTitle")}</Text>
             <Text style={s.sub}>{t("acceptedSub", { role: t(ROLE_LABEL[accepted.role]) })}</Text>
-            <Pressable
-              onPress={() => onAccept(accepted.role, accepted.learner)}
-              accessibilityRole="button"
-              testID="auth-invite-accepted-continue"
-              style={[s.cta, shadowPurple(10)]}
-            >
-              <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-                <Text style={s.ctaText}>{t("acceptedCta")}</Text>
-              </LinearGradient>
-            </Pressable>
+            <View style={{ alignSelf: "stretch" }}>
+              <MobileButton label={t("acceptedCta")} onPress={() => onAccept(accepted.role, accepted.learner)} testID="auth-invite-accepted-continue" />
+            </View>
           </View>
         ) : loading ? (
-          <View style={{ paddingVertical: 24 }}>
+          <View style={{ paddingVertical: SPACE.xl }}>
             <ActivityIndicator color={C.primary} />
-            <Text style={[s.sub, { marginTop: 10 }]}>{t("loading")}</Text>
+            <Text style={[s.sub, { marginTop: SPACE.sm }]}>{t("loading")}</Text>
           </View>
         ) : error ? (
           <>
             <Text style={s.title}>{t("errorTitle")}</Text>
             <Text style={s.sub}>{t("errorSub")}</Text>
-            <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>{t("backToSignIn")}</Text></Pressable>
+            <MobileButton label={t("backToSignIn")} onPress={onCancel} variant="outline" />
           </>
         ) : expired ? (
           <View style={{ alignSelf: "stretch", alignItems: "center" }} testID="auth-invite-unavailable-expired">
             <Text style={s.title}>{inviteT("expiredTitle")}</Text>
             <Text style={s.sub}>{inviteT("expiredBody")}</Text>
-            <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>{t("backToSignIn")}</Text></Pressable>
+            <MobileButton label={t("backToSignIn")} onPress={onCancel} variant="outline" />
           </View>
         ) : consumed || !v ? (
           // Consumed single-use token and "nothing pending" share the same
@@ -261,7 +246,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
           <View style={{ alignSelf: "stretch", alignItems: "center" }} testID={consumed ? "auth-invite-unavailable-consumed" : "auth-invite-empty"}>
             <Text style={s.title}>{t("emptyTitle")}</Text>
             <Text style={s.sub}>{t("emptySub")}</Text>
-            <Pressable onPress={onCancel} style={s.decline}><Text style={s.declineText}>{t("backToSignIn")}</Text></Pressable>
+            <MobileButton label={t("backToSignIn")} onPress={onCancel} variant="outline" />
           </View>
         ) : (
           <>
@@ -282,9 +267,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
                 <Text style={s.mismatchBody}>
                   {t("mismatchBody", { maskedEmail: maskEmail(mismatchEmail) ?? "", currentEmail: currentUser?.email ?? "" })}
                 </Text>
-                <Pressable onPress={onSwitchAccount} accessibilityRole="button" style={s.mismatchBtn}>
-                  <Text style={s.mismatchBtnText}>{t("switchAccount")}</Text>
-                </Pressable>
+                <MobileButton onPress={onSwitchAccount} label={t("switchAccount")} variant="outline" />
               </View>
             ) : null}
 
@@ -307,14 +290,10 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
             </View>
 
             {acceptErr && <Text style={s.acceptErr} accessibilityLiveRegion="polite">{acceptErr}</Text>}
-            <Pressable onPress={onAcceptPress} disabled={busy !== null} testID="auth-invite-accept-cta" accessibilityRole="button" accessibilityState={{ busy: busy === "accept" }} style={[s.cta, shadowPurple(10), busy && { opacity: 0.7 }]}>
-              <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-                <Text style={s.ctaText}>{busy === "accept" ? t("accepting") : t("acceptCta")}</Text>
-              </LinearGradient>
-            </Pressable>
-            <Pressable onPress={onDeclinePress} disabled={busy !== null} testID="auth-invite-decline-cta" accessibilityRole="button" accessibilityState={{ busy: busy === "decline" }} style={s.decline}>
-              <Text style={s.declineText}>{busy === "decline" ? t("declining") : t("declineCta")}</Text>
-            </Pressable>
+            <View style={{ alignSelf: "stretch", gap: SPACE.sm }}>
+              <MobileButton onPress={onAcceptPress} disabled={busy !== null} loading={busy === "accept"} testID="auth-invite-accept-cta" label={busy === "accept" ? t("accepting") : t("acceptCta")} />
+              <MobileButton onPress={onDeclinePress} disabled={busy !== null} loading={busy === "decline"} testID="auth-invite-decline-cta" variant="outline" label={busy === "decline" ? t("declining") : t("declineCta")} />
+            </View>
 
             <View style={s.note}>
               <Icon name="shield" size={13} color={C.slateMuted} />
@@ -322,7 +301,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
             </View>
           </>
         )}
-      </View>
+      </MobileCard>
 
       {invites.length > 1 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 4 }}>
@@ -338,41 +317,41 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
 }
 
 const s = StyleSheet.create({
-  scroll: { flexGrow: 1, padding: 18, paddingBottom: 30 },
-  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
-  secure: { flexDirection: "row", alignItems: "center", gap: 6 },
-  secureText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
-  card: { backgroundColor: C.card, borderRadius: RADIUS.card, padding: 22, alignItems: "center", ...shadow(10) },
-  cloud: { width: 88, height: 88, resizeMode: "contain", marginBottom: 6 },
-  pill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: C.tealWash, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 6, marginBottom: 12 },
-  pillText: { fontWeight: "800", fontSize: 12.5, color: C.teal },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.slateInk, textAlign: "center" },
+  scroll: { flexGrow: 1, padding: SPACE.lg, paddingBottom: 30 },
+  top: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: SPACE.lg },
+  secure: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
+  secureText: { fontWeight: "800", fontSize: 12, color: C.slateMuted },
+  card: { backgroundColor: C.card, borderRadius: RADIUS.card, padding: 22, alignItems: "center",  },
+  cloud: { width: 88, height: 88, resizeMode: "contain", marginBottom: SPACE.xs },
+  pill: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, backgroundColor: C.tealWash, borderRadius: RADIUS.chip, paddingHorizontal: 12, paddingVertical: SPACE.xs, marginBottom: 12 },
+  pillText: { fontWeight: "800", fontSize: 12, color: C.teal },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.slateInk, textAlign: "center" },
   sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, lineHeight: 20, fontFamily: FONT.adultRegular },
-  guardianScope: { alignSelf: "stretch", backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 13, marginTop: 14 },
-  guardianScopeText: { fontSize: 12.5, color: C.slateInk2, fontWeight: "700", lineHeight: 18 },
-  seeBox: { alignSelf: "stretch", backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 16, marginTop: 18 },
-  seeHead: { fontWeight: "800", fontSize: 11, color: C.slateMutedLight, letterSpacing: 0.8, marginBottom: 11 },
-  seeRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 6 },
+  guardianScope: { alignSelf: "stretch", backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 13, marginTop: SPACE.md },
+  guardianScopeText: { fontSize: 12, color: C.slateInk2, fontWeight: "700", lineHeight: 18 },
+  seeBox: { alignSelf: "stretch", backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 16, marginTop: SPACE.lg },
+  seeHead: { fontWeight: "800", fontSize: 12, color: C.slateMutedLight, letterSpacing: 0.8, marginBottom: 11 },
+  seeRow: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, paddingVertical: SPACE.xs },
   seeText: { fontSize: 14, color: C.slateInk2, fontWeight: "700" },
   emailBox: { alignSelf: "stretch", flexDirection: "row", alignItems: "center", gap: 11, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 13, marginTop: 12 },
-  emailIcon: { width: 34, height: 34, borderRadius: 9, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
-  email: { fontWeight: "800", fontSize: 13.5, color: C.slateInk },
+  emailIcon: { width: 34, height: 34, borderRadius: RADIUS.card, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
+  email: { fontWeight: "800", fontSize: 14, color: C.slateInk },
   expiry: { fontSize: 12, color: C.slateMuted, marginTop: 1 },
-  cta: { alignSelf: "stretch", borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 20 },
+  cta: { alignSelf: "stretch", borderRadius: RADIUS.panel, overflow: "hidden", marginTop: 20 },
   ctaGrad: { height: 54, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16.5 },
-  decline: { alignItems: "center", padding: 14 },
+  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+  decline: { alignItems: "center", padding: SPACE.md },
   declineText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
-  acceptErr: { color: C.dangerInk, fontSize: 13, textAlign: "center", marginBottom: 8 },
-  mismatch: { alignSelf: "stretch", backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, padding: 14, marginTop: 14 },
-  mismatchTitle: { fontWeight: "800", fontSize: 13.5, color: C.warnInk },
-  mismatchBody: { fontSize: 12.5, color: C.warnInk, marginTop: 4, lineHeight: 18 },
-  mismatchBtn: { alignSelf: "flex-start", marginTop: 10, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, paddingHorizontal: 12, minHeight: 44, justifyContent: "center" },
-  mismatchBtnText: { fontWeight: "800", fontSize: 13, color: C.warnInk },
-  note: { flexDirection: "row", gap: 9, marginTop: 6, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
+  acceptErr: { color: C.dangerInk, fontSize: 12, textAlign: "center", marginBottom: 8 },
+  mismatch: { alignSelf: "stretch", backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, padding: SPACE.md, marginTop: SPACE.md },
+  mismatchTitle: { fontWeight: "800", fontSize: 14, color: C.warnInk },
+  mismatchBody: { fontSize: 12, color: C.warnInk, marginTop: 4, lineHeight: 18 },
+  mismatchBtn: { alignSelf: "flex-start", marginTop: SPACE.sm, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, paddingHorizontal: 12, minHeight: 44, justifyContent: "center" },
+  mismatchBtnText: { fontWeight: "800", fontSize: 12, color: C.warnInk },
+  note: { flexDirection: "row", gap: 9, marginTop: SPACE.xs, paddingTop: SPACE.md, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
   noteText: { flex: 1, fontSize: 12, color: C.slateMuted, lineHeight: 17 },
-  tab: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: RADIUS.pill, backgroundColor: C.card, borderWidth: 1, borderColor: C.slateBorder },
+  tab: { paddingHorizontal: SPACE.md, paddingVertical: 8, borderRadius: RADIUS.chip, backgroundColor: C.card, borderWidth: 1, borderColor: C.slateBorder },
   tabActive: { backgroundColor: C.primary, borderColor: C.primary },
-  tabText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
+  tabText: { fontWeight: "800", fontSize: 12, color: C.slateMuted },
   tabTextActive: { color: C.white },
 });

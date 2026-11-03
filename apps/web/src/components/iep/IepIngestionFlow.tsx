@@ -169,13 +169,13 @@ export function IepIngestionFlow({
     <div className="-mx-5 -my-7 min-h-screen bg-surface sm:-mx-6 sm:-my-8">
       <header className="border-b border-default bg-card">
         <div className="mx-auto max-w-[1300px] px-7 py-4">
-          <Link href={backHref} className="mb-2.5 inline-flex items-center gap-1.5 rounded text-[13px] font-extrabold text-muted-faint hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+          <Link href={backHref} className="mb-2.5 inline-flex items-center gap-1.5 rounded text-sm font-extrabold text-muted-faint hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
             <ChevronLeft className="size-4" aria-hidden /> {t("back")}
           </Link>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-              <p className="mt-0.5 text-[13.5px] text-muted-faint">{t("subtitle")}</p>
+              <p className="mt-0.5  text-muted-faint">{t("subtitle")}</p>
             </div>
             <Steps idx={stepIdx} labels={[t("step.upload"), t("step.review"), t("step.created")]} />
           </div>
@@ -206,9 +206,9 @@ function UploadIssueBanner({ issue }: { issue: UploadIssue }) {
     text = t("denied");
   }
   return (
-    <div role="alert" className="mt-3.5 flex items-start gap-2.5 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5">
+    <div role="alert" className="mt-3.5 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3.5">
       <AlertTriangle className="mt-px size-[19px] shrink-0 text-amber-600" aria-hidden />
-      <div className="min-w-0 text-[12.5px] leading-relaxed text-amber-900">
+      <div className="min-w-0 text-xs leading-relaxed text-amber-900">
         <p className="font-bold">{text}</p>
         {issue.kind === "not_reviewable" && (
           <p className="mt-1">{t("reject.pasteHint")}</p>
@@ -227,12 +227,12 @@ function Steps({ idx, labels }: { idx: number; labels: string[] }) {
         return (
           <li key={label} className="flex items-center gap-1.5">
             <span aria-current={state === "active" ? "step" : undefined} className={cn(
-              "grid size-6 place-items-center rounded-full text-[11px] font-extrabold",
+              "grid size-6 place-items-center rounded-full text-xs font-extrabold",
               state === "done" && "bg-emerald-500 text-white",
               state === "active" && "bg-primary text-white",
               state === "todo" && "border-2 border-default bg-card text-muted-faint",
             )}>{state === "done" ? <Check className="size-3" aria-hidden /> : n}</span>
-            <span className={cn("whitespace-nowrap text-[12.5px] font-bold", state === "todo" ? "text-muted-faint" : state === "done" ? "text-emerald-600" : "text-primary-dark")}>{label}</span>
+            <span className={cn("whitespace-nowrap text-xs font-bold", state === "todo" ? "text-muted-faint" : state === "done" ? "text-emerald-600" : "text-primary-dark")}>{label}</span>
             {i < labels.length - 1 && <span className="h-0.5 w-5 bg-default" aria-hidden />}
           </li>
         );
@@ -268,30 +268,30 @@ function UploadPhase({
       <button
         type="button"
         onClick={() => fileRef.current?.click()}
-        className="w-full rounded-[20px] border-2 border-dashed border-primary/30 bg-card px-8 py-12 text-center shadow-sm transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="w-full rounded-lg border-2 border-dashed border-primary/30 bg-card px-8 py-12 text-center shadow-sm transition-colors hover:border-primary/50 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         <span className="mx-auto mb-3.5 grid size-[62px] place-items-center rounded-2xl bg-primary/10"><Upload className="size-7 text-primary" aria-hidden /></span>
-        <span className="block font-heading text-[19px] font-bold text-ink">{t("upload.drop")}</span>
+        <span className="block font-heading text-lg font-bold text-ink">{t("upload.drop")}</span>
         <span className="mt-1.5 block text-sm text-muted">{t("upload.hint")}</span>
-        <span className="mt-4 inline-block rounded-[11px] bg-gradient-primary px-[22px] py-2.5 text-[13.5px] font-extrabold text-white shadow-purple">{t("upload.choose")}</span>
+        <span className="mt-4 inline-block rounded-md bg-gradient-primary px-[22px] py-2.5 text-sm font-extrabold text-white shadow-purple">{t("upload.choose")}</span>
       </button>
 
       {issue && <UploadIssueBanner issue={issue} />}
 
       <div className="mt-3.5 text-center">
-        <button type="button" onClick={() => setPasting((v) => !v)} className="rounded text-[13px] font-extrabold text-primary-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("upload.pasteToggle")}</button>
+        <button type="button" onClick={() => setPasting((v) => !v)} className="rounded text-sm font-extrabold text-primary-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("upload.pasteToggle")}</button>
       </div>
       {pasting && (
         <div className="mt-3">
           <label htmlFor="iep-paste" className="sr-only">{t("upload.pasteToggle")}</label>
-          <textarea id="iep-paste" rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("upload.pastePlaceholder")} className="w-full rounded-[14px] border border-default bg-card p-3.5 text-[13.5px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
-          <button type="button" onClick={() => onSubmit({ text }, "Pasted IEP.txt")} className="mt-2.5 inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("upload.extract")} <ArrowRight className="size-4" aria-hidden /></button>
+          <textarea id="iep-paste" rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={t("upload.pastePlaceholder")} className="w-full rounded-lg border border-default bg-card p-3.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          <button type="button" onClick={() => onSubmit({ text }, "Pasted IEP.txt")} className="mt-2.5 inline-flex items-center gap-1.5 rounded-md bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("upload.extract")} <ArrowRight className="size-4" aria-hidden /></button>
         </div>
       )}
 
-      <div className="mt-3.5 flex items-start gap-2.5 rounded-[14px] border border-blue-100 bg-blue-50 px-4 py-3.5">
+      <div className="mt-3.5 flex items-start gap-2.5 rounded-lg border border-blue-100 bg-blue-50 px-4 py-3.5">
         <Lock className="mt-px size-[19px] shrink-0 text-blue-600" aria-hidden />
-        <p className="text-[12.5px] leading-relaxed text-blue-900">{t("upload.secure")}</p>
+        <p className="text-xs leading-relaxed text-blue-900">{t("upload.secure")}</p>
       </div>
     </div>
   );
@@ -301,10 +301,10 @@ function ExtractingPhase() {
   const t = useTranslations("iep.ingestion");
   return (
     <div className="mx-auto mt-16 max-w-[520px] text-center" role="status" aria-live="polite">
-      <div className="mx-auto mb-5 grid h-[150px] w-[120px] place-items-center overflow-hidden rounded-[10px] border border-default bg-card shadow-lg motion-safe:animate-pulse">
+      <div className="mx-auto mb-5 grid h-[150px] w-[120px] place-items-center overflow-hidden rounded-md border border-default bg-card shadow-lg motion-safe:animate-pulse">
         <FileText className="size-10 text-primary/40" aria-hidden />
       </div>
-      <div className="font-heading text-[19px] font-bold text-ink">{t("extracting.title")}</div>
+      <div className="font-heading text-lg font-bold text-ink">{t("extracting.title")}</div>
       <p className="mt-1.5 flex items-center justify-center gap-2 text-sm text-muted"><Spinner className="size-4" /> {t("extracting.hint")}</p>
     </div>
   );
@@ -335,19 +335,19 @@ export function ReviewPhase({
     <>
       <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700">{t("review.accepted", { count: ing.counts.accepted })}</span>
-          <span className="rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">{t("review.pending", { count: ing.counts.pending })}</span>
-          <span className="rounded-pill bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-slate-500">{t("review.rejected", { count: ing.counts.rejected })}</span>
+          <span className="rounded-pill bg-emerald-50 px-2.5 py-1 text-xs font-extrabold text-emerald-700">{t("review.accepted", { count: ing.counts.accepted })}</span>
+          <span className="rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">{t("review.pending", { count: ing.counts.pending })}</span>
+          <span className="rounded-pill bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-500">{t("review.rejected", { count: ing.counts.rejected })}</span>
         </div>
         <div className="flex flex-wrap items-center justify-end gap-2.5">
           {blockedReason ? (
-            <p id="iep-finish-reason" className="text-[12.5px] font-bold text-journey-status-decision-fg">
+            <p id="iep-finish-reason" className="text-xs font-bold text-journey-status-decision-fg">
               {blockedReason}
             </p>
           ) : null}
           <button type="button" onClick={onFinish} disabled={!canFinish || busy} aria-disabled={!canFinish || busy}
             aria-describedby={blockedReason ? "iep-finish-reason" : undefined}
-            className={cn("inline-flex items-center gap-1.5 rounded-[11px] px-5 py-2.5 font-heading text-sm font-bold", canFinish && !busy ? "bg-gradient-primary text-white shadow-purple" : "cursor-not-allowed bg-default text-muted-faint")}>
+            className={cn("inline-flex items-center gap-1.5 rounded-md px-5 py-2.5 font-heading text-sm font-bold", canFinish && !busy ? "bg-gradient-primary text-white shadow-purple" : "cursor-not-allowed bg-default text-muted-faint")}>
             {t("review.create")} <ArrowRight className="size-4" aria-hidden />
           </button>
         </div>
@@ -355,16 +355,16 @@ export function ReviewPhase({
 
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <section aria-label={t("source.title")} className="sticky top-[140px] overflow-hidden rounded-2xl border border-default bg-card shadow-sm">
-          <div className="flex items-center gap-2 border-b border-default px-4 py-3 text-[13px] font-extrabold text-muted"><FileText className="size-4 text-muted-faint" aria-hidden /> {ing.fileName}</div>
+          <div className="flex items-center gap-2 border-b border-default px-4 py-3 text-sm font-extrabold text-muted"><FileText className="size-4 text-muted-faint" aria-hidden /> {ing.fileName}</div>
           {/* The GET ingestion route deliberately does NOT re-serve the stored
               text (iep-documents.ts: "the stored bytes never re-enter read
               paths here"), so a composed review — the staff import screen —
               has no source text to show. Say so rather than rendering an
               empty pane that reads as a failed load. */}
           {sourceText.trim().length > 0 ? (
-            <pre className="max-h-[520px] overflow-y-auto whitespace-pre-wrap p-5 text-[12.5px] leading-relaxed text-slate-700">{sourceText}</pre>
+            <pre className="max-h-[520px] overflow-y-auto whitespace-pre-wrap p-5 text-xs leading-relaxed text-slate-700">{sourceText}</pre>
           ) : (
-            <p className="p-5 text-[12.5px] leading-relaxed text-muted">{t("source.unavailable")}</p>
+            <p className="p-5 text-xs leading-relaxed text-muted">{t("source.unavailable")}</p>
           )}
         </section>
 
@@ -392,34 +392,34 @@ function ReviewItem({
     <div className={cn("rounded-2xl border bg-card p-4 shadow-sm", it.decision === "rejected" ? "border-default opacity-60" : decided ? "border-emerald-200" : "border-default")}>
       <div className="mb-2 flex items-start justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-2">
-          <span className={cn("rounded-md px-2 py-0.5 text-[10.5px] font-extrabold", TYPE_CHIP[it.kind])}>{t(TYPE_KEY[it.kind])}</span>
-          <span className={cn("rounded-md px-2 py-0.5 text-[10.5px] font-extrabold", CONF_CHIP[it.confidence])}>{t(CONF_KEY[it.confidence])}</span>
+          <span className={cn("rounded-md px-2 py-0.5 text-xs font-extrabold", TYPE_CHIP[it.kind])}>{t(TYPE_KEY[it.kind])}</span>
+          <span className={cn("rounded-md px-2 py-0.5 text-xs font-extrabold", CONF_CHIP[it.confidence])}>{t(CONF_KEY[it.confidence])}</span>
         </div>
-        {decided && <span className="rounded-pill bg-slate-100 px-2.5 py-0.5 text-[10.5px] font-extrabold text-slate-600">{badge}</span>}
+        {decided && <span className="rounded-pill bg-slate-100 px-2.5 py-0.5 text-xs font-extrabold text-slate-600">{badge}</span>}
       </div>
 
       {editing ? (
         <>
           <label htmlFor={`edit-${it.id}`} className="sr-only">{t("item.edit")}</label>
-          <textarea id={`edit-${it.id}`} rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} className="w-full resize-y rounded-[11px] border border-primary/30 bg-primary/5 p-2.5 text-[13.5px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
+          <textarea id={`edit-${it.id}`} rows={3} value={draft} onChange={(e) => setDraft(e.target.value)} className="w-full resize-y rounded-md border border-primary/30 bg-primary/5 p-2.5 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" />
           <div className="mt-2.5 flex gap-2">
-            <button type="button" onClick={() => { onDecide(it.id, "amended", draft); setEditing(false); }} className="rounded-[10px] bg-primary px-4 py-2 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("item.save")}</button>
-            <button type="button" onClick={() => { setDraft(it.text); setEditing(false); }} className="rounded px-2.5 py-2 text-[12.5px] font-extrabold text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("item.cancel")}</button>
+            <button type="button" onClick={() => { onDecide(it.id, "amended", draft); setEditing(false); }} className="rounded-md bg-primary px-4 py-2 text-xs font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("item.save")}</button>
+            <button type="button" onClick={() => { setDraft(it.text); setEditing(false); }} className="rounded px-2.5 py-2 text-xs font-extrabold text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("item.cancel")}</button>
           </div>
         </>
       ) : (
         <>
-          <p className="text-[13.5px] leading-snug text-ink">{it.text}</p>
+          <p className="text-sm leading-snug text-ink">{it.text}</p>
           {it.flag && !decided && (
-            <div className="mt-2.5 flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 text-[11.5px] font-bold text-amber-700">
+            <div className="mt-2.5 flex items-center gap-1.5 rounded-md border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs font-bold text-amber-700">
               <AlertTriangle className="size-3.5 shrink-0" aria-hidden /> {it.flag}
             </div>
           )}
           {!decided ? (
             <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={() => onDecide(it.id, "accepted")} className="inline-flex items-center gap-1.5 rounded-[10px] bg-emerald-500 px-4 py-2 text-[12.5px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Check className="size-3.5" aria-hidden /> {t("item.accept")}</button>
-              <button type="button" onClick={() => { setDraft(it.text); setEditing(true); }} className="inline-flex items-center gap-1.5 rounded-[10px] border border-primary/30 bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Pencil className="size-3.5" aria-hidden /> {t("item.edit")}</button>
-              <button type="button" onClick={() => onDecide(it.id, "rejected")} className="inline-flex items-center gap-1.5 rounded px-2.5 py-2 text-[12.5px] font-extrabold text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><X className="size-3.5" aria-hidden /> {t("item.reject")}</button>
+              <button type="button" onClick={() => onDecide(it.id, "accepted")} className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500 px-4 py-2 text-xs font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Check className="size-3.5" aria-hidden /> {t("item.accept")}</button>
+              <button type="button" onClick={() => { setDraft(it.text); setEditing(true); }} className="inline-flex items-center gap-1.5 rounded-md border border-primary/30 bg-card px-3.5 py-2 text-xs font-extrabold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Pencil className="size-3.5" aria-hidden /> {t("item.edit")}</button>
+              <button type="button" onClick={() => onDecide(it.id, "rejected")} className="inline-flex items-center gap-1.5 rounded px-2.5 py-2 text-xs font-extrabold text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><X className="size-3.5" aria-hidden /> {t("item.reject")}</button>
             </div>
           ) : (
             <button type="button" onClick={() => onDecide(it.id, "pending")} className="mt-2 rounded text-xs font-extrabold text-muted-faint hover:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{t("item.undo")}</button>
@@ -433,11 +433,11 @@ function ReviewItem({
 function DonePhase({ count, learnerHref }: { count: number; learnerHref: string }) {
   const t = useTranslations("iep.ingestion");
   return (
-    <div className="mx-auto mt-12 max-w-[520px] rounded-[20px] border border-default bg-card px-8 py-10 text-center shadow-lg" role="status">
+    <div className="mx-auto mt-12 max-w-[520px] rounded-lg border border-default bg-card px-8 py-10 text-center shadow-lg" role="status">
       <div className="mx-auto mb-3.5 grid size-[70px] place-items-center rounded-full bg-emerald-50"><Check className="size-9 text-emerald-500" aria-hidden /></div>
-      <h2 className="font-heading text-[23px] font-bold text-ink">{t("done.title")}</h2>
-      <p className="mx-auto mt-2 max-w-[40ch] text-[14.5px] leading-relaxed text-muted">{t("done.body", { count })}</p>
-      <Link href={learnerHref} className="mt-5 inline-flex items-center gap-2 rounded-[13px] bg-gradient-primary px-6 py-3.5 font-heading text-[15.5px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+      <h2 className="font-heading text-xl font-bold text-ink">{t("done.title")}</h2>
+      <p className="mx-auto mt-2 max-w-[40ch] text-sm leading-relaxed text-muted">{t("done.body", { count })}</p>
+      <Link href={learnerHref} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-gradient-primary px-6 py-3.5 font-heading text-base font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
         {t("done.open")} <ArrowRight className="size-4" aria-hidden />
       </Link>
     </div>

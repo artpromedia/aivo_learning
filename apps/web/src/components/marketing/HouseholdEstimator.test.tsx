@@ -55,8 +55,8 @@ const POLICY = {
   ],
 };
 const PLANS = [
-  { id: "pro", name: "AIVO Pro", amountCents: 3999, annualAmountCents: 39990 },
-  { id: "premium", name: "AIVO Premium", amountCents: 5999, annualAmountCents: 59990 },
+  { id: "pro", name: "Aivo Pro", amountCents: 3999, annualAmountCents: 39990 },
+  { id: "premium", name: "Aivo Premium", amountCents: 5999, annualAmountCents: 59990 },
 ];
 
 let container: HTMLDivElement | null = null;
@@ -118,7 +118,7 @@ describe("HouseholdSavingsSection", () => {
 
     // Switch the 2nd learner to Premium: 15% of 5999 → 900 → net 5099; total 3999+5099+2999 = 12097.
     const rows = container!.querySelectorAll('[data-testid="household-estimator"] li');
-    const premiumBtn = [...rows[1].querySelectorAll("button")].find((b) => (b.textContent ?? "").includes("AIVO Premium"))!;
+    const premiumBtn = [...rows[1].querySelectorAll("button")].find((b) => (b.textContent ?? "").includes("Aivo Premium"))!;
     await act(async () => {
       premiumBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });

@@ -14,6 +14,8 @@
 
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import * as React from "react";
+import { NextIntlClientProvider } from "next-intl";
+import messages from "../../../messages/en.json";
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import type { CloneStatus, ReadinessReport } from "@/lib/brain-clone";
@@ -111,9 +113,9 @@ afterEach(async () => {
 async function render() {
   await act(async () => {
     root.render(
-      <ToastProvider>
+      <NextIntlClientProvider locale="en" messages={{ parent: { learnerProfile: { brain: { story: messages.parent.learnerProfile.brain.story } } } }}><ToastProvider>
         <BrainCloneWatch learnerId="learner-1" />
-      </ToastProvider>,
+      </ToastProvider></NextIntlClientProvider>,
     );
   });
 }
@@ -168,12 +170,12 @@ describe("state-fixture matrix", () => {
   it("selecting_supports → H1 live at step 4, indeterminate, live note, no percentage", async () => {
     arm("selecting_supports");
     await render();
-    expect(container.textContent).toContain("Synthesizing now · step 4 of 7");
-    expect(container.textContent).toContain("Creating Amara's Learning Brain");
-    expect(container.textContent).toContain("in progress…");
+    expect(container.textContent).toContain("Building the profile · Step 4 of 7");
+    expect(container.textContent).toContain("Building Amara's learning profile");
+    expect(container.textContent).toContain("In progress");
     expect(container.textContent).toContain("Live — advances only when the build does.");
-    expect(container.textContent).toContain("AIVO Main Brain");
-    expect(container.textContent).toContain("synthesizes & personalizes →");
+    expect(container.textContent).toContain("Aivo learning brain");
+    expect(container.textContent).toContain("Personalising →");
     expect(container.textContent).not.toContain("%");
     const bar = container.querySelector('[role="progressbar"]');
     expect(bar?.getAttribute("aria-valuetext")).toBe("Step 4 of 7 — Adding learning supports");
@@ -183,30 +185,30 @@ describe("state-fixture matrix", () => {
     vi.useFakeTimers();
     arm("selecting_supports");
     await render();
-    expect(container.textContent).toContain("step 4 of 7");
+    expect(container.textContent).toContain("Step 4 of 7");
     // 12s of polling with an UNCHANGED backend status → still step 4 (no timer-driven advance).
     await act(async () => {
       await vi.advanceTimersByTimeAsync(12_000);
     });
-    expect(container.textContent).toContain("step 4 of 7");
+    expect(container.textContent).toContain("Step 4 of 7");
     // Backend moves to configuring_tutors → next poll advances the stepper to step 5.
     mocks.getBrainCloneReadiness.mockResolvedValue({ status: "success", data: readiness("configuring_tutors") });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(4_100);
     });
-    expect(container.textContent).toContain("step 5 of 7");
+    expect(container.textContent).toContain("Step 5 of 7");
   });
 
   it("review_required → H2 + S2: review gate, sections, approve CTA", async () => {
     arm("review_required");
     await render();
-    expect(container.textContent).toContain("Amara's Learning Brain is ready to review");
+    expect(container.textContent).toContain("Amara's learning profile is ready");
     expect(container.textContent).toContain("waiting for your review");
     expect(container.textContent).toContain("Lessons keep using your previously approved profile until you approve v2.");
-    expect(container.textContent).toContain("How AIVO built this");
-    expect(container.textContent).toContain("What AIVO learned so far");
+    expect(container.textContent).toContain("How Aivo built this");
+    expect(container.textContent).toContain("What Aivo learned so far");
     expect(container.textContent).toContain("What happens next");
-    expect(container.textContent).toContain("AIVO uses these insights to personalize instruction — nothing more.");
+    expect(container.textContent).toContain("Aivo uses these insights to personalize instruction — nothing more.");
     expect(container.textContent).toContain("Approve profile");
     expect(container.textContent).toContain("Every read and change is audited.");
     // every insight card carries at least one source chip (no card without provenance)

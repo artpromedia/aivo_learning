@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { Card, Pill } from "@mobile/components/ui";
 import { EmptyState, OfflineBanner, StaleChip } from "@mobile/components/StateKit";
@@ -8,6 +8,21 @@ import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 import type { CanonicalLearnerOverview, GoalProgressSnapshotWire } from "@mobile/lib/api/iepCanonical";
 import { VERSION_BANNER_META, GOAL_PROGRESS_META, visualText } from "@mobile/lib/iepCanonicalTokens";
+import { CanonicalIepRoute } from "@mobile/components/mobile-foundation/CanonicalIepRoute";
+import { MobileThemeProvider } from "@mobile/components/mobile-foundation";
+
+type CanonicalProps = {
+  overview: CanonicalLearnerOverview;
+  offline?: boolean;
+  dataAsOfMs?: number;
+  reload: () => void;
+};
+
+export function IepLivingCanonical(props: CanonicalProps | Record<string, never> = {}) {
+  return props.overview ? <IepLivingCanonicalContent {...props as CanonicalProps} /> : (
+    <CanonicalIepRoute audience="learner" render={(data) => <IepLivingCanonicalContent {...data} overview={data.overview as CanonicalLearnerOverview} />} />
+  );
+}
 
 /**
  * Native canonical-plane read model for the staff (teacher/therapist) Living
@@ -22,7 +37,7 @@ import { VERSION_BANNER_META, GOAL_PROGRESS_META, visualText } from "@mobile/lib
  * here): no edit affordance is ever rendered, online or offline, so there is
  * nothing to disable in the offline case beyond showing the honest banner.
  */
-export function IepLivingCanonical({
+function IepLivingCanonicalContent({
   overview,
   offline = false,
   dataAsOfMs,
@@ -47,7 +62,8 @@ export function IepLivingCanonical({
   const staleMinutes = offline && dataAsOfMs ? Math.max(0, Math.round((Date.now() - dataAsOfMs) / 60000)) : null;
 
   return (
-    <View>
+    <MobileThemeProvider tone="learner">
+    <View testID="iep-living-canonical-root">
       <Pressable onPress={() => setScreen("iep")} accessibilityRole="button" accessibilityLabel={t("back")} style={s.backRow}>
         <View style={{ transform: [{ rotate: "180deg" }] }}><Icon name="chevron" size={15} color={C.slateMuted} /></View>
         <Text style={s.backText}>{t("back")}</Text>
@@ -112,6 +128,7 @@ export function IepLivingCanonical({
         <Text style={s.infoText}>{tc("editingNote")}</Text>
       </View>
     </View>
+    </MobileThemeProvider>
   );
 }
 
@@ -185,30 +202,30 @@ function KvRow({ k, v }: { k: string; v: string }) {
 
 const s = StyleSheet.create({
   backRow: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 10, alignSelf: "flex-start" },
-  backText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 20, color: C.ink },
-  eyebrow: { fontSize: 11, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.5, marginTop: 2, marginBottom: 12 },
-  eyebrowSmall: { fontSize: 10.5, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
-  neutralBanner: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 16 },
-  neutralBannerText: { fontSize: 13, fontWeight: "700", color: C.muted },
-  versionBanner: { borderWidth: 1, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 16 },
+  backText: { fontWeight: "800", fontSize: 16, color: C.slateMuted },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink },
+  eyebrow: { fontSize: 14, fontWeight: "800", color: C.muted, letterSpacing: 0.5, marginTop: 2, marginBottom: 12 },
+  eyebrowSmall: { fontSize: 14, fontWeight: "800", color: C.muted, letterSpacing: 0.4 },
+  neutralBanner: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 16 },
+  neutralBannerText: { fontSize: 16, fontWeight: "700", color: C.muted },
+  versionBanner: { borderWidth: 1, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 16 },
   versionBannerDashed: { borderStyle: "dashed" },
-  versionBannerLabel: { fontSize: 13, fontWeight: "800" },
-  versionBannerNote: { fontSize: 12.5, fontWeight: "700", marginTop: 4, lineHeight: 18 },
-  sectionHead: { fontWeight: "800", fontSize: 14, color: C.ink, marginBottom: 8 },
+  versionBannerLabel: { fontSize: 16, fontWeight: "800" },
+  versionBannerNote: { fontSize: 16, fontWeight: "700", marginTop: 4, lineHeight: 24 },
+  sectionHead: { fontWeight: "800", fontSize: 18, color: C.ink, marginBottom: 8 },
   rowBetween: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 10 },
-  goalStatement: { fontSize: 14, fontWeight: "700", color: C.ink, marginTop: 2 },
-  insufficientNote: { marginTop: 10, borderWidth: 1, borderStyle: "dashed", borderColor: C.warnBorder, backgroundColor: C.warnWashCream, borderRadius: RADIUS.sm, paddingHorizontal: 12, paddingVertical: 10 },
-  insufficientText: { fontSize: 12.5, fontWeight: "600", lineHeight: 18 },
-  mutedNote: { fontSize: 12, color: C.muted, lineHeight: 17 },
-  bodyText: { fontSize: 13, color: C.ink2, fontWeight: "600" },
-  itemTitle: { fontWeight: "800", fontSize: 13.5, color: C.ink },
+  goalStatement: { fontSize: 16, fontWeight: "700", color: C.ink, marginTop: 2 },
+  insufficientNote: { marginTop: 10, borderWidth: 1, borderStyle: "dashed", borderColor: C.warnBorder, backgroundColor: C.warnWashCream, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  insufficientText: { fontSize: 16, fontWeight: "600", lineHeight: 24 },
+  mutedNote: { fontSize: 16, color: C.muted, lineHeight: 24 },
+  bodyText: { fontSize: 16, color: C.ink2, fontWeight: "600" },
+  itemTitle: { fontWeight: "800", fontSize: 16, color: C.ink },
   kvRow: { flexDirection: "row", justifyContent: "space-between", gap: 10 },
-  kvKey: { fontSize: 12, color: C.muted, fontWeight: "700" },
-  kvVal: { fontSize: 12, color: C.ink, fontWeight: "700", flexShrink: 1, textAlign: "right" },
+  kvKey: { fontSize: 14, color: C.muted, fontWeight: "700" },
+  kvVal: { fontSize: 14, color: C.ink, fontWeight: "700", flexShrink: 1, textAlign: "right" },
   tableHeadRow: { flexDirection: "row", gap: 8, paddingBottom: 8, marginBottom: 6, borderBottomWidth: 1, borderBottomColor: C.divider },
-  tableHeadCell: { fontSize: 10.5, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.3 },
+  tableHeadCell: { fontSize: 14, fontWeight: "800", color: C.muted, letterSpacing: 0.3 },
   tableRow: { flexDirection: "row", gap: 8, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: C.divider },
-  infoCard: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: C.infoWash, borderWidth: 1, borderColor: C.infoWashStrong, borderRadius: RADIUS.lg, padding: 14, marginTop: 4 },
-  infoText: { flex: 1, color: C.infoInkDeep, fontSize: 12.5, lineHeight: 18, fontWeight: "600" },
+  infoCard: { flexDirection: "row", alignItems: "flex-start", gap: 10, backgroundColor: C.infoWash, borderWidth: 1, borderColor: C.infoWashStrong, borderRadius: 8, padding: 14, marginTop: 4 },
+  infoText: { flex: 1, color: C.infoInkDeep, fontSize: 16, lineHeight: 24, fontWeight: "600" },
 });

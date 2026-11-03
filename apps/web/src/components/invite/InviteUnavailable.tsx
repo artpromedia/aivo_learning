@@ -104,13 +104,13 @@ export function InviteUnavailable({
         data-testid={`invite-unavailable-${reason}`}
         role="alert"
         aria-live="polite"
-        className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]"
+        className="w-full max-w-[480px] animate-pop-in rounded-lg bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]"
       >
         <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-amber-50">
           <AlertTriangle className="size-7 text-amber-600" aria-hidden />
         </div>
-        <h1 className="font-heading text-[23px] font-bold text-ink">{t(TITLE_KEY[reason])}</h1>
-        <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
+        <h1 className="font-heading text-xl font-bold text-ink">{t(TITLE_KEY[reason])}</h1>
+        <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
           {t(BODY_KEY[reason])}
         </p>
 
@@ -119,7 +119,7 @@ export function InviteUnavailable({
             {requestPhase === "sent" ? (
               <p
                 aria-live="polite"
-                className="inline-flex items-center gap-2 text-[14.5px] font-extrabold text-emerald-600"
+                className="inline-flex items-center gap-2 text-sm font-extrabold text-emerald-600"
               >
                 <MailCheck className="size-4" aria-hidden /> {t("requestSent")}
               </p>
@@ -129,14 +129,14 @@ export function InviteUnavailable({
                   type="button"
                   onClick={() => void requestNew()}
                   disabled={requestPhase === "requesting"}
-                  className="inline-flex h-[48px] w-full items-center justify-center gap-2 rounded-[14px] bg-primary/10 text-[15px] font-extrabold text-primary hover:bg-primary/15 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className="inline-flex h-[48px] w-full items-center justify-center gap-2 rounded-lg bg-primary/10 text-base font-extrabold text-primary hover:bg-primary/15 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   {requestPhase === "requesting" && (
                     <Loader2 className="size-4 animate-spin" aria-hidden />
                   )}
                   {requestPhase === "requesting" ? t("requesting") : t("requestNew")}
                 </button>
-                <p aria-live="polite" className="mt-2 text-[13px] font-bold text-error">
+                <p aria-live="polite" className="mt-2 text-sm font-bold text-error">
                   {requestPhase === "failed" ? t("requestFailed") : null}
                 </p>
               </>
@@ -148,7 +148,7 @@ export function InviteUnavailable({
           <button
             type="button"
             onClick={() => router.refresh()}
-            className="mt-5 h-[48px] w-full rounded-[14px] bg-primary/10 text-[15px] font-extrabold text-primary hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-5 h-[48px] w-full rounded-lg bg-primary/10 text-base font-extrabold text-primary hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("tryAgain")}
           </button>
@@ -156,7 +156,7 @@ export function InviteUnavailable({
 
         <Link
           href="/signin"
-          className="mt-4 inline-block text-[14.5px] font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-4 inline-block text-sm font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {t("returnToSignIn")}
         </Link>

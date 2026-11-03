@@ -147,22 +147,22 @@ export function TutorMemoriesClient({ learnerId }: { learnerId: string }) {
             const kindKey = KIND_KEY[m.kind];
             const open = inspecting.has(m.id);
             return (
-              <li key={m.id} className="rounded-card border border-subtle bg-card p-4 shadow-card">
+              <li key={m.id} className="rounded-card border border-subtle bg-card p-4 shadow-none">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-wide text-primary-dark">
+                  <span className="rounded-sm bg-action/10 px-2.5 py-1 text-xs font-extrabold uppercase tracking-wide text-action">
                     {kindKey ? t(kindKey) : m.kind}
                   </span>
-                  <span className="text-[12px] font-bold text-muted-faint">
+                  <span className="text-xs font-bold text-muted">
                     {t("keptBy", { tutor: tutorName(m.tutorKey) })} · {formatDate(m.createdAt)}
                   </span>
                 </div>
-                <p className="mt-2 text-[14px] leading-relaxed text-ink">{m.content}</p>
+                <p className="mt-2 text-sm leading-relaxed text-ink">{m.content}</p>
                 <div className="mt-3 flex flex-wrap items-center gap-2.5">
                   <button
                     type="button"
                     onClick={() => toggleInspect(m.id)}
                     aria-expanded={open}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-subtle bg-card px-4 py-2 text-sm font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                   >
                     {open ? <ChevronUp className="size-4" aria-hidden /> : <ChevronDown className="size-4" aria-hidden />}
                     {open ? t("hideDetails") : t("inspect")}
@@ -173,7 +173,7 @@ export function TutorMemoriesClient({ learnerId }: { learnerId: string }) {
                       setDeleteError(null);
                       setConfirming(m);
                     }}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-[11px] px-4 py-2 text-[13px] font-extrabold text-error hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-4 py-2 text-sm font-extrabold text-[var(--journey-status-failure-fg)] hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
                   >
                     <Trash2 className="size-4" aria-hidden /> {t("delete")}
                   </button>
@@ -182,22 +182,22 @@ export function TutorMemoriesClient({ learnerId }: { learnerId: string }) {
                   // Inspect = the fields this row REALLY carries, no more:
                   // tutor, kind, saved, forgets-on. The payload has no
                   // "used for"/provenance fields, so none are rendered.
-                  <dl className="mt-3 grid gap-2 rounded-[12px] border border-subtle bg-surface px-4 py-3 sm:grid-cols-2">
+                  <dl className="mt-3 grid gap-2 rounded-lg border border-subtle bg-surface px-4 py-3 sm:grid-cols-2">
                     <div>
-                      <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("fieldTutor")}</dt>
-                      <dd className="text-[13px] font-bold text-ink">{tutorName(m.tutorKey)}</dd>
+                      <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("fieldTutor")}</dt>
+                      <dd className="text-sm font-bold text-ink">{tutorName(m.tutorKey)}</dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("fieldKind")}</dt>
-                      <dd className="text-[13px] font-bold text-ink">{kindKey ? t(kindKey) : m.kind}</dd>
+                      <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("fieldKind")}</dt>
+                      <dd className="text-sm font-bold text-ink">{kindKey ? t(kindKey) : m.kind}</dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("fieldSaved")}</dt>
-                      <dd className="text-[13px] font-bold text-ink">{formatDate(m.createdAt)}</dd>
+                      <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("fieldSaved")}</dt>
+                      <dd className="text-sm font-bold text-ink">{formatDate(m.createdAt)}</dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("fieldForgets")}</dt>
-                      <dd className="text-[13px] font-bold text-ink">{formatDate(m.expiresAt)}</dd>
+                      <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("fieldForgets")}</dt>
+                      <dd className="text-sm font-bold text-ink">{formatDate(m.expiresAt)}</dd>
                     </div>
                   </dl>
                 )}
@@ -210,16 +210,16 @@ export function TutorMemoriesClient({ learnerId }: { learnerId: string }) {
 
   return (
     <section>
-      <h2 className="font-heading text-[22px] font-bold text-ink">{t("title")}</h2>
-      <p className="mt-1 max-w-prose text-[13.5px] leading-relaxed text-muted">{t("note")}</p>
+      <h1 className="font-heading text-3xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 max-w-prose text-sm leading-relaxed text-muted">{t("note")}</p>
 
-      <div className="mt-4">{content}</div>
+      <div className="mt-5 border-t border-default pt-5">{content}</div>
 
       {/* Deletion receipts — one line per confirmed server delete. */}
       {receipts.length > 0 && (
         <ul className="mt-4 flex flex-col gap-1.5">
           {receipts.map((r) => (
-            <li key={r.id} className="font-mono text-[12px] text-muted-faint">
+            <li key={r.id} className="font-mono text-xs text-muted">
               {r.line}
             </li>
           ))}
@@ -244,7 +244,7 @@ export function TutorMemoriesClient({ learnerId }: { learnerId: string }) {
               type="button"
               onClick={() => void confirmDelete()}
               disabled={pending}
-              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-[11px] bg-error px-5 py-2.5 text-[13.5px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md bg-[var(--journey-status-failure-fg)] px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2"
             >
               <Trash2 className="size-4" aria-hidden /> {t("deleteConfirm")}
             </button>
@@ -252,7 +252,7 @@ export function TutorMemoriesClient({ learnerId }: { learnerId: string }) {
               type="button"
               onClick={keepIt}
               disabled={pending}
-              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-[11px] border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex min-h-11 flex-1 items-center justify-center rounded-md border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               {t("deleteKeep")}
             </button>
@@ -260,12 +260,12 @@ export function TutorMemoriesClient({ learnerId }: { learnerId: string }) {
         }
       >
         {confirming && (
-          <p className={cn("rounded-[11px] border border-subtle bg-surface px-3.5 py-2.5 text-[13px] text-muted-strong")}>
+          <p className={cn("rounded-md border border-subtle bg-surface px-3.5 py-2.5 text-sm text-muted-strong")}>
             {confirming.content}
           </p>
         )}
         {deleteError && (
-          <p role="alert" className="mt-3 text-[13px] font-bold text-error">
+          <p role="alert" className="mt-3 text-sm font-bold text-[var(--journey-status-failure-fg)]">
             {deleteError}
           </p>
         )}

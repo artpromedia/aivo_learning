@@ -92,6 +92,7 @@ export const PLATFORM_NAV: PlatformNavGroup[] = [
     groupKey: "learning",
     items: [
       { navKey: "learners", href: "/platform/learners", icon: GraduationCap },
+      { navKey: "learning-evidence", href: "/platform/learning/evidence", icon: BookOpenCheck },
       { navKey: "content", href: "/platform/content", icon: BookOpen },
       { navKey: "item-bank", href: "/platform/item-bank", icon: Database },
       { navKey: "corrections", href: "/platform/corrections", icon: ShieldAlert },

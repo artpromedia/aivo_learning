@@ -10,7 +10,7 @@ import { resolveWorkspaceTheme } from "@/lib/theme/workspace-theme";
 import "./globals.css";
 
 /**
- * Self-hosted AIVO Design System fonts, vendored in ./fonts (latin-subset
+ * Self-hosted Aivo Design System fonts, vendored in ./fonts (latin-subset
  * variable WOFF2 — see fonts/README.md). next/font/local serves them from
  * `/_next/static/media/*.woff2` on the app's own origin — required by the
  * `font-src 'self'` directive in the strict CSP applied by `middleware.ts` —
@@ -26,6 +26,8 @@ const fredoka = localFont({
   weight: "300 700",
   variable: "--font-fredoka",
   display: "swap",
+  // Classic-theme rollback face only; the warm theme renders Manrope/DM Sans.
+  preload: false,
 });
 
 const nunito = localFont({
@@ -33,6 +35,7 @@ const nunito = localFont({
   weight: "200 1000",
   variable: "--font-nunito",
   display: "swap",
+  preload: false,
 });
 
 const manrope = localFont({
@@ -49,6 +52,15 @@ const dmSans = localFont({
   display: "swap",
 });
 
+/** IDs and code only (`font-mono`), so it is not preloaded. */
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono.woff2",
+  weight: "100 800",
+  variable: "--font-jetbrains",
+  display: "swap",
+  preload: false,
+});
+
 /**
  * Metadata pins noindex at the document level too (defense-in-depth with
  * middleware X-Robots-Tag, next.config headers, and robots.ts). The
@@ -56,8 +68,9 @@ const dmSans = localFont({
  */
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("shell");
+  const copy = await getTranslations("platformB.metadata");
   return {
-    title: "AIVO Platform Admin",
+    title: copy("title"),
     description: t("meta.description"),
     robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   };
@@ -80,7 +93,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       lang={lang}
       dir={dir}
       data-workspace-theme={resolveWorkspaceTheme()}
-      className={`${fredoka.variable} ${nunito.variable} ${manrope.variable} ${dmSans.variable}`}
+      className={`${fredoka.variable} ${nunito.variable} ${manrope.variable} ${dmSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="font-sans antialiased">
         <NextIntlClientProvider locale={locale} messages={clientMessages(messages as Messages) as AbstractIntlMessages}>

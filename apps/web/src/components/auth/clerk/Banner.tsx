@@ -46,7 +46,7 @@ export function Banner({
       data-testid={testId ?? (alerting ? "auth-error-banner" : "auth-notice-banner")}
       role={alerting ? "alert" : "status"}
       className={cn(
-        "flex items-start gap-2.5 rounded-input border px-4 py-3 text-left text-[13.5px] font-bold leading-snug",
+        "flex items-start gap-2.5 rounded-input border px-4 py-3 text-left text-sm font-bold leading-snug",
         toneStyles[tone],
         className,
       )}

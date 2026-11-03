@@ -17,6 +17,8 @@
  *   • no token-like string ever appears in the DOM — only secret NAMES;
  *   • the console transition table is the BFF allowlist, verbatim.
  */
+import type { ComponentProps, ReactElement } from "react";
+import { NextIntlClientProvider, createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { TRANSITION_OPERATIONS } from "@/lib/platform-api/model-program-operations";
@@ -42,12 +44,39 @@ import {
   postExecutionOperation,
   runExecutionAction,
   type ExecutionActionContext,
+  outcomeTitleKey,
   type ExecutionOutcome,
 } from "../ExecutionActions";
+import type { IntelRoleTranslator } from "@/lib/rbac/intel";
+import type { PrerequisiteTranslator } from "../PrerequisitesPanel";
 import { EXECUTION_FIXTURES, EXECUTION_OUTCOME_FIXTURES, baseDetail, fixtureById } from "../fixtures";
 import { CONSOLE_TRANSITIONS, C13_BLOCKED_REASON_TO_CLI, cliVocabularyFor } from "../tokens";
+import { loadMessages, scopedClientMessages } from "@/i18n/messages";
 
-const render = renderToStaticMarkup;
+const enMessages = (await loadMessages("en")) as ComponentProps<typeof NextIntlClientProvider>["messages"];
+const deMessages = scopedClientMessages(await loadMessages("de"), ["intelExecution"]) as ComponentProps<
+  typeof NextIntlClientProvider
+>["messages"];
+const translatorFor = (namespace: string) =>
+  createTranslator({ locale: "en", messages: enMessages as never, namespace: namespace as never }) as unknown as (
+    key: string,
+    values?: Record<string, string | number>,
+  ) => string;
+const roleT = translatorFor("platformB.intelRoles") as unknown as IntelRoleTranslator;
+const prereqT = translatorFor("platformB.intelExecution.prerequisites") as PrerequisiteTranslator;
+const execT = translatorFor("platformB.intelExecution");
+const render = (element: ReactElement) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="en" timeZone="UTC" messages={enMessages}>
+      {element}
+    </NextIntlClientProvider>,
+  );
+const renderGerman = (element: ReactElement) =>
+  renderToStaticMarkup(
+    <NextIntlClientProvider locale="de" timeZone="UTC" messages={deMessages}>
+      {element}
+    </NextIntlClientProvider>,
+  );
 const ADMIN: ExecutionActionContext = { role: "platform-admin", canManage: true };
 const AUDITOR: ExecutionActionContext = { role: "auditor", canManage: false };
 /** What React writes into static markup for text nodes. */
@@ -55,7 +84,7 @@ const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 
 function renderAll(fixtureId: string, ctx: ExecutionActionContext = ADMIN, outcome: ExecutionOutcome = IDLE_OUTCOME): string {
   const { detail } = fixtureById(fixtureId);
-  const actions = deriveExecutionActions(detail, ctx);
+  const actions = deriveExecutionActions(detail, ctx, roleT);
   return [
     render(<ReadinessLadder detail={detail} />),
     render(<IdentityPanel detail={detail} />),
@@ -83,6 +112,14 @@ const TOKEN_LIKE = [
 ];
 
 describe("execution detail — every state renders", () => {
+  it("renders scoped German readiness-panel copy", () => {
+    const html = renderGerman(<ReadinessLadder detail={baseDetail()} />);
+    expect(html).toContain("Bereitschaftsstufen");
+    expect(html).toContain("Vier getrennte Zustände mit jeweils eigenen Nachweisen");
+    expect(html).not.toContain("Readiness ladder");
+    expect(html).not.toContain("Four distinct states");
+  });
+
   it("ships the states the pack names", () => {
     const ids = EXECUTION_FIXTURES.map((f) => f.id);
     for (const required of [
@@ -157,7 +194,7 @@ describe("stale heartbeat is not zero progress", () => {
   });
 
   it("the prerequisites name the stale heartbeat as an interrupted worker with a CLI next action", () => {
-    const prereqs = derivePrerequisites(fixtureById("running-stale-heartbeat").detail);
+    const prereqs = derivePrerequisites(fixtureById("running-stale-heartbeat").detail, prereqT);
     const hb = prereqs.find((p) => p.id === "heartbeat")!;
     expect(hb.status).toBe("blocked");
     expect(hb.detail).toContain("interrupted worker");
@@ -256,7 +293,7 @@ describe("CLI-only prerequisites and actions show the exact command", () => {
   });
 
   it("binding.register / promote / rollback are CLI entries with the runbook step, never console buttons", () => {
-    const actions = deriveExecutionActions(fixtureById("completed-candidate-ready").detail, ADMIN);
+    const actions = deriveExecutionActions(fixtureById("completed-candidate-ready").detail, ADMIN, roleT);
     const reg = actions.find((a) => a.id === "dto:register-offline-binding")!;
     expect(reg.mode).toBe("cli");
     expect(reg.command).toContain("model_program_ops.py deploy-evaluation");
@@ -273,7 +310,7 @@ describe("CLI-only prerequisites and actions show the exact command", () => {
 
 describe("actions: only what the backend exposes and the actor may perform", () => {
   it("platform-admin on a draft: approve + cancel are console actions; approve is step-up gated", () => {
-    const actions = deriveExecutionActions(fixtureById("draft-awaiting-approval").detail, ADMIN);
+    const actions = deriveExecutionActions(fixtureById("draft-awaiting-approval").detail, ADMIN, roleT);
     const approve = actions.find((a) => a.verb === "approve")!;
     expect(approve.mode).toBe("console");
     expect(approve.stepUp).toBe("model_program.approve");
@@ -288,7 +325,7 @@ describe("actions: only what the backend exposes and the actor may perform", () 
 
   it("gated actions are absent without the capability: the auditor sees no button and the requirement", () => {
     const { detail } = fixtureById("auditor-seat");
-    const actions = deriveExecutionActions(detail, AUDITOR);
+    const actions = deriveExecutionActions(detail, AUDITOR, roleT);
     expect(actions.filter((a) => a.mode === "console")).toHaveLength(0);
     const denied = actions.filter((a) => a.mode === "denied");
     expect(denied.map((a) => a.verb).sort()).toEqual(["approve", "cancel"]);
@@ -302,7 +339,7 @@ describe("actions: only what the backend exposes and the actor may perform", () 
 
   it("a wired platform-admin gets real, keyboard-reachable buttons", () => {
     const { detail } = fixtureById("draft-awaiting-approval");
-    const actions = deriveExecutionActions(detail, ADMIN);
+    const actions = deriveExecutionActions(detail, ADMIN, roleT);
     const html = render(<ExecutionActions detail={detail} actions={actions} outcome={IDLE_OUTCOME} onRequest={() => {}} onReread={() => {}} />);
     expect(html).toContain('<button type="button"');
     expect(html).toContain('aria-label="Approve campaign"');
@@ -310,15 +347,15 @@ describe("actions: only what the backend exposes and the actor may perform", () 
   });
 
   it("retry exists only where the producer offers transition-queued (never after evaluation failure)", () => {
-    const retry = deriveExecutionActions(fixtureById("failed-retryable").detail, ADMIN).find((a) => a.verb === "retry")!;
+    const retry = deriveExecutionActions(fixtureById("failed-retryable").detail, ADMIN, roleT).find((a) => a.verb === "retry")!;
     expect(retry.mode).toBe("console");
     expect(retry.transition!.toStatus).toBe("queued");
-    expect(deriveExecutionActions(fixtureById("failed-attempts-exhausted").detail, ADMIN).some((a) => a.verb === "retry")).toBe(false);
-    expect(deriveExecutionActions(fixtureById("completed-evaluation-failed").detail, ADMIN).some((a) => a.verb === "retry")).toBe(false);
+    expect(deriveExecutionActions(fixtureById("failed-attempts-exhausted").detail, ADMIN, roleT).some((a) => a.verb === "retry")).toBe(false);
+    expect(deriveExecutionActions(fixtureById("completed-evaluation-failed").detail, ADMIN, roleT).some((a) => a.verb === "retry")).toBe(false);
   });
 
   it("refused-now edges render as refused with the producer's command, not as a button", () => {
-    const actions = deriveExecutionActions(fixtureById("qualified-no-binding").detail, ADMIN);
+    const actions = deriveExecutionActions(fixtureById("qualified-no-binding").detail, ADMIN, roleT);
     const registered = actions.find((a) => a.id === "dto:transition-registered")!;
     // registered is not a console transition at all — release process, whatever `allowed` says
     expect(registered.mode).toBe("release");
@@ -327,7 +364,7 @@ describe("actions: only what the backend exposes and the actor may perform", () 
   });
 
   it("qualify needs the scorecard document → release process; reject is a step-up console decision", () => {
-    const actions = deriveExecutionActions(fixtureById("evaluating").detail, ADMIN);
+    const actions = deriveExecutionActions(fixtureById("evaluating").detail, ADMIN, roleT);
     const qualify = actions.find((a) => a.verb === "qualify")!;
     expect(qualify.mode).toBe("release");
     expect(qualify.note).toContain("scorecard");
@@ -338,7 +375,7 @@ describe("actions: only what the backend exposes and the actor may perform", () 
   });
 
   it("canary: demotion is the console rollback (typed ROLLBACK, reason required); production is release process", () => {
-    const actions = deriveExecutionActions(fixtureById("canary-traffic-authorized").detail, ADMIN);
+    const actions = deriveExecutionActions(fixtureById("canary-traffic-authorized").detail, ADMIN, roleT);
     const rollback = actions.find((a) => a.verb === "rollback" && a.source === "dto")!;
     expect(rollback.mode).toBe("console");
     expect(rollback.transition).toMatchObject({ toStatus: "staging", reasonRequired: true, typedKeyword: "ROLLBACK" });
@@ -374,7 +411,7 @@ describe("dispatch: step-up path and outcome contracts", () => {
   };
 
   it("approve goes through useStepUp.run with model_program.approve and retries with the exact grant", async () => {
-    const action = deriveExecutionActions(fixtureById("draft-awaiting-approval").detail, ADMIN).find((a) => a.verb === "approve")!;
+    const action = deriveExecutionActions(fixtureById("draft-awaiting-approval").detail, ADMIN, roleT).find((a) => a.verb === "approve")!;
     const { calls, runner } = stepUpFake();
     const posts: { path: string; body: unknown; token?: string }[] = [];
     const outcomes: ExecutionOutcome[] = [];
@@ -401,7 +438,7 @@ describe("dispatch: step-up path and outcome contracts", () => {
 
   it("rollback (demotion) posts directly with the typed ROLLBACK confirm; a backend step_up_required renders fail-closed", async () => {
     const detail = fixtureById("canary-traffic-authorized").detail;
-    const action = deriveExecutionActions(detail, ADMIN).find((a) => a.verb === "rollback" && a.source === "dto")!;
+    const action = deriveExecutionActions(detail, ADMIN, roleT).find((a) => a.verb === "rollback" && a.source === "dto")!;
     const cfg = confirmConfigFor(action, detail, () => {});
     expect(cfg.typedKeyword).toBe("ROLLBACK");
     expect(cfg.tone).toBe("danger");
@@ -423,7 +460,7 @@ describe("dispatch: step-up path and outcome contracts", () => {
   });
 
   it("a non-console action never posts", async () => {
-    const action = deriveExecutionActions(fixtureById("queued-awaiting-runner").detail, ADMIN).find((a) => a.id === "dto:launch-runner")!;
+    const action = deriveExecutionActions(fixtureById("queued-awaiting-runner").detail, ADMIN, roleT).find((a) => a.id === "dto:launch-runner")!;
     const outcomes: ExecutionOutcome[] = [];
     await runExecutionAction({
       action,
@@ -464,17 +501,17 @@ describe("dispatch: step-up path and outcome contracts", () => {
 
   it("every outcome kind has copy and renders with its pending / error / retry contract", () => {
     const detail = fixtureById("draft-awaiting-approval").detail;
-    const actions = deriveExecutionActions(detail, ADMIN);
+    const actions = deriveExecutionActions(detail, ADMIN, roleT);
     const covered = new Set(EXECUTION_OUTCOME_FIXTURES.map((f) => f.outcome.kind));
     for (const kind of EXECUTION_OUTCOME_KINDS) {
-      expect(OUTCOME_COPY[kind].title, kind).toBeTruthy();
+      expect(execT(outcomeTitleKey(kind)), kind).toBeTruthy();
       if (kind !== "idle") expect(covered, kind).toContain(kind);
     }
     for (const f of EXECUTION_OUTCOME_FIXTURES) {
       const outcome = { ...f.outcome, actionId: actions[0]!.id };
       const html = render(<ExecutionActions detail={detail} actions={actions} outcome={outcome} onRequest={() => {}} onReread={() => {}} />);
       expect(html, f.id).toContain(`data-execution-outcome="${outcome.kind}"`);
-      expect(html, f.id).toContain(OUTCOME_COPY[outcome.kind].title);
+      expect(html, f.id).toContain(execT(outcomeTitleKey(outcome.kind)));
       if (outcome.kind !== "idle" && outcome.kind !== "pending") expect(html, f.id).toContain("Next: <b>");
       if (outcome.retryable) expect(html, f.id).toContain("Retry ");
       if (outcome.next === "reread") expect(html, f.id).toContain("Re-read campaign");
@@ -515,13 +552,13 @@ describe("secrets never reach the DOM", () => {
     expect(pre).toContain("secret-absent:AIVO_RUNPOD_API_KEY");
     expect(pre).toContain("the value is never shown");
     for (const f of EXECUTION_OUTCOME_FIXTURES) {
-      const html = render(<ExecutionActions detail={baseDetail()} actions={deriveExecutionActions(baseDetail(), ADMIN)} outcome={f.outcome} preview />);
+      const html = render(<ExecutionActions detail={baseDetail()} actions={deriveExecutionActions(baseDetail(), ADMIN, roleT)} outcome={f.outcome} preview />);
       for (const re of TOKEN_LIKE) expect(html, `${f.id}/${re}`).not.toMatch(re);
     }
   });
 
   it("the step-up grant travels only through the dispatch closure, never into a rendered outcome", async () => {
-    const action = deriveExecutionActions(fixtureById("draft-awaiting-approval").detail, ADMIN).find((a) => a.verb === "approve")!;
+    const action = deriveExecutionActions(fixtureById("draft-awaiting-approval").detail, ADMIN, roleT).find((a) => a.verb === "approve")!;
     const outcomes: ExecutionOutcome[] = [];
     await runExecutionAction({
       action,

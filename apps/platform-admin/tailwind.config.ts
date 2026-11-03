@@ -205,23 +205,40 @@ const config: Config = {
         "nav-plane-rail": t.nav["plane-rail-w"],
         "ws-topbar": t.workspace["topbar-h"],
       },
+      // The approved type ramp from tokens.css (--fs-*); 12px (xs) is the floor.
       fontSize: {
+        xs: "var(--fs-xs)",
+        sm: "var(--fs-sm)",
+        base: "var(--fs-base)",
+        lg: "var(--fs-lg)",
+        xl: "var(--fs-xl)",
+        "2xl": "var(--fs-2xl)",
+        "3xl": "var(--fs-3xl)",
+        "4xl": "var(--fs-4xl)",
+        "5xl": "var(--fs-5xl)",
+        "6xl": "var(--fs-6xl)",
+        mono: "var(--fs-mono)",
         "table-head": [t.table["header-size"], { letterSpacing: t.table["header-tracking"] }],
         "table-body": t.table["body-size"],
       },
       fontFamily: {
-        // `font-sans` defaults to Nunito (body); `font-heading` uses Fredoka.
-        // `--font-nunito` / `--font-fredoka` CSS vars are exposed by next/font
-        // in `app/layout.tsx`; the explicit family list is the runtime fallback
-        // for any environment that fails to load the self-hosted woff2 files.
+        // `font-sans` = --font-body (DM Sans on warm), `font-heading` =
+        // --font-heading (Manrope on warm), `font-mono` = JetBrains Mono for
+        // IDs/code. The next/font CSS vars come from `app/layout.tsx`; the
+        // explicit family lists are the runtime fallback.
         sans: ["var(--font-body)", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],
         heading: ["var(--font-heading)", "ui-rounded", "system-ui", "-apple-system", "sans-serif"],
-        mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
+        mono: ["var(--font-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
       borderRadius: {
-        xl: "1rem",
-        "2xl": "1.25rem",
-        "3xl": "1.5rem",
+        sm: "var(--radius-sm)",
+        md: "var(--radius-md)",
+        lg: "var(--radius-lg)",
+        xl: "var(--radius-xl)",
+        "2xl": "var(--radius-2xl)",
+        "3xl": "var(--radius-3xl)",
+        input: "var(--radius-input)",
+        pill: "var(--radius-pill)",
         card: t.workspace["radius-card"],
         panel: t.workspace["radius-panel"],
         action: "var(--radius-action)",
@@ -234,10 +251,11 @@ const config: Config = {
         purple: "0 12px 24px -10px rgb(var(--brand-600-rgb) / 0.45)",
       },
       screens: {
-        // Named for what they mean in the responsive nav spec (doc 11): the
-        // control plane shows top workflow pills at `plane-wide` and moves
-        // workflow navigation into the drawer below it; `plane-rail` remains
-        // the tablet breakpoint for page-level layouts.
+        // Named for what they mean in the responsive nav spec: the grouped
+        // left rail is a drawer below `plane-compact`, collapses to icons
+        // between `plane-compact` and `plane-rail`, and is full at
+        // `plane-rail`+. `plane-wide` remains for wide page layouts.
+        "plane-compact": "834px",
         "plane-rail": "1024px",
         "plane-wide": "1280px",
       },

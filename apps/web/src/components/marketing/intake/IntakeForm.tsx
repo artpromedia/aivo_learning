@@ -138,12 +138,12 @@ const hasErrors = (e: Errors) => Object.values(e).some(Boolean);
 const sameDraft = (a: Draft, b: Draft) => (Object.keys(EMPTY) as Field[]).every((f) => a[f].trim() === b[f].trim());
 
 const INPUT =
-  "w-full rounded-input border-[1.5px] border-default bg-card px-3.5 font-body text-sm text-ink placeholder:text-muted focus-visible:border-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/40 focus-visible:ring-offset-2 disabled:opacity-70 aria-[invalid=true]:border-red-500";
-const LABEL = "font-body text-[12.5px] font-bold text-ink-2";
+  "w-full rounded-input border-[1.5px] border-default bg-card px-3.5 font-body text-sm text-ink placeholder:text-muted focus-visible:border-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink/40 focus-visible:ring-offset-2 disabled:opacity-70 aria-[invalid=true]:border-red-500";
+const LABEL = "font-body text-xs font-bold text-ink-2";
 const PRIMARY =
-  "hit-target inline-flex w-full items-center justify-center gap-2 rounded-pill bg-gradient-primary-br px-6 py-[13px] font-body text-[15px] font-bold text-ink-inverse shadow-purple transition duration-fast ease-out hover:-translate-y-0.5 hover:shadow-purple-lg focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-progress disabled:opacity-70 disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
+  "hit-target inline-flex w-full items-center justify-center gap-2 rounded-pill bg-ink px-6 py-[13px] font-body text-base font-bold text-ink-inverse shadow-card transition duration-fast ease-out hover:-translate-y-0.5 hover:shadow-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 disabled:cursor-progress disabled:opacity-70 disabled:hover:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0";
 const SECONDARY =
-  "hit-target inline-flex items-center justify-center gap-1.5 rounded-pill border-[1.5px] border-default bg-card px-5 py-2.5 font-body text-sm font-bold text-ink transition duration-fast ease-out hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none";
+  "hit-target inline-flex items-center justify-center gap-1.5 rounded-pill border-[1.5px] border-default bg-card px-5 py-2.5 font-body  font-bold text-ink transition duration-fast ease-out hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none";
 
 export function IntakeForm({
   kind,
@@ -383,7 +383,7 @@ export function IntakeForm({
             {duplicate ? <Info className="size-5" /> : <Check className="size-5" strokeWidth={2.4} />}
           </span>
           <div className="min-w-0">
-            <h3 className="font-heading text-[20px] font-bold text-ink">
+            <h3 className="font-heading text-xl font-bold text-ink">
               {duplicate ? t("duplicate.title") : t("received.title")}
             </h3>
             <p className="mt-1.5 font-body text-sm leading-relaxed text-muted-strong">
@@ -395,7 +395,7 @@ export function IntakeForm({
             {phase.reference ? (
               <p
                 data-testid="intake-reference"
-                className="mt-3 inline-flex items-center gap-2 rounded-input border border-subtle bg-card px-3 py-2 font-mono text-[13px] text-ink"
+                className="mt-3 inline-flex items-center gap-2 rounded-input border border-subtle bg-card px-3 py-2 font-mono text-sm text-ink"
               >
                 {t("received.reference", { ref: phase.reference })}
               </p>
@@ -407,7 +407,7 @@ export function IntakeForm({
             </div>
           </div>
         </div>
-        <p className="mt-5 flex items-start gap-2 font-body text-[13px] text-muted">
+        <p className="mt-5 flex items-start gap-2 font-body text-sm text-muted">
           <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("noLearnerRecords")}
         </p>
@@ -580,7 +580,7 @@ export function IntakeForm({
             }
           >
             {phase.reference ? (
-              <p data-testid="intake-conflict-reference" className="inline-flex max-w-full items-center rounded-input border border-subtle bg-card px-3 py-2 font-mono text-[13px] text-ink">
+              <p data-testid="intake-conflict-reference" className="inline-flex max-w-full items-center rounded-input border border-subtle bg-card px-3 py-2 font-mono text-sm text-ink">
                 {t("received.reference", { ref: phase.reference })}
               </p>
             ) : null}
@@ -629,13 +629,13 @@ export function IntakeForm({
             }
             reason={phase.kind === "unavailable" ? phase.reason : undefined}
           >
-            <p className="font-body text-[13px] text-ink">
+            <p className="font-body text-sm text-ink">
               {t("unavailable.emailFallback")}{" "}
               <a
                 data-testid="intake-email-fallback"
                 href={`mailto:${fallbackEmail}?subject=${encodeURIComponent(subjectLine)}`}
-                className="font-bold text-primary underline underline-offset-2 hover:text-primary-dark"
-              >
+                className="font-bold text-ink underline underline-offset-2 hover:text-ink
+              ">
                 {fallbackEmail}
               </a>
             </p>
@@ -654,7 +654,7 @@ export function IntakeForm({
           )}
         </button>
       </form>
-      <p className="mt-4 flex items-start gap-2 font-body text-[13px] text-muted">
+      <p className="mt-4 flex items-start gap-2 font-body text-sm text-muted">
         <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
         {t("noLearnerRecords")}
       </p>
@@ -683,9 +683,9 @@ function StateBanner({
   const tint = tone === "red" ? "border-red-200 bg-red-50" : "border-amber-300 bg-amber-50";
   const text = tone === "red" ? "text-red-700" : "text-amber-900";
   return (
-    <div role="alert" data-testid="intake-banner" data-state={state} data-reason={reason} className={`flex items-start gap-2.5 rounded-[14px] border px-4 py-3.5 ${tint}`}>
+    <div role="alert" data-testid="intake-banner" data-state={state} data-reason={reason} className={`flex items-start gap-2.5 rounded-lg border px-4 py-3.5 ${tint}`}>
       {icon}
-      <div className={`flex min-w-0 flex-col gap-2.5 font-body text-[13px] leading-relaxed ${text}`}>
+      <div className={`flex min-w-0 flex-col gap-2.5 font-body text-sm leading-relaxed ${text}`}>
         <p>
           <b>{title}</b> {body}
         </p>

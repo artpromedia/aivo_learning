@@ -10,7 +10,8 @@ import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
 import { Modal } from "@/components/primitives/Modal";
 import { Input, Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
@@ -44,7 +45,7 @@ function isForbidden(res: { status: string; error?: { code: string } }): boolean
 /** Muted informational panel for "the platform team owns this control" (403). */
 function PlatformManagedNotice({ text }: { text: string }) {
   return (
-    <div className="flex items-start gap-2.5 rounded-[11px] border border-subtle bg-surface p-3.5 text-[12.5px] text-muted-strong">
+    <div className="flex items-start gap-2.5 rounded-md border border-subtle bg-surface p-3.5 text-xs text-muted-strong">
       <Lock className="mt-0.5 size-4 shrink-0 text-muted-faint" aria-hidden />
       <span>{text}</span>
     </div>
@@ -74,7 +75,7 @@ function PolicyToggle({
         if (!disabled) onChange(!on);
       }}
       className={cn(
-        "flex h-6 w-[42px] shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+        "flex h-6 w-[42px] shrink-0 items-center rounded-full p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
         on ? "justify-end bg-teal-600" : "justify-start bg-[#D6CFC2]",
       )}
     >
@@ -95,12 +96,12 @@ function CardShell({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[18px] border border-default bg-card p-[22px] shadow-card">
+    <div className="rounded-lg border border-default bg-card p-[22px]">
       <div className="mb-4 flex items-start gap-3">
-        <span className="grid size-10 shrink-0 place-items-center rounded-[12px] bg-surface">{icon}</span>
+        <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-surface">{icon}</span>
         <div className="min-w-0">
-          <div className="font-heading text-[17px] font-bold text-ink">{title}</div>
-          <p className="mt-0.5 text-[13px] text-muted">{sub}</p>
+          <div className="font-heading text-lg font-bold text-ink">{title}</div>
+          <p className="mt-0.5 text-sm text-muted">{sub}</p>
         </div>
       </div>
       {children}
@@ -187,7 +188,7 @@ export function AdminSettingsClient({ user }: { user: AdminUserProfile }) {
   const districtSettingsLink = isDistrictAdmin && (
     <Link
       href="/admin/district/settings"
-      className="mt-4 inline-flex items-center gap-1.5 rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="mt-4 inline-flex items-center gap-1.5 rounded-md border border-default bg-card px-3.5 py-2.5 text-sm font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
     >
       {t("orgLinkDistrict")}
       <ArrowRight className="size-4" aria-hidden />
@@ -201,28 +202,27 @@ export function AdminSettingsClient({ user }: { user: AdminUserProfile }) {
 
   return (
     <div>
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-      <p className="mb-5 text-sm text-muted-faint">{t("sub")}</p>
+      <AdminPageHeader title={t("title")} lede={t("sub")} />
 
       <div className="grid max-w-[860px] gap-4 lg:grid-cols-2">
         {/* ── Profile ─────────────────────────────────────────────────────── */}
-        <div className="rounded-[18px] border border-default bg-card p-[22px] shadow-card">
+        <div className="rounded-lg border border-default bg-card p-[22px]">
           <div className="mb-[18px] flex items-start justify-between gap-3">
             <div>
-              <div className="font-heading text-[17px] font-bold text-ink">{t("profileTitle")}</div>
-              <div className="mt-0.5 text-[13px] text-muted">{t("profileSub")}</div>
+              <div className="font-heading text-lg font-bold text-ink">{t("profileTitle")}</div>
+              <div className="mt-0.5 text-sm text-muted">{t("profileSub")}</div>
             </div>
-            <button type="button" onClick={() => setEditing(true)} className="rounded-[11px] border border-subtle bg-card px-3.5 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">{t("edit")}</button>
+            <button type="button" onClick={() => setEditing(true)} className="inline-flex min-h-[44px] items-center rounded-sm border border-default bg-card px-4 text-sm font-bold text-ink hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">{t("edit")}</button>
           </div>
           <div className="flex items-start gap-5">
-            <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-primary font-heading text-[21px] font-bold text-white">
+            <span className="grid size-[60px] shrink-0 place-items-center rounded-full bg-primary font-heading text-xl font-bold text-white">
               {initialsFor(profile.name, user.initials)}
             </span>
             <div className="flex-1 space-y-3.5">
               {fields.map((f) => (
                 <div key={f.label}>
                   <div className="text-xs font-bold text-muted-faint">{f.label}</div>
-                  <div className="text-[14.5px] font-bold text-ink">{f.value}</div>
+                  <div className="text-sm font-bold text-ink">{f.value}</div>
                 </div>
               ))}
             </div>
@@ -240,30 +240,30 @@ export function AdminSettingsClient({ user }: { user: AdminUserProfile }) {
             isForbidden(org) ? (
               <PlatformManagedNotice text={t("platformManaged")} />
             ) : (
-              <ErrorState className="px-4 py-5" onRetry={org.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+              <AdminUnavailablePanel className="px-4 py-5" onRetry={org.reload} />
             )
           )}
           {tenantId && org.status === "success" && org.data && (
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
               <div className="col-span-2">
                 <dt className="text-xs font-bold text-muted-faint">{t("orgTitle")}</dt>
-                <dd className="text-[14.5px] font-bold text-ink">{org.data.name}</dd>
+                <dd className="text-sm font-bold text-ink">{org.data.name}</dd>
               </div>
               <div>
                 <dt className="text-xs font-bold text-muted-faint">{tcols("type")}</dt>
-                <dd className="text-[13.5px] font-bold text-ink">{org.data.type}</dd>
+                <dd className="text-sm font-bold text-ink">{org.data.type}</dd>
               </div>
               <div>
                 <dt className="text-xs font-bold text-muted-faint">{tcols("status")}</dt>
-                <dd className="text-[13.5px] font-bold text-ink">{org.data.status}</dd>
+                <dd className="text-sm font-bold text-ink">{org.data.status}</dd>
               </div>
               <div>
                 <dt className="text-xs font-bold text-muted-faint">{t("orgRecordUsers")}</dt>
-                <dd className="text-[13.5px] font-bold tabular-nums text-ink">{org.data.userCount}</dd>
+                <dd className="text-sm font-bold tabular-nums text-ink">{org.data.userCount}</dd>
               </div>
               <div>
                 <dt className="text-xs font-bold text-muted-faint">{tcols("learners")}</dt>
-                <dd className="text-[13.5px] font-bold tabular-nums text-ink">{org.data.learnerCount}</dd>
+                <dd className="text-sm font-bold tabular-nums text-ink">{org.data.learnerCount}</dd>
               </div>
             </dl>
           )}
@@ -281,24 +281,24 @@ export function AdminSettingsClient({ user }: { user: AdminUserProfile }) {
             isForbidden(settings) ? (
               <PlatformManagedNotice text={t("platformManaged")} />
             ) : (
-              <ErrorState className="px-4 py-5" onRetry={settings.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+              <AdminUnavailablePanel className="px-4 py-5" onRetry={settings.reload} />
             )
           )}
           {policy && (
             <div className="space-y-3.5">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-[13.5px] font-extrabold text-ink">{t("mfaLabel")}</div>
-                  <div className="text-[12.5px] text-muted">{t("mfaDesc")}</div>
+                  <div className="text-sm font-extrabold text-ink">{t("mfaLabel")}</div>
+                  <div className="text-xs text-muted">{t("mfaDesc")}</div>
                 </div>
                 <PolicyToggle on={mfaOn} disabled={mfaBusy} label={t("mfaLabel")} onChange={saveMfa} />
               </div>
               {policyRows.map((row) => (
                 <div key={row.key} className="flex items-center justify-between gap-3 border-t border-subtle pt-3">
-                  <div className="text-[13.5px] font-extrabold text-ink">{row.label}</div>
+                  <div className="text-sm font-extrabold text-ink">{row.label}</div>
                   <span
                     className={cn(
-                      "rounded-full px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-wide",
+                      "rounded-sm px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wide",
                       policy[row.key] ? "bg-teal-50 text-teal-700" : "bg-surface text-muted-faint",
                     )}
                   >
@@ -321,7 +321,7 @@ export function AdminSettingsClient({ user }: { user: AdminUserProfile }) {
             isForbidden(health) ? (
               <PlatformManagedNotice text={t("platformManaged")} />
             ) : (
-              <ErrorState className="px-4 py-5" onRetry={health.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+              <AdminUnavailablePanel className="px-4 py-5" onRetry={health.reload} />
             )
           )}
           {health.status === "success" && health.data && (
@@ -336,10 +336,10 @@ export function AdminSettingsClient({ user }: { user: AdminUserProfile }) {
                     )}
                   />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[13.5px] font-extrabold text-ink">{svc.name}</div>
-                    <div className="truncate text-[12px] text-muted-faint">{svc.detail}</div>
+                    <div className="truncate text-sm font-extrabold text-ink">{svc.name}</div>
+                    <div className="truncate text-xs text-muted-faint">{svc.detail}</div>
                   </div>
-                  <span className="text-[12px] font-bold text-muted-strong">{svc.status}</span>
+                  <span className="text-xs font-bold text-muted-strong">{svc.status}</span>
                 </div>
               ))}
             </div>

@@ -73,13 +73,13 @@ export function PlanCard({
       )}
     >
       {carried && (
-        <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 rounded-pill bg-gradient-primary px-2.5 py-0.5 text-[10.5px] font-extrabold uppercase tracking-wide text-white">
+        <span className="absolute -top-2.5 left-4 inline-flex items-center gap-1 rounded-pill bg-gradient-primary px-2.5 py-0.5 text-xs font-extrabold uppercase tracking-wide text-white">
           <Sparkles className="size-3" aria-hidden />
           {t("fromSignup")}
         </span>
       )}
       <div className="flex items-baseline justify-between gap-3">
-        <span className="font-heading text-[17px] font-bold text-ink">{plan.name}</span>
+        <span className="font-heading text-lg font-bold text-ink">{plan.name}</span>
         <span
           className={cn(
             "grid size-[22px] shrink-0 place-items-center rounded-full border-2",
@@ -93,27 +93,27 @@ export function PlanCard({
       <div className="mt-1">
         {isFree ? (
           <>
-            <span className="font-heading text-[26px] font-bold leading-none text-ink">$0</span>
-            <span className="ml-1.5 text-[12.5px] font-bold text-muted">{t("freeForever")}</span>
+            <span className="font-heading text-2xl font-bold leading-none text-ink">$0</span>
+            <span className="ml-1.5 text-xs font-bold text-muted">{t("freeForever")}</span>
           </>
         ) : priceUnavailable ? null : (
           <>
-            <span className="font-heading text-[26px] font-bold leading-none text-ink">
+            <span className="font-heading text-2xl font-bold leading-none text-ink">
               {formatMonthlyPrice(plan.amountCents)}
             </span>
-            <span className="text-[13px] font-semibold text-muted">{t("perLearnerMonth")}</span>
+            <span className="text-sm font-semibold text-muted">{t("perLearnerMonth")}</span>
           </>
         )}
       </div>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {paidTrial && (
-          <span className="rounded-pill bg-teal-50 px-2.5 py-0.5 text-[11.5px] font-extrabold text-teal-700">
+          <span className="rounded-pill bg-teal-50 px-2.5 py-0.5 text-xs font-extrabold text-teal-700">
             {t("trialBadge")}
           </span>
         )}
         <span
           className={cn(
-            "rounded-pill px-2.5 py-0.5 text-[11.5px] font-extrabold",
+            "rounded-pill px-2.5 py-0.5 text-xs font-extrabold",
             paidTrial && plan.requiresPaymentMethodForTrial ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-700",
           )}
         >
@@ -122,7 +122,7 @@ export function PlanCard({
       </div>
       <ul className="mt-3 flex flex-col gap-1.5">
         {bullets.map((b) => (
-          <li key={b} className="flex items-start gap-2 text-[13px] leading-snug text-muted-strong">
+          <li key={b} className="flex items-start gap-2 text-sm leading-snug text-muted-strong">
             <Check className="mt-0.5 size-[15px] shrink-0 text-emerald-500" strokeWidth={2.6} aria-hidden />
             {b}
           </li>

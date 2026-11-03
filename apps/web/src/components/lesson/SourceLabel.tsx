@@ -44,12 +44,12 @@ export function SourceLabel({
 
   return (
     <div className={cn("inline-flex flex-col items-start gap-1", className)}>
-      <span className={cn("inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-[11.5px] font-extrabold", tint)}>
+      <span className={cn("inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-extrabold", tint)}>
         <Icon className="size-3.5 shrink-0" aria-hidden />
         {t(id)}
       </span>
       {expanded && (
-        <span className="max-w-prose text-[12px] leading-relaxed text-slate-500">
+        <span className="max-w-prose text-xs leading-relaxed text-slate-500">
           {t(`detail.${id}`)}
           {id === "authoredFallback" && provenance?.fallbackReason ? (
             <> {t("fallbackReason", { reason: provenance.fallbackReason })}</>

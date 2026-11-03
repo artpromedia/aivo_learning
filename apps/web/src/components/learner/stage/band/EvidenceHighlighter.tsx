@@ -10,6 +10,7 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
@@ -79,12 +80,12 @@ export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, ladder 
   };
 
   return (
-    <div className="rounded-[22px] bg-white p-5 shadow-md">
+    <div className="rounded-lg bg-white p-5 shadow-md">
       <div className="mb-3 inline-flex items-center gap-2 rounded-pill border px-3.5 py-1.5" style={{ background: "#ECFDF5", borderColor: "#A7F3D0" }}>
-        <span className="text-[11px] font-extrabold uppercase tracking-wider" style={{ color: "#047857" }}>
+        <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: "#047857" }}>
           {t("claimLabel")}
         </span>
-        <span className="text-[14.5px] font-extrabold text-slate-900">{claim}</span>
+        <span className="text-sm font-extrabold text-slate-900">{claim}</span>
       </div>
       <div role="radiogroup" aria-label={t("tapSentence")} className="flex flex-col gap-2">
         {sentences.map((sentence, i) => {
@@ -102,31 +103,31 @@ export function EvidenceHighlighter({ scene, tutor, awaitingNext, sound, ladder 
                 sound.cue("pick");
               }}
               className={cn(
-                "min-h-[44px] rounded-[14px] border-2 px-3.5 py-2.5 text-left text-[15.5px] font-bold leading-relaxed text-slate-700 transition",
+                "min-h-[44px] rounded-lg border-2 px-3.5 py-2.5 text-left text-base font-bold leading-relaxed text-slate-700 transition",
                 FOCUS_RING,
                 isSelected ? "shadow-sm" : "border-slate-100 hover:bg-slate-50",
                 isTried && !isSelected && "opacity-50",
               )}
               style={isSelected ? { borderColor: tutor.color, background: tutor.tint, ...ringStyle(tutor.color) } : ringStyle(tutor.color)}
             >
-              {isSelected && <span aria-hidden>🖍️ </span>}
+              {isSelected && <LearnerUiIcon name="highlighter" className="mr-1 inline size-4 align-text-bottom" />}
               {sentence}
             </button>
           );
         })}
       </div>
-      <p aria-live="polite" role="status" className="mt-3 text-[12.5px] font-extrabold text-slate-500">
+      <p aria-live="polite" role="status" className="mt-3 text-xs font-extrabold text-slate-500">
         {status}
       </p>
       <div className="mt-3 flex flex-wrap gap-2.5">
-        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill border border-slate-200 bg-white px-4 text-[13.5px] font-extrabold text-slate-600 hover:bg-slate-50", FOCUS_RING)} style={ringStyle(tutor.color)}>
+        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill border border-slate-200 bg-white px-4 text-sm font-extrabold text-slate-600 hover:bg-slate-50", FOCUS_RING)} style={ringStyle(tutor.color)}>
           {t("hint")}
         </button>
         <button
           type="button"
           disabled={selected < 0 || locked}
           onClick={confirm}
-          className={cn("h-12 rounded-pill px-6 font-heading text-[16px] font-semibold text-white disabled:opacity-50", FOCUS_RING)}
+          className={cn("h-12 rounded-pill px-6 font-heading text-base font-semibold text-white disabled:opacity-50", FOCUS_RING)}
           style={{ background: tutor.color, ...ringStyle(tutor.color) }}
         >
           {t("evidenceConfirm")}

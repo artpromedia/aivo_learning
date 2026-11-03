@@ -4,7 +4,7 @@
  * Shell spec §2). Locks the honesty + a11y contract:
  *
  *  1. frame-first: the tutor-themed frame (shellName as the region's
- *     aria-label, registry emoji) paints IMMEDIATELY, with a shaped themed
+ *     aria-label, tutor avatar) paints IMMEDIATELY, with a shaped themed
  *     skeleton — never a spinner — while the surface mounts;
  *  2. the surface mounts through the SAME existing renderer path
  *     (TutorSurfaceRenderer), the ready line announces exactly ONCE
@@ -122,14 +122,14 @@ function settle() {
 const countOf = (text: string) => host.innerHTML.split(text).length - 1;
 
 describe("DomainSurfaceSlot", () => {
-  it("paints the themed frame immediately with a shaped skeleton (no spinner), then the surface", () => {
+  it("paints the themed frame and tutor avatar immediately with a shaped skeleton, then the surface", () => {
     render(<DomainSurfaceSlot surface={choiceSurface} tutor={tutor} onDismiss={vi.fn()} />);
 
-    // Frame-first: region named by the registry shellName + emoji, at once.
+    // Frame-first: region named by the registry shellName and the tutor avatar, at once.
     const region = host.querySelector('section[aria-label="Math workspace"]');
     expect(region).toBeTruthy();
     expect(host.textContent).toContain("Math workspace");
-    expect(host.textContent).toContain("🔢");
+    expect(host.querySelector('img[src="/assets/tutors/nova.png"]')).not.toBeNull();
     // Shaped skeleton while mounting — a block, not a spinner.
     expect(host.querySelector('[data-testid="domain-surface-skeleton"]')).toBeTruthy();
     expect(host.querySelector('[role="progressbar"]')).toBeNull();

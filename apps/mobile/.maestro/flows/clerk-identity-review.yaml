@@ -52,7 +52,7 @@ tags:
 #    email code, password and org SSO must all be one tap away.
 - assertVisible:
     id: "auth-clerk-email-method"
-- assertVisible: "Continue with email"
+- assertVisible: "Email me a code"
 # Password-link tap and iOS retry behavior are covered in clerk-password-escape.yaml.
 - assertVisible:
     id: "auth-clerk-password-link"

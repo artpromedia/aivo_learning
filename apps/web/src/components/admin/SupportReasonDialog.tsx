@@ -66,7 +66,7 @@ export function SupportReasonDialog({
       size="md"
     >
       <form onSubmit={submit} noValidate>
-        <label htmlFor={inputId} className="mb-1 block text-[13px] font-semibold text-ink">
+        <label htmlFor={inputId} className="mb-1 block text-sm font-semibold text-ink">
           {t("label")}
         </label>
         <textarea
@@ -81,10 +81,10 @@ export function SupportReasonDialog({
           aria-invalid={problem !== null}
           aria-describedby={problem ? errorId : undefined}
           data-testid="support-reason-input"
-          className="w-full rounded-lg border border-default bg-card px-3 py-2 text-[14px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full rounded-lg border border-default bg-card px-3 py-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         />
         {problem ? (
-          <p id={errorId} role="alert" className="mt-1 text-[12px] font-semibold text-danger">
+          <p id={errorId} role="alert" className="mt-1 text-xs font-semibold text-danger">
             {problem === "tooShort" ? t("tooShort", { min: SUPPORT_REASON_MIN }) : t("tooLong", { max: SUPPORT_REASON_MAX })}
           </p>
         ) : null}

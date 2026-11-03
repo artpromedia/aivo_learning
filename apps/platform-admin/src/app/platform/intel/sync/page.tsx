@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -26,32 +27,33 @@ export default async function IntelSyncPage() {
       Date.now() - new Date(r.createdAt).getTime() < 86_400_000,
   ).length;
 
+  const ts = await getTranslations("platformB.intelPages.sync");
   return (
     <>
       <PageHeader
-        title="Sync Runs"
-        subtitle="Every pipeline attempt with its furthest stage, bounded retries, and dead-letter state. Stage verdicts are exact — a stage that did not run says so."
+        title={ts("title")}
+        subtitle={ts("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[
           {
-            label: "Queued",
+            label: ts("stats.queued"),
             value: runs.data == null ? null : String(rows.filter((r) => r.status === "pending").length),
             tone: "info",
           },
           {
-            label: "Running",
+            label: ts("runs.chips.running"),
             value: runs.data == null ? null : String(rows.filter((r) => r.status === "running").length),
             tone: "info",
           },
           {
-            label: "Failed (24h)",
+            label: ts("stats.failed24h"),
             value: runs.data == null ? null : String(failed24h),
             tone: failed24h > 0 ? "warn" : "ok",
           },
           {
-            label: "Dead letter",
+            label: ts("runs.chips.dead_letter"),
             value: runs.data == null ? null : String(rows.filter((r) => r.status === "dead_letter").length),
             tone: rows.some((r) => r.status === "dead_letter") ? "danger" : "ok",
           },

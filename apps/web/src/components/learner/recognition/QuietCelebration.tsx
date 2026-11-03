@@ -188,7 +188,7 @@ export interface QuietCelebrationProps {
    * the words below carry the whole meaning, so a screen reader and a learner
    * who turned celebrations off read exactly the same thing.
    */
-  mark: string;
+  mark: React.ReactNode;
   /** The words. Rendered in both modes, unchanged. */
   message: string;
   /** Element for the words. A heading names the surface; a p announces a change. */

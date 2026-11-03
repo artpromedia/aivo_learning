@@ -32,6 +32,7 @@ export interface PlatformNotificationFeed {
   status: "ready" | "unavailable";
   items: PlatformNotification[];
   unreadCount: number;
+  unreadCountKnown?: boolean;
   nextCursor: string | null;
 }
 
@@ -270,13 +271,13 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
         aria-label={t("bell", { count: unreadCount })}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="relative flex h-10 w-10 items-center justify-center rounded-full border border-ws-border bg-white text-slate-600 transition hover:border-plane-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+        className="relative flex h-10 w-10 items-center justify-center rounded-md border border-ws-border bg-white text-slate-600 transition hover:border-plane-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
       >
         <Bell className="h-4 w-4" aria-hidden />
         {unreadCount > 0 ? (
           <span
             aria-hidden
-            className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-white bg-red-500 px-1 text-[9.5px] font-extrabold text-white"
+            className="absolute -end-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-md border-2 border-white bg-[var(--danger-strong)] px-1 text-xs font-extrabold text-white"
           >
             {badge}
           </span>
@@ -301,7 +302,7 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
             ref={panelRef}
             role="region"
             aria-label={t("title")}
-            className="fixed inset-x-0 bottom-0 z-[61] max-h-[80vh] overflow-hidden rounded-t-2xl border border-plane-200 bg-white shadow-xl lg:absolute lg:inset-x-auto lg:bottom-auto lg:end-0 lg:top-[46px] lg:max-h-none lg:w-[344px] lg:rounded-2xl"
+            className="fixed inset-x-0 bottom-0 z-[61] max-h-[80vh] overflow-hidden rounded-t-xl border border-plane-200 bg-white shadow-xl lg:absolute lg:inset-x-auto lg:bottom-auto lg:end-0 lg:top-[46px] lg:max-h-none lg:w-[344px] lg:rounded-xl"
           >
             <div className="flex items-center justify-between border-b border-plane-100 px-4 py-3">
               <span className="font-heading text-sm font-semibold text-ink">{t("title")}</span>
@@ -318,9 +319,9 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
             </div>
 
             {markAllFailed ? (
-              <div role="alert" className="flex items-center justify-between gap-2 border-b border-red-100 bg-red-50 px-4 py-2 text-[12px] font-bold text-red-700">
+              <div role="alert" className="flex items-center justify-between gap-2 border-b border-red-100 bg-red-50 px-4 py-2 text-xs font-bold text-red-700">
                 {t("markAllFailed")}
-                <button onClick={() => void markAll()} className="rounded-lg border border-red-200 px-2 py-0.5 text-[11.5px] font-extrabold">
+                <button onClick={() => void markAll()} className="rounded-lg border border-red-200 px-2 py-0.5 text-xs font-extrabold">
                   {t("retry")}
                 </button>
               </div>
@@ -329,14 +330,14 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
             <div className="max-h-[340px] overflow-y-auto">
               {status === "unavailable" && items.length === 0 ? (
                 <div className="px-4 py-8 text-center">
-                  <p className="text-[13px] font-bold text-slate-600">{t("unavailableTitle")}</p>
-                  <p className="mt-1 text-[12px] text-slate-400">{t("unavailableBody")}</p>
+                  <p className="text-sm font-bold text-slate-600">{t("unavailableTitle")}</p>
+                  <p className="mt-1 text-xs text-slate-500">{t("unavailableBody")}</p>
                   <button
                     onClick={() => {
                       setStatus("loading");
                       void refresh();
                     }}
-                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-plane-200 px-3 py-1.5 text-[12px] font-extrabold text-slate-600 hover:border-plane-300"
+                    className="mt-3 inline-flex items-center gap-1.5 rounded-xl border border-plane-200 px-3 py-1.5 text-xs font-extrabold text-slate-600 hover:border-plane-300"
                     data-notif-focusable
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden /> {t("retry")}
@@ -346,7 +347,7 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
                 <div aria-hidden className="space-y-0 px-0 py-0">
                   {[0, 1, 2, 3].map((i) => (
                     <div key={i} className="flex gap-3 border-b border-plane-50 px-4 py-[11px]">
-                      <span className="mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-full bg-plane-200 motion-reduce:animate-none" />
+                      <span className="mt-1.5 h-2 w-2 shrink-0 animate-pulse rounded-md bg-plane-200 motion-reduce:animate-none" />
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <div className="h-3 w-3/4 animate-pulse rounded bg-plane-100 motion-reduce:animate-none" />
                         <div className="h-2.5 w-1/2 animate-pulse rounded bg-plane-50 motion-reduce:animate-none" />
@@ -356,8 +357,8 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
                 </div>
               ) : items.length === 0 ? (
                 <div className="px-4 py-8 text-center">
-                  <p className="text-[13px] font-bold text-slate-600">{t("emptyTitle")}</p>
-                  <p className="mt-1 text-[12px] text-slate-400">{t("emptyBody")}</p>
+                  <p className="text-sm font-bold text-slate-600">{t("emptyTitle")}</p>
+                  <p className="mt-1 text-xs text-slate-500">{t("emptyBody")}</p>
                 </div>
               ) : (
                 <ul ref={listRef} onKeyDown={onListKeyDown} className="m-0 list-none p-0">
@@ -373,14 +374,14 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
                             data-notif-focusable
                             onClick={() => onRowNavigate(n)}
                             aria-label={n.read ? `${t(`tone.${n.tone}`)} — ${n.title}` : t("rowUnread", { tone: t(`tone.${n.tone}`), title: n.title })}
-                            className="flex min-h-[44px] min-w-0 flex-1 gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+                            className="flex min-h-[44px] min-w-0 flex-1 gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                           >
-                            <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${DOT[n.tone]} ${n.read ? "opacity-40" : ""} ${pending ? "animate-pulse motion-reduce:animate-none" : ""}`} />
+                            <span aria-hidden className={`mt-1.5 h-2 w-2 shrink-0 rounded-md ${DOT[n.tone]} ${n.read ? "opacity-40" : ""} ${pending ? "animate-pulse motion-reduce:animate-none" : ""}`} />
                             <span className="min-w-0 flex-1">
-                              <span className={`block text-[13px] leading-snug ${n.read ? "font-semibold text-slate-500" : "font-bold text-slate-800"}`}>
+                              <span className={`block text-sm leading-snug ${n.read ? "font-semibold text-slate-500" : "font-bold text-slate-800"}`}>
                                 {n.title}
                               </span>
-                              <span className="mt-0.5 block text-[11.5px] text-slate-400">{n.meta}</span>
+                              <span className="mt-0.5 block text-xs text-slate-500">{n.meta}</span>
                             </span>
                           </Link>
                           <div className="flex shrink-0 items-center gap-1">
@@ -389,27 +390,27 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
                               disabled={pending}
                               aria-label={n.read ? t("markUnreadLabel", { title: n.title }) : t("markReadLabel", { title: n.title })}
                               title={n.read ? t("markUnreadShort") : t("markReadShort")}
-                              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-plane-50 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-aivo-primary disabled:opacity-50"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-plane-50 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-action disabled:opacity-50"
                             >
-                              <span aria-hidden className={`h-2.5 w-2.5 rounded-full border-2 ${n.read ? "border-slate-300" : "border-aivo-primary bg-aivo-primary"}`} />
+                              <span aria-hidden className={`h-2.5 w-2.5 rounded-md border-2 ${n.read ? "border-slate-300" : "border-aivo-primary bg-aivo-primary"}`} />
                             </button>
                             <button
                               onClick={() => void dismiss(n)}
                               disabled={pending}
                               aria-label={t("dismissLabel", { title: n.title })}
                               title={t("dismissShort")}
-                              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-plane-50 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-aivo-primary disabled:opacity-50"
+                              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-plane-50 hover:text-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-action disabled:opacity-50"
                             >
                               <X className="h-3.5 w-3.5" aria-hidden />
                             </button>
                           </div>
                         </div>
                         {failed ? (
-                          <div role="alert" className="flex items-center justify-between gap-2 px-4 pb-2 text-[11.5px] font-bold text-red-700">
+                          <div role="alert" className="flex items-center justify-between gap-2 px-4 pb-2 text-xs font-bold text-red-700">
                             {t("rowFailed")}
                             <button
                               onClick={() => (failed.op === "dismiss" ? void dismiss(n) : void toggleRead(n))}
-                              className="rounded-lg border border-red-200 px-2 py-0.5 text-[11px] font-extrabold"
+                              className="rounded-lg border border-red-200 px-2 py-0.5 text-xs font-extrabold"
                             >
                               {t("retry")}
                             </button>
@@ -424,7 +425,7 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
                 <button
                   onClick={() => void loadMore()}
                   disabled={loadingMore}
-                  className="block w-full border-b border-plane-50 px-4 py-2.5 text-center text-[12px] font-extrabold text-aivo-primary hover:bg-plane-50 disabled:opacity-60"
+                  className="block w-full border-b border-plane-50 px-4 py-2.5 text-center text-xs font-extrabold text-aivo-primary hover:bg-plane-50 disabled:opacity-60"
                 >
                   {loadingMore ? t("loading") : t("loadMore")}
                 </button>
@@ -435,7 +436,7 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
               <Link
                 href="/platform/notifications"
                 onClick={() => setOpen(false)}
-                className="text-[12.5px] font-extrabold text-aivo-primary hover:underline"
+                className="text-xs font-extrabold text-aivo-primary hover:underline"
                 data-notif-focusable
               >
                 {t("viewAll")}
@@ -445,7 +446,7 @@ export function NotificationsMenu({ feed }: { feed: PlatformNotificationFeed }) 
                 onClick={() => setOpen(false)}
                 aria-label={t("settings")}
                 title={t("settings")}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-plane-50 hover:text-slate-600"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-plane-50 hover:text-slate-600"
               >
                 <Settings2 className="h-4 w-4" aria-hidden />
               </Link>

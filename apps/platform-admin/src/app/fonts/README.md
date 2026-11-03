@@ -6,5 +6,6 @@ dependency that intermittently failed Docker image builds in CI.
 | --- | --- | --- | --- |
 | fredoka.woff2 | Fredoka v17 | 300–700 | fonts.gstatic.com/s/fredoka/v17/X7n64b87HvSqjb_WIi2yDCRwoQ_k7367_DWu89U.woff2 |
 | nunito.woff2 | Nunito v32 | 200–1000 | fonts.gstatic.com/s/nunito/v32/XRXV3I6Li01BKofINeaB.woff2 |
-All four families are licensed under the SIL Open Font License 1.1
+| jetbrains-mono.woff2 | JetBrains Mono v24 | 100–800 | fonts.gstatic.com/s/jetbrainsmono/v24/tDbV2o-flEEny0FZhsfKu5WU4xD7OwE.woff2 (copied from apps/web) |
+All five families are licensed under the SIL Open Font License 1.1
 (https://openfontlicense.org). Retrieved 2026-08-15 from Google Fonts.

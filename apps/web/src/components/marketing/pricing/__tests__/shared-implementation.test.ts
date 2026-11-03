@@ -5,7 +5,7 @@ import path from "node:path";
 /**
  * Repository invariant: /pricing and /families/pricing cannot drift because
  * they render the SAME FamilyPricingExperience from the SAME server adapter.
- * This test reads the two route files and the homepage families section and
+ * This test reads the two route files and the homepage price teaser and
  * asserts they import the shared composition + view model — and that none of
  * them re-declares a commercial constant or reads plan cards from messages.
  */
@@ -13,7 +13,7 @@ const root = path.join(process.cwd(), "src");
 const read = (p: string) => fs.readFileSync(path.join(root, p), "utf8");
 
 const ROUTES = ["app/(marketing)/pricing/page.tsx", "app/(marketing)/families/pricing/page.tsx"];
-const HOMEPAGE = "components/marketing/home/ChoosePathSection.tsx";
+const HOMEPAGE = "components/marketing/home/PriceTeaserSection.tsx";
 const SURFACES = [
   ...ROUTES,
   HOMEPAGE,
@@ -37,10 +37,11 @@ describe("public pricing routes share one implementation", () => {
     });
   }
 
-  it("the homepage families column is bound to the same view model", () => {
+  it("the homepage price teaser is bound to the same view model", () => {
     const src = read(HOMEPAGE);
     expect(src).toMatch(/getFamilyPricingViewModel/);
-    expect(src).toMatch(/<FamilyCommercialSummary vm=\{vm\}/);
+    expect(src).toMatch(/vm\.plans/);
+    expect(src).toMatch(/selfServeCheckout/);
   });
 
   it("no pricing surface embeds a price, ladder percentage, trial length, or store URL", () => {

@@ -66,23 +66,23 @@ export function HintLadderCard({
       data-testid="homework-hint-ladder"
       data-hint-step={clamped}
       data-hint-kind={spec.kind}
-      className="rounded-[18px] px-4 py-4"
+      className="rounded-lg px-4 py-4"
       style={{ background: "#FFFBEB", border: "1.5px solid #FDE68A" }}
     >
       <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
         {/* Board 4a rung header: HELP n OF total, then the rung's own name. */}
         <span
-          className="rounded-pill px-2.5 py-1 text-[11px] font-extrabold uppercase tracking-[0.06em]"
+          className="rounded-pill px-2.5 py-1 text-xs font-extrabold uppercase tracking-[0.06em]"
           style={{ background: "#FDE68A", color: "#713F12" }}
           data-testid="homework-hint-rung"
         >
           {t("header", { n: clamped, total })}
         </span>
-        <span className="text-[12.5px] font-extrabold" style={{ color: "#8A5A00" }} data-testid="homework-hint-kind">
+        <span className="text-xs font-extrabold" style={{ color: "#8A5A00" }} data-testid="homework-hint-kind">
           {t(`steps.${spec.key}.name`)}
         </span>
         {/* FX09: what this rung DOES, in the learner's words. */}
-        <span className="text-[11.5px] font-bold" style={{ color: "#8A5A00" }} data-testid="homework-hint-does">
+        <span className="text-xs font-bold" style={{ color: "#8A5A00" }} data-testid="homework-hint-does">
           {t(`does.${spec.kind}`)}
         </span>
       </div>
@@ -91,7 +91,7 @@ export function HintLadderCard({
         {spec.kind === "reread" && (
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[12.5px] font-semibold" style={{ color: "#713F12" }}>
+              <p className="text-xs font-semibold" style={{ color: "#713F12" }}>
                 {t(`steps.${spec.key}.lead`)}
               </p>
               {/* The rung's content IS the problem, re-presented larger. */}
@@ -123,26 +123,26 @@ export function HintLadderCard({
         )}
 
         {spec.kind === "prompt" && (
-          <p className="text-[13.5px] font-semibold leading-[1.55]" style={{ color: "#713F12" }}>
+          <p className="text-sm font-semibold leading-[1.55]" style={{ color: "#713F12" }}>
             {t(`steps.${spec.key}.prompt`)}
           </p>
         )}
 
         {spec.kind === "scaffold" && (
           <div>
-            <p className="text-[12.5px] font-semibold" style={{ color: "#713F12" }}>
+            <p className="text-xs font-semibold" style={{ color: "#713F12" }}>
               {/* A parallel problem, never this one: named as such (FX09). */}
               <span data-testid="homework-hint-parallel">{t("parallelLead")}</span>
             </p>
             {/* The assignment's REAL scaffolding line, never invented here. */}
-            <p className="mt-1 text-[13.5px] font-bold leading-[1.55]" style={{ color: "#713F12" }}>
+            <p className="mt-1 text-sm font-bold leading-[1.55]" style={{ color: "#713F12" }}>
               {scaffolding}
             </p>
           </div>
         )}
 
         {spec.kind === "review_chat" && (
-          <p className="text-[13.5px] font-semibold leading-[1.55]" style={{ color: "#713F12" }}>
+          <p className="text-sm font-semibold leading-[1.55]" style={{ color: "#713F12" }}>
             {t(`steps.${spec.key}.prompt`)}
           </p>
         )}
@@ -153,7 +153,7 @@ export function HintLadderCard({
           type="button"
           onClick={atTop ? onReview : onNext}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-pill bg-white px-4 text-[12.5px] font-extrabold",
+            "inline-flex min-h-11 items-center rounded-pill bg-white px-4 text-xs font-extrabold",
             FOCUS_RING,
           )}
           style={{ border: "1.5px solid #FDE68A", color: "#8A5A00" }}
@@ -164,7 +164,7 @@ export function HintLadderCard({
           type="button"
           onClick={onTryNow}
           className={cn(
-            "inline-flex min-h-11 items-center rounded-pill px-4 text-[12.5px] font-extrabold text-white",
+            "inline-flex min-h-11 items-center rounded-pill px-4 text-xs font-extrabold text-white",
             FOCUS_RING,
           )}
           style={{ background: "#B45309" }}

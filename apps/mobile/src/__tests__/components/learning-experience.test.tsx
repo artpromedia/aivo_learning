@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-
 import * as lx from "@mobile/lib/learning-experience/api";
 import type { Project } from "@mobile/lib/learning-experience/types";
 import { CoLearningLearnerPanel } from "@mobile/components/learning-experience/CoLearningLearnerPanel";
-import { LearnerDownloads, LearnerDownloadsLifecycle } from "@mobile/screens/LearnerDownloads";
+import { LearnerDownloadsLifecycle } from "@mobile/screens/LearnerDownloads";
 import { LearnerPortfolio } from "@mobile/screens/LearnerPortfolio";
 import { LearnerProjectWorkspace } from "@mobile/screens/LearnerProjectWorkspace";
 import { LearnerProjects } from "@mobile/screens/LearnerProjects";
@@ -69,6 +69,7 @@ jest.mock("@mobile/i18n", () => ({
     translate.raw = (_mockKey: string) => ({ start: "Start with a small step" });
     return translate;
   },
+  useLocale: () => ({ locale: "en", layoutDirection: "ltr" }),
 }));
 
 jest.mock("@mobile/lib/learning-experience/capabilities", () => ({
@@ -351,7 +352,10 @@ describe("mobile learning-experience screens", () => {
     api.listProjects.mockResolvedValue(failed("unavailable"));
     api.listProjectTemplates.mockResolvedValue(failed("unavailable"));
     render(<LearnerProjects />);
-    await screen.findByText("projects.noTemplates");
+    await screen.findByText("templatesUnavailable");
+    expect(screen.getByText("shared.unavailable.body")).toBeTruthy();
+    expect(screen.queryByText("projects.noTemplates")).toBeNull();
+    expect(screen.queryByText("projects.spaceReady")).toBeNull();
     expect(screen.queryByText("A tiny garden")).toBeNull();
   });
 

@@ -35,28 +35,28 @@ export function NextSessionCard({
   const body = session ? (
     <>
       <div className="text-sm font-extrabold text-ink">{session.title}</div>
-      <div className="mt-0.5 text-[13px] text-muted">
+      <div className="mt-0.5 text-sm text-muted">
         <time dateTime={session.startsAt}>{dateTimeLabel(session.startsAt, locale)}</time>
         {session.provider ? ` · ${session.provider}` : null}
       </div>
-      {supportNote && <p className="mt-1 text-[12.5px] text-muted-faint">{supportNote}</p>}
+      {supportNote && <p className="mt-1 text-xs text-muted-faint">{supportNote}</p>}
       {href && openLabel && (
         <Link
           href={href}
-          className="mt-2 inline-block text-[13px] font-extrabold text-primary hover:underline"
+          className="mt-2 inline-block text-sm font-extrabold text-ink hover:underline"
         >
           {openLabel} <ForwardArrow />
         </Link>
       )}
     </>
   ) : (
-    <p className="text-[13px] text-muted">{emptyLabel}</p>
+    <p className="text-sm text-muted">{emptyLabel}</p>
   );
 
   if (variant === "row") {
     return (
       <div className="rounded-ws-row border border-default bg-card px-4 py-3">
-        <div className="mb-1 text-[12.5px] font-extrabold uppercase tracking-[0.06em] text-muted-faint">
+        <div className="mb-1 text-xs font-extrabold uppercase tracking-[0.06em] text-muted-faint">
           {title}
         </div>
         {body}

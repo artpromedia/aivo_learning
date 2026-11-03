@@ -87,24 +87,24 @@ export default function OfficialRecordStationPage() {
     <div className="theme-cool font-rounded min-h-screen bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#ECE7FB_0%,transparent_60%)] px-4 py-10 text-ink sm:px-6">
       <div className="mx-auto w-full max-w-[1100px]">
         <div className="mx-auto w-full max-w-[680px]">
-          <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-          <p className="mt-1.5 text-[15px] leading-relaxed text-muted">{t("subtitle", { name })}</p>
+          <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+          <p className="mt-1.5 text-base leading-relaxed text-muted">{t("subtitle", { name })}</p>
 
           {/* Optional-but-valuable framing. */}
-          <div className="mt-5 flex items-start gap-3 rounded-[18px] border border-default bg-card p-5">
+          <div className="mt-5 flex items-start gap-3 rounded-lg border border-default bg-card p-5">
             <FileText className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
             <div>
-              <div className="font-heading text-[15.5px] font-bold text-ink">{t("optionalTitle")}</div>
-              <p className="mt-0.5 text-[13.5px] leading-relaxed text-muted">{t("optionalBody", { name })}</p>
+              <div className="font-heading text-base font-bold text-ink">{t("optionalTitle")}</div>
+              <p className="mt-0.5 text-sm leading-relaxed text-muted">{t("optionalBody", { name })}</p>
             </div>
           </div>
 
           {/* HARD RULE: the document never changes placement automatically. */}
-          <div className="mt-3 flex items-start gap-3 rounded-[18px] border border-primary/25 bg-primary/5 p-5">
+          <div className="mt-3 flex items-start gap-3 rounded-lg border border-primary/25 bg-primary/5 p-5">
             <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
             <div>
-              <div className="font-heading text-[15.5px] font-bold text-primary-dark">{t("neverAutoTitle")}</div>
-              <p className="mt-0.5 text-[13.5px] leading-relaxed text-muted">{t("neverAutoBody")}</p>
+              <div className="font-heading text-base font-bold text-primary-dark">{t("neverAutoTitle")}</div>
+              <p className="mt-0.5 text-sm leading-relaxed text-muted">{t("neverAutoBody")}</p>
             </div>
           </div>
         </div>
@@ -131,7 +131,7 @@ export default function OfficialRecordStationPage() {
           ) : (
             <>
               {projected.kind === "in_review" && (
-                <p className="mx-auto mb-4 w-full max-w-[680px] rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] leading-relaxed text-amber-900">
+                <p className="mx-auto mb-4 w-full max-w-[680px] rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-relaxed text-amber-900">
                   {t("inReviewNote")}
                 </p>
               )}
@@ -157,7 +157,7 @@ export default function OfficialRecordStationPage() {
               type="button"
               disabled={navigating}
               onClick={() => void goToBaseline()}
-              className="rounded-[14px] px-5 py-3 text-[14px] font-bold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="rounded-lg px-5 py-3 text-sm font-bold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {t("skip")}
             </button>
@@ -193,14 +193,14 @@ function OnFileCard({
 }) {
   const t = useTranslations("onboarding.officialRecord");
   return (
-    <div className="mx-auto w-full max-w-[680px] rounded-[20px] border border-emerald-200 bg-emerald-50 p-6" role="status">
+    <div className="mx-auto w-full max-w-[680px] rounded-lg border border-emerald-200 bg-emerald-50 p-6" role="status">
       <div className="flex items-start gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-emerald-500 text-white">
           <Check className="size-5" strokeWidth={3} aria-hidden />
         </span>
         <div className="min-w-0">
-          <div className="font-heading text-[17px] font-bold text-emerald-900">{t("onFileTitle")}</div>
-          <p className="mt-1 text-[13.5px] leading-relaxed text-emerald-800">
+          <div className="font-heading text-lg font-bold text-emerald-900">{t("onFileTitle")}</div>
+          <p className="mt-1 text-sm leading-relaxed text-emerald-800">
             {/* Receipt line, in strict order of authority: the service's own
                 materialization counts → this visit's review counts → the
                 projection's evidence count → the generic statement. A number
@@ -218,13 +218,13 @@ function OnFileCard({
                   ? t("onFileEvidence", { count: projected.reviewedEvidenceCount })
                   : t("onFileGeneric")}
           </p>
-          <p className="mt-1.5 text-[12.5px] leading-relaxed text-emerald-800">{t("onFileNote", { name })}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-emerald-800">{t("onFileNote", { name })}</p>
           {/* The badge and the legal statement the handoff requires at entry,
               at finalize AND on the badge (Station 3 acceptance criteria). */}
-          <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-journey-status-complete-border bg-card px-2.5 py-0.5 text-[12px] font-extrabold text-journey-status-complete-fg">
+          <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-journey-status-complete-border bg-card px-2.5 py-0.5 text-xs font-extrabold text-journey-status-complete-fg">
             {t("importedBadge")}
           </p>
-          <p className="mt-2 text-[12.5px] leading-relaxed text-emerald-800">{t("notLegalIep")}</p>
+          <p className="mt-2 text-xs leading-relaxed text-emerald-800">{t("notLegalIep")}</p>
         </div>
       </div>
       <div className="mt-5 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-end">
@@ -232,7 +232,7 @@ function OnFileCard({
           type="button"
           disabled={navigating}
           onClick={onAddAnother}
-          className="rounded-[14px] px-5 py-3 text-[13.5px] font-bold text-emerald-800 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="rounded-lg px-5 py-3 text-sm font-bold text-emerald-800 hover:text-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           {t("addAnother")}
         </button>
@@ -241,7 +241,7 @@ function OnFileCard({
           disabled={navigating}
           onClick={onContinue}
           className={cn(
-            "inline-flex items-center justify-center gap-2 rounded-[14px] bg-gradient-primary px-6 py-3.5 font-heading text-[15px] font-semibold text-white shadow-purple disabled:opacity-60",
+            "inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-primary px-6 py-3.5 font-heading text-base font-semibold text-white shadow-purple disabled:opacity-60",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2",
           )}
         >

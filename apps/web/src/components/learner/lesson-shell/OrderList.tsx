@@ -73,7 +73,7 @@ export function OrderList({ step, phase, awaitingNext, reveal, tutor, largeText,
 
   return (
     <div className="space-y-3">
-      <p className="text-[12.5px] font-extrabold text-muted">{t("tapToPlace")}</p>
+      <p className="text-xs font-extrabold text-muted">{t("tapToPlace")}</p>
       <div role="group" aria-label={t("tapToPlace")} className="grid grid-cols-1 gap-2.5">
         {items.map((item, index) => {
           const pos = picks.indexOf(index);
@@ -86,8 +86,8 @@ export function OrderList({ step, phase, awaitingNext, reveal, tutor, largeText,
               aria-pressed={placed}
               onClick={() => toggle(index)}
               className={cn(
-                "flex items-center gap-3 rounded-[16px] border-[2.5px] px-4 py-3 text-left font-heading font-semibold text-ink transition disabled:cursor-not-allowed",
-                largeText ? "min-h-[64px] text-[17px]" : "min-h-[56px] text-[15.5px]",
+                "flex items-center gap-3 rounded-lg border-[2.5px] px-4 py-3 text-left font-heading font-semibold text-ink transition disabled:cursor-not-allowed",
+                largeText ? "min-h-[64px] text-lg" : "min-h-[56px] text-base",
                 FOCUS_RING,
                 placed ? "bg-white" : "border-[#EFEAFA] bg-white hover:border-primary-light",
               )}
@@ -95,7 +95,7 @@ export function OrderList({ step, phase, awaitingNext, reveal, tutor, largeText,
             >
               <span
                 className={cn(
-                  "grid size-8 shrink-0 place-items-center rounded-full text-[14px] font-extrabold",
+                  "grid size-8 shrink-0 place-items-center rounded-full text-sm font-extrabold",
                   !placed && "border-2 border-slate-200 bg-slate-50 text-transparent",
                 )}
                 style={placed ? { background: tutor.color, color: "#fff" } : undefined}
@@ -105,7 +105,7 @@ export function OrderList({ step, phase, awaitingNext, reveal, tutor, largeText,
               </span>
               {placed && <span className="sr-only">{pos + 1}.</span>}
               {item.e && (
-                <span className="text-[20px]" aria-hidden>
+                <span className="text-xl" aria-hidden>
                   {item.e}
                 </span>
               )}
@@ -120,7 +120,7 @@ export function OrderList({ step, phase, awaitingNext, reveal, tutor, largeText,
           type="button"
           onClick={reset}
           className={cn(
-            "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-subtle bg-white px-4 py-2 text-[12.5px] font-extrabold text-muted hover:bg-surface focus-visible:ring-primary",
+            "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-subtle bg-white px-4 py-2 text-xs font-extrabold text-muted hover:bg-surface focus-visible:ring-primary",
             FOCUS_RING,
           )}
         >
@@ -129,11 +129,11 @@ export function OrderList({ step, phase, awaitingNext, reveal, tutor, largeText,
       )}
 
       {revealOrder && (
-        <div className="rounded-[14px] border border-cyan-200 bg-cyan-50 px-3.5 py-3">
-          <div className="text-[11.5px] font-extrabold uppercase tracking-wide text-cyan-700">{t("orderReveal")}</div>
+        <div className="rounded-lg border border-cyan-200 bg-cyan-50 px-3.5 py-3">
+          <div className="text-xs font-extrabold uppercase tracking-wide text-cyan-700">{t("orderReveal")}</div>
           <ol className="mt-1.5 space-y-1">
             {revealOrder.map((itemIndex, pos) => (
-              <li key={`${pos}-${itemIndex}`} className="text-[13.5px] font-bold text-cyan-900">
+              <li key={`${pos}-${itemIndex}`} className="text-sm font-bold text-cyan-900">
                 {pos + 1}. {items[itemIndex]?.e ? <span aria-hidden>{items[itemIndex]?.e} </span> : null}
                 {items[itemIndex]?.t}
               </li>
@@ -143,7 +143,7 @@ export function OrderList({ step, phase, awaitingNext, reveal, tutor, largeText,
       )}
 
       {(phase === "right" || support) && step.runLine && (
-        <div className="rounded-[12px] bg-slate-900 px-4 py-3 font-mono text-[13px] leading-relaxed text-emerald-300 motion-safe:animate-pop-in">
+        <div className="rounded-lg bg-slate-900 px-4 py-3 font-mono text-sm leading-relaxed text-emerald-300 motion-safe:animate-pop-in">
           {step.runLine}
         </div>
       )}

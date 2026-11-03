@@ -17,7 +17,7 @@ import { cn } from "@/lib/cn";
  */
 
 const chip =
-  "inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-[12px] font-extrabold";
+  "inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-extrabold";
 
 /**
  * `stale` — the data on screen is cached and the refresh failed. The user is
@@ -86,13 +86,13 @@ export function RetryPending({
       data-state-id={"retry.pending" satisfies StateId}
     >
       <TimerReset className="size-[18px] shrink-0 text-amber-700" aria-hidden />
-      <span className="text-[13.5px] font-bold text-amber-900">
+      <span className="text-sm font-bold text-amber-900">
         {remaining > 0 ? t("in", { seconds: remaining }) : t("now")}
       </span>
       <button
         type="button"
         onClick={onRetryNow}
-        className="ms-auto inline-flex items-center gap-1.5 rounded-pill border border-amber-300 bg-card px-3 py-1.5 text-[12.5px] font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="ms-auto inline-flex items-center gap-1.5 rounded-pill border border-amber-300 bg-card px-3 py-1.5 text-xs font-extrabold text-amber-900 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <RefreshCw className="size-3.5" aria-hidden />
         {t("retryNow")}
@@ -148,7 +148,7 @@ export function RateLimited({
       data-state-id={"rate.limited" satisfies StateId}
     >
       <TimerReset className="size-4 shrink-0 text-muted" aria-hidden />
-      <span className="text-[13px] font-bold text-muted-strong">
+      <span className="text-sm font-bold text-muted-strong">
         {t("tryAgainIn", { time: formatClock(remaining) })}
       </span>
     </div>
@@ -180,11 +180,11 @@ export function PartialSuccess({
     >
       <div className="mb-2 flex items-center gap-2">
         <AlertTriangle className="size-[18px] text-amber-600" aria-hidden />
-        <span className="text-[14px] font-extrabold text-ink">
+        <span className="text-sm font-extrabold text-ink">
           {t("summary", { succeeded: succeeded.length, failed: failed.length })}
         </span>
       </div>
-      <ul className="space-y-1 text-[13px]">
+      <ul className="space-y-1 text-sm">
         {succeeded.map((item) => (
           <li key={item.id} className="flex items-center gap-2 text-emerald-700">
             <span aria-hidden>✓</span>
@@ -205,7 +205,7 @@ export function PartialSuccess({
         <button
           type="button"
           onClick={onRetryFailed}
-          className="mt-3 inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3.5 py-2 text-[12.5px] font-extrabold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3.5 py-2 text-xs font-extrabold text-ink hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <RefreshCw className="size-3.5" aria-hidden />
           {t("retryFailed", { count: failed.length })}

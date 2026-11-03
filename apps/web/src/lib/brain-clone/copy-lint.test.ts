@@ -14,15 +14,15 @@ import { twoBrainDescription } from "./narration";
 
 describe("brain-clone copy lint (doc 11 banned vocabulary)", () => {
   it("rejects non-negated banned vocabulary in parent copy", () => {
-    expect(checkCopy("AIVO copies & personalizes the foundation.").ok).toBe(false);
+    expect(checkCopy("Aivo copies & personalizes the foundation.").ok).toBe(false);
     expect(checkCopy("We clone the teaching brain for your child.").ok).toBe(false);
-    expect(checkCopy("AIVO scans your child's results.").ok).toBe(false);
+    expect(checkCopy("Aivo scans your child's results.").ok).toBe(false);
     expect(checkCopy("We extract insights from the assessment.").ok).toBe(false);
-    expect(checkCopy("Your child's mind is uploaded to AIVO.").ok).toBe(false);
-    expect(checkCopy("AIVO replicates the learning model.").ok).toBe(false);
+    expect(checkCopy("Your child's mind is uploaded to Aivo.").ok).toBe(false);
+    expect(checkCopy("Aivo replicates the learning model.").ok).toBe(false);
   });
 
-  it("allows negated mentions so disclosures can say what AIVO does NOT do", () => {
+  it("allows negated mentions so disclosures can say what Aivo does NOT do", () => {
     expect(checkCopy("Nothing is copied from anyone.").ok).toBe(true);
     expect(checkCopy("This is an educational model—not a copy of their biological brain.").ok).toBe(true);
   });
@@ -41,7 +41,7 @@ describe("brain-clone copy lint (doc 11 banned vocabulary)", () => {
 
   it("the stream caption and labels follow the copy law verbatim", () => {
     expect(COPY.streamCaption).toBe("synthesizes & personalizes →");
-    expect(COPY.sourceBrainLabel).toBe("AIVO Main Brain");
+    expect(COPY.sourceBrainLabel).toBe("Aivo Main Brain");
     expect(learnerLabel("Amara")).toBe("Amara's Learning Brain");
   });
 
@@ -69,12 +69,12 @@ describe("brain-clone copy lint (doc 11 banned vocabulary)", () => {
     for (const label of Object.values(SOURCE_LABELS)) {
       expect(checkCopy(label).ok, label).toBe(true);
     }
-    expect(SOURCE_LABELS.system_inference).toBe("AIVO inference");
+    expect(SOURCE_LABELS.system_inference).toBe("Aivo inference");
   });
 
   it("the two-brain narration is clean and names the Main Brain", () => {
     const d = twoBrainDescription("Amara");
     expect(checkCopy(d).ok, JSON.stringify(checkCopy(d).violations)).toBe(true);
-    expect(d).toMatch(/AIVO Main Brain/);
+    expect(d).toMatch(/Aivo Main Brain/);
   });
 });

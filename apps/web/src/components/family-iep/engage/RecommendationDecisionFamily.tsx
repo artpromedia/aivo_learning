@@ -59,36 +59,36 @@ export function RecommendationDecisionFamily({ learnerId }: { learnerId: string 
 
   return (
     <div className="mx-auto flex max-w-[640px] flex-col gap-4 p-5">
-      <Link href={`/family/${learnerId}/iep`} className="self-start text-[12.5px] font-extrabold text-primary underline">
+      <Link href={`/family/${learnerId}/iep`} className="self-start text-xs font-extrabold text-primary underline">
         ← {tc("backToPlan")}
       </Link>
       <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
 
       <div role="status" className="flex flex-col gap-2 rounded-card border border-default bg-card p-5">
-        <h2 className="text-[15px] font-extrabold text-ink">{t("absentTitle")}</h2>
-        <p className="text-[13px] font-semibold leading-relaxed text-ink-2">{t("absentBody")}</p>
+        <h2 className="text-base font-extrabold text-ink">{t("absentTitle")}</h2>
+        <p className="text-sm font-semibold leading-relaxed text-ink-2">{t("absentBody")}</p>
       </div>
 
       {/* REAL fact from the guardian-authorized overview read: pending consent requests. */}
       <div className="flex flex-col gap-2.5 rounded-card border border-default bg-card p-4">
-        <p className="text-[13px] font-bold text-ink">
+        <p className="text-sm font-bold text-ink">
           {pendingCount > 0 ? t("consentsWaiting", { count: pendingCount }) : t("consentsNone")}
         </p>
         {pendingCount > 0 && (
           <Link
             href={`/family/${learnerId}/iep`}
-            className="inline-flex min-h-[48px] items-center self-start rounded-pill px-4 text-[13px] font-extrabold text-white"
+            className="inline-flex min-h-[48px] items-center self-start rounded-pill px-4 text-sm font-extrabold text-white"
             style={{ backgroundColor: "var(--brand-600)" }}
           >
             {t("consentCta")}
           </Link>
         )}
-        <p className="text-[12.5px] font-semibold leading-relaxed text-ink-2">{t("declineNote")}</p>
+        <p className="text-xs font-semibold leading-relaxed text-ink-2">{t("declineNote")}</p>
       </div>
 
       <section className="flex flex-col gap-2 rounded-card border border-default bg-card p-4">
-        <h2 className="text-[13.5px] font-extrabold text-ink">{tc("askTitle")}</h2>
-        <p className="text-[12.5px] font-semibold leading-relaxed text-ink-2">{tc("askBody")}</p>
+        <h2 className="text-sm font-extrabold text-ink">{tc("askTitle")}</h2>
+        <p className="text-xs font-semibold leading-relaxed text-ink-2">{tc("askBody")}</p>
         <FamilyAskAgent learnerId={learnerId} baseVersionId={overview.version?.id ?? null} />
       </section>
     </div>

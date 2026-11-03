@@ -66,7 +66,7 @@ export function SourceEvidencePanel({ sessionId }: { sessionId: string }) {
         </span>
         <AssistantSourceBadge authority="verified" />
       </header>
-      <ul className="flex flex-wrap gap-1.5 text-[11px]">
+      <ul className="flex flex-wrap gap-1.5 text-xs">
         {PIPELINE_STEPS.map((step) => (
           <li
             key={step}
@@ -86,13 +86,13 @@ export function SourceEvidencePanel({ sessionId }: { sessionId: string }) {
         </p>
       ) : null}
       {evidence.sourceExcerpt ? (
-        <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-2 text-[11px] leading-relaxed text-slate-700">
+        <pre className="max-h-56 overflow-y-auto whitespace-pre-wrap rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs leading-relaxed text-slate-700">
           {evidence.sourceExcerpt}
         </pre>
       ) : (
         <p className="text-sm text-slate-500">{t("noText")}</p>
       )}
-      {evidence.truncated ? <p className="text-[11px] text-slate-400">{t("truncated")}</p> : null}
+      {evidence.truncated ? <p className="text-xs text-slate-400">{t("truncated")}</p> : null}
     </section>
   );
 }

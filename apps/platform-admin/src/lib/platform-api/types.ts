@@ -375,7 +375,7 @@ export interface JobRow {
   name: string;
   schedule: string;
   lastRun: string;
-  status: "ok" | "failed" | "running";
+  status: "ok" | "failed" | "running" | "requested";
 }
 
 export interface ComplianceRow {
@@ -405,6 +405,7 @@ export interface EvidenceBundleRow {
 }
 
 export interface AiCostRow {
+  budgetAvailable?: boolean;
   tenant: string;
   type: string;
   requests24h: number;

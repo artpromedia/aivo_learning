@@ -275,7 +275,7 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
 
   return (
     <section
-      className="rounded-[16px] border border-default bg-card p-4"
+      className="rounded-lg border border-default bg-card p-4"
       data-amendment-decision={decision}
       data-amendment-recommendation={consent.linkedRecommendationId ?? ""}
       data-amendment-change={boundChange ? "bound" : "unreadable"}
@@ -283,12 +283,12 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
       aria-label={t("change.title")}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
-        <h3 className="text-[14px] font-extrabold text-ink">{t("change.title")}</h3>
+        <h3 className="text-sm font-extrabold text-ink">{t("change.title")}</h3>
         <Pill visual={{ ...AMENDMENT_DECISION_META[decision], label: t(`status.${decision}`) }} />
       </div>
 
       <div className="mt-3 overflow-hidden rounded-input border border-subtle">
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 px-3.5 py-3 text-[13px] text-start">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 px-3.5 py-3 text-sm text-start">
           {rows.map(([k, v]) => (
             <div key={k} className="contents">
               <dt className="font-bold text-muted">{k}</dt>
@@ -308,10 +308,10 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
             data-amendment-change-state={boundChange.state}
             aria-label={t("change.proposedChange")}
           >
-            <h4 className="text-[11px] font-extrabold uppercase tracking-wide text-primary-dark">{t("change.proposedChange")}</h4>
-            <p className="mt-1 text-[13.5px] font-extrabold text-ink">{boundChange.title}</p>
+            <h4 className="text-xs font-extrabold uppercase tracking-wide text-primary-dark">{t("change.proposedChange")}</h4>
+            <p className="mt-1 text-sm font-extrabold text-ink">{boundChange.title}</p>
             {boundChange.patches.length > 0 ? (
-              <dl className="mt-1.5 flex flex-col gap-0.5 text-[12.5px] text-ink-2">
+              <dl className="mt-1.5 flex flex-col gap-0.5 text-xs text-ink-2">
                 {boundChange.patches.flatMap((patch, i) =>
                   patchChangeRows(patch).map((row, j) => (
                     <div key={`${i}-${j}`}>
@@ -336,19 +336,19 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
                 )}
               </dl>
             ) : (
-              <p className="mt-1.5 text-[12.5px] font-semibold text-muted">{t("change.changeNone")}</p>
+              <p className="mt-1.5 text-xs font-semibold text-muted">{t("change.changeNone")}</p>
             )}
-            <p className="mt-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("change.rationale")}</p>
-            <p className="text-[12.5px] leading-relaxed text-ink-2">{boundChange.rationale}</p>
-            <p className="mt-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("change.impact")}</p>
-            <p className="text-[12.5px] leading-relaxed text-ink-2">{boundChange.impact}</p>
-            <p className="mt-2 text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("change.evidence")}</p>
+            <p className="mt-2 text-xs font-extrabold uppercase tracking-wide text-muted">{t("change.rationale")}</p>
+            <p className="text-xs leading-relaxed text-ink-2">{boundChange.rationale}</p>
+            <p className="mt-2 text-xs font-extrabold uppercase tracking-wide text-muted">{t("change.impact")}</p>
+            <p className="text-xs leading-relaxed text-ink-2">{boundChange.impact}</p>
+            <p className="mt-2 text-xs font-extrabold uppercase tracking-wide text-muted">{t("change.evidence")}</p>
             {/* The wire carries the COUNT of citations, not the citations — so the count is the claim. */}
-            <p className="text-[12.5px] text-ink-2">
+            <p className="text-xs text-ink-2">
               {boundChange.evidenceCount > 0 ? t("change.evidenceCount", { count: boundChange.evidenceCount }) : t("change.evidenceNone")}
             </p>
           </section>
-          <p className="mt-1.5 text-[12.5px] font-bold leading-relaxed text-muted">{t("change.fromRecord")}</p>
+          <p className="mt-1.5 text-xs font-bold leading-relaxed text-muted">{t("change.fromRecord")}</p>
         </>
       ) : (
         <>
@@ -356,14 +356,14 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
               wire the school's change record is not readable from this account,
               so the card states that as a standing fact and points at the text
               that IS shown. */}
-          <div className="mt-2.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2">
+          <div className="mt-2.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-ink-2">
             {/* C07 `binding: null` on a row that names a reference: the server
                 could not resolve it as this learner's own record. Said plainly,
                 with nothing quoted from that record. */}
             {unreadable && <p className="font-extrabold text-ink">{t("binding.unreadableTitle")}</p>}
             <p>{t("change.notReadable")}</p>
           </div>
-          <p className="mt-1.5 text-[12.5px] font-bold leading-relaxed text-muted">{t("change.askTeam")}</p>
+          <p className="mt-1.5 text-xs font-bold leading-relaxed text-muted">{t("change.askTeam")}</p>
         </>
       )}
 
@@ -380,7 +380,7 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
           written revoke is never blocked by the binding. */}
       {unreadableInvalidPending && (
         <p
-          className="mt-1.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2"
+          className="mt-1.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-ink-2"
           data-consent-binding-reference="invalid"
           data-consent-binding-standing="pending"
         >
@@ -389,19 +389,19 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
       )}
       {unreadableDecided && (
         <p
-          className="mt-1.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2"
+          className="mt-1.5 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-ink-2"
           data-consent-binding-standing="decided"
         >
           {t("binding.unreadableDecidedBody")}
         </p>
       )}
 
-      <p className="mt-3 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] leading-relaxed text-ink-2">
+      <p className="mt-3 rounded-input border border-subtle bg-surface px-3.5 py-2.5 text-xs leading-relaxed text-ink-2">
         {t("change.scope", { version: scopeVersion })}
       </p>
 
       {nextKey && (
-        <p className="mt-2 text-[12.5px] font-bold leading-relaxed text-muted">
+        <p className="mt-2 text-xs font-bold leading-relaxed text-muted">
           {t("change.next", { action: t(nextKey) })}
         </p>
       )}
@@ -410,7 +410,7 @@ export function AmendmentChangeCard({ consent, activeVersion, learnerName, onRef
         <button
           type="button"
           onClick={onRefresh}
-          className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-2.5 inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <RefreshCw className="size-3.5" aria-hidden /> {t("status.refresh")}
         </button>

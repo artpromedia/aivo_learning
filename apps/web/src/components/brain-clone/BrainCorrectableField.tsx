@@ -143,14 +143,14 @@ export function BrainCorrectableField({
     <div className="flex flex-col gap-1" data-testid={`correctable-${fieldPath}`}>
       {valueContent ? (
         <>
-          <div className="flex flex-wrap items-center gap-1.5 text-[13px]">
+          <div className="flex flex-wrap items-center gap-1.5 text-sm">
             <span className="text-muted">{label}</span>
             {isInference && <BrainInsightChip kind="source" sourceType="system_inference" />}
           </div>
           <div>{valueContent}</div>
         </>
       ) : (
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-[13px]">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
           <span className="text-muted">{label}</span>
           <span className="flex flex-wrap items-center justify-end gap-1.5">
             <span className={valueClassName ?? "font-bold text-ink"}>{value}</span>
@@ -162,18 +162,18 @@ export function BrainCorrectableField({
       {corrections.map((corr) => (
         <div
           key={corr.id}
-          className="rounded-[10px] border border-amber-200 bg-amber-50/70 px-2.5 py-1.5"
+          className="rounded-md border border-amber-200 bg-amber-50/70 px-2.5 py-1.5"
           data-testid={`correction-${corr.id}`}
         >
-          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+          <span className="rounded-sm bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">
             {corr.submittedByYou ? c.yoursUnderReview : c.teamUnderReview}
           </span>
           {corr.correctedValue && (
-            <span className="ml-2 text-[12.5px] font-semibold text-amber-900">
+            <span className="ml-2 text-xs font-semibold text-amber-900">
               {corr.correctedValue}
             </span>
           )}
-          {corr.note && <p className="mt-1 text-[12px] text-amber-900/90">{corr.note}</p>}
+          {corr.note && <p className="mt-1 text-xs text-amber-900/90">{corr.note}</p>}
         </div>
       ))}
 
@@ -184,7 +184,7 @@ export function BrainCorrectableField({
             onClick={openForm}
             aria-expanded={false}
             aria-controls={`${domId}-form`}
-            className="inline-flex items-center gap-1 rounded-full px-1 py-0.5 text-[11.5px] font-extrabold text-primary-dark hover:underline"
+            className="inline-flex items-center gap-1 rounded-sm px-1 py-0.5 text-xs font-extrabold text-action hover:underline"
           >
             <Pencil className="size-3" aria-hidden />
             {c.suggest}
@@ -195,10 +195,10 @@ export function BrainCorrectableField({
       {onSubmit && open && (
         <div
           id={`${domId}-form`}
-          className="flex flex-col gap-2 rounded-[10px] border border-subtle bg-surface px-2.5 py-2"
+          className="flex flex-col gap-2 rounded-md border border-subtle bg-surface px-2.5 py-2"
         >
           <div>
-            <label htmlFor={`${domId}-value`} className="mb-1 block text-[12px] font-extrabold text-muted-strong">
+            <label htmlFor={`${domId}-value`} className="mb-1 block text-xs font-extrabold text-muted-strong">
               {c.valueLabel}
             </label>
             <input
@@ -207,11 +207,11 @@ export function BrainCorrectableField({
               onChange={(e) => setCorrected(e.target.value)}
               placeholder={c.valuePlaceholder}
               maxLength={500}
-              className="w-full rounded-input border-[1.5px] border-default bg-card px-2.5 py-1.5 text-[13px] text-ink outline-none placeholder:text-muted-faint focus:border-primary"
+              className="w-full rounded-input border border-default bg-card px-2.5 py-1.5 text-sm text-ink outline-none placeholder:text-muted focus:border-action"
             />
           </div>
           <div>
-            <label htmlFor={`${domId}-note`} className="mb-1 block text-[12px] font-extrabold text-muted-strong">
+            <label htmlFor={`${domId}-note`} className="mb-1 block text-xs font-extrabold text-muted-strong">
               {c.noteLabel}
             </label>
             <textarea
@@ -221,12 +221,12 @@ export function BrainCorrectableField({
               rows={2}
               maxLength={2000}
               placeholder={c.notePlaceholder}
-              className="w-full rounded-input border-[1.5px] border-default bg-card px-2.5 py-1.5 text-[13px] text-ink outline-none placeholder:text-muted-faint focus:border-primary"
+              className="w-full rounded-input border border-default bg-card px-2.5 py-1.5 text-sm text-ink outline-none placeholder:text-muted focus:border-action"
             />
           </div>
-          <p className="text-[11.5px] text-muted-strong">{c.reviewExplainer}</p>
+          <p className="text-xs text-muted-strong">{c.reviewExplainer}</p>
           {problem && (
-            <p role="alert" className="text-[12px] font-bold text-rose-600">
+            <p role="alert" className="text-xs font-bold text-rose-600">
               {problem}
             </p>
           )}
@@ -235,14 +235,14 @@ export function BrainCorrectableField({
               type="button"
               onClick={() => void send()}
               disabled={saving}
-              className="rounded-full bg-gradient-primary px-3 py-1.5 text-[12px] font-extrabold text-white disabled:opacity-60"
+              className="rounded-sm bg-action hover:bg-action-hover px-3 py-1.5 text-xs font-extrabold text-white disabled:opacity-60"
             >
               {saving ? c.submitting : c.submit}
             </button>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="rounded-full border border-subtle bg-card px-3 py-1.5 text-[12px] font-extrabold text-muted-strong"
+              className="rounded-sm border border-subtle bg-card px-3 py-1.5 text-xs font-extrabold text-muted-strong"
             >
               {c.cancel}
             </button>

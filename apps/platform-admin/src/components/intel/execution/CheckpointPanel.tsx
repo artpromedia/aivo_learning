@@ -1,4 +1,5 @@
 // Server-renderable, stateless.
+import { useTranslations } from "next-intl";
 import { IntelBadge, MonoCode } from "@/components/intel/IntelChrome";
 import type { CampaignDetailRow } from "@/lib/platform-api/operator-status";
 import { CommandBlock, DigestChip, ExecutionPanel, Fact } from "./IdentityPanel";
@@ -32,59 +33,58 @@ export function checkpointView(cp: Record<string, unknown> | null): {
  * means exactly that — resume has nothing to resume from.
  */
 export function CheckpointPanel({ detail }: { detail: CampaignDetailRow }) {
+  const t = useTranslations("platformB.intelExecution.checkpoint");
   const cp = checkpointView(detail.checkpoint);
   const resumeActions = detail.nextActions.filter((a) => a.kind === "cli" && (a.action === "resume-runner" || a.action === "reclaim-after-lease"));
   return (
     <ExecutionPanel
       id="checkpoint"
-      title="Checkpoint · resume"
-      subtitle="The last verified remote checkpoint and the exact resume entry points."
+      title={t("title")}
+      subtitle={t("subtitle")}
       badges={
         cp ? (
-          <IntelBadge tone="ok" title={cp.verifiedAt ? `verified ${fmtUtc(cp.verifiedAt)}` : "verification instant not recorded"}>
-            checkpoint · step {cp.step ?? "?"}
+          <IntelBadge tone="ok" title={cp.verifiedAt ? t("verifiedTitle", { at: fmtUtc(cp.verifiedAt) }) : t("verificationNotRecorded")}>
+            {t("badge", { step: cp.step ?? "?" })}
           </IntelBadge>
         ) : (
-          <IntelBadge tone="neutral">no checkpoint recorded</IntelBadge>
+          <IntelBadge tone="neutral">{t("noCheckpoint")}</IntelBadge>
         )
       }
     >
       {cp ? (
         <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Fact label="Step" value={cp.step == null ? null : cp.step.toLocaleString("en-US")} unknownNote="step not recorded" />
-          <Fact label="Verified at" value={cp.verifiedAt ? fmtUtc(cp.verifiedAt) : null} unknownNote="not read back" />
-          <Fact label="Remote key" value={cp.remoteKey} mono unknownNote="no remote key" />
-          <Fact label="Manifest key" value={cp.manifestKey} mono unknownNote="no manifest key" />
-          <Fact label="sha256" value={<DigestChip digest={cp.sha256} label="checkpoint digest" />} />
+          <Fact label={t("step")} value={cp.step == null ? null : cp.step.toLocaleString("en-US")} unknownNote={t("stepNotRecorded")} />
+          <Fact label={t("verifiedAt")} value={cp.verifiedAt ? fmtUtc(cp.verifiedAt) : null} unknownNote={t("notReadBack")} />
+          <Fact label={t("remoteKey")} value={cp.remoteKey} mono unknownNote={t("noRemoteKey")} />
+          <Fact label={t("manifestKey")} value={cp.manifestKey} mono unknownNote={t("noManifestKey")} />
+          <Fact label="sha256" value={<DigestChip digest={cp.sha256} label={t("digestLabel")} />} />
         </dl>
       ) : (
-        <p className="text-[12.5px] font-semibold text-slate-500">
-          The service has not recorded a verified remote checkpoint for this campaign. A resume would start from the beginning of the
-          attempt; the runner writes checkpoints to the remote store and the service records them by readback.
+        <p className="text-xs font-semibold text-slate-500">
+          {t("none")}
         </p>
       )}
 
-      <h3 className="mt-4 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Resume entry points (CLI only)</h3>
+      <h3 className="mt-4 text-xs font-extrabold text-slate-500">{t("resumeHeading")}</h3>
       {resumeActions.length ? (
         <ul className="mt-1.5 space-y-2">
           {resumeActions.map((a, i) => (
-            <li key={`${a.action}-${i}`} className="text-[12.5px] font-semibold text-slate-600">
+            <li key={`${a.action}-${i}`} className="text-xs font-semibold text-slate-600">
               <span className="font-bold text-ink">{a.action}</span>
-              {a.reason ? <span className="ml-1 text-slate-400">— {a.reason}</span> : null}
-              {a.command ? <CommandBlock command={a.command} runbook={a.runbook} label={`${a.action} command`} /> : null}
+              {a.reason ? <span className="ml-1 text-slate-500">— {a.reason}</span> : null}
+              {a.command ? <CommandBlock command={a.command} runbook={a.runbook} label={t("commandLabel", { action: a.action })} /> : null}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="mt-1.5 text-[12px] font-semibold text-slate-400">The DTO names no runner resume action for the current state.</p>
+        <p className="mt-1.5 text-xs font-semibold text-slate-500">{t("noResumeAction")}</p>
       )}
-      <div className="mt-2 text-[12.5px] font-semibold text-slate-600">
-        <span className="font-bold text-ink">resume (operator CLI)</span>
-        <span className="ml-1 text-slate-400">— {OPERATOR_CLI_NOTES.resume}</span>
-        <CommandBlock command={operatorCliCommand("resume")} runbook={OPERATOR_RUNBOOK} label="operator CLI resume" />
-        <p className="mt-1 text-[11px] font-semibold text-slate-400">
-          Needs <MonoCode>state.ids.checkpointRef</MonoCode> in the workflow state dir; a lost provision response is adopted by readback, never
-          re-created.
+      <div className="mt-2 text-xs font-semibold text-slate-600">
+        <span className="font-bold text-ink">{t("resumeCli")}</span>
+        <span className="ml-1 text-slate-500">— {OPERATOR_CLI_NOTES.resume}</span>
+        <CommandBlock command={operatorCliCommand("resume")} runbook={OPERATOR_RUNBOOK} label={t("resumeCliLabel")} />
+        <p className="mt-1 text-xs font-semibold text-slate-500">
+          {t.rich("needsCheckpointRef", { code: (chunks) => <MonoCode>{chunks}</MonoCode> })}
         </p>
       </div>
     </ExecutionPanel>

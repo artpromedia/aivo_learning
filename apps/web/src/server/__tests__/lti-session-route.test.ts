@@ -283,7 +283,7 @@ describe("IX04 — JIT-linked identity, LTI link and deep-link handoff", () => {
       .sign(new TextEncoder().encode(secret));
   }
 
-  it("seals the AIVO user, the learner id and ONLY the allowlisted LTI ids", async () => {
+  it("seals the Aivo user, the learner id and ONLY the allowlisted LTI ids", async () => {
     const { GET } = await routeHandlers();
     const token = await signLtiSession({
       sub: AIVO_LEARNER_USER,

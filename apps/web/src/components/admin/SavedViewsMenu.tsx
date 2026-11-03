@@ -127,7 +127,7 @@ export function SavedViewsMenu({
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-input border border-default bg-card px-3.5 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-input border border-default bg-card px-3.5 text-xs font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         <Bookmark className="size-4" aria-hidden />
         {t("button")}
@@ -142,16 +142,16 @@ export function SavedViewsMenu({
         initialFocus={labelInputRef}
       >
         {/* Save/delete/error feedback — announced to screen readers too. */}
-        <div role="status" aria-live="polite" className={cn("text-[12.5px] font-bold", feedback ? "mb-3 text-ink-2" : "sr-only")}>
+        <div role="status" aria-live="polite" className={cn("text-xs font-bold", feedback ? "mb-3 text-ink-2" : "sr-only")}>
           {feedback}
         </div>
 
         {status === "loading" ? (
-          <p className="text-[13px] font-bold text-muted">{t("loading")}</p>
+          <p className="text-sm font-bold text-muted">{t("loading")}</p>
         ) : status === "error" ? (
-          <p className="text-[13px] font-bold text-muted">{t("errorGeneric")}</p>
+          <p className="text-sm font-bold text-muted">{t("errorGeneric")}</p>
         ) : (views ?? []).length === 0 ? (
-          <p className="text-[13px] font-bold text-muted">{t("empty")}</p>
+          <p className="text-sm font-bold text-muted">{t("empty")}</p>
         ) : (
           <ul className="space-y-1.5" aria-label={t("dialogTitle")}>
             {(views ?? []).map((view) => (
@@ -163,11 +163,11 @@ export function SavedViewsMenu({
                     setOpen(false);
                   }}
                   aria-label={t("applyAria", { label: view.label })}
-                  className="flex min-h-[40px] min-w-0 flex-1 items-center gap-2 rounded-input border border-default bg-surface px-3 text-start text-[13px] font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="flex min-h-[40px] min-w-0 flex-1 items-center gap-2 rounded-input border border-default bg-surface px-3 text-start text-sm font-extrabold text-ink hover:bg-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <span className="min-w-0 flex-1 truncate">{view.label}</span>
                   {view.shared ? (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-pill bg-primary/10 px-2 py-0.5 text-[11px] font-extrabold text-primary">
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-pill bg-primary/10 px-2 py-0.5 text-xs font-extrabold text-primary">
                       <Users className="size-3" aria-hidden />
                       {view.ownerName ? t("sharedBy", { name: view.ownerName }) : t("sharedBadge")}
                     </span>
@@ -190,9 +190,9 @@ export function SavedViewsMenu({
         )}
 
         <form onSubmit={save} className="mt-5 space-y-2.5 border-t border-default pt-4">
-          <h3 className="text-[13px] font-extrabold text-ink">{t("saveHeading")}</h3>
+          <h3 className="text-sm font-extrabold text-ink">{t("saveHeading")}</h3>
           <div>
-            <label htmlFor={`saved-view-label-${surface}`} className="mb-1 block text-[12px] font-extrabold text-muted-strong">
+            <label htmlFor={`saved-view-label-${surface}`} className="mb-1 block text-xs font-extrabold text-muted-strong">
               {t("labelLabel")}
             </label>
             <input
@@ -203,10 +203,10 @@ export function SavedViewsMenu({
               maxLength={80}
               onChange={(event) => setLabel(event.target.value)}
               placeholder={t("labelPlaceholder")}
-              className="min-h-[40px] w-full rounded-input border border-default bg-surface px-3 text-[13px] font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[40px] w-full rounded-input border border-default bg-surface px-3 text-sm font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
             />
           </div>
-          <label className="flex items-center gap-2 text-[12.5px] font-bold text-ink-2">
+          <label className="flex items-center gap-2 text-xs font-bold text-ink-2">
             <input
               type="checkbox"
               checked={shared}
@@ -218,7 +218,7 @@ export function SavedViewsMenu({
           <button
             type="submit"
             disabled={busy || label.trim().length === 0}
-            className="min-h-[40px] rounded-input bg-primary px-4 text-[12.5px] font-extrabold text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
+            className="min-h-[40px] rounded-input bg-primary px-4 text-xs font-extrabold text-white hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-50"
           >
             {t("save")}
           </button>

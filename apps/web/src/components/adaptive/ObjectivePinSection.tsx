@@ -63,12 +63,12 @@ function DomainPinRow({ learnerId, tutorSlug, initialPinnedId, districtManaged, 
   return (
     <div data-testid={`objective-pin-${tutorSlug}`} className="flex items-center justify-between gap-3 rounded-lg border border-warm-100 px-3 py-2.5">
       <div className="min-w-0">
-        <p className="text-[13px] font-bold text-ink">{domainLabel}</p>
-        <p className="truncate text-[11.5px] text-muted">
+        <p className="text-sm font-bold text-ink">{domainLabel}</p>
+        <p className="truncate text-xs text-muted">
           {pinned ? t("pinned", { objective: pinnedId }) : (objectiveId ? t("unpinned", { objective: objectiveId }) : t("noObjective"))}
         </p>
-        {locked ? <p className="text-[11px] font-semibold text-warn">{t("districtLock")}</p> : null}
-        {err ? <p role="alert" className="text-[11px] font-semibold text-danger">{err}</p> : null}
+        {locked ? <p className="text-xs font-semibold text-warn">{t("districtLock")}</p> : null}
+        {err ? <p role="alert" className="text-xs font-semibold text-danger">{err}</p> : null}
       </div>
       {locked ? null : objectiveId ? (
         <Button size="sm" variant={pinned ? "ghost" : "secondary"} disabled={busy} onClick={() => { void (pinned ? unpin() : pin()); }}>
@@ -94,8 +94,8 @@ export function ObjectivePinSection({ learnerId, tutorSlugs, districtManaged, su
   if (access.blocked) {
     return (
       <Card padding="md" data-testid="objective-pin-section" data-state="support-reason-required">
-        <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("heading")}</h3>
-        <p className="mb-3 text-[13px] text-muted">{tr("required")}</p>
+        <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("heading")}</h3>
+        <p className="mb-3 text-sm text-muted">{tr("required")}</p>
         <Button size="sm" variant="secondary" data-testid="support-reason-open" onClick={() => { void access.ensureReason(); }}>
           {tr("add")}
         </Button>
@@ -126,7 +126,7 @@ function PinList({ learnerId, tutorSlugs, districtManaged, adminAccess, access }
   const byTutor = new Map((pins.status === "success" ? pins.data?.pins ?? [] : []).map((p) => [p.tutorSlug, p.objectiveId]));
   return (
     <Card padding="md" data-testid="objective-pin-section">
-      <h3 className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("heading")}</h3>
+      <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-muted-faint">{t("heading")}</h3>
       <div className="space-y-2">
         {tutorSlugs.map((slug) => (
           <DomainPinRow

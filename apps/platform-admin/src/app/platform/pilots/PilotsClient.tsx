@@ -1,9 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { EntityCell } from "@/components/ui/StatStrip";
 import { ProgressBar } from "@/components/ui/charts";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
@@ -13,6 +15,7 @@ import { cursorFetcher } from "@/lib/platform-api/grid";
 import { getPilotFixture } from "@/lib/platform-api/pilot-fixtures";
 import type { PilotStatusRow } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
+import { wireValueLabel } from "@/i18n/wire-value-label";
 
 const statusTone = (s: PilotStatusRow["status"]): "ok" | "warn" | "danger" =>
   s === "active" ? "ok" : s === "expired" ? "warn" : "danger";
@@ -54,7 +57,7 @@ const adaptPilot = (wire: unknown): PilotRow => {
 };
 
 const FIELD =
-  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
 
 type OrgType = "district" | "nonprofit" | "foundation";
 
@@ -86,6 +89,7 @@ function NewPilotDialog({
     onBannerError: (message: string) => void;
   }) => Promise<void>;
 }) {
+  const t = useTranslations("platformB.pilots");
   const [orgType, setOrgType] = useState<OrgType>("district");
   const [districtName, setDistrictName] = useState("");
   const [adminName, setAdminName] = useState("");
@@ -99,32 +103,26 @@ function NewPilotDialog({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
-      <div role="dialog" aria-modal="true" aria-label="New pilot" className="w-[min(480px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={t("newPilot")} className="w-[min(480px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <DialogTrap onClose={onCancel} />
-        <h2 className="font-heading text-lg font-semibold text-ink">New organization / pilot</h2>
-        <p className="mt-1.5 text-[13px] text-slate-500">
-          Creates the org tenant, allocates seats + the pilot entitlement, and emails the first admin invite — atomically.
-          Nonprofit and foundation sponsors get their own tenant type + admin role.
-        </p>
+        <h2 className="font-heading text-lg font-semibold text-ink">{t("newOrganizationPilot")}</h2>
+        <p className="mt-1.5 text-sm text-slate-500">
+          {t("provisioningDescription")}</p>
         <label className="mt-4 block text-xs font-bold text-slate-600">
-          Organization type
-          <select value={orgType} onChange={(e) => setOrgType(e.target.value as OrgType)} className={FIELD}>
-            <option value="district">District / school pilot</option>
-            <option value="nonprofit">Nonprofit</option>
-            <option value="foundation">Foundation</option>
+          {t("organizationType")}<select value={orgType} onChange={(e) => setOrgType(e.target.value as OrgType)} className={FIELD}>
+            <option value="district">{t("districtSchoolPilot")}</option>
+            <option value="nonprofit">{t("nonprofit")}</option>
+            <option value="foundation">{t("foundation")}</option>
           </select>
         </label>
         <label className="mt-3 block text-xs font-bold text-slate-600">
-          District / organization name
-          <input autoFocus value={districtName} onChange={(e) => setDistrictName(e.target.value)} placeholder="Riverside USD" className={FIELD} />
+          {t("districtOrganizationName")}<input autoFocus value={districtName} onChange={(e) => setDistrictName(e.target.value)} placeholder="Riverside USD" className={FIELD} />
         </label>
         <label className="mt-3 block text-xs font-bold text-slate-600">
-          First admin name
-          <input value={adminName} onChange={(e) => setAdminName(e.target.value)} placeholder="Jane Okafor" className={FIELD} />
+          {t("firstAdminName")}<input value={adminName} onChange={(e) => setAdminName(e.target.value)} placeholder="Jane Okafor" className={FIELD} />
         </label>
         <label className="mt-3 block text-xs font-bold text-slate-600">
-          First admin email
-          <input
+          {t("firstAdminEmail")}<input
             value={adminEmail}
             onChange={(e) => {
               setAdminEmail(e.target.value);
@@ -136,31 +134,29 @@ function NewPilotDialog({
             className={`${FIELD} ${fieldErr.adminEmail ? "border-internal focus:border-internal focus:ring-internal/20" : ""}`}
           />
           {fieldErr.adminEmail ? (
-            <p id="new-pilot-adminEmail-err" role="alert" className="mt-1.5 text-[12.5px] font-semibold text-internal">
+            <p id="new-pilot-adminEmail-err" role="alert" className="mt-1.5 text-xs font-semibold text-internal">
               {fieldErr.adminEmail}
             </p>
           ) : null}
         </label>
         <div className="mt-3 grid grid-cols-2 gap-3">
           <label className="block text-xs font-bold text-slate-600">
-            Seat limit
-            <input value={seatLimit} onChange={(e) => setSeatLimit(digits(e.target.value))} inputMode="numeric" placeholder="250" className={FIELD} />
+            {t("seatLimit")}<input value={seatLimit} onChange={(e) => setSeatLimit(digits(e.target.value))} inputMode="numeric" placeholder="250" className={FIELD} />
           </label>
           <label className="block text-xs font-bold text-slate-600">
-            Duration (days)
-            <input value={durationDays} onChange={(e) => setDurationDays(digits(e.target.value))} inputMode="numeric" placeholder="180" className={FIELD} />
+            {t("durationDays")}<input value={durationDays} onChange={(e) => setDurationDays(digits(e.target.value))} inputMode="numeric" placeholder="180" className={FIELD} />
           </label>
         </div>
-        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div> : null}
+        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-sm font-semibold text-internal">{err}</div> : null}
         <div className="mt-5 flex justify-end gap-2.5">
-          <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+          <Button variant="ghost" onClick={onCancel}>{t("cancel")}</Button>
           <Button
             disabled={busy}
             onClick={async () => {
-              if (districtName.trim().length < 2) return setErr("Enter a district / organization name.");
-              if (adminName.trim().length < 2) return setErr("Enter the first admin's name.");
+              if (districtName.trim().length < 2) return setErr(t("enterADistrictOrganizationName"));
+              if (adminName.trim().length < 2) return setErr(t("enterTheFirstAdminSName"));
               if (!/.+@.+\..+/.test(adminEmail)) {
-                setFieldErr({ adminEmail: "Enter a valid admin email." });
+                setFieldErr({ adminEmail: t("enterAValidAdminEmail") });
                 return;
               }
               setBusy(true);
@@ -187,7 +183,7 @@ function NewPilotDialog({
               }
             }}
           >
-            {busy ? "Provisioning…" : "Create"}
+            {busy ? t("provisioning") : t("create")}
           </Button>
         </div>
       </div>
@@ -196,10 +192,12 @@ function NewPilotDialog({
 }
 
 function PilotDrawer({ pilot, onClose }: { pilot: PilotStatusRow; onClose: () => void }) {
+  const t = useTranslations("platformB.pilots");
+  const common = useTranslations("platformB.common");
   const Stat = ({ label, value }: { label: string; value: string | number }) => (
     <div className="rounded-xl border border-plane-100 bg-plane-50 px-3.5 py-2.5">
-      <div className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">{label}</div>
-      <div className="mt-0.5 font-heading text-[17px] font-semibold text-ink">{typeof value === "number" ? value.toLocaleString() : value}</div>
+      <div className="text-xs font-extrabold text-slate-500">{label}</div>
+      <div className="mt-0.5 font-heading text-lg font-semibold text-ink">{typeof value === "number" ? value.toLocaleString() : value}</div>
     </div>
   );
   return (
@@ -212,46 +210,45 @@ function PilotDrawer({ pilot, onClose }: { pilot: PilotStatusRow; onClose: () =>
         onClick={(e) => e.stopPropagation()}
       >
         <DialogTrap onClose={onClose} />
-        <h2 id="pilot-drawer-title" className="sr-only">{pilot.districtName ?? "Pilot"}</h2>
+        <h2 id="pilot-drawer-title" className="sr-only">{pilot.districtName ?? t("pilot")}</h2>
         <div className="flex items-start justify-between">
-          <EntityCell name={pilot.districtName ?? "Pilot"} mono={mono(pilot.districtName)} color={color(pilot.tenantId)} sub={<code className="text-[11px]">{pilot.tenantId}</code>} />
+          <EntityCell name={pilot.districtName ?? t("pilot")} mono={mono(pilot.districtName)} color={color(pilot.tenantId)} sub={<code className="text-xs">{pilot.tenantId}</code>} />
           <div className="flex items-center gap-2">
-            <Badge tone={statusTone(pilot.status)}>{pilot.status}</Badge>
+            <Badge tone={statusTone(pilot.status)}>{wireValueLabel(pilot.status, (key) => common(key as never))}</Badge>
             <button
               type="button"
-              aria-label="Close pilot details"
+              aria-label={t("closePilotDetails")}
               onClick={onClose}
               className="rounded-lg border border-plane-200 px-2.5 py-1.5 text-xs font-bold text-slate-600 hover:bg-plane-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
             >
-              Close
-            </button>
+              {t("close")}</button>
           </div>
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2.5">
-          <Stat label="Plan" value={pilot.plan ?? "—"} />
-          <Stat label="Tier" value={pilot.tier ?? "—"} />
-          <Stat label="Learners created" value={pilot.learnersCreated} />
-          <Stat label="Seats remaining" value={pilot.seatsRemaining ?? "∞"} />
-          <Stat label="Parents onboarded" value={pilot.parentsOnboarded} />
-          <Stat label="Therapists" value={pilot.therapistsOnboarded} />
+          <Stat label={t("plan")} value={pilot.plan ?? "—"} />
+          <Stat label={t("tier")} value={pilot.tier ?? "—"} />
+          <Stat label={t("learnersCreated")} value={pilot.learnersCreated} />
+          <Stat label={t("seatsRemaining")} value={pilot.seatsRemaining ?? "∞"} />
+          <Stat label={t("parentsOnboarded")} value={pilot.parentsOnboarded} />
+          <Stat label={t("therapists")} value={pilot.therapistsOnboarded} />
         </div>
         <div className="mt-4">
           <ProgressBar
             value={pilot.seatsUsed}
             max={pilot.seatLimit ?? Math.max(pilot.seatsUsed, 1)}
-            label="Seat utilization"
+            label={t("seatUtilization")}
             tone="#7C3AED"
-            caption={`${pilot.seatsUsed.toLocaleString()} of ${pilot.seatLimit?.toLocaleString() ?? "∞"} seats used`}
+            caption={t("seatUsage", { used: pilot.seatsUsed.toLocaleString(), capacity: pilot.seatLimit?.toLocaleString() ?? "∞" })}
           />
         </div>
-        <dl className="mt-4 space-y-2 text-[13px]">
-          <div className="flex justify-between"><dt className="text-slate-500">Coupon</dt><dd className="font-mono text-[12px] text-ink">{pilot.couponCode ?? "—"}</dd></div>
-          <div className="flex justify-between"><dt className="text-slate-500">Redemptions</dt><dd className="font-bold text-ink">{pilot.redemptions}</dd></div>
-          <div className="flex justify-between"><dt className="text-slate-500">Expires</dt><dd className="text-ink">{fmtDate(pilot.expiresAt)}</dd></div>
+        <dl className="mt-4 space-y-2 text-sm">
+          <div className="flex justify-between"><dt className="text-slate-500">{t("coupon")}</dt><dd className="font-mono text-xs text-ink">{pilot.couponCode ?? "—"}</dd></div>
+          <div className="flex justify-between"><dt className="text-slate-500">{t("redemptions")}</dt><dd className="font-bold text-ink">{pilot.redemptions}</dd></div>
+          <div className="flex justify-between"><dt className="text-slate-500">{t("expires")}</dt><dd className="text-ink">{fmtDate(pilot.expiresAt)}</dd></div>
         </dl>
         <div className="mt-5 flex gap-2.5">
-          <a href={`/platform/tenants?q=${encodeURIComponent(pilot.districtName ?? pilot.tenantId)}`} className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-4 text-[13px] font-bold text-ink">Open tenant</a>
-          <a href="/platform/seats" className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-4 text-[13px] font-bold text-ink">Seat enforcement</a>
+          <a href={`/platform/tenants?q=${encodeURIComponent(pilot.districtName ?? pilot.tenantId)}`} className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-4 text-sm font-bold text-ink">{t("openTenant")}</a>
+          <a href="/platform/seats" className="inline-flex h-[38px] items-center rounded-xl border border-plane-200 bg-white px-4 text-sm font-bold text-ink">{t("seatEnforcement")}</a>
         </div>
       </aside>
     </div>
@@ -259,6 +256,8 @@ function PilotDrawer({ pilot, onClose }: { pilot: PilotStatusRow; onClose: () =>
 }
 
 export function PilotsClient({ canManage, operator }: { canManage: boolean; operator: Operator }) {
+  const t = useTranslations("platformB.pilots");
+  const common = useTranslations("platformB.common");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -318,33 +317,33 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
   }, [pilotParam, updatePilotParam]);
 
   const columns: GridColumn<PilotRow>[] = [
-    { key: "name", label: "Pilot", sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.districtName ?? "Pilot"} mono={mono(r.districtName)} color={color(r.tenantId)} sub={r.plan ?? undefined} /> },
+    { key: "name", label: t("pilot"), sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.districtName ?? t("pilot")} mono={mono(r.districtName)} color={color(r.tenantId)} sub={r.plan ?? undefined} /> },
     {
-      key: "seats", label: "Seats", align: "right", sortable: true,
-      cell: (r) => <span className="tabular-nums text-slate-600">{r.seatsUsed.toLocaleString()}<span className="text-slate-300"> / {r.seatLimit?.toLocaleString() ?? "∞"}</span></span>,
+      key: "seats", label: t("seats"), align: "right", sortable: true,
+      cell: (r) => <span className="tabular-nums text-slate-600">{r.seatsUsed.toLocaleString()}<span className="text-slate-500"> / {r.seatLimit?.toLocaleString() ?? "∞"}</span></span>,
     },
-    { key: "learners", label: "Learners", align: "right", sortable: true, cell: (r) => <span className="tabular-nums font-semibold text-ink">{r.learnersCreated.toLocaleString()}</span> },
-    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
-    { key: "expires", label: "Expires", sortable: true, cell: (r) => <span className="text-slate-400">{fmtDate(r.expiresAt)}</span> },
+    { key: "learners", label: t("learners"), align: "right", sortable: true, cell: (r) => <span className="tabular-nums font-semibold text-ink">{r.learnersCreated.toLocaleString()}</span> },
+    { key: "status", label: t("status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{wireValueLabel(r.status, (key) => common(key as never))}</Badge> },
+    { key: "expires", label: t("expires"), sortable: true, cell: (r) => <span className="text-slate-500">{fmtDate(r.expiresAt)}</span> },
   ];
 
   return (
     <>
       {canManage ? (
         <div className="mb-3 flex justify-end">
-          <Button onClick={() => setCreating(true)}>New pilot…</Button>
+          <Button onClick={() => setCreating(true)}>{t("newPilotAction")}</Button>
         </div>
       ) : null}
       {pilotUnavailable ? (
-        <p role="status" className="mb-3 rounded-xl border border-plane-100 bg-plane-50 px-3 py-2 text-[12.5px] text-slate-600">
-          This pilot isn&apos;t available to your role or no longer exists.
-        </p>
+        <p role="status" className="mb-3 rounded-xl border border-plane-100 bg-plane-50 px-3 py-2 text-xs text-slate-600">
+          {t("pilotUnavailable")}</p>
       ) : null}
       <AdminDataGrid
-        heading="Pilots"
+        sourceId={SOURCE_IDS.pilots}
+        heading={t("pilots")}
         columns={columns}
         fetcher={fetcher}
-        rowName={(r) => r.districtName ?? "Pilot"}
+        rowName={(r) => r.districtName ?? t("pilot")}
         canManage={canManage}
         onRowClick={(r) => {
           setPilotUnavailable(false);
@@ -352,12 +351,12 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
         }}
         // Tab keys mirror the old tab labels so ?tab= deep links keep working.
         tabs={[
-          { key: "Active", label: "Active" },
-          { key: "Expired", label: "Expired" },
+          { key: "Active", label: t("active") },
+          { key: "Expired", label: t("expired") },
         ]}
         reloadKey={reload}
-        emptyTitle="No pilots yet"
-        emptyBody="Provisioned pilots appear here with live seat, learner, and expiry diagnostics."
+        emptyTitle={t("noPilotsYet")}
+        emptyBody={t("emptyPilotsDescription")}
       />
       {open ? <PilotDrawer pilot={open} onClose={() => { setOpen(null); updatePilotParam(null); }} /> : null}
       {creating ? (
@@ -379,12 +378,12 @@ export function PilotsClient({ canManage, operator }: { canManage: boolean; oper
               } else if (r.status === "error" && r.error !== "step_up_required") {
                 if (r.field === "adminEmail") hooks.onFieldError("adminEmail", r.error);
                 else hooks.onBannerError(
-                  r.error === "NETWORK" ? "Network error — please retry." : `Provisioning failed (${r.error}).`,
+                  r.error === "NETWORK" ? t("networkErrorPleaseRetry") : t("provisionFailure", { error: r.error }),
                 );
               }
               return r;
             };
-            await run("pilot.create", `Provision pilot ${input.districtName}`, attempt);
+            await run("pilot.create", t("provisionAction", { name: input.districtName }), attempt);
           }}
         />
       ) : null}

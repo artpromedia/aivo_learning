@@ -45,8 +45,8 @@ export function IntakePanel({ step, tutor, awaitingNext, largeText, onAnswer }: 
               onAnswer({ choiceIndex: i, subject: subject.t }, "tap");
             }}
             className={cn(
-              "inline-flex items-center gap-2 rounded-[16px] border-[2.5px] bg-white px-5 font-heading font-semibold text-ink transition disabled:cursor-not-allowed",
-              largeText ? "min-h-[64px] text-[17px]" : "min-h-[56px] text-[15.5px]",
+              "inline-flex items-center gap-2 rounded-lg border-[2.5px] bg-white px-5 font-heading font-semibold text-ink transition disabled:cursor-not-allowed",
+              largeText ? "min-h-[64px] text-lg" : "min-h-[56px] text-base",
               picked === i ? "" : "border-[#EFEAFA] hover:border-primary-light",
               FOCUS_RING,
             )}
@@ -58,7 +58,7 @@ export function IntakePanel({ step, tutor, awaitingNext, largeText, onAnswer }: 
         ))}
       </div>
 
-      <p className="text-[12px] font-bold text-muted">{t("speakOrType")}</p>
+      <p className="text-xs font-bold text-muted">{t("speakOrType")}</p>
       <form onSubmit={send} className="flex items-center gap-2">
         <input
           value={typed}
@@ -68,7 +68,7 @@ export function IntakePanel({ step, tutor, awaitingNext, largeText, onAnswer }: 
           aria-label={t("homework.describePlaceholder")}
           className={cn(
             "min-w-0 flex-1 rounded-pill border border-subtle bg-white px-4 font-rounded text-ink outline-none placeholder:text-muted-faint focus-visible:ring-[3px]",
-            largeText ? "h-14 text-[17px]" : "h-12 text-[15px]",
+            largeText ? "h-14 text-lg" : "h-12 text-base",
           )}
           style={ringStyle(tutor.color)}
         />

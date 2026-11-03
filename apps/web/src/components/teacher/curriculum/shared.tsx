@@ -24,11 +24,11 @@ export function subjectLabel(subject: string | null | undefined, t: (key: string
 // ---------- field styling (native select / textarea to match <Input>) ----------
 
 export const selectClass =
-  "min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-[15px] text-ink " +
+  "min-h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-base text-ink " +
   "focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15";
 
 export const textareaClass =
-  "w-full rounded-input border-[1.5px] border-default bg-card px-3.5 py-3 text-[15px] text-ink " +
+  "w-full rounded-input border-[1.5px] border-default bg-card px-3.5 py-3 text-base text-ink " +
   "placeholder:text-muted-faint focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15";
 
 // ---------- version status chips ----------
@@ -168,7 +168,7 @@ export function ChipListEditor({
           }
         }}
         onBlur={add}
-        className="min-w-[80px] flex-1 border-none bg-transparent text-[14px] text-ink outline-none placeholder:text-muted-faint"
+        className="min-w-[80px] flex-1 border-none bg-transparent text-sm text-ink outline-none placeholder:text-muted-faint"
       />
     </div>
   );

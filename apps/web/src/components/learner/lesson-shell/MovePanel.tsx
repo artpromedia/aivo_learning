@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Star } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { cn } from "@/lib/cn";
@@ -47,7 +48,7 @@ export function MovePanel({ step, tutor, largeText, awaitingNext, onSubmit, onTi
         disabled={awaitingNext}
         className={cn(
           "grid size-[130px] place-items-center rounded-full border-4 font-heading font-bold text-white shadow-lg transition active:scale-95 disabled:opacity-70",
-          largeText ? "text-[20px]" : "text-[18px]",
+          largeText ? "text-xl" : "text-lg",
           FOCUS_RING,
         )}
         style={{
@@ -62,15 +63,15 @@ export function MovePanel({ step, tutor, largeText, awaitingNext, onSubmit, onTi
         {Array.from({ length: target }, (_, i) => (
           <span
             key={i}
-            className="grid size-12 place-items-center rounded-[14px] border-2 text-[24px]"
+            className="grid size-12 place-items-center rounded-lg border-2 text-2xl"
             style={{ borderColor: tutor.border, background: i < count ? tutor.tint : undefined }}
             aria-hidden
           >
-            {i < count ? "⭐" : ""}
+            {i < count ? <Star className="size-4 fill-current" /> : null}
           </span>
         ))}
       </div>
-      <p className="text-[13px] font-bold leading-snug text-muted">{t("movePace")}</p>
+      <p className="text-sm font-bold leading-snug text-muted">{t("movePace")}</p>
     </div>
   );
 }

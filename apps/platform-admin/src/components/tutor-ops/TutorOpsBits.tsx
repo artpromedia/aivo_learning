@@ -9,6 +9,7 @@ import {
   Plug, Rocket, type LucideIcon,
 } from "lucide-react";
 import { IntelBadge, type IntelTone } from "@/components/intel/IntelChrome";
+import { useTranslations } from "next-intl";
 import {
   READINESS_STATE_META,
   TUTOR_READINESS_STATES,
@@ -38,10 +39,11 @@ export const READINESS_ICONS: Record<TutorReadinessState, LucideIcon> = {
 /** Icon + word chip for a lifecycle state. Unlisted wire values render as
  *  themselves with a neutral treatment — never coerced onto a known state. */
 export function ReadinessChip({ state }: { state: string }) {
+  const t = useTranslations("platformB.tutorOps.chrome");
   const known = (TUTOR_READINESS_STATES as readonly string[]).includes(state);
   if (!known) {
     return (
-      <IntelBadge tone="neutral" title={`"${state}" is not in the contract lifecycle vocabulary`}>
+      <IntelBadge tone="neutral" title={t("unknownState", { state })}>
         <CircleSlash className="h-3 w-3" aria-hidden /> {state}
       </IntelBadge>
     );
@@ -50,34 +52,38 @@ export function ReadinessChip({ state }: { state: string }) {
   const meta = READINESS_STATE_META[s];
   const Icon = READINESS_ICONS[s];
   return (
-    <IntelBadge tone={meta.tone as IntelTone} title={meta.blurb}>
-      <Icon className="h-3 w-3" aria-hidden /> {meta.word}
+    <IntelBadge tone={meta.tone as IntelTone} title={t(`blurb_${s}`)}>
+      <Icon className="h-3 w-3" aria-hidden /> {t(`state_${s}`)}
     </IntelBadge>
   );
 }
 
 /** Icon + word chip for the operator control switches. */
 export function ControlChip({ control }: { control: TutorOpsControl }) {
+  const t = useTranslations("platformB.tutorOps.chrome");
   const st = controlStateOf(control);
+  const word = t(`control_${st.key}`);
   const Icon: LucideIcon =
     st.key === "killed" || st.key === "paused_killed" ? OctagonX : st.key === "paused" ? Pause : CircleCheck;
-  const title = control.reason
-    ? `${st.word} — operator reason: ${control.reason}`
-    : st.word;
+  // This is operator-authored free text, not a wire enum.
+  const operatorNote = control.reason;
+  const title = operatorNote
+    ? t("operatorReason", { state: word, reason: operatorNote })
+    : word;
   return (
     <IntelBadge tone={st.tone as IntelTone} title={title}>
-      <Icon className="h-3 w-3" aria-hidden /> {st.word}
+      <Icon className="h-3 w-3" aria-hidden /> {word}
     </IntelBadge>
   );
 }
 
 /** Icon + word chip for the post-layers serving gate. */
 export function GateChip({ gate }: { gate: TutorOpsGate }) {
+  const t = useTranslations("platformB.tutorOps.chrome");
   if (gate.available) {
     return (
-      <IntelBadge tone="ok" title={gate.reason || "tutor agent available"}>
-        <CircleCheck className="h-3 w-3" aria-hidden /> available
-      </IntelBadge>
+      <IntelBadge tone="ok" title={gate.reason || t("tutorAgentAvailable")}>
+        <CircleCheck className="h-3 w-3" aria-hidden /> {t("available")}</IntelBadge>
     );
   }
   return (
@@ -91,9 +97,11 @@ export function GateChip({ gate }: { gate: TutorOpsGate }) {
  * The honest missing-signal cell: an em-dash with a tooltip naming why the
  * value is absent. NEVER a zero, never a fabricated reading.
  */
-export function NotInstrumented({ label = "not yet instrumented" }: { label?: string }) {
+export function NotInstrumented({ label }: { label?: string }) {
+  const t = useTranslations("platformB.tutorOps.chrome");
+  const description = label ?? t("notYetInstrumented");
   return (
-    <span className="font-semibold text-slate-300" title={label} aria-label={label}>
+    <span className="font-semibold text-slate-500" title={description} aria-label={description}>
       —
     </span>
   );
@@ -101,24 +109,23 @@ export function NotInstrumented({ label = "not yet instrumented" }: { label?: st
 
 /** Full legend of the 13 contract lifecycle states (icon + word + blurb). */
 export function ReadinessLegend() {
+  const t = useTranslations("platformB.tutorOps.chrome");
   return (
     <section
-      aria-label="Readiness state legend"
+      aria-label={t("lifecycleLegend")}
       className="rounded-2xl border border-plane-100 bg-plane-50/60 px-4 py-3"
     >
-      <div className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
-        Lifecycle legend — contract vocabulary (icon + word, never colour alone)
-      </div>
+      <div className="text-xs font-extrabold text-slate-500">
+        {t("lifecycleLegend")}</div>
       <ul className="mt-2 grid gap-x-4 gap-y-1.5 sm:grid-cols-2 lg:grid-cols-3">
         {TUTOR_READINESS_STATES.map((state) => {
-          const meta = READINESS_STATE_META[state];
           const Icon = READINESS_ICONS[state];
           return (
-            <li key={state} className="flex items-start gap-1.5 text-[11.5px] font-semibold text-slate-500">
+            <li key={state} className="flex items-start gap-1.5 text-xs font-semibold text-slate-500">
               <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
               <span>
-                <span className="font-extrabold text-slate-600">{meta.word}</span>
-                <span className="text-slate-400"> · {meta.blurb}</span>
+                <span className="font-extrabold text-slate-600">{t(`state_${state}`)}</span>
+                <span className="text-slate-500"> · {t(`blurb_${state}`)}</span>
               </span>
             </li>
           );

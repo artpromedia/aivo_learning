@@ -1,11 +1,11 @@
 import * as React from "react";
 import { View, Text, Pressable, ActivityIndicator, StyleSheet, Linking } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { C, FONT } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
+import { MobileButton, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { previewInvite, requestNewInvite, type InvitePreview, type InviteReason } from "@mobile/auth";
-import { maskEmail, inviteHoldDisposition, UNAVAILABLE_TITLE, UNAVAILABLE_BODY } from "@mobile/inviteGateModel";
+import { inviteHoldDisposition, UNAVAILABLE_TITLE, UNAVAILABLE_BODY } from "@mobile/inviteGateModel";
 import { clearPendingInviteToken } from "@mobile/pendingLink";
 import { apiUrl } from "@/lib/api/wire/base";
 
@@ -74,6 +74,7 @@ export function InviteGate({
   };
 
   return (
+    <MobileThemeProvider tone="adult">
     <View style={s.wrap} testID="auth-invite-gate">
       <View style={s.chrome}>
         <Icon name="lock" size={13} color={C.slateMuted} />
@@ -106,11 +107,7 @@ export function InviteGate({
             <Text style={s.body}>
               {state.maskedEmail ? t("signInBodyAddressed", { maskedEmail: state.maskedEmail }) : t("signInBody")}
             </Text>
-            <Pressable onPress={onSignIn} accessibilityRole="button" testID="auth-invite-gate-signin-cta" style={[s.cta, shadowPurple(10)]}>
-              <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-                <Text style={s.ctaText}>{t("signInCta")}</Text>
-              </LinearGradient>
-            </Pressable>
+            <View style={s.cta}><MobileButton label={t("signInCta")} onPress={onSignIn} testID="auth-invite-gate-signin-cta" /></View>
             <Pressable onPress={onBack} accessibilityRole="button" testID="auth-invite-back-to-sign-in" style={s.ghost}>
               <Text style={s.ghostText}>{t("returnToSignIn")}</Text>
             </Pressable>
@@ -132,21 +129,17 @@ export function InviteGate({
             ) : null}
 
             {state.reason === "offline" || state.reason === "server_error" || state.reason === "rate_limited" ? (
-              <Pressable onPress={() => void probe()} accessibilityRole="button" testID="auth-invite-gate-retry" style={[s.cta, shadowPurple(10)]}>
-                <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-                  <Text style={s.ctaText}>{t("tryAgain")}</Text>
-                </LinearGradient>
-              </Pressable>
+              <View style={s.cta}><MobileButton label={t("tryAgain")} onPress={() => void probe()} testID="auth-invite-gate-retry" /></View>
             ) : (
-              <Pressable onPress={() => void requestNew()} disabled={requested === "sending" || requested === "sent"}
-                         accessibilityRole="button" testID="auth-invite-gate-request-new"
-                         style={[s.cta, shadowPurple(10), (requested === "sending" || requested === "sent") && { opacity: 0.7 }]}>
-                <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-                  <Text style={s.ctaText}>
-                    {requested === "sending" ? t("requesting") : requested === "sent" ? t("requestSent") : t("requestNew")}
-                  </Text>
-                </LinearGradient>
-              </Pressable>
+              <View style={s.cta}>
+                <MobileButton
+                  label={requested === "sending" ? t("requesting") : requested === "sent" ? t("requestSent") : t("requestNew")}
+                  onPress={() => void requestNew()}
+                  disabled={requested === "sending" || requested === "sent"}
+                  loading={requested === "sending"}
+                  testID="auth-invite-gate-request-new"
+                />
+              </View>
             )}
             {requested === "failed" ? (
               <Text style={s.error} accessibilityLiveRegion="assertive">{t("requestFailed")}</Text>
@@ -163,26 +156,25 @@ export function InviteGate({
         )}
       </View>
     </View>
+    </MobileThemeProvider>
   );
 }
 
 const s = StyleSheet.create({
   wrap: { flex: 1, justifyContent: "center", padding: 18 },
   chrome: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: 12, alignSelf: "flex-end" },
-  chromeText: { fontWeight: "800", fontSize: 12.5, color: C.slateMuted },
-  card: { backgroundColor: C.card, borderRadius: RADIUS.card, padding: 22, ...shadow(10) },
+  chromeText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
+  card: { backgroundColor: C.card, borderRadius: 8, padding: 22 },
   center: { alignItems: "center", paddingVertical: 26, gap: 10 },
-  bubble: { width: 56, height: 56, borderRadius: 28, backgroundColor: C.primaryWash3, alignItems: "center", justifyContent: "center", alignSelf: "center", marginBottom: 10 },
+  bubble: { width: 56, height: 56, borderRadius: 12, backgroundColor: C.primaryWash3, alignItems: "center", justifyContent: "center", alignSelf: "center", marginBottom: 10 },
   title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.slateInk, textAlign: "center" },
-  body: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, lineHeight: 20, fontFamily: FONT.adultRegular },
-  detail: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.slateMutedLight, textAlign: "center", marginTop: 8 },
-  cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 20 },
-  ctaGrad: { height: 54, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16.5 },
+  body: { fontSize: 16, color: C.slateMuted, textAlign: "center", marginTop: 8, lineHeight: 24, fontFamily: FONT.adultRegular },
+  detail: { fontFamily: FONT.adultRegular, fontSize: 14, color: C.slateMutedLight, textAlign: "center", marginTop: 8 },
+  cta: { marginTop: 20 },
   ghost: { alignItems: "center", paddingVertical: 13, minHeight: 44, justifyContent: "center" },
   ghostText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
-  linkText: { fontWeight: "800", fontSize: 13.5, color: C.primary },
-  error: { color: C.dangerInk, fontWeight: "700", fontSize: 13, textAlign: "center", marginTop: 10 },
+  linkText: { fontWeight: "800", fontSize: 14, color: C.primary },
+  error: { color: C.dangerInk, fontWeight: "700", fontSize: 14, textAlign: "center", marginTop: 10 },
   note: { flexDirection: "row", gap: 9, marginTop: 10, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
-  noteText: { flex: 1, fontSize: 12, color: C.slateMuted, lineHeight: 17 },
+  noteText: { flex: 1, fontSize: 14, color: C.slateMuted, lineHeight: 20 },
 });

@@ -98,7 +98,7 @@ function ctas(): HTMLElement[] {
 
 describe("LessonStateScreen — all 9 designed gate cards", () => {
   for (const state of ALL_STATES) {
-    it(`${state}: renders the per-state icon (primary), tutor emoji (secondary), title and a CTA`, () => {
+    it(`${state}: renders the per-state icon (primary), tutor avatar (secondary), title and a CTA`, () => {
       render(
         <LessonStateScreen
           {...baseProps}
@@ -108,8 +108,8 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
           onResumeStartFresh={() => {}}
         />,
       );
-      // Per-state icon is the PRIMARY badge glyph…
-      expect(document.body.textContent).toContain(STATE_ICONS[state]);
+      // Per-state Lucide icon is the primary badge mark.
+      expect(document.querySelector('[data-testid="lesson-state-icon"]')).not.toBeNull();
       // …the approved title renders from the real catalog…
       expect(document.body.textContent).toContain(EXPECTED_TITLES[state]);
       // …and there is always a way forward.
@@ -119,7 +119,7 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
 
   it("every state's icon set is total and distinct per card intent", () => {
     expect(Object.keys(STATE_ICONS).sort()).toEqual([...ALL_STATES].sort());
-    for (const state of ALL_STATES) expect(STATE_ICONS[state].length).toBeGreaterThan(0);
+    for (const state of ALL_STATES) expect(STATE_ICONS[state]).toBeDefined();
   });
 
   it("RT D1 fidelity 6: gate cards announce as a POLITE status with exactly one primary CTA", () => {
@@ -141,7 +141,7 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
     }
   });
 
-  it("keeps the tutor emoji chip when the identity payload is present", () => {
+  it("renders the tutor avatar when the identity payload is present", () => {
     render(
       <LessonStateScreen
         {...baseProps}
@@ -159,8 +159,8 @@ describe("LessonStateScreen — all 9 designed gate cards", () => {
         }}
       />,
     );
-    expect(document.body.textContent).toContain("🔧"); // per-state icon primary
-    expect(document.body.textContent).toContain("🔢"); // tutor emoji secondary
+    expect(host!.querySelector("svg.lucide-wrench")).not.toBeNull(); // per-state icon primary
+    expect(host!.querySelector('img[src="/assets/tutors/nova.png"]')).not.toBeNull();
   });
 
   it("resume: interpolates the saved step + lesson and wires Keep going / Start fresh", () => {

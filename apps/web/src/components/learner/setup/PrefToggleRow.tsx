@@ -26,10 +26,11 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 
 export interface PrefToggleRowProps {
   /** Decorative glyph. The label always carries the meaning. */
-  emoji: string;
+  icon: LearnerUiIconName;
   label: string;
   sub?: string;
   checked: boolean;
@@ -46,7 +47,7 @@ export interface PrefToggleRowProps {
 }
 
 export function PrefToggleRow({
-  emoji,
+  icon,
   label,
   sub,
   checked,
@@ -73,25 +74,25 @@ export function PrefToggleRow({
   return (
     <div
       data-testid={testId}
-      className="flex items-center gap-3 rounded-[14px] border border-slate-100 px-3.5 py-1.5"
+      className="flex items-center gap-3 rounded-lg border border-slate-100 px-3.5 py-1.5"
       style={{ minHeight: Math.max(52, hitTarget) }}
     >
-      <span aria-hidden className="text-[18px]">
-        {emoji}
+      <span aria-hidden className="text-lg">
+        <LearnerUiIcon name={icon} className="size-5" />
       </span>
       <div className="min-w-0 flex-1">
-        <span id={labelId} className="block text-[13.5px] font-extrabold text-ink">
+        <span id={labelId} className="block text-sm font-extrabold text-ink">
           {label}
         </span>
         {sub ? (
           // text-muted, not text-muted-faint: the faint tone (--fg-4) is
           // 3.63:1 on this white row, under the 4.5:1 AA floor at this size.
-          <span id={subId} className="block text-[11.5px] font-bold text-muted">
+          <span id={subId} className="block text-xs font-bold text-muted">
             {sub}
           </span>
         ) : null}
         {notes.length > 0 ? (
-          <span id={noteId} className="block text-[11.5px] font-extrabold text-amber-800">
+          <span id={noteId} className="block text-xs font-extrabold text-amber-800">
             {notes.join(" · ")}
           </span>
         ) : null}
@@ -107,18 +108,18 @@ export function PrefToggleRow({
         onClick={() => onChange(!checked)}
         className="flex shrink-0 items-center gap-2 rounded-pill px-1 py-1 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
       >
-        <span className="text-[12px] font-extrabold text-muted">
+        <span className="text-xs font-extrabold text-muted">
           {checked ? t("on") : t("off")}
         </span>
         <span
           aria-hidden
-          className={`relative block h-[26px] w-[46px] rounded-pill motion-safe:transition-colors ${
+          className={`relative block h-[26px] w-[46px] rounded-full motion-safe:transition-colors ${
             checked ? "bg-primary" : "bg-slate-300"
           }`}
           style={{ transitionDuration: "var(--dur-fast)" }}
         >
           <span
-            className="absolute top-[3px] block size-5 rounded-pill bg-white shadow-[0_1px_3px_rgba(15,23,42,0.3)] motion-safe:transition-transform"
+            className="absolute top-[3px] block size-5 rounded-full bg-white shadow-[0_1px_3px_rgba(15,23,42,0.3)] motion-safe:transition-transform"
             style={{
               left: 3,
               transform: checked ? "translateX(20px)" : "translateX(0)",

@@ -119,7 +119,7 @@ export function ParentHolidayAssistantClient({ learnerId }: { learnerId: string 
 
   if (loading) {
     return (
-      <p className="p-6 text-sm text-slate-500" role="status">
+      <p className="p-6 text-sm text-muted-strong" role="status">
         {t("loading")}
       </p>
     );
@@ -151,7 +151,7 @@ export function ParentHolidayAssistantClient({ learnerId }: { learnerId: string 
               {applyError}
             </p>
           ) : null}
-          <div className="min-h-0 flex-1 rounded-2xl border border-slate-200 bg-slate-50/40">
+          <div className="min-h-0 flex-1 rounded-2xl border border-default bg-slate-50/40">
             <AssistantConversation
               messages={messages}
               busy={sending}
@@ -170,25 +170,25 @@ export function ParentHolidayAssistantClient({ learnerId }: { learnerId: string 
             editorHref={`/onboarding/learner/school?learnerId=${encodeURIComponent(learnerId)}`}
           />
           <section>
-            <h2 className="mb-1 text-sm font-bold text-slate-900">{t("context.plan")}</h2>
+            <h2 className="mb-1 text-sm font-bold text-ink">{t("context.plan")}</h2>
             {session?.holidayPlanId ? (
               <div className="flex flex-col gap-1 text-sm">
                 <span className="flex items-center gap-2">
                   <AssistantSourceBadge authority="verified" />
                   {t("context.planExists")}
                 </span>
-                <a className="font-semibold text-violet-700 underline" href={manualHref}>
+                <a className="font-semibold text-ink-2 underline" href={manualHref}>
                   {t("context.openPlan")}
                 </a>
               </div>
             ) : (
-              <p className="text-sm text-slate-500">{t("context.noPlan")}</p>
+              <p className="text-sm text-muted-strong">{t("context.noPlan")}</p>
             )}
           </section>
           <section>
-            <h2 className="mb-1 text-sm font-bold text-slate-900">{t("context.proposals")}</h2>
+            <h2 className="mb-1 text-sm font-bold text-ink">{t("context.proposals")}</h2>
             {draftProposals.length === 0 ? (
-              <p className="text-sm text-slate-500">{t("context.noProposals")}</p>
+              <p className="text-sm text-muted-strong">{t("context.noProposals")}</p>
             ) : (
               draftProposals.map((p) => {
                 const diff = (p.diff ?? {}) as Record<string, unknown>;
@@ -207,7 +207,7 @@ export function ParentHolidayAssistantClient({ learnerId }: { learnerId: string 
               })
             )}
           </section>
-          <p className="text-xs text-slate-500">{t("context.approvalElsewhere")}</p>
+          <p className="text-xs text-muted-strong">{t("context.approvalElsewhere")}</p>
         </div>
       }
     />

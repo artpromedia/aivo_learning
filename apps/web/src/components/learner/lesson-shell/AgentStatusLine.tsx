@@ -59,7 +59,7 @@ export function AgentStatusLine({ status, reducedMotion }: AgentStatusLineProps)
       {text && (
         <p
           className={cn(
-            "mb-3 rounded-[14px] border border-subtle bg-card px-4 py-2 text-center text-[13px] font-extrabold text-muted shadow-card",
+            "mb-3 rounded-lg border border-subtle bg-card px-4 py-2 text-center text-sm font-extrabold text-muted shadow-card",
             !reducedMotion && "motion-safe:animate-slide-in-up",
           )}
         >
@@ -89,7 +89,7 @@ export function AgentSayBubble({ text, tutor }: AgentSayBubbleProps) {
       {text && (
         <div
           tabIndex={0}
-          className="mt-4 max-w-prose rounded-[4px_16px_16px_16px] border bg-card px-4 py-2.5 text-[13.5px] font-bold leading-relaxed text-ink shadow-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
+          className="mt-4 max-w-prose rounded-[4px_16px_16px_16px] border bg-card px-4 py-2.5 text-sm font-bold leading-relaxed text-ink shadow-card focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
           style={{ borderColor: tutor.border, "--tw-ring-color": tutor.color } as React.CSSProperties}
         >
           <span className="font-extrabold" style={{ color: tutorInk(tutor) }}>

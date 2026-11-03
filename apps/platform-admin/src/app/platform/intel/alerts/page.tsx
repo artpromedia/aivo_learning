@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -34,11 +35,12 @@ export default async function IntelAlertsPage() {
     ...(runs.data == null ? [`runs (${runs.reasonCode ?? "unavailable"})`] : []),
   ];
 
+  const ta = await getTranslations("platformB.intelPages.alerts");
   return (
     <>
       <PageHeader
-        title="Alerts & Audit"
-        subtitle="Condition-coded alerts derived from live pipeline reads, and the hash-chained, append-only audit trail behind every receipt."
+        title={ta("title")}
+        subtitle={ta("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <AlertsClient

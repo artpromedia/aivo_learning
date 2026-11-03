@@ -2,7 +2,7 @@
  * Canonical-plane parity tests for the mobile IEP surfaces
  * (design_handoff_iep_agent 08-acceptance-checklist.md "Web/mobile parity").
  * Covers the six load-bearing behaviors named in the build task:
- *   1. flag-off → IepLiving/ParentIepReview render UNCHANGED (legacy).
+ *   1. canonical-only routes report unavailable when the tenant has not cut over.
  *   2. version banner states (active / draft / historical+successor).
  *   3. insufficient-data blocks a trend — never a bare 0.
  *   4. consent grant/decline are equal-weight and server-confirmed (no
@@ -14,6 +14,7 @@
  *      legitimate path.
  */
 import * as React from "react";
+import { TextInput } from "react-native";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react-native";
 
 jest.mock("@mobile/auth", () => ({
@@ -112,8 +113,6 @@ jest.mock("@mobile/shared", () => {
 });
 
 import { AppProvider, useApp } from "@mobile/AppContext";
-import { IepLiving } from "@mobile/screens/IepLiving";
-import { ParentIepReview } from "@mobile/screens/ParentIepReview";
 import { IepLivingCanonical } from "@mobile/screens/IepLivingCanonical";
 import { ParentIepReviewCanonical } from "@mobile/screens/ParentIepReviewCanonical";
 
@@ -168,31 +167,43 @@ beforeEach(() => {
   mockCachePut.mockReset().mockImplementation(async () => undefined);
 });
 
-describe("1. flag-off — legacy views render byte-identical", () => {
-  it("IepLiving shows the legacy hub and never the canonical chrome when the tenant hasn't cut over", async () => {
+describe("1. flag-off — canonical-only routes are honestly unavailable", () => {
+  it("teacher route reports canonical records are not enabled instead of legacy fallback", async () => {
     render(
       <AppProvider>
         <WithLearner id="l-1" name="Ana Reed">
-          <IepLiving />
+          <IepLivingCanonical />
         </WithLearner>
       </AppProvider>,
     );
-    await waitFor(() => expect(screen.getByText("Ana Reed · IEP")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Canonical IEP records are not enabled for this organization.")).toBeTruthy());
     expect(screen.queryByText("Canonical record")).toBeNull();
     expect(screen.queryByText(/CURRENT ACTIVE/)).toBeNull();
   });
 
-  it("ParentIepReview shows the legacy tracker and never the canonical chrome when the tenant hasn't cut over", async () => {
+  it("parent route reports canonical records are not enabled instead of legacy fallback", async () => {
     render(
       <AppProvider>
         <WithLearner id="l-1" name="Ana Reed">
-          <ParentIepReview />
+          <ParentIepReviewCanonical />
         </WithLearner>
       </AppProvider>,
     );
-    await waitFor(() => expect(screen.getByText("Where we are")).toBeTruthy());
+    await waitFor(() => expect(screen.getByText("Canonical IEP records are not enabled for this organization.")).toBeTruthy());
     expect(screen.queryByText("Your child's IEP")).toBeNull();
     expect(screen.queryByText("Consent center")).toBeNull();
+  });
+
+  it("shows the selected learner's name with the not-enabled reason", async () => {
+    render(
+      <AppProvider>
+        <WithLearner id="l-1" name="Ana Reed">
+          <ParentIepReviewCanonical />
+        </WithLearner>
+      </AppProvider>,
+    );
+    expect(await screen.findByText("Canonical IEP records are not enabled for this organization.")).toBeTruthy();
+    expect(screen.getByText("Ana Reed")).toBeTruthy();
   });
 });
 
@@ -202,7 +213,7 @@ describe("1b. flag-on — canonical view takes over", () => {
     render(
       <AppProvider>
         <WithLearner id="l-1" name="Ana Reed">
-          <IepLiving />
+          <IepLivingCanonical />
         </WithLearner>
       </AppProvider>,
     );
@@ -215,12 +226,37 @@ describe("1b. flag-on — canonical view takes over", () => {
     render(
       <AppProvider>
         <WithLearner id="l-1" name="Ana Reed">
-          <ParentIepReview />
+          <ParentIepReviewCanonical />
         </WithLearner>
       </AppProvider>,
     );
     await waitFor(() => expect(screen.getByText("Your child's IEP")).toBeTruthy());
     expect(screen.getByText("Consent center")).toBeTruthy();
+  });
+});
+
+describe("canonical read-only recovery", () => {
+  it("recovers from a canonical read error through Retry", async () => {
+    mockGetCanonicalLearnerOverview.mockImplementation(() => Promise.resolve({ status: "error", error: { code: "SVC_500", message: "boom", ref: "IEP-500" } }));
+    render(<AppProvider><WithLearner id="l-1" name="Ana Reed"><IepLivingCanonical /></WithLearner></AppProvider>);
+    const retry = await screen.findByRole("button", { name: "Retry" });
+    expect(screen.queryByTestId("iep-living-canonical-root")).toBeNull();
+    const readsBeforeRetry = mockGetCanonicalLearnerOverview.mock.calls.length;
+    mockGetCanonicalLearnerOverview.mockImplementation(() => success(CANON_OVERVIEW_ACTIVE));
+    fireEvent.press(retry);
+    expect(await screen.findByText("Canonical record")).toBeTruthy();
+    expect(screen.getByText("Read 90 wcpm on grade-level text.")).toBeTruthy();
+    expect(mockGetCanonicalLearnerOverview.mock.calls.length).toBeGreaterThan(readsBeforeRetry);
+    expect(mockGetCanonicalLearnerOverview).toHaveBeenLastCalledWith("l-1");
+    expect(screen.queryByRole("button", { name: "Retry" })).toBeNull();
+  });
+
+  it.each([false, true])("has no goal-bank or edit affordance (offline=%s)", (offline) => {
+    render(<AppProvider><IepLivingCanonical overview={CANON_OVERVIEW_ACTIVE} offline={offline} dataAsOfMs={Date.now()} reload={jest.fn()} /></AppProvider>);
+    expect(screen.getByText("Read 90 wcpm on grade-level text.")).toBeTruthy();
+    expect(screen.queryByText(/Add from goal bank|Add to IEP|IEP Goal Bank|Add goal/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: /edit|add goal|goal bank|save/i })).toBeNull();
+    expect(screen.UNSAFE_queryAllByType(TextInput)).toHaveLength(0);
   });
 });
 
@@ -345,7 +381,7 @@ describe("5. offline — read-only cached summary + honest timestamp + agent dis
     render(
       <AppProvider>
         <WithLearner id="l-1" name="Ana Reed">
-          <IepLiving />
+          <IepLivingCanonical />
         </WithLearner>
       </AppProvider>,
     );

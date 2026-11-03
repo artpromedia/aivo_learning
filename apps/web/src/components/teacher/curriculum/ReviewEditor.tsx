@@ -321,7 +321,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
       {editable && (
         <div
           role="status"
-          className="rounded-input border border-blue-200 bg-blue-50 px-4 py-3 text-[13.5px] font-bold text-blue-800"
+          className="rounded-input border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-bold text-blue-800"
         >
           {t("review.banner")}
         </div>
@@ -330,7 +330,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
       {catalogueDown && (
         <div
           role="status"
-          className="rounded-input border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] font-bold text-amber-800"
+          className="rounded-input border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold text-amber-800"
         >
           {t("review.catalogueDown")}
         </div>
@@ -415,7 +415,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                   disabled={!editable || index === 0}
                   onClick={() => moveUnit(index, -1)}
                   aria-label={`${t("review.moveUp")}: ${unit.title || t("review.unitTitle")}`}
-                  className="grid size-9 place-items-center rounded-[10px] border border-default bg-card text-muted hover:bg-surface disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="grid size-9 place-items-center rounded-md border border-default bg-card text-muted hover:bg-surface disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <ArrowUp className="size-4" aria-hidden />
                 </button>
@@ -424,7 +424,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                   disabled={!editable || index === units.length - 1}
                   onClick={() => moveUnit(index, 1)}
                   aria-label={`${t("review.moveDown")}: ${unit.title || t("review.unitTitle")}`}
-                  className="grid size-9 place-items-center rounded-[10px] border border-default bg-card text-muted hover:bg-surface disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="grid size-9 place-items-center rounded-md border border-default bg-card text-muted hover:bg-surface disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <ArrowDown className="size-4" aria-hidden />
                 </button>
@@ -433,7 +433,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                   disabled={!editable}
                   onClick={() => setUnits((prev) => prev.filter((u) => u.key !== unit.key))}
                   aria-label={`${t("review.removeUnit")}: ${unit.title || t("review.unitTitle")}`}
-                  className="grid size-9 place-items-center rounded-[10px] border border-default bg-card text-error hover:bg-red-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="grid size-9 place-items-center rounded-md border border-default bg-card text-error hover:bg-red-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <Trash2 className="size-4" aria-hidden />
                 </button>
@@ -441,7 +441,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
             </div>
 
             {lowConfidence && (
-              <p className="mt-2 text-[13px] font-bold text-amber-700">
+              <p className="mt-2 text-sm font-bold text-amber-700">
                 {t("review.lowConfidence")}{" "}
                 <span className="font-extrabold">
                   {t("review.confidence")}: {Math.round((unit.confidence ?? 0) * 100)}%
@@ -476,7 +476,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
 
             <div className="mt-3">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-[13px] font-extrabold text-slate-700">
+                <span className="text-sm font-extrabold text-slate-700">
                   {t("review.objectives")}
                 </span>
                 <Button
@@ -528,7 +528,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                           })
                         }
                         aria-label={`${tc("actions.remove")}: ${obj.text || t("review.objectives")}`}
-                        className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-default bg-card text-error hover:bg-red-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="grid size-9 shrink-0 place-items-center rounded-md border border-default bg-card text-error hover:bg-red-50 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
                         <Trash2 className="size-4" aria-hidden />
                       </button>
@@ -582,7 +582,7 @@ export function ReviewEditor({ versionId, onBack, onPublished }: ReviewEditorPro
                                           ),
                                         })
                                       }
-                                      className="rounded-pill border border-default bg-card px-2 py-0.5 font-mono text-[11px] font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                                      className="rounded-pill border border-default bg-card px-2 py-0.5 font-mono text-xs font-bold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                     >
                                       {sug}
                                     </button>
@@ -685,14 +685,14 @@ function StandardAdder({
             add();
           }
         }}
-        className="h-8 w-32 rounded-[10px] border border-default bg-card px-2 font-mono text-[12px] text-ink outline-none placeholder:text-muted-faint focus:border-primary focus:ring-2 focus:ring-primary/20"
+        className="h-8 w-32 rounded-md border border-default bg-card px-2 font-mono text-xs text-ink outline-none placeholder:text-muted-faint focus:border-primary focus:ring-2 focus:ring-primary/20"
       />
       <button
         type="button"
         disabled={disabled}
         onClick={add}
         aria-label={`${addLabel}: ${label}`}
-        className="grid size-8 place-items-center rounded-[10px] border border-default bg-card text-primary hover:bg-primary/5 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="grid size-8 place-items-center rounded-md border border-default bg-card text-primary hover:bg-primary/5 disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <Plus className="size-4" aria-hidden />
       </button>

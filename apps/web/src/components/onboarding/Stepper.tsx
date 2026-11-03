@@ -90,7 +90,7 @@ export function StepperLine({ steps }: { steps: Step[] }) {
         <div key={i} className="relative z-[1] flex flex-1 flex-col items-center gap-2">
           <Dot step={s} />
           <span
-            className={cn("text-center text-[12.5px] font-bold", labelColor[s.state])}
+            className={cn("text-center text-xs font-bold", labelColor[s.state])}
           >
             {s.label}
           </span>

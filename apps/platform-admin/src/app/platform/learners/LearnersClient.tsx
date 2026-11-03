@@ -1,26 +1,29 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { EntityCell } from "@/components/ui/StatStrip";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { LearnerProfileDrawer } from "./LearnerProfileDrawer";
 import type { LearnerRow } from "@/lib/platform-api/types";
+import { wireValueLabel } from "@/i18n/wire-value-label";
 
-const LEVELS: Record<number, { name: string; tone: "ok" | "info" | "neutral" | "warn" | "danger" }> = {
-  1: { name: "Standard", tone: "ok" },
-  2: { name: "Supported", tone: "info" },
-  3: { name: "Modified", tone: "neutral" },
-  4: { name: "Foundational", tone: "warn" },
-  5: { name: "Pre-symbolic", tone: "danger" },
+const LEVELS: Record<number, { labelKey: string; tone: "ok" | "info" | "neutral" | "warn" | "danger" }> = {
+  1: { labelKey: "levels.standard", tone: "ok" },
+  2: { labelKey: "levels.supported", tone: "info" },
+  3: { labelKey: "levels.modified", tone: "neutral" },
+  4: { labelKey: "levels.foundational", tone: "warn" },
+  5: { labelKey: "levels.preSymbolic", tone: "danger" },
 };
 
-const adaptLearner = (wire: unknown): LearnerRow => {
+const adaptLearner = (wire: unknown, fallback: { name: string; grade: string }): LearnerRow => {
   const r = wire as Record<string, unknown>;
-  const name = String(r?.displayName ?? r?.name ?? "Learner");
+  const name = String(r?.displayName ?? r?.name ?? fallback.name);
   const lvl = Number(r?.functioningLevel ?? r?.level ?? 1);
   return {
     id: String(r?.id ?? r?.learnerId ?? ""),
@@ -28,7 +31,7 @@ const adaptLearner = (wire: unknown): LearnerRow => {
     initials: name.split(/\s+/).map((w) => w[0]).filter(Boolean).join("").slice(0, 2).toUpperCase() || "··",
     color: typeof r?.color === "string" ? r.color: "var(--brand-600)",
     tenant: String(r?.tenantName ?? r?.tenant ?? "—"),
-    grade: String(r?.grade ?? "Ungraded"),
+    grade: String(r?.grade ?? fallback.grade),
     level: (lvl >= 1 && lvl <= 5 ? lvl : 1) as LearnerRow["level"],
     primaryTutor: String(r?.primaryTutor ?? "Nova"),
     status: (r?.flagged || r?.status === "review" ? "review" : "active") as LearnerRow["status"],
@@ -49,24 +52,27 @@ export function LearnersClient({
   canImpersonate: boolean;
   operator: Operator;
 }) {
+  const common = useTranslations("platformB.common");
+  const t = useTranslations("platformB.common.learners");
   const [openId, setOpenId] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const { run, node } = useStepUp(operator);
 
-  const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/learners", adaptLearner), []);
+  const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/learners", (wire) => adaptLearner(wire, { name: t("learner"), grade: t("ungraded") })), [t]);
 
   const columns: GridColumn<LearnerRow>[] = [
-    { key: "name", label: "Learner", sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.name} mono={r.initials} color={r.color} sub={r.tenant} /> },
-    { key: "grade", label: "Grade", sortable: true, cell: (r) => <span className="text-slate-600">{r.grade}</span> },
-    { key: "level", label: "Level", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={LEVELS[r.level].tone}>L{r.level} {LEVELS[r.level].name}</Badge> },
-    { key: "tutor", label: "Primary tutor", cell: (r) => <span className="text-slate-600">{r.primaryTutor}</span> },
-    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={r.status === "review" ? "warn" : "ok"}>{r.status}</Badge> },
+    { key: "name", label: t("learner"), sortable: true, cardRole: "title", cell: (r) => <EntityCell name={r.name} mono={r.initials} color={r.color} sub={r.tenant} /> },
+    { key: "grade", label: t("grade"), sortable: true, cell: (r) => <span className="text-slate-600">{r.grade}</span> },
+    { key: "level", label: t("level"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={LEVELS[r.level].tone}>{t("levelDisplay", { level: r.level, name: t(LEVELS[r.level].labelKey) })}</Badge> },
+    { key: "tutor", label: t("primaryTutor"), cell: (r) => <span className="text-slate-600">{r.primaryTutor}</span> },
+    { key: "status", label: t("status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={r.status === "review" ? "warn" : "ok"}>{wireValueLabel(r.status, (key) => common(key as never))}</Badge> },
   ];
 
   return (
     <>
       <AdminDataGrid
-        heading="All learners"
+        sourceId={SOURCE_IDS.learners}
+        heading={t("heading")}
         columns={columns}
         fetcher={fetcher}
         rowName={(r) => r.name}
@@ -74,11 +80,11 @@ export function LearnersClient({
         tabs={[
           // Tab KEYS equal the old DataTable labels — ?tab= deep links (e.g. the
           // dashboard's /platform/learners?tab=Needs%20review KPI card) carry them.
-          { key: "Active", label: "Active" },
-          { key: "Needs review", label: "Needs review" },
+          { key: "Active", label: common("statuses.active") },
+          { key: "Needs review", label: common("statuses.needsReview") },
         ]}
-        emptyTitle="No learners yet"
-        emptyBody="Learners appear here as tenants provision them."
+        emptyTitle={t("emptyTitle")}
+        emptyBody={t("emptyBody")}
       />
       {openId ? (
         <LearnerProfileDrawer

@@ -36,7 +36,7 @@ export const learnersArticles = [
     tags: ["accessibility", "read aloud", "captions", "tools", "supports", "learner"],
     related: ["manage-accessibility-settings", "read-aloud", "accessibility-during-lessons"],
     blocks: [
-      p("AIVO has tools that can read text aloud, show captions, make text bigger, reduce motion, and more. Use whatever helps you."),
+      p("Aivo has tools that can read text aloud, show captions, make text bigger, reduce motion, and more. Use whatever helps you."),
       p("Turn them on in [Managing accessibility settings](article:manage-accessibility-settings). They stay on during lessons — see [Accessibility during lessons](article:accessibility-during-lessons)."),
     ],
   }),

@@ -120,14 +120,14 @@ export function TeacherRecommendationDecisions({
     // Unconfigured (PGlite topology) stays quiet; an outage is said out loud.
     if (recs.error?.code !== "RECOMMENDATIONS_UNAVAILABLE") return null;
     return (
-      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <h2 className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.11em] text-muted-strong">
+      <section className="rounded-lg border border-default bg-card p-5 shadow-card">
+        <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.11em] text-muted-strong">
           <CloudOff className="h-4 w-4" aria-hidden />
           {t("unavailableTitle")}
         </h2>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{t("unavailableBody")}</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted">{t("unavailableBody")}</p>
         {recs.error?.ref && (
-          <p className="mt-2 font-mono text-[11px] text-muted-faint">
+          <p className="mt-2 font-mono text-xs text-muted-faint">
             {tc("states.errorRef", { ref: recs.error.ref })}
           </p>
         )}
@@ -138,20 +138,20 @@ export function TeacherRecommendationDecisions({
   if (items.length === 0) return null;
 
   return (
-    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-      <h2 className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.11em] text-primary">
+    <section className="rounded-lg border border-default bg-card p-5 shadow-card">
+      <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.11em] text-primary">
         <Lightbulb className="h-4 w-4" aria-hidden />
         {t("title")}
       </h2>
-      <p className="mt-1 text-[12.5px] text-muted-faint">{t("note")}</p>
+      <p className="mt-1 text-xs text-muted-faint">{t("note")}</p>
       <ul className="mt-3 flex flex-col gap-2.5">
         {items.map((rec) => {
           const outcome = decided[rec.id];
           const busy = busyId === rec.id;
           return (
-            <li key={rec.id} className="rounded-[14px] border border-subtle bg-surface p-4">
-              <div className="text-[13.5px] font-extrabold text-ink">{rec.title}</div>
-              <p className="mt-0.5 text-[12.5px] font-semibold leading-relaxed text-muted">
+            <li key={rec.id} className="rounded-lg border border-subtle bg-surface p-4">
+              <div className="text-sm font-extrabold text-ink">{rec.title}</div>
+              <p className="mt-0.5 text-xs font-semibold leading-relaxed text-muted">
                 {decisionSummary(rec)}
               </p>
               <div className="mt-1">
@@ -164,7 +164,7 @@ export function TeacherRecommendationDecisions({
                     type="button"
                     onClick={() => void accept(rec)}
                     disabled={busy}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-pill bg-primary px-4 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-pill bg-primary px-4 py-2 text-xs font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
                     {t("accept")}
@@ -173,7 +173,7 @@ export function TeacherRecommendationDecisions({
                     type="button"
                     onClick={() => void dismiss(rec)}
                     disabled={busy}
-                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 py-2 text-[12.5px] font-extrabold text-muted-strong disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 py-2 text-xs font-extrabold text-muted-strong disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <X className="h-4 w-4" aria-hidden />
                     {t("notNow")}
@@ -184,7 +184,7 @@ export function TeacherRecommendationDecisions({
               {outcome && (
                 <p
                   className={cn(
-                    "mt-3 text-[12px] font-extrabold",
+                    "mt-3 text-xs font-extrabold",
                     outcome.kind === "accepted" ? "text-emerald-700" : "text-muted-strong",
                   )}
                 >
@@ -215,7 +215,7 @@ export function TeacherRecommendationDecisions({
           );
         })}
       </ul>
-      <p className="mt-3 text-[11.5px] font-bold leading-relaxed text-muted-faint">{t("footer")}</p>
+      <p className="mt-3 text-xs font-bold leading-relaxed text-muted-faint">{t("footer")}</p>
     </section>
   );
 }

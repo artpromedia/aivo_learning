@@ -1,13 +1,16 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, StyleSheet, AccessibilityInfo } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { MobileButton } from "@mobile/components/mobile-foundation";
+import { View, Text, ScrollView, StyleSheet, AccessibilityInfo } from "react-native";
+import { ParentPressable as Pressable, ParentCard, ParentResultPanel, resultState } from "@mobile/components/mobile-parent";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
+import { Icon } from "@mobile/icons";
+import Svg, { Path } from "react-native-svg";
 import { api } from "@mobile/shared";
 import type { Learner, BrainProfile } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { Loading, ErrorState } from "@mobile/components/StateKit";
-import { Card, GradientButton, OutlineButton } from "@mobile/components/ui";
+
 import { navIntent } from "@mobile/routeParity";
 import { BrainCloneVisual, CATEGORY_COLOR } from "@mobile/components/BrainCloneVisual";
 import { speak, stopSpeaking } from "@mobile/speak";
@@ -44,6 +47,39 @@ function signatureFor(learnerId: string) {
   let h = 0;
   for (let i = 0; i < learnerId.length; i++) h = (h * 31 + learnerId.charCodeAt(i)) % 360;
   return { primaryHue: h, accentHues: [(h + 150) % 360, (h + 40) % 360], pulseMs: 1400 };
+}
+
+/** Lucide glyph paths for controls not in the shared icon set (inline SVG, 1.75 stroke). */
+const GLYPH: Record<string, string> = {
+  pause: "M14 4h4v16h-4zM6 4h4v16H6z",
+  play: "M6 3l14 9-14 9z",
+  skip: "M5 4l10 8-10 8zM19 5v14",
+  replay: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5",
+  volume: "M11 5 6 9H2v6h4l5 4zM15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14",
+  mute: "M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6",
+  alert: "m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01",
+  clock: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM12 6v6l4 2",
+  pending: "M10.1 2.18a10 10 0 0 1 3.8 0M17.6 3.71a10 10 0 0 1 2.69 2.7M21.82 10.1a10 10 0 0 1 0 3.8M20.29 17.6a10 10 0 0 1-2.7 2.69M13.9 21.82a10 10 0 0 1-3.8 0M6.4 20.29a10 10 0 0 1-2.69-2.7M2.18 13.9a10 10 0 0 1 0-3.8M3.71 6.4a10 10 0 0 1 2.7-2.69",
+};
+function Glyph({ name, color = C.slateInk, size = 20 }: { name: keyof typeof GLYPH; color?: string; size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" accessibilityElementsHidden importantForAccessibility="no">
+      <Path d={GLYPH[name]} stroke={color} strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+    </Svg>
+  );
+}
+
+/** Web parity (useStallObservation): a durable status unchanged for this long reads as delayed. */
+export const STALL_OBSERVATION_MS = 120_000;
+function useStalled(status: string, active: boolean): boolean {
+  const [stalled, setStalled] = React.useState(false);
+  React.useEffect(() => {
+    setStalled(false);
+    if (!active) return;
+    const timer = setTimeout(() => setStalled(true), STALL_OBSERVATION_MS);
+    return () => clearTimeout(timer);
+  }, [status, active]);
+  return stalled;
 }
 
 function useReducedMotion(): boolean {
@@ -84,7 +120,7 @@ function Chips({ decision }: { decision: Decision }) {
 function StageCard({ stage }: { stage: StoryboardStage }) {
   const t = useTranslations("mobile.pages.brainCloneWatch");
   return (
-    <Card style={st.stageCard}>
+    <ParentCard style={st.stageCard}>
       <View style={st.stageHead}>
         <View style={st.stageNum}>
           <Text style={st.stageNumText}>{stage.index}</Text>
@@ -92,6 +128,7 @@ function StageCard({ stage }: { stage: StoryboardStage }) {
         <Text style={st.stageTitle}>{stage.title}</Text>
         {stage.indeterminate ? (
           <View style={st.inprogress}>
+            <Glyph name="clock" color={C.blue} size={16} />
             <Text style={st.inprogressText}>{t("inProgress")}</Text>
           </View>
         ) : null}
@@ -106,7 +143,7 @@ function StageCard({ stage }: { stage: StoryboardStage }) {
           <Text style={st.decisionSummary}>{d.summary}</Text>
           {d.whatChanges.map((w, i) => (
             <Text key={i} style={st.bullet}>
-              • {w}
+              {"\u2022"} {w}
             </Text>
           ))}
           <Chips decision={d} />
@@ -117,7 +154,7 @@ function StageCard({ stage }: { stage: StoryboardStage }) {
           ))}
         </View>
       ))}
-    </Card>
+    </ParentCard>
   );
 }
 
@@ -127,30 +164,38 @@ function SourcePanel({ ready }: { ready: ReadinessReport }) {
   const pending = ready.sources.filter((s) => s.status === "pending");
   const excluded = ready.sources.filter((s) => s.status === "excluded");
   return (
-    <Card style={st.sourceCard}>
+    <ParentCard style={st.sourceCard}>
       <Text style={st.sourceTitle}>{t("builtFromSources", { count: complete.length })}</Text>
       {complete.map((s) => (
-        <Text key={s.type} style={st.sourceOk}>
-          ✓ {s.label}
-        </Text>
+        <View key={s.type} style={st.sourceRow}>
+          <Icon name="check" size={20} color={C.successInk} strokeWidth={1.75} />
+          <Text style={st.sourceOk}>{s.label}</Text>
+        </View>
       ))}
       {pending.map((s) => (
-        <Text key={s.type} style={st.sourcePending}>
-          ○ {s.label} {t("notSubmitted")}
-        </Text>
+        <View key={s.type} style={st.sourceRow}>
+          <Glyph name="pending" color={C.slateInk2} />
+          <Text style={st.sourcePending}>
+            {s.label} {t("notSubmitted")}
+          </Text>
+        </View>
       ))}
       {excluded.map((s) => (
-        <Text key={s.type} style={st.sourceExcluded}>
-          ⚠ {s.label} {t("excluded", { reason: s.excludedReason ?? "" })}
-        </Text>
+        <View key={s.type} style={st.sourceRow}>
+          <Glyph name="alert" color={C.warnInk} />
+          <Text style={st.sourceExcluded}>
+            {s.label} {t("excluded", { reason: s.excludedReason ?? "" })}
+          </Text>
+        </View>
       ))}
-    </Card>
+    </ParentCard>
   );
 }
 
 export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   void tablet;
   const t = useTranslations("mobile.pages.brainCloneWatch");
+  const tb = useTranslations("activation.preview");
   const { detail, setScreen, navigate } = useApp();
   const id = detail?.id ?? "";
   const reducedMotion = useReducedMotion();
@@ -174,10 +219,14 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   const signature = React.useMemo(() => signatureFor(id), [id]);
 
   const storyboard = React.useMemo(() => {
-    if (!profile) return null;
-    const decisions = profileToDecisions(profile, {
-      hasIep: ready?.sources?.some((s) => s.type === "iep_document" && s.status === "complete") ?? false,
-    });
+    // A live build has no durable profile yet: the stages still narrate the real status, with
+    // no regions lit until real decisions exist.
+    if (!profile && mode !== "live") return null;
+    const decisions = profile
+      ? profileToDecisions(profile, {
+          hasIep: ready?.sources?.some((s) => s.type === "iep_document" && s.status === "complete") ?? false,
+        })
+      : [];
     return buildStoryboard({
       learnerFirstName: firstName,
       mode,
@@ -209,6 +258,8 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
     return visibleCount;
   }, [storyboard, mode, reducedMotion, visibleCount]);
 
+  const stalled = useStalled(status, mode === "live" && IN_FLIGHT_STATUSES.includes(status));
+
   const currentStage = storyboard ? storyboard.stages[Math.min(revealedCount, storyboard.totalStages) - 1] : null;
   const stageIndex = currentStage?.index;
   const narration = currentStage?.narration;
@@ -222,26 +273,37 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   }, [stageIndex, soundOn, narration]);
 
   if (learner.status === "loading" || brain.status === "loading" || readiness.status === "loading") {
-    return <Loading />;
+    return <ParentResultPanel kind="loading" />;
   }
   if (readiness.status === "error" || !ready) {
-    return <ErrorState onRetry={readiness.reload} />;
+    const state = resultState(readiness);
+    return <ParentResultPanel kind={state.kind ?? "unavailable"} onRetry={state.onRetry ?? readiness.reload} connection={state.connection} />;
+  }
+  if (learner.status === "error") {
+    const state = resultState(learner);
+    return <ParentResultPanel kind={state.kind ?? "error"} onRetry={state.onRetry ?? learner.reload} connection={state.connection} />;
   }
 
   const Back = (
-    <Pressable onPress={() => setScreen("learner-detail")} accessibilityRole="button" style={st.back}>
-      <Text style={st.backText}>‹ {t("back")}</Text>
+    <Pressable onPress={() => setScreen("learner-detail")} accessibilityRole="button" accessibilityLabel={t("back")} style={st.back}>
+      <Icon name="chevronLeft" size={20} color={C.actionBg} strokeWidth={1.75} />
+      <Text style={st.backText}>{t("back")}</Text>
     </Pressable>
   );
 
-  // No durable profile yet — truthful pre-build state.
-  if (!realProfile && !failed) {
+  // No durable profile yet — truthful pre-build state. An in-flight build shows the live story
+  // instead, advanced only by the durable status the server reports.
+  const liveInFlight = mode === "live" && IN_FLIGHT_STATUSES.includes(status) && !!storyboard;
+  if (!realProfile && !failed && !liveInFlight) {
     return (
       <ScrollView contentContainerStyle={st.screen}>
         {Back}
         <Text style={st.h1}>{t("buildingBrain", { name: firstName })}</Text>
-        <Text style={st.disclosure}>{DISCLOSURE}</Text>
-        <Card style={st.pad}>
+        <View style={st.disclosure} testID="brain-clone-disclosure">
+          <Icon name="shield" size={20} color={C.slateInk} strokeWidth={1.75} />
+          <Text style={st.disclosureText}>{DISCLOSURE}</Text>
+        </View>
+        <ParentCard style={st.pad}>
           {ready.eligible ? (
             <>
               <Text style={st.cardTitle}>{t("everythingReady")}</Text>
@@ -252,12 +314,12 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
               <Text style={st.cardTitle}>{t("thingsNeeded")}</Text>
               {ready.blockers.map((b, i) => (
                 <Text key={i} style={st.bullet}>
-                  • {b}
+                  {"\u2022"} {b}
                 </Text>
               ))}
             </>
           )}
-        </Card>
+        </ParentCard>
         <SourcePanel ready={ready} />
       </ScrollView>
     );
@@ -268,24 +330,28 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
     return (
       <ScrollView contentContainerStyle={st.screen}>
         {Back}
-        <Text style={st.h1}>{t("snagTitle")}</Text>
-        <Text style={st.body}>{t("snagBody")}</Text>
+        <View style={st.failCard} testID="brain-clone-failed" accessibilityLiveRegion="polite">
+          <Glyph name="alert" color={C.dangerInk} size={24} />
+          <Text style={st.h1}>{t("snagTitle")}</Text>
+          <Text style={st.body}>{t("snagBody")}</Text>
+        </View>
         <View style={st.row}>
-          <GradientButton
+          <MobileButton
             label={t("tryAgain")}
             onPress={async () => {
               const r = await api.regenerateBrainClone(id);
               if (r.status === "success") readiness.reload();
             }}
           />
-          <OutlineButton label={t("backToLearner")} onPress={() => setScreen("learner-detail")} />
+          <MobileButton variant="outline" label={t("backToLearner")} onPress={() => setScreen("learner-detail")} />
         </View>
       </ScrollView>
     );
   }
 
   if (!storyboard) {
-    return <ErrorState onRetry={brain.reload} />;
+    const state = resultState(brain);
+    return <ParentResultPanel kind={state.kind ?? "unavailable"} onRetry={state.onRetry ?? brain.reload} connection={state.connection} />;
   }
 
   const visibleStages = storyboard.stages.slice(0, revealedCount);
@@ -293,30 +359,53 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
   const opening = openingCopy(firstName, mode);
   const atEnd = revealedCount >= storyboard.totalStages;
   const canApprove = profile?.status !== "approved" && (status === "review_required" || mode === "replay");
-  const remainingStages = Math.max(0, storyboard.totalStages - revealedCount);
 
   return (
     <ScrollView contentContainerStyle={st.screen}>
       {Back}
       <Text style={st.h1}>{opening.title}</Text>
       <Text style={st.body}>{opening.body}</Text>
-      <Text style={st.disclosure}>{DISCLOSURE}</Text>
-      {mode === "replay" ? <Text style={st.replayTag}>{t("replayTag")}</Text> : null}
+      <View style={st.disclosure} testID="brain-clone-disclosure">
+          <Icon name="shield" size={20} color={C.slateInk} strokeWidth={1.75} />
+          <Text style={st.disclosureText}>{DISCLOSURE}</Text>
+        </View>
+      <View style={st.modeTag} testID={`brain-clone-mode-${mode}`}>
+        <Text style={st.modeTagText}>{mode === "replay" ? t("replayTag") : t("inProgress")}</Text>
+      </View>
 
-      <Card style={st.pad}>
+      {stalled ? (
+        <View style={st.delayed} testID="brain-clone-delayed" accessibilityLiveRegion="polite">
+          <Glyph name="clock" color={C.warnInk} />
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={st.cardTitle}>{tb("delayedTitle")}</Text>
+            <Text style={st.body}>{t("willCreateBody", { name: firstName })}</Text>
+            <View style={{ alignSelf: "flex-start", marginTop: 4 }}>
+              <MobileButton variant="outline" label={t("tryAgain")} onPress={readiness.reload} testID="brain-clone-check-now" />
+            </View>
+          </View>
+        </View>
+      ) : null}
+
+      <ParentCard style={st.pad}>
         <BrainCloneVisual
           learnerFirstName={firstName}
           primaryHue={signature.primaryHue}
           accentHue={signature.accentHues[0]}
           revealRatio={revealedCount / storyboard.totalStages}
           revealedRegions={revealedRegions}
+          reducedMotion={reducedMotion}
+          transferring={mode === "live" ? IN_FLIGHT_STATUSES.includes(status) : playing && !atEnd}
         />
 
         {/* explanatory stepper — completed EXPLANATORY stages, never a model % */}
         <View style={st.progressRow}>
           <View style={st.progressTrack}>
-            <View style={{ flex: revealedCount, backgroundColor: C.primary }} />
-            <View style={{ flex: remainingStages }} />
+            {storyboard.stages.map((stg) => (
+              <View
+                key={stg.id}
+                style={[st.seg, stg.index < revealedCount && st.segDone, stg.index === revealedCount && st.segCurrent]}
+              />
+            ))}
           </View>
           <Text style={st.stepText}>
             {t("stepOf", { current: Math.min(revealedCount, storyboard.totalStages), total: storyboard.totalStages })}
@@ -327,10 +416,12 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
         <View style={st.controls}>
           {mode === "replay" && !reducedMotion ? (
             <>
-              <Pressable onPress={() => setPlaying((p) => !p)} style={st.ctrl} accessibilityRole="button">
+              <Pressable onPress={() => setPlaying((p) => !p)} style={st.ctrl} accessibilityRole="button" testID="brain-clone-pause">
+                <Glyph name={playing ? "pause" : "play"} />
                 <Text style={st.ctrlText}>{playing ? t("pause") : t("play")}</Text>
               </Pressable>
-              <Pressable onPress={() => setVisibleCount(storyboard.totalStages)} style={st.ctrl} accessibilityRole="button">
+              <Pressable onPress={() => setVisibleCount(storyboard.totalStages)} style={st.ctrl} accessibilityRole="button" testID="brain-clone-skip">
+                <Glyph name="skip" />
                 <Text style={st.ctrlText}>{t("skip")}</Text>
               </Pressable>
               <Pressable
@@ -340,22 +431,28 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
                 }}
                 style={st.ctrl}
                 accessibilityRole="button"
+                testID="brain-clone-replay"
               >
+                <Glyph name="replay" />
                 <Text style={st.ctrlText}>{t("replay")}</Text>
               </Pressable>
             </>
           ) : null}
           <Pressable onPress={() => setSoundOn((s) => !s)} style={st.ctrl} accessibilityRole="button" accessibilityState={{ selected: soundOn }}>
-            <Text style={st.ctrlText}>{soundOn ? `🔊 ${t("mute")}` : `🔈 ${t("readAloud")}`}</Text>
+            <Glyph name={soundOn ? "mute" : "volume"} />
+            <Text style={st.ctrlText}>{soundOn ? t("mute") : t("readAloud")}</Text>
           </Pressable>
         </View>
-      </Card>
+      </ParentCard>
 
       {/* current step caption — announced to the screen reader */}
       {currentStage ? (
-        <Text style={st.caption} accessibilityLiveRegion="polite">
-          {currentStage.narration}
-        </Text>
+        <View style={st.captionCard} testID="brain-clone-caption">
+          <Text style={st.captionTitle}>{currentStage.title}</Text>
+          <Text style={st.caption} accessibilityLiveRegion="polite">
+            {currentStage.narration}
+          </Text>
+        </View>
       ) : null}
 
       <SourcePanel ready={ready} />
@@ -365,7 +462,7 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
       ))}
 
       {atEnd ? (
-        <Card style={st.pad}>
+        <ParentCard style={st.pad}>
           <Text style={st.cardTitle}>
             {profile?.status === "approved"
               ? t("brainApproved", { name: firstName })
@@ -375,7 +472,7 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
           <Text style={st.privacy}>{PRIVACY_NOTE}</Text>
           <View style={st.row}>
             {canApprove ? (
-              <GradientButton
+              <MobileButton
                 label={approving ? t("approving") : t("approveProfile")}
                 onPress={async () => {
                   setApproving(true);
@@ -390,7 +487,7 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
             ) : null}
             {/* Web parity: BrainCloneWatch's review/correct action opens the
                 brain-profile control center (corrections are review requests). */}
-            <OutlineButton
+            <MobileButton variant="outline"
               label={t("reviewCorrect")}
               onPress={() =>
                 navigate("brain-profile", {
@@ -406,60 +503,70 @@ export function BrainCloneWatch({ tablet }: { tablet?: boolean }) {
               }
             />
           </View>
-        </Card>
+        </ParentCard>
       ) : null}
     </ScrollView>
   );
 }
 
 const st = StyleSheet.create({
-  screen: { padding: 18, paddingBottom: 48, gap: 12 },
-  back: { alignSelf: "flex-start", paddingVertical: 4 },
-  backText: { color: C.primary, fontWeight: "800", fontSize: 14 },
-  h1: { fontFamily: FONT.heading, fontWeight: "800", fontSize: 20, color: C.slateInk },
-  body: { fontSize: 14, lineHeight: 20, color: C.slateInk2 },
-  disclosure: { fontSize: 12.5, color: C.slateMuted, backgroundColor: C.slateSurface, padding: 10, borderRadius: RADIUS.md },
-  replayTag: { fontSize: 11, fontWeight: "800", letterSpacing: 0.5, color: C.primaryDeep },
-  pad: { padding: 14, gap: 8 },
-  cardTitle: { fontFamily: FONT.adultBold, fontWeight: "800", fontSize: 14.5, color: C.slateInk },
-  privacy: { fontSize: 12.5, color: C.slateMuted },
-  row: { flexDirection: "row", flexWrap: "wrap", gap: 10, marginTop: 6 },
-  progressRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 10 },
-  progressTrack: { flex: 1, flexDirection: "row", height: 6, borderRadius: 3, backgroundColor: C.slateBorder, overflow: "hidden" },
-  stepText: { fontSize: 11, fontWeight: "800", color: C.slateMuted },
-  controls: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 8 },
-  ctrl: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: RADIUS.pill, borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card },
-  ctrlText: { fontSize: 12.5, fontWeight: "800", color: C.slateInk2 },
-  caption: { fontSize: 13, color: C.slateInk2, fontStyle: "italic", paddingHorizontal: 4 },
-  sourceCard: { padding: 14, gap: 3 },
-  sourceTitle: { fontFamily: FONT.adultBold, fontWeight: "800", fontSize: 14, color: C.slateInk, marginBottom: 4 },
-  sourceOk: { fontSize: 13, color: C.green, fontWeight: "700" },
-  sourcePending: { fontSize: 13, color: C.slateMuted },
-  sourceExcluded: { fontSize: 13, color: C.amber, fontWeight: "700" },
-  stageCard: { padding: 14, gap: 6, ...shadow(4) },
-  stageHead: { flexDirection: "row", alignItems: "center", gap: 8 },
-  stageNum: { width: 24, height: 24, borderRadius: 12, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
-  stageNumText: { fontSize: 11, fontWeight: "800", color: C.primaryDeep },
-  stageTitle: { flex: 1, fontFamily: FONT.adultBold, fontWeight: "800", fontSize: 13.5, color: C.slateInk },
-  inprogress: { backgroundColor: C.blueWash, paddingHorizontal: 8, paddingVertical: 3, borderRadius: RADIUS.pill },
-  inprogressText: { fontSize: 11, fontWeight: "800", color: C.blue },
-  stageCaption: { fontSize: 13, lineHeight: 19, color: C.slateMuted },
-  decision: { backgroundColor: C.slateSurface, borderRadius: RADIUS.md, padding: 10, gap: 3, marginTop: 4 },
+  screen: { paddingBottom: SPACE.xxl, gap: SPACE.md },
+  back: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: 4, minHeight: 44, paddingRight: SPACE.sm },
+  backText: { color: C.actionBg, fontFamily: FONT.adultExtraBold, fontSize: 14 },
+  h1: { fontFamily: FONT.heading, fontSize: 28, lineHeight: 34, color: C.slateInk },
+  body: { fontFamily: FONT.adultRegular, fontSize: 16, lineHeight: 24, color: C.slateInk2 },
+  disclosure: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.sm, backgroundColor: C.card, borderWidth: 1, borderColor: C.slateBorder, padding: SPACE.md, borderRadius: RADIUS.row },
+  disclosureText: { flex: 1, fontFamily: FONT.adultRegular, fontSize: 14, lineHeight: 21, color: C.slateInk },
+  modeTag: { alignSelf: "flex-start", borderRadius: RADIUS.chip, borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.warmSoftBg, paddingHorizontal: SPACE.sm, paddingVertical: 4 },
+  modeTagText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.slateInk },
+  delayed: { flexDirection: "row", gap: SPACE.sm, padding: SPACE.md, borderRadius: RADIUS.row, borderWidth: 1, borderColor: C.warnBorderTan, backgroundColor: C.warnWashAmber },
+  failCard: { gap: SPACE.sm, padding: SPACE.lg, borderRadius: RADIUS.panel, borderWidth: 1, borderColor: C.dangerInk, backgroundColor: C.card },
+  pad: { padding: SPACE.lg, gap: SPACE.sm, borderRadius: RADIUS.panel },
+  cardTitle: { fontFamily: FONT.heading, fontSize: 18, lineHeight: 24, color: C.slateInk },
+  privacy: { fontFamily: FONT.adultRegular, fontSize: 14, lineHeight: 20, color: C.slateInk2 },
+  row: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm, marginTop: SPACE.xs },
+  progressRow: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, marginTop: SPACE.sm },
+  progressTrack: { flex: 1, flexDirection: "row", gap: 4 },
+  seg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: C.slateBorder },
+  segDone: { backgroundColor: C.actionBg },
+  segCurrent: { backgroundColor: C.actionHover },
+  stepText: { fontSize: 14, fontFamily: FONT.adultExtraBold, color: C.slateInk },
+  controls: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.xs, marginTop: SPACE.xs },
+  ctrl: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 44, paddingHorizontal: SPACE.md, borderRadius: RADIUS.action, borderWidth: 1, borderColor: C.strokeStrong, backgroundColor: C.card },
+  ctrlText: { fontSize: 14, fontFamily: FONT.adultExtraBold, color: C.slateInk },
+  captionCard: { gap: 4, padding: SPACE.md, borderRadius: RADIUS.row, backgroundColor: C.card, borderWidth: 1, borderColor: C.slateBorder },
+  captionTitle: { fontFamily: FONT.heading, fontSize: 18, color: C.slateInk },
+  caption: { fontFamily: FONT.adultRegular, fontSize: 16, lineHeight: 24, color: C.slateInk2 },
+  sourceCard: { padding: SPACE.lg, gap: SPACE.xs, borderRadius: RADIUS.row },
+  sourceTitle: { fontFamily: FONT.heading, fontSize: 18, color: C.slateInk, marginBottom: 4 },
+  sourceRow: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, minHeight: 28 },
+  sourceOk: { flex: 1, fontSize: 14, color: C.slateInk, fontFamily: FONT.adultBold },
+  sourcePending: { flex: 1, fontSize: 14, color: C.slateInk2, fontFamily: FONT.adultRegular },
+  sourceExcluded: { flex: 1, fontSize: 14, color: C.warnInk, fontFamily: FONT.adultBold },
+  stageCard: { padding: SPACE.lg, gap: SPACE.xs, borderRadius: RADIUS.row },
+  stageHead: { flexDirection: "row", alignItems: "center", gap: SPACE.xs },
+  stageNum: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.warmSoftBg, borderWidth: 1, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center" },
+  stageNumText: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.actionBg },
+  stageTitle: { flex: 1, fontFamily: FONT.heading, fontSize: 16, color: C.slateInk },
+  inprogress: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: C.blueWash, paddingHorizontal: SPACE.xs, paddingVertical: 3, borderRadius: RADIUS.chip },
+  inprogressText: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.blue },
+  stageCaption: { fontFamily: FONT.adultRegular, fontSize: 14, lineHeight: 21, color: C.slateInk2 },
+  decision: { backgroundColor: C.slateSurface, borderWidth: 1, borderColor: C.slateBorderSoft, borderRadius: RADIUS.row, padding: SPACE.sm, gap: 4, marginTop: 4 },
   decisionHead: { flexDirection: "row", alignItems: "center", gap: 7 },
   dot: { width: 10, height: 10, borderRadius: 5 },
-  decisionTitle: { fontSize: 13, fontWeight: "800", color: C.slateInk },
-  decisionSummary: { fontSize: 12.5, color: C.slateMuted, lineHeight: 18 },
-  bullet: { fontSize: 12.5, color: C.slateInk2, marginLeft: 8 },
+  decisionTitle: { fontSize: 14, fontFamily: FONT.adultExtraBold, color: C.slateInk },
+  decisionSummary: { fontSize: 14, color: C.slateInk2, lineHeight: 20, fontFamily: FONT.adultRegular },
+  bullet: { fontSize: 14, lineHeight: 20, color: C.slateInk2, marginLeft: 8, fontFamily: FONT.adultRegular },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 4 },
-  chip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: RADIUS.pill },
-  chipText: { fontSize: 11, fontWeight: "700" },
-  chipSrc: { backgroundColor: C.primaryWash },
-  chipTextSrc: { color: C.primaryDeep },
+  chip: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: RADIUS.chip, borderWidth: 1, borderColor: C.slateBorderSoft },
+  chipText: { fontSize: 12, fontFamily: FONT.adultBold },
+  chipSrc: { backgroundColor: C.card },
+  chipTextSrc: { color: C.slateInk },
   chipInfer: { backgroundColor: C.slateBorderSoft },
-  chipTextInfer: { color: C.slateMuted },
+  chipTextInfer: { color: C.slateInk2 },
   chipConf: { backgroundColor: C.tealWash },
   chipTextConf: { color: C.teal },
   chipWarn: { backgroundColor: C.warnWashAmber },
   chipTextWarn: { color: C.warnInk },
-  conflict: { fontSize: 12, color: C.warnInkDeep, backgroundColor: C.warnWashAmber, padding: 7, borderRadius: 8, marginTop: 4 },
+  conflict: { fontSize: 14, color: C.warnInkDeep, backgroundColor: C.warnWashAmber, padding: SPACE.xs, borderRadius: RADIUS.chip, marginTop: 4 },
 });

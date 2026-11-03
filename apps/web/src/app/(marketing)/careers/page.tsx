@@ -23,7 +23,7 @@ export async function generateMetadata(): Promise<Metadata> {
     keywords: t("keywords"),
     alternates: await localizedAlternates(PATH),
     openGraph: await marketingOpenGraph({ title, description, path: PATH }),
-    twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
+    twitter: { card: "summary_large_image", title, description},
   };
 }
 
@@ -57,13 +57,13 @@ export default async function CareersPage() {
       {/* HERO */}
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_70%_75%_at_50%_0%,#E3F5F0_0%,transparent_60%)]">
         <div className="mx-auto max-w-[900px] px-6 pb-12 pt-10 text-center">
-          <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#8A82A0]">
-            <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
+          <nav aria-label="Breadcrumb" className="mb-6 text-xs font-bold text-[#8A82A0]">
+            <Link href="/" className="hover:text-ink">{tc("home")}</Link><span className="px-1.5">/</span>
             <span className="text-muted">{t("breadcrumb")}</span>
           </nav>
-          <span className="inline-flex items-center gap-2 rounded-pill bg-teal-50 px-3.5 py-1.5 text-[12.5px] font-extrabold uppercase tracking-wide text-teal-700">🚀 {hero.eyebrow}</span>
-          <h1 className="mx-auto mt-4 max-w-[680px] font-heading text-[40px] font-bold leading-[1.07] tracking-[-0.5px] text-ink sm:text-[52px]">{hero.title}</h1>
-          <p className="mx-auto mt-5 max-w-[640px] text-[17.5px] leading-relaxed text-muted">{hero.sub}</p>
+          <span className="inline-flex items-center gap-2 rounded-pill bg-teal-50 px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-teal-700">🚀 {hero.eyebrow}</span>
+          <h1 className="mx-auto mt-4 max-w-[680px] font-heading text-4xl font-bold leading-[1.07] tracking-[-0.5px] text-ink sm:text-6xl">{hero.title}</h1>
+          <p className="mx-auto mt-5 max-w-[640px] text-lg leading-relaxed text-muted">{hero.sub}</p>
         </div>
       </section>
 
@@ -73,10 +73,10 @@ export default async function CareersPage() {
           <SectionHead id="perks-h" title={t("perksTitle")} sub={t("perksSub")} />
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {perks.map((p) => (
-              <div key={p.title} className="rounded-[20px] border border-[#EFEAF8] bg-[#FBFAFE] p-6 transition hover:-translate-y-0.5 hover:shadow-purple">
+              <div key={p.title} className="rounded-lg border border-subtle bg-surface p-6 transition hover:-translate-y-0.5 hover:shadow-card">
                 <div className="grid size-12 place-items-center rounded-2xl bg-white text-2xl shadow-card">{p.emoji}</div>
                 <h3 className="mt-4 font-heading text-lg font-bold text-ink">{p.title}</h3>
-                <p className="mt-2 text-[14.5px] leading-relaxed text-muted">{p.body}</p>
+                <p className="mt-2 text-sm leading-relaxed text-muted">{p.body}</p>
               </div>
             ))}
           </div>
@@ -97,15 +97,15 @@ export default async function CareersPage() {
                 </div>
                 <div className="flex flex-col gap-3">
                   {dept.roles.map((role) => (
-                    <div key={role.title} className="flex flex-col gap-3 rounded-[16px] border border-[#EFEAF8] bg-white p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
+                    <div key={role.title} className="flex flex-col gap-3 rounded-lg border border-[#EFEAF8] bg-white p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <h4 className="font-heading text-[15.5px] font-bold text-ink">{role.title}</h4>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-muted">
+                        <h4 className="font-heading text-base font-bold text-ink">{role.title}</h4>
+                        <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
                           <span className="inline-flex items-center gap-1.5"><Clock className="size-3.5" aria-hidden /> {role.type}</span>
                           <span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" aria-hidden /> {role.location}</span>
                         </div>
                       </div>
-                      <a href={`mailto:careers@aivolearning.com?subject=Application: ${encodeURIComponent(role.title)}`} className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-brand-wash px-5 py-2.5 font-heading text-sm font-semibold text-primary transition hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">{applyLabel} <ArrowRight className="size-4" aria-hidden /></a>
+                      <a href={`mailto:careers@aivolearning.com?subject=Application: ${encodeURIComponent(role.title)}`} className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-pill bg-surface px-5 py-2.5 font-heading text-sm font-semibold text-ink transition hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2">{applyLabel} <ArrowRight className="size-4" aria-hidden /></a>
                     </div>
                   ))}
                 </div>
@@ -114,10 +114,10 @@ export default async function CareersPage() {
           </div>
 
           {/* general application */}
-          <div className="mt-12 rounded-[22px] border border-teal-100 bg-teal-50/60 p-8 text-center">
+          <div className="mt-12 rounded-lg border border-teal-100 bg-teal-50/60 p-8 text-center">
             <h3 className="font-heading text-xl font-bold text-ink">{general.title}</h3>
-            <p className="mx-auto mt-2 max-w-md text-[15px] leading-relaxed text-muted">{general.body}</p>
-            <a href="mailto:careers@aivolearning.com?subject=General Application" className="mt-5 inline-flex items-center gap-2 rounded-pill bg-teal-600 px-7 py-3 font-heading text-[15px] font-semibold text-white shadow-card transition hover:bg-teal-700">{general.cta} <ArrowRight className="size-[18px]" aria-hidden /></a>
+            <p className="mx-auto mt-2 max-w-md text-base leading-relaxed text-muted">{general.body}</p>
+            <a href="mailto:careers@aivolearning.com?subject=General Application" className="mt-5 inline-flex items-center gap-2 rounded-pill bg-teal-600 px-7 py-3 font-heading text-base font-semibold text-white shadow-card transition hover:bg-teal-700">{general.cta} <ArrowRight className="size-[18px]" aria-hidden /></a>
           </div>
         </div>
       </section>

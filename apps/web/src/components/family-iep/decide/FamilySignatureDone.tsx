@@ -62,20 +62,20 @@ export function FamilySignatureDone({ learnerId }: { learnerId: string }) {
   if (!handoff) {
     return (
       <div className="mx-auto flex max-w-[460px] flex-col gap-4 p-6">
-        <div role="status" className="rounded-[16px] border border-default bg-surface p-5">
+        <div role="status" className="rounded-lg border border-default bg-surface p-5">
           <h1 className="font-heading text-lg font-extrabold text-ink">{t("noneTitle")}</h1>
-          <p className="mt-1.5 text-[13px] font-semibold leading-relaxed text-ink-2">{t("noneBody")}</p>
+          <p className="mt-1.5 text-sm font-semibold leading-relaxed text-ink-2">{t("noneBody")}</p>
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Link
             href={`/family/${encodeURIComponent(learnerId)}/signature`}
-            className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-muted-strong hover:text-ink"
+            className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-muted-strong hover:text-ink"
           >
             {t("goToSignature")}
           </Link>
           <Link
             href={`/family/${encodeURIComponent(learnerId)}/iep`}
-            className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-muted-strong hover:text-ink"
+            className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-muted-strong hover:text-ink"
           >
             {tc("backToPlan")}
           </Link>
@@ -90,17 +90,17 @@ export function FamilySignatureDone({ learnerId }: { learnerId: string }) {
 
   return (
     <div className="mx-auto flex max-w-[460px] flex-col items-center gap-4 p-6 text-center">
-      <div className="w-full rounded-[18px] border-[1.5px] border-[#A7F3D0] bg-card p-7">
-        <div aria-hidden className="mx-auto grid size-16 place-items-center rounded-full bg-[#ECFDF5] text-[30px] text-[#047857]">
+      <div className="w-full rounded-lg border-[1.5px] border-[#A7F3D0] bg-card p-7">
+        <div aria-hidden className="mx-auto grid size-16 place-items-center rounded-full bg-[#ECFDF5] text-2xl text-[#047857]">
           ✓
         </div>
         <h1 className="mt-3 font-heading text-2xl font-bold text-[#047857]">{t("title")}</h1>
 
         {/* Facts from the server response only. */}
-        <p className="mt-2.5 text-[14px] font-semibold leading-relaxed text-ink-2">
+        <p className="mt-2.5 text-sm font-semibold leading-relaxed text-ink-2">
           {signerName ? t("bodyName", { name: signerName, date: signedAt }) : t("bodyNoName", { date: signedAt })}
         </p>
-        <dl className="mt-3 flex flex-col gap-1 text-left text-[12.5px] text-muted-strong">
+        <dl className="mt-3 flex flex-col gap-1 text-left text-xs text-muted-strong">
           {handoff.versionNumber !== null && (
             <div className="flex justify-between gap-3">
               <dt className="font-bold">{t("versionLabel")}</dt>
@@ -109,7 +109,7 @@ export function FamilySignatureDone({ learnerId }: { learnerId: string }) {
           )}
           <div className="flex justify-between gap-3">
             <dt className="font-bold">{t("fingerprintLabel")}</dt>
-            <dd className="font-mono text-[11.5px]">{shortHash(sig.versionHash)}</dd>
+            <dd className="font-mono text-xs">{shortHash(sig.versionHash)}</dd>
           </div>
           {typeof sig.signerRole === "string" && sig.signerRole === "parent_guardian" && (
             <div className="flex justify-between gap-3">
@@ -119,12 +119,12 @@ export function FamilySignatureDone({ learnerId }: { learnerId: string }) {
           )}
         </dl>
 
-        <p className="mt-3.5 text-[12.5px] font-semibold leading-relaxed text-muted">{t("nextBody")}</p>
+        <p className="mt-3.5 text-xs font-semibold leading-relaxed text-muted">{t("nextBody")}</p>
       </div>
 
       <Link
         href={`/family/${encodeURIComponent(learnerId)}/iep`}
-        className="inline-flex min-h-[48px] items-center rounded-pill border border-default bg-card px-5 text-[13px] font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+        className="inline-flex min-h-[48px] items-center rounded-pill border border-default bg-card px-5 text-sm font-extrabold text-muted-strong hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
       >
         {tc("backToPlan")}
       </Link>

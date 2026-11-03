@@ -1,6 +1,7 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet, Platform, Linking, AppState, ActivityIndicator } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { MobileButton } from "@mobile/components/mobile-foundation";
+import { View, Text, StyleSheet, Platform, Linking, AppState, ActivityIndicator } from "react-native";
+import { C, FONT } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type {
   BillingState, BillingPlan, PlanId, Learner,
@@ -11,8 +12,7 @@ import { useData, present } from "@mobile/useData";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
-import { DataState } from "@mobile/components/StateKit";
-import { GradientButton, OutlineButton } from "@mobile/components/ui";
+
 import { Icon } from "@mobile/icons";
 import { getProducts, requestPurchase, restorePurchases, finishTransaction, iapSupported, showManageSubscriptions, type IapProduct } from "@mobile/lib/iap";
 import {
@@ -23,9 +23,9 @@ import {
 import { getAndroidDistribution, isExternalCheckoutEnabled } from "@mobile/lib/distribution";
 import { APPLE_SKU, GOOGLE_SKU, GOOGLE_BASE_PLAN_ID } from "@mobile/lib/storeIdentity";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
-import { PlanStoreCard } from "@mobile/components/billing/PlanStoreCard";
 import { SubscriptionStatusCard } from "@mobile/components/billing/SubscriptionStatusCard";
 import { ProrationExplainer } from "@mobile/components/billing/ProrationExplainer";
+import { ParentPressable as Pressable, ParentResultBoundary, ParentResultPanel, StatusPill } from "@mobile/components/mobile-parent";
 
 /**
  * Store-policy gate for external purchase links (Stripe Checkout / Billing
@@ -76,6 +76,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   const { setScreen } = useApp();
   const { locale } = useLocale();
   const t = useTranslations("mobile.pages.billing");
+  const foundation = useTranslations("mobileFoundation");
   const errorText = useErrorText();
   const tr = useTranslations("mobile.components.recovery");
   // Billing is a tenant-scoped surface: a real tenant and user are REQUIRED.
@@ -111,7 +112,8 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   React.useEffect(() => () => { if (bannerTimer.current) clearTimeout(bannerTimer.current); }, []);
 
   const plans = plansR.data ?? [];
-  const activePlan = subR.data?.plan ?? null;
+const activePlan = subR.data?.plan ?? null;
+const subscriptionKnown = subR.status === "success";
   const chosen = selected ?? activePlan;
   const planName = (id?: PlanId | null) => plans.find((p) => p.id === id)?.name ?? id ?? "—";
 
@@ -128,7 +130,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   // plan-change endpoint to act on; the only truthful route to Pro/Premium is
   // POST /api/billing/checkout/session via the shared startLearnerCheckout —
   // exactly what the web upgrade page does.
-  const needsCheckout = !activePlan || activePlan === "free";
+const needsCheckout = subscriptionKnown && (!activePlan || activePlan === "free");
   // (needsCheckout ⇒ activePlan is free/null, and switchable ⇒ chosen is
   // pro/premium, so a checkout target can never equal the active plan.)
   const checkoutFlow = needsCheckout && switchable(chosen);
@@ -618,7 +620,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   const appleSwitchFlow = liveSwitchTarget && origin === "apple" && isIos && iapOk;
 
   const apply = async () => {
-    if (!chosen || switching || startingCheckout || playBusy || switchBusy || iapBusy || verifying) return;
+    if (!subscriptionKnown || !chosen || switching || startingCheckout || playBusy || switchBusy || iapBusy || verifying) return;
     if (chosen === activePlan) { flash(t("alreadyOnPlan", { plan: planName(chosen) })); return; }
     if (!switchable(chosen)) {
       flash(t("manageFreeEnterprise"));
@@ -775,8 +777,13 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   const lp = learnerPlanR.status === "success" ? learnerPlanR.data : undefined;
   const usage = usageR.status === "success" ? usageR.data : undefined;
   const limitMins = usage?.weeklyLimitSeconds != null ? Math.round(usage.weeklyLimitSeconds / 60) : null;
-  const usedMins = usage ? Math.round(usage.usedSeconds / 60) : 0;
-  const usagePct = limitMins ? Math.min(100, Math.round((usedMins / limitMins) * 100)) : 0;
+  const usedMins = usage?.usedSeconds != null ? Math.round(usage.usedSeconds / 60) : null;
+  const usageValuesAvailable = usedMins != null && limitMins != null;
+  const usagePct = usageValuesAvailable
+    ? limitMins > 0
+      ? Math.min(100, Math.round((usedMins / limitMins) * 100))
+      : 0
+    : null;
   const periodEnd = lp?.currentPeriodEnd ? new Date(lp.currentPeriodEnd).toDateString() : null;
 
   return (
@@ -795,17 +802,26 @@ export function Billing({ tablet }: { tablet?: boolean }) {
           canonical lifecycle enum + purchase origin — grace/retry/hold/
           cancelled/expired/revoked/refunded each render their honest truth,
           and the fix-payment CTA routes to the subscription's OWN rail. */}
-      <DataState<BillingState | undefined> r={subR} isEmpty={(d) => !d}>
-        {(state) => (
-          <SubscriptionStatusCard
-            state={state!}
-            planName={planName(state!.plan)}
-            onFixPayment={manageSubscription}
-            onResubscribe={manageSubscription}
-            onManage={manageSubscription}
-          />
-        )}
-      </DataState>
+      {subR.status === "error" ? (
+        <ParentResultPanel
+          kind="unavailable"
+          title={foundation("unavailableTitle")}
+          reason={errorText(subR.error, foundation("unavailableBody"))}
+          onRetry={subR.reload}
+        />
+      ) : (
+        <ParentResultBoundary<BillingState | undefined> result={subR} isEmpty={(d) => !d}>
+          {(state) => (
+            <SubscriptionStatusCard
+              state={state!}
+              planName={planName(state!.plan)}
+              onFixPayment={manageSubscription}
+              onResubscribe={manageSubscription}
+              onManage={manageSubscription}
+            />
+          )}
+        </ParentResultBoundary>
+      )}
 
       {/* Persistent pending-purchase card (F5): fed by the SERVER's
           pendingPurchase projection so it survives restarts; the locally
@@ -831,7 +847,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       {switchable(activePlan) ? (
         origin === "apple" || origin === "google" || EXTERNAL_CHECKOUT_ENABLED ? (
           <View style={{ marginTop: 10 }}>
-            <OutlineButton
+            <MobileButton variant="outline"
               label={
                 portalBusy
                   ? t("openingPortal")
@@ -850,7 +866,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
       ) : null}
 
       <Text style={s.section}>{t("choosePlan")}</Text>
-      <DataState<BillingPlan[]> r={plansR} isEmpty={(d) => !d || d.length === 0}>
+      <ParentResultBoundary<BillingPlan[]> result={plansR} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <View style={[s.plans, tablet && { flexDirection: "row" }]}>
             {list.map((p) => {
@@ -867,18 +883,18 @@ export function Billing({ tablet }: { tablet?: boolean }) {
                 : null;
               const offer = playOk && storePlan ? playOfferFor(p.id as "pro" | "premium") : null;
               return (
-                <PlanStoreCard
+                <BillingPlanCard
                   key={p.id}
                   testID={`billing-plan-${p.id}`}
                   name={p.name}
-                  selected={isChosen}
+                  selected={subscriptionKnown && isChosen}
                   // Selecting a different plan resets BOTH consent affordances:
                   // the two-tap confirm (live switch) and the checkout checkbox
                   // (consent is per plan, exactly like the web) — plus the
                   // proration interstitial and transient recovery states.
                   onPress={() => { setSelected(p.id); setConfirming(false); setTermsAgreed(false); setActionError(null); setProrating(false); setRestoreEmpty(false); }}
                   features={p.features}
-                  currentLabel={p.current ? t("currentPlan") : null}
+                  currentLabel={subscriptionKnown && p.id === activePlan ? t("currentPlan") : null}
                   storeRail={storeRail}
                   storePrice={storePrice}
                   // "Loading…" is only true while the query is in flight; once
@@ -894,7 +910,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
             })}
           </View>
         )}
-      </DataState>
+      </ParentResultBoundary>
 
       {/* Store-origin plan change (F6): the proration interstitial states the
           mode and date BEFORE the store sheet opens. Confirm launches the
@@ -954,8 +970,8 @@ export function Billing({ tablet }: { tablet?: boolean }) {
             {t("waitingBody")}
           </Text>
           <View style={{ flexDirection: "row", gap: 10, marginTop: 12 }}>
-            <OutlineButton label={t("checkAgain")} onPress={() => { subR.reload(); plansR.reload(); }} />
-            <OutlineButton label={t("backToPlans")} tint={C.muted} onPress={() => setAwaitingPayment(false)} />
+            <MobileButton variant="outline" label={t("checkAgain")} onPress={() => { subR.reload(); plansR.reload(); }} />
+            <MobileButton variant="outline" label={t("backToPlans")} onPress={() => setAwaitingPayment(false)} />
           </View>
         </View>
       ) : null}
@@ -1049,7 +1065,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
           10 seconds → the verify-delay recovery card below. */}
       {verifying ? (
         <View style={s.verifyingRow} accessibilityLiveRegion="polite">
-          <ActivityIndicator color={C.primary} />
+          <ActivityIndicator color={C.actionBg} />
           <Text style={s.verifyingText}>{t("confirmingAivo")}</Text>
         </View>
       ) : null}
@@ -1075,33 +1091,35 @@ export function Billing({ tablet }: { tablet?: boolean }) {
         // ?plan assertion is id + state, immune to catalog renames like the
         // staging "AIVO " prefix (§04.5).
         <View style={{ marginTop: 18 }} testID="billing-cta" accessibilityValue={{ text: chosen ?? "" }}>
-          <GradientButton
-            label={
-              switching
-                ? t("switching")
-                : iapBusy
-                  ? t("confirmingAppStore")
-                  : playBusy || switchBusy
-                    ? t("confirmingGooglePlay")
-                    : startingCheckout
-                      ? t("openingCheckout")
-                      : iosPurchaseFlow
-                        ? `${t("startPlan", { plan: planName(chosen) })}${applePriceFor(chosen as "pro" | "premium") ? ` · ${applePriceFor(chosen as "pro" | "premium")}` : ""}`
-                        : androidPlayFlow
-                          ? `${t("startPlan", { plan: planName(chosen) })}${playPriceFor(chosen as "pro" | "premium") ? ` · ${playPriceFor(chosen as "pro" | "premium")}` : ""}`
-                          : checkoutFlow
-                            ? t("startPlanCheckout", { plan: planName(chosen) })
-                            : confirming && chosen && switchable(chosen)
-                              ? t("confirmPrice", { plan: planName(chosen) })
-                              : chosen && chosen !== activePlan
-                                ? t("switchTo", { plan: planName(chosen) })
-                                : t("keepPlan", { plan: planName(activePlan) })
-            }
-            onPress={apply}
-            // Checkout stays visually disabled until the consent box is checked
-            // (and a learner is resolved); apply() re-checks and explains why.
-            style={(checkoutFlow && !checkoutReady) || iapBusy || playBusy || switchBusy ? { opacity: 0.55 } : undefined}
-          />
+          <View style={(checkoutFlow && !checkoutReady) || iapBusy || playBusy || switchBusy ? { opacity: 0.55 } : undefined}>
+            <MobileButton
+              label={
+                !subscriptionKnown
+                  ? foundation("unavailableTitle")
+                  : switching
+                  ? t("switching")
+                  : iapBusy
+                    ? t("confirmingAppStore")
+                    : playBusy || switchBusy
+                      ? t("confirmingGooglePlay")
+                      : startingCheckout
+                        ? t("openingCheckout")
+                        : iosPurchaseFlow
+                          ? `${t("startPlan", { plan: planName(chosen) })}${applePriceFor(chosen as "pro" | "premium") ? ` · ${applePriceFor(chosen as "pro" | "premium")}` : ""}`
+                          : androidPlayFlow
+                            ? `${t("startPlan", { plan: planName(chosen) })}${playPriceFor(chosen as "pro" | "premium") ? ` · ${playPriceFor(chosen as "pro" | "premium")}` : ""}`
+                            : checkoutFlow
+                              ? t("startPlanCheckout", { plan: planName(chosen) })
+                              : confirming && chosen && switchable(chosen)
+                                ? t("confirmPrice", { plan: planName(chosen) })
+                                : chosen && chosen !== activePlan
+                                  ? t("switchTo", { plan: planName(chosen) })
+                                  : t("keepPlan", { plan: planName(activePlan) })
+              }
+              onPress={apply}
+              disabled={!subscriptionKnown}
+            />
+          </View>
           {/* Restore previously purchased subscriptions (store requirement on
               BOTH store rails — StoreKit and Google Play). */}
           {iapOk || playOk ? (
@@ -1141,7 +1159,7 @@ export function Billing({ tablet }: { tablet?: boolean }) {
         </View>
       ) : null}
 
-      <DataState<LearnerPlanInfo | undefined> r={learnerPlanR} isEmpty={(d) => !d}>
+      <ParentResultBoundary<LearnerPlanInfo | undefined> result={learnerPlanR} isEmpty={(d) => !d}>
         {(p) => (
           <View style={s.learnerCard}>
             <View style={s.learnerCardHead}>
@@ -1150,9 +1168,10 @@ export function Billing({ tablet }: { tablet?: boolean }) {
                 <Text style={s.learnerCardName}>{p!.displayName}</Text>
                 <Text style={s.learnerCardPrice}>{p!.priceLabel}</Text>
               </View>
-              <View style={s.statusPill}>
-                <Text style={s.statusPillText}>{p!.status === "trialing" ? t("trial") : p!.status.replace(/_/g, " ")}</Text>
-              </View>
+              <StatusPill
+                label={p!.status === "trialing" ? t("trial") : p!.status.replace(/_/g, " ")}
+                tone={p!.status === "active" || p!.status === "trialing" ? "ok" : "neutral"}
+              />
             </View>
             {p!.status === "trialing" ? (
               <Text style={s.planTrialNote}>{t("trialNote", { date: periodEnd ?? t("trialEndFallback") })}</Text>
@@ -1165,28 +1184,36 @@ export function Billing({ tablet }: { tablet?: boolean }) {
             ) : null}
           </View>
         )}
-      </DataState>
+      </ParentResultBoundary>
 
       {/* Free-plan weekly learning-time meter — rendered only when the server
           says usage is metered (web TutorTimeCard parity). */}
-      {usage?.usageLimited && limitMins != null ? (
+      {usage?.usageLimited ? (
         <View style={s.usageCard}>
           <View style={s.usageRow}>
             <Text style={s.usageTitle}>{t("weeklyTime")}</Text>
-            <Text style={s.usageCount}>{t("weeklyUsed", { used: usedMins ?? 0, limit: limitMins ?? 0 })}</Text>
+            {usageValuesAvailable ? (
+              <Text style={s.usageCount}>{t("weeklyUsed", { used: usedMins, limit: limitMins })}</Text>
+            ) : null}
           </View>
-          <View style={s.usageTrack}>
-            <View style={[s.usageFill, { width: `${usagePct}%` }]} />
-          </View>
+          {usageValuesAvailable && usagePct != null ? (
+            <View style={s.usageTrack}>
+              <View style={[s.usageFill, { width: `${usagePct}%` }]} />
+            </View>
+          ) : (
+            <ParentResultPanel
+              kind="unavailable"
+              reason={foundation("unavailableBody")}
+              onRetry={usageR.reload}
+            />
+          )}
           {usage.resetsAt ? <Text style={s.usageResets}>{t("resets", { date: new Date(usage.resetsAt).toLocaleDateString() })}</Text> : null}
         </View>
       ) : null}
       {/* Weekly usage metering lives in billing-svc; without it the rest of this
           surface still renders real plan state — say so instead of erroring. */}
       {usageR.status === "error" ? (
-        <View style={s.usageCard}>
-          <Text style={s.usageUnavailable}>{t("usageUnavailable")}</Text>
-        </View>
+        <ParentResultPanel kind="unavailable" onRetry={usageR.reload} />
       ) : null}
 
       {/* Pro additional-subject picker. Rendered exactly when the server says the
@@ -1198,6 +1225,9 @@ export function Billing({ tablet }: { tablet?: boolean }) {
           onDirty={() => setSubjectsSavedFor(null)}
           onSaved={() => { setSubjectsSavedFor(learner.id); subjectsR.reload(); }}
         />
+      ) : null}
+      {lp?.planId === "pro" && subjectsR.status === "error" && learner ? (
+        <ParentResultPanel kind="unavailable" onRetry={subjectsR.reload} />
       ) : null}
       {/* Server-confirmed save banner — only rendered after setLearnerSubjects
           returned the server's success envelope for THIS learner. */}
@@ -1217,99 +1247,192 @@ export function Billing({ tablet }: { tablet?: boolean }) {
   );
 }
 
+function BillingPlanCard({
+  name,
+  selected,
+  onPress,
+  features,
+  currentLabel,
+  storeRail,
+  storePrice,
+  storePriceLoadingLabel,
+  offerChip,
+  catalogPrice,
+  perMonthLabel,
+  tablet,
+  testID,
+}: {
+  name: string;
+  selected: boolean;
+  onPress: () => void;
+  features: string[];
+  currentLabel: string | null;
+  storeRail: boolean;
+  storePrice: string | null;
+  storePriceLoadingLabel: string;
+  offerChip: string | null;
+  catalogPrice: string;
+  perMonthLabel: string;
+  tablet?: boolean;
+  testID?: string;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      testID={testID}
+      style={({ pressed }) => [planCard.card, tablet && { flex: 1 }, selected && planCard.selected, pressed && { opacity: 0.8 }]}
+    >
+      <View style={planCard.head}>
+        <Text style={planCard.name}>{name}</Text>
+        <View style={[planCard.radio, selected && planCard.radioSelected]}>
+          {selected ? <Icon name="check" size={12} color={C.actionFg} strokeWidth={2.8} /> : null}
+        </View>
+      </View>
+      {storeRail ? (
+        storePrice ? (
+          <View style={planCard.priceRow}>
+            <Text style={planCard.price}>{storePrice}</Text>
+            <Text style={planCard.cadence}>{perMonthLabel}</Text>
+          </View>
+        ) : (
+          <Text style={planCard.loading}>{storePriceLoadingLabel}</Text>
+        )
+      ) : (
+        <View style={planCard.priceRow}>
+          <Text style={planCard.price}>{catalogPrice}</Text>
+          <Text style={planCard.cadence}>{perMonthLabel}</Text>
+        </View>
+      )}
+      {offerChip ? (
+        <View style={planCard.offer}>
+          <Text style={planCard.offerText}>{offerChip}</Text>
+        </View>
+      ) : null}
+      {currentLabel ? <View style={planCard.current}><StatusPill label={currentLabel} tone="ok" /></View> : null}
+      <View style={planCard.features}>
+        {features.map((feature) => (
+          <View key={feature} style={planCard.feature}>
+            <Icon name="check" size={13} color={C.actionBg} strokeWidth={2.6} />
+            <Text style={planCard.featureText}>{feature}</Text>
+          </View>
+        ))}
+      </View>
+    </Pressable>
+  );
+}
+
+const planCard = StyleSheet.create({
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 16 },
+  selected: { borderColor: C.actionBg },
+  head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  name: { fontFamily: FONT.headingMd, fontSize: 16, color: C.ink },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center" },
+  radioSelected: { backgroundColor: C.actionBg, borderColor: C.actionBg },
+  priceRow: { flexDirection: "row", alignItems: "flex-end", gap: 2, marginTop: 4 },
+  price: { fontFamily: FONT.heading, fontSize: 28, color: C.ink },
+  cadence: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.muted, marginBottom: 5 },
+  loading: { marginTop: 8, fontFamily: FONT.bodyBold, fontSize: 14, color: C.muted },
+  offer: { alignSelf: "flex-start", backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: 6, paddingHorizontal: 10, paddingVertical: 3, marginTop: 8 },
+  offerText: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.successInkDeepest },
+  current: { marginTop: 6, alignSelf: "flex-start" },
+  features: { marginTop: 10, gap: 6 },
+  feature: { flexDirection: "row", alignItems: "flex-start", gap: 8 },
+  featureText: { flex: 1, fontFamily: FONT.bodyMd, fontSize: 14, color: C.ink2 },
+});
+
 const s = StyleSheet.create({
   back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 12 },
-  backText: { fontWeight: "800", fontSize: 14, color: C.muted },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink },
-  sub: { fontSize: 13.5, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.adultRegular },
-  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
+  backText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.muted },
+  title: { fontFamily: FONT.heading,  fontSize: 22, color: C.ink },
+  sub: { fontSize: 14, color: C.muted, marginTop: 2, marginBottom: 16, fontFamily: FONT.adultRegular },
+  banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
+  bannerText: { color: C.teal, fontFamily: FONT.adultExtraBold, fontSize: 14 },
   // (current-plan + plan-card styles moved into components/billing/
   // SubscriptionStatusCard and PlanStoreCard with the wave-2 extraction.)
-  section: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginTop: 20, marginBottom: 10 },
+  section: { fontFamily: FONT.headingMd,  fontSize: 16, color: C.ink, marginTop: 20, marginBottom: 10 },
   plans: { gap: 12 },
   note: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 14, justifyContent: "center" },
-  noteText: { fontSize: 12, color: C.muted, fontWeight: "600" },
+  noteText: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold },
   // free → paid checkout consent block
-  checkoutBox: { backgroundColor: C.card, borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, marginTop: 14, gap: 12, ...shadow(2) },
-  trialNote: { fontSize: 12.5, color: C.ink2, fontWeight: "600" },
-  learnerLabel: { fontSize: 12, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 8 },
+  checkoutBox: { backgroundColor: C.card, borderWidth: 1.5, borderColor: C.border, borderRadius: 8, padding: 16, marginTop: 14, gap: 12 },
+  trialNote: { fontSize: 12, color: C.ink2, fontFamily: FONT.adultBold },
+  learnerLabel: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.muted, marginBottom: 8 },
   learnerChips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  chip: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: C.card },
-  chipOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  chipText: { fontWeight: "700", fontSize: 13, color: C.ink2 },
-  chipTextOn: { color: C.primary },
-  learnerHint: { fontSize: 13, color: C.muted, fontWeight: "600" },
+  chip: { borderWidth: 1.5, borderColor: C.border, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 7, backgroundColor: C.card },
+  chipOn: { borderColor: C.actionBg, backgroundColor: C.actionBg },
+  chipText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2 },
+  chipTextOn: { color: C.actionFg },
+  learnerHint: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold },
   learnerRetry: { flexDirection: "row", alignItems: "center", gap: 6 },
-  learnerRetryText: { color: C.dangerInk, fontWeight: "700", fontSize: 12.5 },
+  learnerRetryText: { color: C.dangerInk, fontFamily: FONT.adultBold, fontSize: 12 },
   consentRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   checkbox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.border, alignItems: "center", justifyContent: "center", marginTop: 1, backgroundColor: C.card },
-  checkboxOn: { backgroundColor: C.primary, borderColor: C.primary },
-  consentText: { flex: 1, fontSize: 13, color: C.ink2, fontWeight: "600", lineHeight: 18 },
+  checkboxOn: { backgroundColor: C.actionBg, borderColor: C.actionBg },
+  consentText: { flex: 1, fontSize: 12, color: C.ink2, fontFamily: FONT.adultBold, lineHeight: 18 },
   // waiting-for-payment state
-  waitCard: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGoldSoft, borderRadius: RADIUS.card, padding: 16, marginTop: 14 },
-  waitTitle: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15.5, color: C.warnInk },
-  waitBody: { fontSize: 13, color: C.warnInkBronze, fontWeight: "600", marginTop: 4, lineHeight: 18 },
+  waitCard: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderGoldSoft, borderRadius: 8, padding: 16, marginTop: 14 },
+  waitTitle: { fontFamily: FONT.headingMd,  fontSize: 16, color: C.warnInk },
+  waitBody: { fontSize: 12, color: C.warnInkBronze, fontFamily: FONT.adultBold, marginTop: 4, lineHeight: 18 },
   // iOS store-policy fallback + web hints
-  webFallback: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.card, padding: 16, marginTop: 14 },
-  webFallbackText: { flex: 1, fontSize: 13, color: C.ink2, fontWeight: "700", lineHeight: 18 },
+  webFallback: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.borderSoft, borderRadius: 8, padding: 16, marginTop: 14 },
+  webFallbackText: { flex: 1, fontSize: 12, color: C.ink2, fontFamily: FONT.adultBold, lineHeight: 18 },
   restoreRow: { alignItems: "center", paddingVertical: 12, marginTop: 4 },
-  restoreText: { fontSize: 13.5, fontWeight: "800", color: C.primary },
-  webHint: { fontSize: 12.5, color: C.muted, fontWeight: "600", marginTop: 10 },
+  restoreText: { fontSize: 14, fontFamily: FONT.adultExtraBold, color: C.actionBg },
+  webHint: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold, marginTop: 10 },
   // "Confirming with AIVO…" — store purchase accepted, server verify in flight
-  verifyingRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.borderSoft, borderRadius: RADIUS.card, padding: 16, marginTop: 14 },
-  verifyingText: { flex: 1, fontSize: 13.5, color: C.ink2, fontWeight: "700" },
+  verifyingRow: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: C.primaryWash2, borderWidth: 1, borderColor: C.borderSoft, borderRadius: 8, padding: 16, marginTop: 14 },
+  verifyingText: { flex: 1, fontSize: 14, color: C.ink2, fontFamily: FONT.adultBold },
   // honest action errors (checkout / portal) — retry is the CTA itself
-  errBanner: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
-  errText: { color: C.dangerInk, fontWeight: "700", fontSize: 13 },
+  errBanner: { backgroundColor: C.dangerWash, borderWidth: 1, borderColor: C.dangerBorder, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11, marginTop: 14 },
+  errText: { color: C.dangerInk, fontFamily: FONT.adultBold, fontSize: 12 },
 
   // ---- per-learner plan management ----
-  sectionSub: { fontSize: 13, color: C.muted, marginTop: -6, marginBottom: 12, fontFamily: FONT.adultRegular },
+  sectionSub: { fontSize: 12, color: C.muted, marginTop: -6, marginBottom: 12, fontFamily: FONT.adultRegular },
   planLearnerChips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 12 },
-  learnerChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 7 },
-  learnerChipOn: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  learnerChipText: { fontWeight: "800", fontSize: 13, color: C.ink2 },
-  learnerChipTextOn: { color: C.primary },
-  learnerCard: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, ...shadow(2) },
+  learnerChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 7 },
+  learnerChipOn: { borderColor: C.actionBg, backgroundColor: C.actionBg },
+  learnerChipText: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink2 },
+  learnerChipTextOn: { color: C.actionFg },
+  learnerCard: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 16 },
   learnerCardHead: { flexDirection: "row", alignItems: "center", gap: 10 },
-  learnerCardKicker: { fontSize: 11, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
-  learnerCardName: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink, marginTop: 2 },
-  learnerCardPrice: { fontSize: 12.5, color: C.muted, marginTop: 2, fontWeight: "600" },
-  statusPill: { backgroundColor: C.primaryWash2, borderRadius: RADIUS.pill, paddingHorizontal: 11, paddingVertical: 4 },
-  statusPillText: { color: C.primary, fontWeight: "800", fontSize: 11.5, textTransform: "capitalize" },
-  planTrialNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: C.infoInkOcean },
-  cancelNote: { marginTop: 10, fontSize: 12.5, fontWeight: "700", color: C.warnInk },
-  orgNote: { marginTop: 10, fontSize: 12.5, color: C.muted, fontWeight: "600", lineHeight: 18 },
-  usageCard: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, marginTop: 12, ...shadow(2) },
+  learnerCardKicker: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.muted },
+  learnerCardName: { fontFamily: FONT.headingMd,  fontSize: 18, color: C.ink, marginTop: 2 },
+  learnerCardPrice: { fontSize: 12, color: C.muted, marginTop: 2, fontFamily: FONT.adultBold },
+  planTrialNote: { marginTop: 10, fontSize: 12, fontFamily: FONT.adultBold, color: C.infoInkOcean },
+  cancelNote: { marginTop: 10, fontSize: 12, fontFamily: FONT.adultBold, color: C.warnInk },
+  orgNote: { marginTop: 10, fontSize: 12, color: C.muted, fontFamily: FONT.adultBold, lineHeight: 18 },
+  usageCard: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 16, marginTop: 12 },
   usageRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
-  usageTitle: { fontWeight: "800", fontSize: 13.5, color: C.ink },
-  usageCount: { fontSize: 12.5, color: C.muted, fontWeight: "700" },
-  usageTrack: { height: 10, borderRadius: RADIUS.pill, backgroundColor: C.primaryWash2, overflow: "hidden" },
-  usageFill: { height: "100%", borderRadius: RADIUS.pill, backgroundColor: C.primary },
-  usageResets: { marginTop: 8, fontSize: 11.5, color: C.muted, fontWeight: "600" },
-  usageUnavailable: { fontSize: 12.5, color: C.muted, fontWeight: "600", lineHeight: 18 },
+  usageTitle: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink },
+  usageCount: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold },
+  usageTrack: { height: 10, borderRadius: 8, backgroundColor: C.primaryWash2, overflow: "hidden" },
+  usageFill: { height: "100%", borderRadius: 8, backgroundColor: C.actionBg },
+  usageResets: { marginTop: 8, fontSize: 12, color: C.muted, fontFamily: FONT.adultBold },
+  usageUnavailable: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold, lineHeight: 18 },
 
   // ---- Pro subject picker ----
-  subjectsCard: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.card, padding: 16, marginTop: 12, ...shadow(2) },
+  subjectsCard: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 8, padding: 16, marginTop: 12 },
   subjectsHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 2 },
-  subjectsTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15.5, color: C.ink },
-  subjectsCount: { fontSize: 12, fontWeight: "800", color: C.muted },
-  subjectsSub: { fontSize: 12.5, color: C.muted, marginBottom: 12, lineHeight: 18, fontFamily: FONT.adultRegular },
+  subjectsTitle: { fontFamily: FONT.headingMd,  fontSize: 16, color: C.ink },
+  subjectsCount: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.muted },
+  subjectsSub: { fontSize: 12, color: C.muted, marginBottom: 12, lineHeight: 18, fontFamily: FONT.adultRegular },
   subjectChips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  subjectChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 13, paddingVertical: 7 },
-  subjectChipOn: { borderColor: C.primary, backgroundColor: C.primary },
+  subjectChip: { borderWidth: 1.5, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 13, paddingVertical: 7 },
+  subjectChipOn: { borderColor: C.actionBg, backgroundColor: C.actionBg },
   subjectChipDim: { opacity: 0.55, backgroundColor: C.slateBorderSoft },
-  subjectChipText: { fontWeight: "800", fontSize: 12.5, color: C.ink2 },
-  subjectChipTextOn: { color: C.white },
+  subjectChipText: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink2 },
+  subjectChipTextOn: { color: C.actionFg },
   subjectChipTextDim: { color: C.muted },
   subjectsActions: { flexDirection: "row", alignItems: "center", gap: 12, marginTop: 14 },
-  saveBtn: { backgroundColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 18, paddingVertical: 11 },
+  saveBtn: { backgroundColor: C.actionBg, borderRadius: 8, paddingHorizontal: 18, paddingVertical: 11 },
   saveBtnDim: { opacity: 0.45 },
-  saveBtnText: { color: C.white, fontWeight: "800", fontSize: 13.5 },
-  unsavedHint: { fontSize: 12, color: C.muted, fontWeight: "700" },
-  savedRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10 },
-  savedText: { color: C.teal, fontWeight: "800", fontSize: 12.5, flex: 1 },
-  saveError: { marginTop: 12, color: C.dangerInk, fontWeight: "800", fontSize: 12.5 },
+  saveBtnText: { color: C.actionFg, fontFamily: FONT.adultExtraBold, fontSize: 14 },
+  unsavedHint: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold },
+  savedRow: { flexDirection: "row", alignItems: "center", gap: 7, marginTop: 10, backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10 },
+  savedText: { color: C.teal, fontFamily: FONT.adultExtraBold, fontSize: 12, flex: 1 },
+  saveError: { marginTop: 12, color: C.dangerInk, fontFamily: FONT.adultExtraBold, fontSize: 12 },
 });
 
 /**

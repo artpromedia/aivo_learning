@@ -11,8 +11,8 @@ const tutorRows = TUTOR_REGISTRY.map((t) => [`${t.emoji} ${t.name}`, t.domain]);
 export const aiTutorsArticles = [
   defineArticle({
     slug: "how-aivo-tutors-work",
-    title: "How AIVO's tutors work",
-    summary: "AIVO's AI tutors teach through short, adaptive, encouraging conversations tuned to each learner.",
+    title: "How Aivo's tutors work",
+    summary: "Aivo's AI tutors teach through short, adaptive, encouraging conversations tuned to each learner.",
     categoryId: CAT,
     subcategoryId: "how-it-works",
     audiences: ["parent", "learner", "public"],
@@ -20,7 +20,7 @@ export const aiTutorsArticles = [
     tags: ["tutors", "ai tutor", "how tutors work", "teaching"],
     related: ["overview-of-all-14-tutors", "how-the-virtual-brain-works", "how-lessons-adapt"],
     blocks: [
-      p(`AIVO has ${TUTOR_COUNT} subject tutors. Each tutor is an AI guide for its subject area that teaches through short, friendly, back-and-forth lessons — explaining, asking, encouraging, and adjusting to how your learner is doing.`),
+      p(`Aivo has ${TUTOR_COUNT} subject tutors. Each tutor is an AI guide for its subject area that teaches through short, friendly, back-and-forth lessons — explaining, asking, encouraging, and adjusting to how your learner is doing.`),
       h2("What makes them different"),
       ul(
         "**Adaptive** — they adjust pace, examples, and difficulty from your learner's answers, during and between lessons.",
@@ -35,7 +35,7 @@ export const aiTutorsArticles = [
   defineArticle({
     slug: "overview-of-all-14-tutors",
     title: "Overview of all 14 tutors",
-    summary: "Meet the AIVO tutor team and the subject each one covers.",
+    summary: "Meet the Aivo tutor team and the subject each one covers.",
     categoryId: CAT,
     subcategoryId: "how-it-works",
     audiences: ["parent", "learner", "teacher", "public"],
@@ -43,7 +43,7 @@ export const aiTutorsArticles = [
     tags: ["tutors", "14 tutors", "tutor list", "subjects", "nova", "sage", "spark"],
     related: ["tutor-and-subject-mapping", "how-aivo-tutors-work", "locked-tutors-and-subjects"],
     blocks: [
-      p(`AIVO includes ${TUTOR_COUNT} tutors, each focused on a subject area. AIVO Premium and Enterprise include all ${TUTOR_COUNT} tutors; Free and Pro include a subset — see [plans and what's included](article:plans-and-entitlements).`),
+      p(`Aivo includes ${TUTOR_COUNT} tutors, each focused on a subject area. Aivo Premium and Enterprise include all ${TUTOR_COUNT} tutors; Free and Pro include a subset — see [plans and what's included](article:plans-and-entitlements).`),
       table(["Tutor", "Subject area"], tutorRows),
       tip("Want to know which tutor teaches a given subject? See [Tutor and subject mapping](article:tutor-and-subject-mapping)."),
     ],
@@ -68,7 +68,7 @@ export const aiTutorsArticles = [
   defineArticle({
     slug: "how-lessons-adapt",
     title: "How lessons adapt to the learner",
-    summary: "How AIVO personalizes difficulty, pace, examples, and support for each learner.",
+    summary: "How Aivo personalizes difficulty, pace, examples, and support for each learner.",
     categoryId: CAT,
     subcategoryId: "adaptivity",
     audiences: ["parent", "learner", "teacher", "public"],
@@ -76,11 +76,11 @@ export const aiTutorsArticles = [
     tags: ["adapt", "personalize", "personalization", "how aivo personalizes lessons", "difficulty"],
     related: ["how-the-virtual-brain-works", "how-aivo-uses-learner-interests", "lesson-is-difficult"],
     blocks: [
-      p("AIVO personalizes learning as your learner works: each graded answer updates the Virtual Brain, and lessons adjust during and between sessions."),
+      p("Aivo personalizes learning as your learner works: each graded answer updates the Virtual Brain, and lessons adjust during and between sessions."),
       h2("What adapts"),
       ul(
         "**Difficulty** — steps get smaller when something's hard and stretch when a learner is ready.",
-        "**Pace** — AIVO slows down, repeats, or moves on based on understanding.",
+        "**Pace** — Aivo slows down, repeats, or moves on based on understanding.",
         "**Representation** — switches between visual, concrete, and symbolic explanations.",
         "**Examples** — uses the learner's interests to make ideas relevant.",
         "**Support** — offers hints, encouragement, and breaks when needed.",
@@ -100,21 +100,21 @@ export const aiTutorsArticles = [
     tags: ["virtual brain", "governed learner profile", "model", "personalization"],
     related: ["how-lessons-adapt", "understanding-learner-profile", "what-data-aivo-collects"],
     blocks: [
-      p("The **Virtual Brain** is AIVO's evolving understanding of a learner — their strengths, interests, goals, pace, and the supports that work for them. It's what lets every tutor pick up where the learner is and teach in a way that fits."),
+      p("The **Virtual Brain** is Aivo's evolving understanding of a learner — their strengths, interests, goals, pace, and the supports that work for them. It's what lets every tutor pick up where the learner is and teach in a way that fits."),
       h2("How it's built"),
       ul(
         "Starts from the parent assessment and the learner baseline.",
         "Updates as the learner works through lessons and chats with tutors.",
         "Informs recommendations, pacing, and how tutors explain things.",
       ),
-      p("You can see a summary in the [learner profile](article:understanding-learner-profile). To understand what data is involved and how it's protected, see [What data AIVO collects](article:what-data-aivo-collects)."),
+      p("You can see a summary in the [learner profile](article:understanding-learner-profile). To understand what data is involved and how it's protected, see [What data Aivo collects](article:what-data-aivo-collects)."),
     ],
   }),
 
   defineArticle({
     slug: "how-curriculum-alignment-works",
     title: "How curriculum alignment works",
-    summary: "How AIVO aligns learning to grade-level curriculum and your learner's context.",
+    summary: "How Aivo aligns learning to grade-level curriculum and your learner's context.",
     categoryId: CAT,
     subcategoryId: "adaptivity",
     audiences: ["parent", "teacher"],
@@ -122,7 +122,7 @@ export const aiTutorsArticles = [
     tags: ["curriculum", "alignment", "standards", "grade level"],
     related: ["school-term-and-holiday-learning", "homeschool-learning-paths", "how-lessons-adapt"],
     blocks: [
-      p("AIVO teaches each learner's enrolled-grade objectives, written at the reading level their baseline found — grade-level ideas, in words that fit. Alignment adapts to the learning context you chose — school, homeschool, or hybrid."),
+      p("Aivo teaches each learner's enrolled-grade objectives, written at the reading level their baseline found — grade-level ideas, in words that fit. Alignment adapts to the learning context you chose — school, homeschool, or hybrid."),
       ul(
         "**School** — paces to the school term and supports holiday and summer learning.",
         "**Homeschool** — follows flexible, goal-driven paths you can shape.",
@@ -143,7 +143,7 @@ export const aiTutorsArticles = [
     tags: ["school term", "holiday", "summer", "summer bridge", "next grade", "how do school curriculum and holiday learning work"],
     related: ["how-curriculum-alignment-works", "homeschool-learning-paths"],
     blocks: [
-      p("For learners in a school context, AIVO follows the rhythm of the school year and helps over breaks."),
+      p("For learners in a school context, Aivo follows the rhythm of the school year and helps over breaks."),
       h2("Across the year"),
       ul(
         "**During term** — lessons pace alongside school learning.",
@@ -157,7 +157,7 @@ export const aiTutorsArticles = [
   defineArticle({
     slug: "homeschool-learning-paths",
     title: "Homeschool learning paths",
-    summary: "How homeschool families shape flexible, goal-driven learning with AIVO.",
+    summary: "How homeschool families shape flexible, goal-driven learning with Aivo.",
     categoryId: CAT,
     subcategoryId: "adaptivity",
     audiences: ["parent", "learner"],
@@ -165,10 +165,10 @@ export const aiTutorsArticles = [
     tags: ["homeschool", "learning path", "flexible", "goals"],
     related: ["choosing-school-homeschool-hybrid", "how-curriculum-alignment-works"],
     blocks: [
-      p("In a homeschool context, you direct the journey. AIVO provides adaptive lessons and recommendations while you set the priorities."),
+      p("In a homeschool context, you direct the journey. Aivo provides adaptive lessons and recommendations while you set the priorities."),
       ul(
         "Focus on the subjects and goals that matter to your family.",
-        "Let AIVO adapt difficulty and pacing within each path.",
+        "Let Aivo adapt difficulty and pacing within each path.",
         "Review progress and adjust focus anytime from the dashboard.",
       ),
     ],
@@ -177,7 +177,7 @@ export const aiTutorsArticles = [
   defineArticle({
     slug: "lesson-recommendations",
     title: "Lesson recommendations",
-    summary: "How AIVO suggests what to learn next and how to follow or change recommendations.",
+    summary: "How Aivo suggests what to learn next and how to follow or change recommendations.",
     categoryId: CAT,
     subcategoryId: "lessons",
     audiences: ["parent", "learner"],
@@ -185,7 +185,7 @@ export const aiTutorsArticles = [
     tags: ["recommendations", "what's next", "suggested lessons"],
     related: ["how-lessons-adapt", "progress-goals-mastery"],
     blocks: [
-      p("AIVO recommends the next best lesson based on the learner's goals, recent work, and the Virtual Brain."),
+      p("Aivo recommends the next best lesson based on the learner's goals, recent work, and the Virtual Brain."),
       ul(
         "Recommendations appear in the learner's space each session.",
         "Following them keeps learning coherent, but learners can choose other lessons too.",
@@ -197,7 +197,7 @@ export const aiTutorsArticles = [
   defineArticle({
     slug: "homework-support",
     title: "Homework support",
-    summary: "How AIVO helps with homework by guiding understanding rather than giving answers.",
+    summary: "How Aivo helps with homework by guiding understanding rather than giving answers.",
     categoryId: CAT,
     subcategoryId: "lessons",
     audiences: ["parent", "learner"],
@@ -207,7 +207,7 @@ export const aiTutorsArticles = [
     blocks: [
       p("Tutors can help with homework by building understanding — walking through a problem step by step rather than handing over answers."),
       tip("Encourage your learner to ask the tutor to 'explain it a different way' if they're stuck — tutors will switch approaches."),
-      note("AIVO supports learning integrity. Tutors coach reasoning and skills; they're designed to help learners do the work, not bypass it."),
+      note("Aivo supports learning integrity. Tutors coach reasoning and skills; they're designed to help learners do the work, not bypass it."),
     ],
   }),
 
@@ -235,7 +235,7 @@ export const aiTutorsArticles = [
   defineArticle({
     slug: "progress-goals-mastery",
     title: "Progress, goals, and mastery",
-    summary: "How AIVO tracks goals and mastery so you can see real growth.",
+    summary: "How Aivo tracks goals and mastery so you can see real growth.",
     categoryId: CAT,
     subcategoryId: "lessons",
     audiences: ["parent", "learner", "teacher"],
@@ -243,7 +243,7 @@ export const aiTutorsArticles = [
     tags: ["progress", "goals", "mastery", "growth"],
     related: ["viewing-learner-progress", "understanding-reports", "lesson-recommendations"],
     blocks: [
-      p("AIVO frames learning around **goals** and **mastery** rather than scores alone. Mastery reflects durable understanding, demonstrated over time."),
+      p("Aivo frames learning around **goals** and **mastery** rather than scores alone. Mastery reflects durable understanding, demonstrated over time."),
       ul(
         "Goals focus effort on what matters next.",
         "Mastery grows as a learner shows understanding across lessons.",
@@ -285,7 +285,7 @@ export const aiTutorsArticles = [
     tags: ["pause", "resume", "break", "save progress"],
     related: ["start-first-lesson", "lesson-is-difficult"],
     blocks: [
-      p("Learners can pause anytime. AIVO saves progress so they can pick up right where they left off."),
+      p("Learners can pause anytime. Aivo saves progress so they can pick up right where they left off."),
       steps(
         { title: "Pause", text: "Use the pause or back control in the lesson — progress is saved automatically." },
         { title: "Resume", text: "Return later and choose **Resume** from the learner's space." },
@@ -297,7 +297,7 @@ export const aiTutorsArticles = [
   defineArticle({
     slug: "lesson-is-difficult",
     title: "What happens when a lesson is difficult",
-    summary: "How AIVO responds when a learner struggles — and how you can help.",
+    summary: "How Aivo responds when a learner struggles — and how you can help.",
     categoryId: CAT,
     subcategoryId: "lessons",
     audiences: ["parent", "learner"],
@@ -305,7 +305,7 @@ export const aiTutorsArticles = [
     tags: ["difficult", "struggling", "too hard", "frustrated", "stuck"],
     related: ["how-lessons-adapt", "pausing-and-resuming-a-lesson", "request-rebaseline"],
     blocks: [
-      p("Struggle is part of learning, and AIVO is built to support it gently."),
+      p("Struggle is part of learning, and Aivo is built to support it gently."),
       ul(
         "Breaks problems into smaller steps and offers hints.",
         "Switches to a different explanation or representation.",
@@ -317,7 +317,7 @@ export const aiTutorsArticles = [
 
   defineArticle({
     slug: "how-aivo-uses-learner-interests",
-    title: "How AIVO uses learner interests",
+    title: "How Aivo uses learner interests",
     summary: "Why interests matter and how they make lessons more engaging.",
     categoryId: CAT,
     subcategoryId: "adaptivity",
@@ -326,9 +326,9 @@ export const aiTutorsArticles = [
     tags: ["interests", "engagement", "motivation", "special interest"],
     related: ["complete-parent-assessment", "how-lessons-adapt"],
     blocks: [
-      p("Interests are powerful motivators. AIVO weaves a learner's interests into examples and lesson framing so ideas click and attention holds."),
+      p("Interests are powerful motivators. Aivo weaves a learner's interests into examples and lesson framing so ideas click and attention holds."),
       ul(
-        "Interests come from the parent assessment and what AIVO observes during lessons.",
+        "Interests come from the parent assessment and what Aivo observes during lessons.",
         "Tutors use them to make abstract ideas concrete and engaging.",
         "You can update interests anytime from the learner profile.",
       ),
@@ -338,7 +338,7 @@ export const aiTutorsArticles = [
   defineArticle({
     slug: "free-plan-usage-limits",
     title: "Usage and weekly limits",
-    summary: "How usage works on AIVO and what to do when you reach a limit.",
+    summary: "How usage works on Aivo and what to do when you reach a limit.",
     categoryId: CAT,
     subcategoryId: "access",
     audiences: ["parent", "learner"],
@@ -389,7 +389,7 @@ export const aiTutorsArticles = [
       p("Learners can't change billing themselves — a parent or guardian manages the subscription. If you'd like more access, you can send your parent a request."),
       steps(
         { title: "Open the locked tutor or limit message", text: "Choose **Ask a parent**." },
-        { title: "Send the request", text: "AIVO notifies your parent so they can decide. They'll see what you'd like to unlock." },
+        { title: "Send the request", text: "Aivo notifies your parent so they can decide. They'll see what you'd like to unlock." },
       ),
       note("Parents: see [Requesting an upgrade](article:request-an-upgrade) to make the change."),
     ],

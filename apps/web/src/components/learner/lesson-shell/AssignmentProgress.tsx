@@ -20,12 +20,12 @@ export function AssignmentProgress({ progress }: { progress: AssignmentProgressS
   return (
     <div data-testid="assignment-progress" className="flex flex-col gap-0.5">
       {progress.warmup ? (
-        <p className="text-[12px] font-bold text-slate-500" data-testid="assignment-progress-warmup">
+        <p className="text-xs font-bold text-slate-500" data-testid="assignment-progress-warmup">
           {t("entryWarmup", { skill: progress.warmup.skill })}
         </p>
       ) : null}
       {progress.assignment ? (
-        <p className="text-[12px] font-bold text-slate-500" data-testid="assignment-progress-count">
+        <p className="text-xs font-bold text-slate-500" data-testid="assignment-progress-count">
           {t("entryAssignmentCount", {
             answered: progress.assignment.answered,
             total: progress.assignment.total,

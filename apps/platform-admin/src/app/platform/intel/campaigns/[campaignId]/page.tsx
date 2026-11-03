@@ -24,6 +24,7 @@ import { BindingPanel } from "@/components/intel/execution/BindingPanel";
 import { ReadinessLadder } from "@/components/intel/execution/ReadinessLadder";
 import { CANDIDATE_STATE_TONE, QUALIFICATION_TONE, campaignStatusTone } from "@/components/intel/execution/tokens";
 import { ExecutionDetailClient } from "./ExecutionDetailClient";
+import { getTranslations } from "next-intl/server";
 
 /** Campaign ids are uuids (or the registry's short ids) — anything else is not a route. */
 const CAMPAIGN_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
@@ -63,6 +64,8 @@ async function readCampaignDetail(campaignId: string): Promise<OverviewSourceRes
  * seat (client island). Single column under 768px.
  */
 export default async function IntelCampaignExecutionPage({ params }: { params: Promise<{ campaignId: string }> }) {
+  const common = await getTranslations("platformB.common");
+  const t = await getTranslations("platformB.intelPages.campaigns");
   const { campaignId } = await params;
   if (!CAMPAIGN_ID.test(campaignId)) notFound();
   const view = await requireConsole("intel-campaigns");
@@ -75,26 +78,26 @@ export default async function IntelCampaignExecutionPage({ params }: { params: P
     <>
       <PageHeader
         title={detail?.name ?? campaignId}
-        subtitle="Execution detail — one campaign, rendered from campaign-detail/1: identities, environment, prerequisites, live state, checkpoint, candidate, binding, readiness and the actions this seat may take."
+        subtitle={t("detail.subtitle")}
         actions={
           <>
-            <Link href="/platform/intel/campaigns" className="text-[13px] font-bold text-aivo-primary hover:underline">
-              ← Training Campaigns
+            <Link href="/platform/intel/campaigns" className="text-sm font-bold text-aivo-primary hover:underline">
+              {t("detail.back")}
             </Link>
             {canManage ? null : <ReadOnlyPill />}
           </>
         }
       />
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <MonoCode className="rounded-md bg-plane-100 px-1.5 py-0.5 text-[12px]">{campaignId}</MonoCode>
+        <MonoCode className="rounded-md bg-plane-100 px-1.5 py-0.5 text-xs">{campaignId}</MonoCode>
         {detail ? (
           <>
             <IntelBadge tone={campaignStatusTone(detail.status)}>{detail.status.replace(/_/g, " ")}</IntelBadge>
-            <IntelBadge tone={CANDIDATE_STATE_TONE[detail.candidateState]}>candidate · {detail.candidateState}</IntelBadge>
-            <IntelBadge tone={QUALIFICATION_TONE[detail.qualificationState]}>qualification · {detail.qualificationState.replace(/_/g, " ")}</IntelBadge>
+            <IntelBadge tone={CANDIDATE_STATE_TONE[detail.candidateState]}>{t("candidateBadge", { state: detail.candidateState })}</IntelBadge>
+            <IntelBadge tone={QUALIFICATION_TONE[detail.qualificationState]}>{t("qualificationBadge", { state: detail.qualificationState.replace(/_/g, " ") })}</IntelBadge>
             {detail.candidateState !== "none" ? (
-              <Link href="/platform/intel/evals" className="text-[12.5px] font-bold text-aivo-primary hover:underline">
-                View in Evaluations →
+              <Link href="/platform/intel/evals" className="text-xs font-bold text-aivo-primary hover:underline">
+                {t("viewInEvals")}
               </Link>
             ) : null}
           </>
@@ -102,24 +105,24 @@ export default async function IntelCampaignExecutionPage({ params }: { params: P
       </div>
       <StatStrip
         items={[
-          { label: "Status", value: detail ? detail.status : null, tone: detail ? (campaignStatusTone(detail.status) === "danger" ? "danger" : campaignStatusTone(detail.status) === "ok" ? "ok" : "info") : "neutral" },
-          { label: "Heartbeat", value: detail ? heartbeatLabel(detail) : null, tone: detail?.staleHeartbeat ? "warn" : "ok", foot: detail?.heartbeat.source ? `source ${detail.heartbeat.source}` : "source unknown" },
-          { label: "Progress (measured)", value: detail ? progressLabel(detail) : null, tone: detail?.staleHeartbeat ? "warn" : "neutral", foot: "never inferred from elapsed time" },
-          { label: "Attempt", value: detail ? `${detail.attempt} / ${detail.maxAttempts || "?"}` : null, tone: "neutral" },
+          { label: t("detail.stats.status"), value: detail ? detail.status : null, tone: detail ? (campaignStatusTone(detail.status) === "danger" ? "danger" : campaignStatusTone(detail.status) === "ok" ? "ok" : "info") : "neutral" },
+          { label: t("facts.heartbeat"), value: detail ? heartbeatLabel(detail) : null, tone: detail?.staleHeartbeat ? "warn" : "ok", foot: detail?.heartbeat.source ? t("detail.stats.source", { source: detail.heartbeat.source }) : t("detail.stats.sourceUnknown") },
+          { label: t("detail.stats.progress"), value: detail ? progressLabel(detail) : null, tone: detail?.staleHeartbeat ? "warn" : "neutral", foot: t("detail.stats.progressFoot") },
+          { label: t("facts.attempt"), value: detail ? `${detail.attempt} / ${detail.maxAttempts || "?"}` : null, tone: "neutral" },
         ]}
         provenance={{ state: read.state, source: read.source, readAt: read.readAt, sourceAsOf: detail?.observedAt ?? undefined }}
       />
 
       {detail == null ? (
-        <div className="rounded-[20px] border border-plane-200 bg-white px-5 py-10 text-center text-[13.5px] font-semibold text-freshness-unavailable shadow-sm">
-          The campaign status endpoint could not be read
-          {read.reasonCode ? <MonoCode className="ml-1.5 text-red-600">{read.reasonCode.toUpperCase()}</MonoCode> : null}.{" "}
+        <div className="rounded-lg border border-plane-200 bg-white px-5 py-10 text-center text-sm font-semibold text-freshness-unavailable ">
+          {t("unavailable")}
+          {read.reasonCode ? <MonoCode className="ml-1.5 text-red-700">{read.reasonCode.toUpperCase()}</MonoCode> : null}.{" "}
           {read.state === "permission_limited"
-            ? "The service refused this operator; nothing is shown."
+            ? t("detail.forbidden")
             : read.state === "not_configured"
-              ? "MODEL_SERVING_SVC_URL is unset in this deployment."
-              : "Nothing here is real data."}{" "}
-          The operator CLI reads the same document: <MonoCode>python ml/scripts/model_program_ops.py status --plan &lt;plan.json&gt; --state-dir &lt;dir&gt;</MonoCode>.
+              ? t("detail.unconfigured")
+              : t("detail.notReal")}{" "}
+          {t("detail.cliHint")} <MonoCode>python ml/scripts/model_program_ops.py status --plan &lt;plan.json&gt; --state-dir &lt;dir&gt;</MonoCode>.
         </div>
       ) : (
         <div className="space-y-4">
@@ -129,18 +132,18 @@ export default async function IntelCampaignExecutionPage({ params }: { params: P
             <EnvironmentBudgetPanel detail={detail} />
             <LiveStatePanel detail={detail} />
             <CheckpointPanel detail={detail} />
-            <CandidatePanel detail={detail} />
-            <BindingPanel detail={detail} />
+            <CandidatePanel detail={detail} tableRegionLabel={common("tableRegion")} />
+            <BindingPanel detail={detail} tableRegionLabel={common("tableRegion")} />
           </div>
           <PrerequisitesPanel detail={detail} />
           <ExecutionDetailClient detail={detail} intelRole={intelRoleFor(view.role)} canManage={canManage} operator={operatorOf(view)} />
-          <div className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+          <div className="rounded-lg border border-plane-200 bg-white ">
             <ConsoleFooter>
               <span>
-                Source: <MonoCode>GET /api/model-serving/model-program/status/campaigns/{campaignId}</MonoCode> (campaign-detail/1) — the same document the operator CLI prints; blocked reason and next actions are rendered verbatim.
+                {t("footer.sourceLabel")} <MonoCode>GET /api/model-serving/model-program/status/campaigns/{campaignId}</MonoCode> {t("detail.footerSource")}
               </span>
               <span>
-                Console decisions: approve (Platform Admin, Responsible AI Reviewer + step-up) · reject (+ step-up) · queue / retry / cancel / demote (Platform Admin, ML Platform Engineer). Everything else is CLI or release process.
+                {t("detail.footerDecisions")}
               </span>
             </ConsoleFooter>
           </div>

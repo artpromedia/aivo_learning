@@ -61,18 +61,18 @@ export function AudienceSection() {
                   }}
                   className={`hit-target h-full w-full rounded-card p-6 text-start transition duration-fast ease-out ${
                     isSelected
-                      ? "border-2 border-primary bg-card-selected shadow-selected"
+                      ? "border-2 border-ink bg-card-selected shadow-selected"
                       : "border border-subtle bg-card shadow-sm hover:-translate-y-0.5 hover:shadow-lg"
                   }`}
                 >
-                  <Icon className="size-6 text-primary" aria-hidden />
-                  <span className="mt-2.5 block font-heading text-[19px] font-semibold text-ink">
+                  <Icon className="size-6 text-ink" aria-hidden />
+                  <span className="mt-2.5 block font-heading text-lg font-semibold text-ink">
                     {t(`routes.${id}.title`)}
                   </span>
                   <span className="mt-1.5 block font-body text-sm leading-relaxed text-muted">
                     {t(`routes.${id}.job`)}
                   </span>
-                  <span className="mt-3 block font-body text-[13px] font-extrabold text-primary">
+                  <span className="mt-3 block font-body text-sm font-extrabold text-ink">
                     {t(`routes.${id}.cta`)} →
                   </span>
                 </button>

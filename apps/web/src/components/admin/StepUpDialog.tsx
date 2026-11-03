@@ -78,17 +78,17 @@ export function StepUpDialog({
           <span className="grid size-9 place-items-center rounded-xl bg-primary/10">
             <ShieldCheck className="size-5 text-primary" aria-hidden />
           </span>
-          <h2 className="text-[15px] font-extrabold text-ink">{t("dialogTitle", { action })}</h2>
+          <h2 className="text-base font-extrabold text-ink">{t("dialogTitle", { action })}</h2>
         </div>
-        <p className="mt-2 text-[12.5px] leading-relaxed text-muted">{t("dialogBody", { scope })}</p>
+        <p className="mt-2 text-xs leading-relaxed text-muted">{t("dialogBody", { scope })}</p>
 
         {phase === "init" && !error ? (
-          <p className="mt-4 text-[13px] font-bold text-muted" aria-live="polite">{t("verifying")}</p>
+          <p className="mt-4 text-sm font-bold text-muted" aria-live="polite">{t("verifying")}</p>
         ) : null}
 
         {phase !== "init" ? (
           <div className="mt-4">
-            <label htmlFor="stepup-code" className="mb-1 block text-[12px] font-extrabold text-ink-2">
+            <label htmlFor="stepup-code" className="mb-1 block text-xs font-extrabold text-ink-2">
               {factor === "email" && sentTo ? `${t("totp")} · ${sentTo}` : t("totp")}
             </label>
             <input
@@ -98,20 +98,20 @@ export function StepUpDialog({
               value={code}
               onChange={(e) => setCode(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") void submit(); }}
-              className="w-full rounded-xl border border-default px-3.5 py-2.5 text-center font-mono text-[16px] tracking-[0.3em] text-ink outline-none focus:border-primary"
+              className="w-full rounded-xl border border-default px-3.5 py-2.5 text-center font-mono text-base tracking-[0.3em] text-ink outline-none focus:border-primary"
             />
           </div>
         ) : null}
 
         {error ? (
-          <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[12.5px] font-bold text-error">{error}</p>
+          <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs font-bold text-error">{error}</p>
         ) : null}
 
         <div className="mt-4 flex items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-pill border border-default px-3.5 py-1.5 text-[12.5px] font-extrabold text-ink-2 hover:bg-surface"
+            className="rounded-pill border border-default px-3.5 py-1.5 text-xs font-extrabold text-ink-2 hover:bg-surface"
           >
             {t("cancel")}
           </button>
@@ -120,7 +120,7 @@ export function StepUpDialog({
             disabled={phase !== "code" || code.trim().length === 0}
             onClick={() => void submit()}
             className={cn(
-              "rounded-pill bg-primary px-4 py-1.5 text-[12.5px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-40",
+              "rounded-pill bg-primary px-4 py-1.5 text-xs font-extrabold text-white hover:bg-primary-dark disabled:opacity-40",
             )}
           >
             {phase === "verifying" ? t("verifying") : t("verify")}

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { IntelReceiptHost, useIntelReceipts } from "@/components/intel/IntelActions";
 import { IntelConfirmDialog, type IntelConfirmConfig } from "@/components/intel/IntelConfirmDialog";
@@ -16,7 +17,8 @@ import {
   type ExecutionOutcome,
 } from "@/components/intel/execution/ExecutionActions";
 import type { CampaignDetailRow } from "@/lib/platform-api/operator-status";
-import type { IntelRole } from "@/lib/rbac/intel";
+import type { IntelRole, IntelRoleTranslator } from "@/lib/rbac/intel";
+import { wireValueLabel } from "@/i18n/wire-value-label";
 
 /**
  * Execution detail — the client island for actions. Everything else on the
@@ -49,12 +51,17 @@ export function ExecutionDetailClient(props: ExecutionDetailClientProps) {
 const stampUtc = () => `${new Date().toISOString().replace("T", " ").slice(0, 19)} UTC`;
 
 function Inner({ detail, intelRole, canManage, operator }: ExecutionDetailClientProps) {
+  const roleT = useTranslations("platformB.intelRoles") as unknown as IntelRoleTranslator;
+  const common = useTranslations("platformB.common");
   const router = useRouter();
   const { push } = useIntelReceipts();
   const { run, node } = useStepUp(operator);
   const [outcome, setOutcome] = useState<ExecutionOutcome>(IDLE_OUTCOME);
   const [confirm, setConfirm] = useState<IntelConfirmConfig | null>(null);
-  const actions = useMemo(() => deriveExecutionActions(detail, { role: intelRole, canManage }), [detail, intelRole, canManage]);
+  const actions = useMemo(
+    () => deriveExecutionActions(detail, { role: intelRole, canManage }, roleT, (status) => wireValueLabel(status, (key) => common(key as never), "unknown")),
+    [detail, intelRole, canManage, roleT, common],
+  );
 
   const dispatch = useCallback(
     (action: ExecutionAction, reason: string) =>

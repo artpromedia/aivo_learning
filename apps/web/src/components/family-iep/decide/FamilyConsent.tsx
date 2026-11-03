@@ -263,19 +263,19 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
     <div className="mx-auto flex max-w-[640px] flex-col gap-4 p-5">
       <header>
         <h1 className="font-heading text-xl font-extrabold text-ink">{t("title")}</h1>
-        <p className="mt-1 text-[13.5px] leading-relaxed text-muted">
+        <p className="mt-1 text-sm leading-relaxed text-muted">
           {learnerName ? t("subtitleNamed", { name: learnerName }) : t("subtitle")}
         </p>
       </header>
 
       <section aria-labelledby="consent-pending-heading" className="flex flex-col gap-2.5">
-        <h2 id="consent-pending-heading" className="text-[14px] font-extrabold text-ink">
+        <h2 id="consent-pending-heading" className="text-sm font-extrabold text-ink">
           {t("pendingHeading")}
         </h2>
         {pending.length === 0 && <EmptyState title={t("noneTitle")} body={t("noneBody")} />}
         {pending.map((c) => (
           <div key={c.id} className="flex flex-col gap-1.5" data-consent-row={c.id} data-consent-binding={consentBindingView(c).kind}>
-            <div className="flex flex-wrap items-center gap-2 text-[12px] font-bold text-muted">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
               {/* C07 `binding` — base version + where the plan stands, from the
                   server's verdict; the plain version pill otherwise. */}
               <BindingPills view={consentBindingView(c)} fallbackVersion={versionNumberFor(c)} pending />
@@ -308,8 +308,8 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
         ))}
       </section>
 
-      <section aria-labelledby="consent-about-heading" className="rounded-[16px] border border-default bg-card p-4">
-        <h2 id="consent-about-heading" className="text-[12px] font-extrabold uppercase tracking-wide text-muted">
+      <section aria-labelledby="consent-about-heading" className="rounded-lg border border-default bg-card p-4">
+        <h2 id="consent-about-heading" className="text-xs font-extrabold uppercase tracking-wide text-muted">
           {t("aboutHeading")}
         </h2>
         <dl className="mt-2 flex flex-col gap-3">
@@ -318,7 +318,7 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
           <ExplainRow k={t("rowUnsureKey")} body={t("rowUnsureBody")} />
           <ExplainRow k={t("rowDeclineKey")} body={t("rowDeclineBody")} />
         </dl>
-        <p className="mt-3 text-[12.5px] font-bold text-muted">
+        <p className="mt-3 text-xs font-bold text-muted">
           <Link
             href={`/family/${encodeURIComponent(learnerId)}/consent/decline`}
             className="underline decoration-dotted underline-offset-2 hover:text-ink"
@@ -330,7 +330,7 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
 
       {decided.length > 0 && (
         <section aria-labelledby="consent-decided-heading" className="flex flex-col gap-2.5">
-          <h2 id="consent-decided-heading" className="text-[14px] font-extrabold text-ink">
+          <h2 id="consent-decided-heading" className="text-sm font-extrabold text-ink">
             {t("decidedHeading")}
           </h2>
           {decided.map((c) => (
@@ -359,7 +359,7 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
                 onRevoke={(reason) => onRevoke(c, reason)}
               />
               {fmtDateTime(c.decidedAt) && (
-                <p className="text-[11.5px] font-bold text-muted">{t("decidedAt", { date: fmtDateTime(c.decidedAt)! })}</p>
+                <p className="text-xs font-bold text-muted">{t("decidedAt", { date: fmtDateTime(c.decidedAt)! })}</p>
               )}
               {decisionError?.consentId === c.id && <DecisionErrorPanel error={decisionError} />}
             </div>
@@ -367,7 +367,7 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
         </section>
       )}
 
-      <p className="text-[12px] font-semibold leading-relaxed text-muted" role="note">
+      <p className="text-xs font-semibold leading-relaxed text-muted" role="note">
         {t("footnote")}
       </p>
     </div>
@@ -377,8 +377,8 @@ export function FamilyConsent({ learnerId }: { learnerId: string }) {
 function ExplainRow({ k, body }: { k: string; body: string }) {
   return (
     <div>
-      <dt className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{k}</dt>
-      <dd className="mt-0.5 text-[13.5px] font-semibold leading-relaxed text-ink-2">{body}</dd>
+      <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{k}</dt>
+      <dd className="mt-0.5 text-sm font-semibold leading-relaxed text-ink-2">{body}</dd>
     </div>
   );
 }

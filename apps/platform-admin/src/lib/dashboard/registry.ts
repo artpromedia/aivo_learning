@@ -79,7 +79,31 @@ export function isPeriodAware(role: PlatformRole): boolean {
   return sourcesForRole(role).includes("trends");
 }
 
-const SNAPSHOT = "Current snapshot";
+export type RegistryTranslator = (key: string, values?: Record<string, string | number>) => string;
+
+const MESSAGE_PREFIX = "\u001edashboard:";
+
+function message(key: string, values?: Record<string, string | number>): string {
+  return MESSAGE_PREFIX + JSON.stringify([key, values]);
+}
+
+export function localizeDashboard<T extends DashboardViewModel>(vm: T, t: RegistryTranslator): T {
+  function localize(value: unknown): unknown {
+    if (typeof value === "string" && value.startsWith(MESSAGE_PREFIX)) {
+      const [key, values] = JSON.parse(value.slice(MESSAGE_PREFIX.length)) as [string, Record<string, string | number> | null];
+      return t(key, values ? Object.fromEntries(Object.entries(values).map(([name, argument]) => [name, typeof argument === "number" ? argument : String(localize(argument))])) : undefined);
+    }
+    if (Array.isArray(value)) return value.map(localize);
+    if (value && typeof value === "object") {
+      return Object.fromEntries(Object.entries(value).map(([key, child]) => [key, localize(child)]));
+    }
+    return value;
+  }
+  const localized = localize(vm) as T;
+  return { ...localized, attention: sortAttention(localized.attention) };
+}
+
+const SNAPSHOT = message("copy.currentSnapshot");
 
 interface BuildInput {
   role: PlatformRole;
@@ -125,13 +149,13 @@ function pushUnreadableAttention(
   if (!r || isReadable(r.state) || r.state === "permission_limited") return;
   const why =
     r.state === "not_configured"
-      ? "not configured in this environment"
-      : `did not respond (${r.reasonCode ?? "unavailable"})`;
+      ? message("copy.notConfiguredInThisEnvironment")
+      : message("copy.responseMissing", { reason: r.reasonCode ?? message("copy.unknownReason") });
   items.push({
     id: `unreadable-${key}`,
     severity: opts.critical ? "high" : "medium",
-    title: `${r.source} unreadable`,
-    detail: `The source ${why} — its figures render Unavailable, not zero.`,
+    title: message("attention.unreadable", { source: r.source }),
+    detail: message("copy.unreadableDetail", { reason: why }),
     consoleLabel: opts.consoleLabel,
     source: r.source,
     href: opts.href,
@@ -176,7 +200,7 @@ function withTrendContract(panel: TrendPanel, dayKeys: string[]): TrendPanel {
     ...panel,
     state: "unavailable",
     reasonCode: INVALID_SERIES_REASON,
-    insight: "The source returned a malformed series — no figures are shown.",
+    insight: message("copy.malformedSeries"),
     labels: [],
     series: panel.series.map((s) => ({ ...s, values: [] })),
   };
@@ -193,7 +217,7 @@ function withBarsContract(panel: BarsPanel): BarsPanel {
     ...panel,
     state: "unavailable",
     reasonCode: INVALID_SERIES_REASON,
-    insight: "The source returned malformed values — no figures are shown.",
+    insight: message("copy.malformedValues"),
     data: [],
   };
 }
@@ -203,22 +227,22 @@ function withBarsContract(panel: BarsPanel): BarsPanel {
 function healthAttention(items: AttentionItem[], bag: SourceBag): void {
   const r = bag.health;
   if (!r) return;
-  pushUnreadableAttention(items, "health", r, { consoleLabel: "System health", href: "/platform/system-health", critical: true });
+  pushUnreadableAttention(items, "health", r, { consoleLabel: message("copy.systemHealth"), href: "/platform/system-health", critical: true });
   if (!isReadable(r.state) || !r.data) return;
   const down = r.data.filter((h) => h.status === "down");
   const degraded = r.data.filter((h) => h.status === "degraded");
   if (down.length > 0) {
     items.push({
-      id: "services-down", severity: "critical", title: "Services down", count: down.length,
-      detail: `${down.map((d) => d.service).slice(0, 3).join(", ")}${down.length > 3 ? "…" : ""} not responding.`,
-      consoleLabel: "System health", source: r.source, href: "/platform/system-health",
+      id: "services-down", severity: "critical", title: message("attention.servicesDown"), count: down.length,
+      detail: message("copy.servicesNotResponding", { names: `${down.map((d) => d.service).slice(0, 3).join(", ")}${down.length > 3 ? "…" : ""}` }),
+      consoleLabel: message("copy.systemHealth"), source: r.source, href: "/platform/system-health",
     });
   }
   if (degraded.length > 0) {
     items.push({
-      id: "services-degraded", severity: "high", title: "Services degraded", count: degraded.length,
-      detail: `${degraded.map((d) => d.service).slice(0, 3).join(", ")}${degraded.length > 3 ? "…" : ""} degraded.`,
-      consoleLabel: "System health", source: r.source, href: "/platform/system-health",
+      id: "services-degraded", severity: "high", title: message("attention.servicesDegraded"), count: degraded.length,
+      detail: message("copy.servicesDegraded", { names: `${degraded.map((d) => d.service).slice(0, 3).join(", ")}${degraded.length > 3 ? "…" : ""}` }),
+      consoleLabel: message("copy.systemHealth"), source: r.source, href: "/platform/system-health",
     });
   }
 }
@@ -226,7 +250,7 @@ function healthAttention(items: AttentionItem[], bag: SourceBag): void {
 function securityAttention(items: AttentionItem[], bag: SourceBag, readAt: string): void {
   const r = bag.security;
   if (!r) return;
-  pushUnreadableAttention(items, "security", r, { consoleLabel: "Security", href: "/platform/security", critical: true });
+  pushUnreadableAttention(items, "security", r, { consoleLabel: message("copy.security"), href: "/platform/security", critical: true });
   if (!isReadable(r.state) || !r.data) return;
   const open = r.data.filter((i) => i.status !== "resolved");
   const critical = open.filter((i) => i.severity === "critical");
@@ -234,15 +258,15 @@ function securityAttention(items: AttentionItem[], bag: SourceBag, readAt: strin
   if (critical.length > 0) {
     const oldest = critical.reduce((a, b) => (a.openedAt < b.openedAt ? a : b));
     items.push({
-      id: "incidents-critical", severity: "critical", title: "Critical incidents open", count: critical.length,
-      detail: critical[0].title, consoleLabel: "Security", source: r.source,
+      id: "incidents-critical", severity: "critical", title: message("attention.incidentsCritical"), count: critical.length,
+      detail: critical[0].title, consoleLabel: message("copy.security"), source: r.source,
       age: ageBetween(oldest.openedAt, readAt), href: "/platform/security?tab=Open",
     });
   }
   if (high.length > 0) {
     items.push({
-      id: "incidents-high", severity: "high", title: "High-severity incidents open", count: high.length,
-      detail: high[0].title, consoleLabel: "Security", source: r.source, href: "/platform/security?tab=Open",
+      id: "incidents-high", severity: "high", title: message("attention.incidentsHigh"), count: high.length,
+      detail: high[0].title, consoleLabel: message("copy.security"), source: r.source, href: "/platform/security?tab=Open",
     });
   }
 }
@@ -250,14 +274,14 @@ function securityAttention(items: AttentionItem[], bag: SourceBag, readAt: strin
 function jobsAttention(items: AttentionItem[], bag: SourceBag): void {
   const r = bag.jobs;
   if (!r) return;
-  pushUnreadableAttention(items, "jobs", r, { consoleLabel: "Jobs", href: "/platform/jobs", critical: true });
+  pushUnreadableAttention(items, "jobs", r, { consoleLabel: message("copy.jobs"), href: "/platform/jobs", critical: true });
   if (!isReadable(r.state) || !r.data) return;
   const failed = r.data.filter((j) => j.status === "failed");
   if (failed.length > 0) {
     items.push({
-      id: "jobs-failed", severity: "high", title: "Failed jobs", count: failed.length,
-      detail: `${failed.map((j) => j.name).slice(0, 3).join(", ")}${failed.length > 3 ? "…" : ""} need a re-run.`,
-      consoleLabel: "Jobs", source: r.source, href: "/platform/jobs?tab=Failed",
+      id: "jobs-failed", severity: "high", title: message("attention.jobsFailed"), count: failed.length,
+      detail: message("copy.jobsNeedRerun", { names: `${failed.map((j) => j.name).slice(0, 3).join(", ")}${failed.length > 3 ? "…" : ""}` }),
+      consoleLabel: message("copy.jobs"), source: r.source, href: "/platform/jobs?tab=Failed",
     });
   }
 }
@@ -265,16 +289,16 @@ function jobsAttention(items: AttentionItem[], bag: SourceBag): void {
 function emailAttention(items: AttentionItem[], bag: SourceBag): void {
   const r = bag.emails;
   if (!r) return;
-  pushUnreadableAttention(items, "emails", r, { consoleLabel: "Email delivery", href: "/platform/emails", critical: true });
+  pushUnreadableAttention(items, "emails", r, { consoleLabel: message("panel.emailMix"), href: "/platform/emails", critical: true });
   if (!isReadable(r.state) || !r.data) return;
   const failed = emailStatusTotal(r.data, FAILED_EMAIL);
   if (failed > 0) {
     items.push({
       id: "emails-failed",
       severity: failed >= THRESHOLDS.emailFailureHighCount ? "high" : "medium",
-      title: "Failed transactional emails", count: failed,
-      detail: "Recipients are not receiving invites/notifications; retry from the outbox.",
-      consoleLabel: "Email delivery", source: r.source, href: "/platform/emails?tab=Failed",
+      title: message("attention.emailsFailed"), count: failed,
+      detail: message("copy.deliveryFailureHint"),
+      consoleLabel: message("panel.emailMix"), source: r.source, href: "/platform/emails?tab=Failed",
     });
   }
 }
@@ -282,15 +306,15 @@ function emailAttention(items: AttentionItem[], bag: SourceBag): void {
 function billingAttention(items: AttentionItem[], bag: SourceBag): void {
   const r = bag.billing;
   if (!r) return;
-  pushUnreadableAttention(items, "billing", r, { consoleLabel: "Billing", href: "/platform/billing", critical: true });
+  pushUnreadableAttention(items, "billing", r, { consoleLabel: message("copy.billing"), href: "/platform/billing", critical: true });
   if (!isReadable(r.state) || !r.data) return;
   const pastDue = r.data.filter((b) => b.status === "past_due");
   if (pastDue.length > 0) {
     const exposure = pastDue.reduce((s, b) => s + b.mrr, 0);
     items.push({
-      id: "billing-past-due", severity: "high", title: "Past-due billing accounts", count: pastDue.length,
-      detail: `${fmtMoney(exposure)} MRR at risk across ${pastDue.length} account${pastDue.length === 1 ? "" : "s"}.`,
-      consoleLabel: "Billing", source: r.source, href: "/platform/billing?tab=Past%20due",
+      id: "billing-past-due", severity: "high", title: message("attention.billingPastDue"), count: pastDue.length,
+      detail: message("copy.mrrAtRisk", { amount: fmtMoney(exposure), count: pastDue.length }),
+      consoleLabel: message("copy.billing"), source: r.source, href: "/platform/billing?tab=Past%20due",
     });
   }
 }
@@ -298,14 +322,14 @@ function billingAttention(items: AttentionItem[], bag: SourceBag): void {
 function seatsAttention(items: AttentionItem[], bag: SourceBag): void {
   const r = bag.seats;
   if (!r) return;
-  pushUnreadableAttention(items, "seats", r, { consoleLabel: "Seats", href: "/platform/seats", critical: false });
+  pushUnreadableAttention(items, "seats", r, { consoleLabel: message("copy.seats"), href: "/platform/seats", critical: false });
   if (!isReadable(r.state) || !r.data) return;
   const over = r.data.filter((s) => s.status === "over");
   if (over.length > 0) {
     items.push({
-      id: "seats-over", severity: "high", title: "Tenants over seat capacity", count: over.length,
-      detail: `${over.map((s) => s.name).slice(0, 3).join(", ")}${over.length > 3 ? "…" : ""} exceed their cap.`,
-      consoleLabel: "Seats", source: r.source, href: "/platform/seats?tab=Over%20capacity",
+      id: "seats-over", severity: "high", title: message("attention.seatsOver"), count: over.length,
+      detail: message("copy.seatsOverCap", { names: `${over.map((s) => s.name).slice(0, 3).join(", ")}${over.length > 3 ? "…" : ""}` }),
+      consoleLabel: message("copy.seats"), source: r.source, href: "/platform/seats?tab=Over%20capacity",
     });
   }
 }
@@ -313,7 +337,7 @@ function seatsAttention(items: AttentionItem[], bag: SourceBag): void {
 function pilotAttention(items: AttentionItem[], bag: SourceBag, readAt: string, horizonDays: number): void {
   const r = bag.pilots;
   if (!r) return;
-  pushUnreadableAttention(items, "pilots", r, { consoleLabel: "Pilots", href: "/platform/pilots", critical: false });
+  pushUnreadableAttention(items, "pilots", r, { consoleLabel: message("copy.pilots"), href: "/platform/pilots", critical: false });
   if (!isReadable(r.state) || !r.data) return;
   const now = new Date(readAt);
   const expiring = r.data.filter((p) => {
@@ -323,9 +347,9 @@ function pilotAttention(items: AttentionItem[], bag: SourceBag, readAt: string, 
   });
   if (expiring.length > 0) {
     items.push({
-      id: "pilots-expiring", severity: "medium", title: `Pilots expiring within ${horizonDays} days`, count: expiring.length,
+      id: "pilots-expiring", severity: "medium", title: message("attention.pilotsExpiring", { days: horizonDays }), count: expiring.length,
       detail: `${expiring.map((p) => p.districtName ?? p.tenantId).slice(0, 3).join(", ")}${expiring.length > 3 ? "…" : ""}.`,
-      consoleLabel: "Pilots", source: r.source, href: "/platform/pilots?tab=Active",
+      consoleLabel: message("copy.pilots"), source: r.source, href: "/platform/pilots?tab=Active",
     });
   }
 }
@@ -344,9 +368,9 @@ function servicesKpi(bag: SourceBag): KpiView | null {
   const anyDown = readable && r.data!.some((h) => h.status === "down");
   const anyDegraded = readable && r.data!.some((h) => h.status === "degraded");
   return {
-    id: "services-healthy", label: "Services healthy",
+    id: "services-healthy", label: message("copy.servicesHealthy"),
     value: readable ? `${ok}/${total}` : null,
-    caption: readable && total === 0 ? "no probes reported" : undefined,
+    caption: readable && total === 0 ? message("copy.noProbesReported") : undefined,
     periodLabel: SNAPSHOT, state: r.state, ...provenance(r),
     href: "/platform/system-health",
     status: anyDown ? "danger" : anyDegraded ? "warn" : undefined,
@@ -368,19 +392,19 @@ function seatUtilKpi(bag: SourceBag): KpiView | null {
     const util = pctOf(used, cap > 0 ? cap : null);
     if (util != null) {
       value = `${util}%`;
-      caption = `${fmtInt(used)} of ${fmtInt(cap)} seats`;
+      caption = message("copy.seatsUsedCapacity", { used: fmtInt(used), capacity: fmtInt(cap) });
       const over = r.data!.some((s) => s.status === "over");
       status = over ? "danger" : util >= THRESHOLDS.seatUtilizationWarnPct ? "warn" : undefined;
     } else {
-      caption = r.data!.length === 0 ? "no seat rows reported" : "capacity not reported";
+      caption = r.data!.length === 0 ? message("copy.noSeatRowsReported") : message("copy.capacityNotReported");
     }
   }
   return {
-    id: "seat-utilization", label: "Seat utilization", value, caption,
+    id: "seat-utilization", label: message("copy.seatUtilization"), value, caption,
     periodLabel: SNAPSHOT,
     state: readable && value == null ? "unavailable" : r.state,
     ...provenance(r), href: "/platform/seats",
-    methodology: "Σ seats in use ÷ Σ seat caps across tenants with a configured cap; unavailable when capacity is unreadable.",
+    methodology: message("copy.seatUtilizationHint"),
     status,
   };
 }
@@ -391,11 +415,11 @@ function mrrKpi(bag: SourceBag): KpiView | null {
   const readable = isReadable(r.state) && r.data != null;
   const total = readable ? r.data!.reduce((s, b) => s + b.mrr, 0) : null;
   return {
-    id: "mrr", label: "MRR",
+    id: "mrr", label: message("copy.mrr"),
     value: total == null ? null : fmtMoney(total),
-    caption: readable ? `${fmtInt(r.data!.length)} billing accounts` : undefined,
+    caption: readable ? message("copy.billingAccountCount", { count: r.data!.length }) : undefined,
     periodLabel: SNAPSHOT, state: r.state, ...provenance(r), href: "/platform/billing",
-    methodology: "Sum of per-account MRR as reported by billing accounts, normalized monthly.",
+    methodology: message("copy.mrrBasis"),
   };
 }
 
@@ -408,18 +432,18 @@ function growthPanel(bag: SourceBag, period: Period): PanelView | null {
   const newLearners = points.reduce((s, p) => s + p.newLearners, 0);
   const newUsers = points.reduce((s, p) => s + p.newUsers, 0);
   return withTrendContract({
-    kind: "trend", id: "growth", title: "Platform growth",
-    unit: "sign-ups/day", periodLabel: `Last ${days === 1 ? "24h" : `${days}d`}`,
+    kind: "trend", id: "growth", title: message("panel.growth"),
+    unit: message("copy.signupsday"), periodLabel: message("copy.period", { days }),
     format: METRIC_FORMATS.count,
     state: r.state, ...provenance(r),
     insight: readable
-      ? `${fmtInt(newLearners)} new learners and ${fmtInt(newUsers)} new users in the window.`
-      : "Growth series unreadable — no figures are shown.",
-    drill: { href: "/platform/learners", label: "Open learners" },
+      ? message("copy.growthWindow", { learners: newLearners, users: newUsers })
+      : message("copy.growthUnavailable"),
+    drill: { href: "/platform/learners", label: message("copy.openLearners") },
     labels: points.map((p) => p.day.slice(5)),
     series: [
-      { label: "New learners", values: points.map((p) => p.newLearners) },
-      { label: "New users", values: points.map((p) => p.newUsers) },
+      { label: message("copy.newLearners"), values: points.map((p) => p.newLearners) },
+      { label: message("copy.newUsers"), values: points.map((p) => p.newUsers) },
     ],
   }, points.map((p) => p.day));
 }
@@ -432,18 +456,18 @@ function revenueMixPanel(bag: SourceBag): PanelView | null {
   const pastDue = readable ? r.data!.filter((b) => b.status === "past_due").length : 0;
   const canceled = readable ? r.data!.filter((b) => b.status === "canceled").length : 0;
   return withBarsContract({
-    kind: "bars", id: "revenue-mix", title: "Subscription status",
-    unit: "accounts", periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: r.state, ...provenance(r),
+    kind: "bars", id: "revenue-mix", title: message("panel.revenueMix"),
+    unit: message("copy.accounts"), periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: r.state, ...provenance(r),
     insight: readable
       ? pastDue > 0
-        ? `${fmtInt(pastDue)} of ${fmtInt(r.data!.length)} accounts are past due.`
-        : "All billing accounts are current or closed."
-      : "Billing accounts unreadable.",
-    drill: { href: "/platform/billing", label: "Open billing" },
+        ? message("copy.pastDueCount", { count: pastDue, total: r.data!.length })
+        : message("copy.billingCurrent")
+      : message("copy.billingAccountsUnreadable"),
+    drill: { href: "/platform/billing", label: message("copy.openBilling") },
     data: [
-      { label: "Current", value: current, tone: "ok" },
-      { label: "Past due", value: pastDue, tone: pastDue > 0 ? "warn" : "neutral" },
-      { label: "Canceled", value: canceled, tone: "neutral" },
+      { label: message("copy.current"), value: current, tone: "ok" },
+      { label: message("copy.pastDue"), value: pastDue, tone: pastDue > 0 ? "warn" : "neutral" },
+      { label: message("copy.canceled"), value: canceled, tone: "neutral" },
     ],
   });
 }
@@ -457,17 +481,17 @@ function aiCostPanel(bag: SourceBag): PanelView | null {
     : [];
   const flagged = readable ? r.data!.filter((t) => t.warned || t.exceeded).length : 0;
   return withBarsContract({
-    kind: "bars", id: "ai-cost-by-tenant", title: "AI cost by tenant",
-    unit: "USD (24h, estimated)", periodLabel: "Last 24h", format: METRIC_FORMATS.usd,
+    kind: "bars", id: "ai-cost-by-tenant", title: message("panel.aiCostByTenant"),
+    unit: message("copy.usd24hEstimated"), periodLabel: message("copy.last24h"), format: METRIC_FORMATS.usd,
     state: readable ? "estimated" : r.state,
     ...provenance(r),
-    methodology: "Estimated model cost per tenant over the trailing 24h, from metered request counts.",
+    methodology: message("copy.tenantCostBasis"),
     insight: readable
       ? flagged > 0
-        ? `${fmtInt(flagged)} tenant${flagged === 1 ? "" : "s"} at or over AI budget.`
-        : "No tenant is near its AI budget."
-      : "AI cost source unreadable.",
-    drill: { href: "/platform/ai-governance", label: "Open AI governance" },
+        ? message("copy.aiBudgetCount", { count: flagged })
+        : message("copy.noTenantIsNearItsAIBudget")
+      : message("copy.aiCostSourceUnreadable"),
+    drill: { href: "/platform/ai-governance", label: message("copy.openAIGovernance") },
     data: top.map((t) => ({
       label: t.tenant,
       value: Math.round(t.costUsd24h),
@@ -485,20 +509,20 @@ function emailMixPanel(bag: SourceBag): PanelView | null {
   const pending = emailStatusTotal(summary, PENDING_EMAIL);
   const failed = emailStatusTotal(summary, FAILED_EMAIL);
   return {
-    kind: "donut", id: "email-mix", title: "Email delivery",
-    unit: "messages", periodLabel: "Latest outbox read", format: METRIC_FORMATS.count, state: r.state, ...provenance(r),
+    kind: "donut", id: "email-mix", title: message("panel.emailMix"),
+    unit: message("copy.messages"), periodLabel: message("copy.latestOutboxRead"), format: METRIC_FORMATS.count, state: r.state, ...provenance(r),
     insight: readable
       ? failed > 0
-        ? `${fmtInt(failed)} message${failed === 1 ? "" : "s"} failed delivery.`
-        : "Outbox healthy — no failed deliveries."
-      : "Email outbox unreadable.",
-    drill: { href: "/platform/emails", label: "Open email delivery" },
+        ? message("copy.failedDeliveryCount", { count: failed })
+        : message("copy.outboxHealthy")
+      : message("copy.emailOutboxUnreadable"),
+    drill: { href: "/platform/emails", label: message("copy.openEmailDelivery") },
     slices: [
-      { label: "Sent", value: sent },
-      { label: "Pending", value: pending },
-      { label: "Failed", value: failed },
+      { label: message("copy.sent"), value: sent },
+      { label: message("copy.pending"), value: pending },
+      { label: message("copy.failed"), value: failed },
     ].filter((s) => s.value > 0),
-    centerLabel: "messages",
+    centerLabel: message("copy.messages"),
   };
 }
 
@@ -513,14 +537,14 @@ function seatsPanel(bag: SourceBag): PanelView | null {
         .slice(0, 6)
     : [];
   return withBarsContract({
-    kind: "bars", id: "seat-util-by-tenant", title: "Seat utilization by tenant",
-    unit: "% of cap", periodLabel: SNAPSHOT, format: METRIC_FORMATS.percent, state: r.state, ...provenance(r),
+    kind: "bars", id: "seat-util-by-tenant", title: message("panel.seatUtilizationByTenant"),
+    unit: message("copy.OfCap"), periodLabel: SNAPSHOT, format: METRIC_FORMATS.percent, state: r.state, ...provenance(r),
     insight: readable
       ? top.some((s) => s.status === "over")
-        ? "At least one tenant exceeds its seat cap — an upsell or enforcement decision."
-        : "No tenant exceeds its seat cap."
-      : "Seat source unreadable.",
-    drill: { href: "/platform/seats", label: "Open seats" },
+        ? message("copy.seatCapExceeded")
+        : message("copy.noTenantExceedsItsSeatCap")
+      : message("copy.seatSourceUnreadable"),
+    drill: { href: "/platform/seats", label: message("copy.openSeats") },
     data: top.map((s) => ({
       label: s.name,
       value: Math.round(s.utilizationPct ?? 0),
@@ -568,13 +592,13 @@ function buildSuper(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
   billingAttention(items, bag);
   seatsAttention(items, bag);
   pilotAttention(items, bag, readAt, THRESHOLDS.pilotExpiryWatchDays);
-  pushUnreadableAttention(items, "metrics", bag.metrics, { consoleLabel: "Overview", href: "/platform/system-health", critical: true });
+  pushUnreadableAttention(items, "metrics", bag.metrics, { consoleLabel: message("copy.overview"), href: "/platform/system-health", critical: true });
   if (bag.metrics?.state === "partial") {
     items.push({
-      id: "metrics-partial", severity: "high", title: "Operational snapshot partial",
+      id: "metrics-partial", severity: "high", title: message("attention.metricsPartial"),
       count: bag.metrics.missingSources?.length,
-      detail: `Sub-sources unreadable: ${(bag.metrics.missingSources ?? []).join(", ") || "unknown"} — their metrics render Unavailable.`,
-      consoleLabel: "Overview", source: bag.metrics.source, href: "/platform/system-health",
+      detail: message("copy.partialSources", { sources: (bag.metrics.missingSources ?? []).join(", ") || message("copy.unknownReason") }),
+      consoleLabel: message("copy.overview"), source: bag.metrics.source, href: "/platform/system-health",
     });
   }
 
@@ -585,9 +609,9 @@ function buildSuper(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
   const kpis: (KpiView | null)[] = [
     m
       ? {
-          id: "learners", label: "Learners",
+          id: "learners", label: message("copy.learners"),
           value: md?.learnersTotal == null ? null : fmtInt(md.learnersTotal),
-          caption: "across all organizations",
+          caption: message("copy.acrossAllOrganizations"),
           periodLabel: SNAPSHOT,
           state: md?.learnersTotal == null ? worstState(m.state, "unavailable") : m.state,
           ...provenance(m), href: "/platform/learners",
@@ -595,51 +619,51 @@ function buildSuper(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
       : null,
     m
       ? {
-          id: "customer-orgs", label: "Customer organizations",
+          id: "customer-orgs", label: message("copy.customerOrganizations"),
           value:
             md?.tenantsTotal == null || md.tenantCounts == null
               ? null
               : fmtInt(md.tenantsTotal - md.tenantCounts.family),
           caption:
             md?.tenantCounts == null
-              ? "tenant-type split unavailable"
-              : `excludes ${fmtInt(md.tenantCounts.family)} family accounts`,
+              ? message("copy.tenanttypeSplitUnavailable")
+              : message("copy.excludedFamilies", { count: fmtInt(md.tenantCounts.family) }),
           periodLabel: SNAPSHOT,
           state:
             md?.tenantsTotal == null || md?.tenantCounts == null
               ? worstState(m.state, "unavailable")
               : m.state,
           ...provenance(m), href: "/platform/tenants",
-          methodology: "Total tenants minus family accounts; families are counted separately from B2B organizations.",
+          methodology: message("copy.organizationCountBasis"),
         }
       : null,
     seatUtilKpi(bag),
     mrrKpi(bag),
     m
       ? {
-          id: "ai-spend", label: "AI spend",
+          id: "ai-spend", label: message("copy.aiSpend"),
           value: md?.aiEstimatedCostUsd24h == null ? null : fmtMoney(md.aiEstimatedCostUsd24h),
-          periodLabel: "Last 24h",
+          periodLabel: message("copy.last24h"),
           state: md?.aiEstimatedCostUsd24h == null ? worstState(m.state, "unavailable") : "estimated",
           ...provenance(m), href: "/platform/ai-governance",
-          methodology: "Estimated from metered model usage over the trailing 24 hours; not a billed figure.",
+          methodology: message("copy.modelCostBasis"),
         }
       : null,
     m
       ? {
-          id: "lesson-completion", label: "Lesson completion",
+          id: "lesson-completion", label: message("copy.lessonCompletion"),
           value: (() => {
             const p = pctOf(md?.lessonRunsCompleted ?? null, md?.lessonRunsTotal ?? null);
             return p == null ? null : `${p}%`;
           })(),
-          caption: md?.lessonRunsCompleted == null ? undefined : `${fmtInt(md.lessonRunsCompleted)} completed`,
+          caption: md?.lessonRunsCompleted == null ? undefined : message("copy.completedCount", { count: md.lessonRunsCompleted }),
           periodLabel: SNAPSHOT,
           state:
             pctOf(md?.lessonRunsCompleted ?? null, md?.lessonRunsTotal ?? null) == null
               ? worstState(m.state, "unavailable")
               : m.state,
           ...provenance(m),
-          methodology: "Completed lesson runs ÷ started lesson runs, over the platform lifetime snapshot (no period aggregate exists yet).",
+          methodology: message("copy.completionRateBasis"),
         }
       : null,
   ];
@@ -652,22 +676,22 @@ function buildSuper(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
     queue: null, // the attention queue IS super's work queue
     activity: auditActivity(bag, input.role),
     signals: [
-      md?.usersTotal != null ? { label: "Users", value: fmtInt(md.usersTotal) } : null,
-      md?.aiModelsActive24h != null ? { label: "AI models active (24h)", value: fmtInt(md.aiModelsActive24h) } : null,
+      md?.usersTotal != null ? { label: message("copy.users"), value: fmtInt(md.usersTotal) } : null,
+      md?.aiModelsActive24h != null ? { label: message("copy.aiModelsActive24h"), value: fmtInt(md.aiModelsActive24h) } : null,
       bag.billing && isReadable(bag.billing.state) && bag.billing.data
-        ? { label: "Canceled subscriptions", value: fmtInt(bag.billing.data.filter((b) => b.status === "canceled").length), href: "/platform/subscriptions?tab=Canceled" }
+        ? { label: message("copy.canceledSubscriptions"), value: fmtInt(bag.billing.data.filter((b) => b.status === "canceled").length), href: "/platform/subscriptions?tab=Canceled" }
         : null,
       bag.curriculum && isReadable(bag.curriculum.state) && bag.curriculum.data
-        ? { label: "Curriculum jurisdictions", value: fmtInt(bag.curriculum.data.length), href: "/platform/curriculum-mappings" }
+        ? { label: message("copy.curriculumJurisdictions"), value: fmtInt(bag.curriculum.data.length), href: "/platform/curriculum-mappings" }
         : null,
       bag.emails && isReadable(bag.emails.state) && bag.emails.data
-        ? { label: "Pending emails", value: fmtInt(emailStatusTotal(bag.emails.data, PENDING_EMAIL)), href: "/platform/emails" }
+        ? { label: message("copy.pendingEmails"), value: fmtInt(emailStatusTotal(bag.emails.data, PENDING_EMAIL)), href: "/platform/emails" }
         : null,
       bag.pilots && isReadable(bag.pilots.state) && bag.pilots.data
-        ? { label: "Expired pilots", value: fmtInt(bag.pilots.data.filter((p) => p.status === "expired").length), href: "/platform/pilots?tab=Expired" }
+        ? { label: message("copy.expiredPilots"), value: fmtInt(bag.pilots.data.filter((p) => p.status === "expired").length), href: "/platform/pilots?tab=Expired" }
         : null,
     ].filter((s): s is SignalRow => s != null),
-    quickActions: [{ label: "Provision organization", href: "/platform/provision" }],
+    quickActions: [{ label: message("copy.provisionOrganization"), href: "/platform/provision" }],
   };
 }
 
@@ -676,8 +700,8 @@ function buildOps(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "per
   const items: AttentionItem[] = [];
   healthAttention(items, bag);
   jobsAttention(items, bag);
-  pushUnreadableAttention(items, "metrics", bag.metrics, { consoleLabel: "Overview", href: "/platform/system-health", critical: true });
-  pushUnreadableAttention(items, "aiCosts", bag.aiCosts, { consoleLabel: "AI governance", href: "/platform/ai-governance" });
+  pushUnreadableAttention(items, "metrics", bag.metrics, { consoleLabel: message("copy.overview"), href: "/platform/system-health", critical: true });
+  pushUnreadableAttention(items, "aiCosts", bag.aiCosts, { consoleLabel: message("copy.aiGovernance"), href: "/platform/ai-governance" });
 
   const m = bag.metrics;
   const md = m && isReadable(m.state) && m.data != null ? m.data : null;
@@ -685,35 +709,35 @@ function buildOps(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "per
   const kpis: (KpiView | null)[] = [
     servicesKpi(bag),
     countKpi(bag.jobs, {
-      id: "jobs-failed", label: "Failed jobs", href: "/platform/jobs?tab=Failed",
-      caption: "need a re-run",
+      id: "jobs-failed", label: message("attention.jobsFailed"), href: "/platform/jobs?tab=Failed",
+      caption: message("copy.needARerun"),
     }, (rows: JobRowLike[]) => rows.filter((j) => j.status === "failed").length),
     countKpi(bag.jobs, {
-      id: "jobs-running", label: "Running jobs", href: "/platform/jobs",
+      id: "jobs-running", label: message("copy.runningJobs"), href: "/platform/jobs",
     }, (rows: JobRowLike[]) => rows.filter((j) => j.status === "running").length),
     m
       ? {
-          id: "ai-requests", label: "AI requests",
+          id: "ai-requests", label: message("copy.aiRequests"),
           value: md?.aiRequests24h == null ? null : fmtInt(md.aiRequests24h),
-          periodLabel: "Last 24h",
+          periodLabel: message("copy.last24h"),
           state: md?.aiRequests24h == null ? worstState(m.state, "unavailable") : m.state,
           ...provenance(m), href: "/platform/ai-governance",
           caption:
             md?.aiRequests24h === 0
-              ? "no requests in this period"
+              ? message("copy.noRequestsInThisPeriod")
               : md?.aiModelsActive24h != null
-                ? `${fmtInt(md.aiModelsActive24h)} models active`
+                ? message("copy.activeModelCount", { count: md.aiModelsActive24h })
                 : undefined,
         }
       : null,
     m
       ? {
-          id: "ai-latency", label: "AI avg latency",
-          value: md?.aiAvgLatencyMs24h == null ? null : `${fmtInt(md.aiAvgLatencyMs24h)} ms`,
-          periodLabel: "Last 24h",
+          id: "ai-latency", label: message("copy.aiAvgLatency"),
+          value: md?.aiAvgLatencyMs24h == null ? null : message("copy.latencyMilliseconds", { count: fmtInt(md.aiAvgLatencyMs24h) }),
+          periodLabel: message("copy.last24h"),
           state: md?.aiAvgLatencyMs24h == null ? worstState(m.state, "unavailable") : m.state,
           ...provenance(m), href: "/platform/ai-governance",
-          methodology: "Mean model latency across all AI requests in the trailing 24h (no percentile series exists yet).",
+          methodology: message("copy.latencyBasis"),
         }
       : null,
   ];
@@ -729,12 +753,12 @@ function buildOps(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "per
     queue: jobsQueue,
     activity: auditActivity(bag, input.role),
     signals: [
-      md?.aiModelsActive24h != null ? { label: "AI models active (24h)", value: fmtInt(md.aiModelsActive24h) } : null,
+      md?.aiModelsActive24h != null ? { label: message("copy.aiModelsActive24h"), value: fmtInt(md.aiModelsActive24h) } : null,
       bag.jobs && isReadable(bag.jobs.state) && bag.jobs.data
-        ? { label: "Healthy jobs", value: fmtInt(bag.jobs.data.filter((j) => j.status === "ok").length), href: "/platform/jobs" }
+        ? { label: message("copy.healthyJobs"), value: fmtInt(bag.jobs.data.filter((j) => j.status === "ok").length), href: "/platform/jobs" }
         : null,
       bag.health && isReadable(bag.health.state) && bag.health.data
-        ? { label: "Operational services", value: fmtInt(bag.health.data.filter((h) => h.status === "ok").length), href: "/platform/system-health" }
+        ? { label: message("copy.operationalServices"), value: fmtInt(bag.health.data.filter((h) => h.status === "ok").length), href: "/platform/system-health" }
         : null,
     ].filter((s): s is SignalRow => s != null),
     quickActions: [],
@@ -750,8 +774,8 @@ function buildJobsQueue(bag: SourceBag): QueueView | null {
   const rows = readable ? [...r.data!].sort((a, b) => (a.status === "failed" ? -1 : 0) - (b.status === "failed" ? -1 : 0)) : [];
   const shown = rows.slice(0, 5);
   return {
-    title: "Job queue",
-    columns: ["Job", "Schedule", "Last run", "Status"],
+    title: message("queue.jobQueue"),
+    columns: [message("copy.job"), message("copy.schedule"), message("copy.lastRun"), message("copy.status")],
     // The jobs console has no per-job record view, so rows carry no record
     // link — the console link (filtered to Failed) is the honest destination.
     identityColumn: 0,
@@ -761,13 +785,13 @@ function buildJobsQueue(bag: SourceBag): QueueView | null {
         { text: j.name, strong: true },
         { text: j.schedule },
         { text: j.lastRun === "—" ? "—" : utcTime(j.lastRun) },
-        { text: j.status, tone: cellTone(j.status) },
+        { text: message(`status.${j.status}`), tone: cellTone(j.status) },
       ],
     })),
     totalInRead: rows.length,
-    console: { href: "/platform/jobs?tab=Failed", label: "Open jobs console" },
+    console: { href: "/platform/jobs?tab=Failed", label: message("copy.openJobsConsole") },
     state: r.state, source: r.source, readAt: r.readAt,
-    emptyLabel: "No jobs reported in this read.",
+    emptyLabel: message("copy.noJobsReportedInThisRead"),
   };
 }
 
@@ -777,8 +801,8 @@ function buildFinance(input: BuildInput): Omit<DashboardViewModel, "snapshot" | 
   billingAttention(items, bag);
   seatsAttention(items, bag);
   pilotAttention(items, bag, readAt, THRESHOLDS.pilotExpiryWatchDays);
-  pushUnreadableAttention(items, "couponAnalytics", bag.couponAnalytics, { consoleLabel: "Coupons", href: "/platform/coupons" });
-  pushUnreadableAttention(items, "padWaitlist", bag.padWaitlist, { consoleLabel: "Pad waitlist", href: "/platform/pad-waitlist" });
+  pushUnreadableAttention(items, "couponAnalytics", bag.couponAnalytics, { consoleLabel: message("copy.coupons"), href: "/platform/coupons" });
+  pushUnreadableAttention(items, "padWaitlist", bag.padWaitlist, { consoleLabel: message("copy.padWaitlist"), href: "/platform/pad-waitlist" });
   const ca = bag.couponAnalytics;
   if (ca && isReadable(ca.state) && ca.data) {
     const attempts30 = ca.data.last30Days.reduce((s, d) => s + d.succeeded + d.failed, 0);
@@ -788,9 +812,9 @@ function buildFinance(input: BuildInput): Omit<DashboardViewModel, "snapshot" | 
       failed30 / Math.max(1, attempts30) >= THRESHOLDS.couponFailureRatioWarn
     ) {
       items.push({
-        id: "coupon-failures", severity: "medium", title: "Coupon redemption failures elevated", count: failed30,
-        detail: `${failed30} of ${attempts30} attempts failed in the last 30 days.`,
-        consoleLabel: "Coupons", source: ca.source, href: "/platform/coupons",
+        id: "coupon-failures", severity: "medium", title: message("attention.couponFailures"), count: failed30,
+        detail: message("copy.redemptionFailures", { failed: failed30, attempts: attempts30 }),
+        consoleLabel: message("copy.coupons"), source: ca.source, href: "/platform/coupons",
       });
     }
   }
@@ -810,33 +834,33 @@ function buildFinance(input: BuildInput): Omit<DashboardViewModel, "snapshot" | 
   const kpis: (KpiView | null)[] = [
     mrrKpi(bag),
     countKpi(bag.billing, {
-      id: "past-due", label: "Past-due accounts", href: "/platform/billing?tab=Past%20due",
+      id: "past-due", label: message("queue.pastDueAccounts"), href: "/platform/billing?tab=Past%20due",
     }, (rows: { status: string }[]) => rows.filter((b) => b.status === "past_due").length),
     seatUtilKpi(bag),
     pilots
       ? {
-          id: "active-pilots", label: "Active pilots",
+          id: "active-pilots", label: message("copy.activePilots"),
           value: pReadable ? fmtInt(active.length) : null,
-          caption: pReadable ? `${fmtInt(expiringSoon)} expiring ≤${THRESHOLDS.pilotExpiryWatchDays}d` : undefined,
+          caption: pReadable ? message("copy.expiringSoonCount", { count: expiringSoon, days: THRESHOLDS.pilotExpiryWatchDays }) : undefined,
           periodLabel: SNAPSHOT, state: pilots.state, ...provenance(pilots), href: "/platform/pilots?tab=Active",
         }
       : null,
     ca
       ? {
-          id: "redemptions-30d", label: "Coupon redemptions",
+          id: "redemptions-30d", label: message("panel.redemptions"),
           value:
             isReadable(ca.state) && ca.data
               ? fmtInt(ca.data.last30Days.reduce((s, d) => s + d.succeeded, 0))
               : null,
-          periodLabel: "Last 30d", state: ca.state, ...provenance(ca), href: "/platform/coupons",
-          methodology: "Successful redemptions from the durable ledger over the fixed 30-day window the source reports.",
+          periodLabel: message("copy.last30d"), state: ca.state, ...provenance(ca), href: "/platform/coupons",
+          methodology: message("copy.redemptionsBasis"),
         }
       : null,
     pw
       ? {
-          id: "pad-deposits", label: "Pad deposits held",
+          id: "pad-deposits", label: message("copy.padDepositsHeld"),
           value: pwReadable ? fmtInt(pw.data!.kpis.depositsHeld) : null,
-          caption: pwReadable ? `${fmtMoneyCents(pw.data!.kpis.depositValueCents)} held` : undefined,
+          caption: pwReadable ? message("copy.heldAmount", { amount: fmtMoneyCents(pw.data!.kpis.depositValueCents) }) : undefined,
           periodLabel: SNAPSHOT, state: pw.state, ...provenance(pw), href: "/platform/pad-waitlist?tab=Deposits",
         }
       : null,
@@ -848,8 +872,8 @@ function buildFinance(input: BuildInput): Omit<DashboardViewModel, "snapshot" | 
         const readable = isReadable(r.state) && r.data != null;
         const pastDue = readable ? r.data!.filter((b) => b.status === "past_due") : [];
         return {
-          title: "Past-due accounts",
-          columns: ["Tenant", "Plan", "MRR", "Status"],
+          title: message("queue.pastDueAccounts"),
+          columns: [message("copy.tenant"), message("copy.plan"), message("copy.mrr"), message("copy.status")],
           identityColumn: 0,
           rows: pastDue.slice(0, 5).map((b, i) => ({
             id: `${b.tenant}-${i}`,
@@ -857,32 +881,32 @@ function buildFinance(input: BuildInput): Omit<DashboardViewModel, "snapshot" | 
               { text: b.tenant, strong: true },
               { text: b.plan },
               { text: fmtMoney(b.mrr) },
-              { text: b.status.replace("_", " "), tone: "warn" as const },
+              { text: message(`status.${b.status}`), tone: "warn" as const },
             ],
           })),
           totalInRead: pastDue.length,
-          console: { href: "/platform/billing?tab=Past%20due", label: "Open billing" },
+          console: { href: "/platform/billing?tab=Past%20due", label: message("copy.openBilling") },
           state: r.state, source: r.source, readAt: r.readAt,
-          emptyLabel: "No past-due accounts in this read.",
+          emptyLabel: message("copy.noPastdueAccountsInThisRead"),
         };
       })()
     : null;
 
   const redemptionsPanel: PanelView | null = ca
     ? withTrendContract({
-        kind: "trend", id: "redemptions", title: "Coupon redemptions",
-        unit: "redemptions/day", periodLabel: "Last 30d (fixed by source)",
+        kind: "trend", id: "redemptions", title: message("panel.redemptions"),
+        unit: message("copy.redemptionsday"), periodLabel: message("copy.last30dFixedBySource"),
         format: METRIC_FORMATS.count,
         state: ca.state, ...provenance(ca),
         insight:
           isReadable(ca.state) && ca.data
-            ? `${fmtInt(ca.data.totals.succeeded)} lifetime successes, ${fmtInt(ca.data.totals.failed)} failures on the ledger.`
-            : "Redemption ledger unreadable.",
-        drill: { href: "/platform/coupons", label: "Open coupons" },
+            ? message("copy.lifetimeRedemptions", { succeeded: fmtInt(ca.data.totals.succeeded), failed: fmtInt(ca.data.totals.failed) })
+            : message("copy.redemptionLedgerUnreadable"),
+        drill: { href: "/platform/coupons", label: message("copy.openCoupons") },
         labels: (ca.data?.last30Days ?? []).map((d) => d.day.slice(5)),
         series: [
-          { label: "Succeeded", values: (ca.data?.last30Days ?? []).map((d) => d.succeeded) },
-          { label: "Failed", values: (ca.data?.last30Days ?? []).map((d) => d.failed) },
+          { label: message("copy.succeeded"), values: (ca.data?.last30Days ?? []).map((d) => d.succeeded) },
+          { label: message("copy.failed"), values: (ca.data?.last30Days ?? []).map((d) => d.failed) },
         ],
       }, (ca.data?.last30Days ?? []).map((d) => d.day))
     : null;
@@ -896,13 +920,13 @@ function buildFinance(input: BuildInput): Omit<DashboardViewModel, "snapshot" | 
     activity: null,
     signals: [
       bag.billing && isReadable(bag.billing.state) && bag.billing.data
-        ? { label: "Active subscriptions", value: fmtInt(bag.billing.data.filter((b) => b.status === "current").length), href: "/platform/subscriptions" }
+        ? { label: message("copy.activeSubscriptions"), value: fmtInt(bag.billing.data.filter((b) => b.status === "current").length), href: "/platform/subscriptions" }
         : null,
       bag.billing && isReadable(bag.billing.state) && bag.billing.data
-        ? { label: "Canceled subscriptions", value: fmtInt(bag.billing.data.filter((b) => b.status === "canceled").length), href: "/platform/subscriptions?tab=Canceled" }
+        ? { label: message("copy.canceledSubscriptions"), value: fmtInt(bag.billing.data.filter((b) => b.status === "canceled").length), href: "/platform/subscriptions?tab=Canceled" }
         : null,
-      pwReadable ? { label: "Pad waitlist sign-ups", value: fmtInt(pw!.data!.kpis.signups), href: "/platform/pad-waitlist" } : null,
-      pwReadable ? { label: "Deposit value held", value: fmtMoneyCents(pw!.data!.kpis.depositValueCents) } : null,
+      pwReadable ? { label: message("copy.padWaitlistSignups"), value: fmtInt(pw!.data!.kpis.signups), href: "/platform/pad-waitlist" } : null,
+      pwReadable ? { label: message("copy.depositValueHeld"), value: fmtMoneyCents(pw!.data!.kpis.depositValueCents) } : null,
     ].filter((s): s is SignalRow => s != null),
     quickActions: [],
   };
@@ -912,7 +936,7 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
   const { bag, period, readAt } = input;
   const items: AttentionItem[] = [];
   pilotAttention(items, bag, readAt, THRESHOLDS.pilotExpirySalesDays);
-  pushUnreadableAttention(items, "tenants", bag.tenants, { consoleLabel: "Tenants", href: "/platform/tenants", critical: true });
+  pushUnreadableAttention(items, "tenants", bag.tenants, { consoleLabel: message("copy.tenants"), href: "/platform/tenants", critical: true });
   const t = bag.tenants;
   const s = bag.seats;
   if (t && isReadable(t.state) && t.data && s && isReadable(s.state) && s.data) {
@@ -920,17 +944,17 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
     const stalling = t.data.filter((x) => x.status === "trial" && (usedByTenant.get(x.id) ?? 0) === 0);
     if (stalling.length > 0) {
       items.push({
-        id: "trials-stalling", severity: "medium", title: "Trial tenants with no seats in use", count: stalling.length,
-        detail: `${stalling.map((x) => x.name).slice(0, 3).join(", ")}${stalling.length > 3 ? "…" : ""} have not activated.`,
-        consoleLabel: "Tenants", source: t.source, href: "/platform/tenants?tab=Trial",
+        id: "trials-stalling", severity: "medium", title: message("attention.trialsStalling"), count: stalling.length,
+        detail: message("copy.tenantsNotActivated", { names: `${stalling.map((x) => x.name).slice(0, 3).join(", ")}${stalling.length > 3 ? "…" : ""}` }),
+        consoleLabel: message("copy.tenants"), source: t.source, href: "/platform/tenants?tab=Trial",
       });
     }
     const over = s.data.filter((row) => row.status === "over");
     if (over.length > 0) {
       items.push({
-        id: "seats-over-upsell", severity: "info", title: "Over-capacity tenants (expansion signal)", count: over.length,
-        detail: "Usage exceeds the purchased cap — an expansion conversation is warranted.",
-        consoleLabel: "Seats", source: s.source, href: "/platform/seats?tab=Over%20capacity",
+        id: "seats-over-upsell", severity: "info", title: message("attention.seatsOverUpsell"), count: over.length,
+        detail: message("copy.expansionHint"),
+        consoleLabel: message("copy.seats"), source: s.source, href: "/platform/seats?tab=Over%20capacity",
       });
     }
   }
@@ -954,23 +978,23 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
 
   const kpis: (KpiView | null)[] = [
     countKpi(bag.tenants, {
-      id: "active-tenants", label: "Active tenants", href: "/platform/tenants?tab=Active",
+      id: "active-tenants", label: message("copy.activeTenants"), href: "/platform/tenants?tab=Active",
     }, (rows: { status: string }[]) => rows.filter((x) => x.status === "active").length),
     countKpi(bag.tenants, {
-      id: "trials", label: "Trial tenants", href: "/platform/tenants?tab=Trial",
+      id: "trials", label: message("copy.trialTenants"), href: "/platform/tenants?tab=Trial",
     }, (rows: { status: string }[]) => rows.filter((x) => x.status === "trial").length),
     pilots
       ? {
-          id: "active-pilots", label: "Active pilots",
+          id: "active-pilots", label: message("copy.activePilots"),
           value: pReadable ? fmtInt(activePilots.length) : null,
           periodLabel: SNAPSHOT, state: pilots.state, ...provenance(pilots), href: "/platform/pilots?tab=Active",
         }
       : null,
     pilots
       ? {
-          id: "pilots-expiring", label: "Pilots expiring",
+          id: "pilots-expiring", label: message("copy.pilotsExpiring"),
           value: pReadable ? fmtInt(expiring30) : null,
-          caption: `within ${THRESHOLDS.pilotExpirySalesDays} days`,
+          caption: message("copy.withinDays", { days: THRESHOLDS.pilotExpirySalesDays }),
           periodLabel: SNAPSHOT, state: pilots.state, ...provenance(pilots), href: "/platform/pilots?tab=Active",
           status: pReadable && expiring30 > 0 ? "warn" : undefined,
         }
@@ -978,18 +1002,18 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
     seatUtilKpi(bag),
     t
       ? {
-          id: "new-orgs", label: "New organizations",
+          id: "new-orgs", label: message("copy.newOrganizations"),
           value: newOrgs30 == null ? null : fmtInt(newOrgs30),
-          periodLabel: "Last 30d", state: t.state, ...provenance(t), href: "/platform/tenants",
-          methodology: "Tenants whose created date falls within the trailing 30 days of this read.",
+          periodLabel: message("copy.last30d"), state: t.state, ...provenance(t), href: "/platform/tenants",
+          methodology: message("copy.newTenantsBasis"),
         }
       : null,
   ];
 
   const pilotQueue: QueueView | null = pilots
     ? {
-        title: "Pilot pipeline",
-        columns: ["District", "Seats used", "Expires", "Status"],
+        title: message("queue.pilotPipeline"),
+        columns: [message("copy.district"), message("copy.seatsUsed"), message("copy.expires"), message("copy.status")],
         identityColumn: 0,
         rows: (pReadable ? [...activePilots].sort((a, b) => (a.expiresAt ?? "9999") < (b.expiresAt ?? "9999") ? -1 : 1) : [])
           .slice(0, 5)
@@ -1002,7 +1026,7 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
                       pilot: p.tenantId,
                       from: overviewReturnPath(period),
                     }),
-                    label: "Open pilot",
+                    label: message("copy.openPilot"),
                   },
                 }
               : {}),
@@ -1010,28 +1034,28 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
               { text: p.districtName ?? p.tenantId, strong: true },
               { text: p.seatLimit == null ? fmtInt(p.seatsUsed) : `${fmtInt(p.seatsUsed)} / ${fmtInt(p.seatLimit)}` },
               { text: p.expiresAt ? p.expiresAt.slice(0, 10) : "—" },
-              { text: p.status, tone: cellTone(p.status) },
+              { text: message(`status.${p.status}`), tone: cellTone(p.status) },
             ],
           })),
         totalInRead: activePilots.length,
-        console: { href: "/platform/pilots", label: "Open pilots" },
+        console: { href: "/platform/pilots", label: message("copy.openPilots") },
         state: pilots.state, source: pilots.source, readAt: pilots.readAt,
-        emptyLabel: "No active pilots in this read.",
+        emptyLabel: message("copy.noActivePilotsInThisRead"),
       }
     : null;
 
   const tenantMixPanel: PanelView | null = t
     ? withBarsContract({
-        kind: "bars", id: "tenant-mix", title: "Tenant status",
-        unit: "tenants", periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: t.state, ...provenance(t),
+        kind: "bars", id: "tenant-mix", title: message("panel.tenantStatus"),
+        unit: message("copy.tenantsMore"), periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: t.state, ...provenance(t),
         insight: tReadable
-          ? `${fmtInt(t.data!.filter((x) => x.status === "trial").length)} trials in play.`
-          : "Tenant source unreadable.",
-        drill: { href: "/platform/tenants", label: "Open tenants" },
+          ? message("copy.trialCount", { count: t.data!.filter((x) => x.status === "trial").length })
+          : message("copy.tenantSourceUnreadable"),
+        drill: { href: "/platform/tenants", label: message("copy.openTenants") },
         data: [
-          { label: "Active", value: tReadable ? t.data!.filter((x) => x.status === "active").length : 0, tone: "ok" },
-          { label: "Trial", value: tReadable ? t.data!.filter((x) => x.status === "trial").length : 0, tone: "warn" },
-          { label: "Suspended", value: tReadable ? t.data!.filter((x) => x.status === "suspended").length : 0, tone: "danger" },
+          { label: message("copy.active"), value: tReadable ? t.data!.filter((x) => x.status === "active").length : 0, tone: "ok" },
+          { label: message("copy.trial"), value: tReadable ? t.data!.filter((x) => x.status === "trial").length : 0, tone: "warn" },
+          { label: message("copy.suspended"), value: tReadable ? t.data!.filter((x) => x.status === "suspended").length : 0, tone: "danger" },
         ],
       })
     : null;
@@ -1044,10 +1068,10 @@ function buildSales(input: BuildInput): Omit<DashboardViewModel, "snapshot" | "p
     queue: pilotQueue,
     activity: null,
     signals: ([
-      tReadable ? { label: "Suspended tenants", value: fmtInt(t!.data!.filter((x) => x.status === "suspended").length), href: "/platform/tenants?tab=Suspended" } : null,
-      pReadable ? { label: "Expired pilots", value: fmtInt(pilots!.data!.filter((p) => p.status === "expired").length), href: "/platform/pilots?tab=Expired" } : null,
+      tReadable ? { label: message("copy.suspendedTenants"), value: fmtInt(t!.data!.filter((x) => x.status === "suspended").length), href: "/platform/tenants?tab=Suspended" } : null,
+      pReadable ? { label: message("copy.expiredPilots"), value: fmtInt(pilots!.data!.filter((p) => p.status === "expired").length), href: "/platform/pilots?tab=Expired" } : null,
     ] as (SignalRow | null)[]).filter((x): x is SignalRow => x != null),
-    quickActions: [{ label: "Provision organization", href: "/platform/provision" }],
+    quickActions: [{ label: message("copy.provisionOrganization"), href: "/platform/provision" }],
   };
 }
 
@@ -1055,15 +1079,15 @@ function buildMarketing(input: BuildInput): Omit<DashboardViewModel, "snapshot" 
   const { bag, period } = input;
   const items: AttentionItem[] = [];
   emailAttention(items, bag);
-  pushUnreadableAttention(items, "content", bag.content, { consoleLabel: "Content", href: "/platform/content" });
+  pushUnreadableAttention(items, "content", bag.content, { consoleLabel: message("copy.content"), href: "/platform/content" });
   const c = bag.content;
   if (c && isReadable(c.state) && c.data) {
     const inReview = c.data.filter((x) => x.status === "in_review");
     if (inReview.length > 0) {
       items.push({
-        id: "content-review", severity: "medium", title: "Content awaiting review", count: inReview.length,
+        id: "content-review", severity: "medium", title: message("attention.contentReview"), count: inReview.length,
         detail: `${inReview.map((x) => x.title).slice(0, 3).join(", ")}${inReview.length > 3 ? "…" : ""}.`,
-        consoleLabel: "Content", source: c.source, href: "/platform/content?tab=In%20review",
+        consoleLabel: message("copy.content"), source: c.source, href: "/platform/content?tab=In%20review",
       });
     }
   }
@@ -1077,30 +1101,30 @@ function buildMarketing(input: BuildInput): Omit<DashboardViewModel, "snapshot" 
   const kpis: (KpiView | null)[] = [
     e
       ? {
-          id: "email-delivery-rate", label: "Email delivery rate",
+          id: "email-delivery-rate", label: message("copy.emailDeliveryRate"),
           value: eReadable ? (attempts > 0 ? `${Math.round((sent / attempts) * 100)}%` : null) : null,
-          caption: eReadable && attempts === 0 ? "no settled sends in the read" : `${fmtInt(sent)} sent · ${fmtInt(failed)} failed`,
-          periodLabel: "Latest outbox read",
+          caption: eReadable && attempts === 0 ? message("copy.noSettledSendsInTheRead") : message("copy.emailResultCounts", { sent, failed }),
+          periodLabel: message("copy.latestOutboxRead"),
           state: eReadable && attempts === 0 ? "empty" : e.state,
           ...provenance(e), href: "/platform/emails",
-          methodology: "Sent ÷ (sent + failed) across the whole outbox in the latest read; pending sends are excluded.",
+          methodology: message("copy.deliveryRateBasis"),
         }
       : null,
     e
       ? {
-          id: "emails-failed", label: "Failed emails", href: "/platform/emails?tab=Failed",
-          periodLabel: "Latest outbox read",
+          id: "emails-failed", label: message("copy.failedEmails"), href: "/platform/emails?tab=Failed",
+          periodLabel: message("copy.latestOutboxRead"),
           value: eReadable ? fmtInt(failed) : null,
           state: e.state,
           ...provenance(e),
         }
       : null,
     countKpi(bag.content, {
-      id: "content-review", label: "Content in review", href: "/platform/content?tab=In%20review",
+      id: "content-review", label: message("copy.contentInReview"), href: "/platform/content?tab=In%20review",
     }, (rows: { status: string }[]) => rows.filter((x) => x.status === "in_review").length),
     countKpi(bag.curriculum, {
-      id: "mapping-coverage", label: "Curriculum jurisdictions", href: "/platform/curriculum-mappings",
-      caption: "mapped to a framework",
+      id: "mapping-coverage", label: message("copy.curriculumJurisdictions"), href: "/platform/curriculum-mappings",
+      caption: message("copy.mappedToAFramework"),
     }, (rows: unknown[]) => rows.length),
   ];
 
@@ -1109,8 +1133,8 @@ function buildMarketing(input: BuildInput): Omit<DashboardViewModel, "snapshot" 
         const readable = isReadable(c.state) && c.data != null;
         const inReview = readable ? c.data!.filter((x) => x.status === "in_review") : [];
         return {
-          title: "Content review queue",
-          columns: ["Title", "Owner", "Updated", "Status"],
+          title: message("queue.contentReview"),
+          columns: [message("copy.title"), message("copy.owner"), message("copy.updated"), message("copy.status")],
           identityColumn: 0,
           rows: inReview.slice(0, 5).map((x) => ({
             id: x.id,
@@ -1118,30 +1142,30 @@ function buildMarketing(input: BuildInput): Omit<DashboardViewModel, "snapshot" 
               { text: x.title, strong: true },
               { text: x.owner },
               { text: x.updatedAt },
-              { text: "in review", tone: "warn" as const },
+              { text: message("copy.inReview"), tone: "warn" as const },
             ],
           })),
           totalInRead: inReview.length,
-          console: { href: "/platform/content?tab=In%20review", label: "Open content" },
+          console: { href: "/platform/content?tab=In%20review", label: message("copy.openContent") },
           state: c.state, source: c.source, readAt: c.readAt,
-          emptyLabel: "Nothing awaiting review in this read.",
+          emptyLabel: message("copy.reviewQueueEmpty"),
         };
       })()
     : null;
 
   const contentMixPanel: PanelView | null = c
     ? withBarsContract({
-        kind: "bars", id: "content-mix", title: "Content pipeline",
-        unit: "packs", periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: c.state, ...provenance(c),
+        kind: "bars", id: "content-mix", title: message("panel.contentPipeline"),
+        unit: message("copy.packs"), periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: c.state, ...provenance(c),
         insight:
           isReadable(c.state) && c.data
-            ? `${fmtInt(c.data.filter((x) => x.status === "published").length)} published, ${fmtInt(c.data.filter((x) => x.status === "in_review").length)} in review.`
-            : "Content source unreadable.",
-        drill: { href: "/platform/content", label: "Open content" },
+            ? message("copy.contentCounts", { published: c.data.filter((x) => x.status === "published").length, review: c.data.filter((x) => x.status === "in_review").length })
+            : message("copy.contentSourceUnreadable"),
+        drill: { href: "/platform/content", label: message("copy.openContent") },
         data: [
-          { label: "Published", value: c.data?.filter((x) => x.status === "published").length ?? 0, tone: "ok" },
-          { label: "In review", value: c.data?.filter((x) => x.status === "in_review").length ?? 0, tone: "warn" },
-          { label: "Draft", value: c.data?.filter((x) => x.status === "draft").length ?? 0, tone: "neutral" },
+          { label: message("copy.published"), value: c.data?.filter((x) => x.status === "published").length ?? 0, tone: "ok" },
+          { label: message("copy.inReviewMore"), value: c.data?.filter((x) => x.status === "in_review").length ?? 0, tone: "warn" },
+          { label: message("copy.draft"), value: c.data?.filter((x) => x.status === "draft").length ?? 0, tone: "neutral" },
         ],
       })
     : null;
@@ -1154,9 +1178,9 @@ function buildMarketing(input: BuildInput): Omit<DashboardViewModel, "snapshot" 
     queue: contentQueue,
     activity: null,
     signals: ([
-      c && isReadable(c.state) && c.data ? { label: "Published packs", value: fmtInt(c.data.filter((x) => x.status === "published").length), href: "/platform/content?tab=Published" } : null,
-      c && isReadable(c.state) && c.data ? { label: "Draft packs", value: fmtInt(c.data.filter((x) => x.status === "draft").length), href: "/platform/content?tab=Draft" } : null,
-      eReadable ? { label: "Pending emails", value: fmtInt(emailStatusTotal(e!.data!, PENDING_EMAIL)), href: "/platform/emails" } : null,
+      c && isReadable(c.state) && c.data ? { label: message("copy.publishedPacks"), value: fmtInt(c.data.filter((x) => x.status === "published").length), href: "/platform/content?tab=Published" } : null,
+      c && isReadable(c.state) && c.data ? { label: message("copy.draftPacks"), value: fmtInt(c.data.filter((x) => x.status === "draft").length), href: "/platform/content?tab=Draft" } : null,
+      eReadable ? { label: message("copy.pendingEmails"), value: fmtInt(emailStatusTotal(e!.data!, PENDING_EMAIL)), href: "/platform/emails" } : null,
     ] as (SignalRow | null)[]).filter((x): x is SignalRow => x != null),
     quickActions: [],
   };
@@ -1166,17 +1190,17 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
   const { bag, period, readAt } = input;
   const items: AttentionItem[] = [];
   securityAttention(items, bag, readAt);
-  pushUnreadableAttention(items, "impersonations", bag.impersonations, { consoleLabel: "Impersonation", href: "/platform/impersonation" });
-  pushUnreadableAttention(items, "audit", bag.audit, { consoleLabel: "Audit", href: "/platform/audit", critical: true });
-  pushUnreadableAttention(items, "aiCosts", bag.aiCosts, { consoleLabel: "AI governance", href: "/platform/ai-governance" });
+  pushUnreadableAttention(items, "impersonations", bag.impersonations, { consoleLabel: message("copy.impersonation"), href: "/platform/impersonation" });
+  pushUnreadableAttention(items, "audit", bag.audit, { consoleLabel: message("copy.audit"), href: "/platform/audit", critical: true });
+  pushUnreadableAttention(items, "aiCosts", bag.aiCosts, { consoleLabel: message("copy.aiGovernance"), href: "/platform/ai-governance" });
   const imp = bag.impersonations;
   const impReadable = imp ? isReadable(imp.state) && imp.data != null : false;
   const activeImp = impReadable ? imp!.data!.filter((s) => s.status === "active") : [];
   if (activeImp.length > 0) {
     items.push({
-      id: "impersonations-active", severity: "medium", title: "Impersonation sessions active", count: activeImp.length,
-      detail: `${activeImp.map((s) => s.actor).slice(0, 2).join(", ")} acting as a customer identity right now.`,
-      consoleLabel: "Impersonation", source: imp!.source, href: "/platform/impersonation",
+      id: "impersonations-active", severity: "medium", title: message("attention.impersonationsActive"), count: activeImp.length,
+      detail: message("copy.actingAsCustomer", { actors: activeImp.map((s) => s.actor).slice(0, 2).join(", ") }),
+      consoleLabel: message("copy.impersonation"), source: imp!.source, href: "/platform/impersonation",
     });
   }
   const ai = bag.aiCosts;
@@ -1185,16 +1209,16 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
     const warned = ai.data.filter((t) => t.warned && !t.exceeded);
     if (exceeded.length > 0) {
       items.push({
-        id: "ai-exceeded", severity: "high", title: "Tenants over AI budget", count: exceeded.length,
-        detail: `${exceeded.map((t) => t.tenant).slice(0, 3).join(", ")}${exceeded.length > 3 ? "…" : ""} exceeded budget.`,
-        consoleLabel: "AI governance", source: ai.source, href: "/platform/ai-governance",
+        id: "ai-exceeded", severity: "high", title: message("attention.aiExceeded"), count: exceeded.length,
+        detail: message("copy.tenantsExceededBudget", { names: `${exceeded.map((t) => t.tenant).slice(0, 3).join(", ")}${exceeded.length > 3 ? "…" : ""}` }),
+        consoleLabel: message("copy.aiGovernance"), source: ai.source, href: "/platform/ai-governance",
       });
     }
     if (warned.length > 0) {
       items.push({
-        id: "ai-warned", severity: "medium", title: "Tenants near AI budget", count: warned.length,
-        detail: "Budget warnings active — review before enforcement triggers.",
-        consoleLabel: "AI governance", source: ai.source, href: "/platform/ai-governance",
+        id: "ai-warned", severity: "medium", title: message("attention.aiWarned"), count: warned.length,
+        detail: message("copy.budgetWarningHint"),
+        consoleLabel: message("copy.aiGovernance"), source: ai.source, href: "/platform/ai-governance",
       });
     }
   }
@@ -1206,10 +1230,10 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
   const kpis: (KpiView | null)[] = [
     sec
       ? {
-          id: "open-incidents", label: "Open incidents",
+          id: "open-incidents", label: message("copy.openIncidents"),
           value: secReadable ? fmtInt(open.length) : null,
           caption: secReadable
-            ? `${fmtInt(open.filter((i) => i.severity === "critical").length)} critical · ${fmtInt(open.filter((i) => i.severity === "high").length)} high`
+            ? message("copy.incidentSeverityCounts", { critical: open.filter((i) => i.severity === "critical").length, high: open.filter((i) => i.severity === "high").length })
             : undefined,
           periodLabel: SNAPSHOT, state: sec.state, ...provenance(sec), href: "/platform/security?tab=Open",
           status: open.some((i) => i.severity === "critical") ? "danger" : open.length > 0 ? "warn" : undefined,
@@ -1217,28 +1241,28 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
       : null,
     imp
       ? {
-          id: "active-impersonations", label: "Active impersonations",
+          id: "active-impersonations", label: message("copy.activeImpersonations"),
           value: impReadable ? fmtInt(activeImp.length) : null,
           periodLabel: SNAPSHOT, state: imp.state, ...provenance(imp), href: "/platform/impersonation",
           status: activeImp.length > 0 ? "warn" : undefined,
         }
       : null,
     countKpi(bag.audit, {
-      id: "audit-failures", label: "Failed audited actions", href: "/platform/audit",
-      periodLabel: "Latest audit read", caption: "outcome: failure in the read",
+      id: "audit-failures", label: message("copy.failedAuditedActions"), href: "/platform/audit",
+      periodLabel: message("copy.latestAuditRead"), caption: message("copy.outcomeFailureInTheRead"),
     }, (rows: { outcome: string }[]) => rows.filter((a) => a.outcome === "failure").length),
     ai
       ? {
-          id: "ai-flags", label: "AI budget flags",
+          id: "ai-flags", label: message("copy.aiBudgetFlags"),
           value:
             isReadable(ai.state) && ai.data
               ? fmtInt(ai.data.filter((t) => t.warned || t.exceeded).length)
               : null,
           caption:
             isReadable(ai.state) && ai.data
-              ? `${fmtInt(ai.data.filter((t) => t.exceeded).length)} exceeded`
+              ? message("copy.exceededCount", { count: ai.data.filter((t) => t.exceeded).length })
               : undefined,
-          periodLabel: "Last 24h", state: ai.state, ...provenance(ai), href: "/platform/ai-governance",
+          periodLabel: message("copy.last24h"), state: ai.state, ...provenance(ai), href: "/platform/ai-governance",
           status:
             isReadable(ai.state) && ai.data && ai.data.some((t) => t.exceeded)
               ? "danger"
@@ -1248,45 +1272,45 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
         }
       : null,
     countKpi(bag.learners, {
-      id: "learners-review", label: "Learners in review", href: "/platform/learners?tab=Needs%20review",
-      caption: "in latest directory read",
+      id: "learners-review", label: message("copy.learnersInReview"), href: "/platform/learners?tab=Needs%20review",
+      caption: message("copy.inLatestDirectoryRead"),
     }, (rows: { status: string }[]) => rows.filter((l) => l.status === "review").length),
   ];
 
   const incidentQueue: QueueView | null = sec
     ? {
-        title: "Incident queue",
-        columns: ["Severity", "Incident", "Opened", "Status"],
+        title: message("queue.incidentQueue"),
+        columns: [message("copy.severity"), message("copy.incident"), message("copy.opened"), message("copy.status")],
         // The incident title (not the severity chip) names the record.
         identityColumn: 1,
         rows: open.slice(0, 5).map((i) => ({
           id: i.id,
           cells: [
-            { text: i.severity, tone: cellTone(i.severity) },
+            { text: message(`status.${i.severity}`), tone: cellTone(i.severity) },
             { text: i.title, strong: true },
             { text: i.openedAt ? i.openedAt.slice(0, 10) : "—" },
-            { text: i.status, tone: cellTone(i.status) },
+            { text: message(`status.${i.status}`), tone: cellTone(i.status) },
           ],
         })),
         totalInRead: open.length,
-        console: { href: "/platform/security", label: "Open security ops" },
+        console: { href: "/platform/security", label: message("copy.openSecurityOps") },
         state: sec.state, source: sec.source, readAt: sec.readAt,
-        emptyLabel: "No open incidents in this read.",
+        emptyLabel: message("copy.noOpenIncidentsInThisRead"),
       }
     : null;
 
   const incidentsPanel: PanelView | null = sec
     ? withBarsContract({
-        kind: "bars", id: "incidents-by-severity", title: "Open incidents by severity",
-        unit: "incidents", periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: sec.state, ...provenance(sec),
+        kind: "bars", id: "incidents-by-severity", title: message("panel.incidentsBySeverity"),
+        unit: message("copy.incidents"), periodLabel: SNAPSHOT, format: METRIC_FORMATS.count, state: sec.state, ...provenance(sec),
         insight: secReadable
           ? open.length === 0
-            ? "No open incidents."
-            : `${fmtInt(open.length)} open; oldest first response wins.`
-          : "Incident source unreadable.",
-        drill: { href: "/platform/security", label: "Open security ops" },
+            ? message("copy.noOpenIncidents")
+            : message("copy.openIncidentCount", { count: open.length })
+          : message("copy.incidentSourceUnreadable"),
+        drill: { href: "/platform/security", label: message("copy.openSecurityOps") },
         data: (["critical", "high", "medium", "low"] as const).map((s) => ({
-          label: s,
+          label: message(`status.${s}`),
           value: open.filter((i) => i.severity === s).length,
           tone: s === "critical" || s === "high" ? "danger" : s === "medium" ? "warn" : "neutral",
         })),
@@ -1301,8 +1325,8 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
     queue: incidentQueue,
     activity: auditActivity(bag, input.role),
     signals: ([
-      secReadable ? { label: "Resolved incidents (in read)", value: fmtInt(sec!.data!.filter((i) => i.status === "resolved").length), href: "/platform/security?tab=Resolved" } : null,
-      impReadable ? { label: "Ended impersonations (in read)", value: fmtInt(imp!.data!.filter((s) => s.status === "ended").length), href: "/platform/impersonation" } : null,
+      secReadable ? { label: message("copy.resolvedIncidentsInRead"), value: fmtInt(sec!.data!.filter((i) => i.status === "resolved").length), href: "/platform/security?tab=Resolved" } : null,
+      impReadable ? { label: message("copy.endedImpersonationsInRead"), value: fmtInt(imp!.data!.filter((s) => s.status === "ended").length), href: "/platform/impersonation" } : null,
     ] as (SignalRow | null)[]).filter((x): x is SignalRow => x != null),
     quickActions: [],
   };
@@ -1312,14 +1336,14 @@ function buildSecurity(input: BuildInput): Omit<DashboardViewModel, "snapshot" |
 function supportCaseRecord(role: PlatformRole, caseId: string, period: Period): { record?: QueueRecordLink } {
   if (!canSee(role, "support")) return {};
   const href = recordHref("/platform/support", caseId, { returnTo: overviewReturnPath(period) });
-  return href ? { record: { href, label: "Open case" } } : {};
+  return href ? { record: { href, label: message("copy.openCase") } } : {};
 }
 
 function buildSupportLike(input: BuildInput, withImpersonation: boolean): Omit<DashboardViewModel, "snapshot" | "periodAware" | "readOnly"> {
   const { bag, period, operator, role } = input;
   const items: AttentionItem[] = [];
-  pushUnreadableAttention(items, "support", bag.support, { consoleLabel: "Support", href: "/platform/support", critical: true });
-  pushUnreadableAttention(items, "learners", bag.learners, { consoleLabel: "Learners", href: "/platform/learners" });
+  pushUnreadableAttention(items, "support", bag.support, { consoleLabel: message("copy.support"), href: "/platform/support", critical: true });
+  pushUnreadableAttention(items, "learners", bag.learners, { consoleLabel: message("copy.learners"), href: "/platform/learners" });
   const sp = bag.support;
   const spReadable = sp ? isReadable(sp.state) && sp.data != null : false;
   const rows = spReadable ? sp!.data! : [];
@@ -1327,17 +1351,17 @@ function buildSupportLike(input: BuildInput, withImpersonation: boolean): Omit<D
   const urgentUnassigned = rows.filter((r) => r.priority === "urgent" && !r.assigneeId && r.status !== "resolved" && r.status !== "closed");
   if (urgentUnassigned.length > 0) {
     items.push({
-      id: "urgent-unassigned", severity: "high", title: "Urgent cases unassigned", count: urgentUnassigned.length,
+      id: "urgent-unassigned", severity: "high", title: message("attention.urgentUnassigned"), count: urgentUnassigned.length,
       detail: `${urgentUnassigned.map((r) => r.subject).slice(0, 2).join(", ")}${urgentUnassigned.length > 2 ? "…" : ""}.`,
-      consoleLabel: "Support", source: sp!.source, href: "/platform/support?tab=Open",
+      consoleLabel: message("copy.support"), source: sp!.source, href: "/platform/support?tab=Open",
     });
   }
   const escalated = rows.filter((r) => r.status === "escalated");
   if (escalated.length > 0) {
     items.push({
-      id: "escalations", severity: "medium", title: "Escalated cases", count: escalated.length,
-      detail: "Escalations wait on a platform-side answer.",
-      consoleLabel: "Support", source: sp!.source, href: "/platform/support?tab=Escalated",
+      id: "escalations", severity: "medium", title: message("attention.escalations"), count: escalated.length,
+      detail: message("copy.escalationHint"),
+      consoleLabel: message("copy.support"), source: sp!.source, href: "/platform/support?tab=Escalated",
     });
   }
   const t = bag.tenants;
@@ -1346,9 +1370,9 @@ function buildSupportLike(input: BuildInput, withImpersonation: boolean): Omit<D
     const affected = openish.filter((r) => r.tenantId && suspendedIds.has(r.tenantId));
     if (affected.length > 0) {
       items.push({
-        id: "suspended-with-cases", severity: "medium", title: "Open cases on suspended tenants", count: affected.length,
-        detail: "The tenant is suspended — the case may be the reason or the casualty.",
-        consoleLabel: "Support", source: sp!.source, href: "/platform/support",
+        id: "suspended-with-cases", severity: "medium", title: message("attention.suspendedWithCases"), count: affected.length,
+        detail: message("copy.suspendedTenantHint"),
+        consoleLabel: message("copy.support"), source: sp!.source, href: "/platform/support",
       });
     }
   }
@@ -1362,38 +1386,38 @@ function buildSupportLike(input: BuildInput, withImpersonation: boolean): Omit<D
   const kpis: (KpiView | null)[] = [
     sp
       ? {
-          id: "open-cases", label: "Open cases",
+          id: "open-cases", label: message("copy.openCases"),
           value: spReadable ? fmtInt(openish.length) : null,
           periodLabel: SNAPSHOT, state: sp.state, ...provenance(sp), href: "/platform/support?tab=Open",
         }
       : null,
     countKpi(bag.support, {
-      id: "urgent-cases", label: "Urgent cases", href: "/platform/support",
+      id: "urgent-cases", label: message("copy.urgentCases"), href: "/platform/support",
     }, (r: { priority: string; status: string }[]) => r.filter((x) => x.priority === "urgent" && x.status !== "resolved" && x.status !== "closed").length),
     countKpi(bag.support, {
-      id: "escalated-cases", label: "Escalated", href: "/platform/support?tab=Escalated",
+      id: "escalated-cases", label: message("copy.escalated"), href: "/platform/support?tab=Escalated",
     }, (r: { status: string }[]) => r.filter((x) => x.status === "escalated").length),
     countKpi(bag.support, {
-      id: "unassigned-cases", label: "Unassigned", href: "/platform/support?tab=Open",
+      id: "unassigned-cases", label: message("copy.unassigned"), href: "/platform/support?tab=Open",
     }, (r: { assigneeId: string | null; status: string }[]) => r.filter((x) => !x.assigneeId && x.status !== "resolved" && x.status !== "closed").length),
     countKpi(bag.learners, {
-      id: "learners-review", label: "Learners in review", href: "/platform/learners?tab=Needs%20review",
-      caption: "in latest directory read",
+      id: "learners-review", label: message("copy.learnersInReview"), href: "/platform/learners?tab=Needs%20review",
+      caption: message("copy.inLatestDirectoryRead"),
     }, (r: { status: string }[]) => r.filter((x) => x.status === "review").length),
     imp
       ? {
-          id: "own-impersonations", label: "Your active impersonations",
+          id: "own-impersonations", label: message("copy.yourActiveImpersonations"),
           value: impReadable ? fmtInt(ownActive.length) : null,
           periodLabel: SNAPSHOT, state: imp.state, ...provenance(imp), href: "/platform/impersonation",
-          methodology: "Sessions in the impersonation history whose actor matches your operator identity and has not ended.",
+          methodology: message("copy.operatorSessionsBasis"),
         }
       : null,
   ];
 
   const ticketQueue: QueueView | null = sp
     ? {
-        title: "Case queue",
-        columns: ["Case", "Tenant", "Priority", "Status"],
+        title: message("queue.caseQueue"),
+        columns: [message("copy.case"), message("copy.tenant"), message("copy.priority"), message("copy.status")],
         identityColumn: 0,
         rows: [...openish]
           .sort((a, b) => (a.priority === "urgent" ? -1 : 0) - (b.priority === "urgent" ? -1 : 0))
@@ -1407,15 +1431,15 @@ function buildSupportLike(input: BuildInput, withImpersonation: boolean): Omit<D
             cells: [
               { text: r.subject, strong: true },
               { text: r.tenant },
-              { text: r.priority, tone: cellTone(r.priority) },
-              { text: r.status.replace("_", " "), tone: cellTone(r.status) },
+              { text: message(`status.${r.priority}`), tone: cellTone(r.priority) },
+              { text: message(`status.${r.status}`), tone: cellTone(r.status) },
             ],
           })),
         totalInRead: openish.length,
-        console: { href: "/platform/support", label: "Open support" },
+        console: { href: "/platform/support", label: message("copy.openSupport") },
         state: sp.state, source: sp.source, readAt: sp.readAt,
         ...(sp.sourceAsOf ? { sourceAsOf: sp.sourceAsOf } : {}),
-        emptyLabel: "No open cases in this read.",
+        emptyLabel: message("copy.noOpenCasesInThisRead"),
       }
     : null;
 
@@ -1427,9 +1451,9 @@ function buildSupportLike(input: BuildInput, withImpersonation: boolean): Omit<D
     queue: ticketQueue,
     activity: null,
     signals: ([
-      spReadable ? { label: "Resolved cases (in read)", value: fmtInt(rows.filter((r) => r.status === "resolved" || r.status === "closed").length), href: "/platform/support?tab=Resolved" } : null,
+      spReadable ? { label: message("copy.resolvedCasesInRead"), value: fmtInt(rows.filter((r) => r.status === "resolved" || r.status === "closed").length), href: "/platform/support?tab=Resolved" } : null,
     ] as (SignalRow | null)[]).filter((x): x is SignalRow => x != null),
-    quickActions: withImpersonation ? [{ label: "Start impersonation", href: "/platform/impersonation" }] : [],
+    quickActions: withImpersonation ? [{ label: message("copy.startImpersonation"), href: "/platform/impersonation" }] : [],
   };
 }
 

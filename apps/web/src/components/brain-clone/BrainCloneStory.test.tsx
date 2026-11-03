@@ -139,7 +139,11 @@ describe("the tutor ring is the real registry", () => {
     expect(STORY_TUTOR_COUNT).toBe(registry.length);
     expect(dots).toHaveLength(registry.length);
     expect(dots.map((d) => d.getAttribute("data-tutor"))).toEqual(registry.map((r) => r.slug));
-    expect(dots.map((d) => d.textContent)).toEqual(registry.map((r) => r.emoji));
+    const avatars = [...container.querySelectorAll(".bcs-dot img")];
+    expect(avatars).toHaveLength(registry.length);
+    expect(avatars.map((img) => img.getAttribute("src"))).toEqual(
+      registry.map((r) => `/assets/tutors/${r.slug}.png`),
+    );
     for (const [i, dot] of dots.entries()) {
       expect((dot as HTMLElement).style.borderColor, registry[i].slug).toBeTruthy();
     }
@@ -163,7 +167,7 @@ describe("scene copy is the comp's, verbatim", () => {
     const board = text(container.querySelector('[data-testid="bcs-storyboard"]'));
 
     expect(board).toContain("Zuri’s warm-up shows how they learn — pace, wins, retries. No grades.");
-    expect(board).toContain("AIVO turns those signals into a learning profile: Zuri’s Brain.");
+    expect(board).toContain("Aivo turns those signals into a learning profile: Zuri’s Brain.");
     expect(board).toContain("All 14 tutors read the same Brain — one child, one picture.");
     expect(board).toContain("Nothing is used until you review and approve it.");
     expect(board).toContain("See something off? Correct it — the fix lands before the next lesson.");
@@ -193,7 +197,7 @@ describe("scene copy is the comp's, verbatim", () => {
     expect(onStage).toContain("checking…");
     expect(onStage).toContain("updated ✓");
     expect(onStage).toContain("Teaching only — never ads");
-    expect(onStage).toContain("AIVO inferences labeled");
+    expect(onStage).toContain("Aivo inferences labeled");
     expect(onStage).toContain("Zuri’s Learning Brain");
   });
 

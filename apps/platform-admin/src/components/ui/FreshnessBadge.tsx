@@ -60,9 +60,11 @@ export function FreshnessBadge({
     <span
       data-state-id={STATE_ID[freshness]}
       title={freshness === "unavailable" ? t("kpiUnavailableHint") : undefined}
-      className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-extrabold", fg, bg, className)}
+      className={cn("inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-xs font-extrabold text-slate-700", bg, className)}
     >
-      <Icon className="h-3 w-3 shrink-0" aria-hidden />
+      {/* Glyph carries the level's colour; the word stays dark so it passes
+          4.5:1 on every tinted background (F11). */}
+      <Icon className={cn("h-3 w-3 shrink-0", fg)} aria-hidden />
       {label}
     </span>
   );
@@ -86,7 +88,7 @@ export function SourceLine({
 }) {
   const t = useTranslations("platformOverview");
   return (
-    <span className={cn("inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] font-semibold text-slate-400", className)}>
+    <span className={cn("inline-flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs font-semibold text-slate-500", className)}>
       <span>{t("source", { source })}</span>
       <span aria-hidden>·</span>
       <span>{t("updated", { time: updated })}</span>
@@ -108,14 +110,14 @@ export function UnavailableValue({ onRetry, className }: { onRetry?: () => void;
   const t = useTranslations("platformOverview");
   return (
     <span data-state-id={"data.unavailable" satisfies AdminStateId} className={cn("inline-flex items-center gap-2", className)}>
-      <span className="font-heading text-[15px] font-semibold leading-none text-freshness-unavailable" title={t("kpiUnavailableHint")}>
+      <span className="font-heading text-base font-semibold leading-none text-freshness-unavailable" title={t("kpiUnavailableHint")}>
         {t("kpiUnavailable")}
       </span>
       {onRetry ? (
         <button
           type="button"
           onClick={onRetry}
-          className="inline-flex items-center gap-1 rounded-full border border-plane-200 px-2 py-0.5 text-[10.5px] font-extrabold text-slate-500 hover:bg-plane-50"
+          className="inline-flex items-center gap-1 rounded-pill border border-plane-200 px-2 py-0.5 text-xs font-extrabold text-slate-500 hover:bg-plane-50"
         >
           <RotateCw className="h-3 w-3" aria-hidden />
           {t("retry")}

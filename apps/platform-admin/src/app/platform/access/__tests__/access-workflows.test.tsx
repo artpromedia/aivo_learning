@@ -4,14 +4,16 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, createElement, useEffect, useState } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { NextIntlClientProvider, type AbstractIntlMessages } from "next-intl";
+import { NextIntlClientProvider, createTranslator, type AbstractIntlMessages } from "next-intl";
 import { assignableOperatorRoles } from "@aivo/security";
 import { EMPTY_QUERY, type GridFetcher } from "@aivo/admin-contracts/grid";
 import type { GridColumn, GridRowAction } from "@/components/ui/AdminDataGrid";
 import type { OperatorRow } from "@/lib/platform-api/types";
 import { parseAssignableRolesResponse, type AssignableRoles } from "@/lib/platform-api/operator-access";
-import { platformRoleFromWire, ROLES } from "@/lib/rbac/roles";
+import { roleLabel as localizedRoleLabel } from "@/lib/rbac/role-labels";
+import { scopedClientMessages } from "@/i18n/messages";
 import enMessages from "../../../../../messages/en.json";
+import deMessages from "../../../../../messages/de.json";
 
 const mocks = vi.hoisted(() => ({
   gridRows: [] as unknown[],
@@ -45,11 +47,17 @@ vi.mock("@/components/ui/AdminDataGrid", () => ({
     columns,
     rowActions,
     reloadKey,
+    heading,
+    emptyTitle,
+    emptyBody,
   }: {
     fetcher: GridFetcher<OperatorRow>;
     columns: GridColumn<OperatorRow>[];
     rowActions: (row: OperatorRow) => GridRowAction<OperatorRow>[];
     reloadKey: number;
+    heading: string;
+    emptyTitle: string;
+    emptyBody: string;
   }) => {
     const [rows, setRows] = useState<OperatorRow[]>([]);
     useEffect(() => {
@@ -64,6 +72,8 @@ vi.mock("@/components/ui/AdminDataGrid", () => ({
     return createElement(
       "div",
       null,
+      createElement("h2", null, heading),
+      ...(rows.length ? [] : [createElement("p", { key: "empty" }, emptyTitle, " ", emptyBody)]),
       ...rows.map((row) => createElement(
         "section",
         { key: row.id },
@@ -120,11 +130,13 @@ async function mount({
   rows = [activeRow],
   gridError = null,
   selfId = "operator-self",
+  locale = "en",
 }: {
   roles?: AssignableRoles;
   rows?: unknown[];
   gridError?: string | null;
   selfId?: string;
+  locale?: "en" | "de";
 } = {}) {
   mocks.gridRows = rows;
   mocks.gridError = gridError;
@@ -140,7 +152,7 @@ async function mount({
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root!.render(accessTree(selfId, roles));
+    root!.render(accessTree(selfId, roles, locale));
   });
 }
 
@@ -151,21 +163,21 @@ function contractAssignableRoles(): Extract<AssignableRoles, { state: "available
 }
 
 function roleLabel(role: string) {
-  const mapped = platformRoleFromWire(role);
-  return mapped ? ROLES[mapped].label : role;
+  const settings = createTranslator({ locale: "en", messages: enMessages, namespace: "settings" });
+  return localizedRoleLabel(settings, role);
 }
 
-function accessTree(selfId: string, roles: AssignableRoles) {
+function accessTree(selfId: string, roles: AssignableRoles, locale: "en" | "de" = "en") {
   return (
-    <NextIntlClientProvider locale="en" messages={enMessages as AbstractIntlMessages}>
+    <NextIntlClientProvider locale={locale} timeZone="UTC" messages={scopedClientMessages(locale === "de" ? deMessages : enMessages, ["operationReceipt"]) as AbstractIntlMessages}>
       <AccessClient
         canManage
         canProvision
         selfId={selfId}
         assignableRoles={roles}
         operator={{ name: "Admin User", email: "admin@example.test", initials: "AU" }}
-        matrix={[]}
-        roleCols={[]}
+        matrix={[{ label: "Governance", cells: ["read"] }]}
+        roleCols={[{ key: "finance", label: "Finance", color: "#000000" }]}
       />
     </NextIntlClientProvider>
   );
@@ -412,5 +424,33 @@ describe("platform access operator workflows", () => {
     await act(async () => button("Elevate").click());
     expect(mocks.deactivateOperator).toHaveBeenNthCalledWith(2, "operator-2", "Staff change request", "step-up-grant");
     expect(document.body.textContent).toContain("Operator suspended (confirmed by identity service).");
+  });
+});
+
+
+describe("access localization with route-scoped messages", () => {
+  it("translates role labels, matrix copy, and legacy controls in German", async () => {
+    await mount({ locale: "de" });
+    expect(document.body.textContent).toContain(deMessages.settings.profile.roles.support);
+    expect(document.body.textContent).toContain(deMessages.operatorLifecycle.capabilities.governance);
+    expect(document.body.textContent).toContain(deMessages.operatorLifecycle.teams.finance);
+    expect(document.body.textContent).not.toContain("Roles × capabilities");
+    expect(document.body.textContent).not.toContain("operatorLifecycle.access.");
+    await act(async () => button(deMessages.operatorLifecycle.actions.suspend).click());
+    expect(document.body.textContent).toContain(deMessages.operatorLifecycle.access.suspendOperator);
+  });
+
+  it("translates the empty-directory reference surface in German", async () => {
+    await mount({ locale: "de", rows: [] });
+    expect(document.body.textContent).toContain(deMessages.operatorLifecycle.access.legacyDirectoryNote);
+    expect(document.body.textContent).toContain(deMessages.operatorLifecycle.access.emptyTitle);
+    expect(document.body.textContent).toContain(deMessages.operatorLifecycle.access.emptyBody);
+    expect(document.body.textContent).not.toContain("Customer Support");
+  });
+
+  it("translates directory denial without offering operator actions", async () => {
+    await mount({ locale: "de", gridError: "HTTP_403" });
+    expect(document.body.textContent).toContain(deMessages.operatorLifecycle.access.directoryDenied);
+    expect(Array.from(document.querySelectorAll("button")).some((item) => item.textContent === deMessages.operatorLifecycle.actions.suspend)).toBe(false);
   });
 });

@@ -64,11 +64,11 @@ export function TopicIntake({ learnerId, compact = false }: { learnerId: string;
   return (
     <section
       data-testid="topic-intake"
-      className={compact ? "mt-3" : "mt-4 rounded-[18px] border border-subtle bg-surface p-4"}
+      className={compact ? "mt-3" : "mt-4 rounded-lg border border-subtle bg-surface p-4"}
       aria-labelledby={`${inputId}-label`}
     >
       <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-        <label id={`${inputId}-label`} htmlFor={inputId} className="block w-full font-heading text-[15px] font-bold text-ink">
+        <label id={`${inputId}-label`} htmlFor={inputId} className="block w-full font-heading text-base font-bold text-ink">
           {t("title")}
         </label>
         <input
@@ -78,21 +78,36 @@ export function TopicIntake({ learnerId, compact = false }: { learnerId: string;
           maxLength={200}
           onChange={(e) => setText(e.target.value)}
           placeholder={t("placeholder")}
-          className="min-h-[44px] min-w-0 flex-1 rounded-[12px] border border-subtle bg-white px-3 text-[14px] text-ink"
+          className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-subtle bg-white px-3 text-sm text-ink"
         />
-        <Button type="submit" data-testid="topic-intake-submit" disabled={!text.trim() || state === "working"}>
+        <Button
+          type="submit"
+          data-testid="topic-intake-submit"
+          aria-disabled={!text.trim() || state === "working"}
+          aria-describedby={!text.trim() ? `${inputId}-disabled-reason` : undefined}
+          variant={!text.trim() || state === "working" ? "outline" : "primary"}
+          className="text-ink"
+          onClick={(event) => {
+            if (!text.trim() || state === "working") event.preventDefault();
+          }}
+        >
           {state === "working" ? t("working") : t("submit")}
         </Button>
       </form>
+      {!text.trim() ? (
+        <p id={`${inputId}-disabled-reason`} className="mt-2 text-sm font-semibold text-slate-700">
+          {t("disabledReason")}
+        </p>
+      ) : null}
       {state === "error" && (
-        <p role="status" data-testid="topic-intake-error" className="mt-2 text-[13px] font-semibold text-ink">
+        <p role="status" data-testid="topic-intake-error" className="mt-2 text-sm font-semibold text-ink">
           {t("error")}
         </p>
       )}
       {suggestions && (
         <div data-testid="topic-intake-unresolved" role="status" className="mt-3">
-          <p className="font-heading text-[14px] font-bold text-ink">{t("unresolvedTitle")}</p>
-          <p className="text-[13px] text-ink-soft">{t("unresolvedSub")}</p>
+          <p className="font-heading text-sm font-bold text-ink">{t("unresolvedTitle")}</p>
+          <p className="text-sm text-ink-soft">{t("unresolvedSub")}</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {suggestions.map((slug) => {
               const shell = getTutorShell(slug);
@@ -101,7 +116,7 @@ export function TopicIntake({ learnerId, compact = false }: { learnerId: string;
                   key={slug}
                   href={`/learner/stages/${encodeURIComponent(slug)}`}
                   data-testid={`topic-intake-suggestion-${slug}`}
-                  className="inline-flex min-h-[44px] items-center rounded-pill border border-subtle px-4 text-[13px] font-bold"
+                  className="inline-flex min-h-[44px] items-center rounded-pill border border-subtle px-4 text-sm font-bold"
                   style={shell ? { background: shell.tint, color: shell.color, borderColor: shell.border } : undefined}
                 >
                   {shell?.name ?? slug}

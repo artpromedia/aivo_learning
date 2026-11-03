@@ -52,6 +52,7 @@ import { HintLadderCard } from "./HintLadderCard";
 import { HomeworkChatPanel } from "./HomeworkChatPanel";
 import { HomeworkBreakOverlay } from "./HomeworkBreakOverlay";
 import { HomeworkScratchpadOverlay } from "./HomeworkScratchpadOverlay";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 
 function problemText(p: HomeworkProblem): string {
   // tutor-svc falls back to RAW OCR problems (plain strings) when adaptation
@@ -331,8 +332,8 @@ export function HomeworkWorkspace({
   if (finished) {
     return (
       <div className="mx-auto max-w-[640px]" data-testid="homework-summary">
-        <h2 className="font-heading text-[24px] font-semibold text-ink">{tsum("title")}</h2>
-        <p className="mt-0.5 text-[13px] font-bold text-muted">{tsum("sub")}</p>
+        <h2 className="font-heading text-2xl font-semibold text-ink">{tsum("title")}</h2>
+        <p className="mt-0.5 text-sm font-bold text-muted">{tsum("sub")}</p>
 
         <ul aria-label={tsum("rowsLabel")} className="mt-4 flex flex-col gap-2">
           {finished.states.map((state, i) => {
@@ -340,17 +341,17 @@ export function HomeworkWorkspace({
             return (
               <li
                 key={i}
-                className="flex items-center gap-3 rounded-[14px] bg-white px-3.5 py-2.5"
+                className="flex items-center gap-3 rounded-lg bg-white px-3.5 py-2.5"
                 style={{ border: "1px solid var(--learner-warm-card-border)" }}
               >
-                <span className="grid size-7 shrink-0 place-items-center rounded-[8px] text-[12.5px] font-extrabold text-ink" style={{ background: "#F1EBE2" }}>
+                <span className="grid size-7 shrink-0 place-items-center rounded-md text-xs font-extrabold text-ink" style={{ background: "#F1EBE2" }}>
                   {i + 1}
                 </span>
-                <span className="min-w-0 flex-1 truncate text-[13px] font-bold text-ink">
+                <span className="min-w-0 flex-1 truncate text-sm font-bold text-ink">
                   {problemText(problems[i])}
                 </span>
                 <span
-                  className="shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold"
+                  className="shrink-0 rounded-pill px-2.5 py-1 text-xs font-extrabold"
                   style={{ color: tag.fg, background: tag.bg, border: `1px solid ${tag.border}` }}
                 >
                   {tsum(`tag.${state}`)}
@@ -371,14 +372,14 @@ export function HomeworkWorkspace({
           ).map(([key, count]) => (
             <span
               key={key}
-              className="rounded-pill bg-white px-3 py-1.5 text-[12.5px] font-extrabold"
+              className="rounded-pill bg-white px-3 py-1.5 text-xs font-extrabold"
               style={{ border: "1px solid var(--learner-warm-control-border)", color: "#5E5750" }}
             >
               {tsum(key, { count })}
             </span>
           ))}
           {typeof finished.xpEarned === "number" && finished.xpEarned > 0 && (
-            <span className="rounded-pill px-3 py-1.5 text-[12.5px] font-extrabold" style={{ background: "#ECFDF5", border: "1px solid #A7F3D0", color: "#047857" }}>
+            <span className="rounded-pill px-3 py-1.5 text-xs font-extrabold" style={{ background: "#ECFDF5", border: "1px solid #A7F3D0", color: "#047857" }}>
               {tsum("xp", { xp: finished.xpEarned })}
             </span>
           )}
@@ -387,14 +388,14 @@ export function HomeworkWorkspace({
         <div className="mt-6 flex flex-col gap-2 sm:flex-row">
           <Link
             href="/learner/homework"
-            className={cn("inline-flex min-h-12 items-center justify-center rounded-pill px-6 font-heading text-[15px] font-semibold text-white", FOCUS_RING)}
+            className={cn("inline-flex min-h-12 items-center justify-center rounded-pill px-6 font-heading text-base font-semibold text-white", FOCUS_RING)}
             style={PRIMARY_CTA_STYLE}
           >
             {tsum("more")}
           </Link>
           <Link
             href="/learner"
-            className={cn("inline-flex min-h-12 items-center justify-center rounded-pill bg-white px-6 text-[13.5px] font-extrabold", FOCUS_RING)}
+            className={cn("inline-flex min-h-12 items-center justify-center rounded-pill bg-white px-6 text-sm font-extrabold", FOCUS_RING)}
             style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5E5750" }}
           >
             {tsum("home")}
@@ -409,21 +410,21 @@ export function HomeworkWorkspace({
     const summary = store.summary();
     const saved = store.persisted !== false;
     return (
-      <div className="mx-auto max-w-[430px] rounded-[20px] bg-white px-6 py-7 text-center shadow-card" style={{ border: "1px solid var(--learner-warm-card-border)" }} data-testid="homework-exit">
-        <div aria-hidden className="text-[40px]">💾</div>
-        <h2 className="mt-1 font-heading text-[22px] font-semibold" style={{ color: saved ? "#047857" : "#8A5A00" }}>
+      <div className="mx-auto max-w-[430px] rounded-lg bg-white px-6 py-7 text-center shadow-card" style={{ border: "1px solid var(--learner-warm-card-border)" }} data-testid="homework-exit">
+        <LearnerUiIcon name="save" className="mx-auto size-9" />
+        <h2 className="mt-1 font-heading text-xl font-semibold" style={{ color: saved ? "#047857" : "#8A5A00" }}>
           {saved ? tx("savedTitle") : tx("unsavedTitle")}
         </h2>
-        <p className="mx-auto mt-2 inline-block rounded-[14px] px-3.5 py-2 text-[13px] font-bold" style={{ background: "var(--learner-warm-soft-bg)", border: "1px solid var(--learner-warm-soft-border)", color: "#5E5750" }}>
+        <p className="mx-auto mt-2 inline-block rounded-lg px-3.5 py-2 text-sm font-bold" style={{ background: "var(--learner-warm-soft-bg)", border: "1px solid var(--learner-warm-soft-border)", color: "#5E5750" }}>
           {tx("statePill", { n: questionNumber, done: summary.done, later: summary.savedForLater })}
         </p>
-        <p className="mt-2 text-[13.5px] font-semibold leading-relaxed text-muted">
+        <p className="mt-2 text-sm font-semibold leading-relaxed text-muted">
           {saved ? tx("savedBody") : tx("unsavedBody")}
         </p>
         <div className="mt-5 flex flex-col gap-2">
           <Link
             href="/learner/homework"
-            className={cn("inline-flex min-h-12 items-center justify-center rounded-pill px-6 font-heading text-[15px] font-semibold text-white", FOCUS_RING)}
+            className={cn("inline-flex min-h-12 items-center justify-center rounded-pill px-6 font-heading text-base font-semibold text-white", FOCUS_RING)}
             style={PRIMARY_CTA_STYLE}
           >
             {tx("backToHomework")}
@@ -431,7 +432,7 @@ export function HomeworkWorkspace({
           <button
             type="button"
             onClick={() => setSubview(null)}
-            className={cn("inline-flex min-h-12 items-center justify-center rounded-pill bg-white px-6 text-[13.5px] font-extrabold", FOCUS_RING)}
+            className={cn("inline-flex min-h-12 items-center justify-center rounded-pill bg-white px-6 text-sm font-extrabold", FOCUS_RING)}
             style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5E5750" }}
           >
             {tx("keepWorking")}
@@ -458,7 +459,7 @@ export function HomeworkWorkspace({
       )}
 
       {store.hadPriorWork && (
-        <StateBanner variant="resumed" icon="👋" className="mb-4">
+        <StateBanner variant="resumed" icon={<LearnerUiIcon name="hand" />} className="mb-4">
           {t("resumeBanner")}
         </StateBanner>
       )}
@@ -469,7 +470,7 @@ export function HomeworkWorkspace({
           aria-label={t("worksheetLabel")}
           className="mb-4 lg:mb-0 lg:w-[210px] lg:shrink-0"
         >
-          <div className="mb-1.5 hidden text-[10.5px] font-extrabold uppercase tracking-[0.07em] lg:block" style={{ color: "var(--learner-warm-ink-soft)" }}>
+          <div className="mb-1.5 hidden text-xs font-extrabold uppercase tracking-[0.07em] lg:block" style={{ color: "var(--learner-warm-ink-soft)" }}>
             {t("worksheetTitle")}
           </div>
           <ul className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0">
@@ -486,7 +487,7 @@ export function HomeworkWorkspace({
                     aria-current={current ? "true" : undefined}
                     data-testid={`homework-item-chip-${i}`}
                     className={cn(
-                      "flex min-h-11 w-full items-center gap-2 rounded-[11px] px-3 py-2 text-[12px] font-extrabold",
+                      "flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-xs font-extrabold",
                       FOCUS_RING,
                     )}
                     style={
@@ -496,7 +497,7 @@ export function HomeworkWorkspace({
                     }
                   >
                     <span>{t("itemLabel", { n: i + 1 })}</span>
-                    <span className="ml-auto whitespace-nowrap rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold" style={{ color: current ? "var(--brand-800)" : chip.fg, background: current ? "transparent" : chip.bg }}>
+                    <span className="ml-auto whitespace-nowrap rounded-pill px-2 py-0.5 text-xs font-extrabold" style={{ color: current ? "var(--brand-800)" : chip.fg, background: current ? "transparent" : chip.bg }}>
                       {current ? t("state.now") : t(`state.${state}`)}
                     </span>
                   </button>
@@ -511,7 +512,7 @@ export function HomeworkWorkspace({
           {presym && (
             <p
               role="note"
-              className="mb-3 rounded-[16px] px-4 py-3 text-[12.5px] font-bold leading-relaxed"
+              className="mb-3 rounded-lg px-4 py-3 text-xs font-bold leading-relaxed"
               style={{ background: "var(--brand-50)", border: "1.5px solid #DDD6FE", color: "var(--brand-800)" }}
             >
               {presymPictureMode ? tp("caregiverNote") : tp("caregiverNoteOpen")}
@@ -519,19 +520,19 @@ export function HomeworkWorkspace({
           )}
 
           {/* Question card */}
-          <div className="relative overflow-hidden rounded-[20px] bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]" style={{ border: "1px solid var(--learner-warm-card-border)" }}>
+          <div className="relative overflow-hidden rounded-lg bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]" style={{ border: "1px solid var(--learner-warm-card-border)" }}>
             <span aria-hidden className="absolute inset-x-0 top-0 h-[5px] opacity-85" style={{ background: "var(--brand-600)" }} />
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11.5px] font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--brand-700)" }}>
+                  <span className="text-xs font-extrabold uppercase tracking-[0.05em]" style={{ color: "var(--brand-700)" }}>
                     {t("questionCount", { n: questionNumber, m: total })}
                   </span>
-                  <span className="rounded-pill px-2 py-0.5 text-[11px] font-extrabold" style={{ background: "#FFF7E6", color: "#8A5A00" }}>
+                  <span className="rounded-pill px-2 py-0.5 text-xs font-extrabold" style={{ background: "#FFF7E6", color: "#8A5A00" }}>
                     {t("fromWorksheet")}
                   </span>
                   {currentState !== "not_seen" && (
-                    <span className="rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold" style={{ color: STATE_CHIP[currentState].fg, background: STATE_CHIP[currentState].bg, border: `1px solid ${STATE_CHIP[currentState].border}` }}>
+                    <span className="rounded-pill px-2 py-0.5 text-xs font-extrabold" style={{ color: STATE_CHIP[currentState].fg, background: STATE_CHIP[currentState].bg, border: `1px solid ${STATE_CHIP[currentState].border}` }}>
                       {t(`state.${currentState}`)}
                     </span>
                   )}
@@ -550,11 +551,11 @@ export function HomeworkWorkspace({
                   {text}
                 </p>
                 {problem?.parent_guide && presym && (
-                  <p className="mt-2 text-[12.5px] font-semibold leading-relaxed" style={{ color: "var(--learner-warm-ink-soft)" }}>
+                  <p className="mt-2 text-xs font-semibold leading-relaxed" style={{ color: "var(--learner-warm-ink-soft)" }}>
                     {problem.parent_guide}
                   </p>
                 )}
-                <p className="mt-2 text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+                <p className="mt-2 text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
                   {t("adaptedNote")}
                 </p>
               </div>
@@ -587,7 +588,7 @@ export function HomeworkWorkspace({
                       speak(choice);
                       store.send(index, "checked");
                     }}
-                    className={cn("min-h-[160px] rounded-[24px] bg-white px-4 font-heading text-[24px] font-semibold text-ink", FOCUS_RING)}
+                    className={cn("min-h-[160px] rounded-lg bg-white px-4 font-heading text-2xl font-semibold text-ink", FOCUS_RING)}
                     style={{ border: `4px solid ${selected ? "var(--brand-600)" : "var(--learner-warm-control-border)"}` }}
                   >
                     {choice}
@@ -610,7 +611,7 @@ export function HomeworkWorkspace({
                         setPicks((p) => ({ ...p, [index]: ci }));
                         setNeedAnswerNudge(false);
                       }}
-                      className={cn("min-h-[54px] rounded-[16px] px-4 py-3 text-left text-[14.5px] font-extrabold", FOCUS_RING)}
+                      className={cn("min-h-[54px] rounded-lg px-4 py-3 text-left text-sm font-extrabold", FOCUS_RING)}
                       style={
                         selected
                           ? { border: "2px solid var(--brand-600)", background: "var(--brand-100)", color: "var(--brand-800)" }
@@ -628,7 +629,7 @@ export function HomeworkWorkspace({
           {/* Typed answer draft when the problem has no choices. */}
           {!presym && choices.length === 0 && (
             <div className="mt-4">
-              <label htmlFor="homework-typed-answer" className="text-[12.5px] font-extrabold" style={{ color: "#5E5750" }}>
+              <label htmlFor="homework-typed-answer" className="text-xs font-extrabold" style={{ color: "#5E5750" }}>
                 {t("typedAnswerLabel")}
               </label>
               <input
@@ -639,7 +640,7 @@ export function HomeworkWorkspace({
                   setNeedAnswerNudge(false);
                 }}
                 placeholder={t("typedAnswerPlaceholder")}
-                className="mt-1 w-full rounded-[14px] border bg-white px-4 py-3 text-[14.5px] font-semibold text-ink outline-none placeholder:text-muted-faint focus-visible:border-primary"
+                className="mt-1 w-full rounded-lg border bg-white px-4 py-3 text-sm font-semibold text-ink outline-none placeholder:text-muted-faint focus-visible:border-primary"
                 style={{ borderColor: "var(--learner-warm-control-border)" }}
               />
             </div>
@@ -659,33 +660,33 @@ export function HomeworkWorkspace({
                   type="button"
                   onClick={() => (dictate.listening ? dictate.stop() : dictate.start())}
                   aria-pressed={dictate.listening}
-                  className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}
+                  className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 text-sm font-extrabold", FOCUS_RING)}
                   style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                   data-testid="homework-say-it"
                 >
-                  <span aria-hidden>🎤</span>
+                  <LearnerUiIcon name="microphone" className="size-4" />
                   {dictate.listening ? tw("response.listening") : tw("response.sayIt")}
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setScratchOpen(true)}
-                className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}
+                className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 text-sm font-extrabold", FOCUS_RING)}
                 style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                 data-testid="homework-scratchpad"
               >
-                <span aria-hidden>✏️</span>
+                <LearnerUiIcon name="pencil" className="size-4" />
                 {t("scratchpad")}
               </button>
               {readAloud && (
                 <button
                   type="button"
                   onClick={readAloud}
-                  className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}
+                  className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 text-sm font-extrabold", FOCUS_RING)}
                   style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                   data-testid="homework-read-to-me"
                 >
-                  <span aria-hidden>🔊</span>
+                  <LearnerUiIcon name="volume" className="size-4" />
                   {tw("response.readToMe")}
                 </button>
               )}
@@ -693,16 +694,16 @@ export function HomeworkWorkspace({
                 <button
                   type="button"
                   onClick={readAloud}
-                  className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}
+                  className={cn("inline-flex min-h-12 items-center gap-2 rounded-pill bg-white px-4 text-sm font-extrabold", FOCUS_RING)}
                   style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5B4B8A" }}
                   data-testid="homework-repeat"
                 >
-                  <span aria-hidden>🔁</span>
+                  <LearnerUiIcon name="repeat" className="size-4" />
                   {tw("response.repeat")}
                 </button>
               )}
               {dictate.permissionDenied && (
-                <p aria-live="polite" className="w-full text-[12.5px] font-bold" style={{ color: "#8A5A00" }} data-testid="homework-mic-denied">
+                <p aria-live="polite" className="w-full text-xs font-bold" style={{ color: "#8A5A00" }} data-testid="homework-mic-denied">
                   {tw("response.micDenied")}
                 </p>
               )}
@@ -713,7 +714,7 @@ export function HomeworkWorkspace({
             <button
               type="button"
               onClick={() => speak(text)}
-              className={cn("mt-3.5 w-full rounded-[20px] bg-white px-4 py-4 font-heading text-[19px] font-semibold", FOCUS_RING)}
+              className={cn("mt-3.5 w-full rounded-lg bg-white px-4 py-4 font-heading text-lg font-semibold", FOCUS_RING)}
               style={{ border: "2px solid var(--learner-warm-control-border)", color: "#5E5750", minHeight: 64 }}
             >
               {tp("hearAgain")}
@@ -723,12 +724,12 @@ export function HomeworkWorkspace({
           {/* Honest check status: a nudge or a neutral confirmation, NEVER a verdict. */}
           <div aria-live="polite" className="mt-3">
             {needAnswerNudge && (
-              <p className="text-[13px] font-bold" style={{ color: "#8A5A00" }} data-testid="homework-check-nudge">
+              <p className="text-sm font-bold" style={{ color: "#8A5A00" }} data-testid="homework-check-nudge">
                 {t("checkNeedAnswer")}
               </p>
             )}
             {checkSentFor === index && (
-              <p className="rounded-[14px] px-3.5 py-2.5 text-[13px] font-bold" style={{ background: "#F5F3FF", border: "1px solid #DDD6FE", color: "#5B21B6" }} data-testid="homework-check-sent">
+              <p className="rounded-lg px-3.5 py-2.5 text-sm font-bold" style={{ background: "#F5F3FF", border: "1px solid #DDD6FE", color: "#5B21B6" }} data-testid="homework-check-sent">
                 {tutorName ? t("checkSent", { name: tutorName }) : t("checkSentGeneric")}
               </p>
             )}
@@ -759,7 +760,7 @@ export function HomeworkWorkspace({
               type="button"
               onClick={() => goTo(index - 1)}
               disabled={index === 0}
-              className={cn("inline-flex min-h-11 items-center gap-1 rounded-pill bg-white px-4 text-[12.5px] font-extrabold disabled:opacity-40", FOCUS_RING)}
+              className={cn("inline-flex min-h-11 items-center gap-1 rounded-pill bg-white px-4 text-xs font-extrabold disabled:opacity-40", FOCUS_RING)}
               style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5E5750" }}
             >
               <ChevronLeft className="size-4" aria-hidden /> {t("prev")}
@@ -768,7 +769,7 @@ export function HomeworkWorkspace({
               type="button"
               onClick={() => goTo(index + 1)}
               disabled={index >= total - 1}
-              className={cn("inline-flex min-h-11 items-center gap-1 rounded-pill bg-white px-4 text-[12.5px] font-extrabold disabled:opacity-40", FOCUS_RING)}
+              className={cn("inline-flex min-h-11 items-center gap-1 rounded-pill bg-white px-4 text-xs font-extrabold disabled:opacity-40", FOCUS_RING)}
               style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5E5750" }}
             >
               {t("next")} <ChevronRight className="size-4" aria-hidden />
@@ -781,7 +782,7 @@ export function HomeworkWorkspace({
                     store.send(index, "saved_for_later");
                     if (index < total - 1) goTo(index + 1);
                   }}
-                  className={cn("inline-flex min-h-11 items-center rounded-pill px-4 text-[12.5px] font-extrabold", FOCUS_RING)}
+                  className={cn("inline-flex min-h-11 items-center rounded-pill px-4 text-xs font-extrabold", FOCUS_RING)}
                   style={{ border: "1.5px solid #F4D9A6", background: "#FFF7E6", color: "#8A5A00" }}
                   data-testid="homework-save-later"
                 >
@@ -793,7 +794,7 @@ export function HomeworkWorkspace({
                     store.send(index, "marked_done");
                     if (index < total - 1) goTo(index + 1);
                   }}
-                  className={cn("inline-flex min-h-11 items-center rounded-pill px-4 text-[12.5px] font-extrabold", FOCUS_RING)}
+                  className={cn("inline-flex min-h-11 items-center rounded-pill px-4 text-xs font-extrabold", FOCUS_RING)}
                   style={{ border: "1.5px solid #A7F3D0", background: "#ECFDF5", color: "#047857" }}
                   data-testid="homework-mark-done"
                 >
@@ -804,14 +805,14 @@ export function HomeworkWorkspace({
           </div>
 
           {finishError && (
-            <p aria-live="polite" className="mt-3 text-[13px] font-bold text-error">
+            <p aria-live="polite" className="mt-3 text-sm font-bold text-error">
               {ts("finishError")}
             </p>
           )}
 
           {/* §5.10-C sticky action bar */}
           <div
-            className="sticky bottom-0 z-30 mt-5 flex flex-wrap items-center gap-2 rounded-t-[14px] border-t px-2 py-2.5"
+            className="sticky bottom-0 z-30 mt-5 flex flex-wrap items-center gap-2 rounded-t-lg border-t px-2 py-2.5"
             style={{ background: "color-mix(in srgb, var(--learner-warm-page) 94%, transparent)", backdropFilter: "blur(6px)", borderColor: "var(--learner-warm-divider)" }}
           >
             {!presym && (
@@ -820,7 +821,7 @@ export function HomeworkWorkspace({
                   type="button"
                   onClick={checkMyThinking}
                   disabled={thinking}
-                  className={cn("inline-flex min-h-12 items-center rounded-pill px-5 font-heading text-[15px] font-semibold text-white disabled:opacity-60", FOCUS_RING)}
+                  className={cn("inline-flex min-h-12 items-center rounded-pill px-5 font-heading text-base font-semibold text-white disabled:opacity-60", FOCUS_RING)}
                   style={PRIMARY_CTA_STYLE}
                   data-testid="homework-check"
                 >
@@ -829,7 +830,7 @@ export function HomeworkWorkspace({
                 <button
                   type="button"
                   onClick={openLadder}
-                  className={cn("inline-flex min-h-12 items-center rounded-pill px-4 text-[13px] font-extrabold", FOCUS_RING)}
+                  className={cn("inline-flex min-h-12 items-center rounded-pill px-4 text-sm font-extrabold", FOCUS_RING)}
                   style={{ border: "1.5px solid #FDE68A", background: "#FFFBEB", color: "#8A5A00" }}
                   data-testid="homework-help"
                 >
@@ -838,7 +839,7 @@ export function HomeworkWorkspace({
                 <button
                   type="button"
                   onClick={() => setChatOpen(true)}
-                  className={cn("inline-flex min-h-12 items-center rounded-pill px-4 text-[13px] font-extrabold", FOCUS_RING)}
+                  className={cn("inline-flex min-h-12 items-center rounded-pill px-4 text-sm font-extrabold", FOCUS_RING)}
                   style={{ border: "1.5px solid var(--brand-200)", background: "var(--brand-50)", color: "var(--brand-800)" }}
                   data-testid="homework-ask"
                 >
@@ -853,7 +854,7 @@ export function HomeworkWorkspace({
               <button
                 type="button"
                 onClick={() => setSubview("break")}
-                className={cn("inline-flex min-h-12 items-center rounded-pill px-4 text-[13px] font-extrabold", FOCUS_RING)}
+                className={cn("inline-flex min-h-12 items-center rounded-pill px-4 text-sm font-extrabold", FOCUS_RING)}
                 style={{ border: "1.5px solid #BFE3E8", background: "#EBF7F8", color: "#0E7490" }}
               >
                 {t("breakBtn")}
@@ -861,7 +862,7 @@ export function HomeworkWorkspace({
               <button
                 type="button"
                 onClick={() => setSubview("exit")}
-                className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-4 text-[13px] font-extrabold", FOCUS_RING)}
+                className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-4 text-sm font-extrabold", FOCUS_RING)}
                 style={{ border: "1.5px solid var(--learner-warm-control-border)", color: "#5E5750" }}
                 data-testid="homework-exit-btn"
               >
@@ -872,7 +873,7 @@ export function HomeworkWorkspace({
                 type="button"
                 onClick={() => void finish()}
                 disabled={finishing}
-                className={cn("inline-flex min-h-12 items-center rounded-pill px-5 font-heading text-[15px] font-semibold text-white disabled:opacity-60", FOCUS_RING)}
+                className={cn("inline-flex min-h-12 items-center rounded-pill px-5 font-heading text-base font-semibold text-white disabled:opacity-60", FOCUS_RING)}
                 style={PRIMARY_CTA_STYLE}
                 data-testid="homework-all-done"
               >
@@ -884,7 +885,7 @@ export function HomeworkWorkspace({
           {/* Board 4a trust note. Real text, never aria-hidden: it is the one
               line that says AIVO is the practice, not the turn-in. */}
           <p
-            className="mt-4 rounded-[14px] px-4 py-3 text-center text-[12.5px] font-bold"
+            className="mt-4 rounded-lg px-4 py-3 text-center text-xs font-bold"
             style={{
               background: "var(--learner-warm-journey-bg)",
               border: "1px solid var(--learner-warm-journey-border)",
@@ -898,7 +899,7 @@ export function HomeworkWorkspace({
 
         {/* §5.12 contextual chat: side panel wide, slide-over narrow. */}
         {chatOpen && !presym && (
-          <div className="fixed inset-y-0 right-0 z-40 w-[min(380px,94vw)] shadow-[-12px_0_40px_rgba(26,26,46,0.18)] lg:static lg:z-auto lg:h-auto lg:min-h-[420px] lg:w-[280px] lg:shrink-0 lg:self-stretch lg:rounded-[16px] lg:border lg:border-subtle lg:shadow-none">
+          <div className="fixed inset-y-0 right-0 z-40 w-[min(380px,94vw)] shadow-[-12px_0_40px_rgba(26,26,46,0.18)] lg:static lg:z-auto lg:h-auto lg:min-h-[420px] lg:w-[280px] lg:shrink-0 lg:self-stretch lg:rounded-lg lg:border lg:border-subtle lg:shadow-none">
             <HomeworkChatPanel
               tutorName={tutorName}
               tutorSlug={tutor?.slug ?? null}

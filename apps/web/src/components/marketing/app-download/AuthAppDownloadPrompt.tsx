@@ -31,11 +31,11 @@ export function AuthAppDownloadPrompt({
     <aside
       aria-label={title}
       data-testid="auth-app-prompt"
-      className="mx-auto mt-5 flex w-full max-w-[520px] flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-[20px] border border-subtle bg-card/70 px-4 py-3.5 sm:px-5"
+      className="mx-auto mt-5 flex w-full max-w-[520px] flex-wrap items-center justify-between gap-x-4 gap-y-3 rounded-lg border border-subtle bg-card/70 px-4 py-3.5 sm:px-5"
     >
       <div className="min-w-[180px] flex-1">
         <p className="font-body text-sm font-extrabold text-ink">{title}</p>
-        <p className="mt-0.5 font-body text-[12.5px] leading-snug text-muted">{subtitle}</p>
+        <p className="mt-0.5 font-body text-xs leading-snug text-muted">{subtitle}</p>
       </div>
       <AppDownloadButtons links={links} variant="auth" surface="auth" labels={labels} className="flex flex-wrap gap-2" />
     </aside>

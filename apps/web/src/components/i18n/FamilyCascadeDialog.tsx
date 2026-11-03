@@ -179,7 +179,7 @@ export function FamilyCascadeDialog({
         {step === "offer" ? (
           <div className="p-6">
             <div className="mb-3.5 flex items-start justify-between gap-4">
-              <p className="text-[12.5px] font-bold text-slate-500">
+              <p className="text-xs font-bold text-slate-500">
                 {t("offerEyebrow", { locale: localeName })}
               </p>
               <button
@@ -191,10 +191,10 @@ export function FamilyCascadeDialog({
                 <X className="size-5" aria-hidden />
               </button>
             </div>
-            <h2 id={titleId} className="font-heading text-[22px] font-bold leading-tight text-slate-900">
+            <h2 id={titleId} className="font-heading text-xl font-bold leading-tight text-slate-900">
               {t("offerTitle", { locale: localeName })}
             </h2>
-            <p className="mt-2.5 text-[14.5px] leading-relaxed text-slate-600">
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
               {t("offerBody", { locale: localeName })}
             </p>
 
@@ -202,14 +202,14 @@ export function FamilyCascadeDialog({
               {/* The interface half is shown ALREADY SATISFIED and disabled — it has happened,
                   and offering it again would suggest it had not. */}
               <div className="flex gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
-                <span className="mt-0.5 grid size-[22px] shrink-0 place-items-center rounded-[7px] bg-slate-400 text-white">
+                <span className="mt-0.5 grid size-[22px] shrink-0 place-items-center rounded-sm bg-slate-400 text-white">
                   <Check className="size-3.5" aria-hidden />
                 </span>
                 <div>
-                  <p className="text-[14.5px] font-bold text-slate-700">
+                  <p className="text-sm font-bold text-slate-700">
                     {t("offerOptionSelf", { locale: localeName })}
                   </p>
-                  <p className="mt-0.5 text-[13px] text-slate-500">{t("offerOptionSelfHelp")}</p>
+                  <p className="mt-0.5 text-sm text-slate-500">{t("offerOptionSelfHelp")}</p>
                 </div>
               </div>
 
@@ -222,13 +222,13 @@ export function FamilyCascadeDialog({
                   type="checkbox"
                   checked={wantFamily}
                   onChange={(e) => setWantFamily(e.target.checked)}
-                  className="mt-0.5 size-[22px] shrink-0 rounded-[7px] accent-violet-600"
+                  className="mt-0.5 size-[22px] shrink-0 rounded-sm accent-violet-600"
                 />
                 <div>
-                  <p className="text-[14.5px] font-extrabold text-slate-900">
+                  <p className="text-sm font-extrabold text-slate-900">
                     {t("offerOptionFamily", { locale: localeName })}
                   </p>
-                  <p className="mt-0.5 text-[13px] leading-relaxed text-slate-600">
+                  <p className="mt-0.5 text-sm leading-relaxed text-slate-600">
                     {t("offerOptionFamilyHelp")}
                   </p>
                 </div>
@@ -236,7 +236,7 @@ export function FamilyCascadeDialog({
             </div>
 
             {error ? (
-              <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-900">
+              <p role="alert" className="mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
                 {error}
               </p>
             ) : null}
@@ -245,7 +245,7 @@ export function FamilyCascadeDialog({
               <button
                 type="button"
                 onClick={onClose}
-                className="min-h-11 rounded-pill border border-slate-200 px-4.5 text-[14.5px] font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
+                className="min-h-11 rounded-pill border border-slate-200 px-4.5 text-sm font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
               >
                 {t("offerCancel")}
               </button>
@@ -253,12 +253,12 @@ export function FamilyCascadeDialog({
                 type="button"
                 disabled={!wantFamily || busy}
                 onClick={() => void runPreview()}
-                className="min-h-11 flex-1 rounded-pill bg-primary px-5 text-[14.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45 focus-visible:ring-offset-2"
+                className="min-h-11 flex-1 rounded-pill bg-primary px-5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45 focus-visible:ring-offset-2"
               >
                 {t("offerReview")}
               </button>
             </div>
-            <p className="mt-3 text-center text-[12.5px] text-slate-500">{t("offerReassure")}</p>
+            <p className="mt-3 text-center text-xs text-slate-500">{t("offerReassure")}</p>
           </div>
         ) : null}
 
@@ -266,10 +266,10 @@ export function FamilyCascadeDialog({
         {step === "review" && preview ? (
           <>
             <div className="p-6 pb-4">
-              <h2 id={titleId} className="font-heading text-[22px] font-bold text-slate-900">
+              <h2 id={titleId} className="font-heading text-xl font-bold text-slate-900">
                 {t("reviewTitle")}
               </h2>
-              <p className="mt-2 text-[14.5px] leading-relaxed text-slate-600">
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
                 {t("reviewBody", { locale: localeName, count: preview.learners.length })}
               </p>
             </div>
@@ -283,7 +283,7 @@ export function FamilyCascadeDialog({
                 return (
                   <li
                     key={learner.learnerId}
-                    className={`flex gap-3.5 rounded-[18px] border p-4 ${
+                    className={`flex gap-3.5 rounded-lg border p-4 ${
                       effective === "will_change"
                         ? "border-emerald-200 bg-emerald-50"
                         : effective === "preserved"
@@ -296,7 +296,7 @@ export function FamilyCascadeDialog({
                     </span>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-[15.5px] font-extrabold text-slate-900">
+                        <span className="text-base font-extrabold text-slate-900">
                           {nameOf(learner.learnerId)}
                         </span>
                         <LocaleStatusChip
@@ -319,7 +319,7 @@ export function FamilyCascadeDialog({
                         />
                       </div>
                       {keepsSomething && !overridden ? (
-                        <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-700">
+                        <p className="mt-1.5 text-sm leading-relaxed text-slate-700">
                           {t("reviewPreservedDetail")}
                         </p>
                       ) : null}
@@ -341,7 +341,7 @@ export function FamilyCascadeDialog({
                             }
                             className="size-5 rounded-md accent-amber-700"
                           />
-                          <span className="text-[13px] font-bold text-amber-900">
+                          <span className="text-sm font-bold text-amber-900">
                             {t("reviewOverrideOption", { locale: localeName })}
                           </span>
                         </label>
@@ -352,7 +352,7 @@ export function FamilyCascadeDialog({
               })}
             </ul>
 
-            <div className="mx-6 mt-4 flex gap-3 rounded-[18px] border border-violet-200 bg-violet-50 p-4">
+            <div className="mx-6 mt-4 flex gap-3 rounded-lg border border-violet-200 bg-violet-50 p-4">
               <ShieldCheck className="mt-px size-5 shrink-0 text-violet-700" aria-hidden />
               <p className="text-sm leading-relaxed text-violet-900">
                 <strong className="font-bold">{t("reviewWarningTitle")}</strong>{" "}
@@ -361,7 +361,7 @@ export function FamilyCascadeDialog({
             </div>
 
             {error ? (
-              <p role="alert" className="mx-6 mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-900">
+              <p role="alert" className="mx-6 mt-4 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
                 {error}
               </p>
             ) : null}
@@ -370,11 +370,11 @@ export function FamilyCascadeDialog({
               <button
                 type="button"
                 onClick={() => setStep("offer")}
-                className="min-h-11 rounded-pill border border-slate-200 px-4.5 text-[14.5px] font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
+                className="min-h-11 rounded-pill border border-slate-200 px-4.5 text-sm font-bold text-slate-700 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45"
               >
                 {t("reviewBack")}
               </button>
-              <p className="text-[13px] leading-snug text-slate-500">
+              <p className="text-sm leading-snug text-slate-500">
                 {t("reviewSummary", {
                   willChange: preview.counts.willChange + overrideIds.length,
                   preserved: Math.max(
@@ -387,7 +387,7 @@ export function FamilyCascadeDialog({
                 type="button"
                 disabled={busy}
                 onClick={() => void runApply()}
-                className="ms-auto min-h-11 rounded-pill bg-primary px-5 text-[14.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45 focus-visible:ring-offset-2"
+                className="ms-auto min-h-11 rounded-pill bg-primary px-5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/45 focus-visible:ring-offset-2"
               >
                 {t("reviewApply")}
               </button>
@@ -408,7 +408,7 @@ export function FamilyCascadeDialog({
                     id={titleId}
                     ref={headingRef}
                     tabIndex={-1}
-                    className="font-heading text-[22px] font-bold text-slate-900 scroll-mt-[88px] focus-visible:outline-none"
+                    className="font-heading text-xl font-bold text-slate-900 scroll-mt-[88px] focus-visible:outline-none"
                   >
                     {t("successTitle", { locale: localeName })}
                   </h2>
@@ -436,10 +436,10 @@ export function FamilyCascadeDialog({
                         : "border-red-200 bg-red-50"
                   }`}
                 >
-                  <span className="text-[14.5px] font-bold text-slate-900">
+                  <span className="text-sm font-bold text-slate-900">
                     {nameOf(learner.learnerId)}
                   </span>
-                  <span className="text-[13.5px] text-slate-700">
+                  <span className="text-sm text-slate-700">
                     {learner.status === "updated"
                       ? learner.code === "CASCADE_UPDATED_PARTIALLY_PRESERVED"
                         ? t("scopePartiallyUpdated")
@@ -453,7 +453,7 @@ export function FamilyCascadeDialog({
             </ul>
 
             {error ? (
-              <p role="alert" className="mx-6 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-900">
+              <p role="alert" className="mx-6 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900">
                 {error}
               </p>
             ) : null}
@@ -471,7 +471,7 @@ export function FamilyCascadeDialog({
                   >
                     {t("successUndo")}
                   </button>
-                  <span className="text-[12.5px] text-slate-500">{t("successUndoHelp")}</span>
+                  <span className="text-xs text-slate-500">{t("successUndoHelp")}</span>
                 </>
               ) : null}
               <button

@@ -158,7 +158,7 @@ describe("D01 enquiries probe (round 3) — sales inbox", () => {
     await click(q('[data-testid="leads-attention"] button'));
     expect(stateOf()).toBe("unavailable");
     expect(qa('[data-testid="lead-row"]')).toHaveLength(0);
-    expect(maybe('[data-testid="leads-count"]')).toBeNull();
+    expect(q('[data-testid="leads-count"]').textContent).toBe("Unavailable");
     expect(maybe('[data-testid="leads-more"]')).toBeNull();
     const down = q('[data-testid="leads-unavailable"]');
     expect(down.getAttribute("role")).toBe("alert");

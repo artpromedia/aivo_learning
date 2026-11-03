@@ -84,7 +84,7 @@ export function WeightTotalBar({ weightMode, rows, draft, id, className }: Weigh
         id={id}
         aria-live="polite"
         data-testid="weight-total-bar"
-        className={cn("rounded-[11px] border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5 text-[12.5px] text-emerald-800", className)}
+        className={cn("rounded-md border border-emerald-200 bg-emerald-50/60 px-3.5 py-2.5 text-xs text-emerald-800", className)}
       >
         {t("weightBar.relativeNote", { total })}
       </div>
@@ -99,7 +99,7 @@ export function WeightTotalBar({ weightMode, rows, draft, id, className }: Weigh
       aria-live="polite"
       data-testid="weight-total-bar"
       className={cn(
-        "rounded-[11px] border px-3.5 py-2.5 text-[12.5px]",
+        "rounded-md border px-3.5 py-2.5 text-xs",
         ok ? "border-emerald-200 bg-emerald-50/60 text-emerald-800" : "border-amber-200 bg-amber-50 text-amber-800",
         className,
       )}

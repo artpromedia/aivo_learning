@@ -79,8 +79,10 @@ test("missing / not-found sessions end on the honest recovery, never a stand-in"
   assert.match(src, /NOT_FOUND_CODES = new Set\(\["NOT_FOUND", "SVC_404"\]\)/);
   assert.match(src, /if \(!sessionId\) return notFound;/);
   assert.match(src, /NOT_FOUND_CODES\.has\(row\.error\?\.code \?\? ""\)/);
-  // Loading / server-error / empty all come from the shared state kit.
-  assert.match(src, /DataState</);
+  // Loading / server-error / empty all use the mobile-parent result boundary.
+  assert.match(src, /ParentResultBoundary</);
+  assert.match(src, /result=\{row\}/);
+  assert.doesNotMatch(src, /DataState</);
   assert.match(src, /kind="not-found"/);
 });
 

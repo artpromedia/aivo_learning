@@ -50,23 +50,50 @@ async function fetchEnvelope<T>(path: string): Promise<NativeEnvelope<T>> {
 
 const learnerPath = (learnerId: string) => encodeURIComponent(learnerId);
 
+type AdaptiveItem = Record<string, unknown> & { chosenTutor?: { name?: string } };
+type AdaptiveSection = { state?: string; items?: AdaptiveItem[] };
+type TranslationParams = Record<string, string | number | boolean | null | undefined>;
+export interface NativeFamilyData {
+  learnerFirstName?: string;
+  activeDays?: number | { state?: string; count?: number };
+  activityDays?: number | { state?: string; count?: number };
+  completed?: AdaptiveSection;
+  skillsTouched?: AdaptiveSection;
+  remembered?: AdaptiveSection;
+  broughtBack?: AdaptiveSection;
+  upcomingReviews?: AdaptiveSection;
+  choices?: AdaptiveSection;
+  rows?: Array<{ id: string; kind: string; whyParams?: TranslationParams; atISO?: string }>;
+  learningDays?: number | null;
+  sections?: Array<{ key: string; state?: string; items?: Array<{ id: string; key: string; params?: TranslationParams }> }>;
+  missing?: string[];
+}
+
+export interface NativeCareData {
+  learnerFirstName?: string;
+  review: { dueNow: number; nextReviewAt: string | null; scheduledAhead: number };
+  outcomes: { windowDays: number; total: number; remembered: number; almost: number; restored: number };
+  plan: { present: boolean; itemCount: number };
+  practice: { windowDays: number; completedLessons: number; subjects: string[] };
+}
+
 export const fetchNativeFamilyOverview = (learnerId: string) =>
-  fetchEnvelope<Record<string, any>>(
+  fetchEnvelope<NativeFamilyData>(
     `/api/family/adaptive/learners/${learnerPath(learnerId)}/overview`,
   );
 
 export const fetchNativePlanChanges = (learnerId: string) =>
-  fetchEnvelope<Record<string, any>>(
+  fetchEnvelope<NativeFamilyData>(
     `/api/family/adaptive/learners/${learnerPath(learnerId)}/plan-changes`,
   );
 
 export const fetchNativeWeeklyDigest = (learnerId: string) =>
-  fetchEnvelope<Record<string, any>>(
+  fetchEnvelope<NativeFamilyData>(
     `/api/family/adaptive/learners/${learnerPath(learnerId)}/digest`,
   );
 
 export const fetchNativeCareOverview = (learnerId: string) =>
-  fetchEnvelope<Record<string, any>>(
+  fetchEnvelope<NativeCareData>(
     `/api/care/adaptive/learners/${learnerPath(learnerId)}/overview`,
   );
 
@@ -87,7 +114,7 @@ export async function listNativeTutorMemories(learnerId: string) {
     );
     if (response.status === 401 || response.status === 403) return { state: "denied" as const };
     if (response.status === 404 || response.status === 501) return { state: "unavailable" as const };
-    const wire = (await response.json().catch(() => null)) as Record<string, any> | null;
+    const wire = (await response.json().catch(() => null)) as (WireResult<{ memories?: NativeTutorMemory[] }> & { memories?: NativeTutorMemory[] }) | null;
     if (wire?.error?.code === "FORBIDDEN" || wire?.error?.code === "UNAUTHENTICATED" || response.status === 403) {
       return { state: "denied" as const };
     }
@@ -110,7 +137,7 @@ export async function deleteNativeTutorMemory(learnerId: string, memoryId: strin
       { method: "DELETE", headers: { accept: "application/json", ...authHeaders() } },
     );
     if (response.status === 401 || response.status === 403) return { state: "denied" as const };
-    const wire = (await response.json().catch(() => null)) as Record<string, any> | null;
+    const wire = (await response.json().catch(() => null)) as (WireResult<{ deleted?: boolean; id?: string }> & { deleted?: boolean; id?: string }) | null;
     const result = wire && "status" in wire && wire.status === "success" ? wire.data : wire;
     return response.ok && result?.deleted === true && result.id === memoryId
       ? { state: "success" as const }

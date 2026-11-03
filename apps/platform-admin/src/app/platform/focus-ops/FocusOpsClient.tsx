@@ -1,8 +1,11 @@
 "use client";
+import { useTranslations } from "next-intl";
+import { wireValueLabel } from "@/i18n/wire-value-label";
 
 import { useMemo, useState } from "react";
 import { Badge } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
+import { FOCUS_SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { useStepUp, type Operator, type StepUpRun } from "@/components/auth/useStepUp";
 import { adaptPage } from "@/lib/platform-api/grid";
@@ -55,12 +58,16 @@ function scopedFetcher<Row>(
       cache: "no-store",
     });
     if (!res.ok) throw new Error(`HTTP_${res.status}`);
-    return adaptPage(await res.json(), adaptRow);
+    const wire = await res.json();
+    if (!wire || !Array.isArray(wire.rows) || wire.webFocusAvailable === false) throw new Error("SOURCE_UNAVAILABLE");
+    return { ...adaptPage(wire, adaptRow), asOf: typeof wire.asOf === "string" ? wire.asOf : "" };
   };
 }
 
 const adaptSession = (w: unknown): FocusOpsSessionRow => {
   const r = w as Record<string, unknown>;
+  requireRow(r, ["id", "tenantId", "deviceId", "learnerId", "state"]);
+  if (typeof r.beyondDeadline !== "boolean") throw new Error("INVALID_SESSION");
   return {
     id: str(r.id), tenantId: str(r.tenantId), deviceId: str(r.deviceId), learnerId: str(r.learnerId),
     sessionType: str(r.sessionType), entitlementSource: str(r.entitlementSource),
@@ -91,6 +98,8 @@ const adaptRelease = (w: unknown): FocusOpsReleaseRow => {
 
 const adaptDevice = (w: unknown): FocusOpsDeviceRow => {
   const r = w as Record<string, unknown>;
+  requireRow(r, ["id", "tenantId", "serial", "status"]);
+  if (typeof r.quarantined !== "boolean") throw new Error("INVALID_DEVICE");
   return {
     id: str(r.id), tenantId: str(r.tenantId), name: str(r.name), serial: str(r.serial),
     status: str(r.status), platform: str(r.platform), deviceClass: str(r.deviceClass),
@@ -107,6 +116,7 @@ const adaptDevice = (w: unknown): FocusOpsDeviceRow => {
 
 const adaptEntitlement = (w: unknown): FocusOpsEntitlementRow => {
   const r = w as Record<string, unknown>;
+  requireRow(r, ["id", "tenantId", "learnerId", "status"]);
   return {
     id: str(r.id), tenantId: str(r.tenantId), learnerId: str(r.learnerId), addOnId: str(r.addOnId),
     origin: str(r.origin), status: str(r.status),
@@ -128,17 +138,24 @@ const stateTone = (state: string): "ok" | "warn" | "danger" | "info" | "neutral"
   return "neutral";
 };
 
-const when = (iso: string | null): string => (iso ? new Date(iso).toLocaleString() : "—");
-const mono = (v: string) => <span className="font-mono text-[12px] text-slate-500">{v || "—"}</span>;
+function requireRow(row: Record<string, unknown>, fields: string[]) {
+  if (!row || fields.some((field) => typeof row[field] !== "string" || !(row[field] as string).trim())) throw new Error("INVALID_FOCUS_ROW");
+}
 
-const QUEUES: { key: QueueKey; label: string }[] = [
-  { key: "sessions", label: "Sessions" },
-  { key: "devices", label: "Devices" },
-  { key: "releases", label: "Release rail" },
-  { key: "entitlements", label: "Entitlements" },
-];
+
 
 export function FocusOpsClient({ canManage, operator }: { canManage: boolean; operator: Operator }) {
+  const copy = useTranslations("paA.focusOps");
+  const common = useTranslations("platformB.common");
+const QUEUES: { key: QueueKey; label: string }[] = [
+  { key: "sessions", label: copy("sessions") },
+  { key: "devices", label: copy("devices") },
+  { key: "releases", label: copy("releaseRail") },
+  { key: "entitlements", label: copy("entitlements") },
+];
+
+  const when = (iso: string | null): string => iso ? new Date(iso).toLocaleString() : copy("unavailable");
+  const mono = (value: string) => <span className="font-mono text-xs text-slate-500">{value || copy("unavailable")}</span>;
   const [queue, setQueue] = useState<QueueKey>("sessions");
   // Explicit tenant context for cross-tenant drill-down AND for any action.
   const [tenantId, setTenantId] = useState("");
@@ -156,15 +173,14 @@ export function FocusOpsClient({ canManage, operator }: { canManage: boolean; op
   const confirmRelease = (row: { tenantId: string; deviceId: string; label: string }) =>
     setConfirm({
       operationKey: `focus.release:${row.tenantId}:${row.deviceId}`,
-      title: `Release Focus on ${row.label}?`,
-      body:
-        "Requests a remote release through the evidence-gated rail. The command is REQUESTED only — it completes when the device acknowledges and the native release is verified. The learner's session ends safely; nothing is force-killed.",
-      confirmLabel: "Request release",
+      title: copy("releaseFocusOnValue0", { value0: String(row.label) }),
+      body: `${row.tenantId} · ${row.deviceId} · ${copy("requestsARemoteReleaseThroughTheEvidence")}`,
+      confirmLabel: copy("requestRelease"),
       tone: "danger",
       needReason: true,
-      reasonPlaceholder: "Ticket / reason (recorded in the audit log)",
+      reasonPlaceholder: copy("ticketReasonRecordedInTheAuditLog"),
       onConfirm: (reason) =>
-        runReload("focus.release.crossTenant", `Release Focus on ${row.label}`, (stepUpToken) =>
+        runReload("focus.release.crossTenant", copy("releaseFocusOnValue0", { value0: row.label }), (stepUpToken) =>
           requestFocusRelease(row.tenantId, row.deviceId, reason!, stepUpToken),
         ),
     });
@@ -172,15 +188,13 @@ export function FocusOpsClient({ canManage, operator }: { canManage: boolean; op
   const confirmQuarantine = (row: FocusOpsDeviceRow) =>
     setConfirm({
       operationKey: `focus.quarantine:${row.tenantId}:${row.id}`,
-      title: row.quarantined ? `Lift quarantine on ${row.serial}?` : `Quarantine ${row.serial}?`,
-      body: row.quarantined
-        ? "Restores Focus eligibility. The device must pass a protection re-verification before any verified tier is claimed again."
-        : "Suspends Focus protection claims for this device until it re-verifies. Active sessions release safely via the normal rail.",
-      confirmLabel: row.quarantined ? "Lift quarantine" : "Quarantine device",
+      title: row.quarantined ? copy("liftQuarantineOnValue0", { value0: String(row.serial) }) : copy("quarantineValue0", { value0: String(row.serial) }),
+      body: `${row.tenantId} · ${row.id} · ${row.quarantined ? copy("restoresFocusEligibilityTheDeviceMustPass") : copy("suspendsFocusProtectionClaimsForThisDevice")}`,
+      confirmLabel: row.quarantined ? copy("liftQuarantine") : copy("quarantineDevice"),
       tone: "danger",
       needReason: true,
       onConfirm: (reason) =>
-        runReload("focus.quarantine", `${row.quarantined ? "Lift quarantine on" : "Quarantine"} ${row.serial}`, (stepUpToken) =>
+        runReload("focus.quarantine", row.quarantined ? copy("liftQuarantineOnValue0", { value0: row.serial }) : copy("quarantineValue0", { value0: row.serial }), (stepUpToken) =>
           setFocusQuarantine(row.tenantId, row.id, !row.quarantined, reason!, stepUpToken),
         ),
     });
@@ -203,114 +217,116 @@ export function FocusOpsClient({ canManage, operator }: { canManage: boolean; op
   );
 
   const sessionColumns: GridColumn<FocusOpsSessionRow>[] = [
-    { key: "learnerId", label: "Learner (opaque)", cardRole: "title", cell: (r) => mono(r.learnerId) },
-    { key: "deviceId", label: "Device (opaque)", cell: (r) => mono(r.deviceId) },
-    { key: "tenantId", label: "Tenant", cell: (r) => mono(r.tenantId) },
-    { key: "sessionType", label: "Type", cell: (r) => <Badge tone="info">{r.sessionType}</Badge> },
+    { key: "learnerId", label: copy("learnerOpaque"), cardRole: "title", cell: (r) => mono(r.learnerId) },
+    { key: "deviceId", label: copy("deviceOpaque"), cell: (r) => mono(r.deviceId) },
+    { key: "tenantId", label: copy("tenant"), cell: (r) => mono(r.tenantId) },
+    { key: "sessionType", label: copy("type"), cell: (r) => <Badge tone="info">{wireValueLabel(r.sessionType, (key) => common(key as never))}</Badge> },
     {
-      key: "verifiedCapability", label: "Verified capability", cardRole: "badge",
-      cell: (r) => <Badge tone={r.verifiedCapability ? "ok" : "neutral"}>{r.verifiedCapability ?? "unverified"}</Badge>,
+      key: "verifiedCapability", label: copy("verifiedCapability"), cardRole: "badge",
+      cell: (r) => <Badge tone={r.verifiedCapability ? "ok" : "neutral"}>{wireValueLabel(r.verifiedCapability, (key) => common(key as never))}</Badge>,
     },
     {
-      key: "state", label: "State", cardRole: "badge",
+      key: "state", label: copy("state"), cardRole: "badge",
       cell: (r) => (
         <span className="inline-flex items-center gap-1.5">
-          <Badge tone={stateTone(r.state)}>{r.state}</Badge>
-          {r.beyondDeadline ? <Badge tone="danger">beyond deadline</Badge> : null}
+          <Badge tone={stateTone(r.state)}>{wireValueLabel(r.state, (key) => common(key as never))}</Badge>
+          {r.beyondDeadline ? <Badge tone="danger">{copy("beyondDeadline")}</Badge> : null}
         </span>
       ),
     },
-    { key: "startedAt", label: "Started", sortable: true, cell: (r) => <span className="text-slate-400">{when(r.startedAt)}</span> },
-    { key: "localDeadline", label: "Deadline", cell: (r) => <span className="text-slate-400">{when(r.localDeadline)}</span> },
-    { key: "outcome", label: "Outcome", cell: (r) => (r.outcome ? <Badge tone={stateTone(r.outcome)}>{r.outcome}</Badge> : <span className="text-slate-300">—</span>) },
+    { key: "startedAt", label: copy("started"), sortable: true, cell: (r) => <span className="text-slate-500">{when(r.startedAt)}</span> },
+    { key: "localDeadline", label: copy("deadline"), cell: (r) => <span className="text-slate-500">{when(r.localDeadline)}</span> },
+    { key: "outcome", label: copy("outcome"), cell: (r) => <Badge tone={r.outcome ? stateTone(r.outcome) : "neutral"}>{wireValueLabel(r.outcome, (key) => common(key as never))}</Badge> },
   ];
 
   const deviceColumns: GridColumn<FocusOpsDeviceRow>[] = [
-    { key: "serial", label: "Serial", sortable: true, cardRole: "title", cell: (r) => mono(r.serial) },
-    { key: "name", label: "Device", cell: (r) => <span className="font-bold text-ink">{r.name}</span> },
-    { key: "tenantId", label: "Tenant", cell: (r) => mono(r.tenantId) },
-    { key: "platform", label: "Platform", cell: (r) => <span className="text-slate-500">{r.platform} · {r.managementMode}</span> },
+    { key: "serial", label: copy("serial"), sortable: true, cardRole: "title", cell: (r) => mono(r.serial) },
+    { key: "name", label: copy("device"), cell: (r) => <span className="font-bold text-ink">{r.name}</span> },
+    { key: "tenantId", label: copy("tenant"), cell: (r) => mono(r.tenantId) },
+    { key: "platform", label: copy("platform"), cell: (r) => <span className="text-slate-500">{r.platform} · {r.managementMode}</span> },
     {
-      key: "capability", label: "Capability", cardRole: "badge",
+      key: "capability", label: copy("capability"), cardRole: "badge",
       cell: (r) => (
         <Badge tone={r.capabilityStatus === "verified" ? "ok" : r.capabilityStatus === "needs_attention" ? "warn" : "neutral"}>
-          {r.capabilityStatus === "verified" ? r.capability : r.capabilityStatus}
+          {r.capabilityStatus === "verified"
+            ? wireValueLabel(r.capability, (key) => common(key as never))
+            : wireValueLabel(r.capabilityStatus, (key) => common(key as never))}
         </Badge>
       ),
     },
     {
-      key: "lastFocusTestPassed", label: "Last test",
+      key: "lastFocusTestPassed", label: copy("lastTest"),
       cell: (r) =>
         r.lastFocusTestAt ? (
           <span className="inline-flex items-center gap-1.5">
-            <Badge tone={r.lastFocusTestPassed ? "ok" : "danger"}>{r.lastFocusTestPassed ? "passed" : "failed"}</Badge>
-            <span className="text-slate-400">{when(r.lastFocusTestAt)}</span>
+            <Badge tone={r.lastFocusTestPassed == null ? "neutral" : r.lastFocusTestPassed ? "ok" : "danger"}>{r.lastFocusTestPassed == null ? copy("unavailable") : r.lastFocusTestPassed ? copy("passed") : copy("failed")}</Badge>
+            <span className="text-slate-500">{when(r.lastFocusTestAt)}</span>
           </span>
         ) : (
-          <span className="text-slate-300">never</span>
+          <span className="text-slate-600">{copy("unavailable")}</span>
         ),
     },
-    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => (
+    { key: "status", label: copy("status"), sortable: true, cardRole: "badge", cell: (r) => (
       <span className="inline-flex items-center gap-1.5">
-        <Badge tone={stateTone(r.status)}>{r.status}</Badge>
-        {r.quarantined ? <Badge tone="danger">quarantined</Badge> : null}
+        <Badge tone={stateTone(r.status)}>{wireValueLabel(r.status, (key) => common(key as never))}</Badge>
+        {r.quarantined ? <Badge tone="danger">{copy("quarantined")}</Badge> : null}
       </span>
     ) },
-    { key: "entitlementSource", label: "Entitlement", cell: (r) => <span className="text-slate-500">{r.entitlementSource}</span> },
+    { key: "entitlementSource", label: copy("entitlement"), cell: (r) => <span className="text-slate-500">{r.entitlementSource}</span> },
   ];
 
   const releaseColumns: GridColumn<FocusOpsReleaseRow>[] = [
-    { key: "deviceId", label: "Device (opaque)", cardRole: "title", cell: (r) => mono(r.deviceId) },
-    { key: "tenantId", label: "Tenant", cell: (r) => mono(r.tenantId) },
-    { key: "requestedRole", label: "Requested by", cell: (r) => <Badge tone="info">{r.requestedRole}</Badge> },
-    { key: "state", label: "State", cardRole: "badge", cell: (r) => <Badge tone={stateTone(r.state)}>{r.state}</Badge> },
-    { key: "requestedAt", label: "Requested", sortable: true, cell: (r) => <span className="text-slate-400">{when(r.requestedAt)}</span> },
-    { key: "verifiedAt", label: "Natively verified", cell: (r) => <span className="text-slate-400">{when(r.verifiedAt)}</span> },
+    { key: "deviceId", label: copy("deviceOpaque"), cardRole: "title", cell: (r) => mono(r.deviceId) },
+    { key: "tenantId", label: copy("tenant"), cell: (r) => mono(r.tenantId) },
+    { key: "requestedRole", label: copy("requestedBy"), cell: (r) => <Badge tone="info">{wireValueLabel(r.requestedRole, (key) => common(key as never))}</Badge> },
+    { key: "state", label: copy("state"), cardRole: "badge", cell: (r) => <Badge tone={stateTone(r.state)}>{wireValueLabel(r.state, (key) => common(key as never))}</Badge> },
+    { key: "requestedAt", label: copy("requested"), sortable: true, cell: (r) => <span className="text-slate-500">{when(r.requestedAt)}</span> },
+    { key: "verifiedAt", label: copy("nativelyVerified"), cell: (r) => <span className="text-slate-500">{when(r.verifiedAt)}</span> },
     {
-      key: "latencyMs", label: "Latency", align: "right",
-      cell: (r) => (r.latencyMs == null ? <span className="text-slate-300">—</span> : <span className="tabular-nums text-ink">{r.latencyMs >= 1000 ? `${(r.latencyMs / 1000).toFixed(1)}s` : `${r.latencyMs}ms`}</span>),
+      key: "latencyMs", label: copy("latency"), align: "right",
+      cell: (r) => (r.latencyMs == null ? <span className="text-slate-600">{copy("unavailable")}</span> : <span className="tabular-nums text-ink">{r.latencyMs >= 1000 ? copy("value0S", { value0: String((r.latencyMs / 1000).toFixed(1)) }) : copy("value0Ms", { value0: String(r.latencyMs) })}</span>),
     },
-    { key: "detail", label: "Detail", cell: (r) => <span className="text-slate-400">{r.detail || "—"}</span> },
+    { key: "detail", label: copy("detail"), cell: (r) => <span className="text-slate-500">{r.detail || copy("unavailable")}</span> },
   ];
 
   const entitlementColumns: GridColumn<FocusOpsEntitlementRow>[] = [
-    { key: "learnerId", label: "Learner (opaque)", cardRole: "title", cell: (r) => mono(r.learnerId) },
-    { key: "tenantId", label: "Tenant", cell: (r) => mono(r.tenantId) },
-    { key: "origin", label: "Origin", cell: (r) => <Badge tone="info">{r.origin}</Badge> },
-    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => (
+    { key: "learnerId", label: copy("learnerOpaque"), cardRole: "title", cell: (r) => mono(r.learnerId) },
+    { key: "tenantId", label: copy("tenant"), cell: (r) => mono(r.tenantId) },
+    { key: "origin", label: copy("origin"), cell: (r) => <Badge tone="info">{wireValueLabel(r.origin, (key) => common(key as never))}</Badge> },
+    { key: "status", label: copy("status"), sortable: true, cardRole: "badge", cell: (r) => (
       <span className="inline-flex items-center gap-1.5">
-        <Badge tone={stateTone(r.status)}>{r.status}</Badge>
-        {r.cancelAtPeriodEnd ? <Badge tone="warn">cancels at period end</Badge> : null}
+        <Badge tone={stateTone(r.status)}>{wireValueLabel(r.status, (key) => common(key as never))}</Badge>
+        {r.cancelAtPeriodEnd ? <Badge tone="warn">{copy("cancelsAtPeriodEnd")}</Badge> : null}
       </span>
     ) },
-    { key: "currentPeriodEnd", label: "Period end", cell: (r) => <span className="text-slate-400">{when(r.currentPeriodEnd)}</span> },
+    { key: "currentPeriodEnd", label: copy("periodEnd"), cell: (r) => <span className="text-slate-500">{when(r.currentPeriodEnd)}</span> },
     {
-      key: "pendingPurchase", label: "Reconciliation",
+      key: "pendingPurchase", label: copy("reconciliation"),
       cell: (r) => (
         <span className="inline-flex items-center gap-1.5">
-          {r.pendingPurchase ? <Badge tone="warn">pending purchase</Badge> : null}
-          {r.ackState === "exhausted" ? <Badge tone="danger">ack exhausted</Badge> : null}
-          {r.replacedTransaction ? <Badge tone="neutral">replaced txn</Badge> : null}
-          {!r.pendingPurchase && r.ackState !== "exhausted" && !r.replacedTransaction ? <span className="text-slate-300">—</span> : null}
+          {r.pendingPurchase ? <Badge tone="warn">{copy("pendingPurchase")}</Badge> : null}
+          {r.ackState === "exhausted" ? <Badge tone="danger">{copy("ackExhausted")}</Badge> : null}
+          {r.replacedTransaction ? <Badge tone="neutral">{copy("replacedTxn")}</Badge> : null}
+          {!r.pendingPurchase && r.ackState !== "exhausted" && !r.replacedTransaction ? <span className="text-slate-500">{copy("noReconciliationFlagsReported")}</span> : null}
         </span>
       ),
     },
-    { key: "updatedAt", label: "Updated", sortable: true, cell: (r) => <span className="text-slate-400">{when(r.updatedAt)}</span> },
+    { key: "updatedAt", label: copy("updated"), sortable: true, cell: (r) => <span className="text-slate-500">{when(r.updatedAt)}</span> },
   ];
 
   const sessionActions = (r: FocusOpsSessionRow): GridRowAction<FocusOpsSessionRow>[] => [
     {
-      label: "Request remote release", manage: true, danger: true,
-      onSelect: () => confirmRelease({ tenantId: r.tenantId, deviceId: r.deviceId, label: `device ${r.deviceId}` }),
+      label: copy("requestRemoteRelease"), manage: true, danger: true,
+      onSelect: () => confirmRelease({ tenantId: r.tenantId, deviceId: r.deviceId, label: copy("deviceValue0", { value0: String(r.deviceId) }) }),
     },
   ];
   const deviceActions = (r: FocusOpsDeviceRow): GridRowAction<FocusOpsDeviceRow>[] => [
     {
-      label: "Request remote release", manage: true, danger: true,
+      label: copy("requestRemoteRelease"), manage: true, danger: true,
       onSelect: () => confirmRelease({ tenantId: r.tenantId, deviceId: r.id, label: r.serial }),
     },
     {
-      label: r.quarantined ? "Lift quarantine" : "Quarantine device", manage: true, danger: true,
+      label: r.quarantined ? copy("liftQuarantine") : copy("quarantineDevice"), manage: true, danger: true,
       onSelect: () => confirmQuarantine(r),
     },
   ];
@@ -318,14 +334,14 @@ export function FocusOpsClient({ canManage, operator }: { canManage: boolean; op
   return (
     <>
       <div className="mb-[14px] flex flex-wrap items-end gap-3">
-        <div className="flex gap-1.5" role="tablist" aria-label="Focus Ops queues">
+        <div className="flex gap-1.5" role="tablist" aria-label={copy("focusOpsQueues")}>
           {QUEUES.map((q) => (
             <button
               key={q.key}
               role="tab"
               aria-selected={queue === q.key}
               onClick={() => setQueue(q.key)}
-              className={`rounded-xl px-3.5 py-2 text-[13px] font-bold ${
+              className={`rounded-xl px-3.5 py-2 text-sm font-bold ${
                 queue === q.key ? "bg-ink text-white" : "border border-plane-200 bg-white text-slate-500 hover:text-ink"
               }`}
             >
@@ -334,92 +350,95 @@ export function FocusOpsClient({ canManage, operator }: { canManage: boolean; op
           ))}
         </div>
         <label className="ml-auto block text-xs font-bold text-slate-600">
-          Tenant scope (required for session/device drill-down)
-          <input
+          {" "}{copy("tenantScopeRequiredForSessionDeviceDrill")}{" "}<input
             value={tenantId}
             onChange={(e) => setTenantId(e.target.value.trim())}
-            placeholder="tenant id (opaque)"
-            className="mt-1 w-[260px] rounded-xl border border-plane-200 px-3.5 py-2 text-[13px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
+            placeholder={copy("tenantIdOpaque")}
+            className="mt-1 w-[260px] rounded-xl border border-plane-200 px-3.5 py-2 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
           />
         </label>
       </div>
 
       {queue === "sessions" ? (
         <AdminDataGrid
-          heading="Focus sessions"
+          sourceId={FOCUS_SOURCE_IDS.sessions}
+          heading={copy("focusSessions")}
           columns={sessionColumns}
           fetcher={sessionsFetcher}
-          rowName={(r) => `session ${r.id}`}
+          rowName={(r) => copy("sessionRow", { id: r.id })}
           canManage={canManage}
           rowActions={sessionActions}
           reloadKey={reload}
           tabs={[
-            { key: "Active", label: "Active" },
-            { key: "Beyond deadline", label: "Beyond deadline" },
-            { key: "Stranded", label: "Stranded" },
-            { key: "Settled", label: "Settled" },
+            { key: "Active", label: copy("active") },
+            { key: "Beyond deadline", label: copy("beyondDeadline2") },
+            { key: "Stranded", label: copy("stranded") },
+            { key: "Settled", label: copy("settled") },
           ]}
-          emptyTitle={tenantId ? "No sessions in this queue" : "Pick a tenant scope"}
+          emptyTitle={tenantId ? copy("noSessionsInThisQueue") : copy("pickATenantScope")}
           emptyBody={
             tenantId
-              ? "Nothing matches this queue for the selected tenant."
-              : "Cross-tenant listing is deliberately blocked: enter a tenant id, or search by opaque device id."
+              ? copy("nothingMatchesThisQueueForTheSelected")
+              : copy("crossTenantListingIsDeliberatelyBlockedEnter")
           }
         />
       ) : null}
 
       {queue === "devices" ? (
         <AdminDataGrid
-          heading="Focus devices"
+          sourceId={FOCUS_SOURCE_IDS.devices}
+          heading={copy("focusDevices")}
           columns={deviceColumns}
           fetcher={devicesFetcher}
           rowName={(r) => r.serial}
           canManage={canManage}
           rowActions={deviceActions}
           reloadKey={reload}
-          emptyTitle={tenantId ? "No devices found" : "Pick a tenant scope or search"}
+          emptyTitle={tenantId ? copy("noDevicesFound") : copy("pickATenantScopeOrSearch")}
           emptyBody={
             tenantId
-              ? "No devices match for the selected tenant."
-              : "Enter a tenant id above, or use the grid search with a serial / opaque device id."
+              ? copy("noDevicesMatchForTheSelectedTenant")
+              : copy("enterATenantIdAboveOrUse")
           }
         />
       ) : null}
 
       {queue === "releases" ? (
         <AdminDataGrid
-          heading="Release rail"
+          sourceId={FOCUS_SOURCE_IDS.releases}
+          heading={copy("releaseRail")}
           columns={releaseColumns}
           fetcher={releasesFetcher}
-          rowName={(r) => `release ${r.id}`}
+          rowName={(r) => copy("releaseRow", { id: r.id })}
           canManage={canManage}
           reloadKey={reload}
           tabs={[
-            { key: "In flight", label: "In flight" },
-            { key: "Failed", label: "Failed" },
-            { key: "Timed out", label: "Timed out" },
-            { key: "Completed", label: "Completed" },
+            { key: "In flight", label: copy("inFlight") },
+            { key: "Failed", label: copy("failed2") },
+            { key: "Timed out", label: copy("timedOut") },
+            { key: "Completed", label: copy("completed") },
           ]}
-          emptyTitle="No release commands"
-          emptyBody="Remote releases appear here with their full evidence lifecycle — requested → delivered → acknowledged → natively verified."
+          emptyTitle={copy("noReleaseCommands")}
+          emptyBody={copy("remoteReleasesAppearHereWithTheirFull")}
         />
       ) : null}
 
       {queue === "entitlements" ? (
         <AdminDataGrid
-          heading="Focus add-on entitlements (read-only)"
+          sourceId={FOCUS_SOURCE_IDS.entitlements}
+          heading={copy("focusAddOnEntitlementsReadOnly")}
           columns={entitlementColumns}
           fetcher={entitlementsFetcher}
-          rowName={(r) => `entitlement ${r.id}`}
+          rowName={(r) => copy("entitlementRow", { id: r.id })}
           canManage={false /* read-only surface by design */}
           reloadKey={reload}
           tabs={[
-            { key: "Live", label: "Live" },
-            { key: "Reconciliation", label: "Reconciliation" },
-            { key: "Ended", label: "Ended" },
+            { key: "Live", label: copy("live") },
+            { key: "Reconciliation", label: copy("reconciliation") },
+            { key: "Ended", label: copy("ended") },
           ]}
-          emptyTitle="No entitlements"
-          emptyBody="Per-learner Focus add-on subscriptions from the billing rails (Stripe / Apple / Google / contract)."
+          emptyTitle={copy("noEntitlements")}
+          emptyBody={copy("perLearnerFocusAddOnSubscriptionsFrom")}
         />
       ) : null}
 

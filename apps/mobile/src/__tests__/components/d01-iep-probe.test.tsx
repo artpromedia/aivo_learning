@@ -4,7 +4,7 @@
  * refused decision, from the same `ConsentWire` shapes iep-svc answers.
  */
 import * as React from "react";
-import { render, screen, fireEvent, waitFor, act, within } from "@testing-library/react-native";
+import { render, screen, fireEvent, waitFor, within } from "@testing-library/react-native";
 
 jest.mock("@mobile/auth", () => ({
   signIn: jest.fn(async () => ({ ok: false })),

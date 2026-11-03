@@ -281,13 +281,13 @@ export function LanguageSwitcher({
             data-testid="lp-panel"
             aria-label={t("switcher.title")}
             onKeyDown={onKeyDown}
-            className={`absolute top-full z-50 mt-2 overflow-hidden rounded-[20px] border border-[#ECE7F6] bg-white shadow-xl ${
+            className={`absolute top-full z-50 mt-2 overflow-hidden rounded-lg border border-[#ECE7F6] bg-white shadow-xl ${
               panel === "fitHost" ? "start-0 end-0 w-auto" : "end-0 w-[380px] max-w-[92vw]"
             }`}
           >
             <div className="border-b border-slate-100 p-4">
               <div className="mb-3 flex items-baseline justify-between gap-3">
-                <h2 className="font-heading text-[17px] font-bold text-slate-900">
+                <h2 className="font-heading text-lg font-bold text-slate-900">
                   {t("switcher.title")}
                 </h2>
                 <span className="text-xs text-slate-500">
@@ -354,12 +354,12 @@ export function LanguageSwitcher({
                       <span className="min-w-0 flex-1">
                         {/* Native name is the primary label and is never localized. No flags:
                             languages are not countries. */}
-                        <span className="block text-[15px] font-bold text-slate-900">
+                        <span className="block text-base font-bold text-slate-900">
                           {option.nativeName}
                         </span>
                         {/* The English/reader-language name and BCP-47 tag stay LTR even in an
                             RTL panel — a Latin tag mirrored is unreadable. */}
-                        <span className="block text-[12.5px] text-slate-500" dir="ltr">
+                        <span className="block text-xs text-slate-500" dir="ltr">
                           {option.displayName} · {option.tag}
                         </span>
                       </span>
@@ -384,7 +384,7 @@ export function LanguageSwitcher({
                     {failedTag === option.tag ? (
                       <p
                         role="alert"
-                        className="mx-1 mt-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12.5px] text-red-900"
+                        className="mx-1 mt-1 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-900"
                       >
                         {/* Names the language STILL in effect, so the user knows where they
                             actually are — not just that something failed. */}
@@ -407,7 +407,7 @@ export function LanguageSwitcher({
                   <p className="text-sm font-bold text-slate-800">
                     {t("switcher.emptyTitle", { query })}
                   </p>
-                  <p className="mt-1 text-[12.5px] text-slate-600">{t("switcher.emptyHelp")}</p>
+                  <p className="mt-1 text-xs text-slate-600">{t("switcher.emptyHelp")}</p>
                 </li>
               ) : null}
             </ul>
@@ -415,7 +415,7 @@ export function LanguageSwitcher({
             {/* Sets expectations BEFORE the choice. Signed in: this changes chrome, not
                 lessons. Signed out: there are no other scopes to reassure about, and the
                 honest sentence is that the choice lives on this device until sign-in. */}
-            <p className="border-t border-slate-100 bg-slate-50 px-4 py-3 text-[12.5px] leading-relaxed text-slate-600">
+            <p className="border-t border-slate-100 bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-600">
               {prefs.data ? t("switcher.footer") : t("switcher.footerPublic")}
               {!prefs.data ? <> {t("prefs.signedOutNote")}</> : null}
             </p>

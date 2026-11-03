@@ -1,4 +1,5 @@
 import { speechPermissionsPolicy } from "@/lib/speech-capture-policy";
+import { clientSurfaceForPath } from "@/lib/i18n/client-namespaces";
 /**
  * Edge middleware — two responsibilities, applied to every page + /api response:
  *
@@ -83,6 +84,7 @@ function withSecurityHeaders(res: NextResponse, canonicalPath = ""): NextRespons
   h.set("Permissions-Policy", speechPermissionsPolicy(canonicalPath));
   h.set("Strict-Transport-Security", "max-age=63072000; includeSubDomains; preload");
   h.set("X-DNS-Prefetch-Control", "off");
+  if (process.env.AIVO_DEPLOY_ENV !== "production") h.set("X-Robots-Tag", "noindex, nofollow");
   return res;
 }
 
@@ -229,9 +231,12 @@ export function authHostRedirect(req: NextRequest): NextResponse | null {
   return withSecurityHeaders(res);
 }
 
-function coreMiddleware(req: NextRequest): NextResponse {
+export function coreMiddleware(req: NextRequest): NextResponse {
   const { pathname } = req.nextUrl;
   const seg = pathname.split("/")[1] ?? "";
+  const requestHeaders = new Headers(req.headers);
+  const unprefixedPath = isValidLocale(seg) ? pathname.slice(seg.length + 1) || "/" : pathname;
+  requestHeaders.set("x-aivo-surface", clientSurfaceForPath(unprefixedPath));
 
   // Auth/protected paths on the marketing hosts hop to the app host FIRST —
   // one 308, before the www→apex rule could add a second marketing hop.
@@ -290,7 +295,6 @@ function coreMiddleware(req: NextRequest): NextResponse {
     }
 
     // Non-default locale: rewrite to the unprefixed route, carrying the locale forward.
-    const requestHeaders = new Headers(req.headers);
     requestHeaders.set("x-aivo-locale", seg);
     const url = req.nextUrl.clone();
     url.pathname = rest;
@@ -299,7 +303,13 @@ function coreMiddleware(req: NextRequest): NextResponse {
     return withAuthNoStore(withSecurityHeaders(res, rest), rest);
   }
 
-  return withAuthNoStore(withAdminNoindex(withSecurityHeaders(NextResponse.next(), pathname), pathname), pathname);
+  return withAuthNoStore(
+    withAdminNoindex(
+      withSecurityHeaders(NextResponse.next({ request: { headers: requestHeaders } }), pathname),
+      pathname,
+    ),
+    pathname,
+  );
 }
 
 /**
@@ -360,4 +370,3 @@ export const middleware = CLERK_ENABLED
 export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico|\\.well-known/|.*\\.(?:png|jpg|jpeg|svg|gif|webp|ico|woff2?|mp4)$).*)"],
 };
-

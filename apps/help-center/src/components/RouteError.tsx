@@ -20,7 +20,7 @@ export function RouteError({ error, reset }: { error: Error & { digest?: string 
   return (
     <main id="main" className="flex min-h-screen flex-1 items-start bg-canvas">
       <Container className="py-16">
-        <section role="alert" data-testid="help-error-boundary" className="mx-auto max-w-md rounded-card border border-subtle bg-card p-8 text-center shadow-card">
+        <section role="alert" data-testid="help-error-boundary" className="mx-auto max-w-md rounded-card border border-subtle bg-card p-8 text-center ">
           <h1 ref={headingRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink outline-none">
             {t("title")}
           </h1>

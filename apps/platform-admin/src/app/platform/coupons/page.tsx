@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+import { BILLING_SOURCE_IDS, SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { ButtonLink, PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -17,10 +19,9 @@ import { CouponsClient } from "./CouponsClient";
  * including failed attempts (abuse visibility).
  */
 export default async function CouponsPage() {
+  const t = await getTranslations("paA.coupons");
   const session = await requireConsole("coupons");
   const canManage = mayManage(session, "coupons");
-  // `coupons` feeds ONLY the stat strip; the codes list itself is fetched by
-  // the grid through the cursor endpoint one page at a time (D20).
   const [couponsSrc, analyticsSrc] = await Promise.all([readCouponsSource(), readCouponAnalyticsSource()]);
   const coupons = couponsSrc.data ?? [];
   const analytics = analyticsSrc.data;
@@ -32,37 +33,47 @@ export default async function CouponsPage() {
   return (
     <>
       <PageHeader
-        title="Coupons & promotions"
-        subtitle="Pilot access codes, subscription grants, and checkout discounts — create single or bulk campaign codes, track every redemption (including failures), and disable codes instantly."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={
           <>
             {canManage ? null : <ReadOnlyPill />}
             <ButtonLink href="/platform/coupons/campaigns" variant="secondary">
-              Price campaigns
+              {t("priceCampaigns")}
             </ButtonLink>
           </>
         }
       />
+      <div className="grid gap-3 md:grid-cols-4">
+      <div className="[&>div>div]:grid-cols-1">
       <StatStrip
+        sourceId={SOURCE_IDS.coupons}
         provenance={couponsSrc}
         items={[
-          { label: "Codes", value: vc(String(coupons.length)), foot: `${active} active` },
-          { label: "Redemptions", value: va(analytics ? analytics.totals.succeeded.toLocaleString() : ""), tone: "ok" },
+          { label: t("returnedCodes"), value: vc(String(coupons.length)), foot: couponsSrc.data == null ? undefined : t("activeCodes", { count: active }) },
+        ]}
+      />
+      </div>
+      <div className="md:col-span-3 [&>div>div]:md:grid-cols-3">
+      <StatStrip sourceId={BILLING_SOURCE_IDS.couponLedger} provenance={analyticsSrc} items={[
+          { label: t("redemptions"), value: va(analytics ? analytics.totals.succeeded.toLocaleString() : ""), tone: "ok" },
           {
-            label: "Failed attempts",
+            label: t("failedAttempts"),
             value: va(analytics ? analytics.totals.failed.toLocaleString() : ""),
             tone: analytics && analytics.totals.failed > 0 ? "warn" : "neutral",
             foot: analytics?.failureReasons[0]
-              ? `top: ${analytics.failureReasons[0].reason}`
+              ? t("top", { value: analytics.failureReasons[0].reason })
               : undefined,
           },
           {
-            label: "Campaigns",
+            label: t("campaigns"),
             value: va(String(analytics?.byCampaign.length ?? "")),
-            foot: analytics?.byCampaign[0] ? `top: ${analytics.byCampaign[0].campaign}` : undefined,
+            foot: analytics?.byCampaign[0] ? t("top", { value: analytics.byCampaign[0].campaign }) : undefined,
           },
         ]}
       />
+      </div>
+      </div>
       <CouponsClient canManage={canManage} />
     </>
   );

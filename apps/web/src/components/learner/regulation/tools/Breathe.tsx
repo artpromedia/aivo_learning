@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { Volume2, VolumeX } from "lucide-react";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { useSpeech } from "@/lib/useSpeech";
 import { ToolPanel } from "./ToolPanel";
@@ -83,7 +85,7 @@ export function Breathe({ onDone }: BreatheProps) {
   const steppedSize = phase === "in" ? 176 : 116;
 
   return (
-    <ToolPanel title={t("breathe.title")} emoji="🫁" doneLabel={t("done")} onDone={onDone}>
+    <ToolPanel title={t("breathe.title")} emoji={<LearnerUiIcon name="waves" />} doneLabel={t("done")} onDone={onDone}>
       {/* Keyframes exist ONLY when motion is welcome, so reduced motion gets
           the stepped rendering rather than a suppressed animation. */}
       <style>{`@media (prefers-reduced-motion: no-preference){@keyframes calmBreatheCycle{0%{transform:scale(.62)}50%{transform:scale(1)}100%{transform:scale(.62)}}}`}</style>
@@ -106,7 +108,7 @@ export function Breathe({ onDone }: BreatheProps) {
                   }
             }
           >
-            <span className="px-3 font-heading text-[21px] font-bold leading-tight" aria-hidden>
+            <span className="px-3 font-heading text-xl font-bold leading-tight" aria-hidden>
               {phrase}
             </span>
           </div>
@@ -117,11 +119,11 @@ export function Breathe({ onDone }: BreatheProps) {
           {phrase}
         </p>
 
-        <p className="mt-5 text-[17px] font-semibold text-muted">{t("breathe.line")}</p>
-        <p className="mt-1.5 text-[13.5px] font-bold text-muted-faint">{t("breathe.noTimer")}</p>
+        <p className="mt-5 text-lg font-semibold text-muted">{t("breathe.line")}</p>
+        <p className="mt-1.5 text-sm font-bold text-muted-faint">{t("breathe.noTimer")}</p>
 
         {reduceMotion ? (
-          <p data-testid="breathe-stepped-note" className="mt-2 text-[13px] font-semibold text-muted-faint">
+          <p data-testid="breathe-stepped-note" className="mt-2 text-sm font-semibold text-muted-faint">
             {t("breathe.steppedNote")}
           </p>
         ) : null}
@@ -131,9 +133,9 @@ export function Breathe({ onDone }: BreatheProps) {
             type="button"
             onClick={toggleVoice}
             aria-pressed={voice}
-            className="mt-5 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 border-subtle bg-white px-6 py-3 text-[15px] font-bold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="mt-5 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl border-2 border-subtle bg-white px-6 py-3 text-base font-bold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <span aria-hidden>{voice ? "🔈" : "🔇"}</span>
+            {voice ? <Volume2 className="size-4" aria-hidden /> : <VolumeX className="size-4" aria-hidden />}
             {voice ? t("breathe.voiceOn") : t("breathe.voiceOff")}
           </button>
         ) : null}

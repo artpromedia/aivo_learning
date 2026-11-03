@@ -45,7 +45,7 @@ export function RequiredSupportsStrip({ supports, stepId, onReport, onRetry, not
   }, [shown, stepId, onReport]);
 
   const noticeEl = notice ? (
-    <p role="status" data-testid="supports-reconcile-notice" data-notice={notice} className="mx-auto mb-3 max-w-3xl rounded-xl border border-default bg-surface px-4 py-2 text-[13.5px] text-ink-2">
+    <p role="status" data-testid="supports-reconcile-notice" data-notice={notice} className="mx-auto mb-3 max-w-3xl rounded-xl border border-default bg-surface px-4 py-2 text-sm text-ink-2">
       {t(NOTICE_KEY[notice])}
     </p>
   ) : null;
@@ -58,7 +58,7 @@ export function RequiredSupportsStrip({ supports, stepId, onReport, onRetry, not
       data-revision={supports.revision}
       className="mx-auto mb-3 w-full max-w-3xl rounded-2xl border border-default bg-card px-4 py-3"
     >
-      <h2 className="text-[12.5px] font-extrabold text-ink-2">{t("title")}</h2>
+      <h2 className="text-xs font-extrabold text-ink-2">{t("title")}</h2>
       <ul className="mt-1.5 flex flex-wrap gap-2">
         {shown.map((s) => {
           const status = s.state === "unavailable" ? "unavailable" : s.route === "equivalent" || s.route === "adult_provided" ? "equivalent" : s.state === "available" ? "on" : "checking";
@@ -68,7 +68,7 @@ export function RequiredSupportsStrip({ supports, stepId, onReport, onRetry, not
               data-testid="required-support"
               data-support={s.key}
               data-status={status}
-              className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold ${
+              className={`inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-bold ${
                 status === "unavailable" ? "border-orange-300 bg-orange-50 text-orange-900" : "border-default bg-surface text-ink"
               }`}
             >
@@ -83,7 +83,7 @@ export function RequiredSupportsStrip({ supports, stepId, onReport, onRetry, not
       </ul>
       {noticeEl}
       {anyUnavailable && notice !== "authority_withdrawn" && (
-        <div role="status" className="mt-2 flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
+        <div role="status" className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-2">
           <span>{t("unavailableHelp")}</span>
           <button
             type="button"
@@ -114,7 +114,7 @@ export function AccessBarrierNotice({ supportKeys, supports }: { supportKeys: st
     .map((k) => supports?.supports.find((s) => s.key === k)?.label)
     .filter((l): l is string => Boolean(l));
   return (
-    <p role="status" data-testid="access-barrier-notice" className="mx-auto mb-3 max-w-3xl rounded-xl border border-orange-200 bg-orange-50 px-4 py-2 text-[13.5px] text-orange-900">
+    <p role="status" data-testid="access-barrier-notice" className="mx-auto mb-3 max-w-3xl rounded-xl border border-orange-200 bg-orange-50 px-4 py-2 text-sm text-orange-900">
       {labels.length > 0 ? t("barrierNamed", { supports: labels.join(", ") }) : t("barrier")}
     </p>
   );

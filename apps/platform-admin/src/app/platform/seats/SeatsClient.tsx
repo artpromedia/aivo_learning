@@ -1,8 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { Badge, Button } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn, type GridRowAction } from "@/components/ui/AdminDataGrid";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { setTenantSeatLimit } from "@/lib/platform-api";
@@ -10,7 +12,7 @@ import type { SeatRow } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
 
 const FIELD =
-  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20";
+  "mt-1 w-full rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 /** The grid contract keys rows by `id`; seats are keyed by tenant. */
 type SeatGridRow = SeatRow & { id: string };
@@ -39,11 +41,15 @@ const adaptSeat = (wire: unknown): SeatGridRow => {
 
 const statusTone = (s: SeatRow["status"]): "ok" | "warn" | "danger" | "info" =>
   s === "over" ? "danger" : s === "warn" ? "warn" : s === "unlimited" ? "info" : "ok";
-const statusLabel = (s: SeatRow["status"]) => (s === "over" ? "over capacity" : s);
+export function seatLimitText(seatLimit: number | null, unlimitedLabel: string): string | null {
+  return seatLimit == null ? unlimitedLabel : null;
+}
 
 /** Inline utilization bar; turns amber ≥90%, red when over capacity. */
 function UtilBar({ row }: { row: SeatRow }) {
-  if (row.seatLimit == null) return <span className="text-slate-400">Unlimited</span>;
+  const locale = useLocale();
+  const t = useTranslations("platformB.common");
+  if (row.seatLimit == null) return <span className="text-slate-500">{seatLimitText(row.seatLimit, t("unlimited"))}</span>;
   const pct = row.utilizationPct ?? 0;
   const color = row.status === "over" ? "bg-rose-500" : row.status === "warn" ? "bg-amber-500" : "bg-emerald-500";
   return (
@@ -51,8 +57,8 @@ function UtilBar({ row }: { row: SeatRow }) {
       <div className="h-2 w-28 overflow-hidden rounded-full bg-plane-100">
         <div className={`h-full ${color}`} style={{ width: `${Math.min(100, pct)}%` }} />
       </div>
-      <span className="tabular-nums text-[12px] text-slate-500">
-        {row.used.toLocaleString()}/{row.seatLimit.toLocaleString()} ({pct}%)
+      <span className="tabular-nums text-xs text-slate-500">
+        {row.used.toLocaleString(locale)}/{row.seatLimit.toLocaleString(locale)} ({pct}%)
       </span>
     </div>
   );
@@ -67,6 +73,9 @@ function AdjustCapDialog({
   onCancel: () => void;
   onSubmit: (seatLimit: number | null) => Promise<void>;
 }) {
+  const t = useTranslations("platformB.seats");
+  const locale = useLocale();
+  const common = useTranslations("platformB.common");
   const [value, setValue] = useState(row.seatLimit == null ? "" : String(row.seatLimit));
   const [unlimited, setUnlimited] = useState(row.seatLimit == null);
   const [busy, setBusy] = useState(false);
@@ -74,42 +83,41 @@ function AdjustCapDialog({
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-6 backdrop-blur-sm" onClick={onCancel}>
-      <div role="dialog" aria-modal="true" aria-label="Adjust seat cap" className="w-[min(460px,100%)] rounded-3xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+      <div role="dialog" aria-modal="true" aria-label={t("dialog.title")} className="w-[min(460px,100%)] rounded-xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
         <DialogTrap onClose={onCancel} />
-        <h2 className="font-heading text-lg font-semibold text-ink">Adjust seat cap — {row.name}</h2>
-        <p className="mt-1.5 text-[13px] text-slate-500">
-          Currently using <b>{row.used.toLocaleString()}</b> seats. Raising the cap lets provisioning
-          continue; lowering it blocks new learners but never removes existing ones.
+        <h2 className="font-heading text-lg font-semibold text-ink">{t("dialog.heading", { tenant: row.name })}</h2>
+        <p className="mt-1.5 text-sm text-slate-500">
+          {t("dialog.description", { used: row.used.toLocaleString(locale) })}
         </p>
-        <label className="mt-4 flex items-center gap-2 text-[13px] font-semibold text-slate-600">
-          <input type="checkbox" checked={unlimited} onChange={(e) => setUnlimited(e.target.checked)} />
-          Unlimited (no cap)
+        <label className="mt-4 flex items-center gap-2 text-sm font-semibold text-slate-600">
+          <input type="checkbox" className="h-6 w-6 accent-action" checked={unlimited} onChange={(e) => setUnlimited(e.target.checked)} />
+          {t("dialog.unlimited")}
         </label>
         {!unlimited ? (
           <label className="mt-3 block text-xs font-bold text-slate-600">
-            Seat cap
+            {t("dialog.seatCap")}
             <input
               autoFocus
               value={value}
               onChange={(e) => setValue(e.target.value.replace(/[^0-9]/g, ""))}
               inputMode="numeric"
-              placeholder="e.g. 500"
+              placeholder={t("dialog.seatCapPlaceholder")}
               className={FIELD}
             />
           </label>
         ) : null}
-        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-[13px] font-semibold text-internal">{err}</div> : null}
+        {err ? <div className="mt-3 rounded-xl bg-internal-soft px-3 py-2 text-sm font-semibold text-internal">{err}</div> : null}
         <div className="mt-5 flex justify-end gap-2.5">
-          <Button variant="ghost" onClick={onCancel}>Cancel</Button>
+          <Button variant="ghost" onClick={onCancel}>{common("cancel")}</Button>
           <Button
             disabled={busy}
             onClick={async () => {
               const next = unlimited ? null : Number(value);
               if (!unlimited && (!Number.isInteger(next) || (next as number) < 0)) {
-                return setErr("Enter a non-negative whole number, or choose Unlimited.");
+                return setErr(t("dialog.errors.invalidCap"));
               }
               if (!unlimited && (next as number) < row.used) {
-                setErr(`Note: ${row.used} seats are in use; new provisioning will be blocked until usage drops below ${next}.`);
+                setErr(t("dialog.errors.belowUsage", { used: row.used.toLocaleString(locale), next: (next as number).toLocaleString(locale) }));
               }
               setBusy(true);
               try {
@@ -119,7 +127,7 @@ function AdjustCapDialog({
               }
             }}
           >
-            {busy ? "Saving…" : "Save cap"}
+            {busy ? t("dialog.saving") : t("dialog.save")}
           </Button>
         </div>
       </div>
@@ -139,6 +147,9 @@ export function SeatsClient({
   canManage: boolean;
   operator: Operator;
 }) {
+  const t = useTranslations("platformB.seats");
+  const common = useTranslations("platformB.common");
+  const locale = useLocale();
   const [editing, setEditing] = useState<SeatGridRow | null>(null);
   // reloadKey: router.refresh() (inside useStepUp) only re-renders the server
   // stat strip; the grid holds its own cursor page and re-fetches when this
@@ -149,47 +160,48 @@ export function SeatsClient({
   const fetcher = useMemo(() => cursorFetcher("admin/api/admin-svc/seats", adaptSeat), []);
 
   const columns: GridColumn<SeatGridRow>[] = [
-    { key: "name", label: "Tenant", sortable: true, cardRole: "title", cell: (r) => (
-      <div><div className="font-semibold text-ink">{r.name}</div><span className="text-[11.5px] capitalize text-slate-400">{r.type}</span></div>
+    { key: "name", label: t("columns.tenant"), sortable: true, cardRole: "title", cell: (r) => (
+      <div><div className="font-semibold text-ink">{r.name}</div><span className="text-xs capitalize text-slate-500">{r.type}</span></div>
     ) },
-    { key: "utilizationPct", label: "Utilization", sortable: true, cell: (r) => <UtilBar row={r} /> },
-    { key: "used", label: "In use", align: "right", sortable: true, cell: (r) => <span className="tabular-nums text-slate-500">{r.used.toLocaleString()}</span> },
-    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{statusLabel(r.status)}</Badge> },
+    { key: "utilizationPct", label: t("columns.utilization"), sortable: true, cell: (r) => <UtilBar row={r} /> },
+    { key: "used", label: t("columns.inUse"), align: "right", sortable: true, cell: (r) => <span className="tabular-nums text-slate-500">{r.used.toLocaleString(locale)}</span> },
+    { key: "status", label: t("columns.status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{r.status === "over" ? t("statuses.over") : r.status === "warn" ? t("statuses.nearCapacity") : r.status === "unlimited" ? common("unlimited") : t("statuses.healthy")}</Badge> },
   ];
 
   const rowActions = (r: SeatGridRow): GridRowAction<SeatGridRow>[] => [
-    { label: "Adjust seat cap", manage: true, onSelect: () => setEditing(r) },
+    { label: t("actions.adjustCap"), manage: true, onSelect: () => setEditing(r) },
   ];
 
   return (
     <>
       <AdminDataGrid
-        heading="Seat utilization"
+        sourceId={SOURCE_IDS.seats}
+        heading={t("gridHeading")}
         columns={columns}
         fetcher={fetcher}
         rowName={(r) => r.name}
         canManage={canManage}
         rowActions={rowActions}
         tabs={[
-          { key: "Over capacity", label: "Over capacity" },
-          { key: "Near capacity", label: "Near capacity" },
-          { key: "Healthy", label: "Healthy" },
+          { key: "Over capacity", label: t("tabs.overCapacity") },
+          { key: "Near capacity", label: t("tabs.nearCapacity") },
+          { key: "Healthy", label: t("tabs.healthy") },
         ]}
         reloadKey={reload}
-        emptyTitle="No seat-licensed tenants"
-        emptyBody="Seat utilization appears here once tenants are provisioned under seat licensing."
+        emptyTitle={t("empty.title")}
+        emptyBody={t("empty.body")}
       />
       {editing ? (
         <AdjustCapDialog
           row={editing}
           onCancel={() => setEditing(null)}
           onSubmit={async (seatLimit) => {
-            const t = editing;
+            const tenant = editing;
             setEditing(null);
             // The wrapped fn is also what useStepUp retries after elevation, so
             // the grid reloads on the success of either path.
-            await run("billing.mutate", `Adjust seat cap for ${t.tenantId}`, async (stepUpToken) => {
-              const res = await setTenantSeatLimit(t.tenantId, seatLimit, stepUpToken);
+            await run("billing.mutate", t("stepUp.adjustAction", { tenantId: tenant.tenantId }), async (stepUpToken) => {
+              const res = await setTenantSeatLimit(tenant.tenantId, seatLimit, stepUpToken);
               if (res.status === "success") setReload((n) => n + 1);
               return res;
             });

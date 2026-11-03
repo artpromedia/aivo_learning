@@ -48,7 +48,7 @@ export function LevelVsGradeStrip({
     body = <div className="h-12 animate-pulse rounded-xl bg-slate-100" aria-hidden />;
   } else if (levels.status !== "success" || !levels.data) {
     body = (
-      <p className="text-[12.5px] font-bold text-muted" data-testid="level-strip-unavailable">
+      <p className="text-xs font-bold text-muted" data-testid="level-strip-unavailable">
         {t("unavailable", { name })}
       </p>
     );
@@ -58,14 +58,14 @@ export function LevelVsGradeStrip({
     );
     body =
       rows.length === 0 ? (
-        <p className="text-[12.5px] font-bold text-muted" data-testid="level-strip-empty">
+        <p className="text-xs font-bold text-muted" data-testid="level-strip-empty">
           {t("empty", { name })}
         </p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[320px] text-left text-[12.5px]">
+          <table className="w-full min-w-[320px] text-left text-xs">
             <thead>
-              <tr className="text-[11px] font-bold uppercase tracking-wide text-muted-faint">
+              <tr className="text-xs font-bold uppercase tracking-wide text-muted-faint">
                 <th scope="col" className="py-1.5 pr-3">{t("tutor")}</th>
                 <th scope="col" className="py-1.5 pr-3">{t("enrolled")}</th>
                 <th scope="col" className="py-1.5 pr-3">{t("current")}</th>
@@ -93,7 +93,7 @@ export function LevelVsGradeStrip({
                     <td className="py-2 pr-3 font-bold text-ink-2">{grade ?? "—"}</td>
                     <td className="py-2 pr-3">
                       <LevelLabel label={copy.label} caughtUp={caughtUp} compact />
-                      <div className="mt-1 text-[11.5px] font-bold text-muted-faint">
+                      <div className="mt-1 text-xs font-bold text-muted-faint">
                         {caughtUp
                           ? t("caughtUp")
                           : typeof s.skillsToGrade === "number"
@@ -118,21 +118,21 @@ export function LevelVsGradeStrip({
   return (
     <section
       aria-labelledby={`level-strip-${learnerId}`}
-      className="rounded-[18px] border border-default bg-surface p-4"
+      className="rounded-lg border border-default bg-surface p-4"
       data-testid="level-vs-grade-strip"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h2 id={`level-strip-${learnerId}`} className="font-heading text-[15px] font-bold text-ink">
+          <h2 id={`level-strip-${learnerId}`} className="font-heading text-base font-bold text-ink">
             {t("title")}
           </h2>
-          <p className="mt-0.5 text-[12.5px] text-muted">{t("sub", { name })}</p>
+          <p className="mt-0.5 text-xs text-muted">{t("sub", { name })}</p>
         </div>
         {pendingRaise && recommendationsHref && (
           <Link
             href={recommendationsHref}
             data-testid="level-strip-raise-cta"
-            className="inline-flex min-h-[44px] items-center rounded-full bg-primary px-4 text-[12.5px] font-bold text-white"
+            className="inline-flex min-h-[44px] items-center rounded-full bg-primary px-4 text-xs font-bold text-white"
           >
             {t("raiseCta")}
           </Link>
