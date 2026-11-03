@@ -23,6 +23,7 @@ from mastery_svc.codecs import (
     SUBJECT_IDS,
     canonicalize_subject,
     checkpoint_from_learner_skill_state,
+    checkpoint_has_independent_estimate,
     learner_skill_state_from_checkpoint,
     learner_skill_state_from_mastery_wire,
     mastery_wire_from_row,
@@ -214,6 +215,46 @@ class TestCheckpointCodec:
             )
             assert back["theta"] == expected
             assert math.isfinite(back["theta"])
+
+
+class TestCheckpointNoIndependentEstimate:
+    """E4 — the Main Brain monitor writes ``p: None`` for a lesson-evidence
+    skill with no independent session (supported / barrier-only evidence is
+    not an ability of zero). Twin of the TS codec test: the decoder accepts
+    it, never crashes, and never coerces it into a zero posterior."""
+
+    BASE = {
+        "n": 4,
+        "independent": 0,
+        "supported": 3,
+        "trend": "stable",
+        "barrier": 1,
+        "uncertainty": None,
+    }
+
+    def _decode(self, p):
+        return learner_skill_state_from_checkpoint(
+            learner_id="lrn_1",
+            subject_id="math",
+            skill_id="ccss.math.4.nf.a.1",
+            compact={**self.BASE, "p": p},
+            observed_state_version=7,
+            computed_at="2026-11-03T09:00:00Z",
+        )
+
+    def test_null_p_decodes_to_no_canonical_posterior(self):
+        assert self._decode(None) is None
+
+    def test_a_real_zero_estimate_stays_zero(self):
+        zero = self._decode(0.0)
+        assert zero is not None
+        assert zero["pMastery"] == 0.0
+        _assert_contract_valid(zero)
+
+    def test_has_independent_estimate(self):
+        assert checkpoint_has_independent_estimate({**self.BASE, "p": None}) is False
+        assert checkpoint_has_independent_estimate({**self.BASE, "p": 0.0}) is True
+        assert checkpoint_has_independent_estimate({**self.BASE, "p": 0.62}) is True
 
 
 class TestSubjectCanonicalization:
