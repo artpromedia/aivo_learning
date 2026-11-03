@@ -42,6 +42,25 @@ async function buildApp(auth: Record<string, unknown>) {
   return { app, db };
 }
 
+describe("B04: requested band codes map onto the tutor's declared grades", () => {
+  it("covers learner band codes and single grades, never undeclared bands", async () => {
+    const { declaredGradesInBand } = await import("../src/routes/tutorAvailability.js");
+    const { getTutorDefinition } = await import("../src/modes/registry.js");
+    const nova = getTutorDefinition("nova")!.gradeBands;
+    assert.deepEqual(declaredGradesInBand("g35", nova), ["3", "4", "5"]);
+    assert.deepEqual(declaredGradesInBand("k2", nova), ["K", "1", "2"]);
+    assert.deepEqual(declaredGradesInBand("g68", nova), ["6", "7", "8"]);
+    assert.deepEqual(declaredGradesInBand("g912", nova), ["9", "10", "11", "12"]);
+    assert.deepEqual(declaredGradesInBand("preK", nova), ["PRE_K"]);
+    assert.deepEqual(declaredGradesInBand("K", nova), ["K"]);
+    assert.deepEqual(declaredGradesInBand("3", nova), ["3"]);
+    assert.deepEqual(declaredGradesInBand("ADULT", nova), []);
+    assert.deepEqual(declaredGradesInBand("g99", nova), []);
+    assert.deepEqual(declaredGradesInBand("g35", ["K", "1", "2"]), []);
+    assert.deepEqual(declaredGradesInBand("g35", ["4", "5"]), ["4", "5"]);
+  });
+});
+
 run("B04: per-tutor effective availability", () => {
   it("reports typed states from the real authorities", async () => {
     const { app, db } = await buildApp({ sub: "svc", role: "service", serviceName: "web-bff" });
@@ -70,6 +89,16 @@ run("B04: per-tutor effective availability", () => {
         url: "/api/tutors/nova/availability?gradeBand=ADULT",
       });
       assert.equal(adult.json().content.state, "unsupported_band");
+
+      // Learner profiles send band codes (k2, g35): inside nova's declared grades,
+      // so the content authority answers instead of unsupported_band.
+      const k2 = await app.inject({ method: "GET", url: "/api/tutors/nova/availability?gradeBand=k2" });
+      assert.equal(k2.statusCode, 200, k2.body);
+      assert.equal(k2.json().gradeBand, "k2");
+      assert.equal(k2.json().content.state, "available", k2.body);
+      const g35 = await app.inject({ method: "GET", url: "/api/tutors/nova/availability?gradeBand=g35" });
+      assert.equal(g35.statusCode, 200, g35.body);
+      assert.notEqual(g35.json().content.state, "unsupported_band", g35.body);
 
       // ── Flag on, no scorecard → unreviewed (flag never substitutes). ──
       process.env.AIVO_FEATURE_TUTOR_AGENTIC_MODE = "true";
