@@ -193,6 +193,18 @@ describe("1. flag-off — canonical-only routes are honestly unavailable", () =>
     expect(screen.queryByText("Your child's IEP")).toBeNull();
     expect(screen.queryByText("Consent center")).toBeNull();
   });
+
+  it("shows the selected learner's name with the not-enabled reason", async () => {
+    render(
+      <AppProvider>
+        <WithLearner id="l-1" name="Ana Reed">
+          <ParentIepReviewCanonical />
+        </WithLearner>
+      </AppProvider>,
+    );
+    expect(await screen.findByText("Canonical IEP records are not enabled for this organization.")).toBeTruthy();
+    expect(screen.getByText("Ana Reed")).toBeTruthy();
+  });
 });
 
 describe("1b. flag-on — canonical view takes over", () => {
