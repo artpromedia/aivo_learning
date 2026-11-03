@@ -26,10 +26,6 @@ export function parseLocaleNumber(input: string, locale = "en"): LocaleNumberRes
 
   if (group) normalized = normalized.split(group).join("");
   if (decimal !== ".") normalized = normalized.split(decimal).join(".");
-  if (["de", "es", "fr", "pt"].some((language) => locale.toLowerCase().startsWith(language))) {
-    normalized = normalized.replace(",", ".");
-  }
-
   if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) {
     return { ok: false, reason: "invalid" };
   }
