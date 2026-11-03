@@ -10,8 +10,9 @@
  * Durability contract: one `notification_tasks` row per recipient is the
  * task of record (deduped at the DB level). Channel delivery (comms-svc
  * email/in-app) is attempted immediately and recorded on the task; a
- * delivery failure marks the task `failed` for the retry sweep but NEVER
- * erases it. Nothing here is fire-and-forget without a durable record.
+ * delivery failure marks the task `failed` for the bounded retry sweep
+ * (notification-retry.ts) but NEVER erases it. Nothing here is
+ * fire-and-forget without a durable record.
  */
 import { and, eq, inArray } from "drizzle-orm";
 import {
@@ -24,11 +25,8 @@ import {
   notificationTasks,
   users,
 } from "@aivo/db";
-import { callInternalService } from "@aivo/security";
 import type { ProfileRecommendation } from "./types.js";
-
-const COMMS_SVC_URL = process.env.COMMS_SVC_URL ?? "http://localhost:3007";
-const SOURCE_SERVICE = "recommendation-svc";
+import { deliverParentRecommendationNotice, deliveryAttemptPatch } from "./notification-retry.js";
 
 interface LogLike {
   info: (obj: object, msg?: string) => void;
@@ -229,36 +227,22 @@ async function createTasksAndDeliver(
     if (!task) continue; // deduped — already recorded
 
     // 2. Channel delivery for parents via comms-svc (email + in-app with
-    //    its own 24h digest suppression). Failure marks the task failed —
-    //    the durable row stays for the retry sweep.
+    //    its own 24h digest suppression). Failure marks the task failed with
+    //    a backoff — the durable row stays for the bounded retry sweep
+    //    (notification-retry.ts).
     if (recipient.role === "parent") {
-      const result = await callInternalService({
-        serviceName: SOURCE_SERVICE,
-        audience: "comms-svc",
-        url: `${COMMS_SVC_URL}/api/comms/internal/recommendation-pending`,
+      const result = await deliverParentRecommendationNotice({
         tenantId: rec.tenantId,
         idempotencyKey: `${recipientKind}:${rec.id}:${recipient.userId}`,
-        body: {
-          parentId: recipient.userId,
-          parentEmail: recipient.email ?? null,
-          learnerId: rec.learnerId,
-          learnerName,
-          count: 1,
-          topTitle: title,
-        },
+        parentId: recipient.userId,
+        parentEmail: recipient.email ?? null,
+        learnerId: rec.learnerId,
+        learnerName,
+        title,
       });
       await db
         .update(notificationTasks)
-        .set(
-          result.ok
-            ? { status: "delivered", deliveredAt: new Date(), attempts: 1, updatedAt: new Date() }
-            : {
-                status: "failed",
-                attempts: 1,
-                lastError: result.error,
-                updatedAt: new Date(),
-              },
-        )
+        .set(deliveryAttemptPatch(1, result, new Date()))
         .where(eq(notificationTasks.id, task.id));
       if (!result.ok) {
         log.warn(

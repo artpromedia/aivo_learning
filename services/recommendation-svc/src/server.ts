@@ -23,6 +23,7 @@ import { ProfileStore, type RecommendationStore } from "./services/recommendatio
 import { createObservationConsumer } from "./services/observation-consumer.js";
 import { dedupeAgainstPending } from "./services/progression-candidates.js";
 import { notifyCareTeamOfPending } from "./services/recommendation-notifier.js";
+import { retryFailedNotificationDeliveriesOnce } from "./services/notification-retry.js";
 import { evaluateLearner, registerMainBrainMonitor } from "./services/main-brain-monitor.js";
 import { deliverBrainCommandRow } from "./services/brain-command-delivery.js";
 import { getRealtimeBus } from "./realtime/bus.js";
@@ -281,10 +282,32 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         };
       },
     });
+    // D13b — bounded retry of failed parent notification deliveries
+    // (comms-svc recommendation-pending). Fleet-safe like the outbox drain:
+    // advisory lock + run ledger, so one replica sweeps at a time. Backoff,
+    // attempt cap, "still pending" and the <24h window (inside comms'
+    // digest, so a retry never double-sends) live in notification-retry.ts.
+    const notifyRetrySweep = startSafeCron({
+      jobName: "recommendation-notify-retry",
+      periodMs: 5 * 60 * 1000,
+      tickIntervalMs: 60 * 1000,
+      lock,
+      ledger,
+      log: logger,
+      run: async () => {
+        const result = await retryFailedNotificationDeliveriesOnce(db, app.log);
+        return {
+          status: result.exhausted > 0 ? ("partial" as const) : ("ok" as const),
+          sent: result.delivered,
+          failed: result.failed,
+        };
+      },
+    });
     app.addHook("onClose", async () => {
       outboxHandle.stop();
       stopMonitor();
       supportCaseSweep.stop();
+      notifyRetrySweep.stop();
     });
     // Readiness surface: outbox backlog (degraded renders as delayed —
     // never as zero progress).
