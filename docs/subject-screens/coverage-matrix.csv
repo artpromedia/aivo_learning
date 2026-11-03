@@ -1,0 +1,419 @@
+subject,tutor,sub-domain,band,framework codes,skill-graph skill count,designed,built on web,built on native,register-aware,accessibility tested,exemplar content,pattern ID
+Math,Nova,Counting and cardinality,Pre-K to 2,CCSS-M K.CC; Pre-K to confirm,8,scene,nova-add-within-5 (+2 fixtures),yes (StageSceneNative),no (scene.band),no axe test found,nova-add-within-5,P-TRAY
+Math,Nova,Operations and algebraic thinking,Pre-K to 2,CCSS-M K-5.OA,5,scene,nova-make-10; NOVA-WP (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,nova-make-10,P-TRAY
+Math,Nova,Operations and algebraic thinking,3 to 5,CCSS-M K-5.OA,2,none,domain-task NOVA-WP@v1,no (web-only; not in exception matrix),no (band-blind),no axe test found,none,P-EQN
+Math,Nova,Place value and base ten,Pre-K to 2,CCSS-M K-5.NBT,5,none,no,no,n/a,n/a,none,P-TRAY
+Math,Nova,Place value and base ten,3 to 5,CCSS-M K-5.NBT,2,none,no,no,n/a,n/a,none,P-TRAY
+Math,Nova,Fractions and decimals,3 to 5,CCSS-M 3-5.NF; 5.NBT.A (decimals),3,flagship,band-fracline,yes (FractionLineNative),no (scene.band),no axe test found,band-fracline,P-NUMLINE
+Math,Nova,Measurement and data,Pre-K to 2,CCSS-M K-5.MD,4,none,no,no,n/a,n/a,none,P-MEASURE; P-DATA
+Math,Nova,Measurement and data,3 to 5,CCSS-M K-5.MD,1,flagship,band-angle,yes (AngleToolNative),no (scene.band),no axe test found,band-angle,P-MEASURE
+Math,Nova,Geometry (K-5),Pre-K to 2,CCSS-M K-5.G,5,scene,nova-sort-by-shape,yes (StageSceneNative),no (scene.band),no axe test found,nova-sort-by-shape,P-SORT
+Math,Nova,Geometry (K-5),3 to 5,CCSS-M K-5.G,1,none,no,no,n/a,n/a,none,P-DIAGRAM
+Math,Nova,Ratios and proportional relationships,6 to 8,CCSS-M 6-7.RP,2,none,domain-task NOVA-RATIO@v1,domain-task NOVA-RATIO@v1,no (band-blind),no axe test found,none,P-DATA
+Math,Nova,The number system,6 to 8,CCSS-M 6-8.NS,1,none (reuses fracline),band-fracline-eighths,yes (FractionLineNative),no (scene.band),no axe test found,band-fracline-eighths,P-NUMLINE
+Math,Nova,Expressions and equations,6 to 8,CCSS-M 6-8.EE,2,flagship,band-balance; band-balance-design,yes (BalanceAlgebraNative),no (scene.band),no axe test found,band-balance,P-EQN
+Math,Nova,Functions,6 to 8,CCSS-M 8.F,1,none,no,no,n/a,n/a,none,P-GRAPH
+Math,Nova,Geometry (6-8),6 to 8,CCSS-M 6-8.G,2,flagship,band-coordplot; band-coordplot-area; forge band-angle-60,yes (CoordinatePlaneNative; AngleToolNative),no (scene.band),no axe test found,band-coordplot,P-GRAPH
+Math,Nova,Statistics and probability (6-8),6 to 8,CCSS-M 6-8.SP,1,none,no,no,n/a,n/a,none,P-DATA; P-SIM
+Math,Nova,Algebra I,9 to 12,CCSS-M HSA/HSF/HSN (course split to confirm; catalogue grade 9),8,flagship,band-funcgraph; band-funcgraph-origin (linear only),"yes (FunctionGrapherNative, linear only)",no (scene.band),no axe test found,band-funcgraph,P-GRAPH
+Math,Nova,Geometry (HS),9 to 12,CCSS-M HSG,3,none,no,no,n/a,n/a,none,P-PROOF; P-DIAGRAM
+Math,Nova,Algebra II,9 to 12,CCSS-M HSA/HSF/HSN (course split to confirm; catalogue grades 10-12),6,none,no,no,n/a,n/a,none,P-GRAPH; P-EQN
+Math,Nova,Precalculus and trigonometry,9 to 12,CCSS-M HSF.TF; HSG.SRT.C,0,none,no,no,n/a,n/a,none,P-GRAPH; P-DIAGRAM
+Math,Nova,Statistics and probability (HS),9 to 12,CCSS-M HSS.ID/IC/CP/MD,2,none,no,no,n/a,n/a,none,P-DATA; P-SIM
+Math,Nova,Calculus (DEFERRED - owner decision),9 to 12,to confirm (no CCSS-M calculus),n/a (deferred),deferred,no,no,n/a,n/a,none,deferred
+Math,Nova,AP Statistics (DEFERRED - owner decision),9 to 12,to confirm (College Board CED),n/a (deferred),deferred,no,no,n/a,n/a,none,deferred
+Science,Spark,Physical science,Pre-K to 2,NGSS PS1-PS4,12,scene,spark-sink-or-float; forge-magnet-test,yes (StageSceneNative),no (scene.band),no axe test found,spark-sink-or-float,P-SORT
+Science,Spark,Physical science,3 to 5,NGSS PS1-PS4,3,none,no,no,n/a,n/a,none,P-SIM
+Science,Spark,Physical science,6 to 8,NGSS PS1-PS4,3,none,no,no,n/a,n/a,none,P-SIM
+Science,Spark,Life science,Pre-K to 2,NGSS LS1-LS4,0,scene,spark-butterfly-life; spark-living-or-not,yes (StageSceneNative),no (scene.band),no axe test found,spark-butterfly-life,P-SEQ
+Science,Spark,Life science,3 to 5,NGSS LS1-LS4,1,none,no,no,n/a,n/a,none,P-DIAGRAM; P-SEQ
+Science,Spark,Life science,6 to 8,NGSS LS1-LS4,2,none,no,no,n/a,n/a,none,P-DIAGRAM; P-SEQ
+Science,Spark,Earth and space science,Pre-K to 2,NGSS ESS1-ESS3,0,none,no,no,n/a,n/a,none,P-SIM; P-DATA
+Science,Spark,Earth and space science,3 to 5,NGSS ESS1-ESS3,2,none,no,no,n/a,n/a,none,P-SIM; P-DATA
+Science,Spark,Earth and space science,6 to 8,NGSS ESS1-ESS3,1,none,no,no,n/a,n/a,none,P-SIM; P-DATA
+Science,Spark,Science practices,Pre-K to 2,NGSS SEP (Appendix F); Pre-K to confirm,1,none,domain-task SPARK-POE@v1,domain-task SPARK-POE@v1,no (band-blind),no axe test found,none,P-SIM
+Science,Spark,Science practices,3 to 5,NGSS SEP (Appendix F); Pre-K to confirm,0,none,domain-task SPARK-POE@v1,domain-task SPARK-POE@v1,no (band-blind),no axe test found,none,P-SIM
+Science,Spark,Science practices,6 to 8,NGSS SEP (Appendix F); Pre-K to confirm,0,mock (spark68),domain-task SPARK-POE@v1,domain-task SPARK-POE@v1,no (band-blind),no axe test found,none,P-SIM
+Science,Spark,Biology,9 to 12,NGSS HS-LS1-LS4,5,mock (spark912),no,no,n/a,n/a,none,P-SIM
+Science,Spark,Chemistry,9 to 12,"NGSS HS-PS1 (+HS-PS3 bonding energy, to confirm)",2,none,no,no,n/a,n/a,none,P-NOTATE; P-DIAGRAM; P-SIM
+Science,Spark,Physics,9 to 12,NGSS HS-PS2/PS3/PS4,3,none,no,no,n/a,n/a,none,P-SIM; P-GRAPH; P-DIAGRAM
+Science,Spark,Earth and space science (HS),9 to 12,NGSS HS-ESS1/ESS2,2,none,no,no,n/a,n/a,none,P-SIM; P-DATA; P-MAP
+Science,Spark,Environmental science,9 to 12,"NGSS HS-ESS3 (+HS-LS2, to confirm)",1,none,no,no,n/a,n/a,none,P-DATA; P-MAP
+Science,Spark,Engineering in science (HS-ETS1),9 to 12,NGSS HS-ETS1,3,none,no,no,n/a,n/a,none,P-SIM
+Engineering,Forge,Defining problems,Pre-K to 2,NGSS K-2-ETS1-1; 3-5-ETS1-1; MS-ETS1-1; HS-ETS1-1,1,none,domain-task FRG-OUT@v1,domain-task FRG-OUT@v1,no (band-blind),no axe test found,none,P-WRITE
+Engineering,Forge,Defining problems,3 to 5,NGSS K-2-ETS1-1; 3-5-ETS1-1; MS-ETS1-1; HS-ETS1-1,1,none,domain-task FRG-OUT@v1,domain-task FRG-OUT@v1,no (band-blind),no axe test found,none,P-WRITE
+Engineering,Forge,Defining problems,6 to 8,NGSS K-2-ETS1-1; 3-5-ETS1-1; MS-ETS1-1; HS-ETS1-1,1,none,domain-task FRG-OUT@v1,domain-task FRG-OUT@v1,no (band-blind),no axe test found,none,P-WRITE
+Engineering,Forge,Defining problems,9 to 12,NGSS K-2-ETS1-1; 3-5-ETS1-1; MS-ETS1-1; HS-ETS1-1,1,none,domain-task FRG-OUT@v1,domain-task FRG-OUT@v1,no (band-blind),no axe test found,none,P-WRITE
+Engineering,Forge,Developing solutions,Pre-K to 2,NGSS K-2-ETS1-2; 3-5-ETS1-2; MS-ETS1-2; HS-ETS1-2; Pre-K to confirm,2,none,domain-task FRG-PROC@v1,domain-task FRG-PROC@v1,no (band-blind),no axe test found,none,P-SEQ
+Engineering,Forge,Developing solutions,3 to 5,NGSS K-2-ETS1-2; 3-5-ETS1-2; MS-ETS1-2; HS-ETS1-2; Pre-K to confirm,2,none,domain-task FRG-PROC@v1,domain-task FRG-PROC@v1,no (band-blind),no axe test found,none,P-SEQ
+Engineering,Forge,Developing solutions,6 to 8,NGSS K-2-ETS1-2; 3-5-ETS1-2; MS-ETS1-2; HS-ETS1-2; Pre-K to confirm,1,none,domain-task FRG-PROC@v1,domain-task FRG-PROC@v1,no (band-blind),no axe test found,none,P-SEQ
+Engineering,Forge,Developing solutions,9 to 12,NGSS K-2-ETS1-2; 3-5-ETS1-2; MS-ETS1-2; HS-ETS1-2; Pre-K to confirm,2,none,domain-task FRG-PROC@v1,domain-task FRG-PROC@v1,no (band-blind),no axe test found,none,P-SEQ
+Engineering,Forge,Testing and optimizing,Pre-K to 2,NGSS K-2-ETS1-3; 3-5-ETS1-3; MS-ETS1-3/4; HS-ETS1-3/4,1,scene,forge-magnet-test,yes (StageSceneNative),no (scene.band),no axe test found,forge-magnet-test,P-SIM
+Engineering,Forge,Testing and optimizing,3 to 5,NGSS K-2-ETS1-3; 3-5-ETS1-3; MS-ETS1-3/4; HS-ETS1-3/4,2,none,no,no,n/a,n/a,none,P-SIM; P-DATA
+Engineering,Forge,Testing and optimizing,6 to 8,NGSS K-2-ETS1-3; 3-5-ETS1-3; MS-ETS1-3/4; HS-ETS1-3/4,2,none,no,no,n/a,n/a,none,P-SIM; P-DATA
+Engineering,Forge,Testing and optimizing,9 to 12,NGSS K-2-ETS1-3; 3-5-ETS1-3; MS-ETS1-3/4; HS-ETS1-3/4,2,none,no,no,n/a,n/a,none,P-SIM; P-DATA
+Engineering,Forge,Structures,Pre-K to 2,topic (no single framework code; to confirm),0,scene,forge-strongest-shape,yes (StageSceneNative),no (scene.band),no axe test found,forge-strongest-shape,P-SIM
+Engineering,Forge,Structures,3 to 5,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
+Engineering,Forge,Structures,6 to 8,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
+Engineering,Forge,Structures,9 to 12,topic (no single framework code; to confirm),0,mock (forge912),no,no,n/a,n/a,none,P-SIM
+Engineering,Forge,Simple machines,Pre-K to 2,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
+Engineering,Forge,Simple machines,3 to 5,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
+Engineering,Forge,Simple machines,6 to 8,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
+Engineering,Forge,Simple machines,9 to 12,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-SIM
+Engineering,Forge,Circuits,Pre-K to 2,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Engineering,Forge,Circuits,3 to 5,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Engineering,Forge,Circuits,6 to 8,topic (no single framework code; to confirm),0,mock (forge68),no,no,n/a,n/a,none,P-DIAGRAM
+Engineering,Forge,Circuits,9 to 12,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Engineering,Forge,Systems,Pre-K to 2,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Engineering,Forge,Systems,3 to 5,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Engineering,Forge,Systems,6 to 8,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Engineering,Forge,Systems,9 to 12,topic (no single framework code; to confirm),0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Reading,Sage,Print concepts,Pre-K to 2,CCSS-ELA RF.K-1.1,2,none,no,no,n/a,n/a,none,P-CHOICE
+Reading,Sage,Phonological awareness,Pre-K to 2,CCSS-ELA RF.K-1.2,1,scene,sage-rhyme-time,yes (StageSceneNative),no (scene.band),no axe test found,sage-rhyme-time,P-CHOICE
+Reading,Sage,Phonics and word recognition,Pre-K to 2,CCSS-ELA RF.K-5.3,2,scene,sage-build-a-word; SAGE-DEC (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,sage-build-a-word,P-CHOICE
+Reading,Sage,Phonics and word recognition,3 to 5,CCSS-ELA RF.K-5.3,0,none,domain-task SAGE-DEC@v1,domain-task SAGE-DEC@v1,no (band-blind),no axe test found,none,P-CHOICE
+Reading,Sage,Fluency,Pre-K to 2,CCSS-ELA RF.K-5.4,1,none,domain-task SAGE-FLU@v1,domain-task SAGE-FLU@v1,no (band-blind),no axe test found,none,P-REC
+Reading,Sage,Fluency,3 to 5,CCSS-ELA RF.K-5.4,0,none,domain-task SAGE-FLU@v1,domain-task SAGE-FLU@v1,no (band-blind),no axe test found,none,P-REC
+Reading,Sage,Vocabulary,Pre-K to 2,CCSS-ELA L.4-6,2,none,no,no,n/a,n/a,none,P-CHOICE; P-SORT
+Reading,Sage,Vocabulary,3 to 5,CCSS-ELA L.4-6,1,none,no,no,n/a,n/a,none,P-CHOICE; P-SORT
+Reading,Sage,Vocabulary,6 to 8,CCSS-ELA L.4-6,0,none,no,no,n/a,n/a,none,P-CHOICE; P-SORT
+Reading,Sage,Vocabulary,9 to 12,CCSS-ELA L.4-6,2,none,no,no,n/a,n/a,none,P-CHOICE; P-SORT
+Reading,Sage,Literature,Pre-K to 2,CCSS-ELA RL,2,scene,sage-story-order; SAGE-COMP (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,sage-story-order,P-SEQ
+Reading,Sage,Literature,3 to 5,CCSS-ELA RL,3,none,domain-task SAGE-COMP@v1,domain-task SAGE-COMP@v1,no (band-blind),no axe test found,none,P-TEXT
+Reading,Sage,Literature,6 to 8,CCSS-ELA RL,2,none,domain-task SAGE-COMP@v1,domain-task SAGE-COMP@v1,no (band-blind),no axe test found,none,P-TEXT
+Reading,Sage,Literature,9 to 12,CCSS-ELA RL,5,none,domain-task SAGE-COMP@v1,domain-task SAGE-COMP@v1,no (band-blind),no axe test found,none,P-TEXT
+Reading,Sage,Informational text,Pre-K to 2,CCSS-ELA RI,1,none,no,no,n/a,n/a,none,P-TEXT
+Reading,Sage,Informational text,3 to 5,CCSS-ELA RI,2,none,no,no,n/a,n/a,none,P-TEXT
+Reading,Sage,Informational text,6 to 8,CCSS-ELA RI,3,flagship,band-evidence; band-evidence-octopus,NO (BandActivityNative has no evidence case),no (scene.band),no axe test found,band-evidence,P-TEXT
+Reading,Sage,Informational text,9 to 12,CCSS-ELA RI,4,none,no,no,n/a,n/a,none,P-TEXT
+Reading,Sage,Argument and rhetoric,9 to 12,CCSS-ELA RI.9-12.6/8 (to confirm),0,mock (sage912),no,no,n/a,n/a,none,P-TEXT
+Reading,Sage,Speaking and listening (catalogue only),Pre-K to 2,CCSS-ELA SL,0,none,no,no,n/a,n/a,none,P-REC
+Reading,Sage,Speaking and listening (catalogue only),3 to 5,CCSS-ELA SL,0,none,no,no,n/a,n/a,none,P-REC
+Reading,Sage,Speaking and listening (catalogue only),6 to 8,CCSS-ELA SL,1,none,no,no,n/a,n/a,none,P-REC
+Reading,Sage,Speaking and listening (catalogue only),9 to 12,CCSS-ELA SL,2,none,no,no,n/a,n/a,none,P-REC
+Writing,Sage,Handwriting and transcription,Pre-K to 2,not in CCSS (to confirm); L.K-1.1a letter formation,2,none,scratch-pad template only,scratch-pad template only,scratch-pad ageTiers,no axe test found,none,P-CANVAS
+Writing,Sage,Handwriting and transcription,3 to 5,not in CCSS (to confirm); L.K-1.1a letter formation,0,none,no,no,n/a,n/a,none,P-CANVAS
+Writing,Sage,Sentence construction,Pre-K to 2,CCSS-ELA L.1 (conventions),1,none,domain-task LANG-SENT@v1; LANG-TENSE@v1,no (web-only; not in exception matrix),no (band-blind),no axe test found,none,P-WRITE
+Writing,Sage,Sentence construction,3 to 5,CCSS-ELA L.1 (conventions),0,none,domain-task LANG-SENT@v1; LANG-TENSE@v1,no (web-only; not in exception matrix),no (band-blind),no axe test found,none,P-WRITE
+Writing,Sage,Sentence construction,6 to 8,CCSS-ELA L.1 (conventions),0,none,domain-task LANG-SENT@v1; LANG-TENSE@v1,no (web-only; not in exception matrix),no (band-blind),no axe test found,none,P-WRITE
+Writing,Sage,Sentence construction,9 to 12,CCSS-ELA L.1 (conventions),1,none,domain-task LANG-SENT@v1; LANG-TENSE@v1,no (web-only; not in exception matrix),no (band-blind),no axe test found,none,P-WRITE
+Writing,Sage,Narrative,Pre-K to 2,CCSS-ELA W.3,2,none,no,no,n/a,n/a,none,P-WRITE
+Writing,Sage,Narrative,3 to 5,CCSS-ELA W.3,0,none,no,no,n/a,n/a,none,P-WRITE
+Writing,Sage,Narrative,6 to 8,CCSS-ELA W.3,0,none,no,no,n/a,n/a,none,P-WRITE
+Writing,Sage,Narrative,9 to 12,CCSS-ELA W.3,0,none,no,no,n/a,n/a,none,P-WRITE
+Writing,Sage,Informative,Pre-K to 2,CCSS-ELA W.2,1,none,no,no,n/a,n/a,none,P-WRITE
+Writing,Sage,Informative,3 to 5,CCSS-ELA W.2,1,none,no,no,n/a,n/a,none,P-WRITE
+Writing,Sage,Informative,6 to 8,CCSS-ELA W.2,1,none,no,no,n/a,n/a,none,P-WRITE
+Writing,Sage,Informative,9 to 12,CCSS-ELA W.2,2,none,no,no,n/a,n/a,none,P-WRITE
+Writing,Sage,Opinion and argument,Pre-K to 2,CCSS-ELA W.1,3,none,domain-task SAGE-WRI@v1,domain-task SAGE-WRI@v1,no (band-blind),no axe test found,none,P-WRITE
+Writing,Sage,Opinion and argument,3 to 5,CCSS-ELA W.1,1,none,domain-task SAGE-WRI@v1,domain-task SAGE-WRI@v1,no (band-blind),no axe test found,none,P-WRITE
+Writing,Sage,Opinion and argument,6 to 8,CCSS-ELA W.1,1,none,domain-task SAGE-WRI@v1,domain-task SAGE-WRI@v1,no (band-blind),no axe test found,none,P-WRITE
+Writing,Sage,Opinion and argument,9 to 12,CCSS-ELA W.1,3,none,domain-task SAGE-WRI@v1,domain-task SAGE-WRI@v1,no (band-blind),no axe test found,none,P-WRITE
+Writing,Sage,Revision,Pre-K to 2,CCSS-ELA W.4-5,1,none,no,no,n/a,n/a,none,P-WRITE; P-TEXT
+Writing,Sage,Revision,3 to 5,CCSS-ELA W.4-5,2,none,no,no,n/a,n/a,none,P-WRITE; P-TEXT
+Writing,Sage,Revision,6 to 8,CCSS-ELA W.4-5,2,none,no,no,n/a,n/a,none,P-WRITE; P-TEXT
+Writing,Sage,Revision,9 to 12,CCSS-ELA W.4-5,1,none,no,no,n/a,n/a,none,P-WRITE; P-TEXT
+Writing,Sage,Research,Pre-K to 2,CCSS-ELA W.7-9,0,none,no,no,n/a,n/a,none,P-TEXT; P-WRITE
+Writing,Sage,Research,3 to 5,CCSS-ELA W.7-9,0,none,no,no,n/a,n/a,none,P-TEXT; P-WRITE
+Writing,Sage,Research,6 to 8,CCSS-ELA W.7-9,1,none,no,no,n/a,n/a,none,P-TEXT; P-WRITE
+Writing,Sage,Research,9 to 12,CCSS-ELA W.7-9,5,none,no,no,n/a,n/a,none,P-TEXT; P-WRITE
+Speech,Echo,Articulation and phonology,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),1,scene,echo-say-it-sun; echo-hear-the-first-sound,yes (StageSceneNative),no (scene.band),no axe test found,echo-say-it-sun,P-REC
+Speech,Echo,Articulation and phonology,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),2,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Articulation and phonology,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Articulation and phonology,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Receptive language,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),1,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Receptive language,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),2,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Receptive language,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Receptive language,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Expressive language,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),1,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Expressive language,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),2,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Expressive language,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),2,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Expressive language,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),0,mock (echo912),no,no,n/a,n/a,none,P-REC
+Speech,Echo,Fluency,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Fluency,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),1,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Fluency,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),0,mock (echo68),no,no,n/a,n/a,none,P-REC
+Speech,Echo,Fluency,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Voice,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Voice,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Voice,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Voice,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),0,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Pragmatics and social communication,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),2,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Pragmatics and social communication,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),1,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Pragmatics and social communication,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),3,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,Pragmatics and social communication,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),4,none,no,no,n/a,n/a,none,P-REC
+Speech,Echo,AAC,Pre-K to 2,ASHA practice areas (not a standards framework; codes to confirm),1,none,domain-task ECHO-COMM@v1,domain-task ECHO-COMM@v1,no (band-blind),no axe test found,none,P-CHOICE
+Speech,Echo,AAC,3 to 5,ASHA practice areas (not a standards framework; codes to confirm),1,none,domain-task ECHO-COMM@v1,domain-task ECHO-COMM@v1,no (band-blind),no axe test found,none,P-CHOICE
+Speech,Echo,AAC,6 to 8,ASHA practice areas (not a standards framework; codes to confirm),1,none,domain-task ECHO-COMM@v1,domain-task ECHO-COMM@v1,no (band-blind),no axe test found,none,P-CHOICE
+Speech,Echo,AAC,9 to 12,ASHA practice areas (not a standards framework; codes to confirm),0,none,domain-task ECHO-COMM@v1,domain-task ECHO-COMM@v1,no (band-blind),no axe test found,none,P-CHOICE
+World languages,Lingua,Interpretive listening,Pre-K to 2,ACTFL Communication: Interpretive,0,scene,lingua-first-spanish-words; lingua-count-in-spanish; LING-L (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,lingua-first-spanish-words,P-CHOICE
+World languages,Lingua,Interpretive listening,3 to 5,ACTFL Communication: Interpretive,0,none,domain-task LING-L@v1,domain-task LING-L@v1,no (band-blind),no axe test found,none,P-CHOICE
+World languages,Lingua,Interpretive listening,6 to 8,ACTFL Communication: Interpretive,3,none,domain-task LING-L@v1,domain-task LING-L@v1,no (band-blind),no axe test found,none,P-CHOICE
+World languages,Lingua,Interpretive listening,9 to 12,ACTFL Communication: Interpretive,2,none,domain-task LING-L@v1,domain-task LING-L@v1,no (band-blind),no axe test found,none,P-CHOICE
+World languages,Lingua,Interpretive reading,Pre-K to 2,ACTFL Communication: Interpretive (counted under listening),0,none,domain-task LING-R@v1,domain-task LING-R@v1,no (band-blind),no axe test found,none,P-TEXT
+World languages,Lingua,Interpretive reading,3 to 5,ACTFL Communication: Interpretive (counted under listening),0,none,domain-task LING-R@v1,domain-task LING-R@v1,no (band-blind),no axe test found,none,P-TEXT
+World languages,Lingua,Interpretive reading,6 to 8,ACTFL Communication: Interpretive (counted under listening),0,none,domain-task LING-R@v1,domain-task LING-R@v1,no (band-blind),no axe test found,none,P-TEXT
+World languages,Lingua,Interpretive reading,9 to 12,ACTFL Communication: Interpretive (counted under listening),0,none,domain-task LING-R@v1,domain-task LING-R@v1,no (band-blind),no axe test found,none,P-TEXT
+World languages,Lingua,Interpersonal communication,Pre-K to 2,ACTFL Communication: Interpersonal,4,none,no,no,n/a,n/a,none,P-BRANCH
+World languages,Lingua,Interpersonal communication,3 to 5,ACTFL Communication: Interpersonal,3,none,no,no,n/a,n/a,none,P-BRANCH
+World languages,Lingua,Interpersonal communication,6 to 8,ACTFL Communication: Interpersonal,4,none,no,no,n/a,n/a,none,P-BRANCH
+World languages,Lingua,Interpersonal communication,9 to 12,ACTFL Communication: Interpersonal,3,mock (lingua912),no,no,n/a,n/a,none,P-BRANCH
+World languages,Lingua,Presentational speaking,Pre-K to 2,ACTFL Communication: Presentational,0,none,domain-task LING-S@v1,domain-task LING-S@v1,no (band-blind),no axe test found,none,P-REC
+World languages,Lingua,Presentational speaking,3 to 5,ACTFL Communication: Presentational,0,none,domain-task LING-S@v1,domain-task LING-S@v1,no (band-blind),no axe test found,none,P-REC
+World languages,Lingua,Presentational speaking,6 to 8,ACTFL Communication: Presentational,1,none,domain-task LING-S@v1,domain-task LING-S@v1,no (band-blind),no axe test found,none,P-REC
+World languages,Lingua,Presentational speaking,9 to 12,ACTFL Communication: Presentational,2,none,domain-task LING-S@v1,domain-task LING-S@v1,no (band-blind),no axe test found,none,P-REC
+World languages,Lingua,Presentational writing,Pre-K to 2,ACTFL Communication: Presentational (counted under speaking),0,scene,lingua-cat-drinks-milk,yes (StageSceneNative),no (scene.band),no axe test found,lingua-cat-drinks-milk,P-SEQ
+World languages,Lingua,Presentational writing,3 to 5,ACTFL Communication: Presentational (counted under speaking),0,none,domain-task LING-W@v1,domain-task LING-W@v1,no (band-blind),no axe test found,none,P-WRITE
+World languages,Lingua,Presentational writing,6 to 8,ACTFL Communication: Presentational (counted under speaking),0,mock (lingua68),domain-task LING-W@v1,domain-task LING-W@v1,no (band-blind),no axe test found,none,P-WRITE
+World languages,Lingua,Presentational writing,9 to 12,ACTFL Communication: Presentational (counted under speaking),0,none,domain-task LING-W@v1,domain-task LING-W@v1,no (band-blind),no axe test found,none,P-WRITE
+World languages,Lingua,Culture,Pre-K to 2,ACTFL Cultures,0,none,no,no,n/a,n/a,none,P-TEXT
+World languages,Lingua,Culture,3 to 5,ACTFL Cultures,0,none,no,no,n/a,n/a,none,P-TEXT
+World languages,Lingua,Culture,6 to 8,ACTFL Cultures,1,none,no,no,n/a,n/a,none,P-TEXT
+World languages,Lingua,Culture,9 to 12,ACTFL Cultures,1,none,no,no,n/a,n/a,none,P-TEXT
+World languages,Lingua,"Connections, comparisons, communities",Pre-K to 2,ACTFL Connections/Comparisons/Communities,0,none,no,no,n/a,n/a,none,P-CHOICE
+World languages,Lingua,"Connections, comparisons, communities",3 to 5,ACTFL Connections/Comparisons/Communities,0,none,no,no,n/a,n/a,none,P-CHOICE
+World languages,Lingua,"Connections, comparisons, communities",6 to 8,ACTFL Connections/Comparisons/Communities,1,none,no,no,n/a,n/a,none,P-CHOICE
+World languages,Lingua,"Connections, comparisons, communities",9 to 12,ACTFL Connections/Comparisons/Communities,2,none,no,no,n/a,n/a,none,P-CHOICE
+World languages,Lingua,Scripts and writing systems,Pre-K to 2,not an ACTFL goal area (topic),0,none,no,no,n/a,n/a,none,P-CANVAS
+World languages,Lingua,Scripts and writing systems,3 to 5,not an ACTFL goal area (topic),0,none,no,no,n/a,n/a,none,P-CANVAS
+World languages,Lingua,Scripts and writing systems,6 to 8,not an ACTFL goal area (topic),0,none,no,no,n/a,n/a,none,P-CANVAS
+World languages,Lingua,Scripts and writing systems,9 to 12,not an ACTFL goal area (topic),0,none,no,no,n/a,n/a,none,P-CANVAS
+Social studies,Chrono,History,Pre-K to 2,C3 D2.His,1,scene,chrono-writing-through-time; chrono-long-ago-or-today,yes (StageSceneNative),no (scene.band),no axe test found,chrono-writing-through-time,P-TIME
+Social studies,Chrono,History,3 to 5,C3 D2.His,3,none,domain-task CHR-SEQ@v1,domain-task CHR-SEQ@v1,no (band-blind),no axe test found,none,P-TIME
+Social studies,Chrono,History,6 to 8,C3 D2.His,3,mock (chrono68),domain-task CHR-SEQ@v1,domain-task CHR-SEQ@v1,no (band-blind),no axe test found,none,P-TIME
+Social studies,Chrono,History,9 to 12,C3 D2.His,3,none,domain-task CHR-SEQ@v1,domain-task CHR-SEQ@v1,no (band-blind),no axe test found,none,P-TIME
+Social studies,Chrono,Civics,Pre-K to 2,C3 D2.Civ,1,none,no,no,n/a,n/a,none,P-BRANCH; P-TEXT
+Social studies,Chrono,Civics,3 to 5,C3 D2.Civ,2,none,no,no,n/a,n/a,none,P-BRANCH; P-TEXT
+Social studies,Chrono,Civics,6 to 8,C3 D2.Civ,1,none,no,no,n/a,n/a,none,P-BRANCH; P-TEXT
+Social studies,Chrono,Civics,9 to 12,C3 D2.Civ,3,none,no,no,n/a,n/a,none,P-BRANCH; P-TEXT
+Social studies,Chrono,Economics,Pre-K to 2,C3 D2.Eco,0,none,no,no,n/a,n/a,none,P-DATA; P-PLAN
+Social studies,Chrono,Economics,3 to 5,C3 D2.Eco,1,none,no,no,n/a,n/a,none,P-DATA; P-PLAN
+Social studies,Chrono,Economics,6 to 8,C3 D2.Eco,2,none,no,no,n/a,n/a,none,P-DATA; P-PLAN
+Social studies,Chrono,Economics,9 to 12,C3 D2.Eco,3,none,no,no,n/a,n/a,none,P-DATA; P-PLAN
+Social studies,Chrono,Inquiry and sources,Pre-K to 2,"C3 D1, D3, D4",4,none,domain-task CHR-SRC@v1,domain-task CHR-SRC@v1,no (band-blind),no axe test found,none,P-TEXT
+Social studies,Chrono,Inquiry and sources,3 to 5,"C3 D1, D3, D4",2,none,domain-task CHR-SRC@v1,domain-task CHR-SRC@v1,no (band-blind),no axe test found,none,P-TEXT
+Social studies,Chrono,Inquiry and sources,6 to 8,"C3 D1, D3, D4",2,none,domain-task CHR-SRC@v1,domain-task CHR-SRC@v1,no (band-blind),no axe test found,none,P-TEXT
+Social studies,Chrono,Inquiry and sources,9 to 12,"C3 D1, D3, D4",5,mock (chrono912),domain-task CHR-SRC@v1,domain-task CHR-SRC@v1,no (band-blind),no axe test found,none,P-TEXT
+Social studies,Chrono,Geography within social studies,Pre-K to 2,C3 D2.Geo (taught via Atlas),0,none,no,no,n/a,n/a,none,P-TEXT
+Social studies,Chrono,Geography within social studies,3 to 5,C3 D2.Geo (taught via Atlas),2,none,no,no,n/a,n/a,none,P-TEXT
+Social studies,Chrono,Geography within social studies,6 to 8,C3 D2.Geo (taught via Atlas),2,none,no,no,n/a,n/a,none,P-TEXT
+Social studies,Chrono,Geography within social studies,9 to 12,C3 D2.Geo (taught via Atlas),2,none,no,no,n/a,n/a,none,P-TEXT
+Geography,Atlas,Maps and spatial thinking,Pre-K to 2,NCGE Standards 1-3,3,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Maps and spatial thinking,3 to 5,NCGE Standards 1-3,1,none,domain-task ATL-MAP@v1,domain-task ATL-MAP@v1,no (band-blind),no axe test found,none,P-MAP
+Geography,Atlas,Maps and spatial thinking,6 to 8,NCGE Standards 1-3,0,none,domain-task ATL-MAP@v1,domain-task ATL-MAP@v1,no (band-blind),no axe test found,none,P-MAP
+Geography,Atlas,Maps and spatial thinking,9 to 12,NCGE Standards 1-3,1,none,domain-task ATL-MAP@v1,domain-task ATL-MAP@v1,no (band-blind),no axe test found,none,P-MAP
+Geography,Atlas,Places and regions,Pre-K to 2,NCGE Standards 4-6,2,scene,atlas-animal-homes,yes (StageSceneNative),no (scene.band),no axe test found,atlas-animal-homes,P-SORT
+Geography,Atlas,Places and regions,3 to 5,NCGE Standards 4-6,1,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Places and regions,6 to 8,NCGE Standards 4-6,1,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Places and regions,9 to 12,NCGE Standards 4-6,0,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Physical systems,Pre-K to 2,NCGE Standards 7-8,0,scene,atlas-land-or-water,yes (StageSceneNative),no (scene.band),no axe test found,atlas-land-or-water,P-MAP
+Geography,Atlas,Physical systems,3 to 5,NCGE Standards 7-8,0,none,no,no,n/a,n/a,none,P-DATA; P-MAP
+Geography,Atlas,Physical systems,6 to 8,NCGE Standards 7-8,0,mock (atlas68),no,no,n/a,n/a,none,P-DATA
+Geography,Atlas,Physical systems,9 to 12,NCGE Standards 7-8,0,none,no,no,n/a,n/a,none,P-DATA; P-MAP
+Geography,Atlas,Human systems,Pre-K to 2,NCGE Standards 9-13,1,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Human systems,3 to 5,NCGE Standards 9-13,1,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Human systems,6 to 8,NCGE Standards 9-13,1,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Human systems,9 to 12,NCGE Standards 9-13,1,mock (atlas912),no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Environment and society,Pre-K to 2,NCGE Standards 14-16,0,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Environment and society,3 to 5,NCGE Standards 14-16,0,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Environment and society,6 to 8,NCGE Standards 14-16,1,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Environment and society,9 to 12,NCGE Standards 14-16,1,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Uses of geography,Pre-K to 2,NCGE Standards 17-18,0,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Uses of geography,3 to 5,NCGE Standards 17-18,0,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Uses of geography,6 to 8,NCGE Standards 17-18,0,none,no,no,n/a,n/a,none,P-MAP
+Geography,Atlas,Uses of geography,9 to 12,NCGE Standards 17-18,1,none,no,no,n/a,n/a,none,P-MAP
+Coding,Pixel,Algorithms and programming,Pre-K to 2,CSTA AP,4,scene,pixel-program-the-robot; pixel-fix-the-bug,yes (StageSceneNative),no (scene.band),no axe test found,pixel-program-the-robot,P-CODE
+Coding,Pixel,Algorithms and programming,3 to 5,CSTA AP,2,none,domain-task PIXEL-CODE@v1,domain-task PIXEL-CODE@v1,no (band-blind),no axe test found,none,P-CODE
+Coding,Pixel,Algorithms and programming,6 to 8,CSTA AP,3,mock (pixel68),domain-task PIXEL-CODE@v1,domain-task PIXEL-CODE@v1,no (band-blind),no axe test found,none,P-CODE
+Coding,Pixel,Algorithms and programming,9 to 12,CSTA AP,4,mock (pixel912),domain-task PIXEL-CODE@v1,domain-task PIXEL-CODE@v1,no (band-blind),no axe test found,none,P-CODE
+Coding,Pixel,Computing systems,Pre-K to 2,CSTA CS,1,none,no,no,n/a,n/a,none,P-DIAGRAM
+Coding,Pixel,Computing systems,3 to 5,CSTA CS,0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Coding,Pixel,Computing systems,6 to 8,CSTA CS,0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Coding,Pixel,Computing systems,9 to 12,CSTA CS,0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Coding,Pixel,Networks and the internet,Pre-K to 2,CSTA NI,0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Coding,Pixel,Networks and the internet,3 to 5,CSTA NI,0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Coding,Pixel,Networks and the internet,6 to 8,CSTA NI,0,none,no,no,n/a,n/a,none,P-DIAGRAM
+Coding,Pixel,Networks and the internet,9 to 12,CSTA NI,1,none,no,no,n/a,n/a,none,P-DIAGRAM
+Coding,Pixel,Data and analysis,Pre-K to 2,CSTA DA,0,none,no,no,n/a,n/a,none,P-DATA
+Coding,Pixel,Data and analysis,3 to 5,CSTA DA,1,none,no,no,n/a,n/a,none,P-DATA
+Coding,Pixel,Data and analysis,6 to 8,CSTA DA,0,none,no,no,n/a,n/a,none,P-DATA
+Coding,Pixel,Data and analysis,9 to 12,CSTA DA,0,none,no,no,n/a,n/a,none,P-DATA
+Coding,Pixel,Impacts of computing incl. AI literacy,Pre-K to 2,CSTA IC; AI literacy to confirm,1,none,no,no,n/a,n/a,none,P-BRANCH
+Coding,Pixel,Impacts of computing incl. AI literacy,3 to 5,CSTA IC; AI literacy to confirm,0,none,no,no,n/a,n/a,none,P-BRANCH
+Coding,Pixel,Impacts of computing incl. AI literacy,6 to 8,CSTA IC; AI literacy to confirm,1,none,no,no,n/a,n/a,none,P-BRANCH
+Coding,Pixel,Impacts of computing incl. AI literacy,9 to 12,CSTA IC; AI literacy to confirm,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Self-awareness,Pre-K to 2,CASEL Self-awareness,2,scene,harmony-inside-weather; HAR-ID (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,harmony-inside-weather,P-CHECKIN
+Social-emotional learning,Harmony,Self-awareness,3 to 5,CASEL Self-awareness,1,none,domain-task HAR-ID@v1,domain-task HAR-ID@v1,no (band-blind),no axe test found,none,P-CHECKIN
+Social-emotional learning,Harmony,Self-awareness,6 to 8,CASEL Self-awareness,1,none,domain-task HAR-ID@v1,domain-task HAR-ID@v1,no (band-blind),no axe test found,none,P-CHECKIN
+Social-emotional learning,Harmony,Self-awareness,9 to 12,CASEL Self-awareness,1,none,domain-task HAR-ID@v1,domain-task HAR-ID@v1,no (band-blind),no axe test found,none,P-CHECKIN
+Social-emotional learning,Harmony,Self-management,Pre-K to 2,CASEL Self-management,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Self-management,3 to 5,CASEL Self-management,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Self-management,6 to 8,CASEL Self-management,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Self-management,9 to 12,CASEL Self-management,1,mock (harmony912),no,no,n/a,n/a,none,P-PLAN
+Social-emotional learning,Harmony,Social awareness,Pre-K to 2,CASEL Social awareness,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Social awareness,3 to 5,CASEL Social awareness,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Social awareness,6 to 8,CASEL Social awareness,1,mock (harmony68),no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Social awareness,9 to 12,CASEL Social awareness,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Relationship skills,Pre-K to 2,CASEL Relationship skills,1,scene,harmony-kind-or-try-again,yes (StageSceneNative),no (scene.band),no axe test found,harmony-kind-or-try-again,P-BRANCH
+Social-emotional learning,Harmony,Relationship skills,3 to 5,CASEL Relationship skills,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Relationship skills,6 to 8,CASEL Relationship skills,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Relationship skills,9 to 12,CASEL Relationship skills,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Responsible decision-making,Pre-K to 2,CASEL Responsible decision-making,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Responsible decision-making,3 to 5,CASEL Responsible decision-making,1,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Responsible decision-making,6 to 8,CASEL Responsible decision-making,0,none,no,no,n/a,n/a,none,P-BRANCH
+Social-emotional learning,Harmony,Responsible decision-making,9 to 12,CASEL Responsible decision-making,2,none,no,no,n/a,n/a,none,P-BRANCH
+Executive function,Compass,Planning,Pre-K to 2,no standards framework (to confirm),0,scene,compass-get-ready-for-school; COMP-SEQ (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,compass-get-ready-for-school,P-SEQ
+Executive function,Compass,Planning,3 to 5,no standards framework (to confirm),0,none,domain-task COMP-SEQ@v1,domain-task COMP-SEQ@v1,no (band-blind),no axe test found,none,P-PLAN
+Executive function,Compass,Planning,6 to 8,no standards framework (to confirm),0,none,domain-task COMP-SEQ@v1,domain-task COMP-SEQ@v1,no (band-blind),no axe test found,none,P-PLAN
+Executive function,Compass,Planning,9 to 12,no standards framework (to confirm),0,none,domain-task COMP-SEQ@v1,domain-task COMP-SEQ@v1,no (band-blind),no axe test found,none,P-PLAN
+Executive function,Compass,Task initiation,Pre-K to 2,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Task initiation,3 to 5,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Task initiation,6 to 8,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Task initiation,9 to 12,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Working memory,Pre-K to 2,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-SEQ
+Executive function,Compass,Working memory,3 to 5,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-SEQ
+Executive function,Compass,Working memory,6 to 8,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-SEQ
+Executive function,Compass,Working memory,9 to 12,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-SEQ
+Executive function,Compass,Time awareness,Pre-K to 2,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-TIME
+Executive function,Compass,Time awareness,3 to 5,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-TIME
+Executive function,Compass,Time awareness,6 to 8,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-TIME
+Executive function,Compass,Time awareness,9 to 12,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-TIME
+Executive function,Compass,Organization,Pre-K to 2,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Organization,3 to 5,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Organization,6 to 8,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Organization,9 to 12,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Self-monitoring,Pre-K to 2,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Self-monitoring,3 to 5,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Self-monitoring,6 to 8,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Self-monitoring,9 to 12,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Flexible thinking,Pre-K to 2,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Flexible thinking,3 to 5,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Flexible thinking,6 to 8,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,Flexible thinking,9 to 12,no standards framework (to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,"(all sub-domains, untagged)",Pre-K to 2,catalogue executive.function.* (no framework),4,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,"(all sub-domains, untagged)",3 to 5,catalogue executive.function.* (no framework),3,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,"(all sub-domains, untagged)",6 to 8,catalogue executive.function.* (no framework),3,none,no,no,n/a,n/a,none,P-PLAN
+Executive function,Compass,"(all sub-domains, untagged)",9 to 12,catalogue executive.function.* (no framework),4,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Daily living,Pre-K to 2,CEC life-skills (catalogue cec.ls.*; framework to confirm),3,scene,compass-wash-your-hands,yes (StageSceneNative),no (scene.band),no axe test found,compass-wash-your-hands,P-SEQ
+Life skills,Compass,Daily living,3 to 5,CEC life-skills (catalogue cec.ls.*; framework to confirm),3,none,no,no,n/a,n/a,none,P-SEQ
+Life skills,Compass,Daily living,6 to 8,CEC life-skills (catalogue cec.ls.*; framework to confirm),3,none,no,no,n/a,n/a,none,P-SEQ
+Life skills,Compass,Daily living,9 to 12,CEC life-skills (catalogue cec.ls.*; framework to confirm),2,none,no,no,n/a,n/a,none,P-SEQ
+Life skills,Compass,Money,Pre-K to 2,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Money,3 to 5,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Money,6 to 8,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,mock (compass68),no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Money,9 to 12,CEC life-skills (catalogue cec.ls.*; framework to confirm),2,mock (compass912),no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Community access,Pre-K to 2,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Community access,3 to 5,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Community access,6 to 8,CEC life-skills (catalogue cec.ls.*; framework to confirm),1,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Community access,9 to 12,CEC life-skills (catalogue cec.ls.*; framework to confirm),2,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Safety,Pre-K to 2,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-BRANCH
+Life skills,Compass,Safety,3 to 5,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-BRANCH
+Life skills,Compass,Safety,6 to 8,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-BRANCH
+Life skills,Compass,Safety,9 to 12,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-BRANCH
+Life skills,Compass,Vocational skills,Pre-K to 2,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Vocational skills,3 to 5,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Vocational skills,6 to 8,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Vocational skills,9 to 12,CEC life-skills (catalogue cec.ls.*; framework to confirm),4,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Self-advocacy,Pre-K to 2,CEC life-skills (catalogue cec.ls.*; framework to confirm),1,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Self-advocacy,3 to 5,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Self-advocacy,6 to 8,CEC life-skills (catalogue cec.ls.*; framework to confirm),1,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Self-advocacy,9 to 12,CEC life-skills (catalogue cec.ls.*; framework to confirm),3,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Digital life,Pre-K to 2,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Digital life,3 to 5,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Digital life,6 to 8,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Digital life,9 to 12,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Transition (ages 18 to 21),Pre-K to 2,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Transition (ages 18 to 21),3 to 5,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Transition (ages 18 to 21),6 to 8,CEC life-skills (catalogue cec.ls.*; framework to confirm),0,none,no,no,n/a,n/a,none,P-PLAN
+Life skills,Compass,Transition (ages 18 to 21),9 to 12,CEC life-skills (catalogue cec.ls.*; framework to confirm),5,none,no,no,n/a,n/a,none,P-PLAN
+PE and health,Vigor,Motor skills,Pre-K to 2,SHAPE America Standard 1,3,scene,vigor-5-frog-jumps,yes (StageSceneNative),no (scene.band),no axe test found,vigor-5-frog-jumps,P-MOVE
+PE and health,Vigor,Motor skills,3 to 5,SHAPE America Standard 1,1,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Motor skills,6 to 8,SHAPE America Standard 1,0,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Motor skills,9 to 12,SHAPE America Standard 1,0,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Movement concepts,Pre-K to 2,SHAPE America Standard 2,0,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Movement concepts,3 to 5,SHAPE America Standard 2,0,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Movement concepts,6 to 8,SHAPE America Standard 2,1,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Movement concepts,9 to 12,SHAPE America Standard 2,1,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Fitness,Pre-K to 2,SHAPE America Standard 3 (numbering to confirm vs 2024 revision),1,none,no,no,n/a,n/a,none,P-PLAN
+PE and health,Vigor,Fitness,3 to 5,SHAPE America Standard 3 (numbering to confirm vs 2024 revision),1,none,no,no,n/a,n/a,none,P-PLAN
+PE and health,Vigor,Fitness,6 to 8,SHAPE America Standard 3 (numbering to confirm vs 2024 revision),0,mock (vigor68),no,no,n/a,n/a,none,P-PLAN
+PE and health,Vigor,Fitness,9 to 12,SHAPE America Standard 3 (numbering to confirm vs 2024 revision),2,mock (vigor912),no,no,n/a,n/a,none,P-PLAN
+PE and health,Vigor,Personal and social responsibility,Pre-K to 2,SHAPE America Standard 4,0,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Personal and social responsibility,3 to 5,SHAPE America Standard 4,0,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Personal and social responsibility,6 to 8,SHAPE America Standard 4,1,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Personal and social responsibility,9 to 12,SHAPE America Standard 4,1,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Nutrition,Pre-K to 2,NHES (standard to confirm),0,scene,vigor-every-day-or-sometimes; VIG-HLTH (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,vigor-every-day-or-sometimes,P-SORT
+PE and health,Vigor,Nutrition,3 to 5,NHES (standard to confirm),0,none,domain-task VIG-HLTH@v1,domain-task VIG-HLTH@v1,no (band-blind),no axe test found,none,P-SORT
+PE and health,Vigor,Nutrition,6 to 8,NHES (standard to confirm),0,none,domain-task VIG-HLTH@v1,domain-task VIG-HLTH@v1,no (band-blind),no axe test found,none,P-SORT
+PE and health,Vigor,Nutrition,9 to 12,NHES (standard to confirm),0,none,domain-task VIG-HLTH@v1,domain-task VIG-HLTH@v1,no (band-blind),no axe test found,none,P-SORT
+PE and health,Vigor,Safety,Pre-K to 2,NHES (standard to confirm),1,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Safety,3 to 5,NHES (standard to confirm),0,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Safety,6 to 8,NHES (standard to confirm),0,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Safety,9 to 12,NHES (standard to confirm),0,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Mental and emotional health,Pre-K to 2,NHES 1-8 (untagged by topic),2,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Mental and emotional health,3 to 5,NHES 1-8 (untagged by topic),1,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Mental and emotional health,6 to 8,NHES 1-8 (untagged by topic),2,none,no,no,n/a,n/a,none,P-MOVE
+PE and health,Vigor,Mental and emotional health,9 to 12,NHES 1-8 (untagged by topic),3,none,no,no,n/a,n/a,none,P-MOVE
+Music,Cadence,Rhythm and meter,Pre-K to 2,NCAS Music (process mapping to confirm),0,scene,cadence-echo-the-beat; cadence-eight-count-echo,yes (StageSceneNative),no (scene.band),no axe test found,cadence-echo-the-beat,P-MUSIC
+Music,Cadence,Rhythm and meter,3 to 5,NCAS Music (process mapping to confirm),0,none,domain-task CAD-BEAT@v1,domain-task CAD-BEAT@v1,no (band-blind),no axe test found,none,P-MUSIC
+Music,Cadence,Rhythm and meter,6 to 8,NCAS Music (process mapping to confirm),0,none,domain-task CAD-BEAT@v1,domain-task CAD-BEAT@v1,no (band-blind),no axe test found,none,P-MUSIC
+Music,Cadence,Rhythm and meter,9 to 12,NCAS Music (process mapping to confirm),0,none,domain-task CAD-BEAT@v1,domain-task CAD-BEAT@v1,no (band-blind),no axe test found,none,P-MUSIC
+Music,Cadence,Pitch and melody,Pre-K to 2,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Pitch and melody,3 to 5,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Pitch and melody,6 to 8,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Pitch and melody,9 to 12,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Harmony,Pre-K to 2,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Harmony,3 to 5,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Harmony,6 to 8,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Harmony,9 to 12,NCAS Music (process mapping to confirm),0,mock (cadence912),no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Dynamics and expression,Pre-K to 2,NCAS Music (process mapping to confirm),0,scene,cadence-loud-or-quiet,yes (StageSceneNative),no (scene.band),no axe test found,cadence-loud-or-quiet,P-SORT
+Music,Cadence,Dynamics and expression,3 to 5,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Dynamics and expression,6 to 8,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Dynamics and expression,9 to 12,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Notation,Pre-K to 2,NCAS Music (process mapping to confirm),0,none,domain-task CAD-NOTE@v1,domain-task CAD-NOTE@v1,no (band-blind),no axe test found,none,P-MUSIC
+Music,Cadence,Notation,3 to 5,NCAS Music (process mapping to confirm),0,none,domain-task CAD-NOTE@v1,domain-task CAD-NOTE@v1,no (band-blind),no axe test found,none,P-MUSIC
+Music,Cadence,Notation,6 to 8,NCAS Music (process mapping to confirm),0,mock (cadence68),domain-task CAD-NOTE@v1,domain-task CAD-NOTE@v1,no (band-blind),no axe test found,none,P-MUSIC
+Music,Cadence,Notation,9 to 12,NCAS Music (process mapping to confirm),0,none,domain-task CAD-NOTE@v1,domain-task CAD-NOTE@v1,no (band-blind),no axe test found,none,P-MUSIC
+Music,Cadence,Listening,Pre-K to 2,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CHOICE
+Music,Cadence,Listening,3 to 5,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CHOICE
+Music,Cadence,Listening,6 to 8,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CHOICE
+Music,Cadence,Listening,9 to 12,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CHOICE
+Music,Cadence,Composition,Pre-K to 2,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Composition,3 to 5,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Composition,6 to 8,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,Composition,9 to 12,NCAS Music (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,"(all, by NCAS process: Cr/Pr/Re/Cn)",Pre-K to 2,"NCAS MU:Cr, MU:Pr, MU:Re, MU:Cn",6,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,"(all, by NCAS process: Cr/Pr/Re/Cn)",3 to 5,"NCAS MU:Cr, MU:Pr, MU:Re, MU:Cn",6,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,"(all, by NCAS process: Cr/Pr/Re/Cn)",6 to 8,"NCAS MU:Cr, MU:Pr, MU:Re, MU:Cn",5,none,no,no,n/a,n/a,none,P-MUSIC
+Music,Cadence,"(all, by NCAS process: Cr/Pr/Re/Cn)",9 to 12,"NCAS MU:Cr, MU:Pr, MU:Re, MU:Cn",4,none,no,no,n/a,n/a,none,P-MUSIC
+Art,Muse,Elements and principles,Pre-K to 2,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,Elements and principles,3 to 5,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,Elements and principles,6 to 8,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,Elements and principles,9 to 12,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,Media and making,Pre-K to 2,NCAS Visual Arts (process mapping to confirm),0,scene,muse-draw-the-wind; muse-morning-picture; MUSE-PROC (band-blind),yes (StageSceneNative),no (scene.band),no axe test found,muse-draw-the-wind,P-CANVAS
+Art,Muse,Media and making,3 to 5,NCAS Visual Arts (process mapping to confirm),0,none,domain-task MUSE-PROC@v1,domain-task MUSE-PROC@v1,no (band-blind),no axe test found,none,P-CANVAS
+Art,Muse,Media and making,6 to 8,NCAS Visual Arts (process mapping to confirm),0,none,domain-task MUSE-PROC@v1,domain-task MUSE-PROC@v1,no (band-blind),no axe test found,none,P-CANVAS
+Art,Muse,Media and making,9 to 12,NCAS Visual Arts (process mapping to confirm),0,none,domain-task MUSE-PROC@v1,domain-task MUSE-PROC@v1,no (band-blind),no axe test found,none,P-CANVAS
+Art,Muse,Color,Pre-K to 2,NCAS Visual Arts (process mapping to confirm),0,scene,muse-warm-or-cool-colors,yes (StageSceneNative),no (scene.band),no axe test found,muse-warm-or-cool-colors,P-SORT
+Art,Muse,Color,3 to 5,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-SORT
+Art,Muse,Color,6 to 8,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-SORT
+Art,Muse,Color,9 to 12,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-SORT
+Art,Muse,Composition,Pre-K to 2,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,Composition,3 to 5,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,Composition,6 to 8,NCAS Visual Arts (process mapping to confirm),0,mock (muse68),no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,Composition,9 to 12,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,Art history and culture,Pre-K to 2,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-TEXT
+Art,Muse,Art history and culture,3 to 5,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-TEXT
+Art,Muse,Art history and culture,6 to 8,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-TEXT
+Art,Muse,Art history and culture,9 to 12,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-TEXT
+Art,Muse,Critique,Pre-K to 2,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-TEXT
+Art,Muse,Critique,3 to 5,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-TEXT
+Art,Muse,Critique,6 to 8,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-TEXT
+Art,Muse,Critique,9 to 12,NCAS Visual Arts (process mapping to confirm),0,mock (muse912),no,no,n/a,n/a,none,P-TEXT
+Art,Muse,Portfolio,Pre-K to 2,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,Portfolio,3 to 5,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,Portfolio,6 to 8,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,Portfolio,9 to 12,NCAS Visual Arts (process mapping to confirm),0,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,"(all, by NCAS process: Cr/Pr/Re/Cn)",Pre-K to 2,"NCAS VA:Cr, VA:Pr, VA:Re, VA:Cn",6,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,"(all, by NCAS process: Cr/Pr/Re/Cn)",3 to 5,"NCAS VA:Cr, VA:Pr, VA:Re, VA:Cn",3,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,"(all, by NCAS process: Cr/Pr/Re/Cn)",6 to 8,"NCAS VA:Cr, VA:Pr, VA:Re, VA:Cn",3,none,no,no,n/a,n/a,none,P-CANVAS
+Art,Muse,"(all, by NCAS process: Cr/Pr/Re/Cn)",9 to 12,"NCAS VA:Cr, VA:Pr, VA:Re, VA:Cn",4,none,no,no,n/a,n/a,none,P-CANVAS
