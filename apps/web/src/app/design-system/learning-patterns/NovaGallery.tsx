@@ -2,7 +2,12 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
-import { NOVA_EXEMPLARS, novaExemplarScene, evaluateSceneAnswer } from "@aivo/content-pack";
+import {
+  GALLERY_CARD_PATTERN_IDS,
+  NOVA_EXEMPLARS,
+  novaExemplarScene,
+  evaluateSceneAnswer,
+} from "@aivo/content-pack";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { NovaMathWorkbench } from "@/components/learner/stage/band/NovaMathWorkbench";
 import { controlStyle } from "@/components/learner/stage/kit/kitStyles";
@@ -22,10 +27,12 @@ export default function NovaGallery({initialState}:{initialState:Record<string,s
   const fixture=NOVA_EXEMPLARS.find(item=>item.id===id) ?? NOVA_EXEMPLARS[0];
   const prompt=t(`tasks.${fixture.activity.model.tool}`,{target:fixture.expected.position ?? fixture.expected.answer ?? 0});
   const blocked=["loading","unavailable","denied"].includes(state)||phase==="break"||phase==="complete";
+  const patternIds=GALLERY_CARD_PATTERN_IDS[`nova-${fixture.id}`] ?? [];
   const labelStyle={display:"grid",minWidth:0,width:"100%",gap:"calc(var(--register-g35-gap) / 2)",overflowWrap:"anywhere"} as const;
   const selectStyle={...controlStyle,minHeight:"var(--register-g35-target)",maxWidth:"100%",minWidth:0,width:"100%",boxSizing:"border-box" as const};
-  return <main data-testid="nova-gallery" data-reduced-motion={rm} data-low-stimulation={ls} style={{width:"100%",boxSizing:"border-box",overflowWrap:"anywhere",padding:"var(--register-g35-gap)",display:"grid",gap:"var(--register-g35-gap)",maxWidth:"70rem",marginInline:"auto",color:"var(--ink)",background:"var(--bg)",fontSize:"var(--register-g35-type-body)",minWidth:0}}>
+  return <main data-testid="nova-gallery" data-pattern={`nova-${fixture.id}`} data-reduced-motion={rm} data-low-stimulation={ls} style={{width:"100%",boxSizing:"border-box",overflowWrap:"anywhere",padding:"var(--register-g35-gap)",display:"grid",gap:"var(--register-g35-gap)",maxWidth:"70rem",marginInline:"auto",color:"var(--ink)",background:"var(--bg)",fontSize:"var(--register-g35-type-body)",minWidth:0}}>
     <h1>{t("gallery")}</h1>
+    {patternIds.length > 0 && <div role="group" aria-label="Served patterns">{patternIds.join(", ")}</div>}
     <a href="/design-system/learning-patterns">{t("allPatterns")}</a>
     <div style={{display:"grid",minWidth:0,gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,15rem),1fr))",gap:"var(--register-g35-gap)"}}>
       <label style={labelStyle}>{t("pattern")}<select aria-label={t("pattern")} value={id} style={selectStyle} onChange={event=>{setId(event.target.value);setVerdict("");}}>{NOVA_EXEMPLARS.map((item,index)=><option key={item.id} value={item.id}>{t("example",{tool:t(`tools.${item.activity.model.tool}`),value:index+1})}</option>)}</select></label>

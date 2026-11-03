@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { SEED_GRAPHS } from "@aivo/skill-graphs";
 import {
   DOMAIN_TASK_GALLERY_FIXTURES,
+  GALLERY_CARD_PATTERN_IDS,
   GALLERY_CARD_SKILL_IDS,
   P4_PATTERN_GALLERY_FIXTURES,
   SCIENCE_GALLERY_FIXTURES,
@@ -18,10 +19,10 @@ const generatedCatalogue = JSON.parse(
 
 describe("subject screen pattern coverage", () => {
   it("defines unique P-* records with the required coverage contract", () => {
-    expect(PATTERN_COVERAGE.length).toBe(111);
-    expect(new Set(PATTERN_COVERAGE.map(({ id }) => id)).size).toBe(111);
+    expect(PATTERN_COVERAGE.length).toBe(131);
+    expect(new Set(PATTERN_COVERAGE.map(({ id }) => id)).size).toBe(131);
     for (const pattern of PATTERN_COVERAGE) {
-      expect(pattern.id).toMatch(/^P-[A-Z]+(?:-[A-Z]+)*$/);
+      expect(pattern.id).toMatch(/^P(?:[23])?-[A-Z0-9]+(?:-[A-Z0-9]+)*$/);
       expect(pattern.name.length).toBeGreaterThan(0);
       expect(pattern.subjects.length).toBeGreaterThan(0);
       expect(pattern.subDomains.length).toBeGreaterThan(0);
@@ -58,7 +59,7 @@ describe("subject screen pattern coverage", () => {
     ).toBe(true);
   });
 
-  it("uses only skill IDs in the skill-graph catalogue", () => {
+  it("uses only skill IDs in the skill-graph catalogue for coverage records", () => {
     const catalogueIds = new Set([
       ...SEED_GRAPHS.flatMap((graph) => graph.skills.map((skill) => skill.id)),
       ...generatedCatalogue.skills.map(({ id }) => id),
@@ -72,6 +73,29 @@ describe("subject screen pattern coverage", () => {
     ];
 
     expect(unknownIds).toEqual([]);
+  });
+
+  it("maps every non-planned pattern to a registered gallery card", () => {
+    const registered = new Set(PATTERN_COVERAGE.map(({ id }) => id));
+    const mapped = new Set(
+      Object.values(GALLERY_CARD_PATTERN_IDS).flatMap((ids) => ids),
+    );
+    expect([...mapped].filter((id) => !registered.has(id))).toEqual([]);
+    expect(
+      PATTERN_COVERAGE.filter(
+        (pattern) =>
+          pattern.status !== "planned" && pattern.status !== "domain-task",
+      )
+        .filter((pattern) => !mapped.has(pattern.id))
+        .map(({ id }) => id),
+    ).toEqual([]);
+    expect(
+      PATTERN_COVERAGE.filter((pattern) =>
+        ["P2", "P3"].includes(pattern.owningSession),
+      )
+        .filter((pattern) => !mapped.has(pattern.id))
+        .map(({ id }) => id),
+    ).toEqual([]);
   });
 
   it("uses catalogue.generated.json skill IDs for every literacy exemplar", () => {

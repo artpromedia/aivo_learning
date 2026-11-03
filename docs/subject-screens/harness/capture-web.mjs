@@ -3,8 +3,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import { GALLERY_CARD_SKILL_IDS } from "../../../packages/content-pack/dist/pattern-gallery-fixtures.js";
+import {
+  GALLERY_CARD_PATTERN_IDS,
+  GALLERY_CARD_SKILL_IDS,
+} from "../../../packages/content-pack/dist/pattern-gallery-fixtures.js";
 import { SCIENCE_MODEL_IDS } from "../../../packages/lesson-shell/dist/science/models.js";
+import { P7_SCENE_INPUTS } from "../../../packages/content-pack/dist/scenes/p7.js";
 
 const root = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -56,7 +60,11 @@ const split = (value) =>
     .map((item) => item.trim())
     .filter(Boolean);
 const args = parseArgs(process.argv.slice(2));
-const cardIds = Object.keys(GALLERY_CARD_SKILL_IDS);
+const cardIds = [...new Set([
+  ...Object.keys(GALLERY_CARD_SKILL_IDS),
+  ...Object.keys(GALLERY_CARD_PATTERN_IDS),
+  ...P7_SCENE_INPUTS.map((scene) => scene.sceneId),
+])];
 const groups = {
   kit: cardIds.filter((id) => id.startsWith("kit-")),
   band: cardIds.filter((id) => id.startsWith("band-")),
@@ -64,6 +72,10 @@ const groups = {
   domain: cardIds.filter((id) => id.startsWith("domain-")),
   science: cardIds.filter((id) => id.startsWith("sci-")),
   literacy: cardIds.filter((id) => id.startsWith("literacy-")),
+  p7: cardIds.filter((id) => id.startsWith("p7-")),
+  p2: cardIds.filter((id) => id.startsWith("nova-")),
+  p3: cardIds.filter((id) => id.startsWith("p3-")),
+  p8: cardIds.filter((id) => id.startsWith("domain-")),
 };
 const patterns =
   args.patterns === "all"
@@ -136,7 +148,8 @@ try {
                 .then(() => true)
                 .catch(() => false);
               const axeExpected =
-                args.axe && (viewport.width === 375 || viewport.width === 1440);
+                args.axe &&
+                [320, 375, 1440].includes(viewport.width);
               if (
                 !args.overwrite &&
                 screenshotExists &&
@@ -186,7 +199,11 @@ try {
                   "/design-system/learning-patterns",
                   args["base-url"],
                 );
-                url.searchParams.set("pattern", pattern);
+                if (pattern.startsWith("nova-")) {
+                  url.searchParams.set("nova", pattern.slice("nova-".length));
+                } else {
+                  url.searchParams.set("pattern", pattern);
+                }
                 url.searchParams.set("register", register);
                 url.searchParams.set("level", level);
                 url.searchParams.set("locale", locale);
@@ -304,7 +321,7 @@ try {
               let axe = null;
               if (
                 args.axe &&
-                (viewport.width === 375 || viewport.width === 1440)
+                [320, 375, 1440].includes(viewport.width)
               ) {
                 await page.addScriptTag({ path: axePath });
                 axe = await page.evaluate(async () =>

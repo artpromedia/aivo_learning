@@ -1,9 +1,15 @@
 import { P4_ACTIVITY_KINDS } from "./science-engine.js";
 import { P4_SCENE_GALLERY_INPUTS } from "./scenes/p4-science.js";
-import { P4_SCIENCE_SCENES } from "./scenes/index.js";
+import { LITERACY_SCENES, P4_SCIENCE_SCENES, P5_SCIENCE_SCENES } from "./scenes/index.js";
 import { projectSceneForClient } from "./scene-client.js";
-import { P5_SCIENCE_SCENES } from "./scenes/index.js";
-import { WHOLE_LEARNER_GALLERY_SKILL_IDS } from "./whole-learner-exemplars.js";
+import { P7_SCENE_INPUTS } from "./scenes/p7.js";
+import { P3_MODES, P3_SKILLS } from "./scenes/math-workbenches.js";
+import { NOVA_EXEMPLARS } from "./nova-exemplars.js";
+import { PATTERN_COVERAGE } from "./pattern-coverage.js";
+import {
+  WHOLE_LEARNER_GALLERY_FIXTURES,
+  WHOLE_LEARNER_GALLERY_SKILL_IDS,
+} from "./whole-learner-exemplars.js";
 
 export const GALLERY_CARD_SKILL_IDS = {
   ...WHOLE_LEARNER_GALLERY_SKILL_IDS,
@@ -112,29 +118,68 @@ export const LITERACY_GALLERY_FIXTURES = [
   { cardId: "literacy-compose-revise", sceneId: "literacy-compose-revise-68" },
   { cardId: "literacy-organizer-k5", sceneId: "literacy-organizer-story-k5" },
   { cardId: "literacy-organizer-68", sceneId: "literacy-organizer-essay-68" },
-  { cardId: "literacy-organizer-912", sceneId: "literacy-organizer-research-912" },
+  {
+    cardId: "literacy-organizer-912",
+    sceneId: "literacy-organizer-research-912",
+  },
   { cardId: "literacy-trace-latin", sceneId: "literacy-trace-latin-k5" },
   { cardId: "literacy-trace-cjk", sceneId: "literacy-trace-cjk-68" },
   { cardId: "literacy-trace-arabic", sceneId: "literacy-trace-arabic-68" },
   { cardId: "literacy-soundbox-k5", sceneId: "literacy-soundbox-segment-k5" },
   { cardId: "literacy-reader-print-k5", sceneId: "literacy-reader-print-k5" },
-  { cardId: "literacy-reader-decodable-es", sceneId: "literacy-reader-decodable-es-68" },
+  {
+    cardId: "literacy-reader-decodable-es",
+    sceneId: "literacy-reader-decodable-es-68",
+  },
   { cardId: "literacy-reader-culture", sceneId: "literacy-reader-culture-912" },
-  { cardId: "literacy-annotate-context", sceneId: "literacy-annotate-context-k5" },
+  {
+    cardId: "literacy-annotate-context",
+    sceneId: "literacy-annotate-context-k5",
+  },
   { cardId: "literacy-annotate-theme", sceneId: "literacy-annotate-theme-68" },
-  { cardId: "literacy-annotate-literary", sceneId: "literacy-annotate-literary-912" },
+  {
+    cardId: "literacy-annotate-literary",
+    sceneId: "literacy-annotate-literary-912",
+  },
   { cardId: "literacy-listen-pick", sceneId: "literacy-listen-pick-k5" },
   { cardId: "literacy-listen-minimal", sceneId: "literacy-listen-minimal-68" },
-  { cardId: "literacy-listen-match-es", sceneId: "literacy-listen-match-es-912" },
-  { cardId: "literacy-rehearse-mirror", sceneId: "literacy-rehearse-mirror-k5" },
-  { cardId: "literacy-rehearse-retell", sceneId: "literacy-rehearse-retell-k5" },
+  {
+    cardId: "literacy-listen-match-es",
+    sceneId: "literacy-listen-match-es-912",
+  },
+  {
+    cardId: "literacy-rehearse-mirror",
+    sceneId: "literacy-rehearse-mirror-k5",
+  },
+  {
+    cardId: "literacy-rehearse-retell",
+    sceneId: "literacy-rehearse-retell-k5",
+  },
   { cardId: "literacy-converse-turns", sceneId: "literacy-converse-turns-68" },
-  { cardId: "literacy-rehearse-present", sceneId: "literacy-rehearse-present-912" },
-  { cardId: "literacy-rehearse-interview", sceneId: "literacy-rehearse-interview-912" },
-  { cardId: "literacy-listen-match-es-k5", sceneId: "literacy-listen-match-es-k5" },
-  { cardId: "literacy-converse-fr", sceneId: "literacy-converse-conversation-fr-68" },
-  { cardId: "literacy-organizer-timeline-es", sceneId: "literacy-organizer-timeline-tense-68" },
-  { cardId: "literacy-compose-es", sceneId: "literacy-compose-sentence-es-912" },
+  {
+    cardId: "literacy-rehearse-present",
+    sceneId: "literacy-rehearse-present-912",
+  },
+  {
+    cardId: "literacy-rehearse-interview",
+    sceneId: "literacy-rehearse-interview-912",
+  },
+  {
+    cardId: "literacy-listen-match-es-k5",
+    sceneId: "literacy-listen-match-es-k5",
+  },
+  {
+    cardId: "literacy-converse-fr",
+    sceneId: "literacy-converse-conversation-fr-68",
+  },
+  {
+    cardId: "literacy-organizer-timeline-es",
+    sceneId: "literacy-organizer-timeline-tense-68",
+  },
+  {
+    cardId: "literacy-compose-es",
+    sceneId: "literacy-compose-sentence-es-912",
+  },
 ] as const;
 
 const taskSupportHeader = {
@@ -372,3 +417,193 @@ export const SCIENCE_GALLERY_FIXTURES = [
     "p5-earth-plate-spreading-model",
   ),
 ] as const;
+
+const galleryRendererSuffixes: Record<string, readonly string[]> = {
+  "kit-frame": ["WorkbenchFrame.tsx", "Stepper.tsx", "LocaleNumberInput.tsx"],
+  "kit-canvas": ["InteractiveCanvas.tsx"],
+  "kit-slider": ["ScanSlider.tsx"],
+  "kit-stepper": ["Stepper.tsx"],
+  "kit-number": ["LocaleNumberInput.tsx"],
+  "kit-data": ["DataTableChart.tsx"],
+  "kit-sim": ["SimControls.tsx"],
+  "kit-sort": ["SortBins.tsx"],
+  "kit-sequence": ["Sequencer.tsx"],
+  "band-fracline": ["FractionLine.tsx"],
+  "band-angle": ["AngleTool.tsx"],
+  "band-balance": ["BalanceAlgebra.tsx"],
+  "band-coordplot": ["CoordinatePlane.tsx"],
+  "band-evidence": ["EvidenceHighlighter.tsx"],
+  "band-funcgraph": ["FunctionGrapher.tsx"],
+  "stage-register": ["StageScene.tsx"],
+};
+
+const sciencePatternByCard: Record<string, string> = {
+  "sci-scilab": "P-SCILAB",
+  "sci-scilab-ideal-gas": "P-SCILAB",
+  "sci-scilab-logistic-population": "P-SCILAB",
+  "sci-scilab-plate-spreading": "P-SCILAB",
+  "sci-atom": "P-ATOM",
+  "sci-periodic": "P-PERIODIC",
+  "sci-bonding": "P-BONDING",
+  "sci-balance-eq": "P-BALANCEEQ",
+  "sci-stoich": "P-STOICH",
+  "sci-genetics": "P-GENETICS",
+  "sci-genetics-punnett": "P-GENETICS",
+  "sci-genetics-punnett-dihybrid": "P-GENETICS",
+  "sci-genetics-pedigree": "P-GENETICS",
+  "sci-genetics-codon": "P-GENETICS",
+  "sci-vectors": "P-VECTORS",
+  "sci-datasets": "P-DATASETS",
+};
+
+const p4PatternByKind: Record<string, string> = {
+  fairtest: "P-LAB",
+  particles: "P-PARTICLE",
+  atoms: "P-ATOMS",
+  forces: "P-FORCE",
+  wave: "P-WAVE",
+  circuit: "P-CIRCUIT",
+  linkdiagram: "P-DIAGRAM",
+  labeldiagram: "P-LABEL",
+  design: "P-DESIGN",
+  lever: "P-LEVER",
+  orbit: "P-SKY",
+  punnett: "P-PUNNETT",
+  observe: "P-OBSERVE",
+};
+
+const literacyPatternForScene = (scene: (typeof LITERACY_SCENES)[number]) => {
+  const activity = scene.bandActivity;
+  if (!activity) return [];
+  if (activity.kind === "compose") {
+    return [scene.tutor === "lingua" ? "P-LIT-COMPOSE-WL" : "P-LIT-COMPOSE"];
+  }
+  if (activity.kind === "organizer") {
+    return [
+      scene.tutor === "lingua"
+        ? "P-LIT-ORGANIZER-TIMELINE-WL"
+        : "P-LIT-ORGANIZER",
+    ];
+  }
+  if (activity.kind === "trace") return ["P-LIT-TRACE"];
+  if (activity.kind === "reader") return ["P-LIT-READER"];
+  if (activity.kind === "soundbox") return ["P-LIT-SOUNDBOX"];
+  if (activity.kind === "annotate") return ["P-LIT-ANNOTATE"];
+  if (activity.kind === "listen") {
+    return [
+      scene.tutor === "lingua" ? "P-LIT-LISTEN-MATCH-WL" : "P-LIT-LISTEN",
+    ];
+  }
+  if (activity.kind === "rehearse") {
+    return [`P-LIT-REHEARSE-${activity.mode.toUpperCase()}`];
+  }
+  if (activity.kind === "converse") {
+    return [
+      `P-LIT-CONVERSE-${
+        activity.mode === "conversation" ? "CONVERSATION" : "TURNS"
+      }`,
+    ];
+  }
+  return [];
+};
+
+const cardPatterns = new Map<string, Set<string>>();
+const addCardPattern = (cardId: string, patternId: string) => {
+  if (!PATTERN_COVERAGE.some((entry) => entry.id === patternId)) return;
+  const patterns = cardPatterns.get(cardId) ?? new Set<string>();
+  patterns.add(patternId);
+  cardPatterns.set(cardId, patterns);
+};
+
+for (const [cardId, suffixes] of Object.entries(galleryRendererSuffixes)) {
+  for (const pattern of PATTERN_COVERAGE) {
+    if (
+      pattern.web?.some((webPath) =>
+        suffixes.some((suffix) => webPath.endsWith(suffix)),
+      )
+    ) {
+      addCardPattern(cardId, pattern.id);
+    }
+  }
+}
+
+for (const fixture of LITERACY_GALLERY_FIXTURES) {
+  const scene = LITERACY_SCENES.find(
+    (item) => item.sceneId === fixture.sceneId,
+  );
+  for (const patternId of scene ? literacyPatternForScene(scene) : []) {
+    addCardPattern(fixture.cardId, patternId);
+  }
+}
+
+for (const fixture of P4_PATTERN_GALLERY_FIXTURES) {
+  const patternId = p4PatternByKind[fixture.kind];
+  if (patternId) addCardPattern(fixture.cardId, patternId);
+}
+
+for (const [cardId, patternId] of Object.entries(sciencePatternByCard)) {
+  addCardPattern(cardId, patternId);
+}
+
+for (const fixture of [
+  ...DOMAIN_TASK_GALLERY_FIXTURES,
+  ...WHOLE_LEARNER_GALLERY_FIXTURES,
+]) {
+  for (const pattern of PATTERN_COVERAGE) {
+    if ("schema" in pattern && pattern.schema === fixture.schema) {
+      addCardPattern(fixture.cardId, pattern.id);
+    }
+  }
+}
+
+const p7PatternByKind: Record<string, string> = {
+  timeline: "P-TIME",
+  mapgrid: "P-MAP",
+  program: "P-CODE",
+};
+for (const scene of P7_SCENE_INPUTS) {
+  const kind = scene.bandActivity?.kind;
+  const patternId = kind ? p7PatternByKind[kind] : undefined;
+  if (patternId) addCardPattern(scene.sceneId, patternId);
+}
+
+for (const exemplar of NOVA_EXEMPLARS) {
+  for (const pattern of PATTERN_COVERAGE) {
+    if (
+      pattern.id.startsWith("P2-") &&
+      (pattern.exemplars as readonly string[]).includes(exemplar.skill)
+    ) {
+      addCardPattern(`nova-${exemplar.id}`, pattern.id);
+    }
+  }
+}
+
+const p3PatternByMode: Record<(typeof P3_MODES)[number], string> = {
+  ratio: "P3-RATIO",
+  rational: "P3-RATIONAL",
+  equation: "P3-EQUATION",
+  function: "P3-FUNCTION",
+  geometry: "P3-GEOMETRY",
+  statistics: "P3-DISTRIBUTION",
+  probability: "P3-PROBABILITY",
+  trigonometry: "P3-TRIG",
+  proof: "P3-PROOF",
+};
+for (const mode of P3_MODES) {
+  addCardPattern(`p3-${mode}`, p3PatternByMode[mode]);
+  if (P3_SKILLS[mode]) {
+    const pattern = PATTERN_COVERAGE.find(
+      (entry) =>
+        entry.id === p3PatternByMode[mode] &&
+        (entry.exemplars as readonly string[]).includes(P3_SKILLS[mode]!),
+    );
+    if (pattern) addCardPattern(`p3-${mode}`, pattern.id);
+  }
+}
+
+export const GALLERY_CARD_PATTERN_IDS = Object.fromEntries(
+  [...cardPatterns.entries()].map(([cardId, patterns]) => [
+    cardId,
+    [...patterns].sort(),
+  ]),
+) as Readonly<Record<string, readonly string[]>>;

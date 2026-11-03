@@ -7,6 +7,7 @@ import { AudioLines, Lightbulb, ScanLine, UsersRound } from "lucide-react";
 import type { AgeBand } from "@aivo/learner-ui/presentation";
 import { SUPPORTED_LOCALES } from "@aivo/i18n-contract";
 import {
+  GALLERY_CARD_PATTERN_IDS,
   GALLERY_CARD_SKILL_IDS,
   DOMAIN_TASK_GALLERY_FIXTURES,
   WHOLE_LEARNER_GALLERY_FIXTURES,
@@ -15,7 +16,6 @@ import {
   P5_SCIENCE_SCENES,
   LITERACY_GALLERY_FIXTURES,
   LITERACY_SCENES,
-  PATTERN_COVERAGE,
   projectSceneForClient,
   type ClientSceneSpec,
   type SceneSpec,
@@ -359,53 +359,8 @@ function LearningPatternsGalleryInner({
     },
   } as const;
 
-  const sciencePatternByCard: Record<string, string> = {
-    "sci-scilab": "P-SCILAB",
-    "sci-scilab-ideal-gas": "P-SCILAB",
-    "sci-scilab-logistic-population": "P-SCILAB",
-    "sci-scilab-plate-spreading": "P-SCILAB",
-    "sci-atom": "P-ATOM",
-    "sci-periodic": "P-PERIODIC",
-    "sci-bonding": "P-BONDING",
-    "sci-balance-eq": "P-BALANCEEQ",
-    "sci-stoich": "P-STOICH",
-    "sci-genetics": "P-GENETICS",
-    "sci-genetics-punnett": "P-GENETICS",
-    "sci-genetics-punnett-dihybrid": "P-GENETICS",
-    "sci-genetics-pedigree": "P-GENETICS",
-    "sci-genetics-codon": "P-GENETICS",
-    "sci-vectors": "P-VECTORS",
-    "sci-datasets": "P-DATASETS",
-  };
-
   const patternBadges = (cardId: string) => {
-    const domainFixture = domainFixtures.find((entry) => entry.cardId === cardId);
-    if (domainFixture) {
-      const coverage = PATTERN_COVERAGE.find((entry) =>
-        (entry.subDomains as readonly string[]).includes(domainFixture.schema),
-      );
-      return coverage ? [coverage.id] : [];
-    }
-    if (sciencePatternByCard[cardId]) return [sciencePatternByCard[cardId]!];
-    const literacyFixture = LITERACY_GALLERY_FIXTURES.find((entry) => entry.cardId === cardId);
-    const literacyScene = literacyFixture && LITERACY_SCENES.find((entry) => entry.sceneId === literacyFixture.sceneId);
-    if (literacyScene?.bandActivity) {
-      const { kind } = literacyScene.bandActivity;
-      if (kind === "compose") return [literacyScene.tutor === "lingua" ? "P-LIT-COMPOSE-WL" : "P-LIT-COMPOSE"];
-      if (kind === "organizer") return [literacyScene.tutor === "lingua" ? "P-LIT-ORGANIZER-TIMELINE-WL" : "P-LIT-ORGANIZER"];
-      if (kind === "trace") return ["P-LIT-TRACE"];
-      if (kind === "reader") return ["P-LIT-READER"];
-      if (kind === "soundbox") return ["P-LIT-SOUNDBOX"];
-      if (kind === "annotate") return ["P-LIT-ANNOTATE"];
-      if (kind === "listen") return [literacyScene.tutor === "lingua" ? "P-LIT-LISTEN-MATCH-WL" : "P-LIT-LISTEN"];
-      if (kind === "rehearse") return [`P-LIT-REHEARSE-${literacyScene.bandActivity.mode.toUpperCase()}`];
-      if (kind === "converse") return [`P-LIT-CONVERSE-${literacyScene.bandActivity.mode === "conversation" ? "CONVERSATION" : "TURNS"}`];
-    }
-    const paths = cardPaths[cardId] ?? [];
-    return PATTERN_COVERAGE.filter(
-      ({ web }) =>
-        web?.some((path) => paths.some((name) => path.endsWith(name))) ?? false,
-    ).map(({ id }) => id);
+    return [...(GALLERY_CARD_PATTERN_IDS[cardId] ?? [])];
   };
 
   const renderCard = (cardId: string) => {

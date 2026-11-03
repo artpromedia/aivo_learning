@@ -249,6 +249,7 @@ export * from "./nova-diagram.js";
 export * from "./nova-exemplars.js";
 export {
   DOMAIN_TASK_GALLERY_FIXTURES,
+  GALLERY_CARD_PATTERN_IDS,
   GALLERY_CARD_SKILL_IDS,
   P4_PATTERN_GALLERY_FIXTURES,
   SCIENCE_GALLERY_FIXTURES,

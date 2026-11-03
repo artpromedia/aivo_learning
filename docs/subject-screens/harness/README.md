@@ -22,7 +22,7 @@ states. `--ls`, `--rm`, and `--axe` are optional switches. Widths accept either
 a viewport width (for example `375`) or `widthxheight` (for example
 `320x568`). PNG names use
 `<card>__<register>__<level>__<width>[__ls][__rtl].png`; non-English locales
-are placed in locale subdirectories. Axe runs at 375px and 1440px with WCAG
+are placed in locale subdirectories. Axe runs at 320px, 375px, and 1440px with WCAG
 2.0/2.1/2.2 A/AA tags and writes one JSON result per state plus
 `summary.json`. Repeated runs into the same output directory merge their
 state summaries, so a capture matrix can be assembled with several commands.
