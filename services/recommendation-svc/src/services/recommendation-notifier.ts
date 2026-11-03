@@ -130,6 +130,34 @@ export async function resolveCareTeamRecipients(
 }
 
 /**
+ * Role-appropriate deep link to the learner's recommendations surface for
+ * a task recipient. Each role lands on ITS OWN web route (a non-parent
+ * cannot open /parent/** at all):
+ *   parent    → the parent learner page (approval panel)
+ *   teacher   → the teacher adaptive view (TeacherRecommendationDecisions)
+ *   therapist → the therapist adaptive page (CareTeamRecommendationList)
+ *   caregiver → the caregiver brain page (CareTeamRecommendationList)
+ */
+export function recommendationDeepLinkPath(
+  role: CareTeamRecipient["role"],
+  learnerId: string,
+  recommendationId: string,
+): string {
+  const query = `?recommendation=${recommendationId}`;
+  switch (role) {
+    case "teacher":
+      return `/teacher/students/${learnerId}/adaptive${query}`;
+    case "therapist":
+      return `/therapist/clients/${learnerId}/adaptive${query}`;
+    case "caregiver":
+      return `/caregiver/brain${query}`;
+    case "parent":
+    default:
+      return `/parent/learners/${learnerId}${query}`;
+  }
+}
+
+/**
  * Which resolved care-team roles receive a notification for this
  * recommendation. Parents always; other roles only when the recommendation
  * names them in requiredRecipients (policy-driven), so a therapist is not
@@ -173,7 +201,7 @@ async function createTasksAndDeliver(
     const override = overrideFor?.(recipient);
     const recipientKind = override?.kind ?? kind;
     const recipientPath =
-      override?.path ?? `/parent/learners/${rec.learnerId}?recommendation=${rec.id}`;
+      override?.path ?? recommendationDeepLinkPath(recipient.role, rec.learnerId, rec.id);
     // 1. Durable task of record (deduped per recipient × recommendation × kind).
     const [task] = await db
       .insert(notificationTasks)
