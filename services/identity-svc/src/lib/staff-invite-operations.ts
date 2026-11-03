@@ -24,6 +24,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import {
   adaptiveEventOutbox,
   drainAdaptiveOutboxOnce,
+  OWNER_COMMAND_EVENT_TYPE,
   requeueStaleDeliveries,
   type OutboxDeliveryResult,
   type OutboxDeliveryRow,
@@ -156,7 +157,10 @@ export function createIdentityOutboxDeliver(options: {
   };
   return async (row) => {
     // Curriculum publication events (syllabus-sync WS9): district publishes
-    // enqueue rows for brain-svc's pacing worker on this same drain.
+    // enqueue rows for brain-svc's pacing worker on this same drain. Owner
+    // commands (`owner.command`, e.g. brain.enrolled_grade.set) go to the
+    // brain inbox, whose wire body IS the command envelope (row.payload); a
+    // 422 refusal is non-retryable and dead-letters the row, visibly.
     if (row.audience === "brain-svc") {
       const baseUrl = (process.env.BRAIN_SVC_URL || "").trim();
       if (!baseUrl) return { ok: false, error: "brain_svc_url_unset", retryable: true };
@@ -173,7 +177,11 @@ export function createIdentityOutboxDeliver(options: {
             "x-internal-service": "identity-svc",
             "x-idempotency-key": row.idempotencyKey,
           },
-          body: JSON.stringify({ eventType: row.eventType, payload: row.payload }),
+          body: JSON.stringify(
+            row.eventType === OWNER_COMMAND_EVENT_TYPE
+              ? row.payload
+              : { eventType: row.eventType, payload: row.payload },
+          ),
         });
       } catch (err) {
         return { ok: false, error: err instanceof Error ? err.message : String(err), retryable: true };

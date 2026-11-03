@@ -43,7 +43,15 @@ owner side:
     full-column replacement computed against a row the producer read
     earlier — so two effects approved before either is delivered cannot
     lose each other's change, and a mastery nudge is bounded (±0.1 on the
-    fraction scale) and applied in the scale each stored leaf uses.
+    fraction scale) and applied in the scale each stored leaf uses;
+  * an ENROLLED-grade change (identity-svc, ``brain.enrolled_grade.set``)
+    moves ``curriculum_alignment.grade_band`` and nothing else: the
+    delivery level, mastery, scaffold ladder and every other alignment key
+    are untouched (a grade change is never an ability signal). The latest
+    observed change wins — an older change arriving late is ``superseded``
+    with no write — and a learner without a brain row yet is a recorded
+    ``superseded`` no-op, because brain creation copies the learner row's
+    alignment, which identity-svc already updated in the same transaction.
 
 The pure folds are exact ports of the learning-svc TypeScript
 (``scaffold-fading.ts``, ``completion-rollup.ts``) so a proposal computed
@@ -70,8 +78,21 @@ COMMAND_TYPES: frozenset[str] = frozenset(
         "brain.scaffold.apply_evidence",
         "brain.mastery_projection.fold",
         "brain.recommendation_effect.apply",
+        "brain.enrolled_grade.set",
     }
 )
+
+ENROLLED_GRADE_COMMAND = "brain.enrolled_grade.set"
+# The K→12 ladder ``curriculum_alignment.grade_band`` is written in (the
+# @aivo/scoring GRADE_BANDS vocabulary every lesson reader parses).
+GRADE_BANDS: frozenset[str] = frozenset({"K", *(str(n) for n in range(1, 13))})
+# Closed payload keys for ``brain.enrolled_grade.set``: anything else (a
+# delivery level, a mastery value, a theta) is refused, so the grade path can
+# never carry an ability signal into the brain.
+_ENROLLED_GRADE_PAYLOAD_KEYS = frozenset(
+    {"gradeBand", "gradeLevel", "previousGradeLevel", "previousGradeBand"}
+)
+_GRADE_LEVEL_MAX_LEN = 32
 
 REJECTION_CODES: frozenset[str] = frozenset(
     {
@@ -359,6 +380,50 @@ def _validate_mastery_fold_payload(payload: dict[str, Any]) -> dict[str, Any]:
         "topic": topic if isinstance(topic, str) else None,
         "source": source,
     }
+
+
+def _validate_enrolled_grade_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    """Closed shape for an enrolled-grade change (identity-svc)."""
+    unknown = sorted(k for k in payload if k not in _ENROLLED_GRADE_PAYLOAD_KEYS)
+    if unknown:
+        raise CommandRejected(
+            "INVALID_PAYLOAD", f"enrolled grade payload carries unknown keys: {unknown}"
+        )
+    band = payload.get("gradeBand")
+    if not isinstance(band, str) or band not in GRADE_BANDS:
+        raise CommandRejected("INVALID_PAYLOAD", f"gradeBand must be one of K,1..12; got {band!r}")
+    cleaned: dict[str, Any] = {"gradeBand": band}
+    for key in ("gradeLevel", "previousGradeLevel", "previousGradeBand"):
+        value = payload.get(key)
+        if value is None:
+            continue
+        if not isinstance(value, str) or len(value) > _GRADE_LEVEL_MAX_LEN:
+            raise CommandRejected("INVALID_PAYLOAD", f"{key} must be a short string")
+        cleaned[key] = value
+    return cleaned
+
+
+def apply_enrolled_grade(alignment: dict[str, Any] | None, grade_band: str) -> dict[str, Any]:
+    """Set ``grade_band`` on a copy of the alignment and touch nothing else (pure)."""
+    after = dict(alignment or {})
+    after["grade_band"] = grade_band
+    return after
+
+
+def _latest_applied_observed_at(db: Session, learner_id: str, command_type: str) -> datetime | None:
+    row = (
+        db.execute(
+            text(
+                """SELECT observed_at FROM brain_state_commands
+                   WHERE learner_id = :lid AND command_type = :ctype AND status = 'applied'
+                   ORDER BY observed_at DESC LIMIT 1"""
+            ),
+            {"lid": learner_id, "ctype": command_type},
+        )
+        .mappings()
+        .first()
+    )
+    return row["observed_at"] if row else None
 
 
 def _is_number(value: Any) -> TypeGuard[int | float]:
@@ -778,6 +843,48 @@ def _anchor_and_ledger(
     return anchor_id, baseline, ledger, False
 
 
+def _finish(
+    db: Session,
+    env: dict[str, Any],
+    *,
+    status: str,
+    result: dict[str, Any],
+    brain_state_id: str | None,
+    applied_seq: int | None,
+    row_id: str,
+) -> dict[str, Any]:
+    """Record a non-rejected verdict, commit, and answer it."""
+    row_id = _record(
+        db,
+        env,
+        status=status,
+        reason_code=None,
+        result=result,
+        brain_state_id=brain_state_id,
+        applied_state_seq=applied_seq,
+        row_id=row_id,
+    )
+    db.commit()
+    logger.info(
+        json.dumps(
+            {
+                "event": "brain_inbox.command_adjudicated",
+                "status": status,
+                "commandType": env["commandType"],
+                "learnerId": env["learnerId"],
+                "appliedStateSeq": applied_seq,
+                "sourceService": env["sourceService"],
+            }
+        )
+    )
+    return {
+        "status": status,
+        "commandId": row_id,
+        "appliedStateSeq": applied_seq,
+        "result": result,
+    }
+
+
 def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
     """Adjudicate one inbox command inside its own transaction.
 
@@ -817,7 +924,27 @@ def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
             .first()
         )
         if not brain:
-            raise CommandRejected("BRAIN_STATE_MISSING", env["learnerId"])
+            if env["commandType"] != ENROLLED_GRADE_COMMAND:
+                raise CommandRejected("BRAIN_STATE_MISSING", env["learnerId"])
+            # No brain yet: nothing to move. Brain creation copies the learner
+            # row's curriculum_alignment, which already carries the new grade,
+            # so the change is a recorded no-op — never a refusal the
+            # producer would dead-letter.
+            grade_payload = _validate_enrolled_grade_payload(env["payload"])
+            return _finish(
+                db,
+                env,
+                status="superseded",
+                result={
+                    "noop": True,
+                    "reason": "no_brain_state",
+                    "gradeBand": grade_payload["gradeBand"],
+                    "resolution": "brain creation copies learners.curriculum_alignment",
+                },
+                brain_state_id=None,
+                applied_seq=None,
+                row_id=own_id,
+            )
         if str(brain["tenant_id"]) != env["tenantId"]:
             raise CommandRejected("CROSS_TENANT_ID", "command tenant differs from the brain row")
         current_seq = int(brain["state_seq"] or 0)
@@ -830,9 +957,54 @@ def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
         now_iso = now.replace(microsecond=0).isoformat() + "Z"
         next_seq = current_seq + 1
         status = "applied"
+        applied_seq: int | None = next_seq
         result: dict[str, Any]
 
-        if env["commandType"] == "brain.scaffold.apply_evidence":
+        if env["commandType"] == ENROLLED_GRADE_COMMAND:
+            grade_payload = _validate_enrolled_grade_payload(env["payload"])
+            current_alignment = _json_value(brain["curriculum_alignment"], {}) or {}
+            if not isinstance(current_alignment, dict):
+                current_alignment = {}
+            band_before = current_alignment.get("grade_band")
+            latest = _latest_applied_observed_at(db, env["learnerId"], env["commandType"])
+            if latest is not None and latest > env["observedAt"]:
+                # A later-observed grade change already landed: this one is
+                # stale. Record it, write nothing, leave state_seq alone.
+                status = "superseded"
+                applied_seq = None
+                result = {
+                    "reason": "newer_grade_change_applied",
+                    "newerObservedAt": latest.isoformat(),
+                    "gradeBand": grade_payload["gradeBand"],
+                    "currentGradeBand": band_before,
+                }
+            else:
+                after_alignment = apply_enrolled_grade(
+                    current_alignment, grade_payload["gradeBand"]
+                )
+                db.execute(
+                    text(
+                        """UPDATE brain_states SET curriculum_alignment = CAST(:ca AS jsonb),
+                                  state_seq = :seq, updated_at = :now WHERE id = :id"""
+                    ),
+                    {
+                        "ca": json.dumps(after_alignment),
+                        "seq": next_seq,
+                        "now": now,
+                        "id": brain["id"],
+                    },
+                )
+                result = {
+                    "before": {"gradeBand": band_before},
+                    "after": {"gradeBand": grade_payload["gradeBand"]},
+                    "changed": band_before != grade_payload["gradeBand"],
+                    "gradeLevel": grade_payload.get("gradeLevel"),
+                    # Only the enrolled grade moved: delivery level, mastery
+                    # and the scaffold ladder are not ability-adjusted here.
+                    "deliveryLevelUnchanged": current_alignment.get("delivery_level"),
+                }
+
+        elif env["commandType"] == "brain.scaffold.apply_evidence":
             payload = _validate_scaffold_payload(env["payload"])
             current_levels = _json_value(brain["scaffold_levels"], {}) or {}
             anchor_id, baseline, ledger, re_anchored = _anchor_and_ledger(
@@ -1029,36 +1201,15 @@ def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
                 "after": after_patch,
             }
 
-        applied_seq = next_seq
-        row_id = _record(
+        return _finish(
             db,
             env,
             status=status,
-            reason_code=None,
             result=result,
             brain_state_id=str(brain["id"]),
-            applied_state_seq=applied_seq,
+            applied_seq=applied_seq,
             row_id=own_id,
         )
-        db.commit()
-        logger.info(
-            json.dumps(
-                {
-                    "event": "brain_inbox.command_adjudicated",
-                    "status": status,
-                    "commandType": env["commandType"],
-                    "learnerId": env["learnerId"],
-                    "appliedStateSeq": applied_seq,
-                    "sourceService": env["sourceService"],
-                }
-            )
-        )
-        return {
-            "status": status,
-            "commandId": row_id,
-            "appliedStateSeq": applied_seq,
-            "result": result,
-        }
     except CommandRejected as exc:
         db.rollback()
         try:

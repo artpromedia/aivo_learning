@@ -39,7 +39,17 @@ fields, and every other party — including the web and mobile clients — propo
 ### brain-svc — `POST /api/brain/inbox/commands` (`brain_state_commands`)
 
 - **Vocabulary (closed):** `brain.scaffold.apply_evidence`, `brain.mastery_projection.fold`,
-  `brain.recommendation_effect.apply`. Anything else → `rejected/UNKNOWN_COMMAND_TYPE`.
+  `brain.recommendation_effect.apply`, `brain.enrolled_grade.set`. Anything else →
+  `rejected/UNKNOWN_COMMAND_TYPE`.
+- **Enrolled grade (`brain.enrolled_grade.set`, identity-svc):** enqueued in the same transaction as
+  the `learners` grade update (parent/admin `PUT /api/users/learners/:id`, SIS/SCIM roster upsert),
+  key `brain-cmd:enrolled-grade:<learnerId>:<changeId>`. The owner sets
+  `curriculum_alignment.grade_band` and nothing else — the delivery level, mastery, scaffold ladder
+  and `version` are untouched (a grade change is never an ability signal); the payload keys are
+  closed so none can be smuggled in. The latest `observed_at` wins (an older change delivered late
+  is recorded `superseded`, no write, no `state_seq` bump). A learner with no brain row yet is a
+  recorded `superseded` no-op (`result.reason = no_brain_state`) — brain creation copies the
+  `learners` row, which already carries the new grade.
 - **Identity:** service callers only (`UNAUTHORIZED_SOURCE` for any JWT). The learner, a parent, a
   teacher — or a client that knows the command shape — cannot command the inbox.
 - **Idempotency:** unique `idempotency_key`; a redelivery answers `duplicate` with the stored verdict

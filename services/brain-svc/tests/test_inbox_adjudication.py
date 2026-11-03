@@ -20,13 +20,16 @@ import pytest
 from brain_svc.services.inbox import (
     CANONICAL_LOOKUP_STATES,
     COMMAND_TYPES,
+    GRADE_BANDS,
     MASTERY_FOLD_SOURCES,
     RECOMMENDATION_EFFECT_KINDS,
     CommandRejected,
     _canonical_subject_mean,
+    _validate_enrolled_grade_payload,
     _validate_mastery_fold_payload,
     _validate_recommendation_effects,
     _validate_scaffold_payload,
+    apply_enrolled_grade,
     apply_recommendation_effects,
     apply_scaffold_evidence,
     apply_session_mastery_fold,
@@ -68,10 +71,41 @@ def test_envelope_vocabulary_is_closed():
         "brain.scaffold.apply_evidence",
         "brain.mastery_projection.fold",
         "brain.recommendation_effect.apply",
+        "brain.enrolled_grade.set",
     } == COMMAND_TYPES
     with pytest.raises(CommandRejected) as exc:
         validate_envelope(_env(commandType="brain.set_row"))
     assert exc.value.code == "UNKNOWN_COMMAND_TYPE"
+
+
+def test_enrolled_grade_payload_is_closed_and_the_apply_touches_grade_band_only():
+    assert {"K", "1", "12"} <= GRADE_BANDS and "13" not in GRADE_BANDS
+    assert _validate_enrolled_grade_payload({"gradeBand": "5", "gradeLevel": "Grade 5"}) == {
+        "gradeBand": "5",
+        "gradeLevel": "Grade 5",
+    }
+    for bad in (
+        {},
+        {"gradeBand": "PRE_K"},
+        {"gradeBand": 5},
+        {"gradeBand": "5", "deliveryLevel": "5"},
+        {"gradeBand": "5", "delivery_level": "5"},
+        {"gradeBand": "5", "theta": 1.2},
+        {"gradeBand": "5", "gradeLevel": 5},
+    ):
+        with pytest.raises(CommandRejected) as exc:
+            _validate_enrolled_grade_payload(bad)
+        assert exc.value.code == "INVALID_PAYLOAD", bad
+    alignment = {
+        "grade_band": "4",
+        "delivery_level": "2",
+        "delivery_levels": {"math": "2"},
+        "delivery_level_source": "baseline_theta",
+    }
+    after = apply_enrolled_grade(alignment, "5")
+    assert after == {**alignment, "grade_band": "5"}
+    assert alignment["grade_band"] == "4", "pure: the input is not mutated"
+    assert apply_enrolled_grade(None, "K") == {"grade_band": "K"}
 
 
 def test_envelope_rejects_non_uuid_ids_bad_timestamps_and_short_keys():

@@ -613,3 +613,169 @@ def test_approved_functioning_level_lands_where_the_readers_look(rows):
     )
     assert adjudicate_command(db, fixed)["status"] == "applied"
     assert read_level() == {"level": "EMERGING", "has_alias": False}
+
+
+# ── Enrolled-grade change (identity-svc → brain.enrolled_grade.set) ─────────
+
+
+def _grade_cmd(r, key, observed, band, learner=None):
+    return {
+        "commandType": "brain.enrolled_grade.set",
+        "idempotencyKey": key,
+        "tenantId": r["tenant"],
+        "learnerId": learner or r["learner"],
+        "sourceService": "identity-svc",
+        "sourceEventId": key,
+        "observedAt": observed,
+        "payload": {"gradeLevel": band, "gradeBand": band, "previousGradeLevel": "4"},
+    }
+
+
+def _seed_alignment(db, brain_id):
+    db.execute(
+        text(
+            """UPDATE brain_states SET curriculum_alignment = CAST(:ca AS jsonb),
+                      scaffold_levels = CAST(:sl AS jsonb) WHERE id = :id"""
+        ),
+        {
+            "ca": '{"grade_band": "4", "delivery_level": "2", "delivery_levels": {"math": "2"},'
+            ' "delivery_level_source": "baseline_theta", "curriculum_framework": "CCSS"}',
+            "sl": '{"s1": {"level": 2, "streak": 1, "streakItems": 4}}',
+            "id": brain_id,
+        },
+    )
+    db.commit()
+
+
+def _brain_full(db, brain_id):
+    return (
+        db.execute(
+            text(
+                """SELECT state_seq, version, curriculum_alignment, mastery_levels, scaffold_levels,
+                          active_accommodations FROM brain_states WHERE id = :id"""
+            ),
+            {"id": brain_id},
+        )
+        .mappings()
+        .first()
+    )
+
+
+def test_enrolled_grade_change_moves_grade_band_only_and_bumps_state_seq(rows):
+    db, brain_id = rows["db"], rows["brain"]
+    _seed_alignment(db, brain_id)
+    before = _brain_full(db, brain_id)
+    v = adjudicate_command(
+        db, _grade_cmd(rows, "brain-cmd:enrolled-grade:g5", "2026-03-02T09:00:00Z", "5")
+    )
+    assert v["status"] == "applied", v
+    assert v["appliedStateSeq"] == 1
+    assert v["result"]["before"] == {"gradeBand": "4"}
+    assert v["result"]["after"] == {"gradeBand": "5"}
+    after = _brain_full(db, brain_id)
+    # The lesson reader (learning-svc lesson-shell) takes grade_band first.
+    assert after["curriculum_alignment"]["grade_band"] == "5"
+    # Never an ability signal: every other alignment key, the mastery
+    # projection, the scaffold ladder and the reviewed revision stay put.
+    assert after["curriculum_alignment"] == dict(before["curriculum_alignment"], grade_band="5")
+    assert after["curriculum_alignment"]["delivery_level"] == "2"
+    assert after["mastery_levels"] == before["mastery_levels"]
+    assert after["scaffold_levels"] == before["scaffold_levels"]
+    assert after["active_accommodations"] == before["active_accommodations"]
+    assert after["version"] == before["version"]
+    assert after["state_seq"] == before["state_seq"] + 1
+    # Redelivery is a duplicate, not a second apply.
+    again = adjudicate_command(
+        db, _grade_cmd(rows, "brain-cmd:enrolled-grade:g5", "2026-03-02T09:00:00Z", "5")
+    )
+    assert again["status"] == "duplicate" and again["originalStatus"] == "applied"
+    assert _brain_full(db, brain_id)["state_seq"] == after["state_seq"]
+
+
+def test_an_older_grade_change_arriving_late_is_superseded_without_a_write(rows):
+    db, brain_id = rows["db"], rows["brain"]
+    _seed_alignment(db, brain_id)
+    newer = adjudicate_command(
+        db, _grade_cmd(rows, "brain-cmd:enrolled-grade:new", "2026-03-02T10:00:00Z", "6")
+    )
+    assert newer["status"] == "applied"
+    late = adjudicate_command(
+        db, _grade_cmd(rows, "brain-cmd:enrolled-grade:old", "2026-03-02T09:00:00Z", "5")
+    )
+    assert late["status"] == "superseded" and late["appliedStateSeq"] is None
+    assert late["result"]["reason"] == "newer_grade_change_applied"
+    b = _brain_full(db, brain_id)
+    assert b["curriculum_alignment"]["grade_band"] == "6"
+    assert b["state_seq"] == newer["appliedStateSeq"]
+
+
+def test_enrolled_grade_payload_cannot_carry_an_ability_signal(rows):
+    db, brain_id = rows["db"], rows["brain"]
+    _seed_alignment(db, brain_id)
+    for payload in (
+        {"gradeBand": "5", "deliveryLevel": "5"},
+        {"gradeBand": "5", "masteryLevels": {"math": 1.0}},
+        {"gradeBand": "13"},
+        {"gradeLevel": "5"},
+    ):
+        cmd = _grade_cmd(
+            rows, f"brain-cmd:enrolled-grade:{uuid.uuid4()}", "2026-03-02T09:00:00Z", "5"
+        )
+        cmd["payload"] = payload
+        v = adjudicate_command(db, cmd)
+        assert v["status"] == "rejected" and v["reasonCode"] == "INVALID_PAYLOAD", payload
+    b = _brain_full(db, brain_id)
+    assert b["curriculum_alignment"]["grade_band"] == "4" and b["state_seq"] == 0
+
+
+def test_enrolled_grade_change_without_a_brain_is_a_recorded_noop(rows):
+    db = rows["db"]
+    # A learner who has no brain row yet (no baseline / clone so far).
+    learner_id = str(uuid.uuid4())
+    db.execute(
+        text(
+            """INSERT INTO learners (id, tenant_id, user_id, parent_id, name)
+               SELECT :id, tenant_id, user_id, parent_id, 'No Brain Learner'
+               FROM learners WHERE id = :src"""
+        ),
+        {"id": learner_id, "src": rows["learner"]},
+    )
+    db.commit()
+    try:
+        cmd = _grade_cmd(
+            rows, "brain-cmd:enrolled-grade:nobrain", "2026-03-02T09:00:00Z", "5", learner_id
+        )
+        v = adjudicate_command(db, cmd)
+        # Not a refusal (the producer would dead-letter it): a durable no-op.
+        assert v["status"] == "superseded", v
+        assert v["appliedStateSeq"] is None
+        assert v["result"]["noop"] is True and v["result"]["reason"] == "no_brain_state"
+        row = (
+            db.execute(
+                text(
+                    """SELECT status, reason_code, applied_brain_state_id
+                       FROM brain_state_commands WHERE idempotency_key = :k"""
+                ),
+                {"k": cmd["idempotencyKey"]},
+            )
+            .mappings()
+            .first()
+        )
+        assert row["status"] == "superseded" and row["reason_code"] is None
+        assert row["applied_brain_state_id"] is None
+        assert (
+            db.execute(
+                text("SELECT COUNT(*) FROM brain_states WHERE learner_id = :lid"),
+                {"lid": learner_id},
+            ).scalar()
+            == 0
+        )
+        again = adjudicate_command(db, cmd)
+        assert again["status"] == "duplicate" and again["originalStatus"] == "superseded"
+    finally:
+        db.rollback()
+        db.execute(
+            text("DELETE FROM brain_state_commands WHERE learner_id = :lid"), {"lid": learner_id}
+        )
+        db.execute(text("DELETE FROM learners WHERE id = :lid"), {"lid": learner_id})
+        db.commit()
