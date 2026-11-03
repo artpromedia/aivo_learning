@@ -175,8 +175,31 @@ function lookup(catalog, path) {
   return path.split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), catalog);
 }
 
+function isPlainObject(value) {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const prototype = Object.getPrototypeOf(value);
+  return prototype === Object.prototype || prototype === null;
+}
+
+function cloneCatalogValue(value) {
+  if (Array.isArray(value)) return value.map(cloneCatalogValue);
+  if (isPlainObject(value)) return mergeCatalog({}, value);
+  return value;
+}
+
 function mergeCatalog(base, overlay) {
-  return { ...base, ...overlay };
+  if (!isPlainObject(base) || !isPlainObject(overlay)) return cloneCatalogValue(overlay);
+
+  const merged = {};
+  for (const [key, value] of Object.entries(base)) {
+    merged[key] = cloneCatalogValue(value);
+  }
+  for (const [key, value] of Object.entries(overlay)) {
+    merged[key] = Object.prototype.hasOwnProperty.call(base, key)
+      ? mergeCatalog(base[key], value)
+      : cloneCatalogValue(value);
+  }
+  return merged;
 }
 
 /**
@@ -916,6 +939,10 @@ function run() {
 /* -------------------------------- self-test -------------------------------- */
 
 function selfTest() {
+  const sharedOverlayCatalog = mergeCatalog(
+    { shared: { web: "Web" } },
+    { shared: { mobile: "Mobile" } },
+  );
   const catalog = {
     ns: {
       ok: "Hello",
@@ -972,6 +999,12 @@ function selfTest() {
       mergeCatalog(catalog, { mobileOnly: { label: "Mobile label" } }),
     ],
     [
+      "missing key inside a deep-merged namespace is still caught",
+      `const t = useTranslations("shared");\nt("missing");`,
+      "MISSING_KEY",
+      sharedOverlayCatalog,
+    ],
+    [
       "malformed ICU in the catalog is caught",
       `const t = useTranslations("ns");\nt("broken", { count: 1 });`,
       "MALFORMED_MESSAGE",
@@ -1017,6 +1050,11 @@ function selfTest() {
       "mobile overlay keys resolve without weakening missing-key checks",
       `const t = useTranslations("mobileOnly");\nt("label");`,
       mergeCatalog(catalog, { mobileOnly: { label: "Mobile label" } }),
+    ],
+    [
+      "mobile overlay deep-merges into a shared web namespace",
+      `const t = useTranslations("shared");\nt("web");\nt("mobile");`,
+      sharedOverlayCatalog,
     ],
   ];
 

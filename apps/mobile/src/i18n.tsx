@@ -43,7 +43,12 @@ import { type Vals } from "./i18n-format";
 import { recordLocaleDecision } from "./localeTelemetry";
 // Lookup + defect recovery live in ./i18n-resolve (pure, node-testable), so
 // the test suite exercises the code the app actually runs.
-import { lookupMessage, resolveMessage as resolve, type Json } from "./i18n-resolve";
+import {
+  lookupMessage,
+  mergeCatalogOverlay,
+  resolveMessage as resolve,
+  type Json,
+} from "./i18n-resolve";
 
 import en from "@messages/en.json";
 import es from "@messages/es.json";
@@ -68,9 +73,9 @@ import mobileHi from "./messages/hi.json";
 
 /** Every supported catalog, keyed by locale id. English is the source/fallback. */
 const CATALOGS: Record<SupportedLocale, unknown> = {
-  en: { ...en, ...mobileEn }, es: { ...es, ...mobileEs }, fr: { ...fr, ...mobileFr },
-  de: { ...de, ...mobileDe }, pt: { ...pt, ...mobilePt }, zh: { ...zh, ...mobileZh },
-  ja: { ...ja, ...mobileJa }, ko: { ...ko, ...mobileKo }, ar: { ...ar, ...mobileAr }, hi: { ...hi, ...mobileHi },
+  en: mergeCatalogOverlay(en, mobileEn), es: mergeCatalogOverlay(es, mobileEs), fr: mergeCatalogOverlay(fr, mobileFr),
+  de: mergeCatalogOverlay(de, mobileDe), pt: mergeCatalogOverlay(pt, mobilePt), zh: mergeCatalogOverlay(zh, mobileZh),
+  ja: mergeCatalogOverlay(ja, mobileJa), ko: mergeCatalogOverlay(ko, mobileKo), ar: mergeCatalogOverlay(ar, mobileAr), hi: mergeCatalogOverlay(hi, mobileHi),
 };
 
 /** Look a key up in the active locale, falling back to English per key. */
