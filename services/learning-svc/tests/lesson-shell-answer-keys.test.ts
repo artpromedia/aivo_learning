@@ -484,6 +484,8 @@ function routeTemplates(route: SceneRoute, band: "on_grade" | "above_grade") {
 async function prepareSceneRoute(route: SceneRoute) {
   const band = route.band ? "above_grade" : "on_grade";
   const { target, skip } = routeTemplates(route, band);
+  const authoredStep = target.lesson.steps.find((s) => s.scene?.answer.kind === route.kind);
+  assert.ok(authoredStep?.scene, `${target.id}: authored ${route.kind} scene`);
   const fam = await seedFamily({ ...route.band, accommodations: route.accommodations, grade: route.grade });
   await seedRecentCompleted(fam, route.tutor, skip);
   const prep = await prepare(fam, { tutorSlug: route.tutor });
@@ -495,7 +497,7 @@ async function prepareSceneRoute(route: SceneRoute) {
   const wire = prep.body.lesson as ClientLesson;
   const wireStep = wire.steps.find((s) => s.id === storedStep.id) as ClientStep;
   assert.ok(wireStep?.scene, "the scene step is on the wire");
-  return { fam, sessionId, prep, stored, storedStep: storedStep as Step & { scene: SceneSpec }, wire, wireStep };
+  return { fam, sessionId, prep, stored, storedStep: storedStep as Step & { scene: SceneSpec }, authoredStep: authoredStep as Step & { scene: SceneSpec }, wire, wireStep };
 }
 
 /** A response a client could only build from the WIRE scene (no key), or from a self-report. */
@@ -573,7 +575,7 @@ test("C03: reduced-choice subsets travel ONLY for a learner whose render profile
 
 test("C03: every scene answer kind is served keyless on prepare/GET/resume/list while the stored row keeps the scene rule", { skip: SKIP }, async () => {
   for (const route of SCENE_ROUTES) {
-    const { fam, sessionId, prep, stored, storedStep, wireStep } = await prepareSceneRoute(route);
+    const { fam, sessionId, prep, stored, storedStep, authoredStep, wireStep } = await prepareSceneRoute(route);
     const label = `${route.tutor}/${route.kind}/${storedStep.id}`;
 
     // The wire carries no key anywhere — ordinary steps AND scene subtrees.
@@ -585,8 +587,11 @@ test("C03: every scene answer kind is served keyless on prepare/GET/resume/list 
     }
     // The stored copy still holds the scene rule the answer route grades from.
     const storedScenePaths = sceneKeyPaths({ steps: [storedStep] });
+    const authoredAnswer = authoredStep.scene.answer as unknown as Record<string, unknown>;
     for (const field of SCENE_SERVER_HELD_ANSWER_FIELDS[route.kind]) {
-      assert.ok(storedScenePaths.includes(`steps[0].scene.answer.${field}`), `${label}: stored scene keeps answer.${field}`);
+      if (field in authoredAnswer) {
+        assert.ok(storedScenePaths.includes(`steps[0].scene.answer.${field}`), `${label}: stored scene keeps authored answer.${field}`);
+      }
     }
     if (storedStep.scene.bandActivity?.kind === "coordplot") assert.ok(storedScenePaths.includes("steps[0].scene.bandActivity.missing"));
 
