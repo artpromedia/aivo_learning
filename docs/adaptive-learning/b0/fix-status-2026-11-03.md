@@ -41,8 +41,9 @@ Every fix below landed with a test that fails on the code before it. The B1 to B
 | Defect | Commit subject |
 |---|---|
 | tutor-svc called a family-svc consent route that did not exist, so every tutor that requires consent failed. | fix(family-svc/tutor-svc): serve the tutor consent verify route tutor-svc calls |
-| A tutor plan request skipped the consent check when it supplied any `consentRecordId` or omitted the tenant, and development consent lists were honoured in production. | fix(tutor-svc/family-svc): verify tutor consent server-side on every plan |
+| A tutor plan request skipped the consent check when it supplied any `consentRecordId` or omitted the tenant, and development consent lists were honoured in production (in tutor-svc and in family-svc's Speech Buddy verifier, which also fell back to the list when its database read failed). | fix(tutor-svc/family-svc): verify tutor consent server-side on every plan |
 | identity-svc queued language-preference events that nothing consumes, so every row was dead-lettered. | fix(identity-svc): stop enqueueing language-preference rows nothing can deliver |
+| family-svc queued `learner.language_context.updated` for tutor-svc, an audience its drain cannot route, so every row was dead-lettered. | fix(family-svc/events): stop enqueueing learner language rows nothing can deliver |
 | identity-svc read the comms key under one env name only and sent invites with an empty key. | fix(identity-svc): resolve the comms internal key under either env name |
 | The learner header had no language picker at 320px or while the profile loaded (the `api-e2e` language-picker failure). | fix(web/learner-shell): keep the icon-only language picker in the learner header at every width |
 
