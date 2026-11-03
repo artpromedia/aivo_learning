@@ -1,6 +1,8 @@
+import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MessageSquare, LifeBuoy, ShieldCheck, Wrench, Newspaper } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { JsonLd } from "@/components/marketing/JsonLd";
 import { ContactForm } from "@/components/marketing/ContactForm";
@@ -10,7 +12,7 @@ import {
 } from "@/lib/seo";
 
 const PATH = "/contact";
-const ICON_BG = ["var(--brand-wash)", "#E6F7F4", "#FEF7E6", "#FCE7F3"];
+const CONTACT_ICONS = [LifeBuoy, ShieldCheck, Wrench, Newspaper];
 const CONTACT_TYPE = ["customer support", "privacy", "technical support", "press"];
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -57,17 +59,18 @@ export default async function ContactPage() {
   ];
 
   return (
+    <MarketingSurface variant="form">
     <>
       <JsonLd graph={graph} />
 
       {/* HERO */}
-      <section className="relative overflow-hidden bg-[radial-gradient(ellipse_70%_75%_at_50%_0%,#EEE7FC_0%,transparent_60%)]">
+      <section className="relative overflow-hidden bg-canvas">
         <div className="mx-auto max-w-[900px] px-6 pb-10 pt-10 text-center">
-          <nav aria-label="Breadcrumb" className="mb-6 text-xs font-bold text-[#8A82A0]">
+          <nav aria-label="Breadcrumb" className="mb-6 text-xs font-bold text-muted-strong">
             <Link href="/" className="hover:text-ink">{tc("home")}</Link><span className="px-1.5">/</span>
-            <span className="text-muted">{t("breadcrumb")}</span>
+            <span aria-current="page" className="text-muted">{t("breadcrumb")}</span>
           </nav>
-          <span className="inline-flex items-center gap-2 rounded-pill bg-surface px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-muted-strong">💬 {hero.eyebrow}</span>
+          <span className="inline-flex items-center gap-2 rounded-pill bg-surface px-3.5 py-1.5 text-xs font-extrabold uppercase tracking-wide text-muted-strong"><MessageSquare className="size-4" aria-hidden /> {hero.eyebrow}</span>
           <h1 className="mx-auto mt-4 max-w-[640px] font-heading text-4xl font-bold leading-[1.07] tracking-[-0.5px] text-ink sm:text-5xl">{hero.title}</h1>
           <p className="mx-auto mt-4 max-w-[560px] text-lg leading-relaxed text-muted">{hero.sub}</p>
         </div>
@@ -80,8 +83,8 @@ export default async function ContactPage() {
             <h2 className="font-heading text-xl font-bold text-ink">{t("inboxesTitle")}</h2>
             <div className="mt-4 flex flex-col gap-3.5">
               {cards.map((c, i) => (
-                <a key={c.email} href={`mailto:${c.email}`} className="flex items-start gap-3.5 rounded-lg border border-[#EFEAF8] bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-card">
-                  <span className="grid size-11 shrink-0 place-items-center rounded-lg text-xl" style={{ background: ICON_BG[i % ICON_BG.length] }}>{c.emoji}</span>
+                <a key={c.email} href={`mailto:${c.email}`} className="flex items-start gap-3.5 rounded-lg border border-default bg-white p-5 transition hover:-translate-y-0.5 hover:shadow-card">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-lg text-xl" >{React.createElement(CONTACT_ICONS[i % CONTACT_ICONS.length], { className: "size-5 text-action", "aria-hidden": true })}</span>
                   <div>
                     <div className="font-heading text-base font-extrabold text-ink">{c.title}</div>
                     <div className="mt-0.5 text-sm leading-relaxed text-muted">{c.body}</div>
@@ -95,5 +98,6 @@ export default async function ContactPage() {
         </div>
       </section>
     </>
+    </MarketingSurface>
   );
 }

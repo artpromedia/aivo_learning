@@ -1,3 +1,4 @@
+import { MarketingSurface } from "@/components/marketing/inner-pages/MarketingSurface";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { GtmSubPage, gtmMetadata } from "@/components/marketing/gtm/GtmSubPage";
@@ -62,8 +63,10 @@ async function PrepareBand() {
 
 export default function DiscoveryPage() {
   return (
+    <MarketingSurface variant="journey">
     <GtmSubPage ns="discovery" path="/institutions/discovery" audience="institution" surface="dark" glow="cyan">
       <PrepareBand />
     </GtmSubPage>
+    </MarketingSurface>
   );
 }
