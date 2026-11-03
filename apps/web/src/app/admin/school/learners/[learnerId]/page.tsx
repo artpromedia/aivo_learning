@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 import { readReturnParam } from "@aivo/admin-contracts";
 import { resolveSchoolPageScope } from "@/lib/admin/school-scope";
 import { CUSTOMER_RETURN_PREFIXES } from "@/lib/admin-dashboard/navigation";
@@ -62,19 +63,19 @@ export default async function SchoolLearnerPage({
     return (
       <div data-state-id={failedStateId} className="mx-auto max-w-lg py-10 text-center">
         {returnHref ? (
-          <Link href={returnHref} className="mb-4 inline-block text-[13px] font-bold text-primary hover:underline">
+          <Link href={returnHref} className="mb-4 inline-block text-sm font-bold text-primary hover:underline">
             {tc("actions.backToDashboard")}
           </Link>
         ) : null}
-        <p className="text-[15px] font-extrabold text-ink">
+        <p className="text-base font-extrabold text-ink">
           {isPermission ? t("permissionTitle") : t("unavailableTitle")}
         </p>
-        <p className="mt-2 text-[13px] text-muted">
+        <p className="mt-2 text-sm text-muted">
           {isPermission ? t("permissionBody") : t("unavailableBody")}
         </p>
-        <p className="mt-2 font-mono text-[11px] text-muted">{read.reasonCode}</p>
+        <p className="mt-2 font-mono text-xs text-muted">{read.reasonCode}</p>
         {read.supportReference ? (
-          <p data-support-reference={read.supportReference} className="mt-1 text-[12px] font-bold text-muted">
+          <p data-support-reference={read.supportReference} className="mt-1 text-xs font-bold text-muted">
             {t("supportReference", { reference: read.supportReference })}
           </p>
         ) : null}
@@ -91,24 +92,21 @@ export default async function SchoolLearnerPage({
 
   return (
     <>
-      <nav aria-label={t("breadcrumb")} className="mb-3 text-[12px] font-bold text-muted">
-        <a href={backHref} className="text-primary underline-offset-2 hover:underline">
-          {t("backToDirectory")}
-        </a>
-        {returnHref ? (
-          <Link href={returnHref} className="ms-4 text-primary underline-offset-2 hover:underline">
-            {tc("actions.backToDashboard")}
-          </Link>
-        ) : null}
-      </nav>
-
-      <header className="mb-4">
-        <h1 className="font-heading text-[24px] font-bold leading-tight text-ink">{learner.name}</h1>
-        <p className="mt-1.5 font-mono text-[12px] text-muted">
-          {learner.id}
-          {learner.gradeLevel ? ` · ${learner.gradeLevel}` : ""}
-        </p>
-      </header>
+      <AdminPageHeader
+        crumbs={[
+          ...(returnHref ? [{ label: tc("actions.backToDashboard"), href: returnHref }] : []),
+          { label: t("backToDirectory"), href: backHref },
+          { label: learner.name },
+        ]}
+        crumbsLabel={t("breadcrumb")}
+        title={learner.name}
+        lede={
+          <span className="font-mono text-sm">
+            {learner.id}
+            {learner.gradeLevel ? ` · ${learner.gradeLevel}` : ""}
+          </span>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
         {learner.sections.map((section) => (
@@ -139,13 +137,13 @@ async function LearnerSection({ section, title }: { section: SchoolLearnerSectio
       className="overflow-hidden rounded-card border border-default bg-card"
     >
       <header className="flex items-center justify-between gap-2 border-b border-subtle bg-surface px-4 py-2.5">
-        <h2 id={`section-${section.key}`} className="text-[13px] font-extrabold text-ink">{title}</h2>
+        <h2 id={`section-${section.key}`} className="text-sm font-extrabold text-ink">{title}</h2>
         {availability.kind === "restricted" ? (
-          <span className="rounded-pill bg-primary/10 px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-primary">
+          <span className="rounded-pill bg-primary/10 px-2 py-0.5 text-xs font-extrabold uppercase tracking-[0.06em] text-primary">
             {t("roleNeeded")}
           </span>
         ) : availability.kind === "unavailable" || availability.kind === "notContracted" ? (
-          <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-amber-800">
+          <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-xs font-extrabold uppercase tracking-[0.06em] text-amber-800">
             {t("noData")}
           </span>
         ) : null}
@@ -155,33 +153,33 @@ async function LearnerSection({ section, title }: { section: SchoolLearnerSectio
         <dl className="px-4 py-3">
           {section.rows.map((row) => (
             <div key={row.key} className="flex gap-3 border-b border-subtle py-2 last:border-b-0">
-              <dt className="w-28 shrink-0 text-[10.5px] font-extrabold uppercase tracking-[0.07em] leading-[1.5] text-muted">
+              <dt className="w-28 shrink-0 text-xs font-extrabold uppercase tracking-[0.07em] leading-[1.5] text-muted">
                 {t(`fields.${row.key}`)}
               </dt>
-              <dd className="min-w-0 flex-1 text-[13px] font-bold text-ink-2">{row.value}</dd>
+              <dd className="min-w-0 flex-1 text-sm font-bold text-ink-2">{row.value}</dd>
             </div>
           ))}
         </dl>
       ) : availability.kind === "restricted" ? (
         <div className="px-4 py-4">
-          <p className="text-[12.5px] font-bold leading-relaxed text-ink-2">
+          <p className="text-xs font-bold leading-relaxed text-ink-2">
             {t("restrictedBody", { role: t(`roles.${availability.requiredRole}`) })}
           </p>
         </div>
       ) : availability.kind === "notContracted" ? (
         <div className="px-4 py-4">
           {/* A contract gap, not an incident: retry would be theatre. */}
-          <p className="text-[12.5px] font-bold leading-relaxed text-ink-2">{t("notContractedBody")}</p>
-          <p className="mt-2 font-mono text-[10.5px] leading-relaxed text-muted">
+          <p className="text-xs font-bold leading-relaxed text-ink-2">{t("notContractedBody")}</p>
+          <p className="mt-2 font-mono text-xs leading-relaxed text-muted">
             {availability.contractId} · {availability.endpoint}
           </p>
         </div>
       ) : (
         <div className="px-4 py-4">
-          <p className="text-[12.5px] font-bold leading-relaxed text-ink-2">{t("unavailableSection")}</p>
-          <p className="mt-2 font-mono text-[10.5px] leading-relaxed text-muted">{availability.reasonCode}</p>
+          <p className="text-xs font-bold leading-relaxed text-ink-2">{t("unavailableSection")}</p>
+          <p className="mt-2 font-mono text-xs leading-relaxed text-muted">{availability.reasonCode}</p>
           {availability.supportReference ? (
-            <p className="mt-1 text-[11.5px] font-bold text-muted">
+            <p className="mt-1 text-xs font-bold text-muted">
               {t("supportReference", { reference: availability.supportReference })}
             </p>
           ) : null}

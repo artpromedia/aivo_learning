@@ -59,9 +59,9 @@ tags:
     visible: "Focus Center"
     timeout: 30000
 # The subtitle carries the product's honesty promise verbatim.
-- assertVisible: "Distraction-free AIVO learning — honest about what each device can do."
+- assertVisible: 'Distraction-free Aivo learning — honest about what each device can do\.'
 # Entitlement card title (the add-on, separate from plan tiers).
-- assertVisible: "AIVO Focus"
+- assertVisible: "Aivo Focus"
 # Pairing card: nothing links without the parent's confirmation HERE.
 - scrollUntilVisible:
     element:

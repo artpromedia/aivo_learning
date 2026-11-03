@@ -537,7 +537,6 @@ function ExplainerPlayerNative({
 export function SceneViewNative({
   scene,
   localMs,
-  reducedMotion,
   largeText,
   tutorColor,
 }: {

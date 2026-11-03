@@ -1,4 +1,9 @@
+"use client";
+
+import { CrossServiceRead, SupportConsentRead } from "@/components/platform-admin-b/CrossServiceRead";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { ConsoleNote } from "@/components/platform-admin-b/ConsoleNote";
 import {
   classifySupportSession,
   supportHistoryForDisplay,
@@ -8,8 +13,6 @@ import {
 import { ConsentFacts } from "./ConsentFacts";
 import { textField, type D05Read } from "@/lib/platform-api/d05-read-state";
 
-const dependency =
-  "Needs operator-scoped consent-state and revocation-history reads via the BFF. GET /api/impersonation/consents is caller-owned and not BFF-proxied.";
 export function SupportSessionFacts({
   session,
   now,
@@ -19,14 +22,13 @@ export function SupportSessionFacts({
   now: number;
   consent?: D05Read<SupportConsent>;
 }) {
+  const copy = useTranslations("platformB.supportViewState");
   const state = classifySupportSession(session, now);
   return (
     <article className="my-4 rounded-xl border p-4">
-      <h3>
-        Session {textField(session.id)} — {state}
-      </h3>
+      <h3>{copy("sessionHeading", { id: textField(session.id), state: copy(`sessionStates.${state}`) })}</h3>
       {state === "expired-unrecorded" ? (
-        <p>Past endsAt; server did not record end.</p>
+        <p>{copy("expiredUnrecorded")}</p>
       ) : null}
       <dl>
         {(
@@ -44,33 +46,29 @@ export function SupportSessionFacts({
           ] as const
         ).map((key) => (
           <div key={key}>
-            <dt>{key}</dt>
+            <dt>{copy(`fields.${key}`)}</dt>
             <dd>{textField(session[key])}</dd>
           </div>
         ))}
       </dl>
       <p>
-        Support view: read-only. allowWrites:{" "}
+        {copy("supportView")}{" "}
         {session.allowWrites === undefined
-          ? "not recorded"
-          : String(session.allowWrites)}
+          ? copy("notRecorded")
+          : session.allowWrites
+            ? copy("yes")
+            : copy("no")}
       </p>
+      <p className="text-sm">{copy("consentPermissionNotice")}</p>
       {session.allowWrites === true ? (
         <p role="alert">
-          Warning: wire allowWrites is true; this does not establish permission
-          to write.
+          {copy("writesWarning")}
         </p>
       ) : null}
       {consent ? (
         <ConsentFacts session={session} read={consent} />
       ) : (
-        <>
-          <p>
-            Current consent state: Unknown — not readable by operators.
-            consentBasis is not current validity.
-          </p>
-          <p>{dependency}</p>
-        </>
+        <SupportConsentRead session={session} />
       )}
     </article>
   );
@@ -86,18 +84,16 @@ export function SupportViewState({
   canAudit: boolean;
   consents?: Record<string, D05Read<SupportConsent>>;
 }) {
+  const t = useTranslations("platformB.supportViewState");
   return (
     <section>
-      <h1>Support-view state</h1>
-      <p>Read-only observations — server-scoped to caller&apos;s authority.</p>
-      <p>identity-svc · /api/impersonation/active · read at {active.readAt}</p>
-      <h2>Caller&apos;s active-session read</h2>
+      <h1>{t("title")}</h1>
+      <ConsoleNote tone="readOnly">{t("subtitle")}</ConsoleNote>
+      <p>{t("activeSource", { readAt: active.readAt })}</p>
+      <h2>{t("activeRead")}</h2>
       {active.state !== "ok" ? (
         <p>
-          {active.state === "permission_limited"
-            ? "Permission-limited"
-            : "Unavailable"}{" "}
-          — active-session state unknown.
+          {t(active.state === "permission_limited" ? "permissionLimited" : "unavailable")} {t("activeUnknown")}
         </p>
       ) : active.data ? (
         <SupportSessionFacts
@@ -114,18 +110,13 @@ export function SupportViewState({
           }
         />
       ) : (
-        <p>Server returned no active session for this caller.</p>
+        <p>{t("noActiveSession")}</p>
       )}
-      <h2>Session history</h2>
-      <p>
-        identity-svc · /api/impersonation/history · read at {history.readAt}
-      </p>
+      <h2>{t("history")}</h2>
+      <p>{t("historySource", { readAt: history.readAt })}</p>
       {history.state !== "ok" ? (
         <p>
-          {history.state === "permission_limited"
-            ? "Permission-limited"
-            : "Unavailable"}{" "}
-          — session history unknown.
+          {t(history.state === "permission_limited" ? "permissionLimited" : "unavailable")} {t("historyUnknown")}
         </p>
       ) : history.data.length ? (
         supportHistoryForDisplay(active, history).map((session, i) => (
@@ -145,24 +136,16 @@ export function SupportViewState({
           />
         ))
       ) : (
-        <p>No sessions returned in the server-scoped history.</p>
+        <p>{t("noSessions")}</p>
       )}
-      {!consents ? (
-        <>
-          <h2>Revocation history — Unavailable</h2>
-          <p>
-            {dependency} support.consent.revoked audit events exist; this page
-            cannot read their history.
-          </p>
-        </>
-      ) : null}
+      <CrossServiceRead kind="revocations" />
       {canAudit ? (
         <p>
-          <Link href="/platform/audit">Audit console</Link>
+          <Link href="/platform/audit">{t("auditConsole")}</Link>
         </p>
       ) : null}
       <Link href="/platform/impersonation">
-        Manage sessions on the existing console
+        {t("manageSessions")}
       </Link>
     </section>
   );

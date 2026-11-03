@@ -28,7 +28,7 @@ export function ReceiptChip({
   return (
     <span
       role="status"
-      className={`inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-pill border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11.5px] font-extrabold text-emerald-800 ${className ?? ""}`}
+      className={`inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-pill border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-extrabold text-emerald-800 ${className ?? ""}`}
     >
       <span>
         {label}

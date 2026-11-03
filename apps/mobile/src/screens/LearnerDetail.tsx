@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, ScrollView, TextInput, Modal, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import { View, Text, ScrollView, TextInput, Modal, StyleSheet } from "react-native";
+import { C, FONT, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Learner, LearnerEngagement, IEP, MasteryMap, BrainProfile, TeamMember, LearnerProgress, StandardAlignmentRow, LessonRun } from "@mobile/shared";
 import type { BrainCloneState, ParentGradebook } from "@/lib/api";
@@ -11,8 +11,7 @@ import { useData } from "@mobile/useData";
 import { OversightCard } from "@mobile/components/OversightCard";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { DataState } from "@mobile/components/StateKit";
-import { Avatar, Tag, Card, EmojiTile, GradientButton } from "@mobile/components/ui";
+import { Avatar, Tag } from "@mobile/components/ui";
 import { RecoveryCard } from "@mobile/components/RecoveryCard";
 import { CurriculumTab } from "@mobile/components/CurriculumTab";
 import { PinGate } from "@mobile/screens/PinGate";
@@ -21,6 +20,8 @@ import { initialsFor } from "@mobile/presentation";
 import { learnerMetaLine } from "@mobile/learnerMeta";
 import { MeasurementParticipationCard } from "@mobile/components/MeasurementParticipationCard";
 import { LearnerSupportCasesCard } from "@mobile/components/LearnerSupportCasesCard";
+import { ParentPressable as Pressable, KpiGrid, KpiTile, ParentResultBoundary, ParentResultPanel, resultState, ParentCard, StatusPill } from "@mobile/components/mobile-parent";
+import { MobileConnectionBanner, MobileButton } from "@mobile/components/mobile-foundation";
 
 type TabId = "overview" | "goals" | "progress" | "curriculum" | "brain" | "team" | "homework" | "gradebook";
 const TAB_IDS: readonly TabId[] = ["overview", "goals", "progress", "curriculum", "brain", "team", "homework", "gradebook"];
@@ -127,6 +128,8 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   // profile-change feed render on the brain tab — same reads as the web page.
   const brainReadiness = useData<ReadinessReport | null>(() => api.getBrainCloneReadiness(id), [id], null);
   const brainClone = useData<BrainCloneState | null>(() => api.getBrainCloneState(id), [id], null);
+  const brainReadinessStatus = brainReadiness.status;
+  const brainCloneStatus = brainClone.status;
   const brainChanges = useData<BrainProfileChangeRecord[]>(() => api.listBrainProfileChanges(id), [id], []);
   // REAL parent gradebook (ADR 0021 / P-16): the shared learner-scoped
   // teacher-grade read model — the same api.getParentGradebook the web
@@ -138,10 +141,10 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
   if (!id) {
     return (
       <View>
-        <Text style={{ fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink }}>{t("pickLearnerTitle")}</Text>
+        <Text style={{ fontFamily: FONT.heading,  fontSize: 22, color: C.ink }}>{t("pickLearnerTitle")}</Text>
         <Text style={{ marginTop: 6, color: C.muted, fontFamily: FONT.adultRegular }}>{t("pickLearnerSub", { roster })}</Text>
-        <Pressable onPress={() => setScreen(roster)} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.primary, paddingHorizontal: 16, paddingVertical: 10 }}>
-          <Text style={{ color: C.white, fontWeight: "800" }}>{t("chooseLearner")}</Text>
+        <Pressable onPress={() => setScreen(roster)} accessibilityRole="button" style={{ marginTop: 14, alignSelf: "flex-start", borderRadius: 12, backgroundColor: C.actionBg, paddingHorizontal: 16, paddingVertical: 10 }}>
+          <Text style={{ color: C.actionFg, fontFamily: FONT.adultExtraBold }}>{t("chooseLearner")}</Text>
         </Pressable>
       </View>
     );
@@ -157,7 +160,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
         <Text style={s.backText}>{t("back")}</Text>
       </Pressable>
 
-      <DataState<Learner | undefined> r={lr} isEmpty={(d) => !d}>
+      <ParentResultBoundary<Learner | undefined> result={lr} isEmpty={(d) => !d}>
         {(learner) => {
           // Present name parts only — a single-name learner renders one name,
           // never a trailing space or a literal "undefined" (§05).
@@ -165,11 +168,11 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
           return (
             <>
               <View style={s.head}>
-                <Avatar text={initialsFor(learner!.firstName, learner!.lastName)} size={54} />
+                <Avatar text={initialsFor(learner!.firstName, learner!.lastName)} bg={C.actionBg} size={54} />
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
                     <Text style={s.name} numberOfLines={1}>{name}</Text>
-                    {learner!.status === "active" ? <Tag label={t("active")} tone="ok" /> : null}
+                    {learner!.status === "active" ? <StatusPill label={t("active")} tone="ok" /> : null}
                   </View>
                   <Text style={s.meta}>{learnerMetaLine(tMeta, learner!)}</Text>
                 </View>
@@ -177,7 +180,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
               {/* LearnerWork is routed for every adult role in App.tsx; "stages"
                   is a learner-app-only screen and must never be a guardian/staff
                   destination (it previously dead-ended on an empty fallback). */}
-              <GradientButton label={`${t("viewWork")}  →`} onPress={() => setScreen("learner-work")} />
+              <MobileButton label={`${t("viewWork")}  →`} onPress={() => setScreen("learner-work")} />
               {role === "parent" ? (
                 <Pressable
                   onPress={() =>
@@ -200,7 +203,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                 </Pressable>
               ) : null}
 
-              <ScrollView ref={tabsScroll} horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
+              <ScrollView accessibilityRole="tablist" ref={tabsScroll} horizontal showsHorizontalScrollIndicator={false} style={s.tabsWrap} contentContainerStyle={{ gap: 8, paddingVertical: 14 }}>
                 {TABS.map((tb) => (
                   // learner-detail-tab-{subview}: the subview assertion is the
                   // SELECTED state, not the tab's label copy (handoff §04.3).
@@ -239,7 +242,19 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                 const main =
                   tab === "overview" ? (
                     <View style={{ gap: 14 }}>
-                      {tablet ? <OverviewKpis eng={eng.data} /> : <Overview eng={eng.data} iep={iep.data} brain={brain.data} />}
+                      {eng.status === "success" ? (
+                        tablet ? <OverviewKpis eng={eng.data} /> :
+                          <Overview
+                            eng={eng.data}
+                            iep={iep.data}
+                            iepStatus={iep.status}
+                            onRetryIep={iep.reload}
+                            brain={brain.data}
+                            brainStatus={brain.status}
+                            brainError={brain.error}
+                            onRetryBrain={brain.reload}
+                          />
+                      ) : <OptionalReadPanel status={eng.status} error={eng.error} onRetry={eng.reload} />}
                       {role === "parent" ? <MeasurementParticipationCard learnerId={id} /> : null}
                       {(role === "parent" || role === "teacher") && detail?.kind === "learner"
                         ? <LearnerSupportCasesCard learnerId={id} />
@@ -247,35 +262,73 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
                       {role === "parent" || role === "teacher" ? <OversightCard learnerId={id} /> : null}
                     </View>
                   ) :
-                  tab === "goals" ? <Goals iep={iep.data} /> :
+                  tab === "goals" ? (
+                    iep.status === "success" ? <Goals iep={iep.data} /> : <OptionalReadPanel status={iep.status} error={iep.error} onRetry={iep.reload} />
+                  ) :
                   tab === "progress" ? (
                     <>
-                      {prog.data ? <ProgressStandards prog={prog.data} /> : <Progress mas={mas.data} />}
-                      <RecentLessons runs={runs.data} />
+                      {prog.data ? <ProgressStandards prog={prog.data} /> :
+                        mas.status === "success" ? <Progress mas={mas.data} /> : <OptionalReadPanel status={mas.status} error={mas.error} onRetry={mas.reload} />}
+                      {prog.status === "error" && !prog.data ? <OptionalReadPanel status={prog.status} error={prog.error} onRetry={prog.reload} /> : null}
+                      <RecentLessons runs={runs} />
                     </>
                   ) :
                   // GEN-ED Curriculum hub (web /parent/learners/[id]/curriculum
                   // parity): same family-svc reads via CurriculumTab.
                   tab === "curriculum" ? <CurriculumTab learnerId={id} name={learner!.firstName} /> :
-                  tab === "brain" ? <Brain brain={brain.data} name={learner!.firstName} readiness={brainReadiness.data} clone={brainClone.data} changes={brainChanges.data ?? []} highlightChangeId={intent?.query.change ?? null} /> :
+                  tab === "brain" ? (
+                    brain.status !== "success" ? <OptionalReadPanel status={brain.status} error={brain.error} onRetry={brain.reload} /> :
+                      <View style={{ gap: 14 }}>
+                        {brainReadinessStatus !== "success" ? <OptionalReadPanel status={brainReadinessStatus} error={brainReadiness.error} onRetry={brainReadiness.reload} /> : null}
+                        {brainCloneStatus !== "success" ? <OptionalReadPanel status={brainCloneStatus} error={brainClone.error} onRetry={brainClone.reload} /> : null}
+                        <Brain
+                          brain={brain.data}
+                          name={learner!.firstName}
+                          readiness={brainReadiness.data}
+                          clone={brainClone.data}
+                          changes={brainChanges.data ?? []}
+                          changesStatus={brainChanges.status}
+                          changesError={brainChanges.error}
+                          retryChanges={brainChanges.reload}
+                          highlightChangeId={intent?.query.change ?? null}
+                        />
+                      </View>
+                  ) :
                   // Homework history + exact-run entry (web /parent/learners/
                   // [id]/homework parity, P-15): learner identity pinned
                   // through the in-place PIN handoff — never the first child.
-                  tab === "homework" ? <HomeworkTab runs={runs.data ?? []} learnerId={id} learnerName={learner!.firstName} requestedRunId={intent?.query.run ?? null} /> :
+                  tab === "homework" ? (
+                    runs.status !== "success" ? <OptionalReadPanel status={runs.status} error={runs.error} onRetry={runs.reload} /> :
+                      <HomeworkTab runs={runs.data ?? []} learnerId={id} learnerName={learner!.firstName} requestedRunId={intent?.query.run ?? null} />
+                  ) :
                   // REAL gradebook rows (P-16), same read model as web.
-                  tab === "gradebook" ? <GradebookTab book={gradebook.data ?? null} loading={gradebook.status === "loading"} /> :
+                  tab === "gradebook" ? (
+                    gradebook.status !== "success" ? <OptionalReadPanel status={gradebook.status} error={gradebook.error} onRetry={gradebook.reload} /> :
+                      <GradebookTab book={gradebook.data ?? null} loading={false} />
+                  ) :
                   role === "teacher" ? (
                     <View style={{ gap: 14 }}>
                       <InviteParentCard learnerId={id} name={learner!.firstName} />
-                      <Team team={team.data} name={learner!.firstName} onManage={() => setScreen("care-team")} />
+                      {team.status === "success" ? <Team team={team.data} name={learner!.firstName} onManage={() => setScreen("care-team")} /> : <OptionalReadPanel status={team.status} error={team.error} onRetry={team.reload} />}
                     </View>
                   ) :
-                  <Team team={team.data} name={learner!.firstName} onManage={() => setScreen("care-team")} />;
+                  team.status === "success" ? <Team team={team.data} name={learner!.firstName} onManage={() => setScreen("care-team")} /> :
+                    <OptionalReadPanel status={team.status} error={team.error} onRetry={team.reload} />;
                 if (tablet) {
                   return (
                     <View style={{ flexDirection: "row", gap: 16, alignItems: "flex-start" }}>
                       <View style={{ flex: 1.5, minWidth: 0 }}>{main}</View>
-                      <View style={{ flex: 1, minWidth: 0 }}><RailCards iep={iep.data} brain={brain.data} /></View>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <RailCards
+                      iep={iep.data}
+                      brain={brain.data}
+                      iepStatus={iep.status}
+                      onRetryIep={iep.reload}
+                      brainStatus={brain.status}
+                      brainError={brain.error}
+                      onRetryBrain={brain.reload}
+                    />
+                  </View>
                     </View>
                   );
                 }
@@ -284,7 +337,7 @@ export function LearnerDetail({ tablet }: { tablet?: boolean }) {
             </>
           );
         }}
-      </DataState>
+      </ParentResultBoundary>
     </View>
   );
 }
@@ -322,13 +375,13 @@ function InviteParentCard({ learnerId, name }: { learnerId: string; name: string
   };
 
   return (
-    <Card>
+    <ParentCard>
       <Text style={s.inviteTitle}>{t("inviteParentTitle", { name })}</Text>
       <Text style={s.inviteSub}>{t("inviteParentSub", { name })}</Text>
       {banner ? <View style={s.inviteBanner} accessibilityLiveRegion="polite"><Text style={s.inviteBannerText}>{banner}</Text></View> : null}
       {!open ? (
         <View style={{ marginTop: 12 }}>
-          <GradientButton label={t("inviteParent")} icon="care-team" onPress={() => { setBanner(null); setOpen(true); }} />
+          <MobileButton label={t("inviteParent")} icon="care-team" onPress={() => { setBanner(null); setOpen(true); }} />
         </View>
       ) : (
         <View style={{ marginTop: 12 }}>
@@ -337,70 +390,134 @@ function InviteParentCard({ learnerId, name }: { learnerId: string; name: string
           <Text style={[s.inviteLabel, { marginTop: 12 }]}>{t("parentEmailLabel")}</Text>
           <TextInput value={email} onChangeText={setEmail} editable={!busy} placeholder={t("parentEmailPlaceholder")} placeholderTextColor={C.muted} autoCapitalize="none" keyboardType="email-address" style={s.inviteInput} />
           <View style={{ marginTop: 14 }}>
-            <GradientButton label={busy ? t("sending") : t("sendInvitation")} icon="care-team" onPress={submit} />
+            <MobileButton label={busy ? t("sending") : t("sendInvitation")} icon="care-team" onPress={submit} />
           </View>
           <Text onPress={() => { setOpen(false); setBanner(null); }} style={s.inviteCancel}>{t("cancel")}</Text>
         </View>
       )}
-    </Card>
+    </ParentCard>
   );
 }
 
 function OverviewKpis({ eng }: { eng?: LearnerEngagement }) {
   const t = useTranslations("mobile.pages.learnerDetail");
   const kpis = [
-    { label: t("kpiDayStreak"), value: String(eng?.currentStreakDays ?? 0), sub: `🔥 ${t("kpiKeepGoing")}` },
-    { label: t("kpiLessonsToday"), value: String(eng?.lessonsToday ?? 0), sub: t("kpiInProgress") },
-    { label: t("kpiTimeToday"), value: `${eng?.minutesToday ?? 0}m`, sub: t("kpiFocused") },
-    { label: t("kpiStars"), value: String(eng?.stars ?? 0), sub: t("kpiEarned") },
+    { label: t("kpiDayStreak"), value: eng?.currentStreakDays == null ? null : String(eng.currentStreakDays), sub: t("kpiKeepGoing") },
+    { label: t("kpiLessonsToday"), value: eng?.lessonsToday == null ? null : String(eng.lessonsToday), sub: t("kpiInProgress") },
+    { label: t("kpiTimeToday"), value: eng?.minutesToday == null ? null : `${eng.minutesToday}m`, sub: t("kpiFocused") },
+    { label: t("kpiStars"), value: eng?.stars == null ? null : String(eng.stars), sub: t("kpiEarned") },
   ];
   return (
-    <View style={s.kpiRow}>
+    <KpiGrid>
       {kpis.map((k) => (
-        <View key={k.label} style={s.kpi}>
-          <Text style={s.kpiLabel}>{k.label}</Text>
-          <Text style={s.kpiValue}>{k.value}</Text>
-          <Text style={s.kpiSub}>{k.sub}</Text>
-        </View>
+        <KpiTile key={k.label} label={k.label} value={k.value} caption={k.sub} />
       ))}
-    </View>
+    </KpiGrid>
   );
 }
 
 /** Focus areas / what's working / accommodations — inline on phone, a right rail on tablet. */
-function RailCards({ iep, brain }: { iep?: IEP; brain?: BrainProfile }) {
+function RailCards({
+  iep,
+  brain,
+  iepStatus = "success",
+  onRetryIep,
+  brainStatus = "success",
+  brainError,
+  onRetryBrain,
+}: {
+  iep?: IEP;
+  brain?: BrainProfile;
+  iepStatus?: "loading" | "error" | "success";
+  onRetryIep?: () => void;
+  brainStatus?: "loading" | "error" | "success";
+  brainError?: { code?: string | number; message?: string };
+  onRetryBrain: () => void;
+}) {
   const t = useTranslations("mobile.pages.learnerDetail");
+  const ts = useTranslations("mobile.states");
+  const accommodations = iep?.acceptedAccommodations ?? iep?.accommodations;
+  const areas = brain?.supportAreas;
+  const strengths = brain?.superpowers;
+  const brainSection = (values: string[] | undefined, title: string) => {
+    if (brainStatus === "loading") return <ParentResultPanel kind="loading" />;
+    if (brainStatus === "error") {
+      return <OptionalReadPanel status={brainStatus} error={brainError} onRetry={onRetryBrain} />;
+    }
+    if (!Array.isArray(values)) return <ParentResultPanel kind="unavailable" onRetry={onRetryBrain} />;
+    if (values.length === 0) return <ParentResultPanel kind="empty" title={title} reason={ts("emptyBody")} />;
+    return values.map((value) => (
+      <View key={value} style={s.focusRow}>
+        <Text style={s.focusText}>{value}</Text>
+      </View>
+    ));
+  };
   return (
     <View style={{ gap: 14 }}>
-      <Card>
+      <ParentCard>
         <Text style={s.cardHead}>{t("focusAreas")}</Text>
-        {(brain?.supportAreas ?? []).map((a) => (
-          <View key={a} style={s.focusRow}><Text style={{ fontSize: 16 }}>🎯</Text><Text style={s.focusText}>{a}</Text></View>
-        ))}
-      </Card>
-      <Card>
+        {brainSection(areas, t("focusAreas"))}
+      </ParentCard>
+      <ParentCard>
         <Text style={s.cardHead}>{t("workingWell")}</Text>
-        {(brain?.superpowers ?? []).map((g) => (
-          <View key={g} style={s.checkRow}><Icon name="check" size={14} color={C.teal} strokeWidth={2.6} /><Text style={s.focusText}>{g}</Text></View>
-        ))}
-      </Card>
-      <Card>
+        {brainStatus === "success" && Array.isArray(strengths) && strengths.length > 0
+          ? strengths.map((strength) => (
+            <View key={strength} style={s.checkRow}>
+              <Icon name="check" size={14} color={C.teal} strokeWidth={2.6} />
+              <Text style={s.focusText}>{strength}</Text>
+            </View>
+          ))
+          : brainSection(strengths, t("workingWell"))}
+      </ParentCard>
+      <ParentCard>
         <Text style={s.cardHead}>{t("activeAccommodations")}</Text>
-        <View style={s.chips}>
-          {(iep?.acceptedAccommodations ?? iep?.accommodations ?? []).map((a) => (
-            <View key={a} style={s.chip}><Text style={s.chipText}>{a}</Text></View>
-          ))}
-        </View>
-      </Card>
+        {iepStatus !== "success" || !Array.isArray(accommodations) ? (
+          <ParentResultPanel kind={iepStatus === "loading" ? "loading" : "unavailable"} onRetry={onRetryIep} />
+        ) : accommodations.length === 0 ? (
+          <ParentResultPanel kind="empty" title={t("activeAccommodations")} reason={ts("emptyBody")} />
+        ) : (
+          <View style={s.chips}>
+            {accommodations.map((a) => (
+              <View key={a} style={s.chip}><Text style={s.chipText}>{a}</Text></View>
+            ))}
+          </View>
+        )}
+      </ParentCard>
     </View>
   );
 }
 
-function Overview({ eng, iep, brain }: { eng?: LearnerEngagement; iep?: IEP; brain?: BrainProfile }) {
+function Overview({
+  eng,
+  iep,
+  iepStatus,
+  onRetryIep,
+  brain,
+  brainStatus,
+  brainError,
+  onRetryBrain,
+}: {
+  eng?: LearnerEngagement;
+  iep?: IEP;
+  iepStatus: "loading" | "error" | "success";
+  onRetryIep: () => void;
+  brain?: BrainProfile;
+  brainStatus: "loading" | "error" | "success";
+  brainError?: { code?: string | number; message?: string };
+  onRetryBrain: () => void;
+}) {
   return (
     <View style={{ gap: 14 }}>
       <OverviewKpis eng={eng} />
-      <RailCards iep={iep} brain={brain} />
+      <RailCards
+        iep={iep}
+        iepStatus={iepStatus}
+        onRetryIep={onRetryIep}
+        brain={brain}
+        brainStatus={brainStatus}
+        brainError={brainError}
+        onRetryBrain={onRetryBrain}
+      />
     </View>
   );
 }
@@ -413,7 +530,7 @@ function Goals({ iep }: { iep?: IEP }) {
   const areas = new Set(goals.map((g) => g.area)).size;
   return (
     <View style={{ gap: 14 }}>
-      <Card>
+      <ParentCard>
         <Text style={s.cardHead}>{t("iepGlance")}</Text>
         <Text style={s.cardSub}>{t("iepGlanceSub")}</Text>
         <View style={s.glanceRow}>
@@ -424,7 +541,7 @@ function Goals({ iep }: { iep?: IEP }) {
             </View>
           ))}
         </View>
-      </Card>
+      </ParentCard>
       {goals.map((g) => {
         /*
          * GL-F05 on the mobile twin. The therapist projection stopped sending
@@ -454,7 +571,7 @@ function Goals({ iep }: { iep?: IEP }) {
               ? t("sessionsNoTotal", { done: g.sessionsDone, review: g.nextReview })
               : t("sessionsNoTotalNoReview", { done: g.sessionsDone });
         return (
-        <Card key={g.id}>
+        <ParentCard key={g.id}>
           <Text style={s.goalTitle}>{g.title}</Text>
           <Text style={s.cardSub}>{g.description}</Text>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 10, marginBottom: 6 }}>
@@ -473,7 +590,7 @@ function Goals({ iep }: { iep?: IEP }) {
             <Text style={s.stale}>{t("progressStale", { days: staleAfterDays })}</Text>
           ) : null}
           <Text style={s.next}>{sessionsLine}</Text>
-        </Card>
+        </ParentCard>
         );
       })}
     </View>
@@ -485,15 +602,15 @@ function Progress({ mas }: { mas?: MasteryMap }) {
   if (!mas) return null;
   return (
     <View style={{ gap: 14 }}>
-      <Card>
+      <ParentCard>
         <Text style={s.cardHead}>{t("overallMastery")}</Text>
         <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10, marginVertical: 6 }}>
           <Text style={s.bigPct}>{mas.overallPct}%</Text>
           <Text style={s.delta}>▲ {t("vsLastPeriod", { delta: mas.deltaPct })}</Text>
         </View>
         <Bar v={mas.overallPct} />
-      </Card>
-      <Card>
+      </ParentCard>
+      <ParentCard>
         <Text style={s.cardHead}>{t("masteryBySubject")}</Text>
         {mas.bySubject.map((b, i) => (
           <View key={b.subject} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: C.divider }}>
@@ -504,7 +621,7 @@ function Progress({ mas }: { mas?: MasteryMap }) {
             <Bar v={b.pct} />
           </View>
         ))}
-      </Card>
+      </ParentCard>
     </View>
   );
 }
@@ -515,7 +632,7 @@ function ProgressStandards({ prog }: { prog: LearnerProgress }) {
   const m = prog.monitoring;
   return (
     <View style={{ gap: 14 }}>
-      <Card>
+      <ParentCard>
         <Text style={s.cardHead}>{t("progressMonitoring")}</Text>
         <Text style={s.cardSub}>{prog.subject} · {prog.framework} · {prog.grade}</Text>
         <View style={s.monRow}>
@@ -523,8 +640,8 @@ function ProgressStandards({ prog }: { prog: LearnerProgress }) {
           <View style={s.monCell}><Text style={s.monValue}>{m.probesCollected}</Text><Text style={s.monLabel}>{m.cadence}</Text></View>
           <View style={s.monCell}><Text style={s.monValue}>{m.decisionRule}</Text><Text style={s.monLabel}>{m.decisionRuleNote}</Text></View>
         </View>
-      </Card>
-      <Card>
+      </ParentCard>
+      <ParentCard>
         <Text style={s.cardHead}>{t("standardsMastery")}</Text>
         {prog.standards.map((st: StandardAlignmentRow, i: number) => (
           <View key={st.id} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: C.divider }}>
@@ -539,18 +656,19 @@ function ProgressStandards({ prog }: { prog: LearnerProgress }) {
             <View style={{ marginTop: 7 }}><Bar v={st.pct} /></View>
           </View>
         ))}
-      </Card>
+      </ParentCard>
     </View>
   );
 }
 
 /** Recent lesson history (listLessonRuns) — web parity for the progress view. */
-function RecentLessons({ runs }: { runs?: LessonRun[] }) {
+function RecentLessons({ runs }: { runs: { status: "loading" | "error" | "success"; data?: LessonRun[]; error?: { code?: string | number; message?: string }; reload: () => void } }) {
   const t = useTranslations("mobile.pages.learnerDetail");
-  const list = runs ?? [];
+  if (runs.status !== "success") return <OptionalReadPanel status={runs.status} error={runs.error} onRetry={runs.reload} />;
+  const list = runs.data ?? [];
   if (list.length === 0) return null;
   return (
-    <Card>
+    <ParentCard>
       <Text style={s.cardHead}>{t("recentLessons")}</Text>
       {list.slice(0, 6).map((run, i) => (
         <View key={run.id} style={[s.teamRow, i < Math.min(list.length, 6) - 1 && s.kvDivider]}>
@@ -561,7 +679,7 @@ function RecentLessons({ runs }: { runs?: LessonRun[] }) {
           <Tag label={run.status === "completed" ? t("done") : run.status === "in_progress" ? t("active") : t("ready")} tone={run.status === "completed" ? "ok" : run.status === "in_progress" ? "info" : "warn"} />
         </View>
       ))}
-    </Card>
+    </ParentCard>
   );
 }
 
@@ -571,6 +689,9 @@ function Brain({
   readiness,
   clone,
   changes,
+  changesStatus,
+  changesError,
+  retryChanges,
   highlightChangeId,
 }: {
   brain?: BrainProfile;
@@ -578,6 +699,9 @@ function Brain({
   readiness?: ReadinessReport | null;
   clone?: BrainCloneState | null;
   changes: BrainProfileChangeRecord[];
+  changesStatus: "loading" | "error" | "success";
+  changesError?: { code?: string | number; message?: string };
+  retryChanges: () => void;
   /** ?change=<id> from the brain-profile route — the named change record is
    *  visually highlighted (web highlightChangeId parity). */
   highlightChangeId?: string | null;
@@ -613,8 +737,9 @@ function Brain({
 
   return (
     <View style={{ gap: 14 }}>
+      {changesStatus !== "success" ? <OptionalReadPanel status={changesStatus} error={changesError} onRetry={retryChanges} /> : null}
       {statusLine && (
-        <Card>
+        <ParentCard>
           <View style={{ flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 8 }}>
             <Text style={s.cardHead}>{statusLine}</Text>
             {clone != null && <Tag label={`v${clone.version}`} />}
@@ -629,9 +754,9 @@ function Brain({
               • {c.summary}
             </Text>
           ))}
-        </Card>
+        </ParentCard>
       )}
-      <GradientButton label={t("watchBrain", { name })} onPress={() => setScreen("brain-clone-watch")} />
+      <MobileButton label={t("watchBrain", { name })} onPress={() => setScreen("brain-clone-watch")} />
       {/* Web parity (LearnerTabs → /parent/learners/[id]/brain-profile): the
           parent's entry into the Virtual Brain Control Center — the governed
           profile rows + field-level corrections (review requests, never edits). */}
@@ -687,14 +812,14 @@ function Brain({
           {brain.supportAreas.map((x) => <Text key={x} style={s.brainItem}>• {x}</Text>)}
         </View>
       </View>
-      <Card>
+      <ParentCard>
         <Text style={s.cardHead}>{t("howLearns", { name })}</Text>
         <Row k={t("tutorPersona")} v={brain.tutorPersona} />
         <Row k={t("sensory")} v={`${brain.sensory.pattern} · ${brain.sensory.sensitivities.join(", ")}`} />
         <Row k={t("focusWindow")} v={`${brain.attention.focusWindowMin} min · ${brain.attention.breakStyle}`} />
         <Row k={t("bestModalities")} v={brain.modalities.join(", ")} />
         <Row k={t("motivators")} v={brain.motivators.join(", ")} last />
-      </Card>
+      </ParentCard>
     </View>
   );
 }
@@ -750,7 +875,7 @@ function HomeworkTab({
 
   return (
     <View style={{ gap: 14 }}>
-      <Card>
+      <ParentCard>
         <Text style={s.cardHead}>{t("tabHomework")}</Text>
         <Text style={s.cardSub} testID="learner-detail-homework-note">{th("note", { name: learnerName })}</Text>
         {runs.length === 0 ? (
@@ -801,7 +926,7 @@ function HomeworkTab({
             );
           })
         )}
-      </Card>
+      </ParentCard>
       <Modal visible={pinFor != null} animationType="slide" onRequestClose={() => setPinFor(null)}>
         <View style={{ flex: 1, backgroundColor: C.bg }}>
           {pinFor ? (
@@ -810,7 +935,7 @@ function HomeworkTab({
             <PinGate
               name={learnerName}
               learnerId={learnerId}
-              bg={C.primary}
+              bg={C.actionBg}
               onUnlock={(pin) => void unlock(pinFor, pin)}
               error={pinError ?? undefined}
               onExit={() => { setPinFor(null); setPinError(null); }}
@@ -833,13 +958,13 @@ function GradebookTab({ book, loading }: { book: ParentGradebook | null; loading
   const tone = (st: string): "ok" | "warn" | "info" => (st === "graded" ? "ok" : st === "missing" ? "warn" : "info");
   return (
     <View style={{ gap: 14 }}>
-      <Card>
+      <ParentCard>
         <Text style={s.cardHead}>{t("title")}</Text>
         <Text style={s.cardSub}>{t("subtitle")}</Text>
         {summary?.weightedPct != null ? (
           <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 10, marginBottom: 8 }}>
             <Text style={s.bigPct}>{summary.weightedPct}%</Text>
-            <Text style={[s.pct, { color: C.primary, marginBottom: 7 }]}>{summary.letterGrade}</Text>
+            <Text style={[s.pct, { color: C.actionBg, marginBottom: 7 }]}>{summary.letterGrade}</Text>
           </View>
         ) : null}
         <View style={s.chips}>
@@ -849,11 +974,11 @@ function GradebookTab({ book, loading }: { book: ParentGradebook | null; loading
             </View>
           ))}
         </View>
-      </Card>
+      </ParentCard>
       {rows.length === 0 ? (
-        <Card><Text style={s.cardSub}>{t("noTeacherGrades")}</Text></Card>
+        <ParentCard><Text style={s.cardSub}>{t("noTeacherGrades")}</Text></ParentCard>
       ) : (
-        <Card>
+        <ParentCard>
           {rows.map((r, i) => (
             <View key={r.assignmentId} style={[{ paddingVertical: 10 }, i < rows.length - 1 && s.kvDivider]}>
               <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
@@ -880,10 +1005,32 @@ function GradebookTab({ book, loading }: { book: ParentGradebook | null; loading
               ) : null}
             </View>
           ))}
-        </Card>
+        </ParentCard>
       )}
     </View>
   );
+}
+
+function OptionalReadPanel({
+  status,
+  error,
+  onRetry,
+}: {
+  status: "loading" | "error" | "success";
+  error?: { code?: string | number; message?: string };
+  onRetry: () => void;
+}) {
+  if (status === "success") return null;
+  const state = resultState({ status, error, reload: onRetry });
+  const expiredSession = ["401", "SVC_401"].includes(String(error?.code ?? "").toUpperCase());
+      const kind = state.kind === "error" && !expiredSession ? "unavailable" : state.kind ?? "unavailable";
+      return (
+        <View>
+          {state.connection
+            ? <MobileConnectionBanner {...state.connection} />
+            : <ParentResultPanel kind={kind} onRetry={onRetry} />}
+        </View>
+      );
 }
 
 function Team({ team, name, onManage }: { team?: TeamMember[]; name: string; onManage: () => void }) {
@@ -891,7 +1038,7 @@ function Team({ team, name, onManage }: { team?: TeamMember[]; name: string; onM
   const tones: Record<string, "ok" | "warn" | "info"> = { contributed: "ok", accepted: "info", invited: "warn" };
   return (
     <View style={{ gap: 14 }}>
-      <Card>
+      <ParentCard>
         <Text style={s.cardHead}>{t("careTeam", { name })}</Text>
         <Text style={s.cardSub}>{t("careTeamSub")}</Text>
         {(team ?? []).map((m, i) => (
@@ -904,85 +1051,85 @@ function Team({ team, name, onManage }: { team?: TeamMember[]; name: string; onM
             <Tag label={m.status} tone={tones[m.status] ?? "info"} />
           </View>
         ))}
-      </Card>
-      <GradientButton label={t("manageCareTeam")} onPress={onManage} />
+      </ParentCard>
+      <MobileButton label={t("manageCareTeam")} onPress={onManage} />
     </View>
   );
 }
 
 const s = StyleSheet.create({
   back: { flexDirection: "row", alignItems: "center", gap: 4, marginBottom: 12 },
-  backText: { fontWeight: "800", fontSize: 14, color: C.muted },
+  backText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.muted },
   head: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 12 },
-  name: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink },
-  meta: { fontSize: 13, color: C.muted, marginTop: 2 },
+  name: { fontFamily: FONT.heading,  fontSize: 22, color: C.ink },
+  meta: { fontSize: 12, color: C.muted, marginTop: 2 },
   tabsWrap: { marginHorizontal: -4 },
-  tab: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: RADIUS.pill, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
-  tabActive: { backgroundColor: C.primary, borderColor: C.primary },
-  tabText: { fontWeight: "800", fontSize: 13, color: C.muted },
-  tabTextActive: { color: C.white },
-  inviteTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 16, color: C.ink },
-  inviteSub: { fontSize: 13, color: C.muted, marginTop: 3 },
-  inviteLabel: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 8 },
-  inviteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontWeight: "600" },
-  inviteBanner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
-  inviteBannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
-  inviteCancel: { textAlign: "center", fontWeight: "800", fontSize: 13.5, color: C.muted, paddingVertical: 12 },
+  tab: { paddingHorizontal: 15, paddingVertical: 9, borderRadius: 8, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
+  tabActive: { backgroundColor: C.actionBg, borderColor: C.actionBg },
+  tabText: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.muted },
+  tabTextActive: { color: C.actionFg },
+  inviteTitle: { fontFamily: FONT.heading,  fontSize: 16, color: C.ink },
+  inviteSub: { fontSize: 12, color: C.muted, marginTop: 3 },
+  inviteLabel: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink2, marginBottom: 8 },
+  inviteInput: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 14, height: 46, fontSize: 14, color: C.ink, fontFamily: FONT.adultBold },
+  inviteBanner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
+  inviteBannerText: { color: C.teal, fontFamily: FONT.adultExtraBold, fontSize: 14 },
+  inviteCancel: { textAlign: "center", fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.muted, paddingVertical: 12 },
   kpiRow: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  kpi: { flexGrow: 1, flexBasis: "47%", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 13, ...shadow(2) },
-  kpiLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted },
-  kpiValue: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginTop: 2 },
-  kpiSub: { fontSize: 11, color: C.muted, fontWeight: "700" },
-  cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginBottom: 6 },
-  cardSub: { fontSize: 13, color: C.muted, marginBottom: 6, lineHeight: 19, fontFamily: FONT.adultRegular },
+  kpi: { flexGrow: 1, flexBasis: "47%", backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: 12, padding: 13 },
+  kpiLabel: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.muted },
+  kpiValue: { fontFamily: FONT.heading,  fontSize: 22, color: C.ink, marginTop: 2 },
+  kpiSub: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold },
+  cardHead: { fontFamily: FONT.headingMd,  fontSize: 16, color: C.ink, marginBottom: 6 },
+  cardSub: { fontSize: 12, color: C.muted, marginBottom: 6, lineHeight: 19, fontFamily: FONT.adultRegular },
   focusRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 7 },
   checkRow: { flexDirection: "row", alignItems: "center", gap: 9, paddingVertical: 6 },
-  focusText: { flex: 1, fontSize: 14, color: C.ink2, fontWeight: "600" },
+  focusText: { flex: 1, fontSize: 14, color: C.ink2, fontFamily: FONT.adultBold },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
-  chip: { backgroundColor: C.primaryWash, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 7 },
-  chipText: { color: C.primary, fontWeight: "800", fontSize: 12.5 },
+  chip: { backgroundColor: C.primaryWash, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 7 },
+  chipText: { color: C.actionBg, fontFamily: FONT.adultExtraBold, fontSize: 12 },
   glanceRow: { flexDirection: "row", gap: 10, marginTop: 8 },
-  glance: { flex: 1, alignItems: "center", backgroundColor: C.primaryWash, borderRadius: RADIUS.md, paddingVertical: 12 },
-  glanceNum: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.primary },
-  glanceLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginTop: 2 },
-  goalTitle: { fontWeight: "800", fontSize: 15, color: C.ink, marginBottom: 3 },
-  pct: { fontWeight: "800", fontSize: 14 },
-  evid: { fontSize: 11.5, color: C.muted, fontWeight: "700" },
-  next: { fontSize: 11.5, color: C.muted, marginTop: 7, fontWeight: "600" },
+  glance: { flex: 1, alignItems: "center", backgroundColor: C.primaryWash, borderRadius: 8, paddingVertical: 12 },
+  glanceNum: { fontFamily: FONT.heading,  fontSize: 22, color: C.actionBg },
+  glanceLabel: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.muted, marginTop: 2 },
+  goalTitle: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink, marginBottom: 3 },
+  pct: { fontFamily: FONT.adultExtraBold, fontSize: 14 },
+  evid: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold },
+  next: { fontSize: 12, color: C.muted, marginTop: 7, fontFamily: FONT.adultBold },
   /** An unmeasured goal states the absence; it never borrows a bar colour. */
-  pctUnknown: { fontWeight: "700", fontSize: 12, color: C.muted },
-  stale: { fontSize: 11.5, color: C.warnInk, marginTop: 6, fontWeight: "700" },
-  track: { height: 8, borderRadius: 999, backgroundColor: C.slateBorderSoft, overflow: "hidden" },
-  fill: { height: 8, borderRadius: 999 },
-  bigPct: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 34, color: C.ink },
-  delta: { fontSize: 12.5, color: C.teal, fontWeight: "800", marginBottom: 6 },
-  subjName: { fontWeight: "800", fontSize: 13, color: C.ink2 },
+  pctUnknown: { fontFamily: FONT.adultBold, fontSize: 12, color: C.muted },
+  stale: { fontSize: 12, color: C.warnInk, marginTop: 6, fontFamily: FONT.adultBold },
+  track: { height: 8, borderRadius: 12, backgroundColor: C.slateBorderSoft, overflow: "hidden" },
+  fill: { height: 8, borderRadius: 12 },
+  bigPct: { fontFamily: FONT.heading,  fontSize: 32, color: C.ink },
+  delta: { fontSize: 12, color: C.teal, fontFamily: FONT.adultExtraBold, marginBottom: 6 },
+  subjName: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink2 },
   monRow: { flexDirection: "row", gap: 10, marginTop: 10 },
-  monCell: { flex: 1, backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 11 },
-  monValue: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.primary },
-  monLabel: { fontSize: 11, color: C.muted, fontWeight: "700", marginTop: 2 },
-  stdCode: { fontWeight: "800", fontSize: 14, color: C.ink },
-  stdDesc: { fontSize: 12, color: C.muted, fontWeight: "600" },
-  editBtn: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, minHeight: TARGET.min, justifyContent: "center", marginTop: 10 },
-  editBtnText: { color: C.primary, fontWeight: "800", fontSize: 13 },
-  runHighlight: { borderWidth: 1.5, borderColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 10, marginHorizontal: -10 },
-  runCta: { borderWidth: 1, borderColor: C.primary, borderRadius: RADIUS.pill, paddingHorizontal: 13, minHeight: 38, justifyContent: "center" },
-  runCtaText: { color: C.primary, fontWeight: "800", fontSize: 12.5 },
-  feedbackBox: { backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 10, marginTop: 8 },
-  feedbackLabel: { fontSize: 10.5, fontWeight: "800", textTransform: "uppercase", letterSpacing: 0.4, color: C.primary },
-  feedbackText: { fontSize: 13, color: C.ink2, marginTop: 2, fontFamily: FONT.adultRegular },
+  monCell: { flex: 1, backgroundColor: C.primaryWash, borderRadius: 8, padding: 11 },
+  monValue: { fontFamily: FONT.headingMd,  fontSize: 14, color: C.actionBg },
+  monLabel: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold, marginTop: 2 },
+  stdCode: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink },
+  stdDesc: { fontSize: 12, color: C.muted, fontFamily: FONT.adultBold },
+  editBtn: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 14, minHeight: TARGET.min, justifyContent: "center", marginTop: 10 },
+  editBtnText: { color: C.actionBg, fontFamily: FONT.adultExtraBold, fontSize: 12 },
+  runHighlight: { borderWidth: 1.5, borderColor: C.actionBg, borderRadius: 8, paddingHorizontal: 10, marginHorizontal: -10 },
+  runCta: { borderWidth: 1, borderColor: C.actionBg, borderRadius: 8, paddingHorizontal: 13, minHeight: 38, justifyContent: "center" },
+  runCtaText: { color: C.actionBg, fontFamily: FONT.adultExtraBold, fontSize: 12 },
+  feedbackBox: { backgroundColor: C.primaryWash, borderRadius: 8, padding: 10, marginTop: 8 },
+  feedbackLabel: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.actionBg },
+  feedbackText: { fontSize: 12, color: C.ink2, marginTop: 2, fontFamily: FONT.adultRegular },
   brainGrid: { flexDirection: "row", gap: 12 },
   brainItemHighlight: { backgroundColor: C.warnWash, borderRadius: 6, paddingHorizontal: 4 },
-  brainProfileLink: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 14, paddingVertical: 8 },
-  brainProfileLinkText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.primaryDeep },
-  brainCol: { flex: 1, borderWidth: 1, borderRadius: RADIUS.md, padding: 13 },
-  brainHead: { fontWeight: "800", fontSize: 13, marginBottom: 7 },
-  brainItem: { fontSize: 12.5, color: C.ink2, fontWeight: "600", marginBottom: 4 },
+  brainProfileLink: { alignSelf: "flex-start", borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: 8, paddingHorizontal: 14, paddingVertical: 8 },
+  brainProfileLinkText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.actionBg },
+  brainCol: { flex: 1, borderWidth: 1, borderRadius: 8, padding: 13 },
+  brainHead: { fontFamily: FONT.adultExtraBold, fontSize: 12, marginBottom: 7 },
+  brainItem: { fontSize: 12, color: C.ink2, fontFamily: FONT.adultBold, marginBottom: 4 },
   kvRow: { paddingVertical: 9 },
   kvDivider: { borderBottomWidth: 1, borderBottomColor: C.divider },
-  kvKey: { fontSize: 11.5, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
-  kvVal: { fontSize: 13.5, color: C.ink2, fontWeight: "600", marginTop: 2 },
+  kvKey: { fontSize: 12, fontFamily: FONT.adultExtraBold, color: C.muted },
+  kvVal: { fontSize: 14, color: C.ink2, fontFamily: FONT.adultBold, marginTop: 2 },
   teamRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 10 },
-  teamName: { fontWeight: "800", fontSize: 14, color: C.ink },
+  teamName: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink },
   teamEmail: { fontSize: 12, color: C.muted },
 });

@@ -158,8 +158,8 @@ async function changeValue(element: HTMLTextAreaElement, value: string) {
 describe("support operator workflows", () => {
   it("shows a distinct denied state and withholds case creation after list 403", async () => {
     await mount({ gridError: "HTTP_403" });
-    expect(document.body.textContent).toContain("The support service refused case access for your role.");
-    expect(document.body.textContent).not.toContain("New case");
+    expect(document.body.textContent).toContain(enMessages.platformB.support.errors.denied);
+    expect(document.body.textContent).not.toContain(enMessages.platformB.support.actions.newCase);
   });
 
   it("requires a resolution note and sends status and resolution in one PATCH", async () => {
@@ -180,12 +180,12 @@ describe("support operator workflows", () => {
     mocks.addSupportComment.mockResolvedValue({ status: "error", error: "NETWORK" });
     await mount({ initialCaseId: ticket.id });
     const commentBox = Array.from(document.querySelectorAll("textarea"))
-      .find((item) => item.placeholder === "Add a comment…") as HTMLTextAreaElement;
+      .find((item) => item.placeholder === enMessages.platformB.support.drawer.commentPlaceholder) as HTMLTextAreaElement;
     await changeValue(commentBox, "I am checking the source data.");
-    await act(async () => button("Comment").click());
-    expect(document.body.textContent).toContain("We couldn't confirm the comment was saved. Reload the activity before posting again.");
+    await act(async () => button(enMessages.platformB.support.drawer.postComment).click());
+    expect(document.body.textContent).toContain(enMessages.platformB.support.errors.commentUncertain);
     expect(commentBox.value).toBe("I am checking the source data.");
-    expect(button("Comment").disabled).toBe(true);
+    expect(button(enMessages.platformB.support.drawer.postComment).disabled).toBe(true);
     expect(document.body.textContent?.toLowerCase()).not.toContain("impersonat");
   });
 });

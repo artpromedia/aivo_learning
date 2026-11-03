@@ -194,7 +194,28 @@ export type StepUpScope =
   // P6 (D05): publishing a content pack makes it servable to learners
   // platform-wide. Its own scope so no other grant (dsar.erase, compliance
   // export, config) can be replayed into a publication — and vice versa.
-  | "content:publish";
+  | "content:publish"
+  // WS4 (redesign addendum C3/C7): a district or school admin ending a
+  // staff member's access (deactivate). Its own scope so a grant minted to
+  // revoke access cannot be replayed into user deletion, a role change or
+  // district-admin management — and vice versa.
+  | "access:revoke"
+  // Round-2 S2: publishing or revoking a price campaign changes what
+  // customers are charged. Its own scope so a grant minted for a billing
+  // config change (config:update) cannot be replayed into a pricing change,
+  // and vice versa.
+  | "pricing:publish"
+  // RT-08 sales workflow: issuing a priced quote to a customer and
+  // commercially authorizing an order (payment confirmed / net terms
+  // approved) are the two commitments a deal makes. Each has its own scope
+  // so a grant minted for one can never be replayed into the other, nor
+  // into config, billing or access operations.
+  | "quote:issue"
+  | "order:authorize"
+  // RT-08: suspending or resuming a customer's order suspends or restores
+  // its enterprise contract (access to contract-governed entitlements). Its
+  // own scope, shared only by the suspend/resume pair.
+  | "order:suspend";
 
 export * from "./audit-chain.js";
 export * from "./ip-allowlist.js";
@@ -231,6 +252,11 @@ export const STEP_UP_SCOPES: readonly StepUpScope[] = [
   "focus:release",
   "data:erase",
   "content:publish",
+  "access:revoke",
+  "pricing:publish",
+  "quote:issue",
+  "order:authorize",
+  "order:suspend",
 ] as const;
 
 /**

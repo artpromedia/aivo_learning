@@ -6,5 +6,5 @@ import { SupportViewState } from "./SupportViewState";
 export default async function SupportViewStatePage() {
   const session = await requireConsole("impersonation");
   const source = await readSupportViewState();
-  return <SupportViewState {...source} canAudit={d05MayView(session, "audit")} />;
+  return <SupportViewState active={source.active} history={source.history} canAudit={d05MayView(session, "audit")} />;
 }

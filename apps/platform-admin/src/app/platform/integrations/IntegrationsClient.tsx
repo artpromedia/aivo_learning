@@ -1,7 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { CrossServiceRead } from "@/components/platform-admin-b/CrossServiceRead";
+import { useTranslations } from "next-intl";
 import { Badge, Card } from "@/components/primitives";
+import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
 import { cn } from "@/lib/cn";
 import type { FleetHealth, FleetProviderRow, OverviewSourceResult } from "@/lib/platform-api/types";
 
@@ -16,18 +19,19 @@ import type { FleetHealth, FleetProviderRow, OverviewSourceResult } from "@/lib/
  * disclosure.
  */
 
-const HEALTH_META: Record<FleetHealth, { label: string; glyph: string; tone: "ok" | "neutral" | "danger" | "warn" }> = {
-  connected: { label: "Connected", glyph: "✓", tone: "ok" },
-  degraded: { label: "Partially connected", glyph: "◐", tone: "warn" },
-  stale: { label: "Stale", glyph: "◐", tone: "warn" },
-  disconnected: { label: "Not connected", glyph: "○", tone: "neutral" },
-  error: { label: "Error", glyph: "⚠", tone: "danger" },
-  unknown: { label: "Unknown", glyph: "◌", tone: "warn" },
+const HEALTH_META: Record<FleetHealth, { label: string; tone: "ok" | "neutral" | "danger" | "warn" }> = {
+  connected: { label: "health.connected", tone: "ok" },
+  degraded: { label: "health.degraded", tone: "warn" },
+  stale: { label: "health.stale", tone: "warn" },
+  disconnected: { label: "health.disconnected", tone: "neutral" },
+  error: { label: "health.error", tone: "danger" },
+  unknown: { label: "health.unknown", tone: "warn" },
 };
 
 const KINDS = ["all", "lms", "rostering", "sis", "sso"] as const;
 
 export function IntegrationsClient({ fleet }: { fleet: OverviewSourceResult<FleetProviderRow[]> }) {
+  const t = useTranslations("platformB.integrations");
   const [kind, setKind] = useState<(typeof KINDS)[number]>("all");
 
   const rows = useMemo<FleetProviderRow[]>(
@@ -38,56 +42,46 @@ export function IntegrationsClient({ fleet }: { fleet: OverviewSourceResult<Flee
   if (fleet.state !== "ok" && fleet.state !== "empty") {
     // A service outage is an OUTAGE view — not an empty healthy fleet.
     return (
-      <Card>
-        <div className="grid place-items-center gap-1 py-8 text-center">
-          <p className="text-sm font-bold text-ink">◌ Fleet health couldn&apos;t be read</p>
-          <p className="text-[12.5px] text-slate-500">
-            {fleet.state === "not_configured"
-              ? "The admin service is not configured in this environment."
-              : fleet.state === "permission_limited"
-                ? "Your role does not include access to integrations."
-                : "The connection data source is unreachable — connection states are unknown right now, not healthy."}
-          </p>
-          <p className="font-mono text-[11px] text-slate-400">
-            {fleet.source} · {fleet.reasonCode ?? "unavailable"} · read {fleet.readAt}
-          </p>
-        </div>
-      </Card>
+      <ReadFailure
+        title={t("failure.title")}
+        reason={t(`failure.${fleet.state}`)}
+        retryHref="/platform/integrations"
+      />
     );
   }
 
   return (
     <div>
-      <div className="mb-4 flex flex-wrap gap-1" role="group" aria-label="Filter by kind">
+      <div className="mb-4 flex flex-wrap gap-1" role="group" aria-label={t("filterLabel")}>
         {KINDS.map((k) => (
           <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}
             className={cn(
-              "rounded-full border px-3 py-1.5 text-[12px] font-bold capitalize transition",
-              kind === k ? "border-aivo-primary text-aivo-primary" : "border-plane-200 text-slate-400 hover:text-ink",
+              "rounded-md border px-3 py-1.5 text-xs font-bold capitalize transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action",
+              kind === k ? "border-aivo-primary text-aivo-primary" : "border-plane-200 text-slate-500 hover:text-ink",
             )}>
-            {k}
+            {t(`kinds.${k}`)}
           </button>
         ))}
       </div>
 
       {rows.length === 0 ? (
         <Card>
-          <p className="py-6 text-center text-sm text-slate-400">
-            No integrations reported for this filter yet.
+          <p className="py-6 text-center text-sm text-slate-500">
+            {t("empty")}
           </p>
         </Card>
       ) : (
         <Card className="!p-0">
-          <table className="w-full text-left text-[13px]">
+          <table className="w-full text-left text-sm">
             <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-slate-400">
-                <th className="px-5 py-3 font-bold">Provider</th>
-                <th className="px-4 py-3 font-bold">Kind</th>
-                <th className="px-4 py-3 font-bold">Connections</th>
-                <th className="px-4 py-3 font-bold">Health</th>
-                <th className="px-4 py-3 font-bold">Freshness</th>
-                <th className="px-4 py-3 font-bold">Last successful sync</th>
-                <th className="px-4 py-3 font-bold"><span className="sr-only">Details</span></th>
+              <tr className="text-xs text-slate-500">
+                <th className="px-5 py-3 font-bold">{t("columns.provider")}</th>
+                <th className="px-4 py-3 font-bold">{t("columns.kind")}</th>
+                <th className="px-4 py-3 font-bold">{t("columns.connections")}</th>
+                <th className="px-4 py-3 font-bold">{t("columns.health")}</th>
+                <th className="px-4 py-3 font-bold">{t("columns.freshness")}</th>
+                <th className="px-4 py-3 font-bold">{t("columns.lastSync")}</th>
+                <th className="px-4 py-3 font-bold"><span className="sr-only">{t("details")}</span></th>
               </tr>
             </thead>
             <tbody>
@@ -96,48 +90,58 @@ export function IntegrationsClient({ fleet }: { fleet: OverviewSourceResult<Flee
                 return (
                   <tr key={row.providerId} className="border-t border-plane-100 align-top">
                     <td className="px-5 py-3 font-semibold text-ink">{row.provider}</td>
-                    <td className="px-4 py-3 uppercase text-slate-400">{row.kind}</td>
+                    <td className="px-4 py-3 text-slate-500">{t(`kinds.${row.kind}`)}</td>
                     {/* True count — 12 connections show 12. */}
                     <td className="px-4 py-3 text-ink">{row.connections}</td>
                     <td className="px-4 py-3">
                       {/* Symbol + word — never color alone. */}
                       <Badge tone={meta.tone === "warn" ? "neutral" : meta.tone}>
-                        <span aria-hidden>{meta.glyph}</span> {meta.label}
+                        {t(meta.label)}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 text-[12px]">
+                    <td className="px-4 py-3 text-xs">
                       {/* B16: per-connection truth — one fresh peer never
                           hides stale or never-synced siblings. */}
-                      {row.freshCount == null && row.staleCount == null && row.neverSyncedCount == null ? (
-                        <span className="text-slate-400">—</span>
-                      ) : (
-                        <span className="space-x-1.5">
-                          <span className="text-emerald-700">✓ {row.freshCount ?? 0} fresh</span>
-                          {(row.staleCount ?? 0) > 0 && <span className="text-amber-700">◐ {row.staleCount} stale</span>}
-                          {(row.neverSyncedCount ?? 0) > 0 && (
-                            <span className="text-amber-700">○ {row.neverSyncedCount} never synced</span>
+                      <span className="space-x-1.5">
+                          {row.freshCount == null ? (
+                            <span className="text-slate-500">{t("freshCountUnavailable")}</span>
+                          ) : (
+                            <span className="text-emerald-700">{t("freshCount", { count: row.freshCount })}</span>
                           )}
+                          {row.staleCount == null ? (
+                            <span className="text-slate-500">{t("staleCountUnavailable")}</span>
+                          ) : row.staleCount > 0 ? (
+                            <span className="text-amber-700">{t("staleCount", { count: row.staleCount })}</span>
+                          ) : null}
+                          {row.neverSyncedCount == null ? (
+                            <span className="text-slate-500">{t("neverSyncedUnavailable")}</span>
+                          ) : row.neverSyncedCount > 0 ? (
+                            <span className="text-amber-700">{t("neverSyncedCount", { count: row.neverSyncedCount })}</span>
+                          ) : null}
                           {row.instructional && row.instructional.enabledConnections > 0 && (
-                            <span className="block text-[11px] text-slate-500">
-                              classwork: {row.instructional.freshCount} fresh · {row.instructional.staleCount} stale ·{" "}
-                              {row.instructional.neverSyncedCount} never synced
+                            <span className="block text-xs text-slate-500">
+                              {t("classworkCounts", {
+                                fresh: row.instructional.freshCount,
+                                stale: row.instructional.staleCount,
+                                neverSynced: row.instructional.neverSyncedCount,
+                              })}
                             </span>
                           )}
                         </span>
-                      )}
                     </td>
-                    <td className="px-4 py-3 text-slate-400">{row.lastSuccessfulSync ?? "never"}</td>
+                    <td className="px-4 py-3 text-slate-500">{row.lastSuccessfulSync ?? t("never")}</td>
                     <td className="px-4 py-3">
                       {/* Correlation-grade breakdown stays behind the disclosure. */}
                       <details>
-                        <summary className="cursor-pointer text-[12px] font-bold text-slate-400 hover:text-ink">details</summary>
+                        <summary className="cursor-pointer text-xs font-bold text-slate-500 hover:text-ink">{t("details")}</summary>
                         <ul className="mt-1.5 space-y-1">
                           {Object.entries(row.statusCounts).map(([status, count]) => (
-                            <li key={status} className="font-mono text-[11px] text-slate-400">
+                            <li key={status} className="font-mono text-xs text-slate-500">
                               {status}: {count}
                             </li>
                           ))}
                         </ul>
+                        <CrossServiceRead kind="provider" id={row.providerId} />
                       </details>
                     </td>
                   </tr>
@@ -147,9 +151,8 @@ export function IntegrationsClient({ fleet }: { fleet: OverviewSourceResult<Flee
           </table>
         </Card>
       )}
-      <p className="mt-3 text-[11.5px] text-slate-400">
-        Content-free view: tenant-scoped course, learner and mapping detail lives in each district&apos;s own
-        Integrations console. Adapters are installed by engineering — publishing a name or URL never installs a vendor.
+      <p className="mt-3 text-xs text-slate-500">
+        {t("footer")}
       </p>
     </div>
   );

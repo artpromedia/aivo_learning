@@ -20,7 +20,12 @@ const MARKETING_PLATFORM_PAGES = new Set([
 ]);
 
 export function isPlatformSurfaceRequest(pathname: string): boolean {
-  if (MARKETING_PLATFORM_PAGES.has(pathname)) return false;
+  if (
+    MARKETING_PLATFORM_PAGES.has(pathname) ||
+    /^\/platform\/tour\/opengraph-image-[a-z0-9]+$/.test(pathname)
+  ) {
+    return false;
+  }
   return (
     pathname === "/platform" ||
     pathname.startsWith("/platform/") ||

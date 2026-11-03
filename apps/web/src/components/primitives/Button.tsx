@@ -3,23 +3,25 @@ import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "dark" | "danger";
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "outline" | "dark" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
   "inline-flex items-center justify-center gap-2 select-none whitespace-nowrap " +
   "transition-all duration-fast ease-out disabled:opacity-60 disabled:pointer-events-none " +
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2";
 
 const variants: Record<ButtonVariant, string> = {
   primary:
     "bg-gradient-primary action-primary text-white font-heading font-semibold shadow-purple hover:-translate-y-0.5 hover:brightness-[1.03]",
   secondary:
-    "bg-card text-primary font-body font-extrabold border border-primary-light/60 hover:bg-primary/5",
+    "bg-card text-action font-body font-extrabold border border-default hover:bg-surface-hover",
   ghost:
     "bg-card text-muted-strong font-body font-extrabold border border-default hover:bg-surface",
+  outline: "bg-card text-ink font-body font-extrabold border border-default hover:bg-surface",
   dark: "bg-slate-900 text-white font-heading font-semibold hover:bg-slate-800",
-  danger: "bg-error text-white font-heading font-semibold hover:brightness-95",
+  danger:
+    "bg-[var(--admin-danger-confirm)] text-white font-heading font-semibold hover:brightness-95",
 };
 
 const sizes: Record<ButtonSize, string> = {

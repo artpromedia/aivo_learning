@@ -49,12 +49,12 @@ export function MethodRow({
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-heading text-[15px] font-bold text-ink">{name}</span>
+          <span className="font-heading text-base font-bold text-ink">{name}</span>
           {badges.map((b) => (
             <span
               key={b.label}
               className={cn(
-                "rounded-pill border px-2 py-0.5 text-[11px] font-extrabold uppercase tracking-wide",
+                "rounded-pill border px-2 py-0.5 text-xs font-extrabold uppercase tracking-wide",
                 badgeStyles[b.tone],
               )}
             >

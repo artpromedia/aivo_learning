@@ -6,6 +6,7 @@ import { ConsoleFooter, IntelBadge, MonoCode, RightsPills, type IntelTone } from
 import { intelRoleFor } from "@/lib/rbac/intel";
 import { getIntelLicenses, getIntelSourceCards, type IntelLicenseRow } from "@/lib/platform-api/intel";
 import { LicensesCardsClient } from "./LicensesCardsClient";
+import { getTranslations } from "next-intl/server";
 
 const TERM_TONE: Record<IntelLicenseRow["state"], IntelTone> = {
   current: "ok",
@@ -24,6 +25,8 @@ const TERM_TONE: Record<IntelLicenseRow["state"], IntelTone> = {
  * exposure honestly.
  */
 export default async function IntelLicensesPage() {
+  const t = await getTranslations("platformB.intelPages");
+  const common = await getTranslations("platformB.common");
   const view = await requireConsole("intel-licenses");
   const canManage = mayManage(view, "intel-licenses");
   const [licenses, cards] = await Promise.all([getIntelLicenses(), getIntelSourceCards()]);
@@ -35,25 +38,25 @@ export default async function IntelLicensesPage() {
   return (
     <>
       <PageHeader
-        title="Licenses"
-        subtitle="Every source's rights grant: what instruction may use, what training may use, and when each term ends. Rights flow to Training Data automatically — a revoked grant excludes its content from the next dataset build."
+        title={t("licenses.title")}
+        subtitle={t("licenses.subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[
-          { label: "Grants", value: licenses.data == null ? null : String(all.length) },
+          { label: t("licenses.stats.grants"), value: licenses.data == null ? null : String(all.length) },
           {
-            label: "Need attention",
+            label: t("licenses.stats.needAttention"),
             value: licenses.data == null ? null : String(needs.length),
             tone: needs.some((l) => l.state === "expired") ? "danger" : needs.length > 0 ? "warn" : "ok",
           },
           {
-            label: "Training-eligible",
+            label: t("licenses.stats.trainingEligible"),
             value: licenses.data == null ? null : String(all.filter((l) => l.trainingAllowed).length),
             tone: "info",
           },
           {
-            label: "Rights not established",
+            label: t("licenses.stats.rightsNotEstablished"),
             value: licenses.data == null ? null : String(all.filter((l) => l.state === "rights_not_established").length),
             tone: all.some((l) => l.state === "rights_not_established") ? "warn" : "ok",
           },
@@ -61,30 +64,35 @@ export default async function IntelLicensesPage() {
         provenance={{ state: licenses.state, source: licenses.source, readAt: licenses.readAt }}
       />
 
-      <section className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+      <section className="rounded-lg border border-plane-200 bg-white ">
         {licenses.data == null ? (
-          <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-freshness-unavailable">
-            The rights inventory could not be read
+          <div className="px-5 py-10 text-center text-sm font-semibold text-freshness-unavailable">
+            {t("licenses.unavailable")}
             {licenses.reasonCode ? (
-              <MonoCode className="ml-1.5 text-red-600">{licenses.reasonCode.toUpperCase()}</MonoCode>
+              <MonoCode className="ml-1.5 text-red-700">{licenses.reasonCode.toUpperCase()}</MonoCode>
             ) : null}
-            . Nothing below is real data. (This read additionally requires compliance-read authority.)
+            {t("licenses.unavailableDetail")}
           </div>
         ) : all.length === 0 ? (
-          <div className="px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400">
-            No grants recorded — rights appear as sources register with licence evidence.
+          <div className="px-5 py-10 text-center text-sm font-semibold text-slate-500">
+            {t("licenses.empty")}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[920px] text-left text-[13px]">
+          <div
+            tabIndex={0}
+            role="region"
+            aria-label={common("tableRegion")}
+            className="overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          >
+            <table className="w-full min-w-[920px] text-left text-sm">
               <thead>
-                <tr className="border-b border-plane-100 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-                  <th className="py-2.5 pl-5 pr-3">Source · rights holder</th>
-                  <th className="py-2.5 pr-3">Grant</th>
-                  <th className="py-2.5 pr-3">Rights</th>
-                  <th className="py-2.5 pr-3">Term</th>
-                  <th className="py-2.5 pr-3">Evidence</th>
-                  <th className="py-2.5 pr-5">State</th>
+                <tr className="border-b border-plane-100 text-xs font-extrabold text-slate-500">
+                  <th className="py-2.5 pl-5 pr-3">{t("licenses.cols.source")}</th>
+                  <th className="py-2.5 pr-3">{t("licenses.cols.grant")}</th>
+                  <th className="py-2.5 pr-3">{t("licenses.cols.rights")}</th>
+                  <th className="py-2.5 pr-3">{t("licenses.cols.term")}</th>
+                  <th className="py-2.5 pr-3">{t("licenses.cols.evidence")}</th>
+                  <th className="py-2.5 pr-5">{t("licenses.cols.state")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -92,7 +100,7 @@ export default async function IntelLicensesPage() {
                   <tr key={l.connectorId} className="border-b border-plane-50 hover:bg-aivo-primary/[0.03]">
                     <td className="py-3 pl-5 pr-3">
                       <div className="font-bold text-ink">{l.code}</div>
-                      <div className="text-[11.5px] font-semibold text-slate-400">
+                      <div className="text-xs font-semibold text-slate-500">
                         {l.rightsHolder} · {l.jurisdiction}
                       </div>
                     </td>
@@ -102,7 +110,7 @@ export default async function IntelLicensesPage() {
                     <td className="py-3 pr-3">
                       <RightsPills instructional={l.instructionalAllowed} training={l.trainingAllowed} />
                     </td>
-                    <td className="py-3 pr-3 text-[12.5px] font-semibold tabular-nums">
+                    <td className="py-3 pr-3 text-xs font-semibold tabular-nums">
                       <span
                         className={
                           l.state === "expired"
@@ -112,7 +120,7 @@ export default async function IntelLicensesPage() {
                               : "text-slate-500"
                         }
                       >
-                        {l.effectiveFrom ?? "—"} → {l.effectiveUntil ?? "perpetual"}
+                        {l.effectiveFrom ?? "—"} → {l.effectiveUntil ?? t("licenses.perpetual")}
                       </span>
                     </td>
                     <td className="py-3 pr-3">
@@ -121,8 +129,8 @@ export default async function IntelLicensesPage() {
                           {l.agreementReference.length > 24 ? `${l.agreementReference.slice(0, 24)}…` : l.agreementReference}
                         </MonoCode>
                       ) : (
-                        <IntelBadge tone="warn" title="Rights without evidence stay pending — nothing routes, nothing enters datasets.">
-                          no evidence
+                        <IntelBadge tone="warn" title={t("licenses.noEvidenceTitle")}>
+                          {t("licenses.noEvidence")}
                         </IntelBadge>
                       )}
                     </td>
@@ -137,13 +145,15 @@ export default async function IntelLicensesPage() {
         )}
         <ConsoleFooter>
           <span>
-            Licence decisions are recorded on the{" "}
-            <Link href="/platform/curriculum-ops" className="font-bold text-aivo-primary hover:underline">
-              source registry write surface
-            </Link>{" "}
-            (verification + licensing, audited).
+            {t.rich("licenses.footerDecisions", {
+              link: (chunks) => (
+                <Link href="/platform/curriculum-ops" className="font-bold text-aivo-primary hover:underline">
+                  {chunks}
+                </Link>
+              ),
+            })}
           </span>
-          <span>Decisions: Platform Admin, Legal/Compliance · Rights flow to Training Data automatically</span>
+          <span>{t("licenses.footerRoles")}</span>
         </ConsoleFooter>
       </section>
 

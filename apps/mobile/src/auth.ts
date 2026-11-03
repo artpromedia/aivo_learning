@@ -18,7 +18,7 @@
  * refresh token, and renew by re-exchanging a live Clerk token (see `exchangeClerkSession` +
  * the `aivo.authProvider` key). Learners never touch Clerk — pinLogin is byte-identical.
  */
-import * as SecureStore from "expo-secure-store";
+import * as SecureStore from "@mobile/lib/secureSessionStorage";
 import { clearAvailabilityCache } from "@/lib/api/effective-availability";
 import { apiUrl, setAuthHeaderProvider, type AuthHeaders } from "@/lib/api/wire/base";
 import type { Role } from "@mobile/shared";
@@ -440,14 +440,26 @@ export function consumePersistenceCleared(): boolean {
 }
 
 export async function restoreSession(): Promise<AuthUser | null> {
+  persistenceClearedFlag = false;
+  let savedSignInExisted = false;
   try {
-    const [tok, refreshTok, userJson, provider] = await Promise.all([
+    const reads = await Promise.allSettled([
       SecureStore.getItemAsync(TOKEN_KEY),
       SecureStore.getItemAsync(REFRESH_TOKEN_KEY),
       SecureStore.getItemAsync(USER_KEY),
       SecureStore.getItemAsync(AUTH_PROVIDER_KEY),
     ]);
-    if (!tok || !userJson) return null;
+    savedSignInExisted = reads.slice(0, 3).some((read) => read.status === "fulfilled" && read.value != null);
+    if (reads.some((read) => read.status === "rejected")) throw new Error("Session storage unavailable");
+    const [tok, refreshTok, userJson, provider] = reads.map((read) => read.status === "fulfilled" ? read.value : null);
+    if (!tok || !userJson) {
+      if (savedSignInExisted) throw new Error("Incomplete saved session");
+      return null;
+    }
+    const user = JSON.parse(userJson) as AuthUser;
+    if (!user || typeof user.userId !== "string" || !user.userId || typeof user.role !== "string" || !user.role) {
+      throw new Error("Invalid saved user");
+    }
     accessToken = tok;
     refreshToken = refreshTok;
     // Absent/unknown = legacy: sessions persisted before the provider key
@@ -460,15 +472,19 @@ export async function restoreSession(): Promise<AuthUser | null> {
     // already been cleared — report no session, fail closed. A transient
     // "stale" keeps the session: the app comes up and retries on first use.
     if ((await ensureFreshToken()) === "signed-out") return null;
-    const user = JSON.parse(userJson) as AuthUser;
     const available = user.availableRoles ?? [user.role];
     const storedActive = (await SecureStore.getItemAsync(ACTIVE_ROLE_KEY)) as Role | null;
     activeRole = storedActive && available.includes(storedActive) ? storedActive : user.role;
     return user;
   } catch {
-    // Treat-as-absent, say so once (doc 04): a corrupt read is a signed-out
-    // launch with an honest note — never a crash, never a retry loop.
-    persistenceClearedFlag = true;
+    // A storage exception alone is not evidence that a saved sign-in existed.
+    if (savedSignInExisted) {
+      await signOut();
+      try {
+        const remaining = await Promise.all([TOKEN_KEY, REFRESH_TOKEN_KEY, USER_KEY].map((key) => SecureStore.getItemAsync(key)));
+        persistenceClearedFlag = remaining.every((value) => value == null);
+      } catch { /* A reset cannot be confirmed while storage is unavailable. */ }
+    }
     return null;
   }
 }

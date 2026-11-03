@@ -371,6 +371,19 @@ describe.skipIf(SKIP)("IX04 passback journey (real database, stub LMS)", () => {
     expect(after.postedAt).toBeInstanceOf(Date);
   });
 
+  it("round 2 / R: the district's LMS records nothing for a learner released from the district", async () => {
+    const w = await seedWorld();
+    await ltiAssignment(w);
+    const { eq } = await import("drizzle-orm");
+    await db.update(S.learners).set({ districtReleasedAt: new Date() } as any).where(eq(S.learners.id, w.learnerId));
+    const res = await postEvent(lessonEvent(w));
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ matched: 0, recorded: 0 });
+    await drain();
+    expect(scoreCalls(w)).toHaveLength(0);
+    expect(await attemptsFor(w.learnerId)).toHaveLength(0);
+  });
+
   it("a re-delivered event and a re-run of the drain never double-post", async () => {
     const w = await seedWorld();
     await ltiAssignment(w);

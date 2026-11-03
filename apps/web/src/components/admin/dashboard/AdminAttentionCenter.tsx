@@ -11,6 +11,15 @@
  * while obligation sources are unreadable.
  */
 import Link from "next/link";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CircleAlert,
+  CircleDot,
+  Settings2,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { relativeAgeParts, type AdminPageHealth } from "@aivo/admin-contracts";
 import type { AttentionItemView } from "@/lib/admin-dashboard/types";
@@ -18,27 +27,27 @@ import { ft } from "./intl";
 
 const SEVERITY_CHROME: Record<
   AttentionItemView["severity"],
-  { glyph: string; labelKey: string; className: string }
+  { Icon: LucideIcon; labelKey: string; className: string }
 > = {
   critical: {
-    glyph: "⯃",
+    Icon: CircleAlert,
     labelKey: "admin.dashboard.severity.critical",
     className: "border-red-200 bg-red-50 text-red-800",
   },
   warning: {
-    glyph: "▲",
+    Icon: AlertTriangle,
     labelKey: "admin.dashboard.severity.warning",
     className: "border-amber-200 bg-amber-50 text-amber-800",
   },
   notice: {
-    glyph: "●",
+    Icon: CircleDot,
     labelKey: "admin.dashboard.severity.notice",
     className: "border-sky-200 bg-sky-50 text-sky-800",
   },
 };
 
 const SETUP_CHROME = {
-  glyph: "◇",
+  Icon: Settings2,
   labelKey: "admin.dashboard.severity.setup",
   className: "border-violet-200 bg-violet-50 text-violet-800",
 };
@@ -58,7 +67,7 @@ export async function AdminAttentionCenter({
       return (
         <section aria-label={t("admin.dashboard.attention.sectionLabel")}>
           <div className="flex flex-wrap items-center gap-2 rounded-ws-row border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
-            <span aria-hidden="true">✓</span>
+            <Check className="size-4" aria-hidden="true" />
             <span className="font-semibold">{t("admin.dashboard.attention.allClear")}</span>
             {pageHealth === "stale_data" ? (
               <span className="text-emerald-700">
@@ -104,14 +113,14 @@ export async function AdminAttentionItem({ item }: { item: AttentionItemView }) 
   const severityWord = t(chrome.labelKey);
   const age = relativeAgeParts(item.sourceAsOf, item.readAt);
   return (
-    <li>
+    <li data-testid="admin-attention-row" data-severity={item.severity}>
       <Link
         href={item.href}
         aria-label={`${severityWord}: ${ft(t, item.title)} — ${ft(t, item.consoleLabel)}`}
         className={`flex min-h-[44px] flex-wrap items-center gap-x-3 gap-y-1 rounded-ws-row border px-4 py-3 transition hover:shadow-card ${chrome.className}`}
       >
         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide">
-          <span aria-hidden="true">{chrome.glyph}</span>
+          <chrome.Icon className="size-3.5" aria-hidden="true" />
           {severityWord}
         </span>
         <span className="font-semibold text-ink">{ft(t, item.title)}</span>
@@ -126,7 +135,7 @@ export async function AdminAttentionItem({ item }: { item: AttentionItemView }) 
             </span>
           ) : null}
           <span className="font-semibold">
-            {ft(t, item.consoleLabel)} <span aria-hidden="true">→</span>
+            {ft(t, item.consoleLabel)} <ArrowRight className="size-3.5" aria-hidden="true" />
           </span>
         </span>
       </Link>

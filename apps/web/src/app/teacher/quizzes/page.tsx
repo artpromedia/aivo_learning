@@ -127,16 +127,16 @@ export default function TeacherQuizzesPage() {
     <div>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 ref={headingRef} tabIndex={-1} className="font-heading text-[30px] font-bold text-ink outline-none">{t("title")}</h1>
-          <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
+          <h1 ref={headingRef} tabIndex={-1} className="font-heading text-2xl font-bold text-ink outline-none">{t("title")}</h1>
+          <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
         </div>
-        <button type="button" data-testid={TEACHER_IDS.newQuiz} onClick={() => setOpen(true)} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <button type="button" data-testid={TEACHER_IDS.newQuiz} onClick={() => setOpen(true)} className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <Plus className="size-4" aria-hidden /> {t("newQuiz")}
         </button>
       </div>
 
       {deletedBanner && (
-        <div role="status" aria-live="polite" data-testid={TEACHER_IDS.deletedBanner} className="mt-3 flex items-center gap-2 rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13.5px] font-extrabold text-emerald-700">
+        <div role="status" aria-live="polite" data-testid={TEACHER_IDS.deletedBanner} className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-extrabold text-emerald-700">
           <CheckCircle2 className="size-4 shrink-0" aria-hidden /> {t("deletedBanner", { title: deletedBanner })}
         </div>
       )}
@@ -156,16 +156,16 @@ export default function TeacherQuizzesPage() {
           <div className="flex flex-col gap-2.5">
             {rows.map((q) => (
               <div key={q.id} data-testid={TEACHER_IDS.row} data-id={q.id} data-status={q.status} className="flex items-center gap-1.5">
-                <Link href={`/teacher/quizzes/${q.id}`} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-[14px] border border-default bg-card px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-[11px] bg-primary/10"><ListChecks className="size-5 text-primary" aria-hidden /></span>
+                <Link href={`/teacher/quizzes/${q.id}`} className="flex min-w-0 flex-1 items-center gap-3.5 rounded-lg border border-default bg-card px-4 py-3.5 transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span className="grid size-10 shrink-0 place-items-center rounded-md bg-primary/10"><ListChecks className="size-5 text-primary" aria-hidden /></span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-[14px] font-extrabold text-ink">{q.title}</div>
+                    <div className="truncate text-sm font-extrabold text-ink">{q.title}</div>
                     <div className="text-xs text-muted">
                       {q.subject ? `${q.subject} · ` : ""}
                       {t("questionsSubmissions", { questions: q.questionCount ?? 0, submissions: q.submissionCount ?? 0 })}
                     </div>
                   </div>
-                  <span className={cn("shrink-0 rounded-pill px-2.5 py-1 text-[11px] font-extrabold", STATUS_TONE[q.status])}>
+                  <span className={cn("shrink-0 rounded-pill px-2.5 py-1 text-xs font-extrabold", STATUS_TONE[q.status])}>
                     {q.status === "published" ? t("statusPublished") : q.status === "archived" ? t("statusArchived") : t("statusDraft")}
                   </span>
                   <ChevronRight className="size-4 text-muted-faint" aria-hidden />
@@ -212,15 +212,15 @@ export default function TeacherQuizzesPage() {
         dataState={saving ? "saving" : saveFailed ? "save-failed" : "form"}
         footer={
         <>
-          <button type="button" data-testid={TEACHER_IDS.formSubmit} onClick={create} disabled={saving} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{saving ? t("creating") : t("create")}</button>
-          <button type="button" data-testid={TEACHER_IDS.formCancel} onClick={() => guard.request(closeForm)} disabled={saving} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60">{tc("actions.cancel")}</button>
+          <button type="button" data-testid={TEACHER_IDS.formSubmit} onClick={create} disabled={saving} className="rounded-xl bg-gradient-primary px-5 py-2.5 text-sm font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">{saving ? t("creating") : t("create")}</button>
+          <button type="button" data-testid={TEACHER_IDS.formCancel} onClick={() => guard.request(closeForm)} disabled={saving} className="rounded-xl border border-subtle bg-card px-5 py-2.5 text-sm font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary disabled:opacity-60">{tc("actions.cancel")}</button>
         </>
       }>
         <div className="flex flex-col gap-3.5">
           <div><Label htmlFor="q-title">{t("titleLabel")}</Label><Input id="q-title" data-testid={TEACHER_IDS.formTitle} value={title} readOnly={saving} onChange={(e) => setTitle(e.target.value)} placeholder={t("titlePlaceholder")} /></div>
           <div><Label htmlFor="q-subject">{t("subjectLabel")}</Label><Input id="q-subject" data-testid={TEACHER_IDS.formSubject} value={subject} readOnly={saving} onChange={(e) => setSubject(e.target.value)} placeholder={t("subjectPlaceholder")} /></div>
           {saveFailed && (
-            <p role="alert" aria-live="polite" className="text-[12.5px] font-bold text-error">
+            <p role="alert" aria-live="polite" className="text-xs font-bold text-error">
               {t("createError")}
             </p>
           )}
@@ -262,7 +262,7 @@ function RowMenu({ label, items }: { label: string; items: { label: string; onSe
         <MoreHorizontal className="size-[18px]" aria-hidden />
       </button>
       {openMenu && (
-        <div role="menu" aria-label={label} className="absolute right-0 top-10 z-20 min-w-44 rounded-[12px] border border-default bg-card p-1 shadow-modal">
+        <div role="menu" aria-label={label} className="absolute right-0 top-10 z-20 min-w-44 rounded-lg border border-default bg-card p-1 shadow-modal">
           {items.map((item) => (
             <button
               key={item.label}
@@ -270,7 +270,7 @@ function RowMenu({ label, items }: { label: string; items: { label: string; onSe
               type="button"
               onClick={() => { setOpenMenu(false); item.onSelect(); }}
               className={cn(
-                "block w-full rounded-[9px] px-3 py-2 text-left text-[13px] font-extrabold hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+                "block w-full rounded-md px-3 py-2 text-left text-sm font-extrabold hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                 item.danger ? "text-error" : "text-ink",
               )}
             >

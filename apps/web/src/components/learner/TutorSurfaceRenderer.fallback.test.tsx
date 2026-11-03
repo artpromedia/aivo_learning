@@ -77,9 +77,7 @@ describe("TutorSurfaceRenderer fallback branch", () => {
     // Visible honest line (mocked i18n echoes the key).
     expect(container.textContent).toContain("learner.lesson.unavailable.typedFallbackLine");
     // Icon + words, never color alone.
-    const icon = Array.from(container.querySelectorAll("[aria-hidden]")).find(
-      (el) => el.textContent === "✏️",
-    );
+    const icon = container.querySelector('svg[aria-hidden="true"]');
     expect(icon).toBeTruthy();
     // The alternate — the free-text surface — is mounted, not offered as a promise.
     expect(container.querySelector("textarea")).toBeTruthy();

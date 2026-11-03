@@ -43,14 +43,14 @@ export function ContextOption({
       <span
         aria-hidden
         className={cn(
-          "grid size-11 shrink-0 place-items-center rounded-pill font-heading text-lg font-bold",
+          "grid size-11 shrink-0 place-items-center rounded-full font-heading text-lg font-bold",
           styles.avatar,
         )}
       >
         {initial.slice(0, 1).toUpperCase()}
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-heading text-[17px] font-bold text-ink">{name}</span>
+        <span className="block truncate font-heading text-lg font-bold text-ink">{name}</span>
         {sub && <span className="block truncate text-sm text-muted">{sub}</span>}
       </span>
       <ChevronRight className="size-5 shrink-0 text-muted-faint" aria-hidden />

@@ -487,6 +487,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/district/staff" },
     { method: "POST", pattern: "/api/district/staff" },
     { method: "GET", pattern: "/api/district/staff/:param" },
+    { method: "POST", pattern: "/api/district/staff/:param/deactivate" },
     { method: "GET", pattern: "/api/district/usage" },
     { method: "GET", pattern: "/api/org/sso" },
     { method: "PUT", pattern: "/api/org/sso/config" },
@@ -500,6 +501,7 @@ export const BFF_ALLOWLIST: Record<ServiceKey, BffRoute[]> = {
     { method: "GET", pattern: "/api/school/learners" },
     { method: "GET", pattern: "/api/school/teachers" },
     { method: "POST", pattern: "/api/school/teachers" },
+    { method: "POST", pattern: "/api/school/teachers/:param/deactivate" },
     { method: "DELETE", pattern: "/api/school/teachers/invites/:param" },
     { method: "POST", pattern: "/api/school/teachers/invites/:param/link" },
     { method: "POST", pattern: "/api/school/teachers/invites/:param/resend" },
@@ -960,12 +962,6 @@ export const MANUAL_REVIEW: ManualReviewEntry[] = [
     expr: "`/api/bff/learning/api/learning/lesson-shell/${encodeURIComponent(sessionId)}/explainer/events`",
     covers: ["POST learning /api/learning/lesson-shell/:param/explainer/events"],
     note: "Queued outbox endpoint, replayed later with its recorded method (POST).",
-  },
-  {
-    file: "apps/mobile/src/lib/learning-experience/api.ts",
-    expr: "\"/api/bff/family/api/family\"",
-    covers: [],
-    note: "Unused constant in the mobile learning-experience client.",
   },
   {
     file: "apps/mobile/src/lib/learning-experience/offlinePackages.ts",

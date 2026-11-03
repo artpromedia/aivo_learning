@@ -1,3 +1,5 @@
+import { UnavailablePanel } from "@/components/platform-admin-a/UnavailablePanel";
+import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -15,14 +17,15 @@ import { ExportsClient } from "./ExportsClient";
  * matrix's decision (@aivo/admin-contracts/export-policy), not this page's.
  */
 export default async function ExportsPage() {
+  const t = await getTranslations("paA.exports");
   const session = await requireConsole("exports");
   const canManage = mayManage(session, "exports");
 
   return (
     <>
       <PageHeader
-        title="Exports"
-        subtitle="Asynchronous, policy-checked export jobs. Downloads are short-lived signed links; every download is recorded on the job."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={canManage ? null : <ReadOnlyPill />}
       />
       <ExportsClient
@@ -30,6 +33,7 @@ export default async function ExportsPage() {
         canManage={canManage}
         operator={operatorOf(session)}
       />
+      <UnavailablePanel title={t("gapTitle")} reason={t("gapBody")} />
     </>
   );
 }

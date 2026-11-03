@@ -20,7 +20,7 @@ export function FocusPrivacyCard() {
         <ShieldCheck className="size-[18px] text-emerald-600" aria-hidden />
         <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
       </div>
-      <ul className="mt-3 list-disc space-y-1.5 pl-5 text-[13px] leading-relaxed text-muted">
+      <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-muted">
         <li>{t("iosCounts")}</li>
         <li>{t("neverBlocked")}</li>
         <li>{t("identityRelease")}</li>

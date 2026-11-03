@@ -51,15 +51,15 @@ export async function GetStartedJourney({ vm }: { vm: FamilyPricingViewModel }) 
               >
                 <span
                   aria-hidden
-                  className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-primary font-body text-sm font-extrabold text-ink-inverse"
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-body text-sm font-extrabold text-ink-inverse"
                 >
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-body text-[11px] font-extrabold uppercase tracking-[0.12em] text-primary">
+                  <p className="font-body text-xs font-extrabold uppercase tracking-[0.12em] text-muted-strong">
                     {t("journey.stepLabel", { n: i + 1, total: steps.length })}
                   </p>
-                  <h3 className="mt-1 font-heading text-[19px] font-semibold text-ink">{step.title}</h3>
+                  <h3 className="mt-1 font-heading text-lg font-semibold text-ink">{step.title}</h3>
                   <p className="mt-2 font-body text-sm leading-relaxed text-muted-strong">{step.body}</p>
                   {kind === "plan" ? <PlanChoiceStep vm={vm} /> : null}
                   {kind === "review" ? <ProfileReviewExample rows={step.rows ?? []} /> : null}
@@ -78,7 +78,7 @@ export async function GetStartedJourney({ vm }: { vm: FamilyPricingViewModel }) 
             {tc("logIn")}
           </Cta>
         </div>
-        <p className="mt-4 font-body text-[13px] text-muted">{t("handoffNote")}</p>
+        <p className="mt-4 font-body text-sm text-muted">{t("handoffNote")}</p>
       </div>
     </section>
   );
@@ -88,7 +88,7 @@ function StepRows({ rows }: { rows: readonly string[] }) {
   return (
     <ul className="mt-3 rounded-input border border-subtle bg-surface px-4 py-2">
       {rows.map((row) => (
-        <li key={row} className="flex gap-2.5 py-1 font-body text-[13.5px] leading-snug text-ink-2">
+        <li key={row} className="flex gap-2.5 py-1 font-body text-sm leading-snug text-ink-2">
           <span aria-hidden className="shrink-0 font-extrabold text-primary">
             •
           </span>

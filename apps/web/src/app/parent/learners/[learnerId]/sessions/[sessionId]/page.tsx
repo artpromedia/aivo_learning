@@ -1,3 +1,4 @@
+import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { SessionReviewClient } from "@/components/parent/SessionReviewClient";
@@ -18,5 +19,5 @@ export default async function ParentSessionReviewPage({
   const { learnerId, sessionId } = await params;
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  return <SessionReviewClient learnerId={learnerId} sessionId={sessionId} />;
+  return <ParentPageSurface><SessionReviewClient learnerId={learnerId} sessionId={sessionId} /></ParentPageSurface>;
 }

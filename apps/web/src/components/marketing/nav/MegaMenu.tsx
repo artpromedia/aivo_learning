@@ -24,7 +24,10 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
   const triggers = React.useRef(new Map<NavGroupId, HTMLButtonElement | null>());
   const panelRef = React.useRef<HTMLDivElement | null>(null);
   const activeGroup = groupForRoute(pathname);
-  const groups = visibleGroups ? NAV.filter((g) => visibleGroups.includes(g.id)) : NAV;
+  const groups = NAV.filter(
+    (entry): entry is Extract<(typeof NAV)[number], { kind: "group" }> =>
+      entry.kind === "group" && (!visibleGroups || visibleGroups.includes(entry.id)),
+  );
 
   const close = React.useCallback(
     (restoreFocus = true) => {
@@ -68,7 +71,21 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
   return (
     <>
       <nav aria-label={t("primaryLabel")} className="hidden items-center gap-1 lg:flex">
-        {groups.map((group) => {
+        {NAV.map((entry) => {
+          if (entry.kind === "link") {
+            return (
+              <Link
+                key={entry.key}
+                href={entry.href}
+                aria-current={isActive(entry.href, pathname) ? "page" : undefined}
+                className="rounded-lg px-2 py-2 font-body text-sm font-bold text-muted-strong transition duration-fast hover:text-ink
+              ">
+                {t(`items.${entry.key}`)}
+              </Link>
+            );
+          }
+          if (visibleGroups && !visibleGroups.includes(entry.id)) return null;
+          const group = entry;
           const isOpen = open === group.id;
           const isCurrent = activeGroup === group.id;
           return (
@@ -83,7 +100,7 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
               aria-current={isCurrent ? "true" : undefined}
               onClick={() => setOpen(isOpen ? null : group.id)}
               className={`inline-flex items-center gap-1 rounded-lg px-2 py-2 font-body text-sm font-bold transition duration-fast ${
-                isOpen || isCurrent ? "bg-violet-50 text-primary-dark" : "text-muted-strong hover:text-primary"
+                isOpen || isCurrent ? "bg-surface-hover text-ink" : "text-muted-strong hover:text-ink"
               }`}
             >
               {t(`groups.${group.key}`)}
@@ -91,13 +108,6 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
             </button>
           );
         })}
-        <Link
-          href="/pricing"
-          aria-current={isActive("/pricing", pathname) ? "page" : undefined}
-          className="rounded-lg px-2 py-2 font-body text-sm font-bold text-muted-strong transition duration-fast hover:text-primary"
-        >
-          {t("items.pricing")}
-        </Link>
       </nav>
 
       {openGroup ? (
@@ -109,14 +119,14 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
           className="absolute start-1/2 top-full z-50 w-megamenu -translate-x-1/2 rounded-panel border border-subtle bg-card p-5 shadow-2xl animate-fade-in rtl:translate-x-1/2"
         >
           <div className="mb-3 flex items-center justify-between">
-            <span className="font-body text-xs font-extrabold uppercase tracking-[0.1em] text-primary">
+            <span className="font-body text-xs font-extrabold uppercase tracking-[0.1em] text-muted-strong">
               {t(`groups.${openGroup.key}`)}
             </span>
             <button
               type="button"
               onClick={() => close()}
               aria-label={t("closeMenu")}
-              className="grid size-7 place-items-center rounded-pill bg-slate-100 text-muted transition hover:bg-slate-200"
+              className="grid size-7 place-items-center rounded-full bg-slate-100 text-muted transition hover:bg-slate-200"
             >
               <X className="size-3.5" aria-hidden />
             </button>
@@ -127,14 +137,14 @@ export function MegaMenu({ visibleGroups }: { visibleGroups?: readonly NavGroupI
                 <Link
                   href={item.href}
                   aria-current={isActive(item.href, pathname) ? "page" : undefined}
-                  className="flex items-start justify-between gap-2 rounded-xl px-3 py-2.5 font-body text-sm font-bold text-ink transition duration-fast hover:bg-violet-50 hover:text-primary-dark"
-                >
+                  className="flex items-start justify-between gap-2 rounded-xl px-3 py-2.5 font-body text-sm font-bold text-ink transition duration-fast hover:bg-surface-hover hover:text-ink
+                ">
                   <span className="min-w-0">
                     <span className="block">{t(`items.${item.key}`)}</span>
                     {item.description ? <span className="mt-0.5 block text-xs font-medium text-muted-strong">{t(`descriptions.${item.description}`)}</span> : null}
                   </span>
                   {item.note ? (
-                    <span className="whitespace-nowrap rounded-pill border border-amber-200 bg-amber-50 px-1.5 py-px text-[10px] font-extrabold text-amber-700">
+                    <span className="whitespace-nowrap rounded-pill border border-amber-200 bg-amber-50 px-1.5 py-px text-xs font-extrabold text-amber-700">
                       {t(`notes.${item.note}`)}
                     </span>
                   ) : null}

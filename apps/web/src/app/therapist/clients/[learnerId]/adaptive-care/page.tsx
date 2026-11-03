@@ -28,7 +28,7 @@ export default function TherapistAdaptiveCarePage() {
         <Sparkles className="h-5 w-5 text-primary" aria-hidden />
         <div>
           <h1 className="text-lg font-extrabold text-ink">{t("title")}</h1>
-          <p className="text-[12px] text-muted">{t("therapistSubtitle")}</p>
+          <p className="text-xs text-muted">{t("therapistSubtitle")}</p>
         </div>
       </header>
       <CareAdaptiveOverviewCard learnerId={learnerId} />

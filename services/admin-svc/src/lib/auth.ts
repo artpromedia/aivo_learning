@@ -75,6 +75,7 @@ export async function requireCapability(
     );
     reply.code(403).send({
       error: "forbidden",
+      code: "capability_required",
       required_capability: capability,
       reason: decision.reason,
     });
@@ -127,6 +128,7 @@ export async function requireAnyCapability(
   );
   reply.code(403).send({
     error: "forbidden",
+    code: "capability_required",
     required_capability: capability,
     reason: decision.reason,
   });

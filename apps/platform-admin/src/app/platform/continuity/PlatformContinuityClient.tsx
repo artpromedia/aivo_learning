@@ -3,6 +3,9 @@
 import { useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
+import { useSectionSource } from "@/components/ui/SectionState";
+import { WORKFLOW_SOURCE_IDS as SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import {
   CONTINUITY_LINK_SCOPES,
   createContinuityTransition,
@@ -22,10 +25,14 @@ const OFFERED_SCOPES = CONTINUITY_LINK_SCOPES.filter((scope) => scope !== "conve
 type Tab = "duplicate" | "recovery";
 
 export default function PlatformContinuityClient() {
-  const t = useTranslations("platformContinuity");
+  const copy = useTranslations("paA.continuityScreen");
+  const t = useTranslations("paA.continuity");
   const router = useRouter();
   const [tab, setTab] = useState<Tab>("duplicate");
   const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
+  const [sourceState, setSourceState] = useState<"loading" | "ready" | "failed" | null>(null);
+  useSectionSource(SOURCE_IDS.continuity, sourceState ? { kind: "summary", status: sourceState, freshness: sourceState === "ready" ? "live" : "unavailable" } : null);
   const [error, setError] = useState("");
   const [outcome, setOutcome] = useState<"none" | "ambiguous" | "candidate" | null>(null);
   const [candidateId, setCandidateId] = useState("");
@@ -48,6 +55,16 @@ export default function PlatformContinuityClient() {
       setError(t("recovery.invalidUuid"));
       return;
     }
+    setConfirm({
+      operationKey: "continuity.recovery",
+      title: t("recovery.draft"),
+      body: `${recoveryLearnerId} · ${managerId}. ${t("detail.managerOnly")}`,
+      confirmLabel: t("recovery.draft"),
+      onConfirm: () => performRecovery(),
+    });
+  };
+
+  const performRecovery = async () => {
     setBusy(true);
     const key = stableIdempotencyKey(idempotencyKey.current, () => {
       const generated = globalThis.crypto.randomUUID();
@@ -64,8 +81,12 @@ export default function PlatformContinuityClient() {
       });
       if (result.status === "success") {
         const transitionId = result.data.transition?.id;
-        if (transitionId) router.push(`/platform/continuity/transitions/${encodeURIComponent(transitionId)}`);
-        else setError(t("states.emptyBody"));
+        if (transitionId) {
+          router.push(`/platform/continuity/transitions/${encodeURIComponent(transitionId)}`);
+          return { status: "succeeded" as const };
+        }
+        setError(t("states.emptyBody"));
+        return { status: "failed" as const, message: t("states.emptyBody") };
       } else {
         const errorCode = result.status === "error" ? result.code : undefined;
         setError(errorMessage(errorCode));
@@ -77,6 +98,7 @@ export default function PlatformContinuityClient() {
             if (active?.transition) setInFlightId(active.transition.id);
           }
         }
+        return { status: "failed" as const, message: errorMessage(errorCode) };
       }
     } finally {
       setBusy(false);
@@ -97,13 +119,16 @@ export default function PlatformContinuityClient() {
       return;
     }
     setBusy(true);
+    setSourceState("loading");
     try {
       const result = await discoverContinuityDuplicates({ learnerId: learnerId.trim(), signals: { externalId: externalId.trim() } });
       if (result.status === "success") {
+        setSourceState("ready");
         setOutcome(result.data.outcome);
         setCandidateId(result.data.outcome === "candidate" ? result.data.candidateId ?? "" : "");
-      } else setError(errorMessage(result.status === "error" ? result.code : undefined));
+      } else { setSourceState("failed"); setError(errorMessage(result.status === "error" ? result.code : undefined)); }
     } catch {
+      setSourceState("failed");
       setError(t("duplicate.invalidSignal"));
     } finally {
       setExternalId("");
@@ -115,6 +140,16 @@ export default function PlatformContinuityClient() {
     event.preventDefault();
     setError("");
     if (!hasResolveReason(reason)) { setError(t("duplicate.reasonRequired")); return; }
+    setConfirm({
+      operationKey: `continuity.resolve:${candidateId}`,
+      title: t("duplicate.resolve"),
+      body: `${candidateId} · ${t(`duplicate.${resolution}`)} · ${resolution === "link" ? scopes.map((scope) => t(`scopes.${scope}`)).join(", ") : ""} · ${reason}. ${t("duplicate.linkIsNotMerge")}`,
+      confirmLabel: t("duplicate.resolve"),
+      onConfirm: () => performResolve(),
+    });
+  };
+
+  const performResolve = async () => {
     setBusy(true);
     try {
       const result = await resolveContinuityDuplicate(candidateId, {
@@ -124,8 +159,13 @@ export default function PlatformContinuityClient() {
       });
       if (result.status === "success" && result.data.transition?.id) {
         router.push(`/platform/continuity/transitions/${encodeURIComponent(result.data.transition.id)}`);
-      } else if (result.status !== "success") setError(errorMessage(result.status === "error" ? result.code : undefined));
+      } else if (result.status !== "success") {
+        const message = errorMessage(result.status === "error" ? result.code : undefined);
+        setError(message);
+        return { status: "failed" as const, message };
+      }
       else setOutcome(null);
+      return { status: "succeeded" as const };
     } finally {
       setBusy(false);
     }
@@ -133,6 +173,7 @@ export default function PlatformContinuityClient() {
 
   return (
     <section className="space-y-6">
+      <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
       <div role="tablist" aria-label={t("tabs.label")} className="flex gap-2 border-b">
         {(["duplicate", "recovery"] as const).map((value) => (
           <button key={value} role="tab" aria-selected={tab === value} onClick={() => setTab(value)} className="px-4 py-2">
@@ -140,34 +181,34 @@ export default function PlatformContinuityClient() {
           </button>
         ))}
       </div>
-      {error && <p role="alert" className="rounded border border-red-300 bg-red-50 p-3 text-red-900">{error}</p>}
+      {error && <p role="alert" className="rounded-md border border-red-300 bg-red-50 p-3 text-red-900">{error}</p>}
       {tab === "duplicate" ? (
-        <div className="space-y-5">
-          <p>{t("duplicate.privacy")}</p>
-          <form onSubmit={discover} className="grid max-w-2xl gap-3">
-            <label>{t("duplicate.learner")}<input required value={learnerId} onChange={(e) => setLearnerId(e.target.value)} className="block w-full rounded border p-2" /></label>
-            <label>{t("duplicate.externalId")}<input value={externalId} onChange={(e) => setExternalId(e.target.value)} className="block w-full rounded border p-2" /></label>
-            <button type="submit" disabled={busy} className="w-fit rounded bg-indigo-700 px-4 py-2 text-white">{busy ? t("states.pending") : t("duplicate.discover")}</button>
+        <div className="grid items-start gap-5 lg:grid-cols-2">
+          <p className="text-sm lg:col-span-2">{t("duplicate.privacy")}</p>
+          <form onSubmit={discover} className="grid gap-3 rounded-xl border border-plane-200 bg-white p-5">
+            <label>{t("duplicate.learner")}<input required value={learnerId} onChange={(e) => setLearnerId(e.target.value)} className="block w-full rounded-md border p-2" /></label>
+            <label>{t("duplicate.externalId")}<input value={externalId} onChange={(e) => setExternalId(e.target.value)} className="block w-full rounded-md border p-2" /></label>
+            <button type="submit" disabled={busy} className="w-fit rounded-md bg-indigo-700 px-4 py-2 text-white">{busy ? t("states.pending") : t("duplicate.discover")}</button>
           </form>
-          {outcome && <p role="status">{t(duplicateOutcomeMessageKey(outcome))}{outcome === "candidate" && candidateId ? ` ${candidateId}` : ""}</p>}
-          {outcome === "candidate" && candidateId && <form onSubmit={resolve} className="grid max-w-2xl gap-3">
+          <div className="rounded-xl border border-plane-200 bg-white p-5"><h2 className="font-semibold">{copy("candidate")}</h2><p role="status" className="mt-2 text-sm">{outcome ? t(duplicateOutcomeMessageKey(outcome)) : copy("runDiscoveryToLookForACandidate")}</p>{candidateId && <code className="break-all text-xs">{candidateId}</code>}</div>
+          {outcome === "candidate" && candidateId && <form onSubmit={resolve} className="grid gap-3 rounded-xl border border-plane-200 bg-white p-5 lg:col-span-2">
             <p>{t("duplicate.linkIsNotMerge")}</p>
-            <label>{t("duplicate.resolution")}<select value={resolution} onChange={(e) => setResolution(e.target.value as typeof resolution)} className="block rounded border p-2">
+            <label>{t("duplicate.resolution")}<select value={resolution} onChange={(e) => setResolution(e.target.value as typeof resolution)} className="block rounded-md border p-2">
               <option value="link">{t("duplicate.link")}</option><option value="dismiss">{t("duplicate.dismiss")}</option><option value="escalate">{t("duplicate.escalate")}</option>
             </select></label>
             {resolution === "link" && <fieldset className="grid gap-1"><legend>{t("duplicate.scopes")}</legend>
               {OFFERED_SCOPES.map((scope) => <label key={scope}><input type="checkbox" checked={scopes.includes(scope)} onChange={(e) => setScopes(e.target.checked ? [...scopes, scope] : scopes.filter((item) => item !== scope))} /> {t(`scopes.${scope}`)}</label>)}
             </fieldset>}
-            <label>{t("duplicate.reason")}<textarea required value={reason} onChange={(e) => setReason(e.target.value)} className="block rounded border p-2" /></label>
-            <button type="submit" disabled={busy} className="w-fit rounded bg-indigo-700 px-4 py-2 text-white">{t("duplicate.resolve")}</button>
+            <label>{t("duplicate.reason")}<textarea required value={reason} onChange={(e) => setReason(e.target.value)} className="block rounded-md border p-2" /></label>
+            <button type="submit" disabled={busy} className="w-fit rounded-md bg-indigo-700 px-4 py-2 text-white">{t("duplicate.resolve")}</button>
           </form>}
         </div>
       ) : (
         <form onSubmit={draftRecovery} className="grid max-w-2xl gap-3">
           <p>{t("recovery.pickerUnavailable")}</p>
-          <label>{t("recovery.learner")}<input required value={recoveryLearnerId} onChange={(e) => { setRecoveryLearnerId(e.target.value); idempotencyKey.current = null; }} className="block w-full rounded border p-2" /></label>
-          <label>{t("recovery.manager")}<input required value={managerId} onChange={(e) => { setManagerId(e.target.value); idempotencyKey.current = null; }} className="block w-full rounded border p-2" /></label>
-          <button type="submit" disabled={busy} className="w-fit rounded bg-indigo-700 px-4 py-2 text-white">{busy ? t("states.pending") : t("recovery.draft")}</button>
+          <label>{t("recovery.learner")}<input required value={recoveryLearnerId} onChange={(e) => { setRecoveryLearnerId(e.target.value); idempotencyKey.current = null; }} className="block w-full rounded-md border p-2" /></label>
+          <label>{t("recovery.manager")}<input required value={managerId} onChange={(e) => { setManagerId(e.target.value); idempotencyKey.current = null; }} className="block w-full rounded-md border p-2" /></label>
+          <button type="submit" disabled={busy} className="w-fit rounded-md bg-indigo-700 px-4 py-2 text-white">{busy ? t("states.pending") : t("recovery.draft")}</button>
           {inFlightId && <a href={`/platform/continuity/transitions/${encodeURIComponent(inFlightId)}`} className="underline">{t("recovery.openInFlight")}</a>}
         </form>
       )}

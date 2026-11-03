@@ -1,3 +1,4 @@
+import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -38,41 +39,41 @@ export default async function ParentResourceDetailPage({
   }
 
   return (
-    <div>
+    <ParentPageSurface><div>
       <Link
         href="/parent/resources"
-        className="inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline print:hidden"
+        className="inline-flex items-center gap-1.5 text-sm font-bold text-action hover:underline print:hidden"
       >
         <ChevronLeft className="size-4" aria-hidden /> {t("title")}
       </Link>
-      <h1 className="mt-3 font-heading text-[28px] font-bold text-ink">{item.title}</h1>
+      <h1 className="mt-3 font-heading text-2xl font-bold text-ink">{item.title}</h1>
       <div className="mt-2 flex items-center gap-3">
-        <span className="inline-block rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">
+        <span className="inline-block rounded-sm bg-action/10 px-2.5 py-1 text-xs font-extrabold text-action">
           {category}
         </span>
         {item.cat === "downloads" ? <PrintGuideButton label={t("printGuide")} /> : null}
       </div>
-      <article className="mt-5 max-w-[700px] rounded-[18px] border border-default bg-card p-6 shadow-card print:border-0 print:p-0 print:shadow-none">
+      <article className="mt-6 max-w-[880px] rounded-lg border border-default bg-card p-6 shadow-none print:border-0 print:p-0 print:shadow-none">
         {article ? (
           <>
-            <p className="text-[15px] leading-relaxed text-ink-2">{article.intro}</p>
+            <p className="text-base leading-relaxed text-ink-2">{article.intro}</p>
             {article.sections.map((s) => (
               <section key={s.heading} className="mt-5">
-                <h2 className="font-heading text-[17px] font-bold text-ink">{s.heading}</h2>
-                <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{s.body}</p>
+                <h2 className="font-heading text-lg font-bold text-ink">{s.heading}</h2>
+                <p className="mt-1.5 text-base leading-relaxed text-ink-2">{s.body}</p>
               </section>
             ))}
-            <aside className="mt-6 rounded-[13px] border-2 border-primary/25 bg-primary/5 p-4">
-              <div className="text-[12px] font-extrabold uppercase tracking-wide text-primary-dark">
+            <aside className="mt-6 rounded-lg border border-action/20 bg-action/5 p-4">
+              <div className="text-xs font-extrabold uppercase tracking-wide text-action">
                 {t("articleTakeaway")}
               </div>
-              <p className="mt-1 text-[14.5px] font-bold leading-relaxed text-ink">{article.takeaway}</p>
+              <p className="mt-1 text-sm font-bold leading-relaxed text-ink">{article.takeaway}</p>
             </aside>
           </>
         ) : (
-          <p className="text-[15px] leading-relaxed text-ink-2">{item.desc}</p>
+          <p className="text-base leading-relaxed text-ink-2">{item.desc}</p>
         )}
       </article>
-    </div>
+    </div></ParentPageSurface>
   );
 }

@@ -17,6 +17,7 @@
  * input.
  */
 import { PROGRESSION_POLICY, type ProgressionPolicy } from "@aivo/pedagogy";
+import { subjectAggregateMastery, type TutorAdaptationProfile } from "@aivo/lesson-shell";
 
 export type SkillEvidenceStatus =
   | "mastered_current"
@@ -133,4 +134,25 @@ export function masteredSkillIdsFrom(state: ReadonlyMap<string, SkillEvidenceSta
 /** Current (latest) score per skill for completion peer snapshots — never best-ever. */
 export function snapshotScoresFrom(state: ReadonlyMap<string, SkillEvidenceState>): Map<string, number> {
   return new Map([...state.values()].map((s) => [s.skillId, s.latestScore]));
+}
+
+/**
+ * D-B: the current mastery (ai-svc's 0–1 scale) prepare forwards to lesson
+ * generation for the planned skill. Same precedence as the session's mastery
+ * start (IX02): the skill's OWN durable evidence (latest independent
+ * masteryAfter, keyed by graph skill id) first, then the subject aggregate
+ * read in `masteryBySkill`'s real key space (the subject family key — the
+ * old lookup by skill id always missed). Another skill's evidence is never
+ * borrowed. Undefined when neither exists, so the request omits the field
+ * rather than inventing a prior.
+ */
+export function generationCurrentMastery(args: {
+  adaptation: Pick<TutorAdaptationProfile, "subject" | "masteryBySkill">;
+  skillEvidence: ReadonlyMap<string, { latestScore: number }> | null;
+  skillId: string | null | undefined;
+}): number | undefined {
+  const own = args.skillId ? args.skillEvidence?.get(args.skillId)?.latestScore : undefined;
+  const pct = typeof own === "number" && Number.isFinite(own) ? own : subjectAggregateMastery(args.adaptation);
+  if (pct === null) return undefined;
+  return Math.min(1, Math.max(0, pct / 100));
 }

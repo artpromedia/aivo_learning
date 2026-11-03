@@ -138,6 +138,11 @@ run("B10: delivered themes feed the fatigue window (DB)", () => {
       },
     ] as any);
 
+    // The plan route verifies family consent server-side; this non-production
+    // test grants it through the dev allow-list for the seeded learner.
+    const priorDevConsents = process.env.TUTOR_DEV_CONSENTS;
+    process.env.TUTOR_DEV_CONSENTS = `${tenant.id}:${learner.id}:c1`;
+
     const app = Fastify({ logger: false });
     app.addHook("onRequest", async (req) => {
       (req as any).auth = { sub: "svc", role: "service", tenantId: tenant.id, serviceName: "web-bff" };
@@ -186,6 +191,8 @@ run("B10: delivered themes feed the fatigue window (DB)", () => {
         "a worn-out theme rotates to the next interest instead of repeating",
       );
     } finally {
+      if (priorDevConsents === undefined) delete process.env.TUTOR_DEV_CONSENTS;
+      else process.env.TUTOR_DEV_CONSENTS = priorDevConsents;
       await app.close();
       await db.delete(learners).where(eq(learners.id, learner.id));
       await closeDb(db);

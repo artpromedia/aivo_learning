@@ -1,14 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { ClipboardCheck } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import type { TransitionComplianceRollup } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
+import { AdminDataGrid, type AdminGridColumn } from "@/components/admin/ui/AdminDataGrid";
+import { AdminEmptyPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
+import { ADMIN_PANEL, ADMIN_PANEL_TITLE } from "@/components/admin/ui/admin-console-classes";
 
 /**
  * IDEA secondary-transition compliance report (/admin/compliance/transition).
@@ -23,126 +24,93 @@ import { EmptyState } from "@/components/states/EmptyState";
 export function TransitionComplianceConsole() {
   const t = useTranslations("admin.transition");
   const tc = useTranslations("common");
+  const th = useTranslations("admin.complianceHub");
+  const ts = useTranslations("admin.schoolConsole");
+  const locale = useLocale();
+  const pct = React.useMemo(() => new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 1 }), [locale]);
+  const num = React.useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
   const res = useResult<TransitionComplianceRollup>(() => api.getTransitionCompliance(), []);
+  const data = res.status === "success" ? res.data : null;
 
   const header = (
-    <div className="mb-5">
-      <h1 className="flex items-center gap-3 font-heading text-[28px] font-bold text-ink">
-        <ClipboardCheck className="size-7 text-primary" aria-hidden />
-        {t("title")}
-      </h1>
-      <p className="max-w-3xl text-sm text-muted-faint">{t("sub")}</p>
-    </div>
+    <AdminPageHeader
+      crumbs={[{ label: th("title"), href: "/admin/compliance" }, { label: t("title") }]}
+      crumbsLabel={ts("breadcrumb")}
+      title={t("title")}
+      lede={t("sub")}
+      className="mb-0"
+    />
   );
 
-  if (res.status === "loading") {
+  if (res.status === "error" || (res.status === "success" && !data)) {
     return (
-      <div>
+      <div className="flex flex-col gap-4">
         {header}
-        <Loading label={tc("states.loading")} />
-      </div>
-    );
-  }
-  if (res.status === "error" || !res.data) {
-    return (
-      <div>
-        {header}
-        <ErrorState onRetry={res.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+        <AdminUnavailablePanel reason={ts("transition.unavailableReason")} reference={res.status === "error" ? res.error?.ref : undefined} onRetry={res.reload} />
       </div>
     );
   }
 
-  const { indicator13, indicator14 } = res.data;
+  const i13 = data?.indicator13;
+  const i14 = data?.indicator14;
+  type I14Row = { id: string; measure: string; count: string; pct: string };
+  const i14Rows: I14Row[] = i14
+    ? [
+        { id: "surveyed", measure: t("i14Surveyed"), count: num.format(i14.surveyed), pct: ts("transition.notApplicable") },
+        { id: "engaged", measure: t("i14Engaged"), count: num.format(i14.engaged), pct: pct.format(i14.engagementPct / 100) },
+        { id: "higherEd", measure: t("i14HigherEd"), count: ts("transition.countNotServed"), pct: pct.format(i14.higherEdPct / 100) },
+        { id: "employed", measure: t("i14Employed"), count: ts("transition.countNotServed"), pct: pct.format(i14.employedPct / 100) },
+      ]
+    : [];
+  const i14Columns: AdminGridColumn<I14Row>[] = [
+    { key: "measure", label: t("i14Measure"), cell: (r) => r.measure, cardRole: "title" },
+    { key: "count", label: t("i14Count"), align: "end", cell: (r) => r.count },
+    { key: "pct", label: t("i14Pct"), align: "end", cell: (r) => r.pct },
+  ];
 
   return (
-    <div>
+    <div className="flex flex-col gap-4">
       {header}
 
-      <div className="grid gap-5 lg:grid-cols-2">
-        {/* Indicator 13 — compliant transition IEPs */}
-        <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-          <h2 className="font-heading text-base font-bold text-ink">{t("i13Title")}</h2>
-          <p className="mt-1 text-[13px] text-muted">{t("i13Sub")}</p>
-          {indicator13.eligible === 0 ? (
-            <div className="mt-4">
-              <EmptyState title={t("i13Title")} body={t("i13Empty")} />
-            </div>
-          ) : (
-            <>
-              <div className="mt-4 font-heading text-[34px] font-bold text-ink" aria-live="polite">
-                {indicator13.pct}
-                <span className="text-[20px]">%</span>
-              </div>
-              <div
-                className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-surface"
-                role="progressbar"
-                aria-valuenow={indicator13.pct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={t("i13Title")}
-              >
-                <div className="h-full rounded-full bg-primary" style={{ width: `${indicator13.pct}%` }} />
-              </div>
-              <dl className="mt-4 grid grid-cols-2 gap-3 text-[13px]">
-                <div className="rounded-[12px] border border-subtle bg-surface px-3.5 py-2.5">
-                  <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("i13Eligible")}</dt>
-                  <dd className="font-heading text-lg font-bold text-ink tabular-nums">{indicator13.eligible}</dd>
-                </div>
-                <div className="rounded-[12px] border border-subtle bg-surface px-3.5 py-2.5">
-                  <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{t("i13Compliant")}</dt>
-                  <dd className="font-heading text-lg font-bold text-ink tabular-nums">{indicator13.compliant}</dd>
-                </div>
-              </dl>
-            </>
-          )}
-        </section>
+      <section aria-labelledby="transition-i13" className={ADMIN_PANEL}>
+        <h2 id="transition-i13" className={ADMIN_PANEL_TITLE}>{t("i13Title")}</h2>
+        <p className="mt-1 text-sm text-ink-2">{t("i13Sub")}</p>
+        {res.status === "loading" ? (
+          <p role="status" className="mt-3 text-sm text-ink-2">{tc("states.loading")}</p>
+        ) : i13 && i13.eligible === 0 ? (
+          <AdminEmptyPanel className="mt-3" title={t("i13Title")} body={t("i13Empty")} />
+        ) : (
+          <AdminStatStrip
+            sourceId="transition-compliance"
+            label={t("i13Title")}
+            items={[
+              { id: "pct", label: t("i13Title"), value: i13 ? pct.format(i13.pct / 100) : null, tone: i13 && i13.pct < 100 ? "warn" : "ok" },
+              { id: "eligible", label: t("i13Eligible"), value: i13 ? num.format(i13.eligible) : null },
+              { id: "compliant", label: t("i13Compliant"), value: i13 ? num.format(i13.compliant) : null },
+            ]}
+          />
+        )}
+      </section>
 
-        {/* Indicator 14 — post-school outcomes */}
-        <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-          <h2 className="font-heading text-base font-bold text-ink">{t("i14Title")}</h2>
-          <p className="mt-1 text-[13px] text-muted">{t("i14Sub")}</p>
-          {indicator14.surveyed === 0 ? (
-            <div className="mt-4">
-              <EmptyState title={t("i14Title")} body={t("i14Empty")} />
-            </div>
-          ) : (
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[360px] border-collapse text-[13px]">
-                <thead>
-                  <tr className="border-b border-subtle text-left text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-                    <th className="py-2.5 pr-4 font-extrabold">{t("i14Measure")}</th>
-                    <th className="py-2.5 pr-4 font-extrabold">{t("i14Count")}</th>
-                    <th className="py-2.5 font-extrabold">{t("i14Pct")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-b border-subtle">
-                    <td className="py-2.5 pr-4 text-muted-strong">{t("i14Surveyed")}</td>
-                    <td className="py-2.5 pr-4 tabular-nums text-muted-strong">{indicator14.surveyed}</td>
-                    <td className="py-2.5 tabular-nums text-muted-strong">—</td>
-                  </tr>
-                  <tr className="border-b border-subtle">
-                    <td className="py-2.5 pr-4 text-muted-strong">{t("i14Engaged")}</td>
-                    <td className="py-2.5 pr-4 tabular-nums text-muted-strong">{indicator14.engaged}</td>
-                    <td className="py-2.5 tabular-nums font-bold text-ink">{indicator14.engagementPct}%</td>
-                  </tr>
-                  <tr className="border-b border-subtle">
-                    <td className="py-2.5 pr-4 text-muted-strong">{t("i14HigherEd")}</td>
-                    <td className="py-2.5 pr-4 tabular-nums text-muted-strong">—</td>
-                    <td className="py-2.5 tabular-nums font-bold text-ink">{indicator14.higherEdPct}%</td>
-                  </tr>
-                  <tr>
-                    <td className="py-2.5 pr-4 text-muted-strong">{t("i14Employed")}</td>
-                    <td className="py-2.5 pr-4 tabular-nums text-muted-strong">—</td>
-                    <td className="py-2.5 tabular-nums font-bold text-ink">{indicator14.employedPct}%</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          )}
+      {i14 && i14.surveyed === 0 ? (
+        <section aria-labelledby="transition-i14" className={ADMIN_PANEL}>
+          <h2 id="transition-i14" className={ADMIN_PANEL_TITLE}>{t("i14Title")}</h2>
+          <p className="mt-1 text-sm text-ink-2">{t("i14Sub")}</p>
+          <AdminEmptyPanel className="mt-3" title={t("i14Title")} body={t("i14Empty")} />
         </section>
-      </div>
+      ) : (
+        <AdminDataGrid
+          heading={t("i14Title")}
+          columns={i14Columns}
+          state={res.status === "loading" ? { status: "loading" } : { status: "ready", rows: i14Rows }}
+          sourceId="transition-compliance"
+          onRetry={res.reload}
+          rowName={(r) => r.measure}
+          emptyTitle={t("i14Empty")}
+          toolbar={<p className="text-sm text-ink-2">{t("i14Sub")}</p>}
+        />
+      )}
     </div>
   );
 }

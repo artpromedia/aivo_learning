@@ -26,7 +26,7 @@ function inline(text: string, key: string): React.ReactNode {
   while ((m = re.exec(text)) !== null) {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1] !== undefined) out.push(<strong key={`${key}-${n}`} className="font-bold text-ink">{inline(m[1], `${key}-${n}b`)}</strong>);
-    else if (m[2] !== undefined) out.push(<code key={`${key}-${n}`} className="rounded bg-[#F4F1FB] px-1.5 py-0.5 text-[13px] font-semibold text-[#6B5E9E]">{m[2]}</code>);
+    else if (m[2] !== undefined) out.push(<code key={`${key}-${n}`} className="rounded bg-[#F4F1FB] px-1.5 py-0.5 text-sm font-semibold text-[#6B5E9E]">{m[2]}</code>);
     else if (m[3] !== undefined) {
       const href = remap(m[4]);
       const internal = href.startsWith("/");
@@ -92,11 +92,11 @@ export function parseLegalMarkdown(md: string): ParsedLegal {
       pendingId = null;
       if (level === 2) {
         toc.push({ id, label });
-        nodes.push(<h2 key={k++} id={id} className="scroll-mt-28 mt-11 mb-3 font-heading text-[22px] font-bold text-ink">{label}</h2>);
+        nodes.push(<h2 key={k++} id={id} className="scroll-mt-28 mt-11 mb-3 font-heading text-xl font-bold text-ink">{label}</h2>);
       } else if (level === 3) {
-        nodes.push(<h3 key={k++} id={id} className="scroll-mt-28 mt-7 mb-2 font-heading text-[17px] font-bold text-ink">{label}</h3>);
+        nodes.push(<h3 key={k++} id={id} className="scroll-mt-28 mt-7 mb-2 font-heading text-lg font-bold text-ink">{label}</h3>);
       } else {
-        nodes.push(<h4 key={k++} id={id} className="scroll-mt-28 mt-5 mb-1.5 text-[15px] font-extrabold text-[#3A2E5E]">{label}</h4>);
+        nodes.push(<h4 key={k++} id={id} className="scroll-mt-28 mt-5 mb-1.5 text-base font-extrabold text-[#3A2E5E]">{label}</h4>);
       }
       i++; continue;
     }
@@ -108,8 +108,8 @@ export function parseLegalMarkdown(md: string): ParsedLegal {
       const rows: string[][] = [];
       while (i < body.length && body[i].trim().startsWith("|")) { rows.push(splitRow(body[i].trim())); i++; }
       nodes.push(
-        <div key={k++} className="my-5 overflow-x-auto rounded-[14px] border border-[#EAE4F7]">
-          <table className="w-full border-collapse text-[13.5px]">
+        <div key={k++} className="my-5 overflow-x-auto rounded-lg border border-[#EAE4F7]">
+          <table className="w-full border-collapse text-sm">
             <thead>
               <tr className="bg-[#F4F1FB]">
                 {header.map((c, ci) => <th key={ci} className="border-b border-[#EAE4F7] px-3.5 py-2.5 text-left align-top font-bold text-ink">{inline(c, `th-${k}-${ci}`)}</th>)}
@@ -133,7 +133,7 @@ export function parseLegalMarkdown(md: string): ParsedLegal {
       const quote: string[] = [];
       while (i < body.length && /^>\s?/.test(body[i].trim())) { quote.push(body[i].trim().replace(/^>\s?/, "")); i++; }
       nodes.push(
-        <div key={k++} className="my-5 rounded-r-[12px] border-l-[3px] border-primary bg-primary/[0.05] px-4 py-3 text-[14.5px] leading-relaxed text-[#3A3553]">
+        <div key={k++} className="my-5 rounded-r-lg border-l-[3px] border-primary bg-primary/[0.05] px-4 py-3 text-sm leading-relaxed text-[#3A3553]">
           {inline(quote.join(" "), `bq-${k}`)}
         </div>,
       );
@@ -149,7 +149,7 @@ export function parseLegalMarkdown(md: string): ParsedLegal {
         items.push(body[i].trim().replace(/^(\d+\.|[-*])\s+/, ""));
         i++;
       }
-      const cls = "my-3 flex flex-col gap-2 pl-5 text-[15px] leading-[1.7] text-[#3A3553]";
+      const cls = "my-3 flex flex-col gap-2 pl-5 text-base leading-[1.7] text-[#3A3553]";
       nodes.push(
         ordered
           ? <ol key={k++} className={`list-decimal ${cls}`}>{items.map((it, ii) => <li key={ii} className="pl-1">{inline(it, `oli-${k}-${ii}`)}</li>)}</ol>
@@ -162,7 +162,7 @@ export function parseLegalMarkdown(md: string): ParsedLegal {
     const para = [body[i]];
     i++;
     while (i < body.length && body[i].trim() !== "" && !isBlockStart(body[i].trim())) { para.push(body[i]); i++; }
-    nodes.push(<p key={k++} className="my-3 text-[15px] leading-[1.78] text-[#3A3553]">{inline(para.join(" ").trim(), `p-${k}`)}</p>);
+    nodes.push(<p key={k++} className="my-3 text-base leading-[1.78] text-[#3A3553]">{inline(para.join(" ").trim(), `p-${k}`)}</p>);
   }
 
   return { title, meta, toc, body: <>{nodes}</> };

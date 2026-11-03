@@ -1,6 +1,6 @@
 /**
  * SSO availability is server-derived: the /login page offers "Continue with
- * AIVO SSO" only when every PLATFORM_SSO_* setting the start + callback
+ * Aivo SSO" only when every PLATFORM_SSO_* setting the start + callback
  * routes need is present; otherwise the button renders disabled with an
  * explanation. SSO callback errors (?error=sso_*) render a specific message.
  */
@@ -81,19 +81,16 @@ describe("platformSsoConfigured", () => {
 });
 
 describe("/login SSO availability", () => {
-  it("unconfigured SSO: button disabled and explained", async () => {
+  it("unconfigured SSO: button omitted and explained", async () => {
     const html = await renderLogin();
-    const btn = ssoButton(html);
-    expect(btn).toContain("disabled");
-    expect(btn).toContain('data-sso-enabled="false"');
-    expect(btn).toContain('aria-describedby="pa-sso-unconfigured"');
-    expect(html).toContain("AIVO SSO isn&#x27;t enabled for this environment");
+    expect(html).not.toContain('data-testid="pa-sso-button"');
+    expect(html).toContain("Aivo SSO isn&#x27;t enabled for this environment");
   });
 
   it("partially configured SSO (authorize + client id only) is still unavailable", async () => {
     process.env.PLATFORM_SSO_AUTHORIZE_URL = SSO_ENV.PLATFORM_SSO_AUTHORIZE_URL;
     process.env.PLATFORM_SSO_CLIENT_ID = SSO_ENV.PLATFORM_SSO_CLIENT_ID;
-    expect(ssoButton(await renderLogin())).toContain('data-sso-enabled="false"');
+    expect(await renderLogin()).not.toContain('data-testid="pa-sso-button"');
   });
 
   it("fully configured SSO: button enabled, no hint", async () => {
@@ -106,8 +103,8 @@ describe("/login SSO availability", () => {
   });
 
   it.each([
-    ["sso_unavailable", "AIVO SSO isn&#x27;t available right now"],
-    ["sso_unconfigured", "AIVO SSO isn&#x27;t available right now"],
+    ["sso_unavailable", "Aivo SSO isn&#x27;t available right now"],
+    ["sso_unconfigured", "Aivo SSO isn&#x27;t available right now"],
     ["sso_denied", "SSO sign-in was cancelled or denied."],
     ["sso_invalid", "SSO sign-in couldn&#x27;t be verified."],
     ["sso_expired", "Your SSO sign-in took too long and expired."],

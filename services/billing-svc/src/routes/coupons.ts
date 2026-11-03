@@ -556,6 +556,23 @@ export function registerCouponRoutes(app: FastifyInstance, db: any) {
       const me = await requirePlatformPermission(req, reply, Permission.BillingManage);
       if (!me) return;
       const params = req.params as { code: string };
+      // Round-2 S2: a code owned by a price campaign is switched off only by
+      // the campaign's revoke (versioned, step-up-gated, receipted). Flipping
+      // the coupon row here would leave the campaign reading "published"
+      // while checkout refuses it, and would skip the step-up.
+      const owned = asRows(
+        (await db.execute(sql`
+          SELECT id FROM billing_price_campaigns WHERE code = UPPER(TRIM(${params.code})) LIMIT 1
+        `)) as Rows,
+      )[0];
+      if (owned) {
+        reply.code(409).send({
+          error: "This code belongs to a price campaign; revoke it from the price campaign console.",
+          code: "coupon.managed_by_price_campaign",
+          campaignId: String(owned.id),
+        });
+        return;
+      }
       await db.execute(sql`
       UPDATE billing_coupons SET active = false WHERE code = ${params.code}
     `);

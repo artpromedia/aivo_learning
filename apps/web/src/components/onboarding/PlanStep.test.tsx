@@ -127,7 +127,7 @@ describe("web PlanStep — Free answered 'already covered'", () => {
     expect(container.textContent).toContain("Alex is covered by your existing plan");
     expect(container.textContent).not.toContain(FREE_ERR);
     // Free was never claimed.
-    expect(container.textContent).not.toContain("You’re all set on AIVO Free");
+    expect(container.textContent).not.toContain("You’re all set on Aivo Free");
     await clickButton("Continue to assessment");
     expect(h.push).toHaveBeenCalledWith(`/onboarding/assessment?learnerId=${LEARNER}&name=Alex`);
     expect(h.getLearnerPlan).not.toHaveBeenCalled();
@@ -162,7 +162,7 @@ describe("web PlanStep — Free answered 'already covered'", () => {
     await mount();
     await clickButton("Continue with Free");
     expect(container.querySelector('[data-testid="onboarding-plan-active"]')).toBeNull();
-    expect(container.textContent).not.toContain("You’re all set on AIVO Free");
+    expect(container.textContent).not.toContain("You’re all set on Aivo Free");
     expect(container.textContent).toContain(FREE_ERR);
     expect(h.push).not.toHaveBeenCalled();
   });
@@ -191,7 +191,7 @@ describe("web PlanStep — Free answered 'already covered'", () => {
     h.activateAnswer = { status: 200, body: { status: "activated", tenantId: "t-1", learnerId: LEARNER, plan: "free", amountCents: 0, requiresPaymentMethod: false } };
     await mount();
     await clickButton("Continue with Free");
-    expect(container.textContent).toContain("You’re all set on AIVO Free");
+    expect(container.textContent).toContain("You’re all set on Aivo Free");
     expect(container.querySelector('[data-testid="onboarding-plan-active"]')).toBeNull();
   });
 });
@@ -207,9 +207,9 @@ describe("web PlanStep — catalog mismatch", () => {
 
     const radios = [...container.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
     expect(radios).toHaveLength(3);
-    expect(radios.find((radio) => radio.textContent?.includes("AIVO Free"))?.disabled).toBe(false);
-    expect(radios.find((radio) => radio.textContent?.includes("AIVO Pro"))?.disabled).toBe(true);
-    expect(radios.find((radio) => radio.textContent?.includes("AIVO Premium"))?.disabled).toBe(true);
+    expect(radios.find((radio) => radio.textContent?.includes("Aivo Free"))?.disabled).toBe(false);
+    expect(radios.find((radio) => radio.textContent?.includes("Aivo Pro"))?.disabled).toBe(true);
+    expect(radios.find((radio) => radio.textContent?.includes("Aivo Premium"))?.disabled).toBe(true);
     expect(container.textContent).toContain("We couldn't confirm current prices");
     expect(container.textContent).not.toContain("$39.99");
     expect(container.textContent).not.toContain("$59.99");

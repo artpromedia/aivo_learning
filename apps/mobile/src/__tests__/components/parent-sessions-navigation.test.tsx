@@ -23,6 +23,7 @@ const mockTherapySession = {
 const mockSuccess = (data: unknown) => Promise.resolve({ status: "success" as const, data });
 
 jest.mock("@mobile/AppContext", () => ({
+  useRouteIntent: () => null,
   useApp: () => ({ navigate: mockNavigate, setScreen: jest.fn(), scenario: "populated" }),
   useSessionUserId: () => "parent-1",
 }));

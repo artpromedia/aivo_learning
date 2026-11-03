@@ -160,7 +160,9 @@
       "description": "How material must be presented so this learner can engage with it (packages/pedagogy/src/adaptive/types.ts:53-67). Presentation only — never a synonym for ability.",
       "properties": {
         "readingAccessLevel": { "type": "string" },
-        "languageComplexityLevel": { "type": "string" },
+        "languageComplexityLevel": { "type": "string", "description": "Adult-set language CAP; honoured only with an adult languageComplexitySource (D7). Never written by the baseline." },
+        "languageComplexitySource": { "type": "string", "enum": ["parent", "teacher", "therapist", "iep", "parent_approved_recommendation", "baseline"] },
+        "baselineLanguageLevel": { "type": "string", "description": "The baseline's global θ-derived language band — evidence only, never a cap." },
         "visualSupportLevel": { "type": "string", "enum": ["none", "light", "moderate", "high"] },
         "audioSupportRequired": { "type": "boolean" },
         "responseMode": { "$ref": "#/$defs/ResponseMode" },
@@ -174,8 +176,6 @@
         "reducedMotion": { "type": "boolean" }
       },
       "required": [
-        "readingAccessLevel",
-        "languageComplexityLevel",
         "visualSupportLevel",
         "audioSupportRequired",
         "responseMode",

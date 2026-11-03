@@ -126,7 +126,7 @@ describe("iOS Billing — StoreKit purchase rail", () => {
     mockVerify.mockImplementation(async () => ({
       status: "error",
       error: { code: "APPLE_VERIFY_REJECTED", message: "Apple signed transaction failed verification" },
-    }) as any);
+    }));
     renderBilling();
     await selectProAndConsent();
     fireEvent.press(screen.getByText(/^Start Pro/));

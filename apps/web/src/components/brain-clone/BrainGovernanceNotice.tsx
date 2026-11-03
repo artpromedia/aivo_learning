@@ -26,7 +26,7 @@ export interface BrainGovernanceNoticeProps {
 export function BrainGovernanceNotice({ variant = "full", showAudit = true }: BrainGovernanceNoticeProps) {
   if (variant === "compact") {
     return (
-      <p className="rounded-[10px] bg-primary/5 px-3 py-2 text-[12.5px] text-muted-strong">
+      <p className="rounded-md bg-action/5 px-3 py-2 text-xs text-muted-strong">
         {GOV_PERSONALIZE_ONLY} {GOV_REVIEW_REQUIRED}
       </p>
     );
@@ -34,15 +34,15 @@ export function BrainGovernanceNotice({ variant = "full", showAudit = true }: Br
   return (
     <section
       aria-labelledby="bc-governance-heading"
-      className="rounded-[14px] border border-primary/20 bg-primary/5 px-4 py-3.5"
+      className="rounded-lg border border-action/20 bg-action/5 px-4 py-3.5"
     >
       <div className="flex items-center gap-2">
-        <ShieldCheck className="size-5 text-primary" aria-hidden />
-        <h2 id="bc-governance-heading" className="font-heading text-[14px] font-bold text-ink">
+        <ShieldCheck className="size-5 text-action" aria-hidden />
+        <h2 id="bc-governance-heading" className="font-heading text-sm font-bold text-ink">
           Profile governance
         </h2>
       </div>
-      <ul className="mt-2 flex flex-col gap-1.5 text-[12.5px] leading-relaxed text-muted-strong">
+      <ul className="mt-2 flex flex-col gap-1.5 text-xs leading-relaxed text-muted-strong">
         <li>{GOV_PERSONALIZE_ONLY}</li>
         <li>{GOV_REVIEW_REQUIRED}</li>
         <li>{DISCLOSURE}</li>

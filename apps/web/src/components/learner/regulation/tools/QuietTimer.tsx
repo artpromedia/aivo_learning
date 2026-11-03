@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { ToolPanel } from "./ToolPanel";
 
@@ -31,7 +32,7 @@ export function QuietTimer({ onDone }: QuietTimerProps) {
   const reduceMotion = useMediaFlag("(prefers-reduced-motion: reduce)", false);
 
   return (
-    <ToolPanel title={t("quietTimer.title")} emoji="⏲️" doneLabel={t("done")} onDone={onDone}>
+    <ToolPanel title={t("quietTimer.title")} emoji={<LearnerUiIcon name="timer" />} doneLabel={t("done")} onDone={onDone}>
       <style>{`@media (prefers-reduced-motion: no-preference){@keyframes calmQuietGlow{0%,100%{opacity:.45;transform:scale(.94)}50%{opacity:.9;transform:scale(1.04)}}}`}</style>
       <div className="grid h-[240px] place-items-center">
         <div
@@ -46,10 +47,10 @@ export function QuietTimer({ onDone }: QuietTimerProps) {
           }
         />
       </div>
-      <p className="mt-2 text-[17px] font-semibold text-muted">{t("quietTimer.body")}</p>
-      <p className="mt-1.5 text-[13.5px] font-bold text-muted-faint">{t("quietTimer.noCount")}</p>
+      <p className="mt-2 text-lg font-semibold text-muted">{t("quietTimer.body")}</p>
+      <p className="mt-1.5 text-sm font-bold text-muted-faint">{t("quietTimer.noCount")}</p>
       {reduceMotion ? (
-        <p className="mt-2 text-[13px] font-semibold text-muted-faint">{t("quietTimer.stillNote")}</p>
+        <p className="mt-2 text-sm font-semibold text-muted-faint">{t("quietTimer.stillNote")}</p>
       ) : null}
     </ToolPanel>
   );

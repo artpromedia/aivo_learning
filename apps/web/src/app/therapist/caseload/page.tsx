@@ -73,12 +73,12 @@ export default function TherapistCaseloadPage() {
   return (
     <div>
       <TherapistContextSwitcher />
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[14px] text-muted">
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-sm text-muted">
         {ctx?.kind === "district" ? t("districtSubtitle") : t("invitedSubtitle")}
       </p>
       {caseload.status === "success" && rows.length > 0 ? (
-        <p className="mt-1 text-[13px] text-muted-faint">
+        <p className="mt-1 text-sm text-muted-faint">
           {tr("subtitle", { count: rows.length, district, private: priv })}
         </p>
       ) : null}
@@ -100,7 +100,7 @@ export default function TherapistCaseloadPage() {
               <li key={scope.learnerId}>
                 <div
                   className={
-                    "flex flex-wrap items-center gap-3 rounded-[14px] border px-4 py-3 transition " +
+                    "flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 transition " +
                     (active ? "border-primary bg-primary/5" : "border-default bg-card")
                   }
                 >
@@ -111,17 +111,17 @@ export default function TherapistCaseloadPage() {
                     className="flex min-w-0 flex-1 items-center gap-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     <span
-                      className="grid size-9 shrink-0 place-items-center rounded-full text-[12px] font-extrabold text-white"
+                      className="grid size-9 shrink-0 place-items-center rounded-full text-xs font-extrabold text-white"
                       style={{ background: profile?.avatarColor ?? "var(--aivo-primary)" }}
                       aria-hidden
                     >
                       {profile?.initials ?? "·"}
                     </span>
                     <span className="min-w-0">
-                      <span className="block truncate text-[13.5px] font-extrabold text-ink">
+                      <span className="block truncate text-sm font-extrabold text-ink">
                         {name ?? t("nameUnavailable")}
                       </span>
-                      <span className="block truncate text-[12.5px] text-muted">
+                      <span className="block truncate text-xs text-muted">
                         {profile?.focus ?? scope.relationship.replace(/_/g, " ")}
                       </span>
                     </span>
@@ -131,16 +131,16 @@ export default function TherapistCaseloadPage() {
                   {profile ? (
                     <>
                       <ProvisioningBadge value={profile.provisioning} />
-                      <span className="text-[13px] font-extrabold text-pink-700">
+                      <span className="text-sm font-extrabold text-pink-700">
                         {tr("goals", { count: profile.goalsCount ?? 0 })}
                       </span>
-                      <span className="text-[12.5px] text-muted">{profile.nextSession}</span>
+                      <span className="text-xs text-muted">{profile.nextSession}</span>
                     </>
                   ) : null}
 
                   <Link
                     href={`/learners/${scope.learnerId}/iep`}
-                    className="rounded-[9px] border border-subtle bg-card px-3.5 py-1.5 text-[12.5px] font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="rounded-md border border-subtle bg-card px-3.5 py-1.5 text-xs font-extrabold text-pink-700 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     {tr("open")}
                   </Link>

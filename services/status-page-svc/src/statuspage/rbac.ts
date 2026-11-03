@@ -9,9 +9,13 @@
  * | View global status   |   ✅     |   ✅     |  ✅    |
  * | Subscribe to updates |   ✅     |   ✅     |  ✅    |
  *
- * Verification mirrors status.ts: a Bearer JWT is verified via
- * @aivo/security when available; in dev/tests an `x-actor-role` header is
- * accepted so the suite can run without key material.
+ * Verification: a Bearer JWT is verified via @aivo/security. The
+ * `x-actor-role` header is honoured ONLY under NODE_ENV=test (the vitest
+ * suite runs without key material) and only when no Bearer was presented.
+ * It used to be accepted in every environment, and also as the fallback for
+ * a Bearer that FAILED verification — so any caller who could reach the
+ * service could write the public status page by sending
+ * `x-actor-role: PLATFORM_ADMIN`.
  *
  * Status-page WRITES are INTENTIONALLY SUPER-ADMIN-ONLY: the public status
  * page speaks for the company, and the canonical platform capability
@@ -32,21 +36,28 @@ const ADMIN_ROLES = new Set([
   "SCHOOL_ADMIN",
 ]);
 
+/** The unsigned role header is a test-suite affordance, never a credential. */
+export function headerRoleAllowed(env: Record<string, string | undefined> = process.env): boolean {
+  return env.NODE_ENV === "test";
+}
+
 async function roleFromRequest(req: FastifyRequest): Promise<string | undefined> {
   const auth = req.headers["authorization"];
   if (typeof auth === "string" && auth.startsWith("Bearer ")) {
+    // A presented Bearer is authoritative: if it does not verify, the
+    // request has no role — it never falls back to an unsigned header.
     try {
       const mod = (await import("@aivo/security")) as {
         verifyJWT?: <T>(t: string) => Promise<T>;
       };
-      if (mod.verifyJWT) {
-        const payload = await mod.verifyJWT<{ role?: string }>(auth.slice(7));
-        if (payload?.role) return payload.role;
-      }
+      if (!mod.verifyJWT) return undefined;
+      const payload = await mod.verifyJWT<{ role?: string }>(auth.slice(7));
+      return typeof payload?.role === "string" ? payload.role : undefined;
     } catch {
-      // fall through to header path
+      return undefined;
     }
   }
+  if (!headerRoleAllowed()) return undefined;
   const headerRole = req.headers["x-actor-role"];
   return typeof headerRole === "string" ? headerRole : undefined;
 }

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS, TARGET, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Kpi, Report, MasteryMap, IEP, Session, TeacherReportData } from "@mobile/shared";
 import { useApp, useSessionUserId } from "@mobile/AppContext";
@@ -9,9 +9,11 @@ import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { formatDate } from "@/lib/time";
 import { shareReportPdf } from "@mobile/lib/reportFile";
-import { DataState } from "@mobile/components/StateKit";
+
+import { MobileCard } from "@mobile/components/mobile-foundation";
+import { UnavailableValue, StatusBadge, ResultState } from "@mobile/components/mobile-staff-caregiver";
 import { KpiStrip } from "@mobile/components/RoleBits";
-import { Card, Tag } from "@mobile/components/ui";
+
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
 
 const reportTone: Record<Report["type"], "ok" | "warn" | "info"> = {
@@ -28,14 +30,23 @@ const pdfFilename = (title: string) => `${title.replace(/\s+/g, "-").toLowerCase
  * strings. The English section labels are the literal PDF body web produces.
  */
 function teacherReportLines(d: TeacherReportData): string[] {
+  const masteryLine = typeof d.masteryPct === "number" && Number.isFinite(d.masteryPct)
+    ? `Overall mastery: ${d.masteryPct}%`
+    : "";
+  const goalLines = d.goals.map((g) => {
+    const progress = typeof g.progress === "number" && Number.isFinite(g.progress)
+      ? ` - ${g.progress}%`
+      : "";
+    return `- [${g.domain}] ${g.goal}${progress} (${g.status})`;
+  });
   return [
     `Student: ${d.learnerName}`,
-    d.gradeLevel ? `Grade: ${d.gradeLevel}` : "",
-    `Overall mastery: ${d.masteryPct}%`,
-    `Generated: ${formatDate(d.generatedAt)}`,
+    d.gradeLevel?.trim() ? `Grade: ${d.gradeLevel.trim()}` : "",
+    masteryLine,
+    d.generatedAt && Number.isFinite(Date.parse(d.generatedAt)) ? `Generated: ${formatDate(d.generatedAt)}` : "",
     "",
     d.goals.length > 0 ? "IEP goals:" : "No IEP goals on file.",
-    ...d.goals.map((g) => `- [${g.domain}] ${g.goal} - ${g.progress}% (${g.status})`),
+    ...goalLines,
   ].filter(Boolean);
 }
 
@@ -66,15 +77,15 @@ function ReportActionList({
   const t = useTranslations("mobile.pages.roleReports");
   const tb = useTranslations("mobile.components.roleBits");
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: SPACE.sm }}>
       {reports.map((rep) => (
-        <Card key={rep.id}>
+        <MobileCard key={rep.id}>
           <View style={s.row}>
             <View style={{ flex: 1, minWidth: 0 }}>
               <Text style={s.name} numberOfLines={2}>{rep.title}</Text>
               <Text style={s.meta}>{tb("generated", { date: new Date(rep.generatedAt).toDateString() })}</Text>
             </View>
-            <Tag label={typeLabel(rep)} tone={reportTone[rep.type]} />
+            <StatusBadge label={typeLabel(rep)} tone={reportTone[rep.type]} />
           </View>
           <View style={s.actionRow}>
             <Pressable
@@ -108,7 +119,7 @@ function ReportActionList({
               {noteText(note)}
             </Text>
           ) : null}
-        </Card>
+        </MobileCard>
       ))}
     </View>
   );
@@ -182,8 +193,8 @@ export function RoleReports() {
   // full report payload (mastery + per-goal IEP progress) is loaded, not just the
   // list row. Keyed on the first report's learnerId once the list resolves.
   const firstReportLearner = reports.data?.[0]?.learnerId ?? "";
-  const reportData = useData<any>(
-    () => (isTeacher && firstReportLearner ? (api.getTeacherReportData(firstReportLearner) as any) : present<any>(undefined)),
+  const reportData = useData<Awaited<ReturnType<typeof api.getTeacherReportData>>["data"]>(
+    () => (isTeacher && firstReportLearner ? api.getTeacherReportData(firstReportLearner) : present<Awaited<ReturnType<typeof api.getTeacherReportData>>["data"]>(undefined)),
     [isTeacher, firstReportLearner],
     undefined as never,
   );
@@ -241,8 +252,9 @@ export function RoleReports() {
   if (isCaregiver) return <CaregiverReportsView />;
 
   const scope = isTeacher ? t("scopeClass") : t("scopeCaseload");
-  const teacherDetail = isTeacher && (reportData.data as any)?.masteryPct != null
-    ? t("topReport", { name: (reportData.data as any).learnerName, pct: (reportData.data as any).masteryPct })
+  const teacherMasteryPct = reportData.data?.masteryPct;
+  const teacherDetail = isTeacher && typeof teacherMasteryPct === "number" && Number.isFinite(teacherMasteryPct)
+    ? t("topReport", { name: reportData.data?.learnerName ?? "", pct: teacherMasteryPct })
     : null;
 
   return (
@@ -250,8 +262,8 @@ export function RoleReports() {
       <Text style={s.title}>{t("title")}</Text>
       <Text style={s.sub}>{t("sub", { scope })}</Text>
       {teacherDetail ? <Text style={s.strip}>{teacherDetail}</Text> : null}
-      {isTeacher ? <DataState<Kpi[]> r={kpis} isEmpty={(d) => !d || d.length === 0}>{(k) => <KpiStrip kpis={k} />}</DataState> : null}
-      <DataState<Report[]> r={reports} isEmpty={(d) => !d || d.length === 0}>
+      {isTeacher ? <ResultState<Kpi[]> r={kpis} isEmpty={(d) => !d || d.length === 0}>{(k) => <KpiStrip kpis={k} />}</ResultState> : null}
+      <ResultState<Report[]> r={reports} isEmpty={(d) => !d || d.length === 0}>
         {(list) => (
           <ReportActionList
             reports={list}
@@ -264,7 +276,7 @@ export function RoleReports() {
             noteText={noteText}
           />
         )}
-      </DataState>
+      </ResultState>
       <PreviewSheet preview={preview} onClose={() => setPreview(null)} />
     </View>
   );
@@ -284,6 +296,7 @@ function CaregiverReportsView() {
   const t = useTranslations("mobile.pages.roleReports");
   const tb = useTranslations("mobile.components.roleBits");
   const tc = useTranslations("common");
+  const stateT = useTranslations("mobile.states");
   const userId = useSessionUserId();
   const { scope, list, active, activeId, setActiveLearnerId, can, mustChoose, noAccess, loading, permitted } =
     useGuardianLearners({ permission: "caregiver.reports.view" });
@@ -312,8 +325,8 @@ function CaregiverReportsView() {
     [learnerId, canProgress],
     undefined as never,
   );
-  const homework = useData<any[]>(
-    () => (learnerId && canAssignments ? (api.listHomework(learnerId) as any) : present<any[]>([])),
+  const homework = useData<NonNullable<Awaited<ReturnType<typeof api.listHomework>>["data"]>>(
+    () => (learnerId && canAssignments ? api.listHomework(learnerId) : present<NonNullable<Awaited<ReturnType<typeof api.listHomework>>["data"]>>([])),
     [learnerId, canAssignments],
     [],
   );
@@ -327,19 +340,24 @@ function CaregiverReportsView() {
     [learnerId, canSchedule],
     [],
   );
-  const prefs = useData<any>(
-    () => (userId && canNotifications ? (api.getNotificationPreferences(userId) as any) : present<any>(undefined)),
+  const prefs = useData<Awaited<ReturnType<typeof api.getNotificationPreferences>>["data"]>(
+    () => (userId && canNotifications ? api.getNotificationPreferences(userId) : present<Awaited<ReturnType<typeof api.getNotificationPreferences>>["data"]>(undefined)),
     [userId, canNotifications],
     undefined as never,
   );
 
   const bits = [
-    (mastery.data as any)?.overallPct != null ? t("bitMastery", { pct: (mastery.data as any).overallPct }) : null,
+    typeof mastery.data?.overallPct === "number" && Number.isFinite(mastery.data.overallPct)
+      ? t("bitMastery", { pct: mastery.data.overallPct })
+      : null,
     homework.data?.length ? t("bitHomework", { count: homework.data.length }) : null,
-    (iep.data as any)?.goals?.length ? t("bitGoals", { count: (iep.data as any).goals.length }) : null,
+    iep.data?.goals?.length ? t("bitGoals", { count: iep.data.goals.length }) : null,
     sessions.data?.length ? t("bitSessions", { count: sessions.data.length }) : null,
-    ((prefs.data as any)?.channels?.email ?? (prefs.data as any)?.email) ? t("bitEmailDigest") : null,
+    ((prefs.data as { channels?: { email?: unknown } } | undefined)?.channels?.email ?? prefs.data?.email) ? t("bitEmailDigest") : null,
   ].filter(Boolean);
+  const contextualReadUnavailable =
+    [mastery, homework, iep, sessions, prefs].some((read) => read.status === "error") ||
+    (canProgress && mastery.status === "success" && mastery.data == null);
 
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const [note, setNote] = React.useState<ShareNote>(null);
@@ -351,9 +369,13 @@ function CaregiverReportsView() {
   const caregiverLines = (rep: Report): string[] => {
     const lines: string[] = [rep.generatedAt ? `Generated: ${formatDate(rep.generatedAt)}` : ""].filter(Boolean);
     const m = mastery.data;
-    if (m) {
+    if (typeof m?.overallPct === "number" && Number.isFinite(m.overallPct)) {
       lines.push("", `Overall mastery: ${m.overallPct}%`);
-      for (const subj of m.bySubject) lines.push(`- ${subj.subject}: ${subj.pct}%`);
+      for (const subj of m.bySubject ?? []) {
+        if (typeof subj.pct === "number" && Number.isFinite(subj.pct)) {
+          lines.push(`- ${subj.subject}: ${subj.pct}%`);
+        }
+      }
     }
     return lines;
   };
@@ -396,11 +418,12 @@ function CaregiverReportsView() {
         sectionKey="reports"
       >
         {bits.length ? <Text style={s.strip}>{bits.join(" · ")}</Text> : null}
-        <DataState<Report[]> r={reports} isEmpty={(d) => !d || d.length === 0}>
+        {contextualReadUnavailable ? <UnavailableValue reason={stateT("errorBody")} /> : null}
+        <ResultState<Report[]> r={reports} isEmpty={(d) => !d || d.length === 0}>
           {(items) => (
-            <View style={{ gap: 10 }}>
+            <View style={{ gap: SPACE.sm }}>
               {items.map((rep) => (
-                <Card key={rep.id}>
+                <MobileCard key={rep.id}>
                   <View style={s.row}>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <Text style={s.name} numberOfLines={2}>{rep.title}</Text>
@@ -431,33 +454,33 @@ function CaregiverReportsView() {
                       {noteText(note)}
                     </Text>
                   ) : null}
-                </Card>
+                </MobileCard>
               ))}
             </View>
           )}
-        </DataState>
+        </ResultState>
       </ScopeGate>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
-  strip: { fontSize: 12.5, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 12 },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: SPACE.md },
+  strip: { fontSize: 12, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 12 },
   row: { flexDirection: "row", alignItems: "center", gap: 11 },
-  name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
-  meta: { fontSize: 12.5, color: C.muted, marginTop: 2 },
+  name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 14, color: C.ink },
+  meta: { fontSize: 12, color: C.muted, marginTop: 2 },
   actionRow: { flexDirection: "row", gap: 8, marginTop: 12 },
   actionBtn: {
     borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 16,
     minHeight: TARGET.min, alignItems: "center", justifyContent: "center", backgroundColor: C.card,
   },
   actionBtnPrimary: { backgroundColor: C.primary, borderColor: C.primary },
-  actionText: { fontWeight: "800", fontSize: 13, color: C.primary },
+  actionText: { fontWeight: "800", fontSize: 12, color: C.primary },
   actionTextPrimary: { color: "#fff" },
   pressed: { opacity: 0.85 },
-  note: { fontSize: 12.5, fontWeight: "700", marginTop: 9 },
+  note: { fontSize: 12, fontWeight: "700", marginTop: 9 },
   noteOk: { color: C.successInkGreen },
   noteError: { color: C.dangerInk },
   // Same compositing scrim the other bottom sheets use (TeacherGradebook /
@@ -465,10 +488,10 @@ const s = StyleSheet.create({
   backdrop: { flex: 1, backgroundColor: "rgba(20,16,40,0.4)", justifyContent: "flex-end" },
   sheet: {
     backgroundColor: C.card, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card,
-    padding: 20, paddingBottom: 28, ...shadow(8),
+    padding: 20, paddingBottom: 28,
   },
-  sheetTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 19, color: C.ink, marginBottom: 10 },
-  line: { fontSize: 13, color: C.ink2, lineHeight: 20, fontVariant: ["tabular-nums"] },
-  closeBtn: { marginTop: 14, alignItems: "center", justifyContent: "center", minHeight: TARGET.min, borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border },
-  closeText: { fontWeight: "800", fontSize: 13.5, color: C.ink },
+  sheetTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.ink, marginBottom: SPACE.sm },
+  line: { fontSize: 12, color: C.ink2, lineHeight: 20, fontVariant: ["tabular-nums"] },
+  closeBtn: { marginTop: SPACE.md, alignItems: "center", justifyContent: "center", minHeight: TARGET.min, borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border },
+  closeText: { fontWeight: "800", fontSize: 14, color: C.ink },
 });

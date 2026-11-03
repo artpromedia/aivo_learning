@@ -1,9 +1,9 @@
 {
   "help": {
     "meta": {
-      "title": "Central de Ajuda da AIVO",
-      "homeTitle": "Central de Ajuda da AIVO — Como podemos ajudar?",
-      "description": "Guias e respostas para a AIVO Learning: primeiros passos, tutores de IA, famílias e equipes de apoio, escolas e distritos, privacidade, faturamento, acessibilidade e resolução de problemas."
+      "title": "Central de Ajuda da Aivo",
+      "homeTitle": "Central de Ajuda da Aivo — Como podemos ajudar?",
+      "description": "Guias e respostas para a Aivo Learning: primeiros passos, tutores de IA, famílias e equipes de apoio, escolas e distritos, privacidade, faturamento, acessibilidade e resolução de problemas."
     },
     "common": {
       "skipToContent": "Pular para o conteúdo",
@@ -22,17 +22,22 @@
       "educators": "Educadores",
       "schools": "Escolas e Distritos",
       "billing": "Faturamento",
-      "mainSite": "Site da AIVO",
+      "mainSite": "Site da Aivo",
       "status": "Status do sistema",
       "helpCenter": "Central de Ajuda",
       "signIn": "Entrar",
       "contact": "Falar com o Suporte",
-      "homeAria": "Início da Central de Ajuda da AIVO",
+      "homeAria": "Início da Central de Ajuda da Aivo",
       "primaryAria": "Principal",
       "openMenu": "Abrir menu",
       "closeMenu": "Fechar menu",
       "menu": "Menu",
-      "mobileNavAria": "Ajuda"
+      "mobileNavAria": "Ajuda",
+      "pricing": "Preços",
+      "trust": "Confiança",
+      "logIn": "Entrar",
+      "startFree": "Começar grátis",
+      "logoAlt": "Logotipo da Aivo Learning"
     },
     "search": {
       "label": "Pesquisar na central de ajuda",
@@ -49,7 +54,7 @@
       "moreTitle": "Mais tópicos",
       "moreSubtitle": "Ajuda para cada função e parte da plataforma.",
       "statusTitle": "Status do Sistema",
-      "statusDesc": "Verifique o status ao vivo dos serviços da AIVO e relate interrupções.",
+      "statusDesc": "Verifique o status ao vivo dos serviços da Aivo e relate interrupções.",
       "statusCta": "Ver status",
       "popularTitle": "Perguntas frequentes",
       "popularSubtitle": "As respostas que famílias e educadores mais procuram.",
@@ -108,12 +113,13 @@
     "consent": {
       "label": "Consentimento de análise",
       "text": "Usamos análises que respeitam a privacidade para melhorar a central de ajuda. Nunca coletamos o conteúdo de formulários ou dados de alunos. Tudo bem?",
+      "summary": "Permitir análises opcionais da ajuda?",
       "accept": "Aceitar",
       "decline": "Recusar"
     },
     "footer": {
-      "tagline": "Ajuda e guias para a AIVO Learning — tutoria com IA adaptativa criada para alunos neurodiversos do ensino infantil ao médio.",
-      "rights": "AIVO Learning. Todos os direitos reservados.",
+      "tagline": "Ajuda e guias para a Aivo Learning — tutoria com IA adaptativa criada para alunos neurodiversos do ensino infantil ao médio.",
+      "rights": "Aivo Learning. Todos os direitos reservados.",
       "cols": {
         "help": "Ajuda",
         "categories": "Categorias populares",
@@ -134,7 +140,9 @@
         "terms": "Termos",
         "security": "Segurança",
         "trust": "Central de Confiança",
-        "compliance": "Recursos de conformidade"
+        "compliance": "Recursos de conformidade",
+        "coppa": "COPPA",
+        "ferpa": "FERPA"
       }
     },
     "searchPage": {
@@ -148,7 +156,7 @@
     },
     "contact": {
       "title": "Falar com o Suporte",
-      "metaDescription": "Entre em contato com a equipe de suporte da AIVO. Normalmente respondemos em algumas horas.",
+      "metaDescription": "Entre em contato com a equipe de suporte da Aivo. Normalmente respondemos em algumas horas.",
       "intro": "Conte-nos o que está acontecendo e nós ajudaremos. Pedimos apenas o necessário — nunca sua senha, números de cartão de pagamento ou detalhes médicos sensíveis.",
       "name": "Seu nome",
       "email": "E-mail",
@@ -161,7 +169,7 @@
       "optional": "(opcional)",
       "attachment": "Anexo",
       "attachmentHint": "Opcional. PNG, JPG, GIF, WEBP, PDF ou TXT, até 10 MB. Por favor, oculte qualquer informação pessoal.",
-      "consent": "Entendo que a AIVO usará as informações acima para responder à minha solicitação e não incluí senhas, dados de pagamento ou dados pessoais sensíveis.",
+      "consent": "Entendo que a Aivo usará as informações acima para responder à minha solicitação e não incluí senhas, dados de pagamento ou dados pessoais sensíveis.",
       "submit": "Enviar solicitação",
       "submitting": "Enviando…",
       "fixErrors": "Por favor, corrija os campos destacados e tente novamente.",
@@ -234,7 +242,7 @@
     },
     "status": {
       "title": "Status do Sistema",
-      "description": "Status atual dos serviços da AIVO. Para o histórico de incidentes e assinaturas, consulte a página de status completa.",
+      "description": "Status atual dos serviços da Aivo. Para o histórico de incidentes e assinaturas, consulte a página de status completa.",
       "viewFull": "Ver a página de status completa",
       "lastUpdated": "Última atualização",
       "unavailableTitle": "O status ao vivo está temporariamente indisponível",

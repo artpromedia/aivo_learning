@@ -32,7 +32,7 @@ export function LegacyDoorNotice({ org }: { org: string | null }) {
       <FocusHeading className="font-heading text-2xl font-bold text-ink sm:text-3xl">
         {t("clerkRequiredTitle")}
       </FocusHeading>
-      <p className="mx-auto mt-3 max-w-sm text-[15px] leading-relaxed text-muted">
+      <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-muted">
         {org ? t("clerkRequiredBody", { org }) : t("clerkRequiredBodyNoOrg")}
       </p>
 
@@ -56,7 +56,7 @@ export function LegacyDoorNotice({ org }: { org: string | null }) {
       </div>
 
       <div className="mt-5 rounded-input border border-sky-200 bg-sky-50 px-4 py-3.5 text-left">
-        <p className="flex items-start gap-2 text-[13.5px] font-bold leading-snug text-sky-800">
+        <p className="flex items-start gap-2 text-sm font-bold leading-snug text-sky-800">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
           {t("parentNote")}
         </p>

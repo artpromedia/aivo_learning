@@ -28,7 +28,7 @@ export function UnsavedGuardDialog({ guard, body }: { guard: UnsavedGuard; body?
       dataTestId="teacher-form-discard-dialog"
       initialFocus={keepRef}
       icon={
-        <div className="grid size-[52px] place-items-center rounded-[14px] bg-amber-50">
+        <div className="grid size-[52px] place-items-center rounded-lg bg-amber-50">
           <AlertTriangle className="size-[26px] text-amber-600" aria-hidden />
         </div>
       }

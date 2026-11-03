@@ -20,11 +20,11 @@ export function MasteryMeter({ pct, delta, label, color, confidenceGoal }: Maste
   const t = useTranslations("learner.lesson");
   const value = Math.max(0, Math.min(100, Math.round(pct)));
   return (
-    <section className={cn("rounded-[18px] border border-subtle bg-white p-4 shadow-card", confidenceGoal && "opacity-80")}>
+    <section className={cn("rounded-lg border border-subtle bg-white p-4 shadow-card", confidenceGoal && "opacity-80")}>
       <div className="flex items-center justify-between gap-2">
-        <div className="text-[12.5px] font-extrabold text-muted">{label}</div>
+        <div className="text-xs font-extrabold text-muted">{label}</div>
         {delta > 0 && !confidenceGoal && (
-          <span className="whitespace-nowrap rounded-pill bg-emerald-50 px-2 py-0.5 text-[11px] font-extrabold text-emerald-700">
+          <span className="whitespace-nowrap rounded-pill bg-emerald-50 px-2 py-0.5 text-xs font-extrabold text-emerald-700">
             {t("masteryUpToday", { points: Math.round(delta) })}
           </span>
         )}
@@ -43,10 +43,10 @@ export function MasteryMeter({ pct, delta, label, color, confidenceGoal }: Maste
           style={{ width: `${value}%`, background: color }}
         />
       </div>
-      <div className="mt-1.5 text-[11.5px] font-bold text-muted-faint" aria-hidden>
+      <div className="mt-1.5 text-xs font-bold text-muted-faint" aria-hidden>
         {value}%
       </div>
-      {confidenceGoal && <p className="mt-1 text-[11.5px] font-bold leading-snug text-muted">{t("masteryConfidence")}</p>}
+      {confidenceGoal && <p className="mt-1 text-xs font-bold leading-snug text-muted">{t("masteryConfidence")}</p>}
     </section>
   );
 }

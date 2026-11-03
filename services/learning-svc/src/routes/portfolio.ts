@@ -137,22 +137,38 @@ export function registerPortfolioRoutes(app: FastifyInstance, db: any, deps: Por
     }
   });
 
+  // C1 (mobile PortfolioEntries): a read that fails — the access decision
+  // or any of the three reads — is a typed 503 `temporarily_unavailable`,
+  // never a 500 the client maps to `null`. Additive `state` ("ok"|"empty")
+  // and `readAt` say an empty list is a confirmed empty list.
   app.get<{ Params: { learnerId: string } }>("/api/learning/learners/:learnerId/portfolio/entries", async (request, reply) => {
-    const scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, OWNER_RELS);
-    if (!scope) return;
-    const rows = await db
-      .select()
-      .from(entries)
-      .where(and(eq(entries.tenantId, scope.tenantId), eq(entries.learnerId, scope.learnerId), ne(entries.status, "removed")))
-      .orderBy(asc(entries.position), desc(entries.createdAt))
-      .limit(200);
-    const ids = rows.map((r: any) => r.id);
-    const shareRows = ids.length ? await db.select().from(shares).where(inArray(shares.entryId, ids)).orderBy(desc(shares.createdAt)) : [];
-    const artIds = [...new Set(rows.map((r: any) => r.artifactId))];
-    const arts = artIds.length ? await db.select({ id: artifacts.id, headRevisionId: artifacts.headRevisionId }).from(artifacts).where(inArray(artifacts.id, artIds as string[])) : [];
+    let scope: Awaited<ReturnType<typeof requireLearnerRelationshipAccess>>;
+    let rows: any[];
+    let shareRows: any[];
+    let arts: any[];
+    try {
+      scope = await requireLearnerRelationshipAccess(db, request, reply, request.params.learnerId, OWNER_RELS);
+      if (!scope) return;
+      rows = await db
+        .select()
+        .from(entries)
+        .where(and(eq(entries.tenantId, scope.tenantId), eq(entries.learnerId, scope.learnerId), ne(entries.status, "removed")))
+        .orderBy(asc(entries.position), desc(entries.createdAt))
+        .limit(200);
+      const ids = rows.map((r: any) => r.id);
+      shareRows = ids.length ? await db.select().from(shares).where(inArray(shares.entryId, ids)).orderBy(desc(shares.createdAt)) : [];
+      const artIds = [...new Set(rows.map((r: any) => r.artifactId))];
+      arts = artIds.length ? await db.select({ id: artifacts.id, headRevisionId: artifacts.headRevisionId }).from(artifacts).where(inArray(artifacts.id, artIds as string[])) : [];
+    } catch (err) {
+      request.log?.warn?.({ err: (err as Error)?.message }, "portfolio entries read failed");
+      if (reply.sent) return;
+      return refuse(reply, 503, "temporarily_unavailable", "your portfolio could not be read right now", { retryable: true });
+    }
     return {
       contract: CONTRACT,
       enabled: enabled(),
+      state: rows.length > 0 ? "ok" : "empty",
+      readAt: new Date().toISOString(),
       entries: rows.map((e: any) => ({
         ...entryWire(e),
         // The entry shows the version the learner chose; newer private work is

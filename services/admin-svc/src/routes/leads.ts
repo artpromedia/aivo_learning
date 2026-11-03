@@ -88,7 +88,8 @@ async function requireLeadAccess(
   try {
     const payload = (await verifyJWT(auth.slice(7).trim())) as LeadJwt;
     if (!LEAD_ACCESS_ROLES.includes(payload.role)) {
-      reply.code(403).send({ error: "forbidden", required_role: "PLATFORM_ADMIN or SALES" });
+      // `code` is the typed denial the redesign contracts name (additive).
+      reply.code(403).send({ error: "forbidden", code: "lead_access_forbidden", required_role: "PLATFORM_ADMIN or SALES" });
       return null;
     }
     return payload;
@@ -232,6 +233,49 @@ function normalizeLead(row: Record<string, unknown>): NormalizedLead {
   };
 }
 
+/** Owners listed in `byOwner` (largest first); the rest are folded into `otherOwners`. */
+const LEAD_BY_OWNER_CAP = 50;
+
+/**
+ * Queue-wide lead totals (addendum C6): independent of page and filters.
+ * `assignedToMe` is the caller's own owner id from the verified token.
+ */
+export async function readLeadTotals(db: any, actorId: string) {
+  const [agg] = await db
+    .select({
+      all: count(),
+      assignedToMe: sql<number>`count(*) filter (where ${leadSubmissions.ownerId} = ${actorId})`,
+      unassigned: sql<number>`count(*) filter (where ${leadSubmissions.ownerId} is null)`,
+    })
+    .from(leadSubmissions);
+  const statusRows = await db
+    .select({ status: leadSubmissions.status, n: count() })
+    .from(leadSubmissions)
+    .groupBy(leadSubmissions.status);
+  const ownerRows = await db
+    .select({ ownerId: leadSubmissions.ownerId, ownerEmail: sql<string | null>`max(${leadSubmissions.ownerEmail})`, n: count() })
+    .from(leadSubmissions)
+    .where(sql`${leadSubmissions.ownerId} is not null`)
+    .groupBy(leadSubmissions.ownerId)
+    .orderBy(sql`count(*) desc`, leadSubmissions.ownerId);
+  const byStatus: Record<string, number> = Object.fromEntries(LEAD_STATUSES.map((st) => [st, 0]));
+  for (const r of statusRows as Array<{ status: string; n: number }>) byStatus[r.status] = Number(r.n);
+  const owners = (ownerRows as Array<{ ownerId: string; ownerEmail: string | null; n: number }>).map((r) => ({
+    ownerId: r.ownerId,
+    ownerEmail: r.ownerEmail ?? null,
+    count: Number(r.n),
+  }));
+  return {
+    all: Number(agg?.all ?? 0),
+    assignedToMe: Number(agg?.assignedToMe ?? 0),
+    unassigned: Number(agg?.unassigned ?? 0),
+    byStatus,
+    byOwner: owners.slice(0, LEAD_BY_OWNER_CAP),
+    otherOwners: owners.slice(LEAD_BY_OWNER_CAP).reduce((n, o) => n + o.count, 0),
+    scope: "queue" as const,
+  };
+}
+
 export function registerLeadRoutes(app: FastifyInstance, db: any) {
   // Defense-in-depth: ensure the attribution/lifecycle columns exist even on a
   // dev DB that hasn't run the 0065 migration (mirrors billing-svc coupons).
@@ -318,15 +362,44 @@ export function registerLeadRoutes(app: FastifyInstance, db: any) {
     const offset = (page - 1) * pageSize;
     const where = leadWhere(q, me);
 
-    const [totalRow] = await db.select({ count: count() }).from(leadSubmissions).where(where);
-    const rows = await db
-      .select(leadColumns)
-      .from(leadSubmissions)
-      .where(where)
-      .orderBy(desc(leadSubmissions.createdAt))
-      .limit(pageSize)
-      .offset(offset);
-    return { leads: rows, total: Number(totalRow.count), page, pageSize };
+    // Addendum C6 (additive): `totals` — queue-wide counts independent of
+    // the page AND the filters (all, assignedToMe, unassigned, byStatus,
+    // byOwner); `total` keeps counting the current filter, so "assigned to
+    // me within this view" is `owner=me` + `total`. Store failure → 503.
+    try {
+      const [totalRow] = await db.select({ count: count() }).from(leadSubmissions).where(where);
+      const rows = await db
+        .select(leadColumns)
+        .from(leadSubmissions)
+        .where(where)
+        .orderBy(desc(leadSubmissions.createdAt))
+        .limit(pageSize)
+        .offset(offset);
+      const totals = await readLeadTotals(db, me.sub);
+      return {
+        leads: rows,
+        total: Number(totalRow.count),
+        page,
+        pageSize,
+        totals,
+        readAt: new Date().toISOString(),
+      };
+    } catch (err) {
+      request.log?.error({ err: (err as Error)?.message }, "lead list read failed");
+      return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+    }
+  });
+
+  // Addendum C6 — the same queue-wide totals without a page, for KPI tiles.
+  app.get("/api/admin-svc/leads/totals", async (request, reply) => {
+    const me = await requireLeadAccess(request, reply);
+    if (!me) return;
+    try {
+      return { ...(await readLeadTotals(db, me.sub)), readAt: new Date().toISOString() };
+    } catch (err) {
+      request.log?.error({ err: (err as Error)?.message }, "lead totals read failed");
+      return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+    }
   });
 
   // Sprint 11 — audited CSV export with the same filters as the list endpoint

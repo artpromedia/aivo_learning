@@ -24,6 +24,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { X } from "lucide-react";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { AnnounceOnce, UnavailableCard } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import {
@@ -110,7 +111,7 @@ export function DomainSurfaceSlot({
       toolName={t("surfaceUnavailable")}
       alternateLabel={t("surfaceBack")}
       onAlternate={onDismiss}
-      icon={tutor.emoji}
+      icon="!"
       accentColor={tutor.color}
       announce={t("surfaceUnavailable")}
     />
@@ -122,27 +123,27 @@ export function DomainSurfaceSlot({
       title={shellName}
       data-testid="domain-surface-slot"
       className={cn(
-        "rounded-[28px] border bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6",
+        "rounded-lg border bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6",
         !reducedMotion && "motion-safe:animate-pop-in",
       )}
       style={{ borderColor: tutor.border }}
     >
       <div className="mb-4 flex items-center gap-3">
         <span
-          className="grid size-[46px] shrink-0 place-items-center rounded-full text-[22px]"
+          className="grid size-[46px] shrink-0 place-items-center rounded-full text-xl"
           style={{ background: tutor.tint, border: `1px solid ${tutor.border}` }}
           aria-hidden
         >
-          {tutor.emoji}
+          <TutorAvatar slug={tutor.slug} size={44} />
         </span>
-        <h2 className="min-w-0 flex-1 truncate font-heading text-[17px] font-bold" style={{ color: tutorInk(tutor) }}>
+        <h2 className="min-w-0 flex-1 truncate font-heading text-lg font-bold" style={{ color: tutorInk(tutor) }}>
           {shellName}
         </h2>
         <button
           type="button"
           onClick={onDismiss}
           className={cn(
-            "inline-flex min-h-[48px] min-w-[48px] items-center gap-1.5 rounded-pill px-4 text-[13px] font-extrabold",
+            "inline-flex min-h-[48px] min-w-[48px] items-center gap-1.5 rounded-full px-4 text-sm font-extrabold",
             FOCUS_RING,
           )}
           style={{ background: tutor.tint, color: tutorInk(tutor), ...ringStyle(tutor.color) }}
@@ -162,10 +163,10 @@ export function DomainSurfaceSlot({
           // Themed skeleton: shaped blocks in the surface's own silhouette
           // (prompt bar + work area) — never a spinner.
           <div aria-hidden data-testid="domain-surface-skeleton">
-            <div className="skeleton h-5 w-3/4 !rounded-[8px]" style={{ background: tutor.tint }} />
+            <div className="skeleton h-5 w-3/4 !rounded-md" style={{ background: tutor.tint }} />
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <div className="skeleton h-[58px] !rounded-[16px]" style={{ background: tutor.tint }} />
-              <div className="skeleton h-[58px] !rounded-[16px]" style={{ background: tutor.tint }} />
+              <div className="skeleton h-[58px] !rounded-lg" style={{ background: tutor.tint }} />
+              <div className="skeleton h-[58px] !rounded-lg" style={{ background: tutor.tint }} />
             </div>
           </div>
         ) : !beat || beat.isFallback ? (

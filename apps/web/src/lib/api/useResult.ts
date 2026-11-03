@@ -37,6 +37,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Result } from "../contracts/types";
+import { timeoutError } from "./wire/timeout";
 
 /** A fetcher may ignore the signal (existing callers) or honour it. */
 export type ResultFetcher<T> = (signal?: AbortSignal) => Promise<Result<T>>;
@@ -55,6 +56,8 @@ export interface UseResultOptions {
    * honest replacement for passing a promise that never settles.
    */
   enabled?: boolean;
+  /** Bound a read whose promise does not settle, including a mocked fetcher. */
+  timeoutMs?: number;
 }
 
 export interface UseResultState<T> extends Result<T> {
@@ -124,7 +127,7 @@ export function useResult<T>(
   deps: unknown[] = [],
   options: UseResultOptions = {},
 ): UseResultState<T> {
-  const { identity, enabled = true } = options;
+  const { identity, enabled = true, timeoutMs } = options;
   const key = identityKey(identity);
 
   const [state, setState] = useState<Result<T>>({ status: "loading" });
@@ -137,6 +140,7 @@ export function useResult<T>(
    */
   const generation = useRef(0);
   const controller = useRef<AbortController | null>(null);
+  const deadline = useRef<ReturnType<typeof setTimeout> | null>(null);
   /** Kept in a ref so `load` stays stable when the fetcher identity changes. */
   const fetcherRef = useRef(fetcher);
   fetcherRef.current = fetcher;
@@ -153,6 +157,8 @@ export function useResult<T>(
       // Anything in flight belongs to an older generation from here on, and
       // its HTTP request is aborted if the fetcher honoured the signal.
       const mine = ++generation.current;
+      if (deadline.current) clearTimeout(deadline.current);
+      deadline.current = null;
       controller.current?.abort();
       if (!enabled) {
         controller.current = null;
@@ -169,13 +175,22 @@ export function useResult<T>(
       );
       setIsFetching(true);
 
+      let settled = false;
       const settle = (result: Result<T>) => {
+        if (settled) return;
         if (generation.current !== mine) return; // a newer request owns the state
+        settled = true;
+        if (deadline.current) clearTimeout(deadline.current);
+        deadline.current = null;
         setState(result);
         setIsFetching(false);
       };
       const fail = (err: unknown) => {
+        if (settled) return;
         if (generation.current !== mine) return;
+        settled = true;
+        if (deadline.current) clearTimeout(deadline.current);
+        deadline.current = null;
         setState(normalizeRejection(err) as Result<T>);
         setIsFetching(false);
       };
@@ -187,6 +202,12 @@ export function useResult<T>(
       // exception and leave the hook stuck in loading forever.
       try {
         const pending = fetcherRef.current(ac?.signal);
+        if (timeoutMs != null && timeoutMs > 0) {
+          deadline.current = setTimeout(() => {
+            ac?.abort();
+            settle({ status: "error", error: timeoutError() });
+          }, timeoutMs);
+        }
         Promise.resolve(pending).then(
           (result) => settle(result ?? { status: "loading" }),
           fail,
@@ -196,7 +217,7 @@ export function useResult<T>(
       }
       // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    [...deps, key, enabled],
+    [...deps, key, enabled, timeoutMs],
   );
 
   useEffect(() => {
@@ -206,6 +227,8 @@ export function useResult<T>(
     // identity — and its request is aborted.
     return () => {
       generation.current += 1;
+      if (deadline.current) clearTimeout(deadline.current);
+      deadline.current = null;
       controller.current?.abort();
       controller.current = null;
     };

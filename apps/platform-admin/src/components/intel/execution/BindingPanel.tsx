@@ -1,5 +1,6 @@
 // Server-renderable, stateless.
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { IntelBadge, MonoCode } from "@/components/intel/IntelChrome";
 import type { CampaignDetailRow } from "@/lib/platform-api/operator-status";
 import { CommandBlock, DigestChip, ExecutionPanel, Fact, UnknownValue } from "./IdentityPanel";
@@ -29,7 +30,10 @@ export function liveBinding(detail: Pick<CampaignDetailRow, "pool">): LiveBindin
  * provenance (the balancer readback the CLI `promote` step records) instead
  * of a number this console cannot measure.
  */
-export function BindingPanel({ detail }: { detail: CampaignDetailRow }) {
+export function BindingPanel({ detail, tableRegionLabel }: { detail: CampaignDetailRow; tableRegionLabel?: string }) {
+  const t = useTranslations("platformB.intelExecution.binding");
+  const code = (chunks: React.ReactNode) => <MonoCode>{chunks}</MonoCode>;
+  const inkCode = (chunks: React.ReactNode) => <MonoCode className="text-ink">{chunks}</MonoCode>;
   const live = liveBinding(detail);
   const rb = detail.rollback;
   const target = rb.rollbackTarget;
@@ -37,55 +41,57 @@ export function BindingPanel({ detail }: { detail: CampaignDetailRow }) {
   return (
     <ExecutionPanel
       id="binding"
-      title="Binding · capacity · rollback"
-      subtitle="Registry bindings for this family/version, eligible capacity, and the rollback target or the recorded fail-closed path."
+      title={t("title")}
+      subtitle={t("subtitle")}
       badges={
         live ? (
           <IntelBadge tone={stageTone(live.stage, live.active)} title={live.deploymentId ?? undefined}>
-            live · {live.stage ?? "stage unknown"}
-            {traffic ? " (traffic)" : " (evaluation)"}
+            {t("liveBadge", { stage: live.stage ?? t("stageUnknown") })}
+            {traffic ? t("traffic") : t("evaluation")}
           </IntelBadge>
         ) : (
-          <IntelBadge tone="neutral">no active binding</IntelBadge>
+          <IntelBadge tone="neutral">{t("noActiveBinding")}</IntelBadge>
         )
       }
     >
       {detail.pool.bindings.length === 0 ? (
-        <p className="text-[12.5px] font-semibold text-slate-500" data-execution-state="no-binding">
-          No deployment binding registered for <MonoCode>{detail.familyMember ?? "family"}</MonoCode>@
-          <MonoCode>{detail.modelVersion ?? "version"}</MonoCode>. The gateway answers the unavailable envelope; nothing serves. Bindings are
-          registered through <MonoCode>binding.register</MonoCode> (workload scope) — the operator CLI <MonoCode>deploy-evaluation</MonoCode>{" "}
-          step, never this console.
+        <p className="text-xs font-semibold text-slate-500" data-execution-state="no-binding">
+          {t.rich("noBinding", { family: detail.familyMember ?? t("family"), version: detail.modelVersion ?? t("version"), code })}
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[520px] text-left text-[12.5px]">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={tableRegionLabel}
+          className="overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+        >
+          <table className="w-full min-w-[520px] text-left text-xs">
             <thead>
-              <tr className="border-b border-plane-100 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-                <th className="py-1.5 pr-3">Deployment</th>
-                <th className="py-1.5 pr-3">Stage</th>
-                <th className="py-1.5 pr-3">Artifact</th>
-                <th className="py-1.5 pr-3">Receipt</th>
-                <th className="py-1.5">Rollback ptr</th>
+              <tr className="border-b border-plane-100 text-xs font-extrabold text-slate-500">
+                <th className="py-1.5 pr-3">{t("colDeployment")}</th>
+                <th className="py-1.5 pr-3">{t("colStage")}</th>
+                <th className="py-1.5 pr-3">{t("colArtifact")}</th>
+                <th className="py-1.5 pr-3">{t("colReceipt")}</th>
+                <th className="py-1.5">{t("colRollback")}</th>
               </tr>
             </thead>
             <tbody>
               {detail.pool.bindings.map((b, i) => (
                 <tr key={`${b.deploymentId ?? i}`} className="border-b border-plane-50">
                   <td className="py-1.5 pr-3">
-                    <MonoCode className="text-ink">{b.deploymentId ?? "id unknown"}</MonoCode>
+                    <MonoCode className="text-ink">{b.deploymentId ?? t("idUnknown")}</MonoCode>
                   </td>
                   <td className="py-1.5 pr-3">
                     <IntelBadge tone={stageTone(b.stage, b.active)}>
-                      {b.stage ?? "unknown"}
-                      {b.active ? "" : " · inactive"}
+                      {b.stage ?? t("unknown")}
+                      {b.active ? "" : t("inactiveSuffix")}
                     </IntelBadge>
                   </td>
                   <td className="py-1.5 pr-3">
-                    <DigestChip digest={b.artifactDigest} label="artifact" />
+                    <DigestChip digest={b.artifactDigest} label={t("artifactDigest")} />
                   </td>
-                  <td className="py-1.5 pr-3">{b.receiptStatus ?? <UnknownValue note="no receipt status" />}</td>
-                  <td className="py-1.5">{b.rollbackDeploymentId ? <MonoCode>{b.rollbackDeploymentId}</MonoCode> : <span className="text-slate-400">none</span>}</td>
+                  <td className="py-1.5 pr-3">{b.receiptStatus ?? <UnknownValue note={t("noReceiptStatus")} />}</td>
+                  <td className="py-1.5">{b.rollbackDeploymentId ? <MonoCode>{b.rollbackDeploymentId}</MonoCode> : <span className="text-slate-500">{t("none")}</span>}</td>
                 </tr>
               ))}
             </tbody>
@@ -95,63 +101,58 @@ export function BindingPanel({ detail }: { detail: CampaignDetailRow }) {
 
       <dl className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Fact
-          label="Eligible capacity"
+          label={t("eligibleCapacity")}
           value={null}
-          unknownNote="not a field of campaign-detail/1; the balancer readback the CLI `promote` step records (two-replica capacity + failover proof) is the source"
+          unknownNote={t("capacityUnknown")}
         />
-        <Fact label="Highest stage bound" value={detail.pool.highestStage ?? "none"} />
+        <Fact label={t("highestStage")} value={detail.pool.highestStage ?? t("none")} />
         <Fact
-          label="Rollback target"
+          label={t("rollbackTarget")}
           value={
             rb.rollbackDeploymentId ? (
               <span className="inline-flex flex-wrap items-center gap-1.5">
                 <MonoCode className="text-ink">{rb.rollbackDeploymentId}</MonoCode>
                 <IntelBadge tone={rb.rollbackAvailable ? "ok" : "danger"} title={rb.reason ?? undefined}>
-                  {rb.rollbackAvailable ? "available" : `unavailable · ${rb.reason ?? "reason unknown"}`}
+                  {rb.rollbackAvailable ? t("available") : t("unavailable", { reason: rb.reason ?? t("reasonUnknown") })}
                 </IntelBadge>
               </span>
             ) : null
           }
-          unknownNote={`none recorded · ${rb.reason ?? "no reason given"}`}
+          unknownNote={t("noneRecorded", { reason: rb.reason ?? t("noReason") })}
         />
         <Fact
-          label="Target identity"
+          label={t("targetIdentity")}
           value={
             target ? (
               <span className="inline-flex flex-wrap items-center gap-1.5">
                 <span>
-                  {target.modelId ?? "model unknown"} {target.modelVersion ?? ""} · {target.stage ?? "stage unknown"}
+                  {target.modelId ?? t("modelUnknown")} {target.modelVersion ?? ""} · {target.stage ?? t("stageUnknown")}
                 </span>
-                <IntelBadge tone={target.active ? "info" : "neutral"}>{target.active ? "active" : "inactive"}</IntelBadge>
-                <DigestChip digest={target.artifactDigest} label="target artifact" />
+                <IntelBadge tone={target.active ? "info" : "neutral"}>{target.active ? t("active") : t("inactive")}</IntelBadge>
+                <DigestChip digest={target.artifactDigest} label={t("targetArtifact")} />
               </span>
             ) : null
           }
-          unknownNote="no resolved target"
+          unknownNote={t("noTarget")}
         />
       </dl>
 
-      <h3 className="mt-4 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Recovery path</h3>
+      <h3 className="mt-4 text-xs font-extrabold text-slate-500">{t("recoveryPath")}</h3>
       {rb.rollbackAvailable && target ? (
-        <p className="mt-1.5 text-[12.5px] font-semibold text-slate-600" data-execution-state="rollback-target">
-          Rollback returns traffic to the QUALIFIED deployment <MonoCode className="text-ink">{target.deploymentId ?? rb.rollbackDeploymentId}</MonoCode>{" "}
-          — recorded on the binding, not chosen at incident time. The lever is the operator CLI <MonoCode>rollback</MonoCode> step
-          (workload scope <MonoCode>model-serving:rollback</MonoCode>; never proxied by this console).
+        <p className="mt-1.5 text-xs font-semibold text-slate-600" data-execution-state="rollback-target">
+          {t.rich("rollbackPath", { deployment: target.deploymentId ?? rb.rollbackDeploymentId ?? "", code, inkCode })}
         </p>
       ) : (
-        <p className="mt-1.5 text-[12.5px] font-semibold text-slate-600" data-execution-state="fail-closed-path">
-          No qualified rollback target. The recorded fail-closed path is the kill switch for{" "}
-          <MonoCode className="text-ink">{detail.familyMember ?? "this model"}</MonoCode>: the gateway refuses invokes with the unavailable
-          envelope — never an unqualified old model, never a hosted provider. Traffic cannot be authorized until a target or this path is
-          recorded (<MonoCode>rollback-target-missing</MonoCode>).
+        <p className="mt-1.5 text-xs font-semibold text-slate-600" data-execution-state="fail-closed-path">
+          {t.rich("failClosedPath", { model: detail.familyMember ?? t("thisModel"), code, inkCode })}
         </p>
       )}
-      <CommandBlock command={operatorCliCommand("rollback")} runbook={OPERATOR_RUNBOOK} label="operator CLI rollback" />
-      <p className="mt-1 text-[11px] font-semibold text-slate-400">{OPERATOR_CLI_NOTES.rollback}</p>
-      <p className="mt-2 text-[11.5px] font-semibold text-slate-400">
-        Registry rows for every model:{" "}
+      <CommandBlock command={operatorCliCommand("rollback")} runbook={OPERATOR_RUNBOOK} label={t("cliRollback")} />
+      <p className="mt-1 text-xs font-semibold text-slate-500">{OPERATOR_CLI_NOTES.rollback}</p>
+      <p className="mt-2 text-xs font-semibold text-slate-500">
+        {t("registryRows")}{" "}
         <Link href="/platform/intel/deployments" className="font-bold text-aivo-primary hover:underline">
-          Deployments console →
+          {t("deploymentsLink")}
         </Link>
       </p>
     </ExecutionPanel>

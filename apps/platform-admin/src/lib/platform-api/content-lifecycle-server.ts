@@ -1,4 +1,5 @@
 import "server-only";
+import { getTranslations } from "next-intl/server";
 import { svcJsonMeta } from "./server";
 import { adaptContentPacks, type ContentPackFacts } from "./content-lifecycle";
 import type { OverviewSourceResult } from "./types";
@@ -84,7 +85,16 @@ export async function readContentLifecycleSource(): Promise<
       reasonCode: result.reason,
     };
   try {
-    const data = adaptContentPacks(result.body);
+    const packs = adaptContentPacks(result.body);
+    const t = await getTranslations("paA.content");
+    const recorded = (value: string) => value === "Not recorded" ? t("notRecorded") : value;
+    const data = packs.map(pack => ({
+      ...pack,
+      version: recorded(pack.version),
+      subject: recorded(pack.subject),
+      gradeBand: recorded(pack.gradeBand),
+      updatedAt: pack.updatedAt === "Not recorded" ? t("unavailable") : pack.updatedAt,
+    }));
     return { ...provenance, state: data.length ? "ok" : "empty", data };
   } catch {
     return {

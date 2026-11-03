@@ -1,14 +1,12 @@
-import * as React from "react";
-import { View, Text, StyleSheet } from "react-native";
-import { C, FONT } from "@mobile/theme";
+import { View } from "react-native";
+import { C, RADIUS } from "@mobile/theme";
 import { api } from "@mobile/shared";
-import type { Learner, CalendarEvent, Session } from "@mobile/shared";
-import { useApp, useSessionUserId } from "@mobile/AppContext";
+import type { CalendarEvent, Session } from "@mobile/shared";
 import { useData, present } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { LearnerSwitcher, ScopeGate, useGuardianLearners } from "@mobile/components/LearnerPicker";
-import { DataState } from "@mobile/components/StateKit";
-import { Card, Tag } from "@mobile/components/ui";
+import { MobileCard } from "@mobile/components/mobile-foundation";
+import { BodyText, MetaText, ResultState, ScreenTitle, StatusBadge, UnavailableValue } from "@mobile/components/mobile-staff-caregiver";
 
 /**
  * GL-F05: `endsAt` is null when the session records no duration (the
@@ -29,9 +27,8 @@ const kindTone: Record<string, "ok" | "warn" | "info"> = { ai_lesson: "info", th
 
 /** Parent calendar — REAL: the first learner's upcoming events (listCalendarEvents). */
 export function ParentCalendar() {
-  const {  } = useApp();
   const t = useTranslations("mobile.pages.parentCalendar");
-  const parentId = useSessionUserId();
+  const tf = useTranslations("mobileFoundation");
   // Multi-learner selection: shared guardian picker (AppContext-backed), no
   // first-child pinning — see components/LearnerPicker.tsx.
   const { scope, list: learnerList, active: learner, activeId, setActiveLearnerId, mustChoose, noAccess, loading, permitted } =
@@ -49,49 +46,46 @@ export function ParentCalendar() {
     [learner?.id, permitted],
     [],
   );
-  const sessionCount = sessions.data?.length ?? 0;
+  const sessionCount =
+    sessions.status === "success" && sessions.data != null ? sessions.data.length : null;
 
   return (
     <View>
-      <Text style={s.title}>{t("title")}</Text>
-      <Text style={s.sub}>
-        {learner
-          ? `${t("upcomingFor", { name: learner.firstName })}${sessionCount ? ` · ${t("scheduledSessions", { count: sessionCount })}` : ""}`
-          : t("upcomingGeneric")}
-      </Text>
+      <ScreenTitle
+        title={t("title")}
+        subtitle={learner ? t("upcomingFor", { name: learner.firstName }) : t("upcomingGeneric")}
+      />
       <LearnerSwitcher list={learnerList} activeId={activeId} onPick={setActiveLearnerId} />
+      {learner && permitted && sessionCount !== null ? (
+        <MetaText>{t("scheduledSessions", { count: sessionCount })}</MetaText>
+      ) : null}
+      {learner && permitted && (sessions.status === "error" || (sessions.status === "success" && sessions.data == null)) ? (
+        <UnavailableValue reason={tf("unavailableBody")} onRetry={sessions.reload} />
+      ) : null}
       <ScopeGate scope={scope} noAccess={noAccess} mustChoose={mustChoose} hasActive={!!learner} permitted={permitted} loading={loading} sectionKey="calendar">
-        <DataState<CalendarEvent[]> r={r} isEmpty={(d) => !d || d.length === 0}>
+        <ResultState<CalendarEvent[]> r={r} isEmpty={(d) => d.length === 0}>
           {(events) => (
-            <View style={{ gap: 10 }}>
+            <View style={{ gap: 12 }}>
               {events.map((e) => (
-                <Card key={e.id}>
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
-                    <View style={[s.dot, { backgroundColor: e.color || C.primary }]} />
+                <MobileCard key={e.id}>
+                  <View style={{ alignItems: "center", flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
+                    <View style={{ backgroundColor: e.color || C.primary, borderRadius: RADIUS.sm, height: 12, width: 12 }} />
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={s.evTitle} numberOfLines={1}>{e.title}</Text>
-                      <Text style={s.evMeta} numberOfLines={1}>
+                      <BodyText numberOfLines={2}>{e.title}</BodyText>
+                      <MetaText numberOfLines={2}>
                         {day(e.startsAt)} · {time(e.startsAt)}
                         {time(e.endsAt) ? `–${time(e.endsAt)}` : ""}
                         {e.focus ? ` · ${e.focus}` : ""}
-                      </Text>
+                      </MetaText>
                     </View>
-                    <Tag label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
+                    <StatusBadge label={e.kind.replace("_", " ")} tone={kindTone[e.kind] ?? "info"} />
                   </View>
-                </Card>
+                </MobileCard>
               ))}
             </View>
           )}
-        </DataState>
+        </ResultState>
       </ScopeGate>
     </View>
   );
 }
-
-const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  evTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
-  evMeta: { fontSize: 12.5, color: C.muted, marginTop: 2 },
-});

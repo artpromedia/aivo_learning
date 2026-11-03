@@ -54,6 +54,12 @@ if (!PG_UP) {
 const MIGRATION = fileURLToPath(
   new URL("../../../packages/db/drizzle/0158_reports_persistence.sql", import.meta.url),
 );
+// 0376 adds the role-report export columns the drizzle schema now inserts
+// (default values). Its privacy-fence trigger needs the fence function from
+// the full migration chain, which this scratch database does not apply.
+const EXPORT_COLUMNS_MIGRATION = fileURLToPath(
+  new URL("../../../packages/db/drizzle/0376_role_report_exports.sql", import.meta.url),
+);
 
 function freshRun(overrides: Partial<ReportRun> = {}): ReportRun {
   return {
@@ -93,11 +99,10 @@ describe.runIf(PG_UP)("DrizzleReportsRepository (real Postgres)", () => {
     await closeDb(admin);
 
     dbA = createDb(SCRATCH_URL);
-    for (const stmt of fs
-      .readFileSync(MIGRATION, "utf8")
-      .split("--> statement-breakpoint")
+    for (const stmt of [MIGRATION, EXPORT_COLUMNS_MIGRATION]
+      .flatMap((file) => fs.readFileSync(file, "utf8").split("--> statement-breakpoint"))
       .map((s) => s.trim())
-      .filter(Boolean)) {
+      .filter((s) => Boolean(s) && !s.includes("aivo_privacy_erasure_fence"))) {
       await rawExec(dbA, stmt);
     }
     // Two pools over the same database ≈ two service replicas.

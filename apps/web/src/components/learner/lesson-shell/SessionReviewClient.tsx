@@ -57,12 +57,12 @@ export function SessionReviewClient({ sessionId }: { sessionId: string }) {
         role="status"
         aria-label={statesT("loading")}
         data-testid="session-review-loading"
-        className="mx-auto max-w-lg animate-pulse space-y-4 rounded-[24px] border border-subtle bg-white p-6"
+        className="mx-auto max-w-lg animate-pulse space-y-4 rounded-lg border border-subtle bg-white p-6"
       >
         <div className="h-6 w-2/3 rounded bg-slate-200" />
         <div className="h-4 w-1/2 rounded bg-slate-100" />
         <div className="grid grid-cols-3 gap-3">
-          {[0, 1, 2].map((item) => <div key={item} className="h-20 rounded-[16px] bg-slate-100" />)}
+          {[0, 1, 2].map((item) => <div key={item} className="h-20 rounded-lg bg-slate-100" />)}
         </div>
       </div>
     );
@@ -70,7 +70,7 @@ export function SessionReviewClient({ sessionId }: { sessionId: string }) {
 
   if (current.kind === "error" && NOT_FOUND_CODES.has(current.code)) {
     return (
-      <section data-testid="session-review-not-found" role="alert" className="mx-auto max-w-lg space-y-4 rounded-[24px] border border-subtle bg-white p-6">
+      <section data-testid="session-review-not-found" role="alert" className="mx-auto max-w-lg space-y-4 rounded-lg border border-subtle bg-white p-6">
         <div>
           <h1 className="font-heading text-xl font-bold text-ink">{reviewT("notFoundLessonTitle")}</h1>
           <p className="mt-2 text-sm text-muted">{reviewT("notFoundBody")}</p>
@@ -82,7 +82,7 @@ export function SessionReviewClient({ sessionId }: { sessionId: string }) {
 
   if (current.kind === "error" && FORBIDDEN_CODES.has(current.code)) {
     return (
-      <section data-testid="session-review-not-yours" role="alert" className="mx-auto max-w-lg space-y-4 rounded-[24px] border border-subtle bg-white p-6">
+      <section data-testid="session-review-not-yours" role="alert" className="mx-auto max-w-lg space-y-4 rounded-lg border border-subtle bg-white p-6">
         <div>
           <h1 className="font-heading text-xl font-bold text-ink">{reviewT("notYoursTitle")}</h1>
           <p className="mt-2 text-sm text-muted">{reviewT("notYoursBody")}</p>
@@ -94,7 +94,7 @@ export function SessionReviewClient({ sessionId }: { sessionId: string }) {
 
   if (current.kind === "error") {
     return (
-      <section data-testid="session-review-error" role="alert" className="mx-auto max-w-lg space-y-4 rounded-[24px] border border-subtle bg-white p-6">
+      <section data-testid="session-review-error" role="alert" className="mx-auto max-w-lg space-y-4 rounded-lg border border-subtle bg-white p-6">
         <div>
           <h1 className="font-heading text-xl font-bold text-ink">{statesT("errorTitle")}</h1>
           <p className="mt-2 text-sm text-muted">{statesT("errorBody")}</p>
@@ -116,7 +116,7 @@ export function SessionReviewClient({ sessionId }: { sessionId: string }) {
   return (
     <section data-testid="session-review-root" className="mx-auto max-w-lg space-y-4">
       {back}
-      <article className="space-y-5 rounded-[24px] border border-subtle bg-white p-6 shadow-card">
+      <article className="space-y-5 rounded-lg border border-subtle bg-white p-6 shadow-card">
         <header>
           <h1 className="font-heading text-xl font-bold text-ink">{reviewT("title")}</h1>
           <p className="mt-1 text-sm font-bold text-muted">{summary.lesson}</p>
@@ -146,9 +146,9 @@ export function SessionReviewClient({ sessionId }: { sessionId: string }) {
 
 function ReviewStat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-[16px] border border-subtle bg-surface px-2 py-3 text-center">
-      <div className="font-heading text-[22px] font-bold leading-none text-ink">{value}</div>
-      <div className="mt-1 text-[11px] font-extrabold text-muted">{label}</div>
+    <div className="rounded-lg border border-subtle bg-surface px-2 py-3 text-center">
+      <div className="font-heading text-xl font-bold leading-none text-ink">{value}</div>
+      <div className="mt-1 text-xs font-extrabold text-muted">{label}</div>
     </div>
   );
 }

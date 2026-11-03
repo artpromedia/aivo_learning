@@ -6,15 +6,15 @@
  * the SAME choke point every other mobile IEP call already goes through,
  * see src/shared.ts). That client's transport (`callCanonical` in
  * lib/api/wire/base.ts) already uses `apiUrl()` / `authHeaders()` — the
- * exact auth pattern IepLiving.tsx and every other mobile screen use — so
+ * auth pattern used by IepLivingCanonical.tsx through CanonicalIepRoute — so
  * no new auth code is needed here: a signed-in mobile session's bearer
  * token is forwarded to the proxy exactly like every other BFF call.
  *
  * This module is deliberately NOT re-exported through the `api.*` namespace
  * in src/shared.ts (whose backing barrel, apps/web/src/lib/api/index.ts,
  * does not carry these functions either — mirrors the existing precedent of
- * `apiUrl`/`authHeaders` in IepLiving.tsx, which import directly from
- * `@/lib/api/wire/base` for the same reason). Screens import from here by
+ * `apiUrl`/`setAuthHeaderProvider` in auth.ts, which imports directly from
+ * `@/lib/api/wire/base` for the same reason). CanonicalIepRoute imports from here by
  * name instead: `import { getCanonicalLearnerOverview, decideConsent, ... }
  * from "@mobile/lib/api/iepCanonical"`.
  *

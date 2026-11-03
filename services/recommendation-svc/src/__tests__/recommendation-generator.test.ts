@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { generateRecommendations } from "../services/recommendation-generator.js";
+import { REGULATION_SUPPORT_VOCABULARY } from "../services/regulation-supports.js";
 
 describe("generateRecommendations", () => {
   it("emits scratchpad recommendation from two supporting signals", () => {
@@ -63,6 +64,37 @@ describe("generateRecommendations", () => {
       currentProfile: {},
     });
     expect(recommendations.some((r) => r.type === "self_regulation_support_add")).toBe(true);
+  });
+
+  it("self-regulation candidates propose concrete regulation supports from the synthesizer's vocabulary, never a placeholder (D-F)", () => {
+    const homework = generateRecommendations({
+      learnerId: "l1",
+      signals: [
+        { source: "homework", metric: "homework_frustration_count", value: 3, summary: "Repeated frustration." },
+        { source: "homework", metric: "homework_high_eraser", value: 4, summary: "High eraser count." },
+      ],
+      currentProfile: {},
+    }).find((r) => r.type === "self_regulation_support_add");
+    const careTeam = generateRecommendations({
+      learnerId: "l1",
+      signals: [
+        { source: "teacher", metric: "teacher_reports_focus_drop", value: 1, summary: "Focus drops after 10 minutes." },
+        { source: "caregiver", metric: "caregiver_reports_regulation_difficulty", value: 1, summary: "Hard to settle." },
+      ],
+      currentProfile: {},
+    }).find((r) => r.type === "self_regulation_support_add");
+    for (const rec of [homework, careTeam]) {
+      expect(rec).toBeDefined();
+      expect(rec!.proposedValue).not.toBe("on");
+      expect(rec!.currentValue).not.toBe("off");
+      const supports = rec!.proposedValue as string[];
+      expect(Array.isArray(supports) && supports.length > 0).toBe(true);
+      // Every proposed support is a label the profile synthesizer itself
+      // writes into synthesisProfile.regulationSupports (REG-01/REG-02 options).
+      for (const s of supports) expect(REGULATION_SUPPORT_VOCABULARY).toContain(s);
+    }
+    expect(homework!.proposedValue).toEqual(["Breaks before hard tasks", "Doing it together first"]);
+    expect(careTeam!.proposedValue).toEqual(["Movement breaks", "Visual timer"]);
   });
 
   it("emits an applicable mastery_adjustment from a structured baseline signal", () => {

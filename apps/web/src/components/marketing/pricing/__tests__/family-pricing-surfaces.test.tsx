@@ -83,7 +83,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
-const PLANS = [plan({ id: "free", name: "AIVO Free", amountCents: 0 }), plan({ id: "pro", name: "AIVO Pro", amountCents: 3999 }), plan({ id: "premium", name: "AIVO Premium", amountCents: 5999 })];
+const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })];
 const POLICY = {
   version: "household-graduated.v3",
   tiers: [
@@ -128,7 +128,7 @@ describe("homepage families column (FamilyCommercialSummary)", () => {
     expect(out).toContain('href="https://app.aivolearning.com/signup"');
     expect(out).toContain('href="/families/pricing"');
     expect(out).toContain("Compare family plans");
-    expect(out).toContain("14-day free trial");
+    expect(out).not.toMatch(/trial|-day/i);
     expect(out).not.toMatch(/Most families choose|Family plan/);
   });
 
@@ -168,17 +168,17 @@ describe("FamilyPricingExperience (shared by /pricing and /families/pricing)", (
   it("full state: plan-intent CTAs, no annual control, ladder + estimator + examples, catalog + policy versions", async () => {
     const out = await html(<FamilyPricingExperience vm={base} retryHref="/families/pricing" />);
     for (const id of ["free", "pro", "premium"]) expect(out).toContain(`href="https://app.aivolearning.com/signup?plan=${id}"`);
-    expect(out).toContain("Try AIVO Pro free for 14 days");
-    expect(out).toContain("Start on AIVO Free");
-    expect(out).toContain("No card required.");
+    expect(out).not.toMatch(/trial|-day/i);
+    expect(out).toContain("Start on Aivo Free");
+    expect(out).not.toMatch(/trial|-day|card required/i);
     expect(out).toContain("List price — household savings apply automatically");
     expect(out).not.toContain('aria-label="Billing interval"');
     expect(out).toContain("Annual pricing appears when annual checkout is available");
     expect(out).toContain('data-testid="household-savings"');
     expect(out).toContain('data-testid="household-estimator"');
     expect(out).toContain('data-testid="mixed-plan-examples"');
-    expect(out).toContain("Two learners on AIVO Pro");
-    expect(out).toContain("AIVO Pro + AIVO Premium");
+    expect(out).toContain("Two learners on Aivo Pro");
+    expect(out).toContain("Aivo Pro + Aivo Premium");
     // mixed example: 3999 + (5999 − 900) = 9098 → $90.98, saves $9.00
     expect(out).toContain("$90.98");
     expect(out).toContain("saves $9.00");
@@ -207,7 +207,7 @@ describe("FamilyPricingExperience (shared by /pricing and /families/pricing)", (
   });
 
   it("Focus add-on renders below the cards from the view model, never as a plan card", async () => {
-    const withFocus = { ...base, focus: { id: "focus" as const, name: "AIVO Focus", amountCents: 999, displayPrice: "$9.99", catalogVersion: "2026-08-01.1", learnMoreHref: "/focus", ctaHref: "https://app.aivolearning.com/signup" } };
+    const withFocus = { ...base, focus: { id: "focus" as const, name: "Aivo Focus", amountCents: 999, displayPrice: "$9.99", catalogVersion: "2026-08-01.1", learnMoreHref: "/focus", ctaHref: "https://app.aivolearning.com/signup" } };
     const out = await html(<FamilyPricingExperience vm={withFocus} retryHref="/families/pricing" />);
     const cards = out.indexOf('data-testid="family-plan-cards"');
     const focus = out.indexOf('data-testid="focus-addon"');
@@ -316,7 +316,7 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
     expect((out.match(/data-feature-row="/g) ?? []).length).toBe(18);
   });
 
-  it("keeps every existing card element around the rows: CTAs, trial notes, list-price tag and the interval control", async () => {
+  it("keeps every card element around the rows: CTAs, list-price tag and the interval control", async () => {
     const annual = { ...base, annualAvailable: true, plans: PLANS.map((p) => (p.amountCents > 0 ? { ...p, annualAmountCents: p.amountCents * 10, annualDisplayPrice: `$${((p.amountCents * 10) / 100).toFixed(2)}` } : p)) };
     const out = await html(<FamilyPricingExperience vm={annual} retryHref="/families/pricing" />);
     expect(out).toContain('data-testid="family-plan-cards"');
@@ -325,8 +325,7 @@ describe("FamilyPlanCards — VM-derived inclusion rows", () => {
       expect(out).toContain(`data-testid="plan-cta-${id}"`);
       expect(out).toContain(`href="https://app.aivolearning.com/signup?plan=${id}"`);
     }
-    expect(out).toContain("Try AIVO Pro free for 14 days");
-    expect(out).toContain("No card required.");
+    expect(out).not.toMatch(/trial|-day/i);
     expect(out).toContain("List price — household savings apply automatically");
     expect((out.match(/data-feature-row="/g) ?? []).length).toBe(18);
   });

@@ -2,7 +2,7 @@ import * as React from "react";
 import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { nativeDestinations } from "@aivo/nav-registry";
-import { C, TYPE_MIN, TARGET, RADIUS } from "@mobile/theme";
+import { C, FONT, TYPE_MIN, TARGET, RADIUS } from "@mobile/theme";
 import type { Role } from "@mobile/shared";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
@@ -32,13 +32,14 @@ export function BottomTabs({ role, onMore }: { role: Role; onMore: () => void })
   return (
     <View style={[s.tabbar, { paddingBottom: Math.max(insets.bottom, 8) }]}>
       {tabs.map((it) => (
-        <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigate(it.id)} label={t(it.labelKey)} />
+        <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigate(it.id)} label={t(it.labelKey)} learner={role === "learner"} />
       ))}
       <TabButton
         item={{ id: "__more", labelKey: "mobile.nav.more", icon: "more" }}
         active={false}
         onPress={onMore}
         label={t("mobile.nav.more")}
+        learner={role === "learner"}
       />
     </View>
   );
@@ -59,11 +60,12 @@ export function LearnerTabBar() {
   const tabs = tabsFor("learner");
   const calm = nativeDestinations("learner").find((d) => d.id === "calm");
   const calmActive = calm ? activeTab === calm.mobileScreen : false;
+  const [calmFocused, setCalmFocused] = React.useState(false);
 
   return (
     <View style={[s.tabbar, { paddingBottom: Math.max(insets.bottom, 8) }]} testID="learner-tabbar">
       {tabs.map((it) => (
-        <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigate(it.id)} label={t(it.labelKey)} />
+        <TabButton key={it.id} item={it} active={activeTab === it.id} onPress={() => navigate(it.id)} label={t(it.labelKey)} learner />
       ))}
       {calm ? (
         <Pressable
@@ -72,9 +74,11 @@ export function LearnerTabBar() {
           accessibilityRole="tab"
           accessibilityState={{ selected: calmActive }}
           accessibilityLabel={t("learner.home.calmCorner")}
-          style={[s.calmPin, calmActive && { borderColor: C.calmFg }]}
+          onFocus={() => setCalmFocused(true)}
+          onBlur={() => setCalmFocused(false)}
+          style={[s.calmPin, calmActive && { borderColor: C.calmFg }, calmFocused && s.focus]}
         >
-          <Text accessibilityElementsHidden style={{ fontSize: 20 }}>🫧</Text>
+          <Icon name="calm" color={C.calmFg} strokeWidth={1.75} />
         </Pressable>
       ) : null}
     </View>
@@ -86,13 +90,17 @@ function TabButton({
   active,
   onPress,
   label,
+  learner = false,
 }: {
   item: NavItem;
   active: boolean;
   onPress: () => void;
   label: string;
+  learner?: boolean;
 }) {
   const t = useTranslations();
+  const [focused, setFocused] = React.useState(false);
+  const activeColor = learner ? C.primary : C.actionBg;
   const badge = useNavBadge(item.badgeSource);
   return (
     <Pressable
@@ -106,15 +114,16 @@ function TabButton({
       // "Messages, 3 unread" from the tab itself rather than a stray "3" that
       // reads out with no idea what it counts.
       accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
-      style={s.tabBtn}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={[s.tabBtn, active && { backgroundColor: learner ? C.primaryWash : C.warmSoftBg }, focused && s.focus]}
     >
       <View>
-        <Icon name={item.icon} size={20} color={active ? C.primary : C.muted} />
+        <Icon name={item.icon} size={20} color={active ? activeColor : C.muted} strokeWidth={1.75} />
         <Badge count={badge} />
       </View>
       <Text
-        numberOfLines={1}
-        style={[s.tabLabel, { color: active ? C.primary : C.muted, fontWeight: active ? "800" : "700" }]}
+        style={[s.tabLabel, { color: active ? activeColor : C.muted }]}
       >
         {label}
       </Text>
@@ -167,6 +176,7 @@ export function ScenarioToggle() {
  * AUTHENTICATED user — their name, their generated initials, their active role.
  */
 export function NavSheet({ role, open, onClose }: { role: Role; open: boolean; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
   const { activeTab, navigate, currentUser } = useApp();
   const t = useTranslations();
   const identity = shellIdentity(currentUser, role);
@@ -176,7 +186,7 @@ export function NavSheet({ role, open, onClose }: { role: Role; open: boolean; o
   const group = (items: NavItem[]) => (
     <View style={s.grid}>
       {items.map((it) => (
-        <MoreRow key={it.id} item={it} active={activeTab === it.id} onPress={() => select(it.id)} />
+        <MoreRow key={it.id} item={it} active={activeTab === it.id} onPress={() => select(it.id)} learner={role === "learner"} />
       ))}
     </View>
   );
@@ -184,7 +194,7 @@ export function NavSheet({ role, open, onClose }: { role: Role; open: boolean; o
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={s.scrim} onPress={onClose} accessibilityLabel={t("mobile.actions.close")} />
-      <View style={s.sheet}>
+      <View style={[s.sheet, { paddingBottom: Math.max(insets.bottom, 18) }]}>
         <View style={s.grabber} />
         <ScrollView showsVerticalScrollIndicator={false}>
           <View style={s.sheetHead}>
@@ -216,8 +226,10 @@ export function NavSheet({ role, open, onClose }: { role: Role; open: boolean; o
 }
 
 /** One More-menu row, with its live badge. */
-function MoreRow({ item, active, onPress }: { item: NavItem; active: boolean; onPress: () => void }) {
+function MoreRow({ item, active, onPress, learner }: { item: NavItem; active: boolean; onPress: () => void; learner: boolean }) {
   const t = useTranslations();
+  const [focused, setFocused] = React.useState(false);
+  const action = learner ? C.primary : C.actionBg;
   const badge = useNavBadge(item.badgeSource);
   const label = t(item.labelKey);
   return (
@@ -226,14 +238,16 @@ function MoreRow({ item, active, onPress }: { item: NavItem; active: boolean; on
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       accessibilityLabel={badge == null ? label : t("mobile.nav.badgeLabel", { label, count: badge })}
-      style={[s.gridBtn, active ? { borderColor: C.primary, backgroundColor: C.primaryWash5 } : null]}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={[s.gridBtn, active ? { borderColor: action, backgroundColor: C.warmSoftBg } : null, focused && s.focus]}
       // Contract id per destination (more-item-settings, more-item-learners, …):
       // the label is localized, so a flow — or a restore-on-exit hook running
       // under an Arabic/Spanish shell — needs a language-independent handle.
       testID={`more-item-${item.id}`}
     >
-      <View style={[s.icoWrap, { backgroundColor: active ? C.primary : C.primaryWash3 }]}>
-        <Icon name={item.icon} size={16} color={active ? "#fff" : C.primary} />
+      <View style={[s.icoWrap, { backgroundColor: active ? action : C.warmSoftBg }]}>
+        <Icon name={item.icon} size={20} color={active ? C.actionFg : action} strokeWidth={1.75} />
       </View>
       <Text style={{ fontWeight: "800", fontSize: 13, color: C.ink, flexShrink: 1 }}>{label}</Text>
       <View style={{ marginLeft: "auto" }}><Badge count={badge} inline /></View>
@@ -254,14 +268,13 @@ export function NavRail({
   tier?: { card: string; cardBorder: string; text: string; textMuted: string; accent: string; dark: boolean };
 }) {
   const { activeTab, navigate, currentUser } = useApp();
-  const t = useTranslations();
   const identity = shellIdentity(currentUser, role);
   const { top, utility } = moreFor(role);
   const items = [...tabsFor(role), ...top, ...utility];
-  const bg = tier?.card ?? "#fff";
+  const bg = tier?.card ?? C.card;
   const border = tier?.cardBorder ?? C.border;
   const idle = tier?.textMuted ?? C.muted;
-  const activeColor = tier?.accent ?? C.primary;
+  const activeColor = tier?.accent ?? (role === "learner" ? C.primary : C.actionBg);
   const activeBg = tier?.dark ? "rgba(255,255,255,0.10)" : C.primaryWash3;
 
   return (
@@ -294,6 +307,7 @@ function RailButton({
   activeColor: string; idle: string; activeBg: string;
 }) {
   const t = useTranslations();
+  const [focused, setFocused] = React.useState(false);
   const badge = useNavBadge(item.badgeSource);
   const label = t(item.labelKey);
   return (
@@ -307,7 +321,9 @@ function RailButton({
       // it — the tablet lane (nightly 34434510318) lost parent-learner-switch
       // to a rail that answered to no id at all.
       testID={`nav-tab-${item.id.replace(/^__/, "")}`}
-      style={[s.railBtn, active && { backgroundColor: activeBg }]}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={[s.railBtn, active && { backgroundColor: activeBg }, focused && s.focus]}
     >
       <View>
         <Icon name={item.icon} size={20} color={active ? activeColor : idle} />
@@ -315,7 +331,7 @@ function RailButton({
       </View>
       <Text
         numberOfLines={2}
-        style={{ fontSize: TYPE_MIN.navLabelMin, fontWeight: "800", color: active ? activeColor : idle, textAlign: "center" }}
+        style={{ fontSize: Math.max(12, TYPE_MIN.navLabelMin), fontFamily: FONT.bodyBold, color: active ? activeColor : idle, textAlign: "center" }}
       >
         {label}
       </Text>
@@ -328,32 +344,33 @@ const s = StyleSheet.create({
     position: "absolute", left: 0, right: 0, bottom: 0, flexDirection: "row",
     backgroundColor: C.card, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 6, paddingHorizontal: 4,
   },
-  tabBtn: { flex: 1, minHeight: TARGET.tab, borderRadius: RADIUS.md, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 2 },
-  tabLabel: { fontSize: TYPE_MIN.navLabelMin, textAlign: "center" },
+  tabBtn: { flex: 1, minHeight: TARGET.tab, borderWidth: 2, borderColor: "transparent", borderRadius: RADIUS.action, alignItems: "center", justifyContent: "center", gap: 3, paddingHorizontal: 2, paddingVertical: 6 },
+  tabLabel: { fontSize: Math.max(12, TYPE_MIN.navLabelMin), fontFamily: FONT.bodyBold, textAlign: "center" },
+  focus: { borderColor: C.ink, borderWidth: 2, outlineColor: C.ink, outlineWidth: 2, outlineOffset: 2 },
   scrim: { flex: 1, backgroundColor: "rgba(28,23,51,0.4)" },
-  sheet: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%", backgroundColor: C.card, borderTopLeftRadius: 28, borderTopRightRadius: 28, padding: 18, paddingBottom: 30 },
+  sheet: { position: "absolute", left: 0, right: 0, bottom: 0, maxHeight: "80%", backgroundColor: C.card, borderTopLeftRadius: RADIUS.panel, borderTopRightRadius: RADIUS.panel, padding: 18, paddingBottom: 30 },
   grabber: { width: 42, height: 5, borderRadius: 9999, backgroundColor: C.primaryBorderSoft, alignSelf: "center", marginBottom: 16 },
   sheetHead: { flexDirection: "row", alignItems: "center", gap: 12, marginBottom: 16, paddingHorizontal: 6 },
-  groupHeading: { marginTop: 14, marginBottom: 6, paddingHorizontal: 6, fontSize: 11.5, fontWeight: "800", color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
+  groupHeading: { marginTop: 14, marginBottom: 6, paddingHorizontal: 6, fontSize: 12, fontFamily: FONT.bodyBold, color: C.muted, textTransform: "uppercase", letterSpacing: 0.4 },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  gridBtn: { width: "48%", flexGrow: 1, minHeight: TARGET.min, flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 12, backgroundColor: C.card },
+  gridBtn: { width: "48%", flexGrow: 1, minHeight: TARGET.min, flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 2, borderColor: C.border, borderRadius: RADIUS.row, padding: 12, backgroundColor: C.card },
   icoWrap: { width: 30, height: 30, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   closeBtn: { marginTop: 14, backgroundColor: C.primaryWash2, borderRadius: 14, padding: 14, alignItems: "center" },
-  scenarioLabel: { fontSize: 11.5, fontWeight: "800", color: C.muted, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.4 },
+  scenarioLabel: { fontSize: 12, fontFamily: FONT.bodyBold, color: C.muted, marginBottom: 6, textTransform: "uppercase", letterSpacing: 0.4 },
   segment: { flexDirection: "row", backgroundColor: C.primaryWash2, borderRadius: 12, padding: 4, gap: 4 },
   segBtn: { flex: 1, alignItems: "center", paddingVertical: 9, borderRadius: 9 },
   // Geometry follows the type: the count is rendered at the same 11sp floor
   // the nav labels use, because a badge nobody can read is the same defect as
   // a label nobody can read. The pip is sized from that, not the reverse.
   badge: {
-    position: "absolute", top: -7, left: 12, minWidth: 19, height: 19, borderRadius: 10,
+    position: "absolute", top: -7, left: 12, minWidth: 19, minHeight: 19, borderRadius: 10,
     paddingHorizontal: 4.5, backgroundColor: C.badge, alignItems: "center", justifyContent: "center",
     borderWidth: 1.5, borderColor: C.white,
   },
   // In a list row the pip sits in the flow at the trailing edge rather than
   // clipped over the icon.
   badgeInline: { position: "relative", top: 0, left: 0, borderWidth: 0, height: 20, minWidth: 20, borderRadius: 10 },
-  badgeText: { color: C.badgeInk, fontSize: TYPE_MIN.navLabelMin, fontWeight: "800", lineHeight: 14 },
+  badgeText: { color: C.badgeInk, fontSize: Math.max(12, TYPE_MIN.navLabelMin), fontFamily: FONT.bodyBold },
   // W1 §6: the pinned Calm regulation control — a 52×52 trailing circle on
   // the learner bar, always one tap away without costing a labeled tab slot.
   calmPin: {

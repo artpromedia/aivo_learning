@@ -53,7 +53,7 @@ export function BrainProfileSummary({
   return (
     <section
       aria-labelledby="bc-summary-heading"
-      className="rounded-[18px] border border-subtle bg-card p-4 sm:p-5"
+      className="rounded-lg border border-subtle bg-card p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-start gap-4">
         <div className="w-full max-w-[320px] shrink-0 sm:w-[300px]">
@@ -65,20 +65,20 @@ export function BrainProfileSummary({
           />
         </div>
         <div className="min-w-[240px] flex-1">
-          <h2 id="bc-summary-heading" className="font-heading text-[16px] font-bold text-ink">
+          <h2 id="bc-summary-heading" className="font-heading text-base font-bold text-ink">
             {learnerLabel}
           </h2>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
-            <span className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${statusChip.tone}`}>
+            <span className={`rounded-sm px-2.5 py-1 text-xs font-extrabold ${statusChip.tone}`}>
               {statusChip.label}
             </span>
             {revision != null && (
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-slate-600">
+              <span className="rounded-sm bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-600">
                 v{revision}
               </span>
             )}
             {updatedAt && (
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-extrabold text-slate-600">
+              <span className="rounded-sm bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-600">
                 Updated {new Date(updatedAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}
               </span>
             )}
@@ -87,15 +87,15 @@ export function BrainProfileSummary({
           {insights.length > 0 && (
             <ul className="mt-3 flex flex-col gap-1.5">
               {insights.map((d) => (
-                <li key={d.id} className="flex flex-wrap items-center gap-2 text-[12.5px]">
+                <li key={d.id} className="flex flex-wrap items-center gap-2 text-xs">
                   <span
                     aria-hidden
                     className="inline-block size-2.5 rounded-full"
                     style={{ background: CATEGORY_COLOR[d.category] }}
                   />
                   <span className="font-semibold text-ink">{d.title}</span>
-                  <span className="text-[11px] uppercase tracking-wide text-muted-faint">{groupLabelFor(d)}</span>
-                  <span className="text-[11.5px] text-muted">{CONFIDENCE_LABEL[d.provenance.confidence]}</span>
+                  <span className="text-xs uppercase tracking-wide text-muted">{groupLabelFor(d)}</span>
+                  <span className="text-xs text-muted">{CONFIDENCE_LABEL[d.provenance.confidence]}</span>
                   {d.provenance.isInference && <BrainInsightChip kind="source" sourceType="system_inference" />}
                 </li>
               ))}

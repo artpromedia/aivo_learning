@@ -37,6 +37,14 @@ function walk(dir, extensions, out = []) {
   return out;
 }
 
+const webSourceFiles = walk(path.join(root, "apps/web/src"), [".ts", ".tsx"]).filter((file) => {
+  const relative = path.relative(path.join(root, "apps/web/src"), file);
+  return (
+    !/(^|\/)(?:__tests__|tests?)(?:\/|$)/.test(relative) &&
+    !/\.(?:test|spec)\.(?:ts|tsx)$/.test(relative)
+  );
+});
+
 // ── 1. no hand-written colour in the token consumers ────────────────────────
 const HEX = /#[0-9a-fA-F]{3,8}\b/g;
 for (const file of [
@@ -112,9 +120,72 @@ if (tooSmall.length > 0) {
   );
 }
 
+// ── 6. web uses the shared type and radius scales ───────────────────────────
+const ARBITRARY_TEXT_SIZE = /\btext-\[(\d+(?:\.\d+)?)px\]/g;
+const ARBITRARY_RADIUS = /\brounded(?:-(?:t|b|l|r|tl|tr|bl|br|s|e))?-\[\d+(?:\.\d+)?px\]/g;
+for (const file of webSourceFiles) {
+  const source = fs.readFileSync(file, "utf8");
+  const textSizes = [...source.matchAll(ARBITRARY_TEXT_SIZE)]
+    .map((match) => Number(match[1]))
+    .filter((size) => size <= 60);
+  const radii = [...source.matchAll(ARBITRARY_RADIUS)].map((match) => match[0]);
+  if (textSizes.length > 0 || radii.length > 0) {
+    failures.push(
+      `${path.relative(root, file)} uses ${textSizes.length} arbitrary text size(s) ` +
+        `and ${radii.length} arbitrary radius value(s). Use the type-scale and radius tokens ` +
+        `from packages/design-tokens/tokens.json instead.`,
+    );
+  }
+}
+
+// ── 7. tutor identity is rendered with avatars, not emoji ───────────────────
+const TUTOR_EMOJI = /\{[^{}]*\btutor(?:\?\.|\.)emoji\s*\}/g;
+const tutorEmojiAllowlist = new Map();
+for (const file of webSourceFiles.filter((f) => f.endsWith(".tsx"))) {
+  const source = fs.readFileSync(file, "utf8");
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*(\/\/|\*).*$/gm, "");
+  const violations = [...code.matchAll(TUTOR_EMOJI)];
+  if (!violations.length) continue;
+  const relative = path.relative(root, file);
+  if (!tutorEmojiAllowlist.has(relative)) {
+    failures.push(
+      `${relative} renders a tutor emoji as an identity. Use TutorAvatar; keep lesson-content emoji separate.`,
+    );
+  }
+}
+
+// ── 8. role UI icons are Lucide, not emoji glyphs ───────────────────────────
+const ROLE_HOME_PATH =
+  /components\/(?:teacher|therapist|caregiver|parent|learner|home)\//;
+const EMOJI_ICON_ASSIGNMENT =
+  /\b(?:icon|emoji)\s*[:=]\s*(["'`])[^"'`]*[\p{Extended_Pictographic}\uFE0F][^"'`]*\1/gu;
+const EMOJI_ICON_SPAN =
+  /<span\b[^>]*aria-hidden(?:\s*=\s*["']?true["']?)?[^>]*>\s*[\p{Extended_Pictographic}\uFE0F]/gu;
+const ROLE_HOME_EMOJI_CONTENT_ALLOWLIST = new Set([
+  // The learner's pre-symbolic tiles are authored cause/effect lesson stimuli, not interface chrome.
+  "apps/web/src/components/learner/lesson-shell/PreSymbolicLesson.tsx",
+  // Instrument glyphs are the semantic stimuli in the rhythm exercise, not control icons.
+  "apps/web/src/components/learner/stage/RhythmPads.tsx",
+]);
+for (const file of webSourceFiles.filter((f) => f.endsWith(".tsx"))) {
+  const relative = path.relative(root, file).replaceAll(path.sep, "/");
+  if (!ROLE_HOME_PATH.test(relative)) continue;
+  if (ROLE_HOME_EMOJI_CONTENT_ALLOWLIST.has(relative)) continue;
+  const source = fs.readFileSync(file, "utf8");
+  const code = source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*(\/\/|\*).*$/gm, "");
+  const violations = [...code.matchAll(EMOJI_ICON_ASSIGNMENT), ...code.matchAll(EMOJI_ICON_SPAN)];
+  if (violations.length) {
+    failures.push(
+      `${relative} contains ${violations.length} emoji UI icon literal(s). Use a decorative Lucide icon with aria-hidden.`,
+    );
+  }
+}
+
 if (failures.length > 0) {
   console.error("✗ design-system checks failed:\n");
   for (const failure of failures) console.error(`  · ${failure}\n`);
   process.exit(1);
 }
-console.log("✓ design-system checks passed (tokens single-sourced, identity authenticated, no id-as-name labels)");
+console.log(
+  "✓ design-system checks passed (tokens single-sourced, identity authenticated, type/radius scales enforced, no tutor emoji avatars, no role-home emoji icons)",
+);

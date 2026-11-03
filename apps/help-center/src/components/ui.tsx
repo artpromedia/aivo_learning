@@ -13,10 +13,10 @@ const btnBase =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 
 const btnVariants: Record<ButtonVariant, string> = {
-  primary: "bg-gradient-primary text-white shadow-purple hover:brightness-[1.03]",
-  secondary: "bg-white text-primary border border-primary-light/60 hover:bg-primary/5",
-  ghost: "bg-transparent text-[#5B5470] hover:text-primary",
-  dark: "bg-slate-900 text-white hover:bg-slate-800",
+  primary: "bg-action hover:bg-action-hover text-action-fg",
+  secondary: "bg-canvas text-primary border border-primary-light/60 hover:bg-primary/5",
+  ghost: "bg-transparent text-muted hover:text-primary",
+  dark: "bg-slate-900 text-action-fg hover:bg-slate-800",
 };
 
 const btnSizes: Record<ButtonSize, string> = {
@@ -47,7 +47,7 @@ export function Button(
 
 export function Card({ className, children, as: Tag = "div", ...rest }: React.HTMLAttributes<HTMLElement> & { as?: React.ElementType }) {
   return (
-    <Tag className={cn("rounded-[18px] border border-[#EFEAF8] bg-white shadow-card", className)} {...rest}>
+    <Tag className={cn("rounded-md border border-default bg-canvas", className)} {...rest}>
       {children}
     </Tag>
   );
@@ -57,13 +57,13 @@ export function Card({ className, children, as: Tag = "div", ...rest }: React.HT
 
 export function Badge({ children, tone = "neutral", className }: { children: React.ReactNode; tone?: "neutral" | "primary" | "success" | "warning"; className?: string }) {
   const tones: Record<string, string> = {
-    neutral: "bg-[#F3EEFE] text-[#5B5470]",
-    primary: "bg-[#F3EEFE] text-primary",
-    success: "bg-emerald-50 text-emerald-700",
-    warning: "bg-amber-50 text-amber-700",
+    neutral: "bg-surface-hover text-muted",
+    primary: "bg-surface-hover text-ink",
+    success: "bg-[var(--status-ok-bg)] text-[var(--status-ok-fg)]",
+    warning: "bg-[var(--status-warn-bg)] text-[var(--status-warn-fg)]",
   };
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[12px] font-bold", tones[tone], className)}>
+    <span className={cn("inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-bold", tones[tone], className)}>
       {children}
     </span>
   );

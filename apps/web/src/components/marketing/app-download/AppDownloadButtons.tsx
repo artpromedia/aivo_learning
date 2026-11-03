@@ -23,13 +23,13 @@ export type AppDownloadVariant = "dark" | "light" | "compact" | "auth";
 
 const VARIANT: Record<AppDownloadVariant, string> = {
   dark:
-    "inline-flex min-h-11 items-center gap-2.5 rounded-pill bg-[#14101F]/80 px-5 py-3 font-heading text-[15px] font-semibold text-white ring-1 ring-white/25 transition hover:bg-[#14101F] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-primary motion-reduce:transition-none",
+    "inline-flex min-h-11 items-center gap-2.5 rounded-pill bg-ink px-5 py-3 font-heading text-base font-semibold text-white ring-1 ring-white/25 transition hover:bg-ink/90 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ink motion-reduce:transition-none",
   light:
-    "inline-flex min-h-11 items-center gap-2.5 rounded-pill border-[1.5px] border-[#E4DDF4] bg-card px-5 py-3 font-heading text-[15px] font-semibold text-ink transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none",
+    "inline-flex min-h-11 items-center gap-2.5 rounded-pill border-[1.5px] border-default bg-card px-5 py-3 font-heading text-base font-semibold text-ink transition hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none",
   compact:
-    "inline-flex min-h-11 min-w-11 items-center gap-2 font-body text-[13px] font-bold text-muted transition hover:text-primary focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none",
+    "inline-flex min-h-11 min-w-11 items-center gap-2 font-body text-sm font-bold text-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none",
   auth:
-    "inline-flex min-h-11 items-center gap-2 rounded-pill border-[1.5px] border-[#E4DDF4] bg-card px-4 py-2 font-body text-[13px] font-extrabold text-ink transition hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none",
+    "inline-flex min-h-11 items-center gap-2 rounded-pill border-[1.5px] border-default bg-card px-4 py-2 font-body text-sm font-extrabold text-ink transition hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none",
 };
 
 const GLYPH: Record<AppDownloadVariant, string> = {

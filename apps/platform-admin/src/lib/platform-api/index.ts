@@ -1,4 +1,5 @@
 import { bffGet, bffMutate } from "./client";
+import { withMutationReceipt } from "./mutation-receipt";
 import type { PadRefundReceipt, PadWaitlistRowState } from "@aivo/admin-contracts/pad-deposit";
 import type {
   Result, LearnerProfile, ContractCollaborationLimits, WebhookRow,
@@ -456,6 +457,7 @@ export interface PlatformNotificationPage {
   }[];
   nextCursor: string | null;
   unreadCount: number;
+  unreadCountKnown?: boolean;
   degraded: string[];
 }
 export const getNotificationsPage = (opts?: { cursor?: string; filter?: "unread"; tone?: string; limit?: number }) => {
@@ -516,15 +518,20 @@ export const getContractCollaborationLimits = (contractId: string): Promise<Resu
     }),
   );
 
-export const setContractCollaborationLimits = (
+export const setContractCollaborationLimits = async (
   contractId: string,
   body: {
     limits: ContractCollaborationLimits["limits"];
     allow: ContractCollaborationLimits["allow"];
     contractVersion?: string;
+    reason: string;
+    reference?: string;
+    effectiveDate?: string;
   },
+  stepUpToken?: string,
+  idempotencyKey?: string,
 ): Promise<Result<ContractCollaborationLimits>> =>
-  bffMutate("PUT", `admin/api/admin-svc/enterprise-contracts/${encodeURIComponent(contractId)}/collaboration-limits`, body);
+  withMutationReceipt(await bffMutate<ContractCollaborationLimits>("PUT", `admin/api/admin-svc/enterprise-contracts/${encodeURIComponent(contractId)}/collaboration-limits`, body, stepUpToken, { idempotencyKey }));
 
 // --- Public status page operations (WS5) -------------------------------------
 // status-page-svc mutations. The service itself re-authorizes every write
@@ -589,5 +596,5 @@ export const submitDomainItem = (id: string) =>
   bffMutate<DomainItemRow>("POST", `admin/api/admin-svc/domain-items/${encodeURIComponent(id)}/submit`);
 export const approveDomainItem = (id: string) =>
   bffMutate<DomainItemRow>("POST", `admin/api/admin-svc/domain-items/${encodeURIComponent(id)}/approve`);
-export const retireDomainItem = (id: string, reason: string) =>
-  bffMutate<DomainItemRow>("POST", `admin/api/admin-svc/domain-items/${encodeURIComponent(id)}/retire`, { reason });
+export const retireDomainItem = (id: string, reason: string, stepUpToken?: string) =>
+  bffMutate<DomainItemRow>("POST", `admin/api/admin-svc/domain-items/${encodeURIComponent(id)}/retire`, { reason }, stepUpToken);

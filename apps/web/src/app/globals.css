@@ -69,6 +69,12 @@
   box-shadow: none;
 }
 
+:root[data-workspace-theme="warm"] .theme-cool {
+  --action-bg: var(--aivo-primary);
+  --action-hover: var(--aivo-primary-dark);
+  --action-fg: var(--fg-inverse);
+}
+
 :root[data-workspace-theme="warm"] :is(.shadow-xl, .shadow-2xl, .shadow-purple, .shadow-purple-lg, .shadow-purple-xl) {
   box-shadow: none;
 }
@@ -177,9 +183,8 @@
   *,
   *::before,
   *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
+    transition: none !important;
+    animation: none !important;
     scroll-behavior: auto !important;
   }
 }

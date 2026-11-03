@@ -40,12 +40,13 @@ import { DISTRICT_CONSOLE_ROLES } from "@/lib/admin/access";
  */
 export default async function DistrictAdminLayout({ children }: { children: React.ReactNode }) {
   if (!districtEnterpriseModeEnabled(process.env as Record<string, string | undefined>)) {
+    const t = await getTranslations("admin.district.pages");
     return (
       <div className="mx-auto max-w-md py-10">
         <EmptyState
           variant="compact"
-          title="District tools aren't enabled"
-          body="District enterprise mode is not enabled for this deployment, so the district admin console and its APIs are switched off. An AIVO platform operator can enable it with the AIVO_FEATURE_DISTRICT_ENTERPRISE_MODE flag."
+          title={t("districtToolsDisabledTitle")}
+          body={t("districtToolsDisabledBody")}
         />
       </div>
     );

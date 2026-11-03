@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Card } from "@/components/primitives/Card";
+import { useLocale } from "next-intl";
 import * as api from "@/lib/api";
 import type { Result } from "@/lib/contracts/types";
 import {
@@ -11,6 +12,10 @@ import {
   getSeatPool,
   type SeatPool,
 } from "@/lib/api/commercial/deployment";
+import { AdminDataGrid, type AdminGridColumn } from "@/components/admin/ui/AdminDataGrid";
+import { AdminNotConfiguredPanel, AdminPermissionDeniedPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
+import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
+import { statValue } from "@/lib/admin-dashboard/grid-state";
 
 type Load =
   | { kind: "loading" }
@@ -20,7 +25,7 @@ type Load =
   | { kind: "ready"; pool: SeatPool; schools: api.DistrictSchoolRow[] };
 
 const FIELD =
-  "mt-1 w-full rounded-[11px] border border-subtle bg-card px-3 py-2 text-[13.5px] text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "mt-1 w-full rounded-sm border border-subtle bg-card px-3 py-2 text-sm text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 const EXCEPTION_REASON: Record<string, string> = {
   exceeds_pool_total: "would exceed the seats purchased",
@@ -37,6 +42,8 @@ const fmtDate = (iso: string) => (iso ? new Date(iso).toLocaleDateString() : "�
  * district's).
  */
 export function DistrictDeployment({ districtTenantId }: { districtTenantId: string | null }) {
+  const locale = useLocale();
+  const numberFormat = new Intl.NumberFormat(locale);
   const [load, setLoad] = React.useState<Load>({ kind: "loading" });
   const [notice, setNotice] = React.useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const [busy, setBusy] = React.useState(false);
@@ -56,41 +63,42 @@ export function DistrictDeployment({ districtTenantId }: { districtTenantId: str
     void refresh();
   }, [refresh]);
 
-  if (load.kind === "loading") return <p role="status" className="text-sm text-muted">Loading seats…</p>;
-  if (load.kind === "unavailable") {
+  if (load.kind === "loading") {
     return (
-      <Card padding="lg">
-        <div data-testid="deployment-unavailable">
-          <h2 className="font-heading text-base font-bold text-ink">School deployment isn&apos;t available yet</h2>
-          <p className="mt-1 text-sm text-muted">
-            Seat assignment to schools hasn&apos;t been enabled for your district. No seat numbers are shown until billing
-            can report them accurately.
-          </p>
-        </div>
-      </Card>
+      <AdminDataGrid<{ id: string }>
+        heading="Assigned now"
+        columns={[]}
+        state={{ status: "loading" }}
+        rowName={() => "School"}
+        emptyTitle="No seats are assigned to schools yet."
+      />
     );
+  }
+  if (load.kind === "unavailable") {
+    return <AdminNotConfiguredPanel title="School deployment isn&apos;t available yet" body="Seat assignment to schools hasn&apos;t been enabled for your district. No seat numbers are shown until billing can report them accurately." />;
   }
   if (load.kind === "denied") {
-    return (
-      <Card padding="lg">
-        <p role="alert" className="text-sm text-muted-strong">You don&apos;t have access to seat deployment for this district.</p>
-      </Card>
-    );
+    return <AdminPermissionDeniedPanel body="You don&apos;t have access to seat deployment for this district." />;
   }
   if (load.kind === "error") {
-    return (
-      <Card padding="lg">
-        <p role="alert" className="text-sm text-error">{load.message}</p>
-        <button type="button" onClick={() => void refresh()} className="mt-3 text-sm font-semibold text-primary underline">
-          Try again
-        </button>
-      </Card>
-    );
+    return <AdminUnavailablePanel title={load.message} onRetry={() => void refresh()} />;
   }
 
   const { pool, schools } = load;
   const tenantId = districtTenantId!;
   const schoolName = (id: string) => schools.find((s) => s.id === id)?.name ?? "School not in your list";
+  const allocationRows = pool.allocations.map((a) => ({ ...a, id: a.schoolId, name: schoolName(a.schoolId) }));
+  const pendingRows = pool.pending.map((m, i) => ({ ...m, id: `${m.toSchoolId}-${m.effectiveAt}-${i}`, toName: schoolName(m.toSchoolId), fromName: m.fromSchoolId ? schoolName(m.fromSchoolId) : "District pool" }));
+  const allocationColumns: AdminGridColumn<(typeof allocationRows)[number]>[] = [
+    { key: "school", label: "School", cell: (row) => row.name, cardRole: "title" },
+    { key: "assigned", label: "Seats assigned now", cell: (row) => row.allocatedNow.toLocaleString(locale) },
+  ];
+  const pendingColumns: AdminGridColumn<(typeof pendingRows)[number]>[] = [
+    { key: "to", label: "To", cell: (row) => row.toName, cardRole: "title" },
+    { key: "from", label: "From", cell: (row) => row.fromName },
+    { key: "seats", label: "Seats", cell: (row) => row.seats },
+    { key: "effectiveAt", label: "Takes effect", cell: (row) => fmtDate(row.effectiveAt) },
+  ];
 
   async function mutate(fn: () => Promise<Result<unknown>>, ok: string) {
     if (busy) return;
@@ -109,44 +117,30 @@ export function DistrictDeployment({ districtTenantId }: { districtTenantId: str
         </p>
       ) : null}
 
-      {pool.capacity ? (
-        <Card padding="lg">
-          <h2 className="font-heading text-base font-bold text-ink">Seats</h2>
-          <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-5" aria-label="Seat capacity">
-            {(
-              [
-                ["purchased", "Purchased"],
-                ["allocatedNow", "Assigned now"],
-                ["futureCommitted", "Committed for later dates"],
-                ["used", "In use"],
-                ["available", "Available to assign"],
-              ] as const
-            ).map(([k, label]) => (
-              <div key={k}>
-                <dt className="text-[12px] text-muted">{label}</dt>
-                <dd className="font-heading text-xl font-bold tabular-nums text-ink" data-testid={`capacity-${k}`}>
-                  {pool.capacity![k].toLocaleString()}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p className="mt-2 text-[12px] text-muted">“Available” already subtracts seats committed to schools for future dates.</p>
-        </Card>
-      ) : (
-        <Card padding="lg">
-          <p role="status" className="text-sm text-muted-strong">Seat totals aren&apos;t available right now, so new assignments are paused.</p>
-        </Card>
-      )}
+      <AdminStatStrip
+        sourceId="district-seat-pool"
+        items={([
+          ["purchased", "Purchased"],
+          ["allocatedNow", "Assigned now"],
+          ["futureCommitted", "Committed for later dates"],
+          ["used", "In use"],
+          ["available", "Available to assign"],
+        ] as const).map(([key, label]) => ({
+          id: key,
+          label,
+          value: pool.capacity ? statValue(pool.capacity[key], numberFormat) : null,
+        }))}
+      />
 
       {pool.exceptions.length ? (
         <Card padding="lg">
           <div role="alert" data-testid="deployment-exceptions">
             <h2 className="font-heading text-base font-bold text-amber-900">Assignments that can&apos;t be applied</h2>
-            <p className="mt-1 text-[12.5px] text-muted-strong">
-              These committed assignments no longer fit the seat schedule. They aren&apos;t counted as applied; contact AIVO
+            <p className="mt-1 text-xs text-muted-strong">
+              These committed assignments no longer fit the seat schedule. They aren&apos;t counted as applied; contact Aivo
               support to reconcile them.
             </p>
-            <ul className="mt-2 list-disc pl-5 text-[12.5px] text-amber-900">
+            <ul className="mt-2 list-disc pl-5 text-xs text-amber-900">
               {pool.exceptions.map((x, i) => (
                 <li key={x.allocationId ?? i}>
                   {x.seats} seats to {schoolName(x.toSchoolId)} from {fmtDate(x.effectiveAt)} — {EXCEPTION_REASON[x.reason] ?? x.reason}
@@ -165,42 +159,8 @@ export function DistrictDeployment({ districtTenantId }: { districtTenantId: str
         />
       ) : null}
 
-      <section aria-labelledby="schools-heading">
-        <h2 id="schools-heading" className="mb-2 font-heading text-base font-bold text-ink">Assigned now</h2>
-        {pool.allocations.length === 0 ? <p className="text-sm text-muted">No seats are assigned to schools yet.</p> : (
-          <ul className="grid gap-3 md:grid-cols-2">
-            {pool.allocations.map((a) => (
-              <li key={a.schoolId}>
-                <Card padding="md">
-                  <p className="font-bold text-ink">{schoolName(a.schoolId)}</p>
-                  <p className="mt-1 text-[12.5px] text-muted-strong">{a.allocatedNow.toLocaleString()} seats assigned now</p>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section aria-labelledby="pending-heading">
-        <h2 id="pending-heading" className="mb-2 font-heading text-base font-bold text-ink">Scheduled for later dates</h2>
-        {pool.pending.length === 0 ? <p className="text-sm text-muted">Nothing scheduled.</p> : (
-          <table className="w-full text-left text-[13px]">
-            <thead>
-              <tr className="text-muted"><th scope="col">To</th><th scope="col">From</th><th scope="col">Seats</th><th scope="col">Takes effect</th></tr>
-            </thead>
-            <tbody>
-              {pool.pending.map((m, i) => (
-                <tr key={`${m.toSchoolId}-${m.effectiveAt}-${i}`} className="border-t border-subtle">
-                  <td className="py-1.5">{schoolName(m.toSchoolId)}</td>
-                  <td>{m.fromSchoolId ? schoolName(m.fromSchoolId) : "District pool"}</td>
-                  <td className="tabular-nums">{m.seats}</td>
-                  <td>{fmtDate(m.effectiveAt)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      <AdminDataGrid heading="Assigned now" columns={allocationColumns} state={{ status: "ready", rows: allocationRows }} rowName={(row) => row.name} sourceId="district-seat-pool" emptyTitle="No seats are assigned to schools yet." />
+      <AdminDataGrid heading="Scheduled for later dates" columns={pendingColumns} state={{ status: "ready", rows: pendingRows }} rowName={(row) => row.toName} sourceId="district-seat-pool" emptyTitle="Nothing scheduled." />
     </div>
   );
 }
@@ -236,25 +196,25 @@ function AllocationForm({
         }}
       >
         <h2 className="font-heading text-base font-bold text-ink sm:col-span-3">Deploy to a school</h2>
-        <label className="text-[13px] font-bold text-muted-strong">School
+        <label className="text-sm font-bold text-muted-strong">School
           <select className={FIELD} value={schoolId} onChange={(e) => setSchoolId(e.target.value)}>
             <option value="">Choose…</option>
             {schools.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
           </select>
         </label>
-        <label className="text-[13px] font-bold text-muted-strong">Seats
+        <label className="text-sm font-bold text-muted-strong">Seats
           <input className={FIELD} inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value)} />
         </label>
-        <label className="text-[13px] font-bold text-muted-strong">Effective date
+        <label className="text-sm font-bold text-muted-strong">Effective date
           <input type="date" className={FIELD} value={effectiveAt} onChange={(e) => setEffectiveAt(e.target.value)} />
         </label>
-        <p className="text-[12px] text-muted sm:col-span-3">
+        <p className="text-xs text-muted sm:col-span-3">
           The server checks this against every seat already committed, including future dates, before saving.
         </p>
         {error ? <p role="alert" className="text-sm font-semibold text-error sm:col-span-3">{error}</p> : null}
         <div className="sm:col-span-3">
           <button type="submit" disabled={busy || schools.length === 0}
-            className="rounded-pill bg-gradient-primary px-5 py-2.5 font-heading text-[13.5px] font-bold text-white disabled:opacity-45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            className="rounded-sm bg-action hover:bg-action-hover px-5 py-2.5 font-heading text-sm font-bold text-action-fg disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action">
             {busy ? "Saving…" : "Assign seats"}
           </button>
         </div>

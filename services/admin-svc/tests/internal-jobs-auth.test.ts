@@ -158,6 +158,8 @@ test("Run now round trip: the requester authenticates and maps the tick to ran /
           ran: true,
           reason: undefined,
           status: "ran",
+          // Addendum C6: the job's own outcome is kept for the run lifecycle.
+          jobOutcome: "ok",
         });
         // Without the secret the requester does not send an unauthenticated call.
         await withEnv({ AIVO_INTERNAL_SECRET: undefined }, async () => {

@@ -1,5 +1,7 @@
 "use client";
 
+import styles from "@/components/assessment/FlowSurface.module.css";
+
 /**
  * Onboarding "Build Virtual Brain" — the EXPLAINABLE cloning step.
  *
@@ -23,6 +25,7 @@ import { brainStepStates } from "@/lib/journey/onboarding-stepper";
 import { ArrowRight, Lock } from "lucide-react";
 import { StepperLine, type Step } from "@/components/onboarding/Stepper";
 import { BrainCloneWatch } from "@/components/brain-clone/BrainCloneWatch";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export default function OnboardingBrainBuildPage() {
   const t = useTranslations("onboarding.brainReview");
@@ -56,12 +59,12 @@ export default function OnboardingBrainBuildPage() {
   ];
 
   return (
-    <div className="theme-cool font-rounded min-h-screen bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#ECE7FB_0%,transparent_60%)] text-ink">
+    <div data-workspace-theme="warm" className={`${styles.surface} font-sans min-h-screen bg-canvas text-ink`}>
       <header className="border-b border-subtle bg-white">
         <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-6 sm:px-9">
           <div className="flex items-center gap-2.5">
-            <img src="/assets/aivo-logo-purple.png" alt="AIVO" className="h-7 w-auto" />
-            <span className="font-bold text-muted-faint">| {t("setup")}</span>
+            <AivoLogo className="h-7 w-auto" />
+            <span className="font-bold text-muted">| {t("setup")}</span>
           </div>
           <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
             <Lock className="size-4" aria-hidden /> {t("securePrivate")}
@@ -76,7 +79,7 @@ export default function OnboardingBrainBuildPage() {
         <div className="mt-8 flex justify-end">
           <Link
             href={`/onboarding/create-pin?${qs}`}
-            className="flex items-center gap-2 rounded-full bg-gradient-primary px-[26px] py-3.5 text-base font-bold text-white shadow-purple"
+            className="flex items-center gap-2 rounded-sm bg-action hover:bg-action-hover px-[26px] py-3.5 text-base font-bold text-white "
           >
             {tBuild("continue")} <ArrowRight className="size-[19px]" aria-hidden />
           </Link>

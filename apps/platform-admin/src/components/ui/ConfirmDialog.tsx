@@ -137,7 +137,7 @@ function ConfirmDialogBody({
           </span>
           <div>
             <h2 id="confirm-dialog-title" className="font-heading text-lg font-semibold text-ink">{config.title}</h2>
-            <p id="confirm-dialog-description" className="mt-1 text-[13px] leading-snug text-slate-500">{description}</p>
+            <p id="confirm-dialog-description" className="mt-1 text-sm leading-snug text-slate-500">{description}</p>
           </div>
         </div>
 
@@ -149,21 +149,21 @@ function ConfirmDialogBody({
               onChange={(event) => setReason(event.target.value)}
               rows={3}
               placeholder={config.reasonPlaceholder ?? t("reasonPlaceholder")}
-              className="w-full resize-y rounded-xl border border-plane-200 px-3.5 py-2.5 text-[13.5px] text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
+              className="w-full resize-y rounded-xl border border-plane-200 px-3.5 py-2.5 text-sm text-ink outline-none focus:border-aivo-primary-light focus:ring-[3px] focus:ring-aivo-primary/20"
             />
           </label>
         ) : null}
 
         {outcome?.status === "failed" ? (
-          <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13px] font-semibold text-red-700">
+          <p role="alert" className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700">
             {outcome.message}
           </p>
         ) : outcome?.status === "step_up_cancelled" ? (
-          <p role="status" className="mt-3 rounded-xl border border-plane-200 bg-plane-50 px-3.5 py-2.5 text-[13px] font-semibold text-slate-600">
+          <p role="status" className="mt-3 rounded-xl border border-plane-200 bg-plane-50 px-3.5 py-2.5 text-sm font-semibold text-slate-600">
             {t("verificationCancelled")}
           </p>
         ) : outcome?.status === "pending" ? (
-          <p role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] font-semibold text-amber-800">
+          <p role="status" className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-semibold text-amber-800">
             {outcome.message || t("pendingFallback")}
           </p>
         ) : null}

@@ -13,9 +13,13 @@ import { Button } from "@/components/primitives/Button";
 import { Input, Label } from "@/components/primitives/Input";
 import { useToast } from "@/components/primitives/Toast";
 import { SavedViewsMenu } from "@/components/admin/SavedViewsMenu";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
+import { AdminDataGrid, type AdminGridColumn, type AdminGridState } from "@/components/admin/ui/AdminDataGrid";
+import { ADMIN_INPUT, ADMIN_PANEL, ADMIN_PANEL_TITLE, ADMIN_SECONDARY_BUTTON } from "@/components/admin/ui/admin-console-classes";
+import { AccessMutationDialog } from "./AccessMutationDialog";
+import { MutationReceiptPanel } from "./MutationReceiptPanel";
+import type { MutationReceipt } from "@/lib/api/mutation-receipt";
 
 const fmtDate = (s: string | null) => {
   if (!s) return "—";
@@ -82,6 +86,10 @@ export function SchoolStaff({
   const t = useTranslations("admin.school.pages");
   const tj = useTranslations("admin.schoolLearners");
   const tc = useTranslations("common");
+  const tm = useTranslations("accessMutations");
+  const [deactivateId, setDeactivateId] = React.useState<string | null>(null);
+  const [receipt, setReceipt] = React.useState<{ value: MutationReceipt | null } | null>(null);
+  const ts = useTranslations("admin.schoolConsole");
   const { toast } = useToast();
 
   // Server-driven staff directory (Prompt 5 directory hardening): search is
@@ -133,54 +141,80 @@ export function SchoolStaff({
     else load();
   }, [cursor, load]);
 
+  type StaffRow = api.SchoolStaffPageWire["rows"][number];
+  const gridState: AdminGridState<StaffRow> =
+    status === "error"
+      ? { status: "error" }
+      : !page
+        ? { status: "loading" }
+        : { status: "ready", rows: page.rows, total: page.total, asOf: page.asOf };
+  const columns: AdminGridColumn<StaffRow>[] = [
+    { key: "name", label: t("name"), cell: (u) => u.name ?? ts("notRecorded"), cardRole: "title" },
+    { key: "email", label: t("email"), cell: (u) => u.email ?? ts("notRecorded") },
+    {
+      key: "status",
+      label: t("statusCol"),
+      cardRole: "badge",
+      cell: (u) =>
+        u.deactivatedAt ? (
+          <span className="inline-flex items-center gap-1 rounded-sm bg-slate-100 px-2 py-0.5 text-xs font-bold text-ink">
+            <Clock className="size-3" aria-hidden /> {t("deactivated")}
+          </span>
+        ) : (
+          <span className="inline-flex items-center gap-1 rounded-sm bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-800">
+            <Check className="size-3" aria-hidden /> {t("active")}
+          </span>
+        ),
+    },
+    { key: "lastSeen", label: t("lastSeen"), cell: (u) => (u.lastLoginAt ? fmtDate(u.lastLoginAt) : ts("staff.neverSignedIn")) },
+  ];
+
   return (
-    <div>
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="font-heading text-[28px] font-bold text-ink">{t("staffTitle")}</h1>
-          <p className="text-sm text-muted-faint">{t("staffSub")}</p>
-        </div>
-        <Button
-          variant="primary"
-          shape="rounded"
-          onClick={() => setInviteOpen(true)}
-        >
-          <UserPlus className="size-4" aria-hidden /> {t("inviteTeacher")}
-        </Button>
-      </div>
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader
+        title={t("staffTitle")}
+        lede={t("staffSub")}
+        className="mb-0"
+        actions={
+          <Button variant="primary" shape="rounded" onClick={() => setInviteOpen(true)}>
+            <UserPlus className="size-4" aria-hidden /> {t("inviteTeacher")}
+          </Button>
+        }
+      />
 
       <div ref={live} aria-live="polite" className="sr-only" />
 
-      {status === "loading" && !page && (
-        <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-          <Loading label={tc("states.loading")} card={false} />
-        </div>
-      )}
-      {status === "error" && (
-        <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-          <ErrorState
-            onRetry={load}
-            retryLabel={tc("actions.tryAgain")}
-            helpLabel={tc("actions.getHelp")}
-          />
-        </div>
-      )}
+      <AdminStatStrip
+        sourceId="school-staff"
+        label={ts("staff.summaryLabel")}
+        items={[
+          { id: "teachers", label: ts("staff.kpiTotal"), value: page && !debouncedQ ? String(page.total) : null, foot: debouncedQ ? ts("staff.filteredFoot") : ts("staff.kpiTotalFoot") },
+          {
+            id: "invites",
+            label: t("pendingInvites"),
+            value: page && page.pendingInvites ? String(invites.length) : null,
+            foot: page && !page.pendingInvites ? ts(page.offset === 0 ? "staff.invitesUnavailable" : "staff.invitesOnFirstPage") : undefined,
+          },
+        ]}
+      />
 
-      {page && status !== "error" && (
-        <div className="grid gap-5 lg:grid-cols-[2fr_1fr]">
-          <section aria-busy={status === "loading"} className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="font-heading text-base font-bold text-ink">
-                {t("activeTeachers")}{" "}
-                <span className="text-muted-faint">
-                  ({t("staffRange", {
-                    from: page.rows.length === 0 ? 0 : page.offset + 1,
-                    to: page.offset + page.rows.length,
-                    total: page.total,
-                  })})
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
+      <div className="grid gap-4 min-[1200px]:grid-cols-[2fr_1fr]">
+          <AdminDataGrid
+            heading={ts("staff.kpiTotal")}
+            columns={columns}
+            state={gridState}
+            sourceId="school-staff"
+            onRetry={load}
+            rowName={(u) => u.name ?? u.email ?? u.id}
+            rowActions={(u) => (
+              <Button variant="danger" size="sm" disabled={!!u.deactivatedAt} onClick={() => setDeactivateId(u.id)}>
+                {tm("deactivate")}
+              </Button>
+            )}
+            emptyTitle={debouncedQ ? tj("noResultsTitle") : t("activeTeachers")}
+            emptyBody={debouncedQ ? undefined : t("noTeachersYet")}
+            toolbar={
+              <>
                 <SavedViewsMenu
                   schoolId={schoolId}
                   surface="school-staff"
@@ -193,98 +227,56 @@ export function SchoolStaff({
                   onChange={(event) => setQuery(event.target.value)}
                   aria-label={tj("searchLabel")}
                   placeholder={tj("searchPlaceholder")}
-                  className="min-h-[38px] w-[200px] rounded-input border border-default bg-surface px-3 text-[13px] font-bold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                  className={`${ADMIN_INPUT} w-[200px]`}
                 />
-              </div>
-            </div>
-            {page.total === 0 && !debouncedQ ? (
-              <EmptyState title={t("activeTeachers")} body={t("noTeachersYet")} />
-            ) : page.rows.length === 0 ? (
-              <div className="py-6 text-center">
-                <p className="text-[13.5px] font-extrabold text-ink">{tj("noResultsTitle")}</p>
-                <button
-                  type="button"
-                  onClick={() => setQuery("")}
-                  className="mt-2 min-h-[40px] rounded-pill border border-default px-4 text-[12.5px] font-extrabold text-primary hover:bg-surface"
-                >
-                  {tj("clearFilters")}
-                </button>
-              </div>
-            ) : (
-              <>
-                {/* ≥sm: grid rows. <sm: stacked cards — the shared responsive
-                    directory model; core phone workflows never scroll
-                    sideways. */}
-                <div className="hidden sm:grid grid-cols-[1.6fr_1.8fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-                  <span>{t("name")}</span>
-                  <span>{t("email")}</span>
-                  <span>{t("statusCol")}</span>
-                  <span>{t("lastSeen")}</span>
-                </div>
-                <ul className="divide-y divide-subtle">
-                  {page.rows.map((u) => {
-                    const deactivated = !!u.deactivatedAt;
-                    const statusChip = deactivated ? (
-                      <span className="inline-flex items-center gap-1 rounded-pill bg-slate-100 px-2 py-0.5 text-[10.5px] font-extrabold text-muted-strong">
-                        <Clock className="size-3" aria-hidden /> {t("deactivated")}
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 rounded-pill bg-emerald-50 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700">
-                        <Check className="size-3" aria-hidden /> {t("active")}
-                      </span>
-                    );
-                    return (
-                      <li key={u.id} className="py-3">
-                        <div className="hidden sm:grid grid-cols-[1.6fr_1.8fr_1fr_1fr] items-center gap-2.5">
-                          <span className="truncate text-[13.5px] font-extrabold text-ink">{u.name ?? "—"}</span>
-                          <span className="truncate text-[13px] text-muted-strong">{u.email ?? "—"}</span>
-                          <span>{statusChip}</span>
-                          <span className="text-[12.5px] text-muted-strong">{fmtDate(u.lastLoginAt)}</span>
-                        </div>
-                        <div className="sm:hidden">
-                          <div className="flex items-start justify-between gap-2">
-                            <span className="min-w-0 truncate text-[13.5px] font-extrabold text-ink">{u.name ?? "—"}</span>
-                            {statusChip}
-                          </div>
-                          <div className="truncate text-[12.5px] text-muted-strong">{u.email ?? "—"}</div>
-                          <div className="text-[12px] text-muted-faint">
-                            {t("lastSeen")}: {fmtDate(u.lastLoginAt)}
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {(page.prevCursor || page.nextCursor) && (
-                  <nav aria-label={t("staffPagerLabel")} className="mt-3 flex items-center justify-end gap-2">
-                    <button
-                      type="button"
-                      disabled={!page.prevCursor || status === "loading"}
-                      onClick={() => setCursor(page.prevCursor)}
-                      className="min-h-[40px] rounded-pill border border-default px-4 text-[12.5px] font-extrabold text-primary disabled:opacity-40 hover:bg-surface"
-                    >
-                      {tj("previous")}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!page.nextCursor || status === "loading"}
-                      onClick={() => setCursor(page.nextCursor)}
-                      className="min-h-[40px] rounded-pill border border-default px-4 text-[12.5px] font-extrabold text-primary disabled:opacity-40 hover:bg-surface"
-                    >
-                      {tj("next")}
-                    </button>
-                  </nav>
-                )}
               </>
-            )}
-          </section>
+            }
+            footer={
+              page && (page.prevCursor || page.nextCursor) ? (
+                <nav aria-label={t("staffPagerLabel")} className="flex flex-wrap items-center justify-end gap-2">
+                  <span className="me-auto text-xs font-bold text-ink-2">
+                    {t("staffRange", {
+                      from: page.rows.length === 0 ? 0 : page.offset + 1,
+                      to: page.offset + page.rows.length,
+                      total: page.total,
+                    })}
+                  </span>
+                  <button
+                    type="button"
+                    disabled={!page.prevCursor || status === "loading"}
+                    onClick={() => setCursor(page.prevCursor)}
+                    className={ADMIN_SECONDARY_BUTTON}
+                  >
+                    {tj("previous")}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!page.nextCursor || status === "loading"}
+                    onClick={() => setCursor(page.nextCursor)}
+                    className={ADMIN_SECONDARY_BUTTON}
+                  >
+                    {tj("next")}
+                  </button>
+                </nav>
+              ) : null
+            }
+          />
+          {debouncedQ && page && page.rows.length === 0 ? (
+            <button type="button" onClick={() => setQuery("")} className={`${ADMIN_SECONDARY_BUTTON} self-start`}>
+              {tj("clearFilters")}
+            </button>
+          ) : null}
 
-          <aside className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-            <div className="mb-3 font-heading text-base font-bold text-ink">
-              {t("pendingInvites")} <span className="text-muted-faint">({invites.length})</span>
-            </div>
-            {invites.length === 0 ? (
-              <p className="py-6 text-center text-[13px] text-muted-faint">{t("noPending")}</p>
+          <aside aria-labelledby="school-staff-invites" className={ADMIN_PANEL}>
+            <h2 id="school-staff-invites" className={`${ADMIN_PANEL_TITLE} mb-3`}>
+              {t("pendingInvites")}
+            </h2>
+            {!page ? (
+              <p className="py-6 text-center text-sm text-ink-2">{status === "error" ? ts("staff.invitesUnavailable") : tc("states.loading")}</p>
+            ) : !page.pendingInvites ? (
+              <p className="py-6 text-center text-sm text-ink-2">{ts(page.offset === 0 ? "staff.invitesUnavailable" : "staff.invitesOnFirstPage")}</p>
+            ) : invites.length === 0 ? (
+              <p className="py-6 text-center text-sm text-ink-2">{t("noPending")}</p>
             ) : (
               <ul className="flex flex-col gap-3">
                 {invites.map((inv) => (
@@ -299,9 +291,11 @@ export function SchoolStaff({
               </ul>
             )}
           </aside>
-        </div>
-      )}
+      </div>
 
+      {receipt ? <MutationReceiptPanel receipt={receipt.value} /> : null}
+      {deactivateId ? <AccessMutationDialog id={deactivateId} kind="school" schoolId={schoolId} onClose={() => setDeactivateId(null)}
+        onSuccess={(value) => { setReceipt({ value }); refresh(); }} /> : null}
       <InviteTeacherModal
         open={inviteOpen}
         onClose={(created) => {
@@ -311,17 +305,18 @@ export function SchoolStaff({
         schoolId={schoolId}
         onError={(message) => toast(message, { tone: "error" })}
       />
-      <RevokeInviteDialog
-        inviteId={revokeId}
+      {revokeId ? <AccessMutationDialog
+        id={revokeId}
+        kind="invite"
         schoolId={schoolId}
         onClose={() => setRevokeId(null)}
-        onRevoked={() => {
+        onSuccess={(value) => {
+          setReceipt({ value });
           toast(t("inviteRevoked"), { tone: "success" });
           setRevokeId(null);
           refresh();
         }}
-        onError={(message) => toast(message, { tone: "error" })}
-      />
+      /> : null}
     </div>
   );
 }
@@ -372,19 +367,19 @@ function PendingInviteRow({
   };
 
   return (
-    <li className="rounded-[12px] border border-default bg-surface px-3 py-2.5">
+    <li className="rounded-lg border border-default bg-surface px-3 py-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="truncate text-[13.5px] font-extrabold text-ink">
+          <div className="truncate text-sm font-extrabold text-ink">
             {invite.name ?? invite.email}
           </div>
-          <div className="truncate text-[12px] text-muted-strong">{invite.email}</div>
+          <div className="truncate text-xs text-muted-strong">{invite.email}</div>
         </div>
         <button
           type="button"
           onClick={onRevoke}
           aria-label={t("revoke")}
-          className="rounded-md p-1 text-muted-strong hover:bg-red-50 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="rounded-md p-1 text-muted-strong hover:bg-red-50 hover:text-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           <Trash2 className="size-4" aria-hidden />
         </button>
@@ -392,7 +387,7 @@ function PendingInviteRow({
       <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
         <span
           className={
-            "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold " +
+            "inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-extrabold " +
             INVITE_STATE_STYLES[invite.state]
           }
         >
@@ -400,7 +395,7 @@ function PendingInviteRow({
         </span>
         <span
           className={
-            "inline-flex items-center gap-1 rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold " +
+            "inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-extrabold " +
             (expiry.tone === "ok"
               ? "bg-amber-50 text-amber-700"
               : expiry.tone === "warn"
@@ -416,7 +411,7 @@ function PendingInviteRow({
           type="button"
           onClick={resend}
           disabled={busy !== null}
-          className="inline-flex min-h-[32px] items-center gap-1 rounded-pill border border-default px-2.5 text-[11.5px] font-extrabold text-primary hover:bg-card disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex min-h-[32px] items-center gap-1 rounded-sm border border-default px-2.5 text-xs font-extrabold text-primary hover:bg-card disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           <RefreshCw className={"size-3" + (busy === "resend" ? " animate-spin" : "")} aria-hidden />
           {t("resendInvite")}
@@ -426,7 +421,7 @@ function PendingInviteRow({
           onClick={copyLink}
           disabled={busy !== null}
           title={t("copyLinkRotates")}
-          className="inline-flex min-h-[32px] items-center gap-1 rounded-pill border border-default px-2.5 text-[11.5px] font-extrabold text-primary hover:bg-card disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex min-h-[32px] items-center gap-1 rounded-sm border border-default px-2.5 text-xs font-extrabold text-primary hover:bg-card disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           <Copy className="size-3" aria-hidden />
           {t("copyInviteLink")}
@@ -528,22 +523,22 @@ function InviteTeacherModal({
         {/* The truthful lifecycle: persistence, audit, delivery — three
             separate facts, each shown as what it actually is. */}
         <ul className="flex flex-col gap-2" data-testid="invite-operation-status">
-          <li className="flex items-center gap-2 text-[13px] font-bold text-ink">
+          <li className="flex items-center gap-2 text-sm font-bold text-ink">
             <Check className="size-4 text-emerald-600" aria-hidden />
             {t("inviteStatusPersisted")}
           </li>
-          <li className="flex items-center gap-2 text-[13px] font-bold text-ink">
+          <li className="flex items-center gap-2 text-sm font-bold text-ink">
             <ShieldCheck className="size-4 text-emerald-600" aria-hidden />
             {op?.auditStatus === "confirmed" ? t("inviteStatusAudit") : t("inviteStatusAuditPending")}
           </li>
-          <li className="flex items-center gap-2 text-[13px] font-bold text-ink">
+          <li className="flex items-center gap-2 text-sm font-bold text-ink">
             <Mail className="size-4 text-amber-600" aria-hidden />
             {t("inviteStatusEmailQueued")}
           </li>
         </ul>
-        <p className="mt-3 text-[12px] text-muted-faint">{t("inviteStatusEmailNote")}</p>
+        <p className="mt-3 text-xs text-muted-faint">{t("inviteStatusEmailNote")}</p>
         {op?.receiptPath ? (
-          <p className="mt-2 text-[12px]">
+          <p className="mt-2 text-xs">
             <Link
               href={op.receiptPath}
               className="font-extrabold text-primary underline-offset-2 hover:underline"
@@ -581,55 +576,6 @@ function InviteTeacherModal({
           <Input id="invite-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
       </form>
-    </Modal>
-  );
-}
-
-function RevokeInviteDialog({
-  inviteId,
-  schoolId,
-  onClose,
-  onRevoked,
-  onError,
-}: {
-  inviteId: string | null;
-  schoolId: string | null;
-  onClose: () => void;
-  onRevoked: () => void;
-  onError: (message: string) => void;
-}) {
-  const t = useTranslations("admin.school.pages");
-  const errorText = useErrorText();
-  const [busy, setBusy] = React.useState(false);
-
-  const confirm = async () => {
-    if (!inviteId) return;
-    setBusy(true);
-    const result = await api.revokeSchoolTeacherInvite(inviteId, schoolId);
-    setBusy(false);
-    if (result.status !== "success") {
-      onError(errorText(result.error, t("revokeFailed")));
-      return;
-    }
-    onRevoked();
-  };
-
-  return (
-    <Modal
-      open={!!inviteId}
-      onClose={onClose}
-      title={t("revokeTitle")}
-      description={t("revokeBody")}
-      footer={
-        <>
-          <Button variant="primary" shape="rounded" fullWidth onClick={confirm} disabled={busy}>
-            {busy ? t("revoking") : t("revoke")}
-          </Button>
-          <Button variant="ghost" shape="rounded" fullWidth onClick={onClose}>{t("cancel")}</Button>
-        </>
-      }
-    >
-      <div />
     </Modal>
   );
 }

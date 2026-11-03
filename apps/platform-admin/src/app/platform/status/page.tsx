@@ -1,13 +1,14 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
-import { Card, PageHeader } from "@/components/primitives";
-import { ReadOnlyPill } from "@/components/ui/StatStrip";
+import { PageHeader } from "@/components/primitives";
+import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import {
   readStatusComponentsSource,
   readStatusIncidentsSource,
   readStatusMaintenancesSource,
 } from "@/lib/platform-api/server";
-import type { OverviewSourceResult } from "@/lib/platform-api/types";
 import { StatusPageClient } from "./StatusPageClient";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
+import { getTranslations } from "next-intl/server";
 
 /**
  * /platform/status — operator surface over status-page-svc (WS5), the SINGLE
@@ -24,6 +25,7 @@ import { StatusPageClient } from "./StatusPageClient";
  *    writes via its rbac); this page's canManage is UX only.
  */
 export default async function PlatformStatusPage() {
+  const t = await getTranslations("platformB.status");
   const session = await requireConsole("status-page");
   const canManage = mayManage(session, "status-page");
 
@@ -36,11 +38,37 @@ export default async function PlatformStatusPage() {
   return (
     <>
       <PageHeader
-        title="Status page"
-        subtitle="Public status-page operations — components, incidents, maintenance. What you change here is what families see."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
-      <SourceBanner sources={[components, incidents, maintenances]} />
+      <StatStrip
+        sourceId={SOURCE_IDS.statusComponents}
+        provenance={components}
+        items={[{
+          label: t("stats.components"),
+          value: components.data == null ? null : String(components.data.length),
+          foot: t(components.data == null ? "stats.unavailable" : "stats.current"),
+        }]}
+      />
+      <StatStrip
+        sourceId={SOURCE_IDS.statusIncidents}
+        provenance={incidents}
+        items={[{
+          label: t("stats.incidents"),
+          value: incidents.data == null ? null : String(incidents.data.length),
+          foot: t(incidents.data == null ? "stats.unavailable" : "stats.current"),
+        }]}
+      />
+      <StatStrip
+        sourceId={SOURCE_IDS.statusMaintenances}
+        provenance={maintenances}
+        items={[{
+          label: t("stats.maintenance"),
+          value: maintenances.data == null ? null : String(maintenances.data.length),
+          foot: t(maintenances.data == null ? "stats.unavailable" : "stats.current"),
+        }]}
+      />
       <StatusPageClient
         canManage={canManage}
         components={components.state === "ok" || components.state === "empty" ? (components.data ?? []) : null}
@@ -50,31 +78,5 @@ export default async function PlatformStatusPage() {
         }
       />
     </>
-  );
-}
-
-/** One banner naming every feed that could not be read, with its reason. */
-function SourceBanner({ sources }: { sources: Array<OverviewSourceResult<unknown>> }) {
-  const failed = sources.filter((s) => s.state !== "ok" && s.state !== "empty");
-  if (failed.length === 0) return null;
-  return (
-    <Card className="mb-4 border-amber-200 bg-amber-50">
-      <div className="space-y-1">
-        {failed.map((s) => (
-          <div key={s.source} className="flex items-center gap-2.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
-            <span className="text-[13px] font-semibold text-amber-800">
-              {s.source}:{" "}
-              {s.state === "not_configured"
-                ? "not configured for this control plane (STATUS_PAGE_SVC_URL unset)."
-                : s.state === "permission_limited"
-                  ? "this session is not permitted to read it."
-                  : "unavailable — the status store is unknown, not healthy."}
-              {s.reasonCode ? ` (${s.reasonCode})` : null}
-            </span>
-          </div>
-        ))}
-      </div>
-    </Card>
   );
 }

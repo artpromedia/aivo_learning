@@ -3,29 +3,34 @@ import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getSession, type SessionData } from "@/lib/auth/session";
 import { fetchIdentityMe } from "@/lib/auth/identity";
 import { mintServiceToken } from "@/lib/services/auth";
+import { displayNameFor } from "@aivo/identity-display";
 import { ParentHomeV2 } from "@/components/parent/ParentHomeV2";
 import { ContextRestoredNote } from "@/components/auth/clerk/ContextRestoredNote";
 
 /**
  * Resolve the parent's display name for the greeting. Sessions minted since
  * login carried `name` have it directly; legacy sessions (pre-name) resolve it
- * once from identity-svc. We NEVER greet with a raw email address — if no name
- * can be resolved, fall back to the email's local part.
+ * once from identity-svc. An unresolved identity remains nameless; the
+ * localized greeting handles that state without exposing an account id.
  */
-async function resolveFirstName(session: SessionData): Promise<string> {
-  let name = (session.name ?? "").trim();
-  if (!name) {
+async function resolveFirstName(session: SessionData): Promise<string | null> {
+  let identityName = session.name;
+  if (!displayNameFor({ name: identityName, email: session.email, userId: session.userId })) {
     const baseUrl = process.env.IDENTITY_SVC_URL;
     if (baseUrl) {
       const token = (await mintServiceToken(session)) ?? session.accessToken;
       if (token) {
         const me = await fetchIdentityMe(baseUrl, token);
-        if (me?.name) name = me.name.trim();
+        if (me?.name) identityName = me.name;
       }
     }
   }
-  if (!name) name = (session.email ?? "").split("@")[0] ?? "";
-  return name.split(/\s+/)[0] || "there";
+  const displayName = displayNameFor({
+    name: identityName,
+    email: session.email,
+    userId: session.userId,
+  });
+  return displayName?.split(/\s+/)[0] ?? null;
 }
 
 export default async function ParentHomePage() {

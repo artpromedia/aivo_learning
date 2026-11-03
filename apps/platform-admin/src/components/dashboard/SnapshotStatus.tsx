@@ -28,11 +28,11 @@ export function SnapshotStatus({ snapshot }: { snapshot: SnapshotView }) {
     <span
       role="status"
       title={detail}
-      className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-extrabold", c.cls)}
+      className={cn("inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-extrabold", c.cls)}
     >
       <span aria-hidden>{c.glyph}</span>
       {t(c.key)}
-      <span className="font-semibold opacity-80">
+      <span className="font-semibold">
         · {t("snapshotReporting", { reporting: numberFormat.format(snapshot.reporting), total: numberFormat.format(snapshot.total) })}
       </span>
     </span>

@@ -75,6 +75,30 @@ export function levelsFromProgress(progress: {
   return levels.sort((a, b) => a.tutorSlug.localeCompare(b.tutorSlug));
 }
 
+/**
+ * C1 (mobile getLearnerLevels): why a levels list is empty.
+ *  - `not_placed`: learning-svc holds no evidence, plan or placement for any
+ *    subject of this learner yet — nothing to level.
+ *  - `not_configured`: the learner has subject progress, but none of those
+ *    subjects maps to a tutor in the shared tutor vocabulary.
+ * null when `levels` is non-empty.
+ */
+export type LevelsEmptyReason = "not_placed" | "not_configured";
+
+export function levelsState(
+  progress: { subjects: Record<string, ProgressSubject> },
+  levels: TutorLevel[],
+): { state: "ok" | "empty"; reason: LevelsEmptyReason | null } {
+  if (levels.length > 0) return { state: "ok", reason: null };
+  const subjectCount = Object.keys(progress?.subjects ?? {}).length;
+  return { state: "empty", reason: subjectCount === 0 ? "not_placed" : "not_configured" };
+}
+
+/** Fail-closed body: the read could not be made, so it is not an empty list. */
+function unavailable(extra: Record<string, unknown> = {}) {
+  return { error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true, ...extra };
+}
+
 const CACHE_TTL_MS = 60_000;
 // Keyed by (caller, learner) — NOT by learner alone. The proxy fetch below
 // runs under the CALLER's own Authorization header, so learning-svc's access
@@ -82,7 +106,23 @@ const CACHE_TTL_MS = 60_000;
 // payload fetched under caller A's credentials and learning-svc's rules
 // would never run for B (BX04 adversarial review). A hit only ever replays
 // a decision learning-svc already made for that same caller.
-const cache = new Map<string, { at: number; payload: unknown }>();
+interface LevelsPayloadV2 {
+  learnerId: string;
+  levels: TutorLevel[];
+  state: "ok" | "empty";
+  reason: LevelsEmptyReason | null;
+  readAt: string;
+}
+const cache = new Map<string, { at: number; payload: LevelsPayloadV2 }>();
+
+/**
+ * The `{ learnerId, levels }` envelope is frozen by IX01
+ * (FIXTURE_ENGAGEMENT_LEVELS), so the C1 fields are opt-in: `?contract=v2`
+ * adds `state`, `reason` and `readAt`; the default answer is unchanged.
+ */
+function shapeFor(payload: LevelsPayloadV2, v2: boolean) {
+  return v2 ? payload : { learnerId: payload.learnerId, levels: payload.levels };
+}
 /** Bounded so a long-lived process cannot grow one entry per caller forever. */
 const CACHE_MAX_ENTRIES = 1000;
 
@@ -109,13 +149,14 @@ export function registerLevelRoutes(app: FastifyInstance, db: ReturnType<typeof 
     });
     if (!ownership) return;
     const learnerId = ownership.learnerId;
+    const v2 = (request.query as { contract?: string } | undefined)?.contract === "v2";
 
     const cacheKey = `${claims.sub}:${learnerId}`;
     const cached = cache.get(cacheKey);
-    if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.payload;
+    if (cached && Date.now() - cached.at < CACHE_TTL_MS) return shapeFor(cached.payload, v2);
 
     if (!LEARNING_SVC_URL) {
-      return reply.status(503).send({ error: "LEARNING_SVC_URL is not configured" });
+      return reply.status(503).send(unavailable({ reason: "learning_service_not_configured" }));
     }
     let progress: { subjects: Record<string, ProgressSubject> };
     try {
@@ -128,20 +169,22 @@ export function registerLevelRoutes(app: FastifyInstance, db: ReturnType<typeof 
         },
       );
       if (!res.ok) {
-        return reply
-          .status(502)
-          .send({ error: "progress_read_failed", upstreamStatus: res.status });
+        // Fail closed with the typed 503 (was an untyped 502).
+        return reply.status(503).send(unavailable({ reason: "progress_read_failed", upstreamStatus: res.status }));
       }
       progress = (await res.json()) as { subjects: Record<string, ProgressSubject> };
     } catch (err) {
       request.log.warn({ event: "levels.progress_unreachable", err: String(err) }, "learning-svc progress read failed");
-      return reply.status(502).send({ error: "progress_read_failed" });
+      return reply.status(503).send(unavailable({ reason: "progress_read_failed" }));
     }
 
-    const payload = { learnerId: rawLearnerId, levels: levelsFromProgress(progress) };
+    const levels = levelsFromProgress(progress);
+    // `readAt` is the time learning-svc was read — a cached replay keeps it,
+    // so it never claims a fresher read than it made.
+    const payload: LevelsPayloadV2 = { learnerId: rawLearnerId, levels, ...levelsState(progress, levels), readAt: new Date().toISOString() };
     const now = Date.now();
     pruneCache(now);
     cache.set(cacheKey, { at: now, payload });
-    return payload;
+    return shapeFor(payload, v2);
   });
 }

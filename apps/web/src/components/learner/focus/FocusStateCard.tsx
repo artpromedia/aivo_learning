@@ -22,6 +22,7 @@
  */
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
+import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 import {
   FOCUS_SCOPE_DETAIL_KEYS,
   focusChipLabelKey,
@@ -75,19 +76,19 @@ export const FOCUS_STATE_TONE: Readonly<Record<LearnerFocusState, Tone>> = Objec
   reconnecting: { bg: "var(--slate-100)", border: "var(--slate-200)", fg: "var(--slate-600)" },
 });
 
-/** Board 3g chip glyphs. Decorative: every one sits beside a real word. */
-export const FOCUS_STATE_EMOJI: Readonly<Record<LearnerFocusState, string>> = Object.freeze({
-  engaged: "●",
-  break: "🫧",
-  released: "🔓",
-  degraded: "⚠️",
-  recovery_required: "🔒",
-  quarantine: "🚧",
-  offline_expiry: "📡",
-  release_requested: "🔑",
-  adult_release: "🔑",
-  completed: "✓",
-  reconnecting: "◌",
+/** Board 3g status icons. Decorative: every one sits beside a real word. */
+export const FOCUS_STATE_ICON: Readonly<Record<LearnerFocusState, LearnerUiIconName>> = Object.freeze({
+  engaged: "activity",
+  break: "waves",
+  released: "check",
+  degraded: "alert",
+  recovery_required: "shield",
+  quarantine: "shield",
+  offline_expiry: "wifiOff",
+  release_requested: "hand",
+  adult_release: "hand",
+  completed: "check",
+  reconnecting: "wifiOff",
 });
 
 /**
@@ -194,55 +195,55 @@ export function FocusStateCard({ focus, lessonHref, homeHref, headingId, classNa
       data-testid="focus-state-card"
       data-state={focus.state}
       data-scope={focus.scope}
-      className={cn("rounded-[20px] border p-4 text-left", className)}
+      className={cn("rounded-lg border p-4 text-left", className)}
       style={{ background: tone.bg, borderColor: tone.border, color: tone.fg }}
     >
       <p
-        className="inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-[11.5px] font-extrabold"
+        className="inline-flex items-center gap-1.5 rounded-pill border px-2.5 py-1 text-xs font-extrabold"
         style={{ borderColor: tone.border, background: "rgb(255 255 255 / 0.6)" }}
       >
-        <span aria-hidden>{FOCUS_STATE_EMOJI[focus.state]}</span>
+        <LearnerUiIcon name={FOCUS_STATE_ICON[focus.state]} className="size-3.5" />
         {t(focusChipLabelKey(focus.state, focus.scope))}
       </p>
 
-      <h2 id={titleId} className="mt-2 font-heading text-[15px] font-bold">
+      <h2 id={titleId} className="mt-2 font-heading text-base font-bold">
         {title}
       </h2>
-      <p className="mt-1 text-[12.5px] font-semibold leading-relaxed">{body}</p>
+      <p className="mt-1 text-xs font-semibold leading-relaxed">{body}</p>
 
       {/* Degraded keeps the learner working: the next line is reassurance,
           not an instruction to stop. */}
       {focus.state === "degraded" ? (
-        <p className="mt-1 text-[12.5px] font-semibold leading-relaxed">{t("card.degraded.keepGoing")}</p>
+        <p className="mt-1 text-xs font-semibold leading-relaxed">{t("card.degraded.keepGoing")}</p>
       ) : null}
 
       {/* The reason the device gave, when it gave one. Null renders nothing:
           "we do not know why" is never dressed up as a cause. */}
       {focus.degradedReason ? (
-        <p data-testid="focus-degraded-reason" className="mt-1 text-[12.5px] font-semibold leading-relaxed">
+        <p data-testid="focus-degraded-reason" className="mt-1 text-xs font-semibold leading-relaxed">
           {t(`reason.${focus.degradedReason}`)}
         </p>
       ) : null}
 
       {/* Who ended it and when, only from what the server dated. */}
       {endedLine ? (
-        <p data-testid="focus-ended-line" className="mt-1 text-[12.5px] font-semibold leading-relaxed">
+        <p data-testid="focus-ended-line" className="mt-1 text-xs font-semibold leading-relaxed">
           {endedLine}
         </p>
       ) : null}
       {startedAt ? (
-        <p className="mt-1 text-[12.5px] font-semibold leading-relaxed">{t("card.startedAt", { time: startedAt })}</p>
+        <p className="mt-1 text-xs font-semibold leading-relaxed">{t("card.startedAt", { time: startedAt })}</p>
       ) : null}
 
       {/* The scope line, only while there is protection to describe. */}
       {scopeClaimable && focus.state !== "engaged" ? (
-        <p data-testid="focus-scope-line" className="mt-1 text-[12.5px] font-semibold leading-relaxed">
+        <p data-testid="focus-scope-line" className="mt-1 text-xs font-semibold leading-relaxed">
           {t(FOCUS_SCOPE_DETAIL_KEYS[focus.scope])}
         </p>
       ) : null}
 
       {adultRestart ? (
-        <p className="mt-1 text-[12.5px] font-semibold leading-relaxed">{t("card.adultCanRestart")}</p>
+        <p className="mt-1 text-xs font-semibold leading-relaxed">{t("card.adultCanRestart")}</p>
       ) : null}
 
       {/* Actions are rendered only where the caller has a REAL destination.
@@ -250,7 +251,7 @@ export function FocusStateCard({ focus, lessonHref, homeHref, headingId, classNa
       {focus.state === "break" && lessonHref ? (
         <a
           href={lessonHref}
-          className="mt-3 inline-flex min-h-[44px] items-center rounded-[14px] border bg-white px-4 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
+          className="mt-3 inline-flex min-h-[44px] items-center rounded-lg border bg-white px-4 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
           style={{ borderColor: tone.border, color: tone.fg }}
         >
           {t("card.backToLesson")}
@@ -260,7 +261,7 @@ export function FocusStateCard({ focus, lessonHref, homeHref, headingId, classNa
       homeHref ? (
         <a
           href={homeHref}
-          className="mt-3 inline-flex min-h-[44px] items-center rounded-[14px] border bg-white px-4 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
+          className="mt-3 inline-flex min-h-[44px] items-center rounded-lg border bg-white px-4 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
           style={{ borderColor: tone.border, color: tone.fg }}
         >
           {t("card.goHome")}
@@ -317,13 +318,13 @@ export function FocusStatePanel({
         <section
           data-testid="focus-state-unknown"
           aria-labelledby={headingId}
-          className="rounded-[20px] border p-4 text-left"
+          className="rounded-lg border p-4 text-left"
           style={{ background: "var(--slate-100)", borderColor: "var(--slate-200)", color: "var(--slate-600)" }}
         >
-          <h2 id={headingId} className="font-heading text-[15px] font-bold">
+          <h2 id={headingId} className="font-heading text-base font-bold">
             {t("card.unknown.title")}
           </h2>
-          <p className="mt-1 text-[12.5px] font-semibold leading-relaxed">{t("card.unknown.body")}</p>
+          <p className="mt-1 text-xs font-semibold leading-relaxed">{t("card.unknown.body")}</p>
         </section>
       ) : null}
       <EmergencyAssist

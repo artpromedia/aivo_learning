@@ -132,7 +132,7 @@ describe("ClassworkItemClient (D04 states)", () => {
     await flush();
 
     const launch = [...host!.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Practice with AIVO"),
+      b.textContent?.includes("Practice with Aivo"),
     )!;
     await act(async () => launch.click());
     await flush();
@@ -158,7 +158,7 @@ describe("ClassworkItemClient (D04 states)", () => {
     await flush();
 
     const launch = [...host!.querySelectorAll("button")].find((b) =>
-      b.textContent?.includes("Practice with AIVO"),
+      b.textContent?.includes("Practice with Aivo"),
     )!;
     await act(async () => launch.click());
     await flush();

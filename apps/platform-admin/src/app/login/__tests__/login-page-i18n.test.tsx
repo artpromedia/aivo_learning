@@ -55,8 +55,8 @@ describe("/login i18n render", () => {
     expect(html).toContain(">English<");
     // Sign-in card + band from the auth catalog.
     expect(html).toContain("Sign in");
-    expect(html).toContain("Continue with AIVO SSO");
-    expect(html).toContain("Authorized AIVO platform staff only");
+    expect(html).not.toContain('data-testid="pa-sso-button"');
+    expect(html).toContain("Authorized Aivo platform staff only");
   });
 
   it("renders fully translated for fr — picker trigger included", async () => {
@@ -64,9 +64,9 @@ describe("/login i18n render", () => {
     expect(html).toContain('data-testid="pa-lang-login-trigger"');
     expect(html).toContain("Langue : Français");
     expect(html).toContain("Se connecter");
-    expect(html).toContain("Continuer avec AIVO SSO");
-    expect(html).toContain("Réservé au personnel autorisé de la plateforme AIVO");
+    expect(html).not.toContain('data-testid="pa-sso-button"');
+    expect(html).toContain("Réservé au personnel autorisé de la plateforme Aivo");
     // No English chrome leaks through.
-    expect(html).not.toContain("Use your AIVO staff account");
+    expect(html).not.toContain("Use your Aivo staff account");
   });
 });

@@ -2,6 +2,8 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextIntlClientProvider } from "next-intl";
+import messages from "../../../../../../messages/en.json";
 import type {
   CorrectionDetail,
   CorrectionJob,
@@ -132,7 +134,7 @@ async function renderClient(
   }));
   await act(async () => {
     root.render(
-      <CorrectionDetailClient incidentId={incident.id} canManage={canManage} />,
+      <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}><CorrectionDetailClient incidentId={incident.id} canManage={canManage} /></NextIntlClientProvider>,
     );
   });
   await act(async () => {
@@ -172,6 +174,9 @@ describe("CorrectionDetailClient", () => {
       preview.click();
       await Promise.resolve();
     });
+    expect(api.preview).not.toHaveBeenCalled();
+    const apply = [...container.querySelectorAll('[role="dialog"] button')].find((button) => button.textContent?.includes("Impact preview")) as HTMLButtonElement;
+    await act(async () => { apply.click(); await Promise.resolve(); });
     expect(container.textContent).toContain(
       "This incident changed after it was loaded",
     );
@@ -179,6 +184,7 @@ describe("CorrectionDetailClient", () => {
       button.textContent?.includes("Reload latest"),
     )!;
     const readsBefore = api.detail.mock.calls.length;
+    expect(container.textContent).not.toContain("Run preview");
     await act(async () => {
       reload.click();
       await new Promise((resolve) => setTimeout(resolve, 0));
@@ -192,6 +198,32 @@ describe("CorrectionDetailClient", () => {
     });
     await renderClient(partial);
     expect(container.textContent).toContain("Coverage is partial");
+  });
+
+  it("does not turn an unavailable impact-record source into an empty result", async () => {
+    api.records.mockResolvedValueOnce({ status: "error", error: "HTTP_503" });
+    await renderClient();
+    expect(container.textContent).toContain(messages.paA.batchFive.reason);
+    expect(container.textContent).not.toContain("No impact records for this classification.");
+  });
+
+  it("does not turn an unavailable receipt source into an empty result", async () => {
+    api.receipts.mockResolvedValueOnce({ status: "error", error: "HTTP_503" });
+    await renderClient();
+    expect(container.textContent).toContain(messages.paA.batchFive.reason);
+    expect(container.textContent).not.toContain("No receipts match this outcome.");
+  });
+
+  it("cancels a scoped preview confirmation without sending the mutation", async () => {
+    await renderClient();
+    const preview = [...container.querySelectorAll("button")].find((button) => button.textContent?.includes("Run preview"))!;
+    await act(async () => preview.click());
+    expect(container.querySelector('[role="dialog"]')?.textContent).toContain(incident.id);
+    expect(api.preview).not.toHaveBeenCalled();
+    const cancel = [...container.querySelectorAll('[role="dialog"] button')].find((button) => button.textContent?.trim() === messages.confirmDialog.cancel) as HTMLButtonElement;
+    await act(async () => cancel.click());
+    expect(api.preview).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="dialog"]')).toBeNull();
   });
 
   it("renders the review acknowledgement only when filtered receipts report review-required records", async () => {

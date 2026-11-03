@@ -678,6 +678,8 @@ export interface IntelAlert {
   /** Console that owns the condition (deep-link target). */
   href: string;
   since: string | null;
+  /** Message keys + values for the rendered title/detail (platformB.intelPages.alerts.derived). */
+  copy?: { titleKey: string; detailKey: string; values: Record<string, string | number> };
 }
 
 /**
@@ -701,6 +703,7 @@ export function deriveIntelAlerts(inputs: {
         title: `Source sync failing — ${row.code}`,
         detail: `${row.consecutiveFailures} consecutive failed runs. Draft production is stalled for this source.`,
         conditionCode: "SYNC_SRC_FAILING",
+        copy: { titleKey: "failingTitle", detailKey: "failingDetail", values: { code: row.code, failures: row.consecutiveFailures } },
         href: "/platform/intel/sources",
         since: row.lastCheckedAt,
       });
@@ -711,6 +714,7 @@ export function deriveIntelAlerts(inputs: {
         title: `Source stale — ${row.code}`,
         detail: `No successful check inside 1.5× its ${row.refreshCadence} cadence window.`,
         conditionCode: "SYNC_SRC_STALE",
+        copy: { titleKey: "staleTitle", detailKey: "staleDetail", values: { code: row.code, cadence: String(row.refreshCadence) } },
         href: "/platform/intel/sources",
         since: row.lastCheckedAt,
       });
@@ -723,6 +727,17 @@ export function deriveIntelAlerts(inputs: {
       title: `Licence ${lic.state === "expired" ? "expired" : lic.state.replace(/_/g, " ")} — ${lic.code}`,
       detail: `${lic.licenseIdentifier} · rights holder ${lic.rightsHolder}${lic.effectiveUntil ? ` · until ${lic.effectiveUntil}` : ""}`,
       conditionCode: lic.state === "expired" ? "LICENSE_EXPIRED" : "LICENSE_EXPIRY_30D",
+      copy: {
+        titleKey: "licenseTitle",
+        detailKey: lic.effectiveUntil ? "licenseDetailUntil" : "licenseDetail",
+        values: {
+          state: lic.state.replace(/_/g, " "),
+          code: lic.code,
+          licence: lic.licenseIdentifier,
+          holder: lic.rightsHolder,
+          until: lic.effectiveUntil ?? "",
+        },
+      },
       href: "/platform/intel/licenses",
       since: lic.effectiveUntil,
     });
@@ -735,6 +750,11 @@ export function deriveIntelAlerts(inputs: {
         title: "Sync run dead-lettered",
         detail: `Run ${run.id.slice(0, 8)} exhausted ${run.maxAttempts} attempts${run.errorCode ? ` (${run.errorCode})` : ""}. Requeue after fixing the cause.`,
         conditionCode: "SYNC_RUN_DEAD_LETTER",
+        copy: {
+          titleKey: "deadLetterTitle",
+          detailKey: run.errorCode ? "deadLetterDetailCode" : "deadLetterDetail",
+          values: { id: run.id.slice(0, 8), max: run.maxAttempts, error: run.errorCode ?? "" },
+        },
         href: "/platform/intel/sync",
         since: run.finishedAt ?? run.createdAt,
       });

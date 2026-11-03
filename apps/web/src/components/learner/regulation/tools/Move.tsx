@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { StepGuide } from "./StepGuide";
 
 /**
@@ -24,5 +25,5 @@ export function Move({ onDone }: MoveProps) {
     () => [t("move.s1"), t("move.s2"), t("move.s3"), t("move.s4"), t("move.s5")],
     [t],
   );
-  return <StepGuide title={t("move.title")} emoji="🤸" steps={steps} onDone={onDone} />;
+  return <StepGuide title={t("move.title")} emoji={<LearnerUiIcon name="activity" />} steps={steps} onDone={onDone} />;
 }

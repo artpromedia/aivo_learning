@@ -108,14 +108,14 @@ export function CareTeamRecommendationList({
     // Unconfigured (PGlite topology) stays quiet; an outage is said out loud.
     if (recs.error?.code !== "RECOMMENDATIONS_UNAVAILABLE") return null;
     return (
-      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <h2 className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.11em] text-muted-strong">
+      <section className="rounded-lg border border-default bg-card p-5 shadow-card">
+        <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.11em] text-muted-strong">
           <CloudOff className="h-4 w-4" aria-hidden />
           {t("unavailableTitle")}
         </h2>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-muted">{t("unavailableBody")}</p>
+        <p className="mt-1 text-xs leading-relaxed text-muted">{t("unavailableBody")}</p>
         {recs.error?.ref && (
-          <p className="mt-2 font-mono text-[11px] text-muted-faint">
+          <p className="mt-2 font-mono text-xs text-muted-faint">
             {tc("states.errorRef", { ref: recs.error.ref })}
           </p>
         )}
@@ -127,13 +127,13 @@ export function CareTeamRecommendationList({
   if (items.length === 0) return null;
 
   return (
-    <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-      <h2 className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[0.11em] text-primary">
+    <section className="rounded-lg border border-default bg-card p-5 shadow-card">
+      <h2 className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-[0.11em] text-primary">
         <Lightbulb className="h-4 w-4" aria-hidden />
         {t("title")}
       </h2>
       {/* No decision power here — say so instead of hiding buttons silently. */}
-      <p className="mt-1 text-[12.5px] text-muted-faint">
+      <p className="mt-1 text-xs text-muted-faint">
         {audience === "caregiver" ? t("noteCaregiver") : t("noteTherapist")}
       </p>
       <ul className="mt-3 flex flex-col gap-2.5">
@@ -141,21 +141,21 @@ export function CareTeamRecommendationList({
           const receipt = receiptFor(rec.id);
           const schoolGoverned = isSchoolGoverned(rec);
           return (
-            <li key={rec.id} className="rounded-[14px] border border-subtle bg-surface p-4">
+            <li key={rec.id} className="rounded-lg border border-subtle bg-surface p-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[13.5px] font-extrabold text-ink">{rec.title}</span>
+                <span className="text-sm font-extrabold text-ink">{rec.title}</span>
                 {schoolGoverned && (
-                  <span className="inline-flex items-center gap-1 rounded-pill bg-slate-100 px-2 py-0.5 text-[10.5px] font-extrabold text-slate-600">
+                  <span className="inline-flex items-center gap-1 rounded-pill bg-slate-100 px-2 py-0.5 text-xs font-extrabold text-slate-600">
                     <Landmark className="size-3" aria-hidden />
                     {t("schoolGovernedChip")}
                   </span>
                 )}
               </div>
-              <p className="mt-0.5 text-[12.5px] font-semibold leading-relaxed text-muted">
+              <p className="mt-0.5 text-xs font-semibold leading-relaxed text-muted">
                 {careTeamSummary(rec, audience)}
               </p>
               {schoolGoverned && (
-                <p className="mt-1.5 text-[12px] font-bold text-slate-600">{t("schoolGovernedBody")}</p>
+                <p className="mt-1.5 text-xs font-bold text-slate-600">{t("schoolGovernedBody")}</p>
               )}
 
               <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -180,7 +180,7 @@ export function CareTeamRecommendationList({
           );
         })}
       </ul>
-      <p className="mt-3 text-[11.5px] font-bold leading-relaxed text-muted-faint">{t("footer")}</p>
+      <p className="mt-3 text-xs font-bold leading-relaxed text-muted-faint">{t("footer")}</p>
     </section>
   );
 }
@@ -207,7 +207,7 @@ function ReceiptButton({
       disabled={disabled || done}
       aria-pressed={done}
       className={cn(
-        "inline-flex min-h-[38px] items-center gap-1.5 rounded-pill border px-4 py-2 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
+        "inline-flex min-h-[38px] items-center gap-1.5 rounded-pill border px-4 py-2 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
         done
           ? "border-emerald-200 bg-emerald-50 text-emerald-700"
           : "border-default bg-card text-muted-strong hover:bg-primary/5",

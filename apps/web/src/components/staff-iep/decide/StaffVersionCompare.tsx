@@ -241,7 +241,7 @@ function CompareBody({
         <div>
           <h1 className="font-heading text-xl font-extrabold text-ink">{t("title")}</h1>
           {loadState === "ready" && pair && (
-            <p className="mt-1 text-[13px] text-muted">
+            <p className="mt-1 text-sm text-muted">
               {t("summary", {
                 fromVersion: pair.from.versionNumber,
                 fromState: pair.from.state,
@@ -253,24 +253,24 @@ function CompareBody({
           )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <label className="text-[12px] font-bold text-muted">
+          <label className="text-xs font-bold text-muted">
             {t("fromLabel")}{" "}
             <select
               value={fromId}
               onChange={(e) => setFromId(e.target.value)}
-              className="ml-1 rounded-[10px] border border-subtle bg-surface px-2.5 py-2 text-[12.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="ml-1 rounded-md border border-subtle bg-surface px-2.5 py-2 text-xs text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {versions.map((v) => (
                 <option key={v.id} value={v.id}>{versionLabel(v)}</option>
               ))}
             </select>
           </label>
-          <label className="text-[12px] font-bold text-muted">
+          <label className="text-xs font-bold text-muted">
             {t("toLabel")}{" "}
             <select
               value={toId}
               onChange={(e) => setToId(e.target.value)}
-              className="ml-1 rounded-[10px] border border-subtle bg-surface px-2.5 py-2 text-[12.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="ml-1 rounded-md border border-subtle bg-surface px-2.5 py-2 text-xs text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
               {versions.map((v) => (
                 <option key={v.id} value={v.id}>{versionLabel(v)}</option>
@@ -296,10 +296,10 @@ function CompareBody({
             const labelKey = SECTION_LABEL_KEYS[section.section];
             const sectionLabel = labelKey ? t(`sections.${labelKey}`) : section.section;
             return (
-              <section key={section.section} className="overflow-hidden rounded-[14px] border border-default bg-card">
+              <section key={section.section} className="overflow-hidden rounded-lg border border-default bg-card">
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-default bg-surface px-4 py-2.5">
-                  <h2 className="text-[12.5px] font-extrabold text-ink">{sectionLabel}</h2>
-                  <span className="text-[11px] font-bold text-muted">
+                  <h2 className="text-xs font-extrabold text-ink">{sectionLabel}</h2>
+                  <span className="text-xs font-bold text-muted">
                     {t("sectionCounts", { fromCount: section.fromCount, toCount: section.toCount })}
                   </span>
                 </div>
@@ -308,7 +308,7 @@ function CompareBody({
                     <div key={row.id} className="p-4">
                       <div className="mb-2 flex flex-wrap items-center gap-2">
                         <span
-                          className="rounded-pill px-2 py-0.5 text-[10.5px] font-extrabold"
+                          className="rounded-pill px-2 py-0.5 text-xs font-extrabold"
                           style={
                             row.kind === "added"
                               ? { color: "#047857", background: "#ECFDF5" }
@@ -319,12 +319,12 @@ function CompareBody({
                         >
                           {t(`rowKind.${row.kind}`)}
                         </span>
-                        {row.label && <span className="text-[12.5px] font-bold text-ink-2">{row.label}</span>}
+                        {row.label && <span className="text-xs font-bold text-ink-2">{row.label}</span>}
                       </div>
                       <div className="overflow-x-auto">
-                        <table className="w-full min-w-[520px] text-left text-[12px]">
+                        <table className="w-full min-w-[520px] text-left text-xs">
                           <thead>
-                            <tr className="text-[10.5px] font-extrabold uppercase tracking-wide">
+                            <tr className="text-xs font-extrabold uppercase tracking-wide">
                               <th className="w-[140px] py-1 pr-3 text-muted">{t("fieldHeader")}</th>
                               <th className="py-1 pr-3 text-muted">{t("fromHeader", { version: pair.from.versionNumber })}</th>
                               <th className="py-1 text-emerald-700">{t("toHeader", { version: pair.to.versionNumber })}</th>
@@ -333,7 +333,7 @@ function CompareBody({
                           <tbody>
                             {(row.kind === "changed" ? row.changes : row.snapshot).map((change) => (
                               <tr key={change.field} className="border-t border-hairline align-top">
-                                <td className="py-1.5 pr-3 font-mono text-[11px] text-muted">{change.field}</td>
+                                <td className="py-1.5 pr-3 font-mono text-xs text-muted">{change.field}</td>
                                 <td className="whitespace-pre-wrap py-1.5 pr-3 text-ink-2">{change.from}</td>
                                 <td className="whitespace-pre-wrap bg-[#F5FBF7] py-1.5 pl-2 text-ink">{change.to}</td>
                               </tr>

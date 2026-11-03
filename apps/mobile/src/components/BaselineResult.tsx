@@ -2,9 +2,10 @@ import * as React from "react";
 import { View, Text, ActivityIndicator, StyleSheet } from "react-native";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { describeLevel, normalizeLevelBand } from "@aivo/learner-ui/level-vocabulary";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
+import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
-import { Card, GradientButton } from "@mobile/components/ui";
+import { MobileButton, MobileCard } from "@mobile/components/mobile-foundation";
 import { getBaselinePlacements, type BaselinePlacementsResult } from "@/lib/api/baseline-new";
 import type { Result } from "@/lib/contracts/types";
 import { startingLevels, type StartingLevel } from "@/lib/baseline/startingLevels";
@@ -60,12 +61,12 @@ export function BaselineResult({
 
   return (
     <View style={s.center}>
-      <Card style={s.card}>
+      <MobileCard style={s.card}>
         <Text style={s.title} accessibilityRole="header">{parent ? t("parentTitle", { name }) : t("title")}</Text>
         <Text style={s.sub}>{parent ? t("parentBody", { name }) : t("learnerBody")}</Text>
         {!res ? (
           <View style={s.status}>
-            <ActivityIndicator color={C.primary} />
+            <ActivityIndicator color={C.primary} accessibilityLabel={t("loading")} />
             <Text style={s.muted}>{t("loading")}</Text>
           </View>
         ) : !ready ? (
@@ -82,9 +83,9 @@ export function BaselineResult({
                   testID={`baseline-result-${row.tutorSlug}-${row.status}`}
                   style={[s.row, shell ? { backgroundColor: shell.tint, borderColor: shell.border } : null]}
                 >
-                  {shell?.emoji ? (
-                    <Text style={s.emoji} accessibilityElementsHidden importantForAccessibility="no">{shell.emoji}</Text>
-                  ) : null}
+                  <View style={s.rowIcon} accessibilityElementsHidden importantForAccessibility="no">
+                    <Icon name={row.kind === "placed" ? "stages" : "notes"} size={20} color={C.ink} strokeWidth={1.75} />
+                  </View>
                   <View style={{ flex: 1 }}>
                     <Text style={s.rowText}>{line(row, tutor)}</Text>
                     {sub ? <Text style={s.muted}>{sub}</Text> : null}
@@ -95,23 +96,23 @@ export function BaselineResult({
           </View>
         )}
         <View style={{ marginTop: 18 }} testID="baseline-result-continue-wrap">
-          <GradientButton label={t("cta")} onPress={onContinue} testID="baseline-result-continue" />
+          <MobileButton label={t("cta")} onPress={onContinue} testID="baseline-result-continue" />
         </View>
-      </Card>
+      </MobileCard>
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  center: { flex: 1, justifyContent: "center", alignItems: "center", padding: 20 },
-  card: { width: "100%", maxWidth: 520, alignSelf: "center", padding: 22 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink, textAlign: "center" },
-  sub: { fontSize: 14.5, color: C.muted, marginTop: 8, lineHeight: 21, textAlign: "center" },
-  status: { alignItems: "center", gap: 8, marginTop: 16 },
-  muted: { fontSize: 12.5, color: C.muted, marginTop: 2 },
-  unavailable: { marginTop: 16, fontSize: 13.5, fontWeight: "700", color: C.ink, lineHeight: 20 },
-  list: { marginTop: 16, gap: 10 },
-  row: { flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 12, minHeight: 48 },
-  emoji: { fontSize: 24 },
-  rowText: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 15.5, color: C.ink },
+  center: { flex: 1, justifyContent: "center", alignItems: "center", padding: SPACE.lg },
+  card: { width: "100%", maxWidth: 560, alignSelf: "center", padding: SPACE.xl, borderRadius: RADIUS.panel },
+  title: { fontFamily: FONT.heading, fontSize: 28, lineHeight: 34, color: C.ink, textAlign: "center" },
+  sub: { fontSize: 16, color: C.ink2, marginTop: SPACE.xs, lineHeight: 24, textAlign: "center", fontFamily: FONT.bodyMd },
+  status: { alignItems: "center", gap: SPACE.xs, marginTop: SPACE.lg },
+  muted: { fontSize: 14, color: C.ink2, marginTop: 2, fontFamily: FONT.bodyMd, lineHeight: 20 },
+  unavailable: { marginTop: SPACE.lg, fontSize: 14, fontFamily: FONT.bodyBold, color: C.ink, lineHeight: 21, padding: SPACE.md, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.row, backgroundColor: C.card },
+  list: { marginTop: SPACE.lg, gap: SPACE.sm },
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.row, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm, minHeight: 56 },
+  rowIcon: { width: 36, height: 36, borderRadius: RADIUS.row, backgroundColor: C.card, alignItems: "center", justifyContent: "center" },
+  rowText: { fontFamily: FONT.heading, fontSize: 16, lineHeight: 22, color: C.ink },
 });

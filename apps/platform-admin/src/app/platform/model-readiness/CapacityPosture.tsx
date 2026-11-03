@@ -1,29 +1,22 @@
 import { Badge, Card } from "@/components/primitives";
 import type { ModelReadinessRow } from "@/lib/platform-api/server";
 import type { ReactNode } from "react";
+import { getTranslations } from "next-intl/server";
 
-const CAPACITY_ACTIONS = [
-  "Dry-run plan",
-  "Approved prewarm",
-  "Bounded policy update",
-  "Pause overflow",
-  "Drain",
-  "Rollback",
-  "Emergency stop",
-];
+const CAPACITY_ACTIONS = ["dryRun", "prewarm", "policy", "pause", "drain", "rollback", "stop"];
 
-const UNKNOWN = "Unknown — not published";
-
-export function CapacityPosture({ rows }: { rows: ModelReadinessRow[] }) {
+export async function CapacityPosture({ rows }: { rows: ModelReadinessRow[] }) {
+  const t = await getTranslations("platformB.modelReadiness");
+  const c = await getTranslations("platformB.modelReadiness.capacity");
   return (
     <div className="mt-8 space-y-5" data-testid="capacity-posture">
       <section aria-labelledby="capacity-posture-title" className="space-y-4">
         <div>
           <h2 id="capacity-posture-title" className="text-lg font-bold text-slate-900">
-            Capacity posture
+            {c("title")}
           </h2>
           <p className="mt-1 text-sm text-slate-600">
-            Serving permission and signed ceilings come from readiness; capacity and cost read models are not published.
+            {c("subtitle")}
           </p>
         </div>
         <div className="grid grid-cols-1 gap-4">
@@ -41,45 +34,45 @@ export function CapacityPosture({ rows }: { rows: ModelReadinessRow[] }) {
                   {row.modelId}
                 </h3>
                 <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-                  <Fact label="Serving permission">
+                  <Fact label={c("permission")}>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Badge tone={row.servable ? "ok" : "warn"}>{row.servable ? "Servable" : "Held"}</Badge>
+                      <Badge tone={row.servable ? "ok" : "warn"}>{row.servable ? t("servable") : c("held")}</Badge>
                       {row.reasonCodes.length > 0 ? (
                         <span className="break-words font-mono text-xs text-slate-600">{row.reasonCodes.join(", ")}</span>
                       ) : null}
                     </div>
                   </Fact>
-                  <Fact label="Signed ceiling">
+                  <Fact label={c("ceiling")}>
                     <p className="break-words text-sm text-slate-800">
-                      {row.ceiling ? `${row.ceiling.name} · max stage ${row.ceiling.maxStage}` : "None in force"}
+                      {row.ceiling ? c("ceilingValue", { name: row.ceiling.name, stage: row.ceiling.maxStage }) : c("none")}
                     </p>
-                    <p className="mt-1 text-xs text-slate-500">Signed — cannot be changed from this console.</p>
+                    <p className="mt-1 text-xs text-slate-500">{c("signed")}</p>
                   </Fact>
-                  <Fact label="Rollout">
-                    {row.observed?.activeTraffic ? row.observed.activeTraffic.stage : "No active traffic"}
+                  <Fact label={c("rollout")}>
+                    {row.observed?.activeTraffic ? row.observed.activeTraffic.stage : c("noTraffic")}
                   </Fact>
-                  <Fact label="Learner availability">
+                  <Fact label={c("availability")}>
                     {row.servable ? (
-                      "Unknown — capacity read model not published"
+                      c("availabilityUnknown")
                     ) : (
                       <span>
-                        Blocked
+                        {c("blocked")}
                         {row.reasonCodes.length > 0 ? ` (${row.reasonCodes.join(", ")})` : ""}
                       </span>
                     )}
                   </Fact>
-                  <Fact label="Warm workers (desired · observed · ready · starting · draining · unhealthy)">
-                    {UNKNOWN}
+                  <Fact label={c("workers")}>
+                    {c("unknown")}
                   </Fact>
-                  <Fact label="Overflow ready">{UNKNOWN}</Fact>
-                  <Fact label="Queue age">{UNKNOWN}</Fact>
-                  <Fact label="Admitted headroom">{UNKNOWN}</Fact>
-                  <Fact label="Prewarm windows / measured lead time">{UNKNOWN}</Fact>
-                  <Fact label="Last reconciliation">{UNKNOWN}</Fact>
-                  <Fact label="Cost (estimated · reserved · observed · reconciled; baseline / overflow budget)">
-                    {UNKNOWN}
+                  <Fact label={c("overflow")}>{c("unknown")}</Fact>
+                  <Fact label={c("queueAge")}>{c("unknown")}</Fact>
+                  <Fact label={c("headroom")}>{c("unknown")}</Fact>
+                  <Fact label={c("prewarm")}>{c("unknown")}</Fact>
+                  <Fact label={c("reconciliation")}>{c("unknown")}</Fact>
+                  <Fact label={c("cost")}>
+                    {c("unknown")}
                     <p className="mt-1 text-xs text-slate-500">
-                      Estimates are not spending caps; the provider cap is not guaranteed.
+                      {c("costNote")}
                     </p>
                   </Fact>
                 </dl>
@@ -91,18 +84,18 @@ export function CapacityPosture({ rows }: { rows: ModelReadinessRow[] }) {
       <section aria-labelledby="capacity-actions-title">
         <Card>
           <h2 id="capacity-actions-title" className="text-base font-bold text-slate-900">
-            Capacity actions
+            {c("actionsTitle")}
           </h2>
           <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
             {CAPACITY_ACTIONS.map((action) => (
               <li key={action} className="flex min-w-0 flex-wrap items-center justify-between gap-2 text-sm">
-                <span>{action}</span>
-                <Badge tone="neutral">Unavailable — no server operation route yet</Badge>
+                <span>{c(`actions.${action}`)}</span>
+                <Badge tone="neutral">{c("unavailable")}</Badge>
               </li>
             ))}
           </ul>
           <p className="mt-4 break-words text-xs text-slate-500">
-            Capacity details and actions remain unpublished: docs/handoffs/capacity-recovery-dv-gaps.md (G2/G3).
+            {c("gap", { gap: "docs/handoffs/capacity-recovery-dv-gaps.md (G2/G3)" })}
           </p>
         </Card>
       </section>

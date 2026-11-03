@@ -25,6 +25,7 @@
  * stays reserved for business severity.
  */
 import { useEffect, useRef, useState } from "react";
+import { Check, Clock3, Circle } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import type { AdminPageHealth, IncidentBannerView } from "@/lib/admin-dashboard/types";
 import { useAdminRefresh, useOnline } from "./AdminRefreshScope";
@@ -200,9 +201,9 @@ export function AdminDataStatusIsland({
         <div className="flex flex-wrap items-start gap-3 rounded-card border border-slate-200 bg-slate-50 px-5 py-4">
           <span
             aria-hidden="true"
-            className="grid size-9 shrink-0 place-content-center rounded-full bg-slate-100 font-bold text-slate-600"
+            className="grid size-9 shrink-0 place-content-center rounded-full bg-slate-100 text-slate-600"
           >
-            ○
+            <Circle className="size-4" />
           </span>
           <div className="min-w-56 flex-1">
             <h2 className="font-heading text-base font-bold text-ink">
@@ -227,9 +228,9 @@ export function AdminDataStatusIsland({
           <div className="flex flex-wrap items-start gap-3 rounded-card border border-emerald-200 bg-emerald-50 px-5 py-4">
             <span
               aria-hidden="true"
-              className="grid size-9 shrink-0 place-content-center rounded-full bg-emerald-100 font-bold text-emerald-700"
+              className="grid size-9 shrink-0 place-content-center rounded-full bg-emerald-100 text-emerald-700"
             >
-              ✓
+              <Check className="size-4" />
             </span>
             <div className="min-w-56 flex-1">
               <h2 className="font-heading text-base font-bold text-ink">
@@ -353,9 +354,9 @@ function IncidentBanner({
       <div className="flex flex-wrap items-start gap-3">
         <span
           aria-hidden="true"
-          className="grid size-9 shrink-0 place-content-center rounded-full bg-amber-100 font-bold text-amber-700"
+          className="grid size-9 shrink-0 place-content-center rounded-full bg-amber-100 text-amber-700"
         >
-          {incident.showingStale ? "◔" : "○"}
+          {incident.showingStale ? <Clock3 className="size-4" /> : <Circle className="size-4" />}
         </span>
         <div className="min-w-56 flex-1">
           <h2 className="font-heading text-base font-bold text-ink">{title}</h2>

@@ -170,7 +170,7 @@ test("(c) the green panel copy is only in the completed branch and says shared-w
   assert.ok(!pendingBranch.includes("submittedSyncedBody"), "pending branch must not show the success copy");
   assert.equal(
     en.mobile.components.assessmentForm.submittedSyncedBody,
-    "Your assessment for {name} has been shared with the AIVO team. It helps tailor their learning.",
+    "Your assessment for {name} has been shared with the Aivo team. It helps tailor their learning.",
   );
 });
 

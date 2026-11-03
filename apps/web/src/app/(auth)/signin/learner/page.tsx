@@ -7,6 +7,7 @@ import { resolveDeviceProfiles } from "@/server/auth/device-learner-profiles";
 import { AuthShell, AuthAside } from "@/components/auth/AuthShell";
 import { AuthAdultLearnerToggle } from "@/components/auth/AuthAdultLearnerToggle";
 import { LearnerProfileForm, type LearnerProfileSummary } from "@/components/auth/LearnerProfileForm";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +30,7 @@ export default async function LearnerSigninPage() {
   return (
     <AuthShell aside={<AuthAside heading={t("encourage")} body={t("encourageBody")} />}>
       <div className="mb-5 flex justify-center">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[46px] w-auto" />
+        <AivoLogo className="h-[46px] w-auto" />
       </div>
       <AuthAdultLearnerToggle active="learner" />
       <LearnerProfileForm profiles={profiles} />

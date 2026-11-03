@@ -1,13 +1,16 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Badge } from "@/components/primitives";
 import { AdminDataGrid, type GridColumn } from "@/components/ui/AdminDataGrid";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import { ConfirmDialog, type ConfirmConfig } from "@/components/ui/ConfirmDialog";
 import { useStepUp, type Operator } from "@/components/auth/useStepUp";
 import { cursorFetcher } from "@/lib/platform-api/grid";
 import { endImpersonationSession } from "@/lib/platform-api";
 import type { ImpersonationRow } from "@/lib/platform-api/types";
+import { wireValueLabel } from "@/i18n/wire-value-label";
 
 const statusTone = (s: ImpersonationRow["status"]) => (s === "active" ? "warn" : "neutral");
 
@@ -39,6 +42,8 @@ const adaptSession = (wire: unknown): ImpersonationRow => {
  * the old DataTable labels so ?tab= deep links keep working.
  */
 export function ImpersonationClient({ canManage, operator }: { canManage: boolean; operator: Operator }) {
+  const t = useTranslations("platformB.impersonation.client");
+  const common = useTranslations("platformB.common");
   const fetcher = useMemo(() => cursorFetcher("identity/api/impersonation/history", adaptSession), []);
   const stepUp = useStepUp(operator);
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
@@ -48,31 +53,31 @@ export function ImpersonationClient({ canManage, operator }: { canManage: boolea
   const endSession = (row: ImpersonationRow) =>
     setConfirm({
       operationKey: `impersonation.end:${row.id}`,
-      title: "End impersonation session?",
-      body: `${row.actor} → ${row.subject}. The session is closed immediately and the action is audited with your reason; the subject's impersonation token stops working on its next check.`,
+      title: t("endImpersonationSession"),
+      body: t("endBody", { actor: row.actor, subject: row.subject }),
       tone: "danger",
       needReason: true,
-      reasonPlaceholder: "e.g. SUP-1234 — operator session stuck active",
-      confirmLabel: "End session",
+      reasonPlaceholder: t("reasonPlaceholder"),
+      confirmLabel: t("endSession"),
       onConfirm: async (reason) =>
-        stepUp.run("impersonation.remote_end", `End impersonation session ${row.actor} → ${row.subject}`, async (stepUpToken) => {
+        stepUp.run("impersonation.remote_end", t("endAction", { actor: row.actor, subject: row.subject }), async (stepUpToken) => {
           const res = await endImpersonationSession(row.id, reason ?? "", stepUpToken);
           if (res.status === "success") {
-            setReceipt({ tone: "ok", text: `Session ended — receipt ${res.data.sessionId}${res.data.alreadyEnded ? " (was already ended)" : ""}.` });
+            setReceipt({ tone: "ok", text: t(res.data.alreadyEnded ? "alreadyEndedReceipt" : "endedReceipt", { id: res.data.sessionId }) });
             setReloadKey((k) => k + 1);
           } else if (res.status === "error" && res.error !== "step_up_required") {
-            setReceipt({ tone: "error", text: `FAILED — end session on ${row.id}: ${res.error}. The session is unchanged.` });
+            setReceipt({ tone: "error", text: t("endFailure", { id: row.id, error: res.error }) });
           }
           return res;
         }),
     });
 
   const columns: GridColumn<ImpersonationRow>[] = [
-    { key: "actor", label: "Actor", sortable: true, cardRole: "title", cell: (r) => <span className="font-bold text-ink">{r.actor}</span> },
-    { key: "subject", label: "Subject", sortable: true, cell: (r) => <span className="text-slate-700">{r.subject}</span> },
-    { key: "reason", label: "Reason", sortable: true, cell: (r) => <span className="text-slate-700">{r.reason}</span> },
-    { key: "startedAt", label: "Started", sortable: true, cell: (r) => <span className="text-slate-400">{r.startedAt}</span> },
-    { key: "status", label: "Status", sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{r.status}</Badge> },
+    { key: "actor", label: t("actor"), sortable: true, cardRole: "title", cell: (r) => <span className="font-bold text-ink">{r.actor}</span> },
+    { key: "subject", label: t("subject"), sortable: true, cell: (r) => <span className="text-slate-700">{r.subject}</span> },
+    { key: "reason", label: t("reason"), sortable: true, cell: (r) => <span className="text-slate-700">{r.reason}</span> },
+    { key: "startedAt", label: t("started"), sortable: true, cell: (r) => <span className="text-slate-500">{r.startedAt}</span> },
+    { key: "status", label: t("status"), sortable: true, cardRole: "badge", cell: (r) => <Badge tone={statusTone(r.status)}>{wireValueLabel(r.status, (key) => common(key as never))}</Badge> },
   ];
 
   return (
@@ -80,13 +85,14 @@ export function ImpersonationClient({ canManage, operator }: { canManage: boolea
       {receipt ? (
         <p
           role={receipt.tone === "error" ? "alert" : "status"}
-          className={`mb-3 rounded-lg px-3 py-2 text-[12.5px] font-bold ${receipt.tone === "error" ? "bg-danger-wash text-audit-failed" : "bg-emerald-50 text-emerald-700"}`}
+          className={`mb-3 rounded-lg px-3 py-2 text-xs font-bold ${receipt.tone === "error" ? "bg-danger-wash text-audit-failed" : "bg-emerald-50 text-emerald-700"}`}
         >
           {receipt.text}
         </p>
       ) : null}
       <AdminDataGrid
-        heading="All sessions"
+        sourceId={SOURCE_IDS.impersonation}
+        heading={t("allSessions")}
         columns={columns}
         fetcher={fetcher}
         rowName={(r) => `${r.actor} → ${r.subject}`}
@@ -94,15 +100,15 @@ export function ImpersonationClient({ canManage, operator }: { canManage: boolea
         reloadKey={reloadKey}
         rowActions={(r) =>
           r.status === "active"
-            ? [{ label: "End session", danger: true, manage: true, onSelect: endSession }]
+            ? [{ label: t("endSession"), danger: true, manage: true, onSelect: endSession }]
             : []
         }
         tabs={[
-          { key: "Active", label: "Active" },
-          { key: "Ended", label: "Ended" },
+          { key: "Active", label: t("active") },
+          { key: "Ended", label: t("ended") },
         ]}
-        emptyTitle="No impersonation sessions"
-        emptyBody="Sessions appear here when an operator starts an audited impersonation from the Tenants or Learners drawers."
+        emptyTitle={t("noImpersonationSessions")}
+        emptyBody={t("emptySessionsDescription")}
       />
       <ConfirmDialog config={confirm} onClose={() => setConfirm(null)} />
       {stepUp.node}

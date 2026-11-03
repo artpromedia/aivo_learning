@@ -294,6 +294,7 @@ const config: Config = {
         "4xl": "var(--fs-4xl)",
         "5xl": "var(--fs-5xl)",
         "6xl": "var(--fs-6xl)",
+        mono: "var(--fs-mono)",
         // container-relative (cqw) marketing scale — requires @container on the wrapper
         "hero-h1": ["var(--type-hero-h1)", { lineHeight: "1.08", letterSpacing: "-0.02em" }],
         "page-h1": ["var(--type-page-h1)", { lineHeight: "1.1", letterSpacing: "-0.015em" }],
@@ -310,8 +311,8 @@ const config: Config = {
         "2xl": "var(--radius-2xl)",
         "3xl": "var(--radius-3xl)",
         card: "var(--radius-card)",
-        input: "var(--radius-xl)",
-        pill: "var(--radius-full)",
+        input: "var(--radius-input)",
+        pill: "var(--radius-pill)",
         action: "var(--radius-action)",
         chip: "var(--radius-chip)",
         row: "var(--workspace-radius-row)",

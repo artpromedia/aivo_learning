@@ -53,16 +53,16 @@ export function MissingFieldsForm({ plan, onChanged }: { plan: WeeklyPlan; onCha
 
   return (
     <div className="mt-2 rounded-input border border-amber-200 bg-amber-50 p-3">
-      <p className="text-[12px] font-bold text-amber-900">
+      <p className="text-xs font-bold text-amber-900">
         {extractionFailed ? t("extractionFailedTitle") : t("title")}
       </p>
-      <p className="mt-0.5 text-[12px] leading-4 text-amber-800">
+      <p className="mt-0.5 text-xs leading-4 text-amber-800">
         {extractionFailed ? t("extractionFailedBody") : t("body")}
       </p>
 
       {needsWeek && (
         <label className="mt-2 block">
-          <span className="text-[12px] font-bold text-amber-900">{t("weekQuestion")}</span>
+          <span className="text-xs font-bold text-amber-900">{t("weekQuestion")}</span>
           <input
             type="date"
             value={weekOf}
@@ -70,9 +70,9 @@ export function MissingFieldsForm({ plan, onChanged }: { plan: WeeklyPlan; onCha
               setWeekOf(event.target.value);
               if (state === "badDate") setState("idle");
             }}
-            className="mt-1 min-h-[44px] rounded-input border border-default bg-card px-3 text-[13px] text-ink"
+            className="mt-1 min-h-[44px] rounded-input border border-default bg-card px-3 text-sm text-ink"
           />
-          <span className="mt-0.5 block text-[11px] text-amber-800">
+          <span className="mt-0.5 block text-xs text-amber-800">
             {t("timezoneNote", { timezone: plan.timezone })}
           </span>
         </label>
@@ -80,13 +80,13 @@ export function MissingFieldsForm({ plan, onChanged }: { plan: WeeklyPlan; onCha
 
       {needsObjectives && (
         <label className="mt-2 block">
-          <span className="text-[12px] font-bold text-amber-900">{t("objectivesQuestion")}</span>
+          <span className="text-xs font-bold text-amber-900">{t("objectivesQuestion")}</span>
           <textarea
             value={objectivesText}
             onChange={(event) => setObjectivesText(event.target.value)}
             rows={3}
             placeholder={t("objectivesPlaceholder")}
-            className="mt-1 w-full rounded-input border border-default bg-card px-3 py-2 text-[13px] text-ink"
+            className="mt-1 w-full rounded-input border border-default bg-card px-3 py-2 text-sm text-ink"
           />
         </label>
       )}
@@ -96,25 +96,25 @@ export function MissingFieldsForm({ plan, onChanged }: { plan: WeeklyPlan; onCha
           type="button"
           disabled={!canSave}
           onClick={() => void save()}
-          className="min-h-[44px] rounded-input bg-primary px-4 text-[13px] font-extrabold text-white disabled:opacity-50"
+          className="min-h-[44px] rounded-input bg-primary px-4 text-sm font-extrabold text-white disabled:opacity-50"
         >
           {state === "saving" ? t("saving") : t("save")}
         </button>
-        <span className="text-[11px] text-amber-800">{t("activatesAlone")}</span>
+        <span className="text-xs text-amber-800">{t("activatesAlone")}</span>
       </div>
 
       {state === "badDate" && (
-        <p role="alert" className="mt-1 text-[12px] font-bold text-rose-700">
+        <p role="alert" className="mt-1 text-xs font-bold text-rose-700">
           {t("badDate")}
         </p>
       )}
       {state === "conflictRetry" && (
-        <p role="alert" className="mt-1 text-[12px] font-bold text-rose-700">
+        <p role="alert" className="mt-1 text-xs font-bold text-rose-700">
           {t("conflictRetry")}
         </p>
       )}
       {state === "failed" && (
-        <p role="alert" className="mt-1 text-[12px] font-bold text-rose-700">
+        <p role="alert" className="mt-1 text-xs font-bold text-rose-700">
           {t("failed")}
         </p>
       )}

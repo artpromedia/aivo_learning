@@ -486,7 +486,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learnerId" });
     const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
     if (!isParent) {
-      return reply.code(403).send({ error: "Only the inviting parent may issue caregiver invitations" });
+      return reply.code(403).send({ error: "Only the inviting parent may issue caregiver invitations", code: "parent_owner_required" });
     }
     const body = (request.body ?? {}) as InviteCaregiverBody;
     if (!body.email) return reply.code(400).send({ error: "Email is required" });
@@ -797,7 +797,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     const { learnerId } = request.params as { learnerId: string };
     if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learnerId" });
     const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent) return reply.code(403).send({ error: "Forbidden" });
+    if (!isParent) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
     const rows = await db
       .select()
       .from(accessInvitations)
@@ -1211,7 +1211,7 @@ export async function registerAccessGrantRoutes(app: FastifyInstance): Promise<v
     const { learnerId } = request.params as { learnerId: string };
     if (!isUuid(learnerId)) return reply.code(400).send({ error: "Invalid learnerId" });
     const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-    if (!isParent) return reply.code(403).send({ error: "Forbidden" });
+    if (!isParent) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
     return runScoped(db, claims, async (tx) => {
       const rows = await tx

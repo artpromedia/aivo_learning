@@ -1,9 +1,14 @@
 /**
- * Durable language-preference event payloads.
+ * Language-preference event payload contracts.
  *
- * These are the events other services react to when a language changes — comms-svc
- * re-resolves a recipient's notification locale, tutor-svc re-binds a learner's tutors at the
- * next session boundary, and the audit plane records who changed what.
+ * NO service consumes these events today, and none is enqueued. comms-svc has no handler
+ * for them and reads no language preference at send time. tutor-svc has no route or
+ * handler for `learner.language_context.updated`. The identity and family outbox drains
+ * dead-lettered every such row as undeliverable. So identity-svc
+ * (routes/language-preferences.ts) and family-svc (routes/language-profile.ts) keep
+ * an audit row (codes only) as the durable record of a language write and enqueue no
+ * outbox row. A future consumer must wire a real delivery target (audience + targetPath +
+ * a drain route) before a producer enqueues one of these again.
  *
  * ONE rule governs every payload here: **ids, scope names and BCP-47 base codes only.** No
  * learner name, no message body, no free text of any kind. A language event fans out widely
@@ -39,8 +44,9 @@ export interface UserLanguagePreferencesUpdated {
 /**
  * `learner.language_context.updated` — one learner's axes changed.
  *
- * Emitted once per learner ACTUALLY changed, never once per cascade: a cascade that preserves
- * two of three learners emits one event, so a consumer counting events counts real changes.
+ * Not enqueued today (no consumer: see the module header). If it is wired up, emit it once per
+ * learner ACTUALLY changed, never once per cascade: a cascade that preserves two of three learners
+ * emits one event, so a consumer counting events counts real changes.
  */
 export interface LearnerLanguageContextUpdated {
   learnerId: string;

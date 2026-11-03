@@ -25,6 +25,9 @@ importers:
 
   apps/help-center:
     dependencies:
+      '@aivo/design-tokens':
+        specifier: workspace:*
+        version: link:../../packages/design-tokens
       '@aivo/i18n-contract':
         specifier: workspace:*
         version: link:../../packages/i18n-contract
@@ -201,9 +204,15 @@ importers:
 
   apps/shop:
     dependencies:
+      '@aivo/design-tokens':
+        specifier: workspace:*
+        version: link:../../packages/design-tokens
       ioredis:
         specifier: 5.10.1
         version: 5.10.1
+      lucide-react:
+        specifier: ^0.469.0
+        version: 0.469.0(react@19.2.7)
       next:
         specifier: ^15.5.28
         version: 15.5.28(@playwright/test@1.61.1)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -1553,12 +1562,18 @@ importers:
 
   services/admin-svc:
     dependencies:
+      '@aivo/accessibility-evidence':
+        specifier: workspace:*
+        version: link:../../packages/accessibility-evidence
       '@aivo/admin-contracts':
         specifier: workspace:*
         version: link:../../packages/admin-contracts
       '@aivo/audit-client':
         specifier: workspace:*
         version: link:../../packages/audit-client
+      '@aivo/billing-entitlements':
+        specifier: workspace:*
+        version: link:../../packages/billing-entitlements
       '@aivo/content-pack':
         specifier: workspace:*
         version: link:../../packages/content-pack
@@ -1577,6 +1592,9 @@ importers:
       '@aivo/learner-import':
         specifier: workspace:*
         version: link:../../packages/learner-import
+      '@aivo/learning-analytics':
+        specifier: workspace:*
+        version: link:../../packages/learning-analytics
       '@aivo/observability':
         specifier: workspace:*
         version: link:../../packages/observability

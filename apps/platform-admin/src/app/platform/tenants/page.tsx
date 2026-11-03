@@ -3,6 +3,7 @@ import { PageHeader, ButtonLink } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { readTenantsSource } from "@/lib/platform-api/server";
 import { TenantsClient } from "./TenantsClient";
+import { getTranslations } from "next-intl/server";
 
 /**
  * /platform/tenants — server page (auth) → StatStrip + PageHeader → client
@@ -10,6 +11,7 @@ import { TenantsClient } from "./TenantsClient";
  * mutations).
  */
 export default async function TenantsPage() {
+  const t = await getTranslations("tenants");
   const session = await requireConsole("tenants");
   const canManage = mayManage(session, "tenants");
   // Tenant creation IS the provisioning wizard (atomic tenant + entitlement +
@@ -30,11 +32,11 @@ export default async function TenantsPage() {
   return (
     <>
       <PageHeader
-        title="Tenants & districts"
-        subtitle="Cross-tenant provisioning and lifecycle."
+        title={t("page.title")}
+        subtitle={t("page.subtitle")}
         actions={
           canManage ? (
-            canProvision ? <ButtonLink href="/platform/provision">New tenant</ButtonLink> : null
+            canProvision ? <ButtonLink href="/platform/provision">{t("page.newTenant")}</ButtonLink> : null
           ) : (
             <ReadOnlyPill />
           )
@@ -43,10 +45,10 @@ export default async function TenantsPage() {
       <StatStrip
         provenance={src}
         items={[
-          { label: "Total tenants", value: v(tenants.length), foot: "across the platform" },
-          { label: "Active", value: v(active), tone: "ok" },
-          { label: "Trials", value: v(trial), tone: "warn" },
-          { label: "Suspended", value: v(suspended), tone: "danger" },
+          { label: t("page.total"), value: v(tenants.length), foot: t("page.acrossPlatform") },
+          { label: t("active"), value: v(active), tone: "ok" },
+          { label: t("page.trials"), value: v(trial), tone: "warn" },
+          { label: t("suspended"), value: v(suspended), tone: "danger" },
         ]}
       />
       <TenantsClient canManage={canManage} operator={operatorOf(session)} />

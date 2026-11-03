@@ -127,7 +127,7 @@ export function ContextChooser({
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
         {t("multiTitle")}
       </FocusHeading>
-      <p className="mt-2 text-center text-[15px] text-muted">{t("multiSubtitle")}</p>
+      <p className="mt-2 text-center text-base text-muted">{t("multiSubtitle")}</p>
 
       {switchError && (
         <Banner tone="error" className="mt-4">
@@ -154,7 +154,7 @@ export function ContextChooser({
 
       {learners.length > 0 && (
         <div className="mt-6">
-          <h2 className="mb-3 text-[13px] font-extrabold uppercase tracking-wide text-muted">
+          <h2 className="mb-3 text-sm font-extrabold uppercase tracking-wide text-muted">
             {t("learnersHeading")}
           </h2>
           <div className="space-y-3">
@@ -183,7 +183,7 @@ export function ContextChooser({
         </div>
       )}
 
-      <p className="mt-5 text-center text-[13px] text-muted">{t("grantNote")}</p>
+      <p className="mt-5 text-center text-sm text-muted">{t("grantNote")}</p>
     </>
   );
 }

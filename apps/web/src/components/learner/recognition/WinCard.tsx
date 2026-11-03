@@ -30,6 +30,7 @@
 import * as React from "react";
 import { useFormatter, useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
+import { LearnerUiIcon, type LearnerUiIconName } from "@/components/learner/LearnerUiIcon";
 import type { RecognitionKind, RecognitionWin } from "@/lib/api/learner-recognition";
 
 /** How a band draws a win. */
@@ -37,7 +38,7 @@ export type WinCardVariant = "card" | "hybrid" | "row";
 
 export interface RecognitionKindStyle {
   /** Decorative mark. The label always carries the meaning (never emoji-only). */
-  emoji: string;
+  icon: LearnerUiIconName;
   /** Tinted disc behind the mark on a card. */
   tint: string;
   /** The 3e list dot. Colour is never the only carrier: the label is right beside it. */
@@ -54,14 +55,14 @@ export interface RecognitionKindStyle {
  * colour is introduced anywhere for this surface.
  */
 export const RECOGNITION_KIND_STYLE: Readonly<Record<RecognitionKind, RecognitionKindStyle>> = {
-  effort: { emoji: "💪", tint: "bg-orange-100", dot: "bg-orange-500" },
-  revision: { emoji: "✍️", tint: "bg-sky-100", dot: "bg-sky-500" },
-  self_advocacy: { emoji: "🗣️", tint: "bg-violet-100", dot: "bg-violet-600" },
-  support_use: { emoji: "🧰", tint: "bg-[var(--learner-floor-bg)]", dot: "bg-teal-500" },
-  persistence: { emoji: "🧗", tint: "bg-rose-100", dot: "bg-amber-500" },
-  independence: { emoji: "🌟", tint: "bg-amber-100", dot: "bg-amber-400" },
-  mastery: { emoji: "🏅", tint: "bg-emerald-100", dot: "bg-emerald-500" },
-  personal_goal: { emoji: "🎯", tint: "bg-pink-100", dot: "bg-cyan-500" },
+  effort: { icon: "activity", tint: "bg-orange-100", dot: "bg-orange-500" },
+  revision: { icon: "pencil", tint: "bg-sky-100", dot: "bg-sky-500" },
+  self_advocacy: { icon: "hand", tint: "bg-violet-100", dot: "bg-violet-600" },
+  support_use: { icon: "handshake", tint: "bg-[var(--learner-floor-bg)]", dot: "bg-teal-500" },
+  persistence: { icon: "repeat", tint: "bg-rose-100", dot: "bg-amber-500" },
+  independence: { icon: "sparkles", tint: "bg-amber-100", dot: "bg-amber-400" },
+  mastery: { icon: "award", tint: "bg-emerald-100", dot: "bg-emerald-500" },
+  personal_goal: { icon: "target", tint: "bg-pink-100", dot: "bg-cyan-500" },
 };
 
 /**
@@ -103,19 +104,19 @@ export function WinCard({ win, variant }: WinCardProps) {
 
   if (variant === "row") {
     return (
-      <li className="flex items-center gap-3 rounded-[12px] border border-subtle bg-white px-4 py-3">
+      <li className="flex items-center gap-3 rounded-lg border border-subtle bg-white px-4 py-3">
         <span className={cn("size-2 shrink-0 rounded-full", style.dot)} aria-hidden />
-        <span className="text-[13.5px] font-extrabold text-ink">{label}</span>
+        <span className="text-sm font-extrabold text-ink">{label}</span>
         {detail && (
           <>
             <span className="text-muted-faint" aria-hidden>
               ·
             </span>
-            <span className="text-[13.5px] font-semibold text-muted">{detail}</span>
+            <span className="text-sm font-semibold text-muted">{detail}</span>
           </>
         )}
         {date && dateText && (
-          <time className="ml-auto shrink-0 text-[12px] font-semibold text-muted-faint" dateTime={win.at ?? undefined}>
+          <time className="ml-auto shrink-0 text-xs font-semibold text-muted-faint" dateTime={win.at ?? undefined}>
             {dateText}
           </time>
         )}
@@ -124,17 +125,17 @@ export function WinCard({ win, variant }: WinCardProps) {
   }
 
   return (
-    <li className="rounded-[18px] border border-subtle bg-white p-4 text-center">
+    <li className="rounded-lg border border-subtle bg-white p-4 text-center">
       <span
-        className={cn("mx-auto mb-2 grid size-11 place-items-center rounded-full text-[22px]", style.tint)}
+        className={cn("mx-auto mb-2 grid size-11 place-items-center rounded-full text-xl", style.tint)}
         aria-hidden
       >
-        {style.emoji}
+        <LearnerUiIcon name={style.icon} className="size-8" />
       </span>
-      <span className="block text-[13px] font-extrabold leading-snug text-ink">{label}</span>
-      {detail && <span className="mt-0.5 block text-[11.5px] font-semibold leading-snug text-muted">{detail}</span>}
+      <span className="block text-sm font-extrabold leading-snug text-ink">{label}</span>
+      {detail && <span className="mt-0.5 block text-xs font-semibold leading-snug text-muted">{detail}</span>}
       {variant === "hybrid" && date && dateText && (
-        <time className="mt-1 block text-[11.5px] font-semibold text-muted-faint" dateTime={win.at ?? undefined}>
+        <time className="mt-1 block text-xs font-semibold text-muted-faint" dateTime={win.at ?? undefined}>
           {dateText}
         </time>
       )}

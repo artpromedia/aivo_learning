@@ -20,13 +20,16 @@ import pytest
 from brain_svc.services.inbox import (
     CANONICAL_LOOKUP_STATES,
     COMMAND_TYPES,
+    GRADE_BANDS,
     MASTERY_FOLD_SOURCES,
     RECOMMENDATION_EFFECT_KINDS,
     CommandRejected,
     _canonical_subject_mean,
+    _validate_enrolled_grade_payload,
     _validate_mastery_fold_payload,
     _validate_recommendation_effects,
     _validate_scaffold_payload,
+    apply_enrolled_grade,
     apply_recommendation_effects,
     apply_scaffold_evidence,
     apply_session_mastery_fold,
@@ -68,10 +71,41 @@ def test_envelope_vocabulary_is_closed():
         "brain.scaffold.apply_evidence",
         "brain.mastery_projection.fold",
         "brain.recommendation_effect.apply",
+        "brain.enrolled_grade.set",
     } == COMMAND_TYPES
     with pytest.raises(CommandRejected) as exc:
         validate_envelope(_env(commandType="brain.set_row"))
     assert exc.value.code == "UNKNOWN_COMMAND_TYPE"
+
+
+def test_enrolled_grade_payload_is_closed_and_the_apply_touches_grade_band_only():
+    assert {"K", "1", "12"} <= GRADE_BANDS and "13" not in GRADE_BANDS
+    assert _validate_enrolled_grade_payload({"gradeBand": "5", "gradeLevel": "Grade 5"}) == {
+        "gradeBand": "5",
+        "gradeLevel": "Grade 5",
+    }
+    for bad in (
+        {},
+        {"gradeBand": "PRE_K"},
+        {"gradeBand": 5},
+        {"gradeBand": "5", "deliveryLevel": "5"},
+        {"gradeBand": "5", "delivery_level": "5"},
+        {"gradeBand": "5", "theta": 1.2},
+        {"gradeBand": "5", "gradeLevel": 5},
+    ):
+        with pytest.raises(CommandRejected) as exc:
+            _validate_enrolled_grade_payload(bad)
+        assert exc.value.code == "INVALID_PAYLOAD", bad
+    alignment = {
+        "grade_band": "4",
+        "delivery_level": "2",
+        "delivery_levels": {"math": "2"},
+        "delivery_level_source": "baseline_theta",
+    }
+    after = apply_enrolled_grade(alignment, "5")
+    assert after == {**alignment, "grade_band": "5"}
+    assert alignment["grade_band"] == "4", "pure: the input is not mutated"
+    assert apply_enrolled_grade(None, "K") == {"grade_band": "K"}
 
 
 def test_envelope_rejects_non_uuid_ids_bad_timestamps_and_short_keys():
@@ -437,6 +471,52 @@ def test_two_effects_approved_against_the_same_stale_row_both_land():
         "tutorStrategy": {"a": 1},
         "functioningLevel": "SUPPORTED",
     }
+
+
+def test_functioning_level_change_lands_on_the_level_key_every_reader_uses():
+    """D-E: lesson-shell, adaptation_profile.py, master_brain.py and
+    routes/curriculum.py read ``functioning_level_profile.level``. The fixed
+    producer sends ``{"level": ...}``; a command enqueued by the pre-fix
+    producer (``{"functioningLevel": ...}``, still in the outbox or replayed
+    from the ledger) is normalized onto ``level`` at adjudication, so an
+    approved change can never land on a key nothing reads."""
+    current = {"functioning_level_profile": {"level": "STANDARD", "deliveryLevel": "3"}}
+    for patch in ({"level": "SUPPORTED"}, {"functioningLevel": "SUPPORTED"}):
+        cleaned = _validate_recommendation_effects(
+            {
+                "recommendationType": "functioning_level_change",
+                "effects": [{"kind": "merge", "field": "functioningLevelProfile", "patch": patch}],
+            }
+        )
+        assert cleaned == [
+            {"kind": "merge", "field": "functioningLevelProfile", "patch": {"level": "SUPPORTED"}}
+        ]
+        after = apply_recommendation_effects(current, cleaned)
+        assert after["functioningLevelProfile"] == {"level": "SUPPORTED", "deliveryLevel": "3"}
+    # The alias is mapped only for the functioning-level profile; a patch that
+    # names both keys keeps the canonical `level` (the alias is dropped).
+    both = _validate_recommendation_effects(
+        {
+            "recommendationType": "functioning_level_change",
+            "effects": [
+                {
+                    "kind": "merge",
+                    "field": "functioningLevelProfile",
+                    "patch": {"level": "EMERGING", "functioningLevel": "SUPPORTED"},
+                }
+            ],
+        }
+    )
+    assert both[0]["patch"] == {"level": "EMERGING"}
+    sensory = _validate_recommendation_effects(
+        {
+            "recommendationType": "sensory_setting_change",
+            "effects": [
+                {"kind": "merge", "field": "sensoryProfile", "patch": {"functioningLevel": "x"}}
+            ],
+        }
+    )
+    assert sensory[0]["patch"] == {"functioningLevel": "x"}
 
 
 def test_mastery_nudge_applies_in_the_stored_leafs_scale():

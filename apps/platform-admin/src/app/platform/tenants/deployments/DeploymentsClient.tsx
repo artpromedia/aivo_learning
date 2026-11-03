@@ -33,7 +33,11 @@ export function DeploymentsClient({ canManage }: { canManage: boolean }) {
       if (!live) return;
       if (r.status === "success") { setRows(r.data); setState(r.data.length ? "success" : "empty"); }
       else if (r.status === "empty") { setRows([]); setState("empty"); }
-      else { setError(r.error.includes("403") ? t("forbidden") : r.error); setState("error"); }
+      else {
+        const unavailable = r.error === "NETWORK" || /^HTTP_5\d\d$/.test(r.error);
+        setError(r.error.includes("403") ? t("forbidden") : unavailable ? t("unavailable") : r.error);
+        setState("error");
+      }
     });
     return () => { live = false; };
   }, [reload, tenantFilter, statusFilter, t]);
@@ -74,7 +78,7 @@ export function DeploymentsClient({ canManage }: { canManage: boolean }) {
           <label className="text-sm">{t("status")}<select className="ml-2 rounded-xl border border-plane-200 px-3 py-2" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as DeploymentStatus | "")}><option value="">{t("allStatuses")}</option><option value="planning">{t("planning")}</option><option value="launching">{t("launching")}</option><option value="active">{t("activeStatus")}</option><option value="in_review">{t("inReview")}</option><option value="renewal_pending">{t("renewalPending")}</option><option value="expanded">{t("expandedStatus")}</option><option value="revised">{t("revisedStatus")}</option><option value="extended">{t("extendedStatus")}</option><option value="paused">{t("pausedStatus")}</option><option value="ended">{t("ended")}</option></select></label>
         </div>
         {state === "loading" ? <p className="mt-5 text-sm text-slate-500">{t("loading")}</p> : null}
-        {state === "error" ? <p className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700">{error || t("unavailable")}</p> : null}
+        {state === "error" ? <div role="alert" className="mt-5 rounded-xl bg-red-50 p-3 text-sm text-red-700"><p>{error || t("unavailable")}</p><Button className="mt-2" variant="secondary" onClick={() => setReload((n) => n + 1)}>{t("reload")}</Button></div> : null}
         {state === "empty" ? <p className="mt-5 text-sm text-slate-500">{t("emptyBody")}</p> : null}
         {rows.length ? <div className="mt-5 divide-y divide-plane-100">{rows.map((row) =>
           <Link key={row.id} href={`/platform/tenants/deployments/${row.id}`} className="flex items-center justify-between gap-3 py-3 hover:bg-plane-50">

@@ -20,11 +20,11 @@ export async function FamilyStartAnswers() {
           {items.map((item, i) => (
             <div
               key={item.q}
-              className={`rounded-[22px] border p-6 ${
+              className={`rounded-lg border p-6 ${
                 i === 3 ? "border-amber-200 bg-amber-50/60" : "border-violet-100 bg-violet-50/50"
               }`}
             >
-              <dt className="font-heading text-[16px] font-semibold text-ink">{item.q}</dt>
+              <dt className="font-heading text-base font-semibold text-ink">{item.q}</dt>
               <dd className="mt-2 font-body text-sm leading-relaxed text-ink-2">{item.a}</dd>
             </div>
           ))}

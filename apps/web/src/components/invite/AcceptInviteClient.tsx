@@ -14,6 +14,7 @@ import {
 import type { AccessInvitationSummary } from "@/lib/contracts/learner-permissions";
 import { inviteReasonFromPreview, type InviteReason } from "@/lib/invites/reason";
 import { trackInviteEvent } from "@/lib/invites/analytics";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 type Phase = "confirm" | "decline-confirm" | "accepted" | "declined" | "revoked" | "empty" | "error" | "other-account";
 
@@ -399,25 +400,25 @@ export function AcceptInviteClient({
   return (
     <div className="theme-cool flex min-h-screen flex-col bg-[radial-gradient(ellipse_70%_50%_at_50%_0%,#F1EAFE_0%,transparent_55%)] bg-[#F4F1FA]">
       <header className="mx-auto flex w-full max-w-[1080px] items-center justify-between px-7 py-[18px]">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[30px] w-auto" />
-        <span className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-muted">
+        <AivoLogo className="h-[30px] w-auto" />
+        <span className="flex items-center gap-1.5 text-sm font-extrabold text-muted">
           <Lock className="size-4" aria-hidden /> Secure invitation
         </span>
       </header>
 
       <main className="flex flex-1 items-center justify-center px-6 pb-16 pt-2">
-        <div data-testid="invite-preview" className="w-full max-w-[480px] animate-pop-in rounded-[26px] bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
+        <div data-testid="invite-preview" className="w-full max-w-[480px] animate-pop-in rounded-lg bg-white px-8 py-9 text-center shadow-[0_24px_60px_-28px_rgb(var(--brand-600-rgb)/0.3)]">
           {phase === "confirm" && (
             <>
-              <h1 className="font-heading text-[25px] font-bold text-ink">Accept your invitation</h1>
+              <h1 className="font-heading text-2xl font-bold text-ink">Accept your invitation</h1>
               {/* Guardian invitations state their scope BEFORE any child details. */}
               {pendingGuardian && (
-                <div data-testid="invite-guardian-scope" className="mt-3 rounded-[14px] bg-primary/5 px-4 py-3 text-left">
-                  <div className="text-[13px] font-extrabold text-primary-dark">{ta("roleParent")}</div>
-                  <p className="mt-1 text-[13px] leading-relaxed text-ink-2">{ta("guardianScope")}</p>
+                <div data-testid="invite-guardian-scope" className="mt-3 rounded-lg bg-primary/5 px-4 py-3 text-left">
+                  <div className="text-sm font-extrabold text-primary-dark">{ta("roleParent")}</div>
+                  <p className="mt-1 text-sm leading-relaxed text-ink-2">{ta("guardianScope")}</p>
                 </div>
               )}
-              <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
+              <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
                 You&apos;re signed in as <span className="font-extrabold text-ink">{currentEmail}</span>.
                 Joining a learner&apos;s care team lets you contribute insights and follow their progress.
               </p>
@@ -425,10 +426,10 @@ export function AcceptInviteClient({
               {wrongAccount && (
                 <div
                   data-testid="invite-wrong-account"
-                  className="mt-4 flex items-start gap-2.5 rounded-[14px] bg-amber-50 px-3.5 py-3 text-left"
+                  className="mt-4 flex items-start gap-2.5 rounded-lg bg-amber-50 px-3.5 py-3 text-left"
                 >
                   <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-600" aria-hidden />
-                  <p className="text-[13px] leading-relaxed text-amber-800">
+                  <p className="text-sm leading-relaxed text-amber-800">
                     This invitation was sent to <span className="font-extrabold">{inviteEmail}</span>, but
                     you&apos;re signed in as <span className="font-extrabold">{currentEmail}</span>. Accepting
                     will only work for invitations addressed to your verified email.{" "}
@@ -445,7 +446,7 @@ export function AcceptInviteClient({
                 type="button"
                 onClick={onAccept}
                 disabled={busy || wrongAccount || resolving}
-                className="mt-5 h-[54px] w-full rounded-[16px] bg-gradient-primary font-heading text-[18px] font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="mt-5 h-[54px] w-full rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 {busy ? "Working…" : resolving ? t("probing") : "Accept invitation"}
               </button>
@@ -454,7 +455,7 @@ export function AcceptInviteClient({
                 type="button"
                 onClick={() => setPhase("decline-confirm")}
                 disabled={busy || resolving}
-                className="mt-2.5 h-12 w-full text-[14.5px] font-extrabold text-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="mt-2.5 h-12 w-full text-sm font-extrabold text-muted disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 Decline
               </button>
@@ -467,8 +468,8 @@ export function AcceptInviteClient({
 
           {phase === "decline-confirm" && (
             <>
-              <h1 className="font-heading text-[25px] font-bold text-ink">{teamAccept("declineTitle")}</h1>
-              <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
+              <h1 className="font-heading text-2xl font-bold text-ink">{teamAccept("declineTitle")}</h1>
+              <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
                 {teamAccept("declineBody", { inviter: inviterName || tc("theParent") })}
               </p>
               <button
@@ -476,7 +477,7 @@ export function AcceptInviteClient({
                 type="button"
                 onClick={onDecline}
                 disabled={busy}
-                className="mt-5 h-[54px] w-full rounded-[16px] bg-red-600 font-heading text-[18px] font-semibold text-white disabled:opacity-60"
+                className="mt-5 h-[54px] w-full rounded-lg bg-red-600 font-heading text-lg font-semibold text-white disabled:opacity-60"
               >
                 {busy ? ta("declining") : teamAccept("decline")}
               </button>
@@ -484,7 +485,7 @@ export function AcceptInviteClient({
                 type="button"
                 onClick={() => setPhase("confirm")}
                 disabled={busy}
-                className="mt-2.5 h-12 w-full text-[14.5px] font-extrabold text-muted"
+                className="mt-2.5 h-12 w-full text-sm font-extrabold text-muted"
               >
                 {teamAccept("goBack")}
               </button>
@@ -496,31 +497,31 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-[74px] place-items-center rounded-full bg-emerald-50">
                 <Check className="size-[38px] text-emerald-500" strokeWidth={2.4} aria-hidden />
               </div>
-              <h1 className="font-heading text-[26px] font-bold text-ink">You&apos;re on the team!</h1>
+              <h1 className="font-heading text-2xl font-bold text-ink">You&apos;re on the team!</h1>
               {guardianLearnerId ? (
                 <>
                   {/* Guardian seat: the next step is the PARENT instrument, not the dashboard. */}
-                  <div className="mx-auto mt-2 max-w-sm text-[13px] font-extrabold text-primary-dark">{ta("roleParent")}</div>
-                  <p className="mx-auto mt-1 max-w-sm text-[15px] leading-relaxed text-muted">{ta("guardianAcceptedBody")}</p>
+                  <div className="mx-auto mt-2 max-w-sm text-sm font-extrabold text-primary-dark">{ta("roleParent")}</div>
+                  <p className="mx-auto mt-1 max-w-sm text-base leading-relaxed text-muted">{ta("guardianAcceptedBody")}</p>
                   <Link
                     href={`/assessment/${encodeURIComponent(guardianLearnerId)}`}
                     data-testid="invite-guardian-assessment-cta"
-                    className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     {ta("guardianStartAssessment")} <ArrowRight className="size-[18px]" aria-hidden />
                   </Link>
-                  <Link href={homeHref} className="mt-3 inline-block text-[14.5px] font-extrabold text-primary">
+                  <Link href={homeHref} className="mt-3 inline-block text-sm font-extrabold text-primary">
                     Go to dashboard
                   </Link>
                 </>
               ) : (
                 <>
-                  <p className="mx-auto mt-2 max-w-sm text-[15px] leading-relaxed text-muted">
+                  <p className="mx-auto mt-2 max-w-sm text-base leading-relaxed text-muted">
                     Your invitation has been accepted. You can now access the learner&apos;s information from your dashboard.
                   </p>
                   <Link
                     href={homeHref}
-                    className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-[16px] bg-gradient-primary font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                    className="mt-5 inline-flex h-[54px] w-full items-center justify-center gap-2.5 rounded-lg bg-gradient-primary font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                   >
                     Go to dashboard <ArrowRight className="size-[18px]" aria-hidden />
                   </Link>
@@ -534,8 +535,8 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
                 <X className="size-[30px] text-muted-strong" aria-hidden />
               </div>
-              <h1 className="font-heading text-[23px] font-bold text-ink">Invitation declined</h1>
-              <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
+              <h1 className="font-heading text-xl font-bold text-ink">Invitation declined</h1>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 We&apos;ve let the person who invited you know. You can close this page.
               </p>
             </>
@@ -546,8 +547,8 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
                 <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
               </div>
-              <h1 className="font-heading text-[23px] font-bold text-ink">{teamAccept("revokedTitle")}</h1>
-              <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
+              <h1 className="font-heading text-xl font-bold text-ink">{teamAccept("revokedTitle")}</h1>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {teamAccept("revokedBody")}
               </p>
             </div>
@@ -558,13 +559,13 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
                 <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
               </div>
-              <h1 className="font-heading text-[23px] font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
-              <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
+              <h1 className="font-heading text-xl font-bold text-ink">{teamAccept("wrongAccountTitle")}</h1>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {teamAccept("sentToOtherAccount")}
               </p>
               <a
                 href={`/signin?returnTo=${encodeURIComponent(`/accept-invite?invite=${encodeURIComponent(inviteId ?? "")}`)}`}
-                className="mt-5 inline-flex h-12 items-center justify-center rounded-[14px] bg-primary px-5 font-extrabold text-white"
+                className="mt-5 inline-flex h-12 items-center justify-center rounded-lg bg-primary px-5 font-extrabold text-white"
               >
                 {teamAccept("wrongAccountCta")}
               </a>
@@ -576,12 +577,12 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-slate-100">
                 <AlertTriangle className="size-[28px] text-muted-strong" aria-hidden />
               </div>
-              <h1 className="font-heading text-[23px] font-bold text-ink">No pending invitation</h1>
-              <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
+              <h1 className="font-heading text-xl font-bold text-ink">No pending invitation</h1>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 We couldn&apos;t find an open invitation for your verified email. It may have already been
                 accepted, declined, or expired.
               </p>
-              <Link href={homeHref} className="mt-5 inline-block text-[14.5px] font-extrabold text-primary">
+              <Link href={homeHref} className="mt-5 inline-block text-sm font-extrabold text-primary">
                 Go to dashboard
               </Link>
             </div>
@@ -595,10 +596,10 @@ export function AcceptInviteClient({
               <div className="mx-auto mb-3.5 grid size-16 place-items-center rounded-full bg-red-50">
                 <X className="size-[30px] text-error" aria-hidden />
               </div>
-              <h1 className="font-heading text-[23px] font-bold text-ink">
+              <h1 className="font-heading text-xl font-bold text-ink">
                 {errReason ? t(ERROR_TITLE_KEY[errReason]) : "Something went wrong"}
               </h1>
-              <p className="mx-auto mt-2 max-w-sm text-[14.5px] leading-relaxed text-muted">
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted">
                 {errReason
                   ? t(ERROR_BODY_KEY[errReason])
                   : (errMsg ??
@@ -616,7 +617,7 @@ export function AcceptInviteClient({
                   setPhase("confirm");
                   setResolveAttempt((attempt) => attempt + 1);
                 }}
-                className="mt-5 h-[50px] w-full rounded-[14px] bg-primary/10 text-[15px] font-extrabold text-primary hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="mt-5 h-[50px] w-full rounded-lg bg-primary/10 text-base font-extrabold text-primary hover:bg-primary/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
                 {t("tryAgain")}
               </button>

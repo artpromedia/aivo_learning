@@ -1,5 +1,6 @@
 /** Platform Admin data contracts (self-contained; no import from apps/web). */
 import type { PadWaitlistRowState } from "@aivo/admin-contracts/pad-deposit";
+import type { MutationReceipt } from "./mutation-receipt";
 export type { PadWaitlistRowState };
 
 // ── Overview read-state contract (command-center spec, Phase 2) ──────────────
@@ -59,7 +60,7 @@ export type Result<T> =
    * so callers can anchor the message against a specific input instead of
    * showing a generic toast. Older callers that read `r.error` keep working.
    */
-  | { status: "error"; error: string; code?: string; field?: string; httpStatus?: number }
+  | { status: "error"; error: string; code?: string; field?: string; httpStatus?: number; operation?: string; scope?: string }
   | { status: "empty" };
 
 export interface PlatformKpi {
@@ -375,7 +376,7 @@ export interface JobRow {
   name: string;
   schedule: string;
   lastRun: string;
-  status: "ok" | "failed" | "running";
+  status: "ok" | "failed" | "running" | "requested";
 }
 
 export interface ComplianceRow {
@@ -405,6 +406,7 @@ export interface EvidenceBundleRow {
 }
 
 export interface AiCostRow {
+  budgetAvailable?: boolean;
   tenant: string;
   type: string;
   requests24h: number;
@@ -627,6 +629,7 @@ export interface NotificationPref {
  * resolver denies parent-managed invitations until then (never silently unlimited).
  */
 export interface ContractCollaborationLimits {
+  receipt?: MutationReceipt | null;
   contractId: string;
   organizationName?: string | null;
   collaborationLimitsProvisioned: boolean;

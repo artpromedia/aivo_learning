@@ -105,8 +105,8 @@ export function FocusCenterView({
 
   return (
     <div>
-      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-sm text-ink-2">{t("subtitle")}</p>
 
       {/* Learner selector (the existing switcher pattern). */}
       {learners.length > 1 && (
@@ -120,8 +120,8 @@ export function FocusCenterView({
                 aria-pressed={on}
                 onClick={() => setActiveLearnerId(l.id)}
                 className={cn(
-                  "min-h-[44px] rounded-pill border px-4 text-[13px] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
-                  on ? "border-primary bg-primary text-white" : "border-default bg-card text-muted-strong hover:bg-surface",
+                  "min-h-[44px] rounded-pill border px-4 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action",
+                  on ? "border-action bg-action text-white" : "border-default bg-card text-muted-strong hover:bg-surface",
                 )}
               >
                 {l.firstName}

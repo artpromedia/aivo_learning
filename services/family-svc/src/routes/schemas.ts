@@ -1057,7 +1057,7 @@ export const getLearnersByLearnerIdEngagementSchema = {
   operationId: "getLearnersByLearnerIdEngagement",
   summary: "GET /api/family/learners/:learnerId/engagement",
   params: learnerIdParam,
-  response: { 200: passthroughObject, 403: errorResponse },
+  response: { 200: passthroughObject, 403: errorResponse, 503: errorResponse },
 } as const;
 
 export const getLearnersByLearnerIdMasterySchema = {
@@ -1186,6 +1186,24 @@ export const getTeacherAttentionCountSchema = {
   operationId: "getTeacherAttentionCount",
   summary: "GET /api/family/teacher/attention-count",
   response: { 200: teacherAttentionCountResponse, 401: errorResponse },
+} as const;
+
+export const getTeacherTodaySchema = {
+  tags: ["Family"],
+  operationId: "getTeacherToday",
+  summary: "GET /api/family/teacher/today",
+  querystring: {
+    type: "object",
+    additionalProperties: false,
+    properties: { limit: { type: "string" } },
+  },
+  response: {
+    200: passthroughObject,
+    401: errorResponse,
+    403: errorResponse,
+    422: errorResponse,
+    503: errorResponse,
+  },
 } as const;
 
 export const getTherapistNotesDueCountSchema = {
@@ -3273,4 +3291,42 @@ export const resolveContinuityDuplicateSchema = {
     },
     ...continuityErrors,
   },
+} as const;
+
+/**
+ * C8 (mobile TherapistGoals): receipted, Idempotency-Key-required goal
+ * writes. Bodies are validated closed-shape in the route (422 with a typed
+ * code); responses stay open so the serializer never drops a contract field.
+ */
+const therapistGoalWriteErrors = {
+  400: errorResponse,
+  401: errorResponse,
+  403: errorResponse,
+  404: errorResponse,
+  409: errorResponse,
+  422: errorResponse,
+  503: errorResponse,
+} as const;
+
+export const postTherapistGoalSchema = {
+  tags: ["Family"],
+  operationId: "postTherapistGoal",
+  summary: "Create a therapy goal (OperationReceipt; Idempotency-Key required)",
+  params: learnerIdParam,
+  body: { type: "object", additionalProperties: true },
+  response: { 201: passthroughObject, ...therapistGoalWriteErrors },
+} as const;
+
+export const patchTherapistGoalSchema = {
+  tags: ["Family"],
+  operationId: "patchTherapistGoal",
+  summary: "Update a therapy goal against expectedUpdatedAt (OperationReceipt; 409 goal_version_conflict)",
+  params: {
+    type: "object",
+    required: ["learnerId", "goalId"],
+    additionalProperties: true,
+    properties: { learnerId: { type: "string" }, goalId: { type: "string" } },
+  },
+  body: { type: "object", additionalProperties: true },
+  response: { 200: passthroughObject, ...therapistGoalWriteErrors },
 } as const;

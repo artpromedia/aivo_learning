@@ -23,7 +23,7 @@ export default async function SchoolLearnerImportPage({
       <div className="mb-4 flex justify-end">
         <Link
           href="/admin/school/learners/provision"
-          className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-[13.5px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="inline-flex items-center gap-2 rounded-xl bg-gradient-primary px-4 py-2.5 text-sm font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >
           <UserPlus className="size-4" aria-hidden /> {t("admin.dashboard.action.provisionLearner")}
         </Link>

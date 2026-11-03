@@ -1,4 +1,6 @@
-import { requireConsole, mayManage } from "@/lib/auth/console";
+import { getTranslations } from "next-intl/server";
+import { UnavailablePanel } from "@/components/platform-admin-a/UnavailablePanel";
+import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
 import { CollaborationLimitsClient } from "./CollaborationLimitsClient";
@@ -9,17 +11,19 @@ import { CollaborationLimitsClient } from "./CollaborationLimitsClient";
  * be set explicitly; the resolver denies parent-managed invitations until then.
  */
 export default async function CollaborationLimitsPage() {
+  const t = await getTranslations("paA.collaborationLimits");
   const session = await requireConsole("collaboration-limits");
   const canManage = mayManage(session, "collaboration-limits");
 
   return (
     <>
       <PageHeader
-        title="Collaboration limits"
-        subtitle="Per-learner care-team seats for an Enterprise contract — provisioned explicitly per role."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
-      <CollaborationLimitsClient canManage={canManage} />
+      <CollaborationLimitsClient canManage={canManage} operator={operatorOf(session)} />
+      <UnavailablePanel title={t("gapTitle")} reason={t("gapBody")} />
     </>
   );
 }

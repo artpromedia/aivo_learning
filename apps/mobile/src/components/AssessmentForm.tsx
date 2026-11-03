@@ -2,15 +2,13 @@ import * as React from "react";
 import { View, Text, Pressable, ScrollView, ActivityIndicator, AppState, StyleSheet } from "react-native";
 import { KeyboardAwareScrollView, KeyboardStickyView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { LinearGradient } from "expo-linear-gradient";
-import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import { Icon } from "@mobile/icons";
 import { api, useResult } from "@mobile/shared";
 import type { Role } from "@mobile/shared";
 import { useTranslations } from "@mobile/i18n";
 import {
   ASSESSMENT_SECTIONS as SECTIONS,
-  ASSESSMENT_TOTAL as TOTAL,
   answerKey,
   readAnswer,
   isQuestionAnswered,
@@ -18,7 +16,7 @@ import {
   type AssessmentQuestion as Q,
   type AssessmentSection,
 } from "@/lib/assessment/instrument";
-import { SECTION_COPY, HELPER_LABELS, OPTION_LABELS, OPTION_EMOJI } from "@mobile/assessmentCopy";
+import { SECTION_COPY, HELPER_LABELS, OPTION_LABELS } from "@mobile/assessmentCopy";
 import {
   classifySubmitResult,
   missingIdsForSection,
@@ -110,6 +108,7 @@ export function AssessmentForm({
   const insets = useSafeAreaInsets();
   const [footerHeight, setFooterHeight] = React.useState(0);
   const loaded = useResult(() => api.getOrCreateParentAssessment(learnerId), [learnerId]);
+  const loadedData = loaded.data;
   const [answers, setAnswers] = React.useState<AssessmentAnswers>({});
   // CTX program: the PARENT assessment opens with the education-context step
   // (the one onboarding surface that asks the schooling mode); other roles
@@ -149,8 +148,8 @@ export function AssessmentForm({
   }, []);
 
   React.useEffect(() => {
-    if (loaded.status !== "success" || !loaded.data) return;
-    const dto = loaded.data as typeof loaded.data & { syncStatus?: string };
+    if (loaded.status !== "success" || !loadedData) return;
+    const dto = loadedData as typeof loadedData & { syncStatus?: string };
     setAnswers(dto.answers as AssessmentAnswers);
     if (dto.submitted) {
       // Already submitted (resume / reopen): render the canonical ack state,
@@ -166,7 +165,7 @@ export function AssessmentForm({
     return () => {
       alive = false;
     };
-  }, [loaded.status, loaded.data, learnerId, acceptAck]);
+  }, [loaded.status, loadedData, learnerId, acceptAck]);
 
   /** Re-fetch the assessment and adopt the server's visible syncStatus.
    *  Manual "Check again" affordance — there is no infinite spinner. */
@@ -260,7 +259,7 @@ export function AssessmentForm({
   }, [attested, submitting, learnerId, respondentRole, acceptAck, stepKeys]);
 
   if (loaded.status === "loading") {
-    return <View style={s.center}><ActivityIndicator color={C.primary} /></View>;
+    return <View style={s.center} accessibilityRole="progressbar" accessibilityLabel={t("saving")}><ActivityIndicator color={C.actionBg} /></View>;
   }
   if (loaded.status === "error") {
     return (
@@ -281,10 +280,10 @@ export function AssessmentForm({
           <View style={s.tickGreen}><Icon name="check" size={34} color={C.green} strokeWidth={2.4} /></View>
           <Text style={s.panelTitle}>{t("submittedTitle")}</Text>
           <Text style={s.panelBody}>{t("submittedSyncedBody", { name })}</Text>
-          <Pressable onPress={onComplete} accessibilityRole="button" style={[s.panelCta, shadowPurple(10)]}>
-            <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.panelCtaGrad}>
+          <Pressable onPress={onComplete} accessibilityRole="button" style={({ pressed }) => [s.panelCta, pressed && s.pressed]}>
+            <View style={s.panelCtaGrad}>
               <Text style={s.panelCtaText}>{continueLabel}</Text>
-            </LinearGradient>
+            </View>
           </Pressable>
         </View>
       );
@@ -306,10 +305,10 @@ export function AssessmentForm({
         >
           <Text style={s.retryText}>{checking ? t("checking") : t("checkAgain")}</Text>
         </Pressable>
-        <Pressable onPress={onComplete} accessibilityRole="button" style={[s.panelCta, shadowPurple(10)]}>
-          <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.panelCtaGrad}>
+        <Pressable onPress={onComplete} accessibilityRole="button" style={({ pressed }) => [s.panelCta, pressed && s.pressed]}>
+          <View style={s.panelCtaGrad}>
             <Text style={s.panelCtaText}>{continueLabel}</Text>
-          </LinearGradient>
+          </View>
         </Pressable>
       </View>
     );
@@ -428,7 +427,7 @@ export function AssessmentForm({
       <View style={{ flex: 1 }}>
         <View style={s.progress}>
           {Array.from({ length: reviewStep + 1 }).map((_, i) => (
-            <View key={i} style={[s.seg, i <= step && { backgroundColor: C.primary }]} />
+            <View key={i} style={[s.seg, i < step && s.segDone, i === step && s.segCurrent]} />
           ))}
         </View>
         <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
@@ -492,14 +491,14 @@ export function AssessmentForm({
             accessibilityState={{ checked: attested }}
             style={s.attestRow}
           >
-            <View style={[s.attestBox, attested && { backgroundColor: C.primary, borderColor: C.primary }]}>
-              {attested ? <Icon name="check" size={13} color="#fff" strokeWidth={2.6} /> : null}
+            <View style={[s.attestBox, attested && { backgroundColor: C.actionBg, borderColor: C.actionBg }]}>
+              {attested ? <Icon name="check" size={14} color={C.actionFg} strokeWidth={2.5} /> : null}
             </View>
             <Text style={s.attestText}>{t(attestationKey, { name })}</Text>
           </Pressable>
 
-          {incompleteNotice ? <Text style={s.fieldErr}>{t("incomplete")}</Text> : null}
-          {submitFailed ? <Text style={s.fieldErr}>{t("submitFailed")}</Text> : null}
+          {incompleteNotice ? <Text style={s.alert} accessibilityRole="alert" accessibilityLiveRegion="polite">{t("incomplete")}</Text> : null}
+          {submitFailed ? <Text style={s.alert} accessibilityRole="alert" accessibilityLiveRegion="polite">{t("submitFailed")}</Text> : null}
         </ScrollView>
         <View style={[s.footer, { paddingBottom: Math.max(insets.bottom, 14) }]}>
           <Pressable onPress={() => setStep(reviewStep - 1)} style={s.back}><Text style={s.backText}>{t("back")}</Text></Pressable>
@@ -509,18 +508,18 @@ export function AssessmentForm({
             disabled={!attested || submitting}
             accessibilityRole="button"
             accessibilityState={{ disabled: !attested || submitting, busy: submitting }}
-            style={[s.cta, attested && !submitting ? shadowPurple(8) : { opacity: 0.5 }]}
+            style={[s.cta, !(attested && !submitting) && s.ctaBlocked]}
           >
-            <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
+            <View style={s.ctaGrad}>
               {submitting ? (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                  <ActivityIndicator color="#fff" size="small" />
+                  <ActivityIndicator color={C.actionFg} size="small" />
                   <Text style={s.ctaText}>{t("submitting")}</Text>
                 </View>
               ) : (
                 <Text style={s.ctaText}>{t("submit")}</Text>
               )}
-            </LinearGradient>
+            </View>
           </Pressable>
         </View>
       </View>
@@ -533,7 +532,7 @@ export function AssessmentForm({
       <View style={{ flex: 1 }}>
         <View style={s.progress}>
           {Array.from({ length: reviewStep + 1 }).map((_, i) => (
-            <View key={i} style={[s.seg, i <= step && { backgroundColor: C.primary }]} />
+            <View key={i} style={[s.seg, i < step && s.segDone, i === step && s.segCurrent]} />
           ))}
         </View>
         <View style={{ flex: 1 }}>
@@ -550,8 +549,8 @@ export function AssessmentForm({
               set={setEdu}
               errors={errors}
             />
-            {saveErr ? <Text style={s.fieldErr}>{t("saveError")}</Text> : null}
-            {incompleteNotice ? <Text style={s.fieldErr}>{t("incomplete")}</Text> : null}
+            {saveErr ? <Text style={s.alert} accessibilityRole="alert" accessibilityLiveRegion="polite">{t("saveError")}</Text> : null}
+            {incompleteNotice ? <Text style={s.alert} accessibilityRole="alert" accessibilityLiveRegion="polite">{t("incomplete")}</Text> : null}
           </KeyboardAwareScrollView>
           <KeyboardStickyView>
             <View
@@ -564,11 +563,11 @@ export function AssessmentForm({
                 onPress={() => void advanceEdu()}
                 disabled={saving}
                 accessibilityRole="button"
-                style={[s.cta, shadowPurple(8), saving && { opacity: 0.6 }]}
+                style={[s.cta, saving && { opacity: 0.6 }]}
               >
-                <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
+                <View style={s.ctaGrad}>
                   <Text style={s.ctaText}>{saving ? t("saving") : t("continue")}</Text>
-                </LinearGradient>
+                </View>
               </Pressable>
             </View>
           </KeyboardStickyView>
@@ -585,7 +584,7 @@ export function AssessmentForm({
     <View style={{ flex: 1 }}>
       <View style={s.progress}>
         {Array.from({ length: reviewStep + 1 }).map((_, i) => (
-          <View key={i} style={[s.seg, i <= step && { backgroundColor: C.primary }]} />
+          <View key={i} style={[s.seg, i < step && s.segDone, i === step && s.segCurrent]} />
         ))}
       </View>
 
@@ -617,12 +616,11 @@ export function AssessmentForm({
                       onPress={() => toggle(q, opt)}
                       style={[s.opt, selected && s.optSel]}
                     >
-                      <Text style={s.optEmoji}>{OPTION_EMOJI[opt] ?? "•"}</Text>
-                      <Text style={[s.optLabel, selected && { color: C.primaryDeeper }]}>
+                      <Text style={[s.optLabel, selected && { color: C.actionBg }]}>
                         {OPTION_LABELS[opt] ?? opt}
                       </Text>
-                      <View style={[s.checkDot, selected && { backgroundColor: C.primary, borderColor: C.primary }]}>
-                        {selected ? <Icon name="check" size={13} color="#fff" strokeWidth={3} /> : null}
+                      <View style={[s.checkDot, q.multi && s.checkSquare, selected && { backgroundColor: C.actionBg, borderColor: C.actionBg }]}>
+                        {selected ? <Icon name="check" size={14} color={C.actionFg} strokeWidth={2.5} /> : null}
                       </View>
                     </Pressable>
                   );
@@ -631,8 +629,8 @@ export function AssessmentForm({
               {errors.has(q.id) ? <Text style={s.fieldErr}>{HELPER_LABELS[q.helper]}</Text> : null}
             </View>
           ))}
-          {saveErr ? <Text style={s.fieldErr}>{t("saveError")}</Text> : null}
-          {incompleteNotice ? <Text style={s.fieldErr}>{t("incomplete")}</Text> : null}
+          {saveErr ? <Text style={s.alert} accessibilityRole="alert" accessibilityLiveRegion="polite">{t("saveError")}</Text> : null}
+          {incompleteNotice ? <Text style={s.alert} accessibilityRole="alert" accessibilityLiveRegion="polite">{t("incomplete")}</Text> : null}
         </KeyboardAwareScrollView>
 
         <KeyboardStickyView>
@@ -644,10 +642,10 @@ export function AssessmentForm({
               <Pressable onPress={() => setStep(step - 1)} style={s.back}><Text style={s.backText}>{t("back")}</Text></Pressable>
             ) : <View style={{ width: 60 }} />}
             <Text style={s.stepLabel}>{t("stepOf", { step: step + 1, total: reviewStep + 1 })}</Text>
-            <Pressable onPress={advance} disabled={saving} accessibilityRole="button" style={[s.cta, shadowPurple(8), saving && { opacity: 0.6 }]}>
-              <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
+            <Pressable onPress={advance} disabled={saving} accessibilityRole="button" style={[s.cta, saving && { opacity: 0.6 }]}>
+              <View style={s.ctaGrad}>
                 <Text style={s.ctaText}>{saving ? t("saving") : step < reviewStep - 1 ? t("continue") : t("review")}</Text>
-              </LinearGradient>
+              </View>
             </Pressable>
           </View>
         </KeyboardStickyView>
@@ -657,47 +655,52 @@ export function AssessmentForm({
 }
 
 const s = StyleSheet.create({
-  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 14 },
-  errTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 18, color: C.slateInk, textAlign: "center" },
-  retry: { borderWidth: 1, borderColor: C.primary, borderRadius: RADIUS.md, paddingHorizontal: 18, paddingVertical: 10 },
-  retryText: { color: C.primary, fontWeight: "800", fontSize: 14 },
-  progress: { flexDirection: "row", gap: 6, paddingHorizontal: 18, paddingTop: 12 },
-  seg: { flex: 1, height: 6, borderRadius: 3, backgroundColor: C.primaryBorderTint },
-  scroll: { padding: 18, paddingBottom: 24 },
-  eyebrow: { fontWeight: "800", fontSize: 11, color: C.teal, letterSpacing: 1, marginBottom: 6 },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 26, color: C.slateInk },
-  sub: { fontSize: 14.5, color: C.slateMuted, marginTop: 6, lineHeight: 21, fontFamily: FONT.adultRegular },
-  qLabel: { fontFamily: FONT.heading, fontWeight: "600", fontSize: 18, color: C.slateInk },
-  helper: { fontSize: 13, color: C.slateMutedLight, marginTop: 2, marginBottom: 10 },
-  opt: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.slateBorder, borderRadius: RADIUS.lg, padding: 14, ...shadow(3) },
-  optSel: { borderColor: C.primary },
-  optEmoji: { fontSize: 20, width: 26, textAlign: "center" },
-  optLabel: { flex: 1, fontWeight: "800", fontSize: 15, color: C.slateInk2 },
-  checkDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.primaryBorderStrong, alignItems: "center", justifyContent: "center" },
-  fieldErr: { color: C.dangerInk, fontWeight: "700", fontSize: 13, marginTop: 8 },
-  footer: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", padding: 14, borderTopWidth: 1, borderTopColor: C.slateBorder, backgroundColor: C.card },
-  back: { width: 60 },
-  backText: { fontWeight: "800", fontSize: 14, color: C.slateMuted },
-  stepLabel: { fontWeight: "800", fontSize: 12.5, color: C.slateMutedLight },
-  cta: { borderRadius: RADIUS.pill, overflow: "hidden" },
-  ctaGrad: { height: 46, paddingHorizontal: 22, alignItems: "center", justifyContent: "center" },
-  ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 15 },
+  center: { flex: 1, alignItems: "center", justifyContent: "center", padding: SPACE.xl, gap: SPACE.md },
+  errTitle: { fontFamily: FONT.heading, fontSize: 18, color: C.slateInk, textAlign: "center" },
+  retry: { minHeight: TARGET.min, justifyContent: "center", borderWidth: 1, borderColor: C.actionBg, backgroundColor: C.card, borderRadius: RADIUS.action, paddingHorizontal: SPACE.lg },
+  retryText: { color: C.actionBg, fontFamily: FONT.adultBold, fontSize: 14, textAlign: "center" },
+  progress: { flexDirection: "row", gap: 4, paddingHorizontal: SPACE.lg, paddingTop: SPACE.md },
+  seg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: C.warmSoftBg },
+  segDone: { backgroundColor: C.actionBg },
+  segCurrent: { backgroundColor: C.actionHover },
+  scroll: { padding: SPACE.lg, paddingBottom: SPACE.xl },
+  eyebrow: { fontFamily: FONT.adultBold, fontSize: 12, color: C.slateInk2, letterSpacing: 0.8, marginBottom: SPACE.xs },
+  title: { fontFamily: FONT.heading, fontSize: 28, lineHeight: 34, color: C.slateInk },
+  sub: { fontSize: 16, color: C.slateInk2, marginTop: SPACE.xs, lineHeight: 24, fontFamily: FONT.adultRegular },
+  qLabel: { fontFamily: FONT.heading, fontSize: 18, lineHeight: 24, color: C.slateInk },
+  helper: { fontSize: 14, color: C.slateMutedLight, marginTop: 2, marginBottom: SPACE.sm, fontFamily: FONT.adultRegular },
+  opt: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, minHeight: 52, backgroundColor: C.card, borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.row, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm },
+  optSel: { borderColor: C.actionBg, borderWidth: 2, backgroundColor: C.warmSoftBg },
+  optLabel: { flex: 1, fontFamily: FONT.adultBold, fontSize: 16, color: C.slateInk2 },
+  checkDot: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, borderColor: C.strokeStrong, alignItems: "center", justifyContent: "center" },
+  checkSquare: { borderRadius: RADIUS.chip },
+  fieldErr: { color: C.dangerInk, fontFamily: FONT.adultBold, fontSize: 14, marginTop: SPACE.xs },
+  alert: { color: C.dangerInk, fontFamily: FONT.adultBold, fontSize: 14, lineHeight: 20, marginTop: SPACE.md, padding: SPACE.sm, borderWidth: 1, borderColor: C.dangerInk, borderRadius: RADIUS.row, backgroundColor: C.card },
+  footer: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm, paddingHorizontal: SPACE.lg, paddingTop: SPACE.sm, borderTopWidth: 1, borderTopColor: C.slateBorder, backgroundColor: C.card },
+  back: { minWidth: 60, minHeight: TARGET.min, justifyContent: "center" },
+  backText: { fontFamily: FONT.adultBold, fontSize: 14, color: C.slateInk2 },
+  stepLabel: { fontFamily: FONT.adultBold, fontSize: 12, color: C.slateMutedLight },
+  cta: { borderRadius: RADIUS.action, overflow: "hidden", backgroundColor: C.actionBg },
+  ctaBlocked: { opacity: 0.5 },
+  ctaGrad: { minHeight: TARGET.min, paddingHorizontal: SPACE.lg, alignItems: "center", justifyContent: "center" },
+  ctaText: { color: C.actionFg, fontFamily: FONT.adultBold, fontSize: 16 },
+  pressed: { backgroundColor: C.actionHover },
   // review
-  reviewRow: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: C.card, borderWidth: 1.5, borderColor: C.slateBorder, borderRadius: RADIUS.lg, padding: 14, ...shadow(3) },
-  reviewRowTitle: { fontWeight: "800", fontSize: 14.5, color: C.slateInk },
-  reviewRowCount: { fontSize: 12.5, color: C.slateMuted, marginTop: 2, fontWeight: "700" },
-  reviewRowEdit: { color: C.primary, fontWeight: "800", fontSize: 13.5 },
-  attestRow: { flexDirection: "row", alignItems: "center", gap: 10, marginTop: 20 },
-  attestBox: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: C.slateBorder, alignItems: "center", justifyContent: "center" },
-  attestText: { flex: 1, fontSize: 13, color: C.slateInk2, fontWeight: "600", lineHeight: 19 },
+  reviewRow: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, minHeight: TARGET.min + 8, backgroundColor: C.card, borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.row, padding: SPACE.md },
+  reviewRowTitle: { fontFamily: FONT.adultBold, fontSize: 16, color: C.slateInk },
+  reviewRowCount: { fontSize: 14, color: C.slateInk2, marginTop: 2, fontFamily: FONT.adultRegular },
+  reviewRowEdit: { color: C.actionBg, fontFamily: FONT.adultBold, fontSize: 14, textDecorationLine: "underline" },
+  attestRow: { flexDirection: "row", alignItems: "flex-start", gap: SPACE.sm, marginTop: SPACE.lg, padding: SPACE.md, minHeight: TARGET.min, borderWidth: 1, borderColor: C.slateBorder, borderRadius: RADIUS.row, backgroundColor: C.card },
+  attestBox: { width: 24, height: 24, borderRadius: RADIUS.chip, borderWidth: 2, borderColor: C.strokeStrong, alignItems: "center", justifyContent: "center" },
+  attestText: { flex: 1, fontSize: 14, color: C.slateInk, fontFamily: FONT.adultRegular, lineHeight: 21 },
   // submitted / queued panels
-  tickGreen: { width: 74, height: 74, borderRadius: 37, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", marginBottom: 4 },
-  tickAmber: { width: 74, height: 74, borderRadius: 37, backgroundColor: C.warnWash, alignItems: "center", justifyContent: "center", marginBottom: 4 },
-  panelTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.slateInk, textAlign: "center" },
-  panelBody: { fontSize: 14.5, color: C.slateMuted, textAlign: "center", lineHeight: 21, fontFamily: FONT.adultRegular, maxWidth: 360 },
-  amberBadge: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderSand, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 5 },
-  amberBadgeText: { color: C.warnInk, fontWeight: "800", fontSize: 12.5 },
-  panelCta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 10, alignSelf: "stretch", maxWidth: 360 },
-  panelCtaGrad: { height: 52, alignItems: "center", justifyContent: "center", paddingHorizontal: 16 },
-  panelCtaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
+  tickGreen: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.successWash, alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  tickAmber: { width: 64, height: 64, borderRadius: 32, backgroundColor: C.warnWash, alignItems: "center", justifyContent: "center", marginBottom: 4 },
+  panelTitle: { fontFamily: FONT.heading, fontSize: 22, lineHeight: 28, color: C.slateInk, textAlign: "center" },
+  panelBody: { fontSize: 16, color: C.slateInk2, textAlign: "center", lineHeight: 24, fontFamily: FONT.adultRegular, maxWidth: 380 },
+  amberBadge: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorderSand, borderRadius: RADIUS.chip, paddingHorizontal: SPACE.sm, paddingVertical: 4 },
+  amberBadgeText: { color: C.warnInk, fontFamily: FONT.adultBold, fontSize: 12 },
+  panelCta: { borderRadius: RADIUS.action, marginTop: SPACE.sm, alignSelf: "stretch", maxWidth: 380, backgroundColor: C.actionBg },
+  panelCtaGrad: { minHeight: TARGET.min, alignItems: "center", justifyContent: "center", paddingHorizontal: SPACE.md },
+  panelCtaText: { color: C.actionFg, fontFamily: FONT.adultBold, fontSize: 16 },
 });

@@ -34,7 +34,7 @@ export interface AivoPadVariant {
 
 export interface AivoPadConfig {
   id: "aivo-pad";
-  name: "AIVO Pad";
+  name: "Aivo Pad";
   tagline: string;
   pricingStatus: PadPricingStatus;
   /** Display only when pricingStatus !== 'unannounced'. */
@@ -52,8 +52,8 @@ export interface AivoPadConfig {
 }
 
 export const AIVO_PAD_VARIANTS: AivoPadVariant[] = [
-  { id: "aivo-violet", name: "AIVO Violet", swatch: "#8D74D1", accentSwatch: "#28B5BC", images: { hero: "/assets/pad/hero-web-violet.png" }, availability: "waitlist" },
-  { id: "aivo-aqua", name: "AIVO Aqua", swatch: "#28B5BC", images: { hero: "/assets/pad/hero-web-aqua.png" }, availability: "waitlist" },
+  { id: "aivo-violet", name: "Aivo Violet", swatch: "#8D74D1", accentSwatch: "#28B5BC", images: { hero: "/assets/pad/hero-web-violet.png" }, availability: "waitlist" },
+  { id: "aivo-aqua", name: "Aivo Aqua", swatch: "#28B5BC", images: { hero: "/assets/pad/hero-web-aqua.png" }, availability: "waitlist" },
   { id: "midnight-navy", name: "Midnight Navy", swatch: "#313952", accentSwatch: "#28B5BC", images: { hero: "/assets/pad/hero-web-navy.png" }, availability: "waitlist" },
   { id: "lavender-teal", name: "Lavender + Teal", swatch: "#886FC7", accentSwatch: "#1FB6AD", images: { hero: "/assets/pad/hero-web-lavender-teal.png" }, availability: "waitlist" },
   { id: "orchid-purple", name: "Orchid Purple", swatch: "#8250B4", accentSwatch: "#C255AE", images: { hero: "/assets/pad/hero-web-orchid.png" }, availability: "waitlist" },
@@ -61,7 +61,7 @@ export const AIVO_PAD_VARIANTS: AivoPadVariant[] = [
 
 export const AIVO_PAD_CONFIG: AivoPadConfig = {
   id: "aivo-pad",
-  name: "AIVO Pad",
+  name: "Aivo Pad",
   tagline: "A calmer, more personal way to learn.",
   // Launch pricing is not announced — never render a number until this changes.
   pricingStatus: "unannounced",

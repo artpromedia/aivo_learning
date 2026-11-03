@@ -25,6 +25,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
@@ -129,7 +130,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
   return (
     <div className="w-full">
       <div
-        className="relative w-full overflow-hidden rounded-[22px] p-5 sm:p-8"
+        className="relative w-full overflow-hidden rounded-lg p-5 sm:p-8"
         style={{
           background: quiet
             ? "linear-gradient(160deg,#020617,#0F172A 55%,#1E1B4B)"
@@ -146,16 +147,16 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
         <div className="relative flex flex-col gap-5">
           {/* "Place this fraction N/D" badge (design line 349) */}
           <div
-            className="mx-auto flex items-center gap-3.5 rounded-[20px] px-5 py-3 motion-safe:animate-pop-in"
+            className="mx-auto flex items-center gap-3.5 rounded-lg px-5 py-3 motion-safe:animate-pop-in"
             style={{ background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)", boxShadow: "0 12px 28px rgba(2,6,23,.35)" }}
           >
-            <span className={cn("font-extrabold uppercase tracking-[.08em] text-slate-500", quiet ? "text-[11px]" : "text-[13px]")}>
+            <span className={cn("font-extrabold uppercase tracking-[.08em] text-slate-500", quiet ? "text-xs" : "text-sm")}>
               {t("placeFraction")}
             </span>
             <span className="sr-only">{`${numerator}/${denominator}`}</span>
-            <span aria-hidden className={cn("flex flex-col items-center font-heading font-bold leading-[1.05] text-slate-900", quiet ? "text-[20px]" : "text-[26px]")}>
+            <span aria-hidden className={cn("flex flex-col items-center font-heading font-bold leading-[1.05] text-slate-900", quiet ? "text-xl" : "text-2xl")}>
               <span>{numerator}</span>
-              <span className="my-[2px] h-[3px] w-[26px] rounded-[2px] bg-slate-900" />
+              <span className="my-[2px] h-[3px] w-[26px] rounded-sm bg-slate-900" />
               <span>{denominator}</span>
             </span>
           </div>
@@ -171,7 +172,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
               {/* baseline */}
               <div
                 aria-hidden
-                className="absolute left-0 right-0 rounded-[3px]"
+                className="absolute left-0 right-0 rounded-sm"
                 style={{ top: LINE_CENTER - 2, height: 5, background: "rgba(255,255,255,.85)" }}
               />
 
@@ -251,7 +252,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
               {[0, 1].map((n) => (
                 <span
                   key={`end-${n}`}
-                  className={cn("absolute -translate-x-1/2 font-heading font-semibold text-white", quiet ? "text-[18px]" : "text-[24px]")}
+                  className={cn("absolute -translate-x-1/2 font-heading font-semibold text-white", quiet ? "text-lg" : "text-2xl")}
                   style={{ left: `${n * 100}%`, top: LINE_CENTER + 26 }}
                 >
                   {n}
@@ -267,7 +268,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
                 >
                   <div className="flex flex-col items-center gap-[2px] motion-safe:animate-pop-in">
                     <span
-                      className="flex h-9 min-w-[52px] items-center justify-center rounded-[12px] px-2 font-heading text-[17px] font-bold text-white"
+                      className="flex h-9 min-w-[52px] items-center justify-center rounded-lg px-2 font-heading text-lg font-bold text-white"
                       style={{ background: tutor.color }}
                     >
                       {selected}/{denominator}
@@ -289,7 +290,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
           {/* hops chip + nudge + check */}
           <div className="flex flex-wrap items-center justify-center gap-3">
             <span
-              className={cn("flex h-11 items-center rounded-pill border px-4 font-extrabold text-white", quiet ? "text-[12.5px]" : "text-[14px]")}
+              className={cn("flex h-11 items-center rounded-pill border px-4 font-extrabold text-white", quiet ? "text-xs" : "text-sm")}
               style={{ background: "rgba(255,255,255,.12)", borderColor: "rgba(255,255,255,.22)" }}
             >
               {t("hopsCounted", { count: hops })}
@@ -299,7 +300,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
               type="button"
               disabled={locked}
               onClick={askNudge}
-              className={cn("h-12 rounded-pill bg-white px-5 font-heading font-semibold", quiet ? "text-[15px]" : "text-[17px]", FOCUS_RING)}
+              className={cn("h-12 rounded-pill bg-white px-5 font-heading font-semibold", quiet ? "text-base" : "text-lg", FOCUS_RING)}
               style={{ ...ringStyle(tutor.color), color: tutor.color, opacity: locked ? 0.55 : 1 }}
             >
               {t("hint")}
@@ -308,7 +309,7 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
               type="button"
               disabled={selected < 0 || locked}
               onClick={confirmTick}
-              className={cn("h-12 rounded-pill px-6 font-heading font-semibold text-white", quiet ? "text-[15px]" : "text-[17px]", FOCUS_RING)}
+              className={cn("h-12 rounded-pill px-6 font-heading font-semibold text-white", quiet ? "text-base" : "text-lg", FOCUS_RING)}
               style={{
                 ...ringStyle(tutor.color),
                 background: "linear-gradient(135deg,var(--brand-600),#9333EA)",
@@ -321,12 +322,10 @@ export function FractionLine({ scene, tutor, awaitingNext, sound, ladder }: Frac
 
           {/* coach — the one aria-live status line; scene copy verbatim */}
           <div className="mx-auto flex max-w-[560px] items-start gap-2">
-            <span aria-hidden className={quiet ? "text-[18px]" : "text-[22px]"}>
-              {tutor.emoji}
-            </span>
+            <TutorAvatar slug={tutor.slug} size={quiet ? 24 : 28} />
             <div
               aria-live="polite"
-              className={cn("rounded-[18px_18px_18px_4px] px-3.5 py-2.5 font-bold leading-relaxed text-slate-800", quiet ? "text-[13.5px]" : "text-[15.5px]")}
+              className={cn("rounded-[18px_18px_18px_4px] px-3.5 py-2.5 font-bold leading-relaxed text-slate-800", quiet ? "text-sm" : "text-base")}
               style={{ background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}
             >
               {status}

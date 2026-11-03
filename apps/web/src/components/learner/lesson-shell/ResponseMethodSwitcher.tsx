@@ -13,23 +13,34 @@
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { X } from "lucide-react";
+import {
+  Accessibility,
+  Eye,
+  Hand,
+  Keyboard,
+  Mic,
+  Move,
+  Square,
+  UsersRound,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { RESPONSE_METHODS, type ResponseMethod } from "@aivo/lesson-shell";
 import { focusTrapDialogProps, useFocusTrap } from "@aivo/overlay-kit";
 import { cn } from "@/lib/cn";
 import type { RepresentationState } from "@/lib/lesson-shell/representations";
 import { FOCUS_RING } from "./identity";
 
-/** Board 2c order and glyphs. The glyph is decoration; the label is the name. */
-const METHOD_EMOJI: Readonly<Record<ResponseMethod, string>> = {
-  tap: "👆",
-  voice: "🎤",
-  type: "⌨️",
-  move: "🧮",
-  aac: "🅰️",
-  switch: "🔘",
-  partner: "🤝",
-  look: "👀",
+/** Board 2c order and icons. The icon is decoration; the label is the name. */
+const METHOD_ICON: Readonly<Record<ResponseMethod, LucideIcon>> = {
+  tap: Hand,
+  voice: Mic,
+  type: Keyboard,
+  move: Move,
+  aac: Accessibility,
+  switch: Square,
+  partner: UsersRound,
+  look: Eye,
 };
 
 /** Board 2c lists them in this order; the wire enum happens to differ. */
@@ -105,14 +116,14 @@ export function ResponseMethodSwitcher({
         ref={containerRef}
         {...focusTrapDialogProps(t("title"))}
         aria-labelledby={headingId}
-        className="fixed inset-x-0 bottom-0 z-50 max-h-[86%] overflow-y-auto rounded-t-[22px] bg-white p-4 shadow-[0_-12px_40px_rgba(26,26,46,0.25)] sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[calc(100%-3rem)] sm:w-[460px] sm:rounded-[22px]"
+        className="fixed inset-x-0 bottom-0 z-50 max-h-[86%] overflow-y-auto rounded-t-lg bg-white p-4 shadow-[0_-12px_40px_rgba(26,26,46,0.25)] sm:inset-0 sm:m-auto sm:h-fit sm:max-h-[calc(100%-3rem)] sm:w-[460px] sm:rounded-lg"
       >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id={headingId} className="font-heading text-[19px] font-bold text-ink">
+            <h2 id={headingId} className="font-heading text-lg font-bold text-ink">
               {t("title")}
             </h2>
-            <p className="mt-1 text-[13px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+            <p className="mt-1 text-sm font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
               {t("intro")}
             </p>
           </div>
@@ -137,7 +148,7 @@ export function ResponseMethodSwitcher({
                   aria-pressed={selected}
                   onClick={() => choose(method)}
                   className={cn(
-                    "flex w-full items-start gap-2.5 rounded-[16px] bg-white p-3 text-left",
+                    "flex w-full items-start gap-2.5 rounded-lg bg-white p-3 text-left",
                     FOCUS_RING,
                   )}
                   style={{
@@ -148,16 +159,16 @@ export function ResponseMethodSwitcher({
                     background: selected ? "var(--learner-floor-bg)" : undefined,
                   }}
                 >
-                  <span aria-hidden className="text-[24px] leading-none">
-                    {METHOD_EMOJI[method]}
+                  <span aria-hidden className="text-2xl leading-none">
+                    {React.createElement(METHOD_ICON[method], { className: "size-5", "aria-hidden": true })}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14px] font-extrabold text-ink">{t(`methods.${method}.label`)}</span>
-                    <span className="block text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+                    <span className="block text-sm font-extrabold text-ink">{t(`methods.${method}.label`)}</span>
+                    <span className="block text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
                       {t(`methods.${method}.sub`)}
                     </span>
                     {selected && (
-                      <span className="mt-1 block text-[12px] font-extrabold" style={{ color: "var(--learner-floor-fg)" }}>
+                      <span className="mt-1 block text-xs font-extrabold" style={{ color: "var(--learner-floor-fg)" }}>
                         {t("current")}
                       </span>
                     )}
@@ -170,7 +181,7 @@ export function ResponseMethodSwitcher({
 
         {/* Silence means no failed acknowledgement. */}
         {notSaved && (
-          <p role="status" className="mt-3 text-[12.5px] font-bold" style={{ color: "var(--state-degraded-fg)" }}>
+          <p role="status" className="mt-3 text-xs font-bold" style={{ color: "var(--state-degraded-fg)" }}>
             {t("notSaved")}
           </p>
         )}
@@ -178,19 +189,19 @@ export function ResponseMethodSwitcher({
         {movedAwayFrom && (
           <div
             role="status"
-            className="mt-3 rounded-[16px] p-3"
+            className="mt-3 rounded-lg p-3"
             style={{ background: "var(--state-degraded-bg)", border: "1.5px solid var(--state-degraded-fg)" }}
           >
-            <p className="text-[13px] font-extrabold" style={{ color: "var(--state-degraded-fg)" }}>
+            <p className="text-sm font-extrabold" style={{ color: "var(--state-degraded-fg)" }}>
               {t("adultSetUp", { method: t(`methods.${movedAwayFrom}.label`) })}
             </p>
-            <p className="mt-1 text-[12.5px] font-semibold" style={{ color: "var(--state-degraded-fg)" }}>
+            <p className="mt-1 text-xs font-semibold" style={{ color: "var(--state-degraded-fg)" }}>
               {t("adultNote")}
             </p>
             <a
               href={changeRequestHref}
               className={cn(
-                "mt-2 inline-flex min-h-[44px] items-center rounded-pill bg-white px-4 text-[13px] font-extrabold",
+                "mt-2 inline-flex min-h-[44px] items-center rounded-pill bg-white px-4 text-sm font-extrabold",
                 FOCUS_RING,
               )}
               style={{ border: "1.5px solid var(--state-degraded-fg)", color: "var(--state-degraded-fg)" }}

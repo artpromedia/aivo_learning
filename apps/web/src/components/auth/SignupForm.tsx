@@ -13,6 +13,7 @@ import { rememberSignupPlan, type SignupPlanId } from "@/lib/api/signupPlan";
 import { passwordPolicyMessage } from "@/lib/auth/passwordPolicyMessages";
 import { PasswordInput } from "./PasswordInput";
 import { RoleSelect } from "./RoleSelect";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 type SignupRole = "PARENT" | "TEACHER" | "SCHOOL_ADMIN" | "DISTRICT_ADMIN";
 const ROLE_OPTS: { id: SignupRole; icon: LucideIcon; labelKey: string; subKey: string }[] = [
@@ -101,23 +102,23 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
   return (
     <>
       <div className="mb-4 flex justify-center">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[46px] w-auto" />
+        <AivoLogo className="h-[46px] w-auto" />
       </div>
       <h1 className="text-center font-heading text-3xl font-bold text-ink">{t("title")}</h1>
-      <p className="mb-6 mt-1.5 text-center text-[15px] text-muted">{t("subtitle")}</p>
+      <p className="mb-6 mt-1.5 text-center text-base text-muted">{t("subtitle")}</p>
 
       {planForRole && (
         <div className="mb-5 rounded-input border border-primary/25 bg-primary/5 px-4 py-3">
-          <p className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-primary-dark">
+          <p className="flex items-center gap-1.5 text-sm font-extrabold text-primary-dark">
             <BadgeCheck className="size-4 shrink-0" aria-hidden />
             {t("planStarting", { plan: PLAN_CATALOG[planForRole].displayName })}
           </p>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
+          <p className="mt-1 text-xs leading-relaxed text-muted">
             {planForRole === "free"
               ? t("planFreeSummary")
               : t("planPaidSummary", { price: planMonthlyPrice(planForRole) })}
           </p>
-          <p className="mt-0.5 text-[12px] text-muted">{t("planChangeNote")}</p>
+          <p className="mt-0.5 text-xs text-muted">{t("planChangeNote")}</p>
         </div>
       )}
 
@@ -143,11 +144,11 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
           placeholder={t("emailPh")}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-4 mt-1.5 text-[13px] text-muted">{t("emailHelp")}</p>
+        <p className="mb-4 mt-1.5 text-sm text-muted">{t("emailHelp")}</p>
 
         <Label htmlFor="su-password">{t("password")}</Label>
         <PasswordInput id="su-password" name="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" />
-        <p className="mb-4 mt-1.5 text-[13px] text-muted">{tPolicy("hint", { min: minLen })}</p>
+        <p className="mb-4 mt-1.5 text-sm text-muted">{tPolicy("hint", { min: minLen })}</p>
 
         <RoleSelect
           label={t("iam")}
@@ -163,7 +164,7 @@ export function SignupForm({ returnTo, plan }: { returnTo?: string; plan?: Signu
         />
 
         {err && (
-          <p role="alert" className="mb-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">{err}</p>
+          <p role="alert" className="mb-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-bold text-red-700">{err}</p>
         )}
 
         <Button type="submit" size="lg" shape="rounded" fullWidth loading={busy} disabled={busy}>

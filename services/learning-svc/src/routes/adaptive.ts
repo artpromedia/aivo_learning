@@ -37,7 +37,7 @@ import {
   measurementScaleArtifacts,
 } from "@aivo/db";
 import { entryCheckPolicyFor } from "../services/entry-check/policy.js";
-import { resolveSubjectInstructionalContext, type LessonConformanceResult, type LessonInstructionContract } from "@aivo/pedagogy";
+import { applyRequiredSupportFloor, resolveSubjectInstructionalContext, type LessonConformanceResult, type LessonInstructionContract } from "@aivo/pedagogy";
 import { extractAuth } from "../lib/tenant.js";
 import { emitLessonAudit } from "../lib/audit.js";
 import {
@@ -65,10 +65,12 @@ import {
   normalizeGradeBand,
   type GradeBand,
 } from "@aivo/scoring";
-import { requireLearnerAccess } from "../lib/tenant.js";
+import { requireLearnerAccess, requireLearnerAccessTyped } from "../lib/tenant.js";
 import { buildAdaptationExplanation, learnerAdaptationExplanation } from "../services/adaptation-explanation.js";
 import { representationExplanationFor } from "./lesson-representations.js";
 import { planAdaptiveLesson } from "../services/adaptive-lesson-planner.js";
+import { lookupGoverningProfile } from "../services/governing-profile-lookup.js";
+import { governedPlanningInputs, readLearnerAccessibilityPrefs } from "../services/governed-planning-inputs.js";
 import { graphsForSubject } from "../services/skill-sequencer.js";
 import type { ScaffoldLevels } from "../services/scaffold-fading.js";
 
@@ -434,7 +436,7 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       tags: ["Adaptive"],
       operationId: "getCurrentAccessPlan",
       summary: "Resolve the learner's CURRENT access plan for a tutor via the adaptive planner",
-      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE, 422: LOOSE },
+      response: { 200: LOOSE, 401: LOOSE, 403: LOOSE, 404: LOOSE, 409: LOOSE, 422: LOOSE, 503: LOOSE },
     },
   }, async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
@@ -451,7 +453,8 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
     // prepare runs (learner row → brain row → baseline profile → durable
     // mastered/recent evidence). Duplicated rather than factored out of
     // lesson-shell.ts so the lesson path stays untouched; if the assembly
-    // changes there, mirror it here.
+    // changes there, mirror it here. The governing profile's inputs are NOT
+    // mirrored: both routes take them from services/governed-planning-inputs.ts (D-C).
     const [learnerRow] = await db
       .select({ gradeLevel: learners.gradeLevel, curriculumAlignment: learners.curriculumAlignment })
       .from(learners)
@@ -469,6 +472,45 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       .where(eq(brainStates.learnerId, learnerId))
       .orderBy(desc(brainStates.version))
       .limit(1);
+
+    // D-C: the governing profile shapes the plan exactly as it does in
+    // lesson prepare — same typed lookup, same derivation of the planner's
+    // profile inputs (accessProfile, cognitiveProfile, brain + required
+    // accommodations) and of the required-support floor
+    // (services/governed-planning-inputs.ts). The preview used to resolve
+    // from brain accommodations alone, so it could show a plan no lesson was
+    // served under. Fail closed like prepare: an unreadable profile is a
+    // typed retryable 503 (never a plan missing its required
+    // accommodations), withdrawn authority a typed 409 (no new adaptive
+    // processing) — neither resolves a plan.
+    const profileLookup = await lookupGoverningProfile(db, { tenantId: access.tenantId, learnerId });
+    if (profileLookup.status === "temporarily_unavailable") {
+      request.log.warn(
+        { event: "access_plan.profile_temporarily_unavailable", learnerId, tutorSlug, err: profileLookup.error },
+        "governing profile read failed after retry; access plan not resolved",
+      );
+      return reply.code(503).send({
+        error: "profile_temporarily_unavailable",
+        code: "profile_temporarily_unavailable",
+        retryable: true,
+      });
+    }
+    if (profileLookup.status === "authority_withdrawn") {
+      return reply.code(409).send({
+        error: "profile_authority_withdrawn",
+        code: "profile_authority_withdrawn",
+        reason: profileLookup.reason,
+      });
+    }
+    const brainAccommodations = Array.isArray(brainRow?.activeAccommodations)
+      ? (brainRow.activeAccommodations as unknown[]).filter((a): a is string => typeof a === "string")
+      : [];
+    const governed = governedPlanningInputs({
+      lookup: profileLookup,
+      tutorSlug,
+      brainAccommodations,
+      prefs: await readLearnerAccessibilityPrefs(db, learnerId, request.log),
+    });
 
     const [profileRow] = await db
       .select({
@@ -511,8 +553,10 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       learnerGradeLevel: learnerRow.gradeLevel ?? null,
       functioningLevel:
         ((brainRow?.functioningLevelProfile as { level?: string } | null)?.level as string) ?? "STANDARD",
-      activeAccommodations: (brainRow?.activeAccommodations as string[]) ?? [],
       scaffoldLevels: (brainRow?.scaffoldLevels ?? null) as ScaffoldLevels | null,
+      // activeAccommodations (brain + required), accessProfile,
+      // cognitiveProfile, profileRevision — the same inputs prepare passes.
+      ...governed.plannerInputs,
       baseline: profileRow
         ? {
             modalityOrder: Array.isArray(profileRow.modalityFit)
@@ -562,7 +606,8 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       tutorSlug,
       subject: shell.subject,
       targets: plan.targets,
-      accessPlan: plan.accessPlan,
+      // P06 (as in prepare): required supports floor the access plan.
+      accessPlan: applyRequiredSupportFloor(plan.accessPlan, governed.earlySupports),
       scaffoldRung: plan.scaffoldRung,
       prerequisiteBridge: plan.prerequisiteBridge,
       curriculumTarget: plan.curriculumTarget,
@@ -587,12 +632,21 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
   // adaptive_mastery_evidence (immutable; standardCode null = bridge skill
   // that never credits the standard; supportLevel = scaffold rung in force;
   // hintsUsed/inputMode/latency are captured values — null stays null).
+  //
+  // C1 (mobile BrainInsights), additive: `evidence` is ALWAYS an array, and
+  // the response says why it is empty — `state: "empty"` with `reason`
+  // `no_evidence_recorded` (nothing measured for this learner yet) or
+  // `no_match_for_filter` (evidence exists, none matches subject/skill) —
+  // plus `readAt` and `sourceAsOf` (newest row's createdAt, null when none).
+  // A failed read is 503 `temporarily_unavailable`, never `evidence: []`;
+  // denials are typed (`learner_not_found`).
   app.get("/api/learning/learners/:learnerId/mastery-evidence", {
-    schema: { response: { 200: LOOSE } },
+    schema: { response: { 200: LOOSE, 401: LOOSE, 404: LOOSE, 503: LOOSE } },
   }, async (request, reply) => {
     const { learnerId } = request.params as { learnerId: string };
-    const access = await requireLearnerAccess(request, reply, db, learnerId);
+    const access = await requireLearnerAccessTyped(request, reply, db, learnerId);
     if (!access) return;
+    reply.header("cache-control", "private, no-store");
     const { subject, skill, limit } = request.query as {
       subject?: string;
       skill?: string;
@@ -606,13 +660,36 @@ export function registerAdaptiveRoutes(app: FastifyInstance, db: any): void {
       );
     }
     if (skill) conditions.push(eq(adaptiveMasteryEvidence.skillId, skill));
-    const rows = await db
-      .select()
-      .from(adaptiveMasteryEvidence)
-      .where(and(...conditions))
-      .orderBy(desc(adaptiveMasteryEvidence.createdAt))
-      .limit(max);
+    let rows: Array<typeof adaptiveMasteryEvidence.$inferSelect>;
+    let anyForLearner = true;
+    try {
+      rows = await db
+        .select()
+        .from(adaptiveMasteryEvidence)
+        .where(and(...conditions))
+        .orderBy(desc(adaptiveMasteryEvidence.createdAt))
+        .limit(max);
+      if (rows.length === 0 && (subject || skill)) {
+        const [probe] = await db
+          .select({ id: adaptiveMasteryEvidence.id })
+          .from(adaptiveMasteryEvidence)
+          .where(eq(adaptiveMasteryEvidence.learnerId, learnerId))
+          .limit(1);
+        anyForLearner = Boolean(probe);
+      } else if (rows.length === 0) {
+        anyForLearner = false;
+      }
+    } catch (err) {
+      request.log?.warn?.({ err: (err as Error)?.message, learnerId }, "mastery evidence read failed");
+      return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+    }
+    const newest = rows[0]?.createdAt ?? null;
     return {
+      contract: "mastery-evidence.v2",
+      state: rows.length > 0 ? "ok" : "empty",
+      reason: rows.length > 0 ? null : anyForLearner ? "no_match_for_filter" : "no_evidence_recorded",
+      readAt: new Date().toISOString(),
+      sourceAsOf: newest ? new Date(newest).toISOString() : null,
       learnerId,
       evidence: rows.map((r: typeof adaptiveMasteryEvidence.$inferSelect) => ({
         id: r.id,

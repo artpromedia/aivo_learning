@@ -120,15 +120,15 @@ export function TeacherImplementationInbox() {
               const href = `/teacher/implementation/${encodeURIComponent(item.learner.learnerId)}`;
               if (item.kind === "acknowledge") {
                 return (
-                  <li key={`ack-${item.learner.learnerId}`} className="flex flex-wrap items-center gap-3 rounded-[16px] border border-default bg-card p-4">
+                  <li key={`ack-${item.learner.learnerId}`} className="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-card p-4">
                     <div className="min-w-0 flex-1">
-                      <div className="text-[13px] font-extrabold text-ink">{t("item.acknowledge.title", { count: item.count, name })}</div>
-                      <div className="mt-0.5 text-[12.5px] text-ink-2">
+                      <div className="text-sm font-extrabold text-ink">{t("item.acknowledge.title", { count: item.count, name })}</div>
+                      <div className="mt-0.5 text-xs text-ink-2">
                         {t("item.acknowledge.detail", { version: item.learner.activeVersion.versionNumber, date: new Date(item.assignedAt).toLocaleDateString() })}
                       </div>
                     </div>
                     <DuePill label={t("item.acknowledge.pill")} urgent />
-                    <Link href={href} className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-[12.5px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+                    <Link href={href} className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
                       {t("item.acknowledge.cta")}
                     </Link>
                   </li>
@@ -136,13 +136,13 @@ export function TeacherImplementationInbox() {
               }
               if (item.kind === "blocker") {
                 return (
-                  <li key={`blk-${item.blockerId}`} className="flex flex-wrap items-center gap-3 rounded-[16px] border border-default bg-card p-4">
+                  <li key={`blk-${item.blockerId}`} className="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-card p-4">
                     <div className="min-w-0 flex-1">
-                      <div className="text-[13px] font-extrabold text-ink">{t(item.state === "responded" ? "item.blocker.answeredTitle" : "item.blocker.openTitle", { name })}</div>
-                      <div className="mt-0.5 font-mono text-[11px] text-muted">{t("item.blocker.receipt", { id: item.blockerId.slice(0, 8) })}</div>
+                      <div className="text-sm font-extrabold text-ink">{t(item.state === "responded" ? "item.blocker.answeredTitle" : "item.blocker.openTitle", { name })}</div>
+                      <div className="mt-0.5 font-mono text-xs text-muted">{t("item.blocker.receipt", { id: item.blockerId.slice(0, 8) })}</div>
                     </div>
                     <DuePill label={t(item.state === "responded" ? "item.blocker.answeredPill" : "item.blocker.openPill")} urgent={item.state !== "responded"} />
-                    <Link href={href} className="inline-flex min-h-[40px] items-center rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                    <Link href={href} className="inline-flex min-h-[40px] items-center rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
                       {t("item.blocker.cta")}
                     </Link>
                   </li>
@@ -150,10 +150,10 @@ export function TeacherImplementationInbox() {
               }
               const atMs = new Date(item.at).getTime();
               return (
-                <li key={`mtg-${item.learner.learnerId}-${i}`} className="flex flex-wrap items-center gap-3 rounded-[16px] border border-default bg-card p-4">
+                <li key={`mtg-${item.learner.learnerId}-${i}`} className="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-card p-4">
                   <div className="min-w-0 flex-1">
-                    <div className="text-[13px] font-extrabold text-ink">{t("item.meeting.title", { name })}</div>
-                    <div className="mt-0.5 text-[12.5px] text-ink-2">{t("item.meeting.detail", { type: item.meetingType.replace(/_/g, " "), date: new Date(atMs).toLocaleString() })}</div>
+                    <div className="text-sm font-extrabold text-ink">{t("item.meeting.title", { name })}</div>
+                    <div className="mt-0.5 text-xs text-ink-2">{t("item.meeting.detail", { type: item.meetingType.replace(/_/g, " "), date: new Date(atMs).toLocaleString() })}</div>
                   </div>
                   <DuePill label={t("item.meeting.pill")} urgent={atMs - now <= WEEK_MS} />
                 </li>
@@ -168,15 +168,15 @@ export function TeacherImplementationInbox() {
           <StaffQueueHeader id="teacher-impl-learners" title={t("learnersTitle")} subtitle={t("learnersSubtitle")} />
           <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {learners.map((l) => (
-              <li key={l.learnerId} className="rounded-[16px] border border-default bg-card p-4">
-                <div className="text-[13px] font-extrabold text-ink">{l.learnerName ?? tName("nameUnavailable")}</div>
-                <div className="mt-0.5 text-[12px] text-muted">
+              <li key={l.learnerId} className="rounded-lg border border-default bg-card p-4">
+                <div className="text-sm font-extrabold text-ink">{l.learnerName ?? tName("nameUnavailable")}</div>
+                <div className="mt-0.5 text-xs text-muted">
                   {t("learnerCard.version", { version: l.activeVersion.versionNumber, date: l.activeVersion.effectiveStart ? new Date(l.activeVersion.effectiveStart).toLocaleDateString() : "—" })}
                 </div>
-                <div className="mt-1 text-[12.5px] text-ink-2">{t("learnerCard.summary", { accommodations: l.accommodationCount, measures: l.assignedMeasureCount })}</div>
+                <div className="mt-1 text-xs text-ink-2">{t("learnerCard.summary", { accommodations: l.accommodationCount, measures: l.assignedMeasureCount })}</div>
                 <Link
                   href={`/teacher/implementation/${encodeURIComponent(l.learnerId)}`}
-                  className="mt-2 inline-flex min-h-[36px] items-center text-[12.5px] font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="mt-2 inline-flex min-h-[36px] items-center text-xs font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {t("learnerCard.open")}
                 </Link>

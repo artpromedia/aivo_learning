@@ -31,7 +31,7 @@ export function ContractSidecar({ learnerId, sessionId }: { learnerId: string; s
     ["contract", `${c.digest.slice(0, 19)}…`],
   ];
   return (
-    <aside aria-label="Instruction contract (dev overlay)" className="mt-4 rounded-xl border border-dashed border-slate-400 bg-slate-900 p-3 font-mono text-[11px] text-slate-100">
+    <aside aria-label="Instruction contract (dev overlay)" className="mt-4 rounded-xl border border-dashed border-slate-400 bg-slate-900 p-3 font-mono text-xs text-slate-100">
       <div className="mb-1 font-bold text-amber-300">DEV · not shown to the learner · instruction contract behind this screen</div>
       <dl className="grid grid-cols-[120px_1fr] gap-x-2 gap-y-0.5">
         {rows.map(([k, v]) => (

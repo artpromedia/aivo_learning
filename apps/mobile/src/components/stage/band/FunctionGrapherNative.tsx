@@ -1,9 +1,9 @@
 import * as React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import Svg, { Circle, Line, Text as SvgText } from "react-native-svg";
 import type { SceneResponse } from "@aivo/content-pack/scene-answer";
 import { BandActionButton, BandNumberInput, BandStatusNative, BandStepperNative, clampNumber, safeNumber, useBandStatus, type BandRendererNativeProps } from "./bandNativeUi";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, RADIUS } from "@mobile/theme";
 
 const LIMIT = 9;
 const RANGE = 6;

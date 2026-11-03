@@ -87,7 +87,7 @@ const REQUIRED_READS: Record<string, string[]> = {
   // The KPI strips retired with the legacy homes (doc 06/07, W6 cleanup):
   // the roster/caseload + today reads drive the recomposed homes, and the
   // conversations read feeds each primary-action ladder.
-  "TeacherHome.tsx": ["api.listStudentsForTeacher", "api.listTeacherRoster", "api.listConversations"],
+  "TeacherHome.tsx": ["api.listStudentsForTeacher", "api.listTeacherRoster", "api.listConversations", "api.listDomainReviews"],
   "TherapistHome.tsx": [
     "api.listCaseload",
     "api.listTodaySessions",

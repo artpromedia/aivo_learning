@@ -367,7 +367,7 @@ describe("kill / restore", () => {
 // Shared by the traces-list and single-trace suites.
 const RAW_TRACES: Record<string, unknown>[] = [
     {
-      id: "trace-1",
+      id: "00000000-0000-4000-8000-000000000001",
       seq: 3,
       decision: "accepted:insert_scaffold",
       rung: "full",
@@ -392,7 +392,7 @@ const RAW_TRACES: Record<string, unknown>[] = [
       tenantId: "SECRET_TENANT_ID",
     },
     {
-      id: "trace-2",
+      id: "00000000-0000-4000-8000-000000000002",
       seq: 2,
       decision: "fallback:transport",
       rung: "lite",
@@ -405,7 +405,7 @@ const RAW_TRACES: Record<string, unknown>[] = [
       action: null,
     },
     {
-      id: "trace-3",
+      id: "00000000-0000-4000-8000-000000000003",
       seq: 1,
       decision: "rejected:not_in_policy",
       rung: "full",
@@ -431,7 +431,7 @@ describe("GET /api/tutor/agent/ops/:tutorKey/traces", () => {
     assert.equal(state.capturedLimits[0], 50, "default limit is 50");
 
     assert.deepEqual(body.traces[0], {
-      id: "trace-1",
+      id: "00000000-0000-4000-8000-000000000001",
       seq: 3,
       decision: "accepted:insert_scaffold",
       rung: "full",
@@ -481,7 +481,7 @@ describe("GET /api/tutor/agent/ops/:tutorKey/traces/:traceId", () => {
     const list = await app.inject({ method: "GET", url: "/api/tutor/agent/ops/nova/traces" });
     assert.equal(list.statusCode, 200);
     const firstId = (list.json().traces as Array<{ id: string }>)[0].id;
-    assert.equal(firstId, "trace-1");
+    assert.equal(firstId, "00000000-0000-4000-8000-000000000001");
 
     const res = await app.inject({
       method: "GET",
@@ -492,7 +492,7 @@ describe("GET /api/tutor/agent/ops/:tutorKey/traces/:traceId", () => {
     assert.equal(body.tutorKey, "nova");
     // Exact projection: the list allowlist PLUS the envelope-binding fields.
     assert.deepEqual(body.trace, {
-      id: "trace-1",
+      id: "00000000-0000-4000-8000-000000000001",
       seq: 3,
       decision: "accepted:insert_scaffold",
       rung: "full",
@@ -524,7 +524,7 @@ describe("GET /api/tutor/agent/ops/:tutorKey/traces/:traceId", () => {
   it("nulls absent envelope bindings honestly (pre-program rows)", async () => {
     const state = makeState({ traceRows: RAW_TRACES });
     const app = makeApp(makeFakeDb(state), SERVICE_AUTH);
-    const res = await app.inject({ method: "GET", url: "/api/tutor/agent/ops/nova/traces/trace-2" });
+    const res = await app.inject({ method: "GET", url: "/api/tutor/agent/ops/nova/traces/00000000-0000-4000-8000-000000000002" });
     assert.equal(res.statusCode, 200);
     const trace = res.json().trace as Record<string, unknown>;
     assert.equal(trace.policyVersion, null);
@@ -550,14 +550,14 @@ describe("GET /api/tutor/agent/ops/:tutorKey/traces/:traceId", () => {
     const app = makeApp(makeFakeDb(state), SERVICE_AUTH);
     const unknownTutor = await app.inject({
       method: "GET",
-      url: "/api/tutor/agent/ops/zorp/traces/trace-1",
+      url: "/api/tutor/agent/ops/zorp/traces/00000000-0000-4000-8000-000000000001",
     });
     assert.equal(unknownTutor.statusCode, 404);
 
     const parent = makeApp(makeFakeDb(state), { sub: ADMIN_SUB, role: "PARENT" });
     const forbidden = await parent.inject({
       method: "GET",
-      url: "/api/tutor/agent/ops/nova/traces/trace-1",
+      url: "/api/tutor/agent/ops/nova/traces/00000000-0000-4000-8000-000000000001",
     });
     assert.equal(forbidden.statusCode, 403);
   });

@@ -17,11 +17,11 @@ import { render } from "@testing-library/react-native";
  *      failure is attributed to the screen it broke.
  */
 
-const sent: Array<{ url: string; headers: Record<string, string>; body: any }> = [];
+const sent: Array<{ url: string; headers: Record<string, string>; body: import("@/lib/client-errors").ClientErrorReport }> = [];
 let fetchImpl: (url: string, init: RequestInit) => Promise<{ ok: boolean; status: number }>;
 
 beforeAll(() => {
-  (global as any).fetch = jest.fn((url: string, init: RequestInit) => fetchImpl(url, init));
+  global.fetch = jest.fn((url: string, init: RequestInit) => fetchImpl(url, init)) as unknown as typeof fetch;
 });
 
 // eslint-disable-next-line @typescript-eslint/no-var-requires

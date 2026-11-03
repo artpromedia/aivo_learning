@@ -11,6 +11,19 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import {
+  Archive,
+  BadgeCheck,
+  CircleAlert,
+  CircleCheck,
+  Clock3,
+  FilePenLine,
+  FileText,
+  Pencil,
+  RefreshCw,
+  UsersRound,
+} from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
@@ -33,23 +46,23 @@ interface Analytics {
   sagas: { completed: number; awaiting: number; failed: number; compensated: number };
 }
 
-/** Funnel display order + glyphs — the canonical lifecycle vocabulary. */
-const FUNNEL: Array<{ key: string; glyph: string }> = [
-  { key: "evidence_collecting", glyph: "◔" },
-  { key: "ready_for_generation", glyph: "◔" },
-  { key: "generating", glyph: "◐" },
-  { key: "generation_failed", glyph: "⚠" },
-  { key: "draft", glyph: "◑" },
-  { key: "team_review", glyph: "◕" },
-  { key: "changes_requested", glyph: "✎" },
-  { key: "approval_pending", glyph: "◕" },
-  { key: "signature_pending", glyph: "✍" },
-  { key: "approved", glyph: "✓" },
-  { key: "active", glyph: "●" },
-  { key: "amendment_proposed", glyph: "✦" },
-  { key: "amendment_review", glyph: "✦" },
-  { key: "superseded", glyph: "▣" },
-  { key: "archived", glyph: "▣" },
+/** Funnel display order + status icons — the canonical lifecycle vocabulary. */
+const FUNNEL: Array<{ key: string; Icon: LucideIcon }> = [
+  { key: "evidence_collecting", Icon: FileText },
+  { key: "ready_for_generation", Icon: CircleCheck },
+  { key: "generating", Icon: RefreshCw },
+  { key: "generation_failed", Icon: CircleAlert },
+  { key: "draft", Icon: FilePenLine },
+  { key: "team_review", Icon: UsersRound },
+  { key: "changes_requested", Icon: Pencil },
+  { key: "approval_pending", Icon: Clock3 },
+  { key: "signature_pending", Icon: FilePenLine },
+  { key: "approved", Icon: BadgeCheck },
+  { key: "active", Icon: CircleCheck },
+  { key: "amendment_proposed", Icon: FilePenLine },
+  { key: "amendment_review", Icon: UsersRound },
+  { key: "superseded", Icon: Archive },
+  { key: "archived", Icon: Archive },
 ];
 
 const stateLabel = (key: string) => key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
@@ -79,11 +92,11 @@ export function IepLifecycleOps({ isPlatformAdmin }: { isPlatformAdmin?: boolean
   ].filter((x) => x.count > 0);
 
   const kpi = (label: string, value: string | number, tone: "neutral" | "amber" | "red" | "green" = "neutral") => (
-    <div key={label} className="rounded-[16px] border border-default bg-card p-[18px]">
+    <div key={label} className="rounded-lg border border-default bg-card p-[18px]">
       <div className="text-xs font-extrabold text-muted">{label}</div>
       <div
         className={cn(
-          "mt-1 font-heading text-[26px] font-bold",
+          "mt-1 font-heading text-2xl font-bold",
           tone === "amber" ? "text-amber-600" : tone === "red" ? "text-red-600" : tone === "green" ? "text-emerald-600" : "text-ink",
         )}
       >
@@ -108,18 +121,18 @@ export function IepLifecycleOps({ isPlatformAdmin }: { isPlatformAdmin?: boolean
       </div>
 
       {isPlatformAdmin && (
-        <div className="mb-4 rounded-[14px] border border-primary-border bg-primary-tint px-4 py-3 text-[13px] text-ink" role="note">
+        <div className="mb-4 rounded-lg border border-primary-border bg-primary-tint px-4 py-3 text-sm text-ink" role="note">
           {t("platformPrivacyBanner")}
         </div>
       )}
 
       {alerts.length > 0 && (
-        <div className="mb-4 rounded-[16px] border border-red-200 bg-red-50 p-4" role="alert">
+        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-4" role="alert">
           <div className="mb-2 text-xs font-extrabold text-red-700">{t("alertsTitle")}</div>
           <ul className="space-y-1.5">
             {alerts.map((alert) => (
-              <li key={alert.key} className="flex items-center gap-2 text-[13px] text-red-800">
-                <span aria-hidden>⚠</span>
+              <li key={alert.key} className="flex items-center gap-2 text-sm text-red-800">
+                <CircleAlert className="size-4" aria-hidden="true" />
                 <span className="font-bold">{alert.count.toLocaleString()}</span>
                 <span>{alert.label}</span>
               </li>
@@ -145,15 +158,15 @@ export function IepLifecycleOps({ isPlatformAdmin }: { isPlatformAdmin?: boolean
         )}
       </div>
 
-      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="rounded-lg border border-default bg-card p-5 shadow-card">
         <div className="mb-3.5 font-heading text-base font-bold text-ink">{t("funnelTitle")}</div>
         <ul className="space-y-2">
           {FUNNEL.map((stage) => {
             const count = a.countsByLifecycleState[stage.key] ?? 0;
             return (
-              <li key={stage.key} className="grid grid-cols-[180px_1fr_44px] items-center gap-3 text-[13px]">
+              <li key={stage.key} className="grid grid-cols-[180px_1fr_44px] items-center gap-3 text-sm">
                 <span className="flex items-center gap-1.5 font-bold text-ink">
-                  <span aria-hidden>{stage.glyph}</span>
+                  <stage.Icon className="size-4" aria-hidden="true" />
                   {stateLabel(stage.key)}
                 </span>
                 <div className="h-2.5 overflow-hidden rounded-full bg-well" aria-hidden>

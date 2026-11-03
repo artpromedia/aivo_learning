@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const post = await getPublishedPost(await getDb(), slug);
   if (!post) return {};
   const path = `/blog/${post.slug}`;
-  const title = `${post.title} — AIVO Learning Blog`;
+  const title = `${post.title} — Aivo Learning Blog`;
   const description = post.excerpt || post.title;
   return {
     title: { absolute: title },
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
       publishedTime: (post.publishedAt ?? post.createdAt)?.toISOString?.(),
       authors: [post.authorName],
     },
-    twitter: { card: "summary_large_image", title, description, images: ["/assets/aivo-logo-purple.png"] },
+    twitter: { card: "summary_large_image", title, description},
   };
 }
 
@@ -80,18 +80,18 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       {/* HERO */}
       <section className="relative overflow-hidden bg-[radial-gradient(ellipse_70%_75%_at_30%_0%,#EEE7FC_0%,transparent_60%)]">
         <div className="mx-auto max-w-[760px] px-6 pb-8 pt-10">
-          <nav aria-label="Breadcrumb" className="mb-6 text-[12.5px] font-bold text-[#8A82A0]">
-            <Link href="/" className="hover:text-primary">{tc("home")}</Link><span className="px-1.5">/</span>
-            <Link href="/blog" className="hover:text-primary">{t("breadcrumb")}</Link><span className="px-1.5">/</span>
+          <nav aria-label="Breadcrumb" className="mb-6 text-xs font-bold text-[#8A82A0]">
+            <Link href="/" className="hover:text-ink">{tc("home")}</Link><span className="px-1.5">/</span>
+            <Link href="/blog" className="hover:text-ink">{t("breadcrumb")}</Link><span className="px-1.5">/</span>
             <span className="text-muted">{post.tag}</span>
           </nav>
           <div className="flex items-center gap-3">
             <span className="grid size-12 place-items-center rounded-2xl bg-white text-2xl shadow-card" aria-hidden>{post.emoji}</span>
-            <span className="rounded-pill bg-primary/10 px-3 py-1 text-[11.5px] font-extrabold uppercase tracking-wide text-primary">{post.tag}</span>
+            <span className="rounded-pill bg-surface px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-muted-strong">{post.tag}</span>
           </div>
-          <h1 className="mt-5 font-heading text-[34px] font-bold leading-[1.12] tracking-[-0.3px] text-ink sm:text-[42px]">{post.title}</h1>
-          {post.excerpt ? <p className="mt-4 text-[18px] leading-relaxed text-muted">{post.excerpt}</p> : null}
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[13px] font-semibold text-[#8A82A0]">
+          <h1 className="mt-5 font-heading text-3xl font-bold leading-[1.12] tracking-[-0.3px] text-ink sm:text-4xl">{post.title}</h1>
+          {post.excerpt ? <p className="mt-4 text-lg leading-relaxed text-muted">{post.excerpt}</p> : null}
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm font-semibold text-[#8A82A0]">
             <span>{post.authorName}</span>
             <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-3.5" aria-hidden /> {fmtDate(published)}</span>
             <span className="inline-flex items-center gap-1.5"><Clock className="size-3.5" aria-hidden /> {t("readTime", { n: post.readMinutes })}</span>
@@ -104,7 +104,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
         <article>{body}</article>
 
         <div className="mt-12 border-t border-[#ECE7F6] pt-7">
-          <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-extrabold text-primary hover:underline">
+          <Link href="/blog" className="inline-flex items-center gap-1.5 text-sm font-extrabold text-ink hover:underline">
             <ArrowLeft className="size-4" aria-hidden /> {t("breadcrumb")}
           </Link>
         </div>

@@ -45,6 +45,7 @@ import {
 import { schools } from "./schema/schools.js";
 import { tenants } from "./schema/tenants.js";
 import { users } from "./schema/users.js";
+import { learners } from "./schema/learners.js";
 import { schoolAdminAssignments } from "./schema/school-admin-assignments.js";
 import { schoolTenantAliases } from "./schema/school-tenant-aliases.js";
 
@@ -647,4 +648,21 @@ export function tenantCampusFilter(
 ) {
   if (ctx.singleCampusTenant) return eq(tenantColumn, ctx.tenantId);
   return and(eq(tenantColumn, ctx.tenantId), campusKeyFilter(ctx, schoolColumn));
+}
+
+/**
+ * Round 2 / R: the CAMPUS'S LEARNERS — `tenantCampusFilter` over
+ * `learners` minus every learner released from the district (left /
+ * graduated). On a single-campus tenant the campus predicate is the tenant
+ * alone, so without this a released learner (school_id cleared, tenant
+ * kept) would still count as the school's. Use it wherever a school or
+ * district is the subject of a learner read or aggregate.
+ */
+export function campusLearnerFilter(ctx: SchoolAccessContext) {
+  return and(tenantCampusFilter(ctx, learners.tenantId, learners.schoolId), isNull(learners.districtReleasedAt));
+}
+
+/** Round 2 / R: a district's (unreleased) learners, for tenant-wide aggregates. */
+export function districtLearnerFilter(tenantId: string) {
+  return and(eq(learners.tenantId, tenantId), isNull(learners.districtReleasedAt));
 }

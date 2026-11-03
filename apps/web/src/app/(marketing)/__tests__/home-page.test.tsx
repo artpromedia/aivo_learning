@@ -1,21 +1,16 @@
 // @vitest-environment jsdom
 /**
- * The marketing homepage, rendered as the REAL page tree (D01 §1 "Homepage").
+ * The marketing homepage, rendered as the real page tree.
  *
  * A source-string test cannot prove a band renders, so this suite resolves the
  * whole async server-component tree to static HTML and asserts the composition
  * contract on the DOM:
  *   • exactly one h1, carrying the positioning line;
- *   • the eight content bands, in D01 order, each a <section data-testid>,
- *     with the audience router directly after band 2;
+ *   • six content sections in the required order;
  *   • no retired copy anywhere in the rendered text (first week / by Friday /
  *     wedge / one sitting);
- *   • every synthetic card wears its label (hero proof card + the two example
- *     cards = 3) and the unmeasured metric renders "Not yet measured", never 0%;
- *   • the families column renders the served view model's figures and none at
- *     all when the model is degraded;
- *   • the hero's one primary action targets app-host signup while the schools
- *     and partners links target their own routes, never signup;
+ *   • the hero routes families to signup and schools to institutions;
+ *   • the price teaser uses the served view model and fails closed when degraded;
  *   • the tree renders in every shipped locale with a STRICT translator (no
  *     English fallback), so a missing key in any catalog fails here.
  */
@@ -137,7 +132,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
-const PLANS = [plan({ id: "free", name: "AIVO Free", amountCents: 0 }), plan({ id: "pro", name: "AIVO Pro", amountCents: 3999 }), plan({ id: "premium", name: "AIVO Premium", amountCents: 5999 })];
+const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })];
 const served: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
@@ -175,12 +170,10 @@ beforeEach(() => {
 const BANDS = [
   "home-band-hero",
   "home-band-free-assessment",
-  "home-band-example",
-  "home-band-ongoing",
-  "home-band-continuity",
-  "home-band-shop",
-  "home-band-plans",
-  "home-band-faq-trust",
+  "home-band-price-teaser",
+  "home-band-proof",
+  "home-band-audience",
+  "home-band-final-cta",
 ] as const;
 const POSITIONING = "Every learner understood. Every lesson adapted. Every adult aligned.";
 const en = (key: string): string => {
@@ -206,7 +199,7 @@ describe("homepage composition (rendered tree)", () => {
     expect(h1s[0].closest('[data-testid="home-band-hero"]')).not.toBeNull();
   });
 
-  it("renders the eight content bands as sections, in D01 order, with the audience router right after band 2", async () => {
+  it("renders six content sections in the required order", async () => {
     const doc = dom(await html(<HomePage />));
     const bands = [...doc.querySelectorAll('[data-testid^="home-band-"]')];
     expect(bands.map((el) => el.getAttribute("data-testid"))).toEqual([...BANDS]);
@@ -214,11 +207,7 @@ describe("homepage composition (rendered tree)", () => {
     // No nested bands: each band is a top-level landmark of the page, not a child of another band.
     for (const el of bands) expect(el.parentElement?.closest('[data-testid^="home-band-"]')).toBeNull();
 
-    const ordered = [...doc.querySelectorAll('[data-testid^="home-band-"], [data-testid="home-audience-router"]')].map((el) =>
-      el.getAttribute("data-testid"),
-    );
-    expect(ordered).toEqual([BANDS[0], BANDS[1], "home-audience-router", ...BANDS.slice(2)]);
-    expect(doc.querySelector('[data-testid="home-audience-router"]')?.tagName).toBe("SECTION");
+    expect(bands.map((el) => el.getAttribute("data-testid"))).toEqual([...BANDS]);
     // The hero is the first section in document order (the e2e hero locator relies on it).
     expect(doc.querySelector("section")?.getAttribute("data-testid")).toBe("home-band-hero");
   });
@@ -234,32 +223,26 @@ describe("homepage composition (rendered tree)", () => {
     const doc = dom(await html(<HomePage />));
     const label = en("marketing.common.synthetic");
     // hero proof card + example result card + example adapted-lesson card = 3 synthetic cards, 3 labels
-    expect(spansWithText(doc, label).length).toBe(3);
+    expect(spansWithText(doc, label).length).toBe(1);
     expect(spansWithText(doc.querySelector('[data-testid="home-band-hero"]')!, label).length).toBe(1);
-    expect(spansWithText(doc.querySelector('[data-testid="home-band-example"]')!, label).length).toBe(2);
-    expect(spansWithText(doc, en("marketing.common.notYetMeasured")).length).toBeGreaterThanOrEqual(1);
-    expect(doc.querySelector('[data-testid="home-band-example"]')?.textContent).toContain(en("marketing.common.notYetMeasured"));
     expect(text(doc)).not.toMatch(/\b0\s?%/);
   });
 
-  it("hero: one primary action to app-host signup, the tour as tertiary, schools/partners routed to their own pages", async () => {
+  it("hero: primary assessment action and secondary schools/districts action", async () => {
     const doc = dom(await html(<HomePage />));
     const hero = doc.querySelector('[data-testid="home-band-hero"]')!;
-    const primaries = [...hero.querySelectorAll('a[class*="bg-gradient-primary"]')];
+    const primaries = [...hero.querySelectorAll('a[class*="bg-ink"]')];
     expect(primaries.length).toBe(1);
     expect(primaries[0].getAttribute("href")).toBe(appHostUrl("/signup"));
     expect(primaries[0].textContent).toBe(en("marketing.cta.startMyChildFreeAssessment"));
 
     const byHref = (href: string) => hero.querySelector(`a[href="${href}"]`);
-    expect(byHref("/platform/tour")?.textContent).toContain(en("marketing.cta.seeFirstJourney"));
-    const schools = byHref("/institutions/schools-districts");
-    const partners = byHref("/partners/foundations");
+    const schools = byHref("/institutions");
     expect(schools?.textContent).toBe(en("marketing.home.hero.forSchools"));
-    expect(partners?.textContent).toBe(en("marketing.home.hero.forPartners"));
-    for (const a of [schools, partners]) {
+    expect(schools?.className).toContain("border");
+    for (const a of [schools]) {
       expect(a?.getAttribute("href")).not.toContain("signup");
-      expect(a?.className).not.toContain("bg-gradient-primary");
-      expect(a?.closest("p"), "subordinate links are inline text links").not.toBeNull();
+      expect(a?.className).not.toContain("bg-ink");
     }
     // The honesty line sits in the hero with the action.
     expect(hero.textContent).toContain(en("marketing.home.hero.offerDetails"));
@@ -268,84 +251,56 @@ describe("homepage composition (rendered tree)", () => {
     expect(hero.querySelector('a[href="/institutions/discovery"]')).toBeNull();
   });
 
-  it("band 2 explains the free assessment (what you receive + the five-step journey + no prerequisites)", async () => {
+  it("assessment section explains the offer and three-step journey", async () => {
     const doc = dom(await html(<HomePage />));
     const band = doc.querySelector('[data-testid="home-band-free-assessment"]')!;
     expect(band.textContent).toContain(en("marketing.home.freeAssessment.includes.title"));
     expect(band.textContent).toContain(en("marketing.home.freeAssessment.includes.noPrerequisites"));
     expect(band.textContent).toContain(en("marketing.home.freeAssessment.includes.honestyNote"));
-    expect(band.querySelectorAll("ol > li").length).toBe(5);
-    expect(band.textContent).toContain(en("marketing.home.freeAssessment.steps.steps.choosePlan.title"));
+    expect(band.querySelectorAll("ol > li").length).toBe(3);
+    expect(band.textContent).toContain(en("marketing.home.freeAssessment.steps.steps.account.title"));
   });
 
-  it("bands 3–5 link out honestly: tour walkthrough, comparison footnote, implementation + homeschool routes", async () => {
+  it("price teaser renders live Free and lowest paid family prices, plus quoted school pricing", async () => {
     const doc = dom(await html(<HomePage />));
-    const example = doc.querySelector('[data-testid="home-band-example"]')!;
-    expect(example.querySelector('a[href="/platform/tour"]')?.textContent).toContain(en("marketing.home.freeAssessment.example.walkthrough"));
-
-    const ongoing = doc.querySelector('[data-testid="home-band-ongoing"]')!;
-    expect(ongoing.textContent).toContain(en("marketing.home.ongoing.adapt.title"));
-    expect(ongoing.textContent).toContain(en("marketing.home.ongoing.loop.title"));
-    expect(ongoing.querySelector("table")).not.toBeNull(); // supporting detail inside the band
-    expect(ongoing.textContent).toContain(en("marketing.home.difference.footnote"));
-
-    const continuity = doc.querySelector('[data-testid="home-band-continuity"]')!;
-    expect(continuity.querySelector('a[href="/institutions/implementation"]')).not.toBeNull();
-    expect(continuity.querySelector('a[href="/families/homeschool"]')).not.toBeNull();
-    const c = continuity.textContent ?? "";
-    expect(c).toContain("Connect a supported LMS where available");
-    expect(c).toContain("syllabus and weekly-plan uploads");
-    expect(c).toContain("Teachers do not approve routine coursework");
-    expect(c).toContain("No LMS or district account is required");
-  });
-
-  it("band 7 keeps the FAQ CTA and the flag-governed trust statuses with no completion wording", async () => {
-    const doc = dom(await html(<HomePage />));
-    const band = doc.querySelector('[data-testid="home-band-faq-trust"]')!;
-    expect(band.querySelectorAll("details").length).toBe(4);
-    expect(band.querySelector(`a[href="${appHostUrl("/signup")}"]`)?.textContent).toBe(en("marketing.cta.startMyChildFreeAssessment"));
-    const trust = [...band.querySelectorAll("h3")].find((h) => h.textContent === en("marketing.home.evidence.trustTitle"))?.parentElement;
-    expect(trust).toBeDefined();
-    const trustText = trust!.textContent ?? "";
-    expect(trustText).toMatch(/in progress/i);
-    expect(trustText).toMatch(/planned/i);
-    expect(trustText).not.toMatch(/soc 2[^.]{0,40}(certified|complete|achieved)/i);
-    expect(trustText).not.toMatch(/independently verified/i);
-  });
-
-  it("families column renders the served view model's figures, and none when degraded", async () => {
-    const withFigures = dom(await html(<HomePage />));
-    const col = withFigures.querySelector('[data-testid="home-band-plans"] [data-testid="home-family-summary"]')!;
-    expect(col).not.toBeNull();
-    for (const p of served.plans) {
-      expect(col.textContent).toContain(p.name);
-      expect(col.textContent).toContain(p.displayPrice);
-    }
-    expect(col.textContent).toContain(en("marketing.home.paths.families.trial").replace("{days}", String(served.facts.trialDays)));
-    expect(col.querySelector(`a[href="${appHostUrl("/signup")}"]`)).not.toBeNull();
+    const teaser = doc.querySelector('[data-testid="home-band-price-teaser"]')!;
+    expect(teaser.textContent).toContain(en("marketing.home.priceTeaser.free"));
+    expect(teaser.textContent).toContain("$0");
+    expect(teaser.textContent).toContain("Aivo Pro");
+    expect(teaser.textContent).toContain("$39.99");
+    expect(teaser.textContent).toContain(en("marketing.home.priceTeaser.schoolQuoted"));
+    expect(teaser.querySelector('a[href="/pricing"]')).not.toBeNull();
 
     vmMock.mockResolvedValue(degraded);
     const without = dom(await html(<HomePage />));
-    const degradedCol = without.querySelector('[data-testid="home-family-summary"]')!;
-    const t = degradedCol.textContent ?? "";
-    expect(t).toContain(en("marketing.home.paths.families.degraded"));
-    expect(t).not.toMatch(/\$\s?\d/);
-    expect(t).not.toMatch(/\b(39\.99|59\.99|14)\b/);
-    expect(t).not.toContain("AIVO Pro");
-    expect(degradedCol.querySelector('a[href="/families/pricing"]')).not.toBeNull();
-    // The rest of the page is unaffected by a degraded catalog.
-    expect([...without.querySelectorAll('[data-testid^="home-band-"]')].length).toBe(8);
+    const unavailable = without.querySelector('[data-testid="home-band-price-teaser"]')!;
+    expect(unavailable.textContent).toContain(en("marketing.home.priceTeaser.unavailable"));
+    expect(unavailable.textContent).not.toContain("$39.99");
+  });
+
+  it("audience section routes families and institutions to their own pages", async () => {
+    const doc = dom(await html(<HomePage />));
+    const audience = doc.querySelector('[data-testid="home-band-audience"]')!;
+    expect(audience.querySelector('a[href="/families"]')).not.toBeNull();
+    expect(audience.querySelector('a[href="/institutions"]')).not.toBeNull();
+  });
+
+  it("final CTA closes every visitor with Start free and a discovery call (no audience re-weighting)", async () => {
+    const doc = dom(await html(<HomePage />));
+    const band = doc.querySelector('[data-testid="home-band-final-cta"]')!;
+    expect(band.querySelector("h2")?.textContent).toBe(en("marketing.home.finalCta.unselected.title"));
+    expect(band.querySelector(`a[href="${appHostUrl("/signup")}"]`)?.textContent).toContain(en("marketing.cta.startFree"));
+    expect(band.querySelector('a[href="/institutions/discovery"]')?.textContent).toContain(en("marketing.cta.bookDiscoveryCall"));
   });
 });
 
 describe("homepage renders in every shipped locale with a strict translator", () => {
   for (const loc of locales) {
-    it(`${loc}: every key the tree renders resolves, and the eight bands are present`, async () => {
+    it(`${loc}: every key the tree renders resolves, and the six sections are present`, async () => {
       currentLocale = loc;
       const doc = dom(await html(<HomePage />));
       expect([...doc.querySelectorAll('[data-testid^="home-band-"]')].map((el) => el.getAttribute("data-testid"))).toEqual([...BANDS]);
       expect(doc.querySelectorAll("h1").length).toBe(1);
-      expect(spansWithText(doc, en("marketing.common.notYetMeasured")).length + spansWithText(doc, lookup("marketing.common.notYetMeasured") as string).length).toBeGreaterThanOrEqual(1);
       expect(text(doc)).not.toMatch(/\b0\s?%/);
     });
   }

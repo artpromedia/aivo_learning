@@ -188,7 +188,7 @@ export function TeachingPlanChip({ sessionId, representations }: { sessionId: st
         onClick={toggle}
         data-testid="teaching-plan-chip"
         className={cn(
-          "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] border-dashed border-violet-300 bg-violet-50 px-3.5 py-1 text-[12px] font-extrabold text-violet-700 hover:bg-violet-100",
+          "inline-flex min-h-[44px] items-center gap-1.5 rounded-pill border-[1.5px] border-dashed border-violet-300 bg-violet-50 px-3.5 py-1 text-xs font-extrabold text-violet-700 hover:bg-violet-100",
           FOCUS_RING,
         )}
       >
@@ -199,10 +199,10 @@ export function TeachingPlanChip({ sessionId, representations }: { sessionId: st
           id={id}
           role="dialog"
           aria-label={t("title")}
-          className="absolute right-0 top-[calc(100%+8px)] z-30 max-h-[70vh] w-[min(380px,calc(100vw-2rem))] overflow-y-auto rounded-[20px] border border-violet-100 bg-white text-left shadow-modal motion-safe:animate-pop-in"
+          className="absolute right-0 top-[calc(100%+8px)] z-30 max-h-[70vh] w-[min(380px,calc(100vw-2rem))] overflow-y-auto rounded-lg border border-violet-100 bg-white text-left shadow-modal motion-safe:animate-pop-in"
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-3.5 py-2.5">
-            <h2 className="text-[13px] font-extrabold text-slate-700">{t("title")}</h2>
+            <h2 className="text-sm font-extrabold text-slate-700">{t("title")}</h2>
             <button
               type="button"
               aria-label={t("close")}
@@ -216,7 +216,7 @@ export function TeachingPlanChip({ sessionId, representations }: { sessionId: st
             {representations?.applied && <p data-testid="teaching-plan-step-representation" className="text-sm text-slate-700">{tr("stepUses", { kind: labels[representations.applied.kind] })}</p>}
             {representations?.status !== "unavailable" && representations?.status !== "unauthorized" && representations?.offers?.offers.some((offer) => offer.available && (offer.kind === "nature_example" || offer.kind === "plain_example")) && <p data-testid="teaching-plan-step-hint" className="text-sm text-slate-700">{tr("stepHint")}</p>}
             {problem && (
-              <div role="status" data-testid="teaching-plan-problem" data-problem={problem} className="rounded-[14px] border border-amber-200 bg-amber-50 px-3 py-2.5 text-[12.5px] font-semibold text-amber-900">
+              <div role="status" data-testid="teaching-plan-problem" data-problem={problem} className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-900">
                 <p>{t(problem === "offline" ? "offline" : "unavailable")}</p>
                 <button
                   type="button"
@@ -228,32 +228,32 @@ export function TeachingPlanChip({ sessionId, representations }: { sessionId: st
               </div>
             )}
             {ready?.updated && (
-              <p role="status" data-testid="teaching-plan-updated" className="rounded-[14px] border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-[12.5px] font-semibold text-emerald-900">
+              <p role="status" data-testid="teaching-plan-updated" className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs font-semibold text-emerald-900">
                 {t("updated")}
               </p>
             )}
             {ready && (
               <>
-                <section aria-label={t("goalHeading")} className="rounded-[16px] border border-violet-200 bg-violet-50 px-3.5 py-3">
-                  <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-violet-600">{t("goalHeading")}</h3>
-                  <p data-testid="teaching-plan-goal" className="mt-1 text-[14px] font-bold leading-snug text-violet-900">
+                <section aria-label={t("goalHeading")} className="rounded-lg border border-violet-200 bg-violet-50 px-3.5 py-3">
+                  <h3 className="text-xs font-extrabold uppercase tracking-wide text-violet-600">{t("goalHeading")}</h3>
+                  <p data-testid="teaching-plan-goal" className="mt-1 text-sm font-bold leading-snug text-violet-900">
                     {ready.plan.goal}
                   </p>
                 </section>
                 {ready.plan.whyThis && (
                   <section aria-label={t("whyHeading")} className="px-1">
-                    <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">{t("whyHeading")}</h3>
-                    <p data-testid="teaching-plan-why" className="mt-1 text-[13px] font-semibold leading-snug text-slate-700">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wide text-slate-500">{t("whyHeading")}</h3>
+                    <p data-testid="teaching-plan-why" className="mt-1 text-sm font-semibold leading-snug text-slate-700">
                       {ready.plan.whyThis}
                     </p>
                   </section>
                 )}
                 {methods.length > 0 && (
-                  <section aria-label={t("answerHeading")} className="rounded-[16px] border border-slate-200 bg-white px-3.5 py-3">
-                    <h3 className="text-[11px] font-extrabold uppercase tracking-wide text-slate-500">{t("answerHeading")}</h3>
+                  <section aria-label={t("answerHeading")} className="rounded-lg border border-slate-200 bg-white px-3.5 py-3">
+                    <h3 className="text-xs font-extrabold uppercase tracking-wide text-slate-500">{t("answerHeading")}</h3>
                     <ul className="mt-1.5 flex flex-wrap gap-1.5" data-testid="teaching-plan-methods">
                       {methods.map((m) => (
-                        <li key={m} data-method={m} className="rounded-pill border border-slate-200 bg-slate-50 px-2.5 py-1 text-[12px] font-bold text-slate-700">
+                        <li key={m} data-method={m} className="rounded-pill border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-700">
                           {t(`methods.${m}`)}
                         </li>
                       ))}
@@ -290,10 +290,10 @@ function ThemeControls({
       aria-busy={pending}
       data-testid="teaching-plan-theme"
       data-theme-state={state.kind}
-      className="rounded-[16px] border border-slate-200 bg-white px-3.5 py-3"
+      className="rounded-lg border border-slate-200 bg-white px-3.5 py-3"
     >
-      <h3 className="text-[13px] font-extrabold text-slate-800">{t("heading", { label })}</h3>
-      <p className="mt-0.5 text-[12.5px] font-semibold leading-snug text-slate-600">{t("body")}</p>
+      <h3 className="text-sm font-extrabold text-slate-800">{t("heading", { label })}</h3>
+      <p className="mt-0.5 text-xs font-semibold leading-snug text-slate-600">{t("body")}</p>
       {showChoices && (
         <div className="mt-2 flex flex-wrap gap-2">
           <button
@@ -301,7 +301,7 @@ function ThemeControls({
             disabled={pending}
             data-testid="teaching-plan-theme-not-today"
             onClick={() => onAct(state.theme, "not_today", "idle")}
-            className={cn("min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-[13px] font-extrabold text-slate-800 disabled:opacity-60", FOCUS_RING)}
+            className={cn("min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-extrabold text-slate-800 disabled:opacity-60", FOCUS_RING)}
           >
             {t("notToday")}
           </button>
@@ -310,13 +310,13 @@ function ThemeControls({
             disabled={pending}
             data-testid="teaching-plan-theme-stop"
             onClick={() => onAct(state.theme, "stop", "idle")}
-            className={cn("min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-[13px] font-extrabold text-slate-800 disabled:opacity-60", FOCUS_RING)}
+            className={cn("min-h-11 rounded-xl border border-slate-300 bg-white px-3 text-sm font-extrabold text-slate-800 disabled:opacity-60", FOCUS_RING)}
           >
             {t("stop")}
           </button>
         </div>
       )}
-      <div role="status" aria-live="polite" className="mt-2 text-[12.5px] font-semibold leading-snug">
+      <div role="status" aria-live="polite" className="mt-2 text-xs font-semibold leading-snug">
         {pending && <p className="text-slate-600">{t("pending")}</p>}
         {state.kind === "saved" && (
           <p data-testid="teaching-plan-theme-saved" data-result={state.result} className="text-emerald-800">
@@ -335,7 +335,7 @@ function ThemeControls({
           type="button"
           data-testid="teaching-plan-theme-undo"
           onClick={() => onAct(state.theme, "use", "stopped")}
-          className={cn("mt-2 min-h-11 rounded-xl px-1 text-[13px] font-extrabold text-primary underline", FOCUS_RING)}
+          className={cn("mt-2 min-h-11 rounded-xl px-1 text-sm font-extrabold text-primary underline", FOCUS_RING)}
         >
           {t("undo")}
         </button>

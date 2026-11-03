@@ -16,7 +16,7 @@ export function PolicyStatusPill({ status }: { status: string }) {
   const t = useTranslations("admin.baselinePolicies");
   const known = status === "draft" || status === "active" || status === "superseded" || status === "archived";
   return (
-    <span className={cn("rounded-pill px-2.5 py-1 text-[11.5px] font-extrabold", STATUS_TONE[status] ?? "bg-surface text-muted")}>
+    <span className={cn("rounded-pill px-2.5 py-1 text-xs font-extrabold", STATUS_TONE[status] ?? "bg-surface text-muted")}>
       {known ? t(`status.${status}`) : status}
     </span>
   );

@@ -201,7 +201,7 @@ export function AssignmentEditModal({ assignment, categories, onClose, onSaved }
               value={categoryId}
               disabled={saving}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-[15px] font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-base font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
             >
               <option value="">{t("uncategorized")}</option>
               {categories.map((c) => (
@@ -216,12 +216,12 @@ export function AssignmentEditModal({ assignment, categories, onClose, onSaved }
               value={status}
               disabled={saving}
               onChange={(e) => setStatus(e.target.value)}
-              className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-[15px] font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
+              className="h-[48px] w-full rounded-input border-[1.5px] border-default bg-card px-3.5 text-base font-semibold text-ink outline-none focus:border-primary focus:ring-4 focus:ring-primary/15"
             >
               <option value="published">{t("statusOpen")}</option>
               <option value="closed">{t("statusClosed")}</option>
             </select>
-            {status === "closed" && <p className="mt-1 text-[12px] text-muted">{t("statusClosedHelp")}</p>}
+            {status === "closed" && <p className="mt-1 text-xs text-muted">{t("statusClosedHelp")}</p>}
           </div>
           <div className="grid grid-cols-2 gap-3.5 max-md:grid-cols-1">
             <div>
@@ -245,15 +245,15 @@ export function AssignmentEditModal({ assignment, categories, onClose, onSaved }
           </div>
 
           {needsAck && (
-            <div id={`${ackId}-warning`} className="rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5" data-testid="max-points-warning">
-              <div className="flex items-center gap-2 text-[13px] font-extrabold text-amber-800">
+            <div id={`${ackId}-warning`} className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3.5" data-testid="max-points-warning">
+              <div className="flex items-center gap-2 text-sm font-extrabold text-amber-800">
                 <AlertTriangle className="size-4 shrink-0" aria-hidden />
                 {t("maxPointsWarningTitle")}
               </div>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-amber-800">
+              <p className="mt-1 text-xs leading-relaxed text-amber-800">
                 {t("maxPointsWarningBody", { count: scored, from: seed.maxPoints, to: maxNum })}
               </p>
-              <label className="mt-2 flex cursor-pointer items-start gap-2 text-[12.5px] font-bold text-amber-900">
+              <label className="mt-2 flex cursor-pointer items-start gap-2 text-xs font-bold text-amber-900">
                 <input
                   id={ackId}
                   type="checkbox"
@@ -268,7 +268,7 @@ export function AssignmentEditModal({ assignment, categories, onClose, onSaved }
           )}
 
           {saveError && (
-            <p role="alert" aria-live="assertive" className="text-[13px] font-bold text-red-600">{saveError}</p>
+            <p role="alert" aria-live="assertive" className="text-sm font-bold text-red-600">{saveError}</p>
           )}
 
           {conflict && (

@@ -21,6 +21,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Volume2 } from "lucide-react";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import type { ClientSceneSpec, SceneResponse } from "@aivo/content-pack";
 import type { AnswerResponse, ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
 import { STAGE_MOTION } from "@aivo/brand";
@@ -675,7 +676,7 @@ export function StageScene({
 
   return (
     <div ref={hostRef} className="w-full overflow-x-auto">
-      <div className="relative mx-auto overflow-hidden rounded-[22px]" style={{ width: 1280 * scale, height: 800 * scale, background: "#0B1026" }}>
+      <div className="relative mx-auto overflow-hidden rounded-lg" style={{ width: 1280 * scale, height: 800 * scale, background: "#0B1026" }}>
         <div
           ref={stageRef}
           tabIndex={-1}
@@ -695,12 +696,12 @@ export function StageScene({
 
           {/* container panel (hero scenes) */}
           {scene.container && (
-            <div className="absolute z-[1] rounded-[28px]" style={{ left: "44%", top: "46%", width: "44%", height: "26%", background: "rgba(255,255,255,.09)", border: "1.5px solid rgba(255,255,255,.22)" }}>
+            <div className="absolute z-[1] rounded-lg" style={{ left: "44%", top: "46%", width: "44%", height: "26%", background: "rgba(255,255,255,.09)", border: "1.5px solid rgba(255,255,255,.22)" }}>
               <div className="absolute left-5 top-3 flex items-baseline gap-2.5">
-                <span className="font-heading text-[19px] font-semibold" style={{ color: "rgba(255,255,255,.9)" }}>
+                <span className="font-heading text-lg font-semibold" style={{ color: "rgba(255,255,255,.9)" }}>
                   {scene.container.label ?? pack.container}
                 </span>
-                <span className="text-[13px] font-bold" style={{ color: "rgba(255,255,255,.55)" }}>
+                <span className="text-sm font-bold" style={{ color: "rgba(255,255,255,.55)" }}>
                   {t("spaces", { count: state.zones.length })}
                 </span>
               </div>
@@ -746,12 +747,12 @@ export function StageScene({
                 }}
               >
                 {!filled && (
-                  <span className="font-heading text-[24px] font-semibold" style={{ color: "rgba(255,255,255,.38)" }} aria-hidden>
+                  <span className="font-heading text-2xl font-semibold" style={{ color: "rgba(255,255,255,.38)" }} aria-hidden>
                     {zone.emoji ?? zone.index + 1}
                   </span>
                 )}
                 {zone.bin && zone.label && (
-                  <span className="absolute -bottom-6 whitespace-nowrap text-[12px] font-extrabold" style={{ color: "rgba(255,255,255,.8)" }}>
+                  <span className="absolute -bottom-6 whitespace-nowrap text-xs font-extrabold" style={{ color: "rgba(255,255,255,.8)" }}>
                     {zone.label}
                   </span>
                 )}
@@ -799,7 +800,7 @@ export function StageScene({
                 }}
               >
                 <span
-                  className={cn("grid h-full w-full place-items-center rounded-full text-[40px]", motion.bobEnabled && item.zone < 0 && !dragging && "motion-safe:animate-floaty")}
+                  className={cn("grid h-full w-full place-items-center rounded-full text-4xl", motion.bobEnabled && item.zone < 0 && !dragging && "motion-safe:animate-floaty")}
                   style={{
                     background: "radial-gradient(circle at 35% 30%, rgba(255,255,255,.28), rgba(255,255,255,.1) 60%, rgba(15,23,42,.18))",
                     border: `3px solid ${RING_COLORS[item.group] ?? RING_COLORS[0]}`,
@@ -810,11 +811,11 @@ export function StageScene({
                         : "0 8px 16px rgba(2,6,23,.32)",
                   }}
                 >
-                  <span aria-hidden lang={itemLang} className={cn(item.label.length > 2 && "text-[20px] font-extrabold text-white")}>{item.label}</span>
+                  <span aria-hidden lang={itemLang} className={cn(item.label.length > 2 && "text-xl font-extrabold text-white")}>{item.label}</span>
                 </span>
                 {item.badge > 0 && (
                   <span
-                    className="absolute -right-1.5 -top-1.5 z-[2] grid size-[30px] place-items-center rounded-full border-[2.5px] border-white font-heading text-[17px] font-bold text-white motion-safe:animate-pop-in"
+                    className="absolute -right-1.5 -top-1.5 z-[2] grid size-[30px] place-items-center rounded-full border-[2.5px] border-white font-heading text-lg font-bold text-white motion-safe:animate-pop-in"
                     style={{ background: "var(--brand-600)" }}
                     aria-hidden
                   >
@@ -832,7 +833,7 @@ export function StageScene({
           {oopsToast && (
             <div
               role="status"
-              className="pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 rounded-[16px] border px-[18px] py-3 text-[15px] font-extrabold motion-safe:animate-pop-in"
+              className="pointer-events-none absolute left-1/2 z-30 -translate-x-1/2 rounded-lg border px-[18px] py-3 text-base font-extrabold motion-safe:animate-pop-in"
               style={{ top: 14, maxWidth: 560, background: "#FFF7ED", borderColor: "#FED7AA", color: "#9A3412" }}
             >
               {oopsToast}
@@ -845,12 +846,12 @@ export function StageScene({
               this stays a short polite status with only "Change my answer" (one retry per tap). */}
           {state.phase === "awaiting" && (
             <div
-              className="absolute left-1/2 top-1/2 z-[45] w-[560px] max-w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-[24px] p-6 text-center"
+              className="absolute left-1/2 top-1/2 z-[45] w-[560px] max-w-[92%] -translate-x-1/2 -translate-y-1/2 rounded-lg p-6 text-center"
               style={{ background: "rgba(255,255,255,.96)", backdropFilter: "blur(8px)" }}
               data-testid="stage-awaiting"
               data-stage-awaiting={state.unverified ? (online === true ? "unverified-online" : "unverified-offline") : "checking"}
             >
-              <p role="status" aria-live="polite" className="font-heading text-[22px] font-semibold text-slate-900">
+              <p role="status" aria-live="polite" className="font-heading text-xl font-semibold text-slate-900">
                 {state.unverified ? (online === true ? t("unverifiedOnline") : t("unverified")) : t("checking")}
               </p>
               {state.unverified && (
@@ -859,7 +860,7 @@ export function StageScene({
                     <button
                       type="button"
                       onClick={retryUnverified}
-                      className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
+                      className={cn("h-12 rounded-pill px-6 font-heading text-lg font-semibold text-white", FOCUS_RING)}
                       style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)" }}
                     >
                       {t("retrySend")}
@@ -868,7 +869,7 @@ export function StageScene({
                   <button
                     type="button"
                     onClick={discardUnverified}
-                    className={cn("h-12 rounded-pill bg-slate-100 px-5 text-[15px] font-extrabold text-slate-700", FOCUS_RING)}
+                    className={cn("h-12 rounded-pill bg-slate-100 px-5 text-base font-extrabold text-slate-700", FOCUS_RING)}
                   >
                     {t("editAnswer")}
                   </button>
@@ -879,7 +880,7 @@ export function StageScene({
 
           {/* prompt card */}
           {(state.phase === "working" || state.phase === "celebration") && (
-            <div className="absolute z-20 flex items-start gap-3 rounded-[22px] p-3.5 pr-4" style={{ left: 16, top: 68, maxWidth: 440, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
+            <div className="absolute z-20 flex items-start gap-3 rounded-lg p-3.5 pr-4" style={{ left: 16, top: 68, maxWidth: 440, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
               <button
                 type="button"
                 aria-label={t("a11yReadAloud")}
@@ -890,31 +891,31 @@ export function StageScene({
                 <Volume2 className="size-5" aria-hidden />
               </button>
               <div className="flex flex-col gap-2">
-                <div className="flex flex-wrap text-[19px] font-bold leading-relaxed text-slate-900">
+                <div className="flex flex-wrap text-lg font-bold leading-relaxed text-slate-900">
                   <span className="sr-only">{prompt}</span>
                   <span aria-hidden>
                     {words.map((word, i) => (
-                      <span key={`${i}-${word}`} className="rounded-[6px] px-[3px]" style={reading === i ? { background: "var(--brand-200)" } : undefined}>
+                      <span key={`${i}-${word}`} className="rounded-sm px-[3px]" style={reading === i ? { background: "var(--brand-200)" } : undefined}>
                         {word}{" "}
                       </span>
                     ))}
                   </span>
                 </div>
-                <div className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">{scene.skill}</div>
+                <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">{scene.skill}</div>
               </div>
             </div>
           )}
 
           {/* ten-frame scaffold — arrives as a gift, fills with placement progress */}
           {state.scaffoldOn && state.phase === "working" && (
-            <div className="absolute z-20 rounded-[20px] p-3.5 motion-safe:animate-pop-in" style={{ right: 76, bottom: 16, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
-              <div className="mb-2 flex items-center gap-1.5 text-[12.5px] font-extrabold uppercase tracking-wider text-slate-500">
+            <div className="absolute z-20 rounded-lg p-3.5 motion-safe:animate-pop-in" style={{ right: 76, bottom: 16, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
+              <div className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-slate-500">
                 <span style={{ color: "#F59E0B" }} aria-hidden>✦</span>
                 {t("tenFrame")}
               </div>
               <div className="grid grid-cols-5 gap-1.5" role="img" aria-label={t("a11yTenFrame", { filled: placedCount(state) })}>
                 {Array.from({ length: 10 }, (_, i) => (
-                  <span key={i} className="size-[34px] rounded-[8px] border-2 border-slate-200" style={{ background: i < placedCount(state) ? "var(--brand-600)" : "#fff", transition: "background .3s" }} />
+                  <span key={i} className="size-[34px] rounded-md border-2 border-slate-200" style={{ background: i < placedCount(state) ? "var(--brand-600)" : "#fff", transition: "background .3s" }} />
                 ))}
               </div>
             </div>
@@ -922,17 +923,17 @@ export function StageScene({
 
           {/* answer dock */}
           {state.phase === "working" && scene.answer.kind !== "placement" && (
-            <div className="absolute z-20 flex w-[264px] flex-col gap-2.5 rounded-[24px] p-3.5" style={{ right: 16, top: 66, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)", opacity: inkOn ? 0.35 : 1, transition: "opacity .3s" }}>
+            <div className="absolute z-20 flex w-[264px] flex-col gap-2.5 rounded-lg p-3.5" style={{ right: 16, top: 66, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)", opacity: inkOn ? 0.35 : 1, transition: "opacity .3s" }}>
               <div className="flex items-center justify-between gap-2">
-                <span className="whitespace-nowrap text-[12px] font-extrabold uppercase tracking-wider text-slate-500">{t("myAnswer")}</span>
-                <span className="grid h-10 min-w-[60px] place-items-center rounded-[12px] border-2 border-slate-200 bg-slate-50 px-2.5 font-heading text-[24px] font-bold text-slate-900" role="status">
+                <span className="whitespace-nowrap text-xs font-extrabold uppercase tracking-wider text-slate-500">{t("myAnswer")}</span>
+                <span className="grid h-10 min-w-[60px] place-items-center rounded-lg border-2 border-slate-200 bg-slate-50 px-2.5 font-heading text-2xl font-bold text-slate-900" role="status">
                   {state.entry === "" ? "—" : state.entry}
                 </span>
               </div>
               {choiceAnswer ? (
                 <>
                   {choiceAnswer.question && (
-                    <p className="text-[14px] font-extrabold leading-snug text-slate-700">{choiceAnswer.question}</p>
+                    <p className="text-sm font-extrabold leading-snug text-slate-700">{choiceAnswer.question}</p>
                   )}
                   <div className="flex flex-wrap gap-1.5" role="group" aria-label={choiceAnswer.question ?? t("myAnswer")}>
                     {choiceOptionIndexes.map((optionIndex) => {
@@ -944,7 +945,7 @@ export function StageScene({
                           type="button"
                           aria-pressed={picked}
                           onClick={() => pickChoice(option)}
-                          className={cn("h-[52px] min-w-[64px] flex-1 rounded-[14px] border-2 bg-white font-heading text-[21px] font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
+                          className={cn("h-[52px] min-w-[64px] flex-1 rounded-lg border-2 bg-white font-heading text-xl font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
                           style={{ borderColor: picked ? tutor.color : "#E2E8F0" }}
                         >
                           {String(option)}
@@ -964,7 +965,7 @@ export function StageScene({
                         sound.cue("tap");
                         setState((s) => padInput(s, key));
                       }}
-                      className={cn("h-[46px] rounded-[14px] border border-slate-100 bg-white font-heading text-[21px] font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
+                      className={cn("h-[46px] rounded-lg border border-slate-100 bg-white font-heading text-xl font-semibold text-slate-900 shadow-sm hover:bg-slate-50 active:scale-95", FOCUS_RING)}
                     >
                       {key === "del" ? "⌫" : key}
                     </button>
@@ -975,7 +976,7 @@ export function StageScene({
                 type="button"
                 disabled={checkDisabled || awaitingNext}
                 onClick={runCheck}
-                className={cn("h-12 rounded-pill font-heading text-[18px] font-semibold text-white", FOCUS_RING)}
+                className={cn("h-12 rounded-pill font-heading text-lg font-semibold text-white", FOCUS_RING)}
                 style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)", opacity: checkDisabled ? 0.55 : 1 }}
               >
                 {t("check")}
@@ -990,7 +991,7 @@ export function StageScene({
                 type="button"
                 disabled={awaitingNext}
                 onClick={runCheck}
-                className={cn("h-12 rounded-pill px-6 font-heading text-[17px] font-semibold text-white", FOCUS_RING)}
+                className={cn("h-12 rounded-pill px-6 font-heading text-lg font-semibold text-white", FOCUS_RING)}
                 style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)" }}
               >
                 {t("check")}
@@ -1003,12 +1004,14 @@ export function StageScene({
             <div className="flex flex-col items-center gap-1">
               <div className={cn("relative", motion.bobEnabled && "motion-safe:animate-floaty")} style={{ width: scene.band === "9-12" ? 58 : 96 }}>
                 <img src="/assets/cloud-coach.png" alt="" aria-hidden className="relative w-full" style={{ filter: "drop-shadow(0 8px 16px rgba(2,6,23,.4))" }} />
-                <span className="absolute -right-1 bottom-0 text-[22px]" aria-hidden>{tutor.emoji}</span>
+                <span className="absolute -right-1 bottom-0" aria-hidden>
+                  <TutorAvatar slug={tutor.slug} size={24} />
+                </span>
               </div>
-              <span className="font-heading text-[13px] font-semibold" style={{ color: "rgba(255,255,255,.85)" }}>{tutor.name}</span>
+              <span className="font-heading text-sm font-semibold" style={{ color: "rgba(255,255,255,.85)" }}>{tutor.name}</span>
             </div>
             <div className="mb-2.5 flex flex-col gap-2">
-              <div aria-live="polite" className="max-w-[300px] rounded-[18px_18px_18px_4px] px-3.5 py-2.5 text-[15.5px] font-bold leading-relaxed text-slate-800" style={{ background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
+              <div aria-live="polite" className="max-w-[300px] rounded-[18px_18px_18px_4px] px-3.5 py-2.5 text-base font-bold leading-relaxed text-slate-800" style={{ background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
                 {state.coach}
               </div>
               {state.phase === "working" && (
@@ -1021,7 +1024,7 @@ export function StageScene({
                         type="button"
                         disabled={locked && rung !== 0}
                         onClick={() => help(rung)}
-                        className={cn("h-[34px] rounded-pill px-3 text-[13px] font-extrabold", FOCUS_RING)}
+                        className={cn("h-[34px] rounded-pill px-3 text-sm font-extrabold", FOCUS_RING)}
                         style={
                           locked && rung !== 0
                             ? { background: "rgba(255,255,255,.15)", color: "rgba(255,255,255,.7)", opacity: 0.45 }
@@ -1075,13 +1078,13 @@ export function StageScene({
           {/* instruction overlay */}
           {state.phase === "instruction" && (
             <div className="absolute inset-0 z-40 grid place-items-center" style={{ background: "rgba(15,23,42,.5)", backdropFilter: "blur(5px)" }}>
-              <div className="mx-6 max-w-[620px] rounded-[28px] p-8 motion-safe:animate-pop-in" style={{ background: "rgba(255,255,255,.97)" }}>
-                <div className="mb-3 text-[13px] font-extrabold uppercase tracking-[.12em] text-primary">{pack.name} · {scene.skill}</div>
+              <div className="mx-6 max-w-[620px] rounded-lg p-8 motion-safe:animate-pop-in" style={{ background: "rgba(255,255,255,.97)" }}>
+                <div className="mb-3 text-sm font-extrabold uppercase tracking-[.12em] text-primary">{pack.name} · {scene.skill}</div>
                 <div className="flex items-start gap-3.5">
                   <button type="button" aria-label={t("a11yReadAloud")} onClick={readAloudSweep} className={cn("grid size-[52px] shrink-0 place-items-center rounded-full", FOCUS_RING)} style={{ background: "var(--brand-100)", color: "var(--brand-600)" }}>
                     <Volume2 className="size-6" aria-hidden />
                   </button>
-                  <p className="font-heading text-[24px] font-semibold leading-snug text-slate-900">{prompt}</p>
+                  <p className="font-heading text-2xl font-semibold leading-snug text-slate-900">{prompt}</p>
                 </div>
                 <div className="mt-6 flex items-center justify-end">
                   <button
@@ -1090,7 +1093,7 @@ export function StageScene({
                       setState((s) => toWorking(s));
                       sound.cue("tap");
                     }}
-                    className={cn("h-14 rounded-pill px-8 font-heading text-[20px] font-semibold text-white", FOCUS_RING)}
+                    className={cn("h-14 rounded-pill px-8 font-heading text-xl font-semibold text-white", FOCUS_RING)}
                     style={{ background: "linear-gradient(135deg,var(--brand-600),#9333EA)" }}
                   >
                     {t("letsGo")}
@@ -1105,11 +1108,11 @@ export function StageScene({
             <div className="absolute inset-0 z-[46] flex flex-col items-center justify-center gap-4" style={{ background: "rgba(11,16,38,.88)", backdropFilter: "blur(6px)" }}>
               <div className="relative h-14 w-[70%] max-w-[560px]">
                 <div className="absolute left-0 right-0 top-1/2 h-0.5" style={{ background: "rgba(255,255,255,.15)" }} />
-                <span className={cn("absolute top-1/2 -translate-y-[58%] text-[40px]", motion.loadingDriftEnabled && "motion-safe:animate-slide-in-up")} aria-hidden>
+                <span className={cn("absolute top-1/2 -translate-y-[58%] text-4xl", motion.loadingDriftEnabled && "motion-safe:animate-slide-in-up")} aria-hidden>
                   {pack.mover}
                 </span>
               </div>
-              <span role="status" className="font-heading text-[21px] font-semibold" style={{ color: "rgba(255,255,255,.85)" }}>
+              <span role="status" className="font-heading text-xl font-semibold" style={{ color: "rgba(255,255,255,.85)" }}>
                 {pack.loadText}
               </span>
             </div>
@@ -1145,11 +1148,11 @@ export function StageScene({
                   </div>
                 )}
                 {revealedValue !== null && (
-                  <div role="status" className="mt-1 text-[18px] font-bold" style={{ color: "rgba(255,255,255,.85)" }}>
+                  <div role="status" className="mt-1 text-lg font-bold" style={{ color: "rgba(255,255,255,.85)" }}>
                     {t("revealedAnswer", { value: revealedValue })}
                   </div>
                 )}
-                <div role="status" className="mt-1.5 font-heading text-[24px] font-semibold" style={{ color: "rgba(255,255,255,.92)" }}>
+                <div role="status" className="mt-1.5 font-heading text-2xl font-semibold" style={{ color: "rgba(255,255,255,.92)" }}>
                   {state.coach}
                 </div>
               </div>

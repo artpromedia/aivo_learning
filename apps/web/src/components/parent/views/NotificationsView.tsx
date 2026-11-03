@@ -15,6 +15,7 @@ import {
   FileText,
   CalendarDays,
   Bell,
+  Sun,
   type LucideIcon,
 } from "lucide-react";
 import type { Recommendation, Notification } from "@/lib/contracts/types";
@@ -41,10 +42,10 @@ const MODE_FROM_STATUS: Record<Recommendation["status"], Mode> = {
 };
 
 const CAT: Record<Recommendation["category"], { icon: LucideIcon; tint: string }> = {
-  plan: { icon: Sparkles, tint: "bg-primary/10 text-primary" },
-  schedule: { icon: CalendarClock, tint: "bg-orange-50 text-orange-600" },
-  accommodation: { icon: ShieldCheck, tint: "bg-teal-50 text-teal-600" },
-  pacing: { icon: Gauge, tint: "bg-sky-50 text-sky-600" },
+  plan: { icon: Sparkles, tint: "bg-action/10 text-action" },
+  schedule: { icon: CalendarClock, tint: "bg-orange-50 text-orange-700" },
+  accommodation: { icon: ShieldCheck, tint: "bg-teal-50 text-teal-700" },
+  pacing: { icon: Gauge, tint: "bg-sky-50 text-sky-700" },
 };
 
 /**
@@ -112,11 +113,11 @@ function cssEscape(value: string): string {
 }
 
 const NOTIF_ICON: Record<Notification["kind"], { icon: LucideIcon; tint: string }> = {
-  message: { icon: MessageSquare, tint: "bg-primary/10 text-primary" },
-  report: { icon: FileText, tint: "bg-teal-50 text-teal-600" },
-  session: { icon: CalendarDays, tint: "bg-orange-50 text-orange-600" },
+  message: { icon: MessageSquare, tint: "bg-action/10 text-action" },
+  report: { icon: FileText, tint: "bg-teal-50 text-teal-700" },
+  session: { icon: CalendarDays, tint: "bg-orange-50 text-orange-700" },
   system: { icon: Bell, tint: "bg-slate-100 text-muted-strong" },
-  recommendation: { icon: Sparkles, tint: "bg-primary/10 text-primary" },
+  recommendation: { icon: Sparkles, tint: "bg-action/10 text-action" },
 };
 
 export function NotificationsView() {
@@ -237,10 +238,12 @@ export function NotificationsView() {
 
   return (
     <div data-testid="notif-root">
-      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: name })}</p>
+      <header className="mb-6 border-b border-default pb-5">
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-base text-muted">{t("subtitle", { learner: name })}</p>
+      </header>
 
-      <div className="mt-5 max-w-[760px]">
+      <div className="mt-5 max-w-[960px]">
         <AllTasksSection
           aggregate={aggregate.status === "success" ? aggregate.data ?? null : null}
           failed={aggregate.status === "error"}
@@ -248,12 +251,12 @@ export function NotificationsView() {
           learnerId={id}
         />
         <div className="mb-3.5 flex items-center gap-2.5">
-          <span className="grid size-[30px] place-items-center rounded-[9px] bg-primary/10">
-            <Sparkles className="size-[17px] text-primary" aria-hidden />
+          <span className="grid size-[30px] place-items-center rounded-md bg-action/10">
+            <Sparkles className="size-[17px] text-action" aria-hidden />
           </span>
-          <span className="font-heading text-[17px] font-bold text-ink">{t("recsHeading", { learner: name })}</span>
+          <span className="font-heading text-lg font-bold text-ink">{t("recsHeading", { learner: name })}</span>
           {recs.status === "success" && pending > 0 && (
-            <span className="rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">
+            <span className="rounded-sm bg-action/10 px-2.5 py-1 text-xs font-extrabold text-action">
               {t("toReview", { count: pending })}
             </span>
           )}
@@ -280,13 +283,13 @@ export function NotificationsView() {
         )}
 
         {/* Other updates — wired to listNotifications */}
-        <div className="mb-3 font-heading text-base font-bold text-ink">{t("otherUpdates")}</div>
+        <div className="mb-3 font-heading  font-bold text-ink">{t("otherUpdates")}</div>
         {notifs.status === "loading" && <Loading label={tc("states.loading")} />}
         {notifs.status === "error" && (
           <ErrorState onRetry={notifs.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
         )}
         {notifs.status === "success" && (notifs.data?.length ?? 0) === 0 && (
-          <p className="rounded-[14px] border border-default bg-card px-4 py-5 text-[13px] text-muted">{t("empty")}</p>
+          <p className="rounded-lg border border-default bg-card px-4 py-5 text-sm text-muted">{t("empty")}</p>
         )}
         {notifs.status === "success" && (notifs.data?.length ?? 0) > 0 && (
           <ul className="flex flex-col gap-2.5">
@@ -339,12 +342,12 @@ function NotificationRow({
 
   const body = (
     <>
-      <span className={cn("grid size-9 shrink-0 place-items-center rounded-[10px]", tint)}>
+      <span className={cn("grid size-9 shrink-0 place-items-center rounded-md", tint)}>
         <Icon className="size-[17px]" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[13.5px] font-bold text-ink">{n.text}</span>
-        <span className="block text-xs text-muted-faint">
+        <span className="block  font-bold text-ink">{n.text}</span>
+        <span className="block  text-muted">
           {relativeTime(n.at)}
           {!navigable && <> · {t("notice")}</>}
         </span>
@@ -358,7 +361,7 @@ function NotificationRow({
       data-notification-id={n.id}
       data-destination-kind={n.destination.kind}
       data-read={unread ? "false" : "true"}
-      className="flex items-center gap-2 rounded-[14px] border border-default bg-card px-4 py-3.5"
+      className="flex items-center gap-2 rounded-lg border border-default bg-card px-4 py-3.5"
     >
       {navigable ? (
         <Link
@@ -372,7 +375,7 @@ function NotificationRow({
             onOpen?.(event.currentTarget.closest('[data-testid="notif-row"]'));
             if (unread) onMarkRead();
           }}
-          className="flex min-w-0 flex-1 items-center gap-3.5 text-left transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex min-w-0 flex-1 items-center gap-3.5 text-left transition-colors hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           {body}
         </Link>
@@ -381,22 +384,22 @@ function NotificationRow({
           {body}
         </div>
       )}
-      {unread && <span className="size-2 shrink-0 rounded-full bg-pink-500" aria-label={t("unread")} />}
+      {unread && <span role="img" className="size-2 shrink-0 rounded-full bg-pink-500" aria-label={t("unread")} />}
       {unread && (
         <button
           type="button"
           data-testid="notif-row-mark-read"
           onClick={onMarkRead}
           aria-label={t("markRead", { text: n.text })}
-          className="grid size-9 shrink-0 place-items-center rounded-[10px] border border-subtle text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="grid size-9 shrink-0 place-items-center rounded-md border border-subtle text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           <Check className="size-[15px]" strokeWidth={3} aria-hidden />
         </button>
       )}
       {failed && (
-        <div role="status" data-testid="notif-row-retry" className="shrink-0 text-xs text-orange-600">
+        <div role="status" data-testid="notif-row-retry" className="shrink-0 text-xs text-orange-700">
           {t("markReadFailed")}{" "}
-          <button type="button" onClick={onMarkRead} className="font-extrabold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button type="button" onClick={onMarkRead} className="font-extrabold underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
             {tc("actions.tryAgain")}
           </button>
         </div>
@@ -497,7 +500,7 @@ function RecCard({
     // No "Undo": a decision the server recorded cannot be reverted (the respond route answers
     // 409 for any further action on a decided row), so the card offers nothing it cannot do.
     return (
-      <div className="rounded-[16px] border border-default bg-card p-[18px] shadow-card">
+      <div className="rounded-lg border border-default bg-card p-[18px] shadow-none">
         <div className="flex items-center gap-3">
           <span
             className={cn(
@@ -508,8 +511,8 @@ function RecCard({
             {accepted ? <Check className="size-[18px]" strokeWidth={3} aria-hidden /> : <Undo2 className="size-[17px]" aria-hidden />}
           </span>
           <div className="flex-1">
-            <div className="text-[14.5px] font-extrabold text-ink">{rec.title}</div>
-            <div className={cn("text-[12.5px] font-bold", accepted ? "text-emerald-600" : "text-orange-600")}>
+            <div className="text-sm font-extrabold text-ink">{rec.title}</div>
+            <div className={cn("text-xs font-bold", accepted ? "text-emerald-700" : "text-orange-700")}>
               {mode === "applied" && t("appliedLabel", { learner: name })}
               {mode === "amended" && amendedValue !== null && t("amendedLabel", { learner: name, value: amendedValue })}
               {mode === "amended" && amendedValue === null && t("amendedLabelNoValue", { learner: name })}
@@ -523,25 +526,25 @@ function RecCard({
   }
 
   return (
-    <div className="rounded-[16px] border border-default bg-card p-[18px] shadow-card">
+    <div className="rounded-lg border border-default bg-card p-[18px] shadow-none">
       <div className="mb-2.5 flex items-center gap-3">
-        <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-[11px]", tint)}>
+        <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-md", tint)}>
           <Icon className="size-5" aria-hidden />
         </span>
         <div>
-          <span className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+          <span className="text-xs font-extrabold uppercase tracking-wide text-muted">
             {t(`category.${rec.category}`)}
           </span>
-          <div className="text-[15px] font-extrabold text-ink">{rec.title}</div>
+          <div className="text-base font-extrabold text-ink">{rec.title}</div>
         </div>
       </div>
-      <p className="mb-2.5 text-[13.5px] leading-relaxed text-muted">{rec.summary}</p>
+      <p className="mb-2.5 text-sm leading-relaxed text-muted">{rec.summary}</p>
 
       {/* The change line renders ONLY the values the row stores (payload.currentValue →
           proposedValue): both, one side alone, or an honest "none" — never an invented pair. */}
-      <div className="mb-2 flex items-center gap-2.5 rounded-[11px] border border-subtle bg-surface px-3.5 py-2.5" data-proposed-change={rec.proposedChange ? "row" : "none"}>
+      <div className="mb-2 flex items-center gap-2.5 rounded-md border border-subtle bg-surface px-3.5 py-2.5" data-proposed-change={rec.proposedChange ? "row" : "none"}>
         <span className="text-xs font-bold text-muted">{t("proposedChange")}</span>
-        <span className={cn("ml-auto text-[13.5px]", rec.proposedChange ? "font-extrabold text-ink" : "text-muted-faint")}>
+        <span className={cn("ml-auto text-sm", rec.proposedChange ? "font-extrabold text-ink" : "text-muted")}>
           {proposedFrom !== null && proposedTo !== null && t("change", { from: proposedFrom, to: proposedTo })}
           {proposedFrom === null && proposedTo !== null && t("changeTo", { to: proposedTo })}
           {proposedFrom !== null && proposedTo === null && t("changeFrom", { from: proposedFrom })}
@@ -549,7 +552,7 @@ function RecCard({
         </span>
       </div>
       {/* evidence ← source_signals[].summary / evidence.rationale; null = nothing recorded. */}
-      <div className="mb-3.5 flex items-center gap-1.5 text-xs text-muted-faint">
+      <div className="mb-3.5 flex items-center gap-1.5 text-xs text-muted">
         <Check className="size-3.5" aria-hidden /> {rec.evidence ?? t("noEvidence")}
       </div>
 
@@ -559,7 +562,7 @@ function RecCard({
             type="button"
             onClick={accept}
             disabled={busy}
-            className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5  bg-action px-5 py-2.5  font-extrabold text-white shadow-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
           >
             <Check className="size-[15px]" strokeWidth={3} aria-hidden /> {t("accept")}
           </button>
@@ -567,7 +570,7 @@ function RecCard({
             <button
               type="button"
               onClick={() => { setAmt(proposedTo); setMode("amend"); }}
-              className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="inline-flex items-center gap-1.5  border border-subtle bg-card px-[18px] py-2.5  font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
               <Pencil className="size-[15px]" aria-hidden /> {t("amend")}
             </button>
@@ -575,14 +578,14 @@ function RecCard({
           <button
             type="button"
             onClick={() => setMode("context")}
-            className="inline-flex items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-[18px] py-2.5 text-[13px] font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex items-center gap-1.5  border border-subtle bg-card px-[18px] py-2.5  font-extrabold text-muted-strong hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             <MessageSquarePlus className="size-[15px]" aria-hidden /> {t("addContext")}
           </button>
           <button
             type="button"
             onClick={() => setMode("decline")}
-            className="rounded-[11px] px-3.5 py-2.5 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-md px-3.5 py-2.5  font-extrabold text-orange-700 hover:bg-orange-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             {t("deny")}
           </button>
@@ -591,21 +594,21 @@ function RecCard({
 
       {mode === "amend" && (
         <div>
-          <label className="mb-1.5 block text-xs font-bold text-muted">
+          <label className="mb-1.5 block  font-bold text-muted">
             {proposedFrom !== null ? t("amendLabel", { from: proposedFrom }) : t("amendLabelNoFrom")}
           </label>
           <input
             value={amt}
             onChange={(e) => setAmt(e.target.value)}
             placeholder={proposedTo ?? ""}
-            className="h-[42px] w-full rounded-[11px] border border-subtle bg-card px-3 text-[13.5px] font-extrabold text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-[42px] w-full  border border-subtle bg-card px-3  font-extrabold text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
           />
-          <p className="mt-1.5 text-[11.5px] text-muted-faint">{t("amendHint")}</p>
+          <p className="mt-1.5  text-muted">{t("amendHint")}</p>
           <div className="mt-2.5 flex gap-2">
-            <button type="button" onClick={amend} disabled={!amt.trim() || busy} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-[18px] py-2 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <button type="button" onClick={amend} disabled={!amt.trim() || busy} className="inline-flex items-center gap-1.5  bg-action px-[18px] py-2  font-extrabold text-white shadow-none disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">
               <Check className="size-[15px]" strokeWidth={3} aria-hidden /> {t("amendSave")}
             </button>
-            <button type="button" onClick={() => setMode("open")} className="rounded-[11px] px-3 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">
+            <button type="button" onClick={() => setMode("open")} className="rounded-md px-3 py-2  font-extrabold text-muted-strong hover:bg-surface">
               {t("cancel")}
             </button>
           </div>
@@ -619,14 +622,14 @@ function RecCard({
             value={ctx}
             onChange={(e) => setCtx(e.target.value)}
             placeholder={t("contextPlaceholder")}
-            className="w-full resize-y rounded-[11px] border border-subtle bg-card p-3 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="w-full resize-y  border border-subtle bg-card p-3  text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
           />
-          <p className="mt-1.5 text-[11.5px] text-muted-faint">{t("contextHint", { learner: name })}</p>
+          <p className="mt-1.5  text-muted">{t("contextHint", { learner: name })}</p>
           <div className="mt-2.5 flex gap-2">
-            <button type="button" onClick={sendContext} disabled={busy} className="rounded-[11px] bg-primary px-[18px] py-2 text-[13px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <button type="button" onClick={sendContext} disabled={busy} className="rounded-md bg-action px-[18px] py-2  font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2">
               {t("acceptWithNote")}
             </button>
-            <button type="button" onClick={() => setMode("open")} className="rounded-[11px] px-3 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">
+            <button type="button" onClick={() => setMode("open")} className="rounded-md px-3 py-2  font-extrabold text-muted-strong hover:bg-surface">
               {t("cancel")}
             </button>
           </div>
@@ -639,13 +642,13 @@ function RecCard({
             value={denyReason}
             onChange={(e) => setDenyReason(e.target.value)}
             placeholder={t("denyPlaceholder")}
-            className="h-[42px] w-full rounded-[11px] border border-subtle bg-card px-3 text-[13.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="h-[42px] w-full  border border-subtle bg-card px-3  text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
           />
           <div className="mt-2.5 flex gap-2">
-            <button type="button" onClick={confirmDeny} disabled={busy} className="rounded-[11px] border border-orange-200 bg-card px-[18px] py-2 text-[13px] font-extrabold text-orange-600 hover:bg-orange-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button type="button" onClick={confirmDeny} disabled={busy} className="rounded-md border border-orange-200 bg-card px-[18px] py-2  font-extrabold text-orange-700 hover:bg-orange-50 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action">
               {t("confirmDeny")}
             </button>
-            <button type="button" onClick={() => setMode("open")} className="rounded-[11px] px-3 py-2 text-[13px] font-extrabold text-muted-strong hover:bg-surface">
+            <button type="button" onClick={() => setMode("open")} className="rounded-md px-3 py-2  font-extrabold text-muted-strong hover:bg-surface">
               {t("cancel")}
             </button>
           </div>
@@ -730,12 +733,12 @@ function AllTasksSection({
   return (
     <section aria-label={th("needsAttention")} className="mb-7">
       <div className="mb-3.5 flex items-center gap-2.5">
-        <span className="grid size-[30px] place-items-center rounded-[9px] bg-primary/10">
-          <Bell className="size-[17px] text-primary" aria-hidden />
+        <span className="grid size-[30px] place-items-center rounded-md bg-action/10">
+          <Bell className="size-[17px] text-action" aria-hidden />
         </span>
-        <span className="font-heading text-[17px] font-bold text-ink">{th("needsAttention")}</span>
+        <span className="font-heading text-lg font-bold text-ink">{th("needsAttention")}</span>
         {rows.length > 0 && (
-          <span className="rounded-pill bg-primary/10 px-2.5 py-1 text-[11px] font-extrabold text-primary-dark">
+          <span className="rounded-sm bg-action/10 px-2.5 py-1 text-xs font-extrabold text-action">
             {th("allTasks", { count: rows.length })}
           </span>
         )}
@@ -744,7 +747,10 @@ function AllTasksSection({
         degraded ? (
           <PartialDataState message={tp("inbox.sourcesUnavailable")} onRetry={onRetry} />
         ) : aggregate ? (
-          <CompactEmptyState icon="🌤" message={th("nothingNeedsAttention")} />
+          <CompactEmptyState
+            icon={<Sun className="size-4" aria-hidden />}
+            message={th("nothingNeedsAttention")}
+          />
         ) : (
           <Loading />
         )
@@ -756,27 +762,27 @@ function AllTasksSection({
               return (
                 <li
                   key={row.id}
-                  className="flex items-center gap-3 rounded-[16px] border border-default bg-card px-4 py-3 shadow-card"
+                  className="flex items-center gap-3 rounded-lg border border-default bg-card px-4 py-3 shadow-none"
                 >
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="truncate text-[13.5px] font-extrabold text-ink" title={copy.title}>
+                      <span className="truncate text-sm font-extrabold text-ink" title={copy.title}>
                         {copy.title}
                       </span>
                       {copy.chip && (
-                        <span className="rounded-pill bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-700">
+                        <span className="rounded-sm bg-amber-50 px-2 py-0.5 text-xs font-extrabold text-amber-700">
                           {copy.chip}
                         </span>
                       )}
                     </div>
                     {copy.context && (
-                      <p className="mt-0.5 truncate text-[12.5px] text-muted">{copy.context}</p>
+                      <p className="mt-0.5 truncate text-xs text-muted">{copy.context}</p>
                     )}
                   </div>
                   {row.href && (
                     <Link
                       href={row.href}
-                      className="shrink-0 rounded-[10px] border-[1.5px] border-primary-light/60 bg-card px-3.5 py-2 text-[13px] font-extrabold text-primary hover:bg-primary/5"
+                      className="shrink-0 rounded-md border border-action/60 bg-card px-3.5 py-2 text-sm font-extrabold text-action hover:bg-action/5"
                       aria-label={`${copy.action}: ${copy.title}`}
                     >
                       {copy.action}

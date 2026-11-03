@@ -322,8 +322,8 @@ const MATRIX: Array<{
     fetchCalls: 1, // terminal by design: no customer session exists to retry for
     endTestId: "auth-platform-handoff",
     role: "status",
-    primaryLabel: "Continue to the AIVO control plane",
-    bodyText: ["AIVO platform account"],
+    primaryLabel: "Continue to the Aivo control plane",
+    bodyText: ["Aivo platform account"],
   },
   {
     reason: "unauthorized (401 persists past the single refresh retry)",

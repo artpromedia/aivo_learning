@@ -26,6 +26,7 @@ import { TutorAvatar } from "@aivo/learner-ui";
 import { cn } from "@/lib/cn";
 import { openHelp } from "@/lib/help";
 import { FOCUS_RING } from "./identity";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 
 /** Per-tutor cause-effect emoji + word (W2 §3 PRE map, approved copy). */
 export const PRESYM_TILES: Record<string, { emoji: string; word: string }> = {
@@ -47,7 +48,7 @@ export const PRESYM_TILES: Record<string, { emoji: string; word: string }> = {
 
 /** One floor cell: icon over word, 92px, identical at every width. */
 const FLOOR_CELL =
-  "flex min-h-[92px] flex-col items-center justify-center gap-1 rounded-[24px] px-2 text-center text-lg font-extrabold";
+  "flex min-h-[92px] flex-col items-center justify-center gap-1 rounded-lg px-2 text-center text-lg font-extrabold";
 
 export interface PreSymbolicLessonProps {
   tutor: TutorShellIdentity;
@@ -90,7 +91,7 @@ export function PreSymbolicLesson({
     >
       <div className="flex items-center gap-4">
         <TutorAvatar name={tutor.name} src={`/images/tutors/${tutor.slug}.png`} tintColor={tutor.tint} size={72} />
-        <h1 className="flex-1 font-heading text-[26px] font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
+        <h1 className="flex-1 font-heading text-2xl font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
           {tutor.name}
         </h1>
       </div>
@@ -100,7 +101,7 @@ export function PreSymbolicLesson({
         aria-label={t("tapFor", { word: tile.word })}
         onClick={onTile}
         className={cn(
-          "flex min-h-[200px] flex-1 flex-col items-center justify-center gap-3 rounded-[32px] text-white transition-transform active:scale-[0.98]",
+          "flex min-h-[200px] flex-1 flex-col items-center justify-center gap-3 rounded-lg text-white transition-transform active:scale-[0.98]",
           FOCUS_RING,
         )}
         style={{
@@ -110,7 +111,7 @@ export function PreSymbolicLesson({
         }}
       >
         <span aria-hidden className="text-[110px] leading-none">{tile.emoji}</span>
-        <span className="font-heading text-[34px] font-semibold">{tile.word}</span>
+        <span className="font-heading text-3xl font-semibold">{tile.word}</span>
       </button>
 
       {/* The support floor for this screen (rule 6). Icon-first with a real
@@ -127,7 +128,7 @@ export function PreSymbolicLesson({
             color: "var(--learner-floor-fg)",
           }}
         >
-          <span aria-hidden className="text-[30px]">🔊</span> {t("hearIt")}
+          <LearnerUiIcon name="volume" className="size-6" /> {t("hearIt")}
         </button>
         <button
           type="button"
@@ -135,7 +136,7 @@ export function PreSymbolicLesson({
           className={cn(FLOOR_CELL, FOCUS_RING)}
           style={{ border: "2.5px solid #F4D9A6", background: "#FFF7E6", color: "#8A5A00" }}
         >
-          <span aria-hidden className="text-[30px]">🖐️</span> {t("help")}
+          <LearnerUiIcon name="hand" className="size-6" /> {t("help")}
         </button>
         <button
           type="button"
@@ -147,7 +148,7 @@ export function PreSymbolicLesson({
             color: "var(--learner-warm-calm-fg)",
           }}
         >
-          <span aria-hidden className="text-[30px]">🫧</span> {t("break")}
+          <LearnerUiIcon name="waves" className="size-6" /> {t("break")}
         </button>
         {onSaveExit && (
           <button
@@ -160,7 +161,7 @@ export function PreSymbolicLesson({
               color: "var(--learner-warm-ink)",
             }}
           >
-            <span aria-hidden className="text-[30px]">💾</span> {tSupport("saveExit")}
+            <LearnerUiIcon name="save" className="size-6" /> {tSupport("saveExit")}
           </button>
         )}
         {onEmergencyAssist && (
@@ -174,7 +175,7 @@ export function PreSymbolicLesson({
               color: "var(--state-recovery-fg)",
             }}
           >
-            <span aria-hidden className="text-[30px]">🆘</span> {tFocus("emergency")}
+            <LearnerUiIcon name="lifeBuoy" className="size-6" /> {tFocus("emergency")}
           </button>
         )}
       </nav>

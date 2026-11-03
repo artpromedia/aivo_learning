@@ -282,7 +282,7 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
                      count(*)::int AS learners,
                      count(*) FILTER (WHERE created_at >= ${thirtyDaysAgo.toISOString()}::timestamp)::int AS delta30
               FROM learners
-              WHERE tenant_id = ${tid}
+              WHERE tenant_id = ${tid} AND district_released_at IS NULL
               GROUP BY school_id
             ),
             ranked AS (
@@ -480,7 +480,7 @@ export function createDistrictOverviewReader(options: CreateReaderOptions): Dist
         run("sped", async (): Promise<SpedSection> => {
           const res: any = await db.execute(sql`
             WITH tl AS (
-              SELECT id, school_id FROM learners WHERE tenant_id = ${tid}
+              SELECT id, school_id FROM learners WHERE tenant_id = ${tid} AND district_released_at IS NULL
             ),
             goals AS (
               SELECT tl.school_id, grouping(tl.school_id) AS is_total, count(*)::int AS c

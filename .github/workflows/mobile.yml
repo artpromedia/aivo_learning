@@ -168,6 +168,11 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # ESLint flat config (apps/mobile/eslint.config.mjs). apps/mobile is outside
+      # the pnpm workspace, so root turbo lint never covered it. BLOCKING.
+      - name: Lint
+        run: npm run lint
+
       # Unit + contract tests were previously not part of this workflow, so an
       # OTA publish could ship with failing route-parity/auth/link contracts.
       - name: Unit + contract tests

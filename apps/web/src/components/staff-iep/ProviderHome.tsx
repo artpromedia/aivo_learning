@@ -120,7 +120,7 @@ export function ProviderHome() {
           action={
             <Link
               href="/providers/me/services"
-              className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-[12.5px] font-extrabold text-white transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-xs font-extrabold text-white transition-colors hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               {t("logSession")}
             </Link>
@@ -145,13 +145,13 @@ export function ProviderHome() {
       <section aria-labelledby="staff-provider-makeup" className="flex flex-col gap-2.5">
         <StaffQueueHeader id="staff-provider-makeup" title={t("makeupTitle")} subtitle={t("makeupSubtitle")} />
         {data.makeupLedger.length === 0 ? (
-          <p className="text-[12.5px] font-semibold text-emerald-700">{t("makeupEmpty")}</p>
+          <p className="text-xs font-semibold text-emerald-700">{t("makeupEmpty")}</p>
         ) : (
           <ul className="flex flex-col gap-1.5">
             {data.makeupLedger.map((d) => (
               <li
                 key={d.id}
-                className="flex flex-wrap items-center gap-2 rounded-input border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[12.5px]"
+                className="flex flex-wrap items-center gap-2 rounded-input border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs"
               >
                 <span className="font-extrabold text-amber-800">{t("makeupOwedLabel")}</span>
                 <span className="font-bold text-ink-2">
@@ -172,7 +172,7 @@ export function ProviderHome() {
         )}
       </section>
 
-      <p className="text-[12.5px] text-muted-strong">
+      <p className="text-xs text-muted-strong">
         <Link
           href="/providers/me/services"
           className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
@@ -198,14 +198,14 @@ function SessionRow({
   const tName = useTranslations("iep.canonical");
   const meta = SERVICE_SESSION_OUTCOME_META[delivery.outcome] ?? SERVICE_SESSION_OUTCOME_META.missed_other;
   return (
-    <li className="flex flex-wrap items-center gap-3 rounded-[16px] border border-default bg-card p-4">
+    <li className="flex flex-wrap items-center gap-3 rounded-lg border border-default bg-card p-4">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <Pill visual={meta} />
-          <span className="text-[13px] font-extrabold text-ink">{learnerName ?? tName("nameUnavailable")}</span>
-          <span className="text-[12.5px] font-bold text-ink-2">{prescription?.serviceType ?? t("unknownService")}</span>
+          <span className="text-sm font-extrabold text-ink">{learnerName ?? tName("nameUnavailable")}</span>
+          <span className="text-xs font-bold text-ink-2">{prescription?.serviceType ?? t("unknownService")}</span>
         </div>
-        <div className="mt-1 text-[12px] text-muted-strong">
+        <div className="mt-1 text-xs text-muted-strong">
           {new Date(delivery.scheduledFor).toLocaleString()} ·{" "}
           {prescription
             ? t("minutesOfPrescribed", { delivered: delivery.deliveredMinutes, prescribed: prescription.sessionMinutes })
@@ -217,7 +217,7 @@ function SessionRow({
       </div>
       <Link
         href={`/learners/${encodeURIComponent(delivery.learnerId)}/iep`}
-        className="inline-flex min-h-[40px] items-center rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-ink-2 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="inline-flex min-h-[40px] items-center rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-ink-2 transition-colors hover:border-primary/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {t("openLearnerIep")}
       </Link>

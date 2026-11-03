@@ -184,7 +184,7 @@ export function CouponRedemptionCard({ tenantId }: { tenantId: string }) {
           }}
           placeholder="PILOT-XXXXXXXXXX"
           aria-label={t("inputLabel")}
-          className="min-w-[220px] flex-1 rounded-xl border border-default bg-card px-3.5 py-2.5 font-mono text-sm text-ink outline-none focus:border-primary"
+          className="min-w-[220px] flex-1 rounded-xl border border-default bg-card px-3.5 py-2.5 font-mono text-sm text-ink outline-none focus:border-action"
         />
         {validInfo ? (
           <Button onClick={() => redeem(validInfo)} disabled={busy}>

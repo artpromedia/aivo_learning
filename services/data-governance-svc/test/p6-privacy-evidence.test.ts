@@ -8,7 +8,7 @@
  *     read shows draft/revoked rows under their honest status;
  *   - GET /api/governance/execution/jobs?tenantId= returns privacy-jobs/v1
  *     scoped to the REQUESTED tenant only (another tenant reads empty, a
- *     missing tenantId is 400 tenant_context_required, a bad cursor 400);
+ *     missing tenantId is the audited global list since C6, a bad cursor 400);
  *   - the known-job detail now carries the derived camelCase evidence:
  *     scopeKind "scoped", fullDsarConfirmed false (a scoped job can never
  *     fulfill a full DSAR), owners from the plan, unclassified mapping,
@@ -159,11 +159,10 @@ test("P6: policy list, tenant-scoped job list and derived job evidence", { skip:
       false,
       "another tenant's list never carries this job",
     );
-    assert.equal(
-      (await app.inject({ url: "/api/governance/execution/jobs", headers: ha })).statusCode,
-      400,
-      "tenant context is required",
-    );
+    // C6 (WS3): without tenantId the operator reads the audited global list.
+    const global = await app.inject({ url: "/api/governance/execution/jobs", headers: ha });
+    assert.equal(global.statusCode, 200, global.body);
+    assert.deepEqual(global.json().scope, { kind: "global" });
     assert.equal(
       (
         await app.inject({

@@ -142,7 +142,7 @@ export function CodeVerifyScreen({
           }}
         >
           <span data-testid="auth-use-email-instead" hidden />
-          <p className="mx-auto mt-4 max-w-sm text-[13px] leading-snug text-muted">
+          <p className="mx-auto mt-4 max-w-sm text-sm leading-snug text-muted">
             {tSms("abuseFootnote")}
           </p>
         </StatusCard>
@@ -181,7 +181,7 @@ export function CodeVerifyScreen({
     return (
       <div className="text-center">
         <FocusHeading className="font-heading text-2xl font-bold text-ink">{t("restartTitle")}</FocusHeading>
-        <p className="mx-auto mt-3 max-w-sm text-[15px] text-muted">{t("restartBody")}</p>
+        <p className="mx-auto mt-3 max-w-sm text-base text-muted">{t("restartBody")}</p>
         <div className="mt-6">
           <Button href={changeHref} size="lg" shape="rounded" fullWidth>
             {t("restartCta")}
@@ -196,7 +196,7 @@ export function CodeVerifyScreen({
       <FocusHeading className="text-center font-heading text-3xl font-bold text-ink">
         {channel === "email" ? t("titleEmail") : t("titleSms")}
       </FocusHeading>
-      <p className="mt-2 text-center text-[15px] text-muted">
+      <p className="mt-2 text-center text-base text-muted">
         <span aria-hidden>
           {channel === "email"
             ? t("sentEmail", { maskedEmail: masked })
@@ -204,7 +204,7 @@ export function CodeVerifyScreen({
         </span>
         {srIdentifier && <span className="sr-only">{srIdentifier}</span>}
       </p>
-      <p className="mt-1 text-center text-[13px] text-muted">{t("expiresIn")}</p>
+      <p className="mt-1 text-center text-sm text-muted">{t("expiresIn")}</p>
 
       {notice && !error && (
         <Banner tone="info" className="mt-4">

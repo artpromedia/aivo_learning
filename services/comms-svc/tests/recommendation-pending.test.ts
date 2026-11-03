@@ -8,6 +8,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import Fastify from "fastify";
+import { internalServiceHeaders } from "@aivo/security";
 import { renderTemplate } from "../src/lib/templates.js";
 import { registerNotificationRoutes } from "../src/routes/notifications.js";
 
@@ -135,5 +136,85 @@ test("validates required fields", async () => {
     payload: { parentId: "p" },
   });
   assert.equal(res.statusCode, 400);
+  await app.close();
+});
+
+// recommendation-svc reaches this route through @aivo/security's
+// callInternalService, which authenticates with x-service-token (+ service
+// name/audience), never x-internal-key. The route must accept that canonical
+// envelope or every parent delivery (and every retry) is a 401.
+test("accepts the canonical internal service envelope recommendation-svc sends", async () => {
+  const { db, inserted } = fakeDb([]);
+  const app = await buildApp(db);
+  const res = await app.inject({
+    method: "POST",
+    url: "/api/comms/internal/recommendation-pending",
+    headers: internalServiceHeaders({
+      serviceName: "recommendation-svc",
+      audience: "comms-svc",
+      idempotencyKey: "recommendation_ready_for_review:r1:p1",
+    }),
+    payload: PAYLOAD,
+  });
+  assert.equal(res.statusCode, 200);
+  assert.equal(res.json().status, "created");
+  assert.equal(inserted.length, 1);
+  await app.close();
+});
+
+test("rejects a service envelope addressed to another audience or with a wrong token", async () => {
+  const { db, inserted } = fakeDb([]);
+  const app = await buildApp(db);
+  const wrongAudience = await app.inject({
+    method: "POST",
+    url: "/api/comms/internal/recommendation-pending",
+    headers: internalServiceHeaders({ serviceName: "recommendation-svc", audience: "brain-svc" }),
+    payload: PAYLOAD,
+  });
+  assert.equal(wrongAudience.statusCode, 401);
+  const wrongToken = await app.inject({
+    method: "POST",
+    url: "/api/comms/internal/recommendation-pending",
+    headers: {
+      ...internalServiceHeaders({ serviceName: "recommendation-svc", audience: "comms-svc" }),
+      "x-service-token": "wrong",
+    },
+    payload: PAYLOAD,
+  });
+  assert.equal(wrongToken.statusCode, 401);
+  assert.equal(inserted.length, 0);
+  await app.close();
+});
+
+// "Addressed to comms-svc" means exactly that: the envelope must name
+// comms-svc as its audience. A valid shared token with no x-aivo-audience
+// (the shape identity-svc's brain-svc outbox delivery sends) or with no
+// calling-service name is not a comms-svc service identity and stays 401.
+test("rejects a service envelope that names no audience or no calling service", async () => {
+  const { db, inserted } = fakeDb([]);
+  const app = await buildApp(db);
+  const { "x-aivo-audience": _audience, ...noAudience } = internalServiceHeaders({
+    serviceName: "recommendation-svc",
+    audience: "comms-svc",
+  });
+  const missingAudience = await app.inject({
+    method: "POST",
+    url: "/api/comms/internal/recommendation-pending",
+    headers: noAudience,
+    payload: PAYLOAD,
+  });
+  assert.equal(missingAudience.statusCode, 401);
+  const { "x-internal-service": _service, ...noService } = internalServiceHeaders({
+    serviceName: "recommendation-svc",
+    audience: "comms-svc",
+  });
+  const missingService = await app.inject({
+    method: "POST",
+    url: "/api/comms/internal/recommendation-pending",
+    headers: noService,
+    payload: PAYLOAD,
+  });
+  assert.equal(missingService.statusCode, 401);
+  assert.equal(inserted.length, 0);
   await app.close();
 });

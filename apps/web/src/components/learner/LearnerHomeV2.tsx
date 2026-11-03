@@ -28,6 +28,23 @@
  */
 
 import * as React from "react";
+import { displayNameFor } from "@aivo/identity-display";
+import {
+  ArrowRight,
+  Check,
+  Circle,
+  CircleCheck,
+  CircleDot,
+  Hand,
+  Save,
+  Star,
+  Type,
+  UserRound,
+  Volume2,
+  Waves,
+  WifiOff,
+  X,
+} from "lucide-react";
 import { TopicIntake } from "@/components/learner/TopicIntake";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,7 +54,7 @@ import { getTutorShell } from "@aivo/lesson-shell";
 import { AacQuickBar, StateBanner, TutorAvatar } from "@aivo/learner-ui";
 import type { LessonRun } from "@/lib/contracts/types";
 import * as api from "@/lib/api";
-import { getLearnerMission } from "@/lib/api/learner-home";
+import { getLearnerMission, type MissionDTO } from "@/lib/api/learner-home";
 import { getLearnerClasswork } from "@/lib/api/classroom-sync";
 import { useResult } from "@/lib/api/useResult";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
@@ -54,6 +71,7 @@ import {
   MissionCard,
   missionHref,
 } from "@/components/learner/home/MissionCard";
+import { HomePrimaryAction } from "@/components/home/HomePrimaryAction";
 import { AlsoTodayList, buildAlsoTodayRows } from "@/components/learner/home/AlsoTodayList";
 import { AssignedToYou } from "@/components/learner/assignments/AssignedToYou";
 import {
@@ -71,6 +89,27 @@ import type { LearnerHomePresentation } from "@/components/home/contract";
 const tutorName = (tutorId: string) => getTutorShell(tutorId)?.name ?? tutorId;
 const tutorAvatarSrc = (tutorId: string) => `/images/tutors/${tutorId}.png`;
 const tutorTint = (tutorId: string) => getTutorShell(tutorId)?.tint ?? "var(--brand-wash)";
+
+function missionFromLessonRun(run: LessonRun): MissionDTO {
+  return {
+    kind: "continue",
+    lessonId: null,
+    tutorSlug: run.tutorId,
+    title: run.title,
+    currentStepIndex: null,
+    totalSteps: null,
+    estimatedMinutesRemaining: null,
+    lastActivityAt: run.startedAt ?? null,
+    resumeSessionId: run.id,
+    nextExpectedAction: "resume_step",
+    offlineAvailability: "unknown",
+    dueAt: null,
+    dueSource: null,
+    recommendationReasonCode: null,
+    whyKey: null,
+    whyParams: null,
+  };
+}
 /**
  * Tutor-accented SMALL TEXT ink: most raw tutor hues fail WCAG AA on light
  * surfaces (Sage's #10B981 on white is 2.5:1), so text keeps the raw hue only
@@ -124,6 +163,13 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
   const presentation = useLearnerPresentation(userId);
   const { density, resolution } = presentation;
   const learner = presentation.learner;
+  const displayName =
+    displayNameFor({ name, userId }) ??
+    displayNameFor({
+      name: learner.status === "success" ? learner.data?.firstName : undefined,
+      userId,
+    }) ??
+    "";
 
   const missionRead = useResult(() => getLearnerMission(userId), [userId]);
   const runs = useResult(() => api.listLessonRuns(userId), [userId]);
@@ -148,6 +194,8 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
   }, [userId]);
 
   const liveMission = missionRead.status === "success" ? (missionRead.data?.mission ?? null) : null;
+  const lessonRuns = runs.status === "success" ? (runs.data ?? []) : [];
+  const inProgressRun = lessonRuns.find((run) => run.status === "in_progress");
   React.useEffect(() => {
     if (liveMission === null) return;
     const next = cacheableMission(liveMission, new Date().toISOString());
@@ -157,13 +205,17 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
 
   const now = Date.now();
   const usableCache = cached && isMissionCacheUsable(cached, now) ? cached : null;
-  const fromCache = liveMission === null && usableCache !== null;
-  const mission = liveMission ?? (usableCache ? missionFromCache(usableCache) : null);
+  const fromCache = liveMission === null && inProgressRun === undefined && usableCache !== null;
+  const mission =
+    (inProgressRun ? missionFromLessonRun(inProgressRun) : null) ??
+    liveMission ??
+    (usableCache ? missionFromCache(usableCache) : null);
   const stale = fromCache && usableCache !== null && isMissionCacheStale(usableCache, now);
   const staleAsOf =
     stale && usableCache ? format.relativeTime(new Date(usableCache.cachedAt), now) : null;
 
-  const isLoading = missionRead.status === "loading" || learner.status === "loading";
+  const isLoading =
+    missionRead.status === "loading" || runs.status === "loading" || learner.status === "loading";
   const isError = !isLoading && mission === null;
   const isReady = !isLoading && !isError;
   const missionErrorCode = missionRead.status === "error" ? missionRead.error?.code : undefined;
@@ -192,7 +244,6 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
     });
   }, [isReady, mission, missionState, p.mode]);
 
-  const lessonRuns = runs.status === "success" ? (runs.data ?? []) : [];
   const missionRun = lessonRuns.find(
     (r) => mission?.tutorSlug != null && r.tutorId === mission.tutorSlug && r.status !== "completed",
   );
@@ -209,16 +260,18 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
     ? lessonRuns.filter((r) => r.status === "ready" && r !== missionRun).slice(0, p.recCount)
     : [];
 
-  const greeting = t(
-    p.greeting === "hi"
-      ? "greetingHi"
-      : p.greeting === "welcomeBack"
-        ? "greetingBack"
-        : p.greetingExclaim
-          ? "greetingMorningExcited"
-          : "greetingMorning",
-    { name },
-  );
+  const greeting = displayName
+    ? t(
+        p.greeting === "hi"
+          ? "greetingHi"
+          : p.greeting === "welcomeBack"
+            ? "greetingBack"
+            : p.greetingExclaim
+              ? "greetingMorningExcited"
+              : "greetingMorning",
+        { name: displayName },
+      )
+    : t("greetingNoName");
   const sub = !online
     ? t("subOffline")
     : mission && (mission.kind === "continue" || mission.kind === "start")
@@ -234,7 +287,7 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
   if (isReady && p.bespokePreSymbolic) {
     return (
       <PreSymbolicHome
-        name={name}
+      name={displayName}
         avatarUrl={avatarUrl}
         missionTutorSlug={mission?.tutorSlug ?? null}
         missionHref={mission ? missionHref(mission) : "/learner/stages"}
@@ -252,7 +305,7 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
     >
       {!online && (
         <div className="mx-auto max-w-[920px]" style={{ padding: `14px ${narrow ? 16 : 26}px 0` }}>
-          <StateBanner variant="offline" icon="📴">
+          <StateBanner variant="offline" icon={<WifiOff className="size-4" aria-hidden />}>
             {t("offline.banner")} {t("offline.willSync")}
           </StateBanner>
         </div>
@@ -269,7 +322,7 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
           <p
             role="status"
             data-testid="safe-unknown-banner"
-            className="rounded-[16px] px-4 py-3 text-[15px] font-bold"
+            className="rounded-lg px-4 py-3 text-base font-bold"
             style={{
               background: "var(--brand-wash)",
               border: "1px solid var(--brand-400)",
@@ -284,7 +337,7 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
         <div className="flex items-center gap-4">
           <span
             aria-hidden
-            className="shrink-0 rounded-full bg-cover bg-center"
+            className="grid shrink-0 place-items-center rounded-full bg-cover bg-center"
             style={{
               width: p.vars.avatar,
               height: p.vars.avatar,
@@ -294,7 +347,9 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
                 ? `var(--brand-wash) url(${avatarUrl}) center/cover`
                 : "var(--brand-wash)",
             }}
-          />
+          >
+            {!avatarUrl && <UserRound size={Math.round(p.vars.avatar * 0.45)} color="var(--learner-warm-ink-soft)" />}
+          </span>
           <div className="min-w-0 flex-1">
             <h1
               className="font-heading font-semibold"
@@ -319,18 +374,21 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
         {isLoading ? (
           <HomeSkeleton label={th("loadingHome")} />
         ) : isError ? (
-          <ErrorState
-            code={missionErrorCode}
-            variant="learner"
-            title={connectionFailure ? undefined : t("errorTitle")}
-            body={connectionFailure ? undefined : t("errorBody")}
-            retryLabel={t("errorRetry")}
-            helpLabel={t("errorHelp")}
-            onRetry={() => {
-              missionRead.reload();
-              runs.reload();
-            }}
-          />
+          <>
+            <ErrorState
+              code={missionErrorCode}
+              variant="learner"
+              title={connectionFailure ? undefined : t("errorTitle")}
+              body={connectionFailure ? undefined : t("errorBody")}
+              retryLabel={t("errorRetry")}
+              helpLabel={t("errorHelp")}
+              onRetry={() => {
+                missionRead.reload();
+                runs.reload();
+              }}
+            />
+            <HomePrimaryAction href="/learner/stages">{t("chooseLesson")}</HomePrimaryAction>
+          </>
         ) : (
           mission && (
             <>
@@ -406,14 +464,15 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
                           size={52}
                         />
                         <span className="min-w-0">
-                          <span className="block text-[14.5px] font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
+                          <span className="block text-sm font-extrabold" style={{ color: "var(--learner-warm-ink)" }}>
                             {run.title}
                           </span>
-                          <span className="block text-[12.5px] font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
+                          <span className="block text-xs font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
                             {getTutorShell(run.tutorId)?.promise ?? tt(`subjects.${run.subject}` as never)}
                           </span>
-                          <span className="mt-0.5 block text-[12.5px] font-extrabold" style={{ color: tutorTextInk(run.tutorId) }}>
-                            {t(recVerbKey(run.tutorId))} <span aria-hidden>→</span>
+                          <span className="mt-0.5 block text-xs font-extrabold" style={{ color: tutorTextInk(run.tutorId) }}>
+                            {t(recVerbKey(run.tutorId))}{" "}
+                            <ArrowRight className="inline size-3.5 rtl:-scale-x-100" aria-hidden />
                           </span>
                         </span>
                       </Link>
@@ -447,10 +506,10 @@ export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: 
           <AacQuickBar
             ariaLabel={t("aacAria")}
             items={[
-              { id: "yes", emoji: "✅", label: t("aacYes"), onPress: () => speak(t("aacYes")) },
-              { id: "no", emoji: "❌", label: t("aacNo"), onPress: () => speak(t("aacNo")) },
-              { id: "help", emoji: "🖐️", label: t("aacHelp"), onPress: () => openHelp() },
-              { id: "break", emoji: "🫧", label: t("aacBreak"), onPress: () => router.push("/learner/calm") },
+              { id: "yes", emoji: <Check className="size-5" aria-hidden />, label: t("aacYes"), onPress: () => speak(t("aacYes")) },
+              { id: "no", emoji: <X className="size-5" aria-hidden />, label: t("aacNo"), onPress: () => speak(t("aacNo")) },
+              { id: "help", emoji: <Hand className="size-5" aria-hidden />, label: t("aacHelp"), onPress: () => openHelp() },
+              { id: "break", emoji: <Waves className="size-5" aria-hidden />, label: t("aacBreak"), onPress: () => router.push("/learner/calm") },
             ]}
           />
         </div>
@@ -487,7 +546,7 @@ function SafeUnknownSupports({
   onReadAloud: () => void;
 }) {
   const cell =
-    "flex items-center justify-center gap-2.5 rounded-[18px] bg-white text-[18px] font-extrabold";
+    "flex items-center justify-center gap-2.5 rounded-lg bg-white text-lg font-extrabold";
   const cellStyle: React.CSSProperties = {
     minHeight: Math.max(72, hitTarget),
     border: "2px solid var(--learner-floor-border, #A7F3D0)",
@@ -498,16 +557,16 @@ function SafeUnknownSupports({
     <section aria-label={labels.aria} data-testid="safe-unknown-supports">
       <div className="grid grid-cols-2 gap-3">
         <Link href="/learner/calm" className={cell} style={cellStyle}>
-          <span aria-hidden>🫧</span> {labels.breakLabel}
+          <Waves className="size-6" aria-hidden /> {labels.breakLabel}
         </Link>
         <button type="button" onClick={onReadAloud} className={cell} style={cellStyle}>
-          <span aria-hidden>🔊</span> {labels.readAloud}
+          <Volume2 className="size-6" aria-hidden /> {labels.readAloud}
         </button>
         <Link href="/learner/calm" className={cell} style={cellStyle}>
-          <span aria-hidden>🅰️</span> {labels.iNeed}
+          <Type className="size-6" aria-hidden /> {labels.iNeed}
         </Link>
         <Link href="/learner/exit" className={cell} style={cellStyle}>
-          <span aria-hidden>💾</span> {labels.saveExit}
+          <Save className="size-6" aria-hidden /> {labels.saveExit}
         </Link>
       </div>
     </section>
@@ -549,10 +608,10 @@ function JourneyStrip({
         </h3>
         {stars !== null && (
           <span
-            className="inline-flex items-center gap-1.5 rounded-pill bg-white px-3 py-1 text-[13px] font-extrabold"
+            className="inline-flex items-center gap-1.5 rounded-pill bg-white px-3 py-1 text-sm font-extrabold"
             style={{ border: "1px solid #F1E4C8", color: "#946300" }}
           >
-            <span aria-hidden>⭐</span> {t(hs ? "pts" : "stars", { count: stars })}
+            <Star className="size-4 fill-current" aria-hidden /> {t(hs ? "pts" : "stars", { count: stars })}
           </span>
         )}
       </div>
@@ -561,7 +620,7 @@ function JourneyStrip({
           {trail.map(({ run, marker }) => (
             <li
               key={run.id}
-              className="w-[132px] flex-none rounded-[14px] px-3 py-2.5"
+              className="w-[132px] flex-none rounded-lg px-3 py-2.5"
               style={
                 marker === "current"
                   ? { background: "var(--card)", border: "2px solid var(--brand-600)" }
@@ -570,13 +629,19 @@ function JourneyStrip({
                     : { border: "1.5px dashed var(--learner-warm-dashed-idle)", color: "var(--learner-warm-ink-soft)" }
               }
             >
-              <span aria-hidden className="text-[15px]">
-                {marker === "done" ? "✅" : marker === "current" ? "🔵" : "⚪"}
+              <span aria-hidden className="text-base">
+                {marker === "done" ? (
+                  <CircleCheck className="size-4" />
+                ) : marker === "current" ? (
+                  <CircleDot className="size-4" />
+                ) : (
+                  <Circle className="size-4" />
+                )}
               </span>
-              <span className="block truncate text-[11.5px] font-bold" style={{ color: "var(--learner-warm-ink)" }}>
+              <span className="block truncate text-xs font-bold" style={{ color: "var(--learner-warm-ink)" }}>
                 {run.title}
               </span>
-              <span className="block text-[10.5px] font-bold opacity-75">
+              <span className="block text-xs font-bold opacity-75">
                 {t(marker === "done" ? "tagDone" : marker === "current" ? "tagNow" : "tagUpNext")}
               </span>
             </li>
@@ -631,17 +696,17 @@ function PreSymbolicHome({
   onBreak: () => void;
 }) {
   const t = useTranslations("learner.home");
-  const greeting = t("greetingHi", { name });
+  const greeting = name ? t("greetingHi", { name }) : t("greetingNoName");
 
   // Today strip: last done, now, next, from the REAL trail.
   const done = trail.filter((s) => s.marker === "done").slice(-1)[0];
   const now = trail.find((s) => s.marker === "current");
   const then = trail.find((s) => s.marker === "upcoming");
   const tiles = [
-    done && { emoji: getTutorShell(done.run.tutorId)?.emoji ?? "✅", tag: t("presymDone"), style: "done" as const },
-    now && { emoji: getTutorShell(now.run.tutorId)?.emoji ?? "🔵", tag: t("presymNow"), style: "now" as const },
-    then && { emoji: getTutorShell(then.run.tutorId)?.emoji ?? "⚪", tag: t("presymThen"), style: "then" as const },
-  ].filter(Boolean) as { emoji: string; tag: string; style: "done" | "now" | "then" }[];
+    done && { icon: CircleCheck, tag: t("presymDone"), style: "done" as const },
+    now && { icon: CircleDot, tag: t("presymNow"), style: "now" as const },
+    then && { icon: Circle, tag: t("presymThen"), style: "then" as const },
+  ].filter(Boolean) as { icon: typeof Circle; tag: string; style: "done" | "now" | "then" }[];
 
   return (
     <main
@@ -661,7 +726,7 @@ function PreSymbolicHome({
               : "var(--brand-wash)",
           }}
         />
-        <h1 className="flex-1 font-heading text-[30px] font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
+        <h1 className="flex-1 font-heading text-2xl font-semibold" style={{ color: "var(--learner-warm-ink)" }}>
           {greeting}
         </h1>
         <ReadAloudButton label={t("presymHear")} text={greeting} size={64} />
@@ -670,30 +735,34 @@ function PreSymbolicHome({
       {tiles.length > 0 && (
         <div
           aria-label={t("presymToday")}
-          className="flex items-center gap-3 rounded-[24px] bg-white px-4 py-3.5"
+          className="flex items-center gap-3 rounded-lg bg-white px-4 py-3.5"
           style={{ border: "1px solid var(--learner-warm-card-border)" }}
         >
-          {tiles.map((tile, i) => (
-            <React.Fragment key={i}>
+          {tiles.map((tile, i) => {
+            const Icon = tile.icon;
+            return (
+              <React.Fragment key={i}>
               {i > 0 && (
-                <span aria-hidden className="text-[26px]" style={{ color: "#B9AFA2" }}>
-                  →
-                </span>
+                <ArrowRight
+                  className="size-5 shrink-0 rtl:-scale-x-100"
+                  style={{ color: "#B9AFA2" }}
+                  aria-hidden
+                />
               )}
               <span className={cn("flex flex-1 flex-col items-center gap-1", tile.style === "then" && "opacity-65")}>
                 <span
                   aria-hidden
-                  className="grid aspect-[1.5] w-full place-items-center rounded-2xl text-[38px]"
+                  className="grid aspect-[1.5] w-full place-items-center rounded-2xl text-4xl"
                   style={{
                     background:
                       tile.style === "now" ? "#D1FAE5" : tile.style === "done" ? "var(--brand-wash)" : "#FEF3C7",
                     border: tile.style === "now" ? "3px solid var(--aivo-success, #10B981)" : undefined,
                   }}
                 >
-                  {tile.emoji}
+                  <Icon className="size-8" aria-hidden />
                 </span>
                 <span
-                  className="text-[15px] font-extrabold"
+                  className="text-base font-extrabold"
                   style={{
                     color:
                       tile.style === "done"
@@ -706,15 +775,16 @@ function PreSymbolicHome({
                   {tile.tag}
                 </span>
               </span>
-            </React.Fragment>
-          ))}
+              </React.Fragment>
+            );
+          })}
         </div>
       )}
 
       {/* Giant cause-effect CTA: deep-links the exact saved session. */}
       <Link
         href={href}
-        className="flex min-h-[180px] flex-1 flex-col items-center justify-center gap-3 rounded-[28px] text-white"
+        className="flex min-h-[180px] flex-1 flex-col items-center justify-center gap-3 rounded-lg text-white"
         style={{
           background: "linear-gradient(150deg, var(--brand-600), var(--brand-700))",
           boxShadow: "0 14px 34px rgba(91,33,182,0.35)",
@@ -728,7 +798,7 @@ function PreSymbolicHome({
             size={96}
           />
         )}
-        <span className="font-heading text-[34px] font-semibold">
+        <span className="font-heading text-3xl font-semibold">
           {missionTutorSlug ? t("presymPlay", { tutor: tutorName(missionTutorSlug) }) : t("mission.pickTutorCta")}
         </span>
       </Link>
@@ -737,22 +807,22 @@ function PreSymbolicHome({
         <button
           type="button"
           onClick={() => openHelp()}
-          className="flex min-h-24 flex-1 flex-col items-center justify-center gap-1 rounded-[24px] text-[19px] font-extrabold"
+          className="flex min-h-24 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-lg font-extrabold"
           style={{ border: "2.5px solid #F4D9A6", background: "#FFF7E6", color: "#8A5A00" }}
         >
-          <span aria-hidden className="text-[32px]">🖐️</span> {t("presymHelp")}
+          <Hand className="size-8" aria-hidden /> {t("presymHelp")}
         </button>
         <button
           type="button"
           onClick={onBreak}
-          className="flex min-h-24 flex-1 flex-col items-center justify-center gap-1 rounded-[24px] text-[19px] font-extrabold"
+          className="flex min-h-24 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-lg font-extrabold"
           style={{
             border: "2.5px solid var(--learner-warm-calm-border)",
             background: "var(--learner-warm-calm-bg)",
             color: "var(--learner-warm-calm-fg)",
           }}
         >
-          <span aria-hidden className="text-[32px]">🫧</span> {t("presymBreak")}
+          <Waves className="size-8" aria-hidden /> {t("presymBreak")}
         </button>
       </div>
     </main>

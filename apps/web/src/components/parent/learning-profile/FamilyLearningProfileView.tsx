@@ -119,28 +119,28 @@ export function FamilyLearningProfileView({
   if (profile.status === "loading") {
     return (
       <div className="grid place-items-center py-16" role="status" aria-live="polite">
-        <Loader2 className="size-7 animate-spin text-primary" aria-label={tc("states.loading")} />
+        <Loader2 className="size-7 animate-spin text-action" aria-label={tc("states.loading")} />
       </div>
     );
   }
 
   if (profile.status === "error") {
     return (
-      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <div className="mb-1 flex items-center gap-2.5 font-heading text-[15px] font-bold text-ink">
+      <section className="rounded-lg border border-default bg-card p-5 ">
+        <div className="mb-1 flex items-center gap-2.5 font-heading text-base font-bold text-ink">
           <CloudOff className="size-[17px] text-muted-strong" aria-hidden />
           {t("unavailableTitle")}
         </div>
-        <p className="text-[13px] leading-relaxed text-muted">{t("unavailableBody")}</p>
+        <p className="text-sm leading-relaxed text-muted">{t("unavailableBody")}</p>
         {profile.error?.ref && (
-          <p className="mt-2 font-mono text-[11px] text-muted-faint">
+          <p className="mt-2 font-mono text-xs text-muted-faint">
             {tc("states.errorRef", { ref: profile.error.ref })}
           </p>
         )}
         <button
           type="button"
           onClick={() => profile.reload()}
-          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-4 py-2 text-[13px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-md border border-subtle bg-card px-4 py-2 text-sm font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           {t("states.retry")}
         </button>
@@ -151,10 +151,10 @@ export function FamilyLearningProfileView({
   const view = profile.data;
   if (!view) {
     return (
-      <section className="rounded-[18px] border border-default bg-card p-6 text-center shadow-card">
-        <ScrollText className="mx-auto mb-2 size-8 text-primary/50" aria-hidden />
-        <h2 className="font-heading text-[16px] font-bold text-ink">{t("emptyTitle")}</h2>
-        <p className="mx-auto mt-1 max-w-[46ch] text-[13px] leading-relaxed text-muted">
+      <section className="rounded-lg border border-default bg-card p-6 text-center ">
+        <ScrollText className="mx-auto mb-2 size-8 text-muted" aria-hidden />
+        <h2 className="font-heading text-base font-bold text-ink">{t("emptyTitle")}</h2>
+        <p className="mx-auto mt-1 max-w-[46ch] text-sm leading-relaxed text-muted">
           {t("emptyBody", { name: learnerName })}
         </p>
       </section>
@@ -189,16 +189,16 @@ export function FamilyLearningProfileView({
       {/* Header facts — enrolled grade, curriculum target and Discovery
           coverage are three different things and stay labeled. The aggregate
           assessment band is retired. */}
-      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <section className="rounded-lg border border-default bg-card p-5 ">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-heading text-[16px] font-bold text-ink">
+          <h2 className="font-heading text-base font-bold text-ink">
             {t("headerTitle", { name: learnerName })}
           </h2>
-          <span className="rounded-pill bg-surface px-2.5 py-1 text-[11.5px] font-extrabold text-muted-strong">
+          <span className="rounded-pill bg-surface px-2.5 py-1 text-xs font-extrabold text-muted-strong">
             {t("revisionChip", { version: view.profileVersion })}
           </span>
         </div>
-        <p className="mt-0.5 text-[12px] text-muted-faint">
+        <p className="mt-0.5 text-xs text-muted-faint">
           {t("effectiveAt", {
             time: format.dateTime(new Date(view.effectiveAt), { dateStyle: "medium" }),
           })}
@@ -227,7 +227,7 @@ export function FamilyLearningProfileView({
         {/* Source chip ONLY when the wire carries a sourceMode. */}
         {sourceChip && (
           <div className="mt-3">
-            <span className="inline-flex items-center gap-1.5 rounded-pill border border-subtle bg-surface px-2.5 py-1 text-[11.5px] font-extrabold text-muted-strong">
+            <span className="inline-flex items-center gap-1.5 rounded-pill border border-subtle bg-surface px-2.5 py-1 text-xs font-extrabold text-muted-strong">
               <BookOpen className="size-[13px]" aria-hidden />
               {sourceChip.kind === "reviewed_bank"
                 ? t("sourceReviewedBank")
@@ -250,10 +250,10 @@ export function FamilyLearningProfileView({
       {/* Guardian acknowledgement — pinned to THIS revision. */}
       <section
         aria-label={t("ackTitle")}
-        className="rounded-[18px] border border-default bg-card p-5 shadow-card"
+        className="rounded-lg border border-default bg-card p-5 "
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-heading text-[15px] font-bold text-ink">{t("ackTitle")}</h2>
+          <h2 className="font-heading text-base font-bold text-ink">{t("ackTitle")}</h2>
           <div className="flex flex-wrap items-center gap-1.5">
             <StatusChip
               tone={guardianKey === "acknowledged" ? "good" : guardianKey === "changesRequested" ? "warn" : "muted"}
@@ -271,12 +271,12 @@ export function FamilyLearningProfileView({
             />
           </div>
         </div>
-        <p className="mt-1 text-[12.5px] leading-relaxed text-muted">
+        <p className="mt-1 text-xs leading-relaxed text-muted">
           {t("ackBody", { version: view.profileVersion })}
         </p>
 
         {view.guardianAcknowledgement && (
-          <p className="mt-2 rounded-[10px] bg-surface px-3 py-2 font-mono text-[11px] text-muted-faint">
+          <p className="mt-2 rounded-md bg-surface px-3 py-2 font-mono text-xs text-muted-faint">
             {t("ackReceipt", {
               decision: view.guardianAcknowledgement.decision,
               time: format.dateTime(new Date(view.guardianAcknowledgement.at), {
@@ -288,30 +288,30 @@ export function FamilyLearningProfileView({
         )}
 
         {ack.kind === "done" && (
-          <p role="status" className="mt-3 flex items-center gap-1.5 text-[13px] font-bold text-emerald-700">
+          <p role="status" className="mt-3 flex items-center gap-1.5 text-sm font-bold text-emerald-700">
             <Check className="size-4" aria-hidden />
             {ack.status === "changes_requested" ? t("ackDoneChanges") : t("ackDoneApproved")}
           </p>
         )}
         {ack.kind === "superseded" && (
-          <p role="status" className="mt-3 text-[13px] font-bold text-amber-700">
+          <p role="status" className="mt-3 text-sm font-bold text-amber-700">
             {t("ackSuperseded")}
           </p>
         )}
         {ack.kind === "seat_denied" && (
-          <p role="alert" className="mt-3 text-[13px] font-bold text-red-700">
+          <p role="alert" className="mt-3 text-sm font-bold text-red-700">
             {t("ackSeatDenied")}
           </p>
         )}
         {ack.kind === "error" && (
-          <p role="alert" className="mt-3 text-[13px] font-bold text-red-700">
+          <p role="alert" className="mt-3 text-sm font-bold text-red-700">
             {t("ackFailed")}
           </p>
         )}
 
         {showActions && (
           <div className="mt-4">
-            <label htmlFor="ack-note" className="mb-1 block text-[12.5px] font-extrabold text-ink-2">
+            <label htmlFor="ack-note" className="mb-1 block text-xs font-extrabold text-ink-2">
               {t("noteLabel")}
             </label>
             <textarea
@@ -321,14 +321,14 @@ export function FamilyLearningProfileView({
               onChange={(e) => setNote(e.target.value)}
               disabled={ack.kind === "busy"}
               placeholder={t("noteHint")}
-              className="w-full rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13.5px] text-ink placeholder:text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="w-full rounded-md border border-subtle bg-card px-3.5 py-2.5 text-sm text-ink placeholder:text-muted-faint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
             />
             <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
                 disabled={ack.kind === "busy"}
                 onClick={() => void acknowledge(view, "approved")}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-[11px] bg-gradient-primary px-5 py-2.5 text-[13px] font-extrabold text-white shadow-purple disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-action hover:bg-action-hover px-5 py-2.5 text-sm font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
               >
                 {ack.kind === "busy" && ack.decision === "approved" ? (
                   <Loader2 className="size-[15px] animate-spin" aria-hidden />
@@ -341,7 +341,7 @@ export function FamilyLearningProfileView({
                 type="button"
                 disabled={ack.kind === "busy" || note.trim().length === 0}
                 onClick={() => void acknowledge(view, "changes_requested")}
-                className="inline-flex min-h-11 items-center gap-1.5 rounded-[11px] border border-subtle bg-card px-3.5 py-2.5 text-[13px] font-extrabold text-ink-2 hover:bg-[color-mix(in_srgb,var(--aivo-primary)_6%,transparent)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-subtle bg-card px-3.5 py-2.5 text-sm font-extrabold text-ink-2 hover:bg-[color-mix(in_srgb,var(--aivo-primary)_6%,transparent)] disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
               >
                 {ack.kind === "busy" && ack.decision === "changes_requested" ? (
                   <Loader2 className="size-[15px] animate-spin" aria-hidden />
@@ -351,7 +351,7 @@ export function FamilyLearningProfileView({
                 {t("ackRequestChanges")}
               </button>
             </div>
-            <p className="mt-1.5 text-[11.5px] text-muted-faint">{t("requestChangesNeedsNote")}</p>
+            <p className="mt-1.5 text-xs text-muted-faint">{t("requestChangesNeedsNote")}</p>
           </div>
         )}
       </section>
@@ -363,10 +363,10 @@ export function FamilyLearningProfileView({
 
 function HeaderFact({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
-    <div className="rounded-[12px] bg-surface px-3.5 py-2.5">
-      <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{label}</dt>
-      <dd className="mt-0.5 text-[14.5px] font-extrabold text-ink">{value}</dd>
-      {hint && <p className="mt-0.5 text-[11px] leading-snug text-muted-faint">{hint}</p>}
+    <div className="rounded-lg bg-surface px-3.5 py-2.5">
+      <dt className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{label}</dt>
+      <dd className="mt-0.5 text-sm font-extrabold text-ink">{value}</dd>
+      {hint && <p className="mt-0.5 text-xs leading-snug text-muted-faint">{hint}</p>}
     </div>
   );
 }
@@ -375,10 +375,10 @@ function StatusChip({ tone, label }: { tone: "good" | "warn" | "muted"; label: s
   return (
     <span
       className={cn(
-        "rounded-pill px-2.5 py-1 text-[11px] font-extrabold",
+        "rounded-pill px-2.5 py-1 text-xs font-extrabold",
         tone === "good" && "bg-emerald-50 text-emerald-700",
         tone === "warn" && "bg-amber-50 text-amber-700",
-        tone === "muted" && "bg-slate-100 text-slate-600",
+        tone === "muted" && "bg-surface text-muted-strong",
       )}
     >
       {label}

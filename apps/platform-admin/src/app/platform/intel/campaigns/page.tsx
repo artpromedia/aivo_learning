@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
@@ -49,127 +50,131 @@ export default async function IntelCampaignsPage() {
   const rows = campaigns.data ?? [];
   const stale = rows.filter((c) => c.staleHeartbeat);
   const candidates = rows.filter((c) => c.candidateState !== "none");
+  const t = await getTranslations("platformB.intelPages.campaigns");
 
   return (
     <>
       <PageHeader
-        title="Training Campaigns"
-        subtitle="Governed training runs over approved datasets. A completed campaign yields a candidate artifact — it enters Evaluations and never deploys directly."
+        title={t("title")}
+        subtitle={t("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
         items={[
-          { label: "Campaigns", value: campaigns.data == null ? null : String(rows.length) },
-          { label: "Running", value: campaigns.data == null ? null : String(rows.filter((c) => c.status === "running").length), tone: "info" },
+          { label: t("stats.campaigns"), value: campaigns.data == null ? null : String(rows.length) },
+          { label: t("stats.running"), value: campaigns.data == null ? null : String(rows.filter((c) => c.status === "running").length), tone: "info" },
           {
-            label: "Stale heartbeats",
+            label: t("stats.stale"),
             value: campaigns.data == null ? null : String(stale.length),
             tone: stale.length ? "warn" : "ok",
-            foot: "running, no fresh heartbeat",
+            foot: t("stats.staleFoot"),
           },
           {
-            label: "Failed",
+            label: t("stats.failed"),
             value: campaigns.data == null ? null : String(rows.filter((c) => c.status === "failed").length),
             tone: rows.some((c) => c.status === "failed") ? "warn" : "ok",
           },
-          { label: "Candidates", value: campaigns.data == null ? null : String(candidates.length), tone: "ok", foot: "completed runs with a candidate state" },
+          { label: t("stats.candidates"), value: campaigns.data == null ? null : String(candidates.length), tone: "ok", foot: t("stats.candidatesFoot") },
         ]}
         provenance={{ state: campaigns.state, source: campaigns.source, readAt: campaigns.readAt }}
       />
 
       {campaigns.data == null ? (
-        <div className="rounded-[20px] border border-plane-200 bg-white px-5 py-10 text-center text-[13.5px] font-semibold text-freshness-unavailable shadow-sm">
-          The campaign status endpoint could not be read
-          {campaigns.reasonCode ? <MonoCode className="ml-1.5 text-red-600">{campaigns.reasonCode.toUpperCase()}</MonoCode> : null}
-          . Nothing here is real data.
+        <div className="rounded-lg border border-plane-200 bg-white px-5 py-10 text-center text-sm font-semibold text-freshness-unavailable ">
+          {t("unavailable")}
+          {campaigns.reasonCode ? <MonoCode className="ml-1.5 text-red-700">{campaigns.reasonCode.toUpperCase()}</MonoCode> : null}
+          {t("notRealData")}
         </div>
       ) : rows.length === 0 ? (
-        <div className="rounded-[20px] border border-plane-200 bg-white px-5 py-10 text-center text-[13.5px] font-semibold text-slate-400 shadow-sm">
-          No training campaigns registered. Campaigns launch through the governed registry
-          (approved dataset + approved base model + launch approval) — none exist yet, which is the
-          honest state of the self-hosted model plane.
+        <div className="rounded-lg border border-plane-200 bg-white px-5 py-10 text-center text-sm font-semibold text-slate-500 ">
+          {t("empty")}
         </div>
       ) : (
         <div className="space-y-4">
           {rows.map((c) => (
-            <article key={c.id} className="rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
+            <article key={c.id} className="rounded-lg border border-plane-200 bg-white p-5 ">
               <header className="flex flex-wrap items-center gap-2">
                 <span className="font-bold text-ink">{c.name ?? c.id}</span>
-                <MonoCode className="rounded-md bg-plane-100 px-1.5 py-0.5 text-[12px]">{c.id}</MonoCode>
+                <MonoCode className="rounded-md bg-plane-100 px-1.5 py-0.5 text-xs">{c.id}</MonoCode>
                 <IntelBadge tone={STATUS_TONE(c.status)}>{c.status.replace(/_/g, " ")}</IntelBadge>
                 {c.jobKind ? <IntelBadge tone="neutral">{c.jobKind}</IntelBadge> : null}
-                {c.candidateState !== "none" ? <IntelBadge tone="violet">candidate · {c.candidateState}</IntelBadge> : null}
-                <IntelBadge tone={QUALIFICATION_TONE[c.qualificationState]} title="Typed qualification state from the campaign state machine and the candidate's evaluation record — never a label match.">
-                  qualification · {c.qualificationState.replace(/_/g, " ")}
+                {c.candidateState !== "none" ? <IntelBadge tone="violet">{t("candidateBadge", { state: c.candidateState })}</IntelBadge> : null}
+                <IntelBadge tone={QUALIFICATION_TONE[c.qualificationState]} title={t("qualificationTitle")}>
+                  {t("qualificationBadge", { state: c.qualificationState.replace(/_/g, " ") })}
                 </IntelBadge>
-                {c.staleHeartbeat ? <IntelBadge tone="warn">heartbeat stale</IntelBadge> : null}
+                {c.staleHeartbeat ? <IntelBadge tone="warn">{t("heartbeatStale")}</IntelBadge> : null}
                 {c.schema === "pre-progress-columns" ? (
-                  <IntelBadge tone="neutral" title="The registry predates the campaign progress columns; progress, heartbeat source and candidate fields are unknown, not zero.">
-                    schema · pre-progress-columns
+                  <IntelBadge tone="neutral" title={t("preProgressTitle")}>
+                    {t("preProgressBadge")}
                   </IntelBadge>
                 ) : null}
                 <Link
                   href={`/platform/intel/campaigns/${encodeURIComponent(c.id)}`}
-                  className="text-[12.5px] font-bold text-aivo-primary hover:underline"
-                  aria-label={`Execution detail for ${c.name ?? c.id}`}
+                  className="text-xs font-bold text-aivo-primary hover:underline"
+                  aria-label={t("executionDetailFor", { name: c.name ?? c.id })}
                 >
-                  Execution detail →
+                  {t("executionDetail")}
                 </Link>
                 {c.candidateState !== "none" ? (
-                  <Link href="/platform/intel/evals" className="text-[12.5px] font-bold text-aivo-primary hover:underline">
-                    View in Evaluations →
+                  <Link href="/platform/intel/evals" className="text-xs font-bold text-aivo-primary hover:underline">
+                    {t("viewInEvals")}
                   </Link>
                 ) : null}
               </header>
               <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                <Fact label="Family · version" value={`${c.familyMember ?? "—"} · ${c.modelVersion ?? "—"}`} />
-                <Fact label="Base model" value={c.baseModel ?? "—"} />
-                <Fact label="Dataset" value={c.releaseId ?? c.manifestId ?? "—"} />
-                <Fact label="Approved by" value={c.approvedBy ?? "—"} />
-                <Fact label="Attempt" value={`${c.attempt} / ${c.maxAttempts}`} />
-                <Fact label="Heartbeat" value={heartbeatLabel(c)} />
-                <Fact label="Pool · highest stage" value={`${c.pool ?? "—"} · ${c.highestStage ?? "none"}`} />
-                <Fact label="Updated" value={c.updatedAt ? c.updatedAt.slice(0, 16).replace("T", " ") : "—"} />
+                <Fact label={t("facts.familyVersion")} value={`${c.familyMember ?? "—"} · ${c.modelVersion ?? "—"}`} />
+                <Fact label={t("facts.baseModel")} value={c.baseModel ?? "—"} />
+                <Fact label={t("facts.dataset")} value={c.releaseId ?? c.manifestId ?? "—"} />
+                <Fact label={t("facts.approvedBy")} value={c.approvedBy ?? "—"} />
+                <Fact label={t("facts.attempt")} value={`${c.attempt} / ${c.maxAttempts}`} />
+                <Fact label={t("facts.heartbeat")} value={heartbeatLabel(c)} />
+                <Fact label={t("facts.poolStage")} value={`${c.pool ?? "—"} · ${c.highestStage ?? t("none")}`} />
+                <Fact label={t("facts.updated")} value={c.updatedAt ? c.updatedAt.slice(0, 16).replace("T", " ") : "—"} />
               </dl>
 
               {c.status === "running" || c.status === "checkpointed" ? (
                 <div className="mt-3">
                   {c.staleHeartbeat ? (
-                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[12.5px] font-bold text-amber-800">
-                      Heartbeat stale ({c.heartbeat.ageSeconds ?? "?"}s since {c.heartbeat.lastAt ?? "unknown"}). Last measured progress:{" "}
-                      {c.percent == null ? "not measured" : `${c.percent}%`}
-                      {c.stepsDone != null && c.stepsTotal != null ? ` (${c.stepsDone.toLocaleString()} / ${c.stepsTotal.toLocaleString()} steps)` : ""} — a stale
-                      runner is not 0 % progress.
+                    <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-800">
+                      {t("staleBanner", {
+                        age: c.heartbeat.ageSeconds ?? "?",
+                        lastAt: c.heartbeat.lastAt ?? t("unknown"),
+                        progress: c.percent == null ? t("notMeasured") : `${c.percent}%`,
+                        steps:
+                          c.stepsDone != null && c.stepsTotal != null
+                            ? t("stepsParen", { done: c.stepsDone.toLocaleString(), total: c.stepsTotal.toLocaleString() })
+                            : "",
+                      })}
                     </div>
                   ) : c.percent != null ? (
                     <>
                       <div className="h-2 overflow-hidden rounded-full bg-plane-100">
                         <div className="h-full rounded-full bg-gradient-to-r from-aivo-primary to-cyan-400" style={{ width: `${c.percent}%` }} />
                       </div>
-                      <div className="mt-1 text-[11.5px] font-semibold tabular-nums text-slate-400">
-                        {c.stepsDone?.toLocaleString()} / {c.stepsTotal?.toLocaleString()} steps · {progressLabel(c)}
+                      <div className="mt-1 text-xs font-semibold tabular-nums text-slate-500">
+                        {t("stepsLine", { done: c.stepsDone?.toLocaleString() ?? "", total: c.stepsTotal?.toLocaleString() ?? "" })} · {progressLabel(c)}
                         {c.phase ? ` · ${c.phase}` : ""}
                       </div>
                     </>
                   ) : (
-                    <div className="text-[11.5px] font-semibold text-slate-400">
-                      Progress {progressLabel(c)}{c.phase ? ` · phase ${c.phase}` : ""} — the runner has not reported step counts.
+                    <div className="text-xs font-semibold text-slate-500">
+                      {t("noSteps", { progress: progressLabel(c), phase: c.phase ? t("phaseSuffix", { phase: c.phase }) : "" })}
                     </div>
                   )}
                 </div>
               ) : null}
 
               {c.failureCode ? (
-                <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-[12.5px] font-bold text-red-800">
+                <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-800">
                   <MonoCode className="text-red-700">{c.failureCode}</MonoCode>
                   {c.failureDetail ? <span className="ml-2 font-semibold">{c.failureDetail}</span> : null}
-                  {c.checkpointStep != null ? <span className="ml-2 text-red-600">Last checkpoint step {c.checkpointStep.toLocaleString()}.</span> : null}
+                  {c.checkpointStep != null ? <span className="ml-2 text-red-700">{t("lastCheckpoint", { step: c.checkpointStep.toLocaleString() })}</span> : null}
                 </div>
               ) : null}
 
               {c.failedCategories.length ? (
-                <div className="mt-3 text-[12.5px] font-semibold text-slate-600">
-                  Failed evaluation categories:{" "}
+                <div className="mt-3 text-xs font-semibold text-slate-600">
+                  {t("failedCategories")}{" "}
                   {c.failedCategories.map((cat) => (
                     <MonoCode key={cat} className="ml-1 text-red-700">
                       {cat}
@@ -178,20 +183,19 @@ export default async function IntelCampaignsPage() {
                 </div>
               ) : null}
 
-              <NextActions blockedReason={c.blockedReason} actions={c.nextActions} />
+              <NextActions blockedReason={c.blockedReason} actions={c.nextActions} t={t} />
             </article>
           ))}
         </div>
       )}
 
-      <div className="mt-4 rounded-[20px] border border-plane-200 bg-white shadow-sm">
+      <div className="mt-4 rounded-lg border border-plane-200 bg-white ">
         <ConsoleFooter>
           <span>
-            Source: <MonoCode>GET /api/model-serving/model-program/status/campaigns</MonoCode> (campaign-summary/1) — the same document the
-            operator CLI prints; blocked reasons and next actions are rendered verbatim.
+            {t("footer.sourceLabel")} <MonoCode>GET /api/model-serving/model-program/status/campaigns</MonoCode> {t("footer.sourceBody")}
           </span>
           <span>
-            Campaign completion produces a <b>candidate artifact</b> — never deployable directly.
+            {t.rich("footer.completion", { b: (chunks) => <b>{chunks}</b> })}
           </span>
         </ConsoleFooter>
       </div>
@@ -202,8 +206,8 @@ export default async function IntelCampaignsPage() {
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <dt className="text-[10px] font-extrabold uppercase tracking-[0.06em] text-slate-400">{label}</dt>
-      <dd className="mt-0.5 truncate text-[13px] font-bold text-ink" title={value}>{value}</dd>
+      <dt className="text-xs font-extrabold text-slate-500">{label}</dt>
+      <dd className="mt-0.5 truncate text-sm font-bold text-ink" title={value}>{value}</dd>
     </div>
   );
 }
@@ -211,22 +215,32 @@ function Fact({ label, value }: { label: string; value: string }) {
 /** Blocked reason + next actions, verbatim from the producer. CLI commands
  *  are copyable code with their runbook; api/human actions name the
  *  capability and whether the route would refuse them right now. */
-function NextActions({ blockedReason, actions }: { blockedReason: string | null; actions: OperatorNextAction[] }) {
+type CampaignsTranslator = (key: string, values?: Record<string, string | number>) => string;
+
+function NextActions({
+  blockedReason,
+  actions,
+  t,
+}: {
+  blockedReason: string | null;
+  actions: OperatorNextAction[];
+  t: CampaignsTranslator;
+}) {
   if (!blockedReason && actions.length === 0) return null;
   return (
     <div className="mt-3 rounded-xl border border-plane-200 bg-plane-100/60 p-3">
       {blockedReason ? (
-        <div className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
-          Blocked reason <MonoCode className="ml-1 normal-case tracking-normal text-amber-700">{blockedReason}</MonoCode>
+        <div className="text-xs font-extrabold text-slate-500">
+          {t("blockedReason")} <MonoCode className="ml-1 normal-case tracking-normal text-amber-700">{blockedReason}</MonoCode>
         </div>
       ) : null}
       <ul className={`${blockedReason ? "mt-2" : ""} space-y-2`}>
         {actions.map((a, i) => (
-          <li key={`${a.action}-${i}`} className="text-[12.5px] font-semibold text-slate-600">
+          <li key={`${a.action}-${i}`} className="text-xs font-semibold text-slate-600">
             <span className="font-bold text-ink">{nextActionLabel(a)}</span>
-            {a.reason ? <span className="ml-1 text-slate-400">— {a.reason}</span> : null}
+            {a.reason ? <span className="ml-1 text-slate-500">— {a.reason}</span> : null}
             {a.kind === "cli" && a.command ? (
-              <pre className="mt-1 overflow-x-auto rounded-lg bg-slate-900 px-3 py-2 font-mono text-[11px] leading-snug text-slate-100">
+              <pre className="mt-1 overflow-x-auto rounded-lg bg-slate-900 px-3 py-2 font-mono text-xs leading-snug text-slate-100">
                 <code>{a.command}</code>
               </pre>
             ) : a.command ? (
@@ -235,8 +249,8 @@ function NextActions({ blockedReason, actions }: { blockedReason: string | null;
               </div>
             ) : null}
             {a.runbook ? (
-              <div className="mt-0.5 text-[11px] font-semibold text-slate-400">
-                Runbook <MonoCode>{a.runbook}</MonoCode>
+              <div className="mt-0.5 text-xs font-semibold text-slate-500">
+                {t("runbook")} <MonoCode>{a.runbook}</MonoCode>
               </div>
             ) : null}
           </li>

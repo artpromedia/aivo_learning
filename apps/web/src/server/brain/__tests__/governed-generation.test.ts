@@ -89,7 +89,7 @@ afterEach(() => {
 });
 
 describe("self-hosted success", () => {
-  it("returns the text with the central attribution and traces route + receipt + AIVO family", async () => {
+  it("returns the text with the central attribution and traces route + receipt + Aivo family", async () => {
     const { fn, calls } = fetchStub(served());
     const r = await generate(INPUT, { fetchImpl: fn, env: ENV });
     expect(r.text).toBe("Great thinking — keep going!");
@@ -294,7 +294,7 @@ describe("attribution on every generation; only the governed host is ever contac
     expect(traces.every((t) => t.route && "receiptId" in t)).toBe(true);
   });
 
-  it("with an AIVO family preference the request goes ONLY to AI_SVC_URL and names the family there — never a provider host", async () => {
+  it("with an Aivo family preference the request goes ONLY to AI_SVC_URL and names the family there — never a provider host", async () => {
     const { fn, calls } = fetchStub(served());
     await generate(INPUT, { fetchImpl: fn, env: { ...ENV, AI_SVC_BRAIN_MODEL_FAMILY: "aivo-educore" } });
     expect(calls.map((c) => new URL(c.url).host)).toEqual(["ai-svc.internal:8000"]);

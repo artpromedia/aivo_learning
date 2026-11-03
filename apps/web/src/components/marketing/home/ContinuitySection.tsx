@@ -43,8 +43,8 @@ export async function ContinuitySection() {
               <span className="inline-flex size-10 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
                 <Icon className="size-5" aria-hidden />
               </span>
-              <h3 className="mt-3.5 font-heading text-[19px] font-semibold text-ink">{t(`cards.${key}.title`)}</h3>
-              <p className="mt-2 font-body text-[15px] leading-relaxed text-muted">{t(`cards.${key}.body`)}</p>
+              <h3 className="mt-3.5 font-heading text-lg font-semibold text-ink">{t(`cards.${key}.title`)}</h3>
+              <p className="mt-2 font-body text-base leading-relaxed text-muted">{t(`cards.${key}.body`)}</p>
             </li>
           ))}
         </ul>

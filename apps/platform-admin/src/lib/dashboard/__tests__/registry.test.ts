@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { buildViewModel, isPeriodAware, ROLE_SOURCES, SOURCE_NAV, sourcesForRole } from "@/lib/dashboard/registry";
+import { createTranslator } from "next-intl";
+import enMessages from "../../../../messages/en.json";
+import deMessages from "../../../../messages/de.json";
+import arMessages from "../../../../messages/ar.json";
+import esMessages from "../../../../messages/es.json";
+import frMessages from "../../../../messages/fr.json";
+import hiMessages from "../../../../messages/hi.json";
+import jaMessages from "../../../../messages/ja.json";
+import koMessages from "../../../../messages/ko.json";
+import ptMessages from "../../../../messages/pt.json";
+import zhMessages from "../../../../messages/zh.json";
+import { buildViewModel, localizeDashboard, isPeriodAware, ROLE_SOURCES, SOURCE_NAV, sourcesForRole, type RegistryTranslator } from "@/lib/dashboard/registry";
 import type { SourceBag, SourceKey } from "@/lib/dashboard/types";
 import { canManage, canSee, ROLES, type PlatformRole } from "@/lib/rbac/roles";
 import type {
@@ -97,10 +108,52 @@ function bagFor(role: PlatformRole): SourceBag {
 }
 
 const OPERATOR = { email: "op@aivolearning.com", operatorId: "op_1" };
+const registryT = createTranslator({ locale: "en", messages: enMessages, namespace: "platformB.dashboardRegistry" }) as RegistryTranslator;
 
 function build(role: PlatformRole, bag = bagFor(role)) {
-  return buildViewModel({ role, operator: OPERATOR, period: "30d", bag, readAt: READ_AT });
+  return localizeDashboard(buildViewModel({ role, operator: OPERATOR, period: "30d", bag, readAt: READ_AT }), registryT);
 }
+
+describe("dashboard localization boundary", () => {
+  const catalogs = { en: enMessages, ar: arMessages, de: deMessages, es: esMessages, fr: frMessages, hi: hiMessages, ja: jaMessages, ko: koMessages, pt: ptMessages, zh: zhMessages };
+
+  for (const [locale, messages] of Object.entries(catalogs)) {
+    it(`resolves every message and nested interpolation for every role in ${locale}`, () => {
+      const translate = createTranslator({ locale, messages, namespace: "platformB.dashboardRegistry", onError: error => { throw error; } }) as RegistryTranslator;
+      const t: RegistryTranslator = (key, values) => {
+        const template = key.split(".").reduce<unknown>((node, part) => (node as Record<string, unknown>)[part], messages.platformB.dashboardRegistry);
+        for (const name of Object.keys(values ?? {})) expect(String(template)).toMatch(new RegExp("\\{" + name + "[},]"));
+        return translate(key, values);
+      };
+      for (const role of ROLES_ALL) {
+        for (const bag of [bagFor(role), {}, Object.fromEntries(sourcesForRole(role).map(key => [key, unavailable()]))]) {
+          const raw = buildViewModel({ role, operator: OPERATOR, period: "30d", bag, readAt: READ_AT });
+          const vm = localizeDashboard(raw, t);
+          expect(JSON.stringify(vm)).not.toContain("dashboard:");
+          expect(JSON.stringify(vm)).not.toContain("platformB.dashboardRegistry.");
+          expect(vm.kpis.map(k => k.value)).toEqual(raw.kpis.map(k => k.id === "ai-latency" && k.value !== null ? t("copy.latencyMilliseconds", { count: "318" }) : k.value));
+          expect(vm.kpis.map(k => k.id)).toEqual(raw.kpis.map(k => k.id));
+          expect(vm.queue?.rows.map(row => row.id)).toEqual(raw.queue?.rows.map(row => row.id));
+          expect(localizeDashboard(vm, t)).toEqual(vm);
+        }
+      }
+    });
+  }
+
+  it("translates dynamic counts, statuses and unavailable reasons without translating source identities", () => {
+    const t = createTranslator({ locale: "de", messages: deMessages, namespace: "platformB.dashboardRegistry", onError: error => { throw error; } }) as RegistryTranslator;
+    const vm = localizeDashboard(buildViewModel({ role: "finance", operator: OPERATOR, period: "30d", bag: bagFor("finance"), readAt: READ_AT }), t);
+    expect(vm.queue?.columns).toContain(t("copy.plan"));
+    expect(vm.kpis.find(kpi => kpi.id === "seat-utilization")?.caption).toBe(t("copy.seatsUsedCapacity", { used: "50", capacity: "100" }));
+    expect(vm.queue?.rows[0]?.cells[3]?.text).toBe(t("status.past_due"));
+    expect(vm.attention.find(item => item.id === "billing-past-due")?.detail).toBe(t("copy.mrrAtRisk", { amount: "$5,400", count: 1 }));
+    const failedBag = bagFor("super");
+    failedBag.health = { ...unavailable("test-health"), reasonCode: "NETWORK" };
+    const failed = localizeDashboard(buildViewModel({ role: "super", operator: OPERATOR, period: "30d", bag: failedBag, readAt: READ_AT }), t);
+    expect(failed.attention.find(item => item.id === "unreadable-health")?.detail).toBe(t("copy.unreadableDetail", { reason: t("copy.responseMissing", { reason: "NETWORK" }) }));
+    expect(failed.attention.find(item => item.id === "unreadable-health")?.source).toBe("test-health");
+  });
+});
 
 describe("role-to-widget visibility — RBAC always wins", () => {
   it("never lists a source whose owning console the role cannot see", () => {

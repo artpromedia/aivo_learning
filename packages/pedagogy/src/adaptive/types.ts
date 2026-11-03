@@ -55,10 +55,66 @@ export type ResponseMode =
   | "aac"
   | "partner_assisted";
 
+/**
+ * Response modes through which a learner reaches AAC: the AAC mode itself
+ * and the motor/partner access routes an AAC system is operated by. When an
+ * AAC need is on file, one of these named explicitly is kept (it is HOW the
+ * learner uses their AAC); any other mode — including the assessment
+ * writer's neutral "touch" default — yields to "aac". None of them is ever
+ * read as comprehension or lowers the language band.
+ */
+export const AAC_COMPATIBLE_RESPONSE_MODES: ReadonlySet<ResponseMode> = new Set<ResponseMode>([
+  "aac",
+  "switch",
+  "eye_gaze",
+  "partner_assisted",
+]);
+
+/**
+ * Who may set `AccessProfile.languageComplexityLevel` as a CAP: an adult
+ * (parent / teacher / therapist report, an IEP, or a guardian-approved
+ * recommendation) choosing simplified language on purpose. The baseline is
+ * deliberately absent — what it measures is `baselineLanguageLevel`.
+ */
+export type LanguageComplexityCapSource =
+  | "parent"
+  | "teacher"
+  | "therapist"
+  | "iep"
+  | "parent_approved_recommendation";
+
+export const LANGUAGE_COMPLEXITY_CAP_SOURCES: ReadonlySet<string> = new Set<LanguageComplexityCapSource>([
+  "parent",
+  "teacher",
+  "therapist",
+  "iep",
+  "parent_approved_recommendation",
+]);
+
 /** How material must be presented so this learner can engage with it. */
 export interface AccessProfile {
-  readingAccessLevel: string;
-  languageComplexityLevel: string;
+  /**
+   * The learner's measured reading access (the reading placement's
+   * independent level). May FLOOR a subject's reading demand — access, never
+   * the target. Absent when no reading placement is on file: a global θ band
+   * is not a reading-access measure (D7).
+   */
+  readingAccessLevel?: string;
+  /**
+   * An adult-set language-complexity CAP (simplified language). It caps a
+   * subject's delivery band only when `languageComplexitySource` names an
+   * adult source; without one (every revision written before D7, where the
+   * baseline stored its GLOBAL θ band here) it is not a cap and is ignored —
+   * the subject's own delivery band drives language. Never raises the band.
+   */
+  languageComplexityLevel?: string;
+  /** Who set `languageComplexityLevel`; only an adult source makes it a cap. */
+  languageComplexitySource?: LanguageComplexityCapSource | "baseline";
+  /**
+   * The baseline's GLOBAL θ-derived language band — evidence on record, never
+   * a cap: each subject's language follows that subject's delivery band.
+   */
+  baselineLanguageLevel?: string;
   visualSupportLevel: "none" | "light" | "moderate" | "high";
   audioSupportRequired: boolean;
   responseMode: ResponseMode;
@@ -84,7 +140,18 @@ export interface CognitiveLearningProfile {
 }
 
 export interface AccommodationEntry {
-  source: "parent" | "teacher" | "therapist" | "iep" | "baseline" | "system";
+  /**
+   * Where the entry's authority comes from. `parent_approved_recommendation`
+   * is a platform recommendation a guardian approved (recommendation-svc
+   * apply) — distinct from `parent` (a parent-REPORTED accommodation), so a
+   * later removal can tell an approved AI proposal from a family report.
+   */
+  source: "parent" | "teacher" | "therapist" | "iep" | "baseline" | "system" | "parent_approved_recommendation";
+  /**
+   * The accommodation named. Legacy rows written before the canonical shape
+   * carry `token` instead; history is append-only, so readers take the name
+   * through @aivo/db `accommodationNameOf`.
+   */
   accommodation: string;
   /**
    * Required accommodations (IEP/therapist/parent-sourced) are a contract:

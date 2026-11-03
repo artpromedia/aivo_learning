@@ -9,7 +9,7 @@ export default async function NotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-plane-50">
       <div className="text-center">
-        <p className="text-sm text-slate-400">{t("notFound")}</p>
+        <p className="text-sm text-slate-500">{t("notFound")}</p>
       </div>
     </main>
   );

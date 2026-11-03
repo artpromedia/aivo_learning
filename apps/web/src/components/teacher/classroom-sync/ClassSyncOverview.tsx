@@ -10,6 +10,7 @@
  */
 import * as React from "react";
 import Link from "next/link";
+import { AlertTriangle, Check, Sparkles } from "lucide-react";
 import { useTranslations, useFormatter } from "next-intl";
 import { cn } from "@/lib/cn";
 import type { ClassSyncOverviewData, ClassworkMatch } from "@/lib/api/class-sync";
@@ -17,10 +18,10 @@ import { CourseContextHeader } from "./CourseContextHeader";
 import { CurrentClassFocus } from "./CurrentClassFocus";
 import { SourceChangeSummary } from "./SourceChangeSummary";
 
-const MATCH_GLYPH: Record<ClassworkMatch, string> = {
-  matched: "✓",
-  auto: "≈",
-  needs_look: "⚠",
+const MATCH_ICON = {
+  matched: Check,
+  auto: Sparkles,
+  needs_look: AlertTriangle,
 };
 
 const MATCH_TONE: Record<ClassworkMatch, string> = {
@@ -31,14 +32,15 @@ const MATCH_TONE: Record<ClassworkMatch, string> = {
 
 export function MatchChip({ match }: { match: ClassworkMatch }) {
   const t = useTranslations("teacher.classSync.upcoming");
+  const Icon = MATCH_ICON[match];
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-[11px] font-extrabold",
+        "inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-xs font-extrabold",
         MATCH_TONE[match],
       )}
     >
-      {MATCH_GLYPH[match]} {t(`match.${match}`)}
+      <Icon className="size-3.5" aria-hidden /> {t(`match.${match}`)}
     </span>
   );
 }
@@ -56,23 +58,23 @@ export function ClassSyncOverview({ overview }: { overview: ClassSyncOverviewDat
 
       <section aria-labelledby="upcoming-title" className="rounded-card border border-default bg-card p-4">
         <div className="flex items-baseline justify-between gap-2">
-          <h2 id="upcoming-title" className="text-[15px] font-bold text-ink">
+          <h2 id="upcoming-title" className="text-base font-bold text-ink">
             {t("upcoming.title")}
           </h2>
           {provider !== "none" && (
-            <span className="text-[12px] text-muted-strong">{t("upcoming.syncedAutomatically")}</span>
+            <span className="text-xs text-muted-strong">{t("upcoming.syncedAutomatically")}</span>
           )}
         </div>
         {upcoming.length === 0 ? (
-          <p className="mt-2 text-[13px] text-muted-strong">{t("upcoming.empty")}</p>
+          <p className="mt-2 text-sm text-muted-strong">{t("upcoming.empty")}</p>
         ) : (
           <ul className="mt-2 divide-y divide-slate-100">
             {upcoming.map((item) => (
               <li key={item.itemId} className="flex min-h-[44px] flex-wrap items-center justify-between gap-2 py-2">
                 <div className="min-w-0">
-                  <p className="truncate text-[13px] font-bold text-ink">{item.title}</p>
+                  <p className="truncate text-sm font-bold text-ink">{item.title}</p>
                   {item.dueAt && (
-                    <p className="text-[12px] text-muted-strong">
+                    <p className="text-xs text-muted-strong">
                       {t("upcoming.due", { date: format.dateTime(new Date(item.dueAt), { month: "short", day: "numeric" }) })}
                     </p>
                   )}
@@ -82,7 +84,7 @@ export function ClassSyncOverview({ overview }: { overview: ClassSyncOverviewDat
                   {item.match === "needs_look" && (
                     <Link
                       href={`/teacher/classroom-sync/corrections?classId=${encodeURIComponent(overview.classroom.id)}`}
-                      className="inline-flex min-h-[44px] items-center rounded-input px-2 text-[12px] font-bold text-sky-800 hover:bg-sky-50"
+                      className="inline-flex min-h-[44px] items-center rounded-input px-2 text-xs font-bold text-sky-800 hover:bg-sky-50"
                     >
                       {t("upcoming.takeALook")}
                     </Link>
@@ -95,12 +97,12 @@ export function ClassSyncOverview({ overview }: { overview: ClassSyncOverviewDat
       </section>
 
       <section aria-labelledby="sync-health-title" className="rounded-card border border-default bg-card p-4">
-        <h2 id="sync-health-title" className="text-[15px] font-bold text-ink">
+        <h2 id="sync-health-title" className="text-base font-bold text-ink">
           {t("health.title")}
         </h2>
-        <dl className="mt-2 grid gap-1 text-[13px] text-ink sm:grid-cols-3">
+        <dl className="mt-2 grid gap-1 text-sm text-ink sm:grid-cols-3">
           <div>
-            <dt className="text-[12px] font-bold text-muted-strong">{t("health.lastSync")}</dt>
+            <dt className="text-xs font-bold text-muted-strong">{t("health.lastSync")}</dt>
             <dd>
               {provider === "none"
                 ? t("header.noProvider")
@@ -110,17 +112,17 @@ export function ClassSyncOverview({ overview }: { overview: ClassSyncOverviewDat
             </dd>
           </div>
           <div>
-            <dt className="text-[12px] font-bold text-muted-strong">{t("health.linked")}</dt>
+            <dt className="text-xs font-bold text-muted-strong">{t("health.linked")}</dt>
             <dd>{counts.aligned}</dd>
           </div>
           <div>
-            <dt className="text-[12px] font-bold text-muted-strong">{t("health.needsLook")}</dt>
+            <dt className="text-xs font-bold text-muted-strong">{t("health.needsLook")}</dt>
             <dd>
               {counts.needsLook}
               {counts.needsLook > 0 && (
                 <Link
                   href={`/teacher/classroom-sync/corrections?classId=${encodeURIComponent(overview.classroom.id)}`}
-                  className="ml-2 text-[12px] font-bold text-sky-800 hover:underline"
+                  className="ml-2 text-xs font-bold text-sky-800 hover:underline"
                 >
                   {t("upcoming.takeALook")}
                 </Link>
@@ -129,7 +131,7 @@ export function ClassSyncOverview({ overview }: { overview: ClassSyncOverviewDat
           </div>
         </dl>
         {counts.needsLook > 0 && (
-          <p className="mt-2 text-[12px] leading-5 text-muted-strong">{t("corrections.noneBlockers")}</p>
+          <p className="mt-2 text-xs leading-5 text-muted-strong">{t("corrections.noneBlockers")}</p>
         )}
       </section>
     </div>

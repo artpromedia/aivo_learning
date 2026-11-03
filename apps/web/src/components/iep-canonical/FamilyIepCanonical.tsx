@@ -50,7 +50,7 @@ function PriorConsentRow({ consent }: { consent: ConsentWire }) {
   const decidedOn = consent.decidedAt ? consent.decidedAt.slice(0, 10) : null;
   return (
     <div className="flex flex-wrap items-center gap-3 rounded-input border border-dashed border-default px-3.5 py-3" data-prior-consent={consent.id}>
-      <p className="min-w-[200px] flex-1 text-[13px] leading-relaxed text-muted">
+      <p className="min-w-[200px] flex-1 text-sm leading-relaxed text-muted">
         {decidedOn ? `Consent you decided on ${decidedOn}` : "An earlier consent"} applied only to that
         specific change — it is not used for any new proposal.
       </p>
@@ -203,7 +203,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
           <h1 className="font-heading text-xl font-bold text-ink">
             {overview.learnerName ? `${overview.learnerName}'s IEP` : "Your child's IEP"}
           </h1>
-          <p className="mt-0.5 text-[12.5px] text-muted">Viewing as: Parent / guardian</p>
+          <p className="mt-0.5 text-xs text-muted">Viewing as: Parent / guardian</p>
         </div>
         <FamilyAskAgent learnerId={learnerId} baseVersionId={overview.version?.id ?? null} />
       </div>
@@ -222,13 +222,13 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
       )}
 
       <section aria-labelledby="family-goals-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-goals-heading" className="text-[14px] font-extrabold text-ink">Goals</h2>
+        <h2 id="family-goals-heading" className="text-sm font-extrabold text-ink">Goals</h2>
         {overview.goals.length > 0 ? (
           overview.goals.map((g) => (
             <div key={g.id} className="rounded-input border border-default bg-card p-3.5">
-              <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{g.domain}</div>
-              <div className="text-[14px] font-bold text-ink">{g.statement}</div>
-              <p className="mt-1.5 text-[13px] font-semibold text-ink-2">{g.progress}</p>
+              <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{g.domain}</div>
+              <div className="text-sm font-bold text-ink">{g.statement}</div>
+              <p className="mt-1.5 text-sm font-semibold text-ink-2">{g.progress}</p>
             </div>
           ))
         ) : (
@@ -237,7 +237,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
       </section>
 
       <section aria-labelledby="family-consent-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-consent-heading" className="text-[14px] font-extrabold text-ink">Consent center</h2>
+        <h2 id="family-consent-heading" className="text-sm font-extrabold text-ink">Consent center</h2>
         {consentsResult.status === "loading" && <Loading label="Loading consent requests…" card={false} />}
         {consentsResult.status === "error" && !isCanonicalNotEnabled(consentsResult.error) && (
           <ErrorState title="Could not load consent requests" onRetry={consentsResult.reload} />
@@ -246,7 +246,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
           <EmptyState title="No consent requests" body="Any consent request from the team will appear here for your decision." />
         )}
         {pendingConsents.length > 0 && (
-          <p className="text-[12.5px] text-muted">
+          <p className="text-xs text-muted">
             Nothing changes until you decide. Take your time — a decision here applies only to the
             change it names.
           </p>
@@ -254,7 +254,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
         {pendingConsents.map((c) => (
           <div key={c.id} className="flex flex-col gap-1.5" data-consent-row={c.id} data-consent-binding={consentBindingView(c).kind}>
             {/* C07 `binding` — base version + where the plan stands, from the server's verdict. */}
-            <div className="flex flex-wrap items-center gap-2 text-[12px] font-bold text-muted">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-muted">
               <BindingPills view={consentBindingView(c)} fallbackVersion={consentVersionNumber(c, activeVersion)} pending />
             </div>
             {/* D01 §3 — a stale or unreadable reference is explained BEFORE the
@@ -276,7 +276,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
         ))}
         {priorConsents.length > 0 && (
           <>
-            <h3 className="mt-1 text-[12px] font-extrabold uppercase tracking-wide text-muted">
+            <h3 className="mt-1 text-xs font-extrabold uppercase tracking-wide text-muted">
               Earlier consent decisions
             </h3>
             {priorConsents.map((c) =>
@@ -309,11 +309,11 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
       </section>
 
       <section aria-labelledby="family-notices-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-notices-heading" className="text-[14px] font-extrabold text-ink">Notices</h2>
+        <h2 id="family-notices-heading" className="text-sm font-extrabold text-ink">Notices</h2>
         {overview.notices.length > 0 ? (
           <ul className="space-y-1.5">
             {overview.notices.map((n) => (
-              <li key={n.id} className="flex items-center justify-between gap-3 rounded-input border border-default bg-card px-3 py-2 text-[12.5px] font-semibold text-ink-2">
+              <li key={n.id} className="flex items-center justify-between gap-3 rounded-input border border-default bg-card px-3 py-2 text-xs font-semibold text-ink-2">
                 <span>{n.noticeType.replace(/_/g, " ")}</span>
                 <Pill visual={DELIVERY_STATE_META[n.deliveryState] ?? DELIVERY_STATE_META.draft} />
               </li>
@@ -325,11 +325,11 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
       </section>
 
       <section aria-labelledby="family-meetings-heading" className="flex flex-col gap-2.5">
-        <h2 id="family-meetings-heading" className="text-[14px] font-extrabold text-ink">Meetings</h2>
+        <h2 id="family-meetings-heading" className="text-sm font-extrabold text-ink">Meetings</h2>
         {overview.meetings.length > 0 ? (
           <ul className="space-y-1.5">
             {overview.meetings.map((m) => (
-              <li key={m.id} className="rounded-input border border-default bg-card px-3 py-2 text-[12.5px] font-semibold text-ink-2">
+              <li key={m.id} className="rounded-input border border-default bg-card px-3 py-2 text-xs font-semibold text-ink-2">
                 {m.meetingType.replace(/_/g, " ")} — {m.status}
                 {m.agreedTime ? ` — ${m.agreedTime}` : ""}
               </li>
@@ -342,7 +342,7 @@ export function FamilyIepCanonical({ learnerId }: { learnerId: string }) {
 
       {/* The ONLY family-facing product identity — never a model, provider
           or deployment identifier (fidelity check 9). */}
-      <p className="text-center text-[12px] text-muted">Powered by the Aivo Adaptive Learning Engine</p>
+      <p className="text-center text-xs text-muted">Powered by the Aivo Adaptive Learning Engine</p>
     </div>
   );
 }

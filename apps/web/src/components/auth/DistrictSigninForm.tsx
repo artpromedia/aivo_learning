@@ -12,6 +12,7 @@ import { Input, Label } from "@/components/primitives/Input";
 import { PasswordInput } from "./PasswordInput";
 import { AuthSubmitButton } from "./AuthSubmitButton";
 import { MfaChallenge } from "./MfaChallenge";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 /**
  * District / school staff sign-in form.
@@ -54,13 +55,13 @@ export function DistrictSigninForm() {
   return (
     <>
       <div className="mb-5 flex flex-col items-center gap-1">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-9 w-auto" />
-        <span className="font-body text-[11px] font-extrabold uppercase tracking-[0.32em] text-cyan-700">
+        <AivoLogo className="h-9 w-auto" />
+        <span className="font-body text-xs font-extrabold uppercase tracking-[0.32em] text-cyan-700">
           {t("district.badge")}
         </span>
       </div>
       <h1 className="text-center font-heading text-2xl font-bold text-ink">{t("district.title")}</h1>
-      <p className="mb-6 mt-1.5 text-center text-[15px] text-muted">{t("district.subtitle")}</p>
+      <p className="mb-6 mt-1.5 text-center text-base text-muted">{t("district.subtitle")}</p>
 
       <form action={signInAction}>
         <input type="hidden" name="role" value="district_admin" />
@@ -88,7 +89,7 @@ export function DistrictSigninForm() {
 
       <div className="my-4 flex items-center gap-3.5">
         <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-[13px] font-bold text-muted">or</span>
+        <span className="text-sm font-bold text-muted">or</span>
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 
@@ -102,12 +103,12 @@ export function DistrictSigninForm() {
         {t("district.orgSso")}
       </button>
       {ssoError && (
-        <p role="alert" className="mb-3 text-center text-[13.5px] font-bold text-red-600">{ssoError}</p>
+        <p role="alert" className="mb-3 text-center text-sm font-bold text-red-600">{ssoError}</p>
       )}
 
       <div className="flex items-center gap-3 rounded-input border border-teal-100 bg-teal-50 px-4 py-3">
         <ShieldCheck className="size-5 shrink-0 text-teal-600" aria-hidden />
-        <div className="text-[13px] leading-snug text-slate-600">
+        <div className="text-sm leading-snug text-slate-600">
           <b className="text-ink">{t("district.useOrgTitle")}</b>
           <br />
           {t("district.useOrgBody")}

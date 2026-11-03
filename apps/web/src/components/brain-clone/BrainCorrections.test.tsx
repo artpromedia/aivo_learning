@@ -155,7 +155,7 @@ describe("correctable profile field", () => {
         isInference
       />,
     );
-    expect(container.textContent).toContain("AIVO inference");
+    expect(container.textContent).toContain("Aivo inference");
     // The chip must never be dressed as a human source.
     expect(container.textContent).not.toContain("Reported by");
   });
@@ -164,7 +164,7 @@ describe("correctable profile field", () => {
     await render(
       <BrainCorrectableField fieldPath="comfort.reading" label="Reading" value="emerging" />,
     );
-    expect(container.textContent).not.toContain("AIVO inference");
+    expect(container.textContent).not.toContain("Aivo inference");
   });
 
   it("renders a pending correction on its field WITHOUT replacing the governed value", async () => {

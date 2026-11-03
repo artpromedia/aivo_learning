@@ -39,8 +39,8 @@ export default function CaregiverCalendarPage() {
 
   return (
     <div>
-      <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[15px] text-muted">{t("subtitle", { learner: learnerName })}</p>
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-base text-muted">{t("subtitle", { learner: learnerName })}</p>
 
       <div className="mt-4">
         {sessions.status === "loading" && <Loading label={tc("states.loading")} />}
@@ -53,15 +53,15 @@ export default function CaregiverCalendarPage() {
             {rows.map((s) => {
               const e = KIND_EMOJI[s.kind];
               return (
-                <div key={s.id} className="flex items-center gap-4 rounded-[16px] border border-default bg-card px-[18px] py-4 shadow-card">
+                <div key={s.id} className="flex items-center gap-4 rounded-lg border border-default bg-card px-[18px] py-4 shadow-card">
                   <div className="w-12 shrink-0 text-center">
-                    <div className="text-[10px] font-extrabold text-muted-faint">{weekdayShort(s.startsAt)}</div>
-                    <div className="font-heading text-[20px] font-bold text-teal-600">{dayOfMonth(s.startsAt)}</div>
+                    <div className="text-xs font-extrabold text-muted-faint">{weekdayShort(s.startsAt)}</div>
+                    <div className="font-heading text-xl font-bold text-teal-600">{dayOfMonth(s.startsAt)}</div>
                   </div>
-                  <span className={`grid size-11 shrink-0 place-items-center rounded-[12px] text-lg ${e.bg}`}>{e.emoji}</span>
+                  <span className={`grid size-11 shrink-0 place-items-center rounded-lg text-lg ${e.bg}`}>{e.emoji}</span>
                   <div className="min-w-0 flex-1">
-                    <div className="text-[14.5px] font-extrabold text-ink">{s.title}</div>
-                    <div className="text-[12.5px] text-muted">
+                    <div className="text-sm font-extrabold text-ink">{s.title}</div>
+                    <div className="text-xs text-muted">
                       {formatTime(s.startsAt)}{s.provider ? ` · ${s.provider}` : s.focus ? ` · ${s.focus}` : ""}
                     </div>
                   </div>

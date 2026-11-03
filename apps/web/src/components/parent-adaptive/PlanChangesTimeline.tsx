@@ -30,12 +30,12 @@ const KIND_TONE: Record<PlanChangeKind, ChipTone> = {
 const DOT_CLASS: Record<ChipTone, string> = {
   positive: "bg-emerald-500",
   supported: "bg-teal-500",
-  brand: "bg-violet-500",
+  brand: "bg-action/50",
   early: "bg-amber-500",
   checking: "bg-orange-500",
   blocked: "bg-red-500",
   unknown: "bg-slate-400",
-  governed: "bg-indigo-500",
+  governed: "bg-action",
 };
 
 const fmtDay = (iso: string): string =>
@@ -53,11 +53,11 @@ export function PlanChangesTimelineView({
   if (envelope.data == null) {
     return (
       <div
-        className="rounded-2xl border border-dashed border-default bg-card p-6 text-center"
+        className="rounded-card border border-dashed border-default bg-card p-6 text-center"
         data-testid="plan-changes-unavailable"
       >
-        <p className="font-heading text-[16px] font-bold text-ink">{tCommon("unavailableTitle")}</p>
-        <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-muted">
+        <p className="font-heading text-base font-bold text-ink">{tCommon("unavailableTitle")}</p>
+        <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted">
           {tCommon("unavailableBody")}
         </p>
       </div>
@@ -68,18 +68,18 @@ export function PlanChangesTimelineView({
 
   return (
     <div data-testid="plan-changes-timeline">
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center gap-3 border-b border-default pb-5">
         <div className="flex-1">
-          <h2 className="font-heading text-[20px] font-bold text-ink">{t("title")}</h2>
-          <p className="text-[13px] font-bold text-muted">{t("subtitle", { name })}</p>
+          <h1 className="font-heading text-3xl font-bold text-ink">{t("title")}</h1>
+          <p className="mt-2 text-sm leading-relaxed text-muted">{t("subtitle", { name })}</p>
         </div>
         <StateChip tone={dataStateTone(envelope.state)}>{tData(envelope.state)}</StateChip>
       </div>
 
       {rows.length === 0 ? (
-        <div className="mt-4 rounded-2xl border border-default bg-card p-6 text-center">
-          <p className="font-heading text-[15px] font-bold text-ink">{t("emptyTitle")}</p>
-          <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-muted">
+        <div className="mt-4 rounded-card border border-default bg-card p-6 text-center">
+          <p className="font-heading text-base font-bold text-ink">{t("emptyTitle")}</p>
+          <p className="mx-auto mt-1.5 max-w-md text-sm leading-relaxed text-muted">
             {t("emptyBody", { name })}
           </p>
         </div>
@@ -93,21 +93,21 @@ export function PlanChangesTimelineView({
                   <span className={"mt-1 size-3 shrink-0 rounded-full " + DOT_CLASS[tone]} />
                   <span className="w-0.5 flex-1 bg-surface" />
                 </div>
-                <div className="flex-1 pb-5">
+                <div className="mb-3 min-w-0 flex-1 rounded-card border border-default bg-card p-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-[14px] font-extrabold text-ink">
+                    <span className="text-sm font-extrabold text-ink">
                       {t(`rows.${row.kind}.what`)}
                     </span>
                     <StateChip tone={tone}>{t(`rows.${row.kind}.tag`)}</StateChip>
                     <span className="flex-1" />
-                    <span className="text-[12px] font-bold text-muted-faint">
+                    <span className="text-xs font-bold text-muted">
                       {fmtDay(row.atISO)}
                     </span>
                   </div>
-                  <p className="mt-1 text-[13px] font-semibold leading-relaxed text-ink-2">
+                  <p className="mt-1 text-sm font-semibold leading-relaxed text-ink-2">
                     {t(`rows.${row.kind}.why`, row.whyParams)}
                   </p>
-                  <p className="mt-1 text-[12px] font-bold text-muted-faint">
+                  <p className="mt-1 text-xs font-bold text-muted">
                     {t("stayedSame", { what: t(`unchanged.${row.unchangedKey}`) })}
                   </p>
                 </div>
@@ -134,7 +134,7 @@ export function PlanChangesTimeline({ learnerId }: { learnerId: string }) {
   }, [learnerId]);
 
   if (envelope === null) {
-    return <div className="h-48 animate-pulse rounded-2xl bg-slate-100" aria-hidden />;
+    return <div className="h-48 animate-pulse rounded-card bg-slate-100" aria-hidden />;
   }
   return <PlanChangesTimelineView envelope={envelope} />;
 }

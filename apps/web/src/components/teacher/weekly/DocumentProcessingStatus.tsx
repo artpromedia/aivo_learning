@@ -7,20 +7,21 @@
  * only what is actually missing.
  */
 import * as React from "react";
+import { AlertTriangle, Circle, CircleCheck, LoaderCircle } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import type { WeeklyPlanStatus } from "@/lib/api/weekly-plans";
 
-const GLYPH: Record<WeeklyPlanStatus, string> = {
-  processing: "◐",
-  needs_correction: "⚠",
-  ready: "●",
-  active: "●",
-  scheduled: "○",
-  expired: "○",
-  conflict: "⚠",
-  superseded: "○",
-  withdrawn: "○",
+const STATUS_ICON = {
+  processing: LoaderCircle,
+  needs_correction: AlertTriangle,
+  ready: CircleCheck,
+  active: CircleCheck,
+  scheduled: Circle,
+  expired: Circle,
+  conflict: AlertTriangle,
+  superseded: Circle,
+  withdrawn: Circle,
 };
 
 const TONE: Record<WeeklyPlanStatus, string> = {
@@ -37,14 +38,15 @@ const TONE: Record<WeeklyPlanStatus, string> = {
 
 export function DocumentProcessingStatus({ status }: { status: WeeklyPlanStatus }) {
   const t = useTranslations("teacher.weekly.status");
+  const Icon = STATUS_ICON[status] ?? LoaderCircle;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-[11px] font-extrabold",
+        "inline-flex items-center gap-1 rounded-pill border px-2 py-0.5 text-xs font-extrabold",
         TONE[status] ?? TONE.processing,
       )}
     >
-      {GLYPH[status] ?? "◐"} {t(status)}
+      <Icon className="size-3.5" aria-hidden /> {t(status)}
     </span>
   );
 }

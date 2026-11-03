@@ -1,3 +1,6 @@
+import { useTranslations } from "next-intl";
+import { SnapshotGrid } from "@/components/platform-admin-a/SnapshotGrid";
+import { WORKFLOW_SOURCE_IDS as SOURCE_IDS } from "@/lib/platform-api/source-ids";
 import type {
   ImpactClassification,
   ImpactRecord,
@@ -21,20 +24,18 @@ export function ImpactRecordsTable({
     classification: ImpactClassification | "all",
   ) => void;
 }) {
+  const copy = useTranslations("paA.corrections");
   return (
-    <section className="overflow-hidden rounded-2xl border border-plane-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-xl border border-plane-200 bg-white ">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-plane-100 p-4">
         <div>
           <h3 className="font-heading text-lg font-semibold text-ink">
-            Impact records
-          </h3>
+            {" "}{copy("impactRecords")}{" "}</h3>
           <p className="text-xs text-slate-500">
-            {records.length} records in this view
-          </p>
+            {records.length} {" "}{copy("recordsInThisView")}{" "}</p>
         </div>
         <label className="text-sm font-semibold text-slate-600">
-          Classification
-          <select
+          {" "}{copy("classification")}{" "}<select
             value={classification}
             onChange={(event) =>
               onClassificationChange(
@@ -43,56 +44,21 @@ export function ImpactRecordsTable({
             }
             className="ml-2 rounded-lg border border-plane-300 px-2 py-1.5"
           >
-            <option value="all">All</option>
+            <option value="all">{copy("all")}</option>
             {CLASSIFICATIONS.map((item) => (
               <option key={item} value={item}>
-                {item.replaceAll("_", " ")}
+                {copy(`enums.${item}`)}
               </option>
             ))}
           </select>
         </label>
       </div>
-      {records.length === 0 ? (
-        <p className="p-5 text-sm text-slate-500">
-          No impact records for this classification.
-        </p>
-      ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-plane-50 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="px-4 py-2">Record</th>
-                <th className="px-4 py-2">Learner</th>
-                <th className="px-4 py-2">Classification</th>
-                <th className="px-4 py-2">Lineage</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-plane-100">
-              {records.map((record) => (
-                <tr key={`${record.recordKind}:${record.recordId}`}>
-                  <td className="px-4 py-3">
-                    <span className="block">{record.recordKind}</span>
-                    <code className="text-xs text-slate-500">
-                      {record.recordId}
-                    </code>
-                  </td>
-                  <td className="px-4 py-3 font-mono text-xs">
-                    {record.learnerId ?? "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    {record.classification.replaceAll("_", " ")}
-                  </td>
-                  <td className="px-4 py-3">
-                    <code className="text-xs">
-                      {JSON.stringify(record.lineage)}
-                    </code>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      <SnapshotGrid sourceId={SOURCE_IDS.correctionImpact} heading={copy("impactRecordsFirst100")} rows={records} asOf={null} emptyTitle={copy("noImpactRecordsForThisClassification")} emptyBody={copy("theServerReturnedNoRecordsForThis")} columns={[
+        { key: "recordId", label: copy("record"), cardRole: "title", cell: (record) => <span><span className="block">{record.recordKind}</span><code className="break-all text-xs">{record.recordId}</code></span> },
+        { key: "learnerId", label: copy("learner"), cell: (record) => record.learnerId ?? copy("unavailable") },
+        { key: "classification", label: copy("classification"), cardRole: "badge", cell: (record) => copy(`enums.${record.classification}`) },
+        { key: "lineage", label: copy("lineage"), cell: (record) => <code className="break-all text-xs">{JSON.stringify(record.lineage)}</code> },
+      ]} />
     </section>
   );
 }

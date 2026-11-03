@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { ArrowRight, LockKeyhole } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Skeleton } from "@/components/states/Skeleton";
 import { trackHomeEvent } from "./contract";
@@ -16,11 +17,7 @@ import { trackHomeEvent } from "./contract";
  * readers and mirrored under RTL (doc 15 — chevrons/arrows mirror).
  */
 export function ForwardArrow() {
-  return (
-    <span aria-hidden="true" className="inline-block rtl:-scale-x-100">
-      →
-    </span>
-  );
+  return <ArrowRight aria-hidden className="inline-block size-4 rtl:-scale-x-100" />;
 }
 
 /* ------------------------------------------------------------------ */
@@ -39,7 +36,7 @@ export function CompactEmptyState({
   className,
 }: {
   message: string;
-  icon?: string;
+  icon?: React.ReactNode;
   action?: React.ReactNode;
   className?: string;
 }) {
@@ -47,7 +44,7 @@ export function CompactEmptyState({
     <div
       role="status"
       className={cn(
-        "flex items-center gap-2.5 rounded-ws-row border border-subtle bg-card px-4 py-3 text-[13px] text-muted",
+        "flex items-center gap-2.5 rounded-ws-row border border-subtle bg-card px-4 py-3 text-sm text-muted",
         className,
       )}
     >
@@ -80,7 +77,7 @@ export function PartialDataState({
     <div
       role="status"
       className={cn(
-        "flex items-center gap-2.5 rounded-ws-row border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800",
+        "flex items-center gap-2.5 rounded-ws-row border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800",
         className,
       )}
     >
@@ -91,7 +88,7 @@ export function PartialDataState({
           onClick={onRetry}
           disabled={retrying}
           aria-busy={retrying}
-          className="shrink-0 font-extrabold text-primary hover:underline"
+          className="shrink-0 font-extrabold text-ink hover:underline"
         >
           {retrying ? t("actions.retrying") : retryLabel ?? t("actions.tryAgain")}
         </button>
@@ -125,10 +122,10 @@ export function AccessRestrictedState({
         className,
       )}
     >
-      <span aria-hidden>🔒</span>
+      <LockKeyhole aria-hidden className="mt-0.5 size-4 shrink-0 text-ink" />
       <div className="min-w-0">
-        <p className="text-[13px] font-bold text-ink">{message}</p>
-        {detail && <p className="mt-0.5 text-[12.5px] text-muted">{detail}</p>}
+        <p className="text-sm font-bold text-ink">{message}</p>
+        {detail && <p className="mt-0.5 text-xs text-muted">{detail}</p>}
       </div>
     </div>
   );
@@ -146,7 +143,7 @@ export interface MetricPillData {
   label: string;
   /** Full-sentence a11y label ("Six-day learning streak"). */
   ariaLabel: string;
-  icon?: string;
+  icon?: React.ReactNode;
   /**
    * When the read failed, pass unavailable + a reason INSTEAD of a zero —
    * zero-defaulting unavailable data is a defect (doc 13).
@@ -161,7 +158,7 @@ export function MetricPill({ metric }: { metric: MetricPillData }) {
       <span
         role="status"
         title={metric.reason}
-        className="inline-flex items-center gap-1.5 rounded-pill border border-subtle bg-surface px-3 py-1.5 text-[12.5px] text-muted"
+        className="inline-flex items-center gap-1.5 rounded-pill border border-subtle bg-surface px-3 py-1.5 text-xs text-muted"
       >
         {metric.icon && <span aria-hidden>{metric.icon}</span>}
         <span>{metric.label}</span>
@@ -176,8 +173,8 @@ export function MetricPill({ metric }: { metric: MetricPillData }) {
       className="inline-flex items-center gap-1.5 rounded-pill border border-default bg-card px-3 py-1.5"
     >
       {metric.icon && <span aria-hidden>{metric.icon}</span>}
-      <span className="text-[13px] font-extrabold text-ink">{metric.value}</span>
-      <span className="text-[12.5px] text-muted">{metric.label}</span>
+      <span className="text-sm font-extrabold text-ink">{metric.value}</span>
+      <span className="text-xs text-muted">{metric.label}</span>
     </span>
   );
 }
@@ -218,7 +215,7 @@ export function HomeSectionHeader({
 }) {
   return (
     <div className={cn("mb-2.5 flex items-center justify-between gap-2", className)}>
-      <h2 className="font-heading text-[17px] font-bold text-ink">{title}</h2>
+      <h2 className="font-heading text-lg font-bold text-ink">{title}</h2>
       {action}
     </div>
   );
@@ -233,7 +230,7 @@ export interface QuickAction {
   label: string;
   href?: string;
   onClick?: () => void;
-  icon?: string;
+  icon?: React.ReactNode;
 }
 
 export function RoleQuickActions({
@@ -254,7 +251,7 @@ export function RoleQuickActions({
           </>
         );
         const cls =
-          "inline-flex min-h-[40px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 py-2 text-[13px] font-extrabold text-ink hover:bg-ws-pill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+          "inline-flex min-h-[40px] items-center gap-1.5 rounded-pill border border-default bg-card px-4 py-2 text-sm font-extrabold text-ink hover:bg-ws-pill-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
         return a.href ? (
           <Link
             key={a.id}

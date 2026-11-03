@@ -1,3 +1,4 @@
+import { ParentPageSurface } from "@/components/parent/ParentPageSurface";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { TutorMemoriesClient } from "@/components/parent/TutorMemoriesClient";
@@ -18,5 +19,5 @@ export default async function TutorMemoriesPage({
   const { learnerId } = await params;
   const user = await getCurrentUser();
   if (!user) redirect("/signin");
-  return <TutorMemoriesClient learnerId={learnerId} />;
+  return <ParentPageSurface><TutorMemoriesClient learnerId={learnerId} /></ParentPageSurface>;
 }

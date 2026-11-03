@@ -6,7 +6,7 @@ const CAT = "getting-started";
 export const gettingStartedArticles = [
   defineArticle({
     slug: "create-an-aivo-account",
-    title: "Creating an AIVO account",
+    title: "Creating an Aivo account",
     summary: "Create a parent account in a few minutes, then add your first learner.",
     categoryId: CAT,
     subcategoryId: "accounts",
@@ -15,10 +15,10 @@ export const gettingStartedArticles = [
     tags: ["sign up", "account", "register", "create account", "get started"],
     related: ["add-a-learner", "choosing-a-plan", "accepting-an-invitation"],
     blocks: [
-      p("AIVO accounts are created by a **parent or guardian**, who owns the family account and invites everyone else (teachers, therapists, caregivers). If your school or district invited you, follow [Accepting an invitation](article:accepting-an-invitation) instead."),
+      p("Aivo accounts are created by a **parent or guardian**, who owns the family account and invites everyone else (teachers, therapists, caregivers). If your school or district invited you, follow [Accepting an invitation](article:accepting-an-invitation) instead."),
       h2("Create your account"),
       steps(
-        { title: "Go to sign-up", text: "Open the AIVO app and choose **Create account**." },
+        { title: "Go to sign-up", text: "Open the Aivo app and choose **Create account**." },
         { title: "Enter your details", text: "Provide your name, email, and a strong password. You can also continue with a supported single sign-on provider." },
         { title: "Verify your email", text: "Open the verification email and select the confirmation link. Check spam if it does not arrive within a few minutes." },
         { title: "Add your first learner", text: "Follow the prompts to add a learner — see [Adding a learner](article:add-a-learner)." },
@@ -37,7 +37,7 @@ export const gettingStartedArticles = [
   defineArticle({
     slug: "choosing-a-plan",
     title: "Choosing a plan",
-    summary: "Compare AIVO Free, Pro, Premium, and Enterprise and pick what fits your family.",
+    summary: "Compare Aivo Free, Pro, Premium, and Enterprise and pick what fits your family.",
     categoryId: CAT,
     subcategoryId: "accounts",
     audiences: ["parent", "public"],
@@ -45,23 +45,23 @@ export const gettingStartedArticles = [
     tags: ["plan", "pricing", "free", "pro", "premium", "enterprise", "subscription"],
     related: ["plans-and-entitlements", "start-checkout", "trial-policy"],
     blocks: [
-      p("AIVO has four plans. You can start free with no card, try a paid plan free for 14 days with no card required, and change anytime."),
+      p("Aivo has four plans. You can start free with no card, try a paid plan free for 14 days with no card required, and change anytime."),
       h2("Which plan is right for me?"),
       ul(
-        "**AIVO Free** — start at no cost with a weekly usage allowance and a starter set of tutors.",
-        "**AIVO Pro** — more usage and your choice of additional subjects.",
-        "**AIVO Premium** — all 14 tutors and every subject.",
-        "**AIVO Enterprise** — for schools and districts; learners are sponsored and provisioned by admins.",
+        "**Aivo Free** — start at no cost with a weekly usage allowance and a starter set of tutors.",
+        "**Aivo Pro** — more usage and your choice of additional subjects.",
+        "**Aivo Premium** — all 14 tutors and every subject.",
+        "**Aivo Enterprise** — for schools and districts; learners are sponsored and provisioned by admins.",
       ),
       p("For the full breakdown — trials, what's included, and current prices — see [plans and what's included](article:plans-and-entitlements) and the [pricing page](pricing)."),
-      note("If your child's school already uses AIVO, you may be invited at no cost to you — you don't need your own paid plan. See [Accepting an invitation](article:accepting-an-invitation)."),
+      note("If your child's school already uses Aivo, you may be invited at no cost to you — you don't need your own paid plan. See [Accepting an invitation](article:accepting-an-invitation)."),
     ],
   }),
 
   defineArticle({
     slug: "add-a-learner",
     title: "Adding a learner",
-    summary: "Add a child to your account and choose their learning context so AIVO can personalize.",
+    summary: "Add a child to your account and choose their learning context so Aivo can personalize.",
     categoryId: CAT,
     subcategoryId: "setup",
     audiences: ["parent"],
@@ -69,11 +69,11 @@ export const gettingStartedArticles = [
     tags: ["add learner", "add child", "add a learner", "new learner", "profile"],
     related: ["choosing-school-homeschool-hybrid", "complete-parent-assessment", "managing-multiple-learners"],
     blocks: [
-      p("A **learner** is the child who uses AIVO. You can add several learners to one parent account, each with their own profile, Virtual Brain, and progress."),
+      p("A **learner** is the child who uses Aivo. You can add several learners to one parent account, each with their own profile, Virtual Brain, and progress."),
       h2("Add a learner"),
       steps(
         { title: "Open your dashboard", text: "From the parent dashboard, select **Add learner**." },
-        { title: "Enter basic details", text: "Add the learner's first name and grade/age. AIVO uses age and grade only to set a starting point — lessons adapt from there." },
+        { title: "Enter basic details", text: "Add the learner's first name and grade/age. Aivo uses age and grade only to set a starting point — lessons adapt from there." },
         { title: "Choose a learning context", text: "Pick school, homeschool, or hybrid — see [Choosing school, homeschool, or hybrid](article:choosing-school-homeschool-hybrid)." },
         { title: "Continue to the assessment", text: "Complete the short parent assessment so the first lessons fit your learner." },
       ),
@@ -93,7 +93,7 @@ export const gettingStartedArticles = [
     tags: ["school", "homeschool", "hybrid", "context", "learning context"],
     related: ["add-a-learner", "school-term-and-holiday-learning", "homeschool-learning-paths"],
     blocks: [
-      p("Your learner's **context** tells AIVO how to pace learning and align to a curriculum."),
+      p("Your learner's **context** tells Aivo how to pace learning and align to a curriculum."),
       table(
         ["Context", "Best for", "What changes"],
         [
@@ -109,7 +109,7 @@ export const gettingStartedArticles = [
   defineArticle({
     slug: "complete-parent-assessment",
     title: "Completing the parent assessment",
-    summary: "A short questionnaire that helps AIVO understand your learner before lessons begin.",
+    summary: "A short questionnaire that helps Aivo understand your learner before lessons begin.",
     categoryId: CAT,
     subcategoryId: "setup",
     audiences: ["parent"],
@@ -117,7 +117,7 @@ export const gettingStartedArticles = [
     tags: ["parent assessment", "questionnaire", "assessment", "intake"],
     related: ["prepare-for-learner-baseline", "understanding-learner-profile", "request-rebaseline"],
     blocks: [
-      p("The **parent assessment** is a short, plain-language questionnaire. Your answers give AIVO a respectful starting picture of your learner — their strengths, interests, and any supports they use — so the first lessons feel right."),
+      p("The **parent assessment** is a short, plain-language questionnaire. Your answers give Aivo a respectful starting picture of your learner — their strengths, interests, and any supports they use — so the first lessons feel right."),
       h2("What it asks"),
       ul(
         "Interests and motivators (used to make lessons engaging).",
@@ -129,8 +129,8 @@ export const gettingStartedArticles = [
         { title: "Answer at your pace", text: "There are no wrong answers. Skip anything you're unsure about — you can update it later." },
         { title: "Save and continue", text: "Your answers feed into the learner baseline." },
       ),
-      privacy("Sensitive details are optional. Share only what helps AIVO support your child; you can edit or remove answers anytime."),
-      tip("Not sure about a question? Answer your best guess — AIVO keeps adjusting as your learner works, so nothing here is locked in."),
+      privacy("Sensitive details are optional. Share only what helps Aivo support your child; you can edit or remove answers anytime."),
+      tip("Not sure about a question? Answer your best guess — Aivo keeps adjusting as your learner works, so nothing here is locked in."),
     ],
   }),
 
@@ -145,7 +145,7 @@ export const gettingStartedArticles = [
     tags: ["baseline", "first assessment", "calibrate", "prepare"],
     related: ["complete-parent-assessment", "understanding-learner-profile", "start-first-lesson"],
     blocks: [
-      p("The **baseline** is the learner's first short, friendly activity with AIVO. It calibrates the Virtual Brain so lessons start at the right level — it is not a test, and there's no pass or fail."),
+      p("The **baseline** is the learner's first short, friendly activity with Aivo. It calibrates the Virtual Brain so lessons start at the right level — it is not a test, and there's no pass or fail."),
       h2("Set up for a calm baseline"),
       ul(
         "Pick a quiet time when your learner is relaxed.",
@@ -153,7 +153,7 @@ export const gettingStartedArticles = [
         "Turn on any accessibility tools first — see [Managing accessibility settings](article:manage-accessibility-settings).",
       ),
       note("The baseline usually takes only a few minutes. Your learner can pause and come back — progress is saved."),
-      warn("If the baseline feels too hard or too easy, that's okay — AIVO keeps adapting. You can also request a rebaseline later. See [Requesting a rebaseline](article:request-rebaseline)."),
+      warn("If the baseline feels too hard or too easy, that's okay — Aivo keeps adapting. You can also request a rebaseline later. See [Requesting a rebaseline](article:request-rebaseline)."),
     ],
   }),
 
@@ -168,7 +168,7 @@ export const gettingStartedArticles = [
     tags: ["learner profile", "profile", "virtual brain", "strengths", "goals"],
     related: ["how-the-virtual-brain-works", "viewing-learner-progress", "understanding-reports"],
     blocks: [
-      p("The learner profile is your at-a-glance view of how AIVO understands and supports your child."),
+      p("The learner profile is your at-a-glance view of how Aivo understands and supports your child."),
       h2("What's in the profile"),
       ul(
         "**Strengths and interests** — what motivates your learner and where they shine.",
@@ -194,17 +194,17 @@ export const gettingStartedArticles = [
       p("Once the baseline is done, your learner is ready for their first lesson."),
       steps(
         { title: "Open the learner's space", text: "Sign in as the learner (or switch to the learner from your dashboard)." },
-        { title: "Choose a recommended lesson", text: "AIVO suggests a starting lesson based on the baseline and interests." },
+        { title: "Choose a recommended lesson", text: "Aivo suggests a starting lesson based on the baseline and interests." },
         { title: "Work through it together", text: "Early on, sitting alongside your learner helps. Lessons are short and adaptive." },
       ),
-      note("Lessons adapt as your learner answers. If something is too hard, AIVO softens the next steps and offers support — see [What happens when a lesson is difficult](article:lesson-is-difficult)."),
+      note("Lessons adapt as your learner answers. If something is too hard, Aivo softens the next steps and offers support — see [What happens when a lesson is difficult](article:lesson-is-difficult)."),
     ],
   }),
 
   defineArticle({
     slug: "using-aivo-web-mobile-tablet",
-    title: "Using AIVO on web, mobile, and tablet",
-    summary: "Where AIVO runs and how your account stays in sync across devices.",
+    title: "Using Aivo on web, mobile, and tablet",
+    summary: "Where Aivo runs and how your account stays in sync across devices.",
     categoryId: CAT,
     subcategoryId: "devices",
     audiences: ["parent", "learner", "public"],
@@ -212,10 +212,10 @@ export const gettingStartedArticles = [
     tags: ["devices", "web", "mobile", "tablet", "ipad", "android", "sync"],
     related: ["install-on-mobile-tablet", "mobile-sync-issues", "signing-in-and-out"],
     blocks: [
-      p("AIVO works in a web browser and on mobile and tablet apps. Your account, learners, and progress sync across devices when you're signed in."),
+      p("Aivo works in a web browser and on mobile and tablet apps. Your account, learners, and progress sync across devices when you're signed in."),
       ul(
         "**Web** — sign in from a supported browser; no install needed.",
-        "**Mobile & tablet** — install the AIVO app for a touch-optimized experience and accessibility features.",
+        "**Mobile & tablet** — install the Aivo app for a touch-optimized experience and accessibility features.",
       ),
       tip("Tablets are great for learners — larger touch targets and full support for read-aloud and AAC. See [Mobile & Tablet](category:mobile-tablet)."),
     ],
@@ -233,7 +233,7 @@ export const gettingStartedArticles = [
     related: ["reset-a-password", "switching-between-roles", "clear-stale-sessions"],
     blocks: [
       steps(
-        { title: "Sign in", text: "Open AIVO and enter your email and password, or use single sign-on if your organization provides it." },
+        { title: "Sign in", text: "Open Aivo and enter your email and password, or use single sign-on if your organization provides it." },
         { title: "Switch learner or role", text: "Use the account menu to switch between learners or roles — see [Switching between roles](article:switching-between-roles)." },
         { title: "Sign out", text: "Open the account menu and choose **Sign out**, especially on shared or public devices." },
       ),
@@ -276,7 +276,7 @@ export const gettingStartedArticles = [
     blocks: [
       p("Invitations connect you to a learner or organization with a specific role and scoped access. The person who invited you controls what you can see and do."),
       steps(
-        { title: "Open the invitation email", text: "Find the email from AIVO and select **Accept invitation**." },
+        { title: "Open the invitation email", text: "Find the email from Aivo and select **Accept invitation**." },
         { title: "Sign in or create an account", text: "If you're new, create an account with the invited email address." },
         { title: "Confirm your role", text: "Review the role and the learner(s) you'll support, then accept." },
       ),
@@ -295,7 +295,7 @@ export const gettingStartedArticles = [
     tags: ["roles", "switch role", "multiple roles", "context", "dual role"],
     related: ["accepting-an-invitation", "incorrect-role", "dual-context-therapist-accounts"],
     blocks: [
-      p("Some people hold more than one role — for example, a teacher who is also a parent, or a therapist with both district and parent-granted access. AIVO lets you switch context without a second login."),
+      p("Some people hold more than one role — for example, a teacher who is also a parent, or a therapist with both district and parent-granted access. Aivo lets you switch context without a second login."),
       steps(
         { title: "Open the account menu", text: "Select your name or avatar." },
         { title: "Choose a role or learner", text: "Pick the role/learner you want to act as. Your view and permissions update to match." },
@@ -319,7 +319,7 @@ export const gettingStartedArticles = [
       ul(
         "**Didn't get the verification email** — check spam, wait a few minutes, then resend from the sign-up screen.",
         "**Baseline won't start** — refresh, check your connection, and confirm audio/mic permissions if the activity uses them.",
-        "**Wrong grade or level** — that's fine; AIVO adapts. You can also request a rebaseline.",
+        "**Wrong grade or level** — that's fine; Aivo adapts. You can also request a rebaseline.",
         "**Can't add a learner** — make sure your email is verified and you're signed in as the parent account.",
       ),
       tip("Still stuck? [Contact Support](contact) — we usually reply within a few hours."),

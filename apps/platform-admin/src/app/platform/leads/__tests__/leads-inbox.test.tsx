@@ -115,6 +115,7 @@ afterEach(() => {
   container?.remove();
   root = null;
   container = null;
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
@@ -222,6 +223,19 @@ describe("sales inbox — list states are distinct and server-derived", () => {
     expect(document.body.querySelector('[data-testid="leads-unauthorized"]')).toBeNull();
     expect(document.body.querySelector('[data-testid="leads-attention"]')).toBeNull();
     expect(document.body.querySelector('[data-testid="leads-crm-off"]')).toBeNull();
+  });
+
+  it("fixture-mode 503 reads remain unavailable, never an empty inbox or zero count", async () => {
+    vi.stubEnv("NEXT_PUBLIC_PLATFORM_FIXTURES", "true");
+    route("GET", BASE, { error: "service_unconfigured" }, 503);
+    route("GET", `${BASE}/handoff/summary`, { error: "service_unconfigured" }, 503);
+    await mount(<LeadsInboxClient canManage operatorId={OP} showDiagnostics={false} />);
+
+    expect(stateOf()).toBe("unavailable");
+    expect(q('[data-testid="leads-unavailable"]')).toBeTruthy();
+    expect(q('[data-testid="leads-count"]').textContent).toBe("Unavailable");
+    expect(document.body.textContent).not.toContain(copy.states.emptyTitle);
+    expect(document.body.textContent).not.toMatch(/\b0 enquiries\b/i);
   });
 
   it("unauthorized: a 403 from the lead routes is 'Not authorized' (role=alert), never an empty inbox", async () => {
@@ -338,6 +352,20 @@ describe("sales inbox — list states are distinct and server-derived", () => {
     expect(buttonNamed(copy.owner.assignToMe)).toBeUndefined();
     expect(buttonNamed(copy.retry.action)).toBeUndefined();
     expect(document.body.querySelector("select")).toBeNull();
+  });
+
+  it("assigned-to-me keeps an unknown server total Unavailable instead of counting the loaded page", async () => {
+    route("GET", BASE, { leads: [lead()], total: 1, page: 1, pageSize: 100 });
+    route("GET", `${BASE}/handoff/summary`, SUMMARY_OK);
+    await mount(<LeadsInboxClient canManage operatorId={OP} showDiagnostics={false} />);
+    routes.length = 0;
+    route("GET", `${BASE}?owner=me&pageSize=100`, { leads: [lead({ ownerId: OP })], page: 1, pageSize: 100 });
+
+    await click(q('[data-testid="leads-filter-mine"]'));
+
+    expect(q('[data-testid="leads-count"]').textContent).toBe("Unavailable");
+    expect(q('[data-testid="leads-count"]').textContent).not.toContain("1 enquiry");
+    expect(calls.at(-1)?.url).toBe(`${BASE}?owner=me&pageSize=100`);
   });
 
   it("'Needs attention' reads the two server states (failed + dead_letter) and merges them newest-first", async () => {

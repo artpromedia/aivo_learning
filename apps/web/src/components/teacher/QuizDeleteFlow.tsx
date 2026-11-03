@@ -166,7 +166,7 @@ export function QuizDeleteFlow({ quiz, open, onClose, onDeleted, onStateRefreshe
       blockedTestId={TEACHER_IDS.deleteBlocked}
     >
       {regated && (
-        <p role="status" aria-live="polite" data-testid={TEACHER_IDS.deleteRegated} className="text-[12.5px] font-bold text-amber-700">
+        <p role="status" aria-live="polite" data-testid={TEACHER_IDS.deleteRegated} className="text-xs font-bold text-amber-700">
           {t("deleteStateChanged")}
         </p>
       )}

@@ -47,7 +47,12 @@ describe("admin navigation never disappears", () => {
   it("keeps rail and tab labels at or above the 11px floor", () => {
     // Doc 11: no critical text below 11px. The rail and tab labels carry
     // meaning, so they may not shrink below the floor.
-    const labelSizes = [...source.matchAll(/text-\[(\d+(?:\.\d+)?)px\]/g)].map((m) => Number(m[1]));
+    const scale: Record<string, number> = {
+      xs: 12, sm: 14, base: 16, lg: 18, xl: 22, "2xl": 28,
+      "3xl": 32, "4xl": 40, "5xl": 48, "6xl": 56,
+    };
+    const labelSizes = [...source.matchAll(/text-(xs|sm|base|lg|xl|[2-6]xl)|text-\[(\d+(?:\.\d+)?)px\]/g)]
+      .map((match) => (match[1] ? scale[match[1]] : Number(match[2])));
     expect(labelSizes.length).toBeGreaterThan(0);
     expect(labelSizes.filter((px) => px < 11)).toEqual([]);
   });

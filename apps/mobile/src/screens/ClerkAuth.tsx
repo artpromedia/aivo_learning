@@ -22,9 +22,7 @@
  */
 import * as React from "react";
 import {
-  ActivityIndicator,
   BackHandler,
-  Image,
   Platform,
   Pressable,
   StyleSheet,
@@ -33,10 +31,8 @@ import {
   View,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
-import { LinearGradient } from "expo-linear-gradient";
 import * as WebBrowser from "expo-web-browser";
 import { makeRedirectUri } from "expo-auth-session";
-import Svg, { Path, Rect } from "react-native-svg";
 import {
   isClerkAPIResponseError,
   useAuth,
@@ -44,10 +40,11 @@ import {
   useSignUp,
   useSSO,
 } from "@clerk/expo";
-import { C, FONT, GRADIENT_CTA, RADIUS, shadow, shadowPurple } from "@mobile/theme";
+import { C, FONT, RADIUS } from "@mobile/theme";
 import { useTranslations } from "@mobile/i18n";
 import { Icon } from "@mobile/icons";
 import { OtpInput } from "@mobile/components/auth/OtpInput";
+import { MobileButton, MobileCard, MobileField, MobileHeader, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 import { exchangeClerkSession, requestClerkIdentityReview, type ClerkSessionOutcome } from "@mobile/auth";
 import type { ClerkTokenSource } from "@mobile/clerkExchange";
 import { isCaptchaBlocked, mapPhoneSendError, mapSocialError, webSignupUrl } from "@mobile/clerkErrors";
@@ -57,9 +54,6 @@ import { useApp } from "@mobile/AppContext";
 // Finishes any auth session the OS browser left half-open (no-op on native
 // cold paths, required for the web preview target).
 WebBrowser.maybeCompleteAuthSession();
-
-const LOGO = require("@assets/aivo-logo-purple.png");
-const CLOUD = require("@assets/cloud-coach.png");
 
 /** The OAuth return address registered in the Clerk Dashboard (see header). */
 const SSO_REDIRECT = () => makeRedirectUri({ scheme: "aivo", path: "sso-callback" });
@@ -85,44 +79,6 @@ function maskPhone(phone: string): string {
 const EMAIL_RE = /.+@.+\..+/;
 /** E.164-ish: "+" then 8–15 digits. Display formatting never mutates this. */
 const PHONE_RE = /^\+[0-9]{8,15}$/;
-
-// ---------------------------------------------------------------------------
-// Provider marks (monochrome by design-token rule: raw brand hex is banned by
-// the token audit outside tokens.json, so the marks render single-colour).
-// ---------------------------------------------------------------------------
-
-function GoogleMark({ color, size = 18 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path
-        fill={color}
-        d="M21.35 11.1H12v3.7h5.4c-.5 2.4-2.6 3.9-5.4 3.9a6 6 0 1 1 0-12c1.5 0 2.9.55 4 1.45l2.8-2.8A9.9 9.9 0 0 0 12 2a10 10 0 1 0 0 20c5.7 0 9.6-4 9.6-9.7 0-.4-.1-.8-.25-1.2Z"
-      />
-    </Svg>
-  );
-}
-
-function AppleMark({ color, size = 18 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Path
-        fill={color}
-        d="M16.36 12.94c-.02-2.04 1.67-3.02 1.75-3.07-.95-1.39-2.43-1.58-2.96-1.6-1.26-.13-2.45.74-3.09.74-.63 0-1.62-.72-2.66-.7-1.37.02-2.63.8-3.33 2.02-1.42 2.46-.36 6.1 1.02 8.1.67.98 1.48 2.08 2.54 2.04 1.02-.04 1.4-.66 2.63-.66 1.22 0 1.57.66 2.65.64 1.1-.02 1.79-1 2.46-1.98.77-1.13 1.09-2.23 1.11-2.29-.02-.01-2.13-.82-2.12-3.24ZM14.3 6.93c.56-.68.94-1.62.84-2.57-.81.03-1.79.54-2.37 1.22-.52.6-.98 1.57-.86 2.5.9.07 1.82-.46 2.39-1.15Z"
-      />
-    </Svg>
-  );
-}
-
-function MicrosoftMark({ color, size = 18 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 24 24">
-      <Rect x="3" y="3" width="8.5" height="8.5" fill={color} />
-      <Rect x="12.5" y="3" width="8.5" height="8.5" fill={color} opacity={0.75} />
-      <Rect x="3" y="12.5" width="8.5" height="8.5" fill={color} opacity={0.75} />
-      <Rect x="12.5" y="12.5" width="8.5" height="8.5" fill={color} opacity={0.55} />
-    </Svg>
-  );
-}
 
 // ---------------------------------------------------------------------------
 // Shared scaffold
@@ -157,21 +113,29 @@ function ClerkCard({
       keyboardShouldPersistTaps="handled"
       bottomOffset={24}
     >
-      <View style={s.card} testID={testID}>
-        <Image source={LOGO} style={s.logo} />
-        <Text style={s.title} accessibilityRole={titleRole}>{title}</Text>
-        {sub ? <Text style={s.sub}>{sub}</Text> : null}
+      <MobileCard style={s.card} testID={testID}>
+        {titleRole === "header" ? (
+          <MobileHeader title={title} subtitle={sub} brand />
+        ) : (
+          <>
+            <Text style={s.title} accessibilityRole={titleRole}>{title}</Text>
+            {sub ? <Text style={s.sub}>{sub}</Text> : null}
+          </>
+        )}
         {children}
         {onBack ? (
-          <Pressable onPress={onBack} style={s.back} hitSlop={8} accessibilityRole="button">
-            <Text style={s.backText}>{backLabel ?? t("code.restartCta")}</Text>
-          </Pressable>
+          <MobileButton
+            label={backLabel ?? t("code.restartCta")}
+            onPress={onBack}
+            icon="chevronLeft"
+            variant="outline"
+          />
         ) : null}
         <View style={s.secure}>
           <Icon name="shield" size={14} color={C.primary} />
           <Text style={s.secureText}>{tm("secureFooter")}</Text>
         </View>
-      </View>
+      </MobileCard>
     </KeyboardAwareScrollView>
   );
   return scroll;
@@ -179,17 +143,7 @@ function ClerkCard({
 
 function Cta({ label, onPress, disabled, busy, testID }: { label: string; onPress: () => void; disabled?: boolean; busy?: boolean; testID?: string }) {
   return (
-    <Pressable
-      onPress={disabled || busy ? undefined : onPress}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled, busy: !!busy }}
-      testID={testID}
-      style={[s.cta, (disabled || busy) && { opacity: 0.55 }, !disabled && !busy && shadowPurple(10)]}
-    >
-      <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
-        {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.ctaText}>{label}</Text>}
-      </LinearGradient>
-    </Pressable>
+    <MobileButton label={label} onPress={onPress} disabled={disabled} loading={busy} testID={testID} />
   );
 }
 
@@ -428,7 +382,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       }
       setBusy(false);
     },
-    [busy, signIn, signUp, go, errorMessage],
+    [busy, signIn, signUp, go, showError],
   );
 
   /**
@@ -485,7 +439,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       }
       setBusy(false);
     },
-    [busy, signIn, signUp, go, errorMessage, t],
+    [busy, signIn, signUp, go, showError, signUpIsBlocked, t],
   );
 
   const resendEmailCode = React.useCallback(
@@ -495,7 +449,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
         flow === "signup" ? await signUp.verifications.sendEmailCode() : await signIn.emailCode.sendCode();
       if (error) showError((error));
     },
-    [signIn, signUp, errorMessage],
+    [signIn, signUp, showError],
   );
 
   // ── Phone code (C1 → C2) ─────────────────────────────────────────────────
@@ -627,7 +581,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       }
       setBusy(false);
     },
-    [busy, signIn, signUp, go, errorMessage, t],
+    [busy, signIn, signUp, go, showError, signUpIsBlocked, t],
   );
 
   const resendSmsCode = React.useCallback(
@@ -637,7 +591,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
         flow === "signup" ? await signUp.verifications.sendPhoneCode() : await signIn.phoneCode.sendCode();
       if (error) showError((error));
     },
-    [signIn, signUp, errorMessage],
+    [signIn, signUp, showError],
   );
 
   // ── Password (P — migrated accounts) ─────────────────────────────────────
@@ -677,7 +631,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       }
       setBusy(false);
     },
-    [busy, signIn, go, errorMessage, t],
+    [busy, signIn, go, showError, t],
   );
 
   // ── Enterprise SSO (J) ───────────────────────────────────────────────────
@@ -831,7 +785,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
           notice={notice}
           plan={plan ?? undefined}
           onSocial={(p) => void onSocial(p)}
-          onEmail={() => go({ id: "email" })}
+          onEmail={(email) => void startEmail(email)}
           onPhone={() => go({ id: "phone" })}
           onPassword={() => go({ id: "password" })}
           onSso={() => go({ id: "sso" })}
@@ -842,7 +796,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
   })();
 
   return (
-    <>
+    <MobileThemeProvider tone="adult">
       {stepView}
       {/* 1x1, no copy, no PII: purely so a failure hierarchy names the Clerk
           error code (it is how run #90's showError recursion was found).
@@ -854,7 +808,7 @@ export function ClerkAdultAuth({ plan, onLearner }: ClerkAdultAuthProps) {
       {errorCode ? (
         <View testID={`auth-error-code-${errorCode}`} style={s.diagnosticPixel} collapsable={false} />
       ) : null}
-    </>
+    </MobileThemeProvider>
   );
 }
 
@@ -879,7 +833,7 @@ export function ClerkStart({
   notice: string | null;
   plan?: string;
   onSocial: (provider: "google" | "apple" | "microsoft") => void;
-  onEmail: () => void;
+  onEmail: (email: string) => void;
   onPhone: () => void;
   onPassword: () => void;
   onSso: () => void;
@@ -897,18 +851,17 @@ export function ClerkStart({
     Platform.OS === "ios" ? ["apple", "google", "microsoft"] : ["google", "apple", "microsoft"];
   const providers = providerOrder.filter((p) => methodAvailable(caps, p));
   const disabled = busy;
+  const [email, setEmail] = React.useState("");
+  const validEmail = EMAIL_RE.test(email.trim());
   // Same unified flow, two framings (mirrors web's /signin?intent=signup):
   // the toggle only swaps the heading copy — the steps are identical.
   const [signupIntent, setSignupIntent] = React.useState(false);
   return (
-    <KeyboardAwareScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" bottomOffset={24}>
-      <View style={s.card} testID="auth-clerk-start-screen">
-        <Image source={LOGO} style={s.logo} />
-        <Image source={CLOUD} style={s.cloud} accessibilityElementsHidden importantForAccessibility="no" />
-        <Text style={s.title} accessibilityRole="header">
-          {signupIntent ? t("start.titleSignup") : t("start.title")}
-        </Text>
-        <Text style={s.sub}>{signupIntent ? t("start.subtitleSignup") : t("start.subtitle")}</Text>
+    <ClerkCard
+      title={signupIntent ? t("start.titleSignup") : t("start.title")}
+      sub={signupIntent ? t("start.subtitleSignup") : t("start.subtitle")}
+      testID="auth-clerk-start-screen"
+    >
         {plan ? (
           <View style={s.planBanner}>
             <Text style={s.planBannerText}>{t("start.planBanner", { plan })}</Text>
@@ -929,45 +882,27 @@ export function ClerkStart({
           <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text>
         ) : null}
 
-        {providers.map((p) => {
-          const label = t(`start.${p}`);
-          const dark = p === "apple";
-          return (
-            <Pressable
-              key={p}
-              onPress={() => onSocial(p)}
-              disabled={disabled}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              testID={`auth-clerk-${p}`}
-              style={[s.provider, dark && s.providerDark, disabled && { opacity: 0.55 }]}
-            >
-              {p === "google" ? (
-                <GoogleMark color={dark ? "#fff" : C.slateInk} />
-              ) : p === "apple" ? (
-                <AppleMark color={dark ? "#fff" : C.slateInk} />
-              ) : (
-                <MicrosoftMark color={dark ? "#fff" : C.slateInk} />
-              )}
-              <Text style={[s.providerText, dark && s.providerTextDark]}>{label}</Text>
-            </Pressable>
-          );
-        })}
-
-        {/* The divider separates providers from the code lanes — with no
-            provider rendered there is nothing to separate, so it collapses. */}
-        {providers.length > 0 ? (
-          <View style={s.divider}>
-            <View style={s.line} />
-            <Text style={s.or}>{t("start.or")}</Text>
-            <View style={s.line} />
-          </View>
-        ) : null}
-
-        <Pressable onPress={onEmail} disabled={disabled} accessibilityRole="button" testID="auth-clerk-email-method" style={[s.methodPrimary, disabled && { opacity: 0.55 }]}>
-          <Icon name="mail" size={16} color="#fff" />
-          <Text style={s.methodPrimaryText}>{t("start.email")}</Text>
-        </Pressable>
+        <MobileField
+          label={t("email.label")}
+          value={email}
+          onChangeText={setEmail}
+          editable={!disabled}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
+          textContentType="emailAddress"
+          autoComplete="email"
+          placeholder={t("email.placeholder")}
+          onSubmitEditing={() => validEmail && onEmail(email.trim().toLowerCase())}
+          testID="auth-clerk-email-input"
+        />
+        <Cta
+          label={t("email.cta")}
+          busy={busy}
+          disabled={!validEmail}
+          onPress={() => onEmail(email.trim().toLowerCase())}
+          testID="auth-clerk-email-method"
+        />
         {/* SMS ships DARK unless the build opts in: it is the one spend-bearing,
             abuse-attractive factor (docs/auth/clerk-sms-operations.md), gated
             on web by CLERK_SMS_ENABLED. The capability composes that same
@@ -975,38 +910,44 @@ export function ClerkStart({
             a production build can neither offer a lane the org keeps closed
             NOR one the Clerk instance was never certified for. */}
         {methodAvailable(caps, "phone_code") ? (
-          <Pressable onPress={onPhone} disabled={disabled} accessibilityRole="button" testID="auth-clerk-phone-method" style={[s.methodSecondary, disabled && { opacity: 0.55 }]}>
-            <Text style={s.methodSecondaryText}>{t("start.phone")}</Text>
-          </Pressable>
+          <MobileButton label={t("start.phone")} onPress={onPhone} disabled={disabled} variant="outline" testID="auth-clerk-phone-method" />
         ) : null}
-
-        <View style={s.linkPairRow}>
-          <Pressable onPress={onPassword} hitSlop={8} accessibilityRole="button" testID="auth-clerk-password-link">
-            <Text style={s.linkAccent}>{t("start.password")}</Text>
-          </Pressable>
-          <Pressable onPress={onSso} hitSlop={8} accessibilityRole="button" testID="auth-clerk-sso-link">
-            <Text style={s.linkAccent}>{t("start.sso")}</Text>
-          </Pressable>
-        </View>
-        <Pressable
+        <MobileButton label={t("start.password")} onPress={onPassword} variant="outline" testID="auth-clerk-password-link" />
+        <MobileButton label={t("start.sso")} onPress={onSso} variant="outline" testID="auth-clerk-sso-link" />
+        {/* The divider separates social sign-in from the required email and
+            password lanes. If no social provider is certified, it collapses. */}
+        {providers.length > 0 ? (
+          <View style={s.divider}>
+            <View style={s.line} />
+            <Text style={s.or}>{t("start.or")}</Text>
+            <View style={s.line} />
+          </View>
+        ) : null}
+        {providers.map((provider) => (
+          <MobileButton
+            key={provider}
+            label={t(`start.${provider}`)}
+            onPress={() => onSocial(provider)}
+            disabled={disabled}
+            variant="outline"
+            testID={`auth-clerk-${provider}`}
+          />
+        ))}
+        <MobileButton
+          label={signupIntent ? t("start.haveAccount") : t("start.createAccount")}
           onPress={() => setSignupIntent((v) => !v)}
-          hitSlop={8}
-          accessibilityRole="button"
+          variant="outline"
           testID="auth-clerk-intent-toggle"
-          style={s.intentToggle}
-        >
-          <Text style={s.linkAccent}>
-            {signupIntent ? t("start.haveAccount") : t("start.createAccount")}
-          </Text>
-        </Pressable>
-
-        <Pressable onPress={onLearner} accessibilityRole="button" testID="auth-learner-mode" style={s.learner}>
-          <Icon name="learners" size={16} color={C.primary} />
-          <Text style={s.learnerText}>{t("start.learner")}</Text>
-        </Pressable>
+        />
+        <MobileButton
+          label={t("start.learner")}
+          onPress={onLearner}
+          icon="learners"
+          variant="outline"
+          testID="auth-learner-mode"
+        />
         <Text style={s.terms}>{t("start.learnerHint")}</Text>
-      </View>
-    </KeyboardAwareScrollView>
+    </ClerkCard>
   );
 }
 
@@ -1030,8 +971,8 @@ export function ClerkEmailEntry({
   const valid = EMAIL_RE.test(email.trim());
   return (
     <ClerkCard title={t("email.title")} sub={t("email.help")} onBack={onBack} backLabel={t("code.restartCta")} testID="auth-clerk-email-screen">
-      <Text style={s.label}>{t("email.label")}</Text>
-      <TextInput
+      <MobileField
+        label={t("email.label")}
         value={email}
         onChangeText={setEmail}
         editable={!busy}
@@ -1042,10 +983,7 @@ export function ClerkEmailEntry({
         textContentType="emailAddress"
         autoComplete="email"
         placeholder={t("email.placeholder")}
-        placeholderTextColor={C.slateMutedLight}
         onSubmitEditing={() => valid && onSubmit(email.trim().toLowerCase())}
-        style={s.input}
-        accessibilityLabel={t("email.label")}
         testID="auth-clerk-email-input"
       />
       {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
@@ -1157,8 +1095,8 @@ export function ClerkPhoneEntry({
   const valid = PHONE_RE.test(canonical);
   return (
     <ClerkCard title={t("phone.title")} sub={t("phone.rates")} onBack={onBack} backLabel={t("code.restartCta")} testID="auth-clerk-phone-screen">
-      <Text style={s.label}>{t("phone.label")}</Text>
-      <TextInput
+      <MobileField
+        label={t("phone.label")}
         value={phone}
         onChangeText={setPhone}
         editable={!busy}
@@ -1167,10 +1105,7 @@ export function ClerkPhoneEntry({
         textContentType="telephoneNumber"
         autoComplete="tel"
         placeholder="+1 555 0123"
-        placeholderTextColor={C.slateMutedLight}
         onSubmitEditing={() => valid && onSubmit(canonical)}
-        style={s.input}
-        accessibilityLabel={t("phone.label")}
         testID="auth-clerk-phone-input"
       />
       {error ? <Text style={s.error} accessibilityRole="alert" testID="auth-error-banner">{error}</Text> : null}
@@ -1321,8 +1256,8 @@ export function ClerkSsoEntry({
   const valid = EMAIL_RE.test(email.trim());
   return (
     <ClerkCard title={t("ssoStart.title")} sub={t("ssoStart.subtitle")} onBack={onBack} backLabel={t("ssoStart.back")} testID="auth-clerk-sso-screen">
-      <Text style={s.label}>{t("ssoStart.label")}</Text>
-      <TextInput
+      <MobileField
+        label={t("ssoStart.label")}
         value={email}
         onChangeText={setEmail}
         editable={!busy}
@@ -1333,10 +1268,7 @@ export function ClerkSsoEntry({
         textContentType="emailAddress"
         autoComplete="email"
         placeholder={t("ssoStart.placeholder")}
-        placeholderTextColor={C.slateMutedLight}
         onSubmitEditing={() => valid && onSubmit(email.trim().toLowerCase())}
-        style={s.input}
-        accessibilityLabel={t("ssoStart.label")}
         testID="auth-clerk-sso-input"
       />
       {notice ? <Text style={s.notice} accessibilityLiveRegion="polite" testID="auth-notice-banner">{notice}</Text> : null}
@@ -1436,7 +1368,8 @@ export function ClerkMfa({
   return (
     <ClerkCard title={t("mfa.title")} sub={sub} onBack={onBack} testID="auth-mfa-screen">
       {mode === "backup_code" ? (
-        <TextInput
+        <MobileField
+          label={t("mfa.backupLabel")}
           value={backupCode}
           onChangeText={setBackupCode}
           editable={!busy}
@@ -1445,10 +1378,7 @@ export function ClerkMfa({
           autoComplete="off"
           autoFocus
           placeholder={t("mfa.backupLabel")}
-          placeholderTextColor={C.slateMutedLight}
           onSubmitEditing={() => void submit(backupCode.trim())}
-          style={s.input}
-          accessibilityLabel={t("mfa.backupLabel")}
           testID="auth-mfa-backup-input"
         />
       ) : (
@@ -1605,9 +1535,11 @@ export function ClerkExchange({
         {/* accessibilityViewIsModal (iOS): VO focus must not wander to a
             stale card behind the hand-off (§5); Android ignores the prop. */}
         <View style={s.exchangeWrap} testID="auth-exchange-loading" accessibilityViewIsModal>
-          <ActivityIndicator size="large" color={C.primary} />
-          <Text style={s.exchangeTitle} accessibilityRole="header">{t("exchange.loadingTitle")}</Text>
-          <Text style={s.exchangeText} accessibilityLiveRegion="polite">{t("exchange.loading")}</Text>
+          <MobileState
+            kind="loading"
+            title={t("exchange.loadingTitle")}
+            reason={t("exchange.loading")}
+          />
         </View>
       </View>
     );
@@ -1805,18 +1737,14 @@ const s = StyleSheet.create({
   diagnosticPixel: { width: 1, height: 1 },
   exchangeState: { flex: 1 },
   scroll: { flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 32 },
-  card: { backgroundColor: C.card, borderRadius: 28, padding: 24, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(12) },
-  logo: { width: 116, height: 34, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },
-  // Cloud-coach mascot on the start door only (matches Login's sizing) —
-  // step screens stay focused per the design contract.
-  cloud: { width: 110, height: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 6 },
+  card: { maxWidth: 440, width: "100%", alignSelf: "center" },
   intentToggle: { alignSelf: "center", marginTop: 10, minHeight: 44, justifyContent: "center" },
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 25, color: C.slateInk, textAlign: "center" },
-  sub: { fontSize: 14, color: C.slateMuted, textAlign: "center", marginTop: 8, marginBottom: 18, lineHeight: 20, fontFamily: FONT.adultRegular },
-  planBanner: { backgroundColor: C.primaryWash, borderWidth: 1, borderColor: C.primaryBorderLight, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },
-  planBannerText: { color: C.primary, fontFamily: FONT.adultBold, fontSize: 13, lineHeight: 18 },
-  notice: { color: C.slateMuted, fontFamily: FONT.adultBold, fontSize: 13.5, marginBottom: 10, textAlign: "center" },
-  error: { color: C.dangerInk, fontFamily: FONT.adultBold, fontSize: 13.5, marginTop: 10, marginBottom: 4, textAlign: "center" },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.slateInk, textAlign: "center" },
+  sub: { fontSize: 16, color: C.slateMuted, textAlign: "center", marginTop: 8, marginBottom: 18, lineHeight: 20, fontFamily: FONT.adultRegular },
+  planBanner: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },
+  planBannerText: { color: C.ink, fontFamily: FONT.adultBold, fontSize: 12, lineHeight: 18 },
+  notice: { color: C.slateMuted, fontFamily: FONT.adultBold, fontSize: 12, marginBottom: 10, textAlign: "center" },
+  error: { color: C.dangerInk, fontFamily: FONT.adultBold, fontSize: 12, marginTop: 10, marginBottom: 4, textAlign: "center" },
   // ≥48dp targets (§6); Android gets the full-round pill silhouette.
   provider: {
     flexDirection: "row",
@@ -1827,16 +1755,16 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: C.slateBorder,
     backgroundColor: C.card,
-    borderRadius: Platform.OS === "android" ? 999 : RADIUS.lg,
+    borderRadius: RADIUS.lg,
     marginBottom: 10,
     paddingHorizontal: 16,
   },
-  providerDark: { backgroundColor: "#000", borderColor: "#000" },
-  providerText: { fontFamily: FONT.adultBold, fontSize: 15, color: C.slateInk },
+  providerDark: { backgroundColor: C.ink, borderColor: C.ink },
+  providerText: { fontFamily: FONT.adultBold, fontSize: 16, color: C.slateInk },
   providerTextDark: { color: C.white },
   divider: { flexDirection: "row", alignItems: "center", gap: 12, marginVertical: 12 },
   line: { flex: 1, height: 1, backgroundColor: C.slateBorder },
-  or: { color: C.slateMutedLight, fontFamily: FONT.adultBold, fontSize: 13 },
+  or: { color: C.slateMutedLight, fontFamily: FONT.adultBold, fontSize: 12 },
   methodPrimary: {
     flexDirection: "row",
     alignItems: "center",
@@ -1844,11 +1772,11 @@ const s = StyleSheet.create({
     gap: 10,
     minHeight: 52,
     backgroundColor: C.primary,
-    borderRadius: Platform.OS === "android" ? 999 : RADIUS.lg,
+    borderRadius: RADIUS.lg,
     marginBottom: 10,
     paddingHorizontal: 16,
   },
-  methodPrimaryText: { fontFamily: FONT.adultBold, fontSize: 15, color: C.white },
+  methodPrimaryText: { fontFamily: FONT.adultBold, fontSize: 16, color: C.white },
   methodSecondary: {
     alignItems: "center",
     justifyContent: "center",
@@ -1856,11 +1784,11 @@ const s = StyleSheet.create({
     borderWidth: 1,
     borderColor: C.primaryBorderLight,
     backgroundColor: C.primaryWash,
-    borderRadius: Platform.OS === "android" ? 999 : RADIUS.lg,
+    borderRadius: RADIUS.lg,
     marginBottom: 6,
     paddingHorizontal: 16,
   },
-  methodSecondaryText: { fontFamily: FONT.adultBold, fontSize: 15, color: C.primary },
+  methodSecondaryText: { fontFamily: FONT.adultBold, fontSize: 16, color: C.primary },
   linkPairRow: { flexDirection: "row", justifyContent: "center", gap: 18, paddingVertical: 12, flexWrap: "wrap" },
   learner: {
     flexDirection: "row",
@@ -1873,43 +1801,43 @@ const s = StyleSheet.create({
     borderRadius: RADIUS.lg,
     marginTop: 6,
   },
-  learnerText: { fontFamily: FONT.adultBold, fontSize: 15, color: C.primary },
-  terms: { fontSize: 11.5, color: C.slateMutedLight, textAlign: "center", marginTop: 12, lineHeight: 16, fontFamily: FONT.adultRegular },
-  label: { fontFamily: FONT.adultExtraBold, fontSize: 13, color: C.slateInk2, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 15, color: C.slateInk, fontFamily: FONT.adult },
-  helperCenter: { fontSize: 12.5, color: C.slateMuted, marginTop: 8, textAlign: "center", lineHeight: 17, fontFamily: FONT.adultRegular },
+  learnerText: { fontFamily: FONT.adultBold, fontSize: 16, color: C.primary },
+  terms: { fontSize: 12, color: C.slateMutedLight, textAlign: "center", marginTop: 12, lineHeight: 16, fontFamily: FONT.adultRegular },
+  label: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.slateInk2, marginBottom: 8 },
+  input: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 50, fontSize: 16, color: C.slateInk, fontFamily: FONT.adult },
+  helperCenter: { fontSize: 12, color: C.slateMuted, marginTop: 8, textAlign: "center", lineHeight: 17, fontFamily: FONT.adultRegular },
   cta: { borderRadius: RADIUS.lg, overflow: "hidden", marginTop: 16 },
   ctaGrad: { height: 52, alignItems: "center", justifyContent: "center" },
   ctaText: { color: C.white, fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16 },
   linkRow: { alignItems: "center", paddingVertical: 12 },
-  linkText: { fontSize: 13.5, color: C.slateMuted, fontFamily: FONT.adultBold },
-  linkAccent: { color: C.primary, fontFamily: FONT.adultExtraBold, fontSize: 13.5 },
+  linkText: { fontSize: 12, color: C.slateMuted, fontFamily: FONT.adultBold },
+  linkAccent: { color: C.actionBg, fontFamily: FONT.adultExtraBold, fontSize: 12 },
   back: { alignItems: "center", paddingVertical: 10 },
-  backText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.slateMuted },
+  backText: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.slateMuted },
   secure: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 6, paddingTop: 14, borderTopWidth: 1, borderTopColor: C.slateBorderSoft },
-  secureText: { flex: 1, fontSize: 11.5, color: C.slateMuted, fontFamily: FONT.adult },
+  secureText: { flex: 1, fontSize: 12, color: C.slateMuted, fontFamily: FONT.adult },
   exchangeWrap: { flex: 1, alignItems: "center", justifyContent: "center", padding: 32, gap: 14 },
-  exchangeTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 21, color: C.slateInk, textAlign: "center" },
-  exchangeText: { fontSize: 14.5, color: C.slateMuted, textAlign: "center", lineHeight: 21, fontFamily: FONT.adultBold, maxWidth: 320 },
+  exchangeTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.slateInk, textAlign: "center" },
+  exchangeText: { fontSize: 16, color: C.slateMuted, textAlign: "center", lineHeight: 21, fontFamily: FONT.adultBold, maxWidth: 320 },
   // N1 · identity review (web parity: IdentityReview.tsx badges/steps/notes).
   reviewBadgeRow: { flexDirection: "row", justifyContent: "center", gap: 8, marginBottom: 14, flexWrap: "wrap" },
-  reviewBadge: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 6 },
+  reviewBadge: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: RADIUS.lg, paddingHorizontal: 12, paddingVertical: 6 },
   reviewBadgeTeal: { backgroundColor: C.tealWash },
   reviewBadgeAmber: { backgroundColor: C.warnWash },
-  reviewBadgeText: { fontFamily: FONT.adultExtraBold, fontSize: 12.5 },
+  reviewBadgeText: { fontFamily: FONT.adultExtraBold, fontSize: 12 },
   reviewSteps: { borderWidth: 1, borderColor: C.slateBorder, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 12, marginBottom: 4 },
-  reviewStepsTitle: { fontFamily: FONT.adultExtraBold, fontSize: 13.5, color: C.slateInk, marginBottom: 6 },
-  reviewStep: { fontSize: 13, color: C.slateMuted, lineHeight: 19, fontFamily: FONT.adultRegular, marginTop: 2 },
+  reviewStepsTitle: { fontFamily: FONT.adultExtraBold, fontSize: 16, color: C.slateInk, marginBottom: 6 },
+  reviewStep: { fontSize: 12, color: C.slateMuted, lineHeight: 19, fontFamily: FONT.adultRegular, marginTop: 2 },
   reviewSent: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
-  reviewSentText: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.successInkDeep, lineHeight: 19 },
+  reviewSentText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.successInkDeep, lineHeight: 19 },
   reviewReference: {
     marginTop: 6,
-    fontSize: 13,
+    fontSize: 12,
     color: C.successInkDeep,
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
   },
   reviewReferenceNote: { marginTop: 6, fontSize: 12, color: C.slateMuted, lineHeight: 17, fontFamily: FONT.adultRegular },
-  reviewFailed: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12, fontFamily: FONT.adultBold, fontSize: 13.5, color: C.warnInk, lineHeight: 19 },
+  reviewFailed: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12, fontFamily: FONT.adultBold, fontSize: 12, color: C.warnInk, lineHeight: 19 },
   reviewLearnerNote: { backgroundColor: C.tealWash, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginTop: 12 },
-  reviewLearnerNoteText: { fontFamily: FONT.adultBold, fontSize: 13, color: C.teal, lineHeight: 18 },
+  reviewLearnerNoteText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.teal, lineHeight: 18 },
 });

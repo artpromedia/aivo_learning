@@ -401,7 +401,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
     return (
       <div className="mx-auto max-w-lg py-10 text-center">
         <h1 className="font-heading text-xl font-bold text-ink">No canonical IEP plan yet</h1>
-        <p className="mt-2 text-[13.5px] text-muted">
+        <p className="mt-2 text-sm text-muted">
           This learner has no canonical IEP plan for the Agent to read. Create a plan in iep-svc before
           opening the workspace.
         </p>
@@ -423,13 +423,13 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
       <div className="mx-auto flex max-w-lg flex-col items-center gap-3 py-12 text-center" role="status">
         <Pill visual={AGENT_STATE_META.access_denied} />
         <h1 className="font-heading text-xl font-bold text-ink">This session ended</h1>
-        <p className="text-[13.5px] leading-relaxed text-muted">
+        <p className="text-sm leading-relaxed text-muted">
           Your access to this learner&apos;s records changed, so the workspace closed. Every turn
           re-checks authorization — an open tab is not permanent authority.
         </p>
         <Link
           href={backHref}
-          className="inline-flex min-h-[44px] items-center rounded-input border-[1.5px] border-[#DDD1F5] px-5 text-[14px] font-extrabold text-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+          className="inline-flex min-h-[44px] items-center rounded-input border-[1.5px] border-[#DDD1F5] px-5 text-sm font-extrabold text-violet-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
         >
           Back to caseload
         </Link>
@@ -446,15 +446,15 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
   return (
     <div className="flex h-[calc(100vh-64px)] min-h-[560px] flex-col">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-default px-4 py-2.5">
-        <Link href={backHref} className="inline-flex min-h-[44px] items-center gap-1 text-[12.5px] font-extrabold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2">
+        <Link href={backHref} className="inline-flex min-h-[44px] items-center gap-1 text-xs font-extrabold text-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2">
           <ChevronLeft className="size-4" aria-hidden /> Back to IEP overview
         </Link>
         <div className="ml-2 min-w-0">
           {/* Learner identity — mandatory on every RT D2 screen. */}
-          <h1 className="truncate font-heading text-[16px] font-bold text-ink">
+          <h1 className="truncate font-heading text-base font-bold text-ink">
             {learnerName ?? "Learner"} · IEP Agent workspace
           </h1>
-          <p className="text-[11.5px] text-muted">Aivo Adaptive Learning Engine · IEP workspace</p>
+          <p className="text-xs text-muted">Aivo Adaptive Learning Engine · IEP workspace</p>
         </div>
         <div className="ml-auto">
           {baseVersion ? (
@@ -465,7 +465,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
               className="px-3 py-1.5"
             />
           ) : (
-            <span className="text-[12px] font-bold text-muted">Base version: {versionLabel}</span>
+            <span className="text-xs font-bold text-muted">Base version: {versionLabel}</span>
           )}
         </div>
       </div>
@@ -474,7 +474,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
         {/* Left: mode selector + conversation */}
         <nav aria-label="Agent modes and conversation" className="flex min-h-0 flex-col border-b border-default lg:border-b-0 lg:border-r">
           <div className="overflow-y-auto p-2.5">
-            <h2 className="px-1 text-[11px] font-extrabold uppercase tracking-wide text-muted">Mode</h2>
+            <h2 className="px-1 text-xs font-extrabold uppercase tracking-wide text-muted">Mode</h2>
             <ul className="mt-1.5 space-y-0.5" role="radiogroup" aria-label="Agent mode">
               {MODES.map((m) => (
                 <li key={m}>
@@ -482,7 +482,7 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
                     type="button"
                     role="radio"
                     aria-checked={mode === m}
-                    className={`min-h-[44px] w-full rounded-input px-2.5 py-1.5 text-left text-[12.5px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ${mode === m ? "bg-primary/10 text-primary" : "text-ink-2 hover:bg-surface"}`}
+                    className={`min-h-[44px] w-full rounded-input px-2.5 py-1.5 text-left text-xs font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ${mode === m ? "bg-primary/10 text-primary" : "text-ink-2 hover:bg-surface"}`}
                     onClick={() => setMode(m)}
                   >
                     {AGENT_MODE_LABELS[m]}
@@ -493,13 +493,13 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
 
             {transcript.length > 0 && (
               <>
-                <h2 className="mt-4 px-1 text-[11px] font-extrabold uppercase tracking-wide text-muted">Conversation</h2>
+                <h2 className="mt-4 px-1 text-xs font-extrabold uppercase tracking-wide text-muted">Conversation</h2>
                 <ul className="mt-1.5 space-y-0.5">
                   {transcript.map((t, i) => (
                     <li key={t.id}>
                       <button
                         type="button"
-                        className={`min-h-[44px] w-full truncate rounded-input px-2.5 py-1.5 text-left text-[12px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ${selected === i ? "bg-surface text-ink" : "text-muted hover:bg-surface"}`}
+                        className={`min-h-[44px] w-full truncate rounded-input px-2.5 py-1.5 text-left text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 ${selected === i ? "bg-surface text-ink" : "text-muted hover:bg-surface"}`}
                         onClick={() => setSelected(i)}
                       >
                         {t.inputText}
@@ -512,12 +512,12 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
           </div>
 
           <div className="mt-auto border-t border-default p-2.5">
-            <label htmlFor="agent-composer" className="block text-[11px] font-bold text-muted">
+            <label htmlFor="agent-composer" className="block text-xs font-bold text-muted">
               Ask the agent — Enter to send, Shift+Enter for a new line
             </label>
             <textarea
               id="agent-composer"
-              className="mt-1 w-full rounded-input border border-default bg-card p-2 text-[13px]"
+              className="mt-1 w-full rounded-input border border-default bg-card p-2 text-sm"
               rows={3}
               value={composerText}
               onChange={(e) => setComposerText(e.target.value)}
@@ -525,13 +525,13 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
               disabled={!!pendingPhase}
             />
             {sendError && (
-              <p role="alert" className="mt-1.5 text-[12px] font-bold text-error">
+              <p role="alert" className="mt-1.5 text-xs font-bold text-error">
                 {sendError}
               </p>
             )}
             <button
               type="button"
-              className="mt-1.5 min-h-[44px] w-full rounded-input px-3 py-2 text-[12.5px] font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
+              className="mt-1.5 min-h-[44px] w-full rounded-input px-3 py-2 text-xs font-extrabold text-white disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 focus-visible:ring-offset-2"
               style={{ backgroundColor: "var(--brand-600)" }}
               onClick={() => void send()}
               disabled={!composerText.trim() || !!pendingPhase}
@@ -544,18 +544,18 @@ export function AgentWorkspace({ learnerId, backHref }: { learnerId: string; bac
         {/* Center: response + working area */}
         <main className="min-h-0 overflow-y-auto p-4">
           {!current && !pendingPhase ? (
-            <p className="text-[13.5px] text-muted">
+            <p className="text-sm text-muted">
               Pick a mode on the left and ask the agent a question to get started. Every response cites
               its sources, states what&apos;s missing, and never applies a change on its own.
             </p>
           ) : current?.restoredWithoutContent && !pendingPhase ? (
             <div className="rounded-input border border-default bg-surface p-4">
               <Pill visual={AGENT_STATE_META.deterministic_fallback} />
-              <p className="mt-2 text-[13px] font-bold text-ink-2">
+              <p className="mt-2 text-sm font-bold text-ink-2">
                 This turn predates stored validated content, so only its concise explanation can be
                 shown. Re-run the question to get a full, saveable response.
               </p>
-              {current.explanation && <p className="mt-2 text-[13px] text-ink-2">{current.explanation}</p>}
+              {current.explanation && <p className="mt-2 text-sm text-ink-2">{current.explanation}</p>}
             </div>
           ) : (
             <AgentResponseCard

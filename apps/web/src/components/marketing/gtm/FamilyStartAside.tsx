@@ -14,7 +14,7 @@ export async function FamilyStartAside() {
   return (
     <figure className="relative w-full max-w-[420px]">
       <ProductFrame label={t("label")}>
-        <p className="font-heading text-[17px] font-semibold text-ink">{t("title")}</p>
+        <p className="font-heading text-lg font-semibold text-ink">{t("title")}</p>
         <ul className="mt-3 flex flex-col gap-2.5">
           {items.map((item) => (
             <li key={item} className="flex items-start gap-2.5 font-body text-sm leading-relaxed text-ink-2">
@@ -24,7 +24,7 @@ export async function FamilyStartAside() {
           ))}
         </ul>
       </ProductFrame>
-      <figcaption className="ms-auto mt-3 max-w-[60%] text-end font-body text-[11.5px] font-semibold leading-snug text-muted-strong sm:max-w-[45%]">
+      <figcaption className="ms-auto mt-3 max-w-[60%] text-end font-body text-xs font-semibold leading-snug text-muted-strong sm:max-w-[45%]">
         {t("caption")}
       </figcaption>
       <div className="-ms-2 mt-3 flex items-end gap-2 sm:-ms-8">

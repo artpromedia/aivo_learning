@@ -151,14 +151,14 @@ describe("hero + FAQ claim safety", () => {
     expect(src).toContain('t("scopeLine")');
   });
 
-  it("hero has one instrumented primary action and routes schools/partners away from signup", () => {
+  it("hero has one instrumented primary action and routes schools and districts away from signup", () => {
     const src = fs.readFileSync(path.join(HOME, "HeroSection.tsx"), "utf8");
     expect(src.match(/<AssessmentCta\b/g)?.length).toBe(1);
     expect(src).toContain('from="homepage_hero"');
     expect(src).not.toMatch(/<Cta[^>]*variant="primary"/); // the AssessmentCta IS the only primary
-    expect(src).toContain('href="/institutions/schools-districts"');
-    expect(src).toContain('href="/partners/foundations"');
-    expect(src).toContain('href="/platform/tour"');
+    expect(src).toContain('href="/institutions"');
+    expect(src).not.toContain('href="/partners/foundations"');
+    expect(src).not.toContain('href="/platform/tour"');
   });
 
   it("the diagnosis FAQ answer is a denial in every locale", () => {
@@ -173,21 +173,29 @@ describe("hero + FAQ claim safety", () => {
 
 describe("retired bands stay retired", () => {
   it("their components are gone from the home directory", () => {
-    for (const retired of ["FirstOutcomeSection", "WedgeSection", "FamilyContextCards", "FreeAssessmentIncludes", "AssessmentSteps", "DifferenceSection"]) {
+    for (const retired of ["FirstOutcomeSection", "WedgeSection", "FamilyContextCards", "FreeAssessmentIncludes", "AssessmentSteps", "DifferenceSection", "AudienceSection"]) {
       expect(fs.existsSync(path.join(HOME, `${retired}.tsx`)), `${retired}.tsx should be deleted`).toBe(false);
     }
   });
 
-  it("their copy is deleted in every locale, and the retired first-week framing is gone from the family close", () => {
+  it("their copy is deleted in every locale, and the retired first-week framing is gone from the final close", () => {
     const RETIRED_EN = /first week|by friday|\bwedge\b|one sitting/i;
     for (const loc of locales) {
-      for (const ns of ["marketing.home.firstOutcome", "marketing.home.wedge", "marketing.home.freeAssessment.contexts"]) {
+      for (const ns of [
+        "marketing.home.firstOutcome",
+        "marketing.home.wedge",
+        "marketing.home.freeAssessment.contexts",
+        // Audience-path re-weighting is retired: the final CTA has one close.
+        "marketing.home.finalCta.family",
+        "marketing.home.finalCta.institution",
+        "marketing.home.finalCta.partner",
+      ]) {
         expect(resolve(messages[loc], ns), `${loc} still carries ${ns}`).toBeUndefined();
       }
     }
     const en = messages.en;
-    const family = resolve(en, "marketing.home.finalCta.family.body") as string;
-    expect(family).not.toMatch(RETIRED_EN);
+    const close = resolve(en, "marketing.home.finalCta.unselected.body") as string;
+    expect(close).not.toMatch(RETIRED_EN);
     const breaks = resolve(en, "marketing.home.freeAssessment.faq.items.breaks.a") as string;
     expect(breaks).not.toMatch(RETIRED_EN);
   });

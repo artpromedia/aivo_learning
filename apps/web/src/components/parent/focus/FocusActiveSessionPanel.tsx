@@ -62,7 +62,7 @@ export function FocusActiveSessionPanel({
       {sessions.length === 0 ? (
       <Card padding="lg">
         <h2 className="font-heading text-lg font-bold text-ink">{t("title")}</h2>
-        <p className="mt-2 text-[13.5px] text-muted">{t("noneActive", { learner: learnerName })}</p>
+        <p className="mt-2 text-sm text-muted">{t("noneActive", { learner: learnerName })}</p>
       </Card>
       ) : (
       <Card padding="lg">
@@ -122,23 +122,23 @@ function BrowserSessionsCard({ learnerId, learnerName }: { learnerId: string; le
     <>
       <Card padding="lg">
         <h2 className="font-heading text-lg font-bold text-ink">Browser lessons</h2>
-        <p className="mt-1 text-[13px] text-muted">{learnerName}</p>
-        {error ? <p role="alert" data-testid="focus-browser-unavailable" data-reason="read_failed" className="mt-3 text-[13px] font-semibold text-error">{error}</p> : null}
-        {rows.length === 0 && !error ? <p className="mt-3 text-[13px] text-muted">{t("none")}</p> : null}
+        <p className="mt-1 text-sm text-muted">{learnerName}</p>
+        {error ? <p role="alert" data-testid="focus-browser-unavailable" data-reason="read_failed" className="mt-3 text-sm font-semibold text-error">{error}</p> : null}
+        {rows.length === 0 && !error ? <p className="mt-3 text-sm text-muted">{t("none")}</p> : null}
         <div className="mt-3 grid gap-3">
           {rows.map((row) => {
             const minutes = Math.max(0, Math.ceil((new Date(row.localDeadline).getTime() - Date.now()) / 60_000));
             const asked = row.releaseRequestedAt ? Math.max(0, Math.floor((Date.now() - new Date(row.releaseRequestedAt).getTime()) / 60_000)) : 0;
             return (
               <div key={row.id} data-testid="focus-browser-session-row" data-session-id={row.id} data-mode={row.lockMode} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-default p-3">
-                <span className="text-[13px] font-semibold text-ink">{t("row", { learner: learnerName, mode: t(`mode.${row.lockMode}`), minutes, ago: asked })}</span>
+                <span className="text-sm font-semibold text-ink">{t("row", { learner: learnerName, mode: t(`mode.${row.lockMode}`), minutes, ago: asked })}</span>
                 <Button data-testid="focus-release-browser" variant="secondary" size="sm" className="min-h-[44px]" onClick={() => setConfirm(row)}>{t("unlock")}</Button>
               </div>
             );
           })}
         </div>
-        {releaseError ? <p role="alert" className="mt-2 text-[13px] font-semibold text-error">{releaseError}</p> : null}
-        {releaseDone ? <p role="status" data-testid="focus-release-done" className="mt-2 text-[13px] font-semibold text-success">{tr("done", { time: new Date().toLocaleTimeString() })}</p> : null}
+        {releaseError ? <p role="alert" className="mt-2 text-sm font-semibold text-error">{releaseError}</p> : null}
+        {releaseDone ? <p role="status" data-testid="focus-release-done" className="mt-2 text-sm font-semibold text-success">{tr("done", { time: new Date().toLocaleTimeString() })}</p> : null}
       </Card>
       <ConfirmDialog
         open={confirm !== null}
@@ -254,24 +254,24 @@ function ActiveSessionRow({
           )}
           <span className="text-sm font-extrabold text-ink">{t(claimKey)}</span>
           {!pastDeadline && (
-            <span className="rounded-pill bg-surface px-2 py-0.5 text-[11px] font-extrabold text-muted-strong">{tierLabel}</span>
+            <span className="rounded-pill bg-surface px-2 py-0.5 text-xs font-extrabold text-muted-strong">{tierLabel}</span>
           )}
         </div>
         {strandedRow ? (
-          <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-800">
+          <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-800">
             <Timer className="size-3.5" aria-hidden /> {tAll("parent.focus.history.outcome.recovery")}
           </span>
         ) : pastDeadline ? (
-          <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-800">
+          <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-800">
             <Timer className="size-3.5" aria-hidden /> {t("pastDeadline")}
           </span>
         ) : (
-          <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-[11px] font-extrabold text-amber-700">
+          <span role="status" className="inline-flex items-center gap-1.5 rounded-pill bg-amber-50 px-2.5 py-1 text-xs font-extrabold text-amber-700">
             <Timer className="size-3.5" aria-hidden /> {t("timeLeft", { minutes: minutesLeft })}
           </span>
         )}
       </div>
-      <p className="mt-1.5 text-[12.5px] text-muted">
+      <p className="mt-1.5 text-xs text-muted">
         {t("meta", {
           device: device?.name ?? t("unknownDevice"),
           type: t(`type.${session.sessionType}`),
@@ -280,7 +280,7 @@ function ActiveSessionRow({
       </p>
 
       {degraded && (
-        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[12.5px] font-bold text-[#92400E]">
+        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-[#92400E]">
           {t("degradedNote")}
         </p>
       )}
@@ -295,7 +295,7 @@ function ActiveSessionRow({
             type="button"
             onClick={() => void mintRecovery()}
             disabled={recoveryBusy}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[11px] border border-default bg-card px-4 text-[12.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-default bg-card px-4 text-xs font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             <KeyRound className="size-4" aria-hidden /> {recoveryBusy ? tr("recoveryMinting") : tr("recoveryCta")}
           </button>
@@ -306,26 +306,26 @@ function ActiveSessionRow({
         </div>
       )}
       {releaseError && (
-        <p role="alert" className="mt-2 text-[13px] font-semibold text-error">
+        <p role="alert" className="mt-2 text-sm font-semibold text-error">
           {releaseError}
         </p>
       )}
 
       {/* Offline recovery: signed single-use code, 10-min TTL, shown once. */}
       {recovery && (
-        <div className="mt-3 rounded-xl border border-primary/25 bg-primary/5 p-4">
-          <p className="text-[13px] font-bold text-ink">{tr("recoveryTitle")}</p>
-          <p className="mt-1 text-[12.5px] text-muted">
+        <div className="mt-3 rounded-xl border border-default bg-surface p-4">
+          <p className="text-sm font-bold text-ink">{tr("recoveryTitle")}</p>
+          <p className="mt-1 text-xs text-muted">
             {tr("recoveryBody", { minutes: FOCUS_RECOVERY_QR.ttlMinutes, expires: formatTime(recovery.expiresAt) })}
           </p>
-          <code className="mt-2 block max-h-28 overflow-auto break-all rounded-lg border border-default bg-card p-3 font-mono text-[11px] text-muted-strong">
+          <code className="mt-2 block max-h-28 overflow-auto break-all rounded-lg border border-default bg-card p-3 font-mono text-xs text-muted-strong">
             {recovery.token}
           </code>
-          <p className="mt-2 text-[11.5px] text-muted-faint">{tr("recoveryOnce")}</p>
+          <p className="mt-2 text-xs text-muted-faint">{tr("recoveryOnce")}</p>
         </div>
       )}
       {recoveryError && (
-        <p role="alert" className="mt-2 text-[13px] font-semibold text-error">
+        <p role="alert" className="mt-2 text-sm font-semibold text-error">
           {recoveryError}
         </p>
       )}

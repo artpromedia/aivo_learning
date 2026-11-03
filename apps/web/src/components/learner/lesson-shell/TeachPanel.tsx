@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { Volume2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CONTRAST_AA_NORMAL, TUTOR_THEMES, contrastRatio } from "@aivo/brand";
 import type { ClientStep, TutorShellIdentity } from "@aivo/lesson-shell";
@@ -44,15 +45,15 @@ export function TeachPanel({ step, tutor, chunking, largeText, awaitingNext, onS
   const isLast = !paged || page >= chunks.length - 1;
   const chipInk = vocabInk(tutor);
 
-  const bodyCls = cn("font-rounded font-semibold leading-relaxed text-ink", largeText ? "text-[17px]" : "text-[15px]");
+  const bodyCls = cn("font-rounded font-semibold leading-relaxed text-ink", largeText ? "text-lg" : "text-base");
 
   return (
     <div className="space-y-4">
-      {step.title && <h3 className="font-heading text-[17px] font-bold text-ink">{step.title}</h3>}
+      {step.title && <h3 className="font-heading text-lg font-bold text-ink">{step.title}</h3>}
 
       {!!step.vocab?.length && (
         <div>
-          <div className="text-[11.5px] font-extrabold uppercase tracking-wide text-muted">{t("wordsOfDay")}</div>
+          <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("wordsOfDay")}</div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">
             {/* A word you cannot hear is the wrong affordance for a word you
                 are meeting for the first time — so each chip SPEAKS its whole
@@ -67,18 +68,18 @@ export function TeachPanel({ step, tutor, chunking, largeText, awaitingNext, onS
                   onClick={() => onSpeak(word)}
                   aria-label={t("hearWord", { word })}
                   className={cn(
-                    "inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3.5 text-[12.5px] font-extrabold",
+                    "inline-flex min-h-11 items-center gap-1.5 rounded-pill px-3.5 text-xs font-extrabold",
                     FOCUS_RING,
                   )}
                   style={{ background: tutor.tint, color: chipInk, ...ringStyle(tutor.color) }}
                 >
-                  <span aria-hidden>🔊</span>
+                  <Volume2 className="size-4" aria-hidden />
                   {word}
                 </button>
               ) : (
                 <span
                   key={word}
-                  className="rounded-pill px-3 py-1 text-[12.5px] font-extrabold"
+                  className="rounded-pill px-3 py-1 text-xs font-extrabold"
                   style={{ background: tutor.tint, color: chipInk }}
                 >
                   {word}
@@ -90,9 +91,9 @@ export function TeachPanel({ step, tutor, chunking, largeText, awaitingNext, onS
       )}
 
       {paged ? (
-        <div className="rounded-[16px] border border-subtle bg-surface px-4 py-4">
+        <div className="rounded-lg border border-subtle bg-surface px-4 py-4">
           <div className="flex items-center gap-2">
-            <span className="text-[11.5px] font-extrabold text-muted">{t("smallStep", { current: page + 1, total: chunks.length })}</span>
+            <span className="text-xs font-extrabold text-muted">{t("smallStep", { current: page + 1, total: chunks.length })}</span>
             <span className="flex gap-1" aria-hidden>
               {chunks.map((_, i) => (
                 <span
@@ -123,7 +124,7 @@ export function TeachPanel({ step, tutor, chunking, largeText, awaitingNext, onS
           disabled={awaitingNext}
           onClick={onDone}
           className={cn(
-            "min-h-[52px] w-full rounded-[16px] font-heading text-[16px] font-bold text-white shadow-purple transition disabled:opacity-60 sm:w-auto sm:px-7",
+            "min-h-[52px] w-full rounded-lg font-heading text-base font-bold text-white shadow-purple transition disabled:opacity-60 sm:w-auto sm:px-7",
             FOCUS_RING,
           )}
           style={PRIMARY_CTA_STYLE}
@@ -135,7 +136,7 @@ export function TeachPanel({ step, tutor, chunking, largeText, awaitingNext, onS
           type="button"
           onClick={() => setPage((p) => Math.min(chunks.length - 1, p + 1))}
           className={cn(
-            "min-h-[52px] w-full rounded-[16px] border-[2.5px] bg-white font-heading text-[16px] font-bold transition sm:w-auto sm:px-7",
+            "min-h-[52px] w-full rounded-lg border-[2.5px] bg-white font-heading text-base font-bold transition sm:w-auto sm:px-7",
             FOCUS_RING,
           )}
           style={{ borderColor: tutor.border, color: tutor.color, ...ringStyle(tutor.color) }}

@@ -1,9 +1,9 @@
 {
   "help": {
     "meta": {
-      "title": "AIVO 고객센터",
-      "homeTitle": "AIVO 고객센터 — 무엇을 도와드릴까요?",
-      "description": "AIVO Learning에 대한 가이드와 답변: 시작하기, AI 튜터, 가족 및 케어 팀, 학교 및 교육구, 개인정보 보호, 결제, 접근성, 문제 해결."
+      "title": "Aivo 고객센터",
+      "homeTitle": "Aivo 고객센터 — 무엇을 도와드릴까요?",
+      "description": "Aivo Learning에 대한 가이드와 답변: 시작하기, AI 튜터, 가족 및 케어 팀, 학교 및 교육구, 개인정보 보호, 결제, 접근성, 문제 해결."
     },
     "common": {
       "skipToContent": "본문으로 건너뛰기",
@@ -22,17 +22,22 @@
       "educators": "교육자",
       "schools": "학교 및 교육구",
       "billing": "결제",
-      "mainSite": "AIVO 웹사이트",
+      "mainSite": "Aivo 웹사이트",
       "status": "시스템 상태",
       "helpCenter": "고객센터",
       "signIn": "로그인",
       "contact": "고객지원 문의",
-      "homeAria": "AIVO 고객센터 홈",
+      "homeAria": "Aivo 고객센터 홈",
       "primaryAria": "주요 메뉴",
       "openMenu": "메뉴 열기",
       "closeMenu": "메뉴 닫기",
       "menu": "메뉴",
-      "mobileNavAria": "도움말"
+      "mobileNavAria": "도움말",
+      "pricing": "요금",
+      "trust": "신뢰",
+      "logIn": "로그인",
+      "startFree": "무료로 시작하기",
+      "logoAlt": "Aivo Learning 로고"
     },
     "search": {
       "label": "고객센터 검색",
@@ -49,7 +54,7 @@
       "moreTitle": "추가 주제",
       "moreSubtitle": "모든 역할과 플랫폼의 각 영역에 대한 도움말입니다.",
       "statusTitle": "시스템 상태",
-      "statusDesc": "AIVO 서비스의 실시간 상태를 확인하고 장애를 신고하세요.",
+      "statusDesc": "Aivo 서비스의 실시간 상태를 확인하고 장애를 신고하세요.",
       "statusCta": "상태 보기",
       "popularTitle": "자주 묻는 질문",
       "popularSubtitle": "가족과 교육자가 가장 많이 찾는 답변입니다.",
@@ -108,12 +113,13 @@
     "consent": {
       "label": "분석 동의",
       "text": "고객센터 개선을 위해 개인정보를 존중하는 분석 도구를 사용합니다. 양식 내용이나 학습자 데이터는 절대 수집하지 않습니다. 동의하시나요?",
+      "summary": "도움말의 선택적 분석을 허용할까요?",
       "accept": "동의",
       "decline": "거부"
     },
     "footer": {
-      "tagline": "AIVO Learning을 위한 도움말과 가이드 — 신경다양성을 지닌 K–12 학습자를 위해 만들어진 적응형 AI 튜터링.",
-      "rights": "AIVO Learning. 모든 권리 보유.",
+      "tagline": "Aivo Learning을 위한 도움말과 가이드 — 신경다양성을 지닌 K–12 학습자를 위해 만들어진 적응형 AI 튜터링.",
+      "rights": "Aivo Learning. 모든 권리 보유.",
       "cols": {
         "help": "도움말",
         "categories": "인기 카테고리",
@@ -134,7 +140,9 @@
         "terms": "이용약관",
         "security": "보안",
         "trust": "신뢰 센터",
-        "compliance": "규정 준수 자료"
+        "compliance": "규정 준수 자료",
+        "coppa": "COPPA",
+        "ferpa": "FERPA"
       }
     },
     "searchPage": {
@@ -148,7 +156,7 @@
     },
     "contact": {
       "title": "고객지원 문의",
-      "metaDescription": "AIVO 고객지원팀에 문의하세요. 보통 몇 시간 이내에 답변드립니다.",
+      "metaDescription": "Aivo 고객지원팀에 문의하세요. 보통 몇 시간 이내에 답변드립니다.",
       "intro": "어떤 일이 있으신지 알려주시면 도와드리겠습니다. 꼭 필요한 정보만 요청하며, 비밀번호나 결제 카드 번호, 민감한 의료 정보는 절대 요청하지 않습니다.",
       "name": "이름",
       "email": "이메일",
@@ -161,7 +169,7 @@
       "optional": "(선택 사항)",
       "attachment": "첨부 파일",
       "attachmentHint": "선택 사항입니다. PNG, JPG, GIF, WEBP, PDF 또는 TXT, 최대 10MB. 개인정보는 가려주세요.",
-      "consent": "AIVO가 위 정보를 제 요청에 응답하기 위해 사용한다는 점을 이해하며, 비밀번호나 결제 정보, 민감한 개인정보를 포함하지 않았습니다.",
+      "consent": "Aivo가 위 정보를 제 요청에 응답하기 위해 사용한다는 점을 이해하며, 비밀번호나 결제 정보, 민감한 개인정보를 포함하지 않았습니다.",
       "submit": "요청 보내기",
       "submitting": "보내는 중…",
       "fixErrors": "표시된 항목을 수정한 후 다시 시도해 주세요.",
@@ -234,7 +242,7 @@
     },
     "status": {
       "title": "시스템 상태",
-      "description": "AIVO 서비스의 현재 상태입니다. 장애 이력과 구독은 전체 상태 페이지를 참고하세요.",
+      "description": "Aivo 서비스의 현재 상태입니다. 장애 이력과 구독은 전체 상태 페이지를 참고하세요.",
       "viewFull": "전체 상태 페이지 보기",
       "lastUpdated": "마지막 업데이트",
       "unavailableTitle": "실시간 상태를 일시적으로 사용할 수 없습니다",

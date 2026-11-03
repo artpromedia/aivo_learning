@@ -117,7 +117,58 @@ export const HIGH_RISK_OPERATIONS = {
   // fresh grant covers one publish-or-withdraw decision and nothing else.
   // Never reuse dsar.erase or compliance export as a content privilege.
   "content.publish": { permission: Permission.ContentManage, scope: "content:publish" },
+  // WS4 (redesign addendum C3/C7): district/school admin staff deactivation
+  // (identity-svc POST /api/district/staff/:id/deactivate and
+  // POST /api/school/teachers/:id/deactivate). Customer consoles initiate
+  // the challenge with the scope directly; the key is registered so every
+  // console resolves the SAME scope from one canonical name.
+  "staff.access.revoke": { permission: Permission.UserManage, scope: "access:revoke" },
+  // Round 2 / workstream R (decision 2, 2026-11-02): a school or district
+  // admin releasing a learner who left the district or graduated (identity-
+  // svc POST /api/school/learners/:learnerId/release and
+  // POST /api/district/learners/:id/release). It is an access revocation —
+  // the school's and district's access to the learner ends — so it shares
+  // the `access:revoke` scope with staff revocation: one fresh grant covers
+  // one revoke-access decision by the same admin in the same session, and
+  // neither can be replayed into deletion, role changes or exports.
+  "learner.district.release": { permission: Permission.UserManage, scope: "access:revoke" },
   "jobs.destructive": { permission: Permission.JobsManage, scope: "config:update" },
+  // Redesign addendum C3 (WS1). Enterprise-contract collaboration limits
+  // (admin-svc PUT /api/admin-svc/enterprise-contracts/:contractId/
+  // collaboration-limits) decide how many parents, caregivers, teachers and
+  // therapists may join every learner's care team on a contract — a
+  // platform-wide privacy boundary, not a billing toggle — so billing.manage
+  // alone no longer suffices. Reuses `config:update` (a new StepUpScope
+  // would need identity-svc's initiate/verify tables extended first).
+  "contract.collaboration_limits.write": { permission: Permission.BillingManage, scope: "config:update" },
+  // Platform LMS provider registry (integration-svc POST
+  // /api/platform/providers and /api/platform/providers/:id/publish).
+  // Creating a definition and publishing it as the fleet-wide authority each
+  // need a fresh grant; publish rolls a snapshot out to every tenant's
+  // connections on that canonical id.
+  "integration.provider.create": { permission: Permission.IntegrationsManage, scope: "config:update" },
+  "integration.provider.publish": { permission: Permission.IntegrationsManage, scope: "config:update" },
+  // Round-2 S2: price campaigns (billing-svc POST /api/billing/admin/
+  // campaigns/:id/{publish,revoke}). Publishing makes checkout charge a
+  // different price; revoking stops it. Each needs a fresh grant on top of
+  // billing:manage. Reuses `config:update` (a new StepUpScope would need
+  // identity-svc's initiate/verify tables extended first).
+  "price_campaigns.publish": { permission: Permission.BillingManage, scope: "pricing:publish" },
+  "price_campaigns.revoke": { permission: Permission.BillingManage, scope: "pricing:publish" },
+  // RT-08 sales workflow (admin-svc). Issuing a quote freezes a priced,
+  // versioned offer and sends it to the customer; authorizing an order is
+  // the commercial gate (payment confirmed or approved net terms) that every
+  // fulfillment step waits for — nothing is provisioned before it. Each has
+  // a dedicated scope (no cross-replay) and the permission its capability
+  // resolves to: sales:manage for the issue, billing:manage (Finance) for
+  // the authorization.
+  "sales.quote.issue": { permission: Permission.SalesManage, scope: "quote:issue" },
+  "sales.order.authorize": { permission: Permission.BillingManage, scope: "order:authorize" },
+  // Suspending an order suspends the customer's enterprise contract (every
+  // contract-governed entitlement fails closed); resuming restores it. Both
+  // change access, so both need a fresh grant in their own shared scope.
+  "sales.order.suspend": { permission: Permission.BillingManage, scope: "order:suspend" },
+  "sales.order.resume": { permission: Permission.BillingManage, scope: "order:suspend" },
   "brain.reset": { permission: Permission.BrainManage, scope: "brain:reset" },
   // AIVO Focus platform ops (Phase 19). Cross-tenant remote release rides the
   // SAME evidence-gated focus_release_commands rail as parent/district

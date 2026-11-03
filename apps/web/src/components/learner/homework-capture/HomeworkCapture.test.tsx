@@ -324,7 +324,7 @@ describe("HomeworkIntakeClient — W3 capture/review over real wires", () => {
     await render();
     await pickFile("hw-gallery-input", new File(["clear-photo"], "fractions.jpg", { type: "image/jpeg" }));
 
-    expect(text()).toContain("AIVO read your page as");
+    expect(text()).toContain("Aivo read your page as");
     expect(text()).toContain("Math homework");
     expect(text()).toContain("Problems I found on your page: 5");
     expect(text()).toContain("Math → Nova");

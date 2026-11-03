@@ -41,7 +41,7 @@ import type { LearnerHomeDensity } from "@/components/home/contract";
 // 10.5px chips are small text — axe scans /learner in CI).
 const KIND_COLOR: Record<TodayPlanItemVM["kind"], string> = {
   finished: "text-emerald-700",
-  resume: "text-violet-600",
+  resume: "text-forest",
   due: "text-emerald-700",
   review: "text-amber-700",
   idea: "text-orange-700",
@@ -71,6 +71,7 @@ export interface TodayPlanCardProps {
   item: TodayPlanItemVM;
   onStart: (item: TodayPlanItemVM) => void;
   onWhyThis: (item: TodayPlanItemVM) => void;
+  primary?: boolean;
   /**
    * The learner's support density, from the canonical presentation engine
    * (useLearnerPresentation → learnerDensityForMode). Omitted, the card uses
@@ -79,7 +80,7 @@ export interface TodayPlanCardProps {
   density?: Pick<LearnerHomeDensity, "hitTarget" | "motionBudget">;
 }
 
-export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCardProps) {
+export function TodayPlanCard({ item, onStart, onWhyThis, density, primary = false }: TodayPlanCardProps) {
   const t = useTranslations("learner.today");
   const d = density ?? SAFE_CARD_DENSITY;
   const completed = item.itemState === "completed";
@@ -117,19 +118,20 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
       : item.kind === "resume"
         ? "resume"
         : "start";
-  const primaryCta = !completed && item.kind !== "choice";
+  const primaryCta = primary;
 
   // The CTA target: the learner's density floor, and at least D02's 60px for
   // the phone-width full-width button.
   const ctaMinHeight = Math.max(d.hitTarget, PHONE_CTA_MIN_PX);
   // A learner with no motion budget gets no hover lift. `motion-reduce:`
   // still covers the OS setting for everyone else.
-  const lift = d.motionBudget > 0 ? "transition hover:-translate-y-0.5 motion-reduce:transform-none " : "";
+  const lift =
+    d.motionBudget > 0 ? "transition hover:-translate-y-0.5 motion-reduce:transform-none " : "";
   const ctaClass =
-    "flex w-full items-center justify-center rounded-action px-5 text-[14px] font-extrabold focus-visible:ring-[3px] focus-visible:ring-offset-2 sm:w-auto sm:shrink-0 " +
+    "flex w-full items-center justify-center rounded-action px-5 text-sm font-extrabold focus-visible:ring-[3px] focus-visible:ring-offset-2 sm:w-auto sm:shrink-0 " +
     lift +
     (primaryCta
-      ? "bg-gradient-to-r from-violet-600 to-violet-700 action-primary text-white shadow-2xl shadow-purple-900/40 focus-visible:ring-violet-400"
+      ? "action-primary bg-primary text-white focus-visible:ring-primary"
       : "border border-slate-200 bg-white text-slate-600 focus-visible:ring-slate-300");
 
   return (
@@ -161,14 +163,14 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={
-                "text-[10.5px] font-extrabold uppercase tracking-[0.12em] " + KIND_COLOR[item.kind]
+                "text-xs font-extrabold uppercase tracking-[0.12em] " + KIND_COLOR[item.kind]
               }
             >
               {t("kinds." + item.kind)}
             </span>
             <span
               className={
-                "rounded-chip px-2.5 py-0.5 text-[11px] font-extrabold " +
+                "rounded-chip px-2.5 py-0.5 text-xs font-extrabold " +
                 (item.required && !completed
                   ? "bg-red-50 text-red-700"
                   : completed
@@ -185,7 +187,7 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
           <h3 className="mt-0.5 break-words font-heading text-lg font-semibold text-slate-900">
             {title}
           </h3>
-          <p className="mt-0.5 text-[13px] font-bold text-slate-600">{meta}</p>
+          <p className="mt-0.5 text-sm font-bold text-slate-600">{meta}</p>
           {item.whyThis ? (
             // A DISCLOSURE under the meta line, not squeezed metadata in the
             // row. Labelled, so it is not a bare "?" to a screen reader.
@@ -194,7 +196,7 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
               onClick={() => onWhyThis(item)}
               style={{ minHeight: d.hitTarget }}
               className={
-                "mt-1 inline-flex items-center gap-1 rounded-full px-2 text-[12.5px] font-extrabold text-violet-600 hover:bg-violet-50 focus-visible:ring-[3px] focus-visible:ring-violet-400 focus-visible:ring-offset-2 " +
+                "mt-1 inline-flex items-center gap-1 rounded-full px-2 text-xs font-extrabold text-ink hover:bg-surface focus-visible:ring-[3px] focus-visible:ring-forest focus-visible:ring-offset-2 " +
                 lift
               }
             >
@@ -216,6 +218,7 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
           }}
           style={{ minHeight: ctaMinHeight }}
           className={ctaClass}
+          data-primary-action={primary ? "" : undefined}
         >
           {t(ctaKey)}
         </a>
@@ -225,6 +228,7 @@ export function TodayPlanCard({ item, onStart, onWhyThis, density }: TodayPlanCa
           onClick={() => onStart(item)}
           style={{ minHeight: ctaMinHeight }}
           className={ctaClass}
+          data-primary-action={primary ? "" : undefined}
         >
           {t(ctaKey)}
         </button>

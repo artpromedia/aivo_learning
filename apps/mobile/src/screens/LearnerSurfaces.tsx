@@ -74,12 +74,12 @@ export function LearnerSurfaces({ tablet }: { tablet?: boolean }) {
                     ))}
                   </View>
                   <Text style={[s.label, { marginTop: 14 }]}>{t("expression")}</Text>
-                  <TextInput value={draft} onChangeText={setDraft} style={s.input} placeholder="1/2 + 1/4" placeholderTextColor={C.slateMutedLight} />
+                  <TextInput value={draft} onChangeText={setDraft} style={s.input} placeholder="1/2 + 1/4" placeholderTextColor={C.muted} />
                 </View>
               ) : (
                 <View>
                   <Text style={s.label}>{t("describeWork")}</Text>
-                  <TextInput value={draft} onChangeText={setDraft} style={[s.input, s.multiline]} placeholder={t("describePlaceholder")} placeholderTextColor={C.slateMutedLight} multiline />
+                  <TextInput value={draft} onChangeText={setDraft} style={[s.input, s.multiline]} placeholder={t("describePlaceholder")} placeholderTextColor={C.muted} multiline />
                 </View>
               )}
               <Pressable
@@ -196,7 +196,7 @@ function MobileScratchPad({ learnerId, onBanner }: { learnerId: string; onBanner
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 24, color: C.ink },
+  title: { fontFamily: FONT.heading, fontSize: 24, color: C.ink },
   sub: { fontSize: 13.5, color: C.muted, marginTop: 3, marginBottom: 14, lineHeight: 19 },
   banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 12 },
   bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
@@ -206,7 +206,7 @@ const s = StyleSheet.create({
   tabText: { color: C.muted, fontWeight: "800", fontSize: 13 },
   tabTextOn: { color: C.white },
   twoCol: { flexDirection: "row", gap: 14, alignItems: "flex-start" },
-  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink },
+  cardTitle: { fontFamily: FONT.headingMd, fontSize: 18, color: C.ink },
   cardSub: { fontSize: 12.5, color: C.muted, marginTop: 2, marginBottom: 14, lineHeight: 18 },
   label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 8 },
   tickRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },

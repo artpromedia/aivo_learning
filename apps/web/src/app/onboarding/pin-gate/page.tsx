@@ -7,6 +7,7 @@ import { ChevronLeft, Lock } from "lucide-react";
 import { signInLearner } from "@/lib/auth/actions";
 import * as api from "@/lib/api";
 import { PinDots, PinKeypad } from "@/components/onboarding/PinPad";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 export default function PinGatePage() {
   const t = useTranslations("onboarding.pinGate");
@@ -101,7 +102,7 @@ export default function PinGatePage() {
         >
           <ChevronLeft className="size-4" aria-hidden /> {t("exitToParent")}
         </button>
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-7 w-auto" />
+        <AivoLogo className="h-7 w-auto" />
         <span className="flex items-center gap-1.5 text-sm font-bold text-muted">
           <Lock className="size-4" aria-hidden /> {t("kidSafe")}
         </span>
@@ -114,7 +115,7 @@ export default function PinGatePage() {
             <>
               {/* Legacy link without ?learnerId + several kids on the roster:
                   the child picks who they are before any PIN is typed. */}
-              <h1 className="mb-1.5 mt-4 font-heading text-[30px] font-bold text-ink">{t("pickLearner")}</h1>
+              <h1 className="mb-1.5 mt-4 font-heading text-2xl font-bold text-ink">{t("pickLearner")}</h1>
               <div className="mt-5 flex flex-col gap-3">
                 {roster!.map((l) => (
                   <button
@@ -133,12 +134,12 @@ export default function PinGatePage() {
               <div className="mt-1.5 flex items-center justify-center gap-2.5">
                 <span className="font-heading text-lg font-semibold text-muted">{t("hi", { name })}</span>
               </div>
-              <h1 className="mb-1.5 mt-2 font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
-              <p className="mx-auto mb-6 max-w-xs text-[15px] leading-snug text-muted">{t("subtitle")}</p>
+              <h1 className="mb-1.5 mt-2 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+              <p className="mx-auto mb-6 max-w-xs text-base leading-snug text-muted">{t("subtitle")}</p>
               <PinDots filled={pin.length} shake={err} />
-              {err && <div className="mb-4 text-[13.5px] font-bold text-red-600">{t("error")}</div>}
+              {err && <div className="mb-4 text-sm font-bold text-red-600">{t("error")}</div>}
               <PinKeypad onPress={press} onDelete={del} disabled={pending} />
-              <p className="mt-[22px] text-[13px] text-muted-faint">
+              <p className="mt-[22px] text-sm text-muted-faint">
                 {t("forgot")}{" "}
                 <button
                   type="button"

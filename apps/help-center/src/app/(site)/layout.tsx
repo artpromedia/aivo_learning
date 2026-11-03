@@ -8,7 +8,7 @@ import { ConsentBanner } from "@/components/Analytics";
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("help.common");
   return (
-    <div className="flex min-h-screen flex-col bg-white text-[#1C1733]">
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <SkipLink label={t("skipToContent")} />
       <Header />
       <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>

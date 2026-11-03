@@ -104,7 +104,7 @@ export function LearnerBrainVisual({
             r={lit ? 6 : 3.5}
             fill={lit ? CATEGORY_COLOR[cat] : "#CBD5E1"}
             opacity={lit ? 0.95 : 0.5}
-            style={{ transition: "r 240ms ease-out, fill 240ms ease-out" }}
+            style={{ transition: reducedMotion ? "none" : "opacity 600ms ease-out" }}
           />
         );
       })}

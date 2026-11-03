@@ -91,6 +91,104 @@ async function loadEngagement(db: EngDb, learnerId: string) {
   };
 }
 
+/**
+ * C8 (mobile LearnerDetail / ParentReports): measured engagement aggregates
+ * and a week-over-week trend, from stored lesson sessions only.
+ *
+ * Everything here is a count or a sum over this one learner's rows (no
+ * cohort, so no k-threshold applies; nothing about other learners is read).
+ * Rules that keep it honest:
+ *  - minutes are summed only over sessions whose duration was MEASURED
+ *    (completed_at, or a non-zero duration_seconds); `minutes.*` is null when
+ *    no session in that window has a measured duration — never 0-as-unknown;
+ *    `measuredSessions` / `unmeasuredSessions` say how complete a sum is;
+ *  - a trend is only stated when BOTH weeks have data; otherwise null with
+ *    `trendReason: "insufficient_history"`;
+ *  - the legacy `minutesToday` (lessons today × 12) is an estimate, flagged
+ *    by `minutesTodayIsEstimate: true`; the measured figure is
+ *    `aggregates.minutes.today`.
+ * Day boundaries are the server's local midnight, the same boundaries the
+ * legacy `week` strip uses.
+ */
+export type TrendDirection = "up" | "down" | "flat";
+
+export function trendOf(current: number | null, previous: number | null): TrendDirection | null {
+  if (current === null || previous === null) return null;
+  if (current === previous) return "flat";
+  return current > previous ? "up" : "down";
+}
+
+export function measuredMinutes(row: { startedAt: Date | string; completedAt: Date | string | null; durationSeconds: number | null }): number | null {
+  if (row.completedAt) {
+    const ms = new Date(row.completedAt).getTime() - new Date(row.startedAt).getTime();
+    if (Number.isFinite(ms) && ms >= 0) return ms / 60_000;
+  }
+  if (typeof row.durationSeconds === "number" && row.durationSeconds > 0) return row.durationSeconds / 60;
+  return null;
+}
+
+async function loadEngagementAggregates(db: EngDb, learnerId: string, now: Date = new Date()) {
+  const today = new Date(now);
+  today.setHours(0, 0, 0, 0);
+  const thisWeekStart = new Date(today);
+  thisWeekStart.setDate(today.getDate() - 6);
+  const prevWeekStart = new Date(thisWeekStart);
+  prevWeekStart.setDate(thisWeekStart.getDate() - 7);
+  const rows = await db
+    .select({
+      startedAt: lessonSessions.startedAt,
+      completedAt: lessonSessions.completedAt,
+      durationSeconds: lessonSessions.durationSeconds,
+    })
+    .from(lessonSessions)
+    .where(and(eq(lessonSessions.learnerId, learnerId), gte(lessonSessions.startedAt, prevWeekStart)))
+    .orderBy(desc(lessonSessions.startedAt));
+
+  type Bucket = { sessions: number; completed: number; minutes: number; measured: number; unmeasured: number; days: Set<string> };
+  const empty = (): Bucket => ({ sessions: 0, completed: 0, minutes: 0, measured: 0, unmeasured: 0, days: new Set() });
+  const week = empty();
+  const prev = empty();
+  const day = empty();
+  for (const r of rows as Array<{ startedAt: Date; completedAt: Date | null; durationSeconds: number | null }>) {
+    const at = new Date(r.startedAt);
+    const buckets = at >= thisWeekStart ? [week, ...(at >= today ? [day] : [])] : [prev];
+    const mins = measuredMinutes(r);
+    for (const b of buckets) {
+      b.sessions += 1;
+      if (r.completedAt) b.completed += 1;
+      if (mins === null) b.unmeasured += 1;
+      else {
+        b.measured += 1;
+        b.minutes += mins;
+      }
+      b.days.add(`${at.getFullYear()}-${at.getMonth()}-${at.getDate()}`);
+    }
+  }
+  const minutesOf = (b: Bucket) => (b.measured > 0 ? Math.round(b.minutes) : null);
+  const hasHistory = prev.sessions > 0;
+  const newest = (rows as Array<{ startedAt: Date }>)[0]?.startedAt ?? null;
+  return {
+    window: { days: 7, thisWeekFrom: thisWeekStart.toISOString(), previousWeekFrom: prevWeekStart.toISOString(), to: now.toISOString() },
+    sessions: { today: day.sessions, thisWeek: week.sessions, previousWeek: prev.sessions },
+    lessonsCompleted: { today: day.completed, thisWeek: week.completed, previousWeek: prev.completed },
+    activeDays: { thisWeek: week.days.size, previousWeek: prev.days.size },
+    minutes: {
+      today: minutesOf(day),
+      thisWeek: minutesOf(week),
+      previousWeek: minutesOf(prev),
+      measuredSessions: { thisWeek: week.measured, previousWeek: prev.measured },
+      unmeasuredSessions: { thisWeek: week.unmeasured, previousWeek: prev.unmeasured },
+    },
+    trend: {
+      lessonsCompleted: hasHistory ? trendOf(week.completed, prev.completed) : null,
+      activeDays: hasHistory ? trendOf(week.days.size, prev.days.size) : null,
+      minutes: hasHistory ? trendOf(minutesOf(week), minutesOf(prev)) : null,
+      trendReason: hasHistory ? null : ("insufficient_history" as const),
+    },
+    sourceAsOf: newest ? new Date(newest).toISOString() : null,
+  };
+}
+
 async function loadMastery(db: EngDb, learnerId: string) {
   const [brain] = await db
     .select({ masteryLevels: brainStates.masteryLevels })
@@ -173,7 +271,14 @@ export async function registerEngagementRoutes(app: FastifyInstance) {
     if (!decision.allow) {
       return reply.code(403).send({ error: "Access denied", code: decision.reason });
     }
-    return loadEngagement(db, learnerId);
+    try {
+      const [legacy, aggregates] = await Promise.all([loadEngagement(db, learnerId), loadEngagementAggregates(db, learnerId)]);
+      // Additive (C8): measured aggregates + trend, the estimate flag, readAt.
+      return { ...legacy, minutesTodayIsEstimate: true, aggregates, readAt: new Date().toISOString() };
+    } catch (err) {
+      request.log?.warn({ err: (err as Error)?.message }, "engagement read unavailable");
+      return reply.code(503).send({ error: "temporarily_unavailable", code: "temporarily_unavailable", retryable: true });
+    }
   });
 
   // Composite mastery map: brain_states.mastery_levels (subject → skill → %) → frontend MasteryMap.

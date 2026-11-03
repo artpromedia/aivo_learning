@@ -1,17 +1,19 @@
 "use client";
 
 import * as React from "react";
-import { BookOpen, MapPin } from "lucide-react";
+import { MapPin } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import type { CurriculumPolicy, CurriculumLocationPreview } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
 import { Button } from "@/components/primitives/Button";
 import { Modal } from "@/components/primitives/Modal";
 import { useToast } from "@/components/primitives/Toast";
+import { AdminDataGrid } from "@/components/admin/ui/AdminDataGrid";
+import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
+import { statValue } from "@/lib/admin-dashboard/grid-state";
 
 const fmt = (n: number) => n.toLocaleString();
 
@@ -43,44 +45,48 @@ export function DistrictCurriculumConsole() {
 
   const res = useResult(() => api.getDistrictCurriculum(), []);
   const data = res.status === "success" ? res.data : undefined;
+  const numberFormat = new Intl.NumberFormat();
 
   const [editOpen, setEditOpen] = React.useState(false);
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="flex items-center gap-3 font-heading text-[28px] font-bold text-ink">
-            <BookOpen className="size-7 text-primary" aria-hidden />
-            {t("curTitle")}
-          </h1>
-          <p className="max-w-3xl text-sm text-muted-faint">{t("curSub")}</p>
-        </div>
-        {data && (
+      <AdminPageHeader
+        title={t("curTitle")}
+        description={t("curSub")}
+        actions={data ? (
           <Button variant="dark" size="sm" onClick={() => setEditOpen(true)}>
             {t("curEditPolicy")}
           </Button>
-        )}
-      </div>
+        ) : null}
+      />
 
-      {res.status === "loading" && <Loading label={tc("states.loading")} />}
+      {res.status === "loading" && (
+        <AdminDataGrid<{ id: string }>
+          heading={t("curTitle")}
+          columns={[]}
+          state={{ status: "loading" }}
+          rowName={() => t("curTitle")}
+          sourceId="district-curriculum-policy"
+          emptyTitle={t("curTitle")}
+        />
+      )}
       {res.status === "error" && (
-        <ErrorState onRetry={res.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
+        <AdminUnavailablePanel onRetry={res.reload} />
       )}
 
       {res.status === "success" && data && (
         <div className="space-y-5">
-          {/* Summary tiles — real counts */}
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <Tile label={t("curTotalLearners")} value={fmt(data.summary.totalLearners)} />
-            <Tile
-              label={t("curMapped")}
-              value={`${fmt(data.summary.mapped)} · ${data.summary.mappedPct}%`}
-              tone="text-emerald-600"
-            />
-            <Tile label={t("curUnmapped")} value={fmt(data.summary.unmapped)} tone="text-amber-600" />
-            <Tile label={t("curManualOverrides")} value={fmt(data.summary.manualOverrides)} />
-          </div>
+          <AdminStatStrip
+            sourceId="district-curriculum-policy"
+            label={t("curTitle")}
+            items={[
+              { id: "learners", label: t("curTotalLearners"), value: statValue(data.summary.totalLearners, numberFormat) },
+              { id: "mapped", label: t("curMapped"), value: statValue(data.summary.mapped, numberFormat), foot: `${data.summary.mappedPct}%`, tone: "ok" },
+              { id: "unmapped", label: t("curUnmapped"), value: statValue(data.summary.unmapped, numberFormat), tone: "warn" },
+              { id: "overrides", label: t("curManualOverrides"), value: statValue(data.summary.manualOverrides, numberFormat) },
+            ]}
+          />
 
           <div className="grid gap-5 lg:grid-cols-2">
             <PolicyCard policy={data.policy} t={t} />
@@ -88,58 +94,35 @@ export function DistrictCurriculumConsole() {
           </div>
 
           {/* Curriculum distribution */}
-          <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-            <div className="mb-3 font-heading text-base font-bold text-ink">{t("curDistributionTitle")}</div>
-            {data.distribution.length === 0 ? (
-              <EmptyState title={t("curDistributionEmpty")} />
-            ) : (
-              <div className="space-y-2.5">
-                {data.distribution.map((d) => {
-                  const pct =
-                    data.summary.mapped > 0 ? Math.round((d.learners / data.summary.mapped) * 100) : 0;
-                  return (
-                    <div key={d.framework}>
-                      <div className="mb-1 flex items-center justify-between text-[13px]">
-                        <span className="font-bold text-ink">{d.framework}</span>
-                        <span className="tabular-nums text-muted-strong">{fmt(d.learners)}</span>
-                      </div>
-                      <div className="h-2 w-full overflow-hidden rounded-full bg-default/30">
-                        <div className="h-full bg-teal-500" style={{ width: `${pct}%` }} aria-hidden />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          <AdminDataGrid
+            heading={t("curDistributionTitle")}
+            sourceId="district-curriculum-policy"
+            columns={[
+              { key: "framework", label: t("curDistributionTitle"), cardRole: "title", cell: (row) => row.framework },
+              { key: "learners", label: t("curMapped"), align: "end", cell: (row) => fmt(row.learners) },
+              { key: "share", label: t("curDistributionTitle"), cell: (row) => {
+                const pct = data.summary.mapped > 0 ? Math.round((row.learners / data.summary.mapped) * 100) : 0;
+                return <div className="h-2 w-full overflow-hidden rounded-chip bg-default/30" role="img" aria-label={`${pct}%`}><div className="h-full rounded-chip bg-teal-500" style={{ width: `${pct}%` }} aria-hidden /></div>;
+              } },
+            ]}
+            state={{ status: "ready", rows: data.distribution.map((row) => ({ ...row, id: row.framework })) }}
+            rowName={(row) => row.framework}
+            emptyTitle={t("curDistributionEmpty")}
+          />
 
           {/* Per-school mapping status */}
-          <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-            <div className="mb-3 font-heading text-base font-bold text-ink">{t("curBySchoolTitle")}</div>
-            {data.bySchool.length === 0 ? (
-              <EmptyState title={t("curBySchoolEmpty")} />
-            ) : (
-              <div className="overflow-hidden rounded-[14px] border border-subtle">
-                <div className="grid grid-cols-[2fr_1fr_1fr] gap-2.5 border-b border-subtle bg-surface px-3.5 py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-                  <span>{t("curColSchool")}</span>
-                  <span className="text-right">{t("curMapped")}</span>
-                  <span className="text-right">{t("curUnmapped")}</span>
-                </div>
-                {data.bySchool.map((s) => (
-                  <div
-                    key={s.schoolId ?? "unassigned"}
-                    className="grid grid-cols-[2fr_1fr_1fr] items-center gap-2.5 border-b border-subtle px-3.5 py-2.5 last:border-0"
-                  >
-                    <span className="truncate text-[13.5px] font-extrabold text-ink">
-                      {s.schoolName ?? t("curUnassigned")}
-                    </span>
-                    <span className="text-right tabular-nums text-[13px] text-emerald-700">{fmt(s.mapped)}</span>
-                    <span className="text-right tabular-nums text-[13px] text-amber-700">{fmt(s.unmapped)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          <AdminDataGrid
+            heading={t("curBySchoolTitle")}
+            sourceId="district-curriculum-policy"
+            columns={[
+              { key: "school", label: t("curColSchool"), cardRole: "title", cell: (row) => row.schoolName ?? t("curUnassigned") },
+              { key: "mapped", label: t("curMapped"), align: "end", cell: (row) => fmt(row.mapped) },
+              { key: "unmapped", label: t("curUnmapped"), align: "end", cell: (row) => fmt(row.unmapped) },
+            ]}
+            state={{ status: "ready", rows: data.bySchool.map((row) => ({ ...row, id: row.schoolId ?? "unassigned" })) }}
+            rowName={(row) => row.schoolName ?? t("curUnassigned")}
+            emptyTitle={t("curBySchoolEmpty")}
+          />
 
           {/* Unmapped learners — real, paged list for follow-up */}
           <UnmappedLearners t={t} tc={tc} />
@@ -165,15 +148,6 @@ export function DistrictCurriculumConsole() {
   );
 }
 
-function Tile({ label, value, tone }: { label: string; value: string; tone?: string }) {
-  return (
-    <div className="rounded-[14px] border border-subtle bg-surface p-3.5">
-      <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{label}</div>
-      <div className={`mt-1 text-2xl font-bold tabular-nums ${tone ?? "text-ink"}`}>{value}</div>
-    </div>
-  );
-}
-
 function PolicyCard({
   policy,
   t,
@@ -193,11 +167,11 @@ function PolicyCard({
     [t("curPolicyUnmapped"), unmappedLabel],
   ];
   return (
-    <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+    <div className="rounded-lg border border-default bg-card p-5 ">
       <div className="mb-3 flex items-center justify-between">
         <div className="font-heading text-base font-bold text-ink">{t("curPolicyTitle")}</div>
         <span
-          className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
+          className={`rounded-chip px-2 py-0.5 text-xs font-bold ${
             policy.source === "configured" ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-700"
           }`}
         >
@@ -206,7 +180,7 @@ function PolicyCard({
       </div>
       <dl className="space-y-2">
         {rows.map(([k, v]) => (
-          <div key={k} className="flex items-center justify-between gap-3 text-[13px]">
+          <div key={k} className="flex items-center justify-between gap-3 text-sm">
             <dt className="text-muted-faint">{k}</dt>
             <dd className="font-bold text-ink">{v}</dd>
           </div>
@@ -249,32 +223,32 @@ function LocationPreviewTool({
   };
 
   return (
-    <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+    <div className="rounded-lg border border-default bg-card p-5 ">
       <div className="mb-1 flex items-center gap-2 font-heading text-base font-bold text-ink">
         <MapPin className="size-4 text-primary" aria-hidden />
         {t("curLocationTitle")}
       </div>
-      <p className="mb-3 text-[13px] text-muted-faint">{t("curLocationSub")}</p>
+      <p className="mb-3 text-sm text-muted-faint">{t("curLocationSub")}</p>
       <form onSubmit={run} className="flex gap-2">
         <input
           value={zip}
           onChange={(e) => setZip(e.target.value)}
           placeholder={t("curLocationZip")}
           aria-label={t("curLocationZip")}
-          className="flex-1 rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="flex-1 rounded-sm border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         />
         <Button type="submit" variant="dark" size="sm" disabled={busy || !zip.trim()}>
           {busy ? tc("states.loading") : t("curLocationCheck")}
         </Button>
       </form>
-      {err && <p className="mt-3 text-[13px] text-red-600">{err}</p>}
+      {err && <p className="mt-3 text-sm text-red-600">{err}</p>}
       {result && (
-        <div className="mt-3 rounded-[12px] border border-subtle bg-surface p-3 text-[13px]">
+        <div className="mt-3 rounded-lg border border-subtle bg-surface p-3 text-sm">
           <div className="font-bold text-ink">{result.curriculumFramework}</div>
           <div className="text-muted-faint">
             {[result.districtName, result.state, result.region].filter(Boolean).join(" · ") || result.standards}
           </div>
-          <div className="mt-1 text-[11px] uppercase tracking-wide text-muted-faint">
+          <div className="mt-1 text-xs uppercase tracking-wide text-muted-faint">
             {t("curLocationSource", { source: result.source })}
           </div>
         </div>
@@ -311,7 +285,7 @@ function UnmappedLearners({
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+    <div className="rounded-lg border border-default bg-card p-5 ">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="font-heading text-base font-bold text-ink">{t("curUnmappedTitle")}</div>
         <input
@@ -319,51 +293,39 @@ function UnmappedLearners({
           onChange={(e) => setInput(e.target.value)}
           placeholder={t("curUnmappedSearch")}
           aria-label={t("curUnmappedSearch")}
-          className="w-full max-w-xs rounded-[11px] border border-default bg-card px-3.5 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="w-full max-w-xs rounded-sm border border-default bg-card px-3.5 py-2 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         />
       </div>
-      {res.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
-      {res.status === "error" && <ErrorState onRetry={res.reload} retryLabel={tc("actions.tryAgain")} />}
-      {res.status === "success" &&
-        (rows.length === 0 ? (
-          <EmptyState title={t("curUnmappedEmptyTitle")} body={t("curUnmappedEmptyBody")} />
-        ) : (
-          <>
-            <div className="grid grid-cols-[2fr_1fr_1.5fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-              <span>{t("curColLearner")}</span>
-              <span>{t("curColGrade")}</span>
-              <span>{t("curColSchool")}</span>
-            </div>
-            {rows.map((l) => (
-              <div
-                key={l.id}
-                className="grid grid-cols-[2fr_1fr_1.5fr] items-center gap-2.5 border-b border-subtle py-2.5 last:border-0"
-              >
-                <span className="truncate text-[13.5px] font-extrabold text-ink">{l.name}</span>
-                <span className="text-[13px] text-muted-strong">{l.gradeLevel ?? "—"}</span>
-                <span className="truncate text-[13px] text-muted-strong">{l.schoolName ?? "—"}</span>
-              </div>
-            ))}
-            {totalPages > 1 && (
-              <div className="mt-3 flex items-center justify-between text-[13px]">
-                <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-                  {tc("actions.prev")}
-                </Button>
-                <span className="text-muted-faint">
-                  {t("curPageOf", { page, totalPages })}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  {tc("actions.next")}
-                </Button>
-              </div>
-            )}
-          </>
-        ))}
+      <AdminDataGrid
+        heading={t("curUnmappedTitle")}
+        columns={[
+          { key: "learner", label: t("curColLearner"), cardRole: "title", cell: (learner) => learner.name },
+          { key: "grade", label: t("curColGrade"), cell: (learner) => learner.gradeLevel ?? t("notRecorded") },
+          { key: "school", label: t("curColSchool"), cell: (learner) => learner.schoolName ?? t("notRecorded") },
+        ]}
+        state={
+          res.status === "loading"
+            ? { status: "loading" }
+            : res.status === "error"
+              ? { status: "error" }
+              : { status: "ready", rows: rows.map((row) => ({ ...row, id: row.id })) }
+        }
+        onRetry={res.reload}
+        rowName={(learner) => learner.name}
+        emptyTitle={t("curUnmappedEmptyTitle")}
+        emptyBody={t("curUnmappedEmptyBody")}
+        footer={res.status === "success" && totalPages > 1 ? (
+          <div className="flex items-center justify-between p-3 text-sm">
+            <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+              {tc("actions.prev")}
+            </Button>
+            <span className="text-muted-faint">{t("curPageOf", { page, totalPages })}</span>
+            <Button variant="ghost" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+              {tc("actions.next")}
+            </Button>
+          </div>
+        ) : null}
+      />
     </div>
   );
 }
@@ -429,11 +391,11 @@ function EditPolicyModal({
     <Modal open={open} onClose={onClose} title={t("curEditPolicy")}>
       <form onSubmit={submit} className="space-y-4">
         <div>
-          <label className="block text-[13px] font-bold text-ink">{t("curPolicyMode")}</label>
+          <label className="block text-sm font-bold text-ink">{t("curPolicyMode")}</label>
           <select
             value={mode}
             onChange={(e) => setMode(e.target.value)}
-            className="mt-1 w-full rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="mt-1 w-full rounded-sm border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             {MODES.map((m) => (
               <option key={m} value={m}>
@@ -443,28 +405,28 @@ function EditPolicyModal({
           </select>
         </div>
         <div>
-          <label className="block text-[13px] font-bold text-ink">{t("curPolicyDefault")}</label>
+          <label className="block text-sm font-bold text-ink">{t("curPolicyDefault")}</label>
           <input
             value={defaultCurriculum}
             onChange={(e) => setDefaultCurriculum(e.target.value)}
             placeholder={t("curPolicyDefaultPlaceholder")}
-            className="mt-1 w-full rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="mt-1 w-full rounded-sm border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           />
         </div>
-        <label className="flex items-center gap-2 text-[13px] font-bold text-ink">
+        <label className="flex items-center gap-2 text-sm font-bold text-ink">
           <input type="checkbox" checked={allowSchool} onChange={(e) => setAllowSchool(e.target.checked)} />
           {t("curPolicySchoolOverrides")}
         </label>
-        <label className="flex items-center gap-2 text-[13px] font-bold text-ink">
+        <label className="flex items-center gap-2 text-sm font-bold text-ink">
           <input type="checkbox" checked={allowManual} onChange={(e) => setAllowManual(e.target.checked)} />
           {t("curPolicyManualOverrides")}
         </label>
         <div>
-          <label className="block text-[13px] font-bold text-ink">{t("curPolicyUnmapped")}</label>
+          <label className="block text-sm font-bold text-ink">{t("curPolicyUnmapped")}</label>
           <select
             value={unmapped}
             onChange={(e) => setUnmapped(e.target.value)}
-            className="mt-1 w-full rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="mt-1 w-full rounded-sm border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             {UNMAPPED.map((u) => (
               <option key={u} value={u}>

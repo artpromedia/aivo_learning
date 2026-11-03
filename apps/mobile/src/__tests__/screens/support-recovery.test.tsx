@@ -2,7 +2,7 @@ import * as React from "react";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react-native";
 import { Linking, Share } from "react-native";
 
-const mockScope = { learner: "a", actor: "adult-a", role: "parent", intent: null as any };
+const mockScope = { learner: "a", actor: "adult-a", role: "parent", intent: null as { params: Record<string, string>; query: Record<string, string> } | null };
 const mockNavigate = jest.fn();
 const mockBack = jest.fn();
 const mockRead = jest.fn();
@@ -13,6 +13,13 @@ jest.mock("@mobile/AppContext", () => ({
 }));
 jest.mock("@mobile/i18n", () => ({
   useTranslations: (namespace: string) => (key: string) => `${namespace}.${key}`,
+  useLocale: () => ({ locale: "en", layoutDirection: "ltr" }),
+}));
+jest.mock("@mobile/shared", () => ({
+  api: {
+    createWebHandoff: jest.fn().mockResolvedValue({ status: "error", error: { code: "SERVICE_UNCONFIGURED" } }),
+    getWebHandoff: jest.fn(),
+  },
 }));
 jest.mock("@/lib/api/learning-experience/learner-voice", () => ({
   listAdultSharedVoice: (...args: unknown[]) => mockRead(...args),
@@ -26,8 +33,8 @@ const share = (id = "share-a", text = "A private request", ackStatus = "pending"
 const ok = (shares: unknown[] = []) => ({ status: "success", data: { shares } });
 const failed = (code = "SVC_500") => ({ status: "error", error: { code } });
 function deferred() {
-  let resolve!: (value: any) => void;
-  const promise = new Promise<any>((done) => { resolve = done; });
+  let resolve!: (value: unknown) => void;
+  const promise = new Promise<unknown>((done) => { resolve = done; });
   return { promise, resolve };
 }
 beforeEach(() => {
@@ -123,7 +130,8 @@ describe("D10 native browser handoff (mock OS bridge, not device evidence)", () 
   it("suppresses duplicate launches and discards a late result after context change", async () => {
     const late = deferred(); const launch = jest.spyOn(Linking, "openURL").mockReturnValue(late.promise);
     const page = render(<WebHandoff />); const button = screen.getByRole("button", { name: h("open") });
-    fireEvent.press(button); fireEvent.press(button); expect(launch).toHaveBeenCalledTimes(1);
+    fireEvent.press(button); fireEvent.press(button);
+    await waitFor(() => expect(launch).toHaveBeenCalledTimes(1));
     expect(screen.getByRole("button", { name: h("opening") })).toBeDisabled();
     mockScope.actor = "adult-b"; page.rerender(<WebHandoff />);
     await act(async () => late.resolve(undefined)); expect(screen.queryByText(h("opened"))).toBeNull();

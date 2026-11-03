@@ -12,6 +12,7 @@
  * (WS-D rule 8).
  */
 import { getTranslations, getFormatter } from "next-intl/server";
+import { Clock3 } from "lucide-react";
 import { isReadable, relativeAgeParts, type AdminReadState } from "@aivo/admin-contracts";
 import type { IntlText } from "@/lib/admin-dashboard/types";
 
@@ -57,8 +58,8 @@ export async function AdminStaleStamp({ verifiedAt }: { verifiedAt: string }) {
   const t = await getTranslations();
   const format = await getFormatter();
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-extrabold text-amber-800">
-      <span aria-hidden="true">◔</span>
+    <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-extrabold text-amber-800">
+      <Clock3 className="size-3.5" aria-hidden="true" />
       {t("admin.dashboard.freshness.dataFrom", {
         time: format.dateTime(new Date(verifiedAt), {
           hour: "numeric",

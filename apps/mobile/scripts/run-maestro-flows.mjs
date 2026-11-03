@@ -129,7 +129,7 @@ export const CONTAMINATION_SIGNATURES = [/normalize-auth-state/i];
  *  - "infrastructure"      no verdict was produced (missing/empty JUnit,
  *    timeout kill before evidence, or an infra signature in the log).
  */
-export function classifyAttempt({ exitCode, timedOut, junitText, logText, debugLogText }) {
+export function classifyAttempt({ exitCode, junitText, logText, debugLogText }) {
   const hasVerdict = typeof junitText === "string" && /<testcase[\s>]/.test(junitText);
   const hasFailure = hasVerdict && /<(failure|error)[\s>/]/.test(junitText);
   if (hasFailure) {

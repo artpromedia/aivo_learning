@@ -73,15 +73,15 @@ export function HomeworkBreakOverlay({ onResume, onStop }: HomeworkBreakOverlayP
         }}
       >
         <div className="text-center">
-          <div className="text-[13px] font-extrabold" style={{ color: "#0E7490" }}>{t("breatheIn")}</div>
-          <div className="mt-0.5 text-[12px] font-bold" style={{ color: "#155E75" }}>{t("breatheOut")}</div>
+          <div className="text-sm font-extrabold" style={{ color: "#0E7490" }}>{t("breatheIn")}</div>
+          <div className="mt-0.5 text-xs font-bold" style={{ color: "#155E75" }}>{t("breatheOut")}</div>
         </div>
       </div>
       <div className="max-w-[400px] text-center">
-        <h2 className="font-heading text-[26px] font-semibold" style={{ color: "#0E7490" }}>
+        <h2 className="font-heading text-2xl font-semibold" style={{ color: "#0E7490" }}>
           {t("title")}
         </h2>
-        <p className="mt-2 text-[15px] font-semibold leading-[1.6]" style={{ color: "#155E75" }}>
+        <p className="mt-2 text-base font-semibold leading-[1.6]" style={{ color: "#155E75" }}>
           {t("body")}
         </p>
       </div>
@@ -89,7 +89,7 @@ export function HomeworkBreakOverlay({ onResume, onStop }: HomeworkBreakOverlayP
         <button
           type="button"
           onClick={onResume}
-          className={cn("inline-flex min-h-[52px] items-center rounded-pill px-7 font-heading text-[16px] font-semibold text-white", FOCUS_RING)}
+          className={cn("inline-flex min-h-[52px] items-center rounded-pill px-7 font-heading text-base font-semibold text-white", FOCUS_RING)}
           style={{ background: "#0891B2" }}
         >
           {t("back")}
@@ -97,7 +97,7 @@ export function HomeworkBreakOverlay({ onResume, onStop }: HomeworkBreakOverlayP
         <button
           type="button"
           onClick={onStop}
-          className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-6 text-[13.5px] font-extrabold", FOCUS_RING)}
+          className={cn("inline-flex min-h-12 items-center rounded-pill bg-white px-6 text-sm font-extrabold", FOCUS_RING)}
           style={{ border: "1.5px solid #BFE3E8", color: "#0E7490" }}
         >
           {t("stop")}

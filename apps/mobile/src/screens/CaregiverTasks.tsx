@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, TextInput, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, TARGET, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TaskRequestRecord } from "@mobile/shared";
 import { hasUnreadableKinds, tasksOfKind, unreadableFeed, type RoleTask, type RoleTaskFeed } from "@aivo/role-tasks";
@@ -8,7 +8,8 @@ import { useApp, useRouteIntent } from "@mobile/AppContext";
 import { present, useData } from "@mobile/useData";
 import { getCompleteRoleTaskFeed } from "@mobile/lib/roleTaskPagination";
 import { useTranslations } from "@mobile/i18n";
-import { ErrorState, Skeleton } from "@mobile/components/StateKit";
+import { MobileField, MobileState } from "@mobile/components/mobile-foundation";
+import { isPermissionError } from "@mobile/components/mobile-staff-caregiver";
 import { resolveTaskAction } from "@/components/home/task-actions";
 import { navIntent } from "@mobile/routeParity";
 
@@ -84,7 +85,7 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
     return (
       <View>
         <Text style={s.title}>{t("title")}</Text>
-        <Skeleton />
+        <MobileState kind="loading" title={t("title")} />
       </View>
     );
   }
@@ -92,7 +93,11 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
     return (
       <View>
         <Text style={s.title}>{t("title")}</Text>
-        <ErrorState onRetry={feed.reload} />
+        <MobileState
+          kind={isPermissionError(feed.error?.code) ? "permission" : "unavailable"}
+          title={t("title")}
+          onRetry={feed.reload}
+        />
       </View>
     );
   }
@@ -140,15 +145,15 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
       ) : null}
 
       {focusMissing ? (
-        <View style={[s.card, shadow(1)]} accessibilityRole="alert">
+        <View style={[s.card]} accessibilityRole="alert">
           <Text style={s.cardHead}>○ {t("requestNotAvailableTitle")}</Text>
           <Text style={s.cardBody}>{t("requestNotAvailableBody")}</Text>
         </View>
       ) : null}
 
       {!anyTasks && !hasUnreadableKinds(data) && !focusMissing ? (
-        <View style={[s.card, shadow(1)]}>
-          <Text style={s.cardHead}>✓ {t("emptyTitle")}</Text>
+        <View style={[s.card]}>
+          <Text style={s.cardHead}>{t("emptyTitle")}</Text>
           <Text style={s.cardBody}>{t("emptyBody")}</Text>
         </View>
       ) : null}
@@ -163,7 +168,7 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
           />
         ))}
         {(sharedToday ?? []).map((task) => (
-          <View key={task.id} style={[s.card, shadow(1)]}>
+          <View key={task.id} style={[s.card]}>
             <Text style={s.cardHead}>📚 {t("sharedAssignmentTitle", { name: task.learnerName ?? t("aLearner") })}</Text>
             <Text style={s.cardBody}>
               {task.learnerId !== activeLearnerId
@@ -183,8 +188,8 @@ export function CaregiverTasks({ tablet }: { tablet?: boolean }) {
           </View>
         ))}
         {(upcoming ?? []).map((task) => (
-          <View key={task.id} style={[s.card, shadow(1)]}>
-            <Text style={s.cardHead}>🗣️ {t("upcomingSessionTitle", { name: task.learnerName ?? t("aLearner") })}</Text>
+          <View key={task.id} style={[s.card]}>
+            <Text style={s.cardHead}>{t("upcomingSessionTitle", { name: task.learnerName ?? t("aLearner") })}</Text>
             <Text style={s.cardBody}>
               {task.learnerId !== activeLearnerId
                 ? hc("forLearner", { name: task.learnerName ?? t("aLearner") })
@@ -272,22 +277,23 @@ function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?:
 
   if (phase === "done") {
     return (
-      <View style={[s.card, shadow(1)]}>
-        <Text style={s.cardHead}>✓ {t("respondedTitle")}</Text>
+      <View style={[s.card]}>
+      <Text style={s.cardHead}>{t("respondedTitle")}</Text>
         <Text style={s.cardBody}>{t("respondedBody")}</Text>
       </View>
     );
   }
 
   return (
-    <View style={[s.card, s.askCard, shadow(2)]}>
-      <Text style={s.cardHead}>📝 {t("observationTitle", { name: task.learnerName ?? t("aLearner") })}</Text>
+    <View style={[s.card, s.askCard]}>
+      <Text style={s.cardHead}>{t("observationTitle", { name: task.learnerName ?? t("aLearner") })}</Text>
       <Text style={s.cardBody}>{t("observationLead")}</Text>
       {note ? <Text style={s.note}>“{note}”</Text> : null}
       {task.dueAt ? (
-        <Text style={s.due}>○ {t("dueBy", { date: new Date(task.dueAt).toLocaleDateString() })}</Text>
+        <Text style={s.due}>{t("dueBy", { date: new Date(task.dueAt).toLocaleDateString() })}</Text>
       ) : null}
-      <TextInput
+      <MobileField
+        label={t("observationLead")}
         value={notes}
         onChangeText={setNotes}
         multiline
@@ -297,9 +303,9 @@ function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?:
         style={s.input}
         accessibilityLabel={t("observationLead")}
       />
-      {phase === "failed" ? <Text style={s.errorText}>⚠ {t("saveFailed")}</Text> : null}
+      {phase === "failed" ? <Text style={s.errorText}>{t("saveFailed")}</Text> : null}
       {phase === "saved_not_completed" ? (
-        <Text style={s.errorText}>◐ {t("savedNotCompleted")}</Text>
+        <Text style={s.errorText}>{t("savedNotCompleted")}</Text>
       ) : null}
       <Pressable
         onPress={() => void respond()}
@@ -323,37 +329,37 @@ function ObservationRequestCard({ task, note, onDone }: { task: RoleTask; note?:
 
 const s = StyleSheet.create({
   title: { fontFamily: FONT.heading, fontSize: 22, color: C.ink, marginBottom: 2 },
-  sub: { fontFamily: FONT.adultRegular, fontSize: 13, color: C.muted, marginBottom: 12 },
-  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.lg, padding: 14 },
+  sub: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginBottom: 12 },
+  card: { backgroundColor: C.card, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.panel, padding: SPACE.md },
   askCard: { borderColor: C.primary },
-  cardHead: { fontFamily: FONT.adultBold, fontSize: 15, color: C.ink },
-  cardBody: { fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.muted, marginTop: 4 },
-  due: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2, marginTop: 6 },
+  cardHead: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink },
+  cardBody: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginTop: 4 },
+  due: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2, marginTop: SPACE.xs },
   note: {
-    fontFamily: FONT.adultRegular, fontSize: 12.5, color: C.ink, marginTop: 8,
+    fontFamily: FONT.adultRegular, fontSize: 12, color: C.ink, marginTop: 8,
     borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, backgroundColor: C.bg,
-    paddingHorizontal: 10, paddingVertical: 8,
+    paddingHorizontal: SPACE.sm, paddingVertical: 8,
   },
   input: {
     borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12,
-    minHeight: 96, textAlignVertical: "top", paddingTop: 10, fontFamily: FONT.adultRegular,
-    fontSize: 14, color: C.ink, backgroundColor: C.card, marginTop: 10,
+    minHeight: 96, textAlignVertical: "top", paddingTop: SPACE.sm, fontFamily: FONT.adultRegular,
+    fontSize: 14, color: C.ink, backgroundColor: C.card, marginTop: SPACE.sm,
   },
   primaryBtn: {
     backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: TARGET.min,
     alignItems: "center", justifyContent: "center", marginTop: 12,
   },
   primaryBtnDisabled: { opacity: 0.5 },
-  primaryBtnText: { color: C.white, fontFamily: FONT.adultBold, fontSize: 13.5 },
-  link: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.primary },
+  primaryBtnText: { color: C.white, fontFamily: FONT.adultBold, fontSize: 14 },
+  link: { fontFamily: FONT.adultBold, fontSize: 12, color: C.primary },
   degraded: {
     flexDirection: "row", alignItems: "center", gap: 8, borderWidth: 1, borderColor: C.warnBorderTan,
-    backgroundColor: C.warnWash, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10,
+    backgroundColor: C.warnWash, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: SPACE.sm,
     marginBottom: 12,
   },
-  degradedText: { flex: 1, fontFamily: FONT.adultBold, fontSize: 12.5, color: C.warnInk },
-  degradedRetry: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.warnInk, textDecorationLine: "underline" },
-  errorText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.dangerInk, marginTop: 8 },
-  footNote: { fontFamily: FONT.adultRegular, fontSize: 11.5, color: C.muted, marginTop: 10 },
-  scopeNote: { fontFamily: FONT.adultRegular, fontSize: 11.5, color: C.muted, textAlign: "center", marginTop: 16 },
+  degradedText: { flex: 1, fontFamily: FONT.adultBold, fontSize: 12, color: C.warnInk },
+  degradedRetry: { fontFamily: FONT.adultBold, fontSize: 12, color: C.warnInk, textDecorationLine: "underline" },
+  errorText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.dangerInk, marginTop: 8 },
+  footNote: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, marginTop: SPACE.sm },
+  scopeNote: { fontFamily: FONT.adultRegular, fontSize: 12, color: C.muted, textAlign: "center", marginTop: 16 },
 });

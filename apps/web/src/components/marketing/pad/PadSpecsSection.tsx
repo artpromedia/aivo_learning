@@ -40,7 +40,7 @@ export function PadSpecsSection() {
       <div className="mx-auto max-w-[1200px] px-6">
         <div className="mb-[26px] flex flex-wrap items-end justify-between gap-5">
           <div className="min-w-0">
-            <div className="mb-2.5 text-[12.5px] font-extrabold uppercase tracking-[2.2px] text-primary">{t("eyebrow")}</div>
+            <div className="mb-2.5 text-xs font-extrabold uppercase tracking-[2.2px] text-muted-strong">{t("eyebrow")}</div>
             <h2 id="pad-specs" className="font-heading text-4xl font-bold text-ink">{t("title")}</h2>
           </div>
           <button
@@ -52,7 +52,7 @@ export function PadSpecsSection() {
             }}
             aria-expanded={open}
             aria-controls="pad-spec-table"
-            className="rounded-pill border-[1.5px] border-[#E4DDF4] bg-white px-[22px] py-3 font-heading text-[15px] font-semibold text-primary transition hover:border-violet-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-pill border-[1.5px] border-[#E4DDF4] bg-white px-[22px] py-3 font-heading text-base font-semibold text-ink transition hover:border-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
           >
             {open ? t("hideAll") : t("showAll")}
           </button>
@@ -67,8 +67,8 @@ export function PadSpecsSection() {
                 </svg>
               </span>
               <div>
-                <div className="text-[14.5px] font-extrabold text-ink">{c.title}</div>
-                <div className="text-[13px] text-[#8A82A0]">{c.sub}</div>
+                <div className="text-sm font-extrabold text-ink">{c.title}</div>
+                <div className="text-sm text-[#8A82A0]">{c.sub}</div>
               </div>
             </div>
           ))}
@@ -78,10 +78,10 @@ export function PadSpecsSection() {
           <>
             <div id="pad-spec-table" className="mt-[30px] grid gap-[18px] lg:grid-cols-2">
               {groups.map((g) => (
-                <div key={g.title} className="rounded-[18px] border border-[#EFEAF8] bg-white px-6 py-[22px]">
-                  <div className="mb-3 font-heading text-[17px] font-semibold text-ink">{g.title}</div>
+                <div key={g.title} className="rounded-lg border border-[#EFEAF8] bg-white px-6 py-[22px]">
+                  <div className="mb-3 font-heading text-lg font-semibold text-ink">{g.title}</div>
                   {g.rows.map((r) => (
-                    <div key={r.k} className="grid grid-cols-[150px_1fr] gap-3.5 border-t border-[#F5F2FB] py-[9px] text-[14.5px]">
+                    <div key={r.k} className="grid grid-cols-[150px_1fr] gap-3.5 border-t border-[#F5F2FB] py-[9px] text-sm">
                       <span className="font-bold text-[#8A82A0]">{r.k}</span>
                       <span className="font-semibold text-[#2A2540]">{r.v}</span>
                     </div>
@@ -90,7 +90,7 @@ export function PadSpecsSection() {
                 </div>
               ))}
             </div>
-            <div className="mt-[18px] text-[13.5px] text-[#A8A2BC]">{t("footnote")}</div>
+            <div className="mt-[18px] text-sm text-[#A8A2BC]">{t("footnote")}</div>
           </>
         )}
       </div>

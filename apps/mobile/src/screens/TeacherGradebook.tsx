@@ -1,13 +1,13 @@
 import * as React from "react";
 import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE, TARGET, colorWithAlpha } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { TeacherGradebook as Gradebook, TeacherGradebookLearner, PointsGradebook } from "@mobile/shared";
 import { masteryColor, masteryBand, trendArrow } from "@/lib/grade";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { DataState } from "@mobile/components/StateKit";
-import { Card } from "@mobile/components/ui";
+import { MobileCard } from "@mobile/components/mobile-foundation";
+import { ResultState, ScreenTitle, StatusBadge, UnavailableValue } from "@mobile/components/mobile-staff-caregiver";
 import { Icon } from "@mobile/icons";
 
 const EMPTY: Gradebook = { subjects: [], learners: [] };
@@ -17,6 +17,7 @@ const EMPTY_POINTS: PointsGradebook = { categories: [], learners: [] };
  *  on mobile (authoring is web). Shares lib/grade helpers with the web. */
 export function TeacherGradebook() {
   const t = useTranslations("mobile.pages.teacherGradebook");
+  const scoreT = useTranslations("mobileStaffCaregiver.teacherGradebook");
   const [tab, setTab] = React.useState<"mastery" | "grades">("mastery");
   const mastery = useData<Gradebook>(() => api.getTeacherGradebook(), [], EMPTY);
   const points = useData<PointsGradebook>(() => api.getPointsGradebook(), [], EMPTY_POINTS);
@@ -24,8 +25,7 @@ export function TeacherGradebook() {
 
   return (
     <View>
-      <Text style={s.title}>{t("title")}</Text>
-      <Text style={s.sub}>{t("sub")}</Text>
+      <ScreenTitle title={t("title")} subtitle={t("sub")} />
 
       <View style={s.segment}>
         {(["mastery", "grades"] as const).map((k) => (
@@ -36,12 +36,12 @@ export function TeacherGradebook() {
       </View>
 
       {tab === "mastery" ? (
-        <DataState<Gradebook> r={mastery} isEmpty={(d) => !d || d.learners.length === 0}>
+        <ResultState<Gradebook> r={mastery} isEmpty={(d) => !d || d.learners.length === 0}>
           {(gb) => (
-            <View style={{ gap: 10 }}>
+            <View style={{ gap: SPACE.sm }}>
               {gb.learners.map((l) => (
                 <Pressable key={l.learnerId} onPress={() => setSel(l)} accessibilityRole="button">
-                  <Card>
+                  <MobileCard>
                     <View style={s.row}>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={s.name} numberOfLines={1}>{l.name}</Text>
@@ -55,37 +55,37 @@ export function TeacherGradebook() {
                         </Text>
                       </View>
                       {l.avgMastery === null ? (
-                        <Text style={s.unknownChip}>{t("insufficientEvidence")}</Text>
+                        <StatusBadge label={t("insufficientEvidence")} tone="neutral" />
                       ) : (
                         <Text style={[s.pct, { color: masteryColor(l.avgMastery) }]}>{l.avgMastery}%</Text>
                       )}
                       <Icon name="chevron" size={16} color={C.slateMutedLight} />
                     </View>
-                  </Card>
+                  </MobileCard>
                 </Pressable>
               ))}
             </View>
           )}
-        </DataState>
+        </ResultState>
       ) : (
-        <DataState<PointsGradebook> r={points} isEmpty={(d) => !d || d.learners.length === 0 || !d.learners.some((l) => l.scoredCount > 0)}>
+        <ResultState<PointsGradebook> r={points} isEmpty={(d) => !d || d.learners.length === 0 || !d.learners.some((l) => l.scoredCount > 0)}>
           {(pg) => (
-            <View style={{ gap: 10 }}>
+            <View style={{ gap: SPACE.sm }}>
               {pg.learners.map((l) => (
-                <Card key={l.learnerId}>
+                <MobileCard key={l.learnerId}>
                   <View style={s.row}>
                     <Text style={[s.name, { flex: 1 }]} numberOfLines={1}>{l.name}</Text>
                     {l.scoredCount > 0 ? (
                       <Text style={[s.pct, { color: masteryColor(l.weightedGrade) }]}>{l.weightedGrade}% {l.letterGrade}</Text>
                     ) : (
-                      <Text style={s.meta}>—</Text>
+                      <UnavailableValue reason={scoreT("noScoreYet")} />
                     )}
                   </View>
-                </Card>
+                </MobileCard>
               ))}
             </View>
           )}
-        </DataState>
+        </ResultState>
       )}
 
       <Modal visible={sel !== null} transparent animationType="slide" onRequestClose={() => setSel(null)}>
@@ -111,7 +111,7 @@ export function TeacherGradebook() {
                     </View>
                     <Text style={s.trend}>{trendArrow(e.trend)}</Text>
                     {e.mastery === null ? (
-                      <Text style={s.meta}>—</Text>
+                      <UnavailableValue reason={t("noObservations")} />
                     ) : (
                       <Text style={[s.pct, { color: masteryColor(e.mastery) }]}>{e.mastery}%</Text>
                     )}
@@ -128,36 +128,23 @@ export function TeacherGradebook() {
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 12, lineHeight: 19 },
-  segment: { flexDirection: "row", backgroundColor: C.slateSurface, borderRadius: RADIUS.pill, padding: 3, marginBottom: 14 },
-  segBtn: { flex: 1, alignItems: "center", paddingVertical: 8, borderRadius: RADIUS.pill },
+  segment: { flexDirection: "row", backgroundColor: C.slateSurface, borderRadius: RADIUS.action, padding: SPACE.xs, marginBottom: SPACE.md },
+  segBtn: { flex: 1, alignItems: "center", justifyContent: "center", minHeight: TARGET.min, paddingVertical: SPACE.xs, borderRadius: RADIUS.action },
   segBtnActive: { backgroundColor: C.card },
-  segText: { fontWeight: "800", fontSize: 13, color: C.muted },
+  segText: { fontWeight: "800", fontSize: 14, color: C.muted },
   segTextActive: { color: C.ink },
-  row: { flexDirection: "row", alignItems: "center", gap: 11 },
-  name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
-  meta: { fontSize: 12.5, color: C.muted, marginTop: 2 },
-  pct: { fontWeight: "800", fontSize: 15 },
-  backdrop: { flex: 1, backgroundColor: "rgba(20,16,40,0.4)", justifyContent: "flex-end" },
-  sheet: { backgroundColor: C.card, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card, padding: 20, paddingBottom: 28 },
-  sheetTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 20, color: C.ink },
-  sheetSub: { fontSize: 13, color: C.muted, marginTop: 2, marginBottom: 12 },
-  skillRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 9, borderTopWidth: 1, borderTopColor: C.border },
+  row: { flexDirection: "row", alignItems: "center", gap: SPACE.sm },
+  name: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 16, color: C.ink },
+  meta: { fontSize: 14, color: C.muted, marginTop: SPACE.xs },
+  pct: { fontWeight: "800", fontSize: 16 },
+  backdrop: { flex: 1, backgroundColor: colorWithAlpha(C.ink, 0.4), justifyContent: "flex-end" },
+  sheet: { backgroundColor: C.card, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card, padding: SPACE.lg, paddingBottom: SPACE.xl },
+  sheetTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink },
+  sheetSub: { fontSize: 14, color: C.muted, marginTop: SPACE.xs, marginBottom: SPACE.sm },
+  skillRow: { flexDirection: "row", alignItems: "center", gap: SPACE.sm, paddingVertical: SPACE.sm, borderTopWidth: 1, borderTopColor: C.border },
   skillName: { fontWeight: "800", fontSize: 14, color: C.ink },
-  unknownChip: {
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: C.border,
-    borderRadius: 999,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-    fontSize: 11,
-    fontWeight: "800",
-    color: C.muted,
-  },
-  trend: { fontSize: 13, fontWeight: "800", color: C.muted },
-  empty: { fontSize: 13.5, color: C.muted, paddingVertical: 16, textAlign: "center" },
-  close: { marginTop: 14, alignItems: "center", paddingVertical: 12 },
+  trend: { fontSize: 14, fontWeight: "800", color: C.muted },
+  empty: { fontSize: 14, color: C.muted, paddingVertical: SPACE.md, textAlign: "center" },
+  close: { marginTop: SPACE.md, minHeight: TARGET.min, alignItems: "center", justifyContent: "center" },
   closeText: { fontWeight: "800", fontSize: 14, color: C.primary },
 });

@@ -47,7 +47,7 @@ export function ReceiptToastProvider({ children }: { children: ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-slate-900 px-5 py-3 text-[13px] font-extrabold text-white shadow-2xl motion-reduce:transition-none"
+          className="fixed bottom-6 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full bg-slate-900 px-5 py-3 text-sm font-extrabold text-white shadow-2xl motion-reduce:transition-none"
         >
           <span aria-hidden className="text-emerald-400">
             ✓

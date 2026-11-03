@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useLocale, useTranslations } from "next-intl";
 import { utcTime } from "@/lib/dashboard/provenance";
@@ -42,25 +43,25 @@ function AttentionRow({ item }: { item: AttentionItem }) {
           console: item.consoleLabel,
         })}
       >
-        <span className={cn("inline-flex min-w-[92px] shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11.5px] font-extrabold tracking-[0.04em]", chrome.fg, chrome.chip)}>
+        <span className={cn("inline-flex min-w-[92px] shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-extrabold tracking-[0.04em]", chrome.fg, chrome.chip)}>
           <span aria-hidden>{chrome.glyph}</span>
           {severity}
         </span>
         <span className="min-w-0 flex-1 basis-52">
-          <span className="block text-[14px] font-extrabold text-ink">
+          <span className="block text-sm font-extrabold text-ink">
             {item.title}
             {item.count != null ? <span className="ms-1.5 tabular-nums">· {new Intl.NumberFormat(locale).format(item.count)}</span> : null}
           </span>
-          <span className="mt-0.5 block text-[12.5px] text-slate-600">{item.detail}</span>
+          <span className="mt-0.5 block text-xs text-slate-600">{item.detail}</span>
         </span>
         <span className="ms-auto shrink-0 text-end">
-          <span className="block text-[12px] font-extrabold text-slate-700">{item.consoleLabel}</span>
-          <span data-e2e="age" className="mt-0.5 block text-[11px] font-semibold text-slate-500">
+          <span className="block text-xs font-extrabold text-slate-700">{item.consoleLabel}</span>
+          <span data-e2e="age" className="mt-0.5 block text-xs font-semibold text-slate-500">
             {item.source}
             {item.age ? ` · ${item.age}` : ""}
           </span>
         </span>
-        <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ws-surface text-[12.5px] font-extrabold text-slate-600 rtl:-scale-x-100">→</span>
+        <span aria-hidden className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-ws-surface text-xs font-extrabold text-slate-600 rtl:-scale-x-100">→</span>
       </Link>
     </li>
   );
@@ -85,11 +86,11 @@ export function AttentionCenter({
     >
       {allClear ? (
         <div className="flex flex-wrap items-center gap-2.5 rounded-panel border border-emerald-200 bg-emerald-50 px-5 py-4">
-          <span aria-hidden className="text-[15px] text-emerald-700">✓</span>
-          <span className="text-[13.5px] font-extrabold text-emerald-700">
+          <Check className="h-4 w-4 text-emerald-700" aria-hidden="true" />
+          <span className="text-sm font-extrabold text-emerald-700">
             {t("allClear", { reporting: numberFormat.format(snapshot.reporting) })}
           </span>
-          <span data-e2e="read-at" className="text-[12.5px] font-semibold text-slate-600">
+          <span data-e2e="read-at" className="font-mono text-xs font-semibold text-slate-600 tabular-nums">
             {t("allClearRead", { time: utcTime(snapshot.readAt) })}
           </span>
         </div>

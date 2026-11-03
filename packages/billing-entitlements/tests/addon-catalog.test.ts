@@ -26,7 +26,7 @@ import {
 test("focus is a registered add-on with the contracted economics", () => {
   const focus = getAddOnDefinition("focus");
   assert.equal(focus.id, "focus");
-  assert.equal(focus.displayName, "AIVO Focus");
+  assert.equal(focus.displayName, "Aivo Focus");
   assert.equal(focus.amountCents, 999);
   assert.equal(focus.currency, "USD");
   assert.equal(focus.billingInterval, "month");

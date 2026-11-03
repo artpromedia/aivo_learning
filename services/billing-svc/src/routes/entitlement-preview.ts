@@ -99,7 +99,12 @@ export async function loadEntitlementRows(db: any, tenantId: string): Promise<En
   let seatsUsed = Number(pool?.used ?? 0);
   let seatsUsedSource = "seat_pools.used";
   if (!Number(pool?.pools ?? 0)) {
-    const learners = asRows(await db.execute(sql`SELECT count(*)::int AS c FROM learners WHERE tenant_id = ${tenantId}`))[0];
+    // A learner released from the district holds no seat (round 2 / R).
+    const learners = asRows(
+      await db.execute(
+        sql`SELECT count(*)::int AS c FROM learners WHERE tenant_id = ${tenantId} AND district_released_at IS NULL`,
+      ),
+    )[0];
     seatsUsed = Number(learners?.c ?? 0);
     seatsUsedSource = "learners(count)";
   }

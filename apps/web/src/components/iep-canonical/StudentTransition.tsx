@@ -119,7 +119,7 @@ export function StudentTransition({ learnerId }: { learnerId: string }) {
       <div className="mx-auto max-w-[820px] p-5">
         <div aria-hidden className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => (
-            <div key={i} className="h-24 animate-pulse rounded-[16px] bg-slate-100" />
+            <div key={i} className="h-24 animate-pulse rounded-lg bg-slate-100" />
           ))}
         </div>
       </div>
@@ -144,7 +144,7 @@ export function StudentTransition({ learnerId }: { learnerId: string }) {
           <h1 className="font-heading text-xl font-bold text-ink">
             {overview.learnerName ? `${overview.learnerName}'s transition plan` : "My transition plan"}
           </h1>
-          <p className="text-[13.5px] leading-relaxed text-muted-faint">
+          <p className="text-sm leading-relaxed text-muted-faint">
             Your plan for after high school — your goals, your say, and your rights as you get older.
           </p>
         </div>
@@ -162,7 +162,7 @@ export function StudentTransition({ learnerId }: { learnerId: string }) {
 
 function UnavailablePanel({ title, reason }: { title: string; reason: string }) {
   return (
-    <div role="status" className="rounded-input border border-default bg-surface px-4 py-3 text-[13px] text-muted-strong">
+    <div role="status" className="rounded-input border border-default bg-surface px-4 py-3 text-sm text-muted-strong">
       <span className="font-extrabold text-ink-2">{title}: </span>
       not available yet — {reason}
     </div>
@@ -171,26 +171,26 @@ function UnavailablePanel({ title, reason }: { title: string; reason: string }) 
 
 function LearnerVoiceSection({ deep }: { deep: DeepFetch }) {
   return (
-    <section aria-labelledby="voice-heading" className="rounded-[18px] p-5" style={{ backgroundColor: "#FFF7ED", border: "2px solid #FDBA74" }}>
-      <h2 id="voice-heading" className="text-[14px] font-extrabold" style={{ color: "#C2410C" }}>
+    <section aria-labelledby="voice-heading" className="rounded-lg p-5" style={{ backgroundColor: "#FFF7ED", border: "2px solid #FDBA74" }}>
+      <h2 id="voice-heading" className="text-sm font-extrabold" style={{ color: "#C2410C" }}>
         In my own words
       </h2>
-      {deep.kind === "loading" && <p className="mt-1.5 text-[12.5px] text-muted">Loading…</p>}
+      {deep.kind === "loading" && <p className="mt-1.5 text-xs text-muted">Loading…</p>}
       {deep.kind === "unavailable" && <div className="mt-2"><UnavailablePanel title="Your own words" reason={deep.reason} /></div>}
       {deep.kind === "ready" && deep.transitionPlan?.learnerVoiceText && (
         <>
-          <blockquote className="mt-2.5 border-l-4 pl-3.5 text-[14px] italic leading-relaxed text-ink" style={{ borderColor: "#C2410C" }}>
+          <blockquote className="mt-2.5 border-l-4 pl-3.5  italic leading-relaxed text-ink" style={{ borderColor: "#C2410C" }}>
             &ldquo;{deep.transitionPlan.learnerVoiceText}&rdquo;
           </blockquote>
-          <p className="mt-2 text-[11.5px] font-bold" style={{ color: "#C2410C" }}>
+          <p className="mt-2  font-bold" style={{ color: "#C2410C" }}>
             Recorded exactly as you said it
             {deep.transitionPlan.learnerVoiceRecordedAt ? ` on ${new Date(deep.transitionPlan.learnerVoiceRecordedAt).toLocaleDateString()}` : ""}.
-            Nobody — not your team, not AIVO&apos;s Agent — can edit these words on your behalf.
+            Nobody — not your team, not Aivo&apos;s Agent — can edit these words on your behalf.
           </p>
         </>
       )}
       {deep.kind === "ready" && !deep.transitionPlan?.learnerVoiceText && (
-        <p className="mt-1.5 text-[12.5px] text-muted-faint">Nothing has been recorded in your own words yet.</p>
+        <p className="mt-1.5 text-xs text-muted-faint">Nothing has been recorded in your own words yet.</p>
       )}
     </section>
   );
@@ -198,11 +198,11 @@ function LearnerVoiceSection({ deep }: { deep: DeepFetch }) {
 
 function PostsecondaryGoalsSection({ deep }: { deep: DeepFetch }) {
   return (
-    <section aria-labelledby="postsec-heading" className="rounded-[16px] border border-default bg-card p-4">
-      <h2 id="postsec-heading" className="text-[14px] font-extrabold text-ink">
+    <section aria-labelledby="postsec-heading" className="rounded-lg border border-default bg-card p-4">
+      <h2 id="postsec-heading" className="text-sm font-extrabold text-ink">
         After high school — my goals and courses
       </h2>
-      {deep.kind === "loading" && <p className="mt-1.5 text-[12.5px] text-muted">Loading…</p>}
+      {deep.kind === "loading" && <p className="mt-1.5  text-muted">Loading…</p>}
       {deep.kind === "unavailable" && (
         <div className="mt-2 flex flex-col gap-2">
           <UnavailablePanel title="Postsecondary goals" reason={deep.reason} />
@@ -212,13 +212,13 @@ function PostsecondaryGoalsSection({ deep }: { deep: DeepFetch }) {
       {deep.kind === "ready" && (
         <div className="mt-2 flex flex-col gap-3">
           <div>
-            <h3 className="text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">Postsecondary goals</h3>
+            <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">Postsecondary goals</h3>
             {(deep.transitionPlan?.postsecondaryGoals.length ?? 0) === 0 ? (
-              <p className="mt-1 text-[12.5px] text-muted-faint">No postsecondary goals recorded yet.</p>
+              <p className="mt-1  text-muted-faint">No postsecondary goals recorded yet.</p>
             ) : (
               <ul className="mt-1.5 flex flex-col gap-1">
                 {deep.transitionPlan!.postsecondaryGoals.map((g, i) => (
-                  <li key={i} className="text-[13px] text-ink-2">
+                  <li key={i} className="text-sm text-ink-2">
                     <span className="font-bold">{g.area}: </span>
                     {g.goal}
                   </li>
@@ -227,11 +227,11 @@ function PostsecondaryGoalsSection({ deep }: { deep: DeepFetch }) {
             )}
           </div>
           <div>
-            <h3 className="text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">Courses of study</h3>
+            <h3 className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">Courses of study</h3>
             {(deep.transitionPlan?.coursesOfStudy.length ?? 0) === 0 ? (
-              <p className="mt-1 text-[12.5px] text-muted-faint">No courses of study recorded yet.</p>
+              <p className="mt-1  text-muted-faint">No courses of study recorded yet.</p>
             ) : (
-              <ul className="mt-1.5 list-disc pl-5 text-[13px] text-ink-2">
+              <ul className="mt-1.5 list-disc pl-5 text-sm text-ink-2">
                 {deep.transitionPlan!.coursesOfStudy.map((c, i) => (
                   <li key={i}>{JSON.stringify(c)}</li>
                 ))}
@@ -246,19 +246,19 @@ function PostsecondaryGoalsSection({ deep }: { deep: DeepFetch }) {
 
 function MyGoalsSection({ overview }: { overview: CanonicalFamilyOverview }) {
   return (
-    <section aria-labelledby="my-goals-heading" className="rounded-[16px] border border-default bg-card p-4">
-      <h2 id="my-goals-heading" className="text-[14px] font-extrabold text-ink">
+    <section aria-labelledby="my-goals-heading" className="rounded-lg border border-default bg-card p-4">
+      <h2 id="my-goals-heading" className="text-sm font-extrabold text-ink">
         My IEP goals
       </h2>
       {overview.goals.length === 0 ? (
-        <p className="mt-1.5 text-[12.5px] text-muted-faint">No goals are on your active plan yet.</p>
+        <p className="mt-1.5  text-muted-faint">No goals are on your active plan yet.</p>
       ) : (
         <ul className="mt-2 flex flex-col gap-2">
           {overview.goals.map((g) => (
             <li key={g.id} className="rounded-input border border-default bg-surface p-3">
-              <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">{g.domain}</div>
-              <div className="text-[13px] font-bold text-ink-2">{g.statement}</div>
-              <div className="mt-1 text-[12.5px] text-muted-strong">{g.progress}</div>
+              <div className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">{g.domain}</div>
+              <div className="text-sm font-bold text-ink-2">{g.statement}</div>
+              <div className="mt-1  text-muted-strong">{g.progress}</div>
             </li>
           ))}
         </ul>
@@ -271,11 +271,11 @@ function RightsAtEighteenSection({ notices }: { notices: CanonicalFamilyOverview
   const notice = notices.find((n) => n.noticeType === "age_of_majority") ?? null;
   const meta = notice ? (DELIVERY_STATE_META[notice.deliveryState] ?? DELIVERY_STATE_META.draft) : null;
   return (
-    <section aria-labelledby="rights-heading" className="rounded-[16px] border border-default bg-card p-4">
-      <h2 id="rights-heading" className="text-[14px] font-extrabold text-ink">
+    <section aria-labelledby="rights-heading" className="rounded-lg border border-default bg-card p-4">
+      <h2 id="rights-heading" className="text-sm font-extrabold text-ink">
         My rights at 18
       </h2>
-      <p className="mt-1 text-[12.5px] leading-relaxed text-muted-faint">
+      <p className="mt-1  leading-relaxed text-muted-faint">
         In most states, your legal right to make your own special-education decisions — including agreeing to
         changes and signing your own IEP — can transfer to you at the age of majority. This notice is how your
         team tells you that&apos;s happening.
@@ -283,12 +283,12 @@ function RightsAtEighteenSection({ notices }: { notices: CanonicalFamilyOverview
       {notice ? (
         <div className="mt-2.5 flex items-center gap-2">
           <Pill visual={meta!} />
-          <span className="text-[12.5px] text-muted-strong">
+          <span className="text-xs text-muted-strong">
             Age-of-majority notice{notice.issuedAt ? ` — issued ${new Date(notice.issuedAt).toLocaleDateString()}` : ""}
           </span>
         </div>
       ) : (
-        <p className="mt-2 text-[12.5px] text-muted-faint">No age-of-majority notice has been issued to you yet.</p>
+        <p className="mt-2 text-xs text-muted-faint">No age-of-majority notice has been issued to you yet.</p>
       )}
     </section>
   );
@@ -296,25 +296,25 @@ function RightsAtEighteenSection({ notices }: { notices: CanonicalFamilyOverview
 
 function MyMeetingSection({ meetings }: { meetings: CanonicalFamilyOverview["meetings"] }) {
   return (
-    <section aria-labelledby="meeting-heading" className="rounded-[16px] border border-default bg-card p-4">
-      <h2 id="meeting-heading" className="text-[14px] font-extrabold text-ink">
+    <section aria-labelledby="meeting-heading" className="rounded-lg border border-default bg-card p-4">
+      <h2 id="meeting-heading" className="text-sm font-extrabold text-ink">
         My meetings
       </h2>
       {meetings.length === 0 ? (
-        <p className="mt-1.5 text-[12.5px] text-muted-faint">No meetings are on your plan yet.</p>
+        <p className="mt-1.5 text-xs text-muted-faint">No meetings are on your plan yet.</p>
       ) : (
         <ul className="mt-2 flex flex-col gap-2">
           {meetings.map((m) => (
             <li key={m.id} className="rounded-input border border-default bg-surface p-3">
-              <div className="text-[13px] font-bold text-ink-2">{m.purpose || m.meetingType}</div>
-              <div className="mt-0.5 text-[12.5px] text-muted-strong">
+              <div className="text-sm font-bold text-ink-2">{m.purpose || m.meetingType}</div>
+              <div className="mt-0.5 text-xs text-muted-strong">
                 {m.agreedTime ? new Date(m.agreedTime).toLocaleString() : "Time not yet agreed"} — {m.status}
               </div>
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-2.5 text-[11.5px] text-muted-faint">
+      <p className="mt-2.5 text-xs text-muted-faint">
         Confirming your attendance isn&apos;t a self-service action in this view yet — your case manager coordinates
         who&apos;s coming.
       </p>

@@ -69,8 +69,8 @@ export const LEGAL_PUBLICATION: Record<LegalKey, LegalPublicationRecord> = {
     status: "published",
     version: "2.2",
     lastUpdated: "September 18, 2026",
-    contentSha256: "35c239233054dff67a13b98497a4ff2b534f5d4ec7194571c3aabf021ea995ef",
-    summary: "The terms that govern use of AIVO Learning's services.",
+    contentSha256: "cd0f432f8bec4e9c7eb36e6ce9af3183b09d6d2205fcab73e8ec0fcd1f8020ac",
+    summary: "The terms that govern use of Aivo Learning's services.",
     changeSummary: [
       "The user-content license now excludes shared-model training and cross-learner reuse; de-identification is no exemption.",
       "Added how adaptation works: the learner profile guides instruction, syllabus and weekly plans align topics, an LMS is optional, and no per-activity teacher approval exists.",

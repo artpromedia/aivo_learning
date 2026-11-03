@@ -1,7 +1,9 @@
 import { requireConsole } from "@/lib/auth/console";
+import { getTranslations } from "next-intl/server";
 import { PageHeader, Card, Badge } from "@/components/primitives";
 import { StatStrip } from "@/components/ui/StatStrip";
 import { getPlatformHealth } from "@/lib/platform-api/server";
+import { wireValueLabel } from "@/i18n/wire-value-label";
 
 /**
  * /platform/system-health — status cards (not a table). Per-service health with
@@ -9,6 +11,8 @@ import { getPlatformHealth } from "@/lib/platform-api/server";
  */
 export default async function SystemHealthPage() {
   await requireConsole("system-health");
+  const common = await getTranslations("platformB.common");
+  const copy = await getTranslations("platformB.systemHealth");
   const health = await getPlatformHealth();
 
   const ok = health.filter((h) => h.status === "ok").length;
@@ -25,24 +29,22 @@ export default async function SystemHealthPage() {
 
   return (
     <>
-      <PageHeader title="System health" subtitle="Service status and infrastructure signals." />
+      <PageHeader title={copy("title")} subtitle={copy("description")} />
       {health.length === 0 ? (
         <Card className="border-amber-200 bg-amber-50">
           <div className="flex items-center gap-2.5">
             <span className="inline-block h-2.5 w-2.5 rounded-full bg-amber-500" />
-            <span className="text-[13px] font-semibold text-amber-800">
-              Service-health probe unavailable — the upstream aggregate could not be read.
-              Status is unknown, not healthy.
-            </span>
+            <span className="text-sm font-semibold text-amber-800">
+              {copy("sourceUnavailable")}</span>
           </div>
         </Card>
       ) : null}
       <StatStrip
         items={[
-          { label: "Operational", value: String(ok), tone: "ok" },
-          { label: "Degraded", value: String(degraded), tone: "warn" },
-          { label: "Down", value: String(down), tone: "danger" },
-          { label: "Avg latency", value: avgLatency == null ? "—" : `${avgLatency} ms`, tone: "info" },
+          { label: copy("operational"), value: String(ok), tone: "ok" },
+          { label: copy("degraded"), value: String(degraded), tone: "warn" },
+          { label: copy("down"), value: String(down), tone: "danger" },
+          { label: copy("averageLatency"), value: avgLatency == null ? "—" : copy("latencyValue", { count: avgLatency }), tone: "info" },
         ]}
       />
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -54,17 +56,17 @@ export default async function SystemHealthPage() {
                 <>
             <div className="flex items-center gap-2.5">
               <span className={`inline-block h-2.5 w-2.5 rounded-full ${dot(h.status)}`} />
-              <span className="font-heading text-[15px] font-semibold text-ink">{h.service}</span>
-              <Badge tone={h.status === "ok" ? "ok" : h.status === "degraded" ? "warn" : "danger"}>{h.status}</Badge>
+              <span className="font-heading text-base font-semibold text-ink">{h.service}</span>
+              <Badge tone={h.status === "ok" ? "ok" : h.status === "degraded" ? "warn" : "danger"}>{wireValueLabel(h.status, (key) => common(key as never))}</Badge>
             </div>
             <div className="mt-4 flex items-end justify-between">
               <div>
-                <div className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">Latency</div>
-                <div className="mt-0.5 font-heading text-[22px] font-semibold text-ink tabular-nums">{ms == null ? <span className="text-sm text-slate-400">—</span> : <>{ms}<span className="text-sm text-slate-400"> ms</span></>}</div>
+                <div className="text-xs font-extrabold text-slate-500">{copy("latency")}</div>
+                <div className="mt-0.5 font-heading text-xl font-semibold text-ink tabular-nums">{ms == null ? <span className="text-sm text-slate-500">—</span> : <>{ms}<span className="text-sm text-slate-500"> {copy("millisecondUnit")}</span></>}</div>
               </div>
               <div className="text-right">
-                <div className="text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">Uptime</div>
-                <div className="mt-0.5 text-[13px] font-semibold text-slate-600">{h.uptime}</div>
+                <div className="text-xs font-extrabold text-slate-500">{copy("uptime")}</div>
+                <div className="mt-0.5 text-sm font-semibold text-slate-600">{h.uptime}</div>
               </div>
             </div>
                 </>

@@ -30,7 +30,7 @@ import {
   type SessionOrigin,
 } from "@mobile/navigation/sessionLifecycle";
 import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
-import type { RouteIntent, RouteIntentSource } from "@mobile/routeParity";
+import type { RouteIntent } from "@mobile/routeParity";
 import { commandLedger } from "@mobile/routeCommand";
 import {
   savePendingLink,
@@ -568,7 +568,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     });
     return () => { alive = false; };
-  }, [currentUser?.userId, authRole]);
+  }, [currentUser?.userId, authRole, emitLaunchDecision]);
 
   // Persist it. Skipped until the restore DECISION for this key has completed
   // (never overwrite a trail we may be about to restore), and skipped while a
@@ -812,7 +812,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     }
     return r;
-  }, [resetNav, navigate]);
+  }, [resetNav, navigate, setPendingInviteToken]);
 
   const availableRoles = React.useMemo<Role[]>(
     () => currentUser?.availableRoles ?? (authRole ? [authRole] : []),
@@ -838,7 +838,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const value = React.useMemo<AppState>(
     () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
+    [authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, replayParkedRoutedIntent, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

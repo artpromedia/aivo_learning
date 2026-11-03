@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { ChevronLeft } from "lucide-react";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import {
@@ -200,22 +201,22 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
           onClick={toggleLowStim}
           aria-pressed={lowStim}
           data-testid="lowstim-chip"
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-pill border-2 border-subtle bg-white px-5 py-2.5 text-[14px] font-bold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-pill border-2 border-subtle bg-white px-5 py-2.5 text-sm font-bold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
-          <span aria-hidden>🌙</span>
+          <LearnerUiIcon name="moon" className="size-4" />
           {lowStim ? t("hub.lowStimOn") : t("hub.lowStimOff")}
         </button>
       </div>
 
-      <h1 id="calm-hub-title" className="mt-6 font-heading text-[26px] font-bold text-ink">
+      <h1 id="calm-hub-title" className="mt-6 font-heading text-2xl font-bold text-ink">
         {t("hub.title")}{" "}
-        <span aria-hidden>🌊</span>
+        <LearnerUiIcon name="waves" className="ml-1 inline size-5 align-text-bottom" />
       </h1>
-      <p className="mt-1.5 text-[15.5px] font-semibold text-muted">
+      <p className="mt-1.5 text-base font-semibold text-muted">
         {backHref ? t("hub.subtitleSaved") : t("hub.subtitle")}
       </p>
       {offline ? (
-        <p data-testid="calm-offline" className="mt-2 text-[13.5px] font-bold text-muted-faint">
+        <p data-testid="calm-offline" className="mt-2 text-sm font-bold text-muted-faint">
           {t("hub.offline")}
         </p>
       ) : null}
@@ -230,13 +231,11 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
                 data-tool={entry.id}
                 aria-pressed={entry.id === "low_stim" ? lowStim : undefined}
                 onClick={() => openTool(entry.id)}
-                className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-[20px] border-2 border-subtle bg-white px-2.5 py-3 text-center hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+                className="flex min-h-[110px] flex-col items-center justify-center gap-1 rounded-lg border-2 border-subtle bg-white px-2.5 py-3 text-center hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
               >
-                <span aria-hidden className="text-[30px] leading-none">
-                  {entry.emoji}
-                </span>
-                <span className="text-[15px] font-bold text-ink">{t(entry.labelKey)}</span>
-                <span className="text-[12.5px] font-semibold leading-snug text-muted">
+                <LearnerUiIcon name={entry.icon} className="size-6" />
+                <span className="text-base font-bold text-ink">{t(entry.labelKey)}</span>
+                <span className="text-xs font-semibold leading-snug text-muted">
                   {t(entry.subKey)}
                 </span>
               </button>
@@ -254,14 +253,14 @@ export function RegulationHub({ learnerId, from, returnHref, initialTool }: Regu
       </div>
 
       {/* The way back. No countdown, no timer, never disabled, in every state. */}
-      <footer className="mt-9 flex flex-col items-center gap-3 rounded-[22px] border border-subtle bg-white/70 px-5 py-6 text-center">
+      <footer className="mt-9 flex flex-col items-center gap-3 rounded-lg border border-subtle bg-white/70 px-5 py-6 text-center">
         <img src="/assets/cloud-coach.png" alt="" aria-hidden className="h-11 w-auto" />
-        <p className="text-[16px] font-semibold text-muted">{t("return")}</p>
+        <p className="text-base font-semibold text-muted">{t("return")}</p>
         <Link
           href={backHref ?? "/learner"}
           onClick={onReturn}
           data-testid="calm-return-cta"
-          className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-primary px-9 py-3 font-heading text-[17px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-2xl bg-gradient-primary px-9 py-3 font-heading text-lg font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {backHref ? t("hub.returnLesson") : t("hub.returnHome")}
           <span aria-hidden>→</span>

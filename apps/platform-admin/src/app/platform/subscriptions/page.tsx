@@ -1,8 +1,10 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import { requireConsole, mayManage, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { getTenants, readBillingSource } from "@/lib/platform-api/server";
 import { SubscriptionsClient } from "./SubscriptionsClient";
+import { SOURCE_IDS } from "@/lib/platform-api/source-ids";
 
 /**
  * Platform subscriptions console. The list reuses the cross-tenant billing read
@@ -13,6 +15,8 @@ import { SubscriptionsClient } from "./SubscriptionsClient";
  * step-up gated and audited as `billing.subscription.created`.
  */
 export default async function SubscriptionsPage() {
+  const tb = await getTranslations("platformB.subscriptions");
+  const locale = await getLocale();
   const session = await requireConsole("subscriptions");
   const canManage = mayManage(session, "subscriptions");
   // The stat strip reads the CURRENT summary server-side; the list itself is
@@ -30,17 +34,18 @@ export default async function SubscriptionsPage() {
   return (
     <>
       <PageHeader
-        title="Subscriptions"
-        subtitle="Provision and review tenant entitlements — licensing tier, seat cap, and plan term in one step."
+        title={tb("title")}
+        subtitle={tb("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <StatStrip
+        sourceId={SOURCE_IDS.billingAccounts}
         provenance={src}
         items={[
-          { label: "Subscriptions", value: v(String(rows.length)) },
-          { label: "Current", value: v(String(current)), tone: "ok" },
-          { label: "Past due", value: v(String(pastDue)), tone: pastDue > 0 ? "danger" : "neutral" },
-          { label: "Seats", value: v(seats.toLocaleString()) },
+          { label: tb("count"), value: v(String(rows.length)) },
+          { label: tb("current"), value: v(String(current)), tone: "ok" },
+          { label: tb("pastDue"), value: v(String(pastDue)), tone: pastDue > 0 ? "danger" : "neutral" },
+          { label: tb("seats"), value: v(seats.toLocaleString(locale)), foot: tb("seatsFoot") },
         ]}
       />
       <SubscriptionsClient tenants={tenants} canManage={canManage} operator={operatorOf(session)} />

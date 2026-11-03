@@ -146,7 +146,7 @@ export function BrainTransferStream({
         shownChips.map((chip, i) => (
           <span
             key={`${chip.category}_${i}`}
-            className="absolute flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold text-slate-700 shadow-sm"
+            className="absolute flex items-center gap-1 rounded-sm bg-white/95 px-2 py-0.5 text-xs font-bold text-slate-700 shadow-sm"
             style={
               direction === "rtl"
                 ? {

@@ -33,12 +33,16 @@ vi.mock("@/server/auth/device-learner-profiles", () => ({
 vi.mock("next-intl/server", () => ({
   getTranslations: async (ns?: string) => (key: string) => `${ns ? `${ns}.` : ""}${key}`,
 }));
+vi.mock("next-intl", () => ({
+  useTranslations: (ns?: string) => (key: string) => `${ns ? `${ns}.` : ""}${key}`,
+}));
 
 // The form is a client component with its own suite; the server action it
 // imports must not be pulled into this module graph.
 vi.mock("@/lib/auth/actions", () => ({ signInLearner: vi.fn() }));
 
 import { LearnerProfileForm } from "@/components/auth/LearnerProfileForm";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 import LearnerPinPage from "../page";
 
 interface Node {
@@ -96,7 +100,8 @@ describe("/learner/pin", () => {
   });
 
   it("takes the logo's alt text from a key", async () => {
-    const img = nodes(await LearnerPinPage()).find((n) => n.type === "img")!;
-    expect(img.props.alt).toBe("auth.learner.brandAlt");
+    expect(nodes(await LearnerPinPage()).some((n) => n.type === AivoLogo)).toBe(true);
+    const img = nodes(AivoLogo({})).find((n) => n.type === "img")!;
+    expect(img.props.alt).toBe("brand.logoAlt");
   });
 });

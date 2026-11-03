@@ -1,6 +1,7 @@
 import * as React from "react";
-import { View, Text, Pressable, TextInput, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, TARGET, useResponsive } from "@mobile/theme";
+import { ResultState } from "@mobile/components/mobile-staff-caregiver";
+import { View, Text, Pressable, StyleSheet } from "react-native";
+import { C, FONT, RADIUS, TARGET, useResponsive, SPACE } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type {
   CurriculumRequest,
@@ -12,9 +13,9 @@ import { useRouteCommand, useRouteIntent } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
-import { ConflictPanel, DataState, EmptyState, FieldError } from "@mobile/components/StateKit";
+import { ConflictPanel, FieldError } from "@mobile/components/StateKit";
 import { useUnsavedChanges } from "@mobile/components/NavChromeBits";
-import { Card, GradientButton } from "@mobile/components/ui";
+import { MobileCard, MobileButton, MobileField, MobileState } from "@mobile/components/mobile-foundation";
 import { WillTeachSection } from "@mobile/components/WillTeachSection";
 import { TeacherAssistantSection } from "@mobile/components/TeacherAssistantSection";
 
@@ -109,9 +110,9 @@ function documentStatusChip(doc: CurriculumTeacherDocument, t: TFn): { tone: Ton
 }
 
 function fmtDate(value: string | null | undefined): string {
-  if (!value) return "—";
+  if (!value) return "";
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
+  return Number.isNaN(d.getTime()) ? "" : d.toLocaleDateString();
 }
 
 function todayIso(): string {
@@ -403,19 +404,19 @@ export function TeacherSyllabus() {
 
       {/* ---------------- requests inbox ---------------- */}
       {section === "requests" ? (
-        <DataState<CurriculumRequest[]> r={requests}>
+        <ResultState<CurriculumRequest[]> r={requests}>
           {(rows) => (
-            <View style={{ gap: 12 }}>
-              {rows.length === 0 ? <EmptyState title={t("inbox.empty")} /> : null}
+            <View style={{ gap: SPACE.md }}>
+              {rows.length === 0 ? <MobileState kind="empty" title={t("inbox.empty")} /> : null}
               {rows.map((req) => {
                 const chip = requestStatusChip(req.status, t);
                 const actionable = ["SENT", "DELIVERED", "ACCEPTED"].includes(req.status);
                 return (
-                  <Card key={req.id}>
-                    <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+                  <MobileCard key={req.id}>
+                    <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: SPACE.sm }}>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={s.reqLearner} numberOfLines={1}>
-                          {req.learnerName || "—"}
+                          {req.learnerName || ""}
                           {req.learnerGrade ? `  ·  ${t("inbox.grade", { grade: req.learnerGrade })}` : ""}
                         </Text>
                         <View style={s.chipRow}>
@@ -440,8 +441,7 @@ export function TeacherSyllabus() {
                     {actionable ? (
                       decliningId === req.id ? (
                         <View style={{ marginTop: 10 }}>
-                          <Text style={s.fieldLabel}>{t("inbox.declineReason")}</Text>
-                          <TextInput
+                          <MobileField label={t("inbox.declineReason")}
                             value={declineReason}
                             onChangeText={setDeclineReason}
                             editable={busyId !== req.id}
@@ -496,28 +496,28 @@ export function TeacherSyllabus() {
                         </View>
                       )
                     ) : null}
-                  </Card>
+                  </MobileCard>
                 );
               })}
             </View>
           )}
-        </DataState>
+        </ResultState>
       ) : null}
 
       {/* ---------------- working set: intake + documents + drafts ---------------- */}
       {section === "mine" ? (
         <View style={{ gap: 14 }}>
-          <Card>
+          <MobileCard>
             <Text style={s.cardHead}>{t("intake.title")}</Text>
             <Text style={s.cardSub}>{t("intake.paste")}</Text>
             {linkedRequest ? (
-              <View style={[s.banner, { marginBottom: 0, marginTop: 4 }]}>
-                <Text style={s.bannerText}>{tm("linkedRequest", { learner: linkedRequest.learnerName ?? "—" })}</Text>
+              <View style={[s.banner, { marginBottom: 0, marginTop: SPACE.xs }]}>
+                <Text style={s.bannerText}>{tm("linkedRequest", { learner: linkedRequest.learnerName ?? "" })}</Text>
               </View>
             ) : null}
 
             <Text style={s.fieldLabel}>{t("intake.subjectLabel")}</Text>
-            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm }}>
               {SUBJECT_OPTIONS.map((sub) => (
                 <Pressable
                   key={sub}
@@ -531,11 +531,10 @@ export function TeacherSyllabus() {
               ))}
             </View>
 
-            <Text style={s.fieldLabel}>{t("intake.titleLabel")}</Text>
-            <TextInput value={title} onChangeText={setTitle} editable={!uploadBusy} placeholderTextColor={C.muted} style={s.input} />
+            <MobileField label={t("intake.titleLabel")} value={title} onChangeText={setTitle} editable={!uploadBusy} style={s.input} />
 
             <Text style={s.fieldLabel}>{t("intake.termsLabel")}</Text>
-            <View style={{ flexDirection: "row", gap: 8 }}>
+            <View style={{ flexDirection: "row", gap: SPACE.sm }}>
               {[1, 2, 3, 4].map((n) => (
                 <Pressable
                   key={n}
@@ -549,8 +548,7 @@ export function TeacherSyllabus() {
               ))}
             </View>
 
-            <Text style={s.fieldLabel}>{t("intake.paste")}</Text>
-            <TextInput
+            <MobileField label={t("intake.paste")}
               value={text}
               onChangeText={setText}
               editable={!uploadBusy}
@@ -562,12 +560,12 @@ export function TeacherSyllabus() {
 
             {formError ? <FieldError>{formError}</FieldError> : null}
 
-            <View style={{ marginTop: 12, opacity: text.trim() && !uploadBusy ? 1 : 0.5 }}>
-              <GradientButton label={uploadBusy ? t("intake.uploading") : t("intake.title")} icon="reports" onPress={upload} />
+            <View style={{ marginTop: SPACE.md, opacity: text.trim() && !uploadBusy ? 1 : 0.5 }}>
+              <MobileButton label={uploadBusy ? t("intake.uploading") : t("intake.title")} icon="reports" onPress={upload} />
             </View>
 
             {progressText ? (
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: 12, flexWrap: "wrap" }} accessibilityLiveRegion="polite">
+              <View style={{ flexDirection: "row", alignItems: "center", gap: 10, marginTop: SPACE.md, flexWrap: "wrap" }} accessibilityLiveRegion="polite">
                 <Chip tone={parseFailed ? "error" : pollDoc?.parseStatus === "parsed" ? "success" : "info"} label={progressText} />
                 {parseFailed && pollDocId ? (
                   <Pressable accessibilityRole="button" disabled={retrying} onPress={() => retryParse(pollDocId)} style={[s.smallBtnGhost, retrying && s.btnDisabled]}>
@@ -576,13 +574,13 @@ export function TeacherSyllabus() {
                 ) : null}
               </View>
             ) : null}
-          </Card>
+          </MobileCard>
 
           {/* drafts / all versions */}
-          <DataState<CurriculumVersionSummary[]> r={versions}>
+          <ResultState<CurriculumVersionSummary[]> r={versions}>
             {() => (
               <View style={{ gap: 10 }}>
-                {workingRows.length === 0 ? <EmptyState title={t("tabs.mine")} body={t("mine.empty")} /> : null}
+                {workingRows.length === 0 ? <MobileState kind="empty" title={t("tabs.mine")} reason={t("mine.empty")} /> : null}
                 {workingRows.map((v) => {
                   const chip = versionStatusChip(v.status, t);
                   const openable = EDITABLE_VERSION_STATUSES.has(v.status);
@@ -593,8 +591,8 @@ export function TeacherSyllabus() {
                       disabled={!openable}
                       onPress={() => setReviewId(v.id)}
                     >
-                      <Card>
-                        <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+                      <MobileCard>
+                        <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: SPACE.sm }}>
                           <View style={{ flex: 1, minWidth: 0 }}>
                             <Text style={s.reqLearner} numberOfLines={1}>{v.title}</Text>
                             <View style={s.chipRow}>
@@ -607,18 +605,18 @@ export function TeacherSyllabus() {
                           </View>
                           <Chip tone={chip.tone} label={chip.label} />
                         </View>
-                      </Card>
+                      </MobileCard>
                     </Pressable>
                   );
                 })}
               </View>
             )}
-          </DataState>
+          </ResultState>
 
           {/* source documents */}
-          <DataState<CurriculumTeacherDocument[]> r={docs} isEmpty={() => false}>
+          <ResultState<CurriculumTeacherDocument[]> r={docs} isEmpty={() => false}>
             {(rows) => (
-              <Card>
+              <MobileCard>
                 <Text style={s.cardHead}>{t("documents.title")}</Text>
                 {rows.length === 0 ? <Text style={s.metaLine}>{t("documents.empty")}</Text> : null}
                 {rows.map((doc, i) => {
@@ -638,9 +636,9 @@ export function TeacherSyllabus() {
                     </View>
                   );
                 })}
-              </Card>
+              </MobileCard>
             )}
-          </DataState>
+          </ResultState>
         </View>
       ) : null}
 
@@ -649,17 +647,17 @@ export function TeacherSyllabus() {
 
       {/* ---------------- published ---------------- */}
       {section === "published" ? (
-        <DataState<CurriculumVersionSummary[]> r={versions} isEmpty={() => false}>
+        <ResultState<CurriculumVersionSummary[]> r={versions} isEmpty={() => false}>
           {() => (
-            <View style={{ gap: 12 }}>
+            <View style={{ gap: SPACE.md }}>
               {publishedRows.length === 0 ? (
-                <EmptyState title={t("tabs.published")} body={t("versions.emptyBody")} />
+                <MobileState kind="empty" title={t("tabs.published")} reason={t("versions.emptyBody")} />
               ) : null}
               {publishedRows.map((v) => {
                 const chip = versionStatusChip(v.status, t);
                 return (
-                  <Card key={v.id}>
-                    <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+                  <MobileCard key={v.id}>
+                    <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: SPACE.sm }}>
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={s.reqLearner} numberOfLines={1}>{v.title}</Text>
                         <View style={s.chipRow}>
@@ -697,13 +695,13 @@ export function TeacherSyllabus() {
                         </Pressable>
                       </View>
                     )}
-                  </Card>
+                  </MobileCard>
                 );
               })}
               {publishedRows.length > 0 ? <Text style={s.metaLine}>{t("versions.historicalNote")}</Text> : null}
             </View>
           )}
-        </DataState>
+        </ResultState>
       ) : null}
     </View>
   );
@@ -977,13 +975,13 @@ function ReviewView({
 
   return (
     <View>
-      <Pressable onPress={requestBack} accessibilityRole="button" style={{ marginBottom: 12 }}>
+      <Pressable onPress={requestBack} accessibilityRole="button" style={{ marginBottom: SPACE.md }}>
         <Text style={s.backText}>← {tm("back")}</Text>
       </Pressable>
 
       {leaveConfirm ? (
         <View style={{ marginBottom: 14 }}>
-          <Card>
+          <MobileCard>
             <Text style={s.cardHead}>{ta("discardTitle")}</Text>
             <Text style={s.metaLine}>{tm("unsavedDraft")}</Text>
             <View style={s.actionRow}>
@@ -998,11 +996,11 @@ function ReviewView({
                 <Text style={s.smallBtnDangerText}>{ta("discardConfirm")}</Text>
               </Pressable>
             </View>
-          </Card>
+          </MobileCard>
         </View>
       ) : null}
 
-      <DataState<VersionDetail | null> r={detail} isEmpty={(d) => !d}>
+      <ResultState<VersionDetail | null> r={detail} isEmpty={(d) => !d}>
         {(data) => {
           const version = data!.version;
           const editable = EDITABLE_VERSION_STATUSES.has(String(version.status));
@@ -1017,13 +1015,12 @@ function ReviewView({
 
           const editor = (
             <View style={{ gap: 14 }}>
-              <Card>
-                <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
+              <MobileCard>
+                <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: SPACE.sm }}>
                   <Text style={[s.cardHead, { flex: 1, minWidth: 0 }]}>{t("review.title")}</Text>
                   <Chip tone={chip.tone} label={chip.label} />
                 </View>
-                <Text style={s.fieldLabel}>{t("intake.titleLabel")}</Text>
-                <TextInput
+                <MobileField label={t("intake.titleLabel")}
                   value={versionTitle}
                   onChangeText={setVersionTitle}
                   editable={editable && !saving}
@@ -1039,7 +1036,7 @@ function ReviewView({
                   <Chip tone="neutral" label={`v${version.versionNumber}`} />
                 </View>
                 {editable ? <Text style={s.metaLine}>{t("review.banner")}</Text> : null}
-              </Card>
+              </MobileCard>
 
               {banner ? (
                 <View style={[s.banner, banner.warn && s.bannerWarn, { marginBottom: 0 }]} accessibilityLiveRegion="polite">
@@ -1048,7 +1045,7 @@ function ReviewView({
               ) : null}
 
               {conflict !== null ? (
-                <View style={{ gap: 8 }}>
+                <View style={{ gap: SPACE.sm }}>
                   {conflict ? (
                     <View style={[s.banner, s.bannerWarn, { marginBottom: 0 }]} accessibilityLiveRegion="polite">
                       <Text style={[s.bannerText, s.bannerWarnText]}>{conflict}</Text>
@@ -1070,8 +1067,8 @@ function ReviewView({
                 const lowConfidence = unit.confidence != null && unit.confidence < 0.7;
                 const unitName = unit.title || t("review.unitTitle");
                 return (
-                  <Card key={unit.key}>
-                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                  <MobileCard key={unit.key}>
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: SPACE.sm }}>
                       <Text style={s.metaLabel}>{t("review.term", { n: unit.termNumber })}</Text>
                       <View style={{ flexDirection: "row", gap: 6 }}>
                         <Pressable
@@ -1097,8 +1094,7 @@ function ReviewView({
                       </View>
                     </View>
 
-                    <Text style={s.fieldLabel}>{t("review.unitTitle")}</Text>
-                    <TextInput
+                    <MobileField label={t("review.unitTitle")}
                       value={unit.title}
                       onChangeText={(v) => patchUnit(unit.key, { title: v })}
                       editable={editable}
@@ -1107,8 +1103,7 @@ function ReviewView({
                       style={s.input}
                     />
 
-                    <Text style={s.fieldLabel}>{t("review.duration")}</Text>
-                    <TextInput
+                    <MobileField label={t("review.duration")}
                       value={String(unit.durationWeeks)}
                       onChangeText={(v) =>
                         patchUnit(unit.key, { durationWeeks: Math.max(1, Number(v.replace(/[^0-9]/g, "")) || 1) })
@@ -1121,7 +1116,7 @@ function ReviewView({
                     />
 
                     <Text style={s.fieldLabel}>{t("intake.termsLabel")}</Text>
-                    <View style={{ flexDirection: "row", gap: 8 }}>
+                    <View style={{ flexDirection: "row", gap: SPACE.sm }}>
                       {[1, 2, 3, 4].map((n) => (
                         <Pressable
                           key={n}
@@ -1162,7 +1157,7 @@ function ReviewView({
                       onChange={(vocabulary) => patchUnit(unit.key, { vocabulary })}
                     />
 
-                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12 }}>
+                    <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: SPACE.md }}>
                       <Text style={[s.fieldLabel, { marginTop: 0, marginBottom: 0 }]}>{t("review.objectives")}</Text>
                       <Pressable
                         accessibilityRole="button"
@@ -1183,7 +1178,7 @@ function ReviewView({
 
                     {unit.objectives.map((obj) => (
                       <View key={obj.key} style={s.objBox}>
-                        <TextInput
+                        <MobileField label={t("review.objectives")}
                           value={obj.text}
                           onChangeText={(v) => patchObjective(unit.key, obj.key, { text: v })}
                           editable={editable}
@@ -1192,7 +1187,7 @@ function ReviewView({
                           placeholderTextColor={C.muted}
                           style={[s.input, s.objInput]}
                         />
-                        <View style={{ flexDirection: "row", gap: 8, marginTop: 8, alignItems: "center", flexWrap: "wrap" }}>
+                        <View style={{ flexDirection: "row", gap: SPACE.sm, marginTop: SPACE.sm, alignItems: "center", flexWrap: "wrap" }}>
                           {(["required", "optional"] as const).map((req) => (
                             <Pressable
                               key={req}
@@ -1299,7 +1294,7 @@ function ReviewView({
                         </Pressable>
                       </View>
                     )}
-                  </Card>
+                  </MobileCard>
                 );
               })}
 
@@ -1374,7 +1369,7 @@ function ReviewView({
             </View>
           );
         }}
-      </DataState>
+      </ResultState>
     </View>
   );
 }
@@ -1405,7 +1400,7 @@ function ChipListEditor({
   return (
     <View>
       {values.length > 0 ? (
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: 8 }}>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6, marginBottom: SPACE.sm }}>
           {values.map((v, i) => (
             <View key={`${v}-${i}`} style={s.editChip}>
               <Text style={s.editChipText} numberOfLines={1}>{v}</Text>
@@ -1422,8 +1417,8 @@ function ChipListEditor({
           ))}
         </View>
       ) : null}
-      <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
-        <TextInput
+      <View style={{ flexDirection: "row", gap: SPACE.sm, alignItems: "center" }}>
+        <MobileField label={inputLabel}
           value={draft}
           onChangeText={setDraft}
           editable={!disabled}
@@ -1470,8 +1465,8 @@ function StandardAdder({
     setFramework("");
   };
   return (
-    <View style={{ marginTop: 8, flexDirection: "row", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-      <TextInput
+    <View style={{ marginTop: SPACE.sm, flexDirection: "row", gap: SPACE.sm, alignItems: "center", flexWrap: "wrap" }}>
+      <MobileField label={codeLabel}
         value={code}
         onChangeText={setCode}
         editable={!disabled}
@@ -1482,7 +1477,7 @@ function StandardAdder({
         placeholderTextColor={C.muted}
         style={[s.input, { flex: 1, minWidth: 120 }]}
       />
-      <TextInput
+      <MobileField label={frameworkLabel}
         value={framework}
         onChangeText={setFramework}
         editable={!disabled}
@@ -1515,12 +1510,12 @@ function SourceDocsPanel({ documentId }: { documentId: string | null }) {
   const t = useTranslations("teacher.curriculum");
   const docs = useData<CurriculumTeacherDocument[]>(() => api.listCurriculumDocuments(), [], []);
   return (
-    <DataState<CurriculumTeacherDocument[]> r={docs} isEmpty={() => false}>
+    <ResultState<CurriculumTeacherDocument[]> r={docs} isEmpty={() => false}>
       {(rows) => {
         const linked = documentId ? rows.filter((d) => d.id === documentId) : [];
         const shown = linked.length > 0 ? linked : rows;
         return (
-          <Card>
+          <MobileCard>
             <Text style={s.cardHead}>{t("documents.title")}</Text>
             {shown.length === 0 ? <Text style={s.metaLine}>{t("documents.empty")}</Text> : null}
             {shown.map((doc, i) => {
@@ -1535,10 +1530,10 @@ function SourceDocsPanel({ documentId }: { documentId: string | null }) {
                 </View>
               );
             })}
-          </Card>
+          </MobileCard>
         );
       }}
-    </DataState>
+    </ResultState>
   );
 }
 
@@ -1620,17 +1615,16 @@ function PublishPanel({
   };
 
   return (
-    <Card>
+    <MobileCard>
       <Text style={s.cardHead}>{t("publish.title")}</Text>
 
-      <DataState<{ learners: Array<{ id: string; name: string; gradeLevel: string | null }>; classrooms: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }> }>
+      <ResultState<{ learners: Array<{ id: string; name: string; gradeLevel: string | null }>; classrooms: Array<{ id: string; name: string; gradeLevel: string | null; subject: string | null }> }>
         r={targets}
         isEmpty={() => false}
       >
         {(data) => (
           <>
             <Text style={s.fieldLabel}>{t("publish.scopeLearners")}</Text>
-            {data.learners.length === 0 ? <Text style={s.metaLine}>—</Text> : null}
             {data.learners.map((l) => {
               const selected = learnerIds.includes(l.id);
               return (
@@ -1653,7 +1647,7 @@ function PublishPanel({
             {data.classrooms.length > 0 ? (
               <>
                 <Text style={s.fieldLabel}>{t("publish.scopeClassroom")}</Text>
-                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", gap: SPACE.sm }}>
                   {data.classrooms.map((cl) => {
                     const selected = classroomId === cl.id;
                     return (
@@ -1675,16 +1669,13 @@ function PublishPanel({
             ) : null}
           </>
         )}
-      </DataState>
+      </ResultState>
 
-      <Text style={s.fieldLabel}>{t("publish.effectiveFrom")}</Text>
       {/* ISO date fields (no native date-picker dependency): today's ISO date
           doubles as the locale-neutral format example. */}
-      <TextInput value={effectiveFrom} onChangeText={setEffectiveFrom} editable={!busy} autoCapitalize="none" placeholder={todayIso()} placeholderTextColor={C.muted} style={s.input} />
-      <Text style={s.fieldLabel}>{t("publish.effectiveTo")}</Text>
-      <TextInput value={effectiveTo} onChangeText={setEffectiveTo} editable={!busy} autoCapitalize="none" placeholder={todayIso()} placeholderTextColor={C.muted} style={s.input} />
-      <Text style={s.fieldLabel}>{t("publish.changeSummary")}</Text>
-      <TextInput value={changeSummary} onChangeText={setChangeSummary} editable={!busy} placeholderTextColor={C.muted} style={s.input} />
+      <MobileField label={t("publish.effectiveFrom")} value={effectiveFrom} onChangeText={setEffectiveFrom} editable={!busy} autoCapitalize="none" placeholder={todayIso()} style={s.input} />
+      <MobileField label={t("publish.effectiveTo")} value={effectiveTo} onChangeText={setEffectiveTo} editable={!busy} autoCapitalize="none" placeholder={todayIso()} style={s.input} />
+      <MobileField label={t("publish.changeSummary")} value={changeSummary} onChangeText={setChangeSummary} editable={!busy} style={s.input} />
 
       {/* The three publication invariants — verbatim. */}
       <View style={s.invariants}>
@@ -1706,23 +1697,23 @@ function PublishPanel({
       ) : null}
 
       {hasInvalidStandards && !errorText ? (
-        <View style={[s.banner, s.bannerWarn, { marginTop: 12, marginBottom: 0 }]} accessibilityRole="alert">
+        <View style={[s.banner, s.bannerWarn, { marginTop: SPACE.md, marginBottom: 0 }]} accessibilityRole="alert">
           <Text style={[s.bannerText, s.bannerWarnText]}>{t("publish.blockedInvalid")}</Text>
         </View>
       ) : null}
       {errorText ? (
-        <View style={[s.banner, s.bannerWarn, { marginTop: 12, marginBottom: 0 }]} accessibilityRole="alert">
+        <View style={[s.banner, s.bannerWarn, { marginTop: SPACE.md, marginBottom: 0 }]} accessibilityRole="alert">
           <Text style={[s.bannerText, s.bannerWarnText]}>{errorText}</Text>
         </View>
       ) : null}
 
       <View style={{ marginTop: 14, opacity: canPublish ? 1 : 0.5 }}>
-        <GradientButton label={t("publish.cta")} onPress={submit} />
+        <MobileButton label={t("publish.cta")} onPress={submit} />
       </View>
       <Pressable accessibilityRole="button" onPress={onClose} disabled={busy}>
         <Text style={s.cancelLink}>{tc("actions.cancel")}</Text>
       </Pressable>
-    </Card>
+    </MobileCard>
   );
 }
 
@@ -1748,64 +1739,64 @@ function toBase64Utf8(input: string): string {
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19, fontFamily: FONT.adultRegular },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: 14, lineHeight: 19, fontFamily: FONT.adultRegular },
   banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  bannerText: { color: C.successInkDeep, fontFamily: FONT.adultBold, fontSize: 13, lineHeight: 18 },
+  bannerText: { color: C.successInkDeep, fontFamily: FONT.adultBold, fontSize: 14, lineHeight: 18 },
   bannerWarn: { backgroundColor: C.warnWash, borderColor: C.warnBorderSand },
   bannerWarnText: { color: C.warnInk },
-  segRow: { flexDirection: "row", gap: 8, marginBottom: 14 },
-  seg: { flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: RADIUS.pill, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
+  segRow: { flexDirection: "row", gap: SPACE.sm, marginBottom: 14 },
+  seg: { flex: 1, alignItems: "center", paddingVertical: 10, borderRadius: RADIUS.md, backgroundColor: C.card, borderWidth: 1, borderColor: C.border },
   segActive: { backgroundColor: C.primary, borderColor: C.primary },
-  segText: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.muted },
+  segText: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.muted },
   segTextActive: { color: C.white },
-  cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginBottom: 4 },
-  cardSub: { fontSize: 13, color: C.muted, marginBottom: 4, lineHeight: 19, fontFamily: FONT.adultRegular },
-  reqLearner: { fontFamily: FONT.adultExtraBold, fontSize: 15, color: C.ink },
+  cardHead: { fontFamily: FONT.headingMd, fontWeight: "600", fontSize: 16, color: C.ink, marginBottom: SPACE.xs },
+  cardSub: { fontSize: 14, color: C.muted, marginBottom: SPACE.xs, lineHeight: 19, fontFamily: FONT.adultRegular },
+  reqLearner: { fontFamily: FONT.adultExtraBold, fontSize: 16, color: C.ink },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 7 },
-  chip: { flexDirection: "row", alignItems: "center", gap: 6, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 5, alignSelf: "flex-start" },
-  chipDot: { width: 6, height: 6, borderRadius: 3 },
-  chipText: { fontFamily: FONT.adultExtraBold, fontSize: 11.5, flexShrink: 1 },
-  quote: { borderLeftWidth: 3, borderLeftColor: C.primaryBorderLight, backgroundColor: C.slateSurface, borderRadius: RADIUS.sm, paddingHorizontal: 12, paddingVertical: 9, marginTop: 10 },
-  quoteText: { fontSize: 13, color: C.ink2, fontFamily: FONT.adult, lineHeight: 18 },
+  chip: { flexDirection: "row", alignItems: "center", gap: SPACE.xs, borderRadius: RADIUS.chip, paddingHorizontal: SPACE.sm, paddingVertical: 5, alignSelf: "flex-start" },
+  chipDot: { width: 6, height: 6, borderRadius: RADIUS.chip },
+  chipText: { fontFamily: FONT.adultExtraBold, fontSize: 12, flexShrink: 1 },
+  quote: { borderLeftWidth: 3, borderLeftColor: C.primaryBorderLight, backgroundColor: C.slateSurface, borderRadius: RADIUS.sm, paddingHorizontal: SPACE.md, paddingVertical: 9, marginTop: 10 },
+  quoteText: { fontSize: 14, color: C.ink2, fontFamily: FONT.adult, lineHeight: 18 },
   metaLine: { fontSize: 12, color: C.muted, marginTop: 6, fontFamily: FONT.adult, lineHeight: 17 },
-  metaLabel: { fontSize: 11, color: C.muted, fontFamily: FONT.adultExtraBold, textTransform: "uppercase", letterSpacing: 0.4, marginBottom: 3 },
-  bodyText: { fontSize: 13, color: C.ink2, fontFamily: FONT.adult, lineHeight: 18 },
-  lowConfidence: { fontSize: 12.5, color: C.warnInk, fontFamily: FONT.adultBold, marginTop: 6 },
-  actionRow: { flexDirection: "row", gap: 10, marginTop: 12, flexWrap: "wrap", alignItems: "center" },
+  metaLabel: { fontSize: 12, color: C.muted, fontFamily: FONT.adultExtraBold,  letterSpacing: 0.4, marginBottom: 3 },
+  bodyText: { fontSize: 14, color: C.ink2, fontFamily: FONT.adult, lineHeight: 18 },
+  lowConfidence: { fontSize: 12, color: C.warnInk, fontFamily: FONT.adultBold, marginTop: 6 },
+  actionRow: { flexDirection: "row", gap: 10, marginTop: SPACE.md, flexWrap: "wrap", alignItems: "center" },
   smallBtn: { borderRadius: RADIUS.md, backgroundColor: C.primary, paddingHorizontal: 14, paddingVertical: 9 },
-  smallBtnText: { color: C.white, fontFamily: FONT.adultExtraBold, fontSize: 12.5 },
+  smallBtnText: { color: C.white, fontFamily: FONT.adultExtraBold, fontSize: 12 },
   smallBtnGhost: { borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, paddingHorizontal: 14, paddingVertical: 9 },
-  smallBtnGhostText: { color: C.ink2, fontFamily: FONT.adultExtraBold, fontSize: 12.5 },
+  smallBtnGhostText: { color: C.ink2, fontFamily: FONT.adultExtraBold, fontSize: 12 },
   smallBtnDanger: { backgroundColor: C.dangerInk },
-  smallBtnDangerText: { color: C.white, fontFamily: FONT.adultExtraBold, fontSize: 12.5 },
+  smallBtnDangerText: { color: C.white, fontFamily: FONT.adultExtraBold, fontSize: 12 },
   btnDisabled: { opacity: 0.55 },
-  fieldLabel: { fontFamily: FONT.adultExtraBold, fontSize: 13, color: C.ink2, marginTop: 12, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14.5, color: C.ink, fontFamily: FONT.adultBold },
-  multiline: { height: 132, paddingTop: 12, textAlignVertical: "top" },
+  fieldLabel: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink2, marginTop: SPACE.md, marginBottom: SPACE.sm },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 46, fontSize: 14, color: C.ink, fontFamily: FONT.adultBold },
+  multiline: { height: 132, paddingTop: SPACE.md, textAlignVertical: "top" },
   declineInput: { height: 84, paddingTop: 10, textAlignVertical: "top" },
-  selChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.pill, paddingHorizontal: 12, paddingVertical: 8 },
+  selChip: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm },
   selChipActive: { backgroundColor: C.primary, borderColor: C.primary },
-  selChipText: { fontFamily: FONT.adultExtraBold, fontSize: 12.5, color: C.ink2 },
+  selChipText: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.ink2 },
   selChipTextActive: { color: C.white },
   docRow: { flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10 },
-  docName: { fontFamily: FONT.adultExtraBold, fontSize: 13.5, color: C.ink },
+  docName: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink },
   divider: { borderTopWidth: 1, borderTopColor: C.divider },
   backText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.muted },
-  targetRow: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 12, paddingVertical: 10, marginTop: 6 },
+  targetRow: { flexDirection: "row", alignItems: "center", gap: 10, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: SPACE.md, paddingVertical: 10, marginTop: 6 },
   targetRowActive: { borderColor: C.primary, backgroundColor: C.primaryWash },
-  targetName: { fontFamily: FONT.adultBold, fontSize: 13.5, color: C.ink, flexShrink: 1 },
-  checkbox: { width: 18, height: 18, borderRadius: 5, borderWidth: 2, borderColor: C.border, backgroundColor: C.card },
+  targetName: { fontFamily: FONT.adultBold, fontSize: 14, color: C.ink, flexShrink: 1 },
+  checkbox: { width: 18, height: 18, borderRadius: RADIUS.chip, borderWidth: 2, borderColor: C.border, backgroundColor: C.card },
   checkboxActive: { borderColor: C.primary, backgroundColor: C.primary },
   invariants: { marginTop: 14, borderWidth: 1, borderColor: C.border, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, gap: 5 },
-  invariantText: { fontSize: 12.5, color: C.ink2, fontFamily: FONT.adult, lineHeight: 18 },
-  cancelLink: { textAlign: "center", fontFamily: FONT.adultExtraBold, fontSize: 13, color: C.muted, paddingVertical: 12 },
+  invariantText: { fontSize: 12, color: C.ink2, fontFamily: FONT.adult, lineHeight: 18 },
+  cancelLink: { textAlign: "center", fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.muted, paddingVertical: SPACE.md },
   // ---- review editor (web ReviewEditor parity) ----
   iconBtn: { minWidth: TARGET.min, minHeight: TARGET.min, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, backgroundColor: C.card },
   iconBtnText: { fontFamily: FONT.adultExtraBold, fontSize: 16, color: C.ink2 },
-  editChip: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, backgroundColor: C.slateSurface, borderRadius: RADIUS.pill, paddingHorizontal: 10, paddingVertical: 6 },
-  editChipText: { fontFamily: FONT.adultBold, fontSize: 12.5, color: C.ink2, maxWidth: 180 },
-  chipRemove: { fontFamily: FONT.adultExtraBold, fontSize: 16, color: C.dangerInk, paddingHorizontal: 4 },
-  objBox: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 12, marginTop: 10, backgroundColor: C.slateSurface },
+  editChip: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: C.border, backgroundColor: C.slateSurface, borderRadius: RADIUS.md, paddingHorizontal: 10, paddingVertical: 6 },
+  editChipText: { fontFamily: FONT.adultBold, fontSize: 12, color: C.ink2, maxWidth: 180 },
+  chipRemove: { fontFamily: FONT.adultExtraBold, fontSize: 16, color: C.dangerInk, paddingHorizontal: SPACE.xs },
+  objBox: { borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: SPACE.md, marginTop: 10, backgroundColor: C.slateSurface },
   objInput: { height: 84, paddingTop: 10, textAlignVertical: "top" },
 });

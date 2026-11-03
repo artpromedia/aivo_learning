@@ -22,8 +22,13 @@ export default function TeacherReviewQueuePage() {
   const search = useSearchParams();
   const rawLearnerId = search.get("learner");
   const learnerId = rawLearnerId && /^[A-Za-z0-9_-]{1,128}$/.test(rawLearnerId) ? rawLearnerId : null;
+  const rawReviewId = search.get("reviewId");
+  const reviewId = rawReviewId && /^[A-Za-z0-9_-]{1,128}$/.test(rawReviewId) ? rawReviewId : null;
   const hasUnsupportedReviewFilter = search.has("status") || search.has("filter") || search.get("pendingOnly") === "1";
-  const filterParts = learnerId ? [`learner=${learnerId}`] : [];
+  const filterParts = [
+    ...(learnerId ? [`learner=${learnerId}`] : []),
+    ...(reviewId ? [`reviewId=${reviewId}`] : []),
+  ];
   const [items, setItems] = useState<DomainReviewQueueItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [status, setStatus] = useState<"idle" | "empty" | "unavailable">("idle");
@@ -37,14 +42,16 @@ export default function TeacherReviewQueuePage() {
     setLoading(false);
     if (r.status === "success") {
       const pending = (r.data?.reviews ?? []).filter((item) =>
-        item.status === "pending" && (!learnerId || item.learnerId === learnerId),
+        item.status === "pending" &&
+        (!learnerId || item.learnerId === learnerId) &&
+        (!reviewId || item.reviewId === reviewId),
       );
       setItems(pending);
       setStatus(pending.length === 0 ? "empty" : "idle");
     } else {
       setStatus("unavailable");
     }
-  }, [learnerId]);
+  }, [learnerId, reviewId]);
 
   useEffect(() => {
     void load();

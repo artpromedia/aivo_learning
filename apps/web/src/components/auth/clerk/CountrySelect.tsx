@@ -105,7 +105,7 @@ export function CountrySelect({
         onClick={() => setOpen((o) => !o)}
         className={cn(
           "flex min-h-[48px] items-center gap-1.5 rounded-input border-[1.5px] border-default bg-card px-3",
-          "text-[15px] font-extrabold text-ink hover:border-primary-light",
+          "text-base font-extrabold text-ink hover:border-primary-light",
         )}
       >
         <span aria-hidden>{selected.code}</span>

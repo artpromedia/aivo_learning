@@ -42,6 +42,7 @@ export * from "./idempotency.js";
 export * from "./collaboration.js";
 export * from "./domain-items.js";
 export * from "./learner-access-grants.js";
+export * from "./learner-district-release.js";
 export * from "./e2e-fixture-leases.js";
 export * from "./integrations.js";
 export * from "./admin.js";
@@ -124,6 +125,7 @@ export * from "./sped-iep-core.js";
 export * from "./sped-iep-supports.js";
 export * from "./sped-iep-process.js";
 export * from "./sped-family-requests.js";
+export * from "./web-handoffs.js";
 export * from "./sped-iep-agent.js";
 export * from "./sped-iep-ops.js";
 export * from "./sped-iep-migration.js";
@@ -159,3 +161,6 @@ export * from "./launch-identity.js";
 export * from "./lesson-readiness.js";
 
 export * from "./speech-eval.js";
+
+// RT-08 sales workflow: deals, versioned quotes, orders, fulfillment steps (0377–0378).
+export * from "./sales.js";

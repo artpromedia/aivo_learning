@@ -1,4 +1,5 @@
 // Server-renderable, stateless.
+import { useTranslations } from "next-intl";
 import { IntelBadge, MonoCode } from "@/components/intel/IntelChrome";
 import { heartbeatLabel, progressLabel, type CampaignDetailRow } from "@/lib/platform-api/operator-status";
 import { ExecutionPanel, Fact, UnknownValue } from "./IdentityPanel";
@@ -22,6 +23,7 @@ export function heartbeatFreshness(detail: Pick<CampaignDetailRow, "heartbeat" |
  *   - a pre-migration schema says so instead of inventing columns.
  */
 export function LiveStatePanel({ detail }: { detail: CampaignDetailRow }) {
+  const t = useTranslations("platformB.intelExecution.liveState");
   const fresh = heartbeatFreshness(detail);
   const p = detail.progress;
   const measured = p.measured && p.percent != null;
@@ -29,88 +31,88 @@ export function LiveStatePanel({ detail }: { detail: CampaignDetailRow }) {
   return (
     <ExecutionPanel
       id="live-state"
-      title="Live state"
-      subtitle="State machine, attempt / claim, heartbeat freshness and measured-or-unknown progress."
+      title={t("title")}
+      subtitle={t("subtitle")}
       badges={
         <>
           <IntelBadge tone={campaignStatusTone(detail.status)}>{detail.status.replace(/_/g, " ")}</IntelBadge>
-          <IntelBadge tone={HEARTBEAT_TONE[fresh]} title={`Heartbeat source: ${detail.heartbeat.source ?? "unknown"}`}>
-            heartbeat · {heartbeatLabel(detail)}
+          <IntelBadge tone={HEARTBEAT_TONE[fresh]} title={t("heartbeatSource", { source: detail.heartbeat.source ?? t("unknown") })}>
+            {t("heartbeatBadge", { label: heartbeatLabel(detail) })}
           </IntelBadge>
           {detail.schema === "pre-progress-columns" ? (
-            <IntelBadge tone="neutral" title="The registry predates the campaign progress columns; progress, heartbeat source and candidate fields are unknown, not zero.">
-              schema · pre-progress-columns
+            <IntelBadge tone="neutral" title={t("preProgressTitle")}>
+              {t("preProgressBadge")}
             </IntelBadge>
           ) : null}
         </>
       }
     >
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <Fact label="Attempt" value={`${detail.attempt} / ${detail.maxAttempts || "?"}`} />
-        <Fact label="Phase" value={p.phase} unknownNote="the runner has not reported a phase" />
+        <Fact label={t("attempt")} value={`${detail.attempt} / ${detail.maxAttempts || "?"}`} />
+        <Fact label={t("phase")} value={p.phase} unknownNote={t("noPhase")} />
         <Fact
-          label="Claim"
+          label={t("claim")}
           value={
             detail.claim.claimedBy ? (
               <span>
                 <MonoCode className="text-ink">{detail.claim.claimedBy}</MonoCode>
-                <IntelBadge tone={detail.claim.leaseActive ? "ok" : "warn"} title={`lease expires ${fmtUtc(detail.claim.leaseExpiresAt)}`}>
-                  {detail.claim.leaseActive ? "lease active" : "lease lapsed"}
+                <IntelBadge tone={detail.claim.leaseActive ? "ok" : "warn"} title={t("leaseExpiresTitle", { at: fmtUtc(detail.claim.leaseExpiresAt) })}>
+                  {detail.claim.leaseActive ? t("leaseActive") : t("leaseLapsed")}
                 </IntelBadge>
               </span>
             ) : null
           }
-          unknownNote={active ? "no runner has claimed this attempt" : "no claim held (campaign not running)"}
+          unknownNote={active ? t("noRunnerClaim") : t("noClaimHeld")}
         />
-        <Fact label="Lease expires" value={detail.claim.leaseExpiresAt ? fmtUtc(detail.claim.leaseExpiresAt) : null} unknownNote="no lease" />
+        <Fact label={t("leaseExpires")} value={detail.claim.leaseExpiresAt ? fmtUtc(detail.claim.leaseExpiresAt) : null} unknownNote={t("noLease")} />
         <Fact
-          label="Last heartbeat"
-          value={detail.heartbeat.lastAt ? `${fmtUtc(detail.heartbeat.lastAt)} · ${ageLabel(detail.heartbeat.ageSeconds)} before read` : null}
-          unknownNote="no heartbeat instant recorded"
+          label={t("lastHeartbeat")}
+          value={detail.heartbeat.lastAt ? t("lastHeartbeatValue", { at: fmtUtc(detail.heartbeat.lastAt), age: ageLabel(detail.heartbeat.ageSeconds) }) : null}
+          unknownNote={t("noHeartbeat")}
         />
-        <Fact label="Observed at" value={fmtUtc(detail.observedAt)} title="When model-serving-svc built this document" />
+        <Fact label={t("observedAt")} value={fmtUtc(detail.observedAt)} title={t("observedAtTitle")} />
       </dl>
 
-      <h3 className="mt-4 text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">Progress</h3>
-      <div role="status" aria-label="Campaign progress" data-progress-measured={measured ? "true" : "false"} className="mt-1.5">
+      <h3 className="mt-4 text-xs font-extrabold text-slate-500">{t("progress")}</h3>
+      <div role="status" aria-label={t("progressAria")} data-progress-measured={measured ? "true" : "false"} className="mt-1.5">
         {fresh === "stale" ? (
-          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[12.5px] font-bold text-amber-800" data-execution-state="stale-heartbeat">
-            Heartbeat stale ({ageLabel(detail.heartbeat.ageSeconds)} since {fmtUtc(detail.heartbeat.lastAt)}). Last measured progress:{" "}
-            {p.percent == null ? "not measured" : `${p.percent}%`}
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-800" data-execution-state="stale-heartbeat">
+            {t("staleHeartbeat", { age: ageLabel(detail.heartbeat.ageSeconds), since: fmtUtc(detail.heartbeat.lastAt) })}{" "}
+            {p.percent == null ? t("notMeasured") : `${p.percent}%`}
             {p.stepsDone != null && p.stepsPlanned != null
-              ? ` (${p.stepsDone.toLocaleString("en-US")} / ${p.stepsPlanned.toLocaleString("en-US")} steps, as of ${fmtUtc(p.asOf)})`
+              ? ` ${t("staleSteps", { done: p.stepsDone.toLocaleString("en-US"), planned: p.stepsPlanned.toLocaleString("en-US"), asOf: fmtUtc(p.asOf) })}`
               : ""}
-            {" — a stale runner is not 0 % progress; it is an interrupted worker until readback says otherwise."}
+            {t("staleNotZero")}
           </div>
         ) : measured ? (
           <>
             <div className="h-2 overflow-hidden rounded-full bg-plane-100" aria-hidden>
               <div className="h-full rounded-full bg-gradient-to-r from-aivo-primary to-cyan-400" style={{ width: `${Math.min(100, Math.max(0, p.percent ?? 0))}%` }} />
             </div>
-            <div className="mt-1 text-[11.5px] font-semibold tabular-nums text-slate-500">
+            <div className="mt-1 text-xs font-semibold tabular-nums text-slate-500">
               {progressLabel(detail)}
               {p.stepsDone != null && p.stepsPlanned != null
-                ? ` · ${p.stepsDone.toLocaleString("en-US")} / ${p.stepsPlanned.toLocaleString("en-US")} steps`
+                ? ` · ${t("steps", { done: p.stepsDone.toLocaleString("en-US"), planned: p.stepsPlanned.toLocaleString("en-US") })}`
                 : ""}
-              {p.asOf ? ` · measured ${fmtUtc(p.asOf)}` : ""}
-              {p.attempt != null ? ` · attempt ${p.attempt}` : ""}
+              {p.asOf ? ` · ${t("measuredAt", { at: fmtUtc(p.asOf) })}` : ""}
+              {p.attempt != null ? ` · ${t("attemptN", { attempt: p.attempt })}` : ""}
             </div>
           </>
         ) : (
-          <div className="text-[12.5px] font-semibold text-slate-500" data-execution-state="progress-unknown">
-            Progress <UnknownValue note={p.schema === "pre-progress-columns" ? "pre-progress-columns schema" : "the runner has not reported step counts"} />
+          <div className="text-xs font-semibold text-slate-500" data-execution-state="progress-unknown">
+            {t("progress")} <UnknownValue note={p.schema === "pre-progress-columns" ? t("preProgressSchema") : t("noStepCounts")} />
             {" — "}
-            {fresh === "unknown" ? "the heartbeat cannot be dated either (lease-derived); " : ""}
-            nothing here is inferred from elapsed time.
+            {fresh === "unknown" ? t("heartbeatUndatable") : ""}
+            {t("notInferred")}
           </div>
         )}
       </div>
 
       {detail.failure ? (
-        <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-[12.5px] font-bold text-red-800" role="note" data-execution-state="failure">
+        <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-xs font-bold text-red-800" role="note" data-execution-state="failure">
           <MonoCode className="text-red-700">{detail.failure.code}</MonoCode>
           {detail.failure.detail ? <span className="ml-2 font-semibold">{detail.failure.detail}</span> : null}
-          <span className="ml-2 text-red-600">source · {detail.failure.source}</span>
+          <span className="ml-2 text-red-700">{t("failureSource", { source: detail.failure.source })}</span>
         </div>
       ) : null}
     </ExecutionPanel>

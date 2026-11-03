@@ -96,6 +96,15 @@ export function thresholdsFor(
   };
 }
 
+/**
+ * Where a window's numbers came from: the knowledge-tracing model
+ * (`learner_skill_mastery`), a baseline anchor seed in that table, or —
+ * when the model has no real row for the skill — the per-session lesson
+ * evidence (`adaptive_mastery_evidence`, see lesson-evidence-window.ts).
+ * Provenance only: the rules and thresholds are identical for every source.
+ */
+export type MonitorEvidenceSource = "mastery_model" | "lesson_evidence" | "baseline_seed";
+
 export interface SkillWindow {
   skillId: string;
   subjectKey: string;
@@ -120,6 +129,11 @@ export interface SkillWindow {
   prerequisiteGapSignal?: boolean;
   /** Unresolved evidence-quality flags (bad clocks, duplicate storms…). */
   dataQualityIssues?: string[];
+  /** Provenance of the window (stamped on findings + checkpoints). */
+  evidenceSource?: MonitorEvidenceSource;
+  /** Lesson-evidence windows: sessions with ≥ 1 independent observation
+   *  (0 ⇒ no independent estimate exists; `p` is then an inert input). */
+  independentSessions?: number;
 }
 
 export interface RegressionAssessment {

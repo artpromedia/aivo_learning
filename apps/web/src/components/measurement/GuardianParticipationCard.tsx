@@ -92,7 +92,7 @@ export function GuardianParticipationCard({ learnerId }: { learnerId: string }) 
 
   if (result.status === "loading") {
     return (
-      <section data-testid="measurement-participation-card" className="rounded-2xl border border-default bg-card p-5 shadow-card">
+      <section data-testid="measurement-participation-card" className="rounded-md border border-default bg-card p-4 sm:p-5">
         <h2 className="mb-3 font-heading text-lg font-bold text-ink">{t("participation")}</h2>
         <Loading label={t("loading")} card={false} />
       </section>
@@ -103,14 +103,14 @@ export function GuardianParticipationCard({ learnerId }: { learnerId: string }) 
   if (result.status === "error" || !participants) {
     const forbidden = result.error?.code === "SVC_403" || result.error?.code === "FORBIDDEN";
     return (
-      <section data-testid="measurement-participation-card" className="rounded-2xl border border-default bg-card p-5 shadow-card">
+      <section data-testid="measurement-participation-card" className="rounded-md border border-default bg-card p-4 sm:p-5">
         <h2 className="mb-3 font-heading text-lg font-bold text-ink">{t("participation")}</h2>
         <p role="alert" className="text-sm text-muted">{forbidden ? t("participationForbidden") : t("participationUnavailable")}</p>
         {!forbidden && (
           <button
             type="button"
             onClick={result.reload}
-            className="mt-3 min-h-11 rounded-lg border border-default px-4 text-sm font-bold text-ink"
+            className="mt-3 min-h-11 rounded-sm border border-default px-4 text-sm font-bold text-ink hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             {t("reloadLatest")}
           </button>
@@ -123,7 +123,7 @@ export function GuardianParticipationCard({ learnerId }: { learnerId: string }) 
 
   return (
     <>
-      <section data-testid="measurement-participation-card" className="rounded-2xl border border-default bg-card p-5 shadow-card">
+      <section data-testid="measurement-participation-card" className="rounded-md border border-default bg-card p-4 sm:p-5">
         <h2 className="mb-4 font-heading text-lg font-bold text-ink">{t("participation")}</h2>
         <div className="space-y-4">
           {participants.map((participant) => {
@@ -136,7 +136,7 @@ export function GuardianParticipationCard({ learnerId }: { learnerId: string }) 
               .find((value): value is string => typeof value === "string" && !Number.isNaN(Date.parse(value)));
             const errorCode = errorByParticipant[participant.participantId];
             return (
-              <article key={participant.participantId} className="rounded-xl border border-default p-4">
+              <article key={participant.participantId} className="rounded-md border border-default p-4">
                 <h3 className="font-bold text-ink">{participant.protocol.title}</h3>
                 <p className="mt-1 text-sm text-muted">{purposeLabel(participant.protocol.purpose, t, labels)}</p>
                 <dl className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
@@ -157,7 +157,7 @@ export function GuardianParticipationCard({ learnerId }: { learnerId: string }) 
                   ) : (
                     <div className="space-y-3">
                       {windows.map((window) => (
-                        <div key={window} className="rounded-lg bg-surface p-3">
+                        <div key={window} className="rounded-md bg-surface p-3">
                           <h5 className="mb-2 text-xs font-bold text-muted">{t("window")}: {window}</h5>
                           <dl className="grid gap-2 text-xs sm:grid-cols-2">
                             {EVIDENCE_CLASSES.map((evidenceClass) => {
@@ -181,7 +181,7 @@ export function GuardianParticipationCard({ learnerId }: { learnerId: string }) 
                   )}
                 </div>
                 {staleParticipantId === participant.participantId && (
-                  <div role="alert" className="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+                  <div role="alert" className="mt-3 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
                     <p>{t("withdrawStale")}</p>
                     <button
                       type="button"
@@ -189,21 +189,21 @@ export function GuardianParticipationCard({ learnerId }: { learnerId: string }) 
                         setStaleParticipantId(null);
                         result.reload();
                       }}
-                      className="mt-2 min-h-11 rounded-lg border border-amber-700 px-3 font-bold"
+                      className="mt-2 min-h-11 rounded-sm border border-amber-700 px-3 font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                     >
                       {t("reloadLatest")}
                     </button>
                   </div>
                 )}
                 {errorCode && (
-                  <p role="alert" className="mt-3 text-sm text-error">
+                  <p role="alert" className="mt-3 rounded-md border border-journey-status-failure-border bg-journey-status-failure-bg p-3 text-sm text-journey-status-failure-fg">
                     {errorCode === "SVC_403" || errorCode === "FORBIDDEN"
                       ? t("participationForbidden")
                       : t("withdrawUnavailable")}
                   </p>
                 )}
                 {hasReceipt && (
-                  <div role="status" className="mt-3 rounded-lg border border-emerald-300 bg-emerald-50 p-3">
+                  <div role="status" className="mt-3 rounded-md border border-emerald-300 bg-emerald-50 p-3">
                     <h4 className="text-sm font-bold text-emerald-900">{t("withdrawalRecorded")}</h4>
                     <dl className="mt-2 grid gap-2 text-sm text-emerald-900">
                       <div><dt className="font-semibold">{t("exit")}</dt><dd>{translatedLabel(receiptExit, EXIT_LABELS, labels)}</dd></div>
@@ -219,7 +219,7 @@ export function GuardianParticipationCard({ learnerId }: { learnerId: string }) 
                     type="button"
                     disabled={pendingId === participant.participantId}
                     onClick={() => setConfirming(participant)}
-                    className="mt-4 min-h-11 rounded-lg bg-primary px-4 text-sm font-bold text-white disabled:opacity-60"
+                    className="mt-4 min-h-11 rounded-sm bg-action px-4 text-sm font-bold text-action-fg hover:bg-action-hover disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
                   >
                     {t("withdraw")}
                   </button>

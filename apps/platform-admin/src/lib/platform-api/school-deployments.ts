@@ -180,8 +180,8 @@ export const getDeployment = (id: string): Promise<Result<DeploymentDetail>> =>
 export const createDeployment = (input: CreateDeploymentInput) =>
   bffMutate<{ deployment: Deployment; milestones: Milestone[] }>("POST", path, input);
 
-export const patchDeployment = (id: string, input: DeploymentPatch) =>
-  bffMutate<{ deployment: Deployment }>("PATCH", `${path}/${encodeURIComponent(id)}`, input);
+export const patchDeployment = (id: string, input: DeploymentPatch, stepUpToken?: string) =>
+  bffMutate<{ deployment: Deployment }>("PATCH", `${path}/${encodeURIComponent(id)}`, input, stepUpToken);
 
 export const refreshDeploymentSignals = (id: string, expectedVersion: number) =>
   bffMutate<{ deployment: Deployment; milestones: Milestone[]; tasks: { opened: number; closed: number } }>(
@@ -246,4 +246,5 @@ export const submitDeploymentReview = (
     execute?: boolean;
     proposedEntitlement?: Record<string, unknown>;
   },
-) => bffMutate<{ review: DeploymentReview; deployment: Deployment; warnings?: string[] }>("POST", `${path}/${encodeURIComponent(id)}/reviews`, input);
+  stepUpToken?: string,
+) => bffMutate<{ review: DeploymentReview; deployment: Deployment; warnings?: string[] }>("POST", `${path}/${encodeURIComponent(id)}/reviews`, input, stepUpToken);

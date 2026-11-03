@@ -33,6 +33,7 @@ import {
   users,
 } from "@aivo/db";
 import { requireServiceToken } from "./internal-roster.js";
+import { decideTenantSessionAccess, tenantSessionRefusalBody } from "../lib/released-family.js";
 import {
   createRosterLearner,
   findLearnerRowForUser,
@@ -345,6 +346,22 @@ export function registerInternalLmsRoutes(app: FastifyInstance, db: any) {
     const headerTenant = req.headers["x-tenant-id"];
     if (typeof headerTenant === "string" && headerTenant.length > 0 && headerTenant !== b.tenantId) {
       return reply.status(400).send({ error: "tenant_mismatch" });
+    }
+    // Round 2 suspension enforcement (shared decision): integration-svc mints
+    // the LTI launch session only from a successful link, so this is the
+    // identity door for an LMS launch. A suspended district refuses BEFORE
+    // any lookup or write; the subject is the launching LMS identity, not a
+    // known account, so no released-family exemption applies (a launch from
+    // the district's own LMS is a district session, not a family door).
+    // integration-svc relays the 403 machine code to the launch. An unknown
+    // tenant keeps its existing, more specific 404 tenant_not_found below.
+    const tenantAccess = await decideTenantSessionAccess(db, {
+      id: null,
+      role: b.role,
+      tenantId: b.tenantId,
+    });
+    if (!tenantAccess.allowed && tenantAccess.tenantStatus !== "missing") {
+      return reply.status(tenantAccess.status).send(tenantSessionRefusalBody());
     }
     let result: LinkUserResult & { linked: boolean };
     try {

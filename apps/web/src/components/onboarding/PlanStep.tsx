@@ -25,6 +25,7 @@ import {
 import { getLearnerPlan } from "@/lib/api";
 import { subscriptionActiveVerdict } from "@/lib/api/wire/free-activation";
 import { isLivePaidCoverage } from "@aivo/billing-entitlements";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 /**
  * choose    — the parent has not made a server-confirmed choice yet
@@ -221,8 +222,8 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
       }}
     >
       <header className="flex w-full max-w-[720px] items-center justify-between py-5">
-        <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-[30px] w-auto" />
-        <Link href="/parent/home" className="text-[13.5px] font-extrabold text-muted">
+        <AivoLogo className="h-[30px] w-auto" />
+        <Link href="/parent/home" className="text-sm font-extrabold text-muted">
           {t("maybeLater")}
         </Link>
       </header>
@@ -237,11 +238,11 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
             className="rounded-3xl border border-default bg-card px-8 py-9 shadow-[0_14px_40px_rgba(42,39,35,0.06)]"
             data-testid="onboarding-plan-active"
           >
-            <span className="mb-4 inline-flex size-[52px] items-center justify-center rounded-[15px] bg-teal-50">
+            <span className="mb-4 inline-flex size-[52px] items-center justify-center rounded-lg bg-teal-50">
               <ShieldCheck className="size-[26px] text-teal-600" aria-hidden />
             </span>
-            <h1 className="font-heading text-[26px] font-bold text-ink">{tr("resolvedTitle")}</h1>
-            <p className="mb-7 mt-1.5 text-[14.5px] leading-relaxed text-muted">
+            <h1 className="font-heading text-2xl font-bold text-ink">{tr("resolvedTitle")}</h1>
+            <p className="mb-7 mt-1.5 text-sm leading-relaxed text-muted">
               {tr("resolvedBody", { name: learnerName || tp("summaryYourLearner") })}
             </p>
             <Button
@@ -255,11 +256,11 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
           </div>
         ) : phase === "freeDone" && freePlan ? (
           <div className="rounded-3xl border border-default bg-card px-8 py-9 shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
-            <span className="mb-4 inline-flex size-[52px] items-center justify-center rounded-[15px] bg-teal-50">
+            <span className="mb-4 inline-flex size-[52px] items-center justify-center rounded-lg bg-teal-50">
               <ShieldCheck className="size-[26px] text-teal-600" aria-hidden />
             </span>
-            <h1 className="font-heading text-[26px] font-bold text-ink">{tp("freeDoneTitle")}</h1>
-            <p className="mb-5 mt-1.5 text-[14.5px] leading-relaxed text-muted">{tp("freeDoneBody")}</p>
+            <h1 className="font-heading text-2xl font-bold text-ink">{tp("freeDoneTitle")}</h1>
+            <p className="mb-5 mt-1.5 text-sm leading-relaxed text-muted">{tp("freeDoneBody")}</p>
             <ul className="mb-7 flex flex-col gap-2">
               {[
                 // Free has no learner cap — each learner you add starts on
@@ -271,7 +272,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                   : []),
                 tp("noCardNote"),
               ].map((f) => (
-                <li key={f} className="flex items-start gap-2.5 text-[14px] text-muted-strong">
+                <li key={f} className="flex items-start gap-2.5 text-sm text-muted-strong">
                   <Check className="mt-0.5 size-[17px] shrink-0 text-emerald-500" strokeWidth={2.6} aria-hidden />
                   {f}
                 </li>
@@ -288,23 +289,23 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
           </div>
         ) : (
           <div className="rounded-3xl border border-default bg-card p-8 shadow-[0_14px_40px_rgba(42,39,35,0.06)]">
-            <span className="mb-4 inline-flex size-[52px] items-center justify-center rounded-[15px] bg-primary/10">
+            <span className="mb-4 inline-flex size-[52px] items-center justify-center rounded-lg bg-primary/10">
               <BadgeDollarSign className="size-[26px] text-primary" aria-hidden />
             </span>
             <div className="mb-1 text-xs font-extrabold uppercase tracking-[0.1em] text-muted-faint">
               {tp("eyebrow")}
             </div>
-            <h1 className="font-heading text-[27px] font-bold text-ink">{tp("title")}</h1>
-            <p className="mb-[22px] mt-1.5 text-[14.5px] leading-relaxed text-muted">{tp("subtitle")}</p>
+            <h1 className="font-heading text-2xl font-bold text-ink">{tp("title")}</h1>
+            <p className="mb-[22px] mt-1.5 text-sm leading-relaxed text-muted">{tp("subtitle")}</p>
 
             {checkoutCancelled && (
-              <p className="mb-4 flex items-start gap-2 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] font-bold leading-relaxed text-amber-900">
+              <p className="mb-4 flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-bold leading-relaxed text-amber-900">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
                 {tp("canceledNotice")}
               </p>
             )}
             {!live && plans && (
-              <p className="mb-4 flex items-start gap-2 rounded-[14px] border border-slate-200 bg-slate-50 px-4 py-3 text-[13px] leading-relaxed text-slate-600">
+              <p className="mb-4 flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm leading-relaxed text-slate-600">
                 <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
                 {tp("fallbackNotice")}
               </p>
@@ -339,19 +340,19 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
 
                 {enterprise && (
                   <div className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-dashed border-default bg-white/60 px-4 py-3">
-                    <span className="flex items-center gap-2.5 text-[13px] text-muted">
+                    <span className="flex items-center gap-2.5 text-sm text-muted">
                       <Building2 className="size-4 shrink-0 text-muted-faint" aria-hidden />
                       <span>
                         <span className="font-extrabold text-muted-strong">{enterprise.name}</span> — {tp("enterpriseBody")}
                       </span>
                     </span>
-                    <Link href="/contact" className="shrink-0 text-[13px] font-extrabold text-primary hover:underline">
+                    <Link href="/contact" className="shrink-0 text-sm font-extrabold text-primary hover:underline">
                       {tp("enterpriseCta")}
                     </Link>
                   </div>
                 )}
 
-                {!selected && <p className="mt-4 text-center text-[13px] font-bold text-muted">{tp("choosePrompt")}</p>}
+                {!selected && <p className="mt-4 text-center text-sm font-bold text-muted">{tp("choosePrompt")}</p>}
 
                 {selected === "free" && (
                   <div className="mt-5">
@@ -365,7 +366,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       {busy ? tp("freeActivating") : tp("freeCta")}
                     </Button>
                     {freeError && (
-                      <p role="alert" className="mt-3 rounded-[14px] border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] font-bold text-red-700">
+                      <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700">
                         {tp("freeErr")}
                       </p>
                     )}
@@ -374,10 +375,10 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
 
                 {isPaid && selectedPlan && (
                   <div className="mt-5 rounded-2xl border border-primary/20 bg-primary/5 p-5">
-                    <h2 className="font-heading text-[17px] font-bold text-ink">
+                    <h2 className="font-heading text-lg font-bold text-ink">
                       {tp("trialTitle", { plan: selectedPlan.name })}
                     </h2>
-                    <ul className="mt-3 flex flex-col gap-2 text-[13.5px] leading-relaxed text-muted-strong">
+                    <ul className="mt-3 flex flex-col gap-2 text-sm leading-relaxed text-muted-strong">
                       {selectedPlan.trialDays > 0 ? (
                         <li className="flex items-start gap-2">
                           <CalendarClock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
@@ -422,14 +423,14 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                       />
                     )}
 
-                    <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-[14px] border border-default bg-white px-4 py-3">
+                    <label className="mt-4 flex cursor-pointer items-start gap-2.5 rounded-lg border border-default bg-white px-4 py-3">
                       <input
                         type="checkbox"
                         checked={consented}
                         onChange={(e) => setConsented(e.target.checked)}
                         className="mt-0.5 size-4 shrink-0 accent-brand-600"
                       />
-                      <span className="text-[13px] leading-relaxed text-muted-strong">
+                      <span className="text-sm leading-relaxed text-muted-strong">
                         {billingStartLabel
                           ? selectedPlan.requiresPaymentMethodForTrial
                             ? tp("consentLabel", {
@@ -453,24 +454,24 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                     </Button>
 
                     {paidError === "generic" && (
-                      <p role="alert" className="mt-3 rounded-[14px] border border-red-200 bg-red-50 px-4 py-2.5 text-[13px] font-bold text-red-700">
+                      <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-bold text-red-700">
                         {tp("checkoutErr")}
                       </p>
                     )}
                     {paidError === "unavailable" && (
-                      <div role="alert" className="mt-3 rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5">
-                        <p className="flex items-start gap-2 text-[13.5px] font-extrabold text-amber-900">
+                      <div role="alert" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3.5">
+                        <p className="flex items-start gap-2 text-sm font-extrabold text-amber-900">
                           <TriangleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
                           {tp("unavailableTitle")}
                         </p>
-                        <p className="mt-1.5 text-[13px] leading-relaxed text-amber-900">{tp("unavailableBody")}</p>
+                        <p className="mt-1.5 text-sm leading-relaxed text-amber-900">{tp("unavailableBody")}</p>
                         <div className="mt-3 flex flex-wrap gap-2">
                           <button
                             type="button"
                             onClick={continuePaid}
                             disabled={busy}
                             className={cn(
-                              "rounded-pill border-[1.5px] border-amber-300 bg-white px-4 py-1.5 text-[13px] font-extrabold text-amber-900",
+                              "rounded-pill border-[1.5px] border-amber-300 bg-white px-4 py-1.5 text-sm font-extrabold text-amber-900",
                               busy && "opacity-60",
                             )}
                           >
@@ -481,7 +482,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                             onClick={continueFree}
                             disabled={busy}
                             className={cn(
-                              "rounded-pill bg-gradient-primary px-4 py-1.5 text-[13px] font-extrabold text-white",
+                              "rounded-pill bg-gradient-primary px-4 py-1.5 text-sm font-extrabold text-white",
                               busy && "opacity-60",
                             )}
                           >
@@ -489,7 +490,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
                           </button>
                         </div>
                         {freeError && (
-                          <p role="alert" className="mt-2 text-[12.5px] font-bold text-red-700">{tp("freeErr")}</p>
+                          <p role="alert" className="mt-2 text-xs font-bold text-red-700">{tp("freeErr")}</p>
                         )}
                       </div>
                     )}
@@ -498,7 +499,7 @@ export function PlanStep({ tenantId }: { tenantId?: string }) {
               </>
             )}
 
-            <p className="mt-3.5 text-center text-[13px]">
+            <p className="mt-3.5 text-center text-sm">
               <Link href="/parent/home" className="font-bold text-muted">
                 {t("back")}
               </Link>

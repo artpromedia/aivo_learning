@@ -4,6 +4,7 @@ import { ROLES } from "@/lib/rbac/roles";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, ScopedBanner } from "@/components/ui/StatStrip";
 import { buildDashboard } from "@/lib/dashboard/build-dashboard";
+import { localizeDashboard, type RegistryTranslator } from "@/lib/dashboard/registry";
 import { parsePeriod } from "@/lib/dashboard/types";
 import { AttentionCenter } from "@/components/dashboard/AttentionCenter";
 import { DashboardToolbar, QuickActions } from "@/components/dashboard/DashboardToolbar";
@@ -33,12 +34,14 @@ export default async function PlatformOverviewPage({
   searchParams: Promise<{ period?: string }>;
 }) {
   const t = await getTranslations("platformOverview");
+  const registryMessages = await getTranslations("platformB.dashboardRegistry");
+  const registryT = registryMessages as unknown as RegistryTranslator;
   const session = await requireConsole("overview");
   const meta = ROLES[session.role];
   const team = t(`team.${session.role}`);
   // Server-side validation: anything but 24h/7d/30d/90d falls back to default.
   const period = parsePeriod((await searchParams).period);
-  const vm = await buildDashboard(session, period);
+  const vm = localizeDashboard(await buildDashboard(session, period), registryT);
 
   return (
     <>

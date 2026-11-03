@@ -1,7 +1,6 @@
 import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
-import { MonoCode } from "@/components/intel/IntelChrome";
 import {
   getTutorOpsIncidents,
   getTutorOpsReadiness,
@@ -9,25 +8,29 @@ import {
 } from "@/lib/platform-api/tutor-ops";
 import { TUTOR_OPS_KEYS, tutorOpsMeta } from "@/lib/platform-api/tutor-ops-shared";
 import { TutorDetailClient } from "./TutorDetailClient";
+import { getTranslations } from "next-intl/server";
+import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
 
 /**
  * Per-tutor operations detail: profile & policy, sanitised decision traces,
- * controls & audit — plus HONEST empty sections for tabs the backend cannot
- * feed yet (outcome aggregates), which are named, never silently omitted.
+ * controls & audit. Outcome aggregates and the lifecycle audit history come
+ * from tutor-svc reads (CrossServiceRead); a failed read renders its own
+ * typed state, never an empty section.
  * Design: Tutor Agent Operations console (design program Phase 5, honest MVP).
  * Backend: tutor-svc agentOps.ts readiness row + per-tutor traces list.
  */
 export default async function TutorOpsDetailPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  const t = await getTranslations("platformB.tutorDetail");
   const view = await requireConsole("tutor-ops");
   const canManage = mayManage(view, "tutor-ops");
 
   if (!(TUTOR_OPS_KEYS as readonly string[]).includes(slug)) {
     return (
       <>
-        <PageHeader title="Tutor operations" subtitle="Unknown tutor" />
-        <div className="rounded-2xl border border-plane-200 bg-white px-5 py-8 text-center text-[13.5px] font-semibold text-freshness-unavailable">
-          &quot;{slug}&quot; is not one of the 14 canonical tutors — there is no ops surface for it.
+        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+        <div className="rounded-xl border border-plane-200 bg-white px-5 py-8 text-center text-sm font-semibold text-freshness-unavailable">
+          {t("unknownTutor")}
         </div>
       </>
     );
@@ -44,14 +47,8 @@ export default async function TutorOpsDetailPage({ params }: { params: Promise<{
   if (row == null) {
     return (
       <>
-        <PageHeader title={`${meta.emoji} ${meta.name}`} subtitle="Tutor agent operations" />
-        <div className="rounded-2xl border border-plane-200 bg-white px-5 py-8 text-center text-[13.5px] font-semibold text-freshness-unavailable">
-          The readiness row for {meta.name} could not be read
-          {readiness.reasonCode ? (
-            <MonoCode className="ml-1.5 text-red-600">{readiness.reasonCode.toUpperCase()}</MonoCode>
-          ) : null}
-          . Nothing here is real data — control switches are NOT known to be off.
-        </div>
+        <PageHeader title={meta.name} subtitle={t("subtitle")} />
+        <ReadFailure reason={`${t("subtitle")}${readiness.reasonCode ? ` (${readiness.reasonCode})` : ""}`} />
       </>
     );
   }
@@ -59,8 +56,8 @@ export default async function TutorOpsDetailPage({ params }: { params: Promise<{
   return (
     <>
       <PageHeader
-        title={`${meta.emoji} ${meta.name}`}
-        subtitle={`${meta.subject} tutor agent — profile, controls, and sanitised decision traces from tutor-svc.`}
+        title={meta.name}
+        subtitle={t("subtitle")}
         actions={canManage ? undefined : <ReadOnlyPill />}
       />
       <TutorDetailClient

@@ -22,21 +22,21 @@ import { Lock } from "lucide-react";
 export function StaffIepPermissionDenied() {
   const t = useTranslations("staffIep.author.denied");
   return (
-    <div role="alert" className="mx-auto mt-10 max-w-[440px] rounded-[16px] border border-default bg-card px-7 py-8 text-center shadow-card">
+    <div role="alert" className="mx-auto mt-10 max-w-[440px] rounded-lg border border-default bg-card px-7 py-8 text-center shadow-card">
       <div className="mx-auto mb-3.5 grid size-14 place-items-center rounded-full bg-primary/10">
         <Lock className="size-6 text-primary" aria-hidden />
       </div>
-      <h1 className="font-heading text-[17px] font-extrabold text-ink">{t("title")}</h1>
-      <p className="mx-auto mt-2 max-w-[36ch] text-[13px] leading-relaxed text-muted">{t("body")}</p>
+      <h1 className="font-heading text-lg font-extrabold text-ink">{t("title")}</h1>
+      <p className="mx-auto mt-2 max-w-[36ch] text-sm leading-relaxed text-muted">{t("body")}</p>
       <div className="mt-5 flex justify-center">
         <Link
           href="/staff/me/caseload"
-          className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-5 text-[13px] font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="inline-flex min-h-[44px] items-center rounded-pill border border-default bg-card px-5 text-sm font-extrabold text-ink-2 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {t("backToCaseload")}
         </Link>
       </div>
-      <p className="mt-4 text-[11px] font-semibold text-muted">{t("logged")}</p>
+      <p className="mt-4 text-xs font-semibold text-muted">{t("logged")}</p>
     </div>
   );
 }

@@ -366,13 +366,15 @@ export async function loadLearnerEffectivePlan(
   // Free instead of all of them sharing one payment.
   if (tenantId) {
     const tenantLearners = await db
-      .select({ id: learners.id })
+      .select({ id: learners.id, releasedAt: learners.districtReleasedAt })
       .from(learners)
       .where(eq(learners.tenantId, tenantId))
       .limit(2);
+    // Round 2 / R: a learner released from the district is no longer
+    // covered by the district's tenant subscription.
     const fallbackAllowed =
       tenantLearners.length === 0 ||
-      (tenantLearners.length === 1 && tenantLearners[0].id === learnerId);
+      (tenantLearners.length === 1 && tenantLearners[0].id === learnerId && !tenantLearners[0].releasedAt);
     const plan = fallbackAllowed ? await loadTenantSubscriptionPlan(db, tenantId) : null;
     if (plan) return { ...plan, learnerId, selectedSubjects: selections };
   }
@@ -464,7 +466,15 @@ export async function loadActiveSelections(db: any, learnerId: string): Promise<
 export async function loadLearnerRow(
   db: any,
   learnerId: string,
-): Promise<{ id: string; tenantId: string | null; parentId: string | null; userId: string | null; name: string | null } | null> {
+): Promise<{
+  id: string;
+  tenantId: string | null;
+  parentId: string | null;
+  userId: string | null;
+  name: string | null;
+  /** Round 2 / R: set once the district released the learner. */
+  districtReleasedAt: Date | null;
+} | null> {
   const [row] = await db
     .select({
       id: learners.id,
@@ -472,6 +482,7 @@ export async function loadLearnerRow(
       parentId: learners.parentId,
       userId: learners.userId,
       name: learners.name,
+      districtReleasedAt: learners.districtReleasedAt,
     })
     .from(learners)
     .where(eq(learners.id, learnerId))

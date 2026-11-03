@@ -32,9 +32,9 @@ import { LessonShellSummariesSection } from "@/components/parent/views/LessonShe
 function NoAccessSplash() {
   const t = useTranslations("caregiver");
   return (
-    <div className="rounded-[18px] border border-default bg-card p-6 shadow-card">
-      <div className="text-[14px] font-extrabold text-ink">{t("noAccessTitle")}</div>
-      <p className="mt-1 text-[13px] text-muted">{t("noAccessBody")}</p>
+    <div className="rounded-lg border border-default bg-card p-6 shadow-card">
+      <div className="text-sm font-extrabold text-ink">{t("noAccessTitle")}</div>
+      <p className="mt-1 text-sm text-muted">{t("noAccessBody")}</p>
     </div>
   );
 }
@@ -181,7 +181,7 @@ function PageFrame({
     return (
       <div>
         <LearnerSwitcher onSelect={onLearnerSelect} />
-        <h1 className="font-heading text-[28px] font-bold text-ink">
+        <h1 className="font-heading text-2xl font-bold text-ink">
           {title} · {nameFor(learnerId ?? "") ?? tc("nameUnavailable")}
         </h1>
         <EmptyState title={tc("states.notFoundTitle")} body={tc("states.notFoundBody")} />
@@ -194,10 +194,10 @@ function PageFrame({
     <div>
       <CaregiverAccessBanner learnerLabel={learnerId ? (nameFor(learnerId) ?? tc("aLearner")) : activeLearner?.learnerId} />
       <LearnerSwitcher onSelect={onLearnerSelect} />
-      <h1 className="font-heading text-[28px] font-bold text-ink">
+      <h1 className="font-heading  font-bold text-ink">
         {learnerName ? `${title} · ${learnerName}` : title}
       </h1>
-      {subtitle && <p className="mt-1 text-[14px] text-muted">{subtitle}</p>}
+      {subtitle && <p className="mt-1  text-muted">{subtitle}</p>}
       <div className="mt-5">{children}</div>
     </div>
   );
@@ -263,13 +263,13 @@ function ProgressContent() {
   if (mastery.status === "error") return <ErrorState title={t("errorTitle")} onRetry={mastery.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />;
   if (!mastery.data) return <EmptyState title={t("empty")} body="" />;
   return (
-    <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+    <div className="rounded-lg border border-default bg-card p-5 shadow-card">
       <div className="mb-3 font-heading text-base font-bold text-ink">{t("masteryTitle")}</div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {(mastery.data as any).bySubject?.map((s: any) => (
-          <div key={s.subject} className="rounded-[12px] border border-default bg-surface px-4 py-3">
-            <div className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-muted">{s.subject}</div>
-            <div className="mt-1 text-[20px] font-bold text-primary">{s.pct}%</div>
+          <div key={s.subject} className="rounded-lg border border-default bg-surface px-4 py-3">
+            <div className="text-xs font-extrabold uppercase tracking-[0.08em] text-muted">{s.subject}</div>
+            <div className="mt-1 text-xl font-bold text-primary">{s.pct}%</div>
           </div>
         ))}
       </div>
@@ -314,9 +314,9 @@ function AssignmentsContent({ requestedLearnerId, requestedAssignmentId }: { req
   return (
     <ul className="space-y-3">
       {exact.map((a: any) => (
-        <li key={a.id} className="rounded-[14px] border border-default bg-card p-4">
-          <div className="text-[13.5px] font-bold text-ink">{a.title}</div>
-          <div className="text-[12.5px] text-muted">{a.subject} · due {a.dueDate}</div>
+        <li key={a.id} className="rounded-lg border border-default bg-card p-4">
+          <div className="text-sm font-bold text-ink">{a.title}</div>
+          <div className="text-xs text-muted">{a.subject} · due {a.dueDate}</div>
         </li>
       ))}
     </ul>
@@ -345,9 +345,9 @@ function GoalsContent() {
   return (
     <ul className="space-y-3">
       {list.map((g: any) => (
-        <li key={g.id} className="rounded-[14px] border border-default bg-card p-4">
-          <div className="text-[13.5px] font-bold text-ink">{g.title}</div>
-          <div className="text-[12.5px] text-muted">{g.area} · {g.progressPct}%</div>
+        <li key={g.id} className="rounded-lg border border-default bg-card p-4">
+          <div className="text-sm font-bold text-ink">{g.title}</div>
+          <div className="text-xs text-muted">{g.area} · {g.progressPct}%</div>
         </li>
       ))}
     </ul>
@@ -398,9 +398,9 @@ function SessionsContent({ requestedLearnerId, requestedSessionId }: { requested
     <div>
       <ul className="space-y-3">
         {exact.map((s: any) => (
-          <li key={s.id} className="rounded-[14px] border border-default bg-card p-4">
-            <div className="text-[13.5px] font-bold text-ink">{s.title}</div>
-            <div className="text-[12.5px] text-muted">{s.kind} · {s.startsAt}</div>
+          <li key={s.id} className="rounded-lg border border-default bg-card p-4">
+            <div className="text-sm font-bold text-ink">{s.title}</div>
+            <div className="text-xs text-muted">{s.kind} · {s.startsAt}</div>
           </li>
         ))}
       </ul>
@@ -450,15 +450,15 @@ function ReportsContent() {
   return (
     <ul className="space-y-3">
       {list.map((r: any) => (
-        <li key={r.id} className="flex items-center gap-3 rounded-[14px] border border-default bg-card p-4">
+        <li key={r.id} className="flex items-center gap-3 rounded-lg border border-default bg-card p-4">
           <div className="flex-1">
-            <div className="text-[13.5px] font-bold text-ink">{r.title}</div>
-            <div className="text-[12.5px] text-muted">{r.periodLabel}</div>
+            <div className="text-sm font-bold text-ink">{r.title}</div>
+            <div className="text-xs text-muted">{r.periodLabel}</div>
           </div>
           <button
             disabled={!canDownload}
             onClick={() => void downloadReport(r)}
-            className="rounded-[10px] border border-default bg-surface px-3 py-1.5 text-[13px] font-bold text-ink enabled:hover:bg-card disabled:opacity-50"
+            className="rounded-md border border-default bg-surface px-3 py-1.5 text-sm font-bold text-ink enabled:hover:bg-card disabled:opacity-50"
           >
             {tc("actions.download")}
           </button>
@@ -475,12 +475,12 @@ export function CaregiverNotificationsView({ userId }: { userId: string }) {
   return (
     <PageFrame title={t("title")} subtitle={t("subtitle", useScopeNames())}>
       <PermissionGuarded permission="caregiver.notifications.receive">
-        <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div className="rounded-lg border border-default bg-card p-5 shadow-card">
           <div className="mb-3 font-heading text-base font-bold text-ink">{t("preferences")}</div>
           {has("caregiver.notifications.manage") ? (
             <NotificationPreferencesEditor userId={userId} />
           ) : (
-            <p className="text-[13px] text-muted">{t("managedByParent")}</p>
+            <p className="text-sm text-muted">{t("managedByParent")}</p>
           )}
         </div>
       </PermissionGuarded>
@@ -513,7 +513,7 @@ function NotificationPreferencesEditor({ userId }: { userId: string }) {
     setPrefs((p) => ({ ...(p ?? {}), push: { ...(p?.push ?? {}), ...patch } }));
 
   const Row = ({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) => (
-    <label className="flex items-center justify-between border-b border-subtle py-3 text-[14px] text-ink last:border-0">
+    <label className="flex items-center justify-between border-b border-subtle py-3 text-sm text-ink last:border-0">
       {label}
       <input type="checkbox" checked={value} onChange={(e) => onChange(e.target.checked)} className="size-4" />
     </label>
@@ -545,7 +545,7 @@ function NotificationPreferencesEditor({ userId }: { userId: string }) {
         type="button"
         disabled={saving}
         onClick={() => void save()}
-        className="mt-4 rounded-[10px] bg-primary px-4 py-2 text-[13px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-60"
+        className="mt-4 rounded-md bg-primary px-4 py-2 text-sm font-extrabold text-white hover:bg-primary-dark disabled:opacity-60"
       >
         {saving ? t("saving") : t("save")}
       </button>
@@ -563,14 +563,14 @@ export function CaregiverLearnersView() {
   return (
     <div>
       <CaregiverAccessBanner />
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("title")}</h1>
-      <p className="mt-1 text-[14px] text-muted">{t("subtitle")}</p>
+      <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+      <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
       <ul className="mt-5 space-y-3">
         {learners.map((l) => (
           <li
             key={l.learnerId}
             className={
-              "rounded-[14px] border transition " +
+              "rounded-lg border transition " +
               (l.learnerId === activeLearnerId ? "border-primary bg-primary/5" : "border-default bg-card")
             }
           >
@@ -579,14 +579,14 @@ export function CaregiverLearnersView() {
               className="w-full px-4 py-3 text-left"
               onClick={() => setActiveLearnerId(l.learnerId)}
             >
-              <div className="text-[13.5px] font-bold text-ink">{nameFor(l.learnerId) ?? t("nameUnavailable")}</div>
-              <div className="text-[12.5px] text-muted">{l.relationship} · {l.status}</div>
+              <div className="text-sm font-bold text-ink">{nameFor(l.learnerId) ?? t("nameUnavailable")}</div>
+              <div className="text-xs text-muted">{l.relationship} · {l.status}</div>
             </button>
             {l.status === "ACCEPTED" && (
               <div className="border-t border-default px-4 py-2.5">
                 <Link
                   href={`/assessment/${encodeURIComponent(l.learnerId)}`}
-                  className="inline-flex items-center gap-1.5 text-[13px] font-extrabold text-primary hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm font-extrabold text-primary hover:underline"
                 >
                   <ClipboardCheck className="size-3.5" aria-hidden /> {t("completeAssessment")}
                 </Link>

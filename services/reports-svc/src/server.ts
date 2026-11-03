@@ -1,10 +1,12 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import cors from "@fastify/cors";
-import { registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
+import { DEFAULT_PUBLIC_PATHS, registerEnterpriseAuthHook, registerEnterpriseHealth } from "@aivo/enterprise-core";
 import { registerObservabilityPlugin } from "@aivo/observability";
 import { registerOtelPlugin } from "@aivo/otel-bootstrap";
 import { createDb } from "@aivo/db";
 import { registerReportRoutes } from "./routes/reports.js";
+import { registerRoleExportRoutes, ROLE_EXPORT_DOWNLOAD_PATH } from "./routes/role-exports.js";
+import type { FamilyReadClient } from "./role-exports/family-source.js";
 import { InMemoryReportsRepository, type ReportsRepository } from "./repository.js";
 import { DrizzleReportsRepository } from "./db-repository.js";
 import {
@@ -22,6 +24,8 @@ export interface BuildAppOptions {
   db?: unknown | null;
   /** Inject a repository directly (tests). Overrides `db`-derived wiring. */
   repository?: ReportsRepository;
+  /** Role-report exports: the family-svc read client (tests point it at a local family-svc). */
+  familyReadClient?: FamilyReadClient;
 }
 
 export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyInstance> {
@@ -31,7 +35,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   await app.register(cors, { origin: true, credentials: true });
   registerEnterpriseHealth(app, "reports-svc");
   if (!options.skipAuth) {
-    registerEnterpriseAuthHook(app, { sourceService: "reports-svc" });
+    registerEnterpriseAuthHook(app, {
+      sourceService: "reports-svc",
+      // The role-report download link is its own credential (signed token).
+      skipPaths: [...DEFAULT_PUBLIC_PATHS, ROLE_EXPORT_DOWNLOAD_PATH],
+    });
   }
 
   // Persistence: runs/schedules/result-cache/quota counters live in Postgres
@@ -74,5 +82,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     repo,
     db: (db as { select: (...args: never[]) => unknown } | null) ?? undefined,
   });
+  // Role-report PDF exports (round 2 / D2): same report_runs table, Postgres only.
+  registerRoleExportRoutes(app, { db, family: options.familyReadClient });
   return app;
 }

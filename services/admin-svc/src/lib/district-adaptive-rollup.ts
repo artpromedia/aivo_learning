@@ -19,6 +19,7 @@ import {
   districtAdaptiveDaily,
   learnerSkillMastery,
   learners,
+  districtLearnerFilter,
   mainBrainFindings,
   profileRecommendationsV2,
 } from "@aivo/db";
@@ -87,7 +88,7 @@ export async function refreshTenantAdaptiveDaily(
   const learnerRows = await db
     .select({ id: learners.id, schoolId: learners.schoolId })
     .from(learners)
-    .where(eq(learners.tenantId, tenantId));
+    .where(districtLearnerFilter(tenantId));
   if (learnerRows.length === 0) return { schools: 0, learners: 0 };
   const schoolByLearner = new Map<string, string>(
     learnerRows.map((l) => [l.id, l.schoolId ?? UNASSIGNED]),

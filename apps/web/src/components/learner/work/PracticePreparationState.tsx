@@ -21,19 +21,19 @@ export function PracticePreparationState({
   if (state === "preparing") {
     return (
       <div role="status" aria-live="polite" className="mt-4 rounded-card border border-default bg-card p-4">
-        <p className="text-[14px] font-extrabold text-ink">◐ {t("prepTitle")}</p>
-        <p className="mt-1 text-[12.5px] text-muted">{t("prepBody")}</p>
+        <p className="text-sm font-extrabold text-ink">◐ {t("prepTitle")}</p>
+        <p className="mt-1 text-xs text-muted">{t("prepBody")}</p>
       </div>
     );
   }
   return (
     <div role="alert" className="mt-4 rounded-card border border-default bg-card p-4">
-      <p className="text-[14px] font-extrabold text-ink">{t("prepFailedTitle")}</p>
-      <p className="mt-1 text-[12.5px] text-muted">{t("prepFailedBody")}</p>
+      <p className="text-sm font-extrabold text-ink">{t("prepFailedTitle")}</p>
+      <p className="mt-1 text-xs text-muted">{t("prepFailedBody")}</p>
       <button
         type="button"
         onClick={onRetry}
-        className="mt-2 inline-flex min-h-12 items-center rounded-2xl border-2 border-default bg-card px-5 py-2.5 text-[14px] font-extrabold text-ink-2 hover:bg-surface"
+        className="mt-2 inline-flex min-h-12 items-center rounded-2xl border-2 border-default bg-card px-5 py-2.5 text-sm font-extrabold text-ink-2 hover:bg-surface"
       >
         {t("tryAgain")}
       </button>

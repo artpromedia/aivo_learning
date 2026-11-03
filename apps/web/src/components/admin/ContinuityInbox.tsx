@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useResult } from "@/lib/api/useResult";
@@ -14,8 +13,9 @@ import {
   type ContinuityTransition,
 } from "@/lib/api/continuity-admin";
 import type { ContinuityTransitionRead } from "@/lib/api/continuity-admin";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminDataGrid, type AdminGridColumn, type AdminGridState } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPermissionDeniedPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
 
 type Filter = "pending" | "authorized" | "committed" | "cancelled";
 type RecoveryVerificationMethod = "guardian_verification" | "admin_review";
@@ -121,6 +121,7 @@ function DecisionReceipt({ receipt, title }: { receipt: ContinuityDecision; titl
 
 export function ContinuityInbox() {
   const t = useTranslations("continuityAdmin");
+  const ts = useTranslations("admin.schoolConsole");
   const labels = useTranslations("productSuccessLabels");
   const format = useFormatter();
   const [filter, setFilter] = React.useState<Filter>("pending");
@@ -130,68 +131,84 @@ export function ContinuityInbox() {
   );
   const rows = result.status === "success" ? result.data ?? [] : [];
 
+  type InboxRow = (typeof rows)[number] & { id: string };
+  const gridRows: InboxRow[] = rows.map((row) => ({ ...row, id: row.transition.id }));
+  const forbidden = result.status === "error" && result.error?.code === "SVC_403";
+  const gridState: AdminGridState<InboxRow> =
+    result.status === "loading"
+      ? { status: "loading" }
+      : result.status === "error"
+        ? { status: "error", reference: result.error?.ref }
+        : { status: "ready", rows: gridRows, total: gridRows.length };
+  const columns: AdminGridColumn<InboxRow>[] = [
+    {
+      key: "kind",
+      label: ts("continuity.colKind"),
+      cardRole: "title",
+      cell: ({ transition }) => t("kind", { kind: translatedLabel(transition.kind, KIND_LABELS, labels) }),
+    },
+    {
+      key: "status",
+      label: ts("continuity.colStatus"),
+      cardRole: "badge",
+      cell: ({ transition }) =>
+        t("statusVersion", { status: translatedLabel(transition.status, STATUS_LABELS, labels), version: transition.version }),
+    },
+    { key: "learner", label: ts("continuity.colLearner"), cell: ({ transition }) => <span className="font-mono text-xs">{transition.learnerId}</span> },
+    {
+      key: "requested",
+      label: ts("continuity.colRequested"),
+      cell: ({ requestedAt }) => {
+        const formatted = formattedTimestamp(requestedAt, format);
+        return formatted ? <time dateTime={requestedAt}>{formatted}</time> : ts("notRecorded");
+      },
+    },
+    {
+      key: "pending",
+      label: ts("continuity.colPending"),
+      cell: ({ pendingDecision }) =>
+        pendingDecision ? t("pendingDecision", { party: translatedLabel(pendingDecision.party, PARTY_LABELS, labels) }) : ts("continuity.noPending"),
+    },
+  ];
+
   return (
-    <main className="mx-auto max-w-5xl space-y-5 px-4 py-8">
-      <h1 className="font-heading text-2xl font-bold text-ink">{t("inboxTitle")}</h1>
-      <div className="flex flex-wrap gap-2" aria-label={t("filterLabel")}>
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader title={t("inboxTitle")} lede={ts("continuity.lede")} className="mb-0" />
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("filterLabel")}>
         {(["pending", "authorized", "committed", "cancelled"] as const).map((value) => (
           <button
             key={value}
             type="button"
             aria-pressed={filter === value}
             onClick={() => setFilter(value)}
-            className="min-h-11 rounded-full border border-default px-4 py-2 text-sm font-bold aria-pressed:border-primary aria-pressed:bg-primary/10"
+            className="min-h-11 rounded-sm border border-default bg-card px-4 py-2 text-sm font-bold text-ink-2 hover:bg-surface-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action aria-pressed:border-primary aria-pressed:bg-ws-panel aria-pressed:text-ink"
           >
             {t(`filters.${value}`)}
           </button>
         ))}
       </div>
-      {result.status === "loading" && <Loading label={t("loading")} />}
-      {result.status === "error" && (
-        result.error?.code === "SVC_403" ? (
-          <p role="status" className="rounded-xl border border-default bg-card p-4 text-sm">{t("forbidden")}</p>
-        ) : (
-          <ErrorState onRetry={result.reload} retryLabel={t("retry")} />
-        )
-      )}
-      {result.status === "success" && (rows.length === 0 ? (
-        <p className="rounded-xl border border-default bg-card p-5 text-sm text-muted">{t("empty")}</p>
+      {forbidden ? (
+        <AdminPermissionDeniedPanel body={t("forbidden")} />
       ) : (
-        <div className="overflow-hidden rounded-xl border border-default bg-card">
-          {rows.map(({ transition, requestedAt, pendingDecision }) => {
-            const formattedRequestedAt = formattedTimestamp(requestedAt, format);
-            return (
-            <Link
-              key={transition.id}
-              href={`/admin/continuity/${encodeURIComponent(transition.id)}`}
-              className="grid gap-2 border-b border-default p-4 last:border-0 hover:bg-surface sm:grid-cols-[1fr_auto]"
-            >
-              <span>
-                <span className="block font-bold text-ink">{t("kind", { kind: translatedLabel(transition.kind, KIND_LABELS, labels) })}</span>
-                <span className="mt-1 block text-xs text-muted">{t("statusVersion", {
-                  status: translatedLabel(transition.status, STATUS_LABELS, labels),
-                  version: transition.version,
-                })}</span>
-                <span className="mt-1 block text-xs text-muted">{t("learnerId", { id: transition.learnerId })}</span>
-              </span>
-              <span className="text-sm text-muted sm:text-right">
-                {formattedRequestedAt && <time className="block" dateTime={requestedAt}>{formattedRequestedAt}</time>}
-                {pendingDecision && <span className="block font-bold">{t("pendingDecision", {
-                  party: translatedLabel(pendingDecision.party, PARTY_LABELS, labels),
-                })}</span>}
-              </span>
-            </Link>
-            );
-          })}
-        </div>
-      ))}
-    </main>
+        <AdminDataGrid
+          heading={t(`filters.${filter}`)}
+          columns={columns}
+          state={gridState}
+          sourceId="continuity-inbox"
+          onRetry={result.reload}
+          rowName={({ transition }) => t("kind", { kind: translatedLabel(transition.kind, KIND_LABELS, labels) })}
+          rowHref={({ transition }) => `/admin/continuity/${encodeURIComponent(transition.id)}`}
+          emptyTitle={t("empty")}
+        />
+      )}
+    </div>
   );
 }
 
 export function ContinuityDecisionDetail() {
   const { transitionId } = useParams<{ transitionId: string }>();
   const t = useTranslations("continuityAdmin");
+  const ts = useTranslations("admin.schoolConsole");
   const continuity = useTranslations("continuity");
   const labels = useTranslations("productSuccessLabels");
   const format = useFormatter();
@@ -209,14 +226,22 @@ export function ContinuityDecisionDetail() {
   const [verificationRef, setVerificationRef] = React.useState("");
   const inFlight = React.useRef(false);
 
-  if (result.status === "loading") return <main className="mx-auto max-w-4xl p-5"><Loading label={t("loading")} /></main>;
+  const crumbs = [{ label: t("inboxTitle"), href: "/admin/continuity" }, { label: ts("continuity.detailCrumb") }];
+  if (result.status === "loading")
+    return (
+      <div className="flex flex-col gap-4">
+        <AdminPageHeader crumbs={crumbs} crumbsLabel={ts("breadcrumb")} title={ts("continuity.detailCrumb")} className="mb-0" />
+        <p role="status" className="text-sm text-ink-2">{t("loading")}</p>
+      </div>
+    );
   if (result.status !== "success" || !result.data) {
     return (
-      <main className="mx-auto max-w-4xl space-y-4 p-5">
+      <div className="flex flex-col gap-4">
+        <AdminPageHeader crumbs={crumbs} crumbsLabel={ts("breadcrumb")} title={ts("continuity.detailCrumb")} className="mb-0" />
         {result.status === "error" && result.error?.code === "SVC_403"
-          ? <p role="status">{t("forbidden")}</p>
-          : <ErrorState onRetry={result.reload} retryLabel={t("retry")} />}
-      </main>
+          ? <AdminPermissionDeniedPanel body={t("forbidden")} backHref="/admin/continuity" backLabel={t("back")} />
+          : <AdminUnavailablePanel reference={result.status === "error" ? result.error?.ref : undefined} onRetry={result.reload} />}
+      </div>
     );
   }
 
@@ -277,15 +302,17 @@ export function ContinuityDecisionDetail() {
   };
 
   return (
-    <main className="mx-auto max-w-4xl space-y-5 px-4 py-8">
-      <Link href="/admin/continuity" className="text-sm font-bold text-primary underline">{t("back")}</Link>
-      <header>
-        <h1 className="font-heading text-2xl font-bold text-ink">{t("detailTitle", { kind: translatedLabel(transition.kind, KIND_LABELS, labels) })}</h1>
-        <p className="mt-1 text-sm text-muted">{t("statusVersion", {
+    <div className="flex flex-col gap-4">
+      <AdminPageHeader
+        crumbs={crumbs}
+        crumbsLabel={ts("breadcrumb")}
+        title={t("detailTitle", { kind: translatedLabel(transition.kind, KIND_LABELS, labels) })}
+        lede={t("statusVersion", {
           status: translatedLabel(transition.status, STATUS_LABELS, labels),
           version: transition.version,
-        })}</p>
-      </header>
+        })}
+        className="mb-0"
+      />
       {stale && (
         <div role="alert" className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm">
           <span>{t("stale")}</span>
@@ -304,7 +331,7 @@ export function ContinuityDecisionDetail() {
       {requiresVerification && (
         <section className="space-y-3 rounded-xl border border-default bg-card p-4">
           <h2 className="font-bold text-ink">{t("verification.title")}</h2>
-          <p className="text-sm text-muted">{t("verification.required")}</p>
+          <p className="text-sm text-ink-2">{t("verification.required")}</p>
           <label className="block space-y-1 text-sm font-bold">
             <span>{t("verification.methodLabel")}</span>
             <select
@@ -350,7 +377,7 @@ export function ContinuityDecisionDetail() {
           )}
         </div>
       )}
-    </main>
+    </div>
   );
 }
 
@@ -370,7 +397,7 @@ function PreviewSection({
       <h2 className="font-bold text-ink">{title}</h2>
       {values.length > 0 ? (
         <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">{values.map((value, index) => <li key={`${value}-${index}`}>{translatedPreviewItem(value, continuity, labels)}</li>)}</ul>
-      ) : <p className="mt-2 text-sm text-muted">-</p>}
+      ) : <p className="mt-2 text-sm text-ink-2">-</p>}
     </section>
   );
 }

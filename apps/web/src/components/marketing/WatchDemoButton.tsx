@@ -37,7 +37,7 @@ export function WatchDemoButton() {
         ref={triggerRef}
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-[#E3D9F7] bg-white/80 px-6 py-3.5 font-heading text-base font-semibold text-primary backdrop-blur hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="inline-flex items-center gap-2 rounded-pill border-[1.5px] border-default bg-white/80 px-6 py-3.5 font-heading text-base font-semibold text-ink backdrop-blur hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
       >
         <Play className="size-[18px]" aria-hidden /> {t("hero.ctaSecondary")}
       </button>
@@ -55,16 +55,16 @@ export function WatchDemoButton() {
             onClick={close}
             className="absolute inset-0 cursor-default bg-ink/80 backdrop-blur-sm"
           />
-          <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-[22px] border border-[#EFEAF8] bg-white shadow-[0_28px_70px_-30px_rgba(28,23,51,0.8)]">
+          <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-[#EFEAF8] bg-white shadow-[0_28px_70px_-30px_rgba(28,23,51,0.8)]">
             <div className="flex items-center justify-between gap-3 border-b border-subtle px-5 py-3.5">
-              <h2 className="font-heading text-[16px] font-bold text-ink">{t("watchDemo.title")}</h2>
+              <h2 className="font-heading text-base font-bold text-ink">{t("watchDemo.title")}</h2>
               <div className="flex items-center gap-1.5">
                 <a
                   href={DEMO_SRC}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-pill px-3 py-2 text-[12.5px] font-extrabold text-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
+                  className="inline-flex items-center gap-1.5 rounded-pill px-3 py-2 text-xs font-extrabold text-ink hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink
+                ">
                   <ExternalLink className="size-3.5" aria-hidden /> {t("watchDemo.openNewTab")}
                 </a>
                 <button
@@ -72,8 +72,8 @@ export function WatchDemoButton() {
                   type="button"
                   onClick={close}
                   aria-label={t("watchDemo.close")}
-                  className="grid size-9 place-items-center rounded-full text-muted hover:bg-[#F4F1FB] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-                >
+                  className="grid size-9 place-items-center rounded-full text-muted hover:bg-surface-hover hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink
+                ">
                   <X className="size-5" aria-hidden />
                 </button>
               </div>

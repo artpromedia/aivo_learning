@@ -14,6 +14,7 @@ import type {
   StartBody,
 } from "../routes/impersonation.js";
 import type { Actor, Subject, TenantImpersonationSettings } from "./impersonation.js";
+import { decideTenantSessionAccess } from "./released-family.js";
 
 function ageFromDob(dob: Date | string | null | undefined): number | undefined {
   if (!dob) return undefined;
@@ -70,6 +71,19 @@ export function buildImpersonationDeps(db: any): Omit<ImpersonationDeps, "verify
       } catch {
         return { enabled: false };
       }
+    },
+
+    // Round 2 suspension enforcement: the shared decision, no try/catch — a
+    // failed read refuses (500) rather than minting into an unknown state.
+    async resolveTenantAccess(subject: Subject) {
+      const decision = await decideTenantSessionAccess(db, {
+        id: subject.userId,
+        role: String(subject.role ?? "").toUpperCase(),
+        tenantId: subject.tenantId || null,
+      });
+      return decision.allowed
+        ? { allowed: true as const }
+        : { allowed: false as const, status: decision.status, code: decision.code };
     },
 
     async resolveConsent(_actor: Actor, subject: Subject, _body: StartBody) {

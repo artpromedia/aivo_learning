@@ -86,11 +86,11 @@ function LadderExplainer({
   const entries = ladderEntries(policy, locale);
   return (
     <div className="rounded-card border border-emerald-100 bg-emerald-50 p-7 sm:p-8">
-      <p className="font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-emerald-700">{t("eyebrow")}</p>
-      <h2 id="household-h" className="mt-2 font-heading text-[24px] font-bold text-ink sm:text-[27px]">
+      <p className="font-body text-xs font-extrabold uppercase tracking-[0.1em] text-emerald-700">{t("eyebrow")}</p>
+      <h2 id="household-h" className="mt-2 font-heading text-2xl font-bold text-ink">
         {t("title")}
       </h2>
-      <p className="mt-3 max-w-[640px] font-body text-[14.5px] leading-relaxed text-muted-strong">{t("body")}</p>
+      <p className="mt-3 max-w-[640px] font-body text-sm leading-relaxed text-muted-strong">{t("body")}</p>
       <ul className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-2">
         {entries.map((e) => {
           // Example net on the first paid plan's monthly list — served data,
@@ -99,11 +99,11 @@ function LadderExplainer({
           const net = list - discountCentsHalfUp(list, e.percent);
           return (
             <li key={e.key} className="flex flex-col gap-1 rounded-2xl border border-emerald-100 bg-card px-4 py-3">
-              <span className="font-body text-[13px] font-bold text-slate-700">{t("positionRow", { position: e.label })}</span>
-              <span className="font-body text-[13px] font-extrabold text-emerald-700">
+              <span className="font-body text-sm font-bold text-slate-700">{t("positionRow", { position: e.label })}</span>
+              <span className="font-body text-sm font-extrabold text-emerald-700">
                 {e.percent === 0 ? t("fullPrice") : t("save", { percent: e.percent })}
               </span>
-              <span className="font-body text-[12px] text-slate-600">
+              <span className="font-body text-xs text-slate-600">
                 {examplePlan.name} {formatCents(net)}
                 {t("perMonth")}
               </span>
@@ -111,7 +111,7 @@ function LadderExplainer({
           );
         })}
       </ul>
-      <p className="mt-4 font-body text-[12px] leading-relaxed text-slate-600">{t("priceOnlyNote")}</p>
+      <p className="mt-4 font-body text-xs leading-relaxed text-slate-600">{t("priceOnlyNote")}</p>
     </div>
   );
 }
@@ -155,16 +155,16 @@ function Estimator({
 
   const intervalBtn = (active: boolean) =>
     [
-      "hit-target rounded-pill px-4 py-2 font-body text-[13px] font-bold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none",
-      active ? "bg-surface-dark text-ink-inverse" : "border border-subtle bg-card text-muted-strong hover:bg-primary/5",
+      "hit-target rounded-pill px-4 py-2 font-body text-sm font-bold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none",
+      active ? "bg-surface-dark text-ink-inverse" : "border border-subtle bg-card text-muted-strong hover:bg-surface-hover",
     ].join(" ");
 
   return (
     <div className="mt-6 rounded-card border border-subtle bg-footer p-6 sm:p-8" data-testid="household-estimator">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h3 className="font-heading text-[20px] font-bold text-ink">{t("estimatorTitle")}</h3>
-          <p className="mt-1 font-body text-[13px] text-muted">{t("estimatorSub")}</p>
+          <h3 className="font-heading text-xl font-bold text-ink">{t("estimatorTitle")}</h3>
+          <p className="mt-1 font-body text-sm text-muted">{t("estimatorSub")}</p>
         </div>
         {annualAvailable ? (
           <div className="flex items-center gap-2" role="group" aria-label={t("intervalAria")}>
@@ -199,7 +199,7 @@ function Estimator({
               aria-label={rowAria}
               className="flex flex-wrap items-center gap-3 rounded-2xl border border-subtle bg-card px-4 py-3 shadow-card sm:gap-4 sm:px-5"
             >
-              <span className="w-[86px] font-body text-[14px] font-extrabold text-ink">{label}</span>
+              <span className="w-[86px] font-body text-sm font-extrabold text-ink">{label}</span>
               <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
                 {plans.map((p) => {
                   const active = row.planId === p.id;
@@ -210,10 +210,10 @@ function Estimator({
                       onClick={() => setPlan(row.key, p.id)}
                       aria-pressed={active}
                       className={[
-                        "hit-target rounded-pill px-3.5 py-1.5 font-body text-[12.5px] font-bold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-1 motion-reduce:transition-none",
+                        "hit-target rounded-pill px-3.5 py-1.5 font-body text-xs font-bold transition focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-1 motion-reduce:transition-none",
                         active
-                          ? "border-[1.5px] border-primary bg-primary/10 text-primary-dark"
-                          : "border border-subtle bg-card text-muted-strong hover:bg-primary/5",
+                          ? "border-[1.5px] border-ink bg-surface text-ink"
+                          : "border border-subtle bg-card text-muted-strong hover:bg-surface-hover",
                       ].join(" ")}
                     >
                       {p.name} {formatCents(listCentsForInterval(p, effectiveInterval))}
@@ -223,22 +223,22 @@ function Estimator({
               </div>
               <span
                 aria-label={t("positionNote", { position: ordinalFor(locale, computed.paidLearnerPosition) })}
-                className="rounded-pill bg-slate-100 px-3 py-1 font-body text-[11.5px] font-bold text-slate-700"
+                className="rounded-pill bg-slate-100 px-3 py-1 font-body text-xs font-bold text-slate-700"
               >
                 {t("positionPill", { position: ordinalFor(locale, computed.paidLearnerPosition) })}
                 {" · "}
                 {computed.percentOff === 0 ? t("noDiscount") : t("percentOff", { percent: computed.percentOff })}
               </span>
               <span className="ms-auto text-end">
-                <span className="font-heading text-[18px] font-bold text-ink">{formatCents(computed.netAmountCents)}</span>
-                <span className="font-body text-[12px] text-muted">{per}</span>
+                <span className="font-heading text-lg font-bold text-ink">{formatCents(computed.netAmountCents)}</span>
+                <span className="font-body text-xs text-muted">{per}</span>
               </span>
               {rows.length > 1 && (
                 <button
                   type="button"
                   onClick={() => removeRow(row.key)}
                   aria-label={t("removeLearner", { index: i + 1 })}
-                  className="hit-target grid place-items-center rounded-full border border-subtle bg-card font-body text-[14px] text-muted transition hover:text-muted-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary motion-reduce:transition-none"
+                  className="hit-target grid place-items-center rounded-full border border-subtle bg-card font-body text-sm text-muted transition hover:text-muted-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink motion-reduce:transition-none"
                 >
                   ×
                 </button>
@@ -253,8 +253,8 @@ function Estimator({
           <button
             type="button"
             onClick={addRow}
-            className="hit-target rounded-pill border-2 border-dashed border-primary-light bg-primary/5 px-5 py-2.5 font-heading text-[14px] font-bold text-primary transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
-          >
+            className="hit-target rounded-pill border-2 border-dashed border-default bg-surface-hover px-5 py-2.5 font-heading text-sm font-bold text-ink transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink focus-visible:ring-offset-2 motion-reduce:transition-none motion-reduce:hover:translate-y-0
+          ">
             {t("addLearner")}
           </button>
         ) : (
@@ -271,22 +271,22 @@ function Estimator({
           className="flex flex-wrap items-center gap-5 rounded-2xl bg-surface-dark px-5 py-3.5"
         >
           <div>
-            <div className="font-body text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-glass-fg-muted">{totalLabel}</div>
-            <div className="font-heading text-[24px] font-bold text-ink-inverse">
+            <div className="font-body text-xs font-extrabold uppercase tracking-[0.08em] text-glass-fg-muted">{totalLabel}</div>
+            <div className="font-heading text-2xl font-bold text-ink-inverse">
               {formatCents(estimate.totalCents)}
-              <span className="font-body text-[12.5px] text-glass-fg-muted">{per}</span>
+              <span className="font-body text-xs text-glass-fg-muted">{per}</span>
             </div>
           </div>
           <div className="border-s border-glass-weak ps-5">
-            <div className="font-body text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-emerald-300">{t("savingsLabel")}</div>
-            <div className="font-heading text-[17px] font-bold text-emerald-400">
+            <div className="font-body text-xs font-extrabold uppercase tracking-[0.08em] text-emerald-300">{t("savingsLabel")}</div>
+            <div className="font-heading text-lg font-bold text-emerald-400">
               {formatCents(estimate.savingsCents)}
               {per}
             </div>
           </div>
         </div>
       </div>
-      <p className="mt-3 font-body text-[11.5px] text-muted">
+      <p className="mt-3 font-body text-xs text-muted">
         {t("previewNote")} <span className="font-mono">{policy.version}</span>
       </p>
     </div>

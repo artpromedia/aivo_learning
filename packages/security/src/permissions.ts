@@ -93,6 +93,23 @@ export enum Permission {
   ModelProgramQualify = "model_program:qualify",
   ModelProgramOperate = "model_program:operate",
   ModelProgramRevoke = "model_program:revoke",
+  // --- Price campaign console (billing-svc /api/billing/admin/campaigns,
+  // round-2 S2). Reading campaigns and preparing a draft are their own
+  // grants so Marketing can plan seasonal offers without holding
+  // billing:manage. Publishing and revoking change what customers are
+  // charged: they ride billing:manage PLUS a fresh step-up grant
+  // (HIGH_RISK_OPERATIONS "price_campaigns.publish" / ".revoke").
+  PriceCampaignsRead = "price_campaigns:read",
+  PriceCampaignsDraft = "price_campaigns:draft",
+  // --- RT-08 sales workflow (lead → deal → versioned quote → order →
+  // fulfillment). Reading deals/quotes/orders and running the sales side of
+  // the workflow are their own authorities so the Sales seat can quote and
+  // request provisioning without holding billing:manage. Commercial
+  // AUTHORIZATION of an order (payment confirmed / net terms approved) is
+  // deliberately NOT here: it rides billing:manage (FINANCE), so the seat
+  // that sells a deal never also certifies that it was paid for.
+  SalesRead = "sales:read",
+  SalesManage = "sales:manage",
 }
 
 export const rolePermissions: Record<Role, readonly Permission[]> = {
@@ -188,6 +205,13 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.ReportsRead,
     // Read-only billing context ("billing/subscriptions/coupons/seats: read").
     Permission.BillingRead,
+    // Sees which price campaigns are live so quotes match checkout; never
+    // drafts, publishes or revokes one.
+    Permission.PriceCampaignsRead,
+    // RT-08: deals, versioned quotes, quote issue (step-up-gated per
+    // operation), order creation on acceptance, fulfillment request/retry.
+    Permission.SalesRead,
+    Permission.SalesManage,
   ],
   // MARKETING: owns content packs + curriculum mappings ("content: manage",
   // "curriculum-mappings: manage") and reads tenant directory context.
@@ -199,6 +223,10 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.TenantRead,
     // Read-only AI governance context ("ai-governance/tutor-ops/model-readiness: read").
     Permission.AiRead,
+    // Plans seasonal price campaigns: reads them and prepares drafts. A
+    // draft charges nobody; publishing/revoking needs billing:manage.
+    Permission.PriceCampaignsRead,
+    Permission.PriceCampaignsDraft,
   ],
   // CUSTOMER_CARE: works support cases and reads tenant/learner metadata —
   // Support minus impersonation, by design. No ImpersonationStart, ever.
@@ -227,6 +255,14 @@ export const rolePermissions: Record<Role, readonly Permission[]> = {
     Permission.ReportsRead,
     Permission.ComplianceRead,
     Permission.TenantRead,
+    // Price campaigns end to end: read and draft here; publish and revoke
+    // through billing:manage plus a step-up grant.
+    Permission.PriceCampaignsRead,
+    Permission.PriceCampaignsDraft,
+    // RT-08: Finance reads deals/orders so it can commercially authorize an
+    // order (billing:manage + order:authorize step-up). It cannot draft or
+    // issue quotes (no sales:manage).
+    Permission.SalesRead,
   ],
   [Role.DEVOPS]: [
     Permission.PlatformRead,

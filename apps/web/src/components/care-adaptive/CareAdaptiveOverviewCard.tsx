@@ -47,8 +47,8 @@ function Tile({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-[18px] border border-default bg-card p-4 shadow-card">
-      <div className="mb-2 flex items-center gap-2 font-heading text-[14px] font-bold text-ink">
+    <div className="rounded-lg border border-default bg-card p-4 shadow-card">
+      <div className="mb-2 flex items-center gap-2 font-heading text-sm font-bold text-ink">
         {icon}
         {title}
       </div>
@@ -66,13 +66,13 @@ export function CareAdaptiveOverviewCard({ learnerId }: { learnerId: string | nu
 
   if (!learnerId) return null;
   if (envelope === null) {
-    return <div className="h-40 animate-pulse rounded-[18px] bg-slate-100" aria-hidden />;
+    return <div className="h-40 animate-pulse rounded-lg bg-slate-100" aria-hidden />;
   }
   if (envelope.data == null) {
     return (
-      <div className="rounded-[18px] border border-dashed border-default bg-card p-5 text-center">
-        <p className="font-heading text-[15px] font-bold text-ink">{t("unavailableTitle")}</p>
-        <p className="mt-1 text-[13px] text-muted">{t("unavailableBody")}</p>
+      <div className="rounded-lg border border-dashed border-default bg-card p-5 text-center">
+        <p className="font-heading text-base font-bold text-ink">{t("unavailableTitle")}</p>
+        <p className="mt-1 text-sm text-muted">{t("unavailableBody")}</p>
       </div>
     );
   }
@@ -93,10 +93,10 @@ export function CareAdaptiveOverviewCard({ learnerId }: { learnerId: string | nu
               {t("reviewDueNow", { count: o.review.dueNow })}
             </StateChip>
           ) : (
-            <span className="text-[13px] text-muted">{t("reviewNoneDue")}</span>
+            <span className="text-sm text-muted">{t("reviewNoneDue")}</span>
           )}
         </div>
-        <p className="mt-2 text-[12.5px] text-muted">
+        <p className="mt-2 text-xs text-muted">
           {nextReview
             ? t("reviewNext", { date: nextReview, ahead: o.review.scheduledAhead })
             : t("reviewNoUpcoming")}
@@ -128,10 +128,10 @@ export function CareAdaptiveOverviewCard({ learnerId }: { learnerId: string | nu
         ) : (
           // Unknown stays unknown — no outcomes in the window is its own
           // state, never a zeroed score (doc 03).
-          <p className="text-[13px] text-muted">{t("outcomesNone")}</p>
+          <p className="text-sm text-muted">{t("outcomesNone")}</p>
         )}
         {o.outcomes.restored > 0 && (
-          <p className="mt-2 text-[12.5px] text-muted">{t("restoredNote")}</p>
+          <p className="mt-2 text-xs text-muted">{t("restoredNote")}</p>
         )}
       </Tile>
 
@@ -140,11 +140,11 @@ export function CareAdaptiveOverviewCard({ learnerId }: { learnerId: string | nu
         title={t("planTitle")}
       >
         {o.plan.present ? (
-          <p className="text-[13px] text-ink-2">
+          <p className="text-sm text-ink-2">
             {t("planPresent", { count: o.plan.itemCount ?? 0 })}
           </p>
         ) : (
-          <p className="text-[13px] text-muted">{t("planAbsent")}</p>
+          <p className="text-sm text-muted">{t("planAbsent")}</p>
         )}
       </Tile>
 
@@ -154,21 +154,21 @@ export function CareAdaptiveOverviewCard({ learnerId }: { learnerId: string | nu
       >
         {o.practice.completedLessons > 0 ? (
           <>
-            <p className="text-[13px] text-ink-2">
+            <p className="text-sm text-ink-2">
               {t("practiceCount", { count: o.practice.completedLessons })}
             </p>
             {o.practice.subjects.length > 0 && (
-              <p className="mt-1 text-[12.5px] text-muted">
+              <p className="mt-1 text-xs text-muted">
                 {t("practiceSubjects", { subjects: o.practice.subjects.join(", ") })}
               </p>
             )}
           </>
         ) : (
-          <p className="text-[13px] text-muted">{t("practiceNone")}</p>
+          <p className="text-sm text-muted">{t("practiceNone")}</p>
         )}
       </Tile>
 
-      <p className="text-[11.5px] text-muted sm:col-span-2">{t("aggregateNote")}</p>
+      <p className="text-xs text-muted sm:col-span-2">{t("aggregateNote")}</p>
     </div>
   );
 }

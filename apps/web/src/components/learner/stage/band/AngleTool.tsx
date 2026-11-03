@@ -22,6 +22,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ClientSceneSpec } from "@aivo/content-pack";
 import type { TutorShellIdentity } from "@aivo/lesson-shell";
+import { TutorAvatar } from "@/components/brand/TutorAvatar";
 import { cn } from "@/lib/cn";
 import { FOCUS_RING, ringStyle } from "../../lesson-shell/identity";
 import type { SupportLadder } from "./useSupportLadder";
@@ -199,7 +200,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
 
   return (
     <div ref={hostRef} className="w-full overflow-x-auto">
-      <div className="relative mx-auto overflow-hidden rounded-[22px]" style={{ width: 1280 * scale, height: 800 * scale, background: "#0B1026" }}>
+      <div className="relative mx-auto overflow-hidden rounded-lg" style={{ width: 1280 * scale, height: 800 * scale, background: "#0B1026" }}>
         <div
           className="absolute left-0 top-0 select-none"
           style={{ width: 1280, height: 800, transform: `scale(${scale})`, transformOrigin: "top left" }}
@@ -223,11 +224,11 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
           <div aria-hidden className="pointer-events-none absolute inset-0 z-[10]" style={{ background: "rgba(15,23,42,.34)", opacity: soft ? 1 : 0, transition: "opacity 300ms ease" }} />
 
           {/* prompt card — scene copy verbatim (design-approved data) */}
-          <div className="absolute z-20 flex flex-col gap-1.5 rounded-[22px] p-4 pr-5" style={{ left: 16, top: 16, maxWidth: 430, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
-            <div className="text-[11px] font-extrabold uppercase tracking-wider" style={{ color: tutor.color }}>
+          <div className="absolute z-20 flex flex-col gap-1.5 rounded-lg p-4 pr-5" style={{ left: 16, top: 16, maxWidth: 430, background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}>
+            <div className="text-xs font-extrabold uppercase tracking-wider" style={{ color: tutor.color }}>
               {scene.skill}
             </div>
-            <p className={cn("font-bold leading-relaxed text-slate-900", quiet ? "text-[16px]" : "text-[19px]")}>{scene.prompt}</p>
+            <p className={cn("font-bold leading-relaxed text-slate-900", quiet ? "text-base" : "text-lg")}>{scene.prompt}</p>
           </div>
 
           {/* live degree readout */}
@@ -239,7 +240,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
               </div>
               {onTarget && (
                 <span
-                  className="rounded-pill px-3 py-1 text-[13px] font-extrabold motion-safe:animate-pop-in"
+                  className="rounded-pill px-3 py-1 text-sm font-extrabold motion-safe:animate-pop-in"
                   style={{ background: "rgba(52,211,153,.18)", border: "1.5px solid rgba(52,211,153,.55)", color: "#A7F3D0" }}
                 >
                   ✓ {t("onTargetBadge")}
@@ -259,7 +260,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
                 disabled={locked}
                 aria-label={delta < 0 ? t("turnSmaller", { degrees: -delta }) : t("turnBigger", { degrees: delta })}
                 onClick={() => step(delta)}
-                className={cn("h-16 w-16 rounded-[16px] font-heading text-[20px] font-bold text-slate-900 shadow-md active:scale-95", FOCUS_RING)}
+                className={cn("h-16 w-16 rounded-lg font-heading text-xl font-bold text-slate-900 shadow-md active:scale-95", FOCUS_RING)}
                 style={{ ...ringStyle(tutor.color), background: "rgba(255,255,255,.95)", opacity: locked ? 0.55 : 1 }}
               >
                 {label}
@@ -269,7 +270,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
               type="button"
               disabled={locked}
               onClick={runCheck}
-              className={cn("h-16 rounded-pill px-7 font-heading text-[18px] font-semibold text-white", FOCUS_RING)}
+              className={cn("h-16 rounded-pill px-7 font-heading text-lg font-semibold text-white", FOCUS_RING)}
               style={{ ...ringStyle(tutor.color), background: "linear-gradient(135deg,var(--brand-600),#9333EA)", opacity: locked ? 0.7 : 1 }}
             >
               {t("check")}
@@ -285,22 +286,21 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
                 style={{
                   width: quiet ? 48 : 64,
                   height: quiet ? 48 : 64,
-                  fontSize: quiet ? 22 : 30,
                   background: tutor.tint,
                   border: `2px solid ${tutor.border}`,
                   boxShadow: "0 8px 16px rgba(2,6,23,.32)",
                 }}
               >
-                {tutor.emoji}
+                <TutorAvatar slug={tutor.slug} size={quiet ? 44 : 60} />
               </span>
-              <span className="font-heading text-[13px] font-semibold" style={{ color: "rgba(255,255,255,.85)" }}>
+              <span className="font-heading text-sm font-semibold" style={{ color: "rgba(255,255,255,.85)" }}>
                 {tutor.name}
               </span>
             </div>
             <div className="mb-2.5 flex flex-col items-start gap-2">
               <div
                 aria-live="polite"
-                className={cn("max-w-[320px] rounded-[18px_18px_18px_4px] px-3.5 py-2.5 font-bold leading-relaxed text-slate-800", quiet ? "text-[14px]" : "text-[15.5px]")}
+                className={cn("max-w-[320px] rounded-[18px_18px_18px_4px] px-3.5 py-2.5 font-bold leading-relaxed text-slate-800", quiet ? "text-sm" : "text-base")}
                 style={{ background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)" }}
               >
                 {coach}
@@ -310,7 +310,7 @@ export function AngleTool({ scene, tutor, awaitingNext, sound, ladder }: AngleTo
                   type="button"
                   disabled={awaitingNext}
                   onClick={giveNudge}
-                  className={cn("h-11 rounded-pill px-4 text-[13px] font-extrabold", FOCUS_RING)}
+                  className={cn("h-11 rounded-pill px-4 text-sm font-extrabold", FOCUS_RING)}
                   style={{ ...ringStyle(tutor.color), background: "#fff", color: "var(--brand-800)" }}
                 >
                   {t("nudge")}

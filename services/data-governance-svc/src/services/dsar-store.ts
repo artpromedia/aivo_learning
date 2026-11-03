@@ -688,3 +688,121 @@ export function computeKpis(list: DsarRequest[], now: Date = new Date()): DsarKp
         );
   return { open, overdue, fulfilled, avgFulfillmentHours };
 }
+
+// ── C6 (WS3): privacy-request queue paging, search and KPI summary ──────────
+
+export interface DsarQueueQuery {
+  q?: string;
+  type?: DsarType;
+  limit: number;
+  /** ISO instant the first page was read; later pages reuse it. */
+  snapshotAt: string;
+  after?: { createdAt: string; id: string };
+}
+
+export interface DsarQueuePage {
+  items: DsarRequest[];
+  /** Matches for (scope, status, type, q) at snapshotAt. */
+  total: number;
+  hasMore: boolean;
+}
+
+const ms = (iso: string) => new Date(iso).getTime();
+
+/**
+ * Keyset page over an already scope-filtered request list, newest first on
+ * (createdAt, id). Search is a case-insensitive substring over the request
+ * id, subject id, subject email and requester id — identifiers an operator
+ * pastes from a ticket, never free text the subject wrote.
+ */
+export function pageDsarQueue(list: DsarRequest[], query: DsarQueueQuery): DsarQueuePage {
+  const snap = ms(query.snapshotAt);
+  const needle = query.q?.trim().toLowerCase() ?? "";
+  const matching = list
+    .filter((r) => ms(r.createdAt) <= snap)
+    .filter((r) => (query.type ? r.type === query.type : true))
+    .filter((r) =>
+      needle
+        ? [r.id, r.subjectId, r.subjectEmail ?? "", r.requesterId ?? ""].some((v) =>
+            String(v).toLowerCase().includes(needle),
+          )
+        : true,
+    )
+    .sort((a, b) => ms(b.createdAt) - ms(a.createdAt) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
+  const after = query.after;
+  const rest = after
+    ? matching.filter((r) => {
+        const t = ms(r.createdAt);
+        const at = ms(after.createdAt);
+        return t < at || (t === at && r.id < after.id);
+      })
+    : matching;
+  return { items: rest.slice(0, query.limit), total: matching.length, hasMore: rest.length > query.limit };
+}
+
+export interface DsarQueueSummary {
+  /** Every request in the caller's scope (no status/type/q filter). */
+  total: number;
+  open: number;
+  overdue: number;
+  /** Open requests whose next deadline falls within `dueSoonHours`. */
+  dueSoon: number;
+  dueSoonHours: number;
+  fulfilled: number;
+  rejected: number;
+  avgFulfillmentHours: number | null;
+  byStatus: Record<DsarStatus, number>;
+  byType: Record<DsarType, number>;
+  /** Newest updatedAt in scope; null when the scope holds no request. */
+  sourceAsOf: string | null;
+}
+
+const DUE_SOON_HOURS = 72;
+
+export function summarizeDsarQueue(list: DsarRequest[], now: Date = new Date()): DsarQueueSummary {
+  const kpis = computeKpis(list, now);
+  const byStatus: Record<DsarStatus, number> = {
+    intake: 0,
+    identity_verification: 0,
+    assigned: 0,
+    approved: 0,
+    fulfilling: 0,
+    fulfilled: 0,
+    rejected: 0,
+  };
+  const byType: Record<DsarType, number> = {
+    access: 0,
+    erasure: 0,
+    portability: 0,
+    rectification: 0,
+    restriction: 0,
+    objection: 0,
+  };
+  let dueSoon = 0;
+  let newest: number | null = null;
+  const horizon = now.getTime() + DUE_SOON_HOURS * 3_600_000;
+  for (const r of list) {
+    byStatus[r.status] = (byStatus[r.status] ?? 0) + 1;
+    byType[r.type] = (byType[r.type] ?? 0) + 1;
+    const updated = ms(r.updatedAt);
+    if (newest === null || updated > newest) newest = updated;
+    if (r.status !== "fulfilled" && r.status !== "rejected") {
+      const sla = slaStatusFor(r, now);
+      const next = r.acknowledgedAt ? ms(r.fulfillmentDueAt) : ms(r.ackDueAt);
+      if (sla.state !== "overdue" && next <= horizon) dueSoon += 1;
+    }
+  }
+  return {
+    total: list.length,
+    open: kpis.open,
+    overdue: kpis.overdue,
+    dueSoon,
+    dueSoonHours: DUE_SOON_HOURS,
+    fulfilled: kpis.fulfilled,
+    rejected: byStatus.rejected,
+    avgFulfillmentHours: kpis.avgFulfillmentHours,
+    byStatus,
+    byType,
+    sourceAsOf: newest === null ? null : new Date(newest).toISOString(),
+  };
+}

@@ -1,11 +1,12 @@
 import * as React from "react";
-import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { View, StyleSheet } from "react-native";
+import { RADIUS } from "@mobile/theme";
 import { useApp } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget } from "@mobile/components/SwitchScan";
 import { Baseline } from "@mobile/screens/Baseline";
+import { MobileButton, MobileCard, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 
 /**
  * Learner-context warm-up entry — the mobile counterpart of web's
@@ -31,18 +32,17 @@ export function LearnerBaseline({ tablet }: { tablet?: boolean }) {
 
   if (!learnerId) {
     return (
-      <View testID="learner-baseline-root">
-        <BackToHome />
-        <View style={s.gate}>
-          <Text style={s.gateTitle}>{t("states.inactiveTitle")}</Text>
-          <Text style={s.gateBody}>{t("states.inactiveSub")}</Text>
-          <ScanTarget onActivate={() => setScreen("home")} label={t("states.inactiveCta")} radius={RADIUS.md}>
-            <Pressable onPress={() => setScreen("home")} accessibilityRole="button" style={s.gateBtn}>
-              <Text style={s.gateBtnText}>{t("states.inactiveCta")}</Text>
-            </Pressable>
-          </ScanTarget>
+      <MobileThemeProvider tone="learner">
+        <View testID="learner-baseline-root">
+          <BackToHome />
+          <MobileCard style={s.gate}>
+            <MobileState kind="permission" title={t("states.inactiveTitle")} reason={t("states.inactiveSub")} />
+            <ScanTarget onActivate={() => setScreen("home")} label={t("states.inactiveCta")} radius={RADIUS.md}>
+              <MobileButton label={t("states.inactiveCta")} onPress={() => setScreen("home")} />
+            </ScanTarget>
+          </MobileCard>
         </View>
-      </View>
+      </MobileThemeProvider>
     );
   }
 
@@ -57,25 +57,5 @@ export function LearnerBaseline({ tablet }: { tablet?: boolean }) {
 
 const s = StyleSheet.create({
   padWrap: { maxWidth: 820, width: "100%", alignSelf: "center" },
-  gate: {
-    backgroundColor: C.card,
-    borderWidth: 1,
-    borderColor: C.border,
-    borderRadius: RADIUS.lg,
-    padding: 20,
-    alignItems: "center",
-    gap: 8,
-  },
-  gateTitle: { fontWeight: "800", fontSize: 16, color: C.ink, fontFamily: FONT.heading, textAlign: "center" },
-  gateBody: { fontSize: 13, color: C.muted, fontFamily: FONT.body, textAlign: "center" },
-  gateBtn: {
-    marginTop: 6,
-    backgroundColor: C.primary,
-    borderRadius: RADIUS.md,
-    paddingHorizontal: 18,
-    paddingVertical: 12,
-    minHeight: 48,
-    justifyContent: "center",
-  },
-  gateBtnText: { color: C.white, fontWeight: "800", fontSize: 14, fontFamily: FONT.body },
+  gate: { alignItems: "center" },
 });

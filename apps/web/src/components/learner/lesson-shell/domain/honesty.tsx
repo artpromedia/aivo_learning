@@ -45,7 +45,7 @@ export function DomainCapabilityNote({ schema }: { schema: string }) {
       role="note"
       data-testid="d02-capability-note"
       data-capability={capability}
-      className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-[12px] font-semibold leading-relaxed text-slate-700"
+      className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-xs font-semibold leading-relaxed text-slate-700"
     >
       {t(`capability.${capability}`)}
     </p>
@@ -62,7 +62,7 @@ export function DomainEvidenceLine({ response }: { response: AnswerResponse | nu
       role="status"
       data-testid="d02-evidence-tier"
       data-tier={tier}
-      className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-[13px] font-semibold text-slate-700"
+      className="mt-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-700"
     >
       {t(`evidence.${tier}`)}
     </p>

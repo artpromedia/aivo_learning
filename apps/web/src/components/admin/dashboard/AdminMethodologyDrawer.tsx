@@ -6,6 +6,7 @@
  * score renders — never the platform SOC-2 register.
  */
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import type { DistrictOverview } from "@/lib/api";
 
@@ -52,8 +53,8 @@ export async function AdminMethodologyDrawer({
             </ul>
           </div>
         ) : null}
-        <Link href={compliance.remediationPath} className="inline-block font-semibold text-primary hover:underline">
-          {t("admin.dashboard.compliance.setUpEvidence")} <span aria-hidden="true">→</span>
+        <Link href={compliance.remediationPath} className="inline-flex items-center gap-1 font-semibold text-ink hover:underline">
+          {t("admin.dashboard.compliance.setUpEvidence")} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
     </details>

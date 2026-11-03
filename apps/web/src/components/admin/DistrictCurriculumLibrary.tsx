@@ -33,7 +33,12 @@ import type {
 import { useResult } from "@/lib/api/useResult";
 import { Button, Modal, Tabs, Badge, useToast } from "@/components/primitives";
 import type { BadgeTone } from "@/components/primitives/Badge";
-import { Loading, ErrorState, EmptyState } from "@/components/states";
+import { EmptyState } from "@/components/states";
+import { AdminDataGrid } from "@/components/admin/ui/AdminDataGrid";
+import { AdminStatStrip } from "@/components/admin/ui/AdminStatStrip";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
+import { statValue } from "@/lib/admin-dashboard/grid-state";
 import { DistrictCurriculumConsole } from "./DistrictCurriculumConsole";
 
 const fmt = (n: number) => n.toLocaleString();
@@ -58,7 +63,7 @@ const VALIDATION_TONE: Record<string, BadgeTone> = {
 };
 
 const INPUT_CLS =
-  "mt-1 w-full rounded-[11px] border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";
+  "mt-1 w-full rounded-sm border border-default bg-card px-3.5 py-2.5 text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action";
 
 function StatusBadge({ status }: { status: string }) {
   return <Badge tone={STATUS_TONE[status] ?? "neutral"}>{status.replace(/_/g, " ").toLowerCase()}</Badge>;
@@ -71,12 +76,8 @@ export function DistrictCurriculumLibrary() {
   return (
     <div>
       <div className="mb-4">
-        <h1 className="flex items-center gap-3 font-heading text-[28px] font-bold text-ink">
-          <Library className="size-7 text-primary" aria-hidden />
-          {t("title")}
-        </h1>
-        <p className="max-w-3xl text-sm text-muted-faint">{t("subtitle")}</p>
-        <p className="mt-2 max-w-3xl rounded-[12px] border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] text-muted-strong">
+        <AdminPageHeader title={t("title")} description={t("subtitle")} />
+        <p className="mt-2 max-w-3xl rounded-lg border border-subtle bg-surface px-3.5 py-2.5 text-xs text-muted-strong">
           {t("distinctions")}
         </p>
       </div>
@@ -108,6 +109,7 @@ function LibraryTab() {
   const t = useTranslations("admin.curriculumLibrary");
   const errorText = useErrorText();
   const tc = useTranslations("common");
+  const tdistrict = useTranslations("admin.district.pages");
   const { toast } = useToast();
 
   const [refresh, setRefresh] = React.useState(0);
@@ -148,15 +150,11 @@ function LibraryTab() {
     }
   };
 
-  if (libRes.status === "loading") return <Loading label={tc("states.loading")} />;
+  if (libRes.status === "loading") {
+    return <AdminDataGrid<{ id: string }> heading={t("versions")} columns={[]} state={{ status: "loading" }} rowName={() => t("versions")} sourceId="district-curriculum-library" emptyTitle={t("versions")} />;
+  }
   if (libRes.status === "error" || !libRes.data) {
-    return (
-      <ErrorState
-        onRetry={libRes.reload}
-        retryLabel={tc("actions.tryAgain")}
-        helpLabel={tc("actions.getHelp")}
-      />
-    );
+    return <AdminUnavailablePanel onRetry={libRes.reload} />;
   }
   const lib: CurriculumLibrary = libRes.data;
   const v = lib.summary.versions;
@@ -180,122 +178,77 @@ function LibraryTab() {
 
   return (
     <div className="space-y-5">
-      {/* Tiles — real tenant counts */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Tile label={t("versions")} value={fmt(v.total)} />
-        <Tile label={t("reviewQueue")} value={fmt(lib.summary.reviewQueue)} tone="text-amber-600" />
-        <Tile label={t("publishedTile")} value={fmt(published)} tone="text-emerald-600" />
-        <Tile
-          label={t("coverage.stale", { count: lib.summary.expiringSoon })}
-          value={fmt(lib.summary.expiringSoon)}
-          tone={lib.summary.expiringSoon > 0 ? "text-amber-600" : undefined}
-        />
-      </div>
+      <AdminStatStrip
+        sourceId="district-curriculum-library"
+        label={t("versions")}
+        items={[
+          { id: "versions", label: t("versions"), value: statValue(v.total, new Intl.NumberFormat()) },
+          { id: "review", label: t("reviewQueue"), value: statValue(lib.summary.reviewQueue, new Intl.NumberFormat()), tone: "warn" },
+          { id: "published", label: t("publishedTile"), value: statValue(published, new Intl.NumberFormat()), tone: "ok" },
+          { id: "expiring", label: t("coverage.stale", { count: lib.summary.expiringSoon }), value: statValue(lib.summary.expiringSoon, new Intl.NumberFormat()), tone: "warn" },
+        ]}
+      />
 
       {/* Review queue: approve / reject */}
-      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <div className="mb-3 font-heading text-base font-bold text-ink">{t("reviewQueue")}</div>
-        {queueRes.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
-        {queueRes.status === "error" && (
-          <ErrorState onRetry={queueRes.reload} retryLabel={tc("actions.tryAgain")} />
-        )}
-        {queueRes.status === "success" &&
-          (queueItems.length === 0 ? (
-            <EmptyState variant="compact" title={t("emptyLibrary")} />
-          ) : (
-            <ul className="divide-y divide-subtle">
-              {queueItems.map((row) => (
-                <li key={row.id} className="flex flex-wrap items-center gap-2.5 py-2.5">
-                  <button
-                    type="button"
-                    className="min-w-0 flex-1 text-left"
-                    onClick={() => setDrawerVersionId(row.id)}
-                  >
-                    <span className="block truncate text-[13.5px] font-extrabold text-ink">
-                      {row.title}
-                    </span>
-                    <span className="block text-[12px] text-muted-faint">
-                      {row.subject}
-                      {row.gradeLevel ? ` · ${t("assignScope.grade")} ${row.gradeLevel}` : ""} · v
-                      {row.versionNumber}
-                    </span>
-                  </button>
-                  <StatusBadge status={row.status} />
-                  <Button size="sm" variant="dark" onClick={() => approve(row)}>
-                    <CheckCircle2 className="size-4" aria-hidden /> {t("approve")}
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setRejectVersion(row)}>
-                    <XCircle className="size-4" aria-hidden /> {t("reject")}
-                  </Button>
-                </li>
-              ))}
-            </ul>
-          ))}
+      <section className="rounded-lg border border-default bg-card p-5 ">
+        <AdminDataGrid
+          heading={t("reviewQueue")}
+          columns={[
+            { key: "title", label: t("versions"), cardRole: "title", cell: (row) => `${row.title} · v${row.versionNumber}` },
+            { key: "subject", label: t("columns.subject"), cell: (row) => `${row.subject}${row.gradeLevel ? ` · ${t("assignScope.grade")} ${row.gradeLevel}` : ""}` },
+            { key: "status", label: t("columns.status"), cardRole: "badge", cell: (row) => <StatusBadge status={row.status} /> },
+          ]}
+          state={queueRes.status === "loading" ? { status: "loading" } : queueRes.status === "error" ? { status: "error" } : { status: "ready", rows: queueItems }}
+          onRetry={queueRes.reload}
+          rowName={(row) => row.title}
+          emptyTitle={t("emptyLibrary")}
+          rowActions={(row) => (
+            <>
+              <Button size="sm" variant="dark" onClick={() => approve(row)}><CheckCircle2 className="size-4" aria-hidden /> {t("approve")}</Button>
+              <Button size="sm" variant="ghost" onClick={() => setRejectVersion(row)}><XCircle className="size-4" aria-hidden /> {t("reject")}</Button>
+            </>
+          )}
+        />
       </section>
 
       {/* Approved, awaiting publish */}
-      {approvedItems.length > 0 && (
-        <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-          <div className="mb-3 font-heading text-base font-bold text-ink">{t("readyToPublish")}</div>
-          <ul className="divide-y divide-subtle">
-            {approvedItems.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center gap-2.5 py-2.5">
-                <button
-                  type="button"
-                  className="min-w-0 flex-1 text-left"
-                  onClick={() => setDrawerVersionId(row.id)}
-                >
-                  <span className="block truncate text-[13.5px] font-extrabold text-ink">
-                    {row.title}
-                  </span>
-                  <span className="block text-[12px] text-muted-faint">
-                    {row.subject}
-                    {row.gradeLevel ? ` · ${t("assignScope.grade")} ${row.gradeLevel}` : ""}
-                  </span>
-                </button>
-                <StatusBadge status={row.status} />
-                <Button size="sm" variant="dark" onClick={() => setPublishVersion(row)}>
-                  <Rocket className="size-4" aria-hidden /> {t("publish")}
-                </Button>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <section className="rounded-lg border border-default bg-card p-5 ">
+        <AdminDataGrid
+          heading={t("readyToPublish")}
+          columns={[
+            { key: "title", label: t("versions"), cardRole: "title", cell: (row) => row.title },
+            { key: "subject", label: t("columns.subject"), cell: (row) => `${row.subject}${row.gradeLevel ? ` · ${t("assignScope.grade")} ${row.gradeLevel}` : ""}` },
+            { key: "status", label: t("columns.status"), cardRole: "badge", cell: (row) => <StatusBadge status={row.status} /> },
+          ]}
+          state={approvedRes.status === "loading" ? { status: "loading" } : approvedRes.status === "error" ? { status: "error" } : { status: "ready", rows: approvedItems }}
+          onRetry={approvedRes.reload}
+          rowName={(row) => row.title}
+          emptyTitle={t("emptyLibrary")}
+          rowActions={(row) => <Button size="sm" variant="dark" onClick={() => setPublishVersion(row)}><Rocket className="size-4" aria-hidden /> {t("publish")}</Button>}
+        />
+      </section>
 
       {/* Expiring assignments */}
-      {lib.expiringAssignments.length > 0 && (
-        <section className="rounded-[18px] border border-amber-200 bg-card p-5 shadow-card">
-          <div className="mb-3 font-heading text-base font-bold text-ink">
-            {t("coverage.stale", { count: lib.expiringAssignments.length })}
-          </div>
-          <ul className="divide-y divide-subtle">
-            {lib.expiringAssignments.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-2.5 py-2">
-                <button
-                  type="button"
-                  className="min-w-0 flex-1 truncate text-left text-[13px] font-bold text-ink"
-                  onClick={() => setDrawerVersionId(a.versionId)}
-                >
-                  {a.versionTitle}
-                </button>
-                <span className="text-[12px] text-muted-faint">
-                  {a.scopeType === "DISTRICT" ? t("assignScope.district") : t("assignScope.school")} ·{" "}
-                  {a.subject}
-                </span>
-                <span className="text-[12px] font-bold text-amber-700">
-                  {t("effectiveTo")}: {a.effectiveTo}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      <section className="rounded-lg border border-amber-200 bg-card p-5 ">
+        <AdminDataGrid
+          heading={t("coverage.stale", { count: lib.expiringAssignments.length })}
+          columns={[
+            { key: "title", label: t("versions"), cardRole: "title", cell: (row) => row.versionTitle },
+            { key: "scope", label: t("assignScope.district"), cell: (row) => row.scopeType === "DISTRICT" ? t("assignScope.district") : t("assignScope.school") },
+            { key: "subject", label: t("columns.subject"), cell: (row) => row.subject },
+            { key: "effectiveTo", label: t("effectiveTo"), cell: (row) => row.effectiveTo ?? tdistrict("notRecorded") },
+          ]}
+          state={{ status: "ready", rows: lib.expiringAssignments }}
+          rowName={(row) => row.versionTitle}
+          emptyTitle={t("emptyLibrary")}
+          rowActions={(row) => <Button size="sm" variant="ghost" onClick={() => setDrawerVersionId(row.versionId)}>{t("versions")}</Button>}
+        />
+      </section>
 
       {/* All versions, paged + status filter */}
-      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <section className="rounded-lg border border-default bg-card p-5 ">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="font-heading text-base font-bold text-ink">{t("versions")}</div>
+          <div className="font-heading  font-bold text-ink">{t("versions")}</div>
           <select
             aria-label={t("versions")}
             value={statusFilter}
@@ -303,7 +256,7 @@ function LibraryTab() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="rounded-[11px] border border-default bg-card px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-sm border border-default bg-card px-3 py-2  focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
           >
             <option value="">{t("allStatuses")}</option>
             {STATUSES.map((s) => (
@@ -313,58 +266,27 @@ function LibraryTab() {
             ))}
           </select>
         </div>
-        {lib.versions.items.length === 0 ? (
-          <EmptyState title={t("emptyLibrary")} />
-        ) : (
-          <>
-            <div className="grid grid-cols-[2fr_1fr_1fr_1fr] gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
-              <span>{t("versions")}</span>
-              <span>{t("columns.subject")}</span>
-              <span>{t("columns.status")}</span>
-              <span>{t("effectiveFrom")}</span>
+        <AdminDataGrid
+          heading={t("versions")}
+          sourceId="district-curriculum-library"
+          columns={[
+            { key: "title", label: t("versions"), cardRole: "title", cell: (row) => `${row.title} · v${row.versionNumber}` },
+            { key: "subject", label: t("columns.subject"), cell: (row) => row.subject },
+            { key: "status", label: t("columns.status"), cardRole: "badge", cell: (row) => <StatusBadge status={row.status} /> },
+            { key: "effective", label: t("effectiveFrom"), cell: (row) => row.effectiveFrom ?? tdistrict("notRecorded") },
+          ]}
+          state={{ status: "ready", rows: lib.versions.items, total: lib.versions.total }}
+          rowName={(row) => row.title}
+          emptyTitle={t("emptyLibrary")}
+          rowActions={(row) => <Button size="sm" variant="ghost" onClick={() => setDrawerVersionId(row.id)}>{t("versions")}</Button>}
+          footer={totalPages > 1 ? (
+            <div className="flex items-center justify-between p-3 text-sm">
+              <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>{tc("actions.prev")}</Button>
+              <span className="text-muted-faint">{page} / {totalPages}</span>
+              <Button variant="ghost" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>{tc("actions.next")}</Button>
             </div>
-            {lib.versions.items.map((row) => (
-              <button
-                key={row.id}
-                type="button"
-                onClick={() => setDrawerVersionId(row.id)}
-                className="grid w-full grid-cols-[2fr_1fr_1fr_1fr] items-center gap-2.5 border-b border-subtle py-2.5 text-left last:border-0 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
-                <span className="truncate text-[13.5px] font-extrabold text-ink">
-                  {row.title}
-                  <span className="ml-1.5 text-[11.5px] font-bold text-muted-faint">
-                    v{row.versionNumber}
-                  </span>
-                </span>
-                <span className="truncate text-[13px] text-muted-strong">{row.subject}</span>
-                <span>
-                  <StatusBadge status={row.status} />
-                </span>
-                <span className="text-[13px] tabular-nums text-muted-strong">
-                  {row.effectiveFrom ?? "—"}
-                </span>
-              </button>
-            ))}
-            {totalPages > 1 && (
-              <div className="mt-3 flex items-center justify-between text-[13px]">
-                <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-                  {tc("actions.prev")}
-                </Button>
-                <span className="text-muted-faint">
-                  {page} / {totalPages}
-                </span>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => p + 1)}
-                >
-                  {tc("actions.next")}
-                </Button>
-              </div>
-            )}
-          </>
-        )}
+          ) : null}
+        />
       </section>
 
       {drawerVersionId && (
@@ -407,11 +329,11 @@ function LibraryTab() {
 
 function Tile({ label, value, tone }: { label: string; value: string; tone?: string }) {
   return (
-    <div className="rounded-[14px] border border-subtle bg-surface p-3.5">
-      <div className="truncate text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+    <div className="rounded-lg border border-subtle bg-surface p-3.5">
+      <div className="truncate  font-extrabold uppercase tracking-wide text-muted-faint">
         {label}
       </div>
-      <div className={`mt-1 text-2xl font-bold tabular-nums ${tone ?? "text-ink"}`}>{value}</div>
+      <div className={`mt-1  font-bold tabular-nums ${tone ?? "text-ink"}`}>{value}</div>
     </div>
   );
 }
@@ -439,6 +361,7 @@ function VersionDetailDrawer({
 }) {
   const t = useTranslations("admin.curriculumLibrary");
   const tc = useTranslations("common");
+  const tdistrict = useTranslations("admin.district.pages");
   const { toast } = useToast();
   const [refresh, setRefresh] = React.useState(0);
   const res = useResult(() => curriculumAdminApi.getCurriculumVersionDetail(versionId), [versionId, refresh]);
@@ -450,8 +373,8 @@ function VersionDetailDrawer({
 
   return (
     <Modal open onClose={onClose} size="lg" title={detail?.version.title ?? t("versions")}>
-      {res.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
-      {res.status === "error" && <ErrorState onRetry={res.reload} retryLabel={tc("actions.tryAgain")} />}
+      {res.status === "loading" && <AdminDataGrid<{ id: string }> heading={t("versions")} columns={[]} state={{ status: "loading" }} rowName={() => t("versions")} emptyTitle={t("versions")} />}
+      {res.status === "error" && <AdminUnavailablePanel onRetry={res.reload} />}
       {detail && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -468,14 +391,14 @@ function VersionDetailDrawer({
           </div>
 
           {detail.version.rejectedReason && (
-            <p className="rounded-[12px] border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13px] text-red-700">
+            <p className="rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5  text-red-700">
               {detail.version.rejectedReason}
             </p>
           )}
 
           {/* Standards validation summary — never claims more than validated */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[12px] font-extrabold uppercase tracking-wide text-muted-faint">
+            <span className="text-xs font-extrabold uppercase tracking-wide text-muted-faint">
               {t("standardsSummary", {
                 valid: detail.standardsSummary.valid,
                 invalid: detail.standardsSummary.invalid,
@@ -495,18 +418,18 @@ function VersionDetailDrawer({
           {/* Units → objectives → standards */}
           <div className="max-h-[300px] space-y-2 overflow-y-auto pr-1">
             {detail.units.map((u) => (
-              <details key={u.id} className="rounded-[12px] border border-subtle bg-surface p-3">
-                <summary className="cursor-pointer text-[13.5px] font-extrabold text-ink">
+              <details key={u.id} className="rounded-lg border border-subtle bg-surface p-3">
+                <summary className="cursor-pointer  font-extrabold text-ink">
                   {u.termNumber > 1 ? `T${u.termNumber} · ` : ""}
                   {u.title}
-                  <span className="ml-2 text-[11.5px] font-bold text-muted-faint">
+                  <span className="ml-2  font-bold text-muted-faint">
                     {t("objectivesCount", { count: u.objectives.length })}
                     {typeof u.confidence === "number" ? ` · ${Math.round(u.confidence * 100)}%` : ""}
                   </span>
                 </summary>
                 <ul className="mt-2 space-y-1.5">
                   {u.objectives.map((o) => (
-                    <li key={o.id} className="text-[12.5px] text-muted-strong">
+                    <li key={o.id} className="text-xs text-muted-strong">
                       {o.text}
                       <span className="ml-1.5 inline-flex flex-wrap gap-1 align-middle">
                         {o.standards.map((s) => (
@@ -524,42 +447,20 @@ function VersionDetailDrawer({
 
           {/* Assignments with End / rollback */}
           <div>
-            <div className="mb-2 font-heading text-sm font-bold text-ink">{t("assignments")}</div>
-            {detail.assignments.length === 0 ? (
-              <EmptyState variant="compact" title={t("emptyLibrary")} />
-            ) : (
-              <ul className="divide-y divide-subtle">
-                {detail.assignments.map((a) => (
-                  <li key={a.id} className="flex flex-wrap items-center gap-2 py-2 text-[13px]">
-                    <span className="font-bold text-ink">
-                      {a.scopeType === "DISTRICT"
-                        ? t("assignScope.district")
-                        : a.scopeType === "SCHOOL"
-                          ? (a.scopeName ?? t("assignScope.school"))
-                          : a.scopeType.toLowerCase()}
-                    </span>
-                    <span className="text-muted-faint">
-                      {a.effectiveFrom} → {a.effectiveTo ?? "∞"}
-                    </span>
-                    <Badge
-                      tone={
-                        a.status === "active" ? "success" : a.status === "scheduled" ? "info" : "neutral"
-                      }
-                    >
-                      {a.status}
-                    </Badge>
-                    {(a.status === "active" || a.status === "scheduled") && (
-                      <Button size="sm" variant="ghost" onClick={() => setEndTarget(a)}>
-                        <History className="size-4" aria-hidden /> {t("rollback")}
-                      </Button>
-                    )}
-                    {a.endedReason && (
-                      <span className="w-full text-[12px] text-muted-faint">{a.endedReason}</span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
+            <div className="mb-2 font-heading  font-bold text-ink">{t("assignments")}</div>
+            <AdminDataGrid
+              heading={t("assignments")}
+              columns={[
+                { key: "scope", label: t("assignments"), cardRole: "title", cell: (assignment) => assignment.scopeType === "DISTRICT" ? t("assignScope.district") : assignment.scopeType === "SCHOOL" ? (assignment.scopeName ?? t("assignScope.school")) : assignment.scopeType.toLowerCase() },
+                { key: "dates", label: t("effectiveFrom"), cell: (assignment) => `${assignment.effectiveFrom ?? tdistrict("notRecorded")} → ${assignment.effectiveTo ?? "∞"}` },
+                { key: "status", label: t("columns.status"), cardRole: "badge", cell: (assignment) => <Badge tone={assignment.status === "active" ? "success" : assignment.status === "scheduled" ? "info" : "neutral"}>{assignment.status}</Badge> },
+                { key: "reason", label: t("rollback"), cell: (assignment) => assignment.endedReason ?? "" },
+              ]}
+              state={{ status: "ready", rows: detail.assignments }}
+              rowName={(assignment) => assignment.scopeName ?? assignment.scopeType}
+              emptyTitle={t("emptyLibrary")}
+              rowActions={(assignment) => assignment.status === "active" || assignment.status === "scheduled" ? <Button size="sm" variant="ghost" onClick={() => setEndTarget(assignment)}><History className="size-4" aria-hidden /> {t("rollback")}</Button> : null}
+            />
           </div>
 
           {rollbackHint && (
@@ -629,7 +530,7 @@ function PreviousVersionHint({ versionId, onOpen }: { versionId: string; onOpen:
   const title =
     res.status === "success" && res.data ? res.data.version.title : versionId.slice(0, 8);
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-[12px] border border-subtle bg-surface px-3.5 py-2.5 text-[13px] text-muted-strong">
+    <div className="flex flex-wrap items-center gap-2  border border-subtle bg-surface px-3.5 py-2.5  text-muted-strong">
       <span>{t("previousVersionHint", { title })}</span>
       <Button size="sm" variant="ghost" onClick={onOpen}>
         {tc("actions.view")}
@@ -676,7 +577,7 @@ function RejectDialog({
         }}
         className="space-y-4"
       >
-        <label className="block text-[13px] font-bold text-ink">
+        <label className="block  font-bold text-ink">
           {t("rejectReason")}
           <textarea
             value={reason}
@@ -686,7 +587,7 @@ function RejectDialog({
             className={INPUT_CLS}
           />
         </label>
-        {err && <p className="text-[13px] text-red-600">{err}</p>}
+        {err && <p className="text-sm text-red-600">{err}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>
             {tc("actions.cancel")}
@@ -716,6 +617,7 @@ function PublishDialog({
   const t = useTranslations("admin.curriculumLibrary");
   const errorText = useErrorText();
   const tc = useTranslations("common");
+  const tdistrict = useTranslations("admin.district.pages");
   const covRes = useResult(() => curriculumAdminApi.getCurriculumCoverage(), []);
   const coverage: CurriculumCoverage | undefined =
     covRes.status === "success" ? covRes.data : undefined;
@@ -779,14 +681,12 @@ function PublishDialog({
 
   return (
     <Modal open onClose={onClose} size="lg" title={`${t("publish")} — ${version.title}`}>
-      {covRes.status === "loading" && <Loading label={tc("states.loading")} card={false} />}
-      {covRes.status === "error" && (
-        <ErrorState onRetry={covRes.reload} retryLabel={tc("actions.tryAgain")} />
-      )}
+      {covRes.status === "loading" && <AdminDataGrid<{ id: string }> heading={t("tabs.coverage")} columns={[]} state={{ status: "loading" }} rowName={() => t("tabs.coverage")} emptyTitle={t("tabs.coverage")} />}
+      {covRes.status === "error" && <AdminUnavailablePanel onRetry={covRes.reload} />}
       {coverage && (
         <form onSubmit={submit} className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-[13px] font-bold text-ink">
+            <label className="block text-sm font-bold text-ink">
               {t("assign")}
               <select
                 value={scopeType}
@@ -801,7 +701,7 @@ function PublishDialog({
               </select>
             </label>
             {scopeType === "SCHOOL" ? (
-              <label className="block text-[13px] font-bold text-ink">
+              <label className="block text-sm font-bold text-ink">
                 {t("assignScope.school")}
                 <select
                   value={scopeId}
@@ -810,7 +710,7 @@ function PublishDialog({
                   className={INPUT_CLS}
                 >
                   <option value="" disabled>
-                    —
+                    {tdistrict("notRecorded")}
                   </option>
                   {schoolsWithId.map((s) => (
                     <option key={s.schoolId!} value={s.schoolId!}>
@@ -820,7 +720,7 @@ function PublishDialog({
                 </select>
               </label>
             ) : (
-              <label className="block text-[13px] font-bold text-ink">
+              <label className="block text-sm font-bold text-ink">
                 {t("assignScope.district")}
                 <select
                   value={scopeId}
@@ -844,7 +744,7 @@ function PublishDialog({
           </div>
 
           <div className="grid gap-3 sm:grid-cols-3">
-            <label className="block text-[13px] font-bold text-ink">
+            <label className="block text-sm font-bold text-ink">
               {t("assignScope.grade")}
               <input
                 value={gradeLevel}
@@ -852,7 +752,7 @@ function PublishDialog({
                 className={INPUT_CLS}
               />
             </label>
-            <label className="block text-[13px] font-bold text-ink">
+            <label className="block text-sm font-bold text-ink">
               {t("effectiveFrom")}
               <input
                 type="date"
@@ -862,7 +762,7 @@ function PublishDialog({
                 className={INPUT_CLS}
               />
             </label>
-            <label className="block text-[13px] font-bold text-ink">
+            <label className="block text-sm font-bold text-ink">
               {t("effectiveTo")}
               <input
                 type="date"
@@ -873,7 +773,7 @@ function PublishDialog({
             </label>
           </div>
 
-          <label className="block text-[13px] font-bold text-ink">
+          <label className="block text-sm font-bold text-ink">
             {t("changeSummary")}
             <textarea
               value={changeSummary}
@@ -884,7 +784,7 @@ function PublishDialog({
           </label>
 
           {needsUnverifiedAck && (
-            <label className="flex items-start gap-2 rounded-[12px] border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] font-bold text-amber-800">
+            <label className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-bold text-amber-800">
               <input
                 type="checkbox"
                 checked={acceptUnverified}
@@ -896,7 +796,7 @@ function PublishDialog({
           )}
 
           {needsSecondApproval && (
-            <label className="flex items-start gap-2 rounded-[12px] border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-[13px] font-bold text-amber-800">
+            <label className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm font-bold text-amber-800">
               <input
                 type="checkbox"
                 checked={secondApproval}
@@ -907,11 +807,11 @@ function PublishDialog({
             </label>
           )}
 
-          <p className="rounded-[12px] border border-subtle bg-surface px-3.5 py-2.5 text-[12.5px] text-muted-strong">
+          <p className="rounded-lg border border-subtle bg-surface px-3.5 py-2.5 text-xs text-muted-strong">
             {t("rollbackConfirm")}
           </p>
 
-          {err && <p className="text-[13px] text-red-600">{err}</p>}
+          {err && <p className="text-sm text-red-600">{err}</p>}
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="ghost" size="sm" onClick={onClose}>
@@ -978,7 +878,7 @@ function EndAssignmentDialog({
         }}
         className="space-y-4"
       >
-        <label className="block text-[13px] font-bold text-ink">
+        <label className="block text-sm font-bold text-ink">
           {t("endReason")}
           <textarea
             value={reason}
@@ -988,7 +888,7 @@ function EndAssignmentDialog({
             className={INPUT_CLS}
           />
         </label>
-        {err && <p className="text-[13px] text-red-600">{err}</p>}
+        {err && <p className="text-sm text-red-600">{err}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" size="sm" onClick={onClose}>
             {tc("actions.cancel")}
@@ -1009,17 +909,12 @@ function EndAssignmentDialog({
 function CoverageTab() {
   const t = useTranslations("admin.curriculumLibrary");
   const tc = useTranslations("common");
+  const tdistrict = useTranslations("admin.district.pages");
   const res = useResult(() => curriculumAdminApi.getCurriculumCoverage(), []);
 
-  if (res.status === "loading") return <Loading label={tc("states.loading")} />;
+  if (res.status === "loading") return <AdminDataGrid<{ id: string }> heading={t("tabs.coverage")} columns={[]} state={{ status: "loading" }} rowName={() => t("tabs.coverage")} emptyTitle={t("tabs.coverage")} sourceId="district-curriculum-coverage" />;
   if (res.status === "error" || !res.data) {
-    return (
-      <ErrorState
-        onRetry={res.reload}
-        retryLabel={tc("actions.tryAgain")}
-        helpLabel={tc("actions.getHelp")}
-      />
-    );
+    return <AdminUnavailablePanel onRetry={res.reload} />;
   }
   const cov: CurriculumCoverage = res.data;
   const pctTotal =
@@ -1042,78 +937,48 @@ function CoverageTab() {
         />
       </div>
 
-      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
-        <div className="mb-3 font-heading text-base font-bold text-ink">{t("tabs.coverage")}</div>
-        {cov.schools.length === 0 ? (
-          <EmptyState title={t("emptyLibrary")} />
-        ) : (
-          <div className="space-y-3.5">
-            {cov.schools.map((s) => (
-              <div key={s.schoolId ?? "unassigned"}>
-                <div className="mb-1 flex flex-wrap items-center justify-between gap-2 text-[13px]">
-                  <span className="font-extrabold text-ink">
-                    {s.schoolName ?? t("unassignedSchool")}
-                    <span className="ml-2 font-bold text-muted-faint">{fmt(s.learners)}</span>
-                  </span>
-                  <span className="flex flex-wrap items-center gap-2 text-[12px] text-muted-strong">
-                    <span className="font-bold text-emerald-700">
-                      {t("coverage.assigned", { pct: s.assignedPct })}
-                    </span>
-                    <span>{t("coverage.overrides", { count: s.overridden })}</span>
-                    <span className={s.unmapped > 0 ? "font-bold text-amber-700" : ""}>
-                      {t("coverage.unmapped", { count: s.unmapped })}
-                    </span>
-                  </span>
-                </div>
-                <div
-                  className="h-2 w-full overflow-hidden rounded-full bg-default/30"
-                  role="img"
-                  aria-label={t("coverage.assigned", { pct: s.assignedPct })}
-                >
-                  <div className="h-full bg-teal-500" style={{ width: `${s.assignedPct}%` }} aria-hidden />
-                </div>
-                {(s.schoolSubjects.length > 0 || s.districtSubjects.length > 0) && (
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {s.districtSubjects.map((sub) => (
-                      <Badge key={`d-${sub}`} tone="teal">
-                        {t("assignScope.district")}: {sub}
-                      </Badge>
-                    ))}
-                    {s.schoolSubjects.map((sub) => (
-                      <Badge key={`s-${sub}`} tone="info">
-                        {t("assignScope.school")}: {sub}
-                      </Badge>
-                    ))}
-                  </div>
-                )}
+      <AdminDataGrid
+        heading={t("tabs.coverage")}
+        sourceId="district-curriculum-coverage"
+        columns={[
+          { key: "school", label: t("tabs.coverage"), cardRole: "title", cell: (school) => school.schoolName ?? t("unassignedSchool") },
+          { key: "learners", label: t("coverage.assigned", { pct: 0 }), align: "end", cell: (school) => fmt(school.learners) },
+          { key: "status", label: t("coverage.unmapped", { count: 0 }), cell: (school) => (
+            <div className="space-y-1.5">
+              <span>{t("coverage.assigned", { pct: school.assignedPct })} · {t("coverage.overrides", { count: school.overridden })} · {t("coverage.unmapped", { count: school.unmapped })}</span>
+              <div className="h-2 w-full overflow-hidden rounded-chip bg-default/30" role="img" aria-label={t("coverage.assigned", { pct: school.assignedPct })}>
+                <div className="h-full rounded-chip bg-teal-500" style={{ width: `${school.assignedPct}%` }} aria-hidden />
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+            </div>
+          ) },
+          { key: "subjects", label: t("columns.subject"), cell: (school) => (
+            <span className="flex flex-wrap gap-1.5">
+              {school.districtSubjects.map((subject) => <Badge key={`d-${subject}`} tone="teal">{t("assignScope.district")}: {subject}</Badge>)}
+              {school.schoolSubjects.map((subject) => <Badge key={`s-${subject}`} tone="info">{t("assignScope.school")}: {subject}</Badge>)}
+            </span>
+          ) },
+        ]}
+        state={{ status: "ready", rows: cov.schools.map((school) => ({ ...school, id: school.schoolId ?? "unassigned" })) }}
+        rowName={(school) => school.schoolName ?? t("unassignedSchool")}
+        emptyTitle={t("emptyLibrary")}
+      />
 
-      <section className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <section className="rounded-lg border border-default bg-card p-5 ">
         <div className="mb-3 font-heading text-base font-bold text-ink">
           {t("coverage.stale", { count: cov.expiring.length })}
         </div>
-        {cov.expiring.length === 0 ? (
-          <EmptyState variant="compact" title={t("emptyLibrary")} />
-        ) : (
-          <ul className="divide-y divide-subtle">
-            {cov.expiring.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-center gap-2.5 py-2 text-[13px]">
-                <span className="min-w-0 flex-1 truncate font-bold text-ink">{a.versionTitle}</span>
-                <span className="text-muted-faint">
-                  {a.scopeType === "DISTRICT" ? t("assignScope.district") : t("assignScope.school")} ·{" "}
-                  {a.subject}
-                </span>
-                <span className="font-bold tabular-nums text-amber-700">
-                  {t("effectiveTo")}: {a.effectiveTo}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <AdminDataGrid
+          heading={t("coverage.stale", { count: cov.expiring.length })}
+          columns={[
+            { key: "version", label: t("versions"), cardRole: "title", cell: (assignment) => assignment.versionTitle },
+            { key: "scope", label: t("assignScope.district"), cell: (assignment) => assignment.scopeType === "DISTRICT" ? t("assignScope.district") : t("assignScope.school") },
+            { key: "subject", label: t("columns.subject"), cell: (assignment) => assignment.subject },
+            { key: "end", label: t("effectiveTo"), cell: (assignment) => assignment.effectiveTo ?? tdistrict("notRecorded") },
+          ]}
+          state={{ status: "ready", rows: cov.expiring }}
+          rowName={(assignment) => assignment.versionTitle}
+          emptyTitle={t("emptyLibrary")}
+        />
       </section>
     </div>
   );

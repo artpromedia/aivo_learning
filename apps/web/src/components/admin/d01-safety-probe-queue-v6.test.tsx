@@ -131,7 +131,8 @@ describe("D01 safety probe v6 — a stalled lease holds Escalate, and no instruc
       ]),
     );
     const [stalled, guardian] = rows();
-    expect(chips(stalled).map((c) => c.textContent)).toEqual([`◑${D.claimedStalled}`]);
+    expect(chips(stalled).map((c) => c.textContent)).toEqual([D.claimedStalled]);
+    expect(chips(stalled)[0].querySelector('svg[data-icon="circle-dashed"]')).toBeTruthy();
     expect(nextAction(stalled)).toBe(`${D.nextAction} ${D.next.claimedStalled.replace("{count}", "2")}`);
     const escalate = rowEscalate();
     expect(escalate.hasAttribute("disabled")).toBe(true);
@@ -147,8 +148,11 @@ describe("D01 safety probe v6 — an overdue row keeps its lifecycle chip beside
     const [row] = rows();
     const labels = chips(row).map((c) => c.textContent);
     expect(labels.length).toBe(2);
-    expect(labels[0]).toBe(`${{ queued: "◔", claimed: "◑", accepted: "◐", delivered: "✓", failed: "⚠" }[status]}${D[status]}`);
-    expect(labels[1]).toBe(`◷${D.overdue}`);
+    expect(labels[0]).toBe(D[status]);
+    expect(labels[1]).toBe(D.overdue);
+    const iconNames = { queued: "clock-3", claimed: "circle-dashed", accepted: "circle-check", delivered: "badge-check", failed: "circle-alert" };
+    expect(chips(row)[0].querySelector(`svg[data-icon="${iconNames[status]}"]`)).toBeTruthy();
+    expect(chips(row)[1].querySelector('svg[data-icon="alarm-clock"]')).toBeTruthy();
     expect(row.getAttribute("data-status")).toBe(status);
     expect(row.getAttribute("data-overdue")).toBe("true");
     expect(nextAction(row)).toContain(D.next.overdue);
@@ -178,7 +182,8 @@ describe("D01 safety probe v6 — a suppressed row: no raw code, no deadline, wh
       ]),
     );
     const [row] = rows();
-    expect(chips(row).map((c) => c.textContent)).toEqual([`⊘${D.suppressed}`]);
+    expect(chips(row).map((c) => c.textContent)).toEqual([D.suppressed]);
+    expect(chips(row)[0].querySelector('svg[data-icon="circle-slash"]')).toBeTruthy();
     expect(row.textContent).not.toContain("suppressed: assignment_revoked");
     expect(row.textContent).not.toContain("assignment_revoked");
     expect(row.textContent).toContain(D.reason.assignment_revoked);

@@ -384,9 +384,7 @@ describe("SpeakPanel capture mode (flag AND consent, resolved upstream)", () => 
     expect(container.textContent).toContain("states.voiceTitle");
     expect(container.textContent).toContain("states.voiceSub");
     // Icon + words, never color alone.
-    const icon = Array.from(container.querySelectorAll('[aria-hidden="true"]')).find(
-      (el) => el.textContent === "🎤",
-    );
+    const icon = container.querySelector('[role="group"] svg[aria-hidden="true"]');
     expect(icon).toBeTruthy();
     // The alternate is the FIRST button in the card and carries the CTA copy.
     const card = container.querySelector('[role="group"]');
@@ -605,11 +603,12 @@ describe("SpeakPanel answer-mode choice (§5.2/§5.6)", () => {
     expect(byText("speakFallback")).toBeTruthy();
   });
 
-  it("the Say-it toggle carries no microphone glyph — a mic only appears where one is armed", () => {
+  it("the Say-it toggle uses its speech icon without implying microphone capture", () => {
     render(false);
     const sayIt = byText("echo.answerModeSay");
     expect(sayIt!.textContent).not.toContain("🎙");
-    expect(sayIt!.querySelector("svg")).toBeNull();
+    expect(sayIt!.querySelector("svg.lucide-message-circle")).not.toBeNull();
+    expect(sayIt!.querySelector("svg.lucide-mic")).toBeNull();
   });
 });
 

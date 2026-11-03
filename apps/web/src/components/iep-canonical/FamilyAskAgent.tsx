@@ -74,7 +74,7 @@ export function FamilyAskAgent({ learnerId, baseVersionId }: { learnerId: string
     return (
       <button
         type="button"
-        className="inline-flex items-center gap-1.5 rounded-input px-3.5 py-2 text-[12.5px] font-extrabold text-white"
+        className="inline-flex items-center gap-1.5 rounded-input px-3.5 py-2 text-xs font-extrabold text-white"
         style={{ backgroundColor: "var(--brand-600)" }}
         onClick={() => setOpen(true)}
       >
@@ -85,14 +85,14 @@ export function FamilyAskAgent({ learnerId, baseVersionId }: { learnerId: string
 
   return (
     <div className="rounded-input border border-default bg-card p-3.5">
-      <h2 className="text-[13.5px] font-extrabold text-ink">Ask about this plan</h2>
-      <p className="mt-1 text-[12px] text-muted">
+      <h2 className="text-sm font-extrabold text-ink">Ask about this plan</h2>
+      <p className="mt-1 text-xs text-muted">
         The agent explains what&apos;s in the plan in plain language. It never decides anything on its own
         — the IEP team decides, and it will never pressure you toward a consent decision.
       </p>
       <textarea
         aria-label="Your question"
-        className="mt-2 w-full rounded-input border border-default bg-surface p-2 text-[13px]"
+        className="mt-2 w-full rounded-input border border-default bg-surface p-2 text-sm"
         rows={2}
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -101,13 +101,13 @@ export function FamilyAskAgent({ learnerId, baseVersionId }: { learnerId: string
         placeholder="e.g. What does 'supported' mean for the reading goal?"
       />
       {error && (
-        <p role="alert" className="mt-1.5 text-[12px] font-bold text-error">
+        <p role="alert" className="mt-1.5 text-xs font-bold text-error">
           {error}
         </p>
       )}
       <button
         type="button"
-        className="mt-1.5 rounded-input px-3 py-1.5 text-[12px] font-extrabold text-white disabled:opacity-60"
+        className="mt-1.5 rounded-input px-3 py-1.5 text-xs font-extrabold text-white disabled:opacity-60"
         style={{ backgroundColor: "var(--brand-600)" }}
         onClick={() => void send()}
         disabled={!text.trim() || !!pendingPhase}
@@ -129,7 +129,7 @@ export function FamilyAskAgent({ learnerId, baseVersionId }: { learnerId: string
             // the public name below (fidelity check 9).
             internalProvenance={false}
           />
-          <p className="mt-2 text-[11.5px] text-muted">Powered by the Aivo Adaptive Learning Engine</p>
+          <p className="mt-2 text-xs text-muted">Powered by the Aivo Adaptive Learning Engine</p>
         </div>
       )}
     </div>

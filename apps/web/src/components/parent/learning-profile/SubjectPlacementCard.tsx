@@ -62,7 +62,7 @@ function IndependentValue({ precision }: { precision: PrecisionLabel }) {
     return (
       <span>
         {precision.value}
-        {range && <span className="ml-1 text-[11.5px] font-bold text-muted-faint">({range})</span>}
+        {range && <span className="ml-1 text-xs font-bold text-muted-faint">({range})</span>}
       </span>
     );
   }
@@ -84,9 +84,9 @@ function FactRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("flex items-baseline justify-between gap-3 rounded-[8px] px-1 py-0.5", rowClass)}>
-      <dt className={cn("text-[12px] font-bold text-muted", labelClass)}>{label}</dt>
-      <dd className="text-right text-[13.5px] font-extrabold text-ink">{children}</dd>
+    <div className={cn("flex items-baseline justify-between gap-3 rounded-md px-1 py-0.5", rowClass)}>
+      <dt className={cn("text-xs font-bold text-muted", labelClass)}>{label}</dt>
+      <dd className="text-right text-sm font-extrabold text-ink">{children}</dd>
     </div>
   );
 }
@@ -110,13 +110,13 @@ function CardShell({
   // Every DiscoveryAreaKey is a subjects.* leaf (math · ela · speech · sel),
   // so the key resolves directly — no raw-code fallback.
   return (
-    <div data-area={area} className="rounded-[16px] border border-default bg-card p-4 shadow-card">
+    <div data-area={area} className="rounded-lg border border-default bg-card p-4 ">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className={cn("size-2.5 shrink-0 rounded-full", meta.dotClass)} aria-hidden />
           <div>
-            <div className="text-[14px] font-extrabold text-ink">{t(`subjects.${area}`)}</div>
-            <div className="text-[11.5px] text-muted-faint">
+            <div className="text-sm font-extrabold text-ink">{t(`subjects.${area}`)}</div>
+            <div className="text-xs text-muted-faint">
               {t("fourAreas.withTutor", { tutor: tt(tutor) })}
             </div>
           </div>
@@ -137,16 +137,16 @@ function Footer({ learnerName, onOpenEvidence }: { learnerName: string; onOpenEv
   const t = useTranslations("parent.learningProfile.fourAreas");
   return (
     <>
-      <div className="mt-3 rounded-[12px] bg-surface px-3 py-2.5">
-        <div className="text-[12px] font-extrabold text-ink-2">{t("howUsed")}</div>
-        <p className="mt-0.5 text-[11.5px] leading-relaxed text-muted">
+      <div className="mt-3 rounded-lg bg-surface px-3 py-2.5">
+        <div className="text-xs font-extrabold text-ink-2">{t("howUsed")}</div>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted">
           {t("howUsedBody", { name: learnerName })}
         </p>
       </div>
       <button
         type="button"
         onClick={onOpenEvidence}
-        className="mt-2 inline-flex min-h-11 items-center text-[12.5px] font-extrabold text-primary-dark hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="mt-2 inline-flex min-h-11 items-center text-xs font-extrabold text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action focus-visible:ring-offset-2"
       >
         {t("seeEvidence")}
       </button>
@@ -170,7 +170,7 @@ function EvidenceLine({
   return (
     <>
       {estimate && (
-        <p className="mt-2.5 text-[11.5px] text-muted">
+        <p className="mt-2.5 text-xs text-muted">
           <span className="font-extrabold text-ink-2">{t("fourAreas.evidence")}: </span>
           {t("fourAreas.evidenceCounts", {
             independent: estimate.independentCount,
@@ -188,7 +188,7 @@ function EvidenceLine({
         </p>
       )}
       {stale && staleSince && (
-        <p className="mt-1.5 flex items-start gap-1.5 text-[11.5px] leading-relaxed text-amber-700">
+        <p className="mt-1.5 flex items-start gap-1.5 text-xs leading-relaxed text-amber-700">
           <Clock className="mt-0.5 size-[13px] shrink-0" aria-hidden />
           <span>
             {t("fourAreas.staleNote", {
@@ -240,18 +240,18 @@ export function MathPlacementCard({
             <span>
               {t("bandLevel", { band: supportedLevel })}
               {conditionLabels.length > 0 && (
-                <span className="ml-1 block text-[11px] font-bold text-muted-faint">
+                <span className="ml-1 block text-xs font-bold text-muted-faint">
                   {conditionLabels.join(" · ")}
                 </span>
               )}
             </span>
           ) : (
-            <span className="text-[12px] font-bold text-muted-faint">{tf("supportedNone")}</span>
+            <span className="text-xs font-bold text-muted-faint">{tf("supportedNone")}</span>
           )}
         </FactRow>
         <FactRow
           label={tf("start")}
-          labelClass="text-primary-dark"
+          labelClass="text-ink"
           rowClass="bg-[color-mix(in_srgb,var(--aivo-primary)_6%,transparent)]"
         >
           {placement?.currentInstructionalLevel
@@ -262,7 +262,7 @@ export function MathPlacementCard({
         </FactRow>
       </dl>
       {precision.kind === "band" && (
-        <p className="mt-2 text-[11.5px] leading-relaxed text-muted-faint">{tf("precision.bandNote")}</p>
+        <p className="mt-2 text-xs leading-relaxed text-muted-faint">{tf("precision.bandNote")}</p>
       )}
       <EvidenceLine placement={placement} stale={stale} />
       <Footer learnerName={learnerName} onOpenEvidence={onOpenEvidence} />
@@ -293,23 +293,23 @@ export function ElaPlacementCard({
       <dl className="mt-2.5 flex flex-col gap-1.5">
         <FactRow label={tf("curriculumTarget")}>{target ?? t("notSet")}</FactRow>
       </dl>
-      <p className="mt-2 text-[11.5px] font-extrabold uppercase tracking-wide text-muted-faint">
+      <p className="mt-2 text-xs font-extrabold uppercase tracking-wide text-muted-faint">
         {tf("insideEla")}
       </p>
       <div className="mt-1.5 flex flex-col gap-2">
         {subdomains.map((row) => (
-          <div key={row.key} data-subdomain={row.key} className="rounded-[10px] bg-surface px-3 py-2">
+          <div key={row.key} data-subdomain={row.key} className="rounded-md bg-surface px-3 py-2">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12.5px] font-extrabold text-ink">{t(`subjects.${row.key}`)}</span>
+              <span className="text-xs font-extrabold text-ink">{t(`subjects.${row.key}`)}</span>
               <PlacementPrecisionLabel placement={row.placement} size="short" />
             </div>
-            <div className="mt-0.5 text-[13px] font-extrabold text-ink-2">
+            <div className="mt-0.5 text-sm font-extrabold text-ink-2">
               {row.placement ? <IndependentValue precision={row.precision} /> : t("levelUnknown")}
             </div>
           </div>
         ))}
       </div>
-      <p className="mt-2 text-[11.5px] leading-relaxed text-muted-faint">{tf("precision.elaNote")}</p>
+      <p className="mt-2 text-xs leading-relaxed text-muted-faint">{tf("precision.elaNote")}</p>
       <EvidenceLine placement={anyPlacement} stale={stale} />
       <Footer learnerName={learnerName} onOpenEvidence={onOpenEvidence} />
     </CardShell>

@@ -55,17 +55,17 @@ import { BAR_FIELDS, BAR_KINDS, emptyBar, getBarField, num, setBarField, typedMe
 import { browserDraftStore, clearDraft, loadDraft, saveLocalDraft, type DraftStore, type LoadedDraft } from "@/lib/comprehension-language/drafts";
 
 const btn =
-  "rounded-full bg-slate-700 px-4 py-2 text-[13px] font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-50";
+  "rounded-full bg-slate-700 px-4 py-2 text-sm font-extrabold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-50";
 const ghost =
-  "rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[12px] font-extrabold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-50";
+  "rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-extrabold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-50";
 const card = "rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3";
 const input =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500";
+  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500";
 const chip = (on: boolean) =>
-  `rounded-lg border px-3 py-1.5 text-[14px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-40 ${
+  `rounded-lg border px-3 py-1.5 text-sm font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-500 disabled:opacity-40 ${
     on ? "border-slate-700 bg-slate-700 text-white" : "border-slate-300 bg-white text-slate-800"
   }`;
-const legendCls = "text-[13px] font-extrabold text-slate-800";
+const legendCls = "text-sm font-extrabold text-slate-800";
 
 /* ------------------------------------------------------------------ */
 /* shared plumbing                                                      */
@@ -125,7 +125,7 @@ function DraftNote({ state }: { state: DraftState }) {
   const shown: ShownDraft | null = state === "idle" ? null : state;
   if (!shown) return null;
   return (
-    <p role="status" className="mt-1 text-[12px] text-slate-500">
+    <p role="status" className="mt-1 text-xs text-slate-500">
       {tt(`draft.${shown}`)}
     </p>
   );
@@ -176,10 +176,10 @@ function ReceiptView({ receipt, feedback }: { receipt: TaskEvidenceReceipt; feed
   const rows = learnerDimensions(receipt);
   return (
     <div role="status" aria-live="polite" className={card}>
-      <p className="text-[14px] font-extrabold text-slate-800">{headline}</p>
-      {feedback ? <p className="mt-1 text-[14px] text-slate-700">{feedback}</p> : null}
+      <p className="text-sm font-extrabold text-slate-800">{headline}</p>
+      {feedback ? <p className="mt-1 text-sm text-slate-700">{feedback}</p> : null}
       {rows.length ? (
-        <ul className="mt-2 space-y-1 text-[13px] text-slate-700">
+        <ul className="mt-2 space-y-1 text-sm text-slate-700">
           {rows.map((d) => (
             <li key={d.dimension}>
               <span aria-hidden="true">{STATUS_GLYPH[d.status] ?? "·"} </span>
@@ -200,7 +200,7 @@ export function TaskOutcomeView({ busy, outcome, onRetry }: { busy: boolean; out
   const tt = useTranslations("domain.cl.ts");
   if (busy) {
     return (
-      <p role="status" aria-live="polite" className="mt-2 text-[13px] text-slate-600">
+      <p role="status" aria-live="polite" className="mt-2 text-sm text-slate-600">
         {t("state.submitting")}
       </p>
     );
@@ -218,7 +218,7 @@ export function TaskOutcomeView({ busy, outcome, onRetry }: { busy: boolean; out
             ? tt("recordedNoReceipt")
             : t("state.retriable");
   return (
-    <div role="status" aria-live="polite" className={`${card} mt-2 text-[13px] text-slate-700`}>
+    <div role="status" aria-live="polite" className={`${card} mt-2 text-sm text-slate-700`}>
       {body}
       {outcome.kind === "error" ? (
         <button type="button" className={`${ghost} ms-2`} onClick={onRetry}>
@@ -233,7 +233,7 @@ export function TaskOutcomeView({ busy, outcome, onRetry }: { busy: boolean; out
 function PromptText({ text, understanding }: { text: string; understanding: TaskUnderstanding | null }) {
   const pieces = promptPieces(text, understanding);
   return (
-    <p className="text-[16px] leading-relaxed text-slate-900">
+    <p className="text-base leading-relaxed text-slate-900">
       {pieces.map((p, i) =>
         p.demand ? (
           <mark key={i} className="rounded bg-amber-100 px-0.5 text-slate-900 underline decoration-dotted underline-offset-4">
@@ -309,16 +309,16 @@ export function TaskSupports({
         ))}
       </div>
       {served.map((s) => (
-        <p key={s.id} className="mt-2 text-[14px] text-slate-800">
+        <p key={s.id} className="mt-2 text-sm text-slate-800">
           {s.text}
         </p>
       ))}
       {note ? (
-        <p role="status" className="mt-1 text-[12px] text-slate-600">
+        <p role="status" className="mt-1 text-xs text-slate-600">
           {note}
         </p>
       ) : null}
-      <p className="mt-1 text-[11px] text-slate-500">{t("supports.noted")}</p>
+      <p className="mt-1 text-xs text-slate-500">{t("supports.noted")}</p>
     </div>
   );
 }
@@ -341,7 +341,7 @@ function Choices({
       <legend className={legendCls}>{legend}</legend>
       <div className="mt-1 flex flex-col gap-1">
         {options.map((o) => (
-          <label key={o.id} className="flex items-center gap-2 text-[14px] text-slate-800">
+          <label key={o.id} className="flex items-center gap-2 text-sm text-slate-800">
             <input type="radio" name={name} checked={value === o.id} onChange={() => onChange(o.id)} />
             {o.text}
           </label>
@@ -429,7 +429,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
           <legend className={legendCls}>{t("wp.questionPart")}</legend>
           <div className="mt-1 flex flex-col gap-1">
             {p.problem.segments.map((s) => (
-              <label key={s.id} className="flex items-center gap-2 text-[14px]">
+              <label key={s.id} className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
                   checked={segs.has(s.id)}
@@ -460,14 +460,14 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
             };
             return (
               <div key={s.id} className="rounded-lg border border-slate-200 bg-white p-2">
-                <p className="text-[14px] text-slate-800">{s.text}</p>
+                <p className="text-sm text-slate-800">{s.text}</p>
                 <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <label className="block">
-                    <span className="text-[12px] font-bold text-slate-600">{tt("wp.number")}</span>
+                    <span className="text-xs font-bold text-slate-600">{tt("wp.number")}</span>
                     <input className={input} inputMode="decimal" value={q?.value ?? ""} onChange={(e) => setQ(num(e.target.value), q?.unit)} />
                   </label>
                   {unitSelect(q?.unit, (u) => setQ(q?.value ?? null, u), t("wp.unit"))}
-                  <label className="flex items-center gap-2 text-[13px]">
+                  <label className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
                       checked={irrelevant.has(s.id)}
@@ -486,7 +486,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
           })}
         </div>
         {p.allowNotEnoughInfo ? (
-          <label className="mt-2 flex items-center gap-2 text-[14px]">
+          <label className="mt-2 flex items-center gap-2 text-sm">
             <input type="checkbox" checked={!!work.facts?.missingInfo} onChange={(e) => setFacts({ missingInfo: e.target.checked })} />
             {t("wp.notEnoughInfo")}
           </label>
@@ -527,7 +527,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
               <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {BAR_FIELDS[rep.bar.kind].map(({ field: f, key: fk }) => (
                   <label key={f} className="block">
-                    <span className="text-[12px] font-bold text-slate-600">{tt(`wp.barField.${fk}`)}</span>
+                    <span className="text-xs font-bold text-slate-600">{tt(`wp.barField.${fk}`)}</span>
                     <input
                       className={input}
                       inputMode="decimal"
@@ -540,7 +540,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
             ) : null}
           </div>
         ) : rep ? (
-          <p className="mt-2 text-[13px] text-slate-600">{tt("wp.repOwn")}</p>
+          <p className="mt-2 text-sm text-slate-600">{tt("wp.repOwn")}</p>
         ) : null}
       </>
     );
@@ -561,13 +561,13 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
         <legend className={legendCls}>{t("wp.prompt.solve")}</legend>
         <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
           <label className="block">
-            <span className="text-[12px] font-bold text-slate-600">{t("wp.answer")}</span>
+            <span className="text-xs font-bold text-slate-600">{t("wp.answer")}</span>
             <input className={input} inputMode="decimal" value={s.value ?? ""} disabled={!!s.notEnoughInfo} onChange={(e) => update({ solve: { ...s, value: num(e.target.value) } })} />
           </label>
           {unitSelect(s.unit, (u) => update({ solve: { ...s, unit: u } }), t("wp.unit"))}
         </div>
         {p.allowNotEnoughInfo ? (
-          <label className="mt-2 flex items-center gap-2 text-[14px]">
+          <label className="mt-2 flex items-center gap-2 text-sm">
             <input type="checkbox" checked={!!s.notEnoughInfo} onChange={(e) => update({ solve: { ...s, notEnoughInfo: e.target.checked, ...(e.target.checked ? { value: null } : {}) } })} />
             {t("wp.notEnoughInfo")}
           </label>
@@ -601,7 +601,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
   return (
     <section className="mt-3 space-y-3" aria-label={t("wp.original")}>
       <div className={card}>
-        <p className="text-[12px] font-extrabold uppercase tracking-wide text-slate-500">{t("wp.original")}</p>
+        <p className="text-xs font-extrabold uppercase tracking-wide text-slate-500">{t("wp.original")}</p>
         <PromptText text={p.problem.text} understanding={understanding} />
       </div>
       <TaskSupports ctx={ctx} taskRef={task.ref} supports={p.supports} readText={p.problem.text} lang={p.language.instruction} />
@@ -617,7 +617,7 @@ function WordProblemWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskSte
         </ol>
       </nav>
       <div className={card}>
-        <h3 ref={headingRef} tabIndex={-1} className="rounded text-[15px] font-extrabold text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
+        <h3 ref={headingRef} tabIndex={-1} className="rounded text-base font-extrabold text-slate-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-slate-500">
           {tt(`wp.stage.${current}`)}
         </h3>
         {body}
@@ -689,7 +689,7 @@ export function ComposerEditor({
           <p className={`${legendCls} mt-2`}>{t("yourSentence")}</p>
           <ol aria-label={t("yourSentence")} className="mt-1 flex min-h-[44px] flex-wrap gap-2 rounded-lg border border-dashed border-slate-300 bg-white p-2">
             {total === 0 ? (
-              <li className="text-[13px] text-slate-500">{t("empty")}</li>
+              <li className="text-sm text-slate-500">{t("empty")}</li>
             ) : (
               state.tokens.map((tok, i) => (
                 <li key={tok.instanceId} className="flex items-center gap-1" aria-label={t("tokenAria", { word: tok.text, n: i + 1, total })}>
@@ -818,10 +818,10 @@ function LanguageWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<S
     <section className="mt-3 space-y-3">
       <div className={card}>
         <PromptText text={p.prompt} understanding={understanding} />
-        {p.stimulus.imageRef && p.stimulus.alt ? <p className="mt-2 text-[14px] text-slate-700">{t("imageDescribed", { alt: p.stimulus.alt })}</p> : null}
-        {p.stimulus.text ? <p className="mt-2 text-[14px] text-slate-700">{p.stimulus.text}</p> : null}
+        {p.stimulus.imageRef && p.stimulus.alt ? <p className="mt-2 text-sm text-slate-700">{t("imageDescribed", { alt: p.stimulus.alt })}</p> : null}
+        {p.stimulus.text ? <p className="mt-2 text-sm text-slate-700">{p.stimulus.text}</p> : null}
         {p.model ? (
-          <p className="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[14px]">
+          <p className="mt-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
             <span className="font-extrabold">{tt("model")} </span>
             {p.model.text}
           </p>
@@ -829,7 +829,7 @@ function LanguageWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<S
         {tense ? (
           <div className="mt-2">
             {tense.time.cue ? (
-              <p className="text-[14px]">
+              <p className="text-sm">
                 <span className="font-extrabold">{t("tense.timeClue")} </span>
                 {tense.time.cue}
               </p>
@@ -850,7 +850,7 @@ function LanguageWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<S
       <TaskSupports ctx={ctx} taskRef={task.ref} supports={p.supports} readText={readText} lang={p.language.instruction} />
       <div className={card}>
         {p.clauses?.length ? (
-          <ul aria-label={t("clausesAria")} className="space-y-1 text-[14px]">
+          <ul aria-label={t("clausesAria")} className="space-y-1 text-sm">
             {p.clauses.map((c) => (
               <li key={c.id}>{c.text}</li>
             ))}
@@ -862,7 +862,7 @@ function LanguageWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<S
         {isChoice ? (
           <Choices legend={t("tense.choose")} name={`${task.ref.stepId}-ch`} options={p.choices!} value={choiceId} onChange={setChoiceId} />
         ) : isFrame ? (
-          <div role="group" aria-label={t("frameAria")} className="mt-2 flex flex-wrap items-center gap-2 text-[15px]">
+          <div role="group" aria-label={t("frameAria")} className="mt-2 flex flex-wrap items-center gap-2 text-base">
             {p.frame!.parts.map((part, i) =>
               part.kind === "text" ? (
                 <span key={i}>{part.text}</span>
@@ -882,7 +882,7 @@ function LanguageWorkspace({ ctx, task }: { ctx: DomainTaskCtx; task: TaskStep<S
         ) : canTokens || canText ? (
           <ComposerEditor state={composer} dispatch={dispatch} bank={bank} canTokens={canTokens} canText={canText} />
         ) : (
-          <p className="text-[13px] text-slate-600">{tt("noMethod")}</p>
+          <p className="text-sm text-slate-600">{tt("noMethod")}</p>
         )}
         <div className="mt-3">
           <button type="button" className={btn} disabled={busy || !canSend} onClick={send}>

@@ -3,9 +3,10 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Menu, ShieldCheck, LogOut, Settings } from "lucide-react";
+import { Menu, ShieldCheck, LogOut, Settings, UserRound } from "lucide-react";
 import type { User } from "@/lib/contracts/types";
 import { Avatar } from "@/components/primitives/Avatar";
+import { initialsFrom } from "@aivo/identity-display";
 import { Popover } from "@/components/primitives/Popover";
 import { LearnerNav } from "@/components/learner/LearnerNav";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
@@ -24,6 +25,7 @@ import {
 import { activateLessonShellAccount } from "@/lib/lesson-shell/clientStoreScope";
 import type { WorkspaceTheme } from "@/lib/theme/workspace-theme";
 import { getLearnerShellThemeClasses } from "@/lib/theme/learner-shell-theme";
+import { AivoLogo } from "@/components/brand/AivoLogo";
 
 /**
  * Full-screen learner shell: warm canvas, registry-driven side or bottom
@@ -60,6 +62,13 @@ export function LearnerAppShell({
 }) {
   const t = useTranslations("learner");
   const tShell = useTranslations("auth.shell");
+  const presentation = useLearnerPresentation(user.id);
+  const profileName =
+    presentation.learner.status === "success"
+      ? [presentation.learner.data?.firstName, presentation.learner.data?.lastName].filter(Boolean).join(" ")
+      : "";
+  const displayName = user.name || profileName || tShell("displayNameFallback");
+  const accountInitials = initialsFrom(displayName);
   // Side nav lives on web widths and tablet landscape.
   const sideCapable = useMediaFlag("(min-width: 1100px)", true);
   // The lesson shell owns the whole frame: app navigation hides during a
@@ -86,7 +95,6 @@ export function LearnerAppShell({
     activateLessonShellAccount(user.id);
   }, [user.id]);
 
-  const presentation = useLearnerPresentation(user.id);
   const p = presentation.homePresentation({
     sideNavCapable: sideCapable,
     narrow: !sideCapable,
@@ -111,42 +119,56 @@ export function LearnerAppShell({
         }`}
         style={bottomNavVisible ? { height: "100dvh" } : undefined}
       >
-        <header className="mx-auto flex w-full max-w-[1200px] flex-none items-center justify-between px-6 py-4 sm:px-8">
+        <header className="mx-auto flex w-full max-w-[1200px] flex-none items-center justify-between px-3 py-4 sm:px-8">
           <div className="flex items-center gap-3.5">
-            <Link
-              href="/learner"
-              aria-label={t("stages.back")}
-              className="grid size-[42px] place-items-center rounded-[13px] border border-subtle bg-white text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              <Menu className="size-5" aria-hidden />
-            </Link>
+            {!bottomNavVisible && (
+              <Link
+                href="/learner"
+                aria-label={t("stages.back")}
+                className="grid size-[42px] place-items-center rounded-lg border border-subtle bg-white text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <Menu className="size-5" aria-hidden />
+              </Link>
+            )}
             <Link href="/learner">
-              <img src="/assets/aivo-logo-purple.png" alt={t("brandLogoAlt")} className="h-[30px] w-auto" />
+              <AivoLogo className="h-[30px] w-auto" />
             </Link>
           </div>
           <div className="flex items-center gap-3.5">
-            <span className="hidden items-center gap-2 rounded-pill bg-teal-50 px-4 py-2 text-[13.5px] font-bold text-teal-700 sm:inline-flex">
+            <span className="hidden items-center gap-2 rounded-pill bg-teal-50 px-4 py-2 text-sm font-bold text-teal-700 sm:inline-flex">
               <ShieldCheck className="size-4" aria-hidden /> {t("safeSpace")}
             </span>
             {/* Icon-only so the header holds at 320px; the accessible name carries the current
                 language. Hidden during a lesson/homework session: a locale change re-renders
                 the route, and mid-assessment answers must never ride on that, the same
-                contract that hides app navigation in-session. Settings keeps the full picker. */}
+                contract that hides app navigation in-session. Setup keeps the full picker.
+
+                It does NOT depend on the nav placement. The bottom bar is not a width signal:
+                safe_unknown (every learner before the profile read lands) gets the bottom bar
+                at EVERY width, so gating the trigger on it left desktop learners with no
+                picker at all, and phones with one only behind the avatar menu. One picker,
+                in the header, at every width, like every other role shell. */}
             {!inSession ? <LanguageSwitcher variant="light" compact /> : null}
             <Popover
-              buttonClassName="flex items-center gap-2 rounded-pill border border-subtle bg-white py-1 pl-1 pr-3 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              buttonAriaLabel={user.name}
+              buttonClassName="flex items-center gap-2 rounded-pill border border-subtle bg-white py-1 pl-1 pr-3 hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary max-[479px]:pr-1"
+              buttonAriaLabel={displayName}
               button={
                 <>
-                  <Avatar src={user.avatarUrl} initials={user.initials} alt="" size="xs" />
-                  <span className="text-sm font-extrabold text-ink">{user.name}</span>
+                  {accountInitials ? (
+                    <Avatar src={user.avatarUrl} initials={accountInitials} alt="" size="xs" />
+                  ) : (
+                    <span className="grid size-8 place-items-center rounded-full border border-subtle bg-white text-ink">
+                      <UserRound className="size-4" aria-hidden />
+                    </span>
+                  )}
+                  <span className="hidden text-sm font-extrabold text-ink min-[480px]:inline">{displayName}</span>
                 </>
               }
               className="w-[180px]"
             >
               <Link
                 href="/learner/settings"
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-bold text-primary hover:bg-surface"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-primary hover:bg-surface"
               >
                 <Settings className="size-4" aria-hidden /> {t("settings.title")}
               </Link>
@@ -154,7 +176,7 @@ export function LearnerAppShell({
                   release screen (/learner/exit), never a one-tap bypass. */}
               <Link
                 href="/learner/exit"
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13px] font-bold text-orange-700 hover:bg-surface"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold text-orange-700 hover:bg-surface"
               >
                 <LogOut className="size-4" aria-hidden /> {tShell("signOut")}
               </Link>

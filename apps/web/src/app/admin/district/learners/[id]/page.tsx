@@ -4,24 +4,24 @@ import * as React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { ArrowLeft, Lock } from "lucide-react";
+import { Lock } from "lucide-react";
 import * as api from "@/lib/api";
 import type { DistrictSettings } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { Loading } from "@/components/states/Loading";
-import { ErrorState } from "@/components/states/ErrorState";
-import { EmptyState } from "@/components/states/EmptyState";
 import { Input, Label } from "@/components/primitives/Input";
 import { Button } from "@/components/primitives/Button";
 import { DistrictLearnerBrainStatusLine } from "@/components/brain-clone/DistrictBrainStatus";
+import { AdminDataGrid, type AdminGridColumn } from "@/components/admin/ui/AdminDataGrid";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
+import { AdminEmptyPanel, AdminNotConfiguredPanel, AdminUnavailablePanel } from "@/components/admin/ui/AdminStatePanels";
 
 const roleLabel = (r: string) =>
   r.toLowerCase().replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
 
-function fmtDate(s: string | null): string {
-  if (!s) return "—";
+function fmtDate(s: string | null, missingValue: string): string {
+  if (!s) return missingValue;
   const d = new Date(s);
-  return isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
+  return isNaN(d.getTime()) ? missingValue : d.toLocaleDateString();
 }
 
 /**
@@ -39,18 +39,6 @@ function perLearnerDrilldownEnabled(d: DistrictSettings): boolean {
   return raw === true || raw === "true";
 }
 
-function BackLink() {
-  const tc = useTranslations("common");
-  return (
-    <Link
-      href="/admin/district/learners"
-      className="mb-4 inline-flex items-center gap-1.5 text-[13px] font-bold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-    >
-      <ArrowLeft className="size-4" aria-hidden /> {tc("actions.back")}
-    </Link>
-  );
-}
-
 /**
  * District → learner detail, behind the tenant drill-down setting. The gate
  * resolves FIRST: while it is off, the learner record is not fetched at all —
@@ -62,39 +50,29 @@ export default function DistrictLearnerDetailPage() {
   const params = useParams<{ id: string }>();
   const id = (params?.id as string) ?? "";
   const t = useTranslations("admin.district.pages");
-  const tc = useTranslations("common");
+  const breadcrumbs = [
+    { label: t("districtBreadcrumb"), href: "/admin/district" },
+    { label: t("learnersTitle"), href: "/admin/district/learners" },
+  ];
   const settingsRes = useResult(() => api.getDistrictSettings(), []);
 
   if (settingsRes.status === "loading")
-    return <div><BackLink /><Loading label={tc("states.loading")} /></div>;
+    return <div><AdminPageHeader title={t("learnersTitle")} breadcrumbs={breadcrumbs} /><AdminDataGrid<{ id: string }> heading={t("learnersTitle")} columns={[]} state={{ status: "loading" }} rowName={() => t("learnersTitle")} emptyTitle={t("learnersTitle")} /></div>;
   if (settingsRes.status === "error")
     return (
       <div>
-        <BackLink />
-        <ErrorState
-          onRetry={settingsRes.reload}
-          retryLabel={tc("actions.tryAgain")}
-          helpLabel={tc("actions.getHelp")}
-        />
+        <AdminPageHeader title={t("learnersTitle")} breadcrumbs={breadcrumbs} />
+        <AdminUnavailablePanel onRetry={settingsRes.reload} />
       </div>
     );
   if (!settingsRes.data || !perLearnerDrilldownEnabled(settingsRes.data)) {
     return (
       <div>
-        <BackLink />
-        <EmptyState
-          variant="compact"
-          icon={<Lock className="size-7" aria-hidden />}
+        <AdminPageHeader title={t("learnersTitle")} breadcrumbs={breadcrumbs} />
+        <AdminNotConfiguredPanel
           title={t("drilldownOffTitle")}
           body={t("drilldownOffBody")}
-          action={
-            <Link
-              href="/admin/district/settings"
-              className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 font-heading text-[14px] font-semibold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-            >
-              {t("drilldownOpenSettings")}
-            </Link>
-          }
+          action={{ label: t("drilldownOpenSettings"), href: "/admin/district/settings" }}
         />
       </div>
     );
@@ -109,43 +87,55 @@ function LearnerDetailBody({ id }: { id: string }) {
   const tc = useTranslations("common");
   const res = useResult(() => api.getDistrictLearner(id), [id]);
 
-  const back = <BackLink />;
+  const breadcrumbs = [
+    { label: t("districtBreadcrumb"), href: "/admin/district" },
+    { label: t("learnersTitle"), href: "/admin/district/learners" },
+  ];
 
-  if (res.status === "loading") return <div>{back}<Loading label={tc("states.loading")} /></div>;
+  if (res.status === "loading") return <div><AdminPageHeader title={t("learnersTitle")} breadcrumbs={breadcrumbs} /><AdminDataGrid<{ id: string }> heading={t("learnersTitle")} columns={[]} state={{ status: "loading" }} rowName={() => t("learnersTitle")} emptyTitle={t("learnersTitle")} /></div>;
   if (res.status === "error")
     return (
       <div>
-        {back}
-        <ErrorState
-          onRetry={res.reload}
-          retryLabel={tc("actions.tryAgain")}
-          helpLabel={tc("actions.getHelp")}
-        />
+        <AdminPageHeader title={t("learnersTitle")} breadcrumbs={breadcrumbs} />
+        <AdminUnavailablePanel onRetry={res.reload} />
       </div>
     );
   const d = res.data;
-  if (!d) return <div>{back}<EmptyState title={t("learnerNotFound")} /></div>;
+  if (!d) return <div><AdminPageHeader title={t("learnersTitle")} breadcrumbs={breadcrumbs} /><AdminEmptyPanel title={t("learnerNotFound")} /></div>;
+  const iepColumns: AdminGridColumn<(typeof d.ieps)[number]>[] = [
+    { key: "status", label: tcol("status"), cell: (row) => row.status ? roleLabel(row.status) : t("notRecorded") },
+    { key: "disabilityCategory", label: t("disability"), cell: (row) => row.disabilityCategory ?? t("notRecorded") },
+    { key: "placement", label: t("placement"), cell: (row) => row.placement ?? t("notRecorded") },
+    { key: "reviewDate", label: t("reviewDate"), cell: (row) => fmtDate(row.reviewDate, t("notRecorded")) },
+  ];
+  const interventionColumns: AdminGridColumn<(typeof d.interventions)[number]>[] = [
+    { key: "type", label: t("type"), cell: (row) => row.type ?? t("notRecorded"), cardRole: "title" },
+    { key: "tier", label: t("tier"), cell: (row) => row.tier ?? t("notRecorded") },
+    { key: "status", label: tcol("status"), cell: (row) => row.status ? roleLabel(row.status) : t("notRecorded") },
+    { key: "startDate", label: t("start"), cell: (row) => fmtDate(row.startDate, t("notRecorded")) },
+    { key: "endDate", label: t("end"), cell: (row) => fmtDate(row.endDate, t("notRecorded")) },
+  ];
 
   return (
     <div>
-      {back}
-      <h1 className="font-heading text-[28px] font-bold text-ink">{d.learner.name}</h1>
-      <div className="mb-5 text-sm text-muted-faint">
-        {[d.learner.gradeLevel, d.learner.functioningLevel].filter(Boolean).join(" · ") || "—"}
-      </div>
+      <AdminPageHeader
+        title={d.learner.name}
+        description={[d.learner.gradeLevel, d.learner.functioningLevel].filter(Boolean).join(" · ") || t("notRecorded")}
+        breadcrumbs={[...breadcrumbs, { label: d.learner.name }]}
+      />
 
       {/* profile */}
-      <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="mb-5 rounded-lg border border-default bg-card p-5 ">
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <Field label={tcol("school")} value={d.school?.name ?? null} href={d.school ? `/admin/district/schools/${d.school.id}` : undefined} />
-          <Field label={t("parent")} value={d.parent?.name ?? null} sub={d.parent?.email} />
-          <Field label={t("grade")} value={d.learner.gradeLevel} />
-          <Field label={tcol("level")} value={d.learner.functioningLevel} />
+          <Field label={tcol("school")} value={d.school?.name ?? null} href={d.school ? `/admin/district/schools/${d.school.id}` : undefined} emptyValue={t("notRecorded")} />
+          <Field label={t("parent")} value={d.parent?.name ?? null} sub={d.parent?.email} emptyValue={t("notRecorded")} />
+          <Field label={t("grade")} value={d.learner.gradeLevel} emptyValue={t("notRecorded")} />
+          <Field label={tcol("level")} value={d.learner.functioningLevel} emptyValue={t("notRecorded")} />
         </div>
       </div>
 
       {/* R3 — Learning Brain status line (audited drill-down; status only, never insight contents) */}
-      <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="mb-5 rounded-lg border border-default bg-card p-5 ">
         <div className="mb-2 font-heading text-base font-bold text-ink">Learning Brain</div>
         <DistrictLearnerBrainStatusLine learnerId={d.learner.id} />
       </div>
@@ -156,36 +146,31 @@ function LearnerDetailBody({ id }: { id: string }) {
       </div>
 
       {/* IEP */}
-      <Section title={t("iep")} empty={d.ieps.length === 0} emptyBody={t("noneRecorded")}>
-        <TableHead cols={[tcol("status"), t("disability"), t("placement"), t("reviewDate")]} grid="grid-cols-[0.9fr_1.2fr_1fr_1fr]" />
-        {d.ieps.map((r) => (
-          <div key={r.id} className="grid grid-cols-[0.9fr_1.2fr_1fr_1fr] items-center gap-2.5 border-b border-subtle py-2.5 last:border-0">
-            <span className="text-[12.5px] font-bold text-muted-strong">{r.status ? roleLabel(r.status) : "—"}</span>
-            <span className="truncate text-[13px] text-ink">{r.disabilityCategory ?? "—"}</span>
-            <span className="truncate text-[13px] text-muted-strong">{r.placement ?? "—"}</span>
-            <span className="text-[13px] text-muted-strong">{fmtDate(r.reviewDate)}</span>
-          </div>
-        ))}
-      </Section>
+      <AdminDataGrid
+        heading={t("iep")}
+        columns={iepColumns}
+        state={{ status: "ready", rows: d.ieps }}
+        rowName={(row) => row.id}
+        sourceId="district-learner-detail"
+        emptyTitle={t("iep")}
+        emptyBody={t("noneRecorded")}
+      />
 
       {/* interventions */}
-      <Section title={t("interventions")} empty={d.interventions.length === 0} emptyBody={t("noneRecorded")}>
-        <TableHead cols={[t("type"), t("tier"), tcol("status"), t("start"), t("end")]} grid="grid-cols-[1.4fr_0.6fr_1fr_1fr_1fr]" />
-        {d.interventions.map((i) => (
-          <div key={i.id} className="grid grid-cols-[1.4fr_0.6fr_1fr_1fr_1fr] items-center gap-2.5 border-b border-subtle py-2.5 last:border-0">
-            <span className="truncate text-[13px] font-extrabold text-ink">{i.type ?? "—"}</span>
-            <span className="text-[13px] text-muted-strong">{i.tier ?? "—"}</span>
-            <span className="text-[12.5px] font-bold text-muted-strong">{i.status ? roleLabel(i.status) : "—"}</span>
-            <span className="text-[13px] text-muted-strong">{fmtDate(i.startDate)}</span>
-            <span className="text-[13px] text-muted-strong">{fmtDate(i.endDate)}</span>
-          </div>
-        ))}
-      </Section>
+      <AdminDataGrid
+        heading={t("interventions")}
+        columns={interventionColumns}
+        state={{ status: "ready", rows: d.interventions }}
+        rowName={(row) => row.id}
+        sourceId="district-learner-detail"
+        emptyTitle={t("interventions")}
+        emptyBody={t("noneRecorded")}
+      />
 
       {/* sensory */}
-      <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="rounded-lg border border-default bg-card p-5 ">
         <div className="mb-2 font-heading text-base font-bold text-ink">{t("sensory")}</div>
-        <p className="text-[13px] text-muted-strong">
+        <p className="text-sm text-muted-strong">
           {d.sensoryProfile
             ? d.sensoryProfile.name || d.sensoryProfile.presetId || t("sensory")
             : t("noneRecorded")}
@@ -253,7 +238,7 @@ function CurriculumOverride({
   const sourceManual = current.curriculumSource === "manual_override";
 
   return (
-    <div className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+    <div className="rounded-lg border border-default bg-card p-5 ">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="font-heading text-base font-bold text-ink">{t("curriculum")}</div>
         {!open && (
@@ -264,11 +249,12 @@ function CurriculumOverride({
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">
-        <Field label={t("curriculumFramework")} value={current.curriculumFramework ?? null} />
-        <Field label={t("districtLabel")} value={current.districtName ?? null} />
+        <Field label={t("curriculumFramework")} value={current.curriculumFramework ?? null} emptyValue={t("notRecorded")} />
+        <Field label={t("districtLabel")} value={current.districtName ?? null} emptyValue={t("notRecorded")} />
         <Field
           label={t("curriculumSourceLabel")}
           value={current.curriculumSource ? (sourceManual ? t("sourceManual") : current.curriculumSource) : null}
+          emptyValue={t("notRecorded")}
         />
       </div>
 
@@ -304,7 +290,7 @@ function CurriculumOverride({
       )}
 
       {msg && (
-        <p className={`mt-3 text-[13px] font-bold ${msg.ok ? "text-emerald-600" : "text-red-600"}`} role="status">
+        <p className={`mt-3 text-sm font-bold ${msg.ok ? "text-emerald-600" : "text-red-600"}`} role="status">
           {msg.text}
         </p>
       )}
@@ -317,52 +303,25 @@ function Field({
   value,
   sub,
   href,
+  emptyValue,
 }: {
   label: string;
   value: string | null;
   sub?: string | null;
   href?: string;
+  emptyValue: string;
 }) {
   return (
     <div>
       <div className="text-xs font-extrabold text-muted">{label}</div>
       {href && value ? (
-        <Link href={href} className="text-[14px] font-bold text-primary hover:underline">
+        <Link href={href} className="text-sm font-bold text-primary hover:underline">
           {value}
         </Link>
       ) : (
-        <div className="text-[14px] font-bold text-ink">{value || "—"}</div>
+        <div className="text-sm font-bold text-ink">{value || emptyValue}</div>
       )}
-      {sub && <div className="text-[12px] text-muted-faint">{sub}</div>}
-    </div>
-  );
-}
-
-function Section({
-  title,
-  empty,
-  emptyBody,
-  children,
-}: {
-  title: string;
-  empty: boolean;
-  emptyBody?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
-      <div className="mb-3 font-heading text-base font-bold text-ink">{title}</div>
-      {empty ? <EmptyState title={title} body={emptyBody} /> : children}
-    </div>
-  );
-}
-
-function TableHead({ cols, grid }: { cols: string[]; grid: string }) {
-  return (
-    <div className={`grid ${grid} gap-2.5 border-b border-subtle py-2.5 text-[11px] font-extrabold uppercase tracking-wide text-muted-faint`}>
-      {cols.map((c) => (
-        <span key={c}>{c}</span>
-      ))}
+      {sub && <div className="text-xs text-muted-faint">{sub}</div>}
     </div>
   );
 }

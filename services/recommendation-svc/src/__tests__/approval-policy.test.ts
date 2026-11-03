@@ -257,3 +257,167 @@ describe("decision routes enforce the tenant policy end-to-end", () => {
     expect(res.statusCode).toBe(403);
   });
 });
+
+// ── E1: typed refusals the UI can explain ──────────────────────────────────
+// `error` stays "approval_role_not_allowed" for every policy refusal (old
+// clients keep working); `code` + `reason` say WHICH refusal it is.
+describe("decision routes return typed refusal codes", () => {
+  function policyDb(policy: unknown) {
+    let call = 0;
+    return {
+      select: () => ({
+        from: () => ({
+          where: () => ({
+            limit: async () => {
+              call += 1;
+              if (call % 2 === 1) return [{ tenantId: "tenant-pol-1" }];
+              return [{ approvalPolicy: policy }];
+            },
+          }),
+        }),
+      }),
+    };
+  }
+
+  async function decide(opts: {
+    actorRole: string;
+    relationships: string[];
+    allow?: boolean;
+    policy: unknown;
+    recommendation: ProfileRecommendation;
+    action?: "accept" | "amend" | "decline";
+  }) {
+    const app = Fastify({ logger: false });
+    app.addHook("onRequest", async (req) => {
+      req.enterpriseContext = {
+        requestId: "req-typed",
+        actorId: `user-${opts.actorRole}-typed`,
+        actorRole: opts.actorRole as never,
+        tenant: { tenantId: "tenant-pol-1", role: opts.actorRole as never },
+      };
+    });
+    registerRecommendationRoutes(app, {
+      db: policyDb(opts.policy) as never,
+      resolveAccess: (async () =>
+        opts.allow === false
+          ? { allow: false, relationships: [], reason: "no_active_relationship" as const }
+          : {
+              allow: true,
+              relationship: opts.relationships[0] as never,
+              relationships: opts.relationships as never,
+              reason: "granted" as const,
+            }) as never,
+    });
+    await app.ready();
+    seedRecommendationForTest(opts.recommendation);
+    const action = opts.action ?? "accept";
+    const res = await app.inject({
+      method: "POST",
+      url: `/api/recommendations/${opts.recommendation.id}/${action}`,
+      payload: action === "amend" ? { amendedValue: { subjectKey: "math", to: "3" } } : {},
+    });
+    await app.close();
+    return res;
+  }
+
+  const PARENT_ONLY = { teacherApproval: false, caregiverApproval: false };
+
+  it("approval_role_not_allowed: a role that can never decide (school_admin)", async () => {
+    const res = await decide({
+      actorRole: "school_admin",
+      relationships: ["school_admin"],
+      policy: DELEGATED,
+      recommendation: rec("delivery_level_change"),
+    });
+    expect(res.statusCode).toBe(403);
+    const body = res.json();
+    expect(body.error).toBe("approval_role_not_allowed");
+    expect(body.code).toBe("approval_role_not_allowed");
+    expect(typeof body.reason).toBe("string");
+  });
+
+  it("approval_role_not_allowed: a teacher on a type teachers can never decide, even delegated", async () => {
+    const res = await decide({
+      actorRole: "teacher",
+      relationships: ["teacher"],
+      policy: DELEGATED,
+      recommendation: rec("sensory_setting_change"),
+    });
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toMatchObject({
+      error: "approval_role_not_allowed",
+      code: "approval_role_not_allowed",
+    });
+  });
+
+  it("delegation_not_enabled: a teacher on a delegable type in a parent-only district (accept, amend, decline)", async () => {
+    for (const action of ["accept", "amend", "decline"] as const) {
+      const res = await decide({
+        actorRole: "teacher",
+        relationships: ["teacher"],
+        policy: PARENT_ONLY,
+        recommendation: rec("delivery_level_change"),
+        action,
+      });
+      expect(res.statusCode, action).toBe(403);
+      const body = res.json();
+      expect(body.error, action).toBe("approval_role_not_allowed");
+      expect(body.code, action).toBe("delegation_not_enabled");
+      expect(body.reason, action).toMatch(/district/i);
+      clearRecommendationStoreForTest();
+    }
+  });
+
+  it("iep_process_required: a delegated teacher on an IEP-affecting row", async () => {
+    const res = await decide({
+      actorRole: "teacher",
+      relationships: ["teacher"],
+      policy: DELEGATED,
+      recommendation: rec("delivery_level_change", {
+        safety: {
+          requiresParentApproval: true,
+          affectsIEP: true,
+          affectsInstructionalAccess: true,
+          reversible: true,
+        },
+      }),
+    });
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toMatchObject({
+      error: "approval_role_not_allowed",
+      code: "iep_process_required",
+    });
+    expect(res.json().reason).toMatch(/IEP/);
+  });
+
+  it("relationship_required: a parent-role actor without a guardian relationship", async () => {
+    // Resolves access through another relationship (e.g. also a caregiver
+    // of this learner) but holds no guardian relationship.
+    const res = await decide({
+      actorRole: "parent",
+      relationships: ["caregiver"],
+      policy: PARENT_ONLY,
+      recommendation: rec("delivery_level_change"),
+    });
+    expect(res.statusCode).toBe(403);
+    const body = res.json();
+    // Historic error kept for existing clients.
+    expect(body.error).toBe("approval_relationship_missing");
+    expect(body.code).toBe("relationship_required");
+    expect(body.reason).toMatch(/guardian/);
+  });
+
+  it("relationship_required: a parent with no active relationship at all", async () => {
+    const res = await decide({
+      actorRole: "parent",
+      relationships: [],
+      allow: false,
+      policy: PARENT_ONLY,
+      recommendation: rec("delivery_level_change"),
+    });
+    expect(res.statusCode).toBe(403);
+    const body = res.json();
+    expect(body.error).toBe("Forbidden");
+    expect(body.code).toBe("relationship_required");
+  });
+});

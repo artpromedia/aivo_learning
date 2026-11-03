@@ -6,6 +6,7 @@ import * as api from "@/lib/api";
 import type { LearnerImportJob, LearnerImportValidation } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { ErrorState } from "@/components/states/ErrorState";
+import { AdminPageHeader } from "@/components/admin/ui/AdminPageHeader";
 
 const MAX_ISSUES_SHOWN = 50;
 
@@ -140,20 +141,19 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
 
   return (
     <div>
-      <h1 className="font-heading text-[28px] font-bold text-ink">{t("importTitle")}</h1>
-      <p className="mb-5 text-sm text-muted-faint">{t("importSub")}</p>
+      <AdminPageHeader title={t("importTitle")} lede={t("importSub")} />
 
       <div ref={live} role="status" aria-live="polite" className="sr-only" />
 
       {/* input */}
-      <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
+      <div className="mb-5 rounded-lg border border-default bg-card p-5">
         <label htmlFor="learner-import-file" className="text-xs font-extrabold text-muted">{t("chooseFile")}</label>
         <input
           id="learner-import-file"
           type="file"
           accept=".csv,text/csv"
           onChange={onFile}
-          className="mt-1 block w-full text-[13px] text-muted-strong file:mr-3 file:rounded-[10px] file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-[13px] file:font-extrabold file:text-primary hover:file:bg-primary/15"
+          className="mt-1 block w-full text-sm text-muted-strong file:mr-3 file:rounded-md file:border-0 file:bg-primary/10 file:px-3 file:py-2 file:text-sm file:font-extrabold file:text-primary hover:file:bg-primary/15"
         />
         <label htmlFor="learner-import-csv" className="mt-3 block text-xs font-extrabold text-muted">{t("orPaste")}</label>
         <textarea
@@ -165,13 +165,13 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
           }}
           placeholder={t("pastePlaceholder")}
           rows={6}
-          className="mt-1 w-full rounded-[12px] border border-default bg-surface px-3 py-2 font-mono text-[12.5px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-1 w-full rounded-lg border border-default bg-surface px-3 py-2 font-mono text-xs text-ink outline-none focus-visible:ring-2 focus-visible:ring-action"
         />
         <button
           type="button"
           onClick={validate}
           disabled={!csvText.trim() || validating}
-          className="mt-3 rounded-[12px] bg-primary px-4 py-2 text-[13px] font-extrabold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          className="mt-3 rounded-lg bg-primary px-4 py-2 text-sm font-extrabold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
         >
           {validating ? t("validating") : t("validate")}
         </button>
@@ -189,13 +189,13 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
 
       {/* validation result */}
       {v && (
-        <div className="mb-5 rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div className="mb-5 rounded-lg border border-default bg-card p-5">
           <div className="mb-3.5 font-heading text-base font-bold text-ink">{t("summaryTitle")}</div>
           <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
             {tiles.map((tile) => (
-              <div key={tile.label} className="rounded-[14px] border border-subtle bg-surface p-3.5">
+              <div key={tile.label} className="rounded-lg border border-subtle bg-surface p-3.5">
                 <div className="text-xs font-extrabold text-muted">{tile.label}</div>
-                <div className={cn("mt-0.5 font-heading text-[22px] font-bold", tile.tone)}>
+                <div className={cn("mt-0.5 font-heading text-xl font-bold", tile.tone)}>
                   {tile.value.toLocaleString()}
                 </div>
               </div>
@@ -203,7 +203,7 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
           </div>
 
           {v.missingColumns.length > 0 && (
-            <div className="mt-4 rounded-[12px] border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
+            <div className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
               <span className="font-extrabold">{t("missingColumns")}:</span>{" "}
               {v.missingColumns.join(", ")}
             </div>
@@ -212,12 +212,12 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
           {/* issues */}
           <div className="mt-4 font-heading text-sm font-bold text-ink">{t("issuesTitle")}</div>
           {v.issues.length === 0 ? (
-            <p className="mt-1 text-[13px] text-emerald-600">{t("noIssues")}</p>
+            <p className="mt-1 text-sm text-emerald-600">{t("noIssues")}</p>
           ) : (
             <div className="mt-2 overflow-x-auto">
-              <table aria-label={t("issuesTitle")} className="w-full min-w-[640px] border-collapse text-[13px]">
+              <table aria-label={t("issuesTitle")} className="w-full min-w-[640px] border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-subtle text-left text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">
+                  <tr className="border-b border-subtle text-left text-xs font-extrabold uppercase tracking-wide text-muted-faint">
                     <th scope="col" className="py-2.5 pr-4">{t("rowCol")}</th>
                     <th scope="col" className="py-2.5 pr-4">{t("fieldCol")}</th>
                     <th scope="col" className="py-2.5 pr-4">{t("levelCol")}</th>
@@ -232,7 +232,7 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
                       <td className="py-2.5 pr-4">
                         <span
                           className={cn(
-                            "rounded-full px-2 py-0.5 text-[11px] font-extrabold",
+                            "rounded-sm px-2 py-0.5 text-xs font-extrabold",
                             iss.level === "error"
                               ? "bg-red-50 text-red-700"
                               : "bg-amber-50 text-amber-700",
@@ -247,7 +247,7 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
                 </tbody>
               </table>
               {hiddenIssues > 0 && (
-                <p className="mt-2 text-[12px] text-muted-faint">+{hiddenIssues.toLocaleString()}…</p>
+                <p className="mt-2 text-xs text-muted-faint">+{hiddenIssues.toLocaleString()}…</p>
               )}
             </div>
           )}
@@ -259,14 +259,14 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
                 type="button"
                 onClick={run}
                 disabled={running || (job?.status === "running")}
-                className="rounded-[12px] bg-primary px-4 py-2 text-[13px] font-extrabold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="rounded-lg bg-primary px-4 py-2 text-sm font-extrabold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
               >
                 {running || job?.status === "running"
                   ? t("importing")
                   : t("importBtn", { count: v.summary.validRows })}
               </button>
             ) : (
-              <p className="text-[13px] font-bold text-amber-600">{t("fixErrorsHint")}</p>
+              <p className="text-sm font-bold text-amber-600">{t("fixErrorsHint")}</p>
             )}
           </div>
         </div>
@@ -274,12 +274,12 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
 
       {/* job progress / result */}
       {job && (
-        <div aria-busy={job.status === "running"} className="rounded-[18px] border border-default bg-card p-5 shadow-card">
+        <div aria-busy={job.status === "running"} className="rounded-lg border border-default bg-card p-5">
           {job.status === "failed" ? (
             <>
               <div className="font-heading text-base font-bold text-red-600">{t("importFailed")}</div>
               {job.errors && job.errors.length > 0 && (
-                <p className="mt-1 text-[13px] text-muted-strong">{job.errors.join("; ")}</p>
+                <p className="mt-1 text-sm text-muted-strong">{job.errors.join("; ")}</p>
               )}
             </>
           ) : (
@@ -307,7 +307,7 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
                       }}
                     />
                   </div>
-                  <p className="mt-1.5 text-[12.5px] font-bold text-muted-strong">
+                  <p className="mt-1.5 text-xs font-bold text-muted-strong">
                     {t("importProgress", { done: job.progress.done, total: job.progress.total })}
                   </p>
                 </div>
@@ -322,7 +322,7 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
           <button
             type="button"
             onClick={startOver}
-            className="mt-4 rounded-[12px] border border-default bg-card px-4 py-2 text-[13px] font-extrabold text-muted-strong transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="mt-4 rounded-lg border border-default bg-card px-4 py-2 text-sm font-extrabold text-muted-strong transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
             {t("startOver")}
           </button>
@@ -334,9 +334,9 @@ export function LearnerImport({ schoolId }: { schoolId: string | null }) {
 
 function ResultStat({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
-    <div className="rounded-[14px] border border-subtle bg-surface p-3.5">
+    <div className="rounded-lg border border-subtle bg-surface p-3.5">
       <div className="text-xs font-extrabold text-muted">{label}</div>
-      <div className={cn("mt-0.5 font-heading text-[22px] font-bold", tone)}>{value.toLocaleString()}</div>
+      <div className={cn("mt-0.5 font-heading text-xl font-bold", tone)}>{value.toLocaleString()}</div>
     </div>
   );
 }

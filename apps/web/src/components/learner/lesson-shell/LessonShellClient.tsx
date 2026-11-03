@@ -39,6 +39,7 @@ import { useLearnerFocusSession } from "@/lib/focus/useLearnerFocusSession";
 import { useBrowserFocusSession } from "@/lib/focus/useBrowserFocusSession";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { GuardInterceptCard } from "@/components/learner/focus/GuardInterceptCard";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 import { ErrorState } from "@/components/states/ErrorState";
 import { Loading } from "@/components/states/Loading";
 import { AgentSayBubble, AgentStatusLine } from "./AgentStatusLine";
@@ -525,14 +526,14 @@ export function LessonShellClient({
     // Doc 02 "reconnecting": a strip over the live step, never a screen swap —
     // the id marks the transport-loss banner the state contract asserts.
     <div className="px-4 pt-3" data-testid={LESSON_IDS.reconnectBanner}>
-      <StateBanner variant="offline" icon="📴">
+      <StateBanner variant="offline" icon={<LearnerUiIcon name="wifiOff" />}>
         {t("offlineBanner")}
       </StateBanner>
     </div>
   ) : null;
   const resumedBanner = view.online && resumedFlash ? (
     <div className="px-4 pt-3">
-      <StateBanner variant="resumed" icon="▶">
+      <StateBanner variant="resumed" icon={<LearnerUiIcon name="play" />}>
         {t("session.resumedBanner")}
       </StateBanner>
     </div>
@@ -580,14 +581,14 @@ export function LessonShellClient({
       <section role="status" className="mx-auto max-w-md rounded-2xl border border-subtle bg-white p-6 text-center shadow-card">
         <h2 className="font-heading text-xl font-bold text-ink">{tStage("withdrawal.title")}</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">{tStage("withdrawal.completeBody")}</p>
-        {savedWork ? <p className="mt-2 text-sm font-semibold text-muted">{savedWork}</p> : null}
+        {savedWork ? <p className="mt-2  font-semibold text-muted">{savedWork}</p> : null}
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           {view.contentStatus.replacementRef != null && (
-            <button type="button" onClick={() => window.location.reload()} className="rounded-pill bg-primary px-4 py-2 text-sm font-bold text-white">
+            <button type="button" onClick={() => window.location.reload()} className="rounded-pill bg-primary px-4 py-2  font-bold text-white">
               {tStage("withdrawal.tryLesson")}
             </button>
           )}
-          <Link href="/learner/stages" className="rounded-pill border border-subtle px-4 py-2 text-sm font-bold text-primary">
+          <Link href="/learner/stages" className="rounded-pill border border-subtle px-4 py-2  font-bold text-primary">
             {tStage("withdrawal.back")}
           </Link>
         </div>
@@ -599,15 +600,15 @@ export function LessonShellClient({
       <ShellStateRoot uiState={uiState}>
       <div role="status" className="mx-auto max-w-md px-6 py-16 text-center">
         <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mx-auto h-20 w-auto motion-safe:animate-floaty" />
-        <h2 className="mt-4 font-heading text-xl font-bold text-ink">{t("states.loadingTitle", { tutor: tutor.name })}</h2>
-        <p className="mt-1 text-sm font-bold text-muted">{t("states.loadingSub")}</p>
+        <h2 className="mt-4 font-heading  font-bold text-ink">{t("states.loadingTitle", { tutor: tutor.name })}</h2>
+        <p className="mt-1  font-bold text-muted">{t("states.loadingSub")}</p>
         <div className="mt-7 space-y-3" aria-hidden>
-          <div className="skeleton h-24 !rounded-[20px]" />
+          <div className="skeleton h-24 !rounded-lg" />
           <div className="skeleton mx-auto h-4 w-3/4" />
           <div className="skeleton mx-auto h-4 w-1/2" />
           <div className="mt-4 grid grid-cols-2 gap-3">
-            <div className="skeleton h-14 !rounded-[16px]" />
-            <div className="skeleton h-14 !rounded-[16px]" />
+            <div className="skeleton h-14 !rounded-lg" />
+            <div className="skeleton h-14 !rounded-lg" />
           </div>
         </div>
       </div>
@@ -634,7 +635,7 @@ export function LessonShellClient({
             <button
               type="button"
               onClick={() => view.start()}
-              className="mt-3 text-[13px] font-bold text-slate-600 underline"
+              className="mt-3 text-sm font-bold text-slate-600 underline"
             >
               {t("session.errorRetry")}
             </button>
@@ -970,9 +971,9 @@ export function LessonShellClient({
   const accessBarrierKeys = view.lastAnswer?.verdict.accessBarrier?.supportKeys ?? [];
 
   const canvas = (
-    <div className="rounded-[28px] border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
+    <div className="rounded-lg border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-pill px-3 py-1 text-[11.5px] font-extrabold" style={{ background: tutor.tint, color: tutorInk(tutor) }}>
+        <span className="rounded-pill px-3 py-1 text-xs font-extrabold" style={{ background: tutor.tint, color: tutorInk(tutor) }}>
           {t(`stages.${step.stage}`)}
         </span>
         {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
@@ -989,14 +990,14 @@ export function LessonShellClient({
           />
         )}
         {step.isCheck && step.noHintPenalty && (
-          <span className="rounded-pill border border-amber-200 bg-amber-50 px-3 py-1 text-[10.5px] font-extrabold text-amber-700">
+          <span className="rounded-pill border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-extrabold text-amber-700">
             {t("noHintPenaltyBadge")}
           </span>
         )}
         {/* Invariant W1: absent from the DOM (not hidden) until START_LESSON —
             the welcome screen shows the roadmap with zero fill, no numerals. */}
         {showStepCounter && (
-          <span data-testid={LESSON_IDS.stepCounter} className="ml-auto text-[11.5px] font-extrabold text-muted">
+          <span data-testid={LESSON_IDS.stepCounter} className="ml-auto text-xs font-extrabold text-muted">
             {t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}
           </span>
         )}
@@ -1013,7 +1014,7 @@ export function LessonShellClient({
       {view.lessonGoal?.goal && step.objectiveRole === "bridge" ? (
         <div
           data-testid="lesson-bridge-return"
-          className="mt-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-[13px] font-semibold text-violet-950"
+          className="mt-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-semibold text-violet-950"
         >
           <p>{t("bridge.buildIdea")}</p>
           <p className="mt-1">{t("bridge.thenBack", { goal: view.lessonGoal.goal })}</p>
@@ -1024,7 +1025,7 @@ export function LessonShellClient({
       lesson.steps[view.stepIndex - 1]?.objectiveRole === "bridge" ? (
         <div
           data-testid="lesson-bridge-return"
-          className="mt-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-[13px] font-semibold text-violet-950"
+          className="mt-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3  font-semibold text-violet-950"
         >
           {t("bridge.backTo", { goal: view.lessonGoal.goal })}
         </div>
@@ -1163,7 +1164,7 @@ export function LessonShellClient({
       {view.errorCode &&
         !(view.errorCode === "answer" && sceneOwnsAnswerFailure) &&
         !(view.errorCode === "answer" && view.attemptSync != null) && (
-          <p role="alert" className="mt-3 text-[12.5px] font-bold text-error">
+          <p role="alert" className="mt-3 text-xs font-bold text-error">
             {t(`session.error.${view.errorCode}`)}
           </p>
         )}
@@ -1309,7 +1310,7 @@ export function LessonShellClient({
             {languageFallbackLine && (
               <p
                 role="status"
-                className="mb-3 rounded-[16px] px-4 py-2.5 text-[13px] font-bold"
+                className="mb-3 rounded-lg px-4 py-2.5 text-sm font-bold"
                 style={{
                   background: "var(--state-degraded-bg)",
                   color: "var(--state-degraded-fg)",
@@ -1321,10 +1322,10 @@ export function LessonShellClient({
             )}
             {mode === "homework" && (
               <div
-                className="mb-3 flex items-center gap-2.5 rounded-[16px] border px-4 py-2.5 text-[13px] font-extrabold"
+                className="mb-3 flex items-center gap-2.5  border px-4 py-2.5  font-extrabold"
                 style={{ background: "#F0FDFA", borderColor: "#99F6E4", color: "#0D9488" }}
               >
-                <span aria-hidden>🎒</span> {t("homeworkBanner")}
+                <LearnerUiIcon name="backpack" className="size-4" /> {t("homeworkBanner")}
               </div>
             )}
             {/* Agent-presented surface (accepted present_surface, spec §2):
@@ -1389,10 +1390,10 @@ export function LessonShellClient({
           <AacQuickBar
             ariaLabel={t("aacAria")}
             items={[
-              { id: "yes", emoji: "✅", label: t("aacYes"), onPress: () => view.readAloud(t("aacYes")) },
-              { id: "no", emoji: "❌", label: t("aacNo"), onPress: () => view.readAloud(t("aacNo")) },
-              { id: "help", emoji: "🖐️", label: t("aacHelp"), onPress: () => void view.stuck() },
-              { id: "break", emoji: "🫧", label: t("aacBreak"), onPress: () => void view.startBreak() },
+              { id: "yes", emoji: <LearnerUiIcon name="check" />, label: t("aacYes"), onPress: () => view.readAloud(t("aacYes")) },
+              { id: "no", emoji: <LearnerUiIcon name="x" />, label: t("aacNo"), onPress: () => view.readAloud(t("aacNo")) },
+              { id: "help", emoji: <LearnerUiIcon name="hand" />, label: t("aacHelp"), onPress: () => void view.stuck() },
+              { id: "break", emoji: <LearnerUiIcon name="waves" />, label: t("aacBreak"), onPress: () => void view.startBreak() },
             ]}
           />
         </div>
@@ -1475,7 +1476,7 @@ export function LessonShellClient({
       {view.onBreak && (
         <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} returnPoint={{ stepNumber: view.stepIndex + 1, totalSteps: lesson.steps.length }} breakSync={view.breakSync} saveNotice={saveNotice} />
       )}
-      {!view.onBreak && saveNotice && <p role="status" className="fixed bottom-4 left-4 z-[100] rounded-xl bg-white p-4 text-sm font-bold text-orange-900">{saveNotice}</p>}
+      {!view.onBreak && saveNotice && <p role="status" className="fixed bottom-4 left-4 z-[100] rounded-xl bg-white p-4  font-bold text-orange-900">{saveNotice}</p>}
 
       {/* Agent offers are confirm-first (spec §2): the agent only ASKS.
           Accept runs the existing startBreak flow; decline is honored for
@@ -1512,13 +1513,13 @@ export function LessonShellClient({
       {view.breakNudge && !view.onBreak && (
         <div
           role="status"
-          className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-pill bg-slate-900 py-2 pl-4 pr-2 text-white shadow-modal motion-safe:animate-slide-in-up"
+          className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-2 rounded-full bg-slate-900 py-2 pl-4 pr-2 text-white shadow-modal motion-safe:animate-slide-in-up"
         >
-          <span className="whitespace-nowrap text-[13px] font-bold">{t("breakNudge")}</span>
+          <span className="whitespace-nowrap  font-bold">{t("breakNudge")}</span>
           <button
             type="button"
             onClick={() => void view.startBreak()}
-            className={cn("min-h-[44px] whitespace-nowrap rounded-pill bg-white/15 px-3 text-[12.5px] font-extrabold hover:bg-white/25 focus-visible:ring-white", FOCUS_RING)}
+            className={cn("min-h-[44px] whitespace-nowrap rounded-full bg-white/15 px-3 text-xs font-extrabold hover:bg-white/25 focus-visible:ring-white", FOCUS_RING)}
           >
             {t("takeBreak")}
           </button>
@@ -1565,8 +1566,8 @@ function ShellNextButton({
       onClick={onNext}
       data-aac-highlighted={aac.isHighlighted || undefined}
       className={cn(
-        "mt-5 w-full rounded-[16px] font-heading font-bold text-white shadow-purple motion-safe:animate-pop-in",
-        largeText ? "min-h-[64px] text-[18px]" : "min-h-[56px] text-[17px]",
+        "mt-5 w-full rounded-lg font-heading font-bold text-white shadow-purple motion-safe:animate-pop-in",
+        largeText ? "min-h-[64px] text-lg" : "min-h-[56px] text-lg",
         FOCUS_RING,
         aac.isHighlighted && "ring-[3px] ring-offset-2",
       )}

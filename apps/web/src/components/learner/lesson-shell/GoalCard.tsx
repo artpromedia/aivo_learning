@@ -8,15 +8,16 @@
  * lessonGoal verbatim; absent ⇒ renders nothing.
  */
 import * as React from "react";
+import { Image as ImageIcon, ListChecks, Sparkles, Volume2, type LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import type { LessonGoal, TutorShellIdentity } from "@aivo/lesson-shell";
 import { BridgeCopy } from "@/components/adaptive/BridgeCopy";
 import { classAlignmentOf, goalObjectiveRole } from "./WhyLessonChip";
 
-const SUPPORT_ICON: Record<LessonGoal["supports"][number], string> = {
-  read_aloud: "🔊",
-  visuals: "🖼️",
-  small_steps: "🪜",
+const SUPPORT_ICON: Record<LessonGoal["supports"][number], LucideIcon> = {
+  read_aloud: Volume2,
+  visuals: ImageIcon,
+  small_steps: ListChecks,
 };
 
 export function GoalCard({
@@ -49,27 +50,27 @@ export function GoalCard({
       className="mt-3 rounded-2xl border px-4 py-3"
       style={{ background: tutor.tint, borderColor: tutor.border }}
     >
-      <div className="text-[10.5px] font-extrabold uppercase tracking-wide text-ink/60">{t("label")}</div>
+      <div className="text-xs font-extrabold uppercase tracking-wide text-ink/60">{t("label")}</div>
       {aligned ? (
-        <p data-testid="lesson-goal-class" data-alignment={aligned} className="mt-0.5 text-[12px] font-bold text-ink/75">
+        <p data-testid="lesson-goal-class" data-alignment={aligned} className="mt-0.5 text-xs font-bold text-ink/75">
           {t(aligned === "target" ? "fromClass" : "towardClass")}
         </p>
       ) : null}
-      <p className={`mt-0.5 font-heading font-bold text-ink ${largeText ? "text-[20px]" : "text-[16px]"}`} data-testid={probe ? "lesson-goal-probe" : practice ? "lesson-goal-practice" : undefined}>
+      <p className={`mt-0.5 font-heading font-bold text-ink ${largeText ? "text-xl" : "text-base"}`} data-testid={probe ? "lesson-goal-probe" : practice ? "lesson-goal-practice" : undefined}>
         {probe ? t("probe", { tutor: tutor.name }) : practice ? t("practice", { title: goal.goal }) : goal.goal}
       </p>
       {probe ? (
-        <p data-testid="lesson-goal-probe-note" className="mt-0.5 text-[12.5px] leading-snug text-ink/70">
+        <p data-testid="lesson-goal-probe-note" className="mt-0.5 text-xs leading-snug text-ink/70">
           {t("probeNote", { tutor: tutor.name })}
         </p>
       ) : practice ? (
-        <p data-testid="lesson-goal-practice-note" className="mt-0.5 text-[12.5px] leading-snug text-ink/70">
+        <p data-testid="lesson-goal-practice-note" className="mt-0.5 text-xs leading-snug text-ink/70">
           {t("practiceNote")}
         </p>
       ) : null}
       {goal.warmUp ? (
-        <p data-testid="lesson-warmup-chip" className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-0.5 text-[12px] font-bold text-ink">
-          ✦ {t("warmUp", { skill: goal.warmUp })}
+        <p data-testid="lesson-warmup-chip" className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/80 px-2.5 py-0.5 text-xs font-bold text-ink">
+          <Sparkles className="size-3.5" aria-hidden /> {t("warmUp", { skill: goal.warmUp })}
         </p>
       ) : null}
       {/* D08: the server's bridgeKind names WHAT the bridge is; role stays bridge. */}
@@ -77,8 +78,9 @@ export function GoalCard({
       {goal.supports.length ? (
         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={t("supportsLabel")}>
           {goal.supports.map((s) => (
-            <li key={s} className="rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-bold text-ink/80">
-              {SUPPORT_ICON[s]} {t(`supports.${s}`)}
+            <li key={s} className="rounded-full bg-white/70 px-2 py-0.5 text-xs font-bold text-ink/80">
+              {React.createElement(SUPPORT_ICON[s], { className: "me-1 inline size-3.5", "aria-hidden": true })}
+              {t(`supports.${s}`)}
             </li>
           ))}
         </ul>

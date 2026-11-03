@@ -41,17 +41,17 @@ export function BrainProcessingDelayedState({
   onBack,
 }: BrainProcessingDelayedStateProps) {
   return (
-    <div role="alert" className="rounded-[14px] border border-amber-200 bg-amber-50/80 px-4 py-3.5">
+    <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50/80 px-4 py-3.5">
       <div className="flex items-center gap-2 text-amber-800">
         <Clock className="size-4.5" aria-hidden />
-        <h2 className="font-heading text-[14px] font-bold">This is taking longer than usual</h2>
+        <h2 className="font-heading text-sm font-bold">This is taking longer than usual</h2>
       </div>
-      <p className="mt-1.5 text-[13px] leading-relaxed text-amber-900/90">
+      <p className="mt-1.5  leading-relaxed text-amber-900/90">
         {startedAt ? `Started ${fmtTime(startedAt)} — still` : "Still"} on step {currentStage.index} of 7 (
         {currentStage.title}).
         {lastHeartbeatAt ? ` Last checked ${fmtTime(lastHeartbeatAt)}.` : ""}
       </p>
-      <p className="mt-1 text-[12.5px] text-amber-900/80">
+      <p className="mt-1 text-xs text-amber-900/80">
         The step tracker will only move when the build really does.
         {stallDeadline
           ? ` If it hasn't finished by ${fmtTime(stallDeadline)}, we'll pause it and let you know what happened — no fake progress, ever.`

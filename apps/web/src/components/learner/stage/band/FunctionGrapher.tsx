@@ -81,22 +81,22 @@ export function FunctionGrapher({ scene, tutor, awaitingNext, sound, ladder }: F
   const equation = `y = ${m}x ${b < 0 ? "−" : "+"} ${Math.abs(b)}`;
   const stepper = (label: string, value: number, onDelta: (d: number) => void, downLabel: string, upLabel: string) => (
     <div className="flex items-center gap-2">
-      <span className="font-heading text-[15px] font-semibold text-white/80">{label}</span>
-      <button type="button" aria-label={downLabel} onClick={() => onDelta(-1)} className={cn("size-11 rounded-[12px] bg-white/95 text-[20px] font-extrabold text-slate-900 active:scale-95", FOCUS_RING)} style={ringStyle(tutor.color)}>
+      <span className="font-heading text-base font-semibold text-white/80">{label}</span>
+      <button type="button" aria-label={downLabel} onClick={() => onDelta(-1)} className={cn("size-11 rounded-lg bg-white/95 text-xl font-extrabold text-slate-900 active:scale-95", FOCUS_RING)} style={ringStyle(tutor.color)}>
         −
       </button>
-      <span className="min-w-[40px] text-center font-heading text-[21px] font-bold text-white" role="status">
+      <span className="min-w-[40px] text-center font-heading text-xl font-bold text-white" role="status">
         {value}
       </span>
-      <button type="button" aria-label={upLabel} onClick={() => onDelta(1)} className={cn("size-11 rounded-[12px] bg-white/95 text-[20px] font-extrabold text-slate-900 active:scale-95", FOCUS_RING)} style={ringStyle(tutor.color)}>
+      <button type="button" aria-label={upLabel} onClick={() => onDelta(1)} className={cn("size-11 rounded-lg bg-white/95 text-xl font-extrabold text-slate-900 active:scale-95", FOCUS_RING)} style={ringStyle(tutor.color)}>
         +
       </button>
     </div>
   );
 
   return (
-    <div className="rounded-[22px] p-5" style={{ background: "linear-gradient(180deg,#020617,#0F172A)" }}>
-      <p aria-live="polite" role="status" className="mb-3 text-[14px] font-bold text-white/85">
+    <div className="rounded-lg p-5" style={{ background: "linear-gradient(180deg,#020617,#0F172A)" }}>
+      <p aria-live="polite" role="status" className="mb-3 text-sm font-bold text-white/85">
         {status}
       </p>
       <div className="overflow-x-auto">
@@ -121,19 +121,19 @@ export function FunctionGrapher({ scene, tutor, awaitingNext, sound, ladder }: F
       <div className="mt-4 flex flex-wrap items-center justify-center gap-5">
         {stepper(t("slopeLabel"), m, (d) => step(setM, d), t("a11ySlopeDown"), t("a11ySlopeUp"))}
         {stepper(t("interceptLabel"), b, (d) => step(setB, d), t("a11yInterceptDown"), t("a11yInterceptUp"))}
-        <span className="font-heading text-[19px] font-semibold" style={{ color: "#FDE68A" }}>
+        <span className="font-heading text-lg font-semibold" style={{ color: "#FDE68A" }}>
           {equation}
         </span>
       </div>
       <div className="mt-4 flex justify-center gap-2.5">
-        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-[13px] font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
+        <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-sm font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>
           {t("hint")}
         </button>
         <button
           type="button"
           disabled={locked}
           onClick={check}
-          className={cn("h-12 rounded-pill px-6 font-heading text-[15px] font-semibold text-white", FOCUS_RING)}
+          className={cn("h-12 rounded-pill px-6 font-heading text-base font-semibold text-white", FOCUS_RING)}
           style={{ background: tutor.color, ...ringStyle(tutor.color) }}
         >
           {t("check")}

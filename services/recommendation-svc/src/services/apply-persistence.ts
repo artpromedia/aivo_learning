@@ -51,9 +51,13 @@
 import { desc, eq, sql } from "drizzle-orm";
 import {
   OWNER_COMMAND_TARGETS,
+  accommodationKey,
+  accommodationNameOf,
   brainStates,
+  canonicalAccommodationEntry,
   enqueueAdaptiveEvent,
   enqueueOwnerCommand,
+  isProtectedAccommodationEntry,
   learnerAdaptiveProfiles,
   learnerObservedStateCheckpoints,
   learnerProfiles,
@@ -68,6 +72,7 @@ import {
   normalizeGradeBand,
   type GradeBand,
 } from "@aivo/scoring";
+import { resolveRegulationSupports, sameRegulationSupport } from "./regulation-supports.js";
 import type { AppliedReceipt, ProfileRecommendation } from "./types.js";
 
 const SOURCE_SERVICE = "recommendation-svc";
@@ -93,7 +98,57 @@ export interface ApplyActor {
 
 export type PersistOutcome =
   | { ok: true; receipt: AppliedReceipt }
-  | { ok: false; reason: string };
+  | { ok: false; reason: string; refusal?: AccommodationRemovalRefusal };
+
+/**
+ * Governed accommodation source written for an approved recommendation's
+ * addition (AccommodationEntry.source in @aivo/pedagogy). Not "parent": the
+ * entry is an AI proposal a guardian APPROVED, not a parent-reported
+ * accommodation, and the same value already marks parent-approved placements
+ * and delivery levels.
+ */
+export const APPROVED_RECOMMENDATION_ACCOMMODATION_SOURCE = "parent_approved_recommendation";
+
+/** Confidence recorded when a recommendation carries no usable 0–1 confidence. */
+export const APPROVED_RECOMMENDATION_DEFAULT_CONFIDENCE = 0.5;
+
+export interface AccommodationRemovalRefusal {
+  code: "accommodation_removal_refused";
+  /** The accommodation the recommendation asked to remove. */
+  requested: string;
+  /** The governed entry that protects it (required, or IEP / school / clinical sourced). */
+  protectedEntry: { accommodation: string; source: string | null; required: boolean };
+}
+
+/**
+ * Typed refusal: an approved recommendation may never remove a required or
+ * IEP / school-sourced accommodation (they are never removed or faded
+ * automatically — they change only through their own channel). Thrown
+ * inside the apply transaction so nothing it wrote survives.
+ */
+export class ProtectedAccommodationRemovalError extends Error {
+  readonly code = "accommodation_removal_refused" as const;
+  readonly refusal: AccommodationRemovalRefusal;
+  constructor(requested: string, entry: Record<string, unknown>) {
+    super("accommodation_removal_refused");
+    this.name = "ProtectedAccommodationRemovalError";
+    this.refusal = {
+      code: "accommodation_removal_refused",
+      requested,
+      protectedEntry: {
+        accommodation: accommodationNameOf(entry) ?? requested,
+        source: typeof entry.source === "string" ? entry.source : null,
+        required: entry.required === true,
+      },
+    };
+  }
+}
+
+function recommendationConfidence(confidence: unknown): number {
+  return typeof confidence === "number" && Number.isFinite(confidence) && confidence >= 0 && confidence <= 1
+    ? confidence
+    : APPROVED_RECOMMENDATION_DEFAULT_CONFIDENCE;
+}
 
 /** Canonical subject key carried on a per-subject proposal (Wave C, G1). */
 export function proposedSubjectKey(proposed: unknown): string | null {
@@ -177,6 +232,8 @@ interface GovernedPatch {
   accommodationsAdd?: string[];
   accommodationsRemove?: string[];
   academicPlacementPatch?: { subjectKey: string | null; instructionalLevel: string };
+  /** Appended to synthesisProfile.regulationSupports (where pedagogy reads them). */
+  regulationSupportsAdd?: string[];
 }
 
 /**
@@ -361,6 +418,22 @@ export async function persistAppliedRecommendation(
         case "accommodation_remove": {
           const token = asStringToken(proposed);
           if (!token) return { ok: false, reason: "accommodation_token_missing" };
+          // A required or IEP / school-sourced entry is never removed by a
+          // recommendation — refuse the whole apply (governed AND brain).
+          const governingEntries = Array.isArray(governingProfile?.accommodations)
+            ? (governingProfile!.accommodations as unknown[])
+            : [];
+          const protectedMatch = governingEntries.find((a) => {
+            const name = accommodationNameOf(a);
+            return (
+              name !== null &&
+              accommodationKey(name) === accommodationKey(token) &&
+              isProtectedAccommodationEntry(a)
+            );
+          });
+          if (protectedMatch) {
+            throw new ProtectedAccommodationRemovalError(token, protectedMatch as Record<string, unknown>);
+          }
           governed.accommodationsRemove = [token];
           brainEffects.push({ kind: "list_remove", field: "activeAccommodations", token });
           details.accommodation = token;
@@ -370,10 +443,14 @@ export async function persistAppliedRecommendation(
           const level = asStringToken(proposed);
           if (!level) return { ok: false, reason: "functioning_level_missing" };
           governed.cognitiveProfile = { functioningLevel: level };
+          // Every brain reader takes functioning_level_profile.LEVEL
+          // (learning-svc lesson-shell/adaptive/sessions, brain-svc
+          // adaptation_profile/master_brain/routes/curriculum, ai-svc
+          // homework_adapter); nothing reads a `functioningLevel` key there.
           brainEffects.push({
             kind: "merge",
             field: "functioningLevelProfile",
-            patch: { functioningLevel: level },
+            patch: { level },
           });
           details.functioningLevel = level;
           break;
@@ -387,6 +464,33 @@ export async function persistAppliedRecommendation(
           if (!target) return { ok: false, reason: "delivery_level_target_unresolvable" };
           const subjectKey = proposedSubjectKey(proposed);
           const stamp = new Date().toISOString();
+          // The band in force BEFORE this write (subject's own, else global,
+          // else what the proposal said it moved from) — decides whether the
+          // change is a raise (level-up milestone below) or a lowering
+          // (E2: never presented to anyone as a level-up).
+          const levelsBefore =
+            alignment.delivery_levels && typeof alignment.delivery_levels === "object"
+              ? (alignment.delivery_levels as Record<string, unknown>)
+              : {};
+          const fromBand =
+            (subjectKey && typeof levelsBefore[subjectKey] === "string"
+              ? normalizeGradeBand(levelsBefore[subjectKey] as string)
+              : null) ??
+            normalizeGradeBand(
+              typeof alignment.delivery_level === "string" ? alignment.delivery_level : null,
+            ) ??
+            (proposed && typeof proposed === "object" && "from" in proposed
+              ? normalizeGradeBand(String((proposed as { from: unknown }).from))
+              : null);
+          details.fromDeliveryLevel = fromBand;
+          details.deliveryDirection =
+            fromBand === null
+              ? "unknown"
+              : gradeBandIndex(target) > gradeBandIndex(fromBand)
+                ? "raise"
+                : gradeBandIndex(target) < gradeBandIndex(fromBand)
+                  ? "lower"
+                  : "unchanged";
           if (subjectKey) {
             const existingLevels =
               alignment.delivery_levels && typeof alignment.delivery_levels === "object"
@@ -515,16 +619,23 @@ export async function persistAppliedRecommendation(
           break;
         }
         case "self_regulation_support_add": {
-          const support = asStringToken(proposed) ?? "self_regulation_prompts";
-          const next = appendUnique((flp.regulationSupports as unknown) ?? [], support);
-          governed.accessProfile = { regulationSupports: next };
-          brainEffects.push({
-            kind: "list_add",
-            field: "functioningLevelProfile",
-            path: "regulationSupports",
-            token: support,
-          });
-          details.support = support;
+          // D-F: concrete supports in the synthesizer's regulation vocabulary
+          // (a legacy placeholder "on" resolves to the default), written to
+          // the governing revision's synthesisProfile.regulationSupports —
+          // the list @aivo/pedagogy's instructional context reads — and the
+          // same supports to the brain as one list_add each.
+          const supports = resolveRegulationSupports(proposed);
+          if (!supports) return { ok: false, reason: "regulation_support_missing" };
+          governed.regulationSupportsAdd = supports;
+          for (const support of supports) {
+            brainEffects.push({
+              kind: "list_add",
+              field: "functioningLevelProfile",
+              path: "regulationSupports",
+              token: support,
+            });
+          }
+          details.supports = supports;
           break;
         }
         case "sensory_setting_change": {
@@ -608,7 +719,8 @@ export async function persistAppliedRecommendation(
         governed.cognitiveProfile !== undefined ||
         governed.accommodationsAdd !== undefined ||
         governed.accommodationsRemove !== undefined ||
-        governed.academicPlacementPatch !== undefined;
+        governed.academicPlacementPatch !== undefined ||
+        governed.regulationSupportsAdd !== undefined;
       if (isGovernedChange) {
         // Content comes from the GOVERNING revision only (tenant-scoped,
         // above). The version is allocated above every revision of any
@@ -628,27 +740,39 @@ export async function persistAppliedRecommendation(
           .orderBy(desc(learnerAdaptiveProfiles.profileVersion))
           .limit(1);
         const nextVersion = (newest?.profileVersion ?? 0) + 1;
+        // Base entries in the CANONICAL AccommodationEntry shape: a legacy
+        // `{ token }` row (pre-D-D apply) is normalized forward onto this new
+        // revision; the stored base row is never rewritten (append-only).
         const baseAccommodations: Array<Record<string, unknown>> = Array.isArray(
           base?.accommodations,
         )
-          ? [...(base!.accommodations as Array<Record<string, unknown>>)]
+          ? (base!.accommodations as unknown[])
+              .map(canonicalAccommodationEntry)
+              .filter((a): a is Record<string, unknown> => a !== null)
           : [];
         let accommodations = baseAccommodations;
+        const names = (a: Record<string, unknown>, token: string) =>
+          accommodationKey(String(a.accommodation)) === accommodationKey(token);
         for (const token of governed.accommodationsAdd ?? []) {
-          if (!accommodations.some((a) => a.token === token)) {
+          if (!accommodations.some((a) => names(a, token))) {
             accommodations = [
               ...accommodations,
               {
-                token,
-                source: "parent_approved_recommendation",
+                source: APPROVED_RECOMMENDATION_ACCOMMODATION_SOURCE,
+                accommodation: token,
                 required: false,
+                confidence: recommendationConfidence(recommendation.confidence),
                 recommendationId: recommendation.id,
               },
             ];
           }
         }
         for (const token of governed.accommodationsRemove ?? []) {
-          accommodations = accommodations.filter((a) => a.token !== token);
+          // Protected entries were refused above; the guard is repeated so
+          // this filter can never drop one.
+          accommodations = accommodations.filter(
+            (a) => !names(a, token) || isProtectedAccommodationEntry(a),
+          );
         }
         const baseAccess =
           base?.accessProfile && typeof base.accessProfile === "object"
@@ -694,6 +818,21 @@ export async function persistAppliedRecommendation(
             };
           }
         }
+        const baseSynthesis: Record<string, unknown> =
+          base?.synthesisProfile && typeof base.synthesisProfile === "object"
+            ? (base.synthesisProfile as Record<string, unknown>)
+            : {};
+        let synthesisProfile = baseSynthesis;
+        if (governed.regulationSupportsAdd) {
+          const existing = Array.isArray(baseSynthesis.regulationSupports)
+            ? (baseSynthesis.regulationSupports as unknown[]).filter((s): s is string => typeof s === "string")
+            : [];
+          const merged = [...existing];
+          for (const support of governed.regulationSupportsAdd) {
+            if (!merged.some((s) => sameRegulationSupport(s, support))) merged.push(support);
+          }
+          synthesisProfile = { ...baseSynthesis, regulationSupports: merged };
+        }
         const [revision] = await tx
           .insert(learnerAdaptiveProfiles)
           .values({
@@ -720,7 +859,7 @@ export async function persistAppliedRecommendation(
                 decidedRole: actor.actorRole,
               },
             },
-            synthesisProfile: base?.synthesisProfile ?? {},
+            synthesisProfile,
             reviewStatus: "approved",
             reviewedBy: actor.actorId,
             reviewedAt: new Date(),
@@ -878,7 +1017,15 @@ export async function persistAppliedRecommendation(
       // levels endpoint. When the raise reaches the enrolled grade band, it
       // is the caught-up milestone instead. Same tx as the effect; the drain
       // worker delivers it to engagement-svc idempotently (badge identity).
-      if (recommendation.type === "delivery_level_change" && typeof details.deliveryLevel === "string") {
+      // E2: ONLY a raise. A lowered (or unchanged) band is not a level-up —
+      // no badge, no learner-facing event, no "Moved up a level" message.
+      // An unknown prior band keeps the historic behaviour (every pre-E2
+      // delivery proposal was upward).
+      if (
+        recommendation.type === "delivery_level_change" &&
+        typeof details.deliveryLevel === "string" &&
+        (details.deliveryDirection === "raise" || details.deliveryDirection === "unknown")
+      ) {
         const alignmentNow =
           learner.curriculumAlignment && typeof learner.curriculumAlignment === "object"
             ? (learner.curriculumAlignment as Record<string, unknown>)
@@ -963,6 +1110,18 @@ export async function persistAppliedRecommendation(
       return { ok: true, receipt };
     });
   } catch (err) {
+    if (err instanceof ProtectedAccommodationRemovalError) {
+      log.warn(
+        {
+          event: "recommendation.accommodation_removal_refused",
+          learnerId: recommendation.learnerId,
+          recommendationId: recommendation.id,
+          refusal: err.refusal,
+        },
+        "[apply-persistence] refused to remove a protected accommodation",
+      );
+      return { ok: false, reason: err.code, refusal: err.refusal };
+    }
     const reason = err instanceof Error ? err.message : String(err);
     log.warn(
       {

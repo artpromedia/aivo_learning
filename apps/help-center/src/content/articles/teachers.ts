@@ -143,7 +143,7 @@ export const teachersArticles = [
   defineArticle({
     slug: "uploading-a-syllabus",
     title: "Uploading a syllabus",
-    summary: "Share a syllabus or pacing guide to align AIVO with your class.",
+    summary: "Share a syllabus or pacing guide to align Aivo with your class.",
     categoryId: CAT,
     subcategoryId: "classroom",
     audiences: ["teacher"],
@@ -151,7 +151,7 @@ export const teachersArticles = [
     tags: ["syllabus", "pacing guide", "upload syllabus", "align curriculum"],
     related: ["school-calendar-and-pacing-alignment", "how-curriculum-alignment-works"],
     blocks: [
-      p("Uploading a syllabus or pacing guide helps AIVO align learning with what you're teaching."),
+      p("Uploading a syllabus or pacing guide helps Aivo align learning with what you're teaching."),
       steps(
         { title: "Open your class", text: "Go to the class settings." },
         { title: "Upload the syllabus", text: "Add your syllabus or pacing guide." },
@@ -163,7 +163,7 @@ export const teachersArticles = [
   defineArticle({
     slug: "school-calendar-and-pacing-alignment",
     title: "School-calendar and pacing alignment",
-    summary: "Keep AIVO in step with your school calendar and pacing.",
+    summary: "Keep Aivo in step with your school calendar and pacing.",
     categoryId: CAT,
     subcategoryId: "classroom",
     audiences: ["teacher", "school_admin"],
@@ -179,7 +179,7 @@ export const teachersArticles = [
   defineArticle({
     slug: "recommendations-and-interventions",
     title: "Recommendations and interventions",
-    summary: "Use AIVO's signals to target support where it's needed.",
+    summary: "Use Aivo's signals to target support where it's needed.",
     categoryId: CAT,
     subcategoryId: "classroom",
     audiences: ["teacher", "sped_lead"],
@@ -187,7 +187,7 @@ export const teachersArticles = [
     tags: ["interventions", "recommendations", "support", "rti", "mtss"],
     related: ["reviewing-learner-progress", "iep-and-intervention-oversight"],
     blocks: [
-      p("AIVO surfaces where learners are thriving or struggling so you can target interventions and recommend next steps."),
+      p("Aivo surfaces where learners are thriving or struggling so you can target interventions and recommend next steps."),
       note("For special-education oversight, see [IEP and intervention oversight](article:iep-and-intervention-oversight)."),
     ],
   }),
@@ -203,7 +203,7 @@ export const teachersArticles = [
     tags: ["messaging", "message parents", "communication", "contact parent"],
     related: ["messaging-teachers-and-therapists", "inviting-or-connecting-care-team"],
     blocks: [
-      p("Keep parents informed through AIVO, tied to the relevant learner and within your access."),
+      p("Keep parents informed through Aivo, tied to the relevant learner and within your access."),
       privacy("Share only what's necessary and appropriate. Messages may be part of the learner record."),
     ],
   }),
@@ -235,7 +235,7 @@ export const teachersArticles = [
     tags: ["teacher assessment", "observations", "notes", "evaluation"],
     related: ["reviewing-learner-progress", "recommendations-and-interventions"],
     blocks: [
-      p("Teachers can add observations and assessments that complement AIVO's adaptive signals, giving a fuller view of the learner."),
+      p("Teachers can add observations and assessments that complement Aivo's adaptive signals, giving a fuller view of the learner."),
     ],
   }),
 

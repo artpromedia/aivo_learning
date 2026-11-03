@@ -139,7 +139,7 @@ export function CanvasConnectDialog({
     placeholder?: string,
   ) => (
     <div>
-      <label htmlFor={id} className="text-[12.5px] font-extrabold text-ink-2">{label}</label>
+      <label htmlFor={id} className="text-xs font-extrabold text-ink-2">{label}</label>
       <Input
         id={id}
         name={key}
@@ -155,7 +155,7 @@ export function CanvasConnectDialog({
         containerClassName="mt-1"
       />
       {fieldError === err ? (
-        <p id={`${id}-error`} className="mt-1 text-[12px] font-bold text-error">{errorText[err]}</p>
+        <p id={`${id}-error`} className="mt-1 text-xs font-bold text-error">{errorText[err]}</p>
       ) : null}
     </div>
   );
@@ -171,9 +171,9 @@ export function CanvasConnectDialog({
     >
       <form onSubmit={submit} className="grid gap-3.5" noValidate>
         <fieldset className="grid gap-1.5">
-          <legend className="text-[12.5px] font-extrabold text-ink-2">{t("modeLabel")}</legend>
+          <legend className="text-xs font-extrabold text-ink-2">{t("modeLabel")}</legend>
           {(["oauth2", "api_key"] as const).map((mode) => (
-            <label key={mode} className="flex items-start gap-2 text-[13px] text-ink">
+            <label key={mode} className="flex items-start gap-2 text-sm text-ink">
               <input
                 type="radio"
                 name="canvas-auth-mode"
@@ -187,7 +187,7 @@ export function CanvasConnectDialog({
               />
               <span>
                 <span className="font-extrabold">{mode === "oauth2" ? t("modeOauth") : t("modeApiKey")}</span>
-                <span className="block text-[12px] text-muted">
+                <span className="block text-xs text-muted">
                   {mode === "oauth2" ? t("modeOauthBody") : t("modeApiKeyBody")}
                 </span>
               </span>
@@ -203,9 +203,9 @@ export function CanvasConnectDialog({
         ) : (
           field("canvas-api-token", "apiToken", t("apiTokenLabel"), "apiToken", "password")
         )}
-        <p className="text-[12px] text-muted">{t("secretNotice")}</p>
+        <p className="text-xs text-muted">{t("secretNotice")}</p>
         {serviceError ? (
-          <p role="alert" className="rounded-input border border-error bg-error/5 px-3 py-2 text-[12.5px] font-bold text-error">
+          <p role="alert" className="rounded-input border border-error bg-error/5 px-3 py-2 text-xs font-bold text-error">
             {serviceError}
           </p>
         ) : null}
@@ -213,7 +213,7 @@ export function CanvasConnectDialog({
           <button
             type="submit"
             disabled={pending}
-            className="rounded-pill bg-primary px-4 py-2 text-[13px] font-extrabold text-white hover:bg-primary-dark disabled:opacity-60"
+            className="rounded-pill bg-primary px-4 py-2 text-sm font-extrabold text-white hover:bg-primary-dark disabled:opacity-60"
           >
             {pending ? t("submitting") : values.mode === "oauth2" ? t("submitOauth") : t("submitApiKey")}
           </button>
@@ -221,7 +221,7 @@ export function CanvasConnectDialog({
             type="button"
             onClick={onClose}
             disabled={pending}
-            className="rounded-pill border border-default px-4 py-2 text-[13px] font-extrabold text-ink-2 hover:bg-surface"
+            className="rounded-pill border border-default px-4 py-2 text-sm font-extrabold text-ink-2 hover:bg-surface"
           >
             {t("cancel")}
           </button>

@@ -1,6 +1,7 @@
-import { requireConsole } from "@/lib/auth/console";
+import { requireConsole, operatorOf } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ProviderCatalog } from "./ProviderCatalog";
+import { getTranslations } from "next-intl/server";
 
 /**
  * /platform/integrations/providers — the LMS provider registry (D01/CC-01).
@@ -8,14 +9,15 @@ import { ProviderCatalog } from "./ProviderCatalog";
  * integration-svc; this console is a client of that single authority.
  */
 export default async function PlatformProvidersPage() {
-  await requireConsole("integrations");
+  const session = await requireConsole("integrations");
+  const t = await getTranslations("platformB.providerCatalog");
   return (
     <>
       <PageHeader
-        title="Provider registry"
-        subtitle="Versioned LMS provider definitions — configure, test, publish. Adapters are installed by engineering; a name or URL never installs a vendor."
+        title={t("title")}
+        subtitle={t("subtitle")}
       />
-      <ProviderCatalog />
+      <ProviderCatalog operator={operatorOf(session)} />
     </>
   );
 }

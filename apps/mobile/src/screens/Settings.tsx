@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, TextInput, Switch, Share, StyleSheet } from "react-native";
-import { C, FONT, RADIUS } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE } from "@mobile/theme";
 import { collectBuildInfo, fetchBackendShas, diagnosticsText, type BackendShas } from "@mobile/buildInfo";
 import { api } from "@mobile/shared";
 import type { BillingState, Invoice, BillingPlan, TeamMember } from "@mobile/shared";
@@ -9,8 +9,9 @@ import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { useLocale, useTranslations } from "@mobile/i18n";
 import { useErrorText } from "@mobile/lib/useErrorText";
 import { useData, present } from "@mobile/useData";
-import { DataState, Skeleton, ErrorState } from "@mobile/components/StateKit";
-import { Card, GradientButton, Tag } from "@mobile/components/ui";
+
+import { MobileCard, MobileField, MobileButton, MobileState } from "@mobile/components/mobile-foundation";
+import { StatusBadge, ResultState } from "@mobile/components/mobile-staff-caregiver";
 import { NotificationLimitInput } from "@mobile/components/NotificationLimitInput";
 import { LanguageSettings } from "@mobile/components/LanguageSettings";
 import { FamilyLanguageSheet } from "@mobile/components/FamilyLanguageSheet";
@@ -41,8 +42,6 @@ type Prefs = {
 type AccountSession = { id: string; createdAt: string; expiresAt: string; current?: boolean };
 
 const titleFor = (role: string) => role.charAt(0).toUpperCase() + role.slice(1).replace(/_/g, " ");
-const displayName = (userId?: string) => (userId ? userId.replace(/[._-]+/g, " ").replace(/\b\w/g, (m) => m.toUpperCase()) : "AIVO user");
-const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "AU";
 const fmtDate = (iso?: string) => (iso ? new Date(iso).toDateString() : "Unknown");
 
 /**
@@ -60,6 +59,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   const { role, currentUser, setScreen, navigate, logout } = useApp();
   const intent = useRouteIntent("settings");
   const t = useTranslations("mobile.pages.settings");
+  const profileT = useTranslations("mobileStaffCaregiver.settings");
   const tn = useTranslations("parent.settings.notifPrefs");
   const { locale: notificationLocale } = useLocale();
   const errorText = useErrorText();
@@ -77,7 +77,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   // Identity is the authenticated user's real id (fail-closed) — never the role
   // string as a synthetic user id (RS-P1-04).
   const userId = useSessionUserId();
-  const [profile, setProfile] = React.useState({ name: displayName(currentUser?.userId), email: "" });
+  const [profile, setProfile] = React.useState({ name: "", email: "" });
   // The family cascade sheet's target language (null = closed).
   const [familyLanguage, setFamilyLanguage] = React.useState<SupportedLocale | null>(null);
   const [draft, setDraft] = React.useState(profile);
@@ -120,12 +120,14 @@ export function Settings({ tablet }: { tablet?: boolean }) {
   React.useEffect(() => () => { if (bannerTimer.current) clearTimeout(bannerTimer.current); }, []);
 
   const saveProfile = async () => {
-    if (saving) return;
+    const name = draft.name.trim();
+    const email = draft.email.trim();
+    if (saving || !name || !email || (name === profile.name && email === profile.email)) return;
     setSaving(true);
-    const res = await api.updateProfile({ name: draft.name.trim(), email: draft.email.trim() });
+    const res = await api.updateProfile({ name, email });
     setSaving(false);
     if (res.status === "success") {
-      setProfile({ name: draft.name.trim(), email: draft.email.trim() });
+      setProfile({ name, email });
       flash(t("profileSaved"));
     } else {
       flash(errorText(res.error, t("profileSaveFailed")));
@@ -186,31 +188,26 @@ export function Settings({ tablet }: { tablet?: boolean }) {
 
   return (
     <View>
-      <Text style={[s.title, tablet && { fontSize: 27 }]}>{t("title", { role: titleFor(role) })}</Text>
+      <Text style={[s.title, tablet && { fontSize: 28 }]}>{t("title", { role: titleFor(role) })}</Text>
       <Text style={s.sub}>{t("sub")}</Text>
       {banner ? <View style={s.banner} accessibilityLiveRegion="polite"><Text style={s.bannerText}>{banner}</Text></View> : null}
 
       <View style={[tablet && s.twoCol]}>
         <View style={[tablet && { flex: 1.1, minWidth: 0 }]}>
-          <Card>
+          <MobileCard>
             <View style={s.profileHead}>
-              <View style={s.avatar}><Text style={s.avatarText}>{initials(profile.name)}</Text></View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={s.cardTitle}>{profile.name}</Text>
-                <Text style={s.cardSub}>{profile.email || t("emailNotConfigured")}</Text>
-                <Tag label={role} tone="info" />
+              <View style={{ flex: 1, minWidth: 0, alignItems: "flex-start" }}>
+                <StatusBadge label={role} tone="info" />
               </View>
             </View>
-            <Text style={s.label}>{t("nameLabel")}</Text>
-            <TextInput value={draft.name} onChangeText={setDraftName} style={s.input} placeholder={t("fullNamePlaceholder")} placeholderTextColor={C.slateMutedLight} />
-            <Text style={[s.label, { marginTop: 12 }]}>{t("emailLabel")}</Text>
-            <TextInput value={draft.email} onChangeText={setDraftEmail} style={s.input} placeholder={t("emailPlaceholder")} placeholderTextColor={C.slateMutedLight} autoCapitalize="none" keyboardType="email-address" />
+            <MobileField label={t("nameLabel")} value={draft.name} onChangeText={setDraftName} style={s.input} placeholder={t("fullNamePlaceholder")} hint={profileT("profileReadHint")} />
+            <MobileField label={t("emailLabel")} value={draft.email} onChangeText={setDraftEmail} style={s.input} placeholder={t("emailPlaceholder")} autoCapitalize="none" keyboardType="email-address" />
             <View style={{ marginTop: 14 }}>
-              <GradientButton label={saving ? t("saving") : t("saveProfile")} onPress={saveProfile} />
+              <MobileButton label={saving ? t("saving") : t("saveProfile")} onPress={saveProfile} disabled={saving || !draft.name.trim() || !draft.email.trim() || (draft.name.trim() === profile.name && draft.email.trim() === profile.email)} />
             </View>
-          </Card>
+          </MobileCard>
 
-          <Card style={{ marginTop: 14 }}>
+          <MobileCard style={{ marginTop: 14 }}>
             <Text style={s.cardTitle}>{t("notifications")}</Text>
             <Text style={s.cardSub}>{t("notificationsSub")}</Text>
             <ToggleRow
@@ -270,7 +267,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
             />
             <Text style={s.cardSub}>{tn("recipientTimeZone", { timezone: timeZone })}</Text>
             {quietHours.enabled ? (
-              <View style={{ flexDirection: "row", gap: 12 }}>
+              <View style={{ flexDirection: "row", gap: SPACE.md }}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.label}>{tn("quietHoursStart")}</Text>
                   <TextInput
@@ -320,7 +317,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               { key: "push", values: push, disabled: prefs.status === "loading" || push.enabled === false },
               { key: "sms", values: sms, disabled: prefs.status === "loading" || sms.enabled !== true || sms.available === false },
             ] as const).map(({ key, values, disabled }) => (
-              <View key={key} style={{ flexDirection: "row", gap: 12 }}>
+              <View key={key} style={{ flexDirection: "row", gap: SPACE.md }}>
                 <View style={{ flex: 1 }}>
                   <Text style={s.label}>{tn("maxPerDay", { channel: tn(key) })}</Text>
                   <NotificationLimitInput
@@ -345,7 +342,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
                 </View>
               </View>
             ))}
-          </Card>
+          </MobileCard>
 
           {/* Language & region. Reads the SAME account-scoped record the web writes, so a
               parent who chose Spanish on one surface finds Spanish here without choosing
@@ -366,7 +363,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
         </View>
 
         <View style={[tablet && { flex: 1, minWidth: 0 }]}>
-          <Card style={!tablet ? { marginTop: 14 } : undefined}>
+          <MobileCard style={!tablet ? { marginTop: 14 } : undefined}>
             <Text style={s.cardTitle}>{t("security")}</Text>
             <Text style={s.cardSub}>{t("securitySub")}</Text>
             <Pressable onPress={() => setScreen("change-password")} accessibilityRole="button" style={s.linkRow}>
@@ -377,7 +374,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               </View>
               <Icon name="chevron" size={15} color={C.slateMutedLight} />
             </Pressable>
-            <DataState<AccountSession[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
+            <ResultState<AccountSession[]> r={sessions} isEmpty={(d) => !d || d.length === 0}>
               {(list) => {
                 const ordered = [...list].sort(
                   (a, b) => (b.current ? 1 : 0) - (a.current ? 1 : 0) || (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0),
@@ -408,7 +405,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
                   </View>
                 );
               }}
-            </DataState>
+            </ResultState>
             <Pressable onPress={() => void signOutOtherDevices()} accessibilityRole="button" style={s.outline}>
               <Text style={s.outlineText}>{t("signOutOthers")}</Text>
             </Pressable>
@@ -420,7 +417,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               <Text style={[s.outlineText, { color: C.dangerInk }]}>{t("signOutThisDevice")}</Text>
             </Pressable>
             {accountLinks.status === "success" && (accountLinks.data ?? []).length > 0 ? (
-              <View style={{ marginTop: 12 }}>
+              <View style={{ marginTop: SPACE.md }}>
                 <Text style={s.rowTitle}>{t("connectedAccounts")}</Text>
                 <Text style={s.rowSub}>{t("connectedAccountsSub")}</Text>
                 {(accountLinks.data ?? []).map((link, index, list) => (
@@ -430,21 +427,21 @@ export function Settings({ tablet }: { tablet?: boolean }) {
                       <Text style={s.rowTitle}>{link.label}</Text>
                       <Text style={s.rowSub}>{link.linked ? (link.email ?? t("linked")) : t("notLinked")}</Text>
                     </View>
-                    <Tag label={link.linked ? t("linked") : t("notLinked")} tone={link.linked ? "ok" : undefined} />
+                    <StatusBadge label={link.linked ? t("linked") : t("notLinked")} tone={link.linked ? "ok" : undefined} />
                   </View>
                 ))}
               </View>
             ) : null}
-          </Card>
+          </MobileCard>
 
           {isParent ? (
-            <Card style={{ marginTop: 14 }}>
+            <MobileCard style={{ marginTop: 14 }}>
               <Text style={s.cardTitle}>{t("billingTeam")}</Text>
               <Text style={s.cardSub}>{t("billingTeamSub")}</Text>
               <View style={s.billRow}>
                 <Text style={s.rowTitle}>{t("planLabel")}</Text>
                 <Text style={s.billVal}>
-                  {billing.data?.plan ? `${billing.data.plan} · ${billing.data.status.replace(/_/g, " ")}` : "—"}
+                  {billing.data?.plan ? `${billing.data.plan} · ${billing.data.status.replace(/_/g, " ")}` : ""}
                 </Text>
               </View>
               <View style={[s.billRow, s.divider]}>
@@ -462,7 +459,7 @@ export function Settings({ tablet }: { tablet?: boolean }) {
               <Pressable onPress={() => setScreen("billing")} accessibilityRole="button" style={s.outline}>
                 <Text style={s.outlineText}>{t("manageBilling")}</Text>
               </Pressable>
-            </Card>
+            </MobileCard>
           ) : null}
 
           <RoleAccess role={role} setScreen={setScreen} />
@@ -539,7 +536,7 @@ function AboutAivoCard() {
     }
   };
   return (
-    <Card style={{ marginTop: 14 }} testID="settings-about-aivo">
+    <MobileCard style={{ marginTop: 14 }} testID="settings-about-aivo">
       <Text style={s.cardTitle}>{t("title")}</Text>
       <Text style={s.cardSub}>{t("sub")}</Text>
       {rows.map(([label, value]) => (
@@ -560,7 +557,7 @@ function AboutAivoCard() {
           <Text style={s.outlineText}>{t("copyDiagnostics")}</Text>
         </Pressable>
       ) : null}
-    </Card>
+    </MobileCard>
   );
 }
 
@@ -601,17 +598,17 @@ function DeleteAccountCard({ flash }: { flash: (text: string) => void }) {
   };
 
   return (
-    <Card style={{ marginTop: 14 }}>
+    <MobileCard style={{ marginTop: 14 }}>
       <Text style={s.cardTitle}>{t("title")}</Text>
       <Text style={s.cardSub}>{t("sub")}</Text>
-      {deletion.status === "loading" ? <Skeleton lines={2} card={false} /> : null}
-      {deletion.status === "error" ? <ErrorState onRetry={deletion.reload} /> : null}
+      {deletion.status === "loading" ? <MobileState kind="loading" /> : null}
+      {deletion.status === "error" ? <MobileState kind="unavailable" onRetry={deletion.reload} /> : null}
       {deletion.status === "success" && deletion.data ? (
         <View>
           <Text style={s.rowTitle}>{t("pendingTitle")}</Text>
           <Text style={s.rowSub}>{t("pendingBody", { date: fmtDate(deletion.data.requestedAt) })}</Text>
           {deletion.data.status === "processing" ? (
-            <Text style={[s.rowSub, { marginTop: 8 }]}>{t("processingNote")}</Text>
+            <Text style={[s.rowSub, { marginTop: SPACE.sm }]}>{t("processingNote")}</Text>
           ) : (
             <Pressable onPress={() => void cancelRequest()} disabled={cancelling} accessibilityRole="button" style={s.outline}>
               <Text style={s.outlineText}>{cancelling ? t("cancelling") : t("cancelRequest")}</Text>
@@ -639,7 +636,7 @@ function DeleteAccountCard({ flash }: { flash: (text: string) => void }) {
           )}
         </View>
       ) : null}
-    </Card>
+    </MobileCard>
   );
 }
 
@@ -699,7 +696,7 @@ function RoleAccess({ role, setScreen }: { role: string; setScreen: (screen: str
         ];
 
   return (
-    <Card style={{ marginTop: 14 }}>
+    <MobileCard style={{ marginTop: 14 }}>
       <Text style={s.cardTitle}>{t("roleAccess")}</Text>
       <Text style={s.cardSub}>{t("roleAccessSub")}</Text>
       {rows.map((row, index) => (
@@ -712,7 +709,7 @@ function RoleAccess({ role, setScreen }: { role: string; setScreen: (screen: str
           <Icon name="chevron" size={15} color={C.slateMutedLight} />
         </Pressable>
       ))}
-    </Card>
+    </MobileCard>
   );
 }
 
@@ -733,33 +730,33 @@ function Divider() {
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14, lineHeight: 19 },
-  twoCol: { flexDirection: "row", gap: 16, alignItems: "flex-start" },
+  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: 14, lineHeight: 19 },
+  twoCol: { flexDirection: "row", gap: SPACE.lg, alignItems: "flex-start" },
   banner: { backgroundColor: C.successWash, borderWidth: 1, borderColor: C.successBorder, borderRadius: RADIUS.md, paddingHorizontal: 14, paddingVertical: 11, marginBottom: 14 },
-  bannerText: { color: C.teal, fontWeight: "800", fontSize: 13.5 },
-  profileHead: { flexDirection: "row", alignItems: "center", gap: 13, marginBottom: 16 },
-  avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
-  avatarText: { color: C.white, fontWeight: "800", fontSize: 17 },
-  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 17, color: C.ink },
-  cardSub: { fontSize: 12.5, color: C.muted, marginTop: 2, marginBottom: 12, lineHeight: 18 },
-  label: { fontWeight: "800", fontSize: 13, color: C.ink2, marginBottom: 8 },
-  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 14.5, color: C.ink, fontWeight: "600" },
-  toggleRow: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 8 },
+  bannerText: { color: C.teal, fontWeight: "800", fontSize: 14 },
+  profileHead: { flexDirection: "row", alignItems: "center", gap: 13, marginBottom: SPACE.lg },
+  avatar: { width: 54, height: 54, borderRadius: RADIUS.md, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
+  avatarText: { color: C.white, fontWeight: "800", fontSize: 18 },
+  cardTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 18, color: C.ink },
+  cardSub: { fontSize: 12, color: C.muted, marginTop: 2, marginBottom: SPACE.md, lineHeight: 18 },
+  label: { fontWeight: "800", fontSize: 14, color: C.ink2, marginBottom: SPACE.sm },
+  input: { borderWidth: 1, borderColor: C.border, backgroundColor: C.card, borderRadius: RADIUS.md, paddingHorizontal: 14, height: 48, fontSize: 14, color: C.ink, fontWeight: "600" },
+  toggleRow: { flexDirection: "row", alignItems: "center", gap: SPACE.md, paddingVertical: SPACE.sm },
   divider: { borderBottomWidth: 1, borderBottomColor: C.divider },
   linkRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 11 },
   sessionRow: { flexDirection: "row", alignItems: "center", gap: 11, paddingVertical: 11 },
   billRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingVertical: 11 },
-  billVal: { fontSize: 13, color: C.ink2, fontWeight: "800", textTransform: "capitalize" },
+  billVal: { fontSize: 14, color: C.ink2, fontWeight: "800", textTransform: "capitalize" },
   rowTitle: { fontWeight: "800", fontSize: 14, color: C.ink },
-  rowSub: { fontSize: 12.2, color: C.muted, marginTop: 2, lineHeight: 16 },
-  dangerText: { color: C.dangerInk, fontSize: 12.5, fontWeight: "800" },
-  outline: { marginTop: 12, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
-  outlineText: { color: C.primary, fontWeight: "800", fontSize: 13.5 },
-  aboutRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 12, paddingVertical: 6 },
-  aboutKey: { fontSize: 12.5, color: C.muted, fontWeight: "700" },
-  aboutVal: { flexShrink: 1, fontSize: 12.5, color: C.ink, fontWeight: "700", textAlign: "right" },
-  dangerOutline: { marginTop: 12, borderWidth: 1, borderColor: C.dangerInk, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
-  dangerFill: { marginTop: 12, backgroundColor: C.dangerInk, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
-  dangerFillText: { color: C.white, fontWeight: "800", fontSize: 13.5 },
+  rowSub: { fontSize: 12, color: C.muted, marginTop: 2, lineHeight: 16 },
+  dangerText: { color: C.dangerInk, fontSize: 12, fontWeight: "800" },
+  outline: { marginTop: SPACE.md, borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
+  outlineText: { color: C.primary, fontWeight: "800", fontSize: 14 },
+  aboutRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: SPACE.md, paddingVertical: 6 },
+  aboutKey: { fontSize: 12, color: C.muted, fontWeight: "700" },
+  aboutVal: { flexShrink: 1, fontSize: 12, color: C.ink, fontWeight: "700", textAlign: "right" },
+  dangerOutline: { marginTop: SPACE.md, borderWidth: 1, borderColor: C.dangerInk, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
+  dangerFill: { marginTop: SPACE.md, backgroundColor: C.dangerInk, borderRadius: RADIUS.md, padding: 13, alignItems: "center" },
+  dangerFillText: { color: C.white, fontWeight: "800", fontSize: 14 },
 });

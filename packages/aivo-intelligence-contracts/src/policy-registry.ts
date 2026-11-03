@@ -30,6 +30,7 @@ export const POLICY_VERSION_REGISTRY: readonly PolicyVersionEntry[] = [
   { id: "skill-sequencer/2", owner: "learning-svc", kind: "next-best-action" },
   { id: "adaptive-planner/1", owner: "learning-svc", kind: "lesson-planning" },
   { id: "candidate-policy-v2", owner: "recommendation-svc", kind: "recommendation-candidates" },
+  { id: "downward-delivery-policy/1", owner: "recommendation-svc", kind: "recommendation-candidates" },
   { id: "monitor-policy-v1", owner: "recommendation-svc", kind: "monitor-classification" },
   { id: "tutor-propose-v1", owner: "recommendation-svc", kind: "recommendation-propose" },
   { id: "profile-synthesizer/1.0.0", owner: "assessment-svc", kind: "profile-synthesis" },

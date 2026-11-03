@@ -133,7 +133,7 @@ const plan = (over: Partial<FamilyPlanVM> & Pick<FamilyPlanVM, "id" | "name" | "
   decision: planDecision(over.id, { annualAmountCents: null }),
   ...over,
 });
-const PLANS = [plan({ id: "free", name: "AIVO Free", amountCents: 0 }), plan({ id: "pro", name: "AIVO Pro", amountCents: 3999 }), plan({ id: "premium", name: "AIVO Premium", amountCents: 5999 })];
+const PLANS = [plan({ id: "free", name: "Aivo Free", amountCents: 0 }), plan({ id: "pro", name: "Aivo Pro", amountCents: 3999 }), plan({ id: "premium", name: "Aivo Premium", amountCents: 5999 })];
 const base: FamilyPricingViewModel = {
   degraded: false,
   degradedReason: null,
@@ -158,7 +158,7 @@ const annual: FamilyPricingViewModel = {
 };
 const withFocus: FamilyPricingViewModel = {
   ...base,
-  focus: { id: "focus", name: "AIVO Focus", amountCents: 999, displayPrice: "$9.99", catalogVersion: "2026-08-01.1", learnMoreHref: "/focus", ctaHref: "https://app.aivolearning.com/signup" },
+  focus: { id: "focus", name: "Aivo Focus", amountCents: 999, displayPrice: "$9.99", catalogVersion: "2026-08-01.1", learnMoreHref: "/focus", ctaHref: "https://app.aivolearning.com/signup" },
 };
 const degraded: FamilyPricingViewModel = { ...base, degraded: true, degradedReason: "catalog_mismatch", plans: [], policy: null, policyState: "unavailable", focus: null };
 
@@ -171,6 +171,25 @@ beforeEach(() => {
 /* ---------------------------------------------------------------- /pricing */
 
 describe("/pricing structured data", () => {
+  it("server-renders the family and school audience split", async () => {
+    vmMock.mockResolvedValue(base);
+    const families = await html(<PricingPage searchParams={Promise.resolve({ for: "families" })} />);
+    const schools = await html(<PricingPage searchParams={Promise.resolve({ for: "schools" })} />);
+    const title = (key: string) => lookup(`marketing.pricing.audienceSplit.${key}`) as string;
+
+    expect(families).toContain(title("familyTitle"));
+    expect(families).toMatch(/<form\b(?=[^>]*method="get")(?=[^>]*action="\/pricing")[^>]*>/);
+    expect(families).toMatch(/<button\b(?=[^>]*name="for")(?=[^>]*value="families")(?=[^>]*aria-pressed="true")[^>]*>/);
+    expect(families).toContain("$39.99");
+    expect(schools).toContain(title("schoolsTitle"));
+    expect(schools).toMatch(/<form\b(?=[^>]*method="get")(?=[^>]*action="\/pricing")[^>]*>/);
+    expect(schools).toMatch(/<button\b(?=[^>]*name="for")(?=[^>]*value="schools")(?=[^>]*aria-pressed="true")[^>]*>/);
+    expect(schools).toContain(title("schoolsQuoted"));
+    expect(schools).not.toContain("$39.99");
+    expect(families).not.toContain('href="/pricing?for=families"');
+    expect(schools).not.toContain('href="/pricing?for=schools"');
+  });
+
   it("emits no merchant Product/ProductGroup for subscription plans — served prices ride the one SoftwareApplication node", async () => {
     vmMock.mockResolvedValue(base);
     const out = await html(<PricingPage />);
@@ -185,7 +204,7 @@ describe("/pricing structured data", () => {
     expect(app["@id"]).toBe(`${SITE_URL}/#software`);
 
     const offers = app.offers as Node[];
-    expect(offers.map((o) => o.name)).toEqual(["AIVO Free", "AIVO Pro", "AIVO Premium"]);
+    expect(offers.map((o) => o.name)).toEqual(["Aivo Free", "Aivo Pro", "Aivo Premium"]);
     expect(offers.map((o) => o.price)).toEqual(["0", "39.99", "59.99"]);
     for (const o of offers) expect(o.priceCurrency).toBe("USD");
 
@@ -217,7 +236,7 @@ describe("/pricing structured data", () => {
     });
     const zeroOffers = nodesOfType(graph, "Offer").filter((o) => o.price === "0" || o.price === 0);
     expect(zeroOffers.length).toBe(1);
-    expect(zeroOffers[0].name).toBe("AIVO Free"); // only the genuinely free plan is 0 — Enterprise is never zeroed
+    expect(zeroOffers[0].name).toBe("Aivo Free"); // only the genuinely free plan is 0 — Enterprise is never zeroed
 
     // humans still see the Enterprise card with its Custom label + contact CTA
     expect(out).toContain('data-testid="enterprise-plan"');
@@ -260,7 +279,7 @@ describe("/pricing structured data", () => {
     const graph = graphOf(await html(<PricingPage />));
     const offers = nodesOfType(graph, "SoftwareApplication")[0].offers as Node[];
     expect(offers.length).toBe(4);
-    const focus = offers.find((o) => o.name === "AIVO Focus") as Node;
+    const focus = offers.find((o) => o.name === "Aivo Focus") as Node;
     expect(focus.price).toBe("9.99");
     expect(focus.description).toContain("add-on");
     expect(focus.description).toContain("not a standalone plan");
@@ -294,14 +313,14 @@ describe("/pricing structured data", () => {
 
   it("preserves the canonical + hreflang alternates for every shipped locale", async () => {
     vmMock.mockResolvedValue(base);
-    const en = await pricingMetadata();
+    const en = await pricingMetadata({});
     expect(en.alternates?.canonical).toBe(`${SITE_URL}/pricing`);
     const languages = en.alternates?.languages as Record<string, string>;
     expect(Object.keys(languages).length).toBe(locales.length + 1); // + x-default
     expect(languages["x-default"]).toBe(`${SITE_URL}/pricing`);
 
     currentLocale = "es";
-    const es = await pricingMetadata();
+    const es = await pricingMetadata({});
     expect(es.alternates?.canonical).toBe(`${SITE_URL}/es/pricing`);
   });
 });
@@ -337,8 +356,8 @@ describe("/aivo-pad structured data (live waitlist config)", () => {
     const products = nodesOfType(graph, "Product");
     expect(products.length).toBe(1);
     const pad = products[0];
-    expect(pad.name).toBe("AIVO Pad");
-    expect(pad.brand).toEqual({ "@type": "Brand", name: "AIVO" });
+    expect(pad.name).toBe("Aivo Pad");
+    expect(pad.brand).toEqual({ "@type": "Brand", name: "Aivo" });
     expect(json(pad.brand)).not.toContain("@id"); // never the Organization reference
     expect((pad.image as string[]).length).toBe(AIVO_PAD_CONFIG.variants.length);
     for (const url of pad.image as string[]) expect(url.startsWith(`${SITE_URL}/assets/pad/`)).toBe(true);

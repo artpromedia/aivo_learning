@@ -421,7 +421,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       const { learnerId } = request.params as LearnerId;
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-        return reply.code(403).send({ error: "Access denied" });
+        return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
       }
 
       const teachers = await db
@@ -519,7 +519,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
       if (!isParent && claims.role !== "PLATFORM_ADMIN") {
         const decision = await authorizeLearnerRead(db, claims, learnerId, OBSERVATIONS_READ);
         if (!decision.allow) {
-          return reply.code(403).send({ error: "Access denied" });
+          return reply.code(403).send({ error: "Access denied", code: "parent_owner_required" });
         }
       }
 
@@ -801,7 +801,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const { learnerId } = request.params as LearnerId;
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members" });
+      if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members", code: "parent_owner_required" });
 
       if (!(await b2cTenantEntitledToInvite(claims, learnerId))) {
         return reply
@@ -926,7 +926,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const { learnerId } = request.params as LearnerId;
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members" });
+      if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members", code: "parent_owner_required" });
 
       if (!(await b2cTenantEntitledToInvite(claims, learnerId))) {
         return reply
@@ -1046,7 +1046,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const { learnerId } = request.params as LearnerId;
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members" });
+      if (!isParent) return reply.code(403).send({ error: "Only parents can invite team members", code: "parent_owner_required" });
 
       if (!(await b2cTenantEntitledToInvite(claims, learnerId))) {
         return reply
@@ -1167,7 +1167,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
       const { learnerId, memberId } = request.params as MemberParams;
       const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isParent) return reply.code(403).send({ error: "Only parents can remove team members" });
+      if (!isParent) return reply.code(403).send({ error: "Only parents can remove team members", code: "parent_owner_required" });
 
       const { memberType } = request.query as MemberTypeQuery;
 
@@ -2451,7 +2451,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
 
         const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, row.learnerId);
         if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-          return reply.code(403).send({ error: "Not authorized to resend this invite" });
+          return reply.code(403).send({ error: "Not authorized to resend this invite", code: "parent_owner_required" });
         }
         if (row.status === "ACCEPTED")
           return reply.code(400).send({ error: "Invite already accepted" });
@@ -2571,7 +2571,7 @@ export async function registerCollaborationRoutes(app: FastifyInstance) {
         if (!row) return reply.code(404).send({ error: "Invite not found" });
         const isParent = await verifyParentOwnership(db, claims.tenantId, claims.sub, row.learnerId);
         if (!isParent && claims.role !== "PLATFORM_ADMIN") {
-          return reply.code(403).send({ error: "Not authorized to revoke this invite" });
+          return reply.code(403).send({ error: "Not authorized to revoke this invite", code: "parent_owner_required" });
         }
         if (row.status === "ACCEPTED")
           return reply.code(400).send({ error: "Cannot revoke an accepted invite" });

@@ -23,10 +23,10 @@ import {
   scheduleTimingTask,
   type TimingSchedule,
 } from "@mobile/lib/entryCheckAudio";
-import { useApp, useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
+import { useLearnerApiId, useRouteIntent } from "@mobile/AppContext";
 import { useTranslations } from "@mobile/i18n";
 import { C, FONT, RADIUS } from "@mobile/theme";
-import { Skeleton } from "@mobile/components/StateKit";
+import { MobileButton, MobileCard, MobileHeader, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 
 /**
  * D01 bounded entry check — native twin of web EntryCheckClient (brief P2b).
@@ -37,7 +37,6 @@ import { Skeleton } from "@mobile/components/StateKit";
  */
 
 type TimingTask = Extract<EntryCheckTask, { kind: "timing" }>;
-type ChoiceTask = Extract<EntryCheckTask, { kind: "choice" }>;
 
 const storageKey = (sessionId: string) => `aivo.entryCheck.${sessionId}`;
 async function keyFor(sessionId: string, taskRetry: string): Promise<string> {
@@ -85,7 +84,6 @@ function Rail({ position, bound }: { position: number; bound: number }) {
 
 export function EntryCheck() {
   const t = useTranslations();
-  const app = useApp();
   const intent = useRouteIntent("entry-check");
   const sessionId = (intent?.params?.sessionId ?? intent?.params?.id ?? "") as string;
   // PIN learner mode: the learner's own id comes from the session —
@@ -113,9 +111,9 @@ export function EntryCheck() {
     void AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotion).catch(() => {});
   }, []);
 
-  const apply = React.useCallback((d: any, att?: EntryCheckAttemptRow[]) => {
+  const apply = React.useCallback((d: { session?: EntryCheckSession | null } & Partial<EntryCheckProgress>, att?: EntryCheckAttemptRow[]) => {
     setSession(d.session ?? null);
-    if (d.currentTask !== undefined) {
+    if (d.currentTask !== undefined && typeof d.scoredCount === "number" && typeof d.bound === "number" && typeof d.position === "number") {
       setProgress({ scoredCount: d.scoredCount, bound: d.bound, position: d.position, inconclusiveRetriesLeft: d.inconclusiveRetriesLeft ?? null, currentTask: d.currentTask ?? null });
     }
     if (att) setAttempts(att);
@@ -156,7 +154,17 @@ export function EntryCheck() {
   };
 
   if (!session) {
-    return <View style={s.wrap}>{error ? <Text style={s.body}>{error}</Text> : <Skeleton lines={4} />}</View>;
+    return (
+      <MobileThemeProvider tone="learner">
+        <View style={s.wrap} testID="entry-check">
+          {error ? (
+            <MobileState kind="unavailable" title={t("entryCheck.unavailable")} reason={error} onRetry={() => void load()} testID="entry-check-load-unavailable" />
+          ) : (
+            <MobileState kind="loading" testID="entry-check-progress-loading" />
+          )}
+        </View>
+      </MobileThemeProvider>
+    );
   }
 
   const current = progress?.currentTask ?? null;
@@ -174,7 +182,7 @@ export function EntryCheck() {
     setBusy(false);
   };
 
-  const act = async (fn: Promise<any>) => {
+  const act = async (fn: ReturnType<typeof pauseEntryCheck>) => {
     const r = await fn;
     if (r.status === "success" && r.data) apply(r.data);
     else setError(r.error?.message ?? t("entryCheck.unavailable"));
@@ -217,14 +225,15 @@ export function EntryCheck() {
   };
 
   return (
+    <MobileThemeProvider tone="learner">
     <View style={s.wrap} testID="entry-check">
       <Text style={s.pill}>{t("entryCheck.headerPill")}</Text>
-      <Text style={s.title}>{t("entryCheck.title", { domain: session.domain })}</Text>
+      <MobileHeader title={t("entryCheck.title", { domain: session.domain })} />
       <Text testID={busy ? "entry-check-progress-loading" : "entry-check-progress"} style={s.progress} accessibilityLiveRegion="polite">{t("entryCheck.progressText", { n: progress?.position ?? 0, bound: session.bound })}</Text>
       <Rail position={progress?.position ?? 0} bound={session.bound} />
 
       {(session.status === "offered" || session.status === "access_setup") && (
-        <View style={s.card} testID="access-setup">
+        <MobileCard style={s.card} testID="access-setup">
           <Text style={s.cardTitle}>{t("entryCheck.access.title")}</Text>
           <Text style={s.body}>{t("entryCheck.access.body")}</Text>
           {scPhase === "idle" ? (
@@ -245,13 +254,13 @@ export function EntryCheck() {
             <Text style={s.link}>{t("entryCheck.access.skipSound")}</Text>
           </Pressable>
           <Text style={s.note}>{t("entryCheck.access.visualNote")}</Text>
-        </View>
+        </MobileCard>
       )}
 
       {session.status === "paused" && <Btn label={t("entryCheck.resume")} onPress={() => act(resumeEntryCheck(learnerId, sessionId))} />}
 
       {session.status === "active" && current && (
-        <View style={s.card} testID={`task-${current.taskId}`}>
+        <MobileCard style={s.card} testID={`task-${current.taskId}`}>
           {current.kind === "timing" ? (
             !running ? (
               <>
@@ -297,14 +306,16 @@ export function EntryCheck() {
           <Pressable onPress={() => void submit(current, { playbackFailed: true })} accessibilityRole="button">
             <Text style={s.link}>{t("entryCheck.task.cantPlay")}</Text>
           </Pressable>
-        </View>
+        </MobileCard>
       )}
 
       {uncertain && (
-        <View style={s.calm} accessibilityLiveRegion="polite">
-          <Text style={s.cardTitle}>{t("entryCheck.uncertain.title")}</Text>
-          <Text style={s.body}>{t("entryCheck.uncertain.body")}</Text>
-          <Text style={s.chipText}>{t("entryCheck.uncertain.chip")}</Text>
+        <View accessibilityLiveRegion="polite">
+          <MobileCard style={s.calm}>
+            <Text style={s.cardTitle}>{t("entryCheck.uncertain.title")}</Text>
+            <Text style={s.body}>{t("entryCheck.uncertain.body")}</Text>
+            <Text style={s.chipText}>{t("entryCheck.uncertain.chip")}</Text>
+          </MobileCard>
         </View>
       )}
 
@@ -313,14 +324,16 @@ export function EntryCheck() {
       )}
 
       {done && (
-        <View style={s.card} testID="entry-check-done">
+        <MobileCard style={s.card} testID="entry-check-done">
           <Text testID={session.status === "skipped" ? "entry-check-skipped" : "entry-check-completed"} style={s.cardTitle}>{t(session.status === "skipped" ? "entryCheck.skipped.title" : "entryCheck.complete.title")}</Text>
           <Text style={s.body}>{t(session.status === "skipped" ? "entryCheck.skipped.body" : "entryCheck.complete.body", { n: progress?.position ?? 0 })}</Text>
           {session.status === "completed" && <Text style={s.note}>{t("entryCheck.complete.notAssessed")}</Text>}
-        </View>
+        </MobileCard>
       )}
 
-      {error ? <Text style={s.body}>{error}</Text> : null}
+      {error ? (
+        <MobileState kind="unavailable" title={t("entryCheck.unavailable")} reason={error} onRetry={() => void load()} />
+      ) : null}
       {session.status === "active" && (
         <View style={s.row}>
           <Btn label={t("entryCheck.pause")} ghost onPress={() => act(pauseEntryCheck(learnerId, sessionId))} />
@@ -328,46 +341,45 @@ export function EntryCheck() {
         </View>
       )}
     </View>
+    </MobileThemeProvider>
   );
 }
 
 function Btn({ label, onPress, disabled, ghost, testID }: { label: string; onPress: () => void; disabled?: boolean; ghost?: boolean; testID?: string }) {
   return (
-    <Pressable testID={testID} onPress={onPress} disabled={disabled} accessibilityRole="button" style={[s.btn, ghost && s.btnGhost, disabled && { opacity: 0.5 }]}>
-      <Text style={[s.btnText, ghost && { color: C.ink }]}>{label}</Text>
-    </Pressable>
+    <MobileButton testID={testID} label={label} onPress={onPress} disabled={disabled} variant={ghost ? "outline" : "primary"} />
   );
 }
 
 const s = StyleSheet.create({
   wrap: { padding: 20, gap: 14 },
-  pill: { alignSelf: "flex-start", backgroundColor: C.primaryWash, color: C.muted, fontFamily: FONT.bodyBold, fontSize: 11, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, textTransform: "uppercase", letterSpacing: 0.6 },
-  title: { fontFamily: FONT.bodyBold, fontSize: 20, color: C.ink },
-  body: { fontFamily: FONT.body, fontSize: 15, color: C.ink },
-  progress: { fontFamily: FONT.body, fontSize: 13, color: C.muted },
+  pill: { alignSelf: "flex-start", backgroundColor: C.primaryWash, color: C.muted, fontFamily: FONT.bodyBold, fontSize: 12, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 6, letterSpacing: 0.6 },
+  title: { fontFamily: FONT.bodyBold, fontSize: 22, color: C.ink },
+  body: { fontFamily: FONT.body, fontSize: 16, color: C.ink },
+  progress: { fontFamily: FONT.body, fontSize: 12, color: C.muted },
   rail: { flexDirection: "row", gap: 6 },
-  railDot: { width: 24, height: 24, borderRadius: 12, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
+  railDot: { width: 24, height: 24, borderRadius: 6, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
   railOn: { backgroundColor: C.primary },
-  railMark: { fontSize: 11, fontWeight: "800", color: C.muted },
+  railMark: { fontSize: 12, fontWeight: "800", color: C.muted },
   card: { backgroundColor: C.card, borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border, padding: 16, gap: 10 },
   cardTitle: { fontFamily: FONT.bodyBold, fontSize: 16, color: C.ink },
-  ring: { alignSelf: "center", width: 64, height: 64, borderRadius: 32, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
+  ring: { alignSelf: "center", width: 64, height: 64, borderRadius: 12, backgroundColor: C.primaryWash, alignItems: "center", justifyContent: "center" },
   ringOn: { backgroundColor: C.primary },
-  ringText: { fontFamily: FONT.bodyBold, fontSize: 20, color: C.muted },
+  ringText: { fontFamily: FONT.bodyBold, fontSize: 22, color: C.muted },
   bigTap: { backgroundColor: C.primary, borderRadius: RADIUS.md, minHeight: 96, alignItems: "center", justifyContent: "center" },
-  bigTapText: { fontFamily: FONT.bodyBold, fontSize: 20, color: C.white },
+  bigTapText: { fontFamily: FONT.bodyBold, fontSize: 22, color: C.white },
   pulseRow: { flexDirection: "row", gap: 6 },
-  pulseBar: { height: 10, borderRadius: 4, backgroundColor: C.primary },
+  pulseBar: { height: 10, borderRadius: 6, backgroundColor: C.primary },
   option: { borderWidth: 1.5, borderColor: C.border, borderRadius: RADIUS.md, padding: 12, alignItems: "center", gap: 4 },
   optionOn: { borderColor: C.primary, borderWidth: 2.5 },
   optionGlyph: { fontSize: 22, letterSpacing: 4, color: C.ink },
   optionName: { fontFamily: FONT.body, fontSize: 12, color: C.muted },
   calm: { backgroundColor: C.primaryWash, borderRadius: RADIUS.md, padding: 14, gap: 6 },
-  chipText: { fontFamily: FONT.bodyBold, fontSize: 11, color: C.muted },
+  chipText: { fontFamily: FONT.bodyBold, fontSize: 12, color: C.muted },
   row: { flexDirection: "row", gap: 10 },
   btn: { backgroundColor: C.primary, borderRadius: RADIUS.md, paddingVertical: 12, paddingHorizontal: 18, alignItems: "center" },
   btnGhost: { backgroundColor: "transparent", borderWidth: 1.5, borderColor: C.border },
-  btnText: { fontFamily: FONT.bodyBold, fontSize: 15, color: C.white },
-  link: { fontFamily: FONT.body, fontSize: 13, color: C.primary, textDecorationLine: "underline" },
+  btnText: { fontFamily: FONT.bodyBold, fontSize: 16, color: C.white },
+  link: { fontFamily: FONT.body, fontSize: 12, color: C.primary, textDecorationLine: "underline" },
   note: { fontFamily: FONT.body, fontSize: 12, color: C.muted },
 });

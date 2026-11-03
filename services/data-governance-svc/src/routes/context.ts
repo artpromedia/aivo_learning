@@ -46,7 +46,7 @@ export function requirePlatformAdmin(
 ): Actor | null {
   const a = actorOf(request);
   if (!isPlatformAdmin(a)) {
-    reply.code(403).send({ error: "platform_admin required" });
+    reply.code(403).send({ error: "platform_admin required", code: "platform_admin_required" });
     return null;
   }
   return a;
@@ -59,7 +59,7 @@ export function requireDsarProcessor(
 ): Actor | null {
   const a = actorOf(request);
   if (isPlatformAdmin(a) || isDistrictAdmin(a)) return a;
-  reply.code(403).send({ error: "platform_admin or district_admin required" });
+  reply.code(403).send({ error: "platform_admin or district_admin required", code: "dsar_processor_required" });
   return null;
 }
 

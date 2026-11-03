@@ -1,9 +1,10 @@
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
-import { MonoCode } from "@/components/intel/IntelChrome";
 import { getTutorOpsTrace } from "@/lib/platform-api/tutor-ops";
 import { TUTOR_OPS_KEYS, tutorOpsMeta } from "@/lib/platform-api/tutor-ops-shared";
 import { TraceDetailClient } from "./TraceDetailClient";
+import { getTranslations } from "next-intl/server";
+import { ReadFailure } from "@/components/platform-admin-b/ReadFailure";
 
 /**
  * One sanitised decision trace — action kind, decision, gate outcome class,
@@ -19,15 +20,16 @@ export default async function TutorOpsTracePage({
   params: Promise<{ slug: string; traceId: string }>;
 }) {
   const { slug, traceId } = await params;
+  const t = await getTranslations("platformB.tutorTrace");
   await requireConsole("tutor-ops");
   const meta = tutorOpsMeta(slug);
 
   if (!(TUTOR_OPS_KEYS as readonly string[]).includes(slug)) {
     return (
       <>
-        <PageHeader title="Decision trace" subtitle="Unknown tutor" />
-        <div className="rounded-2xl border border-plane-200 bg-white px-5 py-8 text-center text-[13.5px] font-semibold text-freshness-unavailable">
-          &quot;{slug}&quot; is not one of the 14 canonical tutors — there is no ops surface for it.
+        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+        <div className="rounded-xl border border-plane-200 bg-white px-5 py-8 text-center text-sm font-semibold text-freshness-unavailable">
+          {t("unknownTutor")}
         </div>
       </>
     );
@@ -39,18 +41,12 @@ export default async function TutorOpsTracePage({
     const notFound = read.reasonCode === "http_404";
     return (
       <>
-        <PageHeader title={`${meta.emoji} ${meta.name} — decision trace`} subtitle={traceId} />
-        <div className="rounded-2xl border border-plane-200 bg-white px-5 py-8 text-center text-[13.5px] font-semibold text-freshness-unavailable">
+        <PageHeader title={`${meta.name} — ${t("title")}`} subtitle={traceId} />
+        <div className="rounded-xl border border-plane-200 bg-white px-5 py-8 text-center text-sm font-semibold text-freshness-unavailable">
           {notFound ? (
-            <>This trace does not exist for {meta.name} (tutor-svc returned a typed not-found).</>
+            <>{t("notFound")}</>
           ) : (
-            <>
-              This trace could not be read
-              {read.reasonCode ? (
-                <MonoCode className="ml-1.5 text-red-600">{read.reasonCode.toUpperCase()}</MonoCode>
-              ) : null}
-              . It may exist — the read failed; nothing here is real data.
-            </>
+            <ReadFailure reason={`${t("subtitle")}${read.reasonCode ? ` (${read.reasonCode})` : ""}`} />
           )}
         </div>
       </>
@@ -60,8 +56,8 @@ export default async function TutorOpsTracePage({
   return (
     <>
       <PageHeader
-        title={`${meta.emoji} ${meta.name} — decision trace`}
-        subtitle={`Sanitised turn record read from tutor-svc (${read.source}).`}
+        title={`${meta.name} — ${t("title")}`}
+        subtitle={t("subtitle")}
       />
       <TraceDetailClient trace={read.data} tutorKey={slug} tutorName={meta.name} />
     </>

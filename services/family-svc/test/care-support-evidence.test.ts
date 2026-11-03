@@ -249,6 +249,15 @@ test("care support evidence is durable, idempotent, scoped and isolated", { skip
       for (const block of (await readFile(new URL("0351_care_support_evidence.sql", migrationUrl), "utf8")).split("--> statement-breakpoint")) {
         if (block.trim()) await db.execute(sql.raw(block));
       }
+      // Re-creating the table drops what later migrations attached to it;
+      // 0373 adds the privacy erasure fence. Re-apply it (idempotent) so this
+      // round trip leaves the schema exactly as the full chain does, and
+      // assert it — otherwise packages/db's fence check sees an unfenced table.
+      await db.execute(sql.raw(await readFile(new URL("0373_privacy_erasure_fence_backfill_family_tables.sql", migrationUrl), "utf8")));
+      const fence: any = await db.execute(sql.raw(
+        "SELECT count(*)::int AS n FROM pg_trigger g JOIN pg_class r ON r.oid = g.tgrelid WHERE r.relname = 'care_support_evidence' AND g.tgname = 'aivo_privacy_erasure_fence'",
+      ));
+      assert.equal(Number((fence.rows ?? fence)[0].n), 1, "the erasure fence is restored after the 0351 round trip");
       assert.equal((await rows()).length, 0);
     });
   } finally {

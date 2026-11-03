@@ -1,5 +1,6 @@
 import { FastifyInstance } from "fastify";
-import { authenticateRequest, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
+import { IEP_GOALS_READ, sendLearnerReadDenied } from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import { transitionPlans } from "@aivo/db";
 import { eq } from "drizzle-orm";
@@ -18,7 +19,7 @@ export async function registerTransitionRoutes(app: FastifyInstance) {
       const { learnerId } = req.params as any;
       const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
       if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner" });
+        return reply.status(403).send({ error: "Not authorized for this learner", code: "parent_owner_required" });
       }
 
       const body = req.body as any;
@@ -92,9 +93,13 @@ export async function registerTransitionRoutes(app: FastifyInstance) {
       if (!claims) return;
 
       const { learnerId } = req.params as any;
-      const isOwner = await verifyParentOwnership(db, claims.tenantId, claims.sub, learnerId);
-      if (!isOwner && claims.role !== "admin") {
-        return reply.status(403).send({ error: "Not authorized for this learner" });
+      // READ (decision 3, workstream G): the transition plan is the IEP's
+      // transition component (post-secondary goals, independent living,
+      // self-advocacy) — IEP_GOALS_READ. The legacy "admin" role allowance is
+      // kept unchanged. Writing the plan (POST) stays parent-only.
+      if (claims.role !== "admin") {
+        const readDecision = await verifyLearnerAccess(db, claims, learnerId, IEP_GOALS_READ);
+        if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
       }
 
       const [plan] = await db
@@ -102,7 +107,7 @@ export async function registerTransitionRoutes(app: FastifyInstance) {
         .from(transitionPlans)
         .where(eq(transitionPlans.learnerId, learnerId))
         .limit(1);
-      if (!plan) return reply.status(404).send({ error: "No transition plan found" });
+      if (!plan) return reply.status(404).send({ error: "No transition plan found", code: "transition_plan_not_found" });
       return plan;
     },
   );

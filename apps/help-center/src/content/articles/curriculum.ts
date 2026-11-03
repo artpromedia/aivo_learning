@@ -15,7 +15,7 @@ export const curriculumArticles = [
     tags: ["parent assessment", "assessment explained", "intake", "how it's used"],
     related: ["complete-parent-assessment", "the-learner-baseline-explained", "understanding-mastery"],
     blocks: [
-      p("The parent assessment gives AIVO a respectful starting picture of your learner so early lessons fit. It complements — never replaces — the learner's own baseline."),
+      p("The parent assessment gives Aivo a respectful starting picture of your learner so early lessons fit. It complements — never replaces — the learner's own baseline."),
       p("For the step-by-step, see [Completing the parent assessment](article:complete-parent-assessment)."),
       note("Your answers shape the starting point and feed the Virtual Brain, which then keeps adapting as your learner works."),
     ],
@@ -39,7 +39,7 @@ export const curriculumArticles = [
         "Pauses are fine — progress is saved.",
         "Each subject gets its own starting level — a grade 4 learner might start reading at grade 2, and that's okay.",
       ),
-      p("From there, lessons teach your learner's enrolled-grade topics, written at the level the baseline found. When steady mastery shows they're ready for more, AIVO suggests moving up — and every level change waits for your approval."),
+      p("From there, lessons teach your learner's enrolled-grade topics, written at the level the baseline found. When steady mastery shows they're ready for more, Aivo suggests moving up — and every level change waits for your approval."),
       p("Set up for it with [Preparing for the learner baseline](article:prepare-for-learner-baseline). Need a reset later? See [Requesting a rebaseline](article:request-rebaseline)."),
     ],
   }),
@@ -47,7 +47,7 @@ export const curriculumArticles = [
   defineArticle({
     slug: "understanding-mastery",
     title: "Understanding mastery",
-    summary: "What mastery means in AIVO and how it's different from a grade.",
+    summary: "What mastery means in Aivo and how it's different from a grade.",
     categoryId: CAT,
     subcategoryId: "alignment",
     audiences: ["parent", "teacher", "learner"],
@@ -55,7 +55,7 @@ export const curriculumArticles = [
     tags: ["mastery", "understanding mastery", "grades", "progress", "skills"],
     related: ["progress-goals-mastery", "understanding-reports", "curriculum-alignment-explained"],
     blocks: [
-      p("Mastery reflects durable understanding shown across lessons over time — not a single score. It's how AIVO tracks real learning."),
+      p("Mastery reflects durable understanding shown across lessons over time — not a single score. It's how Aivo tracks real learning."),
       p("See [Progress, goals, and mastery](article:progress-goals-mastery) and [Understanding reports](article:understanding-reports)."),
     ],
   }),
@@ -63,7 +63,7 @@ export const curriculumArticles = [
   defineArticle({
     slug: "curriculum-alignment-explained",
     title: "Curriculum alignment, explained",
-    summary: "How AIVO maps learning to grade-level expectations and your context.",
+    summary: "How Aivo maps learning to grade-level expectations and your context.",
     categoryId: CAT,
     subcategoryId: "alignment",
     audiences: ["parent", "teacher"],
@@ -71,8 +71,8 @@ export const curriculumArticles = [
     tags: ["curriculum", "alignment explained", "standards", "grade level"],
     related: ["how-curriculum-alignment-works", "school-term-and-holiday-learning", "understanding-mastery"],
     blocks: [
-      p("AIVO teaches each learner's enrolled-grade objectives, written at the reading level their baseline found — grade-level ideas, in words that fit. Alignment adapts to school, homeschool, or hybrid contexts."),
-      p("When steady mastery shows a learner is ready for a higher level, AIVO proposes the change — it takes effect only when a parent approves. For the product view, see [How curriculum alignment works](article:how-curriculum-alignment-works)."),
+      p("Aivo teaches each learner's enrolled-grade objectives, written at the reading level their baseline found — grade-level ideas, in words that fit. Alignment adapts to school, homeschool, or hybrid contexts."),
+      p("When steady mastery shows a learner is ready for a higher level, Aivo proposes the change — it takes effect only when a parent approves. For the product view, see [How curriculum alignment works](article:how-curriculum-alignment-works)."),
     ],
   }),
 
@@ -87,7 +87,7 @@ export const curriculumArticles = [
     tags: ["teacher assessment", "therapist assessment", "observations", "evaluation"],
     related: ["teacher-assessment-and-observations", "therapist-assessment", "understanding-mastery"],
     blocks: [
-      p("Beyond AIVO's adaptive signals, teachers and therapists can add observations and assessments for a fuller view of the learner."),
+      p("Beyond Aivo's adaptive signals, teachers and therapists can add observations and assessments for a fuller view of the learner."),
       ul(
         "Teachers: see [Teacher assessment and observations](article:teacher-assessment-and-observations).",
         "Therapists: see [Therapist assessment](article:therapist-assessment).",

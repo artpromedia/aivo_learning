@@ -89,12 +89,12 @@ test.describe("keyboard-only navigation", () => {
 
   test("every primary-nav entry is reachable by Tab alone", async ({ page }) => {
     await page.goto("/");
-    // GTM IA: the header nav is five audience MENU BUTTONS plus direct links
-    // (Pricing) — reachability means every top-level entry takes keyboard
-    // focus, and an opened menu exposes its item links to Tab.
+    // The header nav is three audience MENU BUTTONS plus the direct Pricing
+    // link — reachability means every top-level entry takes keyboard focus,
+    // and an opened menu exposes its item links to Tab.
     const entries = page.locator("header nav > a[href], header nav > button");
     const expectedCount = await entries.count();
-    expect(expectedCount).toBeGreaterThanOrEqual(5);
+    expect(expectedCount).toBeGreaterThanOrEqual(4);
 
     const reached = new Set<string>();
     // Tab through the header; bounded so a keyboard trap fails loudly instead

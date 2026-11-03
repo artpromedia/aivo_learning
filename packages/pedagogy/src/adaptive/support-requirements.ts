@@ -21,7 +21,7 @@
  * client capabilities and pass them in.
  */
 import { sha256Hex, stableStringify } from "@aivo/aivo-intelligence-contracts";
-import type { AccessPlan } from "./types.js";
+import { AAC_COMPATIBLE_RESPONSE_MODES, type AccessPlan } from "./types.js";
 
 export const SUPPORT_REQUIREMENTS_VERSION = "support-requirements/1" as const;
 export const SUPPORT_READINESS_VERSION = "support-readiness/1" as const;
@@ -92,6 +92,7 @@ export const SUPPORT_KEYS = [
   "keyboard_input",
   "speech_to_text",
   "scribe",
+  "alternative_response",
   "calculator",
   "manipulatives",
   "graphic_organizer",
@@ -130,7 +131,8 @@ export type SupportRenderFlag =
   | "extraWaitTime"
   | "reducedMotion"
   | "highContrast"
-  | "switchScan";
+  | "switchScan"
+  | "voiceSupport";
 
 /**
  * An approved equivalent route for a support whose primary route is
@@ -355,6 +357,33 @@ export const SUPPORT_CATALOG: Readonly<Record<SupportKey, SupportDefinition>> = 
     changesConstructs: ["spelling_transcription", "handwriting"],
     label: "An adult records the answer",
   },
+  // D-I: the access-barrier recommendation proposes `response_mode_flexibility`
+  // ("misses track with how answers had to be given"). Its effect reuses the
+  // existing mechanisms only: every response method stays accepted on every
+  // step and the response-method switcher is always offered (lesson-shell
+  // D1), and the renderer's voice-input route (`voiceSupport`) is instructed
+  // on — required ones are forced on even when a derived profile had it off.
+  // No single method is promoted (responseMethod null): the learner picks.
+  alternative_response: {
+    key: "alternative_response",
+    tokens: [
+      "alternative_response",
+      "alternate_response",
+      "alternative_response_method",
+      "response_mode_flexibility",
+      "flexible_response",
+      "flexible_response_options",
+    ],
+    channel: "input",
+    renderFlag: "voiceSupport",
+    responseMethod: null,
+    capability: null,
+    equivalents: [{ route: "adult_provided", description: "An adult records the answer the learner gives in their own way" }],
+    // Answering another way changes exactly what the other input supports
+    // change: the motor/written/spoken production a task might elicit.
+    changesConstructs: ["spelling_transcription", "handwriting", "speech_production"],
+    label: "Other ways to answer",
+  },
   calculator: {
     key: "calculator",
     tokens: ["calculator"],
@@ -398,18 +427,67 @@ export const SUPPORT_CATALOG: Readonly<Record<SupportKey, SupportDefinition>> = 
   },
 };
 
-/** Normalize a stored accommodation token ("Read-Aloud" → "read_aloud"). */
+/**
+ * THE accommodation-token normalization (D-H). Every consumer that matches
+ * an accommodation — this catalogue, the access-plan resolver and the
+ * lesson-shell renderer's flag mapping — goes through it, so a free-text
+ * label from evidence ("Read aloud", "Text-to-speech", "AAC (device)") and a
+ * stored snake_case token mean the same thing everywhere:
+ * lowercase, trim, whitespace / hyphens / slashes → "_", other punctuation
+ * dropped, repeated / edge underscores collapsed.
+ */
 export function normalizeSupportToken(token: string): string {
-  return String(token).trim().toLowerCase().replace(/[\s-]+/g, "_");
+  return String(token)
+    .trim()
+    .toLowerCase()
+    .replace(/[\s\-/]+/g, "_")
+    .replace(/[^a-z0-9_]/g, "")
+    .replace(/_+/g, "_")
+    .replace(/^_|_$/g, "");
 }
 
-const TOKEN_INDEX: ReadonlyMap<string, SupportKey> = new Map(
-  SUPPORT_KEYS.flatMap((key) => SUPPORT_CATALOG[key].tokens.map((t) => [t, key] as const)),
-);
+/**
+ * A small, explicit synonym table for free-text labels evidence uses for
+ * the KNOWN supports that are not catalogue tokens. Exact (normalized)
+ * phrases only — nothing is pattern-guessed, so an unrecognised label stays
+ * unmapped and is reported (`unmappedRequired`) for adult review instead of
+ * being read as some other support.
+ */
+export const SUPPORT_TOKEN_SYNONYMS: Readonly<Record<string, SupportKey>> = {
+  audio_support: "read_aloud",
+  read_to_learner: "read_aloud",
+  read_to_student: "read_aloud",
+  aac_system: "aac",
+  augmentative_communication: "aac",
+  augmentative_and_alternative_communication: "aac",
+  augmentative_alternative_communication: "aac",
+  communication_device: "aac",
+  // AAC phrasings the tutor vocabulary already read as AAC (tutor-svc
+  // resolveAccommodations matches through this table — one vocabulary).
+  communication_support: "aac",
+  core_board: "aac",
+  speech_generating_device: "aac",
+  additional_time: "extended_time",
+  time_and_a_half: "extended_time",
+};
 
-/** The canonical support a stored token means, or null when unmapped. */
+const TOKEN_INDEX: ReadonlyMap<string, SupportKey> = new Map([
+  ...SUPPORT_KEYS.flatMap((key) => SUPPORT_CATALOG[key].tokens.map((t) => [t, key] as const)),
+  ...Object.entries(SUPPORT_TOKEN_SYNONYMS),
+]);
+
+/** The canonical support a stored token or free-text label means, or null when unmapped. */
 export function supportKeyForToken(token: string): SupportKey | null {
   return TOKEN_INDEX.get(normalizeSupportToken(token)) ?? null;
+}
+
+/** True when any of the accommodations means one of the given supports. */
+export function hasSupportToken(accommodations: readonly string[] | null | undefined, ...keys: SupportKey[]): boolean {
+  if (!accommodations) return false;
+  return accommodations.some((a) => {
+    const key = supportKeyForToken(a);
+    return key !== null && keys.includes(key);
+  });
 }
 
 /* ---------------------------- Requirements ------------------------------ */
@@ -620,8 +698,12 @@ export function applyRequiredSupportFloor(plan: AccessPlan, supports: Pick<Contr
   if (required.has("chunking") && next.stepSize === "standard") next.stepSize = "small";
   if (required.has("breaks")) next.breakPolicy = "frequent";
   if (required.has("visual_supports") && (next.visualSupport === "none" || next.visualSupport === "light")) next.visualSupport = "moderate";
-  if (required.has("aac")) next.responseMode = "aac";
-  else if (required.has("switch_access")) next.responseMode = "switch";
+  // Same precedence as resolveAccessLevel (D-G): a required AAC support
+  // replaces any non-AAC mode (touch default, typing, speech) but keeps an
+  // AAC-compatible access route (switch / eye_gaze / partner_assisted).
+  if (required.has("aac")) {
+    if (!AAC_COMPATIBLE_RESPONSE_MODES.has(next.responseMode)) next.responseMode = "aac";
+  } else if (required.has("switch_access")) next.responseMode = "switch";
   return next;
 }
 

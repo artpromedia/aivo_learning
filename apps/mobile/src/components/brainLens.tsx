@@ -65,7 +65,7 @@ export function FieldCapabilityList({ lens }: { lens: BrainLens }) {
  * 409 reauthorization_failed surfaced after an offline flush — keep or
  * discard the device copy. "Not sent — your access changed." (§19).
  */
-export function RejectedQueuedWriteBanner({ learnerName, date, onKeep, onDiscard }: {
+export function RejectedQueuedWriteBanner({ learnerName, onKeep, onDiscard }: {
   learnerName: string; date: string; onKeep: () => void; onDiscard: () => void;
 }) {
   const t = useTranslations("lens");

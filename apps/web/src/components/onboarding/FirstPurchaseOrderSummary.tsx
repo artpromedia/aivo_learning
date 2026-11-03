@@ -48,9 +48,9 @@ export function FirstPurchaseOrderSummary({
 
   return (
     <div className="mt-4 flex flex-col gap-3">
-      <div className="rounded-[14px] border border-default bg-white px-4 py-3.5">
-        <div className="mb-2 font-heading text-[14px] font-bold text-ink">{t("summaryTitle")}</div>
-        <dl className="flex flex-col gap-1.5 text-[13px] text-muted-strong">
+      <div className="rounded-lg border border-default bg-white px-4 py-3.5">
+        <div className="mb-2 font-heading text-sm font-bold text-ink">{t("summaryTitle")}</div>
+        <dl className="flex flex-col gap-1.5 text-sm text-muted-strong">
           <div className="flex items-baseline justify-between">
             <dt>{t("summaryPlanLine", { name, plan: planName })}</dt>
             <dd className="font-bold">{q ? formatCents(q.listAmountCents) : "—"}</dd>
@@ -69,9 +69,9 @@ export function FirstPurchaseOrderSummary({
           {q && (
             <div className="flex items-baseline justify-between border-t border-subtle pt-1.5">
               <dt className="font-extrabold text-ink">{t("summaryTotalLabel")}</dt>
-              <dd className="font-heading text-[18px] font-bold text-ink">
+              <dd className="font-heading text-lg font-bold text-ink">
                 {formatCents(q.projectedHouseholdTotalCents)}
-                <span className="text-[11px] font-semibold text-muted-faint">/mo</span>
+                <span className="text-xs font-semibold text-muted-faint">/mo</span>
               </dd>
             </div>
           )}
@@ -79,11 +79,11 @@ export function FirstPurchaseOrderSummary({
       </div>
 
       {tiers.length > 0 && (
-        <div className="rounded-[14px] border border-emerald-100 bg-emerald-50 px-4 py-3.5">
-          <div className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-emerald-600">
+        <div className="rounded-lg border border-emerald-100 bg-emerald-50 px-4 py-3.5">
+          <div className="text-xs font-extrabold uppercase tracking-[0.08em] text-emerald-600">
             {t("summaryDiscountLabel")}
           </div>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-muted-strong">
+          <p className="mt-1 text-xs leading-relaxed text-muted-strong">
             {t("ladderBody", { name })}
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -92,7 +92,7 @@ export function FirstPurchaseOrderSummary({
               .map((tier) => (
                 <span
                   key={tier.paidLearnerPositionFrom}
-                  className="rounded-pill border border-emerald-100 bg-white px-2.5 py-1 text-[11.5px] font-bold text-emerald-600"
+                  className="rounded-pill border border-emerald-100 bg-white px-2.5 py-1 text-xs font-bold text-emerald-600"
                 >
                   {ordinalFor(locale, tier.paidLearnerPositionFrom)}
                   {tier.paidLearnerPositionTo == null ? "+" : ""} −{tier.percentageOff}%

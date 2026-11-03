@@ -1,0 +1,145 @@
+{
+  "mobileParent": {
+    "common": {
+      "unavailable": "Nicht verfügbar"
+    },
+    "parentFocus": {
+      "activated": "Aivo Focus ist für {learner} aktiviert.",
+      "restored": "Wiederhergestellt — Aivo Focus ist für {learner} aktiviert."
+    }
+  },
+  "mobileFoundation": {
+    "brand": "Aivo Learning",
+    "back": "Zurück",
+    "retry": "Erneut versuchen",
+    "offline": "Offline",
+    "offlineBody": "Live-Daten sind nicht verfügbar. Vor Änderungen erneut verbinden.",
+    "reconnecting": "Verbindung wird hergestellt",
+    "reconnectingBody": "Die Verbindung wird geprüft. Die Daten sind noch nicht bestätigt.",
+    "loadingTitle": "Wird geladen",
+    "loadingBody": "Die neuesten Informationen werden abgerufen.",
+    "unavailableTitle": "Nicht verfügbar",
+    "unavailableBody": "Diese Informationen konnten nicht bestätigt werden. Bitte erneut versuchen.",
+    "emptyTitle": "Keine Einträge",
+    "emptyBody": "Der Dienst hat bestätigt, dass keine Einträge vorliegen.",
+    "permissionTitle": "Zugriff erforderlich",
+    "permissionBody": "Sie haben keine Berechtigung, diese Informationen anzuzeigen.",
+    "errorTitle": "Laden fehlgeschlagen",
+    "errorBody": "Die Anfrage ist fehlgeschlagen. Bitte erneut versuchen.",
+    "selectLearner": "Lernende auswählen",
+    "canonicalNotEnabled": "Kanonische IEP-Datensätze sind für diese Organisation nicht aktiviert.",
+    "noPlan": "Für diese Person ist kein kanonischer IEP-Plan verfügbar.",
+    "noLearner": "Wählen Sie eine Person aus, um ihren IEP anzuzeigen.",
+    "cacheUnavailable": "Auf diesem Gerät ist kein IEP gespeichert. Erneut verbinden und versuchen."
+  },
+  "mobileLearnerAuthA": {
+    "accessScope": {
+      "title": "Ihr Zugriff",
+      "effectivePermissions": "Wirksame Berechtigungen",
+      "accessUnavailableTitle": "Zugriff nicht verfügbar",
+      "accessUnavailableBody": "Der Zugriff auf Lernende und die wirksamen Berechtigungen konnten nicht bestätigt werden. Bitte überprüfen Sie Ihre Verbindung und versuchen Sie es erneut."
+    },
+    "authScreens": {
+      "title": "Konto bestätigen"
+    },
+    "baseline": {
+      "title": "Lernstand"
+    },
+    "changePassword": {
+      "title": "Passwort ändern"
+    },
+    "classwork": {
+      "title": "Klassenarbeit"
+    },
+    "classworkItem": {
+      "title": "Aufgabendetails",
+      "recordNotFound": "Diese Aufgabe ist nicht mehr verfügbar.",
+      "recordNotFoundBody": "Sie wurde möglicherweise entfernt oder wird vom Klassendienst nicht mehr bereitgestellt."
+    },
+    "clerkAuth": {
+      "title": "Anmelden"
+    },
+    "entryCheck": {
+      "title": "Lern-Check-in"
+    },
+    "learnerBaseline": {
+      "title": "Lernstand"
+    },
+    "learnerDownloads": {
+      "title": "Downloads"
+    },
+    "learnerMyWork": {
+      "title": "Meine Arbeiten"
+    },
+    "learnerPortfolio": {
+      "title": "Portfolio"
+    },
+    "badges": {
+      "title": "Abzeichen",
+      "unavailable": "Verdiente Abzeichen sind derzeit nicht verfügbar."
+    },
+    "calm": {
+      "title": "Ruheangebote"
+    },
+    "complete": {
+      "title": "Lektion abgeschlossen"
+    },
+    "focusDeviceSetup": {
+      "title": "Gerät einrichten"
+    },
+    "homework": {
+      "title": "Hausaufgaben"
+    },
+    "homeworkSession": {
+      "title": "Hausaufgabensitzung"
+    },
+    "iepCreate": {
+      "title": "Lernplan erstellen"
+    },
+    "iepImport": {
+      "title": "Lernplan importieren"
+    },
+    "iepLivingCanonical": {
+      "title": "Lernplan"
+    },
+    "inviteGate": {
+      "title": "Einladung"
+    },
+    "learnerHome": {
+      "title": "Startseite"
+    }
+  },
+  "learnerAuthB": {
+    "projects": {
+      "yourProjects": "Deine Projekte",
+      "emptyBody": "Wenn du ein Projekt startest, erscheint es hier.",
+      "templatesUnavailable": "Projektvorlagen konnten nicht geladen werden. Bitte erneut versuchen.",
+      "createFailed": "Das Projekt konnte nicht gestartet werden. Es wurde nichts erstellt. Bitte erneut versuchen."
+    },
+    "play": {
+      "coinPrice": "{count} Münzen"
+    }
+  },
+  "mobileStaffCaregiver": {
+    "kit": {
+      "unavailable": "Nicht verfügbar",
+      "none": "Keine Einträge zum Anzeigen"
+    },
+    "teacherGradebook": {
+      "noScoreYet": "Für diese lernende Person wurden noch keine benoteten Arbeiten zurückgegeben."
+    },
+    "resources": {
+      "openMessages": "Nachricht an den Elternteil senden",
+      "save": "Speichern",
+      "unsave": "Aus gespeicherten entfernen",
+      "savedTag": "Gespeichert",
+      "articleTakeaway": "Wichtigste Erkenntnis"
+    },
+    "settings": {
+      "profileReadHint": "Deine Profildaten können auf dem Mobilgerät nicht abgerufen werden. Gib zum Speichern deinen vollständigen Namen und deine E-Mail-Adresse ein."
+    },
+    "messages": {
+      "highlightsUnavailable": "Der Nachrichtendienst stellt noch keine wöchentlichen Highlights bereit."
+    }
+  }
+}

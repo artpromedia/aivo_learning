@@ -13,7 +13,15 @@ import {
   brainStates,
   lessonRuns,
 } from "@aivo/db";
-import { authenticateRequest, runScoped, verifyParentOwnership } from "../auth.js";
+import { authenticateRequest, runScoped, verifyLearnerAccess, verifyParentOwnership } from "../auth.js";
+import {
+  ACCOMMODATION_REQUESTS_READ,
+  ACTIVITY_READ,
+  LEARNER_DETAIL_READ,
+  PROGRESS_READ,
+  authorizeLearnerReadTiers,
+  sendLearnerReadDenied,
+} from "../lib/learner-read-access.js";
 import { emitFamilyAudit } from "../lib/audit.js";
 import {
   getLearnerSettingsByLearnerIdSchema,
@@ -144,8 +152,32 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       const auth = await authenticateRequest(req, reply);
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
-      const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      // READ (decision 3, workstream G): the learner's settings are part of
+      // the learner profile (LEARNER_DETAIL_READ: learning goals, tutor
+      // preferences, effective alignment / holiday-learning state). Two parts
+      // are tiered:
+      //   - `accommodations` (read-aloud, extended time, visual supports …)
+      //     is the learner's accessibility floor — ACCOMMODATION_REQUESTS_READ,
+      //     the clinical-category policy accommodation requests already use;
+      //   - `notifications` and the raw `alignmentPreferences` are the
+      //     parent's own configuration (which alerts THEY receive, what THEY
+      //     chose) and stay with the parent / co-parent (and PLATFORM_ADMIN);
+      //     a grantee sees the effective alignment state instead.
+      // A tier the caller does not hold is omitted from the body. Editing
+      // settings (PUT) stays parent-only.
+      const tiers = await authorizeLearnerReadTiers(db, auth, learnerId, LEARNER_DETAIL_READ, {
+        accommodations: ACCOMMODATION_REQUESTS_READ,
+      });
+      if (!tiers.allow) return sendLearnerReadDenied(reply, tiers.decision);
+      const ownerView = tiers.decision.via === "owner" || tiers.decision.via === "platform_admin";
+      const project = (body: Record<string, unknown>) => {
+        if (ownerView) return body;
+        const out: Record<string, unknown> = { ...body };
+        delete out.notifications;
+        delete out.alignmentPreferences;
+        if (!tiers.extras.accommodations) delete out.accommodations;
+        return out;
+      };
 
       const [existing] = await db
         .select()
@@ -157,9 +189,9 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
         existing?.alignmentPreferences ?? {},
         tenantSettings,
       );
-      if (existing) return { ...existing, alignmentEffective, holidayLearningEffective };
+      if (existing) return project({ ...existing, alignmentEffective, holidayLearningEffective });
 
-      return {
+      return project({
         learnerId,
         alignmentPreferences: {},
         alignmentEffective,
@@ -192,7 +224,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
           musicDuringSessions: false,
           celebrationAnimations: true,
         },
-      };
+      });
     },
   );
 
@@ -204,7 +236,7 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
       const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      if (!owns) return reply.code(403).send({ error: "Forbidden", code: "parent_owner_required" });
 
       const body = (req.body ?? {}) as any;
       // BX06: closed-key alignment preferences, validated before any write.
@@ -550,8 +582,10 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       const auth = await authenticateRequest(req, reply);
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
-      const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      // READ (decision 3, workstream G): milestones, badges and the streak
+      // are the learner's activity feed — ACTIVITY_READ.
+      const readDecision = await verifyLearnerAccess(db, auth, learnerId, ACTIVITY_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const milestones = await db
         .select()
@@ -581,8 +615,9 @@ export async function registerParentDashboardRoutes(app: FastifyInstance) {
       const auth = await authenticateRequest(req, reply);
       if (!auth) return;
       const { learnerId } = req.params as { learnerId: string };
-      const owns = await verifyParentOwnership(db, auth.tenantId, auth.sub, learnerId);
-      if (!owns) return reply.code(403).send({ error: "Forbidden" });
+      // READ (decision 3, workstream G): the streak is engagement — PROGRESS_READ.
+      const readDecision = await verifyLearnerAccess(db, auth, learnerId, PROGRESS_READ);
+      if (!readDecision.allow) return sendLearnerReadDenied(reply, readDecision);
 
       const [streak] = await db
         .select()

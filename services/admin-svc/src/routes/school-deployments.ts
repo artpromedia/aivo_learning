@@ -27,12 +27,15 @@
  */
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { eq } from "drizzle-orm";
-import { runAdminOperation, schools, tenants, type Database } from "@aivo/db";
+import { eq, sql } from "drizzle-orm";
+import { adminAuditLog, runAdminOperation, schools, tenants, type Database } from "@aivo/db";
 import { requireAnyCapability, requireCapability, type PlatformActor } from "../lib/auth.js";
 import { ADMIN_SVC_SOURCE, operationActors } from "../lib/operations.js";
 import { defaultBillingTransport, type BillingTransport, type EntitlementPreviewPayload } from "../lib/school-deployments/billing.js";
 import { countProvisionedLearners, refreshSignals } from "../lib/school-deployments/signals.js";
+import { defaultDeviceSignalReader, type DeviceSignalReader } from "../lib/school-deployments/devices.js";
+import { validateLaunchScope } from "../lib/school-deployments/launch-scope.js";
+import { decodeKeyset, encodeKeyset, parseLimit, parseSearch } from "../lib/console-reads.js";
 import {
   DeploymentConflict,
   F7_SOURCE,
@@ -51,7 +54,7 @@ import {
   isDeploymentStatus,
   isMilestoneKey,
   isReviewOutcome,
-  listDeployments,
+  listDeploymentsPage,
   loadDeployment,
   loadMilestone,
   loadMilestones,
@@ -82,6 +85,8 @@ import {
   type TaskStatus,
 } from "../lib/school-deployments/store.js";
 import {
+  deploymentDeviceSignalSchema,
+  deploymentHistorySchema,
   deploymentIdSchema,
   deploymentMilestoneSchema,
   deploymentTaskIdSchema,
@@ -234,8 +239,11 @@ function validateDeploymentFields(body: Record<string, unknown>, all: boolean): 
     else values.aivoOwnerRole = body.aivoOwnerRole.trim();
   }
   if (has("launchScope")) {
-    if (!isRecord(body.launchScope)) fields.push({ field: "launchScope", message: "launchScope object is required" });
-    else values.launchScope = body.launchScope;
+    // Addendum C6: typed launch-scope.v1 — unknown keys and wrong types are
+    // field issues, so nothing untyped is stored.
+    const scope = validateLaunchScope(body.launchScope);
+    if (scope.value) values.launchScope = scope.value as Record<string, unknown>;
+    else fields.push(...scope.issues);
   }
   if (has("objectives")) values.objectives = validateObjectives(body.objectives, fields);
   if (has("milestonePlan")) values.milestonePlan = validateMilestonePlan(body.milestonePlan, fields);
@@ -282,13 +290,19 @@ function assertAggregateEvidence(value: unknown, path: string, fields: FieldIssu
 export interface SchoolDeploymentRouteDeps {
   billing?: BillingTransport;
   now?: () => Date;
+  /** Device signal source (default: the read-only web devices table). */
+  devices?: DeviceSignalReader;
 }
+
+/** Audit resource types written by this route family (history read). */
+const DEPLOYMENT_CHILD_RESOURCE_TYPES = ["school_deployment_milestone", "school_deployment_task", "school_deployment_review"] as const;
 
 export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Database, deps: SchoolDeploymentRouteDeps = {}): void {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const dbAny = db as any;
   const now = deps.now ?? (() => new Date());
   const billing = deps.billing ?? defaultBillingTransport();
+  const readDevices = deps.devices ?? defaultDeviceSignalReader;
   const READ = ["tenants.read", "tenants.manage"] as const;
 
   const opBase = (actor: PlatformActor, req: FastifyRequest, deployment: Pick<DeploymentRow, "tenantId" | "schoolId">, requestedAt: Date) => ({
@@ -386,14 +400,146 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   });
 
   // ── GET / ─────────────────────────────────────────────────────────────
-  app.get<{ Querystring: { tenantId?: string; status?: string } }>(`${PREFIX}`, { schema: getDeploymentsSchema }, async (req, reply) => {
+  // Addendum C6 (additive): `q` search (school contact name/email, tenant
+  // name, school name) and a keyset `cursor` + `limit` (default and max 200,
+  // the previous fixed cap); adds nextCursor, limit, filters, readAt. A
+  // store failure is 503 temporarily_unavailable.
+  app.get<{ Querystring: { tenantId?: string; status?: string; q?: string; cursor?: string; limit?: string } }>(`${PREFIX}`, { schema: getDeploymentsSchema }, async (req, reply) => {
     const actor = await requireAnyCapability(req, reply, READ);
     if (!actor) return;
     const filter: { tenantId?: string; status?: string } = {};
     if (req.query.tenantId && UUID_RE.test(req.query.tenantId)) filter.tenantId = req.query.tenantId;
     if (isDeploymentStatus(req.query.status)) filter.status = req.query.status;
-    const rows = await listDeployments(dbAny, filter);
-    return reply.send(ok({ deployments: rows.map(deploymentView) }, now()));
+    const search = parseSearch(req.query.q);
+    if (!search.ok) return fail(reply, 422, "invalid_q", "q must be 1–200 characters");
+    const limit = parseLimit(req.query.limit, 200, 200);
+    if (limit === null) return fail(reply, 422, "invalid_limit", "limit must be an integer from 1 to 200");
+    const after = decodeKeyset(req.query.cursor, (v) =>
+      typeof v.t === "string" && !Number.isNaN(Date.parse(v.t)) && typeof v.id === "string" && UUID_RE.test(v.id) ? { t: v.t, id: v.id } : null,
+    );
+    if (after === null) return fail(reply, 422, "invalid_cursor", "cursor is not a cursor this list issued");
+    try {
+      const page = await listDeploymentsPage(dbAny, { ...filter, q: search.value, after: after ?? null, limit });
+      const last = page.rows[page.rows.length - 1];
+      const at = now();
+      return reply.send(
+        ok(
+          {
+            deployments: page.rows.map(deploymentView),
+            nextCursor: page.hasMore && last ? encodeKeyset({ t: new Date(last.createdAt).toISOString(), id: last.id }) : null,
+            limit,
+            filters: { tenantId: filter.tenantId ?? null, status: filter.status ?? null, q: search.value },
+            readAt: at.toISOString(),
+          },
+          at,
+        ),
+      );
+    } catch (err) {
+      req.log?.error({ err: (err as Error)?.message }, "deployment list read failed");
+      return fail(reply, 503, "temporarily_unavailable", "deployments are temporarily unavailable", { retryable: true });
+    }
+  });
+
+  // ── GET /:id/history ──────────────────────────────────────────────────
+  // Addendum C6: the deployment's audit history — every admin_audit_log row
+  // this route family wrote for the deployment, its milestones, tasks and
+  // reviews — newest first, keyset on seq. Rows carry the actor, the
+  // impersonated subject (when any) and the operation id that links the
+  // row to its receipt. Unknown deployment → 404; store down → 503.
+  app.get<{ Params: { id: string }; Querystring: { cursor?: string; limit?: string } }>(`${PREFIX}/:id/history`, { schema: deploymentHistorySchema }, async (req, reply) => {
+    const actor = await requireAnyCapability(req, reply, READ);
+    if (!actor) return;
+    const limit = parseLimit(req.query.limit, 50, 200);
+    if (limit === null) return fail(reply, 422, "invalid_limit", "limit must be an integer from 1 to 200");
+    const after = decodeKeyset(req.query.cursor, (v) => (Number.isSafeInteger(v.seq) ? { seq: v.seq as number } : null));
+    if (after === null) return fail(reply, 422, "invalid_cursor", "cursor is not a cursor this list issued");
+    try {
+      const deployment = await loadOr404(reply, req.params.id);
+      if (!deployment) return;
+      const [milestones, tasks, reviews] = await Promise.all([loadMilestones(dbAny, deployment.id), loadTasks(dbAny, deployment.id), loadReviews(dbAny, deployment.id)]);
+      const childIds = [...milestones.map((m) => m.id), ...tasks.map((t) => t.id), ...reviews.map((r) => r.id)];
+      const scope = childIds.length
+        ? sql`((${adminAuditLog.resourceType} = 'school_deployment' AND ${adminAuditLog.resourceId} = ${deployment.id})
+              OR (${adminAuditLog.resourceType} IN (${sql.join(DEPLOYMENT_CHILD_RESOURCE_TYPES.map((t) => sql`${t}`), sql`, `)})
+                  AND ${adminAuditLog.resourceId} IN (${sql.join(childIds.map((id) => sql`${id}`), sql`, `)})))`
+        : sql`(${adminAuditLog.resourceType} = 'school_deployment' AND ${adminAuditLog.resourceId} = ${deployment.id})`;
+      const rows = await dbAny
+        .select({
+          id: adminAuditLog.id,
+          seq: adminAuditLog.seq,
+          action: adminAuditLog.action,
+          actorId: adminAuditLog.actorId,
+          actorEmail: adminAuditLog.actorEmail,
+          actorRole: adminAuditLog.actorRole,
+          onBehalfOfId: adminAuditLog.onBehalfOfId,
+          resourceType: adminAuditLog.resourceType,
+          resourceId: adminAuditLog.resourceId,
+          details: adminAuditLog.details,
+          createdAt: adminAuditLog.createdAt,
+        })
+        .from(adminAuditLog)
+        .where(after ? sql`${scope} AND ${adminAuditLog.seq} < ${after.seq}` : scope)
+        .orderBy(sql`${adminAuditLog.seq} DESC`)
+        .limit(limit + 1);
+      const page = (rows as any[]).slice(0, limit);
+      const last = page[page.length - 1];
+      const at = now();
+      return reply.send(
+        ok(
+          {
+            deploymentId: deployment.id,
+            events: page.map((r) => {
+              const details = (r.details ?? {}) as Record<string, unknown>;
+              const { operationId, correlationId: _c, schoolId: _s, impersonatorId: _i, subjectActorId: _a, ...rest } = details;
+              return {
+                id: r.id,
+                seq: Number(r.seq),
+                at: new Date(r.createdAt).toISOString(),
+                action: r.action,
+                actor: { id: r.actorId, email: r.actorEmail || null, role: r.actorRole },
+                onBehalfOfId: r.onBehalfOfId ?? null,
+                resource: { type: r.resourceType, id: r.resourceId },
+                operationId: typeof operationId === "string" ? operationId : null,
+                details: rest,
+              };
+            }),
+            nextCursor: rows.length > limit && last ? encodeKeyset({ seq: Number(last.seq) }) : null,
+            limit,
+            readAt: at.toISOString(),
+          },
+          at,
+        ),
+      );
+    } catch (err) {
+      req.log?.error({ err: (err as Error)?.message }, "deployment history read failed");
+      return fail(reply, 503, "temporarily_unavailable", "deployment history is temporarily unavailable", { retryable: true });
+    }
+  });
+
+  // ── GET /:id/device-signal ────────────────────────────────────────────
+  // Addendum C6: device readiness with provenance, read from the web-owned
+  // devices table (tenant scope; see lib/school-deployments/devices.ts).
+  // No web database / table → 200 { state: "not_configured", reason };
+  // a failed read → 503. Never a fabricated zero.
+  app.get<{ Params: { id: string } }>(`${PREFIX}/:id/device-signal`, { schema: deploymentDeviceSignalSchema }, async (req, reply) => {
+    const actor = await requireAnyCapability(req, reply, READ);
+    if (!actor) return;
+    let deployment: DeploymentRow | null;
+    try {
+      deployment = await loadOr404(reply, req.params.id);
+    } catch (err) {
+      req.log?.error({ err: (err as Error)?.message }, "deployment read failed");
+      return fail(reply, 503, "temporarily_unavailable", "deployments are temporarily unavailable", { retryable: true });
+    }
+    if (!deployment) return;
+    try {
+      const signal = await readDevices(deployment.tenantId);
+      const at = now();
+      return reply.send(ok({ deploymentId: deployment.id, schoolId: deployment.schoolId, device: signal, readAt: at.toISOString() }, at));
+    } catch (err) {
+      req.log?.error({ err: (err as Error)?.message }, "device signal read failed");
+      return fail(reply, 503, "temporarily_unavailable", "the device source is temporarily unavailable", { retryable: true });
+    }
   });
 
   // ── GET /:id ──────────────────────────────────────────────────────────
@@ -463,7 +609,11 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
   });
 
   // ── POST /:id/refresh-signals ─────────────────────────────────────────
-  app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/refresh-signals`, { schema: patchDeploymentSchema }, async (req, reply) => {
+  app.post<{ Params: { id: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/refresh-signals`, {
+    // Own operationId: OpenAPI requires them unique, and a shared one made the
+    // generated client fail to compile (duplicate identifier).
+    schema: { ...patchDeploymentSchema, operationId: "postSchoolDeploymentRefreshSignals", summary: "POST /api/admin-svc/platform/deployments/:id/refresh-signals" },
+  }, async (req, reply) => {
     const actor = await requireCapability(req, reply, "tenants.manage");
     if (!actor) return;
     const deployment = await loadOr404(reply, req.params.id);
@@ -554,7 +704,13 @@ export function registerSchoolDeploymentRoutes(app: FastifyInstance, db: Databas
     }
   }
   for (const action of ["attest", "block", "unblock"] as const) {
-    app.post<{ Params: { id: string; key: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/milestones/:key/${action}`, { schema: deploymentMilestoneSchema }, (req, reply) =>
+    app.post<{ Params: { id: string; key: string }; Body: Record<string, unknown> }>(`${PREFIX}/:id/milestones/:key/${action}`, {
+      schema: {
+        ...deploymentMilestoneSchema,
+        operationId: `postSchoolDeploymentMilestone${action[0].toUpperCase()}${action.slice(1)}`,
+        summary: `POST /api/admin-svc/platform/deployments/:id/milestones/:key/${action}`,
+      },
+    }, (req, reply) =>
       milestoneRoute(action, req, reply),
     );
   }

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, screen, waitFor } from "@testing-library/react-native";
+import { render, waitFor } from "@testing-library/react-native";
 
 /**
  * Regression: after a real PIN learner sign-in, `activeLearnerId` is null —

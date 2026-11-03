@@ -114,7 +114,7 @@ export function Modal({
           </h2>
         )}
         {description && (
-          <p id={descId} className="mt-2 text-[15px] leading-relaxed text-muted">
+          <p id={descId} className="mt-2 text-base leading-relaxed text-muted">
             {description}
           </p>
         )}

@@ -89,7 +89,7 @@ export function CorrectionNoticeClient({
           </p>
         ) : null}
         {state.status === "success" ? (
-          <div className="mt-6 space-y-5 text-[15px] leading-relaxed text-slate-700">
+          <div className="mt-6 space-y-5 text-base leading-relaxed text-slate-700">
             <section>
               <h2 className="font-heading text-lg font-semibold text-ink">
                 {t("whatChanged")}

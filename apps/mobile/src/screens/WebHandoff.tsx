@@ -1,8 +1,13 @@
 import * as React from "react";
-import { Text, Pressable, Linking, Share, StyleSheet, ScrollView } from "react-native";
+import { View, Text, Linking, Share, StyleSheet, AppState } from "react-native";
+import { api } from "@mobile/shared";
+import type { WebHandoffReceipt } from "@/lib/api/web-handoffs";
+import { HANDOFF_ID } from "@/lib/handoff-destination";
 import { useApp } from "@mobile/AppContext";
-import { useTranslations } from "@mobile/i18n";
-import { C, FONT, RADIUS, TARGET } from "@mobile/theme";
+import { useTranslations, useLocale } from "@mobile/i18n";
+import { C, FONT, SPACE } from "@mobile/theme";
+import { MobileButton, MobileCard } from "@mobile/components/mobile-foundation";
+import { ScreenTitle } from "@mobile/components/mobile-staff-caregiver";
 
 const webOrigin = () =>
   (process.env.EXPO_PUBLIC_WEB_ORIGIN || "https://aivolearning.com").replace(/\/+$/, "");
@@ -19,12 +24,32 @@ function validReviewQueuePath(path: string): boolean {
   const [pathname, queryString = ""] = path.split("?", 2);
   if (pathname !== "/teacher/review-queue") return false;
   const params = new URLSearchParams(queryString);
-  const allowed = new Set(["learner", "pendingOnly"]);
+  const allowed = new Set(["learner", "pendingOnly", "handoff"]);
   for (const [key, value] of params) {
+    if (key === "handoff") { if (!HANDOFF_ID.test(value) || params.getAll(key).length !== 1) return false; continue; }
     if (!allowed.has(key) || !/^[a-zA-Z0-9_-]{1,128}$/.test(value)) return false;
     if (key === "pendingOnly" && value !== "1") return false;
   }
   return true;
+}
+
+function validHandoffPath(path: string): boolean {
+  try {
+    const url = new URL(path, "https://handoff.invalid");
+    const ids = url.searchParams.getAll("handoff");
+    if (ids.length > 1 || (ids.length === 1 && !HANDOFF_ID.test(ids[0]))) return false;
+    url.searchParams.delete("handoff");
+    const plain = url.pathname + url.search;
+    return WEB_ROUTE_ALLOWLIST.some((pattern) => pattern.test(plain)) &&
+      (url.pathname !== "/teacher/review-queue" || validReviewQueuePath(path));
+  } catch { return false; }
+}
+
+function withHandoff(destination: string, id: string): string | null {
+  if (!HANDOFF_ID.test(id)) return null;
+  const url = new URL(destination);
+  url.searchParams.set("handoff", id);
+  return validHandoffPath(url.pathname + url.search) ? url.href : null;
 }
 
 export function WebHandoff() {
@@ -35,8 +60,13 @@ export function WebHandoff() {
 function Handoff() {
   const { intent, goBack, canGoBack, navigate } = useApp();
   const t = useTranslations("mobile.pages.webHandoff");
+  const { locale } = useLocale();
   const [launch, setLaunch] = React.useState<"idle" | "opening" | "failed" | "opened" | "shareFailed">("idle");
   const [sharing, setSharing] = React.useState(false);
+  const [receipt, setReceipt] = React.useState<WebHandoffReceipt | null>(null);
+  const [confirmationUnavailable, setConfirmationUnavailable] = React.useState(false);
+  const [checking, setChecking] = React.useState(false);
+  const receiptVersion = React.useRef(0);
   const busy = React.useRef(false);
   const mounted = React.useRef(true);
   React.useEffect(() => {
@@ -79,7 +109,7 @@ function Handoff() {
     intent?.canonicalPath === "/teacher/review-queue" ? reviewQueuePath : intent?.canonicalPath
   ) ?? exactPath;
   const learnerId = intent?.params.learnerId ?? intent?.query.learner ?? intent?.learnerContext;
-  const allowedPath = WEB_ROUTE_ALLOWLIST.some((pattern) => pattern.test(path)) &&
+  const allowedPath = validHandoffPath(path) &&
     (!path.startsWith("/teacher/review-queue") || (validReviewQueuePath(path) && !invalidReviewQueueParams));
   let destination: string | null = null;
   try {
@@ -90,13 +120,47 @@ function Handoff() {
       `${url.pathname}${url.search}` === path && !url.hash) destination = url.href;
   } catch { /* Invalid deployment origin or path: keep the handoff closed. */ }
   const allowed = destination !== null;
+  const refresh = React.useCallback(async () => {
+    if (!receipt || busy.current) return;
+    const version = ++receiptVersion.current;
+    setChecking(true);
+    try {
+      const result = await api.getWebHandoff(receipt.id);
+      if (!mounted.current || version !== receiptVersion.current) return;
+      if (result.status === "success" && result.data) { setReceipt(result.data); setConfirmationUnavailable(false); }
+      else setConfirmationUnavailable(true);
+    } catch {
+      if (mounted.current && version === receiptVersion.current) setConfirmationUnavailable(true);
+    } finally {
+      if (mounted.current && version === receiptVersion.current) setChecking(false);
+    }
+  }, [receipt]);
+  React.useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active" && receipt?.status === "pending") void refresh();
+    });
+    return () => subscription.remove();
+  }, [receipt?.status, refresh]);
   const back = () => canGoBack ? goBack() : navigate("home", { mode: "reset" });
   const open = async () => {
     if (!destination || busy.current) return;
     busy.current = true;
+    ++receiptVersion.current;
+    setReceipt(null);
+    setChecking(false);
+    setConfirmationUnavailable(false);
     setLaunch("opening");
     try {
-      await Linking.openURL(destination);
+      let url = destination;
+      try {
+        const result = await api.createWebHandoff(path);
+        if (!mounted.current) return;
+        const tracked = result.status === "success" && result.data ? withHandoff(destination, result.data.id) : null;
+        if (result.status === "success" && result.data && tracked) { setReceipt(result.data); url = tracked; }
+        else setConfirmationUnavailable(true);
+      } catch { if (mounted.current) setConfirmationUnavailable(true); }
+      if (!mounted.current) return;
+      await Linking.openURL(url);
       if (mounted.current) setLaunch("opened");
     } catch {
       if (mounted.current) setLaunch("failed");
@@ -106,42 +170,42 @@ function Handoff() {
     if (!destination || busy.current) return;
     busy.current = true;
     setSharing(true);
-    try { await Share.share({ message: destination }); }
+    try { await Share.share({ message: receipt ? withHandoff(destination, receipt.id) ?? destination : destination }); }
     catch { if (mounted.current) setLaunch("shareFailed"); }
     finally { busy.current = false; if (mounted.current) setSharing(false); }
   };
 
   return (
-    <ScrollView contentContainerStyle={styles.root} testID="web-handoff">
-      <Text style={styles.title}>{t("title")}</Text>
-      <Text style={styles.body}>{t("body")}</Text>
+    <View style={styles.root} testID="web-handoff">
+      <ScreenTitle title={t("title")} subtitle={t("body")} />
+      <MobileCard>
       {learnerId ? <Text style={styles.learner}>{t("learner", { learner: learnerId })}</Text> : null}
       {!allowed ? <Text accessibilityRole="alert" style={styles.error}>{t("unavailable")}</Text> : null}
       {launch === "failed" || launch === "shareFailed" ? <>
         <Text accessibilityRole="alert" style={styles.error}>{t(launch === "shareFailed" ? "shareFailed" : "launchFailed")}</Text>
         <Text selectable style={styles.body}>{destination}</Text>
-        <Pressable accessibilityRole="button" accessibilityState={{ disabled: sharing, busy: sharing }} disabled={sharing} onPress={() => void shareLink()} style={[styles.cancel, sharing && styles.disabled]}><Text style={styles.cancelText}>{t(sharing ? "sharing" : "shareLink")}</Text></Pressable>
+        <MobileButton label={t(sharing ? "sharing" : "shareLink")} disabled={sharing} loading={sharing} variant="outline" onPress={() => void shareLink()} />
       </> : null}
       {launch === "opened" ? <Text accessibilityLiveRegion="polite" style={styles.body}>{t("opened")}</Text> : null}
-      <Pressable accessibilityRole="button" accessibilityState={{ disabled: !allowed || launch === "opening" || sharing, busy: launch === "opening" }} disabled={!allowed || launch === "opening" || sharing} onPress={() => void open()} style={[styles.primary, (!allowed || launch === "opening" || sharing) && styles.disabled]}>
-        <Text style={styles.primaryText}>{t(launch === "opening" ? "opening" : launch === "failed" || launch === "shareFailed" ? "retry" : "open")}</Text>
-      </Pressable>
-      <Pressable accessibilityRole="button" onPress={back} style={styles.cancel}>
-        <Text style={styles.cancelText}>{t("cancel")}</Text>
-      </Pressable>
-    </ScrollView>
+      {receipt || confirmationUnavailable ? <View accessibilityLiveRegion="polite" testID="web-handoff-receipt">
+        <Text style={styles.body}>{confirmationUnavailable ? t("confirmationUnavailable")
+          : receipt?.status === "completed" && receipt.completedAt ? t("confirmed", { time: new Date(receipt.completedAt).toLocaleString(locale) })
+            : receipt?.status === "expired" ? t("expired") : t("pending")}</Text>
+        {confirmationUnavailable || receipt?.status === "pending" ?
+          <MobileButton label={t(checking ? "checking" : confirmationUnavailable ? "confirmationRetry" : "checkAgain")}
+            disabled={checking || launch === "opening"} loading={checking} variant="outline"
+            onPress={() => void (receipt ? refresh() : open())} /> : null}
+      </View> : null}
+      <MobileButton label={t(launch === "opening" ? "opening" : launch === "failed" || launch === "shareFailed" ? "retry" : "open")} disabled={!allowed || launch === "opening" || sharing} loading={launch === "opening"} onPress={() => void open()} />
+      <MobileButton label={t("cancel")} variant="outline" onPress={back} />
+      </MobileCard>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { padding: 24, gap: 14, maxWidth: 640, alignSelf: "center", width: "100%" },
-  title: { color: C.ink, fontFamily: FONT.heading, fontSize: 24, fontWeight: "700" },
-  body: { color: C.muted, fontFamily: FONT.body, fontSize: 15, lineHeight: 22 },
-  learner: { color: C.ink, fontFamily: FONT.body, fontSize: 14, fontWeight: "700" },
-  error: { color: C.dangerInk, fontFamily: FONT.body, fontSize: 14 },
-  primary: { minHeight: TARGET.min, borderRadius: RADIUS.md, padding: 14, backgroundColor: C.primary, alignItems: "center", justifyContent: "center" },
-  disabled: { opacity: 0.5 },
-  primaryText: { color: C.white, fontFamily: FONT.body, fontWeight: "700" },
-  cancel: { minHeight: TARGET.min, borderRadius: RADIUS.md, padding: 14, borderWidth: 1, borderColor: C.border, alignItems: "center", justifyContent: "center" },
-  cancelText: { color: C.ink, fontFamily: FONT.body, fontWeight: "700" },
+  root: { gap: SPACE.md, maxWidth: 640, alignSelf: "center", width: "100%" },
+  body: { color: C.muted, fontFamily: FONT.bodyMd, fontSize: 16, lineHeight: 22 },
+  learner: { color: C.ink, fontFamily: FONT.bodyBold, fontSize: 14 },
+  error: { color: C.dangerInk, fontFamily: FONT.bodyMd, fontSize: 14 },
 });

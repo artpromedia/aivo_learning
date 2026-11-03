@@ -116,51 +116,51 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
 
   return (
     <div className="mx-auto flex max-w-[720px] flex-col gap-4 p-5">
-      <Link href={`/family/${learnerId}/iep`} className="self-start text-[12.5px] font-extrabold text-primary underline">
+      <Link href={`/family/${learnerId}/iep`} className="self-start text-xs font-extrabold text-primary underline">
         ← {tc("backToPlan")}
       </Link>
       <h1 className="font-heading text-xl font-bold text-ink">{t("title")}</h1>
 
       {next ? (
         <section aria-label={t("nextLabel")} className="flex flex-col gap-2.5 rounded-card border border-default bg-card p-5">
-          <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("nextLabel")}</div>
+          <div className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("nextLabel")}</div>
           <dl className="flex flex-col gap-2">
             <div>
-              <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("whenLabel")}</dt>
-              <dd className="text-[15px] font-extrabold text-ink">
+              <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("whenLabel")}</dt>
+              <dd className="text-base font-extrabold text-ink">
                 {next.agreedTime ? formatWhen(next.agreedTime) : t("timeNotSet")}
               </dd>
             </div>
             <div>
-              <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("typeLabel")}</dt>
-              <dd className="text-[13px] font-bold text-ink">{humanize(next.meetingType)}</dd>
+              <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("typeLabel")}</dt>
+              <dd className="text-sm font-bold text-ink">{humanize(next.meetingType)}</dd>
             </div>
             <div>
-              <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("statusLabel")}</dt>
-              <dd className="text-[13px] font-bold text-ink">{statusLabel(next.status)}</dd>
+              <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("statusLabel")}</dt>
+              <dd className="text-sm font-bold text-ink">{statusLabel(next.status)}</dd>
             </div>
             {next.purpose && (
               <div>
-                <dt className="text-[11px] font-extrabold uppercase tracking-wide text-muted">{t("purposeLabel")}</dt>
-                <dd className="text-[13px] font-semibold leading-relaxed text-ink-2">{next.purpose}</dd>
+                <dt className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("purposeLabel")}</dt>
+                <dd className="text-sm font-semibold leading-relaxed text-ink-2">{next.purpose}</dd>
               </div>
             )}
           </dl>
           {/* Truthful absence: participants/location/agenda are not on the family wire. */}
-          <p className="rounded-input border border-subtle bg-surface px-3 py-2 text-[12px] font-bold text-ink-2">
+          <p className="rounded-input border border-subtle bg-surface px-3 py-2 text-xs font-bold text-ink-2">
             {t("detailsNote")}
           </p>
         </section>
       ) : (
         <div role="status" className="flex flex-col gap-2 rounded-card border border-default bg-card p-5">
-          <h2 className="text-[15px] font-extrabold text-ink">{t("noneTitle")}</h2>
-          <p className="text-[13px] font-semibold leading-relaxed text-ink-2">{t("noneBody")}</p>
+          <h2 className="text-base font-extrabold text-ink">{t("noneTitle")}</h2>
+          <p className="text-sm font-semibold leading-relaxed text-ink-2">{t("noneBody")}</p>
         </div>
       )}
 
       <section className="flex flex-col gap-2.5 rounded-card border border-default bg-card p-4">
-        <h2 className="text-[13.5px] font-extrabold text-ink">{t("prepTitle")}</h2>
-        <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-[13px] font-semibold leading-relaxed text-ink-2">
+        <h2 className="text-sm font-extrabold text-ink">{t("prepTitle")}</h2>
+        <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-sm font-semibold leading-relaxed text-ink-2">
           <li>
             {t("prepReadPlan")}{" "}
             <Link href={`/family/${learnerId}/iep`} className="font-extrabold text-primary underline">
@@ -170,13 +170,13 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
           <li>{goalCount > 0 ? t("prepGoals", { count: goalCount }) : t("prepGoalsUnknown")}</li>
           <li>{t("prepQuestions")}</li>
         </ol>
-        <p className="text-[12.5px] font-semibold text-ink-2">{t("rightsNote")}</p>
+        <p className="text-xs font-semibold text-ink-2">{t("rightsNote")}</p>
       </section>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <section className="flex flex-col gap-2 rounded-card border border-default bg-card p-4">
-          <h2 className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("promptsTitle")}</h2>
-          <ul className="flex flex-col gap-1.5 text-[13px] font-bold leading-relaxed text-ink">
+          <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("promptsTitle")}</h2>
+          <ul className="flex flex-col gap-1.5 text-sm font-bold leading-relaxed text-ink">
             <li>“{t("prompt1")}”</li>
             <li>“{t("prompt2")}”</li>
             <li>“{t("prompt3")}”</li>
@@ -184,17 +184,17 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
         </section>
 
         <section className="flex flex-col gap-2 rounded-card border border-default bg-card p-4">
-          <h2 className="text-[12px] font-extrabold uppercase tracking-wide text-muted">{t("myQuestionsTitle")}</h2>
-          <p className="text-[11.5px] font-semibold text-muted">{t("myQuestionsHint")}</p>
+          <h2 className="text-xs font-extrabold uppercase tracking-wide text-muted">{t("myQuestionsTitle")}</h2>
+          <p className="text-xs font-semibold text-muted">{t("myQuestionsHint")}</p>
           {questions.length > 0 ? (
             <ul className="flex flex-col gap-1.5">
               {questions.map((q, i) => (
-                <li key={`${i}-${q}`} className="flex items-start justify-between gap-2 text-[13px] font-bold text-ink">
+                <li key={`${i}-${q}`} className="flex items-start justify-between gap-2 text-sm font-bold text-ink">
                   <span className="leading-relaxed">“{q}”</span>
                   <button
                     type="button"
                     onClick={() => setQuestions((prev) => prev.filter((_, j) => j !== i))}
-                    className="min-h-[40px] shrink-0 rounded-pill border border-default bg-card px-3 text-[11.5px] font-extrabold text-muted"
+                    className="min-h-[40px] shrink-0 rounded-pill border border-default bg-card px-3 text-xs font-extrabold text-muted"
                   >
                     {t("removeQuestion")}
                   </button>
@@ -202,9 +202,9 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
               ))}
             </ul>
           ) : (
-            <p className="text-[12.5px] font-semibold text-muted">{t("noQuestionsYet")}</p>
+            <p className="text-xs font-semibold text-muted">{t("noQuestionsYet")}</p>
           )}
-          <label className="flex flex-col gap-1.5 text-[12px] font-extrabold text-ink">
+          <label className="flex flex-col gap-1.5 text-xs font-extrabold text-ink">
             {t("addQuestionLabel")}
             <textarea
               value={newQuestion}
@@ -216,14 +216,14 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
                 }
               }}
               rows={2}
-              className="rounded-input border border-default bg-surface p-2.5 text-[13px] font-semibold text-ink"
+              className="rounded-input border border-default bg-surface p-2.5 text-sm font-semibold text-ink"
             />
           </label>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={addQuestion}
-              className="min-h-[44px] rounded-pill px-4 text-[12.5px] font-extrabold text-white"
+              className="min-h-[44px] rounded-pill px-4 text-xs font-extrabold text-white"
               style={{ backgroundColor: "var(--brand-600)" }}
             >
               {t("addQuestionAction")}
@@ -231,7 +231,7 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
             <button
               type="button"
               onClick={() => window.print()}
-              className="min-h-[44px] rounded-pill border border-default bg-card px-4 text-[12.5px] font-extrabold text-ink-2"
+              className="min-h-[44px] rounded-pill border border-default bg-card px-4 text-xs font-extrabold text-ink-2"
             >
               {t("printAction")}
             </button>
@@ -240,8 +240,8 @@ export function MeetingPrep({ learnerId }: { learnerId: string }) {
       </div>
 
       <section className="flex flex-col gap-2 rounded-card border border-default bg-card p-4">
-        <h2 className="text-[13.5px] font-extrabold text-ink">{tc("askTitle")}</h2>
-        <p className="text-[12.5px] font-semibold leading-relaxed text-ink-2">{tc("askBody")}</p>
+        <h2 className="text-sm font-extrabold text-ink">{tc("askTitle")}</h2>
+        <p className="text-xs font-semibold leading-relaxed text-ink-2">{tc("askBody")}</p>
         <FamilyAskAgent learnerId={learnerId} baseVersionId={overview.version?.id ?? null} />
       </section>
     </div>

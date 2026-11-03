@@ -1,6 +1,6 @@
 import * as React from "react";
 import { View, Text, Pressable, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, shadow } from "@mobile/theme";
+import { C, FONT, RADIUS, SPACE, TARGET } from "@mobile/theme";
 import {
   getLearnerClasswork,
   type LearnerClassworkEntry,
@@ -9,9 +9,8 @@ import {
 import { useApp, useSessionUserId } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { useTranslations } from "@mobile/i18n";
-import { DataState } from "@mobile/components/StateKit";
-import { useLearnerProfile } from "@mobile/learnerProfile";
 import { navIntent } from "@mobile/routeParity";
+import { MobileCard, MobileState, MobileThemeProvider } from "@mobile/components/mobile-foundation";
 
 /**
  * My Classwork (Classroom Sync L1/L7, web /learner/classwork parity).
@@ -26,8 +25,8 @@ const TABS: LearnerClassworkTab[] = ["today", "upcoming", "needs-attention", "co
 
 export function Classwork({ tablet }: { tablet?: boolean }) {
   const { navigate } = useApp();
-  const { theme, a11y } = useLearnerProfile();
   const t = useTranslations("learner.classwork");
+  const tAuthA = useTranslations("mobileLearnerAuthA.classwork");
   const tShared = useTranslations("integrations.classroomSync");
   const learnerId = useSessionUserId();
   const [tab, setTab] = React.useState<LearnerClassworkTab>("today");
@@ -44,39 +43,46 @@ export function Classwork({ tablet }: { tablet?: boolean }) {
     : t("tabDone");
 
   return (
-    <View style={{ maxWidth: tablet ? 760 : undefined, width: "100%" }}>
-      <Text style={[s.title, { color: theme.text }]}>{t("title")}</Text>
-      <Text style={[s.sub, { color: theme.textMuted }]}>{t("subtitle")}</Text>
+    <MobileThemeProvider tone="learner">
+      <View style={[s.root, tablet && s.tablet]}>
+        <View>
+          <Text accessibilityRole="header" style={s.title}>{tAuthA("title")}</Text>
+          <Text style={s.sub}>{t("subtitle")}</Text>
+        </View>
 
-      <View style={s.tabRow} accessibilityRole="tablist">
-        {TABS.map((key) => (
-          <Pressable
-            key={key}
-            onPress={() => setTab(key)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === key }}
-            style={[
-              s.tabChip,
-              { minHeight: Math.max(36, a11y.hitTarget - 12) },
-              tab === key
-                ? { backgroundColor: C.primary, borderColor: C.primary }
-                : { backgroundColor: theme.card, borderColor: theme.cardBorder },
-            ]}
-          >
-            <Text style={[s.tabChipText, { color: tab === key ? "#FFFFFF" : theme.text }]}>{tabLabel(key)}</Text>
-          </Pressable>
-        ))}
-      </View>
+        <View style={s.tabRow} accessibilityRole="tablist">
+          {TABS.map((key) => (
+            <Pressable
+              key={key}
+              onPress={() => setTab(key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab === key }}
+              style={[s.tabChip, tab === key ? s.tabChipSelected : s.tabChipUnselected]}
+            >
+              <Text style={[s.tabChipText, tab === key && s.tabChipTextSelected]}>{tabLabel(key)}</Text>
+            </Pressable>
+          ))}
+        </View>
 
-      <DataState<LearnerClassworkEntry[]> r={feed} isEmpty={(d) => d.length === 0}>
-        {(entries) => (
-          <View style={{ gap: 10 }}>
-            {entries.map((entry) => {
+        {feed.status === "loading" ? (
+          <MobileState kind="loading" testID="classwork-loading" />
+        ) : feed.status === "error" ? (
+          <MobileState
+            kind={feed.error?.code === "FORBIDDEN" || feed.error?.code === "SVC_403" ? "permission" : "unavailable"}
+            onRetry={feed.reload}
+            testID={feed.error?.code === "FORBIDDEN" || feed.error?.code === "SVC_403" ? "classwork-permission-denied" : "classwork-unavailable"}
+          />
+        ) : (feed.data ?? []).length === 0 ? (
+          <MobileState kind="empty" testID="classwork-confirmed-empty" />
+        ) : (
+          <View style={s.entryList}>
+            {(feed.data ?? []).map((entry: LearnerClassworkEntry) => {
               const item = entry.item;
               const providerName = entry.course?.provider === "google_classroom" ? "Google Classroom" : entry.course?.provider ?? "";
               return (
                 <Pressable
                   key={entry.id}
+                  testID={`classwork-row-${entry.id}`}
                   disabled={!item}
                   onPress={() =>
                     item &&
@@ -92,66 +98,70 @@ export function Classwork({ tablet }: { tablet?: boolean }) {
                   }
                   accessibilityRole="button"
                   accessibilityLabel={`${item?.title ?? t("untitled")} · ${entry.course?.name ?? ""}`}
-                  style={[s.row, { backgroundColor: theme.card, borderColor: theme.cardBorder, minHeight: a11y.hitTarget }, shadow(2)]}
                 >
-                  <View style={s.providerDot}>
-                    <Text style={s.providerDotText}>{(providerName || "?").charAt(0).toUpperCase()}</Text>
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text numberOfLines={1} style={[s.rowTitle, { color: theme.text }]}>
-                      {item?.title ?? t("untitled")}
-                    </Text>
-                    <Text numberOfLines={1} style={[s.rowSub, { color: theme.textMuted }]}>
-                      {entry.course?.name ?? ""}
-                    </Text>
-                    <View style={s.chipRow}>
-                      {/* Source truth chip only when the scope exists — never an empty chip. */}
-                      {entry.sourceStatus ? (
-                        <Text style={[s.chip, { backgroundColor: C.successWash, color: C.ink }]}>
-                          {entry.sourceStatus === "TURNED_IN" ? `✓ ${tShared("source.TURNED_IN")}` : entry.sourceStatus === "RETURNED" ? tShared("source.RETURNED") : tShared("source.ASSIGNED")}
-                        </Text>
-                      ) : null}
-                      <Text style={[s.chip, { backgroundColor: C.primaryWash, color: C.primary }]}>
-                        ✦ {entry.practiceStatus === "COMPLETE" ? tShared("practice.COMPLETE") : entry.practiceStatus === "IN_PROGRESS" ? tShared("practice.IN_PROGRESS") : tShared("practice.NOT_STARTED")}
-                      </Text>
+                  <MobileCard style={s.row}>
+                    <View style={s.providerDot}>
+                      <Text style={s.providerDotText}>{(providerName || "?").charAt(0).toUpperCase()}</Text>
                     </View>
-                  </View>
+                    <View style={s.entryBody}>
+                      <Text numberOfLines={1} style={s.rowTitle}>{item?.title ?? t("untitled")}</Text>
+                      <Text numberOfLines={1} style={s.rowSub}>{entry.course?.name ?? ""}</Text>
+                      <View style={s.chipRow}>
+                        {entry.sourceStatus ? (
+                          <Text style={[s.chip, s.sourceChip]}>
+                            {entry.sourceStatus === "TURNED_IN" ? tShared("source.TURNED_IN") : entry.sourceStatus === "RETURNED" ? tShared("source.RETURNED") : tShared("source.ASSIGNED")}
+                          </Text>
+                        ) : null}
+                        <Text style={[s.chip, s.practiceChip]}>
+                          {entry.practiceStatus === "COMPLETE" ? tShared("practice.COMPLETE") : entry.practiceStatus === "IN_PROGRESS" ? tShared("practice.IN_PROGRESS") : tShared("practice.NOT_STARTED")}
+                        </Text>
+                      </View>
+                    </View>
+                  </MobileCard>
                 </Pressable>
               );
             })}
           </View>
         )}
-      </DataState>
 
-      <Text style={[s.trust, { color: theme.textMuted }]}>{t("trustNote")}</Text>
-    </View>
+        <Text style={s.trust}>{t("trustNote")}</Text>
+      </View>
+    </MobileThemeProvider>
   );
 }
 
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontSize: 24, marginBottom: 2 },
-  sub: { fontFamily: FONT.body, fontSize: 13, marginBottom: 12 },
-  tabRow: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginBottom: 14 },
+  root: { width: "100%", gap: SPACE.md },
+  tablet: { maxWidth: 760, alignSelf: "center" },
+  title: { fontFamily: FONT.heading, fontSize: 24, color: C.ink },
+  sub: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted, marginTop: SPACE.xs },
+  tabRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.xs },
   tabChip: {
-    borderRadius: 999, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 8,
+    minHeight: Math.max(48, TARGET.min), borderRadius: RADIUS.action, borderWidth: 2, paddingHorizontal: SPACE.md, paddingVertical: SPACE.sm,
     alignItems: "center", justifyContent: "center",
   },
-  tabChipText: { fontFamily: FONT.bodyBold, fontSize: 13 },
+  tabChipSelected: { backgroundColor: C.actionBg, borderColor: C.actionBg },
+  tabChipUnselected: { backgroundColor: C.card, borderColor: C.border },
+  tabChipText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.ink },
+  tabChipTextSelected: { color: C.actionFg },
+  entryList: { gap: SPACE.sm },
   row: {
-    flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1.5,
-    borderRadius: RADIUS.lg, padding: 14,
+    flexDirection: "row", alignItems: "center", gap: SPACE.md, minHeight: Math.max(48, TARGET.min),
   },
   providerDot: {
-    width: 32, height: 32, borderRadius: 16, borderWidth: 1, borderColor: C.border,
-    alignItems: "center", justifyContent: "center", backgroundColor: C.card,
+    width: 40, height: 40, borderRadius: RADIUS.action, borderWidth: 1, borderColor: C.border,
+    alignItems: "center", justifyContent: "center", backgroundColor: C.primaryWash,
   },
-  providerDotText: { fontFamily: FONT.bodyBold, fontSize: 13, color: C.muted },
-  rowTitle: { fontFamily: FONT.bodyBold, fontSize: 15 },
-  rowSub: { fontFamily: FONT.body, fontSize: 12, marginTop: 1 },
-  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: 6 },
+  providerDotText: { fontFamily: FONT.bodyBold, fontSize: 14, color: C.muted },
+  entryBody: { flex: 1, minWidth: 0, gap: SPACE.xs },
+  rowTitle: { fontFamily: FONT.bodyBold, fontSize: 16, color: C.ink },
+  rowSub: { fontFamily: FONT.bodyMd, fontSize: 14, color: C.muted },
+  chipRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACE.xs },
   chip: {
-    fontFamily: FONT.bodyBold, fontSize: 11, borderRadius: 999,
-    paddingHorizontal: 8, paddingVertical: 3, overflow: "hidden",
+    fontFamily: FONT.bodyBold, fontSize: 12, borderRadius: RADIUS.row,
+    paddingHorizontal: SPACE.sm, paddingVertical: SPACE.xs, overflow: "hidden",
   },
-  trust: { fontFamily: FONT.body, fontSize: 12, textAlign: "center", marginTop: 18 },
+  sourceChip: { backgroundColor: C.successWash, color: C.successInk },
+  practiceChip: { backgroundColor: C.primaryWash, color: C.primaryDeep },
+  trust: { fontFamily: FONT.bodyMd, fontSize: 12, color: C.muted, textAlign: "center" },
 });

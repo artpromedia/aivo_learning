@@ -42,14 +42,14 @@ export function GateChecklist({
         {checks.map((check, i) => {
           const v = checkVisual(check);
           return (
-            <li key={`${check.ruleId}-${i}`} className="flex flex-wrap items-start gap-3 rounded-[14px] border border-default bg-card p-3.5">
+            <li key={`${check.ruleId}-${i}`} className="flex flex-wrap items-start gap-3 rounded-lg border border-default bg-card p-3.5">
               <span aria-hidden className="mt-1.5 size-[9px] shrink-0 rounded-full" style={{ background: v.dot }} />
               <div className="min-w-[200px] flex-1">
-                <div className="font-mono text-[11px] font-bold text-muted">{check.ruleId}</div>
-                <p className="mt-0.5 text-[12.5px] font-bold leading-relaxed text-ink-2">{check.finding ?? t("checkPassed")}</p>
-                <div className="mt-0.5 text-[11px] text-muted">{check.ruleLayer.replace(/_/g, " ")}</div>
+                <div className="font-mono text-xs font-bold text-muted">{check.ruleId}</div>
+                <p className="mt-0.5 text-xs font-bold leading-relaxed text-ink-2">{check.finding ?? t("checkPassed")}</p>
+                <div className="mt-0.5 text-xs text-muted">{check.ruleLayer.replace(/_/g, " ")}</div>
               </div>
-              <span className="self-center rounded-pill px-2.5 py-1 text-[11px] font-extrabold" style={{ color: v.text, backgroundColor: v.bg }}>
+              <span className="self-center rounded-pill px-2.5 py-1 text-xs font-extrabold" style={{ color: v.text, backgroundColor: v.bg }}>
                 {tTag(v.label)}
               </span>
             </li>
@@ -58,17 +58,17 @@ export function GateChecklist({
       </ul>
 
       {blockers.length > 0 && (
-        <section aria-labelledby="gate-blockers" className="rounded-[14px] border border-red-200 bg-red-50 p-3.5">
-          <h3 id="gate-blockers" className="text-[12.5px] font-extrabold text-red-800">{t("blockersHeading", { count: blockers.length })}</h3>
+        <section aria-labelledby="gate-blockers" className="rounded-lg border border-red-200 bg-red-50 p-3.5">
+          <h3 id="gate-blockers" className="text-xs font-extrabold text-red-800">{t("blockersHeading", { count: blockers.length })}</h3>
           <ul className="mt-2 flex flex-col gap-1.5">
             {blockers.map((b) => (
-              <li key={`${b.subjectKind}:${b.subjectId}`} className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+              <li key={`${b.subjectKind}:${b.subjectId}`} className="flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="text-red-900">
-                  <span className="font-mono text-[10.5px] font-bold text-red-700">{b.code}</span> · {b.summary}
+                  <span className="font-mono text-xs font-bold text-red-700">{b.code}</span> · {b.summary}
                 </span>
                 <Link
                   href={`/staff/iep/${encodeURIComponent(learnerId)}/edit#${SECTION_ANCHOR[b.section] ?? b.section}`}
-                  className="rounded-pill border border-red-300 bg-card px-3 py-1 text-[11.5px] font-extrabold text-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="rounded-pill border border-red-300 bg-card px-3 py-1 text-xs font-extrabold text-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   {t("openSection", { section: t(`sections.${SECTION_ANCHOR[b.section] ?? "other"}`) })}
                 </Link>

@@ -182,6 +182,10 @@
           "minCases": 1
         },
         {
+          "file": "test/caregiver-typed-denials.test.ts",
+          "minCases": 13
+        },
+        {
           "file": "test/caseload-reassign.test.ts",
           "minCases": 4
         },
@@ -212,6 +216,10 @@
         {
           "file": "test/curriculum-publication-atomic.test.ts",
           "minCases": 8
+        },
+        {
+          "file": "test/d2-highlights-handoffs.test.ts",
+          "minCases": 13
         },
         {
           "file": "test/db-certification-gate.test.ts",
@@ -470,6 +478,10 @@
           ]
         },
         {
+          "file": "test/teacher-today.test.ts",
+          "minCases": 6
+        },
+        {
           "file": "test/team-invite-comms-fail-loud.test.ts",
           "minCases": 5
         },
@@ -496,6 +508,14 @@
         {
           "file": "test/weekly-plans.test.ts",
           "minCases": 6
+        },
+        {
+          "file": "test/ws5-mobile.test.ts",
+          "minCases": 8
+        },
+        {
+          "file": "test/tutor-consent-verify.test.ts",
+          "minCases": 7
         }
       ]
     },
@@ -948,6 +968,10 @@
           "minCases": 5
         },
         {
+          "file": "tests/banked-domain-answer-route.test.ts",
+          "minCases": 3
+        },
+        {
           "file": "tests/completion-reconciler.test.ts",
           "minCases": 2
         },
@@ -1242,6 +1266,26 @@
         {
           "file": "tests/placement-probe.integration.test.ts",
           "minCases": 1
+        },
+        {
+          "file": "tests/d1-project-capabilities-auth.test.ts",
+          "minCases": 4
+        },
+        {
+          "file": "tests/ws5-mobile-read-states.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "tests/d10-plan-brain-state-seq-pin.test.ts",
+          "minCases": 2
+        },
+        {
+          "file": "tests/generation-current-mastery.integration.test.ts",
+          "minCases": 1
+        },
+        {
+          "file": "tests/lesson-shell-completion-attempt-telemetry.test.ts",
+          "minCases": 1
         }
       ]
     },
@@ -1416,6 +1460,30 @@
         {
           "file": "src/__tests__/ix03-calendar-sync-step.test.ts",
           "minCases": 12
+        },
+        {
+          "file": "__tests__/ws1-provider-registry-receipts.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "src/__tests__/classroom-sync-caregiver-grant-read.test.ts",
+          "minCases": 6
+        },
+        {
+          "file": "src/__tests__/d1-sis-tenant-resolution.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/__tests__/ws3-ops-fixtures-providers.test.ts",
+          "minCases": 3
+        },
+        {
+          "file": "src/__tests__/ws3-platform-integrations.test.ts",
+          "minCases": 5
+        },
+        {
+          "file": "src/__tests__/ws5-classwork-provider-connection.test.ts",
+          "minCases": 8
         }
       ]
     },

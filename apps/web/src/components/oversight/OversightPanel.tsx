@@ -67,7 +67,7 @@ export function StateChip({ state, reason }: { state: OversightDataState; reason
     <span
       data-testid="oversight-state-chip"
       data-state={reason ?? "ok"}
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11.5px] font-bold ${TONE[state]}`}
+      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold ${TONE[state]}`}
     >
       {t(reason ?? "ok")}
     </span>
@@ -79,7 +79,7 @@ function SectionStatus({ section, onRetry }: { section: OversightSection<unknown
   const t = useTranslations("oversight");
   if (!section.reason) return null;
   return (
-    <div role="status" className="mt-1 flex flex-wrap items-center gap-2 text-[12.5px] text-muted">
+    <div role="status" className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted">
       <StateChip state={section.state} reason={section.reason} />
       <span>{t(`stateHelp.${section.reason}`)}</span>
       {section.reason === "service_unavailable" && onRetry && (
@@ -108,7 +108,7 @@ function ActionButton({ action, gapId, onDone }: { action: OversightAction; gapI
   const [state, setState] = React.useState<ActionState>("idle");
   if (!action.permitted) {
     return (
-      <p className="text-[12px] text-muted" data-testid="oversight-action-not-permitted" data-action={action.action}>
+      <p className="text-xs text-muted" data-testid="oversight-action-not-permitted" data-action={action.action}>
         {t(`action.${action.action}`)} · {t(`actionOwner.${action.owner}`)}
       </p>
     );
@@ -118,7 +118,7 @@ function ActionButton({ action, gapId, onDone }: { action: OversightAction; gapI
   // needing more input lives on its own page and is listed, never faked.
   if (action.method !== "POST" || !oversightActionHref(action.route) || !body) {
     return (
-      <p className="text-[12px] text-muted" data-testid="oversight-action-elsewhere" data-action={action.action}>
+      <p className="text-xs text-muted" data-testid="oversight-action-elsewhere" data-action={action.action}>
         {t(`action.${action.action}`)}
       </p>
     );
@@ -126,7 +126,7 @@ function ActionButton({ action, gapId, onDone }: { action: OversightAction; gapI
   if (state !== "idle" && state !== "sending") {
     const shownResult: ActionResult = state;
     return (
-      <p role="status" className="text-[12.5px] font-bold text-ink-2" data-testid="oversight-action-result" data-result={shownResult}>
+      <p role="status" className="text-xs font-bold text-ink-2" data-testid="oversight-action-result" data-result={shownResult}>
         {t(`actionResult.${shownResult}`)}
       </p>
     );
@@ -155,7 +155,7 @@ function ActionButton({ action, gapId, onDone }: { action: OversightAction; gapI
         } else if (code === "gap_has_own_review_path") setState("ownPath");
         else setState("failed");
       }}
-      className="min-h-11 rounded-xl border border-default bg-card px-3 text-[12.5px] font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      className="min-h-11 rounded-xl border border-default bg-card px-3 text-xs font-extrabold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
       {state === "sending" ? t("sending") : t(`action.${action.action}`)}
       {action.requiresApproval && <span className="ml-1 font-semibold text-muted">· {t("needsApproval")}</span>}
@@ -167,8 +167,8 @@ function GapRow({ gap, onDone }: { gap: OversightGap; onDone: () => void }) {
   const t = useTranslations("oversight");
   return (
     <li className="rounded-xl border border-orange-200 bg-orange-50/50 p-3" data-testid="oversight-gap" data-kind={gap.kind}>
-      <div className="text-[13px] font-extrabold text-ink">{t(`gap.${gap.kind}`)}</div>
-      {gap.since && <div className="text-[12px] text-muted">{t("since", { date: fmtDate(gap.since) })}</div>}
+      <div className="text-sm font-extrabold text-ink">{t(`gap.${gap.kind}`)}</div>
+      {gap.since && <div className="text-xs text-muted">{t("since", { date: fmtDate(gap.since) })}</div>}
       <div className="mt-2">
         <ActionButton action={gap.reviewPath} gapId={gap.id} onDone={onDone} />
       </div>
@@ -179,7 +179,7 @@ function GapRow({ gap, onDone }: { gap: OversightGap; onDone: () => void }) {
 export function SubjectOversightDetail({ learnerId, tutorSlug }: { learnerId: string; tutorSlug: string }) {
   const t = useTranslations("oversight");
   const res = useResult(() => getSubjectOversight(learnerId, tutorSlug), [learnerId, tutorSlug]);
-  if (res.status === "loading") return <p className="text-[12.5px] text-muted">{t("loading")}</p>;
+  if (res.status === "loading") return <p className="text-xs text-muted">{t("loading")}</p>;
   if (res.status !== "success" || !res.data) {
     const reason = failureReason(res);
     return <SectionStatus section={{ state: "unavailable", data: null, reason }} onRetry={res.reload} />;
@@ -191,20 +191,20 @@ export function SubjectOversightDetail({ learnerId, tutorSlug }: { learnerId: st
   const adaptation = s.adaptation.data;
   const gaps = s.gaps.data ?? [];
   const recap = s.recap.data;
-  const h = "text-[12px] font-extrabold uppercase tracking-wide text-muted";
+  const h = "text-xs font-extrabold uppercase tracking-wide text-muted";
   return (
     <div className="mt-3 space-y-4" data-testid="oversight-subject-detail">
       <section aria-labelledby={`ov-obj-${tutorSlug}`}>
         <h4 id={`ov-obj-${tutorSlug}`} className={h}>{t("objectiveHeading")}</h4>
         <SectionStatus section={s.objective} onRetry={res.reload} />
         {objective && (
-          <div className="mt-1 text-[13.5px] text-ink">
+          <div className="mt-1 text-sm text-ink">
             <p className="font-bold">{objective.objectiveText ?? t("objectiveUnknown")}</p>
             {objective.contentServed?.lessonTitle && (
-              <p className="text-[12.5px] text-muted">{t("contentServed", { title: objective.contentServed.lessonTitle })}</p>
+              <p className="text-xs text-muted">{t("contentServed", { title: objective.contentServed.lessonTitle })}</p>
             )}
-            {objective.bridge.active && <p className="mt-1 text-[12.5px] font-bold text-sky-800">{t("bridgeActive")}</p>}
-            {objective.teacherPin && <p className="text-[12.5px] text-muted">{t("teacherPinned")}</p>}
+            {objective.bridge.active && <p className="mt-1 text-xs font-bold text-sky-800">{t("bridgeActive")}</p>}
+            {objective.teacherPin && <p className="text-xs text-muted">{t("teacherPinned")}</p>}
           </div>
         )}
       </section>
@@ -214,21 +214,21 @@ export function SubjectOversightDetail({ learnerId, tutorSlug }: { learnerId: st
         <SectionStatus section={s.supports} onRetry={res.reload} />
         {supports && (
           <>
-            <p className="mt-1 text-[12.5px] text-muted" data-testid="oversight-profile-status" data-status={supports.profileStatus}>
+            <p className="mt-1 text-xs text-muted" data-testid="oversight-profile-status" data-status={supports.profileStatus}>
               {t(`profileStatus.${supports.profileStatus}`, { version: supports.profileVersion ?? 0 })}
             </p>
-            {supports.pendingRevision && <p className="text-[12.5px] font-bold text-amber-800">{t("pendingRevision")}</p>}
+            {supports.pendingRevision && <p className="text-xs font-bold text-amber-800">{t("pendingRevision")}</p>}
             {supports.items.length === 0 ? (
-              <p className="text-[12.5px] text-muted">{t("noSupports")}</p>
+              <p className="text-xs text-muted">{t("noSupports")}</p>
             ) : (
               <ul className="mt-2 space-y-1.5">
                 {supports.items.map((item) => (
-                  <li key={item.key} className="flex flex-wrap items-baseline justify-between gap-2 text-[13px]" data-testid="oversight-support" data-outcome={item.outcome}>
+                  <li key={item.key} className="flex flex-wrap items-baseline justify-between gap-2 text-sm" data-testid="oversight-support" data-outcome={item.outcome}>
                     <span className="font-bold text-ink">
                       {item.label}
                       <span className="ml-1.5 font-semibold text-muted">· {t(`level.${item.level}`)}</span>
                     </span>
-                    <span className="text-[12.5px] text-ink-2">
+                    <span className="text-xs text-ink-2">
                       {t(`outcome.${item.outcome}`)}
                       {item.equivalent ? ` — ${item.equivalent}` : ""}
                     </span>
@@ -236,7 +236,7 @@ export function SubjectOversightDetail({ learnerId, tutorSlug }: { learnerId: st
                 ))}
               </ul>
             )}
-            {supports.unmappedRequired.length > 0 && <p className="mt-1 text-[12.5px] font-bold text-orange-800">{t("unmappedRequired")}</p>}
+            {supports.unmappedRequired.length > 0 && <p className="mt-1 text-xs font-bold text-orange-800">{t("unmappedRequired")}</p>}
           </>
         )}
       </section>
@@ -245,11 +245,11 @@ export function SubjectOversightDetail({ learnerId, tutorSlug }: { learnerId: st
         <h4 id={`ov-ev-${tutorSlug}`} className={h}>{t("evidenceHeading")}</h4>
         <SectionStatus section={s.evidence} onRetry={res.reload} />
         {evidence && (
-          <div className="mt-1 space-y-1 text-[13px] text-ink">
+          <div className="mt-1 space-y-1 text-sm text-ink">
             <p>{t("independentCount", { count: evidence.counts.independent })}</p>
             <p>{t("helpedCount", { count: evidence.counts.guided + evidence.counts.supported })}</p>
             {evidence.counts.accessBarrier > 0 && <p className="text-muted">{t("accessBarrierCount", { count: evidence.counts.accessBarrier })}</p>}
-            <p className="text-[12.5px] text-muted">
+            <p className="text-xs text-muted">
               {t(`confidence.${evidence.confidence}`)} · {t(`freshness.${evidence.freshness}`)}
               {evidence.lastEvidenceAt ? ` · ${t("lastSeen", { date: fmtDate(evidence.lastEvidenceAt) })}` : ""}
             </p>
@@ -261,7 +261,7 @@ export function SubjectOversightDetail({ learnerId, tutorSlug }: { learnerId: st
         <h4 id={`ov-ad-${tutorSlug}`} className={h}>{t("adaptationHeading")}</h4>
         <SectionStatus section={s.adaptation} onRetry={res.reload} />
         {adaptation && (
-          <div className="mt-1 text-[13px] text-ink">
+          <div className="mt-1 text-sm text-ink">
             {adaptation.reasons.slice(0, 3).map((r, i) => (
               <p key={`${r.decision}-${i}`} className="mb-1">{r.summary}</p>
             ))}
@@ -295,10 +295,10 @@ export function SubjectOversightDetail({ learnerId, tutorSlug }: { learnerId: st
 
       <section aria-labelledby={`ov-rc-${tutorSlug}`}>
         <h4 id={`ov-rc-${tutorSlug}`} className={h}>{t("recapHeading")}</h4>
-        <p className="text-[12px] text-muted">{t("recapNotEvidence")}</p>
+        <p className="text-xs text-muted">{t("recapNotEvidence")}</p>
         <SectionStatus section={s.recap} onRetry={res.reload} />
         {recap && recap.items.length > 0 && (
-          <ul className="mt-1 space-y-1 text-[13px]">
+          <ul className="mt-1 space-y-1 text-sm">
             {recap.items.slice(0, 4).map((r) => (
               <li key={`${r.lessonSessionId}-${r.kind}`} data-testid="oversight-recap" data-status={r.status}>
                 {t(`recapKind.${r.kind}`)} · {t(`recapStatus.${r.status}`)}
@@ -318,13 +318,13 @@ function SubjectRow({ card, learnerId }: { card: OversightSubjectCard; learnerId
   const [open, setOpen] = React.useState(false);
   const id = `ov-subject-${card.tutorSlug}`;
   return (
-    <li className="rounded-[14px] border border-default bg-surface p-4" data-testid="oversight-subject" data-tutor={card.tutorSlug}>
+    <li className="rounded-lg border border-default bg-surface p-4" data-testid="oversight-subject" data-tutor={card.tutorSlug}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[13.5px] font-extrabold capitalize text-ink">{card.subject}</span>
+        <span className="text-sm font-extrabold capitalize text-ink">{card.subject}</span>
         <StateChip state={card.state} reason={card.reason ?? (card.lastActivityAt ? undefined : "no_data")} />
       </div>
-      {card.objectiveText && <p className="mt-1 text-[13px] text-ink-2">{card.objectiveText}</p>}
-      <p className="mt-1 text-[12px] text-muted">
+      {card.objectiveText && <p className="mt-1 text-sm text-ink-2">{card.objectiveText}</p>}
+      <p className="mt-1 text-xs text-muted">
         {card.lastActivityAt ? t("lastActivity", { date: fmtDate(card.lastActivityAt) }) : t("noActivity")}
         {card.openGaps > 0 ? ` · ${t("openGaps", { count: card.openGaps })}` : ""}
       </p>
@@ -333,7 +333,7 @@ function SubjectRow({ card, learnerId }: { card: OversightSubjectCard; learnerId
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className="mt-2 min-h-11 rounded-lg px-1 text-[12.5px] font-extrabold text-primary underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="mt-2 min-h-11 rounded-lg px-1 text-xs font-extrabold text-primary underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {open ? t("hideDetails") : t("showDetails")}
       </button>
@@ -347,7 +347,7 @@ export function OversightPanel({ learnerId }: { learnerId: string }) {
   const res = useResult(() => getLearnerOversight(learnerId), [learnerId]);
   let body: React.ReactNode;
   if (res.status === "loading") {
-    body = <p className="text-[12.5px] text-muted">{t("loading")}</p>;
+    body = <p className="text-xs text-muted">{t("loading")}</p>;
   } else if (res.status !== "success" || !res.data) {
     body = <SectionStatus section={{ state: "unavailable", data: null, reason: failureReason(res) }} onRetry={res.reload} />;
   } else {
@@ -357,7 +357,7 @@ export function OversightPanel({ learnerId }: { learnerId: string }) {
     body = (
       <>
         <SectionStatus section={o.subjects} onRetry={res.reload} />
-        {o.subjects.data && subjects.length === 0 && <p className="text-[13px] text-muted" data-testid="oversight-no-subjects">{t("stateHelp.no_data")}</p>}
+        {o.subjects.data && subjects.length === 0 && <p className="text-sm text-muted" data-testid="oversight-no-subjects">{t("stateHelp.no_data")}</p>}
         {subjects.length > 0 && (
           <ul className="mt-2 space-y-2.5">
             {subjects.map((c) => <SubjectRow key={c.tutorSlug} card={c} learnerId={learnerId} />)}
@@ -366,7 +366,7 @@ export function OversightPanel({ learnerId }: { learnerId: string }) {
         {corrections.length > 0 && (
           <ul className="mt-3 space-y-1.5" aria-label={t("correctionsHeading")}>
             {corrections.map((c) => (
-              <li key={c.incidentId} className="text-[12.5px] text-ink-2" data-testid="oversight-correction" data-status={c.status}>
+              <li key={c.incidentId} className="text-xs text-ink-2" data-testid="oversight-correction" data-status={c.status}>
                 <span className="font-bold">{t(`correction.${c.status}`)}</span>
                 {c.adultExplanation ? ` — ${c.adultExplanation}` : ""}
               </li>
@@ -378,8 +378,8 @@ export function OversightPanel({ learnerId }: { learnerId: string }) {
   }
   return (
     <section aria-labelledby="oversight-heading" data-testid="oversight-panel" className="rounded-2xl border border-default bg-card p-5 shadow-card">
-      <h3 id="oversight-heading" className="font-heading text-[16px] font-bold text-ink">{t("title")}</h3>
-      <p className="mt-0.5 text-[12.5px] text-muted">{t("subtitle")}</p>
+      <h3 id="oversight-heading" className="font-heading text-base font-bold text-ink">{t("title")}</h3>
+      <p className="mt-0.5 text-xs text-muted">{t("subtitle")}</p>
       <div className="mt-3">{body}</div>
     </section>
   );

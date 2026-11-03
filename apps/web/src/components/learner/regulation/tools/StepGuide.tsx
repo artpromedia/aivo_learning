@@ -22,7 +22,7 @@ import { ToolPanel } from "./ToolPanel";
  */
 export interface StepGuideProps {
   title: string;
-  emoji: string;
+  emoji: React.ReactNode;
   /** One line per step, already translated and in order. */
   steps: readonly string[];
   onDone: () => void;
@@ -36,7 +36,7 @@ export function StepGuide({ title, emoji, steps, onDone }: StepGuideProps) {
   const atLast = index >= steps.length - 1;
 
   const navButton =
-    "inline-flex min-h-[52px] min-w-[132px] items-center justify-center rounded-2xl border-2 border-subtle bg-white px-6 py-3 text-[15.5px] font-bold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-45";
+    "inline-flex min-h-[52px] min-w-[132px] items-center justify-center rounded-2xl border-2 border-subtle bg-white px-6 py-3 text-base font-bold text-primary hover:bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:opacity-45";
 
   return (
     <ToolPanel title={title} emoji={emoji} doneLabel={t("done")} onDone={onDone}>
@@ -50,8 +50,8 @@ export function StepGuide({ title, emoji, steps, onDone }: StepGuideProps) {
               data-active={active ? "true" : "false"}
               className={
                 active
-                  ? "rounded-2xl border-2 border-primary-light bg-[#F6F3FE] px-4 py-3.5 text-[16.5px] font-bold text-ink"
-                  : "rounded-2xl border-2 border-subtle bg-white px-4 py-3.5 text-[15.5px] font-semibold text-muted"
+                  ? "rounded-2xl border-2 border-primary-light bg-[#F6F3FE] px-4 py-3.5 text-base font-bold text-ink"
+                  : "rounded-2xl border-2 border-subtle bg-white px-4 py-3.5 text-base font-semibold text-muted"
               }
             >
               {step}
@@ -65,7 +65,7 @@ export function StepGuide({ title, emoji, steps, onDone }: StepGuideProps) {
         {current}
       </p>
 
-      <p className="mt-4 text-[13.5px] font-bold text-muted-faint">{t("steps.noRush")}</p>
+      <p className="mt-4 text-sm font-bold text-muted-faint">{t("steps.noRush")}</p>
 
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
         <button

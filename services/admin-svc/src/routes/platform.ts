@@ -27,6 +27,15 @@ import {
   trendWindowStart,
 } from "../lib/usage-trends.js";
 import { logAuditEvent, encodeCursor, decodeCursor } from "./audit.js";
+import {
+  UUID_RE as CONSOLE_UUID_RE,
+  decodeKeyset,
+  encodeKeyset,
+  likePattern,
+  parseSearch,
+  sendInvalid,
+  sendUnavailable,
+} from "../lib/console-reads.js";
 import { startCsv, EXPORT_ROW_CAP } from "../lib/csv.js";
 import {
   adminSvcAiPlaygroundSchema,
@@ -90,7 +99,8 @@ async function requireAdmin(req: any, reply: any) {
     // accepted DISTRICT_ADMIN too (ambiguous middleware); the namespace guard
     // already blocks customer roles, and this is the defense-in-depth backstop.
     if (!isPlatformRole(payload.role as string)) {
-      return reply.status(403).send({ error: "Platform access required" });
+      // `code` is the typed denial the redesign contracts name (additive).
+      return reply.status(403).send({ error: "Platform access required", code: "platform.forbidden" });
     }
     req.user = payload;
   } catch {
@@ -180,6 +190,9 @@ interface KeysetSpec {
   sortable: Record<string, any>;
   idColumn: any;
   searchColumn: any;
+  /** Nullable sort columns: sort on coalesce(col, fallback) so the keyset
+   *  boundary stays a total order (a null boundary would compare ids only). */
+  coalesce?: Record<string, string>;
 }
 
 interface KeysetCursor extends Record<string, unknown> {
@@ -212,7 +225,12 @@ export async function keysetEnvelope(
   // microseconds, so the sort and the boundary both compare at ms precision
   // (id breaks the tie) and the boundary value is cast back to the column type.
   const isTimestamp = sortCol?.columnType === "PgTimestamp";
-  const sortExpr = isTimestamp ? sql`date_trunc('milliseconds', ${sortCol})` : sortCol;
+  const fallback = spec.coalesce?.[sortKey];
+  const sortExpr = isTimestamp
+    ? sql`date_trunc('milliseconds', ${sortCol})`
+    : fallback !== undefined
+      ? sql`coalesce(${sortCol}, ${fallback})`
+      : sortCol;
   const boundaryValue = (v: string) =>
     isTimestamp ? (sortCol.withTimezone ? sql`${v}::timestamptz` : sql`${v}::timestamp`) : v;
 
@@ -260,7 +278,7 @@ export async function keysetEnvelope(
   const offset = cursor ? Math.max(1, cursor.o) : 1;
   const sortValOf = (row: any) => {
     const v = row[sortKey === "id" ? "id" : sortKeyField(spec, sortKey)];
-    if (v == null) return null;
+    if (v == null) return fallback !== undefined ? fallback : null;
     return v instanceof Date ? v.toISOString() : String(v);
   };
   const first = rows[0];
@@ -335,6 +353,20 @@ type AiBudgetSnapshot = {
   exceeded: boolean;
   error: string | null;
 };
+
+// ── Addendum C6: AI cost reads ───────────────────────────────────────────
+const AI_COST_MAX_DAYS = 90;
+const AI_COST_TOKEN_RE = /^[A-Za-z0-9_.:@\/-]{1,100}$/;
+/** Model family = the lowercased model id without a trailing release date
+ *  (`-20241022`, `-2024-07-18`, `@20240229`) or `-latest`. The same rule
+ *  backs the `modelFamily` filter, the event field and the aggregate. */
+export const AI_MODEL_FAMILY_RULE =
+  "lowercase(model) with a trailing release date (-YYYYMMDD, -YYYY-MM-DD, @YYYYMMDD) or -latest removed";
+const AI_MODEL_FAMILY_SQL = sql<string>`regexp_replace(lower(${aiUsageLog.model}), '([-@]([0-9]{8}|[0-9]{4}-[0-9]{2}-[0-9]{2})|-latest)$', '')`;
+
+function isoOf(v: unknown): string {
+  return v instanceof Date ? v.toISOString() : String(v);
+}
 
 type AiCostUsage = {
   requestCount: number;
@@ -708,11 +740,60 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
       schema: getAdminSvcPlatformAiCostsSchema,
       preHandler: (req, reply) => requirePermission(req, reply, Permission.AiRead),
     },
-    async (req) => {
-      const { limit: limitStr } = req.query as { limit?: string };
+    async (req, reply) => {
+      // Addendum C6 (additive): the event list takes a keyset `cursor`,
+      // free-text `q` and type filters (`provider`, `modelFamily`,
+      // `tutorKey`, `tenantId`) and returns `eventsNextCursor`;
+      // `spendByModelFamily` aggregates the WHOLE window in SQL (never the
+      // event sample); `days` (1–90, default 1) sets that window. The
+      // tenant summaries keep their 24h contract. Store failure → 503.
+      const q = req.query as Record<string, string | undefined>;
+      const { limit: limitStr } = q;
       const limit = Math.max(1, Math.min(100, Number(limitStr ?? "50") || 50));
       const since = new Date(Date.now() - DAY_MS);
 
+      let windowDays = 1;
+      if (q.days !== undefined && q.days !== "") {
+        const n = Number(q.days);
+        if (!Number.isInteger(n) || n < 1 || n > AI_COST_MAX_DAYS) {
+          return sendInvalid(reply, "invalid_days", { min: 1, max: AI_COST_MAX_DAYS });
+        }
+        windowDays = n;
+      }
+      const search = parseSearch(q.q);
+      if (!search.ok) return sendInvalid(reply, "invalid_q");
+      for (const f of ["provider", "modelFamily", "tutorKey"] as const) {
+        const v = q[f];
+        if (v !== undefined && v !== "" && !AI_COST_TOKEN_RE.test(v)) return sendInvalid(reply, `invalid_${f}`);
+      }
+      if (q.tenantId && !CONSOLE_UUID_RE.test(q.tenantId)) return sendInvalid(reply, "invalid_tenant_id");
+      const cursor = decodeKeyset(q.cursor, (v) =>
+        typeof v.t === "string" && !Number.isNaN(Date.parse(v.t)) && typeof v.id === "string" && CONSOLE_UUID_RE.test(v.id)
+          ? { t: v.t, id: v.id }
+          : null,
+      );
+      if (cursor === null) return sendInvalid(reply, "invalid_cursor");
+
+      const now = new Date();
+      const windowStart = new Date(now.getTime() - windowDays * DAY_MS);
+      const filterConds: any[] = [];
+      if (q.provider) filterConds.push(eq(aiUsageLog.provider, q.provider));
+      if (q.tutorKey) filterConds.push(eq(aiUsageLog.tutorKey, q.tutorKey));
+      if (q.modelFamily) filterConds.push(sql`${AI_MODEL_FAMILY_SQL} = ${q.modelFamily.toLowerCase()}`);
+      if (q.tenantId) filterConds.push(eq(learners.tenantId, q.tenantId));
+      if (search.value) {
+        const pat = likePattern(search.value);
+        filterConds.push(
+          or(
+            ilike(aiUsageLog.provider, pat),
+            ilike(aiUsageLog.model, pat),
+            sql`coalesce(${aiUsageLog.tutorKey}, '') ILIKE ${pat}`,
+            sql`coalesce(${tenants.name}, '') ILIKE ${pat}`,
+          ),
+        );
+      }
+
+      try {
       const tenantRows = await db
         .select({
           id: tenants.id,
@@ -736,11 +817,19 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         .where(gte(aiUsageLog.createdAt, since))
         .groupBy(learners.tenantId);
 
-      const recentEvents = await db
+      // Event list: keyset (created_at at ms precision, id) newest first.
+      const createdMs = sql`date_trunc('milliseconds', ${aiUsageLog.createdAt})`;
+      const eventConds = [...filterConds];
+      if (cursor) {
+        eventConds.push(sql`(${createdMs}, ${aiUsageLog.id}) < (${cursor.t}::timestamp, ${cursor.id}::uuid)`);
+      }
+      const fetchedEvents = await db
         .select({
           id: aiUsageLog.id,
           provider: aiUsageLog.provider,
           model: aiUsageLog.model,
+          modelFamily: AI_MODEL_FAMILY_SQL,
+          tutorKey: aiUsageLog.tutorKey,
           inputTokens: aiUsageLog.inputTokens,
           outputTokens: aiUsageLog.outputTokens,
           latencyMs: aiUsageLog.latencyMs,
@@ -753,8 +842,60 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         .from(aiUsageLog)
         .leftJoin(learners, eq(aiUsageLog.learnerId, learners.id))
         .leftJoin(tenants, eq(learners.tenantId, tenants.id))
-        .orderBy(desc(aiUsageLog.createdAt))
-        .limit(limit);
+        .where(eventConds.length ? and(...eventConds) : undefined)
+        .orderBy(sql`${createdMs} DESC`, sql`${aiUsageLog.id} DESC`)
+        .limit(limit + 1);
+      const recentEvents = fetchedEvents.slice(0, limit);
+      const lastEvent = recentEvents[recentEvents.length - 1];
+      const eventsNextCursor =
+        fetchedEvents.length > limit && lastEvent
+          ? encodeKeyset({ t: new Date(lastEvent.createdAt).toISOString(), id: lastEvent.id })
+          : null;
+
+      // Spend by model family over the FULL window, aggregated in SQL —
+      // every event in [windowStart, now), the same filters as the list.
+      const familyRows = await db
+        .select({
+          family: AI_MODEL_FAMILY_SQL,
+          provider: aiUsageLog.provider,
+          requestCount: count(),
+          estimatedCostUsd: sql<string>`coalesce(sum(${aiUsageLog.estimatedCostUsd}), 0)`,
+          unpricedRequests: sql<number>`count(*) filter (where ${aiUsageLog.estimatedCostUsd} is null)`,
+          inputTokens: sql<string>`coalesce(sum(${aiUsageLog.inputTokens}), 0)`,
+          outputTokens: sql<string>`coalesce(sum(${aiUsageLog.outputTokens}), 0)`,
+          models: sql<string[]>`array_agg(distinct ${aiUsageLog.model} order by ${aiUsageLog.model})`,
+          lastEventAt: sql<Date | string | null>`max(${aiUsageLog.createdAt})`,
+        })
+        .from(aiUsageLog)
+        .leftJoin(learners, eq(aiUsageLog.learnerId, learners.id))
+        .leftJoin(tenants, eq(learners.tenantId, tenants.id))
+        .where(and(gte(aiUsageLog.createdAt, windowStart), lt(aiUsageLog.createdAt, now), ...filterConds))
+        .groupBy(AI_MODEL_FAMILY_SQL, aiUsageLog.provider)
+        .orderBy(sql`coalesce(sum(${aiUsageLog.estimatedCostUsd}), 0) DESC`, AI_MODEL_FAMILY_SQL, aiUsageLog.provider);
+      const families = (familyRows as any[]).map((r) => ({
+        family: String(r.family),
+        provider: String(r.provider),
+        requestCount: Number(r.requestCount ?? 0),
+        estimatedCostUsd: Number(r.estimatedCostUsd ?? 0),
+        unpricedRequests: Number(r.unpricedRequests ?? 0),
+        inputTokens: Number(r.inputTokens ?? 0),
+        outputTokens: Number(r.outputTokens ?? 0),
+        models: Array.isArray(r.models) ? r.models.map(String) : [],
+      }));
+      const lastAt = (familyRows as any[])
+        .map((r) => (r.lastEventAt ? Date.parse(isoOf(r.lastEventAt)) : NaN))
+        .filter((t) => !Number.isNaN(t));
+      const spendByModelFamily = {
+        windowStart: windowStart.toISOString(),
+        windowEnd: now.toISOString(),
+        days: windowDays,
+        basis: "all ai_usage_log events in [windowStart, windowEnd) matching the filters, aggregated in SQL",
+        familyRule: AI_MODEL_FAMILY_RULE,
+        totalEstimatedCostUsd: families.reduce((sum, f) => sum + f.estimatedCostUsd, 0),
+        requestCount: families.reduce((sum, f) => sum + f.requestCount, 0),
+        families,
+        sourceAsOf: lastAt.length ? new Date(Math.max(...lastAt)).toISOString() : null,
+      };
 
       const costByTenant = new Map<string, AiCostUsage>(
         (aiCostRows as AiCostRow[]).map((row): [string, AiCostUsage] => [
@@ -826,7 +967,29 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
         },
         tenants: tenantSummaries,
         events: recentEvents,
+        eventsNextCursor,
+        limit,
+        filters: {
+          q: search.value,
+          provider: q.provider || null,
+          modelFamily: q.modelFamily ? q.modelFamily.toLowerCase() : null,
+          tutorKey: q.tutorKey || null,
+          tenantId: q.tenantId || null,
+        },
+        spendByModelFamily,
+        modelRegistry: {
+          state: "not_owned_here",
+          reason:
+            "Model registry and version mutations are owned by model-serving-svc (model_program.* capabilities) " +
+            "and responsible-ai-svc (rai_models); admin-svc exposes no registry write.",
+        },
+        readAt: now.toISOString(),
+        sourceAsOf: spendByModelFamily.sourceAsOf,
       };
+      } catch (err) {
+        req.log?.error({ err: (err as Error)?.message }, "ai-costs read failed");
+        return sendUnavailable(reply);
+      }
     },
   );
 
@@ -1263,6 +1426,58 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     },
   );
 
+  // Addendum C6 — exact unread count for the bell, independent of the
+  // 50-item page cap. Exact over the SAME feed the list serves (the open
+  // incidents among the 30 most recent + the 60 most recent audit events,
+  // minus this operator's dismissals), with this operator's read state.
+  // Any degraded source or an unreadable read-state table makes the count
+  // inexact, so it answers 503 rather than a number that might be wrong.
+  app.get(
+    "/api/admin-svc/notifications/unread-count",
+    { preHandler: requireAdmin },
+    async (req: any, reply) => {
+      const operatorId = String(req.user?.sub ?? "");
+      const { feed, degraded } = await computeNotificationFeed();
+      if (degraded.length > 0) {
+        return reply.status(503).send({
+          error: "temporarily_unavailable",
+          code: "temporarily_unavailable",
+          retryable: true,
+          degraded,
+        });
+      }
+      let state: Map<string, { readAt: Date | null; dismissedAt: Date | null }>;
+      try {
+        state = await readNotificationState(operatorId, feed.map((f) => f.id));
+      } catch {
+        return reply.status(503).send({
+          error: "temporarily_unavailable",
+          code: "temporarily_unavailable",
+          retryable: true,
+          degraded: ["read_state"],
+        });
+      }
+      const visible = feed.filter((f) => !state.get(f.id)?.dismissedAt);
+      const unread = visible.filter((f) => !isRead(f, state));
+      const bySource = {
+        incidents: unread.filter((f) => f.resourceType === "security_incident").length,
+        audit: unread.filter((f) => f.resourceType === "audit_event").length,
+      };
+      return {
+        unreadCount: unread.length,
+        bySource,
+        exact: true,
+        basis: {
+          incidents: "open incidents among the 30 most recently detected",
+          audit: "the 60 most recent audit events (operator notification-state events excluded)",
+          excludes: "items this operator dismissed",
+        },
+        readAt: new Date().toISOString(),
+        sourceAsOf: feed[0]?.ts ?? null,
+      };
+    },
+  );
+
   app.post<{ Params: { id: string } }>(
     "/api/admin-svc/notifications/:id/read",
     { preHandler: requireAdmin },
@@ -1384,18 +1599,38 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   app.get(
     "/api/admin-svc/me/notification-prefs",
     { preHandler: requireAdmin },
-    async (req: any) => {
+    async (req: any, reply) => {
       const operatorId = String(req.user?.sub ?? "");
       let stored: Record<string, { email: boolean; inApp: boolean }> = {};
+      let hasStoredRow = false;
       if (operatorId) {
-        const [row] = await db
-          .select({ prefs: platformOperatorNotificationPrefs.prefs })
-          .from(platformOperatorNotificationPrefs)
-          .where(eq(platformOperatorNotificationPrefs.operatorId, operatorId))
-          .limit(1);
-        if (row?.prefs && typeof row.prefs === "object") stored = row.prefs as any;
+        try {
+          const [row] = await db
+            .select({ prefs: platformOperatorNotificationPrefs.prefs })
+            .from(platformOperatorNotificationPrefs)
+            .where(eq(platformOperatorNotificationPrefs.operatorId, operatorId))
+            .limit(1);
+          if (row?.prefs && typeof row.prefs === "object") {
+            stored = row.prefs as any;
+            hasStoredRow = true;
+          }
+        } catch (err) {
+          // Redesign addendum C4: a failed read must not render the
+          // DEFAULTS as if they were this operator's saved choices.
+          req.log?.error?.({ err: String(err) }, "notification-prefs read failed");
+          return reply.code(503).send({
+            error: "temporarily_unavailable",
+            code: "temporarily_unavailable",
+            retryable: true,
+            source: "notification_prefs",
+          });
+        }
       }
       return {
+        readAt: new Date().toISOString(),
+        // Additive: false when nothing is saved yet and every value below is
+        // the category default.
+        customized: hasStoredRow,
         prefs: NOTIF_CATEGORIES.map((c) => ({
           key: c.key,
           label: c.label,
@@ -1952,7 +2187,8 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
   // Cross-tenant seat utilization for B2B (seat-licensed) tenants. `used` is the
   // LIVE learner count — the same metric learner-create enforcement uses
   // (identity-svc caps creation at tenants.seat_limit) — so the console and the
-  // gate never disagree. Pool figures (allocated/total) are surfaced when a
+  // gate never disagree; a learner released from the district (round 2 / R,
+  // learners.district_released_at) holds no seat in either. Pool figures (allocated/total) are surfaced when a
   // seat_pool exists. Platform-namespace + tenant:read.
   app.get(
     "/api/admin-svc/seats",
@@ -1960,7 +2196,7 @@ export function registerPlatformRoutes(app: FastifyInstance, db: any) {
     async () => {
       const rows = await db.execute(sql`
         SELECT t.id, t.name, t.type, t.licensing_tier, t.seat_limit,
-               (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id) AS used,
+               (SELECT count(*)::int FROM learners l WHERE l.tenant_id = t.id AND l.district_released_at IS NULL) AS used,
                sp.total AS pool_total, sp.allocated AS pool_allocated, sp.used AS pool_used
         FROM tenants t
         LEFT JOIN seat_pools sp ON sp.tenant_id = t.id

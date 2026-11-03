@@ -44,7 +44,7 @@ export function TutorPromptBubble({
   const words = React.useMemo(() => text.split(/\s+/).filter(Boolean), [text]);
   return (
     <div
-      className="relative overflow-hidden rounded-[20px] bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]"
+      className="relative overflow-hidden rounded-lg bg-white px-5 py-[18px] shadow-[0_8px_22px_rgba(60,40,110,0.06)]"
       style={{ border: "1px solid var(--learner-warm-card-border)" }}
     >
       <span aria-hidden className="absolute inset-x-0 top-0 h-[5px] opacity-85" style={{ background: tutor.color }} />
@@ -52,13 +52,13 @@ export function TutorPromptBubble({
         <div className="min-w-0 flex-1">
           {stageLabel && (
             <div
-              className="mb-1 text-[11.5px] font-extrabold uppercase tracking-[0.06em]"
+              className="mb-1 text-xs font-extrabold uppercase tracking-[0.06em]"
               style={{ color: tutorInk(tutor) }}
             >
               {t("promptKicker", { stage: stageLabel, tutor: tutor.name })}
             </div>
           )}
-          <h2 className={cn("font-heading font-semibold leading-snug text-ink", largeText ? "text-[22px]" : "text-[19px]")}>
+          <h2 className={cn("font-heading font-semibold leading-snug text-ink", largeText ? "text-xl" : "text-lg")}>
             {readingWord >= 0 ? (
               <>
                 {/* Screen readers get the whole sentence; the sweep is visual only. */}
@@ -67,7 +67,7 @@ export function TutorPromptBubble({
                   {words.map((word, i) => (
                     <span
                       key={`${i}-${word}`}
-                      className="rounded-[6px] px-[2px] transition-colors duration-150"
+                      className="rounded-sm px-[2px] transition-colors duration-150"
                       style={i === readingWord ? { background: "#DDD6FE" } : undefined}
                     >
                       {word}{" "}
@@ -97,10 +97,10 @@ export function TutorPromptBubble({
       </div>
       {autoRead && (
         <span
-          className="mt-2 inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-[11px] font-extrabold"
+          className="mt-2 inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-extrabold"
           style={{ background: tutor.tint, color: tutorInk(tutor) }}
         >
-          <span aria-hidden>🔊</span> {t("autoReadOn")}
+          <Volume2 className="size-4" aria-hidden /> {t("autoReadOn")}
         </span>
       )}
     </div>

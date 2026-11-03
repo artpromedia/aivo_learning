@@ -31,12 +31,12 @@ export function BrainInsightCard({ decision: d, groupLabel, dense = false, helpA
 
   return (
     <article
-      className={`rounded-[14px] border ${
+      className={`rounded-lg border ${
         stillLearning ? "border-amber-200 bg-amber-50/70" : "border-subtle bg-card"
       } ${dense ? "px-3 py-2.5" : "px-4 py-3.5"}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wide text-muted-strong">
+        <span className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide text-muted-strong">
           <span
             aria-hidden
             className="inline-block size-2.5 rounded-full"
@@ -47,15 +47,15 @@ export function BrainInsightCard({ decision: d, groupLabel, dense = false, helpA
         <BrainInsightChip kind="confidence" confidence={d.provenance.confidence} />
       </div>
 
-      <h3 className={`mt-1.5 font-bold text-ink ${dense ? "text-[13px]" : "text-[14px]"}`}>
+      <h3 className={`mt-1.5 font-bold text-ink ${dense ? "text-sm" : "text-sm"}`}>
         {stillLearning ? `${d.title} — still learning about this area` : d.title}
       </h3>
-      <p className="mt-0.5 text-[12.5px] leading-relaxed text-muted">{d.summary}</p>
+      <p className="mt-0.5 text-xs leading-relaxed text-muted">{d.summary}</p>
 
       {!stillLearning && d.whatChanges.length > 0 && (
         <div className="mt-2">
-          <div className="text-[11px] font-extrabold uppercase tracking-wide text-muted-faint">AIVO will:</div>
-          <ul className="mt-0.5 ml-4 list-disc text-[12.5px] text-muted-strong">
+          <div className="text-xs font-extrabold uppercase tracking-wide text-muted">Aivo will:</div>
+          <ul className="mt-0.5 ml-4 list-disc text-xs text-muted-strong">
             {d.whatChanges.map((w, i) => (
               <li key={i}>{w}</li>
             ))}
@@ -77,13 +77,13 @@ export function BrainInsightCard({ decision: d, groupLabel, dense = false, helpA
       </ul>
 
       {d.conflicts?.map((c) => (
-        <p key={c.id} className="mt-2 rounded-md bg-amber-50 px-2.5 py-1.5 text-[12px] text-amber-800">
+        <p key={c.id} className="mt-2 rounded-md bg-amber-50 px-2.5 py-1.5 text-xs text-amber-800">
           {c.parentCopy}
         </p>
       ))}
 
       {stillLearning && helpAction && (
-        <p className="mt-2 text-[12.5px] font-semibold text-amber-800">
+        <p className="mt-2 text-xs font-semibold text-amber-800">
           How you can help:{" "}
           {helpAction.href ? (
             <a href={helpAction.href} className="underline underline-offset-2">

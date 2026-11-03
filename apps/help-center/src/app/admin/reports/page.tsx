@@ -36,24 +36,24 @@ export default async function ReportsPage() {
     .sort((a, b) => b[1] - a[1]).slice(0, 20);
 
   const Section = ({ title, items, empty }: { title: string; items: React.ReactNode[]; empty: string }) => (
-    <div className="rounded-[14px] border border-[#EFEAF8] bg-white p-5">
-      <div className="mb-2 flex items-center gap-2 font-heading text-[15px] font-bold text-[#1C1733]">
-        {items.length === 0 ? <CheckCircle2 className="size-4 text-[#15803D]" aria-hidden /> : <AlertTriangle className="size-4 text-[#B45309]" aria-hidden />}
-        {title} <span className="text-[#6B6485]">({items.length})</span>
+    <div className="rounded-lg border border-default bg-canvas p-5">
+      <div className="mb-2 flex items-center gap-2 font-heading text-base font-bold text-ink">
+        {items.length === 0 ? <CheckCircle2 className="size-4 text-[var(--status-ok-fg)]" aria-hidden /> : <AlertTriangle className="size-4 text-[var(--status-warn-fg)]" aria-hidden />}
+        {title} <span className="text-muted">({items.length})</span>
       </div>
-      {items.length === 0 ? <p className="text-[14px] text-[#15803D]">{empty}</p> : <ul className="flex flex-col gap-1 text-[14px] text-[#5B5470]">{items.map((it, i) => <li key={i}>{it}</li>)}</ul>}
+      {items.length === 0 ? <p className="text-sm text-[var(--status-ok-fg)]">{empty}</p> : <ul className="flex flex-col gap-1 text-sm text-muted">{items.map((it, i) => <li key={i}>{it}</li>)}</ul>}
     </div>
   );
 
   return (
     <div className="flex flex-col gap-8">
       <div>
-        <h1 className="font-heading text-2xl font-bold text-[#1C1733]">{t("title")}</h1>
-        <p className="mt-1 text-[15px] text-[#5B5470]">{t("subtitle")}</p>
+        <h1 className="font-heading text-2xl font-bold text-ink">{t("title")}</h1>
+        <p className="mt-1 text-base text-muted">{t("subtitle")}</p>
       </div>
 
       <section>
-        <h2 className="mb-3 font-heading text-base font-bold text-[#1C1733]">{t("contentIntegrity")}</h2>
+        <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("contentIntegrity")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <Section title={t("brokenLinks")} empty={t("brokenLinksEmpty")} items={report.brokenLinks.map((b) => <code key={b.from + b.to} dir="ltr">{b.from} → {b.kind}:{b.to}</code>)} />
           <Section
@@ -74,41 +74,41 @@ export default async function ReportsPage() {
       </section>
 
       <section>
-        <h2 className="mb-3 font-heading text-base font-bold text-[#1C1733]">{t("readerFeedback")}</h2>
+        <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("readerFeedback")}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className="rounded-[14px] border border-[#EFEAF8] bg-white p-5"><div className="text-[13px] font-bold text-[#6B6485]">{t("total")}</div><div className="mt-1 font-heading text-2xl font-bold text-[#1C1733]">{feedback.length}</div></div>
-          <div className="rounded-[14px] border border-[#EFEAF8] bg-white p-5"><div className="text-[13px] font-bold text-[#6B6485]">{t("helpful")}</div><div className="mt-1 font-heading text-2xl font-bold text-[#15803D]">{helpful}</div></div>
-          <div className="rounded-[14px] border border-[#EFEAF8] bg-white p-5"><div className="text-[13px] font-bold text-[#6B6485]">{t("notHelpful")}</div><div className="mt-1 font-heading text-2xl font-bold text-[#B45309]">{notHelpful}</div></div>
+          <div className="rounded-lg border border-default bg-canvas p-5"><div className="text-sm font-bold text-muted">{t("total")}</div><div className="mt-1 font-heading text-2xl font-bold text-ink">{feedback.length}</div></div>
+          <div className="rounded-lg border border-default bg-canvas p-5"><div className="text-sm font-bold text-muted">{t("helpful")}</div><div className="mt-1 font-heading text-2xl font-bold text-[var(--status-ok-fg)]">{helpful}</div></div>
+          <div className="rounded-lg border border-default bg-canvas p-5"><div className="text-sm font-bold text-muted">{t("notHelpful")}</div><div className="mt-1 font-heading text-2xl font-bold text-[var(--status-warn-fg)]">{notHelpful}</div></div>
         </div>
         {notHelpful > 0 ? (
-          <ul className="mt-3 flex flex-wrap gap-2 text-[13px]">
-            {reasonCounts.filter((r) => r.count > 0).map((r) => <li key={r.id} className="rounded-pill bg-[#FBFAFE] border border-[#EFEAF8] px-3 py-1 text-[#5B5470]">{r.label}: <strong>{r.count}</strong></li>)}
+          <ul className="mt-3 flex flex-wrap gap-2 text-sm">
+            {reasonCounts.filter((r) => r.count > 0).map((r) => <li key={r.id} className="rounded-pill bg-surface border border-default px-3 py-1 text-muted">{r.label}: <strong>{r.count}</strong></li>)}
           </ul>
         ) : null}
       </section>
 
       <section>
-        <h2 className="mb-3 font-heading text-base font-bold text-[#1C1733]">{t("noResultTitle")}</h2>
+        <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("noResultTitle")}</h2>
         {topNoResult.length === 0 ? (
-          <p className="text-[14px] text-[#5B5470]">{t("noResultEmpty")}</p>
+          <p className="text-sm text-muted">{t("noResultEmpty")}</p>
         ) : (
-          <ul className="flex flex-wrap gap-2 text-[14px]">
-            {topNoResult.map(([q, n]) => <li key={q} className="rounded-pill border border-[#EFEAF8] bg-white px-3 py-1 text-[#5B5470]">“{q}” <strong className="text-primary">×{n}</strong></li>)}
+          <ul className="flex flex-wrap gap-2 text-sm">
+            {topNoResult.map(([q, n]) => <li key={q} className="rounded-pill border border-default bg-canvas px-3 py-1 text-muted">“{q}” <strong className="text-primary">×{n}</strong></li>)}
           </ul>
         )}
       </section>
 
       <section>
-        <h2 className="mb-3 font-heading text-base font-bold text-[#1C1733]">{t("redirects")}</h2>
-        <div className="overflow-hidden rounded-[14px] border border-[#EFEAF8] bg-white">
-          <table className="w-full text-start text-[14px]">
-            <thead className="border-b border-[#EFEAF8] bg-[#FBFAFE] text-[12px] uppercase tracking-wide text-[#6B6485]"><tr><th className="px-4 py-2.5 text-start">{t("colFrom")}</th><th className="px-4 py-2.5 text-start">{t("colTo")}</th><th className="px-4 py-2.5 text-start">{t("colType")}</th></tr></thead>
+        <h2 className="mb-3 font-heading text-base font-bold text-ink">{t("redirects")}</h2>
+        <div className="overflow-hidden rounded-lg border border-default bg-canvas">
+          <table className="w-full text-start text-sm">
+            <thead className="border-b border-default bg-surface text-xs uppercase tracking-wide text-muted"><tr><th className="px-4 py-2.5 text-start">{t("colFrom")}</th><th className="px-4 py-2.5 text-start">{t("colTo")}</th><th className="px-4 py-2.5 text-start">{t("colType")}</th></tr></thead>
             <tbody>
               {ARTICLE_REDIRECTS.map((r) => (
-                <tr key={r.from} className="border-b border-[#F3F0FA] last:border-0">
-                  <td className="px-4 py-2.5 font-mono text-[#5B5470]" dir="ltr">/articles/{r.from}</td>
+                <tr key={r.from} className="border-b border-surface-hover last:border-0">
+                  <td className="px-4 py-2.5 font-mono text-muted" dir="ltr">/articles/{r.from}</td>
                   <td className="px-4 py-2.5 font-mono" dir="ltr"><Link href={`/articles/${r.to}`} className="text-primary hover:underline">/articles/{r.to}</Link></td>
-                  <td className="px-4 py-2.5 text-[#6B6485]">{r.permanent ? "301" : "302"}</td>
+                  <td className="px-4 py-2.5 text-muted">{r.permanent ? "301" : "302"}</td>
                 </tr>
               ))}
             </tbody>

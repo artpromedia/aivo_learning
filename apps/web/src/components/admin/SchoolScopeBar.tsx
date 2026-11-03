@@ -100,17 +100,17 @@ export function SchoolScopeBar({
       <div className="flex min-w-0 items-center gap-2.5">
         <Building2 className="size-4 shrink-0 text-muted" aria-hidden />
         <span className="min-w-0">
-          <span className="block text-[9.5px] font-extrabold uppercase tracking-[0.1em] leading-none text-muted-faint">
+          <span className="block text-xs font-extrabold uppercase tracking-[0.1em] leading-none text-muted-faint">
             {t("organization")}
           </span>
           {orgName ? (
-            <span className="mt-0.5 block truncate text-[13px] font-extrabold text-ink">{orgName}</span>
+            <span className="mt-0.5 block truncate text-sm font-extrabold text-ink">{orgName}</span>
           ) : (
             // Never the tenant id as a stand-in: an operator reading a UUID
             // here cannot tell which customer they are acting on.
             <span
               data-state-id="data.unavailable"
-              className="mt-0.5 block truncate text-[12.5px] font-bold text-muted"
+              className="mt-0.5 block truncate text-xs font-bold text-muted"
               title={t("organizationUnavailableHint")}
             >
               {t("organizationUnavailable")}
@@ -133,10 +133,10 @@ export function SchoolScopeBar({
           >
             <School className="size-4 shrink-0 text-primary" aria-hidden />
             <span className="min-w-0 flex-1">
-              <span className="block text-[9.5px] font-extrabold uppercase tracking-[0.1em] leading-none text-primary">
+              <span className="block text-xs font-extrabold uppercase tracking-[0.1em] leading-none text-primary">
                 {t("campus")}
               </span>
-              <span className="mt-0.5 block truncate text-[13px] font-extrabold text-ink">
+              <span className="mt-0.5 block truncate text-sm font-extrabold text-ink">
                 {active ? active.name : t("selectCampus")}
               </span>
             </span>
@@ -158,7 +158,7 @@ export function SchoolScopeBar({
                     role="option"
                     aria-selected={on}
                     className={cn(
-                      "flex min-h-[44px] items-center rounded-xl px-3 text-[13px]",
+                      "flex min-h-[44px] items-center rounded-xl px-3 text-sm",
                       on ? "bg-primary/10 font-extrabold text-primary" : "font-bold text-ink hover:bg-surface",
                     )}
                   >
@@ -173,17 +173,17 @@ export function SchoolScopeBar({
         <div className="flex min-w-0 items-center gap-2.5">
           <School className="size-4 shrink-0 text-muted" aria-hidden />
           <span className="min-w-0">
-            <span className="block text-[9.5px] font-extrabold uppercase tracking-[0.1em] leading-none text-muted-faint">
+            <span className="block text-xs font-extrabold uppercase tracking-[0.1em] leading-none text-muted-faint">
               {t("campus")}
             </span>
-            <span className="mt-0.5 block truncate text-[13px] font-extrabold text-ink">
+            <span className="mt-0.5 block truncate text-sm font-extrabold text-ink">
               {active ? active.name : t("singleCampus")}
             </span>
           </span>
         </div>
       )}
 
-      <span className="inline-flex shrink-0 items-center rounded-pill border border-default bg-surface px-2.5 py-1 text-[11.5px] font-extrabold text-muted-strong sm:ml-auto">
+      <span className="inline-flex shrink-0 items-center rounded-pill border border-default bg-surface px-2.5 py-1 text-xs font-extrabold text-muted-strong sm:ml-auto">
         {roleLabel}
       </span>
     </div>

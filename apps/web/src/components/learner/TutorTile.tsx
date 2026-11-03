@@ -91,8 +91,8 @@ export function TutorTile({
     <>
       {box}
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13.5px] font-extrabold text-ink">{name}</span>
-        {!compact ? <span className="block truncate text-[11.5px] font-semibold text-muted">{subject}</span> : null}
+        <span className="block truncate text-sm font-extrabold text-ink">{name}</span>
+        {!compact ? <span className="block truncate text-xs font-semibold text-muted">{subject}</span> : null}
       </span>
       <span aria-hidden className="h-8 w-1.5 shrink-0 rounded-full" style={{ background: color }} />
     </>

@@ -68,14 +68,14 @@ export function AccountDeletionSection({ onCancelSubscription }: { onCancelSubsc
 
   if (request.status === "loading") {
     return (
-      <div className="rounded-[18px] border border-default bg-card p-[22px] shadow-card">
+      <div className="rounded-lg border border-default bg-card p-[22px] shadow-card">
         <Loading label={tc("states.loading")} />
       </div>
     );
   }
   if (request.status === "error") {
     return (
-      <div className="rounded-[18px] border border-default bg-card p-[22px] shadow-card">
+      <div className="rounded-lg border border-default bg-card p-[22px] shadow-card">
         <ErrorState onRetry={request.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
       </div>
     );
@@ -85,19 +85,19 @@ export function AccountDeletionSection({ onCancelSubscription }: { onCancelSubsc
   if (open) {
     const processing = open.status === "processing";
     return (
-      <div className="rounded-[18px] border-[1.5px] border-amber-200 bg-card p-[22px] shadow-card">
+      <div className="rounded-lg border-[1.5px] border-amber-200 bg-card p-[22px] shadow-card">
         <div className="mb-1.5 flex items-center gap-2.5">
-          <span className="grid size-[38px] place-items-center rounded-[11px] bg-amber-50">
+          <span className="grid size-[38px] place-items-center rounded-md bg-amber-50">
             <Clock className="size-5 text-amber-600" aria-hidden />
           </span>
-          <div className="font-heading text-[17px] font-bold text-ink">{t("pendingTitle")}</div>
+          <div className="font-heading text-lg font-bold text-ink">{t("pendingTitle")}</div>
         </div>
-        <p className="mb-3.5 text-[13px] leading-relaxed text-muted">
+        <p className="mb-3.5 text-sm leading-relaxed text-muted">
           {t("pendingBody", { date: formatDate(open.requestedAt) })}
         </p>
         {processing && (
           // The cancel control is gone once processing starts — say why.
-          <p className="mb-3.5 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-[12.5px] leading-relaxed text-amber-800">
+          <p className="mb-3.5 rounded-xl border border-amber-200 bg-amber-50/60 px-4 py-3 text-xs leading-relaxed text-amber-800">
             {t("processingNote")}
           </p>
         )}
@@ -106,7 +106,7 @@ export function AccountDeletionSection({ onCancelSubscription }: { onCancelSubsc
             type="button"
             disabled={cancelling}
             onClick={() => void cancelRequest()}
-            className="rounded-xl border border-subtle bg-card px-5 py-3 text-[13.5px] font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="rounded-xl border border-subtle bg-card px-5 py-3 text-sm font-extrabold text-muted-strong hover:bg-surface disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           >
             {cancelling ? t("cancelling") : t("cancelRequest")}
           </button>
@@ -116,23 +116,23 @@ export function AccountDeletionSection({ onCancelSubscription }: { onCancelSubsc
   }
 
   return (
-    <div className="rounded-[18px] border-[1.5px] border-red-200 bg-card p-[22px] shadow-card">
+    <div className="rounded-lg border-[1.5px] border-red-200 bg-card p-[22px] shadow-card">
       <div className="mb-1.5 flex items-center gap-2.5">
-        <span className="grid size-[38px] place-items-center rounded-[11px] bg-red-50">
+        <span className="grid size-[38px] place-items-center rounded-md bg-red-50">
           <Trash2 className="size-5 text-error" aria-hidden />
         </span>
-        <div className="font-heading text-[17px] font-bold text-ink">{t("title")}</div>
+        <div className="font-heading text-lg font-bold text-ink">{t("title")}</div>
       </div>
-      <p className="mb-3.5 text-[13px] leading-relaxed text-muted">{t("body")}</p>
+      <p className="mb-3.5 text-sm leading-relaxed text-muted">{t("body")}</p>
       <div className="mb-3.5 rounded-xl border border-red-200 bg-red-50/50 px-4 py-3.5">
-        <div className="mb-1.5 text-[12.5px] font-extrabold text-red-700">{t("coversTitle")}</div>
-        <div className="flex flex-col gap-1.5 text-[12.5px] text-red-900/80">
+        <div className="mb-1.5 text-xs font-extrabold text-red-700">{t("coversTitle")}</div>
+        <div className="flex flex-col gap-1.5 text-xs text-red-900/80">
           {covers.map((item) => (
             <div key={item}>• {item}</div>
           ))}
         </div>
       </div>
-      <p className="mb-4 text-[12.5px] leading-relaxed text-muted-faint">
+      <p className="mb-4 text-xs leading-relaxed text-muted-faint">
         {t("retention")}{" "}
         <Link href="/delete-account" className="font-bold text-primary hover:underline">
           {t("policyLink")}
@@ -145,12 +145,12 @@ export function AccountDeletionSection({ onCancelSubscription }: { onCancelSubsc
             setDialogError(null);
             setDialogOpen(true);
           }}
-          className="rounded-xl bg-error px-5 py-3 text-[13.5px] font-extrabold text-white hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2"
+          className="rounded-xl bg-error px-5 py-3 text-sm font-extrabold text-white hover:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error focus-visible:ring-offset-2"
         >
           {t("requestButton")}
         </button>
         {onCancelSubscription && (
-          <button type="button" onClick={onCancelSubscription} className="text-[13px] font-extrabold text-primary hover:underline">
+          <button type="button" onClick={onCancelSubscription} className="text-sm font-extrabold text-primary hover:underline">
             {t("cancelSubscriptionInstead")}
           </button>
         )}

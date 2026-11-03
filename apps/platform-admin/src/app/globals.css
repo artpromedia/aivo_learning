@@ -9,6 +9,16 @@
 @tailwind components;
 @tailwind utilities;
 
+:root,
+:root[data-workspace-theme] {
+  --action-bg: var(--workspace-warm-fg-1);
+  --focus-ring-color: var(--action-bg);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --radius-md: 6px;
+  --danger-strong: var(--state-recovery-fg);
+}
+
 html,
 body {
   color-scheme: light;
@@ -27,8 +37,10 @@ body {
 
   /* Focus is never invisible in an app whose every action is consequential. */
   :focus-visible {
-    outline: var(--focus-ring-width) solid var(--focus-ring-color);
-    outline-offset: var(--focus-ring-offset);
+    outline: var(--focus-ring-width) solid var(--focus-ring-color) !important;
+    outline-offset: var(--focus-ring-offset) !important;
+    --tw-ring-shadow: 0 0 transparent !important;
+    --tw-ring-offset-shadow: 0 0 transparent !important;
   }
 }
 

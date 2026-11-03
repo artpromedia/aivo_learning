@@ -3,7 +3,7 @@ import { buildApp } from "./server.js";
 export { buildApp } from "./server.js";
 export * from "./registry/index.js";
 export { validateParams, prepareRun, executeRun } from "./runners/engine.js";
-export { encodeCsv, encodeJson, encodeParquet } from "./runners/formats.js";
+export { encodeCsv, encodeJson, encodeParquet, encodeRoleReportPdf } from "./runners/formats.js";
 export { captureLineage, reportVersion } from "./lineage.js";
 export {
   cacheKeyOf,
@@ -33,6 +33,17 @@ export {
   sha256Hex,
 } from "./lib/report-artifact-store.js";
 export { resolveCallerScope } from "./scope.js";
+export {
+  registerRoleExportRoutes,
+  renderRoleExport,
+  exportStatus,
+  jobWire,
+  ROLE_EXPORT_CONTRACT,
+  ROLE_EXPORT_DOWNLOAD_PATH,
+} from "./routes/role-exports.js";
+export { ROLE_REPORTS, ROLE_REPORT_KINDS, getRoleReport, validateKpis, validateReports, kpiLine } from "./registry/role.reports.js";
+export { FamilyReadClient, SourceDeniedError, SourceUnavailableError } from "./role-exports/family-source.js";
+export { renderTextPdf, extractPdfText, pdfLiteral } from "./runners/pdf-document.js";
 
 const PORT = parseInt(process.env.PORT || process.env.REPORTS_SVC_PORT || "3018", 10);
 

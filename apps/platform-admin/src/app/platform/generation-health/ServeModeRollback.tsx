@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
@@ -45,6 +46,7 @@ export function ServeModeRollback({
   /** null = the kill-switch state could not be read (unknown ≠ clear). */
   killSwitchEngaged: boolean | null;
 }) {
+  const copy = useTranslations("paA.generationHealth");
   const [confirm, setConfirm] = useState<ConfirmConfig | null>(null);
   const [outcome, setOutcome] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
   const { run, node } = useStepUp(operator);
@@ -52,15 +54,15 @@ export function ServeModeRollback({
   const start = () =>
     setConfirm({
       operationKey: `generation.rollback:${environmentLabel}`,
-      title: `Roll back generated lessons to authored_only in ${environmentLabel}?`,
+      title: copy("rollBackGeneratedLessonsToAuthoredOnly", { value0: String(environmentLabel) }),
       body:
-        "This engages the AIVO_FEATURE_GENERATED_LESSONS kill switch through admin-svc: a persisted, versioned override plus an append-only audit event recording you, the time and your reason. " +
-        "It takes effect for services that resolve the flag from admin-svc; learning-svc reads the switch from its own process environment at serve time, so confirm the change in the served-source mix and roll the environment variable to make it binding. " +
-        "Learners already in a session finish the script they were served.",
-      confirmLabel: "Engage kill switch",
+        copy("thisEngagesTheAIVOFEATUREGENERATEDLESSONS") +
+        copy("itTakesEffectForServicesThatResolve") +
+        copy("learnersAlreadyInASessionFinishThe"),
+      confirmLabel: copy("engageKillSwitch"),
       tone: "danger",
       needReason: true,
-      reasonPlaceholder: "e.g. INC-214 — safety SLO breach on cadence audio",
+      reasonPlaceholder: copy("eGINC214SafetySLOBreach"),
       onConfirm: (reason) =>
         // Registered operation "feature_flags.write" (round 10): the backend
         // gate is admin-svc's feature-flags PATCH (config:update scope) — the
@@ -72,12 +74,12 @@ export function ServeModeRollback({
           if (res.status === "success") {
             setOutcome({
               tone: "ok",
-              text: "Kill switch engaged and audited. Verify in the served-source mix that generated serves stop; roll AIVO_FEATURE_GENERATED_LESSONS=false to make it binding on learning-svc.",
+              text: copy("killSwitchEngagedAndAuditedVerifyIn"),
             });
           } else if (res.status === "error" && res.error !== "step_up_required") {
             setOutcome({
               tone: "error",
-              text: `Rollback was NOT applied: ${res.error}. Nothing changed — the serve mode is unchanged.`,
+              text: copy("rollbackWasNOTAppliedValue0NothingChanged", { value0: String(res.error) }),
             });
           }
           return res;
@@ -87,26 +89,21 @@ export function ServeModeRollback({
   return (
     <div className="mt-3">
       {killSwitchEngaged === true ? (
-        <p className="mb-2 text-[12.5px] font-semibold text-slate-600">
-          The kill switch is already engaged in admin-svc&apos;s inventory. Engaging it again re-records the decision
-          with a fresh reason; it does not stack.
-        </p>
+        <p className="mb-2 text-xs font-semibold text-slate-600">
+          {" "}{copy("theKillSwitchIsAlreadyEngagedIn")}{" "}</p>
       ) : killSwitchEngaged === null ? (
-        <p className="mb-2 text-[12.5px] font-semibold text-amber-800">
-          The current kill-switch state could not be read, so this control cannot tell you whether generation is
-          already off. The write below is still real and audited.
-        </p>
+        <p className="mb-2 text-xs font-semibold text-amber-800">
+          {" "}{copy("theCurrentKillSwitchStateCouldNot")}{" "}</p>
       ) : null}
 
       <Button variant="danger" onClick={start}>
         <RotateCcw className="me-1.5 h-3.5 w-3.5" aria-hidden />
-        Roll back to authored_only…
-      </Button>
+        {" "}{copy("rollBackToAuthoredOnly")}{" "}</Button>
 
       {outcome ? (
         <p
           role="status"
-          className={`mt-2.5 text-[12.5px] font-semibold ${outcome.tone === "ok" ? "text-emerald-700" : "text-rose-700"}`}
+          className={`mt-2.5 text-xs font-semibold ${String(outcome.tone === "ok" ? "text-emerald-700" : "text-rose-700")}`}
         >
           {outcome.text}
         </p>

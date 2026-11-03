@@ -30,7 +30,7 @@ export function EvidenceStateBadge({
 
   if (sync === "confirmed") {
     return (
-      <span className={cn("inline-flex items-center gap-1.5 text-[12px] font-extrabold text-emerald-700", className)}>
+      <span className={cn("inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700", className)}>
         <CheckCircle2 className="size-3.5 shrink-0" aria-hidden />
         {t("evidence.confirmedCounted")}
       </span>
@@ -39,23 +39,23 @@ export function EvidenceStateBadge({
   if (sync === "syncing") {
     return (
       <span className={cn("inline-flex flex-col items-start gap-0.5", className)}>
-        <span className="inline-flex items-center gap-1.5 text-[12px] font-extrabold text-amber-700">
+        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-700">
           <CloudUpload className="size-3.5 shrink-0" aria-hidden />
           {t("evidence.submittedSyncing")}
         </span>
-        <span className="text-[11px] font-semibold text-muted-faint">{t("evidence.submittedSyncingNote")}</span>
+        <span className="text-xs font-semibold text-muted-faint">{t("evidence.submittedSyncingNote")}</span>
       </span>
     );
   }
   if (sync === "sync_failed") {
     return (
-      <span className={cn("inline-flex items-center gap-1.5 text-[12px] font-extrabold text-orange-700", className)}>
+      <span className={cn("inline-flex items-center gap-1.5 text-xs font-extrabold text-orange-700", className)}>
         <AlertTriangle className="size-3.5 shrink-0" aria-hidden />
         {t("evidence.syncFailed")}
       </span>
     );
   }
   return (
-    <span className={cn("text-[12px] font-bold text-muted", className)}>{statusLabel}</span>
+    <span className={cn("text-xs font-bold text-muted", className)}>{statusLabel}</span>
   );
 }

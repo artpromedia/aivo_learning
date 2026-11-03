@@ -19,6 +19,7 @@
  * state is ANNOUNCED politely rather than silently swapped in.
  */
 import * as React from "react";
+import { Target } from "lucide-react";
 import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 import { focusTrapDialogLabelledBy, useFocusTrap } from "@aivo/overlay-kit";
@@ -30,7 +31,8 @@ import {
   type WebFocusSessionSnapshot,
 } from "@/lib/focus/guard";
 import { useLearnerFocusView } from "@/lib/focus/focusView";
-import { FOCUS_STATE_EMOJI, FOCUS_STATE_TONE, FocusStatePanel } from "./FocusStateCard";
+import { FOCUS_STATE_ICON, FOCUS_STATE_TONE, FocusStatePanel } from "./FocusStateCard";
+import { LearnerUiIcon } from "@/components/learner/LearnerUiIcon";
 
 export interface FocusStatusChipProps {
   session: WebFocusSessionSnapshot | null | undefined;
@@ -86,7 +88,7 @@ export function FocusStatusChip({
             aria-haspopup="dialog"
             aria-expanded={open}
             data-testid="focus-status-chip-unknown"
-            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-pill border border-subtle bg-surface px-2.5 text-[11.5px] font-extrabold text-ink-soft focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
+            className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-pill border border-subtle bg-surface px-2.5 text-xs font-extrabold text-ink-soft focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
           >
             {t("learner.focus.card.unknown.title")}
           </button>
@@ -112,10 +114,10 @@ export function FocusStatusChip({
       <span
         role="status"
         aria-label={t("learner.focus.chip.a11y", { tier: tierLabel, minutes: legacy.minutesLeft })}
-        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill bg-indigo-50 px-2.5 py-1 text-[11px] font-extrabold text-indigo-700"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-pill bg-indigo-50 px-2.5 py-1 text-xs font-extrabold text-indigo-700"
       >
         <span aria-hidden className="inline-block size-2 shrink-0 rounded-full bg-indigo-500" />
-        <span aria-hidden>🎯</span>
+        <Target className="size-3.5" aria-hidden />
         {t("learner.focus.chip.on")}
         <span className="hidden sm:inline" aria-hidden>
           · {tierLabel}
@@ -150,10 +152,10 @@ export function FocusStatusChip({
         data-testid="focus-status-chip"
         data-state={stateChip.state}
         data-scope={stateChip.scope}
-        className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-pill border px-2.5 text-[11.5px] font-extrabold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
+        className="inline-flex min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-pill border px-2.5 text-xs font-extrabold focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-offset-2"
         style={{ background: tone.bg, borderColor: tone.border, color: tone.fg }}
       >
-        <span aria-hidden>{FOCUS_STATE_EMOJI[stateChip.state]}</span>
+        <LearnerUiIcon name={FOCUS_STATE_ICON[stateChip.state]} className="size-3.5" />
         {label}
         {timeLabel ? (
           <span className="hidden sm:inline" aria-hidden>
@@ -219,7 +221,7 @@ function FocusDetailsSheet({
         ref={containerRef}
         {...focusTrapDialogLabelledBy(titleId)}
         data-testid="focus-details-sheet"
-        className="relative w-full max-w-sm rounded-[24px] border border-subtle bg-card p-4 shadow-modal motion-safe:animate-pop-in"
+        className="relative w-full max-w-sm rounded-lg border border-subtle bg-card p-4 shadow-modal motion-safe:animate-pop-in"
       >
         <FocusStatePanel
           learnerId={learnerId}
@@ -234,7 +236,7 @@ function FocusDetailsSheet({
         <button
           type="button"
           onClick={onClose}
-          className="mt-3 min-h-[44px] w-full rounded-[14px] border border-subtle bg-card px-4 text-[13px] font-extrabold text-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+          className="mt-3 min-h-[44px] w-full rounded-lg border border-subtle bg-card px-4 text-sm font-extrabold text-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           {t("card.close")}
         </button>

@@ -21,7 +21,7 @@ export const supportConsentSchema = z.object({
     z.object({
       event: z.literal("support.consent.revoked"),
       actorId: z.string(),
-      actorRole: z.string(),
+      actorRole: z.string().nullable(),
       reason: z.string().nullable(),
       at: z.string(),
     }),

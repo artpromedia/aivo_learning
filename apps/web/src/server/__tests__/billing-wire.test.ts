@@ -10,10 +10,10 @@ describe("billing adapters (billing-svc → frontend)", () => {
     const out = adaptPlans(
       {
         plans: [
-          { id: "free", name: "AIVO Free", price: 0, features: [] },
-          { id: "pro", name: "AIVO Pro", price: 39.99, features: ["a", "b"] },
-          { id: "premium", name: "AIVO Premium", price: 59.99, features: [] },
-          { id: "enterprise", name: "AIVO Enterprise", price: 0, features: [] },
+          { id: "free", name: "Aivo Free", price: 0, features: [] },
+          { id: "pro", name: "Aivo Pro", price: 39.99, features: ["a", "b"] },
+          { id: "premium", name: "Aivo Premium", price: 59.99, features: [] },
+          { id: "enterprise", name: "Aivo Enterprise", price: 0, features: [] },
         ],
         addons: [],
       },
@@ -21,13 +21,13 @@ describe("billing adapters (billing-svc → frontend)", () => {
     );
     // Canonical ids pass through untouched — no collapsing onto a stale union.
     expect(out.map((p) => p.id)).toEqual(["free", "pro", "premium", "enterprise"]);
-    expect(out[1]).toMatchObject({ id: "pro", name: "AIVO Pro", pricePerMonth: 39.99, features: ["a", "b"], current: true });
+    expect(out[1]).toMatchObject({ id: "pro", name: "Aivo Pro", pricePerMonth: 39.99, features: ["a", "b"], current: true });
   });
   it("carries the structured catalog fields through (or backfills them from @aivo/billing-entitlements)", () => {
     // Wire WITH structured fields → passed through verbatim.
     const [withFields] = adaptPlans({
       plans: [{
-        id: "pro", name: "AIVO Pro", price: 39.99, features: [],
+        id: "pro", name: "Aivo Pro", price: 39.99, features: [],
         amountCents: 3999, priceLabel: "$39.99/learner/month", interval: "month",
         trialDays: 30, requiresPaymentMethodForTrial: true,
         weeklyInstructionMinutes: null, learnerLimit: 3,
@@ -42,7 +42,7 @@ describe("billing adapters (billing-svc → frontend)", () => {
     expect(withFields.learnerLimit).toBe(3);
     expect(withFields.selfServeCheckout).toBe(true);
     // Wire WITHOUT the structured fields (older billing-svc) → canonical catalog values.
-    const [backfilled] = adaptPlans({ plans: [{ id: "free", name: "AIVO Free", price: 0, features: [] }], addons: [] });
+    const [backfilled] = adaptPlans({ plans: [{ id: "free", name: "Aivo Free", price: 0, features: [] }], addons: [] });
     expect(backfilled.amountCents).toBe(0);
     expect(backfilled.trialDays).toBe(0);
     expect(backfilled.weeklyInstructionMinutes).toBe(60);

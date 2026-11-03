@@ -1,6 +1,6 @@
 import * as React from "react";
-import { View, Text, Pressable, Modal, ScrollView, StyleSheet } from "react-native";
-import { C, FONT, RADIUS, TARGET, shadow } from "@mobile/theme";
+import { View, Text, Modal, ScrollView, StyleSheet } from "react-native";
+import { C, FONT, TARGET } from "@mobile/theme";
 import { api } from "@mobile/shared";
 import type { Report, MasteryMap, IEP, LessonRun } from "@mobile/shared";
 import { useData, present } from "@mobile/useData";
@@ -9,8 +9,9 @@ import { useErrorText } from "@mobile/lib/useErrorText";
 import { formatDate } from "@/lib/time";
 import { shareReportPdf } from "@mobile/lib/reportFile";
 import { LearnerSwitcher, useGuardianLearners } from "@mobile/components/LearnerPicker";
-import { DataState } from "@mobile/components/StateKit";
-import { Card, Tag } from "@mobile/components/ui";
+import { Tag } from "@mobile/components/ui";
+import { ParentPressable as Pressable, ParentResultBoundary, ParentResultPanel, resultState, type ParentResult, ParentCard } from "@mobile/components/mobile-parent";
+import { MobileConnectionBanner } from "@mobile/components/mobile-foundation";
 
 const typeLabel: Record<Report["type"], string> = {
   progress: "typeProgress", iep: "typeIep", subject: "typeSubject", therapy: "typeTherapy", assessment: "typeAssessment",
@@ -147,9 +148,9 @@ export function ParentReports() {
     [],
   );
   const summaryBits = [
-    (mastery.data as any)?.overallPct != null ? t("masterySummary", { pct: (mastery.data as any).overallPct }) : null,
-    (iep.data as any)?.goals?.length ? t("iepGoalsSummary", { count: (iep.data as any).goals.length }) : null,
-    runs.data?.length ? t("recentLessonsSummary", { count: runs.data.length }) : null,
+    mastery.status === "success" && mastery.data?.overallPct != null ? t("masterySummary", { pct: mastery.data.overallPct }) : null,
+    iep.status === "success" && iep.data?.goals?.length ? t("iepGoalsSummary", { count: iep.data.goals.length }) : null,
+    runs.status === "success" && runs.data?.length ? t("recentLessonsSummary", { count: runs.data.length }) : null,
   ].filter(Boolean);
 
   const [preview, setPreview] = React.useState<{ title: string; lines: string[] } | null>(null);
@@ -166,9 +167,9 @@ export function ParentReports() {
       generatedLabel: tw("generated"),
       masteryUnavailableLabel: tw("pdf.masteryUnavailable"),
       iepUnavailableLabel: tw("pdf.iepUnavailable"),
-      mastery: mastery.data,
-      iep: iep.data,
-      lessons: runs.data,
+      mastery: mastery.status === "success" ? mastery.data : undefined,
+      iep: iep.status === "success" ? iep.data : undefined,
+      lessons: runs.status === "success" ? runs.data : undefined,
     });
 
   const onPreview = (rep: Report) => {
@@ -210,11 +211,14 @@ export function ParentReports() {
       <Text style={s.sub}>{learner ? t("reportsFor", { name: learner.firstName }) : t("generatedReports")}</Text>
       <LearnerSwitcher list={learnerList} activeId={learner?.id} onPick={setActiveLearnerId} />
       {summaryBits.length ? <Text style={s.strip}>{summaryBits.join(" · ")}</Text> : null}
-      <DataState<Report[]> r={r} isEmpty={(d) => !d || d.length === 0}>
+      <OptionalReadState result={mastery} />
+      <OptionalReadState result={iep} />
+      <OptionalReadState result={runs} />
+      <ParentResultBoundary<Report[]> result={r} isEmpty={(d) => !d || d.length === 0}>
         {(reports) => (
           <View style={{ gap: 10 }}>
             {reports.map((rep) => (
-              <Card key={rep.id}>
+              <ParentCard key={rep.id}>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 11 }}>
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <Text style={s.repTitle} numberOfLines={2}>{rep.title}</Text>
@@ -252,14 +256,14 @@ export function ParentReports() {
                     {shareNoteText(shareNote)}
                   </Text>
                 ) : null}
-              </Card>
+              </ParentCard>
             ))}
           </View>
         )}
-      </DataState>
+      </ParentResultBoundary>
 
       {/* Custom-report CTA — web parity (ReportsView requestCustom). */}
-      <Card style={{ marginTop: 14 }}>
+      <ParentCard style={{ marginTop: 14 }}>
         <Text style={s.customTitle}>{tw("customTitle")}</Text>
         <Text style={s.customBody}>{tw("customBody")}</Text>
         <Pressable
@@ -281,7 +285,7 @@ export function ParentReports() {
             {requestNote.kind === "ok" ? tw("requested") : requestNote.text}
           </Text>
         ) : null}
-      </Card>
+      </ParentCard>
 
       {/* In-screen preview sheet — the same lines the shared/downloaded PDF carries. */}
       <Modal visible={preview !== null} transparent animationType="slide" onRequestClose={() => setPreview(null)}>
@@ -308,35 +312,50 @@ export function ParentReports() {
   );
 }
 
+function OptionalReadState<T>({ result }: { result: ParentResult<T> }) {
+  if (result.status !== "error") return null;
+  const state = resultState(result);
+  const code = String(result.error?.code ?? "").toUpperCase();
+  const expiredSession = ["401", "SVC_401"].includes(code);
+  const kind = state.kind === "error" && !expiredSession ? "unavailable" : state.kind ?? "unavailable";
+  return (
+    <View>
+      {state.connection
+        ? <MobileConnectionBanner {...state.connection} />
+        : <ParentResultPanel kind={kind} onRetry={state.onRetry} />}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
-  title: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 23, color: C.ink, marginBottom: 2 },
-  sub: { fontSize: 13.5, color: C.muted, marginBottom: 14 },
-  strip: { fontSize: 12.5, color: C.primary, fontWeight: "700", marginTop: -8, marginBottom: 12 },
-  repTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
-  repMeta: { fontSize: 12.5, color: C.muted, marginTop: 3 },
+  title: { fontFamily: FONT.heading,  fontSize: 22, color: C.ink, marginBottom: 2 },
+  sub: { fontSize: 14, color: C.muted, marginBottom: 14 },
+  strip: { fontSize: 12, color: C.actionBg, fontFamily: FONT.adultBold, marginTop: -8, marginBottom: 12 },
+  repTitle: { fontFamily: FONT.headingMd,  fontSize: 14, color: C.ink },
+  repMeta: { fontSize: 12, color: C.muted, marginTop: 3 },
   actionRow: { flexDirection: "row", gap: 8, marginTop: 12 },
   actionBtn: {
-    borderWidth: 1, borderColor: C.border, borderRadius: RADIUS.md, paddingHorizontal: 16,
+    borderWidth: 1, borderColor: C.border, borderRadius: 8, paddingHorizontal: 16,
     minHeight: TARGET.min, alignItems: "center", justifyContent: "center", backgroundColor: C.card,
   },
-  actionBtnPrimary: { backgroundColor: C.primary, borderColor: C.primary },
-  actionText: { fontWeight: "800", fontSize: 13, color: C.primary },
-  actionTextPrimary: { color: C.white },
+  actionBtnPrimary: { backgroundColor: C.actionBg, borderColor: C.actionBg },
+  actionText: { fontFamily: FONT.adultExtraBold, fontSize: 12, color: C.actionBg },
+  actionTextPrimary: { color: C.actionFg },
   pressed: { opacity: 0.85 },
-  note: { fontSize: 12.5, fontWeight: "700", marginTop: 9 },
+  note: { fontSize: 12, fontFamily: FONT.adultBold, marginTop: 9 },
   noteOk: { color: C.successInkGreen },
   noteError: { color: C.dangerInk },
-  customTitle: { fontFamily: FONT.headingMd, fontWeight: "700", fontSize: 15, color: C.ink },
-  customBody: { fontSize: 12.5, color: C.muted, marginTop: 3, lineHeight: 18 },
+  customTitle: { fontFamily: FONT.headingMd,  fontSize: 14, color: C.ink },
+  customBody: { fontSize: 12, color: C.muted, marginTop: 3, lineHeight: 18 },
   // Same compositing scrim the other bottom sheets use (TeacherGradebook /
   // TeacherQuizzes) — an overlay value, not a brand colour token.
   backdrop: { flex: 1, backgroundColor: "rgba(20,16,40,0.4)", justifyContent: "flex-end" },
   sheet: {
-    backgroundColor: C.card, borderTopLeftRadius: RADIUS.card, borderTopRightRadius: RADIUS.card,
-    padding: 20, paddingBottom: 28, ...shadow(8),
+    backgroundColor: C.card, borderTopLeftRadius: 8, borderTopRightRadius: 8,
+    padding: 20, paddingBottom: 28,
   },
-  sheetTitle: { fontFamily: FONT.heading, fontWeight: "700", fontSize: 19, color: C.ink, marginBottom: 10 },
-  line: { fontSize: 13, color: C.ink2, lineHeight: 20, fontVariant: ["tabular-nums"] },
-  closeBtn: { marginTop: 14, alignItems: "center", justifyContent: "center", minHeight: TARGET.min, borderRadius: RADIUS.md, borderWidth: 1, borderColor: C.border },
-  closeText: { fontWeight: "800", fontSize: 13.5, color: C.ink },
+  sheetTitle: { fontFamily: FONT.heading,  fontSize: 18, color: C.ink, marginBottom: 10 },
+  line: { fontSize: 12, color: C.ink2, lineHeight: 20, fontVariant: ["tabular-nums"] },
+  closeBtn: { marginTop: 14, alignItems: "center", justifyContent: "center", minHeight: TARGET.min, borderRadius: 8, borderWidth: 1, borderColor: C.border },
+  closeText: { fontFamily: FONT.adultExtraBold, fontSize: 14, color: C.ink },
 });

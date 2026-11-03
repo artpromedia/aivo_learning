@@ -12,6 +12,7 @@
  * add joins without adding integrity.
  */
 import {
+  bigint,
   boolean,
   index,
   integer,
@@ -184,7 +185,9 @@ export const adaptiveLessonPlans = pgTable(
     lessonSessionId: uuid("lesson_session_id").notNull(),
     subjectId: text("subject_id").notNull(),
     tutorKey: text("tutor_key").notNull(),
-    profileVersion: integer("profile_version").notNull().default(1),
+    /** Governing profile version that shaped the plan. NULL = no approved
+     * revision existed (migration 0380 — previously a fabricated default 1). */
+    profileVersion: integer("profile_version"),
     /** AIVO-P1-11 (migration 0178): the UUID revision id alongside the integer
      * version — versions restart per learner; ids do not. Nullable = legacy. */
     profileRevisionId: uuid("profile_revision_id"),
@@ -460,6 +463,13 @@ export const adaptiveNextActionDecisions = pgTable(
     profileRevisionId: uuid("profile_revision_id"),
     brainStateId: text("brain_state_id"),
     brainVersion: integer("brain_version"),
+    /**
+     * brain_states.state_seq read with the brain row (migration 0380). The
+     * reviewed `brain_version` does not move when brain-svc's inbox applies a
+     * command (scaffold/mastery folds, approved effects, grade changes);
+     * state_seq does, so this pin shows which applied commands the plan saw.
+     */
+    brainStateSeq: bigint("brain_state_seq", { mode: "number" }),
     brainApprovalStatus: varchar("brain_approval_status", { length: 40 }),
     observedStateVersion: integer("observed_state_version"),
     accessPlanVersion: text("access_plan_version"),

@@ -59,7 +59,8 @@ export function CapabilityMatrixClient({
    *  action is then not offered at all, rather than shown and doing nothing. */
   onRetry?: () => void;
 }) {
-  const t = useTranslations("intel");
+  const t = useTranslations("platformB.intel");
+  const common = useTranslations("platformB.common");
   const format = useFormatter();
   const [filters, setFilters] = useState<Record<Facet, string>>({
     surface: "all",
@@ -111,40 +112,40 @@ export function CapabilityMatrixClient({
     // registry could not be read, so capability states are UNKNOWN here:
     // that is not an all-clear and it is not an outage claim either.
     return (
-      <div className="rounded-[20px] border border-plane-200 bg-white p-8 text-center shadow-sm">
+      <div className="rounded-lg border border-plane-200 bg-white p-8 text-center ">
         <h2 className="font-heading text-lg font-semibold text-ink">
           {t("capability.unavailable.title")}
         </h2>
-        <p className="mx-auto mt-2 max-w-xl text-[13px] font-semibold leading-relaxed text-slate-500">
+        <p className="mx-auto mt-2 max-w-xl text-sm font-semibold leading-relaxed text-slate-500">
           {t("capability.unavailable.body")}
         </p>
         {onRetry ? (
           <button
             type="button"
             onClick={onRetry}
-            className="mt-4 min-h-[44px] rounded-xl border border-plane-200 px-4 text-[13px] font-bold text-ink hover:bg-plane-50 focus:outline-none focus:ring-2 focus:ring-aivo-primary/30"
+            className="mt-4 min-h-[44px] rounded-xl border border-plane-200 px-4 text-sm font-bold text-ink hover:bg-plane-50 focus:outline-none focus:ring-2 focus:ring-aivo-primary/30"
           >
             {t("capability.unavailable.action")}
           </button>
         ) : null}
-        <p className="mx-auto mt-3 max-w-xl text-[12.5px] font-semibold text-slate-500">
+        <p className="mx-auto mt-3 max-w-xl text-xs font-semibold text-slate-500">
           {t("capability.unavailable.escalate")}
         </p>
         {/* Authorized operator diagnostics, kept and clearly labelled as such
             — available to the people who need them, without standing in for
             the explanation above. */}
         <details className="mx-auto mt-4 max-w-xl text-left">
-          <summary className="cursor-pointer text-[12px] font-extrabold uppercase tracking-[0.05em] text-slate-400">
+          <summary className="cursor-pointer text-xs font-extrabold text-slate-500">
             {t("capability.technicalDetails")}
           </summary>
-          <p className="mt-2 text-[12px] font-semibold text-slate-400">
+          <p className="mt-2 text-xs font-semibold text-slate-500">
             {t("capability.readState")}:{" "}
-            <MonoCode className="text-red-600">{readState.toUpperCase()}</MonoCode>
+            <MonoCode className="text-red-700">{readState.toUpperCase()}</MonoCode>
             {reasonCode ? (
               <>
                 {" · "}
                 {t("capability.reasonCode")}:{" "}
-                <MonoCode className="text-red-600">{reasonCode.toUpperCase()}</MonoCode>
+                <MonoCode className="text-red-700">{reasonCode.toUpperCase()}</MonoCode>
               </>
             ) : null}
           </p>
@@ -154,25 +155,25 @@ export function CapabilityMatrixClient({
   }
 
   return (
-    <div className="rounded-[20px] border border-plane-200 bg-white shadow-sm">
+    <div className="rounded-lg border border-plane-200 bg-white ">
       <div className="flex flex-wrap items-center gap-2 border-b border-plane-100 px-5 py-3">
         <label className="relative">
           <span className="sr-only">{t("search.capability")}</span>
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" aria-hidden />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-500" aria-hidden />
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder={t("search.capability")}
-            className="h-9 w-64 rounded-xl border border-plane-200 bg-plane-50/50 pl-8 pr-3 text-[12.5px] font-semibold text-ink placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-aivo-primary/30"
+            className="h-9 w-64 rounded-xl border border-plane-200 bg-plane-50/50 pl-8 pr-3 text-xs font-semibold text-ink placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-aivo-primary/30"
           />
         </label>
         {FACETS.map((facet) => (
-          <label key={facet} className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.05em] text-slate-400">
+          <label key={facet} className="flex items-center gap-1.5 text-xs font-extrabold text-slate-500">
             {t(`filters.${facet}`)}
             <select
               value={filters[facet]}
               onChange={(e) => setFilters((f) => ({ ...f, [facet]: e.target.value }))}
-              className="h-9 rounded-xl border border-plane-200 bg-white px-2 text-[12.5px] font-bold normal-case tracking-normal text-ink focus:outline-none focus:ring-2 focus:ring-aivo-primary/30"
+              className="h-9 rounded-xl border border-plane-200 bg-white px-2 text-xs font-bold normal-case tracking-normal text-ink focus:outline-none focus:ring-2 focus:ring-aivo-primary/30"
             >
               <option value="all">{t("filters.all")}</option>
               {facetOptions[facet].map((v) => (
@@ -185,7 +186,7 @@ export function CapabilityMatrixClient({
             </select>
           </label>
         ))}
-        <span className="ml-auto text-[11.5px] font-semibold text-slate-400">
+        <span className="ml-auto text-xs font-semibold text-slate-500">
           {t("rowCount", {
             visible: format.number(visible.length),
             total: format.number(all.length),
@@ -194,14 +195,19 @@ export function CapabilityMatrixClient({
       </div>
 
       {visible.length === 0 ? (
-        <div className="px-5 py-10 text-center text-[13px] font-semibold text-slate-400">
+        <div className="px-5 py-10 text-center text-sm font-semibold text-slate-500">
           {all.length === 0 ? t("capability.emptyRegistry") : t("capability.noMatches")}
         </div>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[1080px] text-left text-[12.5px]">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={common("tableRegion")}
+          className="overflow-x-auto rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+        >
+          <table className="w-full min-w-[1080px] text-left text-xs">
             <thead>
-              <tr className="border-b border-plane-100 text-[10.5px] font-extrabold uppercase tracking-[0.06em] text-slate-400">
+              <tr className="border-b border-plane-100 text-xs font-extrabold text-slate-500">
                 <th scope="col" className="sticky left-0 bg-white px-5 py-2.5">{t("capability.columns.capability")}</th>
                 <th scope="col" className="px-3 py-2.5">{t("capability.columns.surface")}</th>
                 <th scope="col" className="px-3 py-2.5">{t("capability.columns.tutorSubject")}</th>
@@ -237,7 +243,7 @@ export function CapabilityMatrixClient({
                         // The claim the adapter DOWNGRADED, kept visible so the
                         // downgrade is auditable. The claimed value and its
                         // reason are registry data and stay verbatim.
-                        <div className="mt-1 text-[10.5px] font-bold text-slate-400">
+                        <div className="mt-1 text-xs font-bold text-slate-500">
                           {t("capability.claimed", {
                             state: r.claimedState,
                             reason: r.stateReason ?? "—",
@@ -245,14 +251,14 @@ export function CapabilityMatrixClient({
                         </div>
                       ) : null}
                     </td>
-                    <td className={cn("px-3 py-2.5 font-semibold", r.lastVerifiedAt ? "text-slate-600" : "text-slate-400")}>
+                    <td className={cn("px-3 py-2.5 font-semibold", r.lastVerifiedAt ? "text-slate-600" : "text-slate-500")}>
                       {r.lastVerifiedAt ? verifiedAt(r.lastVerifiedAt) : t("capability.neverVerified")}
                     </td>
                     <td className="px-3 py-2.5">
                       {r.evidenceRef ? (
                         <MonoCode title={r.evidenceRef}>{r.evidenceRef}</MonoCode>
                       ) : (
-                        <span className="text-[11px] font-bold text-slate-400">
+                        <span className="text-xs font-bold text-slate-500">
                           {t("capability.noReceipt")}
                         </span>
                       )}
