@@ -5396,7 +5396,8 @@
         "mastered": "Done",
         "current": "You are here",
         "next": "Coming up"
-      }
+      },
+      "purpose": "Follow the steps you have practised with your tutor."
     },
     "safeSpace": "Safe Space",
     "settings": {
@@ -5950,7 +5951,8 @@
         "tag": "Feelings · SEL",
         "title": "How are you feeling right now?",
         "sub": "Theres no wrong answer. Pick the one that fits."
-      }
+      },
+      "purpose": "Choose the tools that help you practise your way."
     },
     "surfaces": {
       "title": "Work surfaces",
@@ -5989,7 +5991,8 @@
         "label": "My scratchpad: nothing here is graded",
         "keep": "Keep in my notes",
         "parity": "Free space to work it out: ink, type, or voice-to-text. Never scored, never shown unless you choose. Reduces performance pressure for anxious learners."
-      }
+      },
+      "purpose": "Choose a surface to draw, explore shapes, or work with numbers."
     },
     "quizzes": {
       "title": "My quizzes",
@@ -29929,7 +29932,8 @@
       "reasonStorageEvicted": "Browser storage may be evicted.",
       "reasonNoBackgroundDownload": "Downloads cannot continue in the background.",
       "reasonRestartNotGuaranteed": "Offline restart is not guaranteed.",
-      "reasonStorageQuotaVaries": "Storage quota varies by browser."
+      "reasonStorageQuotaVaries": "Storage quota varies by browser.",
+      "purpose": "Keep selected learning materials available when you are offline."
     }
   },
   "oversight": {

@@ -1891,7 +1891,8 @@
         "mastered": "Geschafft",
         "current": "Du bist hier",
         "next": "Als Nächstes"
-      }
+      },
+      "purpose": "Verfolge die Schritte, die du mit deinem Tutor geübt hast."
     },
     "safeSpace": "Sicherer Raum",
     "home": {
@@ -2233,7 +2234,8 @@
         "sel": "Gefühle",
         "slp": "Sprache (SLP)"
       },
-      "title": "Interventionserfahrungen"
+      "title": "Interventionserfahrungen",
+      "purpose": "Wähle die Werkzeuge, die dir beim Üben auf deine Art helfen."
     },
     "calm": {
       "back": "Startseite",
@@ -2474,7 +2476,8 @@
         "scratchpad": "Notizblock"
       },
       "title": "Arbeitsflächen",
-      "tryAgain": "– nicht ganz, versuch es noch einmal"
+      "tryAgain": "– nicht ganz, versuch es noch einmal",
+      "purpose": "Wähle eine Fläche zum Zeichnen, Erkunden von Formen oder Rechnen."
     },
     "settings": {
       "title": "Einstellungen",
@@ -29931,7 +29934,8 @@
       "reasonStorageEvicted": "Browserspeicher kann gelöscht werden.",
       "reasonNoBackgroundDownload": "Downloads laufen nicht im Hintergrund weiter.",
       "reasonRestartNotGuaranteed": "Ein Neustart ohne Verbindung ist nicht garantiert.",
-      "reasonStorageQuotaVaries": "Der verfügbare Speicher hängt vom Browser ab."
+      "reasonStorageQuotaVaries": "Der verfügbare Speicher hängt vom Browser ab.",
+      "purpose": "Halte ausgewählte Lernmaterialien auch ohne Internet verfügbar."
     }
   },
   "oversight": {

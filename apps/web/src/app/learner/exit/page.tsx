@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { KeyRound } from "lucide-react";
+import styles from "@/app/learner/inner-pages.module.css";
 import { getTranslations } from "next-intl/server";
 import { SignOutForm } from "@/components/auth/SignOutForm";
 import { AuthCard } from "@/components/auth/clerk/AuthCard";
@@ -29,22 +31,22 @@ import { SessionEndCleanup } from "@/components/learner/setup/SessionEndCleanup"
 export default async function LearnerExitPage() {
   const t = await getTranslations("auth.learner");
   return (
-    <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
+    <main className={`${styles.page} ${styles.adult} min-h-screen px-4 py-10 sm:py-16`}>
       {/* Session end: the "just for today" choices from My Learning Setup are
           dropped here, on the one screen that is both the adult release and
           the learner sign-out (design handoff D4). */}
       <SessionEndCleanup />
       <div className="mx-auto w-full max-w-[440px]">
-        <AuthCard>
-          <p className="text-center text-3xl leading-none" aria-hidden>
-            🔑
-          </p>
+        <AuthCard className="rounded-panel border border-subtle bg-card !p-6 !shadow-none sm:!p-8">
+          <div className="mx-auto grid size-14 place-items-center rounded-md bg-action/10 text-action" aria-hidden>
+            <KeyRound className="size-7" />
+          </div>
           <h1 className="mt-1.5 text-center font-heading text-3xl font-bold text-ink">{t("adultOnly")}</h1>
           <p className="mt-2 text-center text-base leading-relaxed text-muted">{t("exitBody")}</p>
           <SignOutForm className="mt-6">
             <button
               type="submit"
-              className="flex min-h-[54px] w-full items-center justify-center rounded-input bg-gradient-primary-br font-heading text-lg font-semibold text-white shadow-purple transition-all duration-[var(--dur-fast)] hover:brightness-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 motion-reduce:transition-none"
+              className="flex min-h-[54px] w-full items-center justify-center rounded-input bg-action px-4 py-3 font-heading text-lg font-semibold text-white hover:bg-action-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               {t("exitCta")}
             </button>
@@ -52,7 +54,7 @@ export default async function LearnerExitPage() {
           <p className="mt-4 text-center">
             <Link
               href="/learner"
-              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-extrabold text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-action hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               <span aria-hidden>&larr;</span>
               {t("exitBack")}

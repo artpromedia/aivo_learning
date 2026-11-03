@@ -91,12 +91,12 @@ export function HomeworkSessionClient({
       style={{ ...readingVars } as React.CSSProperties}
     >
       <div className="mb-5 flex items-center justify-between gap-3">
-        <Link href="/learner/homework" className="flex items-center gap-1.5 rounded-pill border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary">
+        <Link href="/learner/homework" className="flex items-center gap-1.5 rounded-input border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary">
           <ChevronLeft className="size-4" aria-hidden /> {t("title")}
         </Link>
         {session.status === "success" && session.data && (
           <span
-            className="rounded-pill px-4 py-2 text-xs font-extrabold uppercase tracking-wide"
+            className="rounded-input px-4 py-2 text-xs font-extrabold uppercase tracking-wide"
             style={{ background: "#F0FDFA", border: "1px solid #99F6E4", color: "#0F766E" }}
           >
             {tutor ? `${session.data.subject} · ${tutor.name}` : session.data.subject}

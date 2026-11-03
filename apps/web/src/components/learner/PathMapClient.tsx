@@ -31,18 +31,21 @@ export function PathMapView({
   const t = useTranslations("learner.progress");
   const pack = getThemePack(themeKey);
   return (
-    <section aria-labelledby="path-title" data-testid="path-map" className="mx-auto max-w-xl px-4 py-6">
+    <section aria-labelledby="path-title" data-testid="path-map" className="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+      <header className="mb-6 border-b border-subtle pb-6">
       <h1 id="path-title" className="font-heading text-xl font-bold text-ink">
         {t("pathTitle", { tutor: tutorName })}
       </h1>
+      <p className="mt-2 max-w-prose text-sm text-muted">{t("purpose")}</p>
+      </header>
       {status === "unavailable" ? (
-        <p role="status" data-testid="path-unavailable" className="mt-4 text-sm font-semibold text-muted">{t("pathUnavailable")}</p>
+        <p role="status" data-testid="path-unavailable" className="mt-4 rounded-lg border border-subtle bg-card p-5 text-sm font-semibold text-muted">{t("pathUnavailable")}</p>
       ) : status === "loading" ? (
         <p role="status" className="mt-4 text-sm font-semibold text-muted">…</p>
       ) : nodes.length === 0 ? (
         <p data-testid="path-empty" className="mt-4 text-sm font-semibold text-muted">{t("pathEmpty", { tutor: tutorName })}</p>
       ) : (
-        <ol className="mt-5 flex flex-col gap-3" aria-label={t("pathTitle", { tutor: tutorName })}>
+        <ol className="mt-5 flex flex-col gap-3 rounded-panel border border-subtle bg-card p-4 sm:p-6" aria-label={t("pathTitle", { tutor: tutorName })}>
           {nodes.map((n) => (
             <li
               key={n.band}
@@ -50,8 +53,8 @@ export function PathMapView({
               data-state={n.state}
               aria-current={n.state === "current" ? "step" : undefined}
               className={cn(
-                "flex min-h-[44px] items-center gap-3 rounded-lg border px-4 py-2.5",
-                n.state === "current" ? "border-2 bg-white shadow-sm" : "border-subtle bg-surface",
+                "flex min-h-12 items-center gap-3 rounded-lg border px-4 py-2.5",
+                n.state === "current" ? "border-2 bg-white shadow-none" : "border-subtle bg-surface",
               )}
               style={n.state === "current" ? { borderColor: pack.accent } : undefined}
             >
@@ -67,7 +70,7 @@ export function PathMapView({
           )}
         </ol>
       )}
-      <Link href="/learner/stages" className="mt-6 inline-flex min-h-[44px] items-center text-sm font-bold text-primary">
+      <Link href="/learner/stages" className="mt-6 inline-flex min-h-12 items-center text-sm font-bold text-primary">
         {t("pathBack")}
       </Link>
     </section>

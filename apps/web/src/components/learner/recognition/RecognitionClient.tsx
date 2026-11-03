@@ -139,19 +139,19 @@ export function RecognitionClient({ learnerId, ageBand: ageBandProp }: Recogniti
   return (
     // <main>: the surface's content landmark, same idiom as home / stages /
     // setup / calm (the client root owns it; the shell renders only chrome).
-    <main className="mx-auto max-w-[900px] px-6 pb-16 pt-2 sm:px-8">
+    <main className="mx-auto max-w-[1040px] px-4 pb-16 pt-6 sm:px-6">
       <div className="mb-5">
         <Link
           href="/learner"
-          className="inline-flex items-center gap-1.5 rounded-pill border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary"
+          className="inline-flex items-center gap-1.5 rounded-input border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary"
           style={{ minHeight: hitTarget }}
         >
           <ChevronLeft className="size-4" aria-hidden /> {t("back")}
         </Link>
       </div>
 
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h1 id={headingId} className="font-heading text-xl font-bold text-ink">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-4 border-b border-subtle pb-5">
+        <h1 id={headingId} className="font-heading text-2xl font-semibold text-ink">
           {title}
         </h1>
         <button
@@ -161,7 +161,7 @@ export function RecognitionClient({ learnerId, ageBand: ageBandProp }: Recogniti
           aria-describedby={hintId}
           data-testid="quiet-toggle"
           className={cn(
-            "inline-flex items-center gap-2 rounded-pill border px-4 text-sm font-extrabold",
+            "inline-flex items-center gap-2 rounded-input border px-4 text-sm font-extrabold",
             "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
             quiet ? "border-subtle bg-surface text-muted-strong" : "border-amber-200 bg-amber-50 text-amber-700",
           )}
@@ -170,7 +170,7 @@ export function RecognitionClient({ learnerId, ageBand: ageBandProp }: Recogniti
           {quiet ? <VolumeX className="size-4" aria-hidden /> : <Sparkles className="size-4" aria-hidden />}
           {quiet ? t("celebrationsQuiet") : t("celebrationsOn")}
         </button>
-      </div>
+      </header>
       <p id={hintId} className="mb-5 text-xs font-semibold text-muted">
         {t("quietHint")}
       </p>

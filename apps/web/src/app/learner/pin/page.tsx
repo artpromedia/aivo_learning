@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import styles from "@/app/learner/inner-pages.module.css";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/session";
 import { roleHome } from "@/lib/auth/roles";
@@ -37,12 +38,12 @@ export default async function LearnerPinPage() {
   }));
 
   return (
-    <main className="auth-stage min-h-screen px-4 py-10 sm:py-16">
+    <main className={`${styles.page} min-h-screen px-4 py-10 sm:py-16`}>
       <div className="mx-auto w-full max-w-[520px]">
         <div className="mb-5 flex justify-center">
           <AivoLogo className="h-[46px] w-auto" />
         </div>
-        <div className="w-full rounded-card border border-white bg-card p-7 shadow-auth sm:p-9">
+        <div className="w-full rounded-panel border border-subtle bg-card p-5 sm:p-8">
           <LearnerProfileForm profiles={profiles} />
         </div>
       </div>

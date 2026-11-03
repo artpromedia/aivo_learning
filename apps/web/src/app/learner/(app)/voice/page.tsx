@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
 import { resolveEnterpriseFlags } from "@aivo/feature-flags";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -18,5 +19,5 @@ export default async function LearnerVoicePage({
   if (!user) redirect("/signin");
   const params = await searchParams;
   const flags = resolveEnterpriseFlags(process.env as Record<string, string | undefined>);
-  return <VoiceExperience learnerId={user.id} enabled={flags.learnerVoice} {...params} />;
+  return <div className={styles.page}><VoiceExperience learnerId={user.id} enabled={flags.learnerVoice} {...params} /></div>;
 }

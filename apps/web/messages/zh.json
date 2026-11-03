@@ -1891,7 +1891,8 @@
         "mastered": "已完成",
         "current": "你在这里",
         "next": "即将到来"
-      }
+      },
+      "purpose": "查看你与导师一起练习过的步骤。"
     },
     "safeSpace": "安全空间",
     "home": {
@@ -2233,7 +2234,8 @@
         "sel": "情绪",
         "slp": "言语（SLP）"
       },
-      "title": "干预体验"
+      "title": "干预体验",
+      "purpose": "选择能帮助你按自己的方式练习的工具。"
     },
     "calm": {
       "back": "主页",
@@ -2474,7 +2476,8 @@
         "scratchpad": "草稿区"
       },
       "title": "演算区",
-      "tryAgain": "——还差一点，再试一次"
+      "tryAgain": "——还差一点，再试一次",
+      "purpose": "选择一个工作区来画画、探索图形或进行数字练习。"
     },
     "settings": {
       "title": "设置",
@@ -29931,7 +29934,8 @@
       "reasonStorageEvicted": "浏览器可能会清除存储的数据。",
       "reasonNoBackgroundDownload": "下载无法在后台继续。",
       "reasonRestartNotGuaranteed": "无法保证离线重启可用。",
-      "reasonStorageQuotaVaries": "存储空间因浏览器而异。"
+      "reasonStorageQuotaVaries": "存储空间因浏览器而异。",
+      "purpose": "保存所选学习材料，以便离线时使用。"
     }
   },
   "oversight": {

@@ -36,9 +36,9 @@ export function QuizzesClient() {
   };
 
   return (
-    <div className="mx-auto max-w-[900px] px-6 pb-16 pt-2 sm:px-8" data-testid="quiz-list-root">
+    <div className="mx-auto max-w-[1040px] px-4 pb-16 pt-6 sm:px-6" data-testid="quiz-list-root">
       <div className="mb-5 flex items-center gap-3.5">
-        <Link href="/learner" className="flex items-center gap-1.5 rounded-pill border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary">
+        <Link href="/learner" className="flex items-center gap-1.5 rounded-input border border-subtle bg-white px-[18px] py-2.5 text-sm font-bold text-primary">
           <ChevronLeft className="size-4" aria-hidden /> {t("back")}
         </Link>
         <div className="hidden items-center gap-3 sm:flex">
@@ -47,8 +47,10 @@ export function QuizzesClient() {
         </div>
       </div>
 
-      <h1 className="mb-1 font-heading text-2xl font-bold text-ink">{t("title")}</h1>
-      <p className="mb-5 text-base text-muted">{t("intro")}</p>
+      <header className="mb-6 border-b border-subtle pb-6">
+        <h1 className="font-heading text-2xl font-semibold text-ink">{t("title")}</h1>
+        <p className="mt-2 max-w-prose text-base text-muted">{t("intro")}</p>
+      </header>
 
       {quizzes.status === "loading" && <Loading label={tc("states.loading")} />}
       {quizzes.status === "error" && (
@@ -67,14 +69,14 @@ export function QuizzesClient() {
             <Link
               key={q.id}
               href={`/quiz/${q.id}`}
-              className="flex min-h-[92px] items-center gap-4 rounded-lg border border-subtle bg-white p-5 shadow-card hover:border-primary-light focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
+              className="flex min-h-[92px] items-center gap-4 rounded-lg border border-subtle bg-white p-5 shadow-none hover:border-primary-light focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary focus-visible:ring-offset-2"
             >
               <span className="grid size-[52px] shrink-0 place-items-center rounded-lg bg-primary/10" aria-hidden>
                 {q.submitted ? <Medal className="size-7" /> : <NotebookPen className="size-7" />}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block truncate font-heading text-lg font-bold text-ink">{q.title}</span>
-                <span className="mt-0.5 block text-xs font-bold text-muted-faint">
+                <span className="block break-words font-heading text-lg font-semibold text-ink">{q.title}</span>
+                <span className="mt-0.5 block text-xs font-bold text-muted">
                   {subjectLabel(q.subject) ? `${subjectLabel(q.subject)} · ` : ""}
                   {t("questions", { count: q.questionCount })}
                 </span>
@@ -82,7 +84,7 @@ export function QuizzesClient() {
                   {q.submitted ? (
                     <>
                       <span
-                        className="inline-flex items-center gap-1 rounded-pill px-2.5 py-1 text-xs font-extrabold"
+                        className="inline-flex items-center gap-1 rounded-input px-2.5 py-1 text-xs font-extrabold"
                         style={{ background: "var(--learner-floor-bg, #ECFDF5)", color: "var(--learner-floor-fg, #065F46)" }}
                       >
                         <Check className="size-3" aria-hidden /> {t("done")}
@@ -96,7 +98,7 @@ export function QuizzesClient() {
                     </>
                   ) : (
                     <span
-                      className="inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-extrabold"
+                      className="inline-flex items-center rounded-input px-2.5 py-1 text-xs font-extrabold"
                       style={{ background: "var(--brand-wash)", color: "var(--brand-600)" }}
                     >
                       {t("new")}
@@ -104,7 +106,7 @@ export function QuizzesClient() {
                   )}
                 </span>
               </span>
-              <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-full", q.submitted ? "bg-surface" : "bg-gradient-primary shadow-purple")}>
+              <span className={cn("grid size-[38px] shrink-0 place-items-center rounded-full", q.submitted ? "bg-surface" : "bg-primary shadow-none")}>
                 <ArrowRight className={cn("size-[18px]", q.submitted ? "text-muted-strong" : "text-white")} aria-hidden />
               </span>
             </Link>

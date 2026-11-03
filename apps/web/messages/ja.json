@@ -1891,7 +1891,8 @@
         "mastered": "クリア",
         "current": "いまここ",
         "next": "このあと"
-      }
+      },
+      "purpose": "チューターと練習したステップを確認しましょう。"
     },
     "safeSpace": "安心スペース",
     "home": {
@@ -2233,7 +2234,8 @@
         "sel": "きもち",
         "slp": "スピーチ（SLP）"
       },
-      "title": "インターベンション体験"
+      "title": "インターベンション体験",
+      "purpose": "自分に合った方法で練習するためのツールを選びましょう。"
     },
     "calm": {
       "back": "ホーム",
@@ -2474,7 +2476,8 @@
         "scratchpad": "スクラッチパッド"
       },
       "title": "作業スペース",
-      "tryAgain": "— もう少し、もう一度試してみて"
+      "tryAgain": "— もう少し、もう一度試してみて",
+      "purpose": "絵を描いたり、図形を調べたり、数を扱ったりする画面を選びましょう。"
     },
     "settings": {
       "title": "設定",
@@ -29931,7 +29934,8 @@
       "reasonStorageEvicted": "ブラウザーのストレージは削除される場合があります。",
       "reasonNoBackgroundDownload": "バックグラウンドでダウンロードを続けることはできません。",
       "reasonRestartNotGuaranteed": "オフラインで再起動できるとは限りません。",
-      "reasonStorageQuotaVaries": "ストレージ容量はブラウザーによって異なります。"
+      "reasonStorageQuotaVaries": "ストレージ容量はブラウザーによって異なります。",
+      "purpose": "選んだ学習教材をオフラインでも使えるようにしましょう。"
     }
   },
   "oversight": {

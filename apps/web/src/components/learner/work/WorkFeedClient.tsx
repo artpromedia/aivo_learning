@@ -25,6 +25,7 @@
  */
 
 import * as React from "react";
+import styles from "@/app/learner/inner-pages.module.css";
 import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
 import { getLearnerWork, WORK_TABS, type WorkRow, type WorkTab } from "@/lib/api/learner-work";
@@ -72,7 +73,9 @@ export function WorkFeedClient({
   return (
     // <main>: the surface's content landmark, same idiom as home / stages /
     // setup / calm (the client root owns it; the shell renders only chrome).
-    <main className="mx-auto max-w-[720px]" data-testid="work-feed-root">
+    <main className="mx-auto max-w-[960px] px-4 pb-16 pt-6 sm:px-6" data-testid="work-feed-root">
+      <header className={styles.header}>
+      <div>
       <h1
         className="font-heading text-xl font-bold sm:text-2xl"
         style={{ color: "var(--learner-warm-ink)" }}
@@ -82,6 +85,11 @@ export function WorkFeedClient({
       <p className="mt-1 text-sm font-semibold" style={{ color: "var(--learner-warm-ink-soft)" }}>
         {t("subtitle")}
       </p>
+      </div>
+      <Link href="/learner/homework" data-testid="work-add-homework" className={cn("inline-flex items-center justify-center rounded-input bg-primary px-5 py-3 text-sm font-semibold text-white", FOCUS_RING)} style={{ minHeight: Math.max(48, hitTarget) }}>
+        {t("addHomework")}
+      </Link>
+      </header>
       <CapabilityLinks learnerId={learnerId} flags={learningExperienceFlags} />
 
       <Tabs
@@ -141,22 +149,10 @@ export function WorkFeedClient({
 
       <div className="mt-5 flex flex-wrap gap-2">
         <Link
-          href="/learner/homework"
-          className={cn("inline-flex items-center rounded-pill bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
-          style={{
-            minHeight: Math.max(44, hitTarget),
-            border: "1.5px solid var(--learner-warm-control-border)",
-            color: "#5B4B8A",
-          }}
-          data-testid="work-add-homework"
-        >
-          {t("addHomework")}
-        </Link>
-        <Link
           href="/learner/quizzes"
-          className={cn("inline-flex items-center rounded-pill bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
+          className={cn("inline-flex items-center rounded-input bg-white px-5 text-sm font-extrabold", FOCUS_RING)}
           style={{
-            minHeight: Math.max(44, hitTarget),
+            minHeight: Math.max(48, hitTarget),
             border: "1.5px solid var(--learner-warm-control-border)",
             color: "#5B4B8A",
           }}
@@ -246,7 +242,7 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
       <Link
         href={row.href}
         className={cn("flex min-w-0 flex-1 items-center gap-3 rounded-lg", FOCUS_RING)}
-        style={{ minHeight: Math.max(44, hitTarget) }}
+        style={{ minHeight: Math.max(48, hitTarget) }}
       >
         {row.source === "classwork" ? (
           <ProviderChip provider={row.provider} className="size-8 text-sm" />
@@ -275,7 +271,7 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
         {due ? (
           <span
             data-testid="work-due-chip"
-            className="inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-extrabold"
+            className="inline-flex items-center rounded-input px-2.5 py-1 text-xs font-extrabold"
             style={
               due.tone === "past"
                 ? { background: "var(--slate-100, #F1F5F9)", color: "var(--slate-600, #475569)" }
@@ -296,7 +292,7 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
         {row.practiceStatus ? null : (
           <span
             data-testid="work-progress-chip"
-            className="inline-flex items-center rounded-pill px-2.5 py-1 text-xs font-extrabold"
+            className="inline-flex items-center rounded-input px-2.5 py-1 text-xs font-extrabold"
             style={
               row.progress === "done"
                 ? { background: "var(--learner-floor-bg, #ECFDF5)", color: "var(--learner-floor-fg, #065F46)" }
@@ -317,9 +313,9 @@ export function WorkFeedRow({ row, hitTarget }: { row: WorkRow; hitTarget: numbe
           href={row.alternateUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className={cn("inline-flex shrink-0 items-center rounded-pill bg-white px-3 text-xs font-extrabold", FOCUS_RING)}
+          className={cn("inline-flex shrink-0 items-center rounded-input bg-white px-3 text-xs font-extrabold", FOCUS_RING)}
           style={{
-            minHeight: Math.max(44, hitTarget),
+            minHeight: Math.max(48, hitTarget),
             border: "1.5px solid var(--learner-warm-control-border)",
             color: "var(--learner-warm-ink-soft)",
           }}

@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { notFound, redirect } from "next/navigation";
 import { getTutorShell } from "@aivo/lesson-shell";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -9,5 +10,5 @@ export default async function LearnerPathPage({ params }: { params: Promise<{ tu
   if (!user) redirect("/signin");
   const { tutorId } = await params;
   if (tutorId === "homework" || !getTutorShell(tutorId)) notFound();
-  return <PathMapClient learnerId={user.id} tutorId={tutorId} />;
+  return <div className={styles.page}><PathMapClient learnerId={user.id} tutorId={tutorId} /></div>;
 }

@@ -1891,7 +1891,8 @@
         "mastered": "Fait",
         "current": "Tu es ici",
         "next": "À venir"
-      }
+      },
+      "purpose": "Retrouve les étapes que tu as travaillées avec ton tuteur."
     },
     "safeSpace": "Espace sécurisé",
     "home": {
@@ -2233,7 +2234,8 @@
         "sel": "Émotions",
         "slp": "Parole (SLP)"
       },
-      "title": "Expériences d'intervention"
+      "title": "Expériences d'intervention",
+      "purpose": "Choisis les outils qui t’aident à t’entraîner à ta façon."
     },
     "calm": {
       "back": "Accueil",
@@ -2474,7 +2476,8 @@
         "scratchpad": "Brouillon"
       },
       "title": "Surfaces de travail",
-      "tryAgain": "— pas tout à fait, réessaie"
+      "tryAgain": "— pas tout à fait, réessaie",
+      "purpose": "Choisis une surface pour dessiner, explorer les formes ou travailler avec les nombres."
     },
     "settings": {
       "title": "Paramètres",
@@ -29931,7 +29934,8 @@
       "reasonStorageEvicted": "Le navigateur peut supprimer les données stockées.",
       "reasonNoBackgroundDownload": "Les téléchargements ne continuent pas en arrière-plan.",
       "reasonRestartNotGuaranteed": "Le redémarrage hors ligne n’est pas garanti.",
-      "reasonStorageQuotaVaries": "L’espace de stockage varie selon le navigateur."
+      "reasonStorageQuotaVaries": "L’espace de stockage varie selon le navigateur.",
+      "purpose": "Garde les supports d’apprentissage sélectionnés à disposition hors connexion."
     }
   },
   "oversight": {

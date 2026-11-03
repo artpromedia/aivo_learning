@@ -1891,7 +1891,8 @@
         "mastered": "Feito",
         "current": "Você está aqui",
         "next": "Em seguida"
-      }
+      },
+      "purpose": "Acompanhe as etapas que você praticou com seu tutor."
     },
     "safeSpace": "Espaço seguro",
     "home": {
@@ -2233,7 +2234,8 @@
         "sel": "Sentimentos",
         "slp": "Fala (SLP)"
       },
-      "title": "Experiências de intervenção"
+      "title": "Experiências de intervenção",
+      "purpose": "Escolha as ferramentas que ajudam você a praticar do seu jeito."
     },
     "calm": {
       "back": "Início",
@@ -2474,7 +2476,8 @@
         "scratchpad": "Rascunho"
       },
       "title": "Superfícies de trabalho",
-      "tryAgain": "— quase lá, tente novamente"
+      "tryAgain": "— quase lá, tente novamente",
+      "purpose": "Escolha uma superfície para desenhar, explorar formas ou trabalhar com números."
     },
     "settings": {
       "title": "Configurações",
@@ -29931,7 +29934,8 @@
       "reasonStorageEvicted": "O armazenamento do navegador pode ser removido.",
       "reasonNoBackgroundDownload": "Os downloads não continuam em segundo plano.",
       "reasonRestartNotGuaranteed": "A reinicialização offline não é garantida.",
-      "reasonStorageQuotaVaries": "O espaço de armazenamento varia conforme o navegador."
+      "reasonStorageQuotaVaries": "O espaço de armazenamento varia conforme o navegador.",
+      "purpose": "Mantenha os materiais de aprendizagem selecionados disponíveis quando estiver offline."
     }
   },
   "oversight": {

@@ -1891,7 +1891,8 @@
         "mastered": "Hecho",
         "current": "Estás aquí",
         "next": "Próximamente"
-      }
+      },
+      "purpose": "Sigue los pasos que has practicado con tu tutor."
     },
     "safeSpace": "Espacio seguro",
     "home": {
@@ -2233,7 +2234,8 @@
         "sel": "Emociones",
         "slp": "Habla (SLP)"
       },
-      "title": "Experiencias de intervención"
+      "title": "Experiencias de intervención",
+      "purpose": "Elige las herramientas que te ayuden a practicar a tu manera."
     },
     "calm": {
       "back": "Inicio",
@@ -2474,7 +2476,8 @@
         "scratchpad": "Borrador"
       },
       "title": "Superficies de trabajo",
-      "tryAgain": "— casi, inténtalo de nuevo"
+      "tryAgain": "— casi, inténtalo de nuevo",
+      "purpose": "Elige una superficie para dibujar, explorar formas o trabajar con números."
     },
     "settings": {
       "title": "Configuración",
@@ -29931,7 +29934,8 @@
       "reasonStorageEvicted": "El navegador puede borrar el almacenamiento.",
       "reasonNoBackgroundDownload": "Las descargas no continúan en segundo plano.",
       "reasonRestartNotGuaranteed": "No se garantiza que se pueda reiniciar sin conexión.",
-      "reasonStorageQuotaVaries": "El espacio de almacenamiento varía según el navegador."
+      "reasonStorageQuotaVaries": "El espacio de almacenamiento varía según el navegador.",
+      "purpose": "Ten a mano los materiales de aprendizaje seleccionados cuando no tengas conexión."
     }
   },
   "oversight": {

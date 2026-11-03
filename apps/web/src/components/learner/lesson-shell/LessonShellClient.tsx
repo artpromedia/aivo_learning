@@ -578,17 +578,17 @@ export function LessonShellClient({
           ? tStage("withdrawal.teacherReview")
           : null;
     return (
-      <section role="status" className="mx-auto max-w-md rounded-2xl border border-subtle bg-white p-6 text-center shadow-card">
+      <section role="status" className="mx-auto max-w-md rounded-2xl border border-subtle bg-white p-6 text-center shadow-none">
         <h2 className="font-heading text-xl font-bold text-ink">{tStage("withdrawal.title")}</h2>
         <p className="mt-3 text-sm leading-relaxed text-muted">{tStage("withdrawal.completeBody")}</p>
         {savedWork ? <p className="mt-2  font-semibold text-muted">{savedWork}</p> : null}
         <div className="mt-5 flex flex-wrap justify-center gap-3">
           {view.contentStatus.replacementRef != null && (
-            <button type="button" onClick={() => window.location.reload()} className="rounded-pill bg-primary px-4 py-2  font-bold text-white">
+            <button type="button" onClick={() => window.location.reload()} className="rounded-input bg-primary px-4 py-2  font-bold text-white">
               {tStage("withdrawal.tryLesson")}
             </button>
           )}
-          <Link href="/learner/stages" className="rounded-pill border border-subtle px-4 py-2  font-bold text-primary">
+          <Link href="/learner/stages" className="rounded-input border border-subtle px-4 py-2  font-bold text-primary">
             {tStage("withdrawal.back")}
           </Link>
         </div>
@@ -668,7 +668,7 @@ export function LessonShellClient({
             <button
               type="button"
               onClick={() => resolverErrorAction === "retry" ? view.start() : router.push("/learner/stages")}
-              className="mt-4 rounded-pill bg-violet-700 px-5 py-3 font-bold text-white"
+              className="mt-4 rounded-input bg-violet-700 px-5 py-3 font-bold text-white"
             >
               {resolverErrorAction === "retry" ? t("session.resolverRetry") : t("session.errorBack")}
             </button>
@@ -973,7 +973,7 @@ export function LessonShellClient({
   const canvas = (
     <div className="rounded-lg border border-subtle bg-white px-4 py-5 shadow-md sm:px-7 sm:py-6 lg:min-h-[420px]">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-pill px-3 py-1 text-xs font-extrabold" style={{ background: tutor.tint, color: tutorInk(tutor) }}>
+        <span className="rounded-input px-3 py-1 text-xs font-extrabold" style={{ background: tutor.tint, color: tutorInk(tutor) }}>
           {t(`stages.${step.stage}`)}
         </span>
         {step.brainWhy && <WhyThisChip text={step.brainWhy} />}
@@ -990,7 +990,7 @@ export function LessonShellClient({
           />
         )}
         {step.isCheck && step.noHintPenalty && (
-          <span className="rounded-pill border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-extrabold text-amber-700">
+          <span className="rounded-input border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-extrabold text-amber-700">
             {t("noHintPenaltyBadge")}
           </span>
         )}
@@ -1270,7 +1270,7 @@ export function LessonShellClient({
           role="status"
           aria-live="polite"
           data-testid="lesson-engagement-status"
-          className="mx-auto max-w-[1280px] px-4 pt-2 text-xs font-semibold text-muted-faint lg:px-6"
+          className="mx-auto max-w-[1280px] px-4 pt-2 text-xs font-semibold text-muted lg:px-6"
         >
           {te(engagementStatusKey)}
         </p>
@@ -1519,7 +1519,7 @@ export function LessonShellClient({
           <button
             type="button"
             onClick={() => void view.startBreak()}
-            className={cn("min-h-[44px] whitespace-nowrap rounded-full bg-white/15 px-3 text-xs font-extrabold hover:bg-white/25 focus-visible:ring-white", FOCUS_RING)}
+            className={cn("min-h-12 whitespace-nowrap rounded-full bg-white/15 px-3 text-xs font-extrabold hover:bg-white/25 focus-visible:ring-white", FOCUS_RING)}
           >
             {t("takeBreak")}
           </button>
@@ -1566,7 +1566,7 @@ function ShellNextButton({
       onClick={onNext}
       data-aac-highlighted={aac.isHighlighted || undefined}
       className={cn(
-        "mt-5 w-full rounded-lg font-heading font-bold text-white shadow-purple motion-safe:animate-pop-in",
+        "mt-5 w-full rounded-lg font-heading font-bold text-white shadow-none motion-safe:animate-pop-in",
         largeText ? "min-h-[64px] text-lg" : "min-h-[56px] text-lg",
         FOCUS_RING,
         aac.isHighlighted && "ring-[3px] ring-offset-2",

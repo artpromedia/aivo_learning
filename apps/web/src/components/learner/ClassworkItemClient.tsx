@@ -118,22 +118,22 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
   };
 
   return (
-    <div className="mx-auto max-w-2xl">
+    <div className="mx-auto max-w-4xl px-4 pb-16 pt-6 sm:px-6">
       <Link href="/learner/classwork" className="inline-flex items-center gap-1.5 text-sm font-extrabold text-muted hover:text-ink-2">
         <ChevronLeft className="size-4" aria-hidden /> {t("back")}
       </Link>
 
-      <article className="mt-3 rounded-card border border-default bg-card p-5 shadow-card">
-        <div className="flex flex-wrap items-start gap-3">
+      <article className="mt-4 rounded-card border border-default bg-card p-5 sm:p-7">
+        <header className="flex flex-wrap items-start gap-4 border-b border-subtle pb-5">
           <ProviderChip provider={item.provider} className="size-9 text-base" />
           <div className="min-w-0 flex-1">
-            <h1 className="font-heading text-xl font-bold text-ink">{item.title}</h1>
+            <h1 className="font-heading text-2xl font-semibold text-ink">{item.title}</h1>
             <p className="text-xs text-muted">
               {item.course?.name ?? "—"}
               {item.maxPoints != null ? ` · ${t("points", { points: item.maxPoints })}` : ""}
             </p>
           </div>
-        </div>
+        </header>
 
         <div className="mt-3 flex flex-wrap gap-1.5">
           <DueDateChip dueAt={dueAt} />
@@ -146,7 +146,7 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
         ) : null}
 
         {item.description ? (
-          <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-ink-2">{item.description}</p>
+          <p className="mt-5 max-w-prose whitespace-pre-wrap text-base leading-relaxed text-ink-2">{item.description}</p>
         ) : null}
 
         {(item.attachments?.length ?? 0) > 0 ? (
@@ -179,7 +179,7 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
                 href={item.alternateUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="mt-2 inline-flex min-h-[44px] items-center rounded-input border border-amber-300 bg-card px-4 text-sm font-bold text-amber-900"
+                className="mt-2 inline-flex min-h-12 items-center rounded-input border border-amber-300 bg-card px-4 text-sm font-bold text-amber-900"
               >
                 {t("openInProvider", { provider })}
               </a>
@@ -200,7 +200,7 @@ export function ClassworkItemClient({ learnerId, itemId }: { learnerId: string; 
             type="button"
             disabled={launch === "preparing"}
             onClick={() => void practice()}
-            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-base font-extrabold text-white shadow-card hover:bg-primary-dark disabled:opacity-50"
+            className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary px-5 py-3 text-base font-extrabold text-white shadow-none hover:bg-primary-dark disabled:opacity-50"
           >
             <Sparkles className="size-[18px]" aria-hidden />
             {launch === "preparing" ? t("practiceStarting") : t("practiceCta")}

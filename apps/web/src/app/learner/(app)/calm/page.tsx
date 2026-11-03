@@ -1,3 +1,4 @@
+import styles from "@/app/learner/inner-pages.module.css";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { RegulationHub } from "@/components/learner/regulation/RegulationHub";
@@ -30,11 +31,13 @@ export default async function CalmPage({
   if (!user) redirect("/signin");
   const { from, return: returnHref, tool } = await searchParams;
   return (
+    <div className={styles.page}>
     <RegulationHub
       learnerId={user.id}
       from={from ?? null}
       returnHref={returnHref ?? null}
       initialTool={tool ?? null}
     />
+      </div>
   );
 }
