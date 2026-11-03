@@ -7,8 +7,8 @@ import { appDownloadLabels } from "./labels";
 /**
  * Server resolver for the homepage closing band's app module.
  *
- * The band (FinalCtaSection) is a client island that reads the visitor's
- * audience path; it must not read env or translations on the server. This
+ * The band (FinalCtaSection) is a client island; it must not read env or
+ * translations on the server. This
  * component resolves the verified store links and localized labels once on
  * the server and is passed INTO the band as a slot, so the band stays a
  * client component and the env read stays server-only. Renders null (no slot

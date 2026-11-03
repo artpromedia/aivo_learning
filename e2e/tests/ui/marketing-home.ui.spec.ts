@@ -48,38 +48,73 @@ test.describe("homepage — GTM guardrails", () => {
   test("header never shows three equally dominant CTAs", async ({ page }) => {
     await page.goto("/");
     const header = page.getByRole("banner");
-    // Exactly one gradient/primary CTA in the header at any path state.
-    const primaries = header.locator('[class*="bg-gradient-primary"]');
+    // Exactly one primary CTA in the header at any path state. The redesign
+    // dropped gradient buttons (design/proposal.md §5), so the guardrail selects
+    // the stable `data-cta="primary"` hook instead of a color utility.
+    const primaries = header.locator('[data-cta="primary"]');
     await expect(primaries).toHaveCount(1);
   });
 
-  test("selecting an audience path re-weights the header and final CTA", async ({ page }) => {
+  test("the audience links route to the family and institution pages and the header primary stays Start free", async ({ page }) => {
+    // Audience-path re-weighting is retired (owner decision): choosing a path
+    // no longer changes the header or the final CTA. The path section is plain
+    // links to /families and /institutions, and the header has a single
+    // primary action, "Start free", for every visitor. The app adds no locale
+    // prefix to these routes, so the paths are matched exactly.
     await page.goto("/");
     await dismissConsent(page);
 
-    const header = page.getByRole("banner");
-    await expect(header).toContainText(/start free/i);
+    const links = page.getByTestId("home-band-audience").getByRole("link");
+    await expect(links).toHaveCount(2);
 
-    await page.getByRole("button", { name: /schools & institutions|schools and institutions/i }).click();
-    await page.waitForURL(/institutions/);
-    await page.goBack();
+    const expected = ["/families", "/institutions"];
+    for (const [i, path] of expected.entries()) {
+      await links.nth(i).click();
+      await page.waitForURL((url) => url.pathname === path);
+      expect(new URL(page.url()).pathname).toBe(path);
+      await page.goBack();
+      await page.waitForURL((url) => url.pathname === "/");
 
-    // Institution path promotes the discovery call to primary.
-    await expect(header.locator('[class*="bg-gradient-primary"]')).toContainText(/discovery call/i);
+      const primaries = page.getByRole("banner").locator('[data-cta="primary"]');
+      await expect(primaries).toHaveCount(1);
+      await expect(primaries).toHaveText(/^\s*start free\s*$/i);
+    }
   });
 
   test("every synthetic example carries its label", async ({ page }) => {
     await page.goto("/");
-    // Any card showing fabricated learner data must be badged. The seven-band
-    // composition (D01 §1) renders exactly three synthetic cards — the hero
-    // proof card and the two labeled-example cards (result + adapted lesson);
-    // the former first-outcome band and its five badged previews are retired.
-    // Anchored to the badge LABEL: a bare /synthetic/i also matches the example
-    // band's body prose ("a labeled synthetic example"), so a removed badge
-    // still cleared the old threshold. Exact count, updated deliberately when
-    // the composition gains or loses a synthetic card.
+    // Any card showing fabricated learner data must be badged. The six-section
+    // redesign (design/proposal.md §4) renders one synthetic card, the hero
+    // proof card; the labeled-example band is no longer mounted. Rather than
+    // pin a magic number, assert that EVERY synthetic card is labelled.
+    //
+    // A synthetic card is a product-frame card (`border` + `rounded-*`) that
+    // either carries a badge or shows a learner avatar (fictional learner data:
+    // marketing pages never show a real learner). It is labelled when the card
+    // itself contains the badge. Anchored to the badge LABEL: a bare
+    // /synthetic/i also matches prose (the hero caption says "a synthetic
+    // learner"), which would let a removed badge pass.
     const badges = page.getByText(/^synthetic example$/i);
-    expect(await badges.count()).toBe(3);
+    expect(await badges.count()).toBeGreaterThanOrEqual(1);
+    const { examples, labelled } = await page.evaluate(() => {
+      const CARD = '[class~="border"][class*="rounded-"]';
+      const isBadge = (el: Element) => /^synthetic example$/i.test(el.textContent?.trim() ?? "");
+      const cards = new Set<Element>();
+      for (const span of document.querySelectorAll("span")) {
+        // parentElement: the badge chip is itself bordered and rounded.
+        const card = isBadge(span) ? span.parentElement?.closest(CARD) : null;
+        if (card) cards.add(card);
+      }
+      for (const img of document.querySelectorAll("img")) {
+        const src = decodeURIComponent(img.currentSrc || img.getAttribute("src") || "");
+        const card = /\/assets\/avatar-/.test(src) ? img.closest(CARD) : null;
+        if (card) cards.add(card);
+      }
+      const isLabelled = (card: Element) => [...card.querySelectorAll("span")].some(isBadge);
+      return { examples: cards.size, labelled: [...cards].filter(isLabelled).length };
+    });
+    expect(examples, "no synthetic example found on the homepage").toBeGreaterThanOrEqual(1);
+    expect(labelled, "a synthetic example is missing its label").toBe(examples);
   });
 
   test("no assurance renders as complete while flags sit at defaults", async ({ page }) => {
@@ -94,7 +129,9 @@ test.describe("homepage — GTM guardrails", () => {
   test("no measure renders as 0%", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByText(/\b0\s?%/)).toHaveCount(0);
-    await expect(page.getByText(/not yet measured/i).first()).toBeVisible();
+    // The "not yet measured" label lived in the retired labeled-example band;
+    // the six-section homepage (design/proposal.md §4) shows no measures, so
+    // only the never-0% half of this guardrail still applies here.
   });
 
   test("retired terminology is absent from the rendered page", async ({ page }) => {
@@ -113,7 +150,8 @@ test.describe("homepage — GTM guardrails", () => {
       return route.continue();
     });
     await page.goto("/");
-    await page.getByRole("button", { name: /schools & institutions|schools and institutions/i }).click({ trial: true });
+    // The audience paths are links in the redesign (ChoosePathSection), not buttons.
+    await page.getByRole("link", { name: /schools & institutions|schools and institutions/i }).first().click({ trial: true });
     expect(calls, `analytics fired before consent: ${calls.join(", ")}`).toHaveLength(0);
   });
 });
