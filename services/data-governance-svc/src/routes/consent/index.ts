@@ -22,6 +22,7 @@ import {
 import { authorizeConsentWrite } from "./authorize.js";
 import {
   isUuid,
+  purposesForConsentType,
   recordConsent,
   revokeConsent,
   searchConsents,
@@ -194,6 +195,10 @@ export function registerConsentRoutes(app: FastifyInstance, db: any = null): voi
               actorRole: body.actorRole ?? "parent",
               method: source,
               policyVersion: body.policyVersion ?? null,
+              // GL-A3-1: stamp the purpose the type authorizes (prefix-aware
+              // for whole_learner.<topic>) so a reader never has to derive
+              // it; an unknown type stays NULL = authorizes nothing.
+              purpose: purposesForConsentType(consentType)[0] ?? null,
             }),
           );
         } else {
