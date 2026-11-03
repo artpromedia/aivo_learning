@@ -125,7 +125,7 @@ export function BalanceAlgebra({ scene, register, tutor, awaitingNext, sound, la
       {/* the beam stays level always — removals are paired by construction.
           The row pans on narrow phones instead of squeezing the pans. */}
       <div className="overflow-x-auto">
-      <div className="mx-auto flex w-max items-end gap-6 sm:gap-8">
+      <div className="mx-auto flex max-w-full flex-wrap items-end justify-center gap-6 sm:gap-8">
         <div className="flex flex-col items-center">
           <div className="mb-1 h-1.5 w-[240px] rounded-pill" style={{ background: "rgba(255,255,255,.5)" }} aria-hidden />
           {pan(left, true, "left")}
@@ -140,7 +140,7 @@ export function BalanceAlgebra({ scene, register, tutor, awaitingNext, sound, la
       </div>
       </div>
       <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-        <span className="font-heading text-lg font-semibold text-amber-200" role="status">
+        <span className="max-w-full font-heading text-lg font-semibold text-amber-200 [overflow-wrap:anywhere]" role="status">
           x + {left} = {right}
         </span>
         <button type="button" onClick={nudge} className={cn("h-11 rounded-pill bg-white/15 px-4 text-sm font-extrabold text-white", FOCUS_RING)} style={ringStyle(tutor.color)}>

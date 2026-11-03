@@ -1,11 +1,18 @@
 import type { NovaMathModel } from "./nova-math.js";
-export interface NovaVector { kind:"line"|"rect"|"circle"|"text"|"path"; props:Record<string,number|string>; shade?:boolean; text?:string }
+export interface NovaVector { kind:"line"|"rect"|"circle"|"text"|"path"; props:Record<string,number|string>; shade?:boolean; text?:string; tickIndex?:number }
+export function labelStride(availablePx:number,labelCount:number,minLabelPx:number):number {
+  if(!Number.isFinite(availablePx)||availablePx<=0||!Number.isFinite(labelCount)||labelCount<=1||!Number.isFinite(minLabelPx)||minLabelPx<=0)return 1;
+  return Math.max(1,Math.ceil(labelCount*minLabelPx/availablePx));
+}
+export function shouldShowLabel(index:number,labelCount:number,stride:number):boolean {
+  return index===0||index===labelCount-1||index%Math.max(1,stride)===0;
+}
 /** Fixed mathematical coordinates, independent of UI direction or device pixels. */
 export function novaDiagram(model:NovaMathModel):NovaVector[] {
   const out:NovaVector[]=[];
-  const add=(kind:NovaVector["kind"],props:NovaVector["props"],shade=false,text?:string)=>out.push({kind,props,shade,text});
-  const line=(x1:number,y1:number,x2:number,y2:number)=>add("line",{x1,y1,x2,y2});
-  const text=(x:number,y:number,value:number|string)=>add("text",{x,y,textAnchor:"middle"},false,String(value));
+  const add=(kind:NovaVector["kind"],props:NovaVector["props"],shade=false,text?:string,tickIndex?:number)=>out.push({kind,props,shade,text,tickIndex});
+  const line=(x1:number,y1:number,x2:number,y2:number,tickIndex?:number)=>add("line",{x1,y1,x2,y2},false,undefined,tickIndex);
+  const text=(x:number,y:number,value:number|string,tickIndex?:number)=>add("text",{x,y,textAnchor:"middle"},false,String(value),tickIndex);
   if(model.tool==="measure") {
     const {left,right,view}=model;
     if(view==="clock") {
@@ -28,7 +35,7 @@ export function novaDiagram(model:NovaMathModel):NovaVector[] {
       const max=Math.max(10,left,right);
       add("rect",{x:30,y:30,width:250*left/max,height:30},true);add("rect",{x:30,y:80,width:250*right/max,height:30});
       line(30,145,280,145);
-      for(let i=0;i<=10;i++){const x=30+25*i;line(x,135,x,155);text(x,180,Number((max*i/10).toFixed(2)));}
+      for(let i=0;i<=10;i++){const x=30+25*i;line(x,135,x,155,i);text(x,180,Number((max*i/10).toFixed(2)),i);}
     }
   } else if(model.tool==="data") {
     if(model.view==="bar"||model.view==="line-plot"){

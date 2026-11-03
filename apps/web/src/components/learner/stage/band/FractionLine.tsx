@@ -149,7 +149,7 @@ export function FractionLine({ scene, register, tutor, awaitingNext, sound, ladd
         <div className="relative flex flex-col gap-5">
           {/* "Place this fraction N/D" badge (design line 349) */}
           <div
-            className="mx-auto flex items-center gap-3.5 rounded-lg px-5 py-3 motion-safe:animate-pop-in"
+            className="mx-auto flex max-w-full flex-wrap items-center justify-center gap-3.5 rounded-lg px-5 py-3 text-center motion-safe:animate-pop-in"
             style={{ background: "rgba(255,255,255,.95)", backdropFilter: "blur(8px)", boxShadow: "0 12px 28px rgba(2,6,23,.35)" }}
           >
             <span className={cn("font-extrabold uppercase tracking-[.08em] text-slate-500", quiet ? "text-xs" : "text-sm")}>

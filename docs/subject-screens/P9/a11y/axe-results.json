@@ -1,0 +1,5199 @@
+{
+  "generatedAt": "2026-11-03T10:52:23.070Z",
+  "treeHash": "858f1dc6e8ecb54f7d24ec65cb8c81578cfff542",
+  "patterns": [
+    {
+      "patternId": "P-NUMLINE",
+      "cards": [
+        "band-fracline"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-TRAY",
+      "cards": [
+        "stage-register"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-SORT",
+      "cards": [
+        "kit-sort"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-SEQ",
+      "cards": [
+        "kit-sequence"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-GRAPH",
+      "cards": [
+        "kit-canvas",
+        "band-coordplot"
+      ],
+      "states": {
+        "count": 128,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 64,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 64,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DATA",
+      "cards": [
+        "kit-data"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-MEASURE",
+      "cards": [
+        "kit-frame",
+        "kit-slider",
+        "kit-stepper",
+        "band-angle"
+      ],
+      "states": {
+        "count": 256,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 128,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 128,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-EQN",
+      "cards": [
+        "kit-frame",
+        "band-balance"
+      ],
+      "states": {
+        "count": 128,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 64,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 64,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-TIME",
+      "cards": [
+        "p7-timeline-thennow",
+        "p7-timeline-three-step",
+        "p7-timeline-span",
+        "p7-timeline-cause-effect",
+        "p7-timeline-eras"
+      ],
+      "states": {
+        "count": 320,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 160,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 160,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-MAP",
+      "cards": [
+        "p7-map-directions",
+        "p7-map-neighborhood",
+        "p7-map-latlon",
+        "p7-map-population",
+        "p7-map-gis",
+        "p7-map-migration"
+      ],
+      "states": {
+        "count": 384,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 192,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 192,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-SIM",
+      "cards": [
+        "kit-sim"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-TEXT",
+      "cards": [
+        "band-evidence"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WRITE",
+      "cards": [
+        "domain-sage-wri"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-CODE",
+      "cards": [
+        "p7-program-cards",
+        "p7-program-debug",
+        "p7-program-pattern",
+        "p7-program-blocks",
+        "p7-program-events",
+        "p7-program-text",
+        "p7-program-trace"
+      ],
+      "states": {
+        "count": 448,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 224,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 224,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-CANVAS",
+      "cards": [
+        "kit-canvas"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-BRANCH",
+      "cards": [
+        "domain-har-id"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-MUSIC",
+      "cards": [
+        "domain-cad-beat"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-CHECKIN",
+      "cards": [
+        "domain-har-id"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-MOVE",
+      "cards": [
+        "domain-vig-hlth"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-CHOICE",
+      "cards": [
+        "stage-register",
+        "domain-echo-comm"
+      ],
+      "states": {
+        "count": 128,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 64,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 64,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-SCILAB",
+      "cards": [
+        "sci-scilab",
+        "sci-scilab-ideal-gas",
+        "sci-scilab-logistic-population",
+        "sci-scilab-plate-spreading"
+      ],
+      "states": {
+        "count": 1728,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 864,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 864,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-ATOM",
+      "cards": [
+        "sci-atom"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-PERIODIC",
+      "cards": [
+        "sci-periodic"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-BONDING",
+      "cards": [
+        "sci-bonding"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-BALANCEEQ",
+      "cards": [
+        "sci-balance-eq"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-STOICH",
+      "cards": [
+        "sci-stoich"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-GENETICS",
+      "cards": [
+        "sci-genetics",
+        "sci-genetics-punnett",
+        "sci-genetics-punnett-dihybrid",
+        "sci-genetics-pedigree",
+        "sci-genetics-codon"
+      ],
+      "states": {
+        "count": 320,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 160,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 160,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-VECTORS",
+      "cards": [
+        "sci-vectors"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DATASETS",
+      "cards": [
+        "sci-datasets"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINNOVARATIO",
+      "cards": [
+        "domain-nova-ratio"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINSAGEDEC",
+      "cards": [
+        "domain-sage-dec"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINSAGEFLU",
+      "cards": [
+        "domain-sage-flu"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINSAGECOMP",
+      "cards": [
+        "domain-sage-comp"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINSAGEWRI",
+      "cards": [
+        "domain-sage-wri"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINECHOCOMM",
+      "cards": [
+        "domain-echo-comm"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINPIXELCODE",
+      "cards": [
+        "domain-pixel-code"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINMUSEPROC",
+      "cards": [
+        "domain-muse-proc"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINSPARKPOE",
+      "cards": [
+        "domain-spark-poe"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINCHRSEQ",
+      "cards": [
+        "domain-chr-seq"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINCHRSRC",
+      "cards": [
+        "domain-chr-src"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINATLMAP",
+      "cards": [
+        "domain-atl-map"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINCADBEAT",
+      "cards": [
+        "domain-cad-beat"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINCADNOTE",
+      "cards": [
+        "domain-cad-note"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINVIGHLTH",
+      "cards": [
+        "domain-vig-hlth"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINLINGL",
+      "cards": [
+        "domain-ling-l"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINLINGR",
+      "cards": [
+        "domain-ling-r"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINLINGS",
+      "cards": [
+        "domain-ling-s"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINLINGW",
+      "cards": [
+        "domain-ling-w"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINFRGOUT",
+      "cards": [
+        "domain-frg-out"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINFRGPROC",
+      "cards": [
+        "domain-frg-proc"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINCOMPSEQ",
+      "cards": [
+        "domain-comp-seq"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINHARID",
+      "cards": [
+        "domain-har-id"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINNOVAWP",
+      "cards": [
+        "domain-nova-wp"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINLANGSENT",
+      "cards": [
+        "domain-lang-sent"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DOMAINLANGTENSE",
+      "cards": [
+        "domain-lang-tense"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-COMPOSE",
+      "cards": [
+        "literacy-compose-k5",
+        "literacy-compose-revise"
+      ],
+      "states": {
+        "count": 128,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 64,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 64,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-ORGANIZER",
+      "cards": [
+        "literacy-organizer-k5",
+        "literacy-organizer-68",
+        "literacy-organizer-912"
+      ],
+      "states": {
+        "count": 192,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 96,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 96,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-TRACE",
+      "cards": [
+        "literacy-trace-latin",
+        "literacy-trace-cjk",
+        "literacy-trace-arabic"
+      ],
+      "states": {
+        "count": 192,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 96,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 96,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-SOUNDBOX",
+      "cards": [
+        "literacy-soundbox-k5"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-READER",
+      "cards": [
+        "literacy-reader-print-k5",
+        "literacy-reader-decodable-es",
+        "literacy-reader-culture"
+      ],
+      "states": {
+        "count": 192,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 96,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 96,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-ANNOTATE",
+      "cards": [
+        "literacy-annotate-context",
+        "literacy-annotate-theme",
+        "literacy-annotate-literary"
+      ],
+      "states": {
+        "count": 192,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 96,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 96,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-LISTEN",
+      "cards": [
+        "literacy-listen-pick",
+        "literacy-listen-minimal"
+      ],
+      "states": {
+        "count": 128,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 64,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 64,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-REHEARSE-MIRROR",
+      "cards": [
+        "literacy-rehearse-mirror"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-REHEARSE-RETELL",
+      "cards": [
+        "literacy-rehearse-retell"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-REHEARSE-PRESENT",
+      "cards": [
+        "literacy-rehearse-present"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-REHEARSE-INTERVIEW",
+      "cards": [
+        "literacy-rehearse-interview"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-CONVERSE-TURNS",
+      "cards": [
+        "literacy-converse-turns"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-CONVERSE-CONVERSATION",
+      "cards": [
+        "literacy-converse-fr"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-LISTEN-MATCH-WL",
+      "cards": [
+        "literacy-listen-match-es",
+        "literacy-listen-match-es-k5"
+      ],
+      "states": {
+        "count": 128,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 64,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 64,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-ORGANIZER-TIMELINE-WL",
+      "cards": [
+        "literacy-organizer-timeline-es"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LIT-COMPOSE-WL",
+      "cards": [
+        "literacy-compose-es"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LAB",
+      "cards": [
+        "p4-fairtest"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-PARTICLE",
+      "cards": [
+        "p4-particles"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-ATOMS",
+      "cards": [
+        "p4-atoms"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-FORCE",
+      "cards": [
+        "p4-forces"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WAVE",
+      "cards": [
+        "p4-wave"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-CIRCUIT",
+      "cards": [
+        "p4-circuit"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DIAGRAM",
+      "cards": [
+        "p4-linkdiagram"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LABEL",
+      "cards": [
+        "p4-labeldiagram"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-DESIGN",
+      "cards": [
+        "p4-design"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-LEVER",
+      "cards": [
+        "p4-lever"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-SKY",
+      "cards": [
+        "p4-orbit"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-PUNNETT",
+      "cards": [
+        "p4-punnett"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-OBSERVE",
+      "cards": [
+        "p4-observe"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEHARCHECK",
+      "cards": [
+        "domain-har-check"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEHARCALM",
+      "cards": [
+        "domain-har-calm"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEHARSCEN",
+      "cards": [
+        "domain-har-scen"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEHARGOAL",
+      "cards": [
+        "domain-har-goal"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLECOMPROUT",
+      "cards": [
+        "domain-comp-rout"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLECOMPTIME",
+      "cards": [
+        "domain-comp-time"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLECOMPPLAN",
+      "cards": [
+        "domain-comp-plan"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLECOMPCHANGE",
+      "cards": [
+        "domain-comp-change"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLECOMPSAFE",
+      "cards": [
+        "domain-comp-safe"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLECOMPSORT",
+      "cards": [
+        "domain-comp-sort"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEVIGMOVE",
+      "cards": [
+        "domain-vig-move"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEVIGBODY",
+      "cards": [
+        "domain-vig-body"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEVIGSORT",
+      "cards": [
+        "domain-vig-sort"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEVIGPLAN",
+      "cards": [
+        "domain-vig-plan"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEVIGFEEL",
+      "cards": [
+        "domain-vig-feel"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEVIGLIT",
+      "cards": [
+        "domain-vig-lit"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLECADSORT",
+      "cards": [
+        "domain-cad-sort"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLECADSTAFF",
+      "cards": [
+        "domain-cad-staff"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLECADCHORD",
+      "cards": [
+        "domain-cad-chord"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLECADLISTEN",
+      "cards": [
+        "domain-cad-listen"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEMUSESTUDIO",
+      "cards": [
+        "domain-muse-studio"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEMUSECOLOR",
+      "cards": [
+        "domain-muse-color"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P-WHOLEMUSECRIT",
+      "cards": [
+        "domain-muse-crit"
+      ],
+      "states": {
+        "count": 64,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 32,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 32,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-COUNT",
+      "cards": [
+        "nova-count-tag",
+        "nova-count-peek",
+        "nova-count-ten-frame",
+        "nova-count-double-frame"
+      ],
+      "states": {
+        "count": 384,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 192,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 192,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-LINE",
+      "cards": [
+        "nova-number-track",
+        "nova-open-line",
+        "nova-decimal-line"
+      ],
+      "states": {
+        "count": 288,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 144,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 144,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-BOND",
+      "cards": [
+        "nova-number-bond"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-PLACE",
+      "cards": [
+        "nova-base-ten",
+        "nova-place-regroup",
+        "nova-place-chart"
+      ],
+      "states": {
+        "count": 288,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 144,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 144,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-SHAPE",
+      "cards": [
+        "nova-shape-sort",
+        "nova-shape-compose",
+        "nova-symmetry",
+        "nova-coordinate"
+      ],
+      "states": {
+        "count": 384,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 192,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 192,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-MEASURE",
+      "cards": [
+        "nova-measure-length",
+        "nova-measure-balance",
+        "nova-measure-clock",
+        "nova-measure-coins",
+        "nova-measure-ruler-cm",
+        "nova-measure-ruler-inch",
+        "nova-measure-protractor",
+        "nova-measure-scale",
+        "nova-measure-liquid",
+        "nova-measure-elapsed",
+        "nova-measure-units"
+      ],
+      "states": {
+        "count": 1056,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 528,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 528,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-DATA",
+      "cards": [
+        "nova-data-picture",
+        "nova-data-tally",
+        "nova-data-bar",
+        "nova-data-line-plot"
+      ],
+      "states": {
+        "count": 384,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 192,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 192,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-ARRAY",
+      "cards": [
+        "nova-array-multiply",
+        "nova-array-divide"
+      ],
+      "states": {
+        "count": 192,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 96,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 96,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-TAPE",
+      "cards": [
+        "nova-tape"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-FRACTION",
+      "cards": [
+        "nova-fraction-strip",
+        "nova-fraction-wall",
+        "nova-fraction-area",
+        "nova-fraction-set",
+        "nova-fraction-mixed",
+        "nova-fraction-add",
+        "nova-fraction-multiply",
+        "nova-fraction-decimal-grid"
+      ],
+      "states": {
+        "count": 768,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 384,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 384,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-SOLID",
+      "cards": [
+        "nova-solid-area",
+        "nova-solid-perimeter",
+        "nova-solid-volume"
+      ],
+      "states": {
+        "count": 288,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 144,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 144,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P2-MACHINE",
+      "cards": [
+        "nova-machine"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P3-RATIO",
+      "cards": [
+        "p3-ratio"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P3-RATIONAL",
+      "cards": [
+        "p3-rational"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P3-EQUATION",
+      "cards": [
+        "p3-equation"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P3-FUNCTION",
+      "cards": [
+        "p3-function"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P3-GEOMETRY",
+      "cards": [
+        "p3-geometry"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P3-DISTRIBUTION",
+      "cards": [
+        "p3-statistics"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P3-PROBABILITY",
+      "cards": [
+        "p3-probability"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P3-TRIG",
+      "cards": [
+        "p3-trigonometry"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    },
+    {
+      "patternId": "P3-PROOF",
+      "cards": [
+        "p3-proof"
+      ],
+      "states": {
+        "count": 96,
+        "registers": [
+          "g35",
+          "g68",
+          "g912",
+          "prek2"
+        ],
+        "widths": [
+          "1440",
+          "375"
+        ],
+        "levels": [
+          "STANDARD"
+        ]
+      },
+      "violationsAt375": 0,
+      "violationsAt1440": 0,
+      "widths": {
+        "375": {
+          "runs": 48,
+          "violations": 0
+        },
+        "1440": {
+          "runs": 48,
+          "violations": 0
+        }
+      },
+      "locales": [
+        "ar",
+        "en",
+        "ja"
+      ],
+      "ls": true
+    }
+  ],
+  "uncovered": []
+}

@@ -113,8 +113,8 @@ export function ScilabActivity(props: SciencePatternProps<"scilab">) {
     .map((value, index) => {
       const x =
         chartNumbers.length === 1
-          ? 54
-          : 54 + (index / (chartNumbers.length - 1)) * 238;
+          ? 90
+          : 90 + (index / (chartNumbers.length - 1)) * 240;
       const y = 168 - ((value - chartMin) / chartRange) * 120;
       return `${x},${y}`;
     })
@@ -232,7 +232,7 @@ export function ScilabActivity(props: SciencePatternProps<"scilab">) {
       <div className="grid gap-2" data-testid="scilab-output-chart">
         <p data-testid="scilab-chart-title">{chartYTitle}</p>
         <svg
-          viewBox="0 0 360 240"
+          viewBox="0 0 360 260"
           role="img"
           aria-label={`${chartYTitle}; ${t("trial")}`}
           data-testid="scilab-chart-series"
@@ -240,61 +240,61 @@ export function ScilabActivity(props: SciencePatternProps<"scilab">) {
           className="h-60 w-full"
         >
           <line
-            x1="54"
+            x1="90"
             y1="168"
-            x2="306"
+            x2="330"
             y2="168"
             stroke="var(--border-default)"
             strokeWidth="1.5"
           />
           <line
-            x1="54"
+            x1="90"
             y1="24"
-            x2="54"
+            x2="90"
             y2="168"
             stroke="var(--border-default)"
             strokeWidth="1.5"
           />
           <line
-            x1="48"
+            x1="84"
             y1="168"
-            x2="54"
+            x2="90"
             y2="168"
             stroke="var(--border-default)"
             strokeWidth="1.5"
             data-testid="scilab-axis-tick-y-min"
           />
           <line
-            x1="48"
+            x1="84"
             y1="24"
-            x2="54"
+            x2="90"
             y2="24"
             stroke="var(--border-default)"
             strokeWidth="1.5"
             data-testid="scilab-axis-tick-y-max"
           />
           <line
-            x1="54"
+            x1="90"
             y1="168"
-            x2="54"
+            x2="90"
             y2="174"
             stroke="var(--border-default)"
             strokeWidth="1.5"
             data-testid="scilab-axis-tick-x-start"
           />
           <line
-            x1="306"
+            x1="330"
             y1="168"
-            x2="306"
+            x2="330"
             y2="174"
             stroke="var(--border-default)"
             strokeWidth="1.5"
             data-testid="scilab-axis-tick-x-end"
           />
           <line
-            x1="54"
+            x1="90"
             y1="24"
-            x2="306"
+            x2="330"
             y2="24"
             stroke="var(--border-default)"
             strokeWidth="1.5"
@@ -318,13 +318,13 @@ export function ScilabActivity(props: SciencePatternProps<"scilab">) {
               />
             );
           })}
-          <text x="180" y="230" textAnchor="middle" data-testid="scilab-axis-x">
+          <text x="210" y="244" textAnchor="middle" data-testid="scilab-axis-x">
             {t("trial")}
           </text>
-          <text x="48" y="28" textAnchor="end" data-testid="scilab-axis-max">
+          <text x="84" y="28" textAnchor="end" data-testid="scilab-axis-max">
             {chartMaxLabel}
           </text>
-          <text x="48" y="171" textAnchor="end" data-testid="scilab-axis-min">
+          <text x="84" y="171" textAnchor="end" data-testid="scilab-axis-min">
             {chartMinLabel}
           </text>
           <text
@@ -337,14 +337,14 @@ export function ScilabActivity(props: SciencePatternProps<"scilab">) {
             {chartYTitle}
           </text>
           <text
-            x="54"
-            y="188"
+            x="90"
+            y="210"
             textAnchor="middle"
           >{`${t("trial")} ${trials.length > 0 ? 1 : 0}`}</text>
           {trials.length > 1 && (
             <text
-              x="306"
-              y="188"
+              x="330"
+              y="210"
               textAnchor="middle"
             >{`${t("trial")} ${trials.length}`}</text>
           )}

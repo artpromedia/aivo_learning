@@ -7,8 +7,22 @@ import { NOVA_EXEMPLARS, novaExemplarScene, evaluateSceneAnswer, createNovaDraft
 import { NovaMathWorkbench } from "./NovaMathWorkbench";
 
 vi.mock("next-intl",()=>({useLocale:()=>"en",useTranslations:()=> (key:string,values?:Record<string,unknown>)=>key+(values?.index?` ${values.index}`:"")}));
-afterEach(cleanup);
+afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 describe("Nova keyboard and tap alternatives",()=>{
+  it("thins elapsed-ruler labels at the measured width and retains every tick and accessible value",()=>{
+    class ResizeObserverMock {
+      constructor(private callback:ResizeObserverCallback) {}
+      observe() { this.callback([{contentRect:{width:280}} as ResizeObserverEntry],this as unknown as ResizeObserver); }
+      disconnect() {}
+      unobserve() {}
+    }
+    vi.stubGlobal("ResizeObserver",ResizeObserverMock);
+    const fixture=NOVA_EXEMPLARS.find(x=>x.id==="measure-elapsed")!;
+    render(<NovaMathWorkbench activity={fixture.activity} register="g35" onSubmit={vi.fn()}/>);
+    expect(screen.getAllByTestId(/^elapsed-tick-mark-/)).toHaveLength(11);
+    expect(screen.getAllByTestId(/^elapsed-tick-label-/).map(node=>node.textContent)).toEqual(["0","36","72","108","144","180"]);
+    expect(screen.getAllByRole("listitem").map(node=>node.textContent)).toEqual(["0","18","36","54","72","90","108","126","144","162","180"]);
+  });
   it("counts with keyboard only, retains work after check, and untags",async()=>{
     const user=userEvent.setup(),submit=vi.fn(),fixture=NOVA_EXEMPLARS[0];
     render(<NovaMathWorkbench activity={fixture.activity} register="prek2" onSubmit={submit}/>);
