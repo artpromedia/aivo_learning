@@ -176,6 +176,7 @@ jobs:
 
       - name: EAS native build (both platforms — quota exhaustion FAILS)
         env:
+          EXPO_NO_CAPABILITY_SYNC: "1"
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
           PROFILE: ${{ inputs.profile || 'preview' }}
