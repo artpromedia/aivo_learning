@@ -3,6 +3,7 @@ import { WHOLE_LEARNER_EXAMPLE_DEFINITIONS } from "./whole-learner-exemplars.js"
 export const WHOLE_LEARNER_PATTERN_COVERAGE = WHOLE_LEARNER_EXAMPLE_DEFINITIONS.map(d => ({
   id: `P-WHOLE${d.schema.split("@")[0]!.replace(/-/g, "")}`,
   name: d.schema,
+  schema: d.schema,
   subjects: [d.subject],
   subDomains: d.subDomains,
   bands: d.bands,

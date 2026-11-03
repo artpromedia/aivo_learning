@@ -51,3 +51,7 @@ export function createP3Scene(mode: P3Mode, band: "6-8" | "9-12", copy: (key: st
     ], goals: ["conclusion"] } } : {}) },
   });
 }
+
+export const P3_SCENE_EXEMPLARS: readonly SceneSpec[] = P3_MODES.flatMap((mode) =>
+  (["6-8", "9-12"] as const).map((band) => createP3Scene(mode, band, (key) => key)),
+);
