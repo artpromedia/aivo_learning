@@ -1,5 +1,14 @@
 /** Explicit operator command; service boot never mutates broker configuration.
  * Run with the learning-svc workspace's tsx and an authorized NATS_URL.
+ *
+ * NOT provisioned here: the P8 whole-learner safety escalation
+ * (src/services/whole-learner-safety.ts) is published on the WEB event
+ * spine's subject `aivo.events.safety.crisis.detected`, which the web app's
+ * AIVO_EVENTS stream (`aivo.events.>`) captures — JetStream allows one stream
+ * per subject, so adding it below would make the web's stream un-ensurable.
+ * That stream must exist on the same broker and learning-svc's credentials
+ * must be allowed to publish on that subject; until then the outbox row
+ * retries honestly (no PubAck → retryable).
  */
 import { connect, nanos, RetentionPolicy, StorageType } from "nats";
 

@@ -3521,7 +3521,9 @@
         "unavailableTitle": "Não conseguimos salvar esta resposta aqui",
         "unavailableBody": "As respostas que você já salvou continuam guardadas. Volte para suas lições e continue de lá.",
         "leave": "Voltar para minhas lições",
-        "awaitingRestoredBody": "Salvo neste dispositivo. Verificando agora."
+        "awaitingRestoredBody": "Salvo neste dispositivo. Verificando agora.",
+        "unscoredHereLabel": "Não verificado aqui",
+        "unscoredHereBody": "Esta resposta não pode ser verificada agora. Seu trabalho continua guardado."
       },
       "responseMethod": {
         "title": "Como você quer responder?",

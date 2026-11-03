@@ -7205,7 +7205,9 @@
         "unavailableTitle": "We couldn't save this answer here",
         "unavailableBody": "Answers you already saved are kept. Head back to your lessons and pick up from there.",
         "leave": "Back to my lessons",
-        "awaitingRestoredBody": "Saved on this device. Checking it now."
+        "awaitingRestoredBody": "Saved on this device. Checking it now.",
+        "unscoredHereLabel": "Not checked here",
+        "unscoredHereBody": "This one can't be checked right now. Your work is kept."
       },
       "responseMethod": {
         "title": "How do you want to answer?",

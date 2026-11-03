@@ -205,3 +205,8 @@ data:
   # only after the approved items for a scope pass the coverage matrix
   # (docs/learning-experience/task-support-handoff.md §Operator procedure).
   AIVO_FEATURE_TASK_SUPPORT_BINDING: "false"
+  # P8 whole-learner HEALTH and SEL content (Harmony HAR-* / Vigor VIG-*):
+  # the release gate. OFF everywhere until the content is signed off —
+  # learning-svc serves no health/SEL task to any tenant regardless of
+  # district approval. Never flip in an environment file without sign-off.
+  AIVO_FEATURE_WHOLE_LEARNER_HEALTH_SEL: "false"

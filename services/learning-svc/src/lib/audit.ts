@@ -113,7 +113,21 @@ export type LessonRunAuditEventType =
   // P3 (D03): one engagement lifecycle batch recorded (attribution + counts only).
   | "LESSON_ENGAGEMENT_EVENTS_RECORDED"
   | "LESSON_REPRESENTATION_REQUESTED"
-  | "LESSON_REPRESENTATION_APPLIED";
+  | "LESSON_REPRESENTATION_APPLIED"
+  // BH-03: a P8 whole-learner free-text attempt matched the learner safety
+  // route — persisted withheld and escalated once (details: paths + policy
+  // version only, never the learner's words).
+  | "WHOLE_LEARNER_SAFETY_ROUTE"
+  // BH-04: the learner's optional "share with an adult" recorded as a
+  // durable request (route), delivered to the authorized adults or failed
+  // (drain worker; those two append through @aivo/db directly).
+  | "WHOLE_LEARNER_SHARE_REQUESTED"
+  | "WHOLE_LEARNER_SHARE_DELIVERED"
+  | "WHOLE_LEARNER_SHARE_FAILED"
+  // BH-09: an answer reached a P8 task the trusted policy withholds now
+  // (release flag OFF, or the district's approval revoked mid-task) —
+  // recorded neutrally, never scored, never re-served.
+  | "WHOLE_LEARNER_TASK_WITHHELD";
 
 export interface EmitLessonAuditInput {
   db: any;

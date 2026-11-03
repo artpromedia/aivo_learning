@@ -15,6 +15,9 @@
  *   3. `scoring_mode = 'auto'` runs the schema scorer and feeds mastery on
  *      correct/incorrect; `adult_review` records the response + enqueues a
  *      pending review row; `unscored` records only.
+ *   3b. a P8 whole-learner `not_yet` (BH-02) is persisted as its own result:
+ *      never incorrect, never mastery, never a calibration attempt — the
+ *      answer route keeps the step current and offers the next hint.
  *   4. auto scores update `domain_item_stats` (p-value calibration flagging
  *      at >=30 attempts, p<0.10 or p>0.95 — flag only, never auto-retire).
  */
@@ -264,6 +267,28 @@ export async function scoreBankedDomainResponse(
     replayed: false,
     responseId,
   };
+}
+
+/**
+ * BH-02: how many `not_yet` responses this (tenant, session, step) already
+ * holds — the answer route walks the step's own hint ladder with it (the
+ * count INCLUDES the row the current attempt just wrote, so the first
+ * not_yet reads 1 → hint 0). Never a grade: a not_yet row is kept work.
+ */
+export async function countNotYetResponses(
+  db: any,
+  input: { tenantId: string; sessionId: string; stepId: string },
+): Promise<number> {
+  const rows = await db
+    .select({ id: domainItemResponses.id })
+    .from(domainItemResponses)
+    .where(and(
+      eq(domainItemResponses.tenantId, input.tenantId),
+      eq(domainItemResponses.sessionId, input.sessionId),
+      eq(domainItemResponses.stepId, input.stepId),
+      eq(domainItemResponses.result, "not_yet"),
+    ));
+  return rows.length;
 }
 
 /**

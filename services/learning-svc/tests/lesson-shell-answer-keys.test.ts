@@ -22,6 +22,7 @@
  */
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { P5_SCIENCE_SCENES, P7_SCENES } from "../../../packages/content-pack/src/scenes/index.js";
 import { signJWT } from "@aivo/security";
 import { TUTOR_KEY_TO_SKU, type TutorKey } from "@aivo/billing-entitlements";
 import {
@@ -517,10 +518,51 @@ function wireGuess(kind: SceneAnswer["kind"], wireScene: ClientStep["scene"]): S
       return { value: (wireScene!.answer as { target: number }).target + 1000 };
     case "placement":
       return { placements: [] };
+    case "sequence":
+      return { sequence: [] }; // P6: the accepted orders are server-held
+    case "assignments":
+      return { assignments: {} }; // P6: the accepted map is server-held
+    case "assign":
+      return { assigned: {} }; // P7
+    case "path":
+      return { path: [] }; // P7: from/to/mustVisit/maxSteps are server-held
+    case "program":
+      return { program: [{ op: "say", value: { bin: "/", l: 1, r: 0 } }] }; // P7: a debugging seed, never the solution
     case "none":
       return {};
   }
 }
+
+test("C03: all 41 P5 science scenes preserve their activity payload and reject wire-derived guesses", () => {
+  assert.equal(P5_SCIENCE_SCENES.length, 41);
+  for (const scene of P5_SCIENCE_SCENES) {
+    const label = scene.sceneId;
+    const wireScene = projectSceneForClient(scene);
+    assert.deepEqual(wireScene.scienceActivity, scene.scienceActivity, `${label}: science payload remains on the wire`);
+    assert.deepEqual(keyLeaks({ scene: wireScene }), [], `${label}: projected scene has no server-held keys`);
+    for (const field of SCENE_SERVER_HELD_ANSWER_FIELDS[scene.answer.kind]) {
+      assert.equal(field in wireScene.answer, false, `${label}: answer.${field} remains server-held`);
+    }
+    const guess = wireGuess(scene.answer.kind, wireScene);
+    assert.equal(evaluateSceneAnswer(scene, guess), "incorrect", `${label}: a wire-derived guess earns no credit`);
+  }
+});
+
+test("P7: registered scene keys grade correctly and projected guesses fail without a database", () => {
+  const kinds = new Set(P7_SCENES.map((scene) => scene.answer.kind));
+  for (const kind of ["assign", "path", "program"]) assert.ok(kinds.has(kind as SceneAnswer["kind"]), `P7_SCENES covers ${kind}`);
+  for (const scene of P7_SCENES) {
+    const wire = projectSceneForClient(scene);
+    assert.deepEqual(sceneKeyPaths({ scene: wire }), [], scene.sceneId);
+    assert.equal(evaluateSceneAnswer(scene, correctSceneResponse(scene)), "correct", scene.sceneId);
+    assert.equal(evaluateSceneAnswer(scene, wireGuess(scene.answer.kind, wire)), "incorrect", scene.sceneId);
+    if (scene.answer.kind === "program") {
+      assert.ok(scene.answer.solution, scene.sceneId);
+      assert.equal("solution" in wire.answer, false, scene.sceneId);
+      assert.equal("hiddenTests" in wire.answer, false, scene.sceneId);
+    }
+  }
+});
 
 /** Every path at which a `reduced` option-index subset appears (ordinary steps and choice scenes). */
 function reducedPaths(value: unknown, path = ""): string[] {
