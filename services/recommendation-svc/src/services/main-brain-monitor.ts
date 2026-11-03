@@ -13,7 +13,7 @@
  * The orchestrator:
  *   1. builds per-skill evidence windows from learner_skill_mastery +
  *      adaptive_mastery_evidence (distinct sessions, support split,
- *      barrier counts);
+ *      barrier counts) — see "Evidence sources" below;
  *   2. classifies each window with the versioned deterministic rules;
  *   3. upserts canonical findings (open-state dedup; auto-resolution when
  *      evidence recovers);
@@ -21,9 +21,28 @@
  *   5. feeds actionable findings into the SAME recommendation pipeline as
  *      every other signal source (source "monitor" / "regression_check"),
  *      including dedup + care-team notification.
+ *
+ * Evidence sources (D1). The knowledge-tracing model is off in production
+ * (AIVO_MASTERY_MODEL_ENABLED unset), so learner_skill_mastery holds only
+ * baseline anchor seeds there. Per skill:
+ *   - a real (non-`baseline:`) learner_skill_mastery row ⇒ the model
+ *     window, as before (evidenceSource "mastery_model");
+ *   - otherwise the window is derived from adaptive_mastery_evidence, the
+ *     per-session × skill evidence learning-svc ALWAYS writes
+ *     (evidenceSource "lesson_evidence"). Mapping: mastered_independent =
+ *     independent success; unsupported (rung ≤ 1, no hints) emerging /
+ *     prerequisite_gap = independent non-success; supported outcomes and
+ *     access_barrier never enter the p-series; p-series = per-session
+ *     independent success, rolling mean over the last max(2, minSessions)
+ *     sessions; "declining" needs ≥ 2 failing sessions. Full mapping:
+ *     lesson-evidence-window.ts.
+ *   - baseline seeds stay their own windows (evidenceSource "baseline_seed").
+ * Thresholds, rules, finding shape, versions and dedup are identical for
+ * every source; the source is stamped on findings (current_state / trend
+ * jsonb) and checkpoint skill states.
  */
 import { randomUUID } from "node:crypto";
-import { and, desc, eq, gte, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, sql } from "drizzle-orm";
 import type { Database } from "@aivo/db";
 import {
   adaptiveMasteryEvidence,
@@ -46,8 +65,16 @@ import {
   severityFor,
   thresholdsFor,
   type MonitorClassification,
+  type MonitorThresholds,
   type SkillWindow,
 } from "./monitor-rules.js";
+import {
+  LESSON_EVIDENCE_WINDOW_VERSION,
+  deriveLessonEvidenceWindow,
+  independentEstimate,
+  isBaselineAnchorSkill,
+  type LessonEvidenceRow,
+} from "./lesson-evidence-window.js";
 import { generateRecommendations } from "./recommendation-generator.js";
 import {
   buildRebaselineCandidate,
@@ -150,24 +177,41 @@ export interface MonitorFindingResult {
   checkpointVersion?: number;
 }
 
-/** Build per-skill windows for one learner from the canonical stores. */
+interface SkillWindowSet {
+  windows: SkillWindow[];
+  /** Lesson-evidence windows: the evidence row ids each window cites. */
+  evidenceIdsBySkill: Map<string, string[]>;
+}
+
+/**
+ * Build per-skill windows for one learner from the canonical stores.
+ *
+ * Per skill (D1): a REAL `learner_skill_mastery` row (mastery model on)
+ * keeps the model window; baseline anchor seeds (`baseline:<subject>`)
+ * stay as their own windows; every other skill with lesson evidence in the
+ * window gets a window derived from `adaptive_mastery_evidence`
+ * (lesson-evidence-window.ts) — the source production always writes.
+ */
 async function buildSkillWindows(
   db: Database,
   learnerId: string,
   now: Date,
-): Promise<SkillWindow[]> {
+  thresholdsForSubject: (subjectKey: string) => MonitorThresholds,
+): Promise<SkillWindowSet> {
   const since = new Date(now.getTime() - EVIDENCE_WINDOW_DAYS * 86_400_000);
   const skillRows = await db
     .select()
     .from(learnerSkillMastery)
     .where(eq(learnerSkillMastery.learnerId, learnerId));
-  const evidenceRows = await db
+  const evidenceRows: LessonEvidenceRow[] = await db
     .select({
+      id: adaptiveMasteryEvidence.id,
       skillId: adaptiveMasteryEvidence.skillId,
       subjectKey: adaptiveMasteryEvidence.subjectKey,
       sessionId: adaptiveMasteryEvidence.lessonSessionId,
       outcome: adaptiveMasteryEvidence.outcome,
       supportLevel: adaptiveMasteryEvidence.supportLevel,
+      hintsUsed: adaptiveMasteryEvidence.hintsUsed,
       createdAt: adaptiveMasteryEvidence.createdAt,
     })
     .from(adaptiveMasteryEvidence)
@@ -176,7 +220,8 @@ async function buildSkillWindows(
         eq(adaptiveMasteryEvidence.learnerId, learnerId),
         gte(adaptiveMasteryEvidence.createdAt, since),
       ),
-    );
+    )
+    .orderBy(asc(adaptiveMasteryEvidence.createdAt));
 
   const bySkill = new Map<
     string,
@@ -204,7 +249,8 @@ async function buildSkillWindows(
     bySkill.set(row.skillId, entry);
   }
 
-  return skillRows.map((row) => {
+  // Mastery-model path (unchanged): one window per learner_skill_mastery row.
+  const windows: SkillWindow[] = skillRows.map((row) => {
     const ev = bySkill.get(row.skillId);
     return {
       skillId: row.skillId,
@@ -220,8 +266,32 @@ async function buildSkillWindows(
       uncertainty: row.uncertainty ?? null,
       lastEvidenceAt: ev?.lastAt ?? row.updatedAt,
       prerequisiteGapSignal: (ev?.gaps ?? 0) >= 2 && row.pMastery < 0.5,
+      evidenceSource: isBaselineAnchorSkill(row.skillId) ? "baseline_seed" : "mastery_model",
     } satisfies SkillWindow;
   });
+
+  // Lesson-evidence path: every evidenced skill WITHOUT a real model row.
+  const modelSkills = new Set(
+    skillRows.filter((r) => !isBaselineAnchorSkill(r.skillId)).map((r) => r.skillId),
+  );
+  const evidenceBySkill = new Map<string, LessonEvidenceRow[]>();
+  for (const row of evidenceRows) {
+    if (modelSkills.has(row.skillId)) continue;
+    const list = evidenceBySkill.get(row.skillId) ?? [];
+    list.push(row);
+    evidenceBySkill.set(row.skillId, list);
+  }
+  const evidenceIdsBySkill = new Map<string, string[]>();
+  for (const [skillId, rows] of evidenceBySkill) {
+    const derived = deriveLessonEvidenceWindow(
+      skillId,
+      rows,
+      thresholdsForSubject(rows[0].subjectKey),
+    );
+    windows.push(derived.window);
+    evidenceIdsBySkill.set(skillId, derived.evidenceIds);
+  }
+  return { windows, evidenceIdsBySkill };
 }
 
 /** Finding types that auto-resolve when the classification moves on. */
@@ -283,7 +353,12 @@ export async function evaluateLearner(
     .limit(1);
   if (!learner) return result;
 
-  const windows = await buildSkillWindows(db, learnerId, now);
+  const { windows, evidenceIdsBySkill } = await buildSkillWindows(
+    db,
+    learnerId,
+    now,
+    (subjectKey) => thresholdsFor(subjectKey, learner.gradeLevel),
+  );
   if (windows.length === 0) return result;
 
   const openFindings = await db
@@ -356,18 +431,26 @@ export async function evaluateLearner(
         evidenceSufficiency:
           window.nObs >= 8 ? "strong" : window.nObs >= 5 ? "adequate" : "minimal",
         currentState: {
-          p: window.p,
+          p: independentEstimate(window),
           trend: window.trend,
           independentObs: window.independentObs,
           supportedObs: window.supportedObs,
+          evidenceSource: window.evidenceSource ?? "mastery_model",
         },
         priorState: { recentP: window.recentP },
         trend: {
           series: window.recentP,
           trend: window.trend,
           distinctSessions: window.distinctSessions,
+          evidenceSource: window.evidenceSource ?? "mastery_model",
+          ...(window.evidenceSource === "lesson_evidence"
+            ? {
+                windowVersion: LESSON_EVIDENCE_WINDOW_VERSION,
+                independentSessions: window.independentSessions ?? 0,
+              }
+            : {}),
         },
-        evidenceIds: [],
+        evidenceIds: evidenceIdsBySkill.get(window.skillId) ?? [],
         contributingFactors: [],
         explanation,
         proposedAction: ACTIONABLE.has(cls.type) ? "review_recommendation" : null,
@@ -413,10 +496,11 @@ export async function evaluateLearner(
           skillId: window.skillId,
           drop: cls.detail.drop,
           previousMastery: window.recentP.length > 0 ? Math.max(...window.recentP) : null,
-          currentMastery: window.p,
+          currentMastery: independentEstimate(window),
           nObs: window.nObs,
           trend: window.trend,
           confidence: cls.confidence,
+          evidenceSource: window.evidenceSource ?? "mastery_model",
         },
       });
     }
@@ -463,13 +547,16 @@ export async function evaluateLearner(
       windows.map((w) => [
         w.skillId,
         {
-          p: w.p,
+          // Null only for a lesson-evidence window with no independent
+          // session: supported/barrier-only evidence is not ability zero.
+          p: independentEstimate(w),
           n: w.nObs,
           independent: w.independentObs,
           supported: w.supportedObs,
           trend: w.trend,
           barrier: w.accessBarrierCount,
           uncertainty: w.uncertainty ?? null,
+          source: w.evidenceSource ?? "mastery_model",
         },
       ]),
     ),
@@ -502,7 +589,12 @@ export async function evaluateLearner(
         observedSkillStates: Object.fromEntries(
           windows.map((w) => [
             w.skillId,
-            { p: w.p, n: w.nObs, trend: w.trend, barrier: w.accessBarrierCount },
+            {
+              p: independentEstimate(w),
+              n: w.nObs,
+              trend: w.trend,
+              barrier: w.accessBarrierCount,
+            },
           ]),
         ),
         accessPlan: null,
@@ -609,15 +701,43 @@ export async function evaluateLearner(
   return result;
 }
 
-/** Learners due for reconciliation: recent evidence first, then stalest. */
-async function learnersDueForSweep(db: Database, limit: number): Promise<string[]> {
-  const rows = await db
-    .select({ learnerId: learnerSkillMastery.learnerId })
+/**
+ * Learners due for reconciliation: most recent activity first. Activity is
+ * a learner_skill_mastery write OR lesson evidence inside the monitor
+ * window (D1: with the mastery model off, mastery rows are only baseline
+ * seeds, so lesson evidence is the activity that matters).
+ */
+export async function learnersDueForSweep(
+  db: Database,
+  limit: number,
+  now: Date = new Date(),
+): Promise<string[]> {
+  const since = new Date(now.getTime() - EVIDENCE_WINDOW_DAYS * 86_400_000);
+  const lastAt = sql<Date>`MAX(${learnerSkillMastery.updatedAt})`;
+  const masteryRows = await db
+    .select({ learnerId: learnerSkillMastery.learnerId, lastAt })
     .from(learnerSkillMastery)
     .groupBy(learnerSkillMastery.learnerId)
-    .orderBy(desc(sql`MAX(${learnerSkillMastery.updatedAt})`))
+    .orderBy(desc(lastAt))
     .limit(limit);
-  return rows.map((r) => r.learnerId);
+  const evidenceLastAt = sql<Date>`MAX(${adaptiveMasteryEvidence.createdAt})`;
+  const evidenceRows = await db
+    .select({ learnerId: adaptiveMasteryEvidence.learnerId, lastAt: evidenceLastAt })
+    .from(adaptiveMasteryEvidence)
+    .where(gte(adaptiveMasteryEvidence.createdAt, since))
+    .groupBy(adaptiveMasteryEvidence.learnerId)
+    .orderBy(desc(evidenceLastAt))
+    .limit(limit);
+  const latest = new Map<string, number>();
+  for (const row of [...masteryRows, ...evidenceRows]) {
+    const at = new Date(row.lastAt as unknown as string | Date).getTime();
+    const t = Number.isFinite(at) ? at : 0;
+    if (t >= (latest.get(row.learnerId) ?? -Infinity)) latest.set(row.learnerId, t);
+  }
+  return [...latest.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([learnerId]) => learnerId);
 }
 
 export interface MonitorRegistration {
