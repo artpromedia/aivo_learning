@@ -12,8 +12,8 @@
  *      AivoFocusShieldAction           (com.aivolearning.aivo.ShieldAction)
  *    Each gets its own Info.plist (NSExtension point) and entitlements
  *    (Family Controls + the same App Group).
- *  - config.ios.appExtensions is populated so EAS Build can provision
- *    credentials per extension bundle id.
+ *  - config.extra.eas.build.experimental.ios.appExtensions is populated
+ *    so EAS Build can provision credentials per extension bundle id.
  *
  * DETERMINISM: pure function of the config + module sources — no
  * timestamps, no randomness. Generated Xcode object ids come from a fixed
@@ -304,15 +304,42 @@ module.exports = function withAivoFocus(config) {
   }
   const marketingVersion = config.version || "1.0.0";
 
-  // NOTE ON EXTENSION CREDENTIALS: `ios.appExtensions` is NOT part of the
-  // Expo config schema (expo-doctor rejects it as an additional property), so
-  // this plugin does not write it. The three extension targets are created
-  // below with their own bundle ids and entitlements files in the generated
-  // Xcode project; their App Group + Family Controls credentials are
-  // provisioned as an operator step (EAS dashboard / credentials.json) —
-  // documented in docs/mobile-app/22-ios-family-controls.md alongside the
-  // Family Controls distribution-entitlement request.
-  config.ios = config.ios || {};
+  // EAS needs extension metadata before prebuild creates the Xcode targets.
+  // Keep unrelated metadata (especially projectId) and avoid duplicates.
+  const extra = config.extra || {};
+  const eas = extra.eas || {};
+  const build = eas.build || {};
+  const experimental = build.experimental || {};
+  const ios = experimental.ios || {};
+  const existingExtensions = ios.appExtensions || [];
+  config.extra = {
+    ...extra,
+    eas: {
+      ...eas,
+      build: {
+        ...build,
+        experimental: {
+          ...experimental,
+          ios: {
+            ...ios,
+            appExtensions: [
+              ...existingExtensions.filter(
+                (extension) => !EXTENSION_TARGETS.some((target) => target.name === extension.targetName),
+              ),
+              ...EXTENSION_TARGETS.map((target) => ({
+                targetName: target.name,
+                bundleIdentifier: `${appBundleId}.${target.bundleSuffix}`,
+                entitlements: {
+                  [FAMILY_CONTROLS_ENTITLEMENT]: true,
+                  [APP_GROUPS_ENTITLEMENT]: [APP_GROUP],
+                },
+              })),
+            ],
+          },
+        },
+      },
+    },
+  };
 
   // Materialize the Expo module config so autolinking discovers the native
   // module. This runs during prebuild's dangerous-mod phase, i.e. BEFORE

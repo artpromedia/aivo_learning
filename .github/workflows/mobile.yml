@@ -535,6 +535,7 @@ jobs:
 
       - name: EAS build (cloud — iOS + Android)
         env:
+          EXPO_NO_CAPABILITY_SYNC: "1"
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
           # env-indirected: inputs never expand inside the script (choice-typed,

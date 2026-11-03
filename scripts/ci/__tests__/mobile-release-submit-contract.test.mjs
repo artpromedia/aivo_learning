@@ -53,6 +53,22 @@ const workflow = readFileSync(
   "utf8",
 ).replaceAll("\r\n", "\n");
 
+test("every v1 CI build disables Apple capability synchronization in the CLI environment", () => {
+  for (const [file, stepName] of [
+    ["mobile-release.yml", "EAS build (production profile"],
+    ["mobile.yml", "EAS build (cloud"],
+    ["mobile-build.yml", "EAS native build (both platforms"],
+  ]) {
+    const text = readFileSync(join(REPO_ROOT, ".github", "workflows", file), "utf8");
+    const start = text.indexOf(`      - name: ${stepName}`);
+    assert.ok(start >= 0, `${file}: expected v1 build step`);
+    const end = text.indexOf("\n      - ", start + 1);
+    const step = text.slice(start, end < 0 ? undefined : end);
+    const env = step.slice(step.indexOf("\n        env:"), step.indexOf("\n        run:"));
+    assert.match(env, /\n          EXPO_NO_CAPABILITY_SYNC: "1"\s*(?:\n|$)/, file);
+  }
+});
+
 /**
  * Every flag `eas submit` accepts, from eas-cli 21.5.0
  * `build/commands/submit.js` `static flags`. Anything else oclif rejects

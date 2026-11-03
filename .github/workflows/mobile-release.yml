@@ -436,6 +436,8 @@ jobs:
           EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           EXPO_PUBLIC_API_URL: ${{ vars.EXPO_PUBLIC_API_URL }}
           PLATFORM: ${{ inputs.platform }}
+          # v1 omits Focus entitlements; do not disable Apple's granted capabilities.
+          EXPO_NO_CAPABILITY_SYNC: "1"
         run: |
           set -euo pipefail
           # Synchronous (--json, no --no-wait) so submit consumes THIS exact

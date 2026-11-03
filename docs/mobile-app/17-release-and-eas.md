@@ -47,8 +47,12 @@ image for the pinned SDK (SDK 54 → Xcode 26) — there is deliberately no
 
 1. Preflight: `EXPO_TOKEN`, platform policy (production ⇒ both platforms),
    ASC vars, Play JSON secret, then the effective-submit-config assertion.
-2. `eas build --profile production --json` (synchronous; quota exhaustion or
-   credential failure is RED, never blocked-green).
+2. `EXPO_NO_CAPABILITY_SYNC=1 eas build --profile production --json`
+   (synchronous; quota exhaustion or credential failure is RED, never
+   blocked-green). v1 omits Focus entitlements; disabling capability sync
+   preserves Apple's grants. After any v1 iOS build, recheck the main App ID's
+   Family Controls Distribution and Focus App Group in the portal
+   ([runbook](22-ios-family-controls.md#3b-preserve-apples-capabilities-during-v1-builds)).
 3. `scripts/ci/assert-eas-release.mjs`: every required platform must have a
    FINISHED build with an id + signed artifact URL. Writes
    `mobile-release-evidence.json`: buildId, appVersion, `appBuildVersion`

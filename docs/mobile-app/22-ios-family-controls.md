@@ -41,9 +41,10 @@ Nothing in this document claims an approval that has not been recorded.
   Group `group.com.aivolearning.aivo.focus` to the main target, creates the
   three extension targets (own bundle ids + entitlements files each).
   Deterministic and idempotent — verified by repeated `expo prebuild` runs.
-  It does NOT write `ios.appExtensions`: that key is not part of the Expo
-  config schema and `expo-doctor` fails the build on it. Per-extension EAS
-  credentials are an operator step — see "Extension credentials" below.
+  With both Focus flags enabled, it also registers the extensions in
+  `extra.eas.build.experimental.ios.appExtensions`, so EAS can prepare
+  signing credentials before prebuild. This metadata is under `extra`, not
+  the unsupported top-level `ios.appExtensions` key. v1 adds none of it.
 - Contract/behavior tests: `apps/mobile/src/__tests__/aivo-focus-*.test.ts`
   (enum drift-locks against `packages/focus-contract`, counts-only privacy,
   typed errors, honest unsupervised refusal).
@@ -94,18 +95,39 @@ the grant — that is the pre-approval testing path, not evidence of approval.
 
 ### 3a. Extension credentials (OPERATOR)
 
-The config plugin creates the three extension targets and their entitlements
-files, but it cannot provision their signing credentials — and it must not
-write `ios.appExtensions` into the app config (not in the Expo schema;
-`expo-doctor` fails on it, which is a blocking CI gate). Before the first
-EAS build that ships the extensions:
+After the plugin fix is merged, EAS discovers all three extension identifiers
+from `extra.eas.build.experimental.ios.appExtensions` when both
+`AIVO_FOCUS_IOS=1` and `EXPO_PUBLIC_FOCUS_ENABLED=true` are set (including
+`production-focus-future`; development also opts in). Before the first
+Focus distribution build:
 
-- In the EAS dashboard (or `credentials.json`), add build credentials for
-  each extension identifier listed in §2, each carrying the App Group and
-  Family Controls capabilities.
-- Regenerate provisioning profiles for all four identifiers after the
-  distribution entitlement is granted — profiles minted before approval do
-  not carry the capability.
+- Verify Family Controls **Distribution** is enabled and the Focus App Group
+  is assigned to all four identifiers in §2.
+- Run `eas credentials -p ios`, select `production-focus-future`, then Build
+  Credentials. Remove the main app's old provisioning profile and any
+  existing extension profiles. **Keep the distribution certificate.**
+- Run `eas build --profile production-focus-future --platform ios` and allow
+  EAS to generate new profiles. Profiles minted before approval do not
+  carry the distribution entitlement.
+
+### 3b. Preserve Apple's capabilities during v1 builds
+
+v1 intentionally has no Family Controls or Focus App Group entitlements.
+EAS capability synchronization can disable portal capabilities absent from
+local entitlements. Always set the variable in the shell running a v1 iOS
+build (including builds with `--platform all`):
+
+```bash
+EXPO_NO_CAPABILITY_SYNC=1 eas build --profile production --platform ios
+```
+
+The v1 build steps in `mobile-release.yml`, `mobile.yml`, and
+`mobile-build.yml` set this variable in CI. Do not carry it into the
+Focus-enabled build: unset `EXPO_NO_CAPABILITY_SYNC` before building
+`production-focus-future`, so EAS can synchronize that profile's capabilities.
+After any v1 build, recheck `com.aivolearning.aivo` in the Apple Developer
+portal: Family Controls Distribution must remain enabled and the Focus App
+Group assigned. This protects portal state; it does not add Focus to v1.
 
 ## 4. App Store Connect subscription product (OPERATOR)
 
